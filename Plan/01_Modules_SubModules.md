@@ -1,0 +1,994 @@
+# হিসাবডালি (HisabDali) — Module ও Sub-module
+
+Version 4 · Draft · 9 December 2026 · আগের version: [Module v3](archive/v3/01_Modules_SubModules.md) · সাথের document: [Project Plan v4](02_Project_Plan_v4.md), [Audit report](00_Audit_Report.md), [ClickUp tasks (v3)](03_ClickUp_Tasks.csv)
+
+- **Layer:** Core = সব SME-র জন্য · Commerce = দোকান ও marketplace · AI = সব business-এর জন্য · কৃষি / Transport = vertical pack
+- **R1** = SME Core, কৃষি ও AI entry · **R2** = Commerce ও Billing · **R3** = Transport · **R4** = পরে
+- **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
+- **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে
+- **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
+- মোট 41 module, 233 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো)
+- v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
+- Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
+
+## সারাংশ
+
+| ID | Module | Layer | Release | Milestone | নির্ভরতা |
+|---|---|---|---|---|---|
+| M01 | Account & Authentication | Core | R1 | MS1, MS4 | M22 |
+| M02 | Business & Permission | Core | R1 | MS1 | M01, M31 |
+| M03 | Location | Core | R1 | MS1 | — |
+| M04 | Master Data | Core | R1 | MS1 | M03 |
+| M09 | Inventory | Core | R1, R2 | MS2, MS3, MS6 | M02, M04 |
+| M10 | Party: Supplier, Customer ও অন্যান্য | Core | R1 | MS3 | M02, M03 |
+| M11 | Purchase | Core | R1 | MS3 | M09, M10, M13 |
+| M12 | Sales | Core | R1 | MS3 | M09, M10, M13 |
+| M13 | Accounting & Finance | Core | R1, R3 | MS1, MS2, MS3, MS10 | M02, M04, M09 |
+| M22 | Notification | Core | R1, R2 | MS1, MS2, MS5, MS6, MS9 | — |
+| M23 | Reports & Dashboard | Core | R1, R2, R3 | MS4, MS7, MS11 | M13, M31 |
+| M24 | Admin Panel | Core | R1, R2 | MS1, MS4–MS8 | M01, M02 |
+| M25 | Offline Sync | Core | R1 | MS1, MS2, MS3 | M01, M02, M31 |
+| M26 | Security & Compliance | Core | R1, R2 | MS1, MS4, MS7, MS9 | M01, M02 |
+| M31 | Module Registry, Business Type & Field Definition | Core | R1 | MS1, MS2 | M02 |
+| M32 | Subscription & Billing | Core | R2 | MS5, MS7 | M13, M22, M31 |
+| M33 | Asset Register | Core | R1, R3, R4 | MS2, MS3, MS10, পরে | M02, M13, M31 |
+| M34 | Documents & Expiry | Core | R1, R2 | MS2, MS5 | M02, M22, M33 |
+| M35 | QR ও Public Page | Core | R2, R3 | MS9, MS11 | M09, M33, M34 |
+| M41 | Operation, Activity ও Schedule | Core | R1 | MS2 | M02, M13, M22, M31, M33 |
+| M36 | AI Assistant | AI | R1, R2, R3 | MS4–MS7, MS11 | M02, M13, M31 |
+| M14 | Shop / POS | Commerce | R2 | MS5 | M09, M12, M13 |
+| M15 | Seller Center | Commerce | R2 | MS5, MS6, MS7 | M02, M03, M09, M17, M18, M34 |
+| M16 | Storefront & Catalog | Commerce | R2 | MS6, MS9 | M03, M04, M15 |
+| M17 | Cart, Checkout & Order | Commerce | R2 | MS6 | M03, M09, M16 |
+| M18 | Payment & Settlement | Commerce | R2 | MS6, MS7, MS8 | M13, M17, M19 |
+| M19 | Delivery | Commerce | R2 | MS6, MS8 | M03, M17 |
+| M20 | Review, Support & Dispute | Commerce | R2 | MS6, MS7, MS9 | M01, M17 |
+| M21 | Promotion | Commerce | R2 | MS9 | M16, M17 |
+| M05 | Farm & Land | কৃষি | R1 | MS2 | M02, M03, M04, M33 |
+| M06 | Crop Cycle & Activity | কৃষি | R1 | MS2, MS3 | M04, M05, M09, M41 |
+| M07 | Labor & Machinery | কৃষি | R1 | MS2, MS3 | M05, M06, M13, M33 |
+| M08 | Harvest | কৃষি | R1 | MS2, MS3 | M06, M09, M13 |
+| M27 | AI কৃষি পরামর্শ | কৃষি | R4 | পরে | M04, M06, M36 |
+| M28 | আবহাওয়া ও Crop Alert | কৃষি | R4 | পরে | M03, M06, M22 |
+| M29 | বাজার দর / হাট দর | কৃষি | R4 | পরে | M03, M04 |
+| M30 | গবাদি পশু ও মাছ চাষ | কৃষি | R4 | পরে | M05 |
+| M37 | Vehicle & Driver | Transport | R3 | MS10, MS11 | M10, M33, M34, M41 |
+| M38 | Daily Collection (জমা ও আদায়) | Transport | R3 | MS10, MS11 | M13, M22, M37, M41 |
+| M39 | Rent ও Trip | Transport | R3 | MS11 | M10, M13, M37, M41 |
+| M40 | Fleet Add-on | Transport | R4 | পরে | M37, M38 |
+
+## Business type ও default module (প্রস্তাব)
+
+Onboarding-এ user ব্যবসার ধরন বাছবে, আর সেই অনুযায়ী কিছু module আগে থেকেই চালু থাকবে। পরে Settings → Module থেকে চালু বা বন্ধ করা যাবে।
+
+| Business type | Default চালু | ইচ্ছা করলে চালু | Release |
+|---|---|---|---|
+| কৃষক / Farm | M05–M08, M09, M11, M12, M33 | M14, M15, M34, M36 | R1 |
+| দোকান (যেকোনো পণ্য) | M09, M11, M12, M14 | M15, M33, M34, M35, M36 | R2 |
+| Supplier / পাইকার | M09, M11, M12, M14, M15 | M34, M35, M36 | R2 |
+| Transport (CNG, auto, ইজিবাইক, rent-a-car, truck, bus) | M33, M34, M37, M38 | M09 (parts), M39, M40, M36 | R3 |
+
+- **সবসময় চালু থাকবে, বন্ধ করা যাবে না:** M01–M04, M10, M13, M22–M26, M31, M32।
+- **AI (M36):** pilot-এ নির্বাচিত business-এ চালু হবে (M24.10)। পরে যেকোনো business চালু করতে পারবে।
+- **একই user-এর একাধিক business:** যেমন farm আর CNG। প্রতিটা business-এর type ও module আলাদা।
+
+## সার্বজনীন table ও মালিক module (প্রস্তাব; ERD-তে চূড়ান্ত)
+
+প্রতিটা সার্বজনীন table-এর একটাই মালিক module। অন্য module সেই table-এ সরাসরি লিখবে না, মালিক module-এর service দিয়ে লিখবে। Column আর JSONB-এর নিয়ম Plan §৭-এ আছে।
+
+| Table | JSONB column | মালিক | কারা ব্যবহার করে (উদাহরণ) |
+|---|---|---|---|
+| `businesses` | `settings` | M02 | সবাই |
+| `parties`, `party_roles` | `meta` | M10 | M07.01 শ্রমিক, M11, M12, M37.02 driver, M38, M39 |
+| `assets` | `attributes` | M33 | M05.02 জমি, M07.04 যন্ত্র, M35, M37.01 গাড়ি |
+| `items`, `stock_movements` | `attributes` | M04, M09 | M06.03, M08.02, M11, M12, M14, M37.05 |
+| `operations` | `meta` | M41 | M06.01 crop cycle, M39 booking ও trip |
+| `activities` | `data` | M41 | M06.02, M37.06 |
+| `schedules` | `rule` | M41 | M06.04, M13.10, M33.03, M34.02, M38.01 |
+| `vouchers`, `voucher_lines` | `meta` | M13.12 | M11, M12, M14, M38.02, M39.03 |
+| `ledger_entries`, `ledger_lines` | নেই | M13 | সবাই, শুধু M13.11 দিয়ে |
+| `documents`, `attachments` | `data` / নেই | M34 | M05.04, M15.02, M37.04 |
+| `entity_types`, `field_definitions` | `rules` | M31 | সবাই |
+
+Order, payment, settlement আর delivery-র নিজস্ব table থাকবে (M17–M19), কারণ এদের জটিল status আর আইনি audit লাগে। টাকার ঘটনা ঘটলে (যেমন delivery বা payment) এগুলো M13.12-এর voucher তৈরি করবে; ঠিক কোন ধাপে, তা হিসাবরক্ষকের সাথে ঠিক হবে।
+
+## ক. SME Core
+
+### M01 · Account & Authentication
+
+মোবাইল নম্বর দিয়ে account ও login
+
+- **Release:** R1
+- **Actor:** সব user
+- **নির্ভরতা:** M22 Notification
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M01.01 | Mobile + OTP registration | R1 | MS1 |  |
+| M01.02 | Login (password/PIN) ও account recovery | R1 | MS1 |  |
+| M01.03 | Profile ও ঠিকানা | R1 | MS1 |  |
+| M01.04 | Multi-role (Farmer, Shop, Supplier, Transport owner, Driver, Buyer, Delivery Agent) ও role switch | R1 | MS1 | নাম/পরিধি বদল |
+| M01.05 | Device/session management ও account delete | R1 | MS1 |  |
+| M01.06 | মোবাইল নম্বর পরিবর্তন ও পুনরায় বিক্রি হওয়া SIM থেকে account সুরক্ষা | R1 | MS1 |  |
+| M01.07 | সাহায্য, tutorial ও feedback | R1 | MS4 |  |
+
+**মূল নিয়ম:**
+
+- Registration-এর সময়েই consent নেওয়া হবে।
+- BTRC-র নিয়মে operator অব্যবহৃত নম্বর প্রায় ১২ মাস পরে অন্যকে দিতে পারে। তাই দীর্ঘদিন বন্ধ account শুধু OTP দিয়ে খুলবে না।
+- Account delete in-app ও web link দুই জায়গা থেকেই করা যাবে। আইনত যে লেনদেন রাখতে হয়, সেগুলো পরিচয় সরিয়ে রাখা হবে।
+
+### M02 · Business & Permission
+
+যেকোনো ধরনের business, staff ও অনুমতি
+
+- **Release:** R1
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M01 Account & Authentication, M31 Module Registry
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M02.01 | Business profile (business type M31 থেকে); এক user-এর একাধিক business | R1 | MS1 | নাম/পরিধি বদল |
+| M02.02 | Staff invite | R1 | MS1 |  |
+| M02.03 | Role ও permission (module অনুযায়ী; permission-এর তালিকা module manifest থেকে) | R1 | MS1 | নিয়ম যোগ |
+| M02.04 | Data isolation | R1 | MS1 |  |
+| M02.05 | Audit log | R1 | MS1 |  |
+
+**মূল নিয়ম (v4):**
+
+- প্রতিটি business record-এ `business_id` থাকবে। প্রতিটা business-এর হিসাব আলাদা; একই user-এর combined summary শুধু দেখার জন্য।
+- নতুন module যোগ হলে তার permission আপনা থেকেই role-এর তালিকায় আসবে। কাউকে দেওয়া হবে কিনা, তা owner ঠিক করবে।
+
+### M03 · Location
+
+বিভাগ থেকে গ্রাম পর্যন্ত এলাকা; সব ঠিকানা এর সাথে join
+
+- **Release:** R1
+- **Actor:** সব user, Platform admin
+- **নির্ভরতা:** নেই
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M03.01 | Division ও District | R1 | MS1 |  |
+| M03.02 | Upazila / Thana / City Corporation | R1 | MS1 |  |
+| M03.03 | Union / Pourashava ও Ward | R1 | MS1 |  |
+| M03.04 | Village / Mahalla | R1 | MS1 |  |
+| M03.05 | Data import (বাংলা/English নাম, geo code) | R1 | MS1 |  |
+| M03.06 | Dependent dropdown ও search API | R1 | MS1 |  |
+| M03.07 | নতুন গ্রাম প্রস্তাব → admin approve/merge | R1 | MS1 |  |
+| M03.08 | GPS coordinate (optional) | R1 | MS1 |  |
+| M03.09 | প্রশাসনিক পরিবর্তন: নতুন, স্থানান্তরিত ও একত্র করা এলাকা (version সহ) | R1 | MS1 |  |
+
+**মূল নিয়ম:**
+
+- City corporation-এর ward আর থানার সীমানা একে অন্যকে ছেদ করতে পারে। তাই ward ও থানার link many-to-many।
+- এলাকা বদলালেও পুরনো ঠিকানা ও report ভাঙবে না।
+
+### M04 · Master Data
+
+পণ্য, unit, category ও খাত; vertical অনুযায়ী আলাদা set
+
+- **Release:** R1
+- **Actor:** Platform admin (ব্যবস্থাপনা), সব user (ব্যবহার)
+- **নির্ভরতা:** M03 Location
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M04.01 | Crop, variety, season (কৃষি vertical-এর set) | R1 | MS1 | নাম/পরিধি বদল |
+| M04.02 | Product category ও product master (সব vertical-এর; কৃষি category একটি set) | R1 | MS1 | নিয়ম যোগ |
+| M04.03 | Unit ও conversion (কেজি, মণ, বস্তা, হালি, শতাংশ, কাঠা, বিঘা — এলাকাভেদে ভিন্ন) | R1 | MS1 |  |
+| M04.04 | Activity type, income/expense category (business type অনুযায়ী default) | R1 | MS1 | নিয়ম যোগ |
+| M04.05 | বাংলা input মান: Unicode normalize, বাংলা অঙ্ক, বাংলা মাস ও মৌসুম | R1 | MS1 |  |
+| M04.06 | Business type অনুযায়ী chart of accounts, category ও unit-এর template | R1 | MS1 | নতুন |
+
+**মূল নিয়ম (v4):**
+
+- বালাইনাশক, বীজ ও সারের ক্ষেত্রে registration নম্বর, restricted চিহ্ন ও সরকারি সর্বোচ্চ দাম রাখা হবে।
+- মণ default ৪০ কেজি, তবে বদলানো যাবে। বিক্রির কাগজে metric পরিমাণও থাকবে।
+- নতুন vertical নিজের master set (category, খাত, unit) যোগ করবে। Core-এর table-এ কোনো vertical-এর জন্য আলাদা column যোগ হবে না।
+
+### M09 · Inventory
+
+সব business-এর একক stock; পরে online বিক্রির ভিত্তি
+
+- **Release:** R1, R2
+- **Actor:** Farmer, Shop owner, Supplier, Transport owner (parts), Staff
+- **নির্ভরতা:** M02 Business & Permission, M04 Master Data
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M09.01 | Warehouse/store, item, opening stock | R1 | MS2 |  |
+| M09.02 | Stock movement: in, out, transfer, adjust, damage | R1 | MS2 |  |
+| M09.03 | Batch/lot ও expiry | R1 | MS3 |  |
+| M09.04 | Low-stock alert | R1 | MS3 |  |
+| M09.05 | Online বরাদ্দ, reservation ও পথে থাকা stock | R2 | MS6 |  |
+
+**মূল নিয়ম:**
+
+- Server-এ সরাসরি entry দিয়ে stock ঋণাত্মক করা যাবে না।
+- Offline-এ আসলেই ঘটে যাওয়া লেনদেন বাতিল হবে না; "ঘাটতি" চিহ্ন দিয়ে মেলাতে হবে।
+- Transport-এর parts stock-ও এই module দিয়ে চলবে; আলাদা inventory বানানো হবে না।
+
+### M10 · Party: Supplier, Customer ও অন্যান্য
+
+যাদের সাথে লেনদেন হয় (customer, supplier, শ্রমিক, driver, জামিনদার), তাদের তালিকা ও বাকি খাতা
+
+- **Release:** R1
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M02 Business & Permission, M03 Location
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M10.01 | Contact ও opening balance | R1 | MS3 |  |
+| M10.02 | বাকি খাতা (party ledger) | R1 | MS3 |  |
+| M10.03 | Platform account-এর সাথে link | R1 | MS3 |  |
+| M10.04 | Party role: customer, supplier, শ্রমিক, driver, জামিনদার; একজনের একাধিক role | R1 | MS3 | নতুন |
+
+### M11 · Purchase
+
+পণ্য ও উপকরণ কেনা
+
+- **Release:** R1
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M11.01 | Purchase: cash / credit / আংশিক | R1 | MS3 |  |
+| M11.02 | Supplier payment | R1 | MS3 |  |
+| M11.03 | Purchase return | R1 | MS3 |  |
+| M11.04 | Auto stock-in | R1 | MS3 |  |
+
+### M12 · Sales
+
+ফসল ও পণ্য বিক্রি (offline)
+
+- **Release:** R1
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M12.01 | ফসল ও পণ্য বিক্রি: cash / credit / আংশিক | R1 | MS3 |  |
+| M12.02 | Collection | R1 | MS3 |  |
+| M12.03 | Sales return | R1 | MS3 |  |
+| M12.04 | Memo / PDF share | R1 | MS3 |  |
+
+### M13 · Accounting & Finance
+
+সব vertical-এর জন্য একটাই ledger: আয়-ব্যয়, পাওনা-দেনা, লাভ-ক্ষতি
+
+- **Release:** R1, R3
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M02 Business & Permission, M04 Master Data, M09 Inventory
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M13.01 | Double-entry ledger (পেছনে চলবে, UI সহজ) | R1 | MS1 |  |
+| M13.02 | Cash, bank, bKash, Nagad account ও দৈনিক cashbook | R1 | MS3 |  |
+| M13.03 | আয়/খরচ (crop cycle, asset বা অন্য উৎসের সাথে link) | R1 | MS3 | নিয়ম যোগ |
+| M13.04 | পাওনা/দেনা | R1 | MS3 |  |
+| M13.05 | ঋণ / দাদন tracking | R1 | MS3 |  |
+| M13.06 | Profit/Loss: business, asset, crop cycle ও shop অনুযায়ী আলাদা; personal combined view | R1 | MS3 | নাম/পরিধি বদল |
+| M13.07 | Stock valuation ও ফসলের খরচ হিসাবের নিয়ম | R1 | MS2 |  |
+| M13.08 | Opening balance ও এক account থেকে আরেক account-এ transfer (charge সহ) | R1 | MS3 |  |
+| M13.09 | মালিকের টাকা তোলা/দেওয়া ও নিজের দুই business-এর মধ্যে লেনদেন | R1 | MS3 |  |
+| M13.10 | কিস্তির schedule: asset কিস্তিতে কেনা, ঋণ পরিশোধ, আগাম reminder | R3 | MS10 | নতুন |
+| M13.11 | Posting service: সব module একই পথে entry দেবে; source link ও dimension (party, asset, operation, branch) | R1 | MS1 | নতুন |
+| M13.12 | সার্বজনীন voucher: বিক্রি, কেনা, POS bill, দৈনিক জমা, invoice একই table-এ type অনুযায়ী; type-ভিত্তিক তথ্য JSONB-এ | R1 | MS3 | নতুন |
+
+**মূল নিয়ম (v4):**
+
+- Input কেনা হলে তা stock সম্পদ, খরচ নয়। ব্যবহার করলে crop cycle-এর খরচ হয়, আর বিক্রি করলে cost of goods sold।
+- প্রস্তাবিত valuation পদ্ধতি weighted average; হিসাবরক্ষকের সাথে চূড়ান্ত হবে।
+- বন্ধ করা হিসাব-সময়ে কোনো নতুন পরিবর্তন করা যাবে না। অর্থবছর জুলাই থেকে জুন ধরা যাবে।
+- কোনো module নিজে ledger table-এ লিখবে না। সবাই M13.11 দিয়ে post করবে, আর প্রতিটা entry-তে তার উৎস (`source_type`, `source_id`) থাকবে।
+- Ledger line-এ চারটা dimension column থাকবে: `party_id`, `asset_id`, `operation_id` (crop cycle, trip, booking, job card; M41) আর `branch_id`। টাকা আর dimension কখনো JSON-এ থাকবে না। কোনো vertical নতুন dimension চাইলে আগে দেখা হবে সেটা operation বা asset দিয়ে হয় কিনা। চূড়ান্ত গঠন ERD-তে ঠিক হবে।
+- বিক্রি, কেনা, POS, জমা আর invoice-এর জন্য কোনো module নিজের voucher table বানাবে না; সবাই M13.12-এর voucher type ব্যবহার করবে।
+- Transport-এর জমা, ছাড় ও আদায়-অযোগ্য পাওনার হিসাব Plan §৬-এ দেওয়া আছে; হিসাবরক্ষকের অনুমোদন লাগবে।
+
+### M22 · Notification
+
+SMS, push ও in-app বার্তা
+
+- **Release:** R1, R2
+- **Actor:** সব user, Platform admin
+- **নির্ভরতা:** নেই
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M22.01 | SMS ও OTP gateway | R1 | MS1 |  |
+| M22.02 | Push ও in-app notification | R1 | MS2 |  |
+| M22.03 | বাংলা template ও preference | R1 | MS2 |  |
+| M22.04 | Order ও payment notification | R2 | MS6 |  |
+| M22.05 | এলাকাভিত্তিক বার্তা | R2 | MS9 |  |
+| M22.06 | Business-এর পাঠানো SMS-এর log ও SMS credit কাটা (M32.07) | R2 | MS5 | নতুন |
+
+### M23 · Reports & Dashboard
+
+হিসাব ও অগ্রগতি দেখা
+
+- **Release:** R1, R2, R3
+- **Actor:** সব business owner, Platform admin
+- **নির্ভরতা:** M13 Accounting & Finance, M31 Module Registry (প্রতিটি vertical নিজের report যোগ করে)
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M23.01 | Crop cost ও yield | R1 | MS4 |  |
+| M23.02 | Stock, sales, খরচ, বাকি | R1 | MS4 |  |
+| M23.03 | Dashboard | R1 | MS4 |  |
+| M23.04 | Location-wise report | R1 | MS4 |  |
+| M23.05 | Order, commission, settlement report | R2 | MS7 |  |
+| M23.06 | Report registry: vertical নিজের report ও dashboard card যোগ করবে | R1 | MS4 | নতুন |
+| M23.07 | মাসিক বাজেট ও বেশি খরচের সতর্কতা | R3 | MS11 | নতুন |
+
+### M24 · Admin Panel
+
+Platform পরিচালনা (Filament)
+
+- **Release:** R1, R2
+- **Actor:** Platform admin
+- **নির্ভরতা:** M01 Account & Authentication, M02 Business & Permission
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M24.01 | Admin login, admin role ও settings | R1 | MS1 |  |
+| M24.02 | User ও business management | R1 | MS1 |  |
+| M24.03 | Location ও master data management | R1 | MS1 |  |
+| M24.04 | Policy page (terms, privacy) | R1 | MS4 |  |
+| M24.05 | Seller approval ও product moderation | R2 | MS5 |  |
+| M24.06 | Banner ও homepage content | R2 | MS6 |  |
+| M24.07 | Order management ও commission দেনা | R2 | MS6 |  |
+| M24.08 | Payment, payout ও reconciliation management | R2 | MS7 |  |
+| M24.09 | Delivery agent ও courier management | R2 | MS8 |  |
+| M24.10 | Module, business type ও rollout management (নতুন module আগে pilot business-এ চালু) | R1 | MS4 | নতুন |
+| M24.11 | Plan, subscription, platform invoice ও বকেয়া management | R2 | MS5 | নতুন |
+
+### M25 · Offline Sync
+
+Internet ছাড়া entry ও পরে sync
+
+- **Release:** R1
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M01 Account & Authentication, M02 Business & Permission, M31 Module Registry
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M25.01 | Local database ও client-side ID | R1 | MS1 |  |
+| M25.02 | Sync queue ও retry | R1 | MS2 |  |
+| M25.03 | Duplicate রোধ | R1 | MS2 |  |
+| M25.04 | Conflict rule | R1 | MS3 |  |
+| M25.05 | Server sync API: প্রথম download, পরিবর্তন ও delete (শুধু চালু module-এর data, সাথে menu ও `field_definitions`) | R1 | MS2 | নিয়ম যোগ |
+| M25.06 | Device data সুরক্ষা ও shared phone | R1 | MS2 |  |
+| M25.07 | App version যাচাই, local database upgrade ও force update | R1 | MS1 |  |
+
+**মূল নিয়ম (v4):**
+
+- Sync দুই দিকেই চলবে: device থেকে পাঠানো এবং server থেকে নামানো।
+- Sync engine MS2-তে তৈরি হবে, কারণ farm screen তখনই offline-এ লাগবে।
+- কোনো module বন্ধ থাকলে তার data device-এ নামবে না। Module আবার চালু করলে পরের sync-এ data নামবে।
+
+### M26 · Security & Compliance
+
+নিরাপত্তা, backup ও আইনি বাধ্যবাধকতা
+
+- **Release:** R1, R2
+- **Actor:** Platform admin, DevOps
+- **নির্ভরতা:** M01 Account & Authentication, M02 Business & Permission
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M26.01 | Sensitive data encryption | R1 | MS1 |  |
+| M26.02 | Backup ও restore test | R1 | MS4 |  |
+| M26.03 | Monitoring ও logging | R1 | MS4 |  |
+| M26.04 | Consent, অভিভাবক সম্মতি ও data delete | R1 | MS1 |  |
+| M26.05 | Marketplace launch-এর আগে security review | R2 | MS9 |  |
+| M26.06 | Data শ্রেণিবিভাগ, hosting location ও সংরক্ষণকাল (AI provider ও GPS partner সহ) | R1 | MS1 | নিয়ম যোগ |
+| M26.07 | User-এর নিজের data export | R1 | MS4 |  |
+| M26.08 | Data breach response ও কর্তৃপক্ষকে জানানো | R1 | MS4 |  |
+| M26.09 | Live payment চালুর আগে security test | R2 | MS7 |  |
+
+**মূল নিয়ম (v4):**
+
+- Data কোথায় রাখা হবে, তা আইনি উত্তর পাওয়ার পরে MS1-এ hosting বাছাইয়ের আগে ঠিক হবে।
+- লেনদেনের record কমপক্ষে ৬ বছর রাখতে হবে ধরে design করা হবে; আইনজীবী নিশ্চিত করবেন।
+- AI-কে কোন data পাঠানো হবে, তা G2 (LEG-14) অনুযায়ী ঠিক হবে। উত্তর না আসা পর্যন্ত AI শুধু pilot-এ, consent নিয়ে চলবে।
+
+### M31 · Module Registry, Business Type & Field Definition
+
+কোন business-এ কোন module চালু, আর প্রতিটা type-এর কোন field আছে, সেটা ঠিক করে; "সব SME এক platform-এ" এর ভিত্তি
+
+- **Release:** R1
+- **Actor:** Business owner (চালু/বন্ধ), Platform admin (catalog, preset ও field definition)
+- **নির্ভরতা:** M02 Business & Permission
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M31.01 | Module catalog ও manifest: key, layer, নাম, নির্ভরতা, permission, menu, report, billable unit | R1 | MS1 | নতুন |
+| M31.02 | Business type ও default module preset; onboarding-এ বাছাই | R1 | MS1 | নতুন |
+| M31.03 | Business অনুযায়ী module চালু/বন্ধ ও settings; নির্ভরতা যাচাই | R1 | MS1 | নতুন |
+| M31.04 | Server-এ যাচাই: API middleware, background job ও sync scope | R1 | MS1 | নতুন |
+| M31.05 | Server থেকে menu ও screen-এর তালিকা (Flutter ও web) | R1 | MS1 | নতুন |
+| M31.06 | Entity type ও field definition: type-এর তালিকা (asset, party, operation, voucher, activity, document), প্রতিটা JSONB field-এর label, ধরন ও নিয়ম; server-এ validation | R1 | MS1 | নতুন |
+| M31.07 | `field_definitions` থেকে server-driven form (Flutter ও web); offline-এর জন্য device-এ sync | R1 | MS2 | নতুন |
+
+**মূল নিয়ম:**
+
+- Module বন্ধ করলে data মুছবে না, শুধু লুকানো থাকবে। আগের ledger entry report-এ থেকেই যাবে।
+- Core module বন্ধ করা যাবে না।
+- কোনো module চালু করলে সেটা যেসব module-এর উপর নির্ভর করে সেগুলোও চালু হবে, আর user-কে তা জানানো হবে।
+- Billing বকেয়া থাকলে module বন্ধ হবে না; business সীমিত mode-এ যাবে (M32.06)।
+- App-এ নতুন module যোগ করতে app update লাগবে না, যদি সেই module-এর screen app-এ আগে থেকেই থাকে।
+- নতুন type বা field যোগ করা seed data, migration নয়; platform admin তা admin panel থেকেও করতে পারবে।
+- JSONB key-এর নাম কখনো বদলাবে না। নতুন key যোগ হবে, আর পুরনোটা `retired_at` দিয়ে অবসরে যাবে।
+- টাকা, পরিমাণ, FK, status আর সংবেদনশীল তথ্য field definition হিসেবে JSONB-এ রাখা যাবে না (Plan §৭ নিয়ম ১৯–২২)।
+- `business_id` খালি থাকলে field সবার জন্য। Business নিজের field যোগ করতে পারবে কিনা, তা Plan প্রশ্ন ২১-এর উত্তরের পরে ঠিক হবে।
+
+### M32 · Subscription & Billing
+
+Platform-এর নিজের আয়: plan, মাসিক bill, SMS ও AI credit
+
+- **Release:** R2 (R3 R2-র আগে শুরু হলে R3-এর সাথে)
+- **Actor:** Business owner, Platform admin (finance)
+- **নির্ভরতা:** M13 Accounting & Finance, M22 Notification, M31 Module Registry; automatic payment-এ M18.03
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M32.01 | Plan, trial ও বিনামূল্যের স্তর (admin থেকে বদলানো যাবে) | R2 | MS5 | নতুন |
+| M32.02 | Billable unit মাপা: module অনুযায়ী (active গাড়ি, outlet, staff ইত্যাদি); মাসের সর্বোচ্চ সংখ্যা, prorate | R2 | MS5 | নতুন |
+| M32.03 | Platform invoice (VAT সহ) ও payment history | R2 | MS5 | নতুন |
+| M32.04 | Manual payment যাচাই (bKash বা bank-এর reference, admin approve) | R2 | MS5 | নতুন |
+| M32.05 | App-এর ভেতরে bKash বা gateway-এ automatic payment | R2 | MS7 | নতুন |
+| M32.06 | বকেয়া: grace period, তারপর সীমিত mode (দেখা ও export চলবে, নতুন entry বন্ধ) | R2 | MS5 | নতুন |
+| M32.07 | SMS ও AI credit কেনা ও কাটা | R2 | MS5 | নতুন |
+
+**মূল নিয়ম:**
+
+- Pilot-এর সময় সব বিনামূল্যে। দাম, trial-এর মেয়াদ ও বিনামূল্যের স্তর ঠিক হয়নি (Plan প্রশ্ন ১৫)।
+- SMS ও AI credit শুধু platform-এর নিজের সেবার জন্য। এটা ফেরত দেওয়া বা অন্যকে দেওয়া যাবে না, এবং wallet হিসেবেও কাজ করবে না। নিয়মটা G6 (LEG-13) অনুযায়ী চূড়ান্ত হবে।
+- Subscription-এর আয় platform-এর নিজের হিসাবে থাকবে। Seller-এর commission ledger (M18) থেকে এটা আলাদা।
+- User চাইলে subscription fee তার নিজের ledger-এ "software খরচ" হিসেবে আপনা থেকে entry হবে।
+- টাকা বাকি থাকলেও user-এর data কখনো মুছবে না বা export আটকাবে না।
+
+### M33 · Asset Register
+
+জমি, গাড়ি, যন্ত্র — সব ধরনের asset একই জায়গায়; asset অনুযায়ী লাভ-ক্ষতি
+
+- **Release:** R1, R3, R4
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M02 Business & Permission, M13 Accounting & Finance, M31 Module Registry (field definition)
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M33.01 | Asset base: ধরন, পরিচয়, মালিকানা (নিজস্ব/লিজ/বর্গা/ভাড়ায় নেওয়া), কেনার দাম ও তারিখ, ছবি; type অনুযায়ী তথ্য `attributes` JSONB-এ (জমি, গাড়ি, যন্ত্র) | R1 | MS2 | নতুন |
+| M33.02 | Asset অনুযায়ী আয়-খরচ ও লাভ (ledger dimension) | R1 | MS3 | নতুন |
+| M33.03 | Service ও maintenance schedule, reminder | R3 | MS10 | নতুন |
+| M33.04 | Asset কার দায়িত্বে: staff বা party-কে assign, সময় সহ | R3 | MS10 | নতুন |
+| M33.05 | Depreciation (হিসাবরক্ষকের নিয়মে) | R4 | পরে | নতুন |
+
+**মূল নিয়ম:**
+
+- জমির plot (M05.02), গাড়ি (M37.01) আর যন্ত্র (M07.04) একই `assets` table-এর row, `asset_type` অনুযায়ী। তাই plot-ভিত্তিক আর গাড়ি-ভিত্তিক লাভ একই report থেকে আসবে।
+- আলাদা extension table (যেমন `vehicles`) হবে শুধু Plan §৭-এর সিঁড়ির ধাপ ৪-এর শর্ত মিললে।
+- গাড়ির registration নম্বরের মতো প্রায়ই খোঁজা key generated column হবে, আর business-এর ভেতরে unique থাকবে।
+- Service ও maintenance schedule (M33.03) M41.03-এর schedule engine ব্যবহার করবে।
+- লিজ বা বর্গা নেওয়া জমি হিসাবের খাতায় সম্পদ নয়; register-এ শুধু কাজের সুবিধার জন্য থাকবে।
+
+### M34 · Documents & Expiry
+
+সব document ও তার মেয়াদ; শেষ হওয়ার আগে reminder
+
+- **Release:** R1, R2
+- **Actor:** সব business owner, Staff, Platform admin (verification)
+- **নির্ভরতা:** M02 Business & Permission, M22 Notification, M33 Asset Register
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M34.01 | Business, asset, party ও staff-এর document ও ছবি রাখা | R1 | MS2 | নতুন |
+| M34.02 | মেয়াদ ও reminder (SMS, push, email; কত দিন আগে জানাবে তা settings-এ) | R2 | MS5 | নতুন |
+| M34.03 | Document type catalog: trade license, TIN, BIN, বালাইনাশক/বীজ/সার license, fitness, tax token, insurance, route permit, driving license | R2 | MS5 | নতুন |
+| M34.04 | মেয়াদ dashboard (মেয়াদ শেষ, শিগগির শেষ হবে) | R2 | MS5 | নতুন |
+
+**মূল নিয়ম:**
+
+- M05.04 (farm-এর document) আর M15.02 (seller-এর license) এই module ব্যবহার করবে।
+- File থাকবে object storage-এ; metadata ও মালিকানা PostgreSQL-এ।
+
+### M35 · QR ও Public Page
+
+Business, asset বা lot-এর QR; scan করলে যাচাইয়ের page
+
+- **Release:** R2, R3
+- **Actor:** Business owner, সাধারণ মানুষ (scan করে)
+- **নির্ভরতা:** M09 Inventory, M33 Asset Register, M34 Documents & Expiry
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M35.01 | Business, asset ও lot-এর QR তৈরি ও sticker print | R2 | MS9 | নতুন |
+| M35.02 | Public যাচাই page; কী দেখাবে তা owner ঠিক করবে | R2 | MS9 | নতুন |
+| M35.03 | ফসলের lot traceability: এলাকা, harvest তারিখ, farm (owner রাজি থাকলে) | R2 | MS9 | নতুন |
+| M35.04 | QR থেকে owner-কে নাম-পরিচয় গোপন রেখে বার্তা, অভিযোগ ও হারানো জিনিসের খবর | R3 | MS11 | নতুন |
+
+**মূল নিয়ম:**
+
+- মোবাইল নম্বর ও ঠিকানা default-এ লুকানো থাকবে।
+- Public বার্তায় spam ঠেকাতে সীমা থাকবে।
+
+### M41 · Operation, Activity ও Schedule
+
+সব vertical-এর কাজের চক্র (crop cycle, trip, ভাড়া, job card), কাজের log আর নিয়মিত কাজের schedule এক জায়গায়
+
+- **Release:** R1
+- **Actor:** সব business owner, Staff
+- **নির্ভরতা:** M02 Business & Permission, M13 Accounting & Finance, M22 Notification, M31 Module Registry, M33 Asset Register
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M41.01 | Operation: crop cycle, trip, ভাড়ার booking, job card একই table-এ type অনুযায়ী; status, শুরু ও শেষ, asset ও party-র link; ledger-এ `operation_id` dimension | R1 | MS2 | নতুন |
+| M41.02 | Activity log: type অনুযায়ী কাজের record (সেচ, সার, গাড়ির service, দুর্ঘটনা, কাজের ধাপ); তথ্য JSONB-এ, ছবি, offline entry | R1 | MS2 | নতুন |
+| M41.03 | Schedule ও reminder engine: নিয়ম JSONB-এ (crop calendar, কিস্তি, দৈনিক target, service reminder); নির্দিষ্ট সময়ে task, পাওনা বা reminder তৈরি | R1 | MS2 | নতুন |
+
+**মূল নিয়ম:**
+
+- M06 (crop cycle ও activity), M13.10 (কিস্তি), M33.03 (service), M34.02 (মেয়াদের reminder), M37.06 (দুর্ঘটনা), M38.01 (দৈনিক target) আর M39 (booking ও trip) এই module ব্যবহার করবে; নিজের আলাদা table বানাবে না।
+- প্রতিটা operation type-এর status-এর তালিকা আর field থাকবে M31.06-এ। Status নিজে column, JSONB নয়।
+- `operations` table-এর মূল গঠন MS1-এ M13.11-এর সাথেই তৈরি হবে, যাতে ledger line-এ শুরু থেকেই `operation_id` থাকে। Screen ও workflow আসবে MS2-এ।
+- Schedule থেকে টাকার পাওনা তৈরি হলে (যেমন নির্দিষ্ট দৈনিক target) তা M13.11 দিয়েই post হবে; schedule নিজে ledger-এ লিখবে না।
+- একই schedule job একাধিকবার চললেও একই পাওনা বা reminder দুবার তৈরি হবে না।
+
+## খ. AI Layer
+
+### M36 · AI Assistant
+
+সব business-এর জন্য বাংলায় AI: entry, রসিদ, প্রশ্ন-উত্তর
+
+- **Release:** R1, R2, R3
+- **Actor:** সব business owner, Staff (permission অনুযায়ী)
+- **নির্ভরতা:** M02 Business & Permission, M13 Accounting & Finance, M31 Module Registry; credit-এর জন্য M32
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M36.01 | AI gateway: provider বদলানো যায়, prompt version, log, business অনুযায়ী খরচ-সীমা, ব্যক্তিগত তথ্য mask | R1 | MS4 | নতুন |
+| M36.02 | বাংলায় লিখে বা বলে entry-র draft (খরচ, বিক্রি, কেনা, জমা) → user confirm | R1 | MS4 | নতুন (M27.02 থেকে সরানো, পরিধি বড়) |
+| M36.03 | রসিদ, memo ও চালানের ছবি থেকে entry-র draft | R2 | MS5 | নতুন |
+| M36.04 | হিসাব নিয়ে প্রশ্ন-উত্তর (শুধু পড়বে; user-এর permission অনুযায়ী) | R2 | MS7 | নতুন |
+| M36.05 | বাকি আদায়ের বার্তার draft; কাকে আগে মনে করাতে হবে | R2 | MS6 | নতুন |
+| M36.06 | অস্বাভাবিক খরচ, কম জমা ও stock গরমিলের সতর্কতা | R3 | MS11 | নতুন |
+| M36.07 | AI ব্যবহার মাপা ও business অনুযায়ী মাসিক সীমা | R1 | MS4 | নতুন |
+| M36.08 | মান যাচাই: কতগুলো draft বদলাতে হলো, ভুলের নমুনা review | R1 | MS4 | নতুন |
+
+**মূল নিয়ম:**
+
+- AI নিজে কখনো post, edit বা delete করবে না। AI শুধু draft দেবে; user confirm করলে তবেই সেটা M13.11 দিয়ে post হবে।
+- টাকার হিসাব ও যোগফল server করবে। AI শুধু data খোঁজার tool ব্যবহার করবে, নিজে কোনো গণনা করবে না।
+- AI-এর tool layer-এ `business_id` আর user-এর permission server যাচাই করবে। এই নিরাপত্তা prompt-এর উপর ছেড়ে দেওয়া হবে না।
+- Provider-এর কাছে পাঠানোর আগে NID, মোবাইল নম্বর ইত্যাদি mask করা হবে। কোন data বাইরে যাবে, তা G2 (LEG-14) অনুযায়ী ঠিক হবে।
+- Internet না থাকলে AI চলবে না, কিন্তু app-এর বাকি অংশ offline-এ চলবে।
+- M36.02 MS4-এ থাকবে কিনা, তা G7 (DISC-11 PoC)-এর ফল দেখে ঠিক হবে। PoC ব্যর্থ হলে এটা R2-তে যাবে।
+
+## গ. Commerce
+
+### M14 · Shop / POS
+
+যেকোনো দোকানের counter বিক্রি
+
+- **Release:** R2
+- **Actor:** Shop owner, Supplier, Staff
+- **নির্ভরতা:** M09 Inventory, M12 Sales, M13 Accounting & Finance
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M14.01 | POS bill | R2 | MS5 |  |
+| M14.02 | Barcode ও receipt print | R2 | MS5 |  |
+| M14.03 | খুচরা/পাইকারি দাম | R2 | MS5 |  |
+| M14.04 | একাধিক shop/branch | R2 | MS5 |  |
+| M14.05 | Daily closing | R2 | MS5 |  |
+| M14.06 | Offline POS sync ও stock conflict rule | R2 | MS5 |  |
+
+**মূল নিয়ম (v4):**
+
+- POS শুধু কৃষি-উপকরণের দোকানের জন্য নয়, যেকোনো দোকানের জন্য। পণ্যের category আসবে M04.02-এর set থেকে। এতে R2-এর সাথে "দোকান" নিজেই একটা vertical হয়ে যায়।
+
+### M15 · Seller Center
+
+কৃষক, দোকান ও supplier-এর online বিক্রির ব্যবস্থা
+
+- **Release:** R2
+- **Actor:** Farmer, Shop owner, Supplier, Platform admin
+- **নির্ভরতা:** M02 Business & Permission, M03 Location, M09 Inventory, M17 Cart, Checkout & Order, M18 Payment & Settlement, M34 Documents & Expiry
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M15.01 | Verification: কৃষকের NID (সহজ ধাপ); দোকান/supplier-এর trade license ইত্যাদি | R2 | MS5 |  |
+| M15.02 | License: ধরন, দোকান/premises ও মেয়াদ (বালাইনাশক, বীজ, সার); document M34-এ | R2 | MS5 | নিয়ম যোগ |
+| M15.03 | Store page | R2 | MS5 |  |
+| M15.04 | Inventory থেকে listing, online quantity বরাদ্দ | R2 | MS6 |  |
+| M15.05 | দাম, minimum order, wholesale tier | R2 | MS6 |  |
+| M15.06 | Delivery area, charge, pickup সময় | R2 | MS6 |  |
+| M15.07 | Seller order ও earning dashboard | R2 | MS7 |  |
+| M15.08 | Seller order গ্রহণ, বাতিল, packing ও হস্তান্তর | R2 | MS6 |  |
+
+**মূল নিয়ম:**
+
+- License দোকান বা premises অনুযায়ী, আর ধরন অনুযায়ী (retail/wholesale) হবে।
+- আইনি অনুমতি না আসা পর্যন্ত restricted category বন্ধ থাকবে।
+- Marketplace-এ শুরুতে কোন কোন পণ্য বিক্রি হবে, তা ঠিক হয়নি (Plan প্রশ্ন ১৬)। প্রস্তাব হলো শুরুতে শুধু কৃষিপণ্য ও কৃষি উপকরণ।
+
+### M16 · Storefront & Catalog
+
+ক্রেতার পণ্য খোঁজা ও দেখা
+
+- **Release:** R2
+- **Actor:** Buyer (guest সহ)
+- **নির্ভরতা:** M03 Location, M04 Master Data, M15 Seller Center
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M16.01 | Home, category, banner | R2 | MS6 |  |
+| M16.02 | Search/filter: জেলা, উপজেলা, ইউনিয়ন, দাম, seller type, কাছাকাছি | R2 | MS6 |  |
+| M16.03 | Product page: harvest date, expiry, stock | R2 | MS6 |  |
+| M16.04 | Wishlist | R2 | MS9 |  |
+| M16.05 | দরদাম / bulk quote | R2 | MS9 |  |
+
+### M17 · Cart, Checkout & Order
+
+Order নেওয়া থেকে শেষ পর্যন্ত
+
+- **Release:** R2
+- **Actor:** Buyer, Seller
+- **নির্ভরতা:** M03 Location, M09 Inventory, M16 Storefront & Catalog
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M17.01 | Multi-seller cart → seller অনুযায়ী sub-order | R2 | MS6 |  |
+| M17.02 | Address ও delivery option | R2 | MS6 |  |
+| M17.03 | Stock reserve ও order status | R2 | MS6 |  |
+| M17.04 | Cancel ও return | R2 | MS6 |  |
+| M17.05 | Invoice | R2 | MS6 |  |
+| M17.06 | Seller-এর sales ও buyer-এর purchase হিসাবে auto entry | R2 | MS6 |  |
+| M17.07 | Seller response ও delivery-র সময়সীমা, auto-cancel | R2 | MS6 |  |
+| M17.08 | ওজন/মানের পার্থক্য ও আংশিক delivery/return | R2 | MS6 |  |
+
+**মূল নিয়ম:**
+
+- Payment status আর delivery status আলাদা থাকবে।
+- প্রতিটা ধাপে সময়সীমা থাকবে। সময় পার হলে order cancel হবে বা উপরে escalate হবে।
+
+### M18 · Payment & Settlement
+
+টাকা নেওয়া, commission ও seller payout
+
+- **Release:** R2
+- **Actor:** Buyer, Seller, Delivery agent, Platform admin (finance)
+- **নির্ভরতা:** M13 Accounting & Finance, M17 Cart, Checkout & Order, M19 Delivery
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M18.01 | COD record (কার হাতে টাকা) | R2 | MS6 |  |
+| M18.02 | Commission rule | R2 | MS6 |  |
+| M18.03 | bKash, Nagad, card (gateway) | R2 | MS7 |  |
+| M18.04 | Escrow: licensed provider-এ hold → delivery confirm → release | R2 | MS7 |  |
+| M18.05 | Seller পাওনা/দেনা ledger | R2 | MS6 |  |
+| M18.06 | Refund ও gateway reconciliation | R2 | MS7 |  |
+| M18.07 | COD reconciliation (seller, courier, agent) | R2 | MS8 |  |
+| M18.08 | Settlement mode: provider-এর split settlement অথবা অনুমোদিত payout | R2 | MS7 |  |
+| M18.09 | Seller commission দেনা জমা, limit ও listing বন্ধ | R2 | MS6 |  |
+| M18.10 | COD ঝুঁকি নিয়ন্ত্রণ: limit, প্রত্যাখ্যান history | R2 | MS6 |  |
+| M18.11 | Seller payout | R2 | MS7 |  |
+| M18.12 | VAT, উৎসে কর ও commission invoice | R2 | MS6 |  |
+
+**মূল নিয়ম:**
+
+- Platform কোনো টাকা নিজের কাছে রাখবে কিনা, তা লিখিত আইনি উত্তর পাওয়ার পরে ঠিক হবে (M18.08)।
+- MS6 থেকেই seller-এর পাওনা/দেনা ledger চালু থাকবে।
+- Wallet, gift card বা cash voucher থাকবে না।
+- Gateway integration (M18.03) subscription-এর automatic payment-এও (M32.05) ব্যবহার হবে।
+
+### M19 · Delivery
+
+চার ধরনের delivery
+
+- **Release:** R2
+- **Actor:** Seller, Buyer, Delivery agent, Platform admin
+- **নির্ভরতা:** M03 Location, M17 Cart, Checkout & Order
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M19.01 | Delivery rule: পচনশীল, ভারী, বালাইনাশক পণ্যে কোন পদ্ধতি চলবে | R2 | MS6 |  |
+| M19.02 | Seller নিজে delivery (OTP proof) | R2 | MS6 |  |
+| M19.03 | Buyer pickup | R2 | MS6 |  |
+| M19.04 | Courier: parcel, tracking, area mapping, COD remit | R2 | MS8 |  |
+| M19.05 | Agent নিবন্ধন ও union/upazila zone | R2 | MS8 |  |
+| M19.06 | Agent assignment ও OTP/photo proof | R2 | MS8 |  |
+| M19.07 | Agent cash জমা ও আয় | R2 | MS8 |  |
+
+**মূল নিয়ম:**
+
+- কোন পণ্য courier নেবে না আর ওজনের সীমা কত, তা প্রতিটা courier অনুযায়ী রাখা হবে।
+- বালাইনাশক খাবার বা পশুখাদ্যের সাথে একসাথে পাঠানো যাবে না।
+
+### M20 · Review, Support & Dispute
+
+আস্থা ও অভিযোগ নিষ্পত্তি
+
+- **Release:** R2
+- **Actor:** Buyer, Seller, Platform admin (support)
+- **নির্ভরতা:** M01 Account & Authentication, M17 Cart, Checkout & Order
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M20.01 | Complaint ticket | R2 | MS6 |  |
+| M20.02 | Dispute ও return approval | R2 | MS7 |  |
+| M20.03 | Verified review/rating | R2 | MS9 |  |
+| M20.04 | Buyer–seller chat | R2 | MS9 |  |
+
+**মূল নিয়ম:**
+
+- COD marketplace চালু হওয়ার সময় (MS6) থেকেই complaint করা যাবে, ৭২ ঘণ্টার timer সহ।
+- আসল review platform গোপনে মুছতে পারবে না।
+
+### M21 · Promotion
+
+Offer ও প্রচার
+
+- **Release:** R2
+- **Actor:** Seller, Platform admin
+- **নির্ভরতা:** M16 Storefront & Catalog, M17 Cart, Checkout & Order
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M21.01 | Coupon | R2 | MS9 |  |
+| M21.02 | Offer | R2 | MS9 |  |
+| M21.03 | Featured listing | R2 | MS9 |  |
+
+## ঘ. Vertical: কৃষি
+
+### M05 · Farm & Land
+
+Farm ও জমির তথ্য
+
+- **Release:** R1
+- **Actor:** Farmer, Staff
+- **নির্ভরতা:** M02 Business & Permission, M03 Location, M04 Master Data, M33 Asset Register
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M05.01 | Farm profile | R1 | MS2 |  |
+| M05.02 | Plot: পরিমাণ, unit, location (M33 asset, type = land) | R1 | MS2 | নিয়ম যোগ |
+| M05.03 | নিজস্ব / লিজ / বর্গা (ভাগের হিসাব) | R1 | MS2 |  |
+| M05.04 | ছবি ও document (M34 ব্যবহার করে) | R1 | MS2 | নিয়ম যোগ |
+
+### M06 · Crop Cycle & Activity
+
+মৌসুমভিত্তিক চাষ ও কাজের record
+
+- **Release:** R1
+- **Actor:** Farmer, Staff
+- **নির্ভরতা:** M04 Master Data, M05 Farm & Land, M09 Inventory, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M06.01 | Season plan, crop cycle (M41 operation), status workflow | R1 | MS2 | নিয়ম যোগ |
+| M06.02 | জমি প্রস্তুতি, বপন, সেচ, সার, বালাইনাশক activity (M41 activity log) | R1 | MS2 | নিয়ম যোগ |
+| M06.03 | Stock থেকে input ব্যবহার → auto stock-out ও খরচ | R1 | MS3 |  |
+| M06.04 | Crop calendar (M41 schedule), reminder, planned vs actual | R1 | MS2 | নিয়ম যোগ |
+
+**মূল নিয়ম (v4):**
+
+- Crop cycle একটা M41 operation (type = crop cycle)। তাই crop cycle-এর খরচ ও লাভ ledger line-এর `operation_id` থেকে আসবে, আলাদা হিসাব রাখতে হবে না।
+
+### M07 · Labor & Machinery
+
+শ্রমিক, মজুরি ও যন্ত্রের খরচ
+
+- **Release:** R1
+- **Actor:** Farmer, Staff
+- **নির্ভরতা:** M05 Farm & Land, M06 Crop Cycle & Activity, M13 Accounting & Finance, M33 Asset Register
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M07.01 | শ্রমিক তালিকা (M10 party, role: শ্রমিক) | R1 | MS2 |  |
+| M07.02 | হাজিরা ও মজুরি | R1 | MS2 |  |
+| M07.03 | অগ্রিম ও বাকি মজুরি | R1 | MS3 |  |
+| M07.04 | Machinery ভাড়া ও খরচ; নিজের যন্ত্র M33 asset হিসেবে | R1 | MS2 | নিয়ম যোগ |
+
+### M08 · Harvest
+
+ফসল সংগ্রহ ও stock-এ নেওয়া
+
+- **Release:** R1
+- **Actor:** Farmer, Staff
+- **নির্ভরতা:** M06 Crop Cycle & Activity, M09 Inventory, M13 Accounting & Finance
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M08.01 | Harvest entry, grade/quality | R1 | MS2 |  |
+| M08.02 | Lot তৈরি → auto stock-in | R1 | MS3 |  |
+| M08.03 | Storage location | R1 | MS2 |  |
+| M08.04 | Yield ও crop-wise cost | R1 | MS3 |  |
+| M08.05 | ফসলের অন্য ব্যবহার: নিজে খাওয়া, বীজ রাখা, জমির মালিকের ভাগ, দান, নষ্ট | R1 | MS3 |  |
+
+**মূল নিয়ম:**
+
+- এক crop cycle-এ একাধিক harvest হতে পারে।
+- বিক্রি ছাড়া অন্য কারণে ফসল কমলে, কারণসহ stock-out entry দিতে হবে।
+
+### M27 · AI কৃষি পরামর্শ
+
+রোগ শনাক্ত ও পরামর্শ; M36-এর AI gateway ব্যবহার করবে
+
+- **Release:** R4
+- **Actor:** Farmer, Agronomy expert
+- **নির্ভরতা:** M04 Master Data, M06 Crop Cycle & Activity, M36 AI Assistant
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M27.01 | ছবি দেখে রোগের প্রাথমিক ধারণা | R4 | পরে | release R3 → R4 |
+| M27.03 | যাচাই করা কৃষি তথ্যভান্ডার | R4 | পরে | release R3 → R4 |
+| M27.04 | Expert-এর কাছে পাঠানো | R4 | পরে | release R3 → R4 |
+
+M27.02 (বাংলা voice assistant) M36.02-তে সরানো হয়েছে।
+
+### M28 · আবহাওয়া ও Crop Alert
+
+আবহাওয়া ও সময়মতো সতর্কতা
+
+- **Release:** R4
+- **Actor:** Farmer
+- **নির্ভরতা:** M03 Location, M06 Crop Cycle & Activity, M22 Notification
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M28.01 | Forecast integration | R4 | পরে | release R3 → R4 |
+| M28.02 | Crop calendar alert (SMS/push) | R4 | পরে | release R3 → R4 |
+
+### M29 · বাজার দর / হাট দর
+
+এলাকাভিত্তিক বাজার দাম
+
+- **Release:** R4
+- **Actor:** Farmer, Buyer, Platform admin
+- **নির্ভরতা:** M03 Location, M04 Master Data
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M29.01 | দাম সংগ্রহ | R4 | পরে | release R3 → R4 |
+| M29.02 | এলাকাভিত্তিক দাম ও trend | R4 | পরে | release R3 → R4 |
+
+### M30 · গবাদি পশু ও মাছ চাষ
+
+চাহিদা যাচাই করার পরে সিদ্ধান্ত
+
+- **Release:** R4
+- **Actor:** Farmer
+- **নির্ভরতা:** M05 Farm & Land
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M30.01 | চাহিদা যাচাই | R4 | পরে | release R3 → R4 |
+| M30.02 | পশু/পুকুর, খাদ্য, চিকিৎসা, উৎপাদন record | R4 | পরে | release R3 → R4 |
+
+## ঙ. Vertical: Transport (প্রাথমিক; DISC-12-এর পরে চূড়ান্ত)
+
+CNG, auto-rickshaw, ইজিবাইক, rent-a-car, truck ও bus-এর মালিকদের জন্য। Sub-module-গুলো প্রাথমিক; owner-দের সাক্ষাৎকার (DISC-12) নেওয়ার পরে বদলাতে পারে।
+
+### M37 · Vehicle & Driver
+
+গাড়ি, driver ও তাদের document
+
+- **Release:** R3
+- **Actor:** Transport owner, Staff
+- **নির্ভরতা:** M10 Party, M33 Asset Register, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M37.01 | গাড়ির profile (M33 asset, type = vehicle): ধরন (CNG, auto, ইজিবাইক, bike, car, micro, bus, truck), registration নম্বর | R3 | MS10 | নতুন |
+| M37.02 | Driver profile ও KYC: NID, driving license, জামিনদার, ছবি (encrypted) | R3 | MS10 | নতুন |
+| M37.03 | Driver ও গাড়ির assignment, shift | R3 | MS10 | নতুন |
+| M37.04 | গাড়ির document ও মেয়াদ (M34: fitness, tax token, insurance, route permit) | R3 | MS10 | নতুন |
+| M37.05 | Service, parts ও মেরামতের খরচ (M33.03, M09) | R3 | MS11 | নতুন |
+| M37.06 | দুর্ঘটনা ও জরিমানা (M41 activity): ছবি, খরচ ledger-এ, driver-এর দায় | R3 | MS11 | নতুন |
+
+### M38 · Daily Collection (জমা ও আদায়)
+
+Driver-এর দৈনিক জমা, বাকি ও ছাড়
+
+- **Release:** R3
+- **Actor:** Transport owner, Staff, Driver (শুধু দেখা, প্রস্তাব)
+- **নির্ভরতা:** M13 Accounting & Finance, M22 Notification, M37 Vehicle & Driver, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M38.01 | Driver অনুযায়ী দৈনিক target: নির্দিষ্ট বা পরিবর্তনশীল (M41 schedule) | R3 | MS10 | নতুন |
+| M38.02 | দিনের তালিকা থেকে দ্রুত জমা entry; SMS ও print receipt | R3 | MS10 | নতুন |
+| M38.03 | বাকি পরের দিনে carry forward; জমা না দিলে পুরো দিনের বাকি | R3 | MS10 | নতুন |
+| M38.04 | ছাড় ও আদায়-অযোগ্য ঘোষণা (ledger-এ আলাদা লাইন; G4) | R3 | MS10 | নতুন |
+| M38.05 | পেছনের তারিখের entry চিহ্নিত ও audit log | R3 | MS10 | নতুন |
+| M38.06 | Driver ledger ও বাকি report; driver নিজের হিসাব দেখবে (প্রস্তাব) | R3 | MS11 | নতুন |
+
+**মূল নিয়ম:**
+
+- হিসাব কীভাবে হবে তা Plan §৬ "Transport-এর হিসাব"-এ আছে, হিসাবরক্ষকের অনুমোদন সাপেক্ষে।
+- জমা entry offline-এ দেওয়া যাবে। একই দিনে একজন driver একাধিকবার জমা দিতে পারবে।
+- AI entry (M36.02) এখানেও কাজ করবে, যেমন "রহিম ৭০০ দিল, ২০০ বাকি"।
+- নির্দিষ্ট target-এর দিনে দিনের শুরুর পাওনা M41.03-এর schedule তৈরি করবে, আর জমা সেই পাওনা কমাবে। জমা একটা M13.12 voucher।
+
+### M39 · Rent ও Trip
+
+Rent-a-car-এর ভাড়া ও truck/bus-এর trip হিসাব
+
+- **Release:** R3
+- **Actor:** Transport owner, Staff
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M37 Vehicle & Driver, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M39.01 | ভাড়ার booking (ঘণ্টা বা দিন), customer, অগ্রিম ও security deposit | R3 | MS11 | নতুন |
+| M39.02 | গাড়ি দেওয়া-নেওয়ার checklist: odometer, তেল, ছবি | R3 | MS11 | নতুন |
+| M39.03 | ভাড়ার invoice, আদায় ও deposit ফেরত | R3 | MS11 | নতুন |
+| M39.04 | Truck/bus trip হিসাব: ভাড়া (trip বা টন অনুযায়ী), চালান নম্বর, trip-এর খরচ ও লাভ | R3 | MS11 | নতুন |
+
+**মূল নিয়ম:**
+
+- Security deposit আয় নয়। এটা ফেরত দিতে হবে এমন দেনা হিসেবে থাকবে।
+- ভাড়ার booking আর truck/bus-এর trip দুটোই M41 operation। তাই প্রতিটা booking বা trip-এর লাভ ledger line-এর `operation_id` থেকে আসবে।
+
+### M40 · Fleet Add-on
+
+চাহিদা যাচাই করার পরে সিদ্ধান্ত
+
+- **Release:** R4
+- **Actor:** Transport owner
+- **নির্ভরতা:** M37 Vehicle & Driver, M38 Daily Collection
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M40.01 | GPS partner integration: live location ও আগের পথ (partner-এর API ও চুক্তি) | R4 | পরে | নতুন |
+| M40.02 | তেলের log ও mileage | R4 | পরে | নতুন |
+| M40.03 | City bus: দৈনিক sheet, supervisor-এর টিকিট বিক্রি, মালিকদের মধ্যে আয় ভাগ | R4 | পরে | নতুন |
+| M40.04 | EV charging garage: battery charging-এর বিল | R4 | পরে | নতুন |
+
+## চ. পরের vertical-এর তালিকা (চাহিদা যাচাই সাপেক্ষে)
+
+নতুন vertical যোগ করার শর্ত Plan §১-এ আছে। নিচের তালিকা শুধু ধারণা দেওয়ার জন্য; এখানে কোনো module-এর ID দেওয়া হয়নি।
+
+| Vertical | Core ও Commerce থেকে যা পাবে | নতুন যা লাগবে | মন্তব্য |
+|---|---|---|---|
+| দোকান (যেকোনো পণ্য) | M09–M14, M13, M36 | পণ্যের generic category set (M04.02) | R2-এর POS দিয়েই প্রায় তৈরি |
+| Garage ও workshop | M09, M10, M13.12, M14, M33, M34, M41 (job card = operation, mechanic = party, warranty = document, service reminder = schedule) | Manifest, commission-এর posting rule, কয়েকটা screen ও report; নতুন table লাগে না | Transport-এর পাশের ব্যবসা; ধাপগুলো Plan §১-এ |
+| গাড়ির showroom | M13, M16, M33, M35 | গাড়ি অনুযায়ী ক্রয়-বিক্রয়ের খরচ, import/LC, commission | |
+| ঔষধের দোকান | M09 (lot, expiry), M14, M34 | Drug license, generic নাম | আইনি শর্ত যাচাই লাগবে |
+| রেস্টুরেন্ট ও খাবার | M09, M14 | Table/order, recipe অনুযায়ী stock | |
+
+## কে কোথায় কী পাবে
+
+| Role | Flutter app (একটাই) | Web |
+|---|---|---|
+| Farmer | Farm, crop, খরচ, stock, বিক্রি, AI entry | Business panel |
+| Shop / Supplier | POS, stock, order, document | Business panel |
+| Transport owner | গাড়ি, driver, দৈনিক জমা, ভাড়া, trip, খরচ | Business panel |
+| Driver (প্রস্তাব) | নিজের জমা ও বাকি দেখা | — |
+| Buyer | Browse, order, tracking | Storefront |
+| Delivery agent | Task, OTP, cash | — |
+| Platform admin | — | Admin panel (module, billing সহ) |
+
+App-এর menu server থেকে আসবে (M31.05)। User শুধু তার business-এ চালু থাকা module দেখবে।
+
+## Build order
+
+| Milestone | Release | Sub-module |
+|---|---|---|
+| MS1 | R1 | M01.01/02/03/04/05/06, M02 (সব), M03 (সব), M04 (সব), M13.01/11, M22.01, M24.01/02/03, M25.01/07, M26.01/04/06, M31.01/02/03/04/05/06 |
+| MS2 | R1 | M05 (সব), M06.01/02/04, M07.01/02/04, M08.01/03, M09.01/02, M13.07, M22.02/03, M25.02/03/05/06, M31.07, M33.01, M34.01, M41 (সব) |
+| MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12 (সব), M13.02/03/04/05/06/08/09/12, M25.04, M33.02 |
+| MS4 | R1 | M01.07, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M36.01/02/07/08 |
+| MS5 | R2 | M14 (সব), M15.01/02/03, M22.06, M24.05/11, M32.01/02/03/04/06/07, M34.02/03/04, M36.03 |
+| MS6 | R2 | M09.05, M15.04/05/06/08, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
+| MS7 | R2 | M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
+| MS8 | R2 | M18.07, M19.04/05/06/07, M24.09 |
+| MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03 |
+| MS10 | R3 | M13.10, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05 |
+| MS11 | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 (সব) |
+| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব) |
+
+R3 যদি R2-র আগে শুরু হয়, তাহলে M32 (MS7-এর M32.05 বাদে) ও M34.02/03/04 MS10-এ চলে আসবে।

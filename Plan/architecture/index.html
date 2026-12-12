@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HisabDali Architecture · হিসাবডালি</title>
+<meta name="claude:search" content="An explainer for HisabDali, a multi-business SME platform: a layered architecture diagram, an interactive request flowchart with four example scenarios, phone and admin screen mock-ups, a step-by-step plan for adding a new module, and a database plan that reuses shared tables with JSONB columns. Bangla text with English technical terms, styled like an engineering blueprint in teal and amber.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Anek+Bangla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical explainer for the founder and team; calm, exact, Bangla-first
+   IDEA an engineering blueprint sheet: stacked layers, one route through stations, a parts table
+   PICTURE the layer stack as colour bands with labelled hand-offs between them
+   COLOUR white and slate-50 grounds, ink #0F172A, teal #0F766E leads, amber marks verticals and attention, one dark band for data
+   TYPE Space Grotesk headings + DM Sans body, Anek Bangla for Bangla (design-dna, SaaS pairing)
+   LAYOUT title across the top, architecture full width beneath; flow left with ledger right; phones in a wrapping grid; all stack below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--soft:light-dark(#f8fafc,#0f172a);--card:light-dark(#fff,#111a2e);--ink:light-dark(#0f172a,#f1f5f9);--text:light-dark(#334155,#cbd5e1);--muted:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#1e293b);--p:light-dark(#0f766e,#2dd4bf);--p6:light-dark(#0d5f59,#5eead4);--p50:light-dark(#ecfdf8,#0c2a28);--on-p:light-dark(#fff,#04201d);--a:light-dark(#b45309,#fbbf24);--af:#f59e0b;--a50:light-dark(#fff7e6,#2a1d06);--r-sm:8px;--r-md:12px;--r-lg:20px;--sh-sm:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08);--sh-md:0 8px 24px -6px rgba(15,23,42,.12);--sh-lg:0 24px 48px -12px rgba(15,23,42,.18);--ease:cubic-bezier(.22,1,.36,1);--fh:"Space Grotesk","Anek Bangla",system-ui,sans-serif;--fb:"DM Sans","Anek Bangla",system-ui,sans-serif;--fm:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 var(--fb);overflow-x:clip}
+h1,h2,h3,h4,h5{font-family:var(--fh);color:var(--ink);margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.2;font-weight:700;letter-spacing:-.02em;max-width:20ch}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.25;font-weight:700;letter-spacing:-.01em}
+h3{font-size:19px;line-height:1.4;font-weight:600}
+h4{font-size:16px;line-height:1.4;font-weight:600}
+p{margin:0 0 1em}
+code{font-family:var(--fm);font-size:.9em;overflow-wrap:anywhere}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.soft{background:var(--soft)}
+.lead{font-size:18px;max-width:68ch}
+.tag{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:3px 12px;border-radius:999px;background:var(--p50);color:var(--p6);font-size:14px;font-weight:600}
+.sh{display:grid;gap:12px;margin-bottom:32px;max-width:860px}
+.sh p{margin:0}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scroll,pre{overflow-x:auto}
+.hero{padding-bottom:28px}
+.hero .lead{margin-top:16px}
+.hg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px 56px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;padding:24px;border-radius:var(--r-lg);background:var(--p50)}
+.figs div{display:grid}
+.figs b{font:700 clamp(26px,3vw,34px)/1.2 var(--fh);color:var(--p)}
+.figs span{font-size:15px;color:var(--muted)}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);border-block:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+.toc a{flex:none;padding:8px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.toc a:hover,.toc a:focus-visible{background:var(--p50);color:var(--p6);outline:none}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:5}}
+.arch{margin:0}
+.ag{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
+.tier{border-radius:var(--r-lg);padding:16px;border:1px solid var(--line);background:var(--card)}
+.th{font-family:var(--fh);font-weight:600;color:var(--ink);font-size:16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.th small{font:400 14px/1.6 var(--fb);color:var(--muted)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.node{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;background:var(--bg);display:grid;gap:2px}
+.node b,.ext b{color:var(--ink);font-weight:600;font-size:15px;line-height:1.5}
+.node span,.ext span{font-size:14px;color:var(--muted);line-height:1.55}
+.link{position:relative;padding:12px 0 14px 44px;font-size:14px;color:var(--muted);line-height:1.5}
+.link::before{content:"";position:absolute;left:22px;top:0;bottom:7px;border-left:2px solid var(--p)}
+.link::after{content:"";position:absolute;left:17px;bottom:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--p)}
+.chain{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chain li{padding:5px 12px;border-radius:999px;background:var(--p50);color:var(--p6);font-size:14px;font-weight:600;line-height:1.5}
+.chain li+li::before{content:"→ ";color:var(--muted)}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-areas:"v ai" "c ai" "k ai";gap:10px}
+.lay{border-radius:var(--r-md);padding:12px 14px}
+.lay h4{font-size:15px;margin-bottom:8px;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
+.lay h4 small{font:400 14px var(--fb);color:var(--muted)}
+.lv{grid-area:v;background:var(--a50);border:1px solid color-mix(in srgb,var(--af) 45%,transparent)}
+.lc{grid-area:c;background:var(--soft);border:1px solid var(--line)}
+.lk{grid-area:k;background:var(--p50);border:1px solid color-mix(in srgb,var(--p) 40%,transparent)}
+.la{grid-area:ai;background:#0f172a;color:#cbd5e1;border:1px solid #1e293b}
+.la h4{color:#fff}
+.la h4 small{color:#94a3b8}
+.la ol{margin:0;padding-left:20px;font-size:14px;line-height:1.6;display:grid;gap:6px}
+.la b{color:#5eead4;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--ink);line-height:1.6}
+.chip.key{border-color:var(--p);color:var(--p6);font-weight:600}
+.chip.fut{border-style:dashed;color:var(--muted);background:transparent}
+.mono{font-family:var(--fm);font-size:13px}
+.rule{margin:10px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.ext ul{list-style:none;margin:0;padding:0}
+.ext li{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}
+.ext li:last-child{border:0}
+.ext p{font-size:14px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+figcaption{font-size:15px;color:var(--muted);margin-top:14px;max-width:82ch;line-height:1.7}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;margin-top:40px}
+.why h3{margin-bottom:6px}
+.why p{margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.seg button,.cp{font:600 15px var(--fb);padding:9px 16px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg button:hover{border-color:var(--p)}
+.seg button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:var(--on-p)}
+button:focus-visible{outline:3px solid var(--af);outline-offset:2px}
+.fw{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+.flow{list-style:none;margin:0;padding:0}
+.fn{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding-bottom:18px;animation:fin .45s var(--ease) both;animation-delay:calc(var(--i)*45ms)}
+.fn::before{content:"";position:absolute;left:19px;top:42px;bottom:2px;border-left:2px solid var(--p)}
+.fn:last-child::before{display:none}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}}
+.mk{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--card);border:2px solid var(--p);color:var(--p6);font:600 15px var(--fh)}
+.dec .mk{width:30px;height:30px;margin:5px;border-radius:7px;transform:rotate(45deg)}
+.dec .mk span{transform:rotate(-45deg)}
+.fn.ai .mk{background:#0f172a;border-color:#0f172a;color:#5eead4}
+.fn.off .mk{border-color:var(--af);color:var(--a)}
+.fn b{color:var(--ink);font-weight:600;display:block;line-height:1.55}
+.fn small{display:block;font-size:14px;color:var(--muted);line-height:1.6}
+.br{font-size:14px;padding:5px 10px;border-radius:var(--r-sm);border:1px dashed var(--line);color:var(--muted);max-width:230px;line-height:1.5}
+.br.taken{border:1.5px solid var(--af);background:var(--a50);color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh-sm)}
+.panel h3{margin-bottom:2px}
+.panel h4{margin:18px 0 8px}
+.who{color:var(--p6);font-weight:600;font-size:15px;margin-bottom:10px}
+.tb{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55}
+.tb th{text-align:left;font-weight:600;color:var(--muted);font-size:14px;border-bottom:1px solid var(--line);padding:8px 8px}
+.tb td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb td small{display:block;color:var(--muted);font-size:13px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb th.num,.web th.num{text-align:right}
+.av.sl{background:#e2e8f0;color:#475569}
+.tb tfoot td{font-weight:600;color:var(--ink);border-bottom:0}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:44px 28px}
+.ph{margin:0}
+.ph h3{margin-bottom:6px}
+.ph p{font-size:15px;margin:0}
+.phone{width:290px;margin:0 auto 20px;padding:9px;border-radius:42px;background:#0f172a;box-shadow:var(--sh-lg)}
+.scr{height:610px;border-radius:33px;overflow:hidden;background:#f3f7f6;color:#1e293b;display:flex;flex-direction:column;font:13px/1.55 var(--fb);position:relative}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:11px 24px 4px;font:600 13px var(--fh);color:#0f172a}
+.sig{display:flex;gap:2px;align-items:flex-end;height:11px}
+.sig i{width:3px;background:#0f172a;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:11px}
+.ab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 10px;color:#0f172a}
+.biz{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#0f766e;color:#fff}
+.av.am{background:#f59e0b;color:#1f1300}
+.pill{font-size:13px;padding:0 8px;border-radius:999px;background:#dcf5ef;color:#0f766e;font-weight:600;white-space:nowrap}
+.pill.am{background:#fff1d6;color:#92400e}
+.bd{flex:1;overflow:hidden;padding:0 14px 16px;display:flex;flex-direction:column;gap:10px}
+.scr .c{background:#fff;border-radius:16px;padding:11px 12px;border:1px solid #e6edeb}
+.sum{background:linear-gradient(135deg,#0f766e,#115e59) !important;color:#d5f5ee;border:0 !important}
+.sum b{font:700 21px/1.3 var(--fh);color:#fff;display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px}
+.tl span{display:grid;justify-items:center;gap:3px;text-align:center;color:#334155;line-height:1.3}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#dcf5ef;color:#0f766e}
+.nv{display:flex;justify-content:space-around;padding:8px 6px 14px;background:#fff;border-top:1px solid #e6edeb;color:#64748b}
+.nv span{display:grid;justify-items:center;gap:1px}
+.nv .on{color:#0f766e;font-weight:600}
+.fab{position:absolute;right:14px;bottom:78px;display:flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;background:#f59e0b;color:#1f1300;font-weight:600;font-size:14px;box-shadow:0 10px 24px -8px rgba(180,83,9,.6)}
+.btn{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;border-radius:999px;background:#0f766e;color:#fff;font-weight:600;font-size:14px;padding:0 14px}
+.btn.sec{background:#fff;color:#0f766e;border:1.5px solid #0f766e}
+.tog{width:40px;height:24px;border-radius:999px;background:#cbd5e1;position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tog.on{background:#0f766e}
+.tog.on::after{left:19px}
+.tog.lk{background:#9ccfc8}
+.tog.lk::after{left:19px}
+.li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eef3f1}
+.li:last-child{border:0}
+.li>div{flex:1}
+.li b,.dv b{display:block;font-weight:600;color:#0f172a}
+.li small,.dv small{display:block;color:#64748b;font-size:13px;line-height:1.4}
+.gl{font-size:13px;color:#64748b;font-weight:600;margin:2px 4px -6px}
+.at{font:700 19px/1.35 var(--fh);color:#0f172a;margin:4px 0 0}
+.as{color:#64748b;margin:0}
+.stp{display:flex;justify-content:space-between;align-items:center;color:#64748b;font-weight:600}
+.dots{display:flex;gap:4px}
+.dots i{width:18px;height:5px;border-radius:9px;background:#d6e2df}
+.dots i.on{background:#0f766e}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bt div{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px;display:grid;gap:2px;position:relative;color:#0f766e}
+.bt b{color:#0f172a;line-height:1.35}
+.bt small{color:#64748b;font-size:13px;line-height:1.35}
+.bt .sel{border-color:#0f766e;background:#ecfdf8}
+.bt .ck{position:absolute;top:8px;right:8px;width:18px;height:18px;padding:2px;border-radius:50%;background:#0f766e;color:#fff;stroke-width:3}
+.mc{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mc span{background:#f3f7f6;border:1px solid #e2e8f0;border-radius:8px;padding:0 8px;display:inline-flex;align-items:center;gap:3px}
+.mc .i{width:13px;height:13px;color:#0f766e}
+.bub{align-self:flex-end;background:#0f766e;color:#fff;border-radius:16px 16px 4px 16px;padding:9px 12px;max-width:90%;display:grid;gap:4px}
+.wave{display:flex;gap:2px;align-items:center;height:14px}
+.wave i{width:3px;border-radius:2px;background:#9fe5d7}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #e2e8f0}
+.kv:last-of-type{border:0}
+.kv span{color:#64748b;white-space:nowrap}
+.kv b{color:#0f172a;text-align:right;font-weight:600}
+.inp{display:flex;align-items:center;gap:8px;margin:0 14px 14px;padding:6px 6px 6px 14px;background:#fff;border-radius:999px;border:1px solid #e2e8f0;color:#94a3b8}
+.mic{margin-left:auto;width:36px;height:36px;border-radius:50%;background:#f59e0b;display:grid;place-items:center;color:#1f1300}
+.info{background:#fff7e6 !important;border-color:#f6d9a0 !important;color:#78350f}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;color:#64748b}
+.tot b{display:block;font:700 16px/1.3 var(--fh);color:#0f172a}
+.bar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:72.5%;background:#0f766e}
+.dv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eef3f1}
+.dv:last-child{border:0}
+.dv .rt{display:grid;justify-items:end;gap:2px}
+.st{font-size:13px;font-weight:600;padding:0 8px;border-radius:999px;white-space:nowrap}
+.ok{background:#dcf5ef;color:#0f766e}
+.part{background:#fff1d6;color:#92400e}
+.none{background:#eef2f6;color:#475569}
+.webw{margin-top:56px}
+.web{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh-md);min-width:1040px;background:#fff;color:#1e293b;font-size:14px;line-height:1.55}
+.wbar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#e9efed}
+.wbar i{width:11px;height:11px;border-radius:50%;background:#cbd5e1}
+.wbar span{margin-left:12px;padding:2px 14px;border-radius:999px;background:#fff;color:#64748b}
+.wg{display:grid;grid-template-columns:190px minmax(0,1fr) 250px}
+.ws{background:#0f172a;color:#cbd5e1;padding:16px 10px;display:grid;gap:2px;align-content:start}
+.ws strong{color:#fff;font-family:var(--fh);padding:0 10px 10px}
+.ws span{padding:7px 10px;border-radius:8px}
+.ws .on{background:#134e4a;color:#fff}
+.wm{padding:18px 20px}
+.wh{font:700 20px var(--fh);color:#0f172a;margin:0 0 10px}
+.wt{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.wt span{padding:3px 12px;border-radius:999px;background:#f1f5f4;color:#475569}
+.wt .on{background:#0f766e;color:#fff}
+.web table{width:100%;border-collapse:collapse}
+.web th{text-align:left;color:#64748b;font-weight:600;padding:8px;border-bottom:1px solid #e2e8f0}
+.web td{padding:9px 8px;border-bottom:1px solid #eef2f1;color:#0f172a}
+.wr{padding:18px 16px;border-left:1px solid #e6edeb;background:#f8fbfa;display:grid;gap:8px;align-content:start}
+.wh2{font:600 15px var(--fh);margin:0;color:#0f172a}
+.cbx{display:flex;align-items:center;gap:8px}
+.cbx i{width:16px;height:16px;border-radius:4px;border:1.5px solid #94a3b8;display:grid;place-items:center}
+.cbx i.y{background:#0f766e;border-color:#0f766e}
+.cbx i.y::after{content:"";width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.smp{font-size:14px;color:var(--muted);margin-top:10px}
+.pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 22px;counter-reset:s}
+.pipe li{position:relative;padding-top:58px}
+.pipe li::before{counter-increment:s;content:counter(s,bengali);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--p);color:var(--on-p);font:700 18px var(--fh);z-index:1}
+.pipe li::after{content:"";position:absolute;top:21px;left:44px;right:-22px;border-top:2px solid var(--p)}
+.pipe li:nth-child(4n)::after,.pipe li:last-child::after{display:none}
+.pipe h3{font-size:17px;margin-bottom:4px}
+.pipe p{font-size:15px;margin:0 0 6px;line-height:1.7}
+.out{font-size:14px;color:var(--p6);font-weight:600;line-height:1.6}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:48px}
+.cmp>div{border-radius:var(--r-lg);padding:22px}
+.cmp .d{background:var(--p50)}
+.cmp .k{background:var(--a50)}
+.cmp ul{margin:10px 0 0;padding-left:20px;line-height:1.8}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;margin-top:48px;align-items:start}
+.two>div>h3{margin-bottom:10px}
+.pl{display:inline-block;font-size:13px;font-weight:600;padding:0 8px;border-radius:999px;white-space:nowrap}
+.pl.r{background:var(--p50);color:var(--p6)}
+.pl.n{background:var(--a50);color:var(--a)}
+.code{background:#0b1220;color:#e2e8f0;border-radius:var(--r-lg);border:1px solid #1e293b;overflow:hidden}
+.code .ct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px 8px 18px;border-bottom:1px solid #1e293b;font-size:14px;color:#94a3b8}
+.code .cp{min-height:36px;padding:4px 14px;font-size:14px;background:#111a2e;color:#e2e8f0;border-color:#334155}
+.code pre{margin:0;padding:16px 18px;font:13.5px/1.65 var(--fm);tab-size:2}
+.cm{color:#7c8ba1}
+.kw{color:#5eead4}
+.st2{color:#fcd34d}
+.dark{background:light-dark(#0f172a,#060b16);color:#cbd5e1}
+.dark h2,.dark h3,.dark h4{color:#f8fafc}
+.dark .tag{background:#0c2a28;color:#5eead4}
+.dark .lead{color:#cbd5e1}
+.dark .tb th{color:#94a3b8;border-color:#1e293b}
+.dark .tb td{border-color:#1e293b}
+.dark .tb td:first-child{color:#5eead4;font-family:var(--fm);font-size:13.5px}
+.dark .tb td small{color:#94a3b8}
+.note{border:1.5px solid #f59e0b;background:rgba(245,158,11,.08);border-radius:var(--r-md);padding:14px 18px;color:#fde9c4;margin:0 0 36px;max-width:900px}
+.note b{color:#fbbf24}
+.hub{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:16px;align-items:center}
+.lbox{border:1.5px solid #2dd4bf;border-radius:var(--r-md);padding:14px 16px;background:#0b2422}
+.lbox h4{color:#5eead4 !important;font-family:var(--fm);font-size:15px;margin-bottom:6px}
+.lbox ul{list-style:none;margin:0;padding:0;font:13.5px/1.9 var(--fm);color:#cbd5e1}
+.lbox .d{color:#fbbf24}
+.dims{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dims li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:baseline;padding:10px 12px;border-radius:var(--r-sm);background:#111a2e;border:1px solid #1e293b}
+.dims li::before{content:"←";color:#2dd4bf;grid-row:span 2}
+.dims code{color:#fbbf24}
+.dims span{font-size:15px}
+.lad{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:l}
+.lad li{display:grid;gap:2px;padding:14px 16px;border-radius:var(--r-md);background:#111a2e;border:1px solid #1e293b;margin-left:calc(var(--n)*22px)}
+.lad b{color:#f8fafc;font-family:var(--fh);font-size:16px}
+.lad span{font-size:15px;line-height:1.65}
+.lad code{color:#fbbf24}
+.sec2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:52px;align-items:start}
+.sec2 h3{margin-bottom:12px}
+.form{background:#fff;color:#1e293b;border-radius:var(--r-lg);padding:18px;display:grid;gap:12px}
+.fh{font:600 17px var(--fh);color:#0f172a;margin:0}
+.fl{display:grid;gap:4px}
+.fl label{font-size:14px;font-weight:600;color:#334155}
+.fl label i{color:#b45309;font-style:normal}
+.fl input,.fl select{font:16px var(--fb);padding:9px 12px;border:1.5px solid #cbd5e1;border-radius:var(--r-md);background:#fff;color:#0f172a;min-height:44px}
+.fl input:focus,.fl select:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 4px #ecfdf8}
+.never{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.never li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;line-height:1.65}
+.never .i{color:#f87171;margin-top:4px}
+.never b{color:#f8fafc;display:block}
+.never span{font-size:15px}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+@media(max-width:900px){.ag,.fw,.two,.sec2,.hub,.hg{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe li:nth-child(2n)::after{display:none}.lad li{margin-left:calc(var(--n)*12px)}}
+@media(min-width:900px){.panel{position:sticky;top:76px}}
+@media(max-width:720px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}.mg{grid-template-columns:minmax(0,1fr);grid-template-areas:"v" "ai" "c" "k"}.row3,.why,.cmp,.never{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fn{grid-template-columns:40px minmax(0,1fr)}.br{grid-column:2;max-width:none}.pipe{grid-template-columns:minmax(0,1fr)}.pipe li{padding:4px 0 0 60px;min-height:44px}.pipe li::after{display:none}.lad li{margin-left:0}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0 !important;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;color:var(--muted);text-align:left;flex:none;max-width:45%}.dark .stack tr{border-color:#1e293b}}
+@media(prefers-reduced-motion:reduce){.fn{animation:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+<symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 21h10M12 21v-9M12 12C12 8 9 5 4 5c0 4 3 7 8 7zM12 12c0-3 2-6 7-6 0 3-2 6-7 6z"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M2.5 10 4.5 4h15l2 6zM9.5 20v-6h5v6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16.5h16v-4l-2.2-5.5H6.2L4 12.5zM4 12.5h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 13.5h2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.8 3 6"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M6 21V11M11 21V5M16 21v-7M20 21v-4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<header class="band hero">
+<div class="wrap hg">
+<div>
+<span class="tag">প্রস্তাব · Plan v4 অনুযায়ী · 9 December 2026</span>
+<h1 style="margin-top:14px">হিসাবডালি — সব ব্যবসার হিসাব, এক জায়গায়</h1>
+<p class="lead">হিসাব, stock, party আর asset-এর Core একবারই বানানো হবে। কৃষি, দোকান, Transport, প্রতিটা ব্যবসা সেই Core-এর উপর module হিসেবে বসবে। বেশিরভাগ নতুন ব্যবসার জন্য নতুন table লাগবে না; লাগবে শুধু type, field আর screen।</p>
+</div>
+<div class="figs">
+<div><b>৪১</b><span>module, ৪টা স্তরে</span></div>
+<div><b>১২</b><span>সার্বজনীন table</span></div>
+<div><b>১</b><span>Flutter app, সব ব্যবসার জন্য</span></div>
+<div><b>১</b><span>ledger, সব টাকার হিসাব</span></div>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="অংশ">
+<a href="#arch">Architecture</a><a href="#flow">Request flowchart</a><a href="#ui">Screen ডিজাইন</a><a href="#add">নতুন module যোগ</a><a href="#data">Table ও JSON</a>
+</nav>
+
+<section class="band" id="arch" style="padding-top:36px">
+<div class="wrap">
+<figure class="arch">
+<div class="ag">
+<div>
+<div class="tier">
+<div class="th">ব্যবহারকারী<small>সবাই একই API ব্যবহার করে</small></div>
+<div class="row4">
+<div class="node"><b>হিসাবডালি অ্যাপ</b><span>Flutter · কৃষক, দোকান, Transport, driver</span></div>
+<div class="node"><b>Business panel</b><span>Web · Vue + Inertia</span></div>
+<div class="node"><b>Storefront</b><span>ক্রেতার জন্য · SSR</span></div>
+<div class="node"><b>Admin</b><span>Filament · module, billing, rollout</span></div>
+</div>
+</div>
+<div class="link">HTTPS · JSON · <code>/api/v1</code> · Sanctum token · offline হলে আগে phone-এর sync queue</div>
+<div class="tier">
+<div class="th">API gateway (Laravel)<small>প্রতিটা request এই পাঁচটা দরজা পার হয়</small></div>
+<ol class="chain"><li>Auth</li><li>Module চালু?</li><li>Permission</li><li>Billing mode</li><li>Validation</li></ol>
+</div>
+<div class="link">একই service class · web আর mobile দুই জায়গা থেকেই</div>
+<div class="tier">
+<div class="th"><span>Module · <code class="mono">app/Modules</code></span><small>নির্ভরতা শুধু নিচের দিকে</small></div>
+<div class="mg">
+<div class="lay lv"><h4>Vertical<small>ব্যবসা অনুযায়ী, চালু/বন্ধ করা যায়</small></h4>
+<div class="chips"><span class="chip">কৃষি · M05–M08</span><span class="chip">Transport · M37–M39</span><span class="chip fut">পরে: Garage</span><span class="chip fut">পরে: ঔষধের দোকান</span></div></div>
+<div class="lay la"><h4>AI · M36<small>সব স্তরের পাশে</small></h4>
+<ol><li><b>Gateway:</b> provider বদলানো যায়, খরচের সীমা</li><li><b>Draft:</b> কথা বা ছবি থেকে entry</li><li><b>Confirm:</b> user চাপলে তবেই post</li><li><b>প্রশ্ন:</b> শুধু পড়ে, permission মেনে</li></ol></div>
+<div class="lay lc"><h4>Commerce<small>দোকান ও marketplace</small></h4>
+<div class="chips"><span class="chip">POS M14</span><span class="chip">Seller M15</span><span class="chip">Storefront M16</span><span class="chip">Order M17</span><span class="chip">Payment M18</span><span class="chip">Delivery M19</span></div></div>
+<div class="lay lk"><h4>SME Core<small>সবসময় চালু</small></h4>
+<div class="chips"><span class="chip key">Registry M31</span><span class="chip key">Ledger + posting M13</span><span class="chip">Party M10</span><span class="chip">Asset M33</span><span class="chip">Inventory M09</span><span class="chip">Document M34</span><span class="chip">Billing M32</span><span class="chip">Notification M22</span><span class="chip">Report M23</span><span class="chip">Sync M25</span><span class="chip">Operation M41</span></div></div>
+</div>
+<p class="rule">Vertical → Commerce ও AI → Core। উল্টো দিকে ব্যবহার করলে CI-র architecture test (Pest <code>arch()</code>) সেটা আটকাবে।</p>
+</div>
+<div class="link">Database transaction · event → Redis queue</div>
+<div class="tier">
+<div class="th">Data</div>
+<div class="row3">
+<div class="node"><b>PostgreSQL 18</b><span>১২টা সার্বজনীন table + JSONB · টাকা NUMERIC · UUIDv7</span></div>
+<div class="node"><b>Redis queue</b><span>SMS, push, report, sync</span></div>
+<div class="node"><b>Object storage</b><span>ছবি, document</span></div>
+</div>
+</div>
+</div>
+<aside class="tier ext">
+<div class="th">বাইরের service</div>
+<ul>
+<li><b>SMS gateway</b><span>OTP, receipt, বাকির reminder</span></li>
+<li><b>bKash / gateway</b><span>Order-এর payment, subscription</span></li>
+<li><b>AI provider</b><span>Draft ও প্রশ্ন; data পাঠানো G2 সাপেক্ষে</span></li>
+<li><b>Courier API</b><span>Parcel, tracking, COD</span></li>
+<li><b>FCM</b><span>Push notification</span></li>
+<li><b>GPS partner</b><span>পরে (R4)</span></li>
+</ul>
+<p>সবগুলো queue-র job থেকে ডাকা হয়। বাইরের service বন্ধ থাকলেও entry আটকায় না, পরে আবার চেষ্টা হয়।</p>
+</aside>
+</div>
+<figcaption>Request উপর থেকে নিচে নামে: app → gateway-এর পাঁচটা যাচাই → module-এর service → একই transaction-এ PostgreSQL। টাকার যেকোনো ঘটনা শেষে Core-এর Ledger posting service দিয়ে যায়, তাই report ও AI সব ব্যবসায় একভাবে কাজ করে।</figcaption>
+</figure>
+
+<div class="why">
+<div><h3>Core একবার</h3><p>হিসাব, বাকি খাতা, stock, asset, document, SMS সব ব্যবসার একই। একবার ঠিক করলে সবাই সুবিধা পায়, bug-ও একবারই ঠিক করতে হয়।</p></div>
+<div><h3>Module চালু/বন্ধ</h3><p><code>business_modules</code> table ঠিক করে কোন business কী দেখবে। App-এর menu server থেকে আসে, তাই নতুন module যোগ করতে app update লাগে না।</p></div>
+<div><h3>একটাই ledger</h3><p>ফসল বিক্রি, POS bill, driver-এর জমা, সব একই posting service দিয়ে যায়। জমি, গাড়ি, crop cycle বা trip অনুযায়ী লাভ একই query থেকে বের হয়।</p></div>
+</div>
+</div>
+</section>
+
+<section class="band soft" id="flow">
+<div class="wrap">
+<div class="sh">
+<span class="tag">Request flowchart</span>
+<h2>প্রতিটা entry একই দরজা দিয়ে ঢোকে, একই ledger-এ শেষ হয়</h2>
+<p class="lead">নিচে একটা উদাহরণ বেছে নিন। Flowchart দেখাবে কোন যাচাই হয়, কোথায় পথ ভাগ হয়, আর ডান পাশে দেখাবে database-এ ঠিক কী লেখা হলো।</p>
+</div>
+<div class="seg" id="seg"></div>
+<div class="fw">
+<ol class="flow" id="flowlist" aria-live="polite"></ol>
+<aside class="panel" id="side"></aside>
+</div>
+</div>
+</section>
+
+<section class="band" id="ui">
+<div class="wrap">
+<div class="sh">
+<span class="tag">Screen ডিজাইন</span>
+<h2>একটাই app, business বদলালে সব বদলে যায়</h2>
+<p class="lead">এগুলো basic UI-এর খসড়া, যাতে বোঝা যায় architecture-টা screen-এ কেমন দেখাবে। Header থেকে business বদলালে menu, হিসাব আর permission সেই business-এর হয়ে যায়।</p>
+</div>
+<div class="phones">
+
+<figure class="ph">
+<div class="phone"><div class="scr">
+<div class="sb"><span>৯:৪১</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+<div class="bd" style="padding-top:8px">
+<div class="stp"><span>ধাপ ২ / ৩</span><span class="dots"><i class="on"></i><i class="on"></i><i></i></span></div>
+<p class="at">আপনার ব্যবসা কী ধরনের?</p>
+<p class="as">একাধিক বাছতে পারেন। পরে Settings থেকে বদলানো যাবে।</p>
+<div class="bt">
+<div class="sel"><svg class="i"><use href="#i-sprout"/></svg><b>কৃষক / Farm</b><small>জমি, ফসল, হিসাব</small><svg class="i ck"><use href="#i-check"/></svg></div>
+<div><svg class="i"><use href="#i-store"/></svg><b>দোকান</b><small>যেকোনো পণ্য, POS</small></div>
+<div><svg class="i"><use href="#i-box"/></svg><b>Supplier / পাইকার</b><small>পাইকারি, online</small></div>
+<div><svg class="i"><use href="#i-car"/></svg><b>Transport</b><small>CNG, auto, rent-a-car</small></div>
+</div>
+<div class="c"><b style="color:#0f172a">যে module চালু হবে</b>
+<div class="mc"><span>জমি</span><span>ফসল</span><span>শ্রমিক</span><span>Harvest</span><span>Stock</span><span>কেনা-বেচা</span><span><svg class="i"><use href="#i-lock"/></svg>হিসাব</span><span><svg class="i"><use href="#i-lock"/></svg>বাকি খাতা</span></div></div>
+<div class="btn" style="margin-top:auto">এগিয়ে যান</div>
+</div>
+</div></div>
+<h3>১. Onboarding: ব্যবসার ধরন</h3>
+<p>ব্যবসার ধরন বাছলে M31-এর preset থেকে module চালু হয়। তালা দেওয়া module-গুলো Core, ওগুলো বন্ধ করা যায় না। R1-এ শুধু কৃষক থাকবে; বাকিগুলো release অনুযায়ী খুলবে।</p>
+</figure>
+
+<figure class="ph">
+<div class="phone"><div class="scr">
+<div class="sb"><span>৯:৪১</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+<div class="ab"><div class="biz"><span class="av"><svg class="i"><use href="#i-sprout"/></svg></span><span>রহমান এগ্রো</span><svg class="i" style="width:16px"><use href="#i-chev"/></svg></div><span class="pill">Farm</span><svg class="i"><use href="#i-bell"/></svg></div>
+<div class="bd">
+<span style="color:#0f766e;display:flex;align-items:center;gap:4px"><svg class="i" style="width:15px"><use href="#i-check"/></svg>সব sync হয়েছে · ২ মিনিট আগে</span>
+<div class="c sum"><div class="g2"><div>আজ বিক্রি<b>৳১২,৫০০</b></div><div>আজ খরচ<b>৳৩,২০০</b></div></div><div style="border-top:1px solid rgba(255,255,255,.2);margin-top:8px;padding-top:6px">মোট পাওনা <b style="display:inline;font-size:17px">৳৪৫,০০০</b> · ১২ জনের কাছে</div></div>
+<div class="tl">
+<span><i class="ib"><svg class="i"><use href="#i-receipt"/></svg></i>বিক্রি</span>
+<span><i class="ib"><svg class="i"><use href="#i-cart"/></svg></i>কেনা</span>
+<span><i class="ib"><svg class="i"><use href="#i-wallet"/></svg></i>খরচ</span>
+<span><i class="ib"><svg class="i"><use href="#i-users"/></svg></i>বাকি খাতা</span>
+<span><i class="ib"><svg class="i"><use href="#i-map"/></svg></i>জমি</span>
+<span><i class="ib"><svg class="i"><use href="#i-sprout"/></svg></i>ফসল</span>
+<span><i class="ib"><svg class="i"><use href="#i-box"/></svg></i>Stock</span>
+<span><i class="ib"><svg class="i"><use href="#i-chart"/></svg></i>Report</span>
+</div>
+<div class="c"><b style="color:#0f172a">চলমান crop cycle</b>
+<div class="li"><div><b>আমন ধান</b><small>উত্তরের জমি · ৬৫ দিন · খরচ</small></div><span>৳১৮,৪০০</span></div></div>
+</div>
+<div class="fab"><svg class="i"><use href="#i-mic"/></svg>বলে লিখুন</div>
+<div class="nv"><span class="on"><svg class="i"><use href="#i-home"/></svg>হোম</span><span><svg class="i"><use href="#i-wallet"/></svg>হিসাব</span><span><svg class="i"><use href="#i-chart"/></svg>Report</span><span><svg class="i"><use href="#i-grid"/></svg>আরও</span></div>
+</div></div>
+<h3>২. Home: menu আসে server থেকে</h3>
+<p>আটটা tile M31.05 পাঠায়, business-এ যে module চালু আছে সেই অনুযায়ী। দোকান module চালু করলে "POS" tile app update ছাড়াই চলে আসবে। Mic button AI entry খোলে।</p>
+</figure>
+
+<figure class="ph">
+<div class="phone"><div class="scr">
+<div class="sb"><span>৯:৪১</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+<div class="ab"><div class="biz"><svg class="i"><use href="#i-back"/></svg><span>AI দিয়ে entry</span></div><span class="pill am">beta</span></div>
+<div class="bd">
+<div class="bub"><span class="wave"><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:14px"></i><i style="height:5px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:12px"></i><i style="height:6px"></i></span>“করিম মিয়ার কাছে ৫ মণ ধান বারোশো করে বেচলাম, দুই হাজার বাকি”</div>
+<span style="color:#64748b;display:flex;align-items:center;gap:4px"><svg class="i" style="width:15px;color:#0f766e"><use href="#i-spark"/></svg>AI draft · ২ সেকেন্ড</span>
+<div class="c">
+<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b style="color:#0f172a;font-size:15px">বিক্রি</b><span class="pill am">draft</span></div>
+<div class="kv"><span>ক্রেতা</span><b>করিম মিয়া ✓ পুরনো</b></div>
+<div class="kv"><span>পণ্য</span><b>আমন ধান · lot A-12</b></div>
+<div class="kv"><span>পরিমাণ</span><b>৫ মণ × ৳১,২০০</b></div>
+<div class="kv"><span>মোট</span><b>৳৬,০০০</b></div>
+<div class="kv"><span>পেলাম (cash)</span><b>৳৪,০০০</b></div>
+<div class="kv"><span>বাকি</span><b>৳২,০০০ → করিমের খাতা</b></div>
+<small style="color:#64748b;display:block;margin-top:6px">যোগফল server করেছে; AI শুধু খুঁজে বসিয়েছে</small>
+</div>
+<div class="g2"><div class="btn sec">বদলাই</div><div class="btn">ঠিক আছে</div></div>
+</div>
+<div class="inp">লিখুন বা বলুন…<span class="mic"><svg class="i"><use href="#i-mic"/></svg></span></div>
+</div></div>
+<h3>৩. AI entry: শুধু draft</h3>
+<p>AI party, lot আর দাম খুঁজে একটা draft বানায়। "ঠিক আছে" চাপলে সেটা সাধারণ বিক্রির পথেই (M12 → M13.11) post হয়। ভুল হলে user বদলায়, আর কতগুলো draft বদলাতে হলো তা মাপা হয় (M36.08)।</p>
+</figure>
+
+<figure class="ph">
+<div class="phone"><div class="scr">
+<div class="sb"><span>৯:৪১</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+<div class="ab"><div class="biz"><svg class="i"><use href="#i-back"/></svg><span>Module</span></div><span style="color:#64748b">রহমান এগ্রো</span></div>
+<div class="bd">
+<div class="c info">বন্ধ করলে data মুছবে না, শুধু লুকানো থাকবে।</div>
+<div class="gl">সবসময় চালু</div>
+<div class="c"><div class="li"><div><b>হিসাব ও খতিয়ান</b></div><span class="tog lk"></span></div><div class="li"><div><b>বাকি খাতা ও party</b></div><span class="tog lk"></span></div></div>
+<div class="gl">কৃষি</div>
+<div class="c"><div class="li"><div><b>জমি ও Farm</b></div><span class="tog on"></span></div><div class="li"><div><b>ফসল, শ্রমিক ও harvest</b></div><span class="tog on"></span></div></div>
+<div class="gl">আরও</div>
+<div class="c"><div class="li"><div><b>দোকান / POS</b><small>Stock লাগবে; সেটা চালু আছে</small></div><span class="tog"></span></div><div class="li"><div><b>AI Assistant <span class="pill am">beta</span></b><small>এই মাসে ১৪০ / ৩০০ entry</small></div><span class="tog on"></span></div></div>
+</div>
+</div></div>
+<h3>৪. Settings: module চালু/বন্ধ</h3>
+<p>Owner নিজেই চালু বা বন্ধ করে (M31.03)। কোনো module অন্য module-এর উপর নির্ভর করলে সেটাও চালু হয়, আর user-কে জানানো হয়। AI-এর মাসিক সীমা M36.07 থেকে আসে।</p>
+</figure>
+
+<figure class="ph">
+<div class="phone"><div class="scr">
+<div class="sb"><span>৯:৪১</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+<div class="ab"><div class="biz"><span class="av am"><svg class="i"><use href="#i-car"/></svg></span><span>রহমান CNG</span><svg class="i" style="width:16px"><use href="#i-chev"/></svg></div><span class="pill am">Transport</span></div>
+<div class="bd">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="font:700 17px/1.3 var(--fh);color:#0f172a;display:block">আজকের জমা</b><span style="color:#64748b">বুধবার, ৯ ডিসেম্বর</span></div><span class="btn" style="min-height:40px"><svg class="i"><use href="#i-plus"/></svg>জমা</span></div>
+<div class="c"><div class="tot"><div>Target<b>৳৪,০০০</b></div><div>জমা<b>৳২,৯০০</b></div><div>বাকি<b style="color:#b45309">৳১,১০০</b></div></div><div class="bar"><i></i></div></div>
+<div class="c">
+<div class="dv"><div><b>রহিম</b><small>CNG-07 · ৳৮০০</small></div><div class="rt"><b>৳৭০০</b><span class="st part">বাকি ৳১০০</span></div></div>
+<div class="dv"><div><b>সেলিম</b><small>CNG-03 · ৳৮০০</small></div><div class="rt"><b>৳৮০০</b><span class="st ok">পুরো</span></div></div>
+<div class="dv"><div><b>জামাল</b><small>CNG-11 · ৳৮০০</small></div><div class="rt"><b>৳০</b><span class="st none">দেয়নি</span></div></div>
+<div class="dv"><div><b>হাবিব</b><small>CNG-02 · ৳৮০০</small></div><div class="rt"><b>৳৮০০</b><span class="st ok">পুরো</span></div></div>
+<div class="dv"><div><b>মিজান</b><small>CNG-05 · ৳৮০০</small></div><div class="rt"><b>৳৬০০</b><span class="st part">বাকি ৳২০০</span></div></div>
+</div>
+</div>
+<div class="nv"><span class="on"><svg class="i"><use href="#i-home"/></svg>হোম</span><span><svg class="i"><use href="#i-car"/></svg>গাড়ি</span><span><svg class="i"><use href="#i-users"/></svg>Driver</span><span><svg class="i"><use href="#i-grid"/></svg>আরও</span></div>
+</div></div>
+<h3>৫. Transport: একই app, অন্য business</h3>
+<p>একই user header থেকে নিজের CNG ব্যবসায় গেছে। গাড়ি আসলে <code>assets</code> table-এর row আর driver হলো <code>parties</code>, কিন্তু screen দেখে তা বোঝার উপায় নেই। প্রতিটা জমা ledger-এ গাড়ি আর driver দুটো dimension নিয়ে যায়।</p>
+</figure>
+
+<figure class="ph">
+<div class="phone"><div class="scr">
+<div class="sb"><span>৯:৪১</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+<div class="ab"><div class="biz"><svg class="i"><use href="#i-back"/></svg><span>Business বদলান</span></div></div>
+<div class="bd">
+<div class="c">
+<div class="li"><span class="av"><svg class="i"><use href="#i-sprout"/></svg></span><div><b>রহমান এগ্রো</b><small>Farm · ৬টা module চালু</small></div><svg class="i" style="color:#0f766e"><use href="#i-check"/></svg></div>
+<div class="li"><span class="av am"><svg class="i"><use href="#i-car"/></svg></span><div><b>রহমান CNG</b><small>Transport · ৫টা গাড়ি</small></div></div>
+<div class="li"><span class="av sl"><svg class="i"><use href="#i-store"/></svg></span><div><b>রহমান স্টোর</b><small>দোকান · R2-এ খুলবে</small></div><span class="pill am">শিগগির</span></div>
+</div>
+<div class="c info">প্রতিটা business-এর হিসাব আলাদা। নিচের মোট শুধু দেখার জন্য।</div>
+<div class="c"><b style="color:#0f172a">সব business মিলিয়ে · ডিসেম্বর</b>
+<div class="kv"><span>মোট আয়</span><b>৳২,৮৪,০০০</b></div>
+<div class="kv"><span>মোট খরচ</span><b>৳১,৯৬,৫০০</b></div>
+<div class="kv"><span>মোট পাওনা</span><b>৳৫১,৬০০</b></div>
+</div>
+<div class="btn sec" style="margin-top:auto"><svg class="i"><use href="#i-plus"/></svg>নতুন business যোগ</div>
+</div>
+</div></div>
+<h3>৬. একজন মালিক, একাধিক business</h3>
+<p>প্রতিটা business-এর নিজস্ব module, staff আর ledger থাকে (M02.01)। Login একটাই, কিন্তু প্রতিটা request-এ <code>business_id</code> যায়, আর server মালিকানা যাচাই করে।</p>
+</figure>
+</div>
+
+<div class="webw">
+<h3 style="margin-bottom:6px">৭. Admin: module-এর অবস্থা ও rollout</h3>
+<p style="max-width:75ch">Platform admin দেখে কোন module কতগুলো business-এ চালু। নতুন module প্রথমে কয়েকটা pilot business-এ চালু হয় (M24.10), তারপর সবার জন্য। ডান পাশে business type-এর default preset বদলানো যায়; এর জন্য কোনো deploy লাগে না।</p>
+<div class="scroll"><div class="web">
+<div class="wbar"><i></i><i></i><i></i><span>admin › module catalog</span></div>
+<div class="wg">
+<div class="ws"><strong>হিসাবডালি</strong><span>Dashboard</span><span>Business</span><span class="on">Module</span><span>Plan ও billing</span><span>Location</span><span>AI ব্যবহার</span><span>Audit log</span></div>
+<div class="wm">
+<p class="wh">Module catalog</p>
+<div class="wt"><span class="on">সব</span><span>Core</span><span>Commerce</span><span>কৃষি</span><span>Transport</span><span>AI</span></div>
+<table><thead><tr><th>Module</th><th>Layer</th><th>অবস্থা</th><th class="num">চালু business</th><th>Billable unit</th><th>Rollout</th></tr></thead>
+<tbody>
+<tr><td>M31 Module Registry</td><td>Core</td><td><span class="st ok">চালু</span></td><td class="num">সবাই</td><td>—</td><td>সবাই</td></tr>
+<tr><td>M05 Farm &amp; Land</td><td>কৃষি</td><td><span class="st ok">চালু</span></td><td class="num">১,২৪০</td><td>—</td><td>সবাই</td></tr>
+<tr><td>M36 AI Assistant</td><td>AI</td><td><span class="st part">Beta</span></td><td class="num">৮৫</td><td>AI credit</td><td>২টা উপজেলা</td></tr>
+<tr><td>M38 Daily Collection</td><td>Transport</td><td><span class="st part">Pilot</span></td><td class="num">৯</td><td>active গাড়ি</td><td>৯টা business</td></tr>
+<tr><td>M14 Shop / POS</td><td>Commerce</td><td><span class="st none">তৈরি হচ্ছে</span></td><td class="num">০</td><td>outlet</td><td>—</td></tr>
+</tbody></table>
+</div>
+<div class="wr">
+<p class="wh2">Preset: Transport</p>
+<span style="color:#64748b">নতুন Transport business-এ যা আগে থেকে চালু থাকবে</span>
+<span class="cbx"><i class="y"></i>Asset</span><span class="cbx"><i class="y"></i>Document ও মেয়াদ</span><span class="cbx"><i class="y"></i>গাড়ি ও driver</span><span class="cbx"><i class="y"></i>দৈনিক জমা</span><span class="cbx"><i></i>ভাড়া ও trip</span><span class="cbx"><i></i>Parts stock</span><span class="cbx"><i></i>AI Assistant</span>
+<div class="btn" style="margin-top:6px">Preset save</div>
+</div>
+</div>
+</div></div>
+<p class="smp">সব নাম ও সংখ্যা নমুনা, শুধু বোঝানোর জন্য।</p>
+</div>
+</div>
+</section>
+
+<section class="band soft" id="add">
+<div class="wrap">
+<div class="sh">
+<span class="tag">নতুন module যোগ</span>
+<h2>নতুন ব্যবসা যোগ করা মানে আগে mapping, পরে code</h2>
+<p class="lead">প্রতিটা নতুন vertical বা module এই আটটা ধাপে আসবে। মূল প্রশ্ন সবসময় একটাই: এটা কি আগের কোনো table-এ বসে? বসলে নতুন table লাগে না; লাগে শুধু type, field, posting rule আর screen।</p>
+</div>
+<ol class="pipe">
+<li><h3>যাচাই</h3><p>২০ জনের সাক্ষাৎকার, ৫–১০টা pilot business, billable unit ঠিক করা।</p><span class="out">ফল: কাজের flow লেখা, gate পাস</span></li>
+<li><h3>Reuse map</h3><p>প্রতিটা ধারণা কোন সার্বজনীন table-এ বসে, তা ঠিক করা। যা বসে না, শুধু তার জন্য নতুন table।</p><span class="out">ফল: mapping sheet; নতুন table ০–২টা</span></li>
+<li><h3>Type ও field</h3><p><code>entity_types</code> আর <code>field_definitions</code>-এ row যোগ, যেমন asset type "vehicle", তার reg_no field।</p><span class="out">ফল: seed data, migration নয়</span></li>
+<li><h3>Manifest</h3><p>Key, নির্ভরতা, permission, menu, report আর billable unit এক file-এ লেখা।</p><span class="out">ফল: module.php</span></li>
+<li><h3>Posting rule</h3><p>প্রতিটা voucher type-এ কোন account-এ Dr, কোনটায় Cr, তা ঠিক করা। হিসাবরক্ষক অনুমোদন দেবেন।</p><span class="out">ফল: Posting class ও তার test</span></li>
+<li><h3>Screen</h3><p>সাধারণ form <code>field_definitions</code> থেকে আপনা থেকে তৈরি হয়। বিশেষ screen (যেমন জমার তালিকা) Flutter-এ আলাদা বানাতে হয়।</p><span class="out">ফল: ২–৪টা screen</span></li>
+<li><h3>Test</h3><p>Architecture test, module বন্ধ থাকলে test, reconciliation, আর offline sync।</p><span class="out">ফল: CI সবুজ</span></li>
+<li><h3>Rollout</h3><p>M24.10 থেকে প্রথমে pilot business-এ, তারপর beta, তারপর সবাই। সবশেষে billing চালু।</p><span class="out">ফল: catalog-এ অবস্থা "চালু"</span></li>
+</ol>
+
+<div class="cmp">
+<div class="d"><h3>Deploy ছাড়া, admin panel থেকে</h3><ul><li>নতুন asset বা party type-এর field</li><li>Document type, মেয়াদের reminder</li><li>Business type-এর default module</li><li>Plan, দাম, trial</li><li>Rollout: কোন business আগে পাবে</li><li>বাংলা label, category, unit</li></ul></div>
+<div class="k"><h3>Code ও release লাগে</h3><ul><li>নতুন screen flow বা বিশেষ UI</li><li>Posting rule (টাকার হিসাব)</li><li>বাইরের integration: GPS, courier</li><li>নতুন report-এর query</li><li>জটিল validation বা workflow</li><li>বিশেষ table (ধাপ ২-এ যা বসেনি)</li></ul></div>
+</div>
+
+<div class="two">
+<div>
+<h3>উদাহরণ: Garage vertical-এ কী reuse হয়</h3>
+<div class="scroll"><table class="tb stack">
+<thead><tr><th>Garage-এর ধারণা</th><th>কোথায় বসে</th><th>নতুন?</th></tr></thead>
+<tbody>
+<tr><td>Garage business</td><td><span><code>businesses</code> type = garage</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>Mechanic</td><td><span><code>parties</code> role = mechanic</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>গ্রাহকের গাড়ি</td><td><span><code>assets</code> type = customer_vehicle</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>Job card</td><td><span><code>operations</code> type = job_card</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>ব্যবহার করা parts</td><td><span><code>stock_movements</code> + operation_id</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>Service bill</td><td><span><code>vouchers</code> type = garage_bill</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>কাজের ধাপ</td><td><span><code>activities</code> type = job_step</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>Warranty</td><td><span><code>documents</code> type = warranty</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>Service reminder</td><td><span><code>schedules</code> rule = ৯০ দিন পরে</span></td><td><span class="pl r">আগের table</span></td></tr>
+<tr><td>Mechanic-এর commission</td><td>Posting rule</td><td><span class="pl n">code</span></td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">ফল: নতুন table ০টা। নতুন যা লাগে তা হলো manifest, একটা posting rule, ৩টা screen আর ২টা report। সব vertical এত সহজ হবে না; যেমন city bus-এর টিকিট বা রেস্টুরেন্টের table order-এর জন্য নিজস্ব table লাগতে পারে। সেটা ধাপ ২-এই লিখে ফেলতে হবে।</p>
+</div>
+<div class="code">
+<div class="ct"><span>app/Modules/Transport/Collection/module.php</span><button class="cp" data-copy="c-man" type="button">Copy</button></div>
+<pre id="c-man"><span class="kw">return</span> [
+  <span class="st2">'key'</span>        =&gt; <span class="st2">'transport.collection'</span>,
+  <span class="st2">'layer'</span>      =&gt; <span class="st2">'transport'</span>,
+  <span class="st2">'name'</span>       =&gt; [<span class="st2">'bn'</span> =&gt; <span class="st2">'দৈনিক জমা ও আদায়'</span>, <span class="st2">'en'</span> =&gt; <span class="st2">'Daily Collection'</span>],
+  <span class="st2">'depends_on'</span> =&gt; [<span class="st2">'core.ledger'</span>, <span class="st2">'core.party'</span>, <span class="st2">'transport.fleet'</span>],
+  <span class="st2">'permissions'</span> =&gt; [<span class="st2">'collection.view'</span>, <span class="st2">'collection.create'</span>, <span class="st2">'collection.waive'</span>],
+  <span class="st2">'menu'</span> =&gt; [
+    [<span class="st2">'screen'</span> =&gt; <span class="st2">'collection.today'</span>, <span class="st2">'icon'</span> =&gt; <span class="st2">'wallet'</span>, <span class="st2">'label_bn'</span> =&gt; <span class="st2">'আজকের জমা'</span>],
+  ],
+  <span class="cm">// নতুন type: শুধু data, migration নয়</span>
+  <span class="st2">'types'</span> =&gt; [
+    <span class="st2">'voucher'</span>  =&gt; [<span class="st2">'collection'</span>],
+    <span class="st2">'schedule'</span> =&gt; [<span class="st2">'daily_target'</span>],
+  ],
+  <span class="st2">'posting'</span>  =&gt; [Posting\CollectionPosting::<span class="kw">class</span>],
+  <span class="st2">'reports'</span>  =&gt; [Reports\DriverDues::<span class="kw">class</span>],
+  <span class="st2">'billable'</span> =&gt; [<span class="st2">'unit'</span> =&gt; <span class="st2">'active_vehicle'</span>],
+  <span class="st2">'offline'</span>  =&gt; <span class="kw">true</span>,
+];</pre>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band dark" id="data">
+<div class="wrap">
+<div class="sh">
+<span class="tag">Table ও JSON</span>
+<h2>১২টা সার্বজনীন table সব ব্যবসা বহন করে; ব্যবসার আলাদা তথ্য JSONB-এ</h2>
+<p class="lead">যেকোনো ব্যবসার তথ্য ঘুরেফিরে এই কয়েক রকম: মানুষ, জিনিস, পণ্য, একটা কাজের চক্র, লেনদেনের কাগজ, আর টাকার হিসাব। প্রতিটার জন্য একটা করে table। গাড়ির model বা মাটির ধরনের মতো যে তথ্য শুধু এক ধরনের row-এ থাকে, তা যায় JSONB column-এ।</p>
+</div>
+<p class="note"><b>Plan v4 ও Module list-এ যোগ হয়েছে:</b> আগে <code>farm_plots</code> আর <code>vehicles</code>-এর মতো 1:1 extension table লেখা ছিল। এখন Plan §৭-এ নিয়ম হলো, আগে <code>assets.attributes</code> JSONB আর generated column দিয়ে কাজ চলবে; extension table হবে শুধু নিচের সিঁড়ির ধাপ ৪-এর শর্ত মিললে। Crop cycle, trip বা job card অনুযায়ী লাভের জন্য ledger line-এ <code>operation_id</code> থাকবে, যার মালিক নতুন Core module M41। পুরোটাই প্রস্তাব; ERD-তে চূড়ান্ত হবে।</p>
+
+<div class="scroll"><table class="tb stack">
+<thead><tr><th>Table</th><th>JSONB column</th><th>কৃষি</th><th>দোকান</th><th>Transport</th><th>Garage (পরে)</th></tr></thead>
+<tbody>
+<tr><td>businesses</td><td>settings</td><td>Farm</td><td>দোকান</td><td>CNG, rent-a-car</td><td>Garage</td></tr>
+<tr><td>parties + party_roles</td><td>meta</td><td>শ্রমিক, আড়তদার</td><td>customer, supplier</td><td>driver, জামিনদার</td><td>customer, mechanic</td></tr>
+<tr><td>assets</td><td>attributes</td><td>জমির plot, পাম্প</td><td>fridge, দোকানঘর</td><td>গাড়ি</td><td>lift, গ্রাহকের গাড়ি</td></tr>
+<tr><td>items + stock_movements</td><td>attributes</td><td>বীজ, সার, ফসলের lot</td><td>সব পণ্য</td><td>parts, তেল</td><td>parts</td></tr>
+<tr><td>operations</td><td>meta</td><td>crop cycle</td><td>—</td><td>trip, ভাড়ার booking</td><td>job card</td></tr>
+<tr><td>vouchers + voucher_lines</td><td>meta</td><td>ফসল বিক্রি, input কেনা</td><td>POS bill, কেনা</td><td>দৈনিক জমা, ভাড়ার invoice</td><td>service bill</td></tr>
+<tr><td>ledger_entries + lines</td><td>নেই</td><td>সব টাকা</td><td>সব টাকা</td><td>সব টাকা</td><td>সব টাকা</td></tr>
+<tr><td>activities</td><td>data</td><td>সেচ, সার দেওয়া</td><td>stock গণনা</td><td>service, দুর্ঘটনা</td><td>কাজের ধাপ</td></tr>
+<tr><td>documents</td><td>data</td><td>দলিল, খতিয়ান</td><td>trade license</td><td>fitness, tax token</td><td>warranty</td></tr>
+<tr><td>schedules</td><td>rule</td><td>crop calendar, দাদন</td><td>supplier-এর বাকি</td><td>দৈনিক target, কিস্তি</td><td>service reminder</td></tr>
+<tr><td>attachments</td><td>নেই</td><td>ফসলের ছবি</td><td>memo-র ছবি</td><td>দুর্ঘটনার ছবি</td><td>কাজের ছবি</td></tr>
+<tr><td>field_definitions + entity_types</td><td>rules</td><td>মাটি, সেচের উৎস</td><td>পণ্যের brand</td><td>reg no, model</td><td>গাড়ির model</td></tr>
+</tbody></table></div>
+
+<div class="sec2">
+<div>
+<h3>সব লাভ-ক্ষতির কেন্দ্র: ledger_lines</h3>
+<div class="hub">
+<div class="lbox"><h4>ledger_lines</h4><ul><li>entry_id</li><li>account_id</li><li class="d">debit NUMERIC(14,2)</li><li class="d">credit NUMERIC(14,2)</li><li>party_id</li><li>asset_id</li><li>operation_id</li><li>branch_id</li></ul></div>
+<ul class="dims">
+<li><code>party_id</code><span>কার কাছে কত বাকি: করিম, রহিম</span></li>
+<li><code>asset_id</code><span>জমি বা গাড়ি অনুযায়ী লাভ</span></li>
+<li><code>operation_id</code><span>Crop cycle, trip বা job card-এর লাভ</span></li>
+<li><code>entry → source</code><span>কোন voucher থেকে এসেছে</span></li>
+</ul>
+</div>
+<p style="margin-top:16px">টাকার column-এ কখনো JSON নয়। চারটা dimension column থাকায় যেকোনো vertical-এর লাভ একই <code>GROUP BY</code> দিয়ে বের হয়।</p>
+</div>
+<div>
+<h3>Column না JSONB: সিদ্ধান্তের সিঁড়ি</h3>
+<ol class="lad">
+<li style="--n:0"><b>১ · সাধারণ column</b><span>সব type-এ লাগে; join, filter, sort বা unique করতে হয়; টাকা, তারিখ, status, FK। যেমন <code>business_id</code>, <code>cost</code>।</span></li>
+<li style="--n:1"><b>২ · JSONB attributes</b><span>শুধু এক type-এর বৈশিষ্ট্য, মূলত দেখানোর জন্য। নতুন field মানে নতুন data row, migration নয়। যেমন <code>model</code>, <code>soil</code>।</span></li>
+<li style="--n:2"><b>৩ · Generated column + index</b><span>JSONB-এর যে key প্রায়ই খোঁজা হয়, sort হয়, বা unique হতে হবে। যেমন <code>reg_no</code>।</span></li>
+<li style="--n:3"><b>৪ · আলাদা table</b><span>নিজস্ব জটিল status, ১:N অনেক row, অন্য table থেকে FK, বা আইনি audit। যেমন order, payment, settlement।</span></li>
+</ol>
+<p style="margin-top:14px">নিচ থেকে উপরে ওঠা সহজ, একটা migration-এই হয়ে যায়। উপর থেকে নামা কঠিন। তাই JSONB দিয়ে শুরু করুন, আর দরকার প্রমাণ হলে উপরে তুলুন।</p>
+</div>
+</div>
+
+<div class="sec2">
+<div>
+<h3>একই table, দুই রকম row</h3>
+<div class="code">
+<div class="ct"><span>assets · দুটো row</span><button class="cp" data-copy="c-json" type="button">Copy</button></div>
+<pre id="c-json">{ <span class="st2">"asset_type"</span>: <span class="st2">"vehicle"</span>, <span class="st2">"name"</span>: <span class="st2">"CNG-07"</span>,
+  <span class="st2">"cost"</span>: <span class="st2">"385000.00"</span>,
+  <span class="st2">"attributes"</span>: {
+    <span class="st2">"reg_no"</span>: <span class="st2">"ঢাকা মেট্রো-থ ১১-২৩৪৫"</span>,
+    <span class="st2">"kind"</span>: <span class="st2">"cng"</span>, <span class="st2">"model"</span>: <span class="st2">"Bajaj RE"</span>,
+    <span class="st2">"fuel"</span>: <span class="st2">"cng"</span>, <span class="st2">"year"</span>: 2021 } }
+
+{ <span class="st2">"asset_type"</span>: <span class="st2">"land"</span>, <span class="st2">"name"</span>: <span class="st2">"উত্তরের জমি"</span>,
+  <span class="st2">"ownership"</span>: <span class="st2">"borga"</span>,
+  <span class="st2">"attributes"</span>: {
+    <span class="st2">"area_dec"</span>: 66, <span class="st2">"soil"</span>: <span class="st2">"দোআঁশ"</span>,
+    <span class="st2">"irrigation"</span>: <span class="st2">"গভীর নলকূপ"</span>, <span class="st2">"share_pct"</span>: 50 } }</pre>
+</div>
+<p style="margin-top:14px">API-তে টাকা string আকারে যায় (<code>"385000.00"</code>), যাতে floating point-এর ভুল না হয়। Database-এ এটা <code>NUMERIC</code> column।</p>
+</div>
+<div>
+<h3>field_definitions থেকে app-এর form</h3>
+<form class="form" id="vform" novalidate>
+<p class="fh">নতুন গাড়ি</p>
+<div class="fl"><label for="f-reg">Registration নম্বর <i>*</i></label><input id="f-reg" value="ঢাকা মেট্রো-থ ১১-২৩৪৫"></div>
+<div class="fl"><label for="f-kind">গাড়ির ধরন <i>*</i></label><select id="f-kind"><option>CNG</option><option>Auto-rickshaw</option><option>ইজিবাইক</option><option>Truck</option></select></div>
+<div class="fl"><label for="f-model">Model</label><input id="f-model" value="Bajaj RE"></div>
+<div class="fl"><label for="f-year">চালুর সাল</label><input id="f-year" inputmode="numeric" value="2021"></div>
+</form>
+<p style="margin-top:14px">প্রতিটা label, ধরন আর নিয়ম (<code>required</code>, <code>options</code>) <code>field_definitions</code>-এর একটা করে row থেকে আসে। Server একই row দিয়ে validate করে। Business চাইলে নিজের field যোগ করতে পারে, তখন row-তে <code>business_id</code> থাকে।</p>
+</div>
+</div>
+
+<div style="margin-top:52px">
+<div class="code">
+<div class="ct"><span>PostgreSQL 18 · প্রস্তাবিত DDL (ERD-তে চূড়ান্ত হবে)</span><button class="cp" data-copy="c-sql" type="button">Copy</button></div>
+<pre id="c-sql"><span class="cm">-- সার্বজনীন asset table: জমি, গাড়ি, যন্ত্র সব এক জায়গায়</span>
+<span class="kw">CREATE TABLE</span> assets (
+  id          uuid PRIMARY KEY DEFAULT uuidv7(),
+  business_id uuid NOT NULL REFERENCES businesses(id),
+  asset_type  text NOT NULL,                 <span class="cm">-- land | vehicle | machine | customer_vehicle</span>
+  name        text NOT NULL,
+  ownership   text NOT NULL DEFAULT 'own',   <span class="cm">-- own | lease | borga | rented_in</span>
+  cost        numeric(14,2),                 <span class="cm">-- টাকা কখনো JSON-এ নয়</span>
+  status      text NOT NULL DEFAULT 'active',
+  attributes  jsonb NOT NULL DEFAULT '{}' CHECK (jsonb_typeof(attributes) = 'object'),
+  <span class="cm">-- প্রায়ই খোঁজা key → generated column</span>
+  reg_no      text GENERATED ALWAYS AS (attributes->>'reg_no') STORED,
+  area_dec    numeric GENERATED ALWAYS AS ((attributes->>'area_dec')::numeric) STORED,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  deleted_at  timestamptz
+);
+<span class="kw">CREATE INDEX</span> assets_biz_type ON assets (business_id, asset_type) WHERE deleted_at IS NULL;
+<span class="kw">CREATE UNIQUE INDEX</span> assets_vehicle_reg ON assets (business_id, reg_no) WHERE asset_type = 'vehicle';
+<span class="kw">CREATE INDEX</span> assets_attr_gin ON assets USING gin (attributes jsonb_path_ops);
+
+<span class="cm">-- JSONB-এর নিয়ম data-তে: app এখান থেকে form বানায়, server validate করে</span>
+<span class="kw">CREATE TABLE</span> field_definitions (
+  id          uuid PRIMARY KEY DEFAULT uuidv7(),
+  business_id uuid REFERENCES businesses(id),  <span class="cm">-- NULL = সবার জন্য</span>
+  entity      text NOT NULL,   <span class="cm">-- asset | party | operation | voucher | activity | document</span>
+  type_key    text NOT NULL,   <span class="cm">-- vehicle | land | job_card</span>
+  field_key   text NOT NULL,   <span class="cm">-- reg_no</span>
+  label_bn    text NOT NULL,
+  label_en    text NOT NULL,
+  data_type   text NOT NULL,   <span class="cm">-- text | number | date | select | bool | party_ref | asset_ref</span>
+  rules       jsonb NOT NULL DEFAULT '{}',  <span class="cm">-- {"required":true,"options":["cng","auto"]}</span>
+  module_key  text NOT NULL,   <span class="cm">-- transport.fleet</span>
+  sort        int  NOT NULL DEFAULT 0,
+  retired_at  timestamptz,     <span class="cm">-- key মুছবেন না, অবসর দিন</span>
+  UNIQUE NULLS NOT DISTINCT (business_id, entity, type_key, field_key)
+);
+
+<span class="cm">-- টাকার কেন্দ্র: JSON নেই, চারটা dimension column</span>
+<span class="kw">CREATE TABLE</span> ledger_lines (
+  id           uuid PRIMARY KEY DEFAULT uuidv7(),
+  entry_id     uuid NOT NULL REFERENCES ledger_entries(id),
+  account_id   uuid NOT NULL REFERENCES accounts(id),
+  debit        numeric(14,2) NOT NULL DEFAULT 0 CHECK (debit  &gt;= 0),
+  credit       numeric(14,2) NOT NULL DEFAULT 0 CHECK (credit &gt;= 0),
+  party_id     uuid REFERENCES parties(id),
+  asset_id     uuid REFERENCES assets(id),
+  operation_id uuid REFERENCES operations(id),
+  branch_id    uuid REFERENCES branches(id),
+  CHECK ((debit = 0) &lt;&gt; (credit = 0))
+);</pre>
+</div>
+</div>
+
+<div style="margin-top:52px">
+<h3 style="margin-bottom:16px">যা কখনো করবেন না</h3>
+<ul class="never">
+<li><svg class="i"><use href="#i-x"/></svg><div><b>টাকা বা পরিমাণ JSON-এ</b><span>যোগফল, rounding আর report ভেঙে যায়। এগুলো সবসময় NUMERIC column।</span></div></li>
+<li><svg class="i"><use href="#i-x"/></svg><div><b>Foreign key JSON-এ</b><span>Database তখন সম্পর্ক রক্ষা করতে পারে না। এগুলো আসল column হবে।</span></div></li>
+<li><svg class="i"><use href="#i-x"/></svg><div><b>NID বা মোবাইল সাধারণ JSONB-এ</b><span>এগুলো encrypted column বা আলাদা table-এ রাখতে হবে, log-এ mask করতে হবে।</span></div></li>
+<li><svg class="i"><use href="#i-x"/></svg><div><b>JSON key-এর নাম বদলানো</b><span>পুরনো row আর offline phone ভেঙে যায়। নতুন key যোগ করুন, পুরনোটা retired করুন।</span></div></li>
+<li><svg class="i"><use href="#i-x"/></svg><div><b>Index ছাড়া JSONB দিয়ে বড় report</b><span>খুব ধীর হয়। Generated column বা GIN index ব্যবহার করুন।</span></div></li>
+<li><svg class="i"><use href="#i-x"/></svg><div><b>Status বা workflow JSON-এ</b><span>তখন query বা constraint দেওয়া যায় না। Column আর CHECK ব্যবহার করুন।</span></div></li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer><div class="wrap">প্রস্তাব; ERD-তে চূড়ান্ত হবে। উৎস: Project Plan v4 ও Module list v4 (9 December 2026)। Screen-এর নাম ও সংখ্যা নমুনা।</div></footer>
+
+<script>
+{
+const bn=n=>new Intl.NumberFormat('bn-BD').format(n);
+const SC={
+sale:{btn:'ফসল বিক্রি',who:'কৃষক · app-এর বিক্রি screen থেকে',act:['বিক্রি screen-এ entry দেয়','করিম মিয়া · আমন ধান ৫ মণ × ৳১,২০০ · পেলাম ৳৪,০০০'],mod:'core.sales',tx:'voucher (sale) + stock থেকে ৫ মণ কমে + ledger posting',ev:'করিমকে SMS: বাকি ৳২,০০০ · report cache · অন্য device-এ sync',sum:'সাধারণ entry। এখানে AI বা offline নেই, তাই পথ সবচেয়ে ছোট।',tables:['vouchers','voucher_lines','stock_movements','ledger_entries','ledger_lines'],led:[['Cash',4000,0],['করিম মিয়া (পাওনা)',2000,0,'party = করিম'],['বিক্রি আয়: ধান',0,6000],['বিক্রিত পণ্যের খরচ',4750,0,'lot A-12, গড় ৳৯৫০/মণ'],['Stock: ধান',0,4750]]},
+ai:{btn:'AI voice entry',who:'কৃষক · mic চেপে বাংলায় বলে',act:['বাংলায় বলে','“করিম মিয়ার কাছে ৫ মণ ধান বারোশো করে বেচলাম, দুই হাজার বাকি”'],ai:true,mod:'ai.assistant ও core.sales',tx:'voucher (sale) + stock থেকে ৫ মণ কমে + ledger posting',ev:'করিমকে SMS · ai_requests-এ খরচ আর বদল ছাড়া confirm হয়েছে কিনা',sum:'AI শুধু draft বানায়। Confirm করার পরের পথ হুবহু সাধারণ বিক্রির মতো, তাই হিসাবের নিয়ম একটাই থাকে।',tables:['ai_requests','vouchers','voucher_lines','stock_movements','ledger_lines'],led:[['Cash',4000,0],['করিম মিয়া (পাওনা)',2000,0,'party = করিম'],['বিক্রি আয়: ধান',0,6000],['বিক্রিত পণ্যের খরচ',4750,0,'lot A-12'],['Stock: ধান',0,4750]]},
+pos:{btn:'Offline POS bill',who:'দোকানদার · দোকানে internet নেই',act:['POS-এ bill করে','৩টা পণ্য · মোট ৳৮৫০ · cash · receipt print'],off:true,mod:'commerce.pos',tx:'voucher (pos_bill) + stock movement + ledger posting',ev:'Receipt আগেই print হয়েছে · sync-এর পরে report আপডেট হয়',sum:'Internet না থাকলেও বিক্রি থামে না। Phone-এ client UUID দিয়ে রাখা entry পরে পাঠানো হয়, আর server একই entry দুবার নেয় না।',tables:['sync_log','vouchers','voucher_lines','stock_movements','ledger_lines'],led:[['Cash',850,0],['বিক্রি আয়',0,850],['বিক্রিত পণ্যের খরচ',610,0],['Stock',0,610]]},
+col:{btn:'Driver-এর দৈনিক জমা',who:'CNG মালিক · জমার screen থেকে',act:['জমা entry দেয়','রহিম · CNG-07 · target ৳৮০০ · জমা দিল ৳৭০০'],mod:'transport.collection',tx:'voucher (collection) + ledger posting (party = রহিম, asset = CNG-07)',ev:'রহিমকে SMS receipt · বাকি ৳১০০ পরের দিনে যায়',sum:'দিনের শুরুতে scheduler target-এর পাওনা তৈরি করে, আর জমা সেই পাওনা কমায়। বাকি ৳১০০ আলাদা করে carry করতে হয় না; পাওনার balance-ই বাকি।',tables:['schedules','vouchers','ledger_entries','ledger_lines'],led:[['রহিম (পাওনা) · দিনের শুরু',800,0,'asset = CNG-07'],['গাড়ি ভাড়া আয়',0,800,'asset = CNG-07'],['Cash · জমা',700,0],['রহিম (পাওনা)',0,700,'party = রহিম']]}
+};
+const steps=k=>{
+const s=SC[k],L=[{t:'step',title:s.act[0],d:s.act[1],cls:s.off?'off':''}];
+if(s.ai){
+L.push({t:'step',cls:'ai',title:'কথা থেকে লেখা',d:'বাংলা speech-to-text; internet লাগে'});
+L.push({t:'step',cls:'ai',title:'AI gateway draft বানায়',d:'Tool দিয়ে party, lot ও দাম খোঁজে, শুধু পড়ে। business_id server যাচাই করে; NID ও মোবাইল mask হয়'});
+L.push({t:'dec',cls:'ai',title:'User draft দেখে confirm করল?',br:'না → বদলায় বা বাতিল; কিছুই post হয়নি'});
+}
+L.push({t:'dec',cls:s.off?'off':'',title:'Internet আছে?',br:'না → phone-এ save (client UUID), sync queue-তে',taken:!!s.off,go:s.off?'এখন নেই, তাই ডানের পথে গেল':''});
+if(s.off)L.push({t:'step',cls:'off',title:'Internet ফিরলে sync',d:'Queue থেকে batch-এ যায়; প্রতিটা entry-র সাথে idempotency key'});
+L.push({t:'dec',title:'Token বৈধ?',br:'না → 401, আবার login'});
+L.push({t:'dec',title:'Module চালু? '+s.mod,br:'না → “এই module বন্ধ” বার্তা'});
+L.push({t:'dec',title:'Permission আছে?',br:'না → 403'});
+L.push({t:'dec',title:'Billing ঠিক আছে?',br:'না → সীমিত mode: দেখা ও export চলে, নতুন entry নয়'});
+if(s.off)L.push({t:'dec',cls:'off',title:'এই client UUID আগে এসেছে?',br:'হ্যাঁ → আগের ফল ফেরত; duplicate হয় না',go:'না ↓ পরের ধাপ'});
+L.push({t:'step',title:'Validation',d:'FormRequest আর field_definitions-এর নিয়ম'});
+L.push({t:'step',title:'Database transaction',d:s.tx+'। Dr আর Cr না মিললে পুরোটা rollback'});
+L.push({t:'step',title:'Event → queue',d:s.ev});
+L.push({t:'step',title:'App-এ সফল',d:'বাকি খাতা, stock আর report-এ নতুন অঙ্ক'});
+return L;
+};
+const seg=document.getElementById('seg'),list=document.getElementById('flowlist'),side=document.getElementById('side');
+seg.innerHTML=Object.entries(SC).map(([k,s])=>`<button type="button" data-k="${k}" aria-pressed="false">${s.btn}</button>`).join('');
+const render=k=>{
+const s=SC[k];let c=0;
+list.innerHTML=steps(k).map((n,i)=>`<li class="fn ${n.t} ${n.cls||''}" style="--i:${i}"><span class="mk"><span>${n.t==='dec'?'?':bn(++c)}</span></span><div><b>${n.title}</b><small>${n.t==='dec'?(n.go||'হ্যাঁ ↓ পরের ধাপ'):n.d}</small></div>${n.br?`<span class="br${n.taken?' taken':''}">${n.br}</span>`:''}</li>`).join('');
+const dr=s.led.reduce((a,r)=>a+r[1],0),cr=s.led.reduce((a,r)=>a+r[2],0);
+side.innerHTML=`<h3>${s.btn}</h3><p class="who">${s.who}</p><p>${s.sum}</p><h4>Ledger-এ যা লেখা হলো</h4><div class="scroll"><table class="tb"><thead><tr><th>Account</th><th class="num">Dr ৳</th><th class="num">Cr ৳</th></tr></thead><tbody>${s.led.map(r=>`<tr><td>${r[0]}${r[3]?`<small>${r[3]}</small>`:''}</td><td class="num">${r[1]?bn(r[1]):''}</td><td class="num">${r[2]?bn(r[2]):''}</td></tr>`).join('')}</tbody><tfoot><tr><td>মোট${dr===cr?' · মিলেছে':''}</td><td class="num">${bn(dr)}</td><td class="num">${bn(cr)}</td></tr></tfoot></table></div><h4>যে table-এ লেখা হলো</h4><div class="chips">${s.tables.map(t=>`<span class="chip mono">${t}</span>`).join('')}</div>`;
+for(const b of seg.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false');
+try{localStorage.setItem('sme-arch-scn',k)}catch(e){}
+};
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)render(b.dataset.k)});
+let first='sale';
+try{const v=localStorage.getItem('sme-arch-scn');if(v&&SC[v])first=v}catch(e){}
+render(first);
+for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{
+const t=document.getElementById(b.dataset.copy).textContent;
+try{await navigator.clipboard.writeText(t);b.textContent='Copy হয়েছে'}catch(e){b.textContent='Copy হয়নি; হাতে select করুন'}
+setTimeout(()=>{b.textContent='Copy'},1800);
+});
+document.getElementById('vform').addEventListener('submit',e=>e.preventDefault());
+}
+</script>
+</body>
+</html>
