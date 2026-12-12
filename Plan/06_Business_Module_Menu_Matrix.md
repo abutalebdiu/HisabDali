@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.8 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.9 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -196,7 +196,7 @@ The review draft listed both M14 Shop / POS and a POS menu inside M60 Feed / Vet
 | `business_modules` | business_id, module_id, enabled, enabled_at, enabled_by |
 | `business_feature_overrides` | business_id, submodule_id, enabled (for sub-module toggles) |
 | `role_permissions` | business role × permission key |
-| `billing_settings` | fee_system_enabled, enabled_at, default_trial_days (30), grace_days, invoice_mode (per_owner default, or per_business), currency |
+| `billing_settings` | fee_system_enabled, enabled_at, default_trial_days (30), grace_days (7), invoice_mode (per_owner default, or per_business), currency |
 | `plans` | id, code, name, base_monthly_price, status |
 | `subscription_entitlements` | plan × module or sub-module: included or paid add-on, add-on price, limits |
 | `price_rules` | id, business_type_id (null = all), plan_id (null = all), module_id (null = base fee), monthly_price, trial_days, valid_from, valid_to, priority |
@@ -243,6 +243,6 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [ ] Add sub-modules for the labels in section 8, or drop those labels.
 - [ ] Keep R4 verticals hidden until they are built.
 - [x] Billing model: a fee per business with a default 1-month trial, a global on/off switch and dynamic prices by business type, plan and module (decided 13 December 2026).
-- [ ] Set the prices, grace days and multi-business discount steps (Plan question 15).
+- [x] Set the starting prices, grace days and multi-business discount steps (Plan question 15, decided 13 December 2026: base fee ৳0 / ৳199 / ৳399 / ৳799 per business per month, 7 grace days, 10% off the 2nd business and 20% off the 3rd and later; all admin-changeable).
 - [ ] Check the regulated verticals (health, MFS agent, travel and Hajj, cooperatives, marketplace payments) with a lawyer before production.
 - [x] Replace the Vue and Inertia references in the plan with the Laravel + Blade decision (done 13 December 2026).

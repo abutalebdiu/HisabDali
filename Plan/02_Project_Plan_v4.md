@@ -46,7 +46,57 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 | AI credit | সব business | R2 MS5 |
 | কৃষকের মূল হিসাব | বিনামূল্যে | — |
 
-প্রতি business আলাদা fee আর default ১ মাস trial ঠিক হয়েছে (13 December 2026); পুরো fee system admin চালু বা বন্ধ করবে, আর কোন business type, plan বা module-এ কত দাম, তা admin dynamic-ভাবে ঠিক করবে (M32.09–13)। দাম আর বিনামূল্যের স্তর এখনো ঠিক হয়নি (প্রশ্ন ১৫)। Pilot-এর সময় DISC-13-এ এগুলো যাচাই করা হবে।
+প্রতি business আলাদা fee আর default ১ মাস trial ঠিক হয়েছে (13 December 2026); পুরো fee system admin চালু বা বন্ধ করবে, আর কোন business type, plan বা module-এ কত দাম, তা admin dynamic-ভাবে ঠিক করবে (M32.09–13)। শুরুর দাম, grace period আর একাধিক business-এর ছাড় নিচের টেবিলে ঠিক হয়েছে (প্রশ্ন ১৫, 13 December 2026)। এগুলো শুরুর মান: সব admin panel থেকে বদলানো যাবে (M24.12, M32.09, M32.11, M32.13), code বদলাতে হবে না। Pilot-এর সময় DISC-13-এ যাচাই করে দরকার হলে বদলানো হবে।
+
+### শুরুর দাম (প্রস্তাবিত default, admin বদলাতে পারবে)
+
+**১. প্রতি business-এর মাসিক মূল fee** (১ মাস trial-এর পরে, prepaid):
+
+| স্তর | কোন ধরনের business | মাসিক fee | যত user সাথে |
+|---|---|---|---|
+| বিনামূল্যে | ব্যক্তিগত ও পরিবারের হিসাব, কৃষকের নিজের হিসাব, মসজিদ, মাদ্রাসা ও দাতব্য প্রতিষ্ঠান | ৳০ | ২ |
+| ছোট | মেস, সমিতি, ছোট দোকান, ছোট সেবা (সেলুন, দর্জি, মেরামত), এক outlet-এর ব্যবসা | ৳১৯৯ | ২ |
+| মাঝারি | Dealer, ফার্মেসি, রেস্টুরেন্ট, supplier, coaching, ছোট transport (৫টা গাড়ি পর্যন্ত) | ৳৩৯৯ | ৫ |
+| বড় | পাইকারি, কারখানা, হোটেল, স্কুল, ক্লিনিক, বড় transport | ৳৭৯৯ | ১৫ |
+
+কোন business type কোন স্তরে, তা admin business type অনুযায়ী ঠিক করবে (M32.11)। একসাথে ৬ মাস দিলে ১০% ছাড়, ১২ মাস দিলে ২ মাস বিনামূল্যে।
+
+**২. ঐচ্ছিক add-on** (admin যে type-এ চালু করবে, M32.02):
+
+| Add-on | মাসিক দাম |
+|---|---|
+| স্তরের বাইরে প্রতি অতিরিক্ত user বা staff login | ৳৩০ |
+| প্রতি অতিরিক্ত outlet বা branch | ৳১৫০ |
+| Transport-এ ৫টার বেশি হলে প্রতি অতিরিক্ত গাড়ি | ৳৫০ |
+
+**৩. SMS pack** (কিনতে হবে; plan-এর সাথে কোনো SMS default-এ নেই, admin চাইলে কোনো plan-এ দিতে পারবে):
+
+| Pack | দাম | প্রতি SMS |
+|---|---|---|
+| ১০০ SMS | ৳৫০ | ৳০.৫০ |
+| ৫০০ SMS | ৳২০০ | ৳০.৪০ |
+| ১,০০০ SMS | ৳৩৮০ | ৳০.৩৮ |
+| ৫,০০০ SMS | ৳১,৮০০ | ৳০.৩৬ |
+
+একটা "SMS" মানে একটা অংশ: ইংরেজিতে ১৬০ অক্ষর, বাংলায় ৭০ অক্ষর; লম্বা হলে একাধিক অংশ কাটবে (M22)। Pack-এর মেয়াদ ১ বছর। Masking (নিজের নামে sender ID) প্রতি অংশ ৳০.৭০, আর provider-এর এককালীন masking fee business দেবে (G11 অনুযায়ী)। Platform Bulk SMS BD থেকে এক লাখের ধাপে কিনবে, যাতে খরচ প্রতি SMS ৳০.২৮–০.৩২ থাকে আর সবচেয়ে বড় pack-এও লাভ থাকে।
+
+**৪. অন্য নিয়ম:**
+
+| বিষয় | শুরুর মান |
+|---|---|
+| Trial | প্রতি business ১ মাস, একবার (ঠিক হয়েছে আগেই) |
+| Grace period | trial বা মাস শেষের পরে ৭ দিন, তারপর সীমিত mode (দেখা ও export চলবে) |
+| একাধিক business-এর ছাড় | একই owner-এর দ্বিতীয় paid business-এ মূল fee-তে ১০%, তৃতীয় ও পরেরগুলোতে ২০%; add-on আর SMS-এ ছাড় নেই |
+| Payment | Prepaid, মাসের শুরুতে, bKash বা Nagad-এ; শুরুতে manual যাচাই (M32.04) |
+
+**এই সংখ্যাগুলো কোথা থেকে** (দেখা হয়েছে 13 December 2026):
+
+| সংখ্যা | ভিত্তি |
+|---|---|
+| ৳১৯৯ / ৳৩৯৯ / ৳৭৯৯ | Decision Questions-এর গ১-এ dealer-এর দাম অনুমান ৳৩০০–৫০০ আর test-এর তিনটা দাম ৳২০০, ৳৪০০, ৳৮০০। বাজারে: bdstall.com-এ Sunshine IT-এর "Inventory POS Billing Software" মাসিক ৳৫০০; hisabplus.com/pricing-এ HisabPlus বছরে ৳১০,০০০ (৫ user, এক branch) থেকে ৳২০,০০০ (সীমাহীন), মানে মাসে প্রায় ৳৮৩৩–১,৬৬৭। ছোট দোকানের জন্য এদের চেয়ে কম রাখা হলো। |
+| বিনামূল্যের স্তর | গ২ (কৃষকের হিসাব সবসময় বিনামূল্যে)। TallyKhata-র নিজের site-এ (tallykhata.com) কোনো subscription দাম দেখানো নেই; Hishabee-র site-এ (hishabee.io) ৭ দিনের free trial লেখা, কিন্তু দাম দেওয়া নেই। |
+| SMS pack | Bulk SMS BD-র দাম (bulksmsbd.com, যার sign-up link bulksmsbd.net-এ যায়): non-masking ১,০০০টায় ৳০.৩৫, ২০,০০০টায় ৳০.৩২, এক লাখে ৳০.২৮; masking ৳০.৫৫ থেকে ৳০.৪৮, আর masking fee ৳৫০০। তুলনার জন্য sms.bd/Pricing-এ non-masking ৳০.৩১–০.৪০, masking ৳০.৫৫–০.৬৪; sms.automas.com.bd-তে masking ৳০.৫৩–০.৫৭, মেয়াদ ১ বছর। |
+| Add-on, grace, ছাড়, ৬/১২ মাসের ছাড় | কোনো বাজার-উৎস নেই; নিজস্ব প্রস্তাব, pilot-এ যাচাই হবে। Dokan নামে বাংলাদেশি কোনো app-এর প্রকাশ্য দাম পাওয়া যায়নি (dokan.co একটা WordPress plugin, আলাদা জিনিস)। |
 
 ## Delivery approach
 
@@ -653,7 +703,7 @@ R3 যদি R2-র আগে শুরু হয়, তাহলে MS10 শ�
 12. AI entry R1 pilot-এ রাখা হবে কি, G7-এর PoC পাস করলে? (v4-এর প্রস্তাব: হ্যাঁ, beta হিসেবে)
 13. Subsidy-র সার আর বালাইনাশক বাদ দিয়ে marketplace launch করা চলবে?
 14. R3 (Transport) কখন হবে: R2-র আগে, সমান্তরালে, নাকি পরে?
-15. দাম কত হবে? কৃষকের মূল হিসাব কি বিনামূল্যে থাকবে? দোকান, supplier ও transport-এর billable unit আর মাসিক দাম কত? Trial কত দিনের (default ১ মাস ঠিক হয়েছে, 13 December 2026)? Postpaid না prepaid?
+15. ~~দাম কত হবে? কৃষকের মূল হিসাব কি বিনামূল্যে থাকবে? দোকান, supplier ও transport-এর billable unit আর মাসিক দাম কত? Trial কত দিনের? Postpaid না prepaid?~~ **ঠিক হয়েছে (13 December 2026):** শুরুর মান "আয়ের মডেল"-এর "শুরুর দাম" টেবিলে: মূল fee ৳০ / ৳১৯৯ / ৳৩৯৯ / ৳৭৯৯, ১ মাস trial, ৭ দিন grace, দ্বিতীয় business-এ ১০% আর পরেরগুলোতে ২০% ছাড়, SMS pack ৳০.৩৬–০.৫০ প্রতি SMS, prepaid। Billable unit হলো business; user, outlet আর গাড়ি add-on। সব admin বদলাতে পারবে।
 16. Marketplace-এ শুধু কৃষিপণ্য আর উপকরণ থাকবে, নাকি সব দোকানের সব পণ্য? (প্রস্তাব: শুরুতে কৃষি)
 17. দ্বিতীয় vertical কি Transport-ই হবে, নাকি দোকান/retail বা অন্য কিছু?
 18. সব plan-এ সব feature থাকবে, নাকি plan অনুযায়ী feature আলাদা হবে?

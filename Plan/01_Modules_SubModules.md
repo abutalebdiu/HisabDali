@@ -576,7 +576,8 @@ Platform-এর নিজের আয়: plan, মাসিক bill, SMS ও A
 
 **মূল নিয়ম:**
 
-- Pilot-এর সময় সব বিনামূল্যে, SMS ছাড়া। দাম ও বিনামূল্যের স্তর ঠিক হয়নি (Plan প্রশ্ন ১৫)।
+- Pilot-এর সময় সব বিনামূল্যে, SMS ছাড়া।
+- **শুরুর দাম (Plan প্রশ্ন ১৫, 13 December 2026; সব admin বদলাতে পারবে):** মূল fee প্রতি business প্রতি মাসে ৳০ (ব্যক্তিগত, পরিবার, কৃষক, মসজিদ ও মাদ্রাসা), ৳১৯৯ (ছোট), ৳৩৯৯ (মাঝারি), ৳৭৯৯ (বড়); add-on: অতিরিক্ত user ৳৩০, outlet ৳১৫০, গাড়ি ৳৫০; grace period ৭ দিন; একাধিক business-এর ছাড় দ্বিতীয়টায় ১০%, পরেরগুলোতে ২০%। পুরো টেবিল আর উৎস Plan-এর "শুরুর দাম"-এ।
 - **Fee-র মডেল (সিদ্ধান্ত, 13 December 2026):** user যতগুলো business চালু করবে, প্রতিটার জন্য আলাদা fee। প্রতিটা business default ১ মাস trial পাবে, তারপর মাসিক মূল fee দেবে (prepaid, সিদ্ধান্ত গ৩)। গাড়ি, outlet বা staff অনুযায়ী fee (M32.02) শুধু ঐচ্ছিক add-on, admin চাইলে।
 - **Fee system-এর switch (M32.09):** platform admin পুরো fee system চালু বা বন্ধ করবে। বন্ধ থাকলে কাউকে bill হবে না আর trial গোনা হবে না; R1 pilot-এ বন্ধ থাকবে। চালু করার দিন যেসব business আগে থেকে আছে, তারা সেদিন থেকে default trial পাবে; পরে তৈরি business trial পাবে তৈরির দিন থেকে। SMS pack (M32.08) এই switch-এর উপর নির্ভর করে না।
 - **কোথায় fee খাটবে (M32.11):** চালু থাকলে admin ঠিক করবে fee সব business type আর সব module-এ খাটবে, নাকি কয়েকটায়। দাম বের করার ক্রম: (১) business type আর plan দুটোই মেলে এমন নিয়ম, (২) শুধু plan, (৩) শুধু business type, (৪) সাধারণ default। চালু থাকা paid module-এর দাম (থাকলে) মূল fee-র সাথে যোগ হবে। Core module (M01–M04, M10, M13, M22–M26, M31, M32) আর admin-এর "বিনামূল্যে" তালিকার module-এর কোনো দাম নেই। কোনো business type-এর দাম ০ রাখা যাবে (যেমন কৃষকের নিজের হিসাব, সিদ্ধান্ত গ২)।
@@ -584,7 +585,7 @@ Platform-এর নিজের আয়: plan, মাসিক bill, SMS ও A
 - **Trial শেষে (M32.06, M32.12):** ৭, ৩ ও ১ দিন আগে reminder। টাকা না দিলে grace period, তারপর সীমিত mode: দেখা ও export চলবে, নতুন entry বন্ধ। কোনো অবস্থাতেই data মুছবে না।
 - **দাম বদলালে:** নতুন দাম পরের মাসের bill থেকে খাটবে, আর owner-দের আগে জানানো হবে। চলতি মাসের bill বদলাবে না।
 - **Invoice (M32.03):** default হলো owner-এর সব business মিলিয়ে মাসে একটা invoice, প্রতিটা business আলাদা লাইনে, যাতে owner একবারে দিতে পারে আর প্রতিটা business-এর ledger-এ নিজের অংশ "software খরচ" হিসেবে যায়। Admin চাইলে প্রতি business আলাদা invoice করতে পারবে।
-- **SMS (সিদ্ধান্ত, 13 December 2026):** SMS reminder ও statement পেতে business-কে HisabDali থেকে SMS pack কিনতে হবে (M32.08)। প্রতিটা SMS তার balance থেকে কাটবে (M22.06)। Pilot-এ admin বিনা মূল্যে কিছু SMS দিতে পারবে (M24.12)। Plan-এর সাথে মাসে কিছু SMS থাকবে কিনা, তা দাম ঠিক করার সময় দেখা হবে (সিদ্ধান্ত গ৫)।
+- **SMS (সিদ্ধান্ত, 13 December 2026):** SMS reminder ও statement পেতে business-কে HisabDali থেকে SMS pack কিনতে হবে (M32.08)। প্রতিটা SMS তার balance থেকে কাটবে (M22.06)। Pilot-এ admin বিনা মূল্যে কিছু SMS দিতে পারবে (M24.12)। Plan-এর সাথে default-এ কোনো SMS নেই; admin চাইলে কোনো plan-এ দিতে পারবে। শুরুর pack: ১০০টা ৳৫০, ৫০০টা ৳২০০, ১,০০০টা ৳৩৮০, ৫,০০০টা ৳১,৮০০; masking প্রতি অংশ ৳০.৭০ (সিদ্ধান্ত গ৫, Plan প্রশ্ন ১৫)।
 - SMS ও AI credit শুধু platform-এর নিজের সেবার জন্য। এটা ফেরত দেওয়া বা অন্যকে দেওয়া যাবে না, এবং wallet হিসেবেও কাজ করবে না। নিয়মটা G6 (LEG-13) অনুযায়ী চূড়ান্ত হবে।
 - Subscription-এর আয় platform-এর নিজের হিসাবে থাকবে। Seller-এর commission ledger (M18) থেকে এটা আলাদা।
 - User চাইলে subscription fee আর SMS pack-এর দাম তার নিজের ledger-এ "software খরচ" বা "SMS খরচ" হিসেবে আপনা থেকে entry হবে।
