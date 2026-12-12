@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 79 module, 457 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10)
+- মোট 79 module, 460 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -20,17 +20,17 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M03 | Location | Core | R1 | MS1 | — |
 | M04 | Master Data | Core | R1 | MS1 | M03 |
 | M09 | Inventory | Core | R1, R2 | MS2, MS3, MS6 | M02, M04 |
-| M10 | Party: Supplier, Customer ও অন্যান্য | Core | R1 | MS3 | M02, M03, M22 |
+| M10 | Party: Supplier, Customer ও অন্যান্য | Core | R1 | MS3 | M02, M03, M22, M32 |
 | M11 | Purchase | Core | R1 | MS3 | M09, M10, M13 |
 | M12 | Sales | Core | R1, R2 | MS3, MS5 | M09, M10, M13 |
 | M13 | Accounting & Finance | Core | R1, R2, R3, R4 | MS1–MS5, MS7, MS10, পরে | M02, M04 (ঐচ্ছিক: M09, M33) |
-| M22 | Notification | Core | R1, R2 | MS1, MS2, MS5, MS6, MS9 | — |
+| M22 | Notification | Core | R1, R2 | MS1, MS2, MS3, MS6, MS9 | — |
 | M23 | Reports & Dashboard | Core | R1, R2, R3 | MS4, MS7, MS11 | M13, M31 |
-| M24 | Admin Panel | Core | R1, R2 | MS1, MS4–MS8 | M01, M02 |
+| M24 | Admin Panel | Core | R1, R2 | MS1, MS3–MS8 | M01, M02 |
 | M25 | Offline Sync | Core | R1 | MS1, MS2, MS3 | M01, M02, M31 |
 | M26 | Security & Compliance | Core | R1, R2 | MS1, MS3, MS4, MS7, MS9 | M01, M02 |
 | M31 | Module Registry, Business Type & Field Definition | Core | R1 | MS1, MS2 | M02 |
-| M32 | Subscription & Billing | Core | R2 | MS5, MS7 | M13, M22, M31 |
+| M32 | Subscription & Billing | Core | R1, R2 | MS3, MS5, MS7 | M13, M22, M31 |
 | M33 | Asset Register | Core | R1, R3, R4 | MS2, MS3, MS10, পরে | M02, M13, M31 |
 | M34 | Documents & Expiry | Core | R1, R2 | MS2, MS5 | M02, M22 (ঐচ্ছিক: M33) |
 | M35 | QR ও Public Page | Core | R2, R3 | MS9, MS11 | M09, M33, M34 |
@@ -293,7 +293,7 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 
 - **Release:** R1
 - **Actor:** সব business owner, Staff
-- **নির্ভরতা:** M02 Business & Permission, M03 Location, M22 Notification (SMS statement ও reminder)
+- **নির্ভরতা:** M02 Business & Permission, M03 Location, M22 Notification (SMS statement ও reminder), M32 Subscription & Billing (SMS balance)
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
@@ -301,12 +301,12 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 | M10.02 | বাকি খাতা (party ledger) | R1 | MS3 |  |
 | M10.03 | Platform account-এর সাথে link | R1 | MS3 |  |
 | M10.04 | Party role: customer, supplier, শ্রমিক, driver, জামিনদার; একজনের একাধিক role | R1 | MS3 | নতুন |
-| M10.05 | SMS statement ও বাকির reminder: কেনার পরে statement (party অনুযায়ী চালু বা বন্ধ, default চালু); business চাইলে নির্দিষ্ট দিনে বা বাকি পুরনো হলে আদায়ের reminder; মাস শেষের বাকির হিসাব SMS-এ বা link-এ; বাংলা template (M22.03) | R1 | MS3 | নতুন (v4.3) |
+| M10.05 | SMS statement ও বাকির reminder: কেনার পরে statement (party অনুযায়ী চালু বা বন্ধ, default চালু); business চাইলে নির্দিষ্ট দিনে বা বাকি পুরনো হলে আদায়ের reminder; মাস শেষের বাকির হিসাব SMS-এ বা link-এ; বাংলা template (M22.03); SMS যাবে শুধু business-এর কেনা SMS balance থাকলে (M32.08), না থাকলে app-এর ভেতরে reminder | R1 | MS3 | নতুন (v4.3) |
 | M10.06 | বাকির সীমা (credit limit): party অনুযায়ী সর্বোচ্চ বাকি আর কত দিনে শোধ; সীমা পার হলে বিক্রি (M12, M14) ও order-এ সতর্কতা, অনুমতি থাকলে override; বাকির বয়স অনুযায়ী তালিকা (৩০, ৬০, ৯০ দিনের বেশি) | R1 | MS3 | নতুন (v4.3) |
 
 **মূল নিয়ম (v4.3):**
 
-- SMS statement ও reminder সিদ্ধান্ত ঘ৭ মেনে চলবে: business প্রতিটা party-র জন্য চালু বা বন্ধ করবে; কেনার পরে statement default চালু থাকবে, আদায়ের reminder যাবে business চাইলে। SMS যাবে M22.01 দিয়ে; R2 থেকে SMS-এর log ও credit কাটা M22.06 ও M32.07 দিয়ে। Reminder-এর সময় চলবে M41.03-এর schedule engine-এ।
+- SMS statement ও reminder সিদ্ধান্ত ঘ৭ মেনে চলবে: business প্রতিটা party-র জন্য চালু বা বন্ধ করবে; কেনার পরে statement default চালু থাকবে, আদায়ের reminder যাবে business চাইলে। SMS যাবে M22.01 দিয়ে, আর প্রতিটা SMS business-এর SMS balance থেকে কাটবে (M22.06)। SMS reminder পেতে business-কে HisabDali থেকে SMS কিনতে হবে (M32.08; product owner-এর সিদ্ধান্ত, 13 December 2026)। Balance শূন্য হলে SMS যাবে না, কিন্তু app-এর ভেতরের reminder চলবে। Reminder-এর সময় চলবে M41.03-এর schedule engine-এ।
 - বাকির সীমা পার হলে default-এ শুধু সতর্কতা দেখাবে; business চাইলে "বিক্রি আটকাও" setting দিতে পারবে। Override কে করল, তা log-এ থাকবে। Offline-এ device-এর শেষ sync-এর বাকি দিয়ে যাচাই হবে।
 
 ### M11 · Purchase
@@ -417,7 +417,15 @@ SMS, push ও in-app বার্তা
 | M22.03 | বাংলা template ও preference | R1 | MS2 |  |
 | M22.04 | Order ও payment notification | R2 | MS6 |  |
 | M22.05 | এলাকাভিত্তিক বার্তা | R2 | MS9 |  |
-| M22.06 | Business-এর পাঠানো SMS-এর log ও SMS credit কাটা (M32.07) | R2 | MS5 | নতুন |
+| M22.06 | Business-এর পাঠানো SMS-এর log ও SMS balance থেকে কাটা: প্রতিটা SMS কত part (বাংলা বা Unicode আর লম্বা বার্তা একাধিক part), পাঠানোর আগে খরচ দেখানো, delivery status, ব্যর্থ হলে balance ফেরত | R1 | MS3 | release R2 → R1 (v4.3) |
+| M22.07 | SMS balance দেখা, কম balance-এর সতর্কতা (সীমা business ঠিক করবে) আর balance শূন্য হলে SMS বন্ধ; তখন app-এর ভেতরের reminder ও notification চলবে | R1 | MS3 | নতুন (v4.3) |
+
+**মূল নিয়ম (v4.3):**
+
+- Balance কাটবে শুধু business-এর পাঠানো SMS-এ: party-কে statement, reminder, রসিদ আর vertical-এর SMS। Platform-এর নিজের SMS (OTP, account-এর বার্তা, platform-এর বিল) business-এর balance থেকে কাটবে না।
+- Part গণনা: সাধারণ English (GSM-7) এক part-এ ১৬০ অক্ষর, লম্বা হলে প্রতি part ১৫৩; বাংলা বা অন্য Unicode এক part-এ ৭০, লম্বা হলে প্রতি part ৬৭। চূড়ান্ত নিয়ম gateway provider দেখে ঠিক হবে (Plan G11)।
+- পাঠানোর আগে balance যাচাই হবে। একসাথে অনেক SMS পাঠালে আগে মোট part ও খরচ দেখাবে। Balance-এর প্রতিটা যোগ-বিয়োগ (কেনা, কাটা, ফেরত, admin-এর যোগ) log-এ থাকবে, আর balance কখনো ঋণাত্মক হবে না।
+- Offline-এ তৈরি SMS sync হলে তখন balance দেখে পাঠানো হবে; balance না থাকলে SMS যাবে না, app-এ জানাবে।
 
 ### M23 · Reports & Dashboard
 
@@ -458,6 +466,7 @@ Platform পরিচালনা (Laravel + Blade admin)
 | M24.09 | Delivery agent ও courier management | R2 | MS8 |  |
 | M24.10 | Module, business type ও rollout management (নতুন module আগে pilot business-এ চালু) | R1 | MS4 | নতুন |
 | M24.11 | Plan, subscription, platform invoice ও বকেয়া management | R2 | MS5 | নতুন |
+| M24.12 | SMS pack ও দাম: pack (যেমন ৫০০, ১০০০, ৫০০০ SMS), প্রতি SMS-এর দাম, gateway-এর খরচ ও মার্জিন; manual top-up approve; pilot বা promo-তে বিনা মূল্যে SMS যোগ (log সহ); business-এর masking sender ID-এর আবেদন ও অনুমোদন (G11 অনুযায়ী) | R1 | MS3 | নতুন (v4.3) |
 
 ### M25 · Offline Sync
 
@@ -545,7 +554,7 @@ Internet ছাড়া entry ও পরে sync
 
 Platform-এর নিজের আয়: plan, মাসিক bill, SMS ও AI credit
 
-- **Release:** R2 (R3 R2-র আগে শুরু হলে R3-এর সাথে)
+- **Release:** R1 (SMS pack কেনা: M32.04, M32.08), R2 (বাকিটা; R3 R2-র আগে শুরু হলে R3-এর সাথে)
 - **Actor:** Business owner, Platform admin (finance)
 - **নির্ভরতা:** M13 Accounting & Finance, M22 Notification, M31 Module Registry; automatic payment-এ M18.03
 
@@ -554,17 +563,19 @@ Platform-এর নিজের আয়: plan, মাসিক bill, SMS ও A
 | M32.01 | Plan, trial ও বিনামূল্যের স্তর (admin থেকে বদলানো যাবে) | R2 | MS5 | নতুন |
 | M32.02 | Billable unit মাপা: module অনুযায়ী (active গাড়ি, outlet, staff ইত্যাদি); মাসের সর্বোচ্চ সংখ্যা, prorate | R2 | MS5 | নতুন |
 | M32.03 | Platform invoice (VAT সহ) ও payment history | R2 | MS5 | নতুন |
-| M32.04 | Manual payment যাচাই (bKash বা bank-এর reference, admin approve) | R2 | MS5 | নতুন |
+| M32.04 | Manual payment যাচাই (bKash বা bank-এর reference, admin approve); R1-এ SMS pack কেনার জন্য | R1 | MS3 | নতুন; release R2 → R1 (v4.3) |
 | M32.05 | App-এর ভেতরে bKash বা gateway-এ automatic payment | R2 | MS7 | নতুন |
 | M32.06 | বকেয়া: grace period, তারপর সীমিত mode (দেখা ও export চলবে, নতুন entry বন্ধ) | R2 | MS5 | নতুন |
-| M32.07 | SMS ও AI credit কেনা ও কাটা | R2 | MS5 | নতুন |
+| M32.07 | AI credit কেনা ও কাটা (SMS-এর অংশ M32.08-এ) | R2 | MS5 | নতুন; SMS অংশ আলাদা (v4.3) |
+| M32.08 | SMS pack কেনা: admin-এর ঠিক করা pack ও দাম (M24.12) থেকে app বা web-এ কেনা; R1-এ manual payment (M32.04), R2 থেকে app-এর ভেতরে automatic (M32.05); কেনার history, money receipt বা invoice; payment যাচাই হলে balance সাথে সাথে যোগ | R1 | MS3 | নতুন (v4.3) |
 
 **মূল নিয়ম:**
 
-- Pilot-এর সময় সব বিনামূল্যে। দাম, trial-এর মেয়াদ ও বিনামূল্যের স্তর ঠিক হয়নি (Plan প্রশ্ন ১৫)।
+- Pilot-এর সময় সব বিনামূল্যে, SMS ছাড়া। দাম, trial-এর মেয়াদ ও বিনামূল্যের স্তর ঠিক হয়নি (Plan প্রশ্ন ১৫)।
+- **SMS (সিদ্ধান্ত, 13 December 2026):** SMS reminder ও statement পেতে business-কে HisabDali থেকে SMS pack কিনতে হবে (M32.08)। প্রতিটা SMS তার balance থেকে কাটবে (M22.06)। Pilot-এ admin বিনা মূল্যে কিছু SMS দিতে পারবে (M24.12)। Plan-এর সাথে মাসে কিছু SMS থাকবে কিনা, তা দাম ঠিক করার সময় দেখা হবে (সিদ্ধান্ত গ৫)।
 - SMS ও AI credit শুধু platform-এর নিজের সেবার জন্য। এটা ফেরত দেওয়া বা অন্যকে দেওয়া যাবে না, এবং wallet হিসেবেও কাজ করবে না। নিয়মটা G6 (LEG-13) অনুযায়ী চূড়ান্ত হবে।
 - Subscription-এর আয় platform-এর নিজের হিসাবে থাকবে। Seller-এর commission ledger (M18) থেকে এটা আলাদা।
-- User চাইলে subscription fee তার নিজের ledger-এ "software খরচ" হিসেবে আপনা থেকে entry হবে।
+- User চাইলে subscription fee আর SMS pack-এর দাম তার নিজের ledger-এ "software খরচ" বা "SMS খরচ" হিসেবে আপনা থেকে entry হবে।
 - টাকা বাকি থাকলেও user-এর data কখনো মুছবে না বা export আটকাবে না।
 
 ### M33 · Asset Register
@@ -1803,9 +1814,9 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 |---|---|---|
 | MS1 | R1 | M01.01/02/03/04/05/06, M02 (সব), M03 (সব), M04 (সব), M13.01/11, M22.01, M24.01/02/03, M25.01/07, M26.01/04/06, M31.01/02/03/04/05/06 |
 | MS2 | R1 | M05 (সব), M06.01/02/04, M07.01/02/04, M08.01/03, M09.01/02, M13.07, M22.02/03, M25.02/03/05/06, M31.07, M33.01, M34.01, M41 (সব) |
-| MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12.01/02/03/04/05, M13.02/03/04/05/06/08/09/12/13/17, M25.04, M26.10, M33.02 |
+| MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12.01/02/03/04/05, M13.02/03/04/05/06/08/09/12/13/17, M22.06/07, M24.12, M25.04, M26.10, M32.04/08, M33.02 |
 | MS4 | R1 | M01.07, M13.14, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M36.01/02/07/08 |
-| MS5 | R2 | M12.06/07/08/09, M13.15/18, M14 (সব), M15.01/02/03, M22.06, M24.05/11, M32.01/02/03/04/06/07, M34.02/03/04, M36.03 |
+| MS5 | R2 | M12.06/07/08/09, M13.15/18, M14 (সব), M15.01/02/03, M24.05/11, M32.01/02/03/06/07, M34.02/03/04, M36.03 |
 | MS6 | R2 | M09.05, M15.04/05/06/08, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
 | MS7 | R2 | M13.16, M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
 | MS8 | R2 | M18.07, M19.04/05/06/07, M24.09 |

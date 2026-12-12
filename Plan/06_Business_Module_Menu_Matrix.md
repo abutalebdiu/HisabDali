@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.5 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.6 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -96,9 +96,9 @@ Notes on the presets:
 | M19 | Delivery | M19.01–M19.07 (7) | Delivery Zones · Dispatch · Tracking · Proof of Delivery | Delivery agents (M19.05–.07) and courier (M19.04) have no label. |
 | M20 | Review, Support & Dispute | M20.01–M20.04 (4) | Reviews · Tickets · Disputes · Resolutions | Matches the plan. |
 | M21 | Promotion | M21.01–M21.03 (3) | Coupons · Campaigns · Discounts · Promotion Reports | Featured listing (M21.03) has no label. **Promotion Reports** has no sub-module. |
-| M22 | Notification | M22.01–M22.06 (6) | In-app Alerts · SMS Templates · Notification History | The plan has SMS and push, not email, so **SMS/Email Templates** should read **SMS Templates**. |
+| M22 | Notification | M22.01–M22.07 (7) | In-app Alerts · SMS Templates · SMS Balance · Notification History | The plan has SMS and push, not email, so **SMS/Email Templates** should read **SMS Templates**. **SMS Balance** (M22.06, M22.07) shows the balance, every SMS sent and its parts, and the low-balance alert; with no balance, SMS stops and in-app reminders go on. |
 | M23 | Reports & Dashboard | M23.01–M23.07 (7) | Dashboard · Sales Reports · Purchase Reports · Due Reports · Profit & Loss | Matches the plan. |
-| M24 | Admin Panel | M24.01–M24.11 (11) | Platform Users · Business Types · Approvals · System Settings | Platform admin only, never in a business sidebar. The plan has 11 sub-modules (payments, payouts, couriers, policy pages and more). |
+| M24 | Admin Panel | M24.01–M24.12 (12) | Platform Users · Business Types · Approvals · SMS Packs · System Settings | Platform admin only, never in a business sidebar. The plan has 12 sub-modules (payments, payouts, couriers, policy pages and more). **SMS Packs** (M24.12) sets packs, price per SMS and gateway cost, approves manual top-ups and masking requests, and adds free SMS for the pilot. |
 | M25 | Offline Sync | M25.01–M25.07 (7) | Offline Queue · Sync Status · Conflict Resolution | Offline is for the Flutter app. The Blade web panel has no offline queue, so these are app screens or admin pages. |
 | M26 | Security & Compliance | M26.01–M26.10 (10) | Security Logs · Consent · Data Import · Data Export · Compliance Controls | **Data Import** (M26.10) loads items, opening stock, parties, old dues and opening balances from Excel or CSV. |
 | M27 | AI কৃষি পরামর্শ | M27.01–M27.04 (3) | Crop Advice · Disease Assistance · Advisory History | Matches the plan. |
@@ -106,7 +106,7 @@ Notes on the presets:
 | M29 | বাজার দর / হাট দর | M29.01–M29.02 (2) | Market Rates · Local Markets · Price Trends | **Price Trends** has no sub-module. |
 | M30 | গবাদি পশু ও মাছ চাষ | M30.01–M30.02 (2) | Animal/Fish Units · Feed · Health · Growth · Sales | Plan name is গবাদি পশু ও মাছ চাষ; the review calls it Livestock & Fish. The plan has only 2 sub-modules here, and **Feed**, **Health**, **Growth** and **Sales** overlap M57–M59. |
 | M31 | Module Registry, Business Type & Field Definition | M31.01–M31.07 (7) | Business Type Presets · Module Catalog · Feature Toggles · Dependencies · Custom Fields · Menu Registry | **Custom Fields** is off for the MVP (decision ঘ১০). |
-| M32 | Subscription & Billing | M32.01–M32.07 (7) | Plans · Subscription · Invoices · Renewals · Feature Limits | **Feature Limits** = M32.02 (billable units). |
+| M32 | Subscription & Billing | M32.01–M32.08 (8) | Plans · Subscription · Buy SMS · Invoices · Renewals · Feature Limits | **Feature Limits** = M32.02 (billable units). **Buy SMS** (M32.08, R1) is where a business buys an SMS pack; a business needs SMS balance to send SMS reminders (decided 13 December 2026). |
 | M33 | Asset Register | M33.01–M33.05 (5) | Assets · Assignment · Depreciation · Maintenance | Income and expense per asset (M33.02) has no label. |
 | M34 | Documents & Expiry | M34.01–M34.04 (4) | Documents · Expiry Alerts · Attachments | Expiry dashboard (M34.04) and document types (M34.03) have no label. |
 | M35 | QR ও Public Page | M35.01–M35.04 (4) | QR Codes · Public Profiles · Verification | Crop lot traceability (M35.03) has no label. |
@@ -230,6 +230,7 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [ ] Have a lawyer or HR expert check M79's default leave, festival bonus and final settlement rules against the Bangladesh Labour Act.
 - [ ] Have a VAT consultant check M13.18's VAT rates, exemptions and Mushak form formats against current NBR rules before it is built (Plan G9).
 - [ ] Have a scholar review M13.19's Zakat calculation method before it is built (Plan G10).
+- [ ] Check SMS gateway and masking rules (BTRC, the provider's price and Bangla SMS part counting) before SMS packs go on sale (Plan G11).
 - [ ] Confirm sidebar names and the permission for each menu action.
 - [ ] Add sub-modules for the labels in section 8, or drop those labels.
 - [ ] Keep R4 verticals hidden until they are built.

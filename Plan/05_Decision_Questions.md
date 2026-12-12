@@ -60,7 +60,7 @@ Draft · 13 December 2026 · Owner: Softech Bangladesh · সাথের docume
 | গ২ | Free plan থাকবে? | কৃষকের জন্য সবসময় free। Dealer-এর জন্য free plan নয়, ৩০ দিনের trial। TallyKhata free; তাই free দিয়ে নয়, কম দাম আর পরিষ্কার পার্থক্য দিয়ে লড়তে হবে। | মাঝারি | |
 | গ৩ | Prepaid না postpaid? | Prepaid, bKash-এ। শুরুতে manual যাচাই, পরে automatic (Plan-এর M32-এর মতো)। | মাঝারি | |
 | গ৪ | Plan অনুযায়ী feature আলাদা হবে (Plan প্রশ্ন ১৮)? | শুরুতে একটাই plan। ৫০+ paying dealer হলে তখন tier। | উচ্চ | |
-| গ৫ | কৃষকের SMS-এর খরচ কে দেবে? | Subscription-এ মাসে নির্দিষ্ট সংখ্যক SMS ধরা থাকবে (যেমন ২০০টা); বেশি লাগলে SMS credit কিনবে। Dealer-প্রতি SMS খরচ subscription-এর ২০%-এর নিচে রাখুন। | মাঝারি | |
+| গ৫ | কৃষকের SMS-এর খরচ কে দেবে? | Subscription-এ মাসে নির্দিষ্ট সংখ্যক SMS ধরা থাকবে (যেমন ২০০টা); বেশি লাগলে SMS credit কিনবে। Dealer-প্রতি SMS খরচ subscription-এর ২০%-এর নিচে রাখুন। | মাঝারি | ✔ SMS reminder পেতে business-কে HisabDali থেকে SMS pack কিনতে হবে; balance শেষ হলে শুধু app-এর ভেতরে reminder (13 December 2026)। Plan-এর সাথে মাসে কিছু SMS থাকবে কিনা, তা দাম ঠিক করার সময় (প্রশ্ন ১৫) |
 | গ৬ | Subscription ছাড়া বড় আয় কোথা থেকে? | (১) Input কোম্পানি: dealer-এর বিক্রি ও stock-এর তথ্য, dealer credit program। (২) Licensed lender (ব্যাংক, MRA-licensed MFI, NBFI): dealer-এর stock বা কৃষকের input loan-এর জন্য fee। Softech কখনো টাকা ধরবে না; lender সরাসরি দেবে। এক মৌসুমের data হলে কথা শুরু করুন (মাস ৪–৬)। | কম | |
 | গ৭ | Dealer কি কৃষকের data lender-কে দিতে রাজি হবে? | অনুমান: শুধু তখন, যখন dealer নিজে লাভ পাবে (যেমন stock-এর জন্য loan) আর কৃষক আলাদাভাবে consent দেবে। Interview-এ জিজ্ঞাসা করুন। | কম | |
 | গ৮ | Marketplace commission কত (Plan প্রশ্ন ১)? | এখন দরকার নেই (ক৫)। | উচ্চ | |

@@ -18,11 +18,12 @@ Product owner-এর সিদ্ধান্ত (9 December 2026): platform শ
 | G3 | বালাইনাশক, সার ও বীজ online বিক্রির শর্ত | LEG-02 (MS0) | M15.02, restricted category |
 | G4 | Stock valuation, ফসলের খরচ ও বর্গার নিয়ম; (R3) driver-এর জমা, ছাড় ও আদায়-অযোগ্য পাওনার হিসাব | DISC-10 (MS0); R3-এর অংশ MS10-এর আগে | Ledger ও costing; M38.04 |
 | G5 | Commission-এর VAT ও উৎসে কর | LEG-09 (MS5) | MS6 শুরু |
-| G6 | Subscription fee-র VAT ও invoice; SMS ও AI credit আগে বিক্রি করার নিয়ম | LEG-13 (MS4) | M32, টাকা নেওয়া শুরু |
+| G6 | Subscription fee-র VAT ও invoice; SMS ও AI credit আগে বিক্রি করার নিয়ম | LEG-13 (SMS-এর অংশ MS3-এর আগে, বাকিটা MS4) | M32.08 SMS বিক্রি (MS3), M32, টাকা নেওয়া শুরু |
 | G7 | বাংলা voice আর রসিদের ছবিতে AI কতটা ঠিক কাজ করে, আর খরচ কত (PoC) | DISC-11 (MS0–MS1) | M36.02 MS4-এ থাকবে কিনা |
 | G8 | Transport ব্যবসার আসল কাজ, দাম ও pilot owner | DISC-12 (MS10-এর আগে) | R3 শুরু |
 | G9 | Business-এর VAT: হার, অব্যাহতি আর মূসক ফর্মের format NBR-এর বর্তমান নিয়মে ঠিক আছে কিনা (VAT পরামর্শক) | নতুন task (MS5-এর আগে) | M13.18 |
 | G10 | যাকাত হিসাবের পদ্ধতি (আলেম বা ইসলামি অর্থনীতির বিশেষজ্ঞের যাচাই) | নতুন task (M13.19-এর আগে) | M13.19 |
+| G11 | SMS gateway ও masking: business-এর নামে masking sender ID দেওয়া যাবে কিনা, BTRC-র নিয়ম (transactional ও promotional SMS, পাঠানোর সময়, DND), provider-এর দাম আর বাংলা SMS-এর part গণনা | LEG-05 (MS1); masking-এর অংশ MS3-এর আগে | M22.06, M24.12, M32.08 |
 
 ## Product vision
 
@@ -41,7 +42,8 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 |---|---|---|
 | Subscription, billable unit অনুযায়ী (যেমন প্রতি active গাড়ি বা outlet) | দোকান, supplier, transport | R2 (R3 আগে এলে R3) — pilot বিনামূল্যে |
 | Marketplace commission | Seller | R2 MS6 |
-| SMS ও AI credit | সব business | R2 MS5 |
+| SMS pack (SMS reminder পেতে কিনতে হবে) | সব business | R1 MS3 |
+| AI credit | সব business | R2 MS5 |
 | কৃষকের মূল হিসাব | বিনামূল্যে | — |
 
 দাম, trial-এর মেয়াদ ও বিনামূল্যের স্তর এখনো ঠিক হয়নি (প্রশ্ন ১৫)। Pilot-এর সময় DISC-13-এ এগুলো যাচাই করা হবে।
@@ -52,8 +54,8 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 
 | Release | বিষয় | Sub-module |
 |---|---|---|
-| R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১২২ |
-| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation | ৯৮ |
+| R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১২৭ |
+| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation | ৯৬ |
 | R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪); বছর শেষের হিসাব বন্ধ | ২৩ |
 | R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, যাকাত হিসাব, নতুন vertical | ২১৪ |
 
@@ -179,6 +181,7 @@ amar-auto.com 9 December 2026-এ দেখা হয়েছে। এটা C
 | AI entry (beta) | বাংলায় লিখে বা বলে খরচ-বিক্রির draft; confirm করলে post; শুধু pilot-এর একাংশে | M36.01/02/07/08 |
 | Report | Crop cost/yield, বিক্রি, খরচ, বাকি, dashboard, report registry | M23 |
 | Platform | Notification, admin, offline sync, security, data export, পুরনো খাতা Excel বা CSV থেকে import | M22, M24, M25, M26 |
+| SMS pack | SMS reminder পেতে business HisabDali থেকে SMS কিনবে; manual payment যাচাই, balance, প্রতি SMS-এ কাটা, কম balance-এর সতর্কতা; balance শূন্য হলে শুধু app-এর ভেতরে reminder | M22.06/07, M24.12, M32.04/08 |
 
 v3-এর তুলনায় R1-এ ২৩টি sub-module বেড়েছে। এর ৮টি MS1-এর foundation (registry, field definition, posting service, template), আর ৫টি data-র ভিত্তি (form, operation, activity, schedule, voucher)। এগুলো থাকলে পরে প্রতিটা নতুন vertical বানাতে খরচ কম হবে। AI entry যদি G7-এর PoC-তে পাস না করে, তাহলে R2-তে চলে যাবে।
 
@@ -196,7 +199,7 @@ v3-এর তুলনায় R1-এ ২৩টি sub-module বেড়ে�
 | Delivery | Seller নিজে, pickup, courier, নিজস্ব agent | M19 |
 | আস্থা | Complaint (MS6 থেকে), dispute, review, chat | M20 |
 | প্রচার | Discount coupon, offer, featured listing | M21 |
-| Billing | Plan, trial, billable unit, invoice; প্রথমে manual payment, পরে bKash-এ automatic; বকেয়ায় সীমিত mode; SMS/AI credit | M32, M22.06, M24.11 |
+| Billing | Plan, trial, billable unit, invoice; প্রথমে manual payment, পরে bKash-এ automatic; বকেয়ায় সীমিত mode; AI credit | M32, M24.11 |
 | Document-এর মেয়াদ | Reminder, document type catalog, dashboard | M34.02–04 |
 | AI | রসিদের ছবি থেকে entry, বাকি আদায়ের বার্তা, হিসাব নিয়ে প্রশ্ন | M36.03–05 |
 | QR | Business ও lot-এর QR, public page, ফসলের traceability | M35.01–03 |
@@ -557,9 +560,9 @@ R1 ৯২ থেকে বেড়ে ১১৫ sub-module হয়েছে�
 | MS0 Discovery | R1 | DISC-11 AI PoC শুরু; LEG-14 | PRD আর scope অনুমোদিত; pilot উপজেলা ঠিক; G1–G4 ও G2-এর AI অংশের উত্তর পাওয়া গেছে |
 | MS1 Foundation | R1 | M31.01–06, M13.11, M04.06 | Auth, consent, location, ledger, posting service, registry, field definition, API, web ও app shell, admin তৈরি; একটা module চালু/বন্ধ করলে API, menu ও sync সেটা মানে; অজানা JSONB key server ফেরত দেয়; architecture test CI-তে চলে; বাংলা search ও PDF test পাস |
 | MS2 Farm workflow | R1 | M31.07, M33.01, M34.01, M41 (সব) | Farm থেকে harvest পর্যন্ত entry offline-এ চলে আর sync হয়; plot asset হিসেবে থাকে, আর তার form `field_definitions` থেকে তৈরি হয়; crop cycle একটা operation |
-| MS3 Stock ও হিসাব | R1 | M10.04/05/06, M12.05, M13.12, M13.13, M13.17, M26.10, M33.02 | Stock, কেনা-বেচা, বাকি, খরচ মেলে; সব লেনদেন সার্বজনীন voucher-এ; crop cycle (operation) আর plot অনুযায়ী লাভ মেলে |
+| MS3 Stock ও হিসাব | R1 | M10.04/05/06, M12.05, M13.12, M13.13, M13.17, M22.06/07, M24.12, M26.10, M32.04/08, M33.02 | Stock, কেনা-বেচা, বাকি, খরচ মেলে; সব লেনদেন সার্বজনীন voucher-এ; crop cycle (operation) আর plot অনুযায়ী লাভ মেলে |
 | MS4 R1 pilot | R1 | M13.14, M23.06, M24.10, M36.01/02/07/08, DISC-13, LEG-13 | Report, QA, restore, monitoring ঠিক আছে; একটি উপজেলায় pilot চলে; AI entry beta-র মান ও খরচ মাপা হয়েছে; দাম নিয়ে pilot user-দের মত নেওয়া হয়েছে |
-| MS5 Shop, Seller ও Billing | R2 | M12.06–09, M13.15/18, M32.01–04/06/07, M34.02–04, M36.03, M22.06, M24.11 | POS-এর হিসাব ঠিক; seller ও license যাচাই হয়; trial → invoice → payment → সীমিত mode পুরোটা test পাস |
+| MS5 Shop, Seller ও Billing | R2 | M12.06–09, M13.15/18, M32.01–03/06/07, M34.02–04, M36.03, M24.11 | POS-এর হিসাব ঠিক; seller ও license যাচাই হয়; trial → invoice → payment → সীমিত mode পুরোটা test পাস |
 | MS6 COD marketplace (সীমিত pilot) | R2 | M36.05 | Order → delivery → COD আর দেনা মেলে; সময়সীমা ও complaint চলে; কোনো oversell নেই |
 | MS7 Online payment | R2 | M13.16, M32.05, M36.04 | Live-এর আগে security test হয়েছে; payment, refund, payout আর subscription-এর automatic payment মেলে |
 | MS8 Courier ও agent | R2 | — | চার পদ্ধতিতেই COD reconciliation মেলে |
@@ -580,11 +583,11 @@ R3 যদি R2-র আগে শুরু হয়, তাহলে MS10 শ�
 | Data সুরক্ষা | গেজেট পড়া: consent, export, delete, breach, data কোথায় রাখা যাবে | LEG-04, LEG-12 | MS1 |
 | কর | VAT, উৎসে কর, invoice | LEG-09 | MS6 |
 | Business-এর VAT | ব্যবহারকারী business-এর VAT হার, অব্যাহতি আর মূসক ফর্মের format NBR-এর বর্তমান নিয়মে যাচাই (M13.18, G9) | নতুন | MS5 |
-| SMS | Gateway account, sender ID | LEG-05 | MS1 |
+| SMS | Gateway account, sender ID; business-এর masking, BTRC-র নিয়ম, বাংলা SMS-এর part গণনা (G11) | LEG-05 | MS1; masking MS3 |
 | App store | Organization account, D-U-N-S, verification | LEG-10 | MS4 |
 | Policy page | Terms, privacy, return ও refund | LEG-06 | MS4 |
 | Courier | Merchant account, API, কৃষিপণ্য নিয়ে লিখিত শর্ত | LEG-08 | MS8 |
-| SaaS subscription | Subscription fee-র VAT ও invoice; SMS/AI credit আগে বিক্রি; subscription terms | LEG-13 | MS5 |
+| SaaS subscription | Subscription fee-র VAT ও invoice; SMS/AI credit আগে বিক্রি; subscription terms | LEG-13 | MS5; SMS pack বিক্রির অংশ MS3 |
 | AI provider | দেশের বাইরের AI service-এ ব্যবসার data পাঠানো যাবে কিনা; provider-এর data রাখার শর্ত; user consent | LEG-14 | MS4 (AI beta) |
 | Transport | Driver-এর NID ও license রাখা; (R4) GPS partner-এর সাথে চুক্তি | LEG-15 | MS10 |
 
