@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.3 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.4 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -87,7 +87,7 @@ Notes on the presets:
 | M10 | Party: Supplier, Customer ও অন্যান্য | M10.01–M10.04 (4) | Customers · Suppliers · Other Parties · Party Roles · Due Ledger · Link Requests | Matches the plan. |
 | M11 | Purchase | M11.01–M11.04 (4) | Purchase Orders · Purchases · Purchase Returns · Supplier Payments | No **Purchase Orders** in the plan; purchases are cash, credit or part paid (M11.01). |
 | M12 | Sales | M12.01–M12.04 (4) | Sales Orders · Sales Invoices · Sales Returns · Customer Collections | No **Sales Orders** in the plan. Memo and PDF share (M12.04) has no label. |
-| M13 | Accounting & Finance | M13.01–M13.12 (12) | Cash & Bank · Vouchers · Journal · Ledger · Receivables · Payables · Expenses · Financial Reports | Loans and dadon (M13.05), owner's money (M13.09) and instalments (M13.10) have no label. The plan keeps double entry in the background (M13.01), so **Journal** and **Ledger** should be accountant-only. |
+| M13 | Accounting & Finance | M13.01–M13.14 (14) | Cash & Bank · Vouchers · Journal · Ledger · Receivables · Payables · Expenses · Recurring Bills · Meter Readings · Financial Reports | Loans and dadon (M13.05), owner's money (M13.09) and instalments (M13.10) have no label. The plan keeps double entry in the background (M13.01), so **Journal** and **Ledger** should be accountant-only. **Recurring Bills** (M13.13, added 13 December 2026) holds templates for rent, electricity, internet and other bills, makes a draft or payable on each due date with a reminder first, and marks it paid; bill photos attach to any expense. **Meter Readings** is M13.14. |
 | M14 | Shop / POS | M14.01–M14.06 (6) | POS Counter · Barcode · Sales Hold · Receipt · Shift Close | No **Sales Hold** sub-module. Retail and wholesale price (M14.03) and many shops (M14.04) have no label. M14 is the only POS (see section 5). |
 | M15 | Seller Center | M15.01–M15.08 (8) | Seller Profile · Listings · Seller Orders · Seller Settlement | Seller verification (M15.01) and licence (M15.02) have no label, and they are legal must-haves before selling. |
 | M16 | Storefront & Catalog | M16.01–M16.05 (5) | Storefront · Catalog · Pricing · Product Visibility | Plan sub-modules are home, search, product page, wishlist and bulk quote. **Pricing** is M15.05, and **Product Visibility** has no sub-module. |

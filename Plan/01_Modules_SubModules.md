@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 79 module, 441 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module)
+- মোট 79 module, 443 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -161,10 +161,10 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | `items`, `stock_movements` | `attributes` | M04, M09 | M06.03, M08.02, M11, M12, M14, M37.05 |
 | `operations` | `meta` | M41 | M06.01 crop cycle, M39 booking ও trip |
 | `activities` | `data` | M41 | M06.02, M37.06 |
-| `schedules` | `rule` | M41 | M06.04, M13.10, M33.03, M34.02, M38.01 |
+| `schedules` | `rule` | M41 | M06.04, M13.10, M13.13, M33.03, M34.02, M38.01 |
 | `vouchers`, `voucher_lines` | `meta` | M13.12 | M11, M12, M14, M38.02, M39.03 |
 | `ledger_entries`, `ledger_lines` | নেই | M13 | সবাই, শুধু M13.11 দিয়ে |
-| `documents`, `attachments` | `data` / নেই | M34 | M05.04, M15.02, M37.04 |
+| `documents`, `attachments` | `data` / নেই | M34 | M05.04, M13.13 বিলের ছবি, M15.02, M37.04 |
 | `entity_types`, `field_definitions` | `rules` | M31 | সবাই |
 | `employees`, `attendance`, `leaves`, `payroll_runs`, `staff_advances` | `meta` | M79 | M07.02/03, M42.04, M48.03, M73.04 আর অন্য vertical-এর মজুরি |
 
@@ -354,6 +354,8 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 | M13.10 | কিস্তির schedule: asset কিস্তিতে কেনা, ঋণ পরিশোধ, আগাম reminder | R3 | MS10 | নতুন |
 | M13.11 | Posting service: সব module একই পথে entry দেবে; source link ও dimension (party, asset, operation, branch) | R1 | MS1 | নতুন |
 | M13.12 | সার্বজনীন voucher: বিক্রি, কেনা, POS bill, দৈনিক জমা, invoice একই table-এ type অনুযায়ী; type-ভিত্তিক তথ্য JSONB-এ | R1 | MS3 | নতুন |
+| M13.13 | নিয়মিত খরচ ও বিল: template (দোকান বা অফিস ভাড়া, বিদ্যুৎ, গ্যাস, পানি, internet, mobile, service charge, অন্যান্য), খাত, পাওনাদার (M10 party), কত দিন পর পর (মাসিক, ত্রৈমাসিক, বার্ষিক বা নির্দিষ্ট দিন), অঙ্ক নির্দিষ্ট না পরিবর্তনশীল; নির্দিষ্ট দিনে খরচের draft বা দেনা নিজে থেকে তৈরি; শেষ তারিখের আগে reminder; "পরিশোধ হয়েছে" mark করলে cash, bank, bKash বা Nagad থেকে post; বিলের ছবি বা PDF যোগ | R1 | MS3 | নতুন (v4.2) |
+| M13.14 | Utility meter reading: বিদ্যুৎ, গ্যাস বা পানির meter; আগের ও এখনকার reading, ব্যবহৃত unit, unit-এর দাম থেকে বিলের আনুমানিক অঙ্ক; prepaid meter-এর recharge; একাধিক meter বা sub-meter (দোকান, flat, room অনুযায়ী) | R1 | MS4 | নতুন (v4.2) |
 
 **মূল নিয়ম (v4):**
 
@@ -364,6 +366,9 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 - Ledger line-এ চারটা dimension column থাকবে: `party_id`, `asset_id`, `operation_id` (crop cycle, trip, booking, job card; M41) আর `branch_id`। টাকা আর dimension কখনো JSON-এ থাকবে না। কোনো vertical নতুন dimension চাইলে আগে দেখা হবে সেটা operation বা asset দিয়ে হয় কিনা। চূড়ান্ত গঠন ERD-তে ঠিক হবে।
 - বিক্রি, কেনা, POS, জমা আর invoice-এর জন্য কোনো module নিজের voucher table বানাবে না; সবাই M13.12-এর voucher type ব্যবহার করবে।
 - Transport-এর জমা, ছাড় ও আদায়-অযোগ্য পাওনার হিসাব Plan §৬-এ দেওয়া আছে; হিসাবরক্ষকের অনুমোদন লাগবে।
+- **নিয়মিত খরচ (M13.13):** template-এর schedule চলবে M41.03-এর schedule engine-এ। এই engine (`schedules` table আর job) platform service হিসেবে সব business-এর জন্য চালু থাকে, M41-এর operation screen বন্ধ থাকলেও; তাই M13 আর M41-এর উপর নির্ভর করে না। নির্দিষ্ট অঙ্কের template-এ দেনা বা খরচের draft নিজে থেকে তৈরি হবে; পরিবর্তনশীল অঙ্কে (যেমন বিদ্যুৎ বিল) draft তৈরি হবে, user অঙ্ক বসিয়ে confirm করবে। কোনো খরচ user-এর confirm বা template-এর "নিজে post করো" setting ছাড়া post হবে না। একই মাসের draft দুবার তৈরি হবে না।
+- খরচের entry-তে বিলের ছবি বা PDF M34-এর `attachments` table-এ থাকবে; শুধু attachment-এর জন্য M34 module চালু থাকতে হবে না। রসিদের ছবি থেকে draft M36.03 দিয়ে।
+- বেতন নিয়মিত খরচ হলেও M13.13-এ নয়, M79-এ হবে।
 
 ### M22 · Notification
 
@@ -604,7 +609,7 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 |---|---|---|---|---|
 | M41.01 | Operation: crop cycle, trip, ভাড়ার booking, job card একই table-এ type অনুযায়ী; status, শুরু ও শেষ, asset ও party-র link; ledger-এ `operation_id` dimension | R1 | MS2 | নতুন |
 | M41.02 | Activity log: type অনুযায়ী কাজের record (সেচ, সার, গাড়ির service, দুর্ঘটনা, কাজের ধাপ); তথ্য JSONB-এ, ছবি, offline entry | R1 | MS2 | নতুন |
-| M41.03 | Schedule ও reminder engine: নিয়ম JSONB-এ (crop calendar, কিস্তি, দৈনিক target, service reminder); নির্দিষ্ট সময়ে task, পাওনা বা reminder তৈরি | R1 | MS2 | নতুন |
+| M41.03 | Schedule ও reminder engine: নিয়ম JSONB-এ (crop calendar, কিস্তি, দৈনিক target, service reminder, নিয়মিত বিল M13.13); নির্দিষ্ট সময়ে task, পাওনা বা reminder তৈরি | R1 | MS2 | নতুন |
 
 **মূল নিয়ম:**
 
@@ -1188,7 +1193,7 @@ Client, project, invoice আর বিদেশি আয়
 | M48.01 | কমিটি, সদস্য ও দাতার তালিকা | R4 | পরে | নতুন (v4.1) |
 | M48.02 | দান ও চাঁদা আদায়: মাসিক চাঁদা, জুমার দানবাক্স, বিশেষ দান; রসিদ | R4 | পরে | নতুন (v4.1) |
 | M48.03 | ইমাম, মুয়াজ্জিন ও খাদেমের বেতন | R4 | পরে | নতুন (v4.1) |
-| M48.04 | খরচ: বিদ্যুৎ, পানি, মেরামত; নির্মাণ বা সংস্কার project (M41) | R4 | পরে | নতুন (v4.1) |
+| M48.04 | খরচ: বিদ্যুৎ, পানি, মেরামত (নিয়মিত বিল M13.13 দিয়ে); নির্মাণ বা সংস্কার project (M41) | R4 | পরে | নতুন (v4.1) |
 | M48.05 | Fund আলাদা রাখা: সাধারণ, নির্মাণ, যাকাত, এতিম | R4 | পরে | নতুন (v4.1) |
 | M48.06 | Public হিসাব: কমিটির অনুমোদনে মাসিক আয়-ব্যয় QR page-এ (M35) | R4 | পরে | নতুন (v4.1) |
 | M48.07 | মসজিদের সম্পদ ও ওয়াকফ জমির তালিকা ও দলিল (M33, M34) | R4 | পরে | নতুন (v4.1) |
@@ -1229,7 +1234,7 @@ Flat অনুযায়ী service charge, সাধারণ খরচ আ�
 |---|---|---|---|---|
 | M50.01 | Flat, মালিক ও ভাড়াটিয়ার তালিকা (flat = M33 asset) | R4 | পরে | নতুন (v4.1) |
 | M50.02 | Flat অনুযায়ী মাসিক service charge, বকেয়া ও জরিমানা | R4 | পরে | নতুন (v4.1) |
-| M50.03 | সাধারণ খরচ: গার্ড, পরিচ্ছন্নতা কর্মী, lift, generator, বিদ্যুৎ ও পানি | R4 | পরে | নতুন (v4.1) |
+| M50.03 | সাধারণ খরচ: গার্ড, পরিচ্ছন্নতা কর্মী, lift, generator, বিদ্যুৎ ও পানি (নিয়মিত বিল M13.13, meter M13.14; বেতন M79) | R4 | পরে | নতুন (v4.1) |
 | M50.04 | Reserve fund ও বড় মেরামতের project | R4 | পরে | নতুন (v4.1) |
 | M50.05 | Notice ও SMS reminder; সব সদস্যকে মাসিক হিসাব | R4 | পরে | নতুন (v4.1) |
 | M50.06 | Gate ও visitor-এর খাতা (পরে, চাহিদা দেখে) | R4 | পরে | নতুন (v4.1) |
@@ -1315,7 +1320,7 @@ Flat অনুযায়ী service charge, সাধারণ খরচ আ�
 | M54.02 | প্রতিদিনের meal count: সদস্য নিজে বা manager লিখবে; অতিথির meal | R4 | পরে | নতুন (v4.1) |
 | M54.03 | বাজারের পালা ও বাজারের খরচ; কে কত টাকা দিল | R4 | পরে | নতুন (v4.1) |
 | M54.04 | মাস শেষে meal rate = মোট বাজার ÷ মোট meal; সদস্য অনুযায়ী পাওনা বা ফেরত | R4 | পরে | নতুন (v4.1) |
-| M54.05 | ভাড়া, বিদ্যুৎ, গ্যাস, internet, বুয়ার বেতন সমানভাবে বা seat অনুযায়ী ভাগ | R4 | পরে | নতুন (v4.1) |
+| M54.05 | ভাড়া, বিদ্যুৎ, গ্যাস, internet, বুয়ার বেতন সমানভাবে বা seat অনুযায়ী ভাগ (বিল আসে M13.13 থেকে, তারপর ভাগ) | R4 | পরে | নতুন (v4.1) |
 | M54.06 | সদস্যের হিসাব SMS-এ বা app-এ; manager বদল হলে হিসাব হস্তান্তর | R4 | পরে | নতুন (v4.1) |
 
 ### M55 · Landlord ও বাড়িভাড়া
@@ -1331,7 +1336,7 @@ Flat অনুযায়ী service charge, সাধারণ খরচ আ�
 | M55.01 | বাড়ি, flat বা দোকান (M33 asset) আর ভাড়াটিয়া (M10 party) | R4 | পরে | নতুন (v4.1) |
 | M55.02 | চুক্তি: ভাড়া, অগ্রিম, বছরে ভাড়া বাড়ার হার, মেয়াদ (M34 document) | R4 | পরে | নতুন (v4.1) |
 | M55.03 | মাসিক ভাড়া আদায়, বকেয়া ও রসিদ (SMS বা print) | R4 | পরে | নতুন (v4.1) |
-| M55.04 | বিদ্যুৎ, গ্যাস, পানি, service charge আলাদা বিল | R4 | পরে | নতুন (v4.1) |
+| M55.04 | বিদ্যুৎ, গ্যাস, পানি, service charge আলাদা বিল (flat অনুযায়ী sub-meter M13.14; মাসিক বিল M13.13-এর schedule) | R4 | পরে | নতুন (v4.1) |
 | M55.05 | অগ্রিম ফেরতযোগ্য দেনা হিসেবে; চলে যাওয়ার সময় সমন্বয় | R4 | পরে | নতুন (v4.1) |
 | M55.06 | মেরামত খরচ ও বাড়ি অনুযায়ী লাভ-ক্ষতি; holding tax-এর reminder | R4 | পরে | নতুন (v4.1) |
 
@@ -1350,7 +1355,7 @@ Flat অনুযায়ী service charge, সাধারণ খরচ আ�
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
-| M56.01 | বিলের তারিখ: বিদ্যুৎ, গ্যাস, internet, স্কুলের বেতন, কিস্তি; আগাম reminder | R4 | পরে | নতুন (v4.1) |
+| M56.01 | বিলের তারিখ: বিদ্যুৎ, গ্যাস, internet, স্কুলের বেতন, কিস্তি; আগাম reminder (M13.13-এর template ও reminder ব্যবহার করে) | R4 | পরে | নতুন (v4.1) |
 | M56.02 | Document-এর মেয়াদ: NID, passport, driving license, বীমা (M34); শুধু মেয়াদ ও ছবি, নম্বর ঐচ্ছিক ও encrypted | R4 | পরে | নতুন (v4.1) |
 | M56.03 | কাজের তালিকা (to-do) ও নিয়মিত কাজ (M41.03 schedule) | R4 | পরে | নতুন (v4.1) |
 | M56.04 | জন্মদিন ও বিশেষ দিনের reminder | R4 | পরে | নতুন (v4.1) |
@@ -1764,8 +1769,8 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 |---|---|---|
 | MS1 | R1 | M01.01/02/03/04/05/06, M02 (সব), M03 (সব), M04 (সব), M13.01/11, M22.01, M24.01/02/03, M25.01/07, M26.01/04/06, M31.01/02/03/04/05/06 |
 | MS2 | R1 | M05 (সব), M06.01/02/04, M07.01/02/04, M08.01/03, M09.01/02, M13.07, M22.02/03, M25.02/03/05/06, M31.07, M33.01, M34.01, M41 (সব) |
-| MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12 (সব), M13.02/03/04/05/06/08/09/12, M25.04, M33.02 |
-| MS4 | R1 | M01.07, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M36.01/02/07/08 |
+| MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12 (সব), M13.02/03/04/05/06/08/09/12/13, M25.04, M33.02 |
+| MS4 | R1 | M01.07, M13.14, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M36.01/02/07/08 |
 | MS5 | R2 | M14 (সব), M15.01/02/03, M22.06, M24.05/11, M32.01/02/03/04/06/07, M34.02/03/04, M36.03 |
 | MS6 | R2 | M09.05, M15.04/05/06/08, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
 | MS7 | R2 | M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |

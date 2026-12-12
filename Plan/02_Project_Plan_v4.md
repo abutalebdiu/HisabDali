@@ -50,7 +50,7 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 
 | Release | বিষয় | Sub-module |
 |---|---|---|
-| R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১১৫ |
+| R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১১৭ |
 | R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79) | ৯১ |
 | R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪) | ২২ |
 | R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, নতুন vertical | ২১৩ |
@@ -172,7 +172,7 @@ amar-auto.com 9 December 2026-এ দেখা হয়েছে। এটা C
 | Crop cycle | কাজের record, শ্রমিক, যন্ত্র, harvest, নিজের ব্যবহার ও ভাগ | M06, M07, M08 |
 | Inventory | Movement ledger, lot, expiry | M09 |
 | কেনা-বেচা | Party (role সহ), cash/credit, বাকি | M10, M11, M12 |
-| Finance | Posting service, ledger, cashbook, costing, ঋণ, transfer, মালিকের টাকা, লাভ-ক্ষতি (asset অনুযায়ীও) | M13, M33.02 |
+| Finance | Posting service, ledger, cashbook, costing, ঋণ, transfer, মালিকের টাকা, লাভ-ক্ষতি (asset অনুযায়ীও); নিয়মিত খরচ ও বিল (ভাড়া, বিদ্যুৎ, internet) নিজে থেকে draft ও reminder, বিলের ছবি, meter reading | M13, M33.02 |
 | Document | Farm ও business-এর document রাখা | M34.01 |
 | AI entry (beta) | বাংলায় লিখে বা বলে খরচ-বিক্রির draft; confirm করলে post; শুধু pilot-এর একাংশে | M36.01/02/07/08 |
 | Report | Crop cost/yield, বিক্রি, খরচ, বাকি, dashboard, report registry | M23 |
@@ -554,8 +554,8 @@ R1 ৯২ থেকে বেড়ে ১১৫ sub-module হয়েছে�
 | MS0 Discovery | R1 | DISC-11 AI PoC শুরু; LEG-14 | PRD আর scope অনুমোদিত; pilot উপজেলা ঠিক; G1–G4 ও G2-এর AI অংশের উত্তর পাওয়া গেছে |
 | MS1 Foundation | R1 | M31.01–06, M13.11, M04.06 | Auth, consent, location, ledger, posting service, registry, field definition, API, web ও app shell, admin তৈরি; একটা module চালু/বন্ধ করলে API, menu ও sync সেটা মানে; অজানা JSONB key server ফেরত দেয়; architecture test CI-তে চলে; বাংলা search ও PDF test পাস |
 | MS2 Farm workflow | R1 | M31.07, M33.01, M34.01, M41 (সব) | Farm থেকে harvest পর্যন্ত entry offline-এ চলে আর sync হয়; plot asset হিসেবে থাকে, আর তার form `field_definitions` থেকে তৈরি হয়; crop cycle একটা operation |
-| MS3 Stock ও হিসাব | R1 | M10.04, M13.12, M33.02 | Stock, কেনা-বেচা, বাকি, খরচ মেলে; সব লেনদেন সার্বজনীন voucher-এ; crop cycle (operation) আর plot অনুযায়ী লাভ মেলে |
-| MS4 R1 pilot | R1 | M23.06, M24.10, M36.01/02/07/08, DISC-13, LEG-13 | Report, QA, restore, monitoring ঠিক আছে; একটি উপজেলায় pilot চলে; AI entry beta-র মান ও খরচ মাপা হয়েছে; দাম নিয়ে pilot user-দের মত নেওয়া হয়েছে |
+| MS3 Stock ও হিসাব | R1 | M10.04, M13.12, M13.13, M33.02 | Stock, কেনা-বেচা, বাকি, খরচ মেলে; সব লেনদেন সার্বজনীন voucher-এ; crop cycle (operation) আর plot অনুযায়ী লাভ মেলে |
+| MS4 R1 pilot | R1 | M13.14, M23.06, M24.10, M36.01/02/07/08, DISC-13, LEG-13 | Report, QA, restore, monitoring ঠিক আছে; একটি উপজেলায় pilot চলে; AI entry beta-র মান ও খরচ মাপা হয়েছে; দাম নিয়ে pilot user-দের মত নেওয়া হয়েছে |
 | MS5 Shop, Seller ও Billing | R2 | M32.01–04/06/07, M34.02–04, M36.03, M22.06, M24.11 | POS-এর হিসাব ঠিক; seller ও license যাচাই হয়; trial → invoice → payment → সীমিত mode পুরোটা test পাস |
 | MS6 COD marketplace (সীমিত pilot) | R2 | M36.05 | Order → delivery → COD আর দেনা মেলে; সময়সীমা ও complaint চলে; কোনো oversell নেই |
 | MS7 Online payment | R2 | M32.05, M36.04 | Live-এর আগে security test হয়েছে; payment, refund, payout আর subscription-এর automatic payment মেলে |
