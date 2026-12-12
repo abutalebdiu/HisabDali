@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 79 module, 443 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14)
+- মোট 79 module, 457 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -20,15 +20,15 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M03 | Location | Core | R1 | MS1 | — |
 | M04 | Master Data | Core | R1 | MS1 | M03 |
 | M09 | Inventory | Core | R1, R2 | MS2, MS3, MS6 | M02, M04 |
-| M10 | Party: Supplier, Customer ও অন্যান্য | Core | R1 | MS3 | M02, M03 |
+| M10 | Party: Supplier, Customer ও অন্যান্য | Core | R1 | MS3 | M02, M03, M22 |
 | M11 | Purchase | Core | R1 | MS3 | M09, M10, M13 |
-| M12 | Sales | Core | R1 | MS3 | M09, M10, M13 |
-| M13 | Accounting & Finance | Core | R1, R3 | MS1, MS2, MS3, MS10 | M02, M04 (ঐচ্ছিক: M09) |
+| M12 | Sales | Core | R1, R2 | MS3, MS5 | M09, M10, M13 |
+| M13 | Accounting & Finance | Core | R1, R2, R3, R4 | MS1–MS5, MS7, MS10, পরে | M02, M04 (ঐচ্ছিক: M09, M33) |
 | M22 | Notification | Core | R1, R2 | MS1, MS2, MS5, MS6, MS9 | — |
 | M23 | Reports & Dashboard | Core | R1, R2, R3 | MS4, MS7, MS11 | M13, M31 |
 | M24 | Admin Panel | Core | R1, R2 | MS1, MS4–MS8 | M01, M02 |
 | M25 | Offline Sync | Core | R1 | MS1, MS2, MS3 | M01, M02, M31 |
-| M26 | Security & Compliance | Core | R1, R2 | MS1, MS4, MS7, MS9 | M01, M02 |
+| M26 | Security & Compliance | Core | R1, R2 | MS1, MS3, MS4, MS7, MS9 | M01, M02 |
 | M31 | Module Registry, Business Type & Field Definition | Core | R1 | MS1, MS2 | M02 |
 | M32 | Subscription & Billing | Core | R2 | MS5, MS7 | M13, M22, M31 |
 | M33 | Asset Register | Core | R1, R3, R4 | MS2, MS3, MS10, পরে | M02, M13, M31 |
@@ -161,8 +161,8 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | `items`, `stock_movements` | `attributes` | M04, M09 | M06.03, M08.02, M11, M12, M14, M37.05 |
 | `operations` | `meta` | M41 | M06.01 crop cycle, M39 booking ও trip |
 | `activities` | `data` | M41 | M06.02, M37.06 |
-| `schedules` | `rule` | M41 | M06.04, M13.10, M13.13, M33.03, M34.02, M38.01 |
-| `vouchers`, `voucher_lines` | `meta` | M13.12 | M11, M12, M14, M38.02, M39.03 |
+| `schedules` | `rule` | M41 | M06.04, M10.05, M13.10, M13.13, M13.15, M33.03, M34.02, M38.01 |
+| `vouchers`, `voucher_lines` | `meta` | M13.12 | M11, M12 (quotation, order ও challan সহ), M14, M38.02, M39.03 |
 | `ledger_entries`, `ledger_lines` | নেই | M13 | সবাই, শুধু M13.11 দিয়ে |
 | `documents`, `attachments` | `data` / নেই | M34 | M05.04, M13.13 বিলের ছবি, M15.02, M37.04 |
 | `entity_types`, `field_definitions` | `rules` | M31 | সবাই |
@@ -293,7 +293,7 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 
 - **Release:** R1
 - **Actor:** সব business owner, Staff
-- **নির্ভরতা:** M02 Business & Permission, M03 Location
+- **নির্ভরতা:** M02 Business & Permission, M03 Location, M22 Notification (SMS statement ও reminder)
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
@@ -301,6 +301,13 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 | M10.02 | বাকি খাতা (party ledger) | R1 | MS3 |  |
 | M10.03 | Platform account-এর সাথে link | R1 | MS3 |  |
 | M10.04 | Party role: customer, supplier, শ্রমিক, driver, জামিনদার; একজনের একাধিক role | R1 | MS3 | নতুন |
+| M10.05 | SMS statement ও বাকির reminder: কেনার পরে statement (party অনুযায়ী চালু বা বন্ধ, default চালু); business চাইলে নির্দিষ্ট দিনে বা বাকি পুরনো হলে আদায়ের reminder; মাস শেষের বাকির হিসাব SMS-এ বা link-এ; বাংলা template (M22.03) | R1 | MS3 | নতুন (v4.3) |
+| M10.06 | বাকির সীমা (credit limit): party অনুযায়ী সর্বোচ্চ বাকি আর কত দিনে শোধ; সীমা পার হলে বিক্রি (M12, M14) ও order-এ সতর্কতা, অনুমতি থাকলে override; বাকির বয়স অনুযায়ী তালিকা (৩০, ৬০, ৯০ দিনের বেশি) | R1 | MS3 | নতুন (v4.3) |
+
+**মূল নিয়ম (v4.3):**
+
+- SMS statement ও reminder সিদ্ধান্ত ঘ৭ মেনে চলবে: business প্রতিটা party-র জন্য চালু বা বন্ধ করবে; কেনার পরে statement default চালু থাকবে, আদায়ের reminder যাবে business চাইলে। SMS যাবে M22.01 দিয়ে; R2 থেকে SMS-এর log ও credit কাটা M22.06 ও M32.07 দিয়ে। Reminder-এর সময় চলবে M41.03-এর schedule engine-এ।
+- বাকির সীমা পার হলে default-এ শুধু সতর্কতা দেখাবে; business চাইলে "বিক্রি আটকাও" setting দিতে পারবে। Override কে করল, তা log-এ থাকবে। Offline-এ device-এর শেষ sync-এর বাকি দিয়ে যাচাই হবে।
 
 ### M11 · Purchase
 
@@ -321,7 +328,7 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 
 ফসল ও পণ্য বিক্রি (offline)
 
-- **Release:** R1
+- **Release:** R1, R2
 - **Actor:** সব business owner, Staff
 - **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance
 
@@ -331,14 +338,27 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 | M12.02 | Collection | R1 | MS3 |  |
 | M12.03 | Sales return | R1 | MS3 |  |
 | M12.04 | Memo / PDF share | R1 | MS3 |  |
+| M12.05 | ছাড় (discount): পণ্য অনুযায়ী বা পুরো bill-এ, শতাংশে বা টাকায়; role অনুযায়ী ছাড়ের সীমা; ছাড় ledger-এ আলাদা খাতে | R1 | MS3 | নতুন (v4.3) |
+| M12.06 | দামের তালিকা (price list): খুচরা, পাইকারি, dealer বা বিশেষ দাম; customer বা customer group অনুযায়ী তালিকা; মেয়াদসহ দাম; বিক্রি ও POS-এ নিজে থেকে বসে (M14.03 এটাই ব্যবহার করে) | R2 | MS5 | নতুন (v4.3) |
+| M12.07 | Quotation, estimate ও sales order: দামের প্রস্তাব, মেয়াদ, PDF বা SMS-এ পাঠানো; গ্রাহক রাজি হলে order, তারপর এক click-এ invoice; অগ্রিম নেওয়া; সব business-এর জন্য (M46.02, M64.05 এটাই ব্যবহার করে) | R2 | MS5 | নতুন (v4.3) |
+| M12.08 | Print template ও letterhead: invoice, memo আর money receipt-এর format (A4, A5, 80mm thermal); logo, ঠিকানা, TIN ও BIN, header ও footer, সইয়ের জায়গা; বাংলা বা English; business নিজের template বাছবে | R2 | MS5 | নতুন (v4.3) |
+| M12.09 | Delivery challan: invoice বা order থেকে দাম ছাড়া চালান; চালান নম্বর; আংশিক delivery; গ্রহণকারীর সই বা ছবি | R2 | MS5 | নতুন (v4.3) |
+
+**মূল নিয়ম (v4.3):**
+
+- Quotation, sales order আর challan M13.12-এর voucher type, কিন্তু quotation ও order ledger বা stock-এ post হয় না; invoice হলে তবেই post হয়।
+- Stock কোনটা কমাবে, তা business setting: invoice আগে হলে invoice stock কমাবে, challan শুধু কাগজ; challan আগে হলে challan stock কমাবে, পরের invoice শুধু টাকার হিসাব। একই পণ্য দুবার কমবে না।
+- ছাড় বিক্রির দাম থেকে বাদ যাবে আর ledger-এ "দেওয়া ছাড়" খাতে থাকবে। ছাড়ের পরে দাম কেনা দামের নিচে গেলে সতর্কতা দেখাবে।
+- দাম বসার ক্রম: customer-এর বিশেষ দাম, তারপর তার group-এর তালিকা, তারপর পণ্যের সাধারণ দাম। হাতে দাম বদলাতে role-এর অনুমতি লাগবে।
+- R1-এ memo SMS আর screen-এ থাকবে (ঘ১১)। বাংলা PDF ও printer-এর template (M12.08) আসবে R2-তে, বাংলা PDF-এর test পাস করার পরে।
 
 ### M13 · Accounting & Finance
 
 সব vertical-এর জন্য একটাই ledger: আয়-ব্যয়, পাওনা-দেনা, লাভ-ক্ষতি
 
-- **Release:** R1, R3
+- **Release:** R1, R2, R3, R4
 - **Actor:** সব business owner, Staff
-- **নির্ভরতা:** M02 Business & Permission, M04 Master Data · ঐচ্ছিক: M09 Inventory (Inventory চালু থাকলে stock valuation-এর posting হবে; মসজিদ বা tutor-এর মতো business-এ Inventory লাগবে না)
+- **নির্ভরতা:** M02 Business & Permission, M04 Master Data · ঐচ্ছিক: M09 Inventory (Inventory চালু থাকলে stock valuation-এর posting হবে; মসজিদ বা tutor-এর মতো business-এ Inventory লাগবে না), M33 Asset Register (চালু থাকলে যাকাতের হিসাবে সম্পদ সেখান থেকে আসবে)
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
@@ -356,6 +376,12 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 | M13.12 | সার্বজনীন voucher: বিক্রি, কেনা, POS bill, দৈনিক জমা, invoice একই table-এ type অনুযায়ী; type-ভিত্তিক তথ্য JSONB-এ | R1 | MS3 | নতুন |
 | M13.13 | নিয়মিত খরচ ও বিল: template (দোকান বা অফিস ভাড়া, বিদ্যুৎ, গ্যাস, পানি, internet, mobile, service charge, অন্যান্য), খাত, পাওনাদার (M10 party), কত দিন পর পর (মাসিক, ত্রৈমাসিক, বার্ষিক বা নির্দিষ্ট দিন), অঙ্ক নির্দিষ্ট না পরিবর্তনশীল; নির্দিষ্ট দিনে খরচের draft বা দেনা নিজে থেকে তৈরি; শেষ তারিখের আগে reminder; "পরিশোধ হয়েছে" mark করলে cash, bank, bKash বা Nagad থেকে post; বিলের ছবি বা PDF যোগ | R1 | MS3 | নতুন (v4.2) |
 | M13.14 | Utility meter reading: বিদ্যুৎ, গ্যাস বা পানির meter; আগের ও এখনকার reading, ব্যবহৃত unit, unit-এর দাম থেকে বিলের আনুমানিক অঙ্ক; prepaid meter-এর recharge; একাধিক meter বা sub-meter (দোকান, flat, room অনুযায়ী) | R1 | MS4 | নতুন (v4.2) |
+| M13.15 | Cheque register ও post-dated cheque (PDC): পাওয়া ও দেওয়া cheque (ব্যাংক, নম্বর, তারিখ, party); জমার তারিখের আগে reminder; জমা, clear, bounce বা ফেরতের status; clear হলে তবেই bank-এ post, bounce হলে বাকি আবার ওঠে | R2 | MS5 | নতুন (v4.3) |
+| M13.16 | Bank reconciliation: bank statement (CSV বা Excel) তোলা বা হাতে entry; ledger-এর সাথে মেলানো (নিজে থেকে প্রস্তাব, user confirm); bank charge ও সুদের entry; মিলেছে ও মেলেনি এমন তালিকা | R2 | MS7 | নতুন (v4.3) |
+| M13.17 | Petty cash ও staff-এর হাতের cash: আলাদা petty cash account, নির্দিষ্ট অঙ্কে আবার ভরা; staff-কে খরচের অগ্রিম, রসিদ দিয়ে হিসাব মেলানো ও বাকি ফেরত; staff অনুযায়ী কার হাতে কত cash | R1 | MS3 | নতুন (v4.3) |
+| M13.18 | VAT (মূসক): পণ্য বা সেবা অনুযায়ী VAT হার ও ধরন (সাধারণ, কম হার, অব্যাহতি); বিক্রি ও কেনার invoice-এ VAT; tax invoice (মূসক ৬.৩); কেনা ও বিক্রির register (মূসক ৬.১, ৬.২); মাসিক return-এর সারাংশ (মূসক ৯.১) ও export; business setting-এ VAT চালু বা বন্ধ | R2 | MS5 | নতুন (v4.3) |
+| M13.19 | যাকাত হিসাব: বছরে একবার যাকাতযোগ্য সম্পদ (cash, bank, বিক্রির জন্য রাখা stock, পাওনা, সোনা-রূপা) থেকে দেনা বাদ, নিসাব যাচাই, ২.৫% হিসাব; ব্যক্তিগত ও business আলাদা; যাকাত দেওয়ার entry | R4 | পরে | নতুন (v4.3) |
+| M13.20 | বছর শেষের হিসাব বন্ধ (year-end close): অর্থবছর (default জুলাই থেকে জুন) বন্ধের আগে check (খোলা draft, না-মেলা cash বা bank); আয়-ব্যয় থেকে লাভ বা ক্ষতি মূলধনে; পরের বছরের opening balance; বন্ধ বছরে entry বন্ধ; শুধু অনুমতিপ্রাপ্ত role log রেখে আবার খুলতে পারবে | R3 | MS10 | নতুন (v4.3) |
 
 **মূল নিয়ম (v4):**
 
@@ -369,6 +395,12 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 - **নিয়মিত খরচ (M13.13):** template-এর schedule চলবে M41.03-এর schedule engine-এ। এই engine (`schedules` table আর job) platform service হিসেবে সব business-এর জন্য চালু থাকে, M41-এর operation screen বন্ধ থাকলেও; তাই M13 আর M41-এর উপর নির্ভর করে না। নির্দিষ্ট অঙ্কের template-এ দেনা বা খরচের draft নিজে থেকে তৈরি হবে; পরিবর্তনশীল অঙ্কে (যেমন বিদ্যুৎ বিল) draft তৈরি হবে, user অঙ্ক বসিয়ে confirm করবে। কোনো খরচ user-এর confirm বা template-এর "নিজে post করো" setting ছাড়া post হবে না। একই মাসের draft দুবার তৈরি হবে না।
 - খরচের entry-তে বিলের ছবি বা PDF M34-এর `attachments` table-এ থাকবে; শুধু attachment-এর জন্য M34 module চালু থাকতে হবে না। রসিদের ছবি থেকে draft M36.03 দিয়ে।
 - বেতন নিয়মিত খরচ হলেও M13.13-এ নয়, M79-এ হবে।
+- **Cheque (M13.15):** পাওয়া cheque clear না হওয়া পর্যন্ত party-র বাকি কমবে, কিন্তু টাকা থাকবে "হাতে থাকা cheque" account-এ, bank-এ নয়। Clear হলে bank-এ যাবে। Bounce হলে উল্টো entry হবে, বাকি আবার উঠবে, আর bank charge আলাদা খরচ হবে। দেওয়া cheque-এর জন্যও একই নিয়ম।
+- **Bank reconciliation (M13.16):** মেলানো নিজে কিছু post করবে না; শুধু user confirm করা bank charge বা সুদ post হবে।
+- **Petty cash (M13.17):** petty cash একটা আলাদা cash account (M13.02)। Staff-এর হাতের খরচের অগ্রিম সেই staff party-র (M10) কাছে পাওনা হিসেবে থাকবে, রসিদ দিলে খরচে যাবে। এটা M79.06-এর বেতনের অগ্রিম থেকে আলাদা।
+- **VAT (M13.18):** VAT হার, অব্যাহতি, কম হার আর মূসক ফর্মের নাম ও format build-এর আগে NBR-এর বর্তমান নিয়ম (মূল্য সংযোজন কর ও সম্পূরক শুল্ক আইন ২০১২, বিধিমালা আর চলতি অর্থবছরের SRO) দেখে VAT পরামর্শক বা হিসাবরক্ষক যাচাই করবেন (Plan G9)। হার code-এ লেখা থাকবে না, table-এ থাকবে, যাতে বাজেটে হার বদলালে শুধু data বদলাতে হয়। HisabDali return জমা দেবে না; হিসাব আর export দেবে, জমা business নিজে দেবে। VAT-এ নিবন্ধিত নয় এমন business-এ VAT বন্ধ থাকবে।
+- **যাকাত (M13.19):** হিসাবের পদ্ধতি (কোন সম্পদ ধরা হবে, নিসাব সোনা না রূপা দিয়ে, stock কেনা না বিক্রির দামে, পাওনা ও দেনা কীভাবে ধরা হবে, business ও ব্যক্তিগত কীভাবে আলাদা) build-এর আগে একজন আলেম বা ইসলামি অর্থনীতির বিশেষজ্ঞ যাচাই করবেন (Plan G10)। App ফতোয়া দেবে না; হিসাব প্রস্তাব হিসেবে দেখাবে, user প্রতিটা অঙ্ক বদলাতে পারবে। সোনা-রূপার দাম user বসাবে।
+- **বছর শেষের হিসাব বন্ধ (M13.20):** উপরের "বন্ধ হিসাব-সময়ে পরিবর্তন নয়" নিয়ম এটা দিয়ে কার্যকর হবে। বন্ধ বছরে ভুল পাওয়া গেলে পরের বছরে সংশোধনী entry হবে। Offline device থেকে বন্ধ বছরের entry sync হলে বাতিল হবে না, আলাদা তালিকায় যাবে, যাতে owner ঠিক করতে পারে।
 
 ### M22 · Notification
 
@@ -470,12 +502,14 @@ Internet ছাড়া entry ও পরে sync
 | M26.07 | User-এর নিজের data export | R1 | MS4 |  |
 | M26.08 | Data breach response ও কর্তৃপক্ষকে জানানো | R1 | MS4 |  |
 | M26.09 | Live payment চালুর আগে security test | R2 | MS7 |  |
+| M26.10 | Excel বা CSV থেকে data import: পণ্য ও opening stock (M09), party ও পুরনো বাকি (M10), account-এর opening balance (M13); template download, column মেলানো, ভুল সারি দেখানো, preview-এর পরে confirm; পুরো file একসাথে import হবে বা কিছুই হবে না, পরে ফেরত নেওয়া যাবে | R1 | MS3 | নতুন (v4.3) |
 
 **মূল নিয়ম (v4):**
 
 - Data কোথায় রাখা হবে, তা আইনি উত্তর পাওয়ার পরে MS1-এ hosting বাছাইয়ের আগে ঠিক হবে।
 - লেনদেনের record কমপক্ষে ৬ বছর রাখতে হবে ধরে design করা হবে; আইনজীবী নিশ্চিত করবেন।
 - AI-কে কোন data পাঠানো হবে, তা G2 (LEG-14) অনুযায়ী ঠিক হবে। উত্তর না আসা পর্যন্ত AI শুধু pilot-এ, consent নিয়ে চলবে।
+- **Import (M26.10):** শুধু চালু module-এর data import হবে। টাকার সব entry M13.11 posting service দিয়ে post হবে। নাম ও ফোন নম্বর দিয়ে মিল খুঁজে একই party বা পণ্য দুবার তৈরি হবে না। বড় file background job-এ চলবে, আর কে কখন কী import করল, তা log-এ থাকবে।
 
 ### M31 · Module Registry, Business Type & Field Definition
 
@@ -694,7 +728,7 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 |---|---|---|---|---|
 | M14.01 | POS bill | R2 | MS5 |  |
 | M14.02 | Barcode ও receipt print | R2 | MS5 |  |
-| M14.03 | খুচরা/পাইকারি দাম | R2 | MS5 |  |
+| M14.03 | খুচরা/পাইকারি দাম (M12.06-এর দামের তালিকা থেকে) | R2 | MS5 | নিয়ম যোগ |
 | M14.04 | একাধিক shop/branch | R2 | MS5 |  |
 | M14.05 | Daily closing | R2 | MS5 |  |
 | M14.06 | Offline POS sync ও stock conflict rule | R2 | MS5 |  |
@@ -1154,7 +1188,7 @@ Job order, খরচের হিসাব আর কাগজের stock
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
 | M46.01 | Job order: কাজের ধরন, size, কাগজ, রং, পরিমাণ, delivery-র তারিখ (M41) | R4 | পরে | নতুন (v4.1) |
-| M46.02 | Job অনুযায়ী দামের হিসাব (quotation): কাগজ, plate, কালি, মজুরি | R4 | পরে | নতুন (v4.1) |
+| M46.02 | Job অনুযায়ী দামের হিসাব (quotation, M12.07 দিয়ে): কাগজ, plate, কালি, মজুরি | R4 | পরে | নতুন (v4.1) |
 | M46.03 | অগ্রিম, proof অনুমোদন ও delivery | R4 | পরে | নতুন (v4.1) |
 | M46.04 | কাগজ ও কালির stock: ream ও sheet একক (M09) | R4 | পরে | নতুন (v4.1) |
 | M46.05 | বাইরে করানো কাজ (binding, lamination) ও তাদের দেনা | R4 | পরে | নতুন (v4.1) |
@@ -1499,7 +1533,7 @@ IMEI বা serial, warranty আর মেরামত
 | M64.02 | ঠিকাদার ও গ্রাহককে site অনুযায়ী বাকিতে বিক্রি | R4 | পরে | নতুন (v4.1) |
 | M64.03 | Site-এ সরাসরি delivery ও গাড়ি ভাড়া | R4 | পরে | নতুন (v4.1) |
 | M64.04 | কোম্পানির দাম পরিবর্তনের log | R4 | পরে | নতুন (v4.1) |
-| M64.05 | বড় order-এর quotation | R4 | পরে | নতুন (v4.1) |
+| M64.05 | বড় order-এর quotation (M12.07 দিয়ে) | R4 | পরে | নতুন (v4.1) |
 
 ### M65 · Mobile Banking Agent
 
@@ -1769,15 +1803,15 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 |---|---|---|
 | MS1 | R1 | M01.01/02/03/04/05/06, M02 (সব), M03 (সব), M04 (সব), M13.01/11, M22.01, M24.01/02/03, M25.01/07, M26.01/04/06, M31.01/02/03/04/05/06 |
 | MS2 | R1 | M05 (সব), M06.01/02/04, M07.01/02/04, M08.01/03, M09.01/02, M13.07, M22.02/03, M25.02/03/05/06, M31.07, M33.01, M34.01, M41 (সব) |
-| MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12 (সব), M13.02/03/04/05/06/08/09/12/13, M25.04, M33.02 |
+| MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12.01/02/03/04/05, M13.02/03/04/05/06/08/09/12/13/17, M25.04, M26.10, M33.02 |
 | MS4 | R1 | M01.07, M13.14, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M36.01/02/07/08 |
-| MS5 | R2 | M14 (সব), M15.01/02/03, M22.06, M24.05/11, M32.01/02/03/04/06/07, M34.02/03/04, M36.03 |
+| MS5 | R2 | M12.06/07/08/09, M13.15/18, M14 (সব), M15.01/02/03, M22.06, M24.05/11, M32.01/02/03/04/06/07, M34.02/03/04, M36.03 |
 | MS6 | R2 | M09.05, M15.04/05/06/08, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
-| MS7 | R2 | M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
+| MS7 | R2 | M13.16, M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
 | MS8 | R2 | M18.07, M19.04/05/06/07, M24.09 |
 | MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03, M79.01–09 |
-| MS10 | R3 | M13.10, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05 |
+| MS10 | R3 | M13.10/20, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05 |
 | MS11 | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 (সব) |
-| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M79.10/11, M42–M78 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে) |
+| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M13.19, M79.10/11, M42–M78 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে) |
 
 R3 যদি R2-র আগে শুরু হয়, তাহলে M32 (MS7-এর M32.05 বাদে) ও M34.02/03/04 MS10-এ চলে আসবে।

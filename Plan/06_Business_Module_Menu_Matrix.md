@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.4 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.5 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -84,11 +84,11 @@ Notes on the presets:
 | M07 | Labor & Machinery | M07.01–M07.04 (4) | Workers · Attendance · Wage · Machinery · Machine Hire | **Machinery** and **Machine Hire** are both M07.04. Advances (M07.03) have no label. |
 | M08 | Harvest | M08.01–M08.05 (5) | Harvest Entry · Yield · Grading · Harvest Stock · Crop Profit | Matches the plan. |
 | M09 | Inventory | M09.01–M09.05 (5) | Products · Opening Stock · Stock In/Out · Adjustments · Stock Reports | Batch, lot and expiry (M09.03), low-stock alert (M09.04) and reservation (M09.05) have no label. **Stock Reports** belong to M23.02. |
-| M10 | Party: Supplier, Customer ও অন্যান্য | M10.01–M10.04 (4) | Customers · Suppliers · Other Parties · Party Roles · Due Ledger · Link Requests | Matches the plan. |
+| M10 | Party: Supplier, Customer ও অন্যান্য | M10.01–M10.06 (6) | Customers · Suppliers · Other Parties · Party Roles · Due Ledger · Link Requests · Due Reminders · Credit Limits | **Due Reminders** (M10.05) sends the SMS statement after a purchase and, if the business wants, reminders to collect dues; it can be turned on or off per party (decision ঘ৭). **Credit Limits** is M10.06. |
 | M11 | Purchase | M11.01–M11.04 (4) | Purchase Orders · Purchases · Purchase Returns · Supplier Payments | No **Purchase Orders** in the plan; purchases are cash, credit or part paid (M11.01). |
-| M12 | Sales | M12.01–M12.04 (4) | Sales Orders · Sales Invoices · Sales Returns · Customer Collections | No **Sales Orders** in the plan. Memo and PDF share (M12.04) has no label. |
-| M13 | Accounting & Finance | M13.01–M13.14 (14) | Cash & Bank · Vouchers · Journal · Ledger · Receivables · Payables · Expenses · Recurring Bills · Meter Readings · Financial Reports | Loans and dadon (M13.05), owner's money (M13.09) and instalments (M13.10) have no label. The plan keeps double entry in the background (M13.01), so **Journal** and **Ledger** should be accountant-only. **Recurring Bills** (M13.13, added 13 December 2026) holds templates for rent, electricity, internet and other bills, makes a draft or payable on each due date with a reminder first, and marks it paid; bill photos attach to any expense. **Meter Readings** is M13.14. |
-| M14 | Shop / POS | M14.01–M14.06 (6) | POS Counter · Barcode · Sales Hold · Receipt · Shift Close | No **Sales Hold** sub-module. Retail and wholesale price (M14.03) and many shops (M14.04) have no label. M14 is the only POS (see section 5). |
+| M12 | Sales | M12.01–M12.09 (9) | Quotations · Sales Orders · Sales Invoices · Delivery Challans · Sales Returns · Customer Collections · Price Lists · Print Templates | **Quotations** and **Sales Orders** are M12.07; a quotation becomes an order and then an invoice. Discounts (M12.05) sit inside the invoice and POS screens, so they get no menu. **Delivery Challans** is M12.09, **Price Lists** M12.06 and **Print Templates** M12.08 (invoice, memo and money receipt layouts, letterhead). Memo and PDF share (M12.04) has no label. |
+| M13 | Accounting & Finance | M13.01–M13.20 (20) | Cash & Bank · Vouchers · Journal · Ledger · Receivables · Payables · Expenses · Recurring Bills · Meter Readings · Petty Cash · Cheques & PDC · Bank Reconciliation · VAT (Mushak) · Zakat · Year-End Close · Financial Reports | Loans and dadon (M13.05), owner's money (M13.09) and instalments (M13.10) have no label. The plan keeps double entry in the background (M13.01), so **Journal** and **Ledger** should be accountant-only. **Recurring Bills** (M13.13, added 13 December 2026) holds templates for rent, electricity, internet and other bills, makes a draft or payable on each due date with a reminder first, and marks it paid; bill photos attach to any expense. **Meter Readings** is M13.14. Added on 13 December 2026: **Cheques & PDC** (M13.15), **Bank Reconciliation** (M13.16), **Petty Cash** (M13.17), **VAT (Mushak)** (M13.18, off unless the business is VAT registered), **Zakat** (M13.19, R4) and **Year-End Close** (M13.20, accountant or owner only). |
+| M14 | Shop / POS | M14.01–M14.06 (6) | POS Counter · Barcode · Sales Hold · Receipt · Shift Close | No **Sales Hold** sub-module. Retail and wholesale price (M14.03) takes prices from the M12.06 price lists. Many shops (M14.04) has no label. M14 is the only POS (see section 5). |
 | M15 | Seller Center | M15.01–M15.08 (8) | Seller Profile · Listings · Seller Orders · Seller Settlement | Seller verification (M15.01) and licence (M15.02) have no label, and they are legal must-haves before selling. |
 | M16 | Storefront & Catalog | M16.01–M16.05 (5) | Storefront · Catalog · Pricing · Product Visibility | Plan sub-modules are home, search, product page, wishlist and bulk quote. **Pricing** is M15.05, and **Product Visibility** has no sub-module. |
 | M17 | Cart, Checkout & Order | M17.01–M17.08 (8) | Cart · Checkout · Orders · Order Status · Cancellation | Matches the plan. |
@@ -100,7 +100,7 @@ Notes on the presets:
 | M23 | Reports & Dashboard | M23.01–M23.07 (7) | Dashboard · Sales Reports · Purchase Reports · Due Reports · Profit & Loss | Matches the plan. |
 | M24 | Admin Panel | M24.01–M24.11 (11) | Platform Users · Business Types · Approvals · System Settings | Platform admin only, never in a business sidebar. The plan has 11 sub-modules (payments, payouts, couriers, policy pages and more). |
 | M25 | Offline Sync | M25.01–M25.07 (7) | Offline Queue · Sync Status · Conflict Resolution | Offline is for the Flutter app. The Blade web panel has no offline queue, so these are app screens or admin pages. |
-| M26 | Security & Compliance | M26.01–M26.09 (9) | Security Logs · Consent · Data Export · Compliance Controls | Matches the plan. |
+| M26 | Security & Compliance | M26.01–M26.10 (10) | Security Logs · Consent · Data Import · Data Export · Compliance Controls | **Data Import** (M26.10) loads items, opening stock, parties, old dues and opening balances from Excel or CSV. |
 | M27 | AI কৃষি পরামর্শ | M27.01–M27.04 (3) | Crop Advice · Disease Assistance · Advisory History | Matches the plan. |
 | M28 | আবহাওয়া ও Crop Alert | M28.01–M28.02 (2) | Weather · Crop Alerts · Alert Preferences | Matches the plan. |
 | M29 | বাজার দর / হাট দর | M29.01–M29.02 (2) | Market Rates · Local Markets · Price Trends | **Price Trends** has no sub-module. |
@@ -207,7 +207,7 @@ These belong to M31 (module registry, presets, per-business toggles and server c
 
 - **Module names:** the review draft shortens or renames some modules. The plan names are used in section 3: M10 Party: Supplier, Customer ও অন্যান্য (draft: Party Management), M30 গবাদি পশু ও মাছ চাষ (Livestock & Fish), M31 Module Registry, Business Type & Field Definition (Module Registry & Fields), M41 Operation, Activity ও Schedule (Operation & Schedule), M49 সমিতি ও সমবায় (Association & Cooperative), M55 Landlord ও বাড়িভাড়া (Landlord & Rent).
 - **Presets in the module plan's own table** used to differ (its Supplier type turned on M14 and M15 at signup, and its Farm type offered M15 but not M27–M30). On 13 December 2026 that table was replaced with the 41 presets in section 2, so the two now match.
-- **Menu labels with no sub-module:** Public ID, Branches, Address Book, Purchase Orders, Sales Orders, Sales Hold, Product Visibility, Promotion Reports, Price Trends, BOQ, Work Progress, Milestones, Timesheets, Announcements, Beneficiaries, Net Worth, Shelf Life, Waste, Housekeeping, Sample Collection and Lab Workflow, plus every M40 label. Either add sub-modules for them or drop the labels.
+- **Menu labels with no sub-module:** Public ID, Branches, Address Book, Purchase Orders, Sales Hold, Product Visibility, Promotion Reports, Price Trends, BOQ, Work Progress, Milestones, Timesheets, Announcements, Beneficiaries, Net Worth, Shelf Life, Waste, Housekeeping, Sample Collection and Lab Workflow, plus every M40 label. Either add sub-modules for them or drop the labels.
 - **Sub-modules with no menu label:** listed per module in section 3. The ones that matter most are legal: seller verification and licence (M15.01, M15.02), licences in M60.05 and M72.05, and loans in M49.03 (off until the legal check).
 - **Email:** the plan sends SMS and push only, so the M22 label is SMS Templates.
 - **Custom fields:** listed as a menu in M31, but off for the MVP (decision ঘ১০).
@@ -228,6 +228,8 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [x] D2: loop broken; M15 → M17 and M15 → M18 are optional (decided 13 December 2026).
 - [ ] Decide whether toggles are per module only or also per sub-module (recommended: both, with dependency checks).
 - [ ] Have a lawyer or HR expert check M79's default leave, festival bonus and final settlement rules against the Bangladesh Labour Act.
+- [ ] Have a VAT consultant check M13.18's VAT rates, exemptions and Mushak form formats against current NBR rules before it is built (Plan G9).
+- [ ] Have a scholar review M13.19's Zakat calculation method before it is built (Plan G10).
 - [ ] Confirm sidebar names and the permission for each menu action.
 - [ ] Add sub-modules for the labels in section 8, or drop those labels.
 - [ ] Keep R4 verticals hidden until they are built.
