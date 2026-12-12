@@ -412,7 +412,7 @@ SMS, push ও in-app বার্তা
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
-| M22.01 | SMS ও OTP gateway | R1 | MS1 |  |
+| M22.01 | SMS ও OTP gateway (provider: Bulk SMS BD, সিদ্ধান্ত 13 December 2026) | R1 | MS1 | provider ঠিক (v4.3) |
 | M22.02 | Push ও in-app notification | R1 | MS2 |  |
 | M22.03 | বাংলা template ও preference | R1 | MS2 |  |
 | M22.04 | Order ও payment notification | R2 | MS6 |  |
@@ -423,7 +423,7 @@ SMS, push ও in-app বার্তা
 **মূল নিয়ম (v4.3):**
 
 - Balance কাটবে শুধু business-এর পাঠানো SMS-এ: party-কে statement, reminder, রসিদ আর vertical-এর SMS। Platform-এর নিজের SMS (OTP, account-এর বার্তা, platform-এর বিল) business-এর balance থেকে কাটবে না।
-- Part গণনা: সাধারণ English (GSM-7) এক part-এ ১৬০ অক্ষর, লম্বা হলে প্রতি part ১৫৩; বাংলা বা অন্য Unicode এক part-এ ৭০, লম্বা হলে প্রতি part ৬৭। চূড়ান্ত নিয়ম gateway provider দেখে ঠিক হবে (Plan G11)।
+- Part গণনা: সাধারণ English (GSM-7) এক part-এ ১৬০ অক্ষর, লম্বা হলে প্রতি part ১৫৩; বাংলা বা অন্য Unicode এক part-এ ৭০, লম্বা হলে প্রতি part ৬৭। চূড়ান্ত নিয়ম provider Bulk SMS BD-র নিয়ম দেখে ঠিক হবে (Plan G11)।
 - পাঠানোর আগে balance যাচাই হবে। একসাথে অনেক SMS পাঠালে আগে মোট part ও খরচ দেখাবে। Balance-এর প্রতিটা যোগ-বিয়োগ (কেনা, কাটা, ফেরত, admin-এর যোগ) log-এ থাকবে, আর balance কখনো ঋণাত্মক হবে না।
 - Offline-এ তৈরি SMS sync হলে তখন balance দেখে পাঠানো হবে; balance না থাকলে SMS যাবে না, app-এ জানাবে।
 
@@ -466,7 +466,7 @@ Platform পরিচালনা (Laravel + Blade admin)
 | M24.09 | Delivery agent ও courier management | R2 | MS8 |  |
 | M24.10 | Module, business type ও rollout management (নতুন module আগে pilot business-এ চালু) | R1 | MS4 | নতুন |
 | M24.11 | Plan, subscription, platform invoice ও বকেয়া management | R2 | MS5 | নতুন |
-| M24.12 | SMS pack ও দাম: pack (যেমন ৫০০, ১০০০, ৫০০০ SMS), প্রতি SMS-এর দাম, gateway-এর খরচ ও মার্জিন; manual top-up approve; pilot বা promo-তে বিনা মূল্যে SMS যোগ (log সহ); business-এর masking sender ID-এর আবেদন ও অনুমোদন (G11 অনুযায়ী) | R1 | MS3 | নতুন (v4.3) |
+| M24.12 | SMS pack ও দাম: pack (যেমন ৫০০, ১০০০, ৫০০০ SMS), প্রতি SMS-এর দাম, gateway-এর (Bulk SMS BD) খরচ ও মার্জিন; manual top-up approve; pilot বা promo-তে বিনা মূল্যে SMS যোগ (log সহ); business-এর masking sender ID-এর আবেদন ও অনুমোদন (G11 অনুযায়ী) | R1 | MS3 | নতুন (v4.3) |
 
 ### M25 · Offline Sync
 

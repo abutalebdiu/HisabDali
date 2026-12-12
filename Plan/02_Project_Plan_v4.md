@@ -23,7 +23,7 @@ Product owner-এর সিদ্ধান্ত (9 December 2026): platform শ
 | G8 | Transport ব্যবসার আসল কাজ, দাম ও pilot owner | DISC-12 (MS10-এর আগে) | R3 শুরু |
 | G9 | Business-এর VAT: হার, অব্যাহতি আর মূসক ফর্মের format NBR-এর বর্তমান নিয়মে ঠিক আছে কিনা (VAT পরামর্শক) | নতুন task (MS5-এর আগে) | M13.18 |
 | G10 | যাকাত হিসাবের পদ্ধতি (আলেম বা ইসলামি অর্থনীতির বিশেষজ্ঞের যাচাই) | নতুন task (M13.19-এর আগে) | M13.19 |
-| G11 | SMS gateway ও masking: business-এর নামে masking sender ID দেওয়া যাবে কিনা, BTRC-র নিয়ম (transactional ও promotional SMS, পাঠানোর সময়, DND), provider-এর দাম আর বাংলা SMS-এর part গণনা | LEG-05 (MS1); masking-এর অংশ MS3-এর আগে | M22.06, M24.12, M32.08 |
+| G11 | SMS gateway ও masking (provider Bulk SMS BD, সিদ্ধান্ত 13 December 2026): business-এর নামে masking sender ID দেওয়া যাবে কিনা, BTRC-র নিয়ম (transactional ও promotional SMS, পাঠানোর সময়, DND), Bulk SMS BD-র দাম, শর্ত আর বাংলা SMS-এর part গণনা | LEG-05 (MS1); masking-এর অংশ MS3-এর আগে | M22.06, M24.12, M32.08 |
 
 ## Product vision
 
@@ -583,7 +583,7 @@ R3 যদি R2-র আগে শুরু হয়, তাহলে MS10 শ�
 | Data সুরক্ষা | গেজেট পড়া: consent, export, delete, breach, data কোথায় রাখা যাবে | LEG-04, LEG-12 | MS1 |
 | কর | VAT, উৎসে কর, invoice | LEG-09 | MS6 |
 | Business-এর VAT | ব্যবহারকারী business-এর VAT হার, অব্যাহতি আর মূসক ফর্মের format NBR-এর বর্তমান নিয়মে যাচাই (M13.18, G9) | নতুন | MS5 |
-| SMS | Gateway account, sender ID; business-এর masking, BTRC-র নিয়ম, বাংলা SMS-এর part গণনা (G11) | LEG-05 | MS1; masking MS3 |
+| SMS | Gateway account (Bulk SMS BD), sender ID; business-এর masking, BTRC-র নিয়ম, বাংলা SMS-এর part গণনা (G11) | LEG-05 | MS1; masking MS3 |
 | App store | Organization account, D-U-N-S, verification | LEG-10 | MS4 |
 | Policy page | Terms, privacy, return ও refund | LEG-06 | MS4 |
 | Courier | Merchant account, API, কৃষিপণ্য নিয়ে লিখিত শর্ত | LEG-08 | MS8 |

@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.6 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.7 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -230,7 +230,8 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [ ] Have a lawyer or HR expert check M79's default leave, festival bonus and final settlement rules against the Bangladesh Labour Act.
 - [ ] Have a VAT consultant check M13.18's VAT rates, exemptions and Mushak form formats against current NBR rules before it is built (Plan G9).
 - [ ] Have a scholar review M13.19's Zakat calculation method before it is built (Plan G10).
-- [ ] Check SMS gateway and masking rules (BTRC, the provider's price and Bangla SMS part counting) before SMS packs go on sale (Plan G11).
+- [x] Pick the SMS provider: Bulk SMS BD (decided 13 December 2026).
+- [ ] Check SMS gateway and masking rules (BTRC, Bulk SMS BD's price and terms, Bangla SMS part counting) before SMS packs go on sale (Plan G11).
 - [ ] Confirm sidebar names and the permission for each menu action.
 - [ ] Add sub-modules for the labels in section 8, or drop those labels.
 - [ ] Keep R4 verticals hidden until they are built.
