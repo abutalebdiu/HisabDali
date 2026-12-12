@@ -102,7 +102,7 @@
 
 ### 1.1 Purpose
 
-This SRS states what Release 1 must do, in testable statements, so that the backend (Laravel), mobile (Flutter), web (Vue) and QA engineers can build and test it without further questions. The product owner uses it for sign-off. The accountant and the lawyer use it to approve the items tagged for them.
+This SRS states what Release 1 must do, in testable statements, so that the backend (Laravel), mobile (Flutter), web (Laravel Blade) and QA engineers can build and test it without further questions. The product owner uses it for sign-off. The accountant and the lawyer use it to approve the items tagged for them.
 
 ### 1.2 Decision status
 

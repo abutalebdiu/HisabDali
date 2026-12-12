@@ -71,8 +71,8 @@ Draft · 13 December 2026 · Owner: Softech Bangladesh · সাথের docume
 |---|---|---|---|---|
 | ঘ১ | MVP-তে কী থাকবে? | OTP ও PIN login; dealer-এর business; পণ্য (বীজ, সার, বালাইনাশক; lot ও expiry); কেনা এবং supplier ও কোম্পানির কাছে দেনা; বাকিতে বিক্রি; কৃষকের খাতা (নাম, ফোন, গ্রাম); ফসল-মৌসুম অনুযায়ী আদায়ের তারিখ; জমা নেওয়া; পুরনো খাতার বাকি দ্রুত তোলা (opening balance); SMS statement ও reminder; দৈনিক cash ও বাকির report; license ও expiry-র reminder; offline। মোটামুটি M01–M04, M09–M12, M13-এর ছোট অংশ, M22-এর SMS আর M25। | মাঝারি | |
 | ঘ২ | এখন কী বাদ যাবে? | Farm ও crop cycle (M05–M08), POS (M14), marketplace (M15–M21), transport (M37–M40), AI (M36), QR, asset, document vault, module registry, `field_definitions`, dealer-এর web panel। | উচ্চ | |
-| ঘ৩ | কোন platform-এ? | শুধু Android (Flutter)। Admin-এর জন্য internal web (Filament)। Dealer-এর web panel আর iOS পরে। | উচ্চ | |
-| ঘ৪ | Stack বদলাবেন? | না। Laravel, PostgreSQL আর Flutter থাকবে। | উচ্চ | |
+| ঘ৩ | কোন platform-এ? | শুধু Android (Flutter)। Admin-এর জন্য internal web (Laravel + Blade)। Dealer-এর web panel আর iOS পরে। | উচ্চ | |
+| ঘ৪ | Stack বদলাবেন? | না। Laravel, PostgreSQL আর Flutter থাকবে। | উচ্চ | ✔ Laravel + Blade (web ও admin), PostgreSQL, Flutter। Inertia, Vue ও Filament বাদ (13 December 2026) |
 | ঘ৫ | Offline কতটা? | সব entry offline-এ চলবে। একটা দোকানে সর্বোচ্চ ২টা device; শুধু নতুন entry যোগ হবে, ভুল হলে reversal। একাধিক device-এর conflict জটিল, তাই শুরুতে সীমিত রাখুন। | মাঝারি | |
 | ঘ৬ | Location কতদূর? | বিভাগ → জেলা → উপজেলা → ইউনিয়ন list থেকে বাছাই; গ্রাম লিখে দেবে (list পরে)। Plan-এর গ্রাম পর্যন্ত import এখন লাগবে না। | মাঝারি | |
 | ঘ৭ | কৃষককে SMS কি সবসময় যাবে? | Dealer প্রতিটা কৃষকের জন্য চালু বা বন্ধ করবে। কেনার পরে statement default চালু থাকবে; আদায়ের reminder যাবে dealer চাইলে। জোর করে reminder গেলে dealer আর কৃষকের সম্পর্ক খারাপ হতে পারে। | মাঝারি | |

@@ -404,7 +404,7 @@ Escrow ছাড়া অগ্রিম ১০%-এর সীমা, আর de
 | Backend | Laravel 13 (PHP 8.3+), modular monolith |
 | Database | PostgreSQL 18: `ltree`, `NUMERIC`, `JSONB`, `pg_trgm`, UUIDv7, row lock; দরকার হলে পরে PostGIS |
 | API | REST `/api/v1`, Sanctum; web ও mobile একই service class ব্যবহার করবে |
-| Web | Inertia + Vue 3 (storefront-এ SSR); Admin-এ Filament (Laravel 13-এর সাথে version মেলে কিনা setup-এর সময় যাচাই) |
+| Web | Laravel + Blade (server-rendered; Tailwind, দরকার হলে Alpine.js)। Storefront, business panel আর admin সবই Blade-এ; Inertia, Vue বা Filament নয় (সিদ্ধান্ত, 13 December 2026) |
 | Mobile | Flutter, Riverpod, Dio, Drift |
 | AI | Provider-নিরপেক্ষ gateway (M36.01); provider ও model DISC-11-এ বাছাই হবে |
 | অন্যান্য | Redis queue, S3-compatible object storage, FCM, SMS gateway |
@@ -536,7 +536,7 @@ Entry-তে `source_type` আর `source_id` থাকবে, যাতে ব�
 |---|---|---|
 | Product owner / lead | ১ | Scope, সাক্ষাৎকার, priority, acceptance, আইনি follow-up, release ও vertical-এর সিদ্ধান্ত |
 | Backend / database | ২ | ERD, registry, posting service, API, business rule, authorization, sync API, payment ও courier integration, admin panel, AI gateway |
-| Web (Vue) | ১ | Storefront, business panel, dashboard, বাংলা UX |
+| Web (Laravel Blade) | ১ | Storefront, business panel, dashboard, বাংলা UX |
 | Flutter | ১–২ | App, server থেকে আসা menu, offline sync, notification, device testing |
 | UI/UX | ১ (part time হতে পারে) | Flow, বাংলা-first screen, prototype test, business type অনুযায়ী onboarding |
 | QA / DevOps | ১ | Test, security, staging, backup, monitoring, release, business type অনুযায়ী test matrix |

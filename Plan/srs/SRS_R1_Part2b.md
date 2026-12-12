@@ -40,7 +40,7 @@ Same as Part 2a. Every feature starts with one header line: **ID · name · mile
 | Item | Meaning |
 |---|---|
 | API paths | Relative to `/api/v1`. Responses use the §3.0.2 envelope; samples show only `data`. `→` is the request body, `←` the response status and body. IDs are shortened with `…`. |
-| Admin actions | The admin panel is server-rendered (Filament [PROPOSED]; its compatibility with Laravel 13 is checked in the MS1 setup spike, Plan §7). It calls the same service classes and has no public JSON API. Admin features are written as actions with a permission key `admin.<resource>.<action>`, the page ID and the audit event. |
+| Admin actions | The admin panel is server-rendered (Laravel + Blade, decided 13 December 2026). It calls the same service classes and has no public JSON API. Admin features are written as actions with a permission key `admin.<resource>.<action>`, the page ID and the audit event. |
 | Internal services | Some features here (M13.11, M26.01, M31.04) have no screen. Their "API" item gives the PHP service contract that other modules call. These contracts are binding in the same way as HTTP endpoints. |
 | Offline | "Offline: Y" means the field can be created or edited on the phone without internet and is sent by sync (§3.0.6). |
 | Sample data | Names, numbers and amounts are samples. The pilot upazila is open (OI-26) and is written `<pilot upazila>`. The product name is HisabDali (হিসাবডালি). Template variable `{app}` uses the message locale (§7.1). Mobile numbers in samples use the 01711-00000x range and are not real. |
@@ -844,7 +844,7 @@ AC-M22.01-06 (concurrency). Given 1,990 segments used and a cap of 2,000, when 2
 | Actors | Platform admins in the seven roles of §2.1 |
 | Depends on | M01 (admin accounts are ordinary accounts), M02, M03, M04, M22.01 |
 | Tables | System: `users` (`is_platform_admin`), `roles` (scope `platform`), `role_permissions`, `admin_role_assignments`, `admin_mfa`, `platform_settings`; reads most other tables |
-| Technology | Server-rendered panel at `/admin`, Filament [PROPOSED]; desktop-first, Bangla and English labels from translation keys |
+| Technology | Server-rendered panel at `/admin`, Laravel + Blade; desktop-first, Bangla and English labels from translation keys |
 | Connectivity | Online only |
 | Switch off | Not applicable: platform level |
 

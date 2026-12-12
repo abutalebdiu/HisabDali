@@ -2548,7 +2548,7 @@ AC-M23.06-09 (negative). Given app build 120 and an entry with `min_app_build` 1
 | Actors | Super admin (approves policies, retires modules), Content admin (writes policies), Rollout admin (module stages and pilot businesses); every user and owner receives the effects (re-consent through M26.04, pilot offers through M31.03); System (scheduled publishing, notifications) |
 | Depends on | M24.01 (admin sign-in, step-up, settings), M26.04 (consents and the re-consent flow), M26.06 (data register and processor register), M31.01–M31.05 (catalogue, presets, module switches, enforcement, menus), M22.02 and M22.03 (notifications), M01.07 (feedback counts per module) |
 | Tables | `policy_documents`, `consents` (read), `users` (read), `modules`, `module_rollout_targets`, `business_modules`, `business_types`, `business_type_modules`, `businesses` (`config_version`), `locations` (read), `platform_settings` (`policy.*`, `rollout.*`) |
-| Technology | As Part 2b: server-rendered admin panel at `/admin`, Filament [PROPOSED], desktop-first. Policies are also served as public JSON for the app and as a public web page (PG-W23) |
+| Technology | As Part 2b: server-rendered admin panel at `/admin`, Laravel + Blade, desktop-first. Policies are also served as public JSON for the app and as a public web page (PG-W23) |
 | Connectivity | Admin pages are online only. Policy texts are cached in the app (PG-A69) |
 | Switch off | Not applicable: platform level |
 

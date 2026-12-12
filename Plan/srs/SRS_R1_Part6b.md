@@ -727,7 +727,7 @@ SEC-137. Every API and web response shall carry `Strict-Transport-Security: max-
 
 SEC-138. CORS shall allow only the web panel's own origin, with credentials; the app does not need CORS. The web panel's Sanctum cookie session shall use CSRF protection on every state-changing request (SEC-31). Source: §3.0.1; new.
 
-SEC-139. All input shall pass Form Request validation before use; database access uses Eloquent or bound parameters only; the Vue panel shall not use `v-html` except for help articles that the server has sanitized with an allow-list of tags (M01.07); Bangla text is normalized as BR-TXT rules require. Source: new; §3.0.9.
+SEC-139. All input shall pass Form Request validation before use; database access uses Eloquent or bound parameters only; Blade views shall not print unescaped output (`{!! !!}`) except for help articles that the server has sanitized with an allow-list of tags (M01.07); Bangla text is normalized as BR-TXT rules require. Source: new; §3.0.9.
 
 SEC-140. File uploads shall use pre-signed upload requests that fix the object key, the declared content type and a maximum length of `attachment.max_file_mb`; after the upload the server shall check the file's first bytes against the declared type (JPEG, PNG, WebP, PDF) and mark a mismatch `rejected` and delete it; image processing (thumbnails) runs in a queue worker with memory and time limits; PDFs are never rendered on the server. Source: §3.0.16, FR-M34.01-03, FR-M34.01-06; checks new.
 
@@ -1114,7 +1114,7 @@ NFR-USE-05. In the MS4 pilot, at least 8 of 10 test users who were shown the app
 
 ### 10.11 Maintainability, portability and compatibility
 
-NFR-MNT-01. The server shall be one Laravel 13 application (PHP 8.3 or later) organised as the modules of Plan §7, using PostgreSQL 18, Redis [PROPOSED] and S3-compatible object storage [PROPOSED]; the web panel Inertia with Vue 3 [PROPOSED]; the admin panel Filament [PROPOSED] (version checked against Laravel 13 at setup, Plan §7); the app Flutter with Riverpod, Dio and Drift [PROPOSED]. Only Laravel, PostgreSQL and Flutter are confirmed. Source: Plan §7.
+NFR-MNT-01. The server shall be one Laravel 13 application (PHP 8.3 or later) organised as the modules of Plan §7, using PostgreSQL 18, Redis [PROPOSED] and S3-compatible object storage [PROPOSED]; the web panel and the admin panel server-rendered Laravel Blade (decided 13 December 2026); the app Flutter with Riverpod, Dio and Drift [PROPOSED]. Laravel with Blade, PostgreSQL and Flutter are confirmed. Source: Plan §7.
 
 NFR-MNT-02. Architecture tests in CI shall enforce: no Core or Commerce code uses a vertical's namespace and no vertical uses another (Plan rule 14); every business route declares a module (FR-M31.04-01); every business model has the business scope (FR-M02.04-02); only the AI gateway calls AI providers (FR-M36.01-01); the AI module has no write access (FR-M36.01-24).
 

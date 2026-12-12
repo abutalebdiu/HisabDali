@@ -39,7 +39,7 @@ Shorthand used in this part:
 |---|---|
 | API paths | Relative to `/api/v1`. Every response uses the §3.0.2 envelope; samples show only `data`. Error codes are from §3.0.3 plus the additions at the end of this part. |
 | `→` and `←` | `→` is the request body, `←` is the response status and body. IDs are shortened with `…` in samples. |
-| Admin actions | The admin panel is server-rendered (Filament [PROPOSED]); it calls the same service classes and has no public JSON API. Admin features are written as actions with a permission key `admin.<resource>.<action>`, the page ID and the audit event. |
+| Admin actions | The admin panel is server-rendered (Laravel + Blade); it calls the same service classes and has no public JSON API. Admin features are written as actions with a permission key `admin.<resource>.<action>`, the page ID and the audit event. |
 | Web | The web business panel calls the same endpoints through its own session (§3.0.1). A workflow lists web steps only where they differ from the app. |
 | Offline | "Offline: Y" means the field can be created or edited on the phone without internet and is sent by sync (§3.0.6). |
 | Sample data | Names, numbers, villages and amounts are samples. The pilot upazila is open (OI-26) and is written `<pilot upazila>`. Mobile numbers in samples use the 01711-00000x range and are not real. |

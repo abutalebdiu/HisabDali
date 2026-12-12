@@ -1343,7 +1343,7 @@ The SMS text of MSG-M26.08-10 has 112 characters without its variables; with হ
 | Very large values | A platform-wide incident with 50,000 users | Notices in waves of 1,000 per minute (about 50 minutes); in-app and push first; SMS within the daily cap, the rest next day unless the cap is raised (MSG-M26.08-15) |
 | Very large values | A CSV of 100,001 rows | Refused with MSG-M26.08-14; split the list |
 
-**10. API:** admin actions only (Filament).
+**10. API:** admin actions only (Blade admin panel).
 
 | Action | Page | Permission | Audit event |
 |---|---|---|---|
@@ -3227,7 +3227,7 @@ Refusals passed on by M36.02 (gateway check 7 and 9):
 ← 503 { "error": { "code": "AI_UNAVAILABLE", "reason": "platform_budget", "message_key": "ai.assistant.limit.platform_paused", "…": "…" } }
 ```
 
-Admin actions and jobs (Filament, admin guard with TOTP):
+Admin actions and jobs (Blade admin panel, admin guard with TOTP):
 
 | Action or job | Where | Permission | Audit event |
 |---|---|---|---|

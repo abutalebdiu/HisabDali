@@ -371,7 +371,7 @@ SMS, push ও in-app বার্তা
 
 ### M24 · Admin Panel
 
-Platform পরিচালনা (Filament)
+Platform পরিচালনা (Laravel + Blade admin)
 
 - **Release:** R1, R2
 - **Actor:** Platform admin
