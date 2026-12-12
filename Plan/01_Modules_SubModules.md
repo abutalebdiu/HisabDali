@@ -2,12 +2,12 @@
 
 Version 4 · Draft · 9 December 2026 · আগের version: [Module v3](archive/v3/01_Modules_SubModules.md) · সাথের document: [Project Plan v4](02_Project_Plan_v4.md), [Audit report](00_Audit_Report.md), [ClickUp tasks (v3)](03_ClickUp_Tasks.csv)
 
-- **Layer:** Core = সব SME-র জন্য · Commerce = দোকান ও marketplace · AI = সব business-এর জন্য · কৃষি / Transport / সেবা / সমিতি = vertical pack
+- **Layer:** Core = সব SME-র জন্য · Commerce = দোকান ও marketplace · AI = সব business-এর জন্য · কৃষি / Transport / সেবা / সমিতি / ব্যক্তিগত / দোকান / খাবার / উৎপাদন / শিক্ষা / স্বাস্থ্য = vertical pack
 - **R1** = SME Core, কৃষি ও AI entry · **R2** = Commerce ও Billing · **R3** = Transport · **R4** = পরে
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 51 module, 292 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ সেবা ও সমিতি vertical-এর 10টি module ও 59টি sub-module যোগ, সব R4)
+- মোট 78 module, 430 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -66,6 +66,33 @@ Version 4 · Draft · 9 December 2026 · আগের version: [Module v3](archi
 | M49 | সমিতি ও সমবায় | সমিতি | R4 | পরে | M10, M13, M22, M41 |
 | M50 | Apartment Owners' Association | সমিতি | R4 | পরে | M10, M13, M22, M33, M41 |
 | M51 | Club, NGO ও Trust | সমিতি | R4 | পরে | M10, M13, M22, M41 |
+| M52 | Personal Finance | ব্যক্তিগত | R4 | পরে | M10, M13, M22, M41 |
+| M53 | Family Budget | ব্যক্তিগত | R4 | পরে | M13, M22, M41, M52 |
+| M54 | Mess Management | ব্যক্তিগত | R4 | পরে | M10, M13, M22, M41 |
+| M55 | Landlord ও বাড়িভাড়া | ব্যক্তিগত | R4 | পরে | M10, M13, M22, M33, M34, M41 |
+| M56 | Personal Assistant | ব্যক্তিগত | R4 | পরে | M22, M34, M36, M41 |
+| M57 | Poultry Farm | কৃষি | R4 | পরে | M05, M09, M13, M22, M41 |
+| M58 | Dairy Farm | কৃষি | R4 | পরে | M05, M09, M10, M13, M33, M41 |
+| M59 | Cattle Fattening (গরু মোটাতাজাকরণ) | কৃষি | R4 | পরে | M09, M10, M13, M33, M41 |
+| M60 | Feed ও Vet Medicine Shop | কৃষি | R4 | পরে | M09, M10, M11, M12, M14, M34 |
+| M61 | Rice Mill ও Cold Storage | কৃষি | R4 | পরে | M09, M10, M13, M34, M41 |
+| M62 | Clothing ও Tailoring | দোকান | R4 | পরে | M09, M10, M14, M22, M41 |
+| M63 | Mobile ও Electronics Shop | দোকান | R4 | পরে | M09, M10, M14, M34, M41 |
+| M64 | Hardware ও Building Materials | দোকান | R4 | পরে | M09, M10, M11, M12, M14 |
+| M65 | Mobile Banking Agent | দোকান | R4 | পরে | M13, M22, M41 |
+| M66 | Books ও Stationery | দোকান | R4 | পরে | M09, M10, M14 |
+| M67 | Bakery ও মিষ্টির দোকান | খাবার | R4 | পরে | M09, M10, M14, M41 |
+| M68 | Catering, Decorator ও Community Center | খাবার | R4 | পরে | M09, M10, M13, M33, M41 |
+| M69 | Hotel, Guest House ও Resort | খাবার | R4 | পরে | M10, M13, M14, M33, M41 |
+| M70 | Small Factory (ছোট কারখানা) | উৎপাদন | R4 | পরে | M09, M10, M11, M12, M13, M41 |
+| M71 | Furniture Workshop | উৎপাদন | R4 | পরে | M09, M10, M14, M41 |
+| M72 | Brick Kiln (ইটভাটা) | উৎপাদন | R4 | পরে | M09, M10, M13, M34, M41 |
+| M73 | School ও Madrasa | শিক্ষা | R4 | পরে | M10, M13, M22, M41 |
+| M74 | Coaching Center | শিক্ষা | R4 | পরে | M10, M13, M22, M41 |
+| M75 | Private Tutor | শিক্ষা | R4 | পরে | M10, M13, M22, M41 |
+| M76 | Doctor Chamber | স্বাস্থ্য | R4 | পরে | M10, M13, M22, M41 |
+| M77 | Diagnostic Center | স্বাস্থ্য | R4 | পরে | M09, M10, M13, M22, M41 |
+| M78 | Vet Clinic | স্বাস্থ্য | R4 | পরে | M09, M10, M14, M41 |
 
 ## Business type ও default module (প্রস্তাব)
 
@@ -79,6 +106,14 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | Transport (CNG, auto, ইজিবাইক, rent-a-car, truck, bus) | M33, M34, M37, M38 | M09 (parts), M39, M40, M36 | R3 |
 | সেবা (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) | M41 আর নিজের module (M42–M47) | M09, M14, M33, M34, M36 | R4 |
 | সমিতি ও প্রতিষ্ঠান (মসজিদ, সমিতি বা সমবায়, apartment সমিতি, club, NGO, trust) | M41 আর নিজের module (M48–M51) | M33, M34, M35, M36 | R4 |
+| ব্যক্তিগত ও পরিবার (নিজের হিসাব, পরিবার, মেস, বাড়িওয়ালা, personal assistant) | M41 আর নিজের module (M52–M56) | M33, M34, M36 | R4 |
+| খামার: poultry, dairy, গরু মোটাতাজাকরণ | M41 আর নিজের module (M57–M59) | M05, M09, M33, M36 | R4 |
+| বিশেষ দোকান (পশুখাদ্য ও ঔষধ, কাপড় ও দর্জি, mobile ও electronics, hardware, MFS agent, বই) | M09, M11, M12, M14 আর নিজের module (M60, M62–M66) | M15, M34, M36 | R4 |
+| Rice mill ও cold storage | M09, M41, M61 | M34, M36 | R4 |
+| খাবার ও আতিথেয়তা (bakery, catering ও community center, hotel) | M09, M14, M41 আর নিজের module (M67–M69) | M33, M36 | R4 |
+| উৎপাদন (ছোট কারখানা, furniture, ইটভাটা) | M09, M11, M12, M41 আর নিজের module (M70–M72) | M14, M34, M36 | R4 |
+| শিক্ষা (school, madrasa, coaching, গৃহশিক্ষক) | M41 আর নিজের module (M73–M75) | M36 | R4 |
+| স্বাস্থ্য (ডাক্তারের chamber, diagnostic, vet) | M41 আর নিজের module (M76–M78) | M09, M14, M36 | R4 |
 
 - **সবসময় চালু থাকবে, বন্ধ করা যাবে না:** M01–M04, M10, M13, M22–M26, M31, M32।
 - **AI (M36):** pilot-এ নির্বাচিত business-এ চালু হবে (M24.10)। পরে যেকোনো business চালু করতে পারবে।
@@ -1165,6 +1200,480 @@ Flat অনুযায়ী service charge, সাধারণ খরচ আ�
 | ঔষধের দোকান | M09 (lot, expiry), M14, M34 | Drug license, generic নাম | আইনি শর্ত যাচাই লাগবে |
 | রেস্টুরেন্ট ও খাবার | M09, M14 | Table/order, recipe অনুযায়ী stock | |
 
+## ছ. Vertical: ব্যক্তিগত ও পরিবার (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+একজন মানুষ বা একটা পরিবারের নিজের হিসাব। Plan-এ প্রতিটা business আলাদা; এখানে "ব্যক্তিগত" একটা business type, তাই একই account-এ ব্যবসার পাশে নিজের হিসাবও থাকবে (M13.06-এর personal combined view)। স্বাস্থ্য বা টাকার মতো তথ্য encrypted থাকবে, আর কোনো ব্যক্তিগত হিসাব AI-কে পাঠানো হবে user চালু করলে তবেই।
+
+### M52 · Personal Finance
+
+নিজের আয়, খরচ, budget, সঞ্চয় আর ধার
+
+- **Release:** R4
+- **Actor:** ব্যক্তি
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M52.01 | আয় ও খরচের entry: খাত অনুযায়ী (বাজার, ভাড়া, যাতায়াত, চিকিৎসা, শিক্ষা) | R4 | পরে | নতুন (v4.1) |
+| M52.02 | মাসিক budget ও খাত অনুযায়ী সীমা; সীমা পার হলে alert | R4 | পরে | নতুন (v4.1) |
+| M52.03 | সঞ্চয়ের লক্ষ্য: DPS, FDR, সঞ্চয়পত্র; মেয়াদের reminder (M41.03) | R4 | পরে | নতুন (v4.1) |
+| M52.04 | কাকে ধার দিলাম, কার কাছ থেকে নিলাম; ফেরতের তারিখ (M10 party) | R4 | পরে | নতুন (v4.1) |
+| M52.05 | Cash, bank, bKash ও Nagad-এর আলাদা balance আর তাদের মধ্যে transfer | R4 | পরে | নতুন (v4.1) |
+| M52.06 | মাসিক ও বার্ষিক report; আয়কর রিটার্নের জন্য export | R4 | পরে | নতুন (v4.1) |
+
+### M53 · Family Budget
+
+পরিবারের যৌথ হিসাব আর সদস্য অনুযায়ী খরচ
+
+- **Release:** R4
+- **Actor:** পরিবারের প্রধান, সদস্য
+- **নির্ভরতা:** M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule, M52 Personal Finance
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M53.01 | পরিবার তৈরি ও সদস্য যোগ; কে কী দেখতে আর লিখতে পারবে | R4 | পরে | নতুন (v4.1) |
+| M53.02 | যৌথ খরচ আর সদস্য অনুযায়ী খরচ আলাদা | R4 | পরে | নতুন (v4.1) |
+| M53.03 | সন্তানের শিক্ষা, চিকিৎসা, উৎসবের মতো খাতে বছরের budget | R4 | পরে | নতুন (v4.1) |
+| M53.04 | বিদেশ থেকে আসা remittance ও তার খরচের হিসাব | R4 | পরে | নতুন (v4.1) |
+| M53.05 | মাসের শেষে পরিবারের summary | R4 | পরে | নতুন (v4.1) |
+
+### M54 · Mess Management
+
+মেসের meal, বাজার, ভাড়া আর বিল ভাগ
+
+- **Release:** R4
+- **Actor:** মেস manager, সদস্য
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M54.01 | সদস্য, room ও seat; ভর্তি ও চলে যাওয়ার তারিখ | R4 | পরে | নতুন (v4.1) |
+| M54.02 | প্রতিদিনের meal count: সদস্য নিজে বা manager লিখবে; অতিথির meal | R4 | পরে | নতুন (v4.1) |
+| M54.03 | বাজারের পালা ও বাজারের খরচ; কে কত টাকা দিল | R4 | পরে | নতুন (v4.1) |
+| M54.04 | মাস শেষে meal rate = মোট বাজার ÷ মোট meal; সদস্য অনুযায়ী পাওনা বা ফেরত | R4 | পরে | নতুন (v4.1) |
+| M54.05 | ভাড়া, বিদ্যুৎ, গ্যাস, internet, বুয়ার বেতন সমানভাবে বা seat অনুযায়ী ভাগ | R4 | পরে | নতুন (v4.1) |
+| M54.06 | সদস্যের হিসাব SMS-এ বা app-এ; manager বদল হলে হিসাব হস্তান্তর | R4 | পরে | নতুন (v4.1) |
+
+### M55 · Landlord ও বাড়িভাড়া
+
+ভাড়াটিয়া, মাসিক ভাড়া, অগ্রিম আর utility বিল
+
+- **Release:** R4
+- **Actor:** বাড়িওয়ালা, Caretaker
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M33 Asset Register, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M55.01 | বাড়ি, flat বা দোকান (M33 asset) আর ভাড়াটিয়া (M10 party) | R4 | পরে | নতুন (v4.1) |
+| M55.02 | চুক্তি: ভাড়া, অগ্রিম, বছরে ভাড়া বাড়ার হার, মেয়াদ (M34 document) | R4 | পরে | নতুন (v4.1) |
+| M55.03 | মাসিক ভাড়া আদায়, বকেয়া ও রসিদ (SMS বা print) | R4 | পরে | নতুন (v4.1) |
+| M55.04 | বিদ্যুৎ, গ্যাস, পানি, service charge আলাদা বিল | R4 | পরে | নতুন (v4.1) |
+| M55.05 | অগ্রিম ফেরতযোগ্য দেনা হিসেবে; চলে যাওয়ার সময় সমন্বয় | R4 | পরে | নতুন (v4.1) |
+| M55.06 | মেরামত খরচ ও বাড়ি অনুযায়ী লাভ-ক্ষতি; holding tax-এর reminder | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:**
+
+- অগ্রিম আয় নয়, ফেরতযোগ্য দেনা (Plan §৬-এর rent-a-car deposit-এর মতো)।
+- ভাড়াটিয়ার NID বা ছবি রাখলে encrypted থাকবে; যতটুকু দরকার ততটুকুই।
+
+### M56 · Personal Assistant
+
+বিল, মেয়াদ, কাজের তালিকা আর reminder এক জায়গায়
+
+- **Release:** R4
+- **Actor:** ব্যক্তি
+- **নির্ভরতা:** M22 Notification, M34 Documents & Expiry, M36 AI Assistant, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M56.01 | বিলের তারিখ: বিদ্যুৎ, গ্যাস, internet, স্কুলের বেতন, কিস্তি; আগাম reminder | R4 | পরে | নতুন (v4.1) |
+| M56.02 | Document-এর মেয়াদ: NID, passport, driving license, বীমা (M34); শুধু মেয়াদ ও ছবি, নম্বর ঐচ্ছিক ও encrypted | R4 | পরে | নতুন (v4.1) |
+| M56.03 | কাজের তালিকা (to-do) ও নিয়মিত কাজ (M41.03 schedule) | R4 | পরে | নতুন (v4.1) |
+| M56.04 | জন্মদিন ও বিশেষ দিনের reminder | R4 | পরে | নতুন (v4.1) |
+| M56.05 | বাংলায় মুখে বলে reminder বা খরচ লেখা (M36) | R4 | পরে | নতুন (v4.1) |
+
+## জ. Vertical: কৃষি ও প্রাণিসম্পদ (অতিরিক্ত) (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+M30-এ পশু ও মাছের শুধু দুই লাইন আছে। নিচের module-গুলো আলাদা ব্যবসা হিসেবে; M30 যেমন আছে তেমনই থাকবে, চাহিদা যাচাইয়ের পরে এগুলোর সাথে মেলানো হবে।
+
+### M57 · Poultry Farm
+
+Batch অনুযায়ী খাদ্য, মৃত্যু, টিকা আর কেজিপ্রতি খরচ
+
+- **Release:** R4
+- **Actor:** খামারি, Staff
+- **নির্ভরতা:** M05 Farm & Land, M09 Inventory, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M57.01 | Batch বা flock: বাচ্চা তোলার তারিখ, সংখ্যা, জাত (broiler, layer, sonali) (M41 operation) | R4 | পরে | নতুন (v4.1) |
+| M57.02 | দৈনিক খাদ্য, পানি, মৃত্যু ও ওজন | R4 | পরে | নতুন (v4.1) |
+| M57.03 | টিকা ও ঔষধের schedule ও reminder (M41.03) | R4 | পরে | নতুন (v4.1) |
+| M57.04 | ডিম উৎপাদন (layer) ও বিক্রি | R4 | পরে | নতুন (v4.1) |
+| M57.05 | Batch অনুযায়ী খরচ, FCR ও কেজিপ্রতি খরচ; বিক্রির পরে লাভ | R4 | পরে | নতুন (v4.1) |
+| M57.06 | Feed dealer-এর কাছে বাকি ও দাদন | R4 | পরে | নতুন (v4.1) |
+
+### M58 · Dairy Farm
+
+গাভী অনুযায়ী দুধ, প্রজনন, খাদ্য আর বিক্রি
+
+- **Release:** R4
+- **Actor:** খামারি, Staff
+- **নির্ভরতা:** M05 Farm & Land, M09 Inventory, M10 Party, M13 Accounting & Finance, M33 Asset Register, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M58.01 | গাভী ও বাছুরের profile (M33 asset): জাত, বয়স, ছবি, tag | R4 | পরে | নতুন (v4.1) |
+| M58.02 | গাভী অনুযায়ী দৈনিক দুধ (সকাল ও বিকাল) | R4 | পরে | নতুন (v4.1) |
+| M58.03 | প্রজনন: কৃত্রিম প্রজনন, গর্ভ, বাচ্চা দেওয়ার সম্ভাব্য তারিখ | R4 | পরে | নতুন (v4.1) |
+| M58.04 | খাদ্য ও চিকিৎসার খরচ; টিকার reminder | R4 | পরে | নতুন (v4.1) |
+| M58.05 | দুধ বিক্রি: দৈনিক গ্রাহক, মিষ্টির দোকান বা সংগ্রহকারী; মাসিক বিল | R4 | পরে | নতুন (v4.1) |
+| M58.06 | গাভী অনুযায়ী লাভ-ক্ষতি | R4 | পরে | নতুন (v4.1) |
+
+### M59 · Cattle Fattening (গরু মোটাতাজাকরণ)
+
+কোরবানির জন্য পশু কেনা, পালন আর বিক্রি
+
+- **Release:** R4
+- **Actor:** খামারি
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance, M33 Asset Register, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M59.01 | পশু কেনা: হাট, দাম, ওজন, ছবি (M33 asset) | R4 | পরে | নতুন (v4.1) |
+| M59.02 | পশু অনুযায়ী খাদ্য, চিকিৎসা ও শ্রমের খরচ | R4 | পরে | নতুন (v4.1) |
+| M59.03 | মাসিক ওজন ও বৃদ্ধি | R4 | পরে | নতুন (v4.1) |
+| M59.04 | বিক্রি: হাট, online বা খামার থেকে; ক্রেতার অগ্রিম | R4 | পরে | নতুন (v4.1) |
+| M59.05 | পশু অনুযায়ী খরচ বনাম বিক্রি | R4 | পরে | নতুন (v4.1) |
+
+### M60 · Feed ও Vet Medicine Shop
+
+পশুখাদ্য আর পশুর ঔষধের দোকান
+
+- **Release:** R4
+- **Actor:** দোকানদার, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M11 Purchase, M12 Sales, M14 Shop / POS, M34 Documents & Expiry
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M60.01 | পশুখাদ্য ও ঔষধ: lot, মেয়াদ, কোম্পানি (M09) | R4 | পরে | নতুন (v4.1) |
+| M60.02 | খামারিকে বাকিতে বিক্রি; batch বিক্রির পরে আদায়ের তারিখ | R4 | পরে | নতুন (v4.1) |
+| M60.03 | কোম্পানির কাছে dealer-এর দেনা ও target | R4 | পরে | নতুন (v4.1) |
+| M60.04 | মেয়াদ শেষ হওয়ার আগে alert | R4 | পরে | নতুন (v4.1) |
+| M60.05 | License ও মেয়াদ (M34) | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:** পশুর ঔষধ বিক্রির license-এর শর্ত আইনজীবী যাচাই করবেন।
+
+### M61 · Rice Mill ও Cold Storage
+
+ধান থেকে চাল, আর সংরক্ষণের ভাড়া
+
+- **Release:** R4
+- **Actor:** মিল বা storage মালিক, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M61.01 | ধান কেনা ও চাতালে শুকানো; ধান থেকে চাল, কুঁড়া, খুদের হিসাব (M41 operation) | R4 | পরে | নতুন (v4.1) |
+| M61.02 | Cold storage: কৃষক অনুযায়ী বস্তা, lot, room; slip নম্বর | R4 | পরে | নতুন (v4.1) |
+| M61.03 | বস্তাপ্রতি ভাড়া ও মৌসুম শেষে আদায় | R4 | পরে | নতুন (v4.1) |
+| M61.04 | বস্তার বিপরীতে কৃষককে অগ্রিম (licensed lender-এর মাধ্যমে, Softech টাকা দেবে না) | R4 | পরে | নতুন (v4.1) |
+| M61.05 | বিদ্যুৎ, শ্রমিক ও মেরামতের খরচ; license (M34) | R4 | পরে | নতুন (v4.1) |
+
+## ঝ. Vertical: খুচরা দোকান (বিশেষ) (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+সাধারণ দোকান M14 POS দিয়েই চলবে। নিচের দোকানগুলোর এমন কিছু লাগে যা সাধারণ POS-এ নেই।
+
+### M62 · Clothing ও Tailoring
+
+Size ও রঙের stock, আর দর্জির order
+
+- **Release:** R4
+- **Actor:** দোকানদার, দর্জি
+- **নির্ভরতা:** M09 Inventory, M10 Party, M14 Shop / POS, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M62.01 | পণ্যের variant: size, রং, design; variant অনুযায়ী stock | R4 | পরে | নতুন (v4.1) |
+| M62.02 | দর্জির order: মাপ (গ্রাহক অনুযায়ী সংরক্ষিত), কাপড়, delivery-র তারিখ (M41) | R4 | পরে | নতুন (v4.1) |
+| M62.03 | অগ্রিম, trial ও delivery; প্রস্তুত হলে SMS | R4 | পরে | নতুন (v4.1) |
+| M62.04 | দর্জির মজুরি: পিস অনুযায়ী | R4 | পরে | নতুন (v4.1) |
+| M62.05 | ঈদ মৌসুমের বিক্রি ও ছাড় | R4 | পরে | নতুন (v4.1) |
+
+### M63 · Mobile ও Electronics Shop
+
+IMEI বা serial, warranty আর মেরামত
+
+- **Release:** R4
+- **Actor:** দোকানদার, Technician
+- **নির্ভরতা:** M09 Inventory, M10 Party, M14 Shop / POS, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M63.01 | IMEI বা serial অনুযায়ী stock ও বিক্রি | R4 | পরে | নতুন (v4.1) |
+| M63.02 | Warranty: বিক্রির তারিখ, মেয়াদ, কোম্পানির service center (M34) | R4 | পরে | নতুন (v4.1) |
+| M63.03 | মেরামতের ticket: সমস্যা, parts, technician, অবস্থা (M41 job) | R4 | পরে | নতুন (v4.1) |
+| M63.04 | পুরনো phone কেনা-বেচা ও exchange | R4 | পরে | নতুন (v4.1) |
+| M63.05 | কিস্তিতে বিক্রি (M13.10) | R4 | পরে | নতুন (v4.1) |
+
+### M64 · Hardware ও Building Materials
+
+রড, সিমেন্ট, ইট আর ঠিকাদারকে বাকি
+
+- **Release:** R4
+- **Actor:** দোকানদার, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M11 Purchase, M12 Sales, M14 Shop / POS
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M64.01 | একক রূপান্তর: টন ও কেজি, বস্তা, হাজার ইট, ফুট (M04.03) | R4 | পরে | নতুন (v4.1) |
+| M64.02 | ঠিকাদার ও গ্রাহককে site অনুযায়ী বাকিতে বিক্রি | R4 | পরে | নতুন (v4.1) |
+| M64.03 | Site-এ সরাসরি delivery ও গাড়ি ভাড়া | R4 | পরে | নতুন (v4.1) |
+| M64.04 | কোম্পানির দাম পরিবর্তনের log | R4 | পরে | নতুন (v4.1) |
+| M64.05 | বড় order-এর quotation | R4 | পরে | নতুন (v4.1) |
+
+### M65 · Mobile Banking Agent
+
+bKash ও Nagad agent-এর float, cash আর commission
+
+- **Release:** R4
+- **Actor:** Agent, Staff
+- **নির্ভরতা:** M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M65.01 | Provider অনুযায়ী e-money float আর হাতের cash আলাদা balance | R4 | পরে | নতুন (v4.1) |
+| M65.02 | Cash in ও cash out-এর দৈনিক entry; দিনের শেষে মিলানো | R4 | পরে | নতুন (v4.1) |
+| M65.03 | Provider অনুযায়ী commission | R4 | পরে | নতুন (v4.1) |
+| M65.04 | Flexiload ও recharge বিক্রি | R4 | পরে | নতুন (v4.1) |
+| M65.05 | Float কম হলে alert | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:** Agent provider-এর নিয়মে চলে; HisabDali শুধু agent-এর নিজের হিসাব রাখবে, কোনো লেনদেন করবে না বা গ্রাহকের তথ্য নেবে না।
+
+### M66 · Books ও Stationery
+
+অনেক ছোট পণ্য আর স্কুলের মৌসুমি order
+
+- **Release:** R4
+- **Actor:** দোকানদার
+- **নির্ভরতা:** M09 Inventory, M10 Party, M14 Shop / POS
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M66.01 | বই: লেখক, প্রকাশক, শ্রেণি, edition | R4 | পরে | নতুন (v4.1) |
+| M66.02 | অনেক ছোট পণ্যের দ্রুত বিক্রি ও barcode (M14.02) | R4 | পরে | নতুন (v4.1) |
+| M66.03 | স্কুল বা প্রতিষ্ঠানের order ও বাকি | R4 | পরে | নতুন (v4.1) |
+| M66.04 | বছরের শুরুর মৌসুমি stock ও প্রকাশককে ফেরত | R4 | পরে | নতুন (v4.1) |
+
+## ঞ. Vertical: খাবার ও আতিথেয়তা (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+রেস্টুরেন্ট §চ-এ আছে। নিচের তিনটা আলাদা ধরনের ব্যবসা।
+
+### M67 · Bakery ও মিষ্টির দোকান
+
+দৈনিক উৎপাদন, নষ্ট আর order
+
+- **Release:** R4
+- **Actor:** মালিক, কারিগর
+- **নির্ভরতা:** M09 Inventory, M10 Party, M14 Shop / POS, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M67.01 | Recipe অনুযায়ী কাঁচামালের ব্যবহার (ময়দা, চিনি, দুধ) | R4 | পরে | নতুন (v4.1) |
+| M67.02 | দৈনিক উৎপাদন ও বিক্রি; দিনের শেষে নষ্ট বা ফেরত | R4 | পরে | নতুন (v4.1) |
+| M67.03 | অনুষ্ঠানের অগ্রিম order ও delivery | R4 | পরে | নতুন (v4.1) |
+| M67.04 | দোকান বা outlet-এ supply ও বাকি | R4 | পরে | নতুন (v4.1) |
+| M67.05 | কারিগরের মজুরি | R4 | পরে | নতুন (v4.1) |
+
+### M68 · Catering, Decorator ও Community Center
+
+অনুষ্ঠানের booking, অগ্রিম আর hall-এর calendar
+
+- **Release:** R4
+- **Actor:** মালিক, Manager
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance, M33 Asset Register, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M68.01 | Hall-এর calendar ও booking: তারিখ, shift, অতিথির সংখ্যা (M41 operation) | R4 | পরে | নতুন (v4.1) |
+| M68.02 | Menu বা decoration package ও দাম | R4 | পরে | নতুন (v4.1) |
+| M68.03 | অগ্রিম, বাকি ও বাতিলের নিয়ম | R4 | পরে | নতুন (v4.1) |
+| M68.04 | অনুষ্ঠান অনুযায়ী খরচ: বাজার, বাবুর্চি, শ্রমিক, ভাড়া করা জিনিস | R4 | পরে | নতুন (v4.1) |
+| M68.05 | Decorator-এর জিনিসপত্র (M33 asset) ও ভাড়ায় দেওয়া | R4 | পরে | নতুন (v4.1) |
+| M68.06 | অনুষ্ঠান অনুযায়ী লাভ-ক্ষতি | R4 | পরে | নতুন (v4.1) |
+
+### M69 · Hotel, Guest House ও Resort
+
+Room booking, check-in, check-out আর অতিথির বিল
+
+- **Release:** R4
+- **Actor:** মালিক, Front desk
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M14 Shop / POS, M33 Asset Register, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M69.01 | Room ও ধরন (M33 asset); দিনভিত্তিক দাম | R4 | পরে | নতুন (v4.1) |
+| M69.02 | Booking ও availability calendar (M41) | R4 | পরে | নতুন (v4.1) |
+| M69.03 | Check-in, check-out ও অতিথির খাতা | R4 | পরে | নতুন (v4.1) |
+| M69.04 | অতিথির বিল: room, খাবার, laundry; অগ্রিম | R4 | পরে | নতুন (v4.1) |
+| M69.05 | Online travel agent-এর commission | R4 | পরে | নতুন (v4.1) |
+| M69.06 | Occupancy ও আয়ের report | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:** অতিথির পরিচয়পত্রের তথ্য রাখার শর্ত আইনজীবী যাচাই করবেন; রাখলে encrypted থাকবে।
+
+## ট. Vertical: উৎপাদন ও ছোট শিল্প (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+### M70 · Small Factory (ছোট কারখানা)
+
+কাঁচামাল থেকে পণ্য, উৎপাদন খরচ আর পিস রেটের মজুরি
+
+- **Release:** R4
+- **Actor:** মালিক, Supervisor
+- **নির্ভরতা:** M09 Inventory, M10 Party, M11 Purchase, M12 Sales, M13 Accounting & Finance, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M70.01 | পণ্যের উপকরণ তালিকা (BOM): কোন পণ্যে কতটা কাঁচামাল | R4 | পরে | নতুন (v4.1) |
+| M70.02 | উৎপাদন order: কাঁচামাল খরচ, উৎপাদিত পণ্য, নষ্ট (M41 operation) | R4 | পরে | নতুন (v4.1) |
+| M70.03 | শ্রমিকের হাজিরা ও পিস অনুযায়ী মজুরি | R4 | পরে | নতুন (v4.1) |
+| M70.04 | পণ্য অনুযায়ী উৎপাদন খরচ (weighted average, M13.07) | R4 | পরে | নতুন (v4.1) |
+| M70.05 | Buyer-এর order ও delivery | R4 | পরে | নতুন (v4.1) |
+
+### M71 · Furniture Workshop
+
+গ্রাহকের order, কাঠের stock আর কারিগর
+
+- **Release:** R4
+- **Actor:** মালিক, কারিগর
+- **নির্ভরতা:** M09 Inventory, M10 Party, M14 Shop / POS, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M71.01 | গ্রাহকের order: design, মাপ, কাঠ, দাম, অগ্রিম (M41 job) | R4 | পরে | নতুন (v4.1) |
+| M71.02 | কাঠ, বোর্ড ও হার্ডওয়্যারের stock (ঘনফুট একক) | R4 | পরে | নতুন (v4.1) |
+| M71.03 | কারিগরের মজুরি: দৈনিক বা কাজ অনুযায়ী | R4 | পরে | নতুন (v4.1) |
+| M71.04 | Showroom-এর প্রস্তুত পণ্য বিক্রি ও কিস্তি | R4 | পরে | নতুন (v4.1) |
+
+### M72 · Brick Kiln (ইটভাটা)
+
+মৌসুমি উৎপাদন, কয়লা ও মাটির খরচ আর শ্রমিকের দাদন
+
+- **Release:** R4
+- **Actor:** মালিক, Manager
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M72.01 | মৌসুম (M41 operation): কাঁচা ইট তৈরি, পোড়ানো, প্রস্তুত ইট | R4 | পরে | নতুন (v4.1) |
+| M72.02 | কয়লা, মাটি ও পরিবহন খরচ | R4 | পরে | নতুন (v4.1) |
+| M72.03 | সর্দার ও শ্রমিকের দাদন এবং মৌসুম শেষে সমন্বয় | R4 | পরে | নতুন (v4.1) |
+| M72.04 | ইটের শ্রেণি (১ নম্বর, ২ নম্বর, পিকেট) অনুযায়ী stock ও বিক্রি | R4 | পরে | নতুন (v4.1) |
+| M72.05 | পরিবেশ ছাড়পত্র ও লাইসেন্সের মেয়াদ (M34) | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:** শ্রমিকের দাদন ঋণ হিসেবে লেখা হবে; এর আইনি দিক আইনজীবী দেখবেন।
+
+## ঠ. Vertical: শিক্ষা (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+শিক্ষার্থীদের বেশিরভাগ শিশু, তাই তাদের তথ্য যতটুকু দরকার ততটুকুই রাখা হবে, আর অভিভাবকের সম্মতি লাগবে (Audit A-04)।
+
+### M73 · School ও Madrasa
+
+শিক্ষার্থীর বেতন, বকেয়া, শিক্ষকের বেতন আর পরীক্ষার ফি
+
+- **Release:** R4
+- **Actor:** প্রধান শিক্ষক, হিসাবরক্ষক; অভিভাবক (শুধু দেখা, প্রস্তাব)
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M73.01 | শিক্ষার্থী, শ্রেণি, শাখা ও অভিভাবক (M10 party) | R4 | পরে | নতুন (v4.1) |
+| M73.02 | মাসিক বেতন, ভর্তি ও পরীক্ষার ফি; বকেয়া ও ছাড় | R4 | পরে | নতুন (v4.1) |
+| M73.03 | অভিভাবককে SMS-এ বকেয়া ও রসিদ | R4 | পরে | নতুন (v4.1) |
+| M73.04 | শিক্ষক ও কর্মচারীর বেতন | R4 | পরে | নতুন (v4.1) |
+| M73.05 | খরচ ও দান; লিল্লাহ বোর্ডিং বা এতিমখানার আলাদা fund | R4 | পরে | নতুন (v4.1) |
+| M73.06 | শ্রেণি অনুযায়ী আয় ও বকেয়ার report | R4 | পরে | নতুন (v4.1) |
+
+### M74 · Coaching Center
+
+Batch, মাসিক ফি আর উপস্থিতি
+
+- **Release:** R4
+- **Actor:** মালিক, শিক্ষক
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M74.01 | Batch ও সময়সূচি (M41 schedule) | R4 | পরে | নতুন (v4.1) |
+| M74.02 | শিক্ষার্থী ভর্তি ও মাসিক ফি; বকেয়া | R4 | পরে | নতুন (v4.1) |
+| M74.03 | উপস্থিতি ও অভিভাবককে SMS | R4 | পরে | নতুন (v4.1) |
+| M74.04 | শিক্ষকের সম্মানী: ক্লাস বা শিক্ষার্থী অনুযায়ী | R4 | পরে | নতুন (v4.1) |
+| M74.05 | ভাড়া ও অন্যান্য খরচ; batch অনুযায়ী লাভ | R4 | পরে | নতুন (v4.1) |
+
+### M75 · Private Tutor
+
+ছাত্র, মাসিক বেতন আর না পাওয়া টাকা
+
+- **Release:** R4
+- **Actor:** গৃহশিক্ষক
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M75.01 | ছাত্র ও অভিভাবক; সপ্তাহে কত দিন | R4 | পরে | নতুন (v4.1) |
+| M75.02 | মাসিক বেতন ও আদায়; বকেয়া | R4 | পরে | নতুন (v4.1) |
+| M75.03 | কোন দিন পড়ানো হলো তার খাতা | R4 | পরে | নতুন (v4.1) |
+| M75.04 | বেতনের তারিখে অভিভাবককে নম্র reminder (চালু বা বন্ধ করা যাবে) | R4 | পরে | নতুন (v4.1) |
+
+## ড. Vertical: স্বাস্থ্য (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+রোগীর তথ্য স্বাস্থ্য-তথ্য, তাই সবচেয়ে সংবেদনশীল (Audit A-04)। প্রথম সংস্করণে শুধু serial, বিল ও হিসাব থাকবে; prescription বা রিপোর্ট রাখার আগে আইনজীবী যাচাই করবেন, আর রাখলে encrypted থাকবে।
+
+### M76 · Doctor Chamber
+
+Serial, visit fee আর রোগীর তালিকা
+
+- **Release:** R4
+- **Actor:** ডাক্তার, Assistant
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M76.01 | রোগীর serial ও appointment; SMS-এ serial নম্বর (M41) | R4 | পরে | নতুন (v4.1) |
+| M76.02 | নতুন ও পুরনো রোগীর fee; report দেখানোর fee | R4 | পরে | নতুন (v4.1) |
+| M76.03 | দৈনিক আয় ও assistant-এর বেতন | R4 | পরে | নতুন (v4.1) |
+| M76.04 | একাধিক chamber-এর আলাদা হিসাব | R4 | পরে | নতুন (v4.1) |
+
+### M77 · Diagnostic Center
+
+Test-এর বিল, ডাক্তারের commission আর রিপোর্ট delivery
+
+- **Release:** R4
+- **Actor:** মালিক, Reception, হিসাবরক্ষক
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M77.01 | Test-এর তালিকা ও দাম | R4 | পরে | নতুন (v4.1) |
+| M77.02 | রোগীর বিল, ছাড় ও অগ্রিম | R4 | পরে | নতুন (v4.1) |
+| M77.03 | রেফার করা ডাক্তারের commission | R4 | পরে | নতুন (v4.1) |
+| M77.04 | Reagent ও kit-এর stock ও মেয়াদ (M09) | R4 | পরে | নতুন (v4.1) |
+| M77.05 | রিপোর্ট প্রস্তুত হলে SMS; রিপোর্টের file আইনি যাচাইয়ের পরে | R4 | পরে | নতুন (v4.1) |
+
+### M78 · Vet Clinic
+
+পশুর রেকর্ড, চিকিৎসা আর ঔষধ বিক্রি
+
+- **Release:** R4
+- **Actor:** ভেটেরিনারি ডাক্তার
+- **নির্ভরতা:** M09 Inventory, M10 Party, M14 Shop / POS, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M78.01 | মালিক ও পশুর profile: প্রজাতি, বয়স | R4 | পরে | নতুন (v4.1) |
+| M78.02 | চিকিৎসার visit ও fee | R4 | পরে | নতুন (v4.1) |
+| M78.03 | টিকার schedule ও reminder (M41.03) | R4 | পরে | নতুন (v4.1) |
+| M78.04 | ঔষধ বিক্রি (M14) ও খামারে গিয়ে চিকিৎসার charge | R4 | পরে | নতুন (v4.1) |
+
 ## কে কোথায় কী পাবে
 
 | Role | Flutter app (একটাই) | Web |
@@ -1176,6 +1685,8 @@ Flat অনুযায়ী service charge, সাধারণ খরচ আ�
 | সেবার মালিক (salon, laundry, agency, ঠিকাদার, press, freelancer) | Appointment বা job, বিল, খরচ, staff | Business panel |
 | সমিতি বা কমিটির হিসাবরক্ষক | চাঁদা, দান, বেতন, খরচ, fund | Business panel |
 | সদস্য (প্রস্তাব) | নিজের চাঁদা, সঞ্চয়, বিল বা ঋণ দেখা | — |
+| ব্যক্তি বা পরিবার | নিজের আয়-খরচ, budget, মেস, ভাড়া, reminder | — |
+| অভিভাবক বা মেসের সদস্য (প্রস্তাব) | শুধু নিজের বকেয়া ও রসিদ দেখা | — |
 | Buyer | Browse, order, tracking | Storefront |
 | Delivery agent | Task, OTP, cash | — |
 | Platform admin | — | Admin panel (module, billing সহ) |
@@ -1197,6 +1708,6 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 | MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03 |
 | MS10 | R3 | M13.10, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05 |
 | MS11 | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 (সব) |
-| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M42–M51 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে) |
+| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M42–M78 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে) |
 
 R3 যদি R2-র আগে শুরু হয়, তাহলে M32 (MS7-এর M32.05 বাদে) ও M34.02/03/04 MS10-এ চলে আসবে।
