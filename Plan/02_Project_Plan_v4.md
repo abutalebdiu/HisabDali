@@ -1,6 +1,6 @@
 # হিসাবডালি (HisabDali) — Project Plan v4
 
-Draft · 9 December 2026 · ব্র্যান্ড চূড়ান্ত · ১১ ডিসেম্বর ২০২৬ · আগের version: [Plan v3](archive/v3/02_Project_Plan_v3.md), [Plan v2](archive/v2/02_Project_Plan_v2.md)
+Draft · 9 December 2026 · ব্র্যান্ড চূড়ান্ত · ১১ ডিসেম্বর ২০২৬ · আগের version: Plan v3 (পুরনো version, repo-তে নেই), Plan v2 (পুরনো version, repo-তে নেই)
 সাথের document: [Module ও Sub-module v4](01_Modules_SubModules.md) · [Audit report](00_Audit_Report.md) · [ClickUp tasks (v3)](03_ClickUp_Tasks.csv) · [v3-এর পরিবর্তিত task](04_ClickUp_Changes_v3.csv)
 
 `প্রস্তাব` চিহ্নিত বিষয় অনুমোদন বাকি। আইনি তথ্য প্রাথমিক; উৎস ও যাচাইয়ের মাত্রা Audit report-এ।

@@ -1,6 +1,6 @@
 # হিসাবডালি (HisabDali) — Module ও Sub-module
 
-Version 4 · Draft · 9 December 2026 · আগের version: [Module v3](archive/v3/01_Modules_SubModules.md) · সাথের document: [Project Plan v4](02_Project_Plan_v4.md), [Audit report](00_Audit_Report.md), [ClickUp tasks (v3)](03_ClickUp_Tasks.csv)
+Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পুরনো version, repo-তে নেই) · সাথের document: [Project Plan v4](02_Project_Plan_v4.md), [Audit report](00_Audit_Report.md), [ClickUp tasks (v3)](03_ClickUp_Tasks.csv)
 
 - **Layer:** Core = সব SME-র জন্য · Commerce = দোকান ও marketplace · AI = সব business-এর জন্য · কৃষি / Transport / সেবা / সমিতি / ব্যক্তিগত / দোকান / খাবার / উৎপাদন / শিক্ষা / স্বাস্থ্য = vertical pack
 - **R1** = SME Core, কৃষি ও AI entry · **R2** = Commerce ও Billing · **R3** = Transport · **R4** = পরে

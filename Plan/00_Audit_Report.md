@@ -1,6 +1,6 @@
 # হিসাবডালি (HisabDali) — Requirement Audit ও Online Research
 
-28 November 2026 · যাচাই করা হয়েছে: মূল ClickUp PDF, v2 module list, v2 plan, v2 task CSV (২৫১ task) · ফল: [Module v3](archive/v3/01_Modules_SubModules.md), [Plan v3](archive/v3/02_Project_Plan_v3.md), [Tasks](03_ClickUp_Tasks.csv), [পরিবর্তিত task](04_ClickUp_Changes_v3.csv)
+28 November 2026 · যাচাই করা হয়েছে: মূল ClickUp PDF, v2 module list, v2 plan, v2 task CSV (২৫১ task) · ফল: Module v3 (পুরনো version, repo-তে নেই), Plan v3 (পুরনো version, repo-তে নেই), [Tasks](03_ClickUp_Tasks.csv), [পরিবর্তিত task](04_ClickUp_Changes_v3.csv)
 
 > আইন, কর ও নিয়ন্ত্রণ সংক্রান্ত অংশ web research থেকে নেওয়া প্রাথমিক তথ্য, আইনি পরামর্শ নয়। বেশিরভাগ উৎস secondary। কাজে লাগানোর আগে গেজেট, কর্তৃপক্ষ বা আইনজীবী থেকে নিশ্চিত করতে হবে।
 
