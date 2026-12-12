@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.2 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.3 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -21,50 +21,51 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 
 | Business type | Own module | Turned on at signup | Optional add-ons | Change from the review draft |
 |---|---|---|---|---|
-| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36 | Added M41 (needed by M06) |
-| সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36 | None |
-| Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36 | None |
-| Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40 | Added M41 (needed by M37, M38) |
-| Salon / Beauty Parlour | M42 | M09, M12, M14, M41 | M33, M36 | Added M09, M12, M14 (needed by M12, M14, M42) |
-| Laundry / Dry Cleaning | M43 | M09, M12, M14, M41 | M36 | Added M09, M12, M14 (needed by M12, M14, M43) |
-| Travel Agency / Hajj / Umrah | M44 | M34, M41 | M36 | None |
-| Construction Contractor | M45 | M09, M33, M41 | M34, M36 | None |
-| Printing Press | M46 | M09, M41 | M14, M36 | None |
-| Freelancer / IT Agency | M47 | M34, M41 | M36 | Added M34 (needed by M47) |
-| Mosque | M48 | M09, M33, M34, M35, M41 | M36 | Added M09, M33, M34, M35 (needed by M35, M48) |
-| Cooperative / Association | M49 | M41 | M33, M34, M36 | None |
-| Apartment Owners' Association | M50 | M33, M41 | M34, M36 | Added M33 (needed by M50) |
-| Club / NGO / Trust | M51 | M41 | M33, M34, M36 | None |
+| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36, M79 | Added M41 (needed by M06) |
+| সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36, M79 | None |
+| Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36, M79 | None |
+| Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40, M79 | Added M41 (needed by M37, M38) |
+| Salon / Beauty Parlour | M42 | M09, M12, M14, M41 | M33, M36, M79 | Added M09, M12, M14 (needed by M12, M14, M42) |
+| Laundry / Dry Cleaning | M43 | M09, M12, M14, M41 | M36, M79 | Added M09, M12, M14 (needed by M12, M14, M43) |
+| Travel Agency / Hajj / Umrah | M44 | M34, M41 | M36, M79 | None |
+| Construction Contractor | M45 | M09, M33, M41 | M34, M36, M79 | None |
+| Printing Press | M46 | M09, M41 | M14, M36, M79 | None |
+| Freelancer / IT Agency | M47 | M34, M41 | M36, M79 | Added M34 (needed by M47) |
+| Mosque | M48 | M09, M33, M34, M35, M41 | M36, M79 | Added M09, M33, M34, M35 (needed by M35, M48) |
+| Cooperative / Association | M49 | M41 | M33, M34, M36, M79 | None |
+| Apartment Owners' Association | M50 | M33, M41 | M34, M36, M79 | Added M33 (needed by M50) |
+| Club / NGO / Trust | M51 | M41 | M33, M34, M36, M79 | None |
 | Personal Finance | M52 | M41 | M33, M34, M36 | None |
 | Family Budget | M53 | M41, M52 | M36 | None |
 | Mess | M54 | M41 | M36 | None |
 | Landlord / Property Rental | M55 | M33, M34, M41 | M36 | Added M34 (needed by M55) |
 | Personal Assistant | M56 | M34, M36, M41 | — | Added M34, M36 (needed by M56) |
-| Poultry Farm | M57 | M05, M09, M33, M41 | M36 | Added M05, M33 (needed by M05, M57) |
-| Dairy Farm | M58 | M05, M09, M33, M41 | M36 | Added M05, M33 (needed by M05, M58) |
-| Cattle Fattening | M59 | M09, M33, M41 | M05, M36 | Added M33 (needed by M59) |
-| Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36 | Added M34 (needed by M60) |
-| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36 | Added M34 (needed by M61) |
-| Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36 | Added M12 (needed by M14) |
-| Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36 | Added M12, M34 (needed by M14, M63) |
-| Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36 | None |
+| Poultry Farm | M57 | M05, M09, M33, M41 | M36, M79 | Added M05, M33 (needed by M05, M57) |
+| Dairy Farm | M58 | M05, M09, M33, M41 | M36, M79 | Added M05, M33 (needed by M05, M58) |
+| Cattle Fattening | M59 | M09, M33, M41 | M05, M36, M79 | Added M33 (needed by M59) |
+| Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36, M79 | Added M34 (needed by M60) |
+| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36, M79 | Added M34 (needed by M61) |
+| Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36, M79 | Added M12 (needed by M14) |
+| Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36, M79 | Added M12, M34 (needed by M14, M63) |
+| Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36, M79 | None |
 | Mobile Banking Agent | M65 | M41 | M36 | None |
-| Books / Stationery | M66 | M09, M12, M14 | M15, M36 | Added M12 (needed by M14) |
-| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36 | Added M12 (needed by M14) |
-| Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36 | None |
-| Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36 | Added M09, M12, M14 (needed by M12, M14, M69) |
-| Small Factory | M70 | M09, M11, M12, M41 | M33, M36 | None |
-| Furniture Workshop | M71 | M09, M12, M14, M41 | M36 | Added M12, M14 (needed by M14, M71) |
-| Brick Kiln | M72 | M09, M34, M41 | M36 | Added M34 (needed by M72) |
-| School / Madrasa | M73 | M41 | M36 | None |
-| Coaching Center | M74 | M41 | M36 | None |
+| Books / Stationery | M66 | M09, M12, M14 | M15, M36, M79 | Added M12 (needed by M14) |
+| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36, M79 | Added M12 (needed by M14) |
+| Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36, M79 | None |
+| Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36, M79 | Added M09, M12, M14 (needed by M12, M14, M69) |
+| Small Factory | M70 | M09, M11, M12, M41 | M33, M36, M79 | None |
+| Furniture Workshop | M71 | M09, M12, M14, M41 | M36, M79 | Added M12, M14 (needed by M14, M71) |
+| Brick Kiln | M72 | M09, M34, M41 | M36, M79 | Added M34 (needed by M72) |
+| School / Madrasa | M73 | M41 | M36, M79 | None |
+| Coaching Center | M74 | M41 | M36, M79 | None |
 | Private Tutor | M75 | M41 | M36 | None |
-| Doctor Chamber | M76 | M41 | M36 | None |
-| Diagnostic Center | M77 | M09, M41 | M36 | None |
-| Vet Clinic | M78 | M09, M12, M14, M41 | M36 | Added M12, M14 (needed by M14, M78) |
+| Doctor Chamber | M76 | M41 | M36, M79 | None |
+| Diagnostic Center | M77 | M09, M41 | M36, M79 | None |
+| Vet Clinic | M78 | M09, M12, M14, M41 | M36, M79 | Added M12, M14 (needed by M14, M78) |
 
-Two notes on the presets:
+Notes on the presets:
 
+- **HR & Payroll (M79)** is an optional add-on for every type that usually has staff. It is left out for personal finance, family budget, mess, personal assistant, private tutor, landlord and mobile banking agent, but any business can still turn it on.
 - **Transport now turns on M41.** M37, M38 and M39 all depend on M41 in the module plan, and the review draft left it out. The Farm preset had the same gap (M06 needs M41).
 - **Personal Assistant needs M36 AI,** which is only on for pilot businesses at first (M24.10). Until AI is open to all, this type should stay hidden.
 
@@ -152,6 +153,7 @@ Two notes on the presets:
 | M76 | Doctor Chamber | M76.01–M76.04 (4) | Appointments · Patient Queue · Visit Billing · Follow-up | Matches the plan. |
 | M77 | Diagnostic Center | M77.01–M77.05 (5) | Tests · Sample Collection · Lab Workflow · Reports · Billing | No **Sample Collection** or **Lab Workflow** sub-module. Referring doctors (M77.03) and reagent stock (M77.04) have no label. |
 | M78 | Vet Clinic | M78.01–M78.04 (4) | Animal Patients · Visits · Vaccination · Medicines · Billing | Matches the plan. |
+| M79 | HR ও Payroll | M79.01–M79.11 (11) | Employees · Attendance · Leave · Salary Structure · Payroll · Advances & Loans · Payslips · Bonus · Staff Dues | Added 13 December 2026, not in the review draft. Optional for any business with staff. Salary, NID and attendance are personal data: only the owner and roles with an HR permission see them, and staff see only their own payslip. **Bonus** covers festival bonus (M79.08). Tax, provident fund and final settlement (M79.10, M79.11) come later in R4. |
 
 ## 4. Menu rendering and feature activation rules
 
@@ -225,6 +227,7 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [x] D1: M13 → M09, M41 → M33 and M34 → M33 are optional (decided 13 December 2026).
 - [x] D2: loop broken; M15 → M17 and M15 → M18 are optional (decided 13 December 2026).
 - [ ] Decide whether toggles are per module only or also per sub-module (recommended: both, with dependency checks).
+- [ ] Have a lawyer or HR expert check M79's default leave, festival bonus and final settlement rules against the Bangladesh Labour Act.
 - [ ] Confirm sidebar names and the permission for each menu action.
 - [ ] Add sub-modules for the labels in section 8, or drop those labels.
 - [ ] Keep R4 verticals hidden until they are built.

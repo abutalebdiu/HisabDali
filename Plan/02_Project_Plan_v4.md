@@ -51,9 +51,9 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 | Release | বিষয় | Sub-module |
 |---|---|---|
 | R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১১৫ |
-| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু | ৮২ |
+| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79) | ৯১ |
 | R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪) | ২২ |
-| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), নতুন vertical | ২১১ |
+| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, নতুন vertical | ২১৩ |
 
 ## ১. Platform-এর গঠন
 
@@ -67,7 +67,7 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 │              Ledger M13 · Notification M22 · Report M23 · Admin M24 ·     │
 │              Offline M25 · Security M26 · Module Registry M31 ·           │
 │              Billing M32 · Asset M33 · Document M34 · QR M35 ·            │
-│              Operation, Activity ও Schedule M41                           │
+│              Operation, Activity ও Schedule M41 · HR ও Payroll M79        │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -209,12 +209,13 @@ Marketplace-এ শুরুতে কোন পণ্য থাকবে, ত�
 | হিসাব | কিস্তিতে গাড়ি কেনা, বাজেট, অস্বাভাবিক জমার সতর্কতা | M13.10, M23.07, M36.06 |
 | QR | গাড়ির QR থেকে নাম-গোপন বার্তা ও অভিযোগ | M35.04 |
 | Billing | প্রতি active গাড়ির জন্য মাসিক bill (প্রস্তাব) | M32.02 |
+| Staff ও বেতন | যেকোনো business-এর কর্মচারী, হাজিরা, ছুটি, বেতন, অগ্রিম, উৎসব ভাতা ও payslip; বেতন M13-এ post হয়; বেতনের তথ্য শুধু অনুমতিপ্রাপ্ত role দেখে | M79.01–09 |
 
 Transport-এ payment license (G1) লাগে না, তাই এটা দিয়ে আগে আয় শুরু করা সম্ভব। R3 যদি R2-র আগে শুরু হয়, তাহলে M32 (billing) আর M34.02–04 R3-এর সাথে আসবে। সিদ্ধান্ত বাকি আছে প্রশ্ন ১৪-তে।
 
 ### Release 4 (পরে)
 
-M27 AI কৃষি পরামর্শ · M28 আবহাওয়া ও crop alert · M29 বাজার দর · M30 গবাদি পশু ও মাছ · M33.05 depreciation · M40 fleet add-on (GPS partner, city bus, charging garage) · সেবা vertical M42–M47 (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) · সমিতি ও প্রতিষ্ঠান vertical M48–M51 (মসজিদ, সমিতি, apartment সমিতি, club, NGO, trust; সমিতির ঋণ অংশ MRA license-এর আইনি যাচাইয়ের পরে) · ব্যক্তিগত ও পরিবার M52–M56 · খামার ও কৃষি-ব্যবসা M57–M61 · বিশেষ দোকান M62–M66 · খাবার ও আতিথেয়তা M67–M69 · উৎপাদন M70–M72 · শিক্ষা M73–M75 · স্বাস্থ্য M76–M78 (রোগীর তথ্য রাখার আগে আইনি যাচাই) · §১-এর শর্ত মেনে নতুন vertical। Load testing, caching, read replica বা partitioning করা হবে শুধু মেপে দেখে দরকার প্রমাণ হলে।
+M27 AI কৃষি পরামর্শ · M28 আবহাওয়া ও crop alert · M29 বাজার দর · M30 গবাদি পশু ও মাছ · M33.05 depreciation · M79.10/11 বেতনের কর, PF ও শেষ পাওনা · M40 fleet add-on (GPS partner, city bus, charging garage) · সেবা vertical M42–M47 (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) · সমিতি ও প্রতিষ্ঠান vertical M48–M51 (মসজিদ, সমিতি, apartment সমিতি, club, NGO, trust; সমিতির ঋণ অংশ MRA license-এর আইনি যাচাইয়ের পরে) · ব্যক্তিগত ও পরিবার M52–M56 · খামার ও কৃষি-ব্যবসা M57–M61 · বিশেষ দোকান M62–M66 · খাবার ও আতিথেয়তা M67–M69 · উৎপাদন M70–M72 · শিক্ষা M73–M75 · স্বাস্থ্য M76–M78 (রোগীর তথ্য রাখার আগে আইনি যাচাই) · §১-এর শর্ত মেনে নতুন vertical। Load testing, caching, read replica বা partitioning করা হবে শুধু মেপে দেখে দরকার প্রমাণ হলে।
 
 ## ৪. User ও role
 
@@ -559,7 +560,7 @@ R1 ৯২ থেকে বেড়ে ১১৫ sub-module হয়েছে�
 | MS6 COD marketplace (সীমিত pilot) | R2 | M36.05 | Order → delivery → COD আর দেনা মেলে; সময়সীমা ও complaint চলে; কোনো oversell নেই |
 | MS7 Online payment | R2 | M32.05, M36.04 | Live-এর আগে security test হয়েছে; payment, refund, payout আর subscription-এর automatic payment মেলে |
 | MS8 Courier ও agent | R2 | — | চার পদ্ধতিতেই COD reconciliation মেলে |
-| MS9 Launch | R2 | M35.01–03 | Pilot ও security review পাস; online ও COD দুটো নিয়েই public launch |
+| MS9 Launch | R2 | M35.01–03, M79.01–09 | Pilot ও security review পাস; online ও COD দুটো নিয়েই public launch |
 | MS10 Transport foundation | R3 | DISC-12, LEG-15, M13.10, M33.03/04, M37.01–04, M38.01–05 | ৫–১০ জন owner-এর এক মাসের দৈনিক জমা, বাকি আর খরচ মেলে |
 | MS11 Transport pilot | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 | Pilot পাস; প্রতি গাড়ির bill চলে; pilot owner-দের অন্তত অর্ধেক টাকা দিতে রাজি |
 

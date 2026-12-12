@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 78 module, 430 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4)
+- মোট 79 module, 441 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -35,6 +35,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M34 | Documents & Expiry | Core | R1, R2 | MS2, MS5 | M02, M22 (ঐচ্ছিক: M33) |
 | M35 | QR ও Public Page | Core | R2, R3 | MS9, MS11 | M09, M33, M34 |
 | M41 | Operation, Activity ও Schedule | Core | R1 | MS2 | M02, M13, M22, M31 (ঐচ্ছিক: M33) |
+| M79 | HR ও Payroll | Core | R2, R4 | MS9 | M02, M10, M13, M22 (ঐচ্ছিক: M41) |
 | M36 | AI Assistant | AI | R1, R2, R3 | MS4–MS7, MS11 | M02, M13, M31 |
 | M14 | Shop / POS | Commerce | R2 | MS5 | M09, M12, M13 |
 | M15 | Seller Center | Commerce | R2 | MS5, MS6, MS7 | M02, M03, M09, M34 (ঐচ্ছিক: M17, M18) |
@@ -100,47 +101,47 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 
 | Business type | নিজের module | Default চালু | ইচ্ছা করলে চালু | Release |
 |---|---|---|---|---|
-| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36 | R1 |
-| সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36 | R2 |
-| Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36 | R2 |
-| Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40 | R3 |
-| Salon / Beauty Parlour | M42 | M09, M12, M14, M41 | M33, M36 | R4 |
-| Laundry / Dry Cleaning | M43 | M09, M12, M14, M41 | M36 | R4 |
-| Travel Agency / Hajj / Umrah | M44 | M34, M41 | M36 | R4 |
-| Construction Contractor | M45 | M09, M33, M41 | M34, M36 | R4 |
-| Printing Press | M46 | M09, M41 | M14, M36 | R4 |
-| Freelancer / IT Agency | M47 | M34, M41 | M36 | R4 |
-| Mosque | M48 | M09, M33, M34, M35, M41 | M36 | R4 |
-| Cooperative / Association | M49 | M41 | M33, M34, M36 | R4 |
-| Apartment Owners' Association | M50 | M33, M41 | M34, M36 | R4 |
-| Club / NGO / Trust | M51 | M41 | M33, M34, M36 | R4 |
+| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36, M79 | R1 |
+| সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36, M79 | R2 |
+| Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36, M79 | R2 |
+| Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40, M79 | R3 |
+| Salon / Beauty Parlour | M42 | M09, M12, M14, M41 | M33, M36, M79 | R4 |
+| Laundry / Dry Cleaning | M43 | M09, M12, M14, M41 | M36, M79 | R4 |
+| Travel Agency / Hajj / Umrah | M44 | M34, M41 | M36, M79 | R4 |
+| Construction Contractor | M45 | M09, M33, M41 | M34, M36, M79 | R4 |
+| Printing Press | M46 | M09, M41 | M14, M36, M79 | R4 |
+| Freelancer / IT Agency | M47 | M34, M41 | M36, M79 | R4 |
+| Mosque | M48 | M09, M33, M34, M35, M41 | M36, M79 | R4 |
+| Cooperative / Association | M49 | M41 | M33, M34, M36, M79 | R4 |
+| Apartment Owners' Association | M50 | M33, M41 | M34, M36, M79 | R4 |
+| Club / NGO / Trust | M51 | M41 | M33, M34, M36, M79 | R4 |
 | Personal Finance | M52 | M41 | M33, M34, M36 | R4 |
 | Family Budget | M53 | M41, M52 | M36 | R4 |
 | Mess | M54 | M41 | M36 | R4 |
 | Landlord / Property Rental | M55 | M33, M34, M41 | M36 | R4 |
 | Personal Assistant | M56 | M34, M36, M41 | — | R4 |
-| Poultry Farm | M57 | M05, M09, M33, M41 | M36 | R1 |
-| Dairy Farm | M58 | M05, M09, M33, M41 | M36 | R1 |
-| Cattle Fattening | M59 | M09, M33, M41 | M05, M36 | R4 |
-| Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36 | R4 |
-| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36 | R4 |
-| Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36 | R4 |
-| Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36 | R4 |
-| Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36 | R4 |
+| Poultry Farm | M57 | M05, M09, M33, M41 | M36, M79 | R1 |
+| Dairy Farm | M58 | M05, M09, M33, M41 | M36, M79 | R1 |
+| Cattle Fattening | M59 | M09, M33, M41 | M05, M36, M79 | R4 |
+| Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36, M79 | R4 |
+| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36, M79 | R4 |
+| Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36, M79 | R4 |
+| Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36, M79 | R4 |
+| Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36, M79 | R4 |
 | Mobile Banking Agent | M65 | M41 | M36 | R4 |
-| Books / Stationery | M66 | M09, M12, M14 | M15, M36 | R4 |
-| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36 | R4 |
-| Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36 | R4 |
-| Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36 | R4 |
-| Small Factory | M70 | M09, M11, M12, M41 | M33, M36 | R4 |
-| Furniture Workshop | M71 | M09, M12, M14, M41 | M36 | R4 |
-| Brick Kiln | M72 | M09, M34, M41 | M36 | R4 |
-| School / Madrasa | M73 | M41 | M36 | R4 |
-| Coaching Center | M74 | M41 | M36 | R4 |
+| Books / Stationery | M66 | M09, M12, M14 | M15, M36, M79 | R4 |
+| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36, M79 | R4 |
+| Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36, M79 | R4 |
+| Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36, M79 | R4 |
+| Small Factory | M70 | M09, M11, M12, M41 | M33, M36, M79 | R4 |
+| Furniture Workshop | M71 | M09, M12, M14, M41 | M36, M79 | R4 |
+| Brick Kiln | M72 | M09, M34, M41 | M36, M79 | R4 |
+| School / Madrasa | M73 | M41 | M36, M79 | R4 |
+| Coaching Center | M74 | M41 | M36, M79 | R4 |
 | Private Tutor | M75 | M41 | M36 | R4 |
-| Doctor Chamber | M76 | M41 | M36 | R4 |
-| Diagnostic Center | M77 | M09, M41 | M36 | R4 |
-| Vet Clinic | M78 | M09, M12, M14, M41 | M36 | R4 |
+| Doctor Chamber | M76 | M41 | M36, M79 | R4 |
+| Diagnostic Center | M77 | M09, M41 | M36, M79 | R4 |
+| Vet Clinic | M78 | M09, M12, M14, M41 | M36, M79 | R4 |
 
 প্রতিটা preset-এ module-এর নির্ভরতা (ঐচ্ছিক বাদে) আগে থেকেই ধরা আছে। কারণ ও menu-র বিস্তারিত: [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)।
 
@@ -165,6 +166,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | `ledger_entries`, `ledger_lines` | নেই | M13 | সবাই, শুধু M13.11 দিয়ে |
 | `documents`, `attachments` | `data` / নেই | M34 | M05.04, M15.02, M37.04 |
 | `entity_types`, `field_definitions` | `rules` | M31 | সবাই |
+| `employees`, `attendance`, `leaves`, `payroll_runs`, `staff_advances` | `meta` | M79 | M07.02/03, M42.04, M48.03, M73.04 আর অন্য vertical-এর মজুরি |
 
 Order, payment, settlement আর delivery-র নিজস্ব table থাকবে (M17–M19), কারণ এদের জটিল status আর আইনি audit লাগে। টাকার ঘটনা ঘটলে (যেমন delivery বা payment) এগুলো M13.12-এর voucher তৈরি করবে; ঠিক কোন ধাপে, তা হিসাবরক্ষকের সাথে ঠিক হবে।
 
@@ -612,6 +614,37 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 - Schedule থেকে টাকার পাওনা তৈরি হলে (যেমন নির্দিষ্ট দৈনিক target) তা M13.11 দিয়েই post হবে; schedule নিজে ledger-এ লিখবে না।
 - একই schedule job একাধিকবার চললেও একই পাওনা বা reminder দুবার তৈরি হবে না।
 
+### M79 · HR ও Payroll
+
+সব ধরনের business-এর কর্মচারী, হাজিরা, ছুটি, বেতন, অগ্রিম ও payslip এক জায়গায় (ঐচ্ছিক module; যাদের staff আছে তারা চালু করবে)
+
+- **Release:** R2, R4
+- **Actor:** Business owner, হিসাবরক্ষক, HR-এর দায়িত্বে থাকা staff; কর্মচারী শুধু নিজের তথ্য দেখবে
+- **নির্ভরতা:** M02 Business & Permission, M10 Party, M13 Accounting & Finance, M22 Notification · ঐচ্ছিক: M41 Operation, Activity ও Schedule (shift ও duty roster-এর জন্য)
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M79.01 | কর্মচারীর profile: নাম, মোবাইল, পদ, যোগদানের তারিখ, বেতনের ধরন, জরুরি যোগাযোগ; NID ঐচ্ছিক; কর্মচারী M10 party (role: staff), চাইলে M02-এর login-এর সাথে link | R2 | MS9 | নতুন (v4.2) |
+| M79.02 | হাজিরা: দৈনিক উপস্থিত, অনুপস্থিত, দেরি, অর্ধদিবস; একসাথে অনেকের entry; app থেকে check-in; shift (M41 চালু থাকলে) | R2 | MS9 | নতুন (v4.2) |
+| M79.03 | ছুটি: ছুটির ধরন (নৈমিত্তিক, অসুস্থতা, বার্ষিক, মাতৃত্ব ইত্যাদি), বছরের বরাদ্দ ও বাকি, আবেদন ও অনুমোদন | R2 | MS9 | নতুন (v4.2) |
+| M79.04 | বেতন কাঠামো: মাসিক, দৈনিক, ঘণ্টা, পিস রেট বা commission; মূল বেতন, বাড়িভাড়া, চিকিৎসা ও অন্যান্য ভাতা; overtime-এর হার; কাটার নিয়ম | R2 | MS9 | নতুন (v4.2) |
+| M79.05 | মাসিক বেতন প্রস্তুত: হাজিরা, ছুটি, overtime, commission (যেমন M42.04) আর অগ্রিমের কিস্তি থেকে হিসাব; যাচাই ও অনুমোদন; অনুমোদনের পরে M13.11 দিয়ে বেতনের খরচ ও দেনা post | R2 | MS9 | নতুন (v4.2) |
+| M79.06 | অগ্রিম ও staff ঋণ: অগ্রিম দেওয়া, মাসে মাসে বেতন থেকে কাটা, বাকি হিসাব | R2 | MS9 | নতুন (v4.2) |
+| M79.07 | Payslip: বাংলা ও English PDF, SMS-এ সারাংশ; কর্মচারী app-এ নিজের payslip দেখবে | R2 | MS9 | নতুন (v4.2) |
+| M79.08 | উৎসব ভাতা ও অন্যান্য bonus: ঈদ, পূজা বা অন্য উৎসব; নিয়ম অনুযায়ী হিসাব, বেতনের সাথে বা আলাদা | R2 | MS9 | নতুন (v4.2) |
+| M79.09 | কর্মচারীর দেনা-পাওনা খাতা: বেতন বাকি, অগ্রিম, পরিশোধ (cash, bank, bKash, Nagad); কর্মচারী অনুযায়ী statement | R2 | MS9 | নতুন (v4.2) |
+| M79.10 | বেতনের উৎসে কর (TDS), provident fund ও gratuity: বড় business-এর জন্য | R4 | পরে | নতুন (v4.2) |
+| M79.11 | চাকরি ছাড়ার শেষ পাওনা (final settlement) ও অভিজ্ঞতার সনদ | R4 | পরে | নতুন (v4.2) |
+
+**মূল নিয়ম:**
+
+- **Personal data:** বেতন, NID, ঠিকানা, হাজিরা আর ছুটির কারণ কর্মচারীর ব্যক্তিগত তথ্য। শুধু owner আর যাকে `hr.salary.view` বা `hr.employee.view` permission দেওয়া আছে, সে দেখবে (M02.03)। কর্মচারী শুধু নিজের হাজিরা, ছুটি আর payslip দেখবে। NID encrypt থাকবে (M26.01), আর এই data M26.06-এর শ্রেণিবিভাগে "সংবেদনশীল"। কে কার বেতন দেখল বা বদলাল, তা audit log-এ থাকবে (M02.05)।
+- অনুমোদিত বেতন আর বদলানো যাবে না; ভুল হলে পরের মাসে adjustment বা reversal voucher। বেতন post হয় শুধু M13.11 দিয়ে।
+- **M02-এর সাথে সম্পর্ক:** M02-এর staff মানে app-এ login আর permission। M79-এর কর্মচারী মানে বেতনভোগী মানুষ। একজন কর্মচারীর login না-ও থাকতে পারে, আর একজন login-ধারী (যেমন হিসাবরক্ষক) কর্মচারী না-ও হতে পারেন। দুটো ঐচ্ছিকভাবে link করা যায়।
+- **M07-এর সাথে সম্পর্ক:** M79 হলো M07-এর হাজিরা, মজুরি আর অগ্রিমের সাধারণ রূপ। M07 কৃষির দিনমজুরের সহজ screen হিসেবে থাকবে (R1)। M79 চালু হলে M07.02 আর M07.03 একই হাজিরা ও অগ্রিমের table-এ লিখবে, যার মালিক তখন M79; তাই একজন শ্রমিককে মাসিক বেতনে আনতে নতুন করে entry লাগবে না।
+- **Vertical-এর সাথে সম্পর্ক:** M79 চালু থাকলে এগুলো নিজের বেতনের হিসাব আলাদা রাখবে না, M79 ব্যবহার করবে: M42.04 staff commission, M45.03 শ্রমিকের হাজিরা, M48.03 ইমাম ও মুয়াজ্জিনের বেতন, M62.04 দর্জির মজুরি, M67.05 কারিগরের মজুরি, M70.03 শ্রমিকের হাজিরা, M71.03 কারিগরের মজুরি, M72.03 সর্দার ও শ্রমিক, M73.04 শিক্ষক ও কর্মচারী, M74.04 শিক্ষকের সম্মানী, M76.03 assistant-এর বেতন। M79 চালু না থাকলে vertical-এর নিজের সহজ screen চলবে।
+- ছুটির দিন, উৎসব ভাতা আর শেষ পাওনার default নিয়ম বাংলাদেশ শ্রম আইন ২০০৬ (সংশোধনসহ) দেখে ঠিক হবে; business নিজের নিয়ম বসাতে পারবে। Default মান release-এর আগে আইনজীবী বা HR বিশেষজ্ঞ যাচাই করবেন।
+
 ## খ. AI Layer
 
 ### M36 · AI Assistant
@@ -867,6 +900,8 @@ Farm ও জমির তথ্য
 | M07.02 | হাজিরা ও মজুরি | R1 | MS2 |  |
 | M07.03 | অগ্রিম ও বাকি মজুরি | R1 | MS3 |  |
 | M07.04 | Machinery ভাড়া ও খরচ; নিজের যন্ত্র M33 asset হিসেবে | R1 | MS2 | নিয়ম যোগ |
+
+M79 HR ও Payroll চালু থাকলে M07.02 আর M07.03 তার হাজিরা ও অগ্রিমের table ব্যবহার করবে (M79-এর "মূল নিয়ম" দেখুন)।
 
 ### M08 · Harvest
 
@@ -1718,6 +1753,7 @@ Test-এর বিল, ডাক্তারের commission আর রিপ�
 | অভিভাবক বা মেসের সদস্য (প্রস্তাব) | শুধু নিজের বকেয়া ও রসিদ দেখা | — |
 | Buyer | Browse, order, tracking | Storefront |
 | Delivery agent | Task, OTP, cash | — |
+| কর্মচারী (প্রস্তাব, M79 চালু থাকলে) | নিজের হাজিরা, ছুটির আবেদন, payslip ও দেনা-পাওনা দেখা | — |
 | Platform admin | — | Admin panel (module, billing সহ) |
 
 App-এর menu server থেকে আসবে (M31.05)। User শুধু তার business-এ চালু থাকা module দেখবে।
@@ -1734,9 +1770,9 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 | MS6 | R2 | M09.05, M15.04/05/06/08, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
 | MS7 | R2 | M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
 | MS8 | R2 | M18.07, M19.04/05/06/07, M24.09 |
-| MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03 |
+| MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03, M79.01–09 |
 | MS10 | R3 | M13.10, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05 |
 | MS11 | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 (সব) |
-| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M42–M78 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে) |
+| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M79.10/11, M42–M78 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে) |
 
 R3 যদি R2-র আগে শুরু হয়, তাহলে M32 (MS7-এর M32.05 বাদে) ও M34.02/03/04 MS10-এ চলে আসবে।
