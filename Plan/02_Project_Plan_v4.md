@@ -85,10 +85,10 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 
 | Business type | Default চালু | Release |
 |---|---|---|
-| কৃষক / Farm | Farm, crop, শ্রমিক, harvest, stock, কেনা-বেচা, asset | R1 |
+| কৃষক / Farm | Farm, crop, শ্রমিক, harvest, stock, কেনা-বেচা, asset, operation ও schedule | R1 |
 | দোকান (যেকোনো পণ্য) | Stock, কেনা-বেচা, POS | R2 |
-| Supplier / পাইকার | Stock, কেনা-বেচা, POS, seller center | R2 |
-| Transport | Asset, document, গাড়ি ও driver, দৈনিক জমা | R3 |
+| Supplier / পাইকার | Stock, কেনা-বেচা (POS ও seller center ইচ্ছা করলে) | R2 |
+| Transport | Asset, document, operation ও schedule, গাড়ি ও driver, দৈনিক জমা | R3 |
 | সেবা (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) | Appointment বা job order, সেবার বিল, staff commission, খরচ (M42–M47) | R4 |
 | সমিতি ও প্রতিষ্ঠান (মসজিদ, সমিতি, apartment সমিতি, club, NGO, trust) | সদস্য, চাঁদা ও দান, বেতন, খরচ, fund-ভিত্তিক হিসাব (M48–M51) | R4 |
 | ব্যক্তিগত ও পরিবার (নিজের হিসাব, পরিবার, মেস, বাড়িওয়ালা, personal assistant) | আয়-খরচ, budget, meal rate, ভাড়া আদায়, reminder (M52–M56) | R4 |
@@ -98,7 +98,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | উৎপাদন (ছোট কারখানা, furniture, ইটভাটা) | BOM, উৎপাদন order, পিস রেট, দাদন (M70–M72) | R4 |
 | শিক্ষা ও স্বাস্থ্য (school, madrasa, coaching, গৃহশিক্ষক, chamber, diagnostic, vet) | ফি, বকেয়া, serial, বিল, commission (M73–M78) | R4 |
 
-সবসময় চালু থাকবে: account, business, location, party, ledger, notification, report, offline, security, registry, billing। পুরো তালিকা Module list-এ আছে।
+সবসময় চালু থাকবে: account, business, location, party, ledger, notification, report, offline, security, registry, billing। ৪১টা business type-এর module ধরে preset [Module list](01_Modules_SubModules.md)-এ আর [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)-এ আছে।
 
 ### নতুন vertical যোগ করার শর্ত (প্রস্তাব)
 

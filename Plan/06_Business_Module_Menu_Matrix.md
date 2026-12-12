@@ -1,8 +1,8 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.1 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.2 · 13 December 2026 · Owner: Softech Bangladesh
 
-This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
+This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
 Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ৪). The sidebar is rendered on the server in Blade.
 
@@ -17,51 +17,51 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 
 "Own module" is the vertical module for that type. "Turned on at signup" is the review draft's recommendation plus every module that the module plan says it needs (hard dependencies), so a preset never starts in a broken state. The last column says what changed.
 
-**D1 (open decision):** three links in the module plan make almost every business also turn on Inventory (M09) and Asset Register (M33): M13 Accounting needs M09, and M41 Operation and M34 Documents need M33. The table below treats these three links as soft (used when the other module is on) and lists the modules they would still pull in. If they stay hard, a mosque or a private tutor gets Inventory and Asset Register too. Recommendation: make them soft in the module plan.
+**D1 (decided 13 December 2026):** three links in the module plan are now optional: M13 Accounting → M09 Inventory, M41 Operation → M33 Asset Register and M34 Documents → M33 Asset Register. They work together when both modules are on, but turning on one no longer turns on the other. So a mosque or a private tutor does not get Inventory or Asset Register. The module plan's dependency column marks these as ঐচ্ছিক.
 
 | Business type | Own module | Turned on at signup | Optional add-ons | Change from the review draft |
 |---|---|---|---|---|
 | কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36 | Added M41 (needed by M06) |
 | সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36 | None |
 | Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36 | None |
-| Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40 | Added M41 (needed by M37, M38); Core links also pull M09 (D1) |
-| Salon / Beauty Parlour | M42 | M09, M12, M14, M41 | M33, M36 | Added M09, M12, M14 (needed by M12, M14, M42); Core links also pull M33 (D1) |
-| Laundry / Dry Cleaning | M43 | M09, M12, M14, M41 | M36 | Added M09, M12, M14 (needed by M12, M14, M43); Core links also pull M33 (D1) |
-| Travel Agency / Hajj / Umrah | M44 | M34, M41 | M36 | Core links also pull M09, M33 (D1) |
+| Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40 | Added M41 (needed by M37, M38) |
+| Salon / Beauty Parlour | M42 | M09, M12, M14, M41 | M33, M36 | Added M09, M12, M14 (needed by M12, M14, M42) |
+| Laundry / Dry Cleaning | M43 | M09, M12, M14, M41 | M36 | Added M09, M12, M14 (needed by M12, M14, M43) |
+| Travel Agency / Hajj / Umrah | M44 | M34, M41 | M36 | None |
 | Construction Contractor | M45 | M09, M33, M41 | M34, M36 | None |
-| Printing Press | M46 | M09, M41 | M14, M36 | Core links also pull M33 (D1) |
-| Freelancer / IT Agency | M47 | M34, M41 | M36 | Added M34 (needed by M47); Core links also pull M09, M33 (D1) |
+| Printing Press | M46 | M09, M41 | M14, M36 | None |
+| Freelancer / IT Agency | M47 | M34, M41 | M36 | Added M34 (needed by M47) |
 | Mosque | M48 | M09, M33, M34, M35, M41 | M36 | Added M09, M33, M34, M35 (needed by M35, M48) |
-| Cooperative / Association | M49 | M41 | M33, M34, M36 | Core links also pull M09, M33 (D1) |
-| Apartment Owners' Association | M50 | M33, M41 | M34, M36 | Added M33 (needed by M50); Core links also pull M09 (D1) |
-| Club / NGO / Trust | M51 | M41 | M33, M34, M36 | Core links also pull M09, M33 (D1) |
-| Personal Finance | M52 | M41 | M33, M34, M36 | Core links also pull M09, M33 (D1) |
-| Family Budget | M53 | M41, M52 | M36 | Core links also pull M09, M33 (D1) |
-| Mess | M54 | M41 | M36 | Core links also pull M09, M33 (D1) |
-| Landlord / Property Rental | M55 | M33, M34, M41 | M36 | Added M34 (needed by M55); Core links also pull M09 (D1) |
-| Personal Assistant | M56 | M34, M36, M41 | — | Added M34, M36 (needed by M56); Core links also pull M09, M33 (D1) |
+| Cooperative / Association | M49 | M41 | M33, M34, M36 | None |
+| Apartment Owners' Association | M50 | M33, M41 | M34, M36 | Added M33 (needed by M50) |
+| Club / NGO / Trust | M51 | M41 | M33, M34, M36 | None |
+| Personal Finance | M52 | M41 | M33, M34, M36 | None |
+| Family Budget | M53 | M41, M52 | M36 | None |
+| Mess | M54 | M41 | M36 | None |
+| Landlord / Property Rental | M55 | M33, M34, M41 | M36 | Added M34 (needed by M55) |
+| Personal Assistant | M56 | M34, M36, M41 | — | Added M34, M36 (needed by M56) |
 | Poultry Farm | M57 | M05, M09, M33, M41 | M36 | Added M05, M33 (needed by M05, M57) |
 | Dairy Farm | M58 | M05, M09, M33, M41 | M36 | Added M05, M33 (needed by M05, M58) |
 | Cattle Fattening | M59 | M09, M33, M41 | M05, M36 | Added M33 (needed by M59) |
-| Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36 | Added M34 (needed by M60); Core links also pull M33 (D1) |
-| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36 | Added M34 (needed by M61); Core links also pull M33 (D1) |
-| Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36 | Added M12 (needed by M14); Core links also pull M33 (D1) |
-| Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36 | Added M12, M34 (needed by M14, M63); Core links also pull M33 (D1) |
+| Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36 | Added M34 (needed by M60) |
+| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36 | Added M34 (needed by M61) |
+| Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36 | Added M12 (needed by M14) |
+| Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36 | Added M12, M34 (needed by M14, M63) |
 | Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36 | None |
-| Mobile Banking Agent | M65 | M41 | M36 | Core links also pull M09, M33 (D1) |
+| Mobile Banking Agent | M65 | M41 | M36 | None |
 | Books / Stationery | M66 | M09, M12, M14 | M15, M36 | Added M12 (needed by M14) |
-| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36 | Added M12 (needed by M14); Core links also pull M33 (D1) |
+| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36 | Added M12 (needed by M14) |
 | Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36 | None |
 | Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36 | Added M09, M12, M14 (needed by M12, M14, M69) |
-| Small Factory | M70 | M09, M11, M12, M41 | M33, M36 | Core links also pull M33 (D1) |
-| Furniture Workshop | M71 | M09, M12, M14, M41 | M36 | Added M12, M14 (needed by M14, M71); Core links also pull M33 (D1) |
-| Brick Kiln | M72 | M09, M34, M41 | M36 | Added M34 (needed by M72); Core links also pull M33 (D1) |
-| School / Madrasa | M73 | M41 | M36 | Core links also pull M09, M33 (D1) |
-| Coaching Center | M74 | M41 | M36 | Core links also pull M09, M33 (D1) |
-| Private Tutor | M75 | M41 | M36 | Core links also pull M09, M33 (D1) |
-| Doctor Chamber | M76 | M41 | M36 | Core links also pull M09, M33 (D1) |
-| Diagnostic Center | M77 | M09, M41 | M36 | Core links also pull M33 (D1) |
-| Vet Clinic | M78 | M09, M12, M14, M41 | M36 | Added M12, M14 (needed by M14, M78); Core links also pull M33 (D1) |
+| Small Factory | M70 | M09, M11, M12, M41 | M33, M36 | None |
+| Furniture Workshop | M71 | M09, M12, M14, M41 | M36 | Added M12, M14 (needed by M14, M71) |
+| Brick Kiln | M72 | M09, M34, M41 | M36 | Added M34 (needed by M72) |
+| School / Madrasa | M73 | M41 | M36 | None |
+| Coaching Center | M74 | M41 | M36 | None |
+| Private Tutor | M75 | M41 | M36 | None |
+| Doctor Chamber | M76 | M41 | M36 | None |
+| Diagnostic Center | M77 | M09, M41 | M36 | None |
+| Vet Clinic | M78 | M09, M12, M14, M41 | M36 | Added M12, M14 (needed by M14, M78) |
 
 Two notes on the presets:
 
@@ -177,8 +177,8 @@ The review draft listed both M14 Shop / POS and a POS menu inside M60 Feed / Vet
 ## 6. Marketplace dependencies (M15–M21)
 
 - **M16 Storefront does depend on M15 Seller Center** in the module plan (M16 needs M03, M04 and M15), so the review draft's note was right.
-- The module plan also has a loop: M15 needs M17 and M18, M17 needs M16, and M16 needs M15. In practice, turning on any one of M15, M16, M17, M18, M19 or M21 turns on all of M15–M19, plus M34 for the seller's licence.
-- **D2 (open decision):** break the loop so a shop can open a simple catalog first. Recommendation: M15 should not hard-depend on M17 and M18.
+- The module plan had a loop: M15 needed M17 and M18, M17 needs M16, and M16 needs M15. So turning on any one of M15–M19 or M21 turned on all of M15–M19, plus M34 for the seller's licence.
+- **D2 (decided 13 December 2026):** the loop is broken. M16 Storefront → M15 Seller Center stays one-way. The links M15 → M17 Cart and M15 → M18 Payment are now optional, so turning on Storefront brings only Seller Center and Documents (M34, for the licence), and a shop can open a simple catalog first. Cart and checkout (M17) still need M16, and payment (M18) still needs M17 and M19.
 - Live online payment (M18) waits on the payment licence question (G1 in the audit). Until then, only cash on delivery can be offered.
 
 ## 7. Proposed tables
@@ -204,26 +204,26 @@ These belong to M31 (module registry, presets, per-business toggles and server c
 ## 8. Differences from the review draft and the module plan
 
 - **Module names:** the review draft shortens or renames some modules. The plan names are used in section 3: M10 Party: Supplier, Customer ও অন্যান্য (draft: Party Management), M30 গবাদি পশু ও মাছ চাষ (Livestock & Fish), M31 Module Registry, Business Type & Field Definition (Module Registry & Fields), M41 Operation, Activity ও Schedule (Operation & Schedule), M49 সমিতি ও সমবায় (Association & Cooperative), M55 Landlord ও বাড়িভাড়া (Landlord & Rent).
-- **Presets in the module plan's own table** differ from the review draft in places. The module plan's Supplier type turns on M14 and M15 at signup, and its Farm type offers M15 but not M27–M30. The review draft is more detailed (41 types instead of 14 groups), so this file follows it with the dependency fixes above. The module plan's table should be updated to match once these presets are agreed.
+- **Presets in the module plan's own table** used to differ (its Supplier type turned on M14 and M15 at signup, and its Farm type offered M15 but not M27–M30). On 13 December 2026 that table was replaced with the 41 presets in section 2, so the two now match.
 - **Menu labels with no sub-module:** Public ID, Branches, Address Book, Purchase Orders, Sales Orders, Sales Hold, Product Visibility, Promotion Reports, Price Trends, BOQ, Work Progress, Milestones, Timesheets, Announcements, Beneficiaries, Net Worth, Shelf Life, Waste, Housekeeping, Sample Collection and Lab Workflow, plus every M40 label. Either add sub-modules for them or drop the labels.
 - **Sub-modules with no menu label:** listed per module in section 3. The ones that matter most are legal: seller verification and licence (M15.01, M15.02), licences in M60.05 and M72.05, and loans in M49.03 (off until the legal check).
 - **Email:** the plan sends SMS and push only, so the M22 label is SMS Templates.
 - **Custom fields:** listed as a menu in M31, but off for the MVP (decision ঘ১০).
 - **Offline:** M25 is for the Flutter app. The Blade web panel works online only.
-- **Rahim example (section 9):** turning on Storefront also turns on M15–M19 and M34, not only M16 and M15.
+- **Rahim example (section 9):** with the old loop, turning on Storefront also turned on M17–M19. After D2 it brings only M15 and M34.
 
 ## 9. Example: turning on a feature later
 
 Rahim registers and creates a retail shop. He accepts M09 Inventory, M11 Purchase, M12 Sales and M14 POS, and skips Seller Center and Storefront. His sidebar shows Dashboard, Customers and Suppliers, Inventory, Purchases, Sales and POS, Dues, Accounting, Reports and Settings.
 
-Two months later he turns on Storefront. The system checks M16's dependencies and shows him what else comes with it: M15 Seller Center, M17 Cart and Order, M18 Payment, M19 Delivery and M34 Documents (for his trade licence). It checks his plan, asks for an upgrade if one is needed, and then adds the new menus. His earlier sales and dues stay as they were.
+Two months later he turns on Storefront. The system checks M16's dependencies and shows him what else comes with it: M15 Seller Center and M34 Documents (for his trade licence). Cart, payment and delivery stay off until he chooses online orders. It checks his plan, asks for an upgrade if one is needed, and then adds the new menus. His earlier sales and dues stay as they were.
 
 ## 10. Review checklist
 
 - [ ] Confirm the business type labels, and which types need their own preset instead of one general type.
 - [ ] Confirm which modules are on at signup and which are optional (section 2).
-- [ ] Decide D1: make M13 → M09, M41 → M33 and M34 → M33 soft dependencies.
-- [ ] Decide D2: break the M15 → M17 → M16 → M15 loop.
+- [x] D1: M13 → M09, M41 → M33 and M34 → M33 are optional (decided 13 December 2026).
+- [x] D2: loop broken; M15 → M17 and M15 → M18 are optional (decided 13 December 2026).
 - [ ] Decide whether toggles are per module only or also per sub-module (recommended: both, with dependency checks).
 - [ ] Confirm sidebar names and the permission for each menu action.
 - [ ] Add sub-modules for the labels in section 8, or drop those labels.

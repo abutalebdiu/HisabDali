@@ -5,7 +5,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **Layer:** Core = সব SME-র জন্য · Commerce = দোকান ও marketplace · AI = সব business-এর জন্য · কৃষি / Transport / সেবা / সমিতি / ব্যক্তিগত / দোকান / খাবার / উৎপাদন / শিক্ষা / স্বাস্থ্য = vertical pack
 - **R1** = SME Core, কৃষি ও AI entry · **R2** = Commerce ও Billing · **R3** = Transport · **R4** = পরে
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
-- **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে
+- **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
 - মোট 78 module, 430 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
@@ -23,7 +23,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M10 | Party: Supplier, Customer ও অন্যান্য | Core | R1 | MS3 | M02, M03 |
 | M11 | Purchase | Core | R1 | MS3 | M09, M10, M13 |
 | M12 | Sales | Core | R1 | MS3 | M09, M10, M13 |
-| M13 | Accounting & Finance | Core | R1, R3 | MS1, MS2, MS3, MS10 | M02, M04, M09 |
+| M13 | Accounting & Finance | Core | R1, R3 | MS1, MS2, MS3, MS10 | M02, M04 (ঐচ্ছিক: M09) |
 | M22 | Notification | Core | R1, R2 | MS1, MS2, MS5, MS6, MS9 | — |
 | M23 | Reports & Dashboard | Core | R1, R2, R3 | MS4, MS7, MS11 | M13, M31 |
 | M24 | Admin Panel | Core | R1, R2 | MS1, MS4–MS8 | M01, M02 |
@@ -32,12 +32,12 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M31 | Module Registry, Business Type & Field Definition | Core | R1 | MS1, MS2 | M02 |
 | M32 | Subscription & Billing | Core | R2 | MS5, MS7 | M13, M22, M31 |
 | M33 | Asset Register | Core | R1, R3, R4 | MS2, MS3, MS10, পরে | M02, M13, M31 |
-| M34 | Documents & Expiry | Core | R1, R2 | MS2, MS5 | M02, M22, M33 |
+| M34 | Documents & Expiry | Core | R1, R2 | MS2, MS5 | M02, M22 (ঐচ্ছিক: M33) |
 | M35 | QR ও Public Page | Core | R2, R3 | MS9, MS11 | M09, M33, M34 |
-| M41 | Operation, Activity ও Schedule | Core | R1 | MS2 | M02, M13, M22, M31, M33 |
+| M41 | Operation, Activity ও Schedule | Core | R1 | MS2 | M02, M13, M22, M31 (ঐচ্ছিক: M33) |
 | M36 | AI Assistant | AI | R1, R2, R3 | MS4–MS7, MS11 | M02, M13, M31 |
 | M14 | Shop / POS | Commerce | R2 | MS5 | M09, M12, M13 |
-| M15 | Seller Center | Commerce | R2 | MS5, MS6, MS7 | M02, M03, M09, M17, M18, M34 |
+| M15 | Seller Center | Commerce | R2 | MS5, MS6, MS7 | M02, M03, M09, M34 (ঐচ্ছিক: M17, M18) |
 | M16 | Storefront & Catalog | Commerce | R2 | MS6, MS9 | M03, M04, M15 |
 | M17 | Cart, Checkout & Order | Commerce | R2 | MS6 | M03, M09, M16 |
 | M18 | Payment & Settlement | Commerce | R2 | MS6, MS7, MS8 | M13, M17, M19 |
@@ -98,22 +98,51 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 
 Onboarding-এ user ব্যবসার ধরন বাছবে, আর সেই অনুযায়ী কিছু module আগে থেকেই চালু থাকবে। পরে Settings → Module থেকে চালু বা বন্ধ করা যাবে।
 
-| Business type | Default চালু | ইচ্ছা করলে চালু | Release |
-|---|---|---|---|
-| কৃষক / Farm | M05–M08, M09, M11, M12, M33 | M14, M15, M34, M36 | R1 |
-| দোকান (যেকোনো পণ্য) | M09, M11, M12, M14 | M15, M33, M34, M35, M36 | R2 |
-| Supplier / পাইকার | M09, M11, M12, M14, M15 | M34, M35, M36 | R2 |
-| Transport (CNG, auto, ইজিবাইক, rent-a-car, truck, bus) | M33, M34, M37, M38 | M09 (parts), M39, M40, M36 | R3 |
-| সেবা (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) | M41 আর নিজের module (M42–M47) | M09, M14, M33, M34, M36 | R4 |
-| সমিতি ও প্রতিষ্ঠান (মসজিদ, সমিতি বা সমবায়, apartment সমিতি, club, NGO, trust) | M41 আর নিজের module (M48–M51) | M33, M34, M35, M36 | R4 |
-| ব্যক্তিগত ও পরিবার (নিজের হিসাব, পরিবার, মেস, বাড়িওয়ালা, personal assistant) | M41 আর নিজের module (M52–M56) | M33, M34, M36 | R4 |
-| খামার: poultry, dairy, গরু মোটাতাজাকরণ | M41 আর নিজের module (M57–M59) | M05, M09, M33, M36 | R4 |
-| বিশেষ দোকান (পশুখাদ্য ও ঔষধ, কাপড় ও দর্জি, mobile ও electronics, hardware, MFS agent, বই) | M09, M11, M12, M14 আর নিজের module (M60, M62–M66) | M15, M34, M36 | R4 |
-| Rice mill ও cold storage | M09, M41, M61 | M34, M36 | R4 |
-| খাবার ও আতিথেয়তা (bakery, catering ও community center, hotel) | M09, M14, M41 আর নিজের module (M67–M69) | M33, M36 | R4 |
-| উৎপাদন (ছোট কারখানা, furniture, ইটভাটা) | M09, M11, M12, M41 আর নিজের module (M70–M72) | M14, M34, M36 | R4 |
-| শিক্ষা (school, madrasa, coaching, গৃহশিক্ষক) | M41 আর নিজের module (M73–M75) | M36 | R4 |
-| স্বাস্থ্য (ডাক্তারের chamber, diagnostic, vet) | M41 আর নিজের module (M76–M78) | M09, M14, M36 | R4 |
+| Business type | নিজের module | Default চালু | ইচ্ছা করলে চালু | Release |
+|---|---|---|---|---|
+| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36 | R1 |
+| সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36 | R2 |
+| Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36 | R2 |
+| Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40 | R3 |
+| Salon / Beauty Parlour | M42 | M09, M12, M14, M41 | M33, M36 | R4 |
+| Laundry / Dry Cleaning | M43 | M09, M12, M14, M41 | M36 | R4 |
+| Travel Agency / Hajj / Umrah | M44 | M34, M41 | M36 | R4 |
+| Construction Contractor | M45 | M09, M33, M41 | M34, M36 | R4 |
+| Printing Press | M46 | M09, M41 | M14, M36 | R4 |
+| Freelancer / IT Agency | M47 | M34, M41 | M36 | R4 |
+| Mosque | M48 | M09, M33, M34, M35, M41 | M36 | R4 |
+| Cooperative / Association | M49 | M41 | M33, M34, M36 | R4 |
+| Apartment Owners' Association | M50 | M33, M41 | M34, M36 | R4 |
+| Club / NGO / Trust | M51 | M41 | M33, M34, M36 | R4 |
+| Personal Finance | M52 | M41 | M33, M34, M36 | R4 |
+| Family Budget | M53 | M41, M52 | M36 | R4 |
+| Mess | M54 | M41 | M36 | R4 |
+| Landlord / Property Rental | M55 | M33, M34, M41 | M36 | R4 |
+| Personal Assistant | M56 | M34, M36, M41 | — | R4 |
+| Poultry Farm | M57 | M05, M09, M33, M41 | M36 | R1 |
+| Dairy Farm | M58 | M05, M09, M33, M41 | M36 | R1 |
+| Cattle Fattening | M59 | M09, M33, M41 | M05, M36 | R4 |
+| Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36 | R4 |
+| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36 | R4 |
+| Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36 | R4 |
+| Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36 | R4 |
+| Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36 | R4 |
+| Mobile Banking Agent | M65 | M41 | M36 | R4 |
+| Books / Stationery | M66 | M09, M12, M14 | M15, M36 | R4 |
+| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36 | R4 |
+| Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36 | R4 |
+| Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36 | R4 |
+| Small Factory | M70 | M09, M11, M12, M41 | M33, M36 | R4 |
+| Furniture Workshop | M71 | M09, M12, M14, M41 | M36 | R4 |
+| Brick Kiln | M72 | M09, M34, M41 | M36 | R4 |
+| School / Madrasa | M73 | M41 | M36 | R4 |
+| Coaching Center | M74 | M41 | M36 | R4 |
+| Private Tutor | M75 | M41 | M36 | R4 |
+| Doctor Chamber | M76 | M41 | M36 | R4 |
+| Diagnostic Center | M77 | M09, M41 | M36 | R4 |
+| Vet Clinic | M78 | M09, M12, M14, M41 | M36 | R4 |
+
+প্রতিটা preset-এ module-এর নির্ভরতা (ঐচ্ছিক বাদে) আগে থেকেই ধরা আছে। কারণ ও menu-র বিস্তারিত: [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)।
 
 - **সবসময় চালু থাকবে, বন্ধ করা যাবে না:** M01–M04, M10, M13, M22–M26, M31, M32।
 - **AI (M36):** pilot-এ নির্বাচিত business-এ চালু হবে (M24.10)। পরে যেকোনো business চালু করতে পারবে।
@@ -307,7 +336,7 @@ Order, payment, settlement আর delivery-র নিজস্ব table থা�
 
 - **Release:** R1, R3
 - **Actor:** সব business owner, Staff
-- **নির্ভরতা:** M02 Business & Permission, M04 Master Data, M09 Inventory
+- **নির্ভরতা:** M02 Business & Permission, M04 Master Data · ঐচ্ছিক: M09 Inventory (Inventory চালু থাকলে stock valuation-এর posting হবে; মসজিদ বা tutor-এর মতো business-এ Inventory লাগবে না)
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
@@ -527,7 +556,7 @@ Platform-এর নিজের আয়: plan, মাসিক bill, SMS ও A
 
 - **Release:** R1, R2
 - **Actor:** সব business owner, Staff, Platform admin (verification)
-- **নির্ভরতা:** M02 Business & Permission, M22 Notification, M33 Asset Register
+- **নির্ভরতা:** M02 Business & Permission, M22 Notification · ঐচ্ছিক: M33 Asset Register (asset-এর document রাখতে)
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
@@ -567,7 +596,7 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 
 - **Release:** R1
 - **Actor:** সব business owner, Staff
-- **নির্ভরতা:** M02 Business & Permission, M13 Accounting & Finance, M22 Notification, M31 Module Registry, M33 Asset Register
+- **নির্ভরতা:** M02 Business & Permission, M13 Accounting & Finance, M22 Notification, M31 Module Registry · ঐচ্ছিক: M33 Asset Register (গাড়ি, room বা যন্ত্রের মতো asset-এর সাথে operation যুক্ত করতে)
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
@@ -642,7 +671,7 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 
 - **Release:** R2
 - **Actor:** Farmer, Shop owner, Supplier, Platform admin
-- **নির্ভরতা:** M02 Business & Permission, M03 Location, M09 Inventory, M17 Cart, Checkout & Order, M18 Payment & Settlement, M34 Documents & Expiry
+- **নির্ভরতা:** M02 Business & Permission, M03 Location, M09 Inventory, M34 Documents & Expiry · ঐচ্ছিক: M17 Cart, Checkout & Order, M18 Payment & Settlement (online order ও settlement চালু হলে)। M16 Storefront → M15 একমুখী; M15 আর M17 বা M18-এর উপর নির্ভর করে না, তাই আগে শুধু catalog খোলা যায়
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
