@@ -2,12 +2,12 @@
 
 Version 4 · Draft · 9 December 2026 · আগের version: [Module v3](archive/v3/01_Modules_SubModules.md) · সাথের document: [Project Plan v4](02_Project_Plan_v4.md), [Audit report](00_Audit_Report.md), [ClickUp tasks (v3)](03_ClickUp_Tasks.csv)
 
-- **Layer:** Core = সব SME-র জন্য · Commerce = দোকান ও marketplace · AI = সব business-এর জন্য · কৃষি / Transport = vertical pack
+- **Layer:** Core = সব SME-র জন্য · Commerce = দোকান ও marketplace · AI = সব business-এর জন্য · কৃষি / Transport / সেবা / সমিতি = vertical pack
 - **R1** = SME Core, কৃষি ও AI entry · **R2** = Commerce ও Billing · **R3** = Transport · **R4** = পরে
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 41 module, 233 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো)
+- মোট 51 module, 292 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ সেবা ও সমিতি vertical-এর 10টি module ও 59টি sub-module যোগ, সব R4)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -56,6 +56,16 @@ Version 4 · Draft · 9 December 2026 · আগের version: [Module v3](archi
 | M38 | Daily Collection (জমা ও আদায়) | Transport | R3 | MS10, MS11 | M13, M22, M37, M41 |
 | M39 | Rent ও Trip | Transport | R3 | MS11 | M10, M13, M37, M41 |
 | M40 | Fleet Add-on | Transport | R4 | পরে | M37, M38 |
+| M42 | Salon ও Beauty Parlour | সেবা | R4 | পরে | M10, M13, M14, M22, M41 |
+| M43 | Laundry ও Dry Cleaning | সেবা | R4 | পরে | M10, M13, M14, M22, M41 |
+| M44 | Travel Agency, হজ্জ ও ওমরাহ | সেবা | R4 | পরে | M10, M13, M22, M34, M41 |
+| M45 | Construction Contractor (ঠিকাদার) | সেবা | R4 | পরে | M09, M10, M13, M33, M41 |
+| M46 | Printing Press | সেবা | R4 | পরে | M09, M10, M13, M41 |
+| M47 | Freelancer ও IT Agency | সেবা | R4 | পরে | M10, M13, M34, M41 |
+| M48 | মসজিদ ব্যবস্থাপনা | সমিতি | R4 | পরে | M10, M13, M22, M33, M35, M41 |
+| M49 | সমিতি ও সমবায় | সমিতি | R4 | পরে | M10, M13, M22, M41 |
+| M50 | Apartment Owners' Association | সমিতি | R4 | পরে | M10, M13, M22, M33, M41 |
+| M51 | Club, NGO ও Trust | সমিতি | R4 | পরে | M10, M13, M22, M41 |
 
 ## Business type ও default module (প্রস্তাব)
 
@@ -67,6 +77,8 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | দোকান (যেকোনো পণ্য) | M09, M11, M12, M14 | M15, M33, M34, M35, M36 | R2 |
 | Supplier / পাইকার | M09, M11, M12, M14, M15 | M34, M35, M36 | R2 |
 | Transport (CNG, auto, ইজিবাইক, rent-a-car, truck, bus) | M33, M34, M37, M38 | M09 (parts), M39, M40, M36 | R3 |
+| সেবা (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) | M41 আর নিজের module (M42–M47) | M09, M14, M33, M34, M36 | R4 |
+| সমিতি ও প্রতিষ্ঠান (মসজিদ, সমিতি বা সমবায়, apartment সমিতি, club, NGO, trust) | M41 আর নিজের module (M48–M51) | M33, M34, M35, M36 | R4 |
 
 - **সবসময় চালু থাকবে, বন্ধ করা যাবে না:** M01–M04, M10, M13, M22–M26, M31, M32।
 - **AI (M36):** pilot-এ নির্বাচিত business-এ চালু হবে (M24.10)। পরে যেকোনো business চালু করতে পারবে।
@@ -948,6 +960,199 @@ Rent-a-car-এর ভাড়া ও truck/bus-এর trip হিসাব
 | M40.03 | City bus: দৈনিক sheet, supervisor-এর টিকিট বিক্রি, মালিকদের মধ্যে আয় ভাগ | R4 | পরে | নতুন |
 | M40.04 | EV charging garage: battery charging-এর বিল | R4 | পরে | নতুন |
 
+## ঙ১. Vertical: সেবা (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+Salon, laundry, travel agency, ঠিকাদার, printing press আর freelancer বা IT agency-র জন্য। এদের বেশিরভাগ তথ্য Core-এর table-এই বসে: গ্রাহক = party (M10), কাজ বা order = operation (M41), বিল = voucher (M13), কিস্তি ও reminder = schedule (M41.03)। নতুন vertical যোগ করার শর্ত (Plan §১) মেনে তবেই build হবে।
+
+### M42 · Salon ও Beauty Parlour
+
+সেবার বিল, appointment আর staff-এর commission
+
+- **Release:** R4
+- **Actor:** Salon owner, Staff
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M14 Shop / POS, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M42.01 | সেবার তালিকা ও দাম: চুল কাটা, facial, bridal package; সময়কাল | R4 | পরে | নতুন (v4.1) |
+| M42.02 | Appointment ও serial: আগাম booking, walk-in queue, staff অনুযায়ী slot (M41 operation) | R4 | পরে | নতুন (v4.1) |
+| M42.03 | সেবার বিল (M14 POS), package ও membership card | R4 | পরে | নতুন (v4.1) |
+| M42.04 | Staff commission: সেবা অনুযায়ী % বা নির্দিষ্ট টাকা, মাসিক হিসাব | R4 | পরে | নতুন (v4.1) |
+| M42.05 | Cosmetics-এর stock ও সেবায় ব্যবহারের হিসাব (M09) | R4 | পরে | নতুন (v4.1) |
+| M42.06 | গ্রাহকের সেবার ইতিহাস ও reminder SMS (M22) | R4 | পরে | নতুন (v4.1) |
+
+### M43 · Laundry ও Dry Cleaning
+
+কাপড় গ্রহণ, tag, প্রস্তুতের অবস্থা আর delivery
+
+- **Release:** R4
+- **Actor:** Laundry owner, Staff
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M14 Shop / POS, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M43.01 | কাপড় গ্রহণ: item অনুযায়ী tag নম্বর, কাজের ধরন (ধোয়া, ইস্ত্রি, dry wash), ছবি | R4 | পরে | নতুন (v4.1) |
+| M43.02 | Item অনুযায়ী দামের তালিকা ও জরুরি delivery-র charge | R4 | পরে | নতুন (v4.1) |
+| M43.03 | Order-এর অবস্থা: গ্রহণ → কাজ চলছে → প্রস্তুত → delivery (M41) | R4 | পরে | নতুন (v4.1) |
+| M43.04 | বাসা থেকে pickup ও home delivery | R4 | পরে | নতুন (v4.1) |
+| M43.05 | অগ্রিম, বাকি, আর হারানো বা নষ্ট কাপড়ের ক্ষতিপূরণ | R4 | পরে | নতুন (v4.1) |
+| M43.06 | কাপড় প্রস্তুত হলে গ্রাহককে SMS (M22) | R4 | পরে | নতুন (v4.1) |
+
+### M44 · Travel Agency, হজ্জ ও ওমরাহ
+
+Package, যাত্রী, কিস্তি আর ticket বিক্রির হিসাব
+
+- **Release:** R4
+- **Actor:** Agency owner, Staff
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M44.01 | Package: হজ্জ, ওমরাহ, tour; দাম, তারিখ, seat সংখ্যা | R4 | পরে | নতুন (v4.1) |
+| M44.02 | যাত্রীর profile ও document: passport, visa, টিকার মেয়াদ (M34; encrypted) | R4 | পরে | নতুন (v4.1) |
+| M44.03 | Booking ও কিস্তিতে টাকা জমা (M13.10) | R4 | পরে | নতুন (v4.1) |
+| M44.04 | Air ticket বিক্রি: কেনা দাম, বিক্রির দাম, airline বা consolidator-এর কাছে দেনা | R4 | পরে | নতুন (v4.1) |
+| M44.05 | Package অনুযায়ী লাভ-ক্ষতি; বাতিল ও refund | R4 | পরে | নতুন (v4.1) |
+| M44.06 | যাত্রার তারিখ আর document-এর মেয়াদের reminder | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:**
+
+- হজ্জ ও ওমরাহ agency-র license আর ticket বিক্রির শর্ত আইনজীবীর কাছে যাচাই করতে হবে।
+- Passport ও visa-র তথ্য personal data (Audit A-04); যতটুকু দরকার ততটুকুই রাখা হবে।
+
+### M45 · Construction Contractor (ঠিকাদার)
+
+Project বা site অনুযায়ী খরচ, শ্রমিক আর running bill
+
+- **Release:** R4
+- **Actor:** Contractor, Site manager
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance, M33 Asset Register, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M45.01 | Project ও site: কাজের নাম, client, চুক্তির মূল্য, শুরু ও শেষ (M41 operation) | R4 | পরে | নতুন (v4.1) |
+| M45.02 | Site অনুযায়ী খরচ: material, শ্রমিক, যন্ত্রের ভাড়া (ledger-এর operation dimension) | R4 | পরে | নতুন (v4.1) |
+| M45.03 | শ্রমিকের হাজিরা ও দৈনিক মজুরি; সর্দারের মাধ্যমে ঠিকা শ্রমিক | R4 | পরে | নতুন (v4.1) |
+| M45.04 | Site অনুযায়ী material stock ও site-এ পাঠানো (M09) | R4 | পরে | নতুন (v4.1) |
+| M45.05 | Running bill, client-এর payment, জামানত (retention) ও security money | R4 | পরে | নতুন (v4.1) |
+| M45.06 | Project অনুযায়ী লাভ-ক্ষতি | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:** সরকারি কাজের বিল থেকে উৎসে কাটা VAT ও AIT কীভাবে ধরা হবে, তা হিসাবরক্ষক ঠিক করবেন।
+
+### M46 · Printing Press
+
+Job order, খরচের হিসাব আর কাগজের stock
+
+- **Release:** R4
+- **Actor:** Press owner, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M13 Accounting & Finance, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M46.01 | Job order: কাজের ধরন, size, কাগজ, রং, পরিমাণ, delivery-র তারিখ (M41) | R4 | পরে | নতুন (v4.1) |
+| M46.02 | Job অনুযায়ী দামের হিসাব (quotation): কাগজ, plate, কালি, মজুরি | R4 | পরে | নতুন (v4.1) |
+| M46.03 | অগ্রিম, proof অনুমোদন ও delivery | R4 | পরে | নতুন (v4.1) |
+| M46.04 | কাগজ ও কালির stock: ream ও sheet একক (M09) | R4 | পরে | নতুন (v4.1) |
+| M46.05 | বাইরে করানো কাজ (binding, lamination) ও তাদের দেনা | R4 | পরে | নতুন (v4.1) |
+
+### M47 · Freelancer ও IT Agency
+
+Client, project, invoice আর বিদেশি আয়
+
+- **Release:** R4
+- **Actor:** Freelancer, Agency owner
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M47.01 | Client ও project: নির্দিষ্ট দাম বা ঘণ্টা অনুযায়ী (M41 operation) | R4 | পরে | নতুন (v4.1) |
+| M47.02 | Invoice ও আদায়; বিদেশি মুদ্রা (USD) আর টাকায় রূপান্তরের হার | R4 | পরে | নতুন (v4.1) |
+| M47.03 | Marketplace (Upwork, Fiverr) fee ও withdrawal fee আলাদা খরচ হিসেবে | R4 | পরে | নতুন (v4.1) |
+| M47.04 | Team member ও subcontractor-এর পারিশ্রমিক | R4 | পরে | নতুন (v4.1) |
+| M47.05 | Client-এর domain ও hosting renewal-এর reminder (M34, M41.03) | R4 | পরে | নতুন (v4.1) |
+| M47.06 | Project অনুযায়ী লাভ; remittance আয়ের তথ্য (কর ছাড় কর পরামর্শক যাচাই করবেন) | R4 | পরে | নতুন (v4.1) |
+
+## ঙ২. Vertical: সমিতি ও প্রতিষ্ঠান (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
+
+মসজিদ, সমিতি বা সমবায়, apartment-এর মালিক সমিতি আর club, NGO বা trust-এর জন্য। চারটাতেই সদস্য আর নিয়মিত চাঁদা লাগে, তাই Plan-এর "দুবার দরকার হলে তবেই generic" নিয়মে সদস্য = party (M10) আর চাঁদা = schedule (M41.03) হবে; নতুন table নয়। Fund অনুযায়ী আলাদা হিসাব ledger-এর dimension দিয়ে হবে।
+
+### M48 · মসজিদ ব্যবস্থাপনা
+
+দান, চাঁদা, বেতন, খরচ আর স্বচ্ছ হিসাব
+
+- **Release:** R4
+- **Actor:** কমিটি, হিসাবরক্ষক
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M33 Asset Register, M35 QR ও Public Page, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M48.01 | কমিটি, সদস্য ও দাতার তালিকা | R4 | পরে | নতুন (v4.1) |
+| M48.02 | দান ও চাঁদা আদায়: মাসিক চাঁদা, জুমার দানবাক্স, বিশেষ দান; রসিদ | R4 | পরে | নতুন (v4.1) |
+| M48.03 | ইমাম, মুয়াজ্জিন ও খাদেমের বেতন | R4 | পরে | নতুন (v4.1) |
+| M48.04 | খরচ: বিদ্যুৎ, পানি, মেরামত; নির্মাণ বা সংস্কার project (M41) | R4 | পরে | নতুন (v4.1) |
+| M48.05 | Fund আলাদা রাখা: সাধারণ, নির্মাণ, যাকাত, এতিম | R4 | পরে | নতুন (v4.1) |
+| M48.06 | Public হিসাব: কমিটির অনুমোদনে মাসিক আয়-ব্যয় QR page-এ (M35) | R4 | পরে | নতুন (v4.1) |
+| M48.07 | মসজিদের সম্পদ ও ওয়াকফ জমির তালিকা ও দলিল (M33, M34) | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:** Public page-এ দাতার নাম শুধু তার সম্মতিতে দেখানো হবে; নাহলে "বেনামী"।
+
+### M49 · সমিতি ও সমবায়
+
+সদস্যের সঞ্চয়, ঋণ, কিস্তি আর লভ্যাংশ
+
+- **Release:** R4
+- **Actor:** সমিতির সভাপতি, সম্পাদক, হিসাবরক্ষক; সদস্য (শুধু নিজের হিসাব দেখা, প্রস্তাব)
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M49.01 | সদস্য, ভর্তি ফি ও শেয়ার | R4 | পরে | নতুন (v4.1) |
+| M49.02 | সাপ্তাহিক বা মাসিক সঞ্চয় জমা, বকেয়া ও জরিমানা | R4 | পরে | নতুন (v4.1) |
+| M49.03 | ঋণ: আবেদন, অনুমোদন, কিস্তির schedule, আদায় (M13.10); আইনি যাচাইয়ের পরে চালু | R4 | পরে | নতুন (v4.1) |
+| M49.04 | সদস্য অনুযায়ী ledger ও passbook; SMS-এ statement (M22) | R4 | পরে | নতুন (v4.1) |
+| M49.05 | বছর শেষে মুনাফা বা লভ্যাংশ বণ্টন | R4 | পরে | নতুন (v4.1) |
+| M49.06 | সভা, সিদ্ধান্ত (রেজুলেশন) ও কমিটি | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:**
+
+- সদস্যদের কাছ থেকে সঞ্চয় নেওয়া আর ঋণ দেওয়া ক্ষুদ্রঋণ কার্যক্রম হলে MRA-র license লাগতে পারে; নিবন্ধিত সমবায় সমিতির নিয়ম আলাদা। কোনটা কোন সমিতির ক্ষেত্রে খাটে, তা আইনজীবী যাচাই করবেন (নতুন LEG task লাগবে)। যাচাইয়ের আগে M49.03 চালু হবে না।
+- Platform কখনো সমিতির টাকা ধরবে না; শুধু হিসাব রাখবে।
+
+### M50 · Apartment Owners' Association (ভবন ব্যবস্থাপনা)
+
+Flat অনুযায়ী service charge, সাধারণ খরচ আর reserve fund
+
+- **Release:** R4
+- **Actor:** কমিটি, ম্যানেজার; flat মালিক বা ভাড়াটিয়া (শুধু নিজের বিল দেখা, প্রস্তাব)
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M33 Asset Register, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M50.01 | Flat, মালিক ও ভাড়াটিয়ার তালিকা (flat = M33 asset) | R4 | পরে | নতুন (v4.1) |
+| M50.02 | Flat অনুযায়ী মাসিক service charge, বকেয়া ও জরিমানা | R4 | পরে | নতুন (v4.1) |
+| M50.03 | সাধারণ খরচ: গার্ড, পরিচ্ছন্নতা কর্মী, lift, generator, বিদ্যুৎ ও পানি | R4 | পরে | নতুন (v4.1) |
+| M50.04 | Reserve fund ও বড় মেরামতের project | R4 | পরে | নতুন (v4.1) |
+| M50.05 | Notice ও SMS reminder; সব সদস্যকে মাসিক হিসাব | R4 | পরে | নতুন (v4.1) |
+| M50.06 | Gate ও visitor-এর খাতা (পরে, চাহিদা দেখে) | R4 | পরে | নতুন (v4.1) |
+
+### M51 · Club, NGO ও Trust
+
+সদস্যের চাঁদা, দান, project আর বার্ষিক হিসাব
+
+- **Release:** R4
+- **Actor:** কমিটি, হিসাবরক্ষক
+- **নির্ভরতা:** M10 Party, M13 Accounting & Finance, M22 Notification, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M51.01 | সদস্য ও মাসিক বা বার্ষিক চাঁদা | R4 | পরে | নতুন (v4.1) |
+| M51.02 | দান ও অনুদান: দাতা অনুযায়ী | R4 | পরে | নতুন (v4.1) |
+| M51.03 | Project বা অনুষ্ঠান অনুযায়ী খরচ (M41) | R4 | পরে | নতুন (v4.1) |
+| M51.04 | Fund অনুযায়ী হিসাব: নির্দিষ্ট কাজের জন্য দেওয়া টাকা আলাদা | R4 | পরে | নতুন (v4.1) |
+| M51.05 | বার্ষিক প্রতিবেদন ও audit-এর জন্য export | R4 | পরে | নতুন (v4.1) |
+
+**মূল নিয়ম:** বিদেশি অনুদান নিলে NGO Affairs Bureau-র নিয়ম প্রযোজ্য; এই অংশ আইনজীবী যাচাই করবেন।
+
 ## চ. পরের vertical-এর তালিকা (চাহিদা যাচাই সাপেক্ষে)
 
 নতুন vertical যোগ করার শর্ত Plan §১-এ আছে। নিচের তালিকা শুধু ধারণা দেওয়ার জন্য; এখানে কোনো module-এর ID দেওয়া হয়নি।
@@ -968,6 +1173,9 @@ Rent-a-car-এর ভাড়া ও truck/bus-এর trip হিসাব
 | Shop / Supplier | POS, stock, order, document | Business panel |
 | Transport owner | গাড়ি, driver, দৈনিক জমা, ভাড়া, trip, খরচ | Business panel |
 | Driver (প্রস্তাব) | নিজের জমা ও বাকি দেখা | — |
+| সেবার মালিক (salon, laundry, agency, ঠিকাদার, press, freelancer) | Appointment বা job, বিল, খরচ, staff | Business panel |
+| সমিতি বা কমিটির হিসাবরক্ষক | চাঁদা, দান, বেতন, খরচ, fund | Business panel |
+| সদস্য (প্রস্তাব) | নিজের চাঁদা, সঞ্চয়, বিল বা ঋণ দেখা | — |
 | Buyer | Browse, order, tracking | Storefront |
 | Delivery agent | Task, OTP, cash | — |
 | Platform admin | — | Admin panel (module, billing সহ) |
@@ -989,6 +1197,6 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 | MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03 |
 | MS10 | R3 | M13.10, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05 |
 | MS11 | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 (সব) |
-| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব) |
+| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M42–M51 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে) |
 
 R3 যদি R2-র আগে শুরু হয়, তাহলে M32 (MS7-এর M32.05 বাদে) ও M34.02/03/04 MS10-এ চলে আসবে।

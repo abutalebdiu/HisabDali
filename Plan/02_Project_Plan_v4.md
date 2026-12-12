@@ -53,7 +53,7 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 | R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১১৫ |
 | R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু | ৮২ |
 | R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪) | ২২ |
-| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন vertical | ১৪ |
+| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, সেবা ও সমিতি vertical (M42–M51), নতুন vertical | ৭৩ |
 
 ## ১. Platform-এর গঠন
 
@@ -89,6 +89,8 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | দোকান (যেকোনো পণ্য) | Stock, কেনা-বেচা, POS | R2 |
 | Supplier / পাইকার | Stock, কেনা-বেচা, POS, seller center | R2 |
 | Transport | Asset, document, গাড়ি ও driver, দৈনিক জমা | R3 |
+| সেবা (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) | Appointment বা job order, সেবার বিল, staff commission, খরচ (M42–M47) | R4 |
+| সমিতি ও প্রতিষ্ঠান (মসজিদ, সমিতি, apartment সমিতি, club, NGO, trust) | সদস্য, চাঁদা ও দান, বেতন, খরচ, fund-ভিত্তিক হিসাব (M48–M51) | R4 |
 
 সবসময় চালু থাকবে: account, business, location, party, ledger, notification, report, offline, security, registry, billing। পুরো তালিকা Module list-এ আছে।
 
@@ -206,7 +208,7 @@ Transport-এ payment license (G1) লাগে না, তাই এটা দ�
 
 ### Release 4 (পরে)
 
-M27 AI কৃষি পরামর্শ · M28 আবহাওয়া ও crop alert · M29 বাজার দর · M30 গবাদি পশু ও মাছ · M33.05 depreciation · M40 fleet add-on (GPS partner, city bus, charging garage) · §১-এর শর্ত মেনে নতুন vertical। Load testing, caching, read replica বা partitioning করা হবে শুধু মেপে দেখে দরকার প্রমাণ হলে।
+M27 AI কৃষি পরামর্শ · M28 আবহাওয়া ও crop alert · M29 বাজার দর · M30 গবাদি পশু ও মাছ · M33.05 depreciation · M40 fleet add-on (GPS partner, city bus, charging garage) · সেবা vertical M42–M47 (salon, laundry, travel agency, ঠিকাদার, printing press, freelancer) · সমিতি ও প্রতিষ্ঠান vertical M48–M51 (মসজিদ, সমিতি, apartment সমিতি, club, NGO, trust; সমিতির ঋণ অংশ MRA license-এর আইনি যাচাইয়ের পরে) · §১-এর শর্ত মেনে নতুন vertical। Load testing, caching, read replica বা partitioning করা হবে শুধু মেপে দেখে দরকার প্রমাণ হলে।
 
 ## ৪. User ও role
 
