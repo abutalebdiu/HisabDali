@@ -40,13 +40,13 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 
 | উৎস | কার কাছ থেকে | কখন থেকে |
 |---|---|---|
-| Subscription, billable unit অনুযায়ী (যেমন প্রতি active গাড়ি বা outlet) | দোকান, supplier, transport | R2 (R3 আগে এলে R3) — pilot বিনামূল্যে |
+| Subscription: প্রতি business-এ মাসিক মূল fee, default ১ মাস trial-এর পরে; গাড়ি, outlet বা staff অনুযায়ী fee ঐচ্ছিক add-on | যে business type ও module-এ admin fee চালু করবে | টাকা নেওয়া R2 MS5 (R3 আগে এলে R3); fee system-এর switch ও trial R1 MS4, pilot-এ switch বন্ধ |
 | Marketplace commission | Seller | R2 MS6 |
 | SMS pack (SMS reminder পেতে কিনতে হবে) | সব business | R1 MS3 |
 | AI credit | সব business | R2 MS5 |
 | কৃষকের মূল হিসাব | বিনামূল্যে | — |
 
-দাম, trial-এর মেয়াদ ও বিনামূল্যের স্তর এখনো ঠিক হয়নি (প্রশ্ন ১৫)। Pilot-এর সময় DISC-13-এ এগুলো যাচাই করা হবে।
+প্রতি business আলাদা fee আর default ১ মাস trial ঠিক হয়েছে (13 December 2026); পুরো fee system admin চালু বা বন্ধ করবে, আর কোন business type, plan বা module-এ কত দাম, তা admin dynamic-ভাবে ঠিক করবে (M32.09–13)। দাম আর বিনামূল্যের স্তর এখনো ঠিক হয়নি (প্রশ্ন ১৫)। Pilot-এর সময় DISC-13-এ এগুলো যাচাই করা হবে।
 
 ## Delivery approach
 
@@ -54,8 +54,8 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 
 | Release | বিষয় | Sub-module |
 |---|---|---|
-| R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১২৭ |
-| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation | ৯৬ |
+| R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১২৯ |
+| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation, business প্রতি fee | ৯৯ |
 | R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪); বছর শেষের হিসাব বন্ধ | ২৩ |
 | R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, যাকাত হিসাব, নতুন vertical | ২১৪ |
 
@@ -181,6 +181,7 @@ amar-auto.com 9 December 2026-এ দেখা হয়েছে। এটা C
 | AI entry (beta) | বাংলায় লিখে বা বলে খরচ-বিক্রির draft; confirm করলে post; শুধু pilot-এর একাংশে | M36.01/02/07/08 |
 | Report | Crop cost/yield, বিক্রি, খরচ, বাকি, dashboard, report registry | M23 |
 | Platform | Notification, admin, offline sync, security, data export, পুরনো খাতা Excel বা CSV থেকে import | M22, M24, M25, M26 |
+| Fee system-এর ভিত্তি | Admin-এর fee system switch (pilot-এ বন্ধ), default trial ১ মাস, grace-এর দিন, বিনামূল্যের module-এর তালিকা; প্রতি business-এর trial-এর তারিখ ও status | M32.09/10 |
 | SMS pack | SMS reminder পেতে business HisabDali থেকে SMS কিনবে; manual payment যাচাই, balance, প্রতি SMS-এ কাটা, কম balance-এর সতর্কতা; balance শূন্য হলে শুধু app-এর ভেতরে reminder | M22.06/07, M24.12, M32.04/08 |
 
 v3-এর তুলনায় R1-এ ২৩টি sub-module বেড়েছে। এর ৮টি MS1-এর foundation (registry, field definition, posting service, template), আর ৫টি data-র ভিত্তি (form, operation, activity, schedule, voucher)। এগুলো থাকলে পরে প্রতিটা নতুন vertical বানাতে খরচ কম হবে। AI entry যদি G7-এর PoC-তে পাস না করে, তাহলে R2-তে চলে যাবে।
@@ -199,7 +200,7 @@ v3-এর তুলনায় R1-এ ২৩টি sub-module বেড়ে�
 | Delivery | Seller নিজে, pickup, courier, নিজস্ব agent | M19 |
 | আস্থা | Complaint (MS6 থেকে), dispute, review, chat | M20 |
 | প্রচার | Discount coupon, offer, featured listing | M21 |
-| Billing | Plan, trial, billable unit, invoice; প্রথমে manual payment, পরে bKash-এ automatic; বকেয়ায় সীমিত mode; AI credit | M32, M24.11 |
+| Billing | প্রতি business মাসিক মূল fee; business type, plan ও module অনুযায়ী dynamic দাম ও trial; trial শেষের reminder; একাধিক business-এর ছাড়; owner-এর মিলিত invoice; ঐচ্ছিক usage add-on; প্রথমে manual payment, পরে bKash-এ automatic; বকেয়ায় সীমিত mode; AI credit | M32, M24.11 |
 | Document-এর মেয়াদ | Reminder, document type catalog, dashboard | M34.02–04 |
 | AI | রসিদের ছবি থেকে entry, বাকি আদায়ের বার্তা, হিসাব নিয়ে প্রশ্ন | M36.03–05 |
 | QR | Business ও lot-এর QR, public page, ফসলের traceability | M35.01–03 |
@@ -317,9 +318,13 @@ Harvest / Purchase → Inventory (lot) → Listing (বরাদ্দ) → Orde
 ### Subscription billing flow (প্রস্তাব)
 
 ```
-Trial → Plan বাছাই → মাস জুড়ে billable unit মাপা (মাসের সর্বোচ্চ সংখ্যা, prorate)
-  → মাস শেষে invoice (VAT সহ) → payment (শুরুতে manual যাচাই, পরে bKash-এ automatic)
-  → না দিলে grace period → সীমিত mode: দেখা ও export চলবে, নতুন entry বন্ধ
+Fee system চালু (admin) → business তৈরি → trial (default ১ মাস; একবারই)
+  → শেষের ৭, ৩, ১ দিন আগে reminder → plan বাছাই → মাসিক মূল fee
+    (business type, plan ও module-এর নিয়ম থেকে; ঐচ্ছিক add-on: billable unit, মাসের সর্বোচ্চ সংখ্যা, prorate;
+     একাধিক business-এর ছাড়)
+  → invoice (VAT সহ; default owner-এর সব business এক invoice-এ, business অনুযায়ী লাইন)
+  → payment (শুরুতে manual যাচাই, পরে bKash-এ automatic)
+  → trial শেষে বা মাসের fee না দিলে grace period → সীমিত mode: দেখা ও export চলবে, নতুন entry বন্ধ
   → কোনো অবস্থাতেই data মুছবে না বা আটকে যাবে না
 ```
 
@@ -561,8 +566,8 @@ R1 ৯২ থেকে বেড়ে ১১৫ sub-module হয়েছে�
 | MS1 Foundation | R1 | M31.01–06, M13.11, M04.06 | Auth, consent, location, ledger, posting service, registry, field definition, API, web ও app shell, admin তৈরি; একটা module চালু/বন্ধ করলে API, menu ও sync সেটা মানে; অজানা JSONB key server ফেরত দেয়; architecture test CI-তে চলে; বাংলা search ও PDF test পাস |
 | MS2 Farm workflow | R1 | M31.07, M33.01, M34.01, M41 (সব) | Farm থেকে harvest পর্যন্ত entry offline-এ চলে আর sync হয়; plot asset হিসেবে থাকে, আর তার form `field_definitions` থেকে তৈরি হয়; crop cycle একটা operation |
 | MS3 Stock ও হিসাব | R1 | M10.04/05/06, M12.05, M13.12, M13.13, M13.17, M22.06/07, M24.12, M26.10, M32.04/08, M33.02 | Stock, কেনা-বেচা, বাকি, খরচ মেলে; সব লেনদেন সার্বজনীন voucher-এ; crop cycle (operation) আর plot অনুযায়ী লাভ মেলে |
-| MS4 R1 pilot | R1 | M13.14, M23.06, M24.10, M36.01/02/07/08, DISC-13, LEG-13 | Report, QA, restore, monitoring ঠিক আছে; একটি উপজেলায় pilot চলে; AI entry beta-র মান ও খরচ মাপা হয়েছে; দাম নিয়ে pilot user-দের মত নেওয়া হয়েছে |
-| MS5 Shop, Seller ও Billing | R2 | M12.06–09, M13.15/18, M32.01–03/06/07, M34.02–04, M36.03, M24.11 | POS-এর হিসাব ঠিক; seller ও license যাচাই হয়; trial → invoice → payment → সীমিত mode পুরোটা test পাস |
+| MS4 R1 pilot | R1 | M13.14, M23.06, M24.10, M32.09/10, M36.01/02/07/08, DISC-13, LEG-13 | Report, QA, restore, monitoring ঠিক আছে; একটি উপজেলায় pilot চলে; AI entry beta-র মান ও খরচ মাপা হয়েছে; দাম নিয়ে pilot user-দের মত নেওয়া হয়েছে |
+| MS5 Shop, Seller ও Billing | R2 | M12.06–09, M13.15/18, M32.01–03/06/07/11–13, M34.02–04, M36.03, M24.11 | POS-এর হিসাব ঠিক; seller ও license যাচাই হয়; trial → invoice → payment → সীমিত mode পুরোটা test পাস |
 | MS6 COD marketplace (সীমিত pilot) | R2 | M36.05 | Order → delivery → COD আর দেনা মেলে; সময়সীমা ও complaint চলে; কোনো oversell নেই |
 | MS7 Online payment | R2 | M13.16, M32.05, M36.04 | Live-এর আগে security test হয়েছে; payment, refund, payout আর subscription-এর automatic payment মেলে |
 | MS8 Courier ও agent | R2 | — | চার পদ্ধতিতেই COD reconciliation মেলে |
@@ -648,7 +653,7 @@ R3 যদি R2-র আগে শুরু হয়, তাহলে MS10 শ�
 12. AI entry R1 pilot-এ রাখা হবে কি, G7-এর PoC পাস করলে? (v4-এর প্রস্তাব: হ্যাঁ, beta হিসেবে)
 13. Subsidy-র সার আর বালাইনাশক বাদ দিয়ে marketplace launch করা চলবে?
 14. R3 (Transport) কখন হবে: R2-র আগে, সমান্তরালে, নাকি পরে?
-15. দাম কত হবে? কৃষকের মূল হিসাব কি বিনামূল্যে থাকবে? দোকান, supplier ও transport-এর billable unit আর মাসিক দাম কত? Trial কত দিনের? Postpaid না prepaid?
+15. দাম কত হবে? কৃষকের মূল হিসাব কি বিনামূল্যে থাকবে? দোকান, supplier ও transport-এর billable unit আর মাসিক দাম কত? Trial কত দিনের (default ১ মাস ঠিক হয়েছে, 13 December 2026)? Postpaid না prepaid?
 16. Marketplace-এ শুধু কৃষিপণ্য আর উপকরণ থাকবে, নাকি সব দোকানের সব পণ্য? (প্রস্তাব: শুরুতে কৃষি)
 17. দ্বিতীয় vertical কি Transport-ই হবে, নাকি দোকান/retail বা অন্য কিছু?
 18. সব plan-এ সব feature থাকবে, নাকি plan অনুযায়ী feature আলাদা হবে?

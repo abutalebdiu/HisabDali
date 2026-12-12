@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 79 module, 460 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ)
+- মোট 79 module, 465 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ; business প্রতি fee ও trial-এর জন্য M32.09–13)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -30,7 +30,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M25 | Offline Sync | Core | R1 | MS1, MS2, MS3 | M01, M02, M31 |
 | M26 | Security & Compliance | Core | R1, R2 | MS1, MS3, MS4, MS7, MS9 | M01, M02 |
 | M31 | Module Registry, Business Type & Field Definition | Core | R1 | MS1, MS2 | M02 |
-| M32 | Subscription & Billing | Core | R1, R2 | MS3, MS5, MS7 | M13, M22, M31 |
+| M32 | Subscription & Billing | Core | R1, R2 | MS3, MS4, MS5, MS7 | M13, M22, M31 |
 | M33 | Asset Register | Core | R1, R3, R4 | MS2, MS3, MS10, পরে | M02, M13, M31 |
 | M34 | Documents & Expiry | Core | R1, R2 | MS2, MS5 | M02, M22 (ঐচ্ছিক: M33) |
 | M35 | QR ও Public Page | Core | R2, R3 | MS9, MS11 | M09, M33, M34 |
@@ -465,7 +465,7 @@ Platform পরিচালনা (Laravel + Blade admin)
 | M24.08 | Payment, payout ও reconciliation management | R2 | MS7 |  |
 | M24.09 | Delivery agent ও courier management | R2 | MS8 |  |
 | M24.10 | Module, business type ও rollout management (নতুন module আগে pilot business-এ চালু) | R1 | MS4 | নতুন |
-| M24.11 | Plan, subscription, platform invoice ও বকেয়া management | R2 | MS5 | নতুন |
+| M24.11 | Plan, subscription, platform invoice ও বকেয়া management; দামের নিয়ম, trial বাড়ানো ও একাধিক business-এর ছাড়ের screen (fee system-এর switch R1-এ M32.09-এ) | R2 | MS5 | নতুন |
 | M24.12 | SMS pack ও দাম: pack (যেমন ৫০০, ১০০০, ৫০০০ SMS), প্রতি SMS-এর দাম, gateway-এর (Bulk SMS BD) খরচ ও মার্জিন; manual top-up approve; pilot বা promo-তে বিনা মূল্যে SMS যোগ (log সহ); business-এর masking sender ID-এর আবেদন ও অনুমোদন (G11 অনুযায়ী) | R1 | MS3 | নতুন (v4.3) |
 
 ### M25 · Offline Sync
@@ -554,24 +554,36 @@ Internet ছাড়া entry ও পরে sync
 
 Platform-এর নিজের আয়: plan, মাসিক bill, SMS ও AI credit
 
-- **Release:** R1 (SMS pack কেনা: M32.04, M32.08), R2 (বাকিটা; R3 R2-র আগে শুরু হলে R3-এর সাথে)
+- **Release:** R1 (SMS pack কেনা: M32.04, M32.08; fee system-এর switch ও trial: M32.09, M32.10), R2 (টাকা নেওয়া ও বাকিটা; R3 R2-র আগে শুরু হলে R3-এর সাথে)
 - **Actor:** Business owner, Platform admin (finance)
 - **নির্ভরতা:** M13 Accounting & Finance, M22 Notification, M31 Module Registry; automatic payment-এ M18.03
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
-| M32.01 | Plan, trial ও বিনামূল্যের স্তর (admin থেকে বদলানো যাবে) | R2 | MS5 | নতুন |
-| M32.02 | Billable unit মাপা: module অনুযায়ী (active গাড়ি, outlet, staff ইত্যাদি); মাসের সর্বোচ্চ সংখ্যা, prorate | R2 | MS5 | নতুন |
-| M32.03 | Platform invoice (VAT সহ) ও payment history | R2 | MS5 | নতুন |
+| M32.01 | Plan, trial ও বিনামূল্যের স্তর (admin থেকে বদলানো যাবে); plan অনুযায়ী কোন module বা sub-module থাকবে (entitlement) | R2 | MS5 | নতুন |
+| M32.02 | ব্যবহার অনুযায়ী ঐচ্ছিক add-on: module অনুযায়ী billable unit (active গাড়ি, outlet, staff ইত্যাদি); business-এর মাসিক মূল fee-র উপরে, admin চালু করলে তবেই; মাসের সর্বোচ্চ সংখ্যা, prorate | R2 | MS5 | নতুন; মূল fee-র add-on (v4.3) |
+| M32.03 | Platform invoice (VAT সহ) ও payment history; invoice mode admin setting: owner-এর সব business মিলিয়ে একটা invoice, প্রতিটা business আলাদা লাইনে (default), অথবা প্রতি business আলাদা invoice | R2 | MS5 | নতুন; invoice mode (v4.3) |
 | M32.04 | Manual payment যাচাই (bKash বা bank-এর reference, admin approve); R1-এ SMS pack কেনার জন্য | R1 | MS3 | নতুন; release R2 → R1 (v4.3) |
 | M32.05 | App-এর ভেতরে bKash বা gateway-এ automatic payment | R2 | MS7 | নতুন |
-| M32.06 | বকেয়া: grace period, তারপর সীমিত mode (দেখা ও export চলবে, নতুন entry বন্ধ) | R2 | MS5 | নতুন |
+| M32.06 | বকেয়া ও trial শেষে টাকা না দিলে: grace period (admin ঠিক করবে), তারপর সীমিত mode (দেখা ও export চলবে, নতুন entry বন্ধ); টাকা দিলে সাথে সাথে আবার চালু | R2 | MS5 | নতুন; trial শেষ যোগ (v4.3) |
 | M32.07 | AI credit কেনা ও কাটা (SMS-এর অংশ M32.08-এ) | R2 | MS5 | নতুন; SMS অংশ আলাদা (v4.3) |
 | M32.08 | SMS pack কেনা: admin-এর ঠিক করা pack ও দাম (M24.12) থেকে app বা web-এ কেনা; R1-এ manual payment (M32.04), R2 থেকে app-এর ভেতরে automatic (M32.05); কেনার history, money receipt বা invoice; payment যাচাই হলে balance সাথে সাথে যোগ | R1 | MS3 | নতুন (v4.3) |
+| M32.09 | Fee system-এর সাধারণ setting (platform admin): পুরো fee system চালু বা বন্ধ; default trial-এর মেয়াদ (১ মাস); grace period-এর দিন; invoice mode; সবসময় বিনামূল্যের module-এর তালিকা | R1 | MS4 | নতুন (v4.3) |
+| M32.10 | Business অনুযায়ী trial ও subscription: business তৈরি হলে (বা fee system চালু হলে) trial শুরু ও শেষের তারিখ; একটা business একবারই trial পাবে; status (trial, চালু, grace, সীমিত, বন্ধ); admin trial বাড়াতে পারবে, log সহ | R1 | MS4 | নতুন (v4.3) |
+| M32.11 | দামের নিয়ম, পুরোটা dynamic: business type, plan ও module অনুযায়ী মাসিক মূল fee, module-এর আলাদা দাম ও trial-এর মেয়াদ; কোন নিয়ম কবে থেকে কবে পর্যন্ত; সবচেয়ে নির্দিষ্ট নিয়ম আগে খাটবে | R2 | MS5 | নতুন (v4.3) |
+| M32.12 | Trial শেষের reminder: শেষ হওয়ার ৭, ৩ আর ১ দিন আগে app-এ, push-এ ও SMS-এ (platform-এর নিজের SMS, business-এর balance থেকে কাটবে না); শেষের দিনে কী হবে, তা জানানো | R2 | MS5 | নতুন (v4.3) |
+| M32.13 | একাধিক business-এর ছাড়: একজন owner-এর কয়টা business-এ fee চালু, তার উপর ছাড়ের ধাপ (admin setting, default বন্ধ) | R2 | MS5 | নতুন (v4.3) |
 
 **মূল নিয়ম:**
 
-- Pilot-এর সময় সব বিনামূল্যে, SMS ছাড়া। দাম, trial-এর মেয়াদ ও বিনামূল্যের স্তর ঠিক হয়নি (Plan প্রশ্ন ১৫)।
+- Pilot-এর সময় সব বিনামূল্যে, SMS ছাড়া। দাম ও বিনামূল্যের স্তর ঠিক হয়নি (Plan প্রশ্ন ১৫)।
+- **Fee-র মডেল (সিদ্ধান্ত, 13 December 2026):** user যতগুলো business চালু করবে, প্রতিটার জন্য আলাদা fee। প্রতিটা business default ১ মাস trial পাবে, তারপর মাসিক মূল fee দেবে (prepaid, সিদ্ধান্ত গ৩)। গাড়ি, outlet বা staff অনুযায়ী fee (M32.02) শুধু ঐচ্ছিক add-on, admin চাইলে।
+- **Fee system-এর switch (M32.09):** platform admin পুরো fee system চালু বা বন্ধ করবে। বন্ধ থাকলে কাউকে bill হবে না আর trial গোনা হবে না; R1 pilot-এ বন্ধ থাকবে। চালু করার দিন যেসব business আগে থেকে আছে, তারা সেদিন থেকে default trial পাবে; পরে তৈরি business trial পাবে তৈরির দিন থেকে। SMS pack (M32.08) এই switch-এর উপর নির্ভর করে না।
+- **কোথায় fee খাটবে (M32.11):** চালু থাকলে admin ঠিক করবে fee সব business type আর সব module-এ খাটবে, নাকি কয়েকটায়। দাম বের করার ক্রম: (১) business type আর plan দুটোই মেলে এমন নিয়ম, (২) শুধু plan, (৩) শুধু business type, (৪) সাধারণ default। চালু থাকা paid module-এর দাম (থাকলে) মূল fee-র সাথে যোগ হবে। Core module (M01–M04, M10, M13, M22–M26, M31, M32) আর admin-এর "বিনামূল্যে" তালিকার module-এর কোনো দাম নেই। কোনো business type-এর দাম ০ রাখা যাবে (যেমন কৃষকের নিজের হিসাব, সিদ্ধান্ত গ২)।
+- **Trial (M32.10):** trial-এর মেয়াদ business type বা plan অনুযায়ী আলাদা হতে পারে; না থাকলে default ১ মাস। একটা business একবারই trial পাবে। একই owner একই type-এর business মুছে আবার খুললে নতুন trial পাবে না, যদি না admin দেয়।
+- **Trial শেষে (M32.06, M32.12):** ৭, ৩ ও ১ দিন আগে reminder। টাকা না দিলে grace period, তারপর সীমিত mode: দেখা ও export চলবে, নতুন entry বন্ধ। কোনো অবস্থাতেই data মুছবে না।
+- **দাম বদলালে:** নতুন দাম পরের মাসের bill থেকে খাটবে, আর owner-দের আগে জানানো হবে। চলতি মাসের bill বদলাবে না।
+- **Invoice (M32.03):** default হলো owner-এর সব business মিলিয়ে মাসে একটা invoice, প্রতিটা business আলাদা লাইনে, যাতে owner একবারে দিতে পারে আর প্রতিটা business-এর ledger-এ নিজের অংশ "software খরচ" হিসেবে যায়। Admin চাইলে প্রতি business আলাদা invoice করতে পারবে।
 - **SMS (সিদ্ধান্ত, 13 December 2026):** SMS reminder ও statement পেতে business-কে HisabDali থেকে SMS pack কিনতে হবে (M32.08)। প্রতিটা SMS তার balance থেকে কাটবে (M22.06)। Pilot-এ admin বিনা মূল্যে কিছু SMS দিতে পারবে (M24.12)। Plan-এর সাথে মাসে কিছু SMS থাকবে কিনা, তা দাম ঠিক করার সময় দেখা হবে (সিদ্ধান্ত গ৫)।
 - SMS ও AI credit শুধু platform-এর নিজের সেবার জন্য। এটা ফেরত দেওয়া বা অন্যকে দেওয়া যাবে না, এবং wallet হিসেবেও কাজ করবে না। নিয়মটা G6 (LEG-13) অনুযায়ী চূড়ান্ত হবে।
 - Subscription-এর আয় platform-এর নিজের হিসাবে থাকবে। Seller-এর commission ledger (M18) থেকে এটা আলাদা।
@@ -1815,8 +1827,8 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 | MS1 | R1 | M01.01/02/03/04/05/06, M02 (সব), M03 (সব), M04 (সব), M13.01/11, M22.01, M24.01/02/03, M25.01/07, M26.01/04/06, M31.01/02/03/04/05/06 |
 | MS2 | R1 | M05 (সব), M06.01/02/04, M07.01/02/04, M08.01/03, M09.01/02, M13.07, M22.02/03, M25.02/03/05/06, M31.07, M33.01, M34.01, M41 (সব) |
 | MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12.01/02/03/04/05, M13.02/03/04/05/06/08/09/12/13/17, M22.06/07, M24.12, M25.04, M26.10, M32.04/08, M33.02 |
-| MS4 | R1 | M01.07, M13.14, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M36.01/02/07/08 |
-| MS5 | R2 | M12.06/07/08/09, M13.15/18, M14 (সব), M15.01/02/03, M24.05/11, M32.01/02/03/06/07, M34.02/03/04, M36.03 |
+| MS4 | R1 | M01.07, M13.14, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M32.09/10, M36.01/02/07/08 |
+| MS5 | R2 | M12.06/07/08/09, M13.15/18, M14 (সব), M15.01/02/03, M24.05/11, M32.01/02/03/06/07/11/12/13, M34.02/03/04, M36.03 |
 | MS6 | R2 | M09.05, M15.04/05/06/08, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
 | MS7 | R2 | M13.16, M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
 | MS8 | R2 | M18.07, M19.04/05/06/07, M24.09 |

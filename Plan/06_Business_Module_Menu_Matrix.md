@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.7 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v1.8 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -106,7 +106,7 @@ Notes on the presets:
 | M29 | বাজার দর / হাট দর | M29.01–M29.02 (2) | Market Rates · Local Markets · Price Trends | **Price Trends** has no sub-module. |
 | M30 | গবাদি পশু ও মাছ চাষ | M30.01–M30.02 (2) | Animal/Fish Units · Feed · Health · Growth · Sales | Plan name is গবাদি পশু ও মাছ চাষ; the review calls it Livestock & Fish. The plan has only 2 sub-modules here, and **Feed**, **Health**, **Growth** and **Sales** overlap M57–M59. |
 | M31 | Module Registry, Business Type & Field Definition | M31.01–M31.07 (7) | Business Type Presets · Module Catalog · Feature Toggles · Dependencies · Custom Fields · Menu Registry | **Custom Fields** is off for the MVP (decision ঘ১০). |
-| M32 | Subscription & Billing | M32.01–M32.08 (8) | Plans · Subscription · Buy SMS · Invoices · Renewals · Feature Limits | **Feature Limits** = M32.02 (billable units). **Buy SMS** (M32.08, R1) is where a business buys an SMS pack; a business needs SMS balance to send SMS reminders (decided 13 December 2026). |
+| M32 | Subscription & Billing | M32.01–M32.13 (13) | Plans · Subscription · Trial · Buy SMS · Invoices · Renewals · Feature Limits | **Feature Limits** = M32.02 (billable units, now an optional add-on on top of the base fee). **Subscription** and **Trial** show each business's plan, trial dates and status (M32.10). Fee system settings, price rules and the multi-business discount (M32.09, M32.11, M32.13) are admin screens under M24.11. **Buy SMS** (M32.08, R1) is where a business buys an SMS pack; a business needs SMS balance to send SMS reminders (decided 13 December 2026). |
 | M33 | Asset Register | M33.01–M33.05 (5) | Assets · Assignment · Depreciation · Maintenance | Income and expense per asset (M33.02) has no label. |
 | M34 | Documents & Expiry | M34.01–M34.04 (4) | Documents · Expiry Alerts · Attachments | Expiry dashboard (M34.04) and document types (M34.03) have no label. |
 | M35 | QR ও Public Page | M35.01–M35.04 (4) | QR Codes · Public Profiles · Verification | Crop lot traceability (M35.03) has no label. |
@@ -165,7 +165,7 @@ Notes on the presets:
 | Turn on | Check the plan entitlement, that the module is released, its dependencies and the owner's permission. Then set it up and show its menus. |
 | Turn off | Block new writes; keep the data and read-only history where the law or the accounts need it. |
 | Permission | An enabled module does not give a staff member access. Each action needs a role permission. |
-| Billing | A paid feature needs a plan entitlement. Turning it on may lead to an explicit upgrade; it never charges silently. |
+| Billing | Platform admin turns the whole fee system on or off (M32.09; off during the R1 pilot). When on, each business pays its own monthly base fee after a trial (default 1 month, once per business), and admin decides which business types, plans and modules carry a fee (M32.11). Core modules and the admin's free list cost nothing. A paid module needs an entitlement; turning it on shows the price and asks first, and never charges silently. After an unpaid trial or month: grace period, then view and export only; data is never deleted. |
 | Data integrity | Turning a feature off never deletes or reverses stock, invoices or ledger entries. |
 | Cross-business | One person can own many businesses (for example a farm and a CNG). Each has its own preset, toggles, data and permissions. |
 | Party linking | Registered and name-only parties use the same ledger. Linking needs consent and does not change balances. |
@@ -196,7 +196,14 @@ The review draft listed both M14 Shop / POS and a POS menu inside M60 Feed / Vet
 | `business_modules` | business_id, module_id, enabled, enabled_at, enabled_by |
 | `business_feature_overrides` | business_id, submodule_id, enabled (for sub-module toggles) |
 | `role_permissions` | business role × permission key |
-| `subscription_entitlements` | plan × module or sub-module access and limits |
+| `billing_settings` | fee_system_enabled, enabled_at, default_trial_days (30), grace_days, invoice_mode (per_owner default, or per_business), currency |
+| `plans` | id, code, name, base_monthly_price, status |
+| `subscription_entitlements` | plan × module or sub-module: included or paid add-on, add-on price, limits |
+| `price_rules` | id, business_type_id (null = all), plan_id (null = all), module_id (null = base fee), monthly_price, trial_days, valid_from, valid_to, priority |
+| `free_modules` | module_id, reason (core modules are always free; admin adds others) |
+| `business_subscriptions` | business_id, owner_id, plan_id, status (trial, active, grace, limited, cancelled), trial_started_at, trial_ends_at, trial_used, current_period_start, current_period_end, grace_ends_at |
+| `multi_business_discounts` | min_businesses, discount_percent, active |
+| `platform_invoices`, `platform_invoice_lines` | invoice: owner_id, business_id (null when combined), period, total, VAT, status; line: business_id, module_id or base fee, amount, discount |
 | `feature_activation_audit` | business_id, module_id, actor, old_state, new_state, timestamp |
 
 These belong to M31 (module registry, presets, per-business toggles and server checks) and M32 (entitlements). Check them against the ERD before building.
@@ -235,6 +242,7 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [ ] Confirm sidebar names and the permission for each menu action.
 - [ ] Add sub-modules for the labels in section 8, or drop those labels.
 - [ ] Keep R4 verticals hidden until they are built.
-- [ ] Confirm trial, paid add-on and upgrade rules (M32).
+- [x] Billing model: a fee per business with a default 1-month trial, a global on/off switch and dynamic prices by business type, plan and module (decided 13 December 2026).
+- [ ] Set the prices, grace days and multi-business discount steps (Plan question 15).
 - [ ] Check the regulated verticals (health, MFS agent, travel and Hajj, cooperatives, marketplace payments) with a lawyer before production.
 - [x] Replace the Vue and Inertia references in the plan with the Laravel + Blade decision (done 13 December 2026).
