@@ -62,6 +62,7 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 | Doctor Chamber | M76 | M41 | M36, M79 | None |
 | Diagnostic Center | M77 | M09, M41 | M36, M79 | None |
 | Vet Clinic | M78 | M09, M12, M14, M41 | M36, M79 | Added M12, M14 (needed by M14, M78) |
+| Repair & home service | — | M09, M12, M41, M81 | M14, M15, M33, M34, M36, M79 | New type (owner, 13 December 2026); M81 service booking is R3, whole country |
 
 Notes on the presets:
 
@@ -213,7 +214,7 @@ These belong to M31 (module registry, presets, per-business toggles and server c
 ## 8. Differences from the review draft and the module plan
 
 - **Module names:** the review draft shortens or renames some modules. The plan names are used in section 3: M10 Party: Supplier, Customer ও অন্যান্য (draft: Party Management), M30 গবাদি পশু ও মাছ চাষ (Livestock & Fish), M31 Module Registry, Business Type & Field Definition (Module Registry & Fields), M41 Operation, Activity ও Schedule (Operation & Schedule), M49 সমিতি ও সমবায় (Association & Cooperative), M55 Landlord ও বাড়িভাড়া (Landlord & Rent).
-- **Presets in the module plan's own table** used to differ (its Supplier type turned on M14 and M15 at signup, and its Farm type offered M15 but not M27–M30). On 13 December 2026 that table was replaced with the 41 presets in section 2, so the two now match.
+- **Presets in the module plan's own table** used to differ (its Supplier type turned on M14 and M15 at signup, and its Farm type offered M15 but not M27–M30). On 13 December 2026 that table was replaced with the 41 presets in section 2, so the two now match. The same day the owner added a 42nd type, Repair & home service, to both tables.
 - **Menu labels with no sub-module:** Public ID, Branches, Address Book, Purchase Orders, Sales Hold, Product Visibility, Promotion Reports, Price Trends, BOQ, Work Progress, Milestones, Timesheets, Announcements, Beneficiaries, Net Worth, Shelf Life, Waste, Housekeeping, Sample Collection and Lab Workflow, plus every M40 label. Either add sub-modules for them or drop the labels.
 - **Sub-modules with no menu label:** listed per module in section 3. The ones that matter most are legal: seller verification and licence (M15.01, M15.02), licences in M60.05 and M72.05, and loans in M49.03 (off until the legal check).
 - **Email:** the plan sends SMS and push only, so the M22 label is SMS Templates.

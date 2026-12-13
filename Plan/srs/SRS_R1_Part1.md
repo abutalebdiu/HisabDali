@@ -21,6 +21,7 @@
 | 0.2 | 12 December 2026 | Parts 1 to 5a: the 252 rows of the corrections tables folded into the text they correct (§13.10), 2 new FRs (FR-M13.12-26, -27); Parts 2a, 2b, 3a, 4a, 4b, 5a and 5b: the 43 empty Validation cells filled (Appendix B row 250); Parts 2a to 6c: each corrections table replaced by one line; Part 6b: the TC table updated for M13.12 and the §11.2.2 sentence; Part 6c: §14 rows OI-08, OI-09, OI-21, OI-22, OI-67, OI-77 and OI-89 aligned with their folded source rows, Appendix B kept as the correction history with a "Folded in v0.2" column, the register (Appendix A) and the Developer Readiness Checklist updated. No OI answered, no package signed, no tag removed | — | None signed; Appendix B rows 1 to 252 | SRS editor (draft for the product owner's review) |
 | 0.3 | 12 December 2026 | Part 1: §5 made the consolidated data model (the "Data dictionary additions and changes" sections of Parts 2a to 6c folded into §5.2 to §5.5, 30 relationship rows, the ER diagram updated), BR-DATE-01 given an explicit scope, a rule for boolean query parameters (§3.0.4); Parts 2a to 6b: the mismatches found in the fold review fixed (export routes and link lives, file versus link of 24-hour exports, notification rows NTF-16, NTF-18, NTF-21, NTF-22, NTF-26, `loan_due` field rules, the restore case of the sync contract, the worker-list totals and the field `net`, the OI-84 recommendation, and others), 1 new FR (FR-M02.05-07); every part: the sample business named "রহিম খামার" (the owner stays রহিম); Part 6c: §14 rows OI-02 and OI-84 aligned, Appendix B rows 253 to 347, register rows AR-1300 to AR-1313, the checklist counts redone. No OI answered, no package signed, no tag removed | — | None signed; Appendix B rows 253 to 347 | SRS editor (draft for the product owner's review) |
 | 0.4 | 13 December 2026 | New Part 7: fields, validation rules, business rules, messages, edge cases and acceptance criteria for the 14 sub-modules that module plan v4.2 and v4.3 added to or moved into R1 (M10.05, M10.06, M12.05, M13.13, M13.14, M13.17, M22.06, M22.07, M24.12, M26.10, M32.04, M32.08, M32.09, M32.10); Parts 1, 3a, 4a, 4b: rate and unit cost limits and two validation message keys (`core.validation.min_length`, `core.validation.pattern`); OI-176 to OI-183 opened, and six of them decided by the product owner the same day (Part 7 §7.15) | — | None signed | SRS editor (draft for the product owner's review) |
+| 0.5 | 13 December 2026 | Part 1: MS1a UI prototype added in three parts in this order: the full website, then two separate dashboard layouts (business panel and admin), then CRUD modules one by one with save, update and delete switched on per approved module (§1.8 row 9); public web pages PG-P01 to PG-P10, web account pages PG-W22 to PG-W26 and admin pages PG-D23, PG-D24 added to §4.3; layout patterns W-PUBLIC, W-AUTH, W-PANEL, W-ADMIN and W-STORE added to §4.4; FR-UI-11 to FR-UI-15 added; `users.ui_theme` and `users.ui_color` proposed in §5.3. No OI answered, no package signed | — | None signed | SRS editor (draft for the product owner's review) |
 
 ### How to read the tags
 
@@ -217,6 +218,7 @@ The data model in §5 must allow each of these to be added later without changin
 | 6 | M01.04 lists roles from all releases (shop, driver, buyer, agent). | Unclear what "role switch" means in R1. | OI-11 |
 | 7 | M23.04 "location-wise report" has no stated audience. | Unclear whether it is for businesses or admins. | OI-13 |
 | 8 | The plan has no staff role templates, no login method detail, no voucher numbering and no quantity precision. | Gaps. | OI-12, OI-14, OI-15, OI-16 |
+| 9 | The product owner decided (13 December 2026) to build the screens before the logic (MS1a UI prototype), in three parts and in this order: (1) every page of the public website, including sign-in, sign-up, forgot password and the storefront pages with sample products; (2) the layouts of two separate dashboards, the business panel and the admin panel, each with its menu, top bar, notification list, profile, settings, password change and theme switch; (3) the CRUD modules one by one, where a module's list, detail, add-form and edit-form pages are reviewed first and its save, update and delete are switched on together once approved. Seeded sample data; dynamic loading and downloads stay off until MS1. The source page list had no public web pages and no theme setting. | MS1a shows R2 storefront pages for viewing only, and adds public pages PG-P01 to PG-P10, account pages PG-W22 to PG-W26, admin pages PG-D23 and PG-D24, and FR-UI-13 to FR-UI-15. No R2 rule moves into R1. | — |
 
 ---
 
@@ -718,6 +720,16 @@ FR-UI-09. Colour shall never be the only signal; text contrast shall be at least
 
 FR-UI-10. The app shall run on a 5-inch, 720 × 1280, Android 8 phone with 2 GB RAM. [PROPOSED; DISC-09]
 
+FR-UI-11. Every web page shall show the same text in Bangla and English. The language switch is in the top bar of every web layout (public, sign-in, panel, admin, storefront) and keeps the user on the same page. Bangla pages show numbers and dates in Bangla digits.
+
+FR-UI-12. During MS1a (UI prototype) every CRUD module shall have its list, detail, add form and edit form pages. Each form shows every user-entered field of its table (§5.3; system columns such as ids, hashes and timestamps excluded) with the input type of §3.0.7–3.0.9, and next to each field its rule: a red * when required, the maximum length, the number range and the help text. The edit form is filled from the seeded record, and fields that cannot change after creation are shown disabled. The save button looks like a normal button but sends nothing (a development rule; no "শীঘ্রই চালু হবে" / "Coming soon" text is shown anywhere); there is no delete button. No record is saved, changed or deleted, and no file is downloaded. Once the product owner approves a module's four pages, that module's save, update and delete are switched on together, with their server validation, database rules and feature tests; other modules keep their forms disabled until they are approved. Website pages and dashboard layouts (MS1a parts 1 and 2) come before any CRUD module. The public website (W-PUBLIC, W-STORE) shows every service and every business type as available and carries no "coming soon", "proposed", "draft" or release label, because it goes live only after every service is built (owner decision, 13 December 2026).
+
+FR-UI-13. The business panel and the admin panel shall each let the user switch the theme: light or dark mode, and one main colour from a fixed list of at least six colours that keep the contrast of FR-UI-09. The choice applies at once without a reload, is kept per user (`users.ui_theme`, `users.ui_color`) and follows the user to every device. Before sign-in, the website follows the device's light or dark setting. [PROPOSED]
+
+FR-UI-14. Both dashboards shall have a notification bell in the top bar with the count of unread notifications. It opens a short list of the latest ten, each with its time and a link to its record, and "সব দেখুন" / "See all" leads to the full list (PG-W26 for the business panel, the same list for admins). Opening a notification marks it read. [PROPOSED]
+
+FR-UI-15. The admin panel shall use its own layout (W-ADMIN), separate from the business panel (W-PANEL): its own sidebar groups (§4.2), a header label "হিসাবডালি Admin" and a different default colour, so a staff member signed in to both can always tell them apart. Admin routes and business-panel routes never share a page.
+
 ### 4.2 Navigation
 
 #### App
@@ -910,6 +922,71 @@ The web panel has the same features as the app, laid out for a larger screen. It
 | PG-D21 | Data exports, deletion requests, breach log | M26.07, M01.05, M26.08 |
 | PG-D22 | Location-wise report | M23.04 |
 
+#### Public web pages
+
+Served without a sign-in. They use layout W-PUBLIC (W-STORE for PG-P06 to PG-P08). Sign-in, sign-up and forgot password (PG-W01, PG-W24) also belong to the website part of MS1a and use W-PUBLIC too, so they keep the home page's top menu and footer; the form sits in one rounded card: on a large screen a green side panel with three short points and the free-month note sits on the left; on a phone only the form shows. Fields are large (48 px tall, 16 px text so a phone does not zoom) with an icon, passwords have a show / hide button, and sign-up and forgot password show a three-step bar (sign-up: verify mobile, your details, get started) (owner decision, 13 December 2026).
+
+| ID | Page | Sub-modules | Release |
+|---|---|---|---|
+| PG-P01 | হোম / Home: what HisabDali does, all services, all business types, how to start, app download link, sign-in and sign-up buttons | M24.04 | R1 (MS1a) |
+| PG-P02 | সুবিধা ও ব্যবসার ধরন / Features and business types (every service and every business type, all shown as available) | M31.02 | R1 (MS1a) |
+| PG-P03 | দাম / Pricing (tiers from M32; prices set by admin, no "প্রস্তাবিত" label on the site) | M32.01 | R1 (MS1a), live in R2 |
+| PG-P04 | সাহায্য / Help articles (public part of PG-A67) | M01.07 | R1 |
+| PG-P05 | নীতিমালা / Policy pages (terms, privacy) | M24.04 | R1 |
+| PG-P06 | দোকান / Storefront home | M16.01 | R2 (MS1a view only) |
+| PG-P07 | পণ্যের তালিকা / Product list by category and search | M16.01, M16.02 | R2 (MS1a view only) |
+| PG-P08 | পণ্যের বিস্তারিত / Product details | M16.02 | R2 (MS1a view only) |
+| PG-P09 | আমাদের সম্পর্কে / About us | M24.04 | R1 (MS1a) |
+| PG-P10 | যোগাযোগ / Contact (address, phone, a message form; its button sends nothing in MS1a) | M01.07 | R1 (MS1a) |
+| PG-P11 | ব্যবসার ধরন / All business types: search box, group filter, a card per type that opens PG-P12 | M31.02 | R1 (MS1a) |
+| PG-P12 | একটি ব্যবসার ধরন / One business type: what it is for, a sample of its panel menu, its menus, a day's work in four steps, the always-on modules, the modules switched on at sign-up, optional add-ons, other types in the same group | M31.02, M24.04 | R1 (MS1a) |
+| PG-P13 | বিক্রেতার দোকান / Seller's page (name, area, verified mark, their products) | M16.01 | R2 (MS1a view only) |
+| PG-P14 | ব্যাগ / Bag (change quantity, remove, coupon box, order summary) | M17.01 | R2 (MS1a sample, session only) |
+| PG-P15 | অর্ডার দিন / Checkout (name, mobile, district from the 64-district list, thana, address, note, payment: cash on delivery, bKash, Nagad, card; delivery charge per seller from seller's district to buyer's: own district ৳50, same division ৳100, rest of the country ৳150, set by admin) | M17.01, M17.02, M19.08 | R2 (MS1a sample; no payment is taken) |
+| PG-P16 | অর্ডার নিশ্চিত / Order placed (order number, where it goes, payment, items, total) | M17.01, M17.05 | R2 (MS1a sample) |
+| PG-P17 | অর্ডার কোথায় আছে / Order tracking (order number, four steps: taken, packed, on the way, delivered) | M17.03, M19.04 | R2 (MS1a sample steps) |
+| PG-P18 | যানবাহন / Vehicle listing (picture, year, km, fuel, condition, masked registration, price with negotiable tag; no bag: call, message or book a viewing; pickup only, BRTA transfer by the two parties) | M15.14 | R2 (MS1a sample) |
+| PG-P19 | হিসাবডালিতে বিক্রি করুন / Sell on HisabDali (four steps, what can be sold incl. vehicles and licensed goods, sale area and charge tiers, seller rules) | M15.09, M15.13 | R2 (MS1a sample) |
+| PG-P20 | আমার অ্যাকাউন্ট / My account (after log-in: my businesses with a panel link each and trial days left, new business, recent orders, saved addresses, quick links, log out) | M01.02, M17.05 | R1 (MS1a sample) |
+| PG-P21 | আমার অর্ডার / My orders (status filter: taken, packed, on the way, delivered, cancelled; track a live order, buy again a finished one) | M17.05, M17.03 | R2 (MS1a sample) |
+| PG-P22 | বিক্রেতার সাথে যোগাযোগ / Contact a vehicle seller (call: number shown only to signed-in buyers; book a viewing with day and time slot; or send a question; safety note: no advance payment before seeing) | M15.14 | R2 (MS1a sample; nothing is sent) |
+| PG-P23 | পছন্দের তালিকা / Wishlist (save or remove from the product card or product page; heart with count in the shop top bar) | M16.04 | R2 (MS1a sample, session only) |
+
+Sections of each website page (approved 13 December 2026; content [PROPOSED]):
+
+| Page | Sections, top to bottom |
+|---|---|
+| PG-P01 Home | Hero (what HisabDali does, "শুরু করুন" / "Get started" button, trial line) · all services by group · all business types · how to start in 3 steps · main features · pricing teaser · app download · footer |
+| PG-P02 Features | All services grouped by module group · every business type, all shown as available |
+| PG-P03 Pricing | Free, ৳199, ৳399 and ৳799 tiers · 1-month trial and grace · add-ons · SMS packs · questions and answers |
+| PG-P04 Help | Search box · articles by topic · questions and answers |
+| PG-P05 Policies | Terms and privacy, two pages (wording final in LEG-06) |
+| PG-P06–P08 Shop | Store home (categories with counts, perks, deals, popular products, sellers) · product list (category, price range and area filters, sort, search) · product details (pictures, price and old price, rating, quantity, add to bag, buy now, delivery, seller, reviews, related); sample products only in MS1a |
+| PG-P09 About | Who we are · mission · how we work |
+| PG-P10 Contact | Address, phone and email (set by admin) · message form |
+| PG-P11, P12 Business types | Search and group filter · card per type · one type: hero with a sample panel, menus, a day's work, always-on / at sign-up / optional modules, other types, sign-up box |
+| PG-P13–P17 Shop flow | Seller page · bag · checkout in three steps (bag, address and payment, done) · order placed · tracking; demo data, nothing is charged or sent in MS1a |
+| PG-P20–P23 Buyer account | My account · my orders with status filter · vehicle seller contact (call, viewing, question) · wishlist. A wrong number on tracking shows a not-found message |
+| PG-W01, PG-W24 | Sign-in · sign-up with OTP · forgot password: one form each. Sign-up step 3 is PG-W02 first setup: start my own business (type, name, module preview), only buy from the shop, or join a business with an invitation code. A type or plan chosen on PG-P12 or the pricing page is carried into sign-up |
+
+#### Web account pages
+
+| ID | Page | Same content as | Sub-modules |
+|---|---|---|---|
+| PG-W22 | Profile | PG-A59 | M01.03 |
+| PG-W23 | Password and security | PG-A06, PG-A60 | M01.02, M01.05, M01.06 |
+| PG-W24 | Forgot password (account recovery) | PG-A09 | M01.02, M01.06 |
+| PG-W25 | Settings: language and theme (light/dark mode, main colour) | App: "আরও" → Language | M01.03 (FR-UI-13) |
+| PG-W26 | Notifications (full list) | PG-A65 | M22.02 (FR-UI-14) |
+
+#### Admin account pages
+
+| ID | Page | Sub-modules |
+|---|---|---|
+| PG-D23 | Admin profile, password change and theme | M24.01 (FR-UI-13) |
+| PG-D24 | Admin dashboard home: counts of users, businesses, active modules, AI and SMS use today [PROPOSED] | M24.02, M23.04 |
+| PG-D25 | দোকানের নিয়ম / Shop rules (admin: charge per area incl. optional same-upazila rate, once per seller or per product, free delivery from an amount, widest sale area per category, seller may narrow, vehicle listing fee and days; wider area never cheaper; reset to starting values) [R2; MS1a: saved in the settings table, the shop reads it at once] | M19.09, M15.13, M15.14 |
+
 ### 4.4 Page layouts
 
 #### Layout patterns
@@ -923,6 +1000,11 @@ The web panel has the same features as the app, laid out for a larger screen. It
 | W-LIST (web) | Page header with "New" button · filter bar · sortable data table (25/50/100 rows) · row click opens a side drawer with detail · export button |
 | W-FORM (web) | Side drawer for short forms; full page for vouchers with many lines; same fields and rules as the app |
 | D-RESOURCE (admin) | Standard admin resource: searchable, filterable table; create and edit form; view page; row actions; every change audited |
+| W-PUBLIC (web) | Top bar with logo, menu (হোম, সুবিধা, দাম, সাহায্য), language switch, sign-in and sign-up buttons · page content · footer with policy links and app download |
+| W-AUTH (web) | Not used: sign-in, sign-up and forgot password use W-PUBLIC with the form card of §4.3 (x-auth.shell), so a phone user sees the same menu as on the home page (owner decision, 13 December 2026) |
+| W-PANEL (web) | Business panel. Top bar with sidebar toggle, business switcher, search, language switch, notification bell (FR-UI-14) and user menu (profile, settings and theme, password, log out) · left sidebar built from enabled modules and permissions (§4.2), collapsible, hidden behind a menu button on phones · page header with title and actions · content |
+| W-ADMIN (web) | Admin panel (FR-UI-15). Same parts as W-PANEL but no business switcher, the label "হিসাবডালি Admin", its own default colour and the admin sidebar groups (§4.2) |
+| W-STORE (web) | Top bar with logo, search, categories, language switch and cart icon · content · footer (R2; MS1a shows the pages only) |
 
 Common states for every page:
 
@@ -1219,6 +1301,8 @@ From v0.3 this section is the consolidated data dictionary: it includes the "Dat
 | name | varchar(100) | N | | | Normalized text |
 | password_hash | varchar(255) | Y | | | Argon2id or bcrypt; null until set |
 | locale | char(2) | N | 'bn' | CHECK in ('bn','en') | |
+| ui_theme | varchar(10) | N | 'system' | CHECK in ('system','light','dark') | FR-UI-13 [PROPOSED] |
+| ui_color | varchar(20) | N | 'green' | CHECK in the colour list of FR-UI-13 | FR-UI-13 [PROPOSED] |
 | location_id | uuid | Y | | FK locations | Profile address (M01.03) |
 | address_line | varchar(250) | Y | | | |
 | is_minor | boolean | N | false | | Self-declared at consent (OI-28) |
