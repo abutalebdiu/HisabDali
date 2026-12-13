@@ -15,9 +15,32 @@ return Application::configure(basePath: dirname(__DIR__))
         // Page language from the language switch (session), after the session starts.
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
+            // A temporary password from the owner must be changed first (BN-08).
+            \App\Http\Middleware\RequirePasswordChange::class,
         ]);
+
+        // Panel and admin access (M02.03, M24.01).
+        $middleware->alias([
+            'permission' => \App\Http\Middleware\CheckPermission::class,
+            'business' => \App\Http\Middleware\OpenBusiness::class,
+            'admin.access' => \App\Http\Middleware\AdminAccess::class,
+        ]);
+
+        // Open the business before route records are looked up, so a staff or
+        // role link from another business finds nothing (M02.04).
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\OpenBusiness::class,
+        );
+
+        // Not signed in: admin pages go to the admin sign-in, the rest to the site sign-in.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('login'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.home') : route('panel.home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Never keep a password in the session's old input, the owner's temporary one included.
+        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'temp_password', 'temp_password_confirmation']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

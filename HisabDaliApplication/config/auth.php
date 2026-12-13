@@ -42,6 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // HisabDali admin panel: same accounts, separate sign-in. Signing in
+        // to one never signs in to the other (FR-M24.01-14).
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

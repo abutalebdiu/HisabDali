@@ -2,7 +2,9 @@
 <x-layouts.[[ area ]] :title="__('[[ lang ]].title')">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 class="text-xl font-semibold">{{ __('[[ lang ]].title') }}</h1>
+        [[ allow_create ]]
         <a href="{{ route('[[ route_name ]].create') }}" class="btn-primary">+ {{ __('ui.add_new', ['item' => __('[[ lang ]].singular')]) }}</a>
+        [[ end_allow ]]
     </div>
 
     <form method="GET" action="{{ route('[[ route_name ]].index') }}" class="flex gap-2 mb-4" role="search">
@@ -30,7 +32,9 @@
 [[ td ]]
                             <td class="text-right whitespace-nowrap">
                                 <a href="{{ route('[[ route_name ]].show', $[[ var ]]) }}" class="btn-link">{{ __('ui.view') }}</a>
+                                [[ allow_update ]]
                                 <a href="{{ route('[[ route_name ]].edit', $[[ var ]]) }}" class="btn-link">{{ __('ui.edit') }}</a>
+                                [[ end_allow ]]
                             </td>
                         </tr>
                     @endforeach

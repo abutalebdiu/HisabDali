@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Membership;
 use App\Support\Site\SampleAccount;
 use App\Support\Site\SampleAds;
 use Illuminate\Http\RedirectResponse;
@@ -12,14 +13,15 @@ use Illuminate\View\View;
 /**
  * "আমার অ্যাকাউন্ট" on the website (PG-P20, PG-P21): one place after log-in
  * for a person who buys, owns a business or both. Shows their businesses
- * (open the panel), their orders and saved addresses. Sample data in MS1a;
- * without the sample sign-in flag it sends the person to log in first.
+ * (open the panel), staff invites waiting for them, their orders and saved
+ * addresses. Businesses and invites are real; orders and addresses are
+ * samples in MS1a. Signed out, it sends the person to log in first.
  */
 class AccountController extends Controller
 {
     private function signedIn(Request $request): bool
     {
-        return (bool) $request->session()->get(AuthPageController::SIGNED_IN);
+        return auth()->check();
     }
 
     public function home(Request $request): View|RedirectResponse
@@ -29,8 +31,9 @@ class AccountController extends Controller
         }
 
         return view('site.account.home', [
-            'person' => SampleAccount::person($request->session()->get(AuthPageController::SIGNUP, [])),
-            'businesses' => SampleAccount::businesses($request->session()->get(AuthPageController::SETUP)),
+            'person' => $this->person($request),
+            'businesses' => $this->businesses($request),
+            'invites' => $this->invites($request)->get(),
             'orders' => array_slice(SampleAccount::orders($request->session()->get('shop.last_order')), 0, 3),
             'addresses' => SampleAccount::addresses(),
             'saved' => count($request->session()->get(ShopController::WISHLIST, [])),
@@ -68,5 +71,66 @@ class AccountController extends Controller
         $request->session()->put('url.intended', $request->fullUrl());
 
         return redirect()->route('login')->with('status', __('account.notice.login_first'));
+    }
+
+    /** The signed-in person, for the account page header. */
+    private function person(Request $request): array
+    {
+        $user = $request->user();
+
+        return ['name' => $user->name, 'mobile' => $user->localMobile(), 'district' => $user->district, 'upazila' => $user->upazila];
+    }
+
+    /** Businesses the person owns or works in, each with a link to its panel. */
+    private function businesses(Request $request): array
+    {
+        return $request->user()->activeMemberships()->with(['business', 'role'])->get()
+            ->map(fn ($m) => [
+                'id' => $m->business_id,
+                'name' => ['bn' => $m->business->name, 'en' => $m->business->name],
+                'type' => $m->business->type,
+                'role' => $m->isOwner() ? 'owner' : 'staff',
+                'plan' => ['bn' => $m->business->trialDaysLeft() !== null ? 'ফ্রি ট্রায়াল' : 'চালু', 'en' => $m->business->trialDaysLeft() !== null ? 'Free trial' : 'Active'],
+                'trial_days' => $m->business->trialDaysLeft(),
+            ])
+            ->all();
+    }
+
+    /** Accept a staff invite (M02.02): only for the number it was sent to, once that number is verified (FR-M02.02-01). */
+    public function acceptInvite(Request $request, string $invite): RedirectResponse
+    {
+        $membership = $this->invites($request)->findOrFail($invite);
+
+        if ($request->user()->mobile_verified_at === null) {
+            return back()->with('status', __('account.invites.verify_first'));
+        }
+
+        $membership->forceFill([
+            'status' => Membership::ACTIVE,
+            'user_id' => $request->user()->getKey(),
+            'joined_at' => now(),
+            'invite_expires_at' => null,
+        ])->save();
+
+        return redirect()->route('panel.home', ['business' => $membership->business_id])
+            ->with('success', __('account.invites.joined', ['name' => $membership->business->name]));
+    }
+
+    /** Say no to a staff invite: the row goes, the owner can invite again later. */
+    public function declineInvite(Request $request, string $invite): RedirectResponse
+    {
+        $this->invites($request)->findOrFail($invite)->delete();
+
+        return back()->with('status', __('account.invites.declined'));
+    }
+
+    /** Invites to this person's number that are still open, from any business. */
+    private function invites(Request $request)
+    {
+        return Membership::withoutGlobalScope('business')
+            ->with(['business', 'role'])
+            ->where('mobile', $request->user()->mobile)
+            ->where('status', Membership::INVITED)
+            ->where('invite_expires_at', '>', now());
     }
 }

@@ -54,6 +54,7 @@ class UnitCrudTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+        $this->signInAdmin();
     }
 
     private static function banglaDigits(string $value): string

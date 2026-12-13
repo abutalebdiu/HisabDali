@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+[[ model_imports ]]use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 class [[ Model ]] extends Model
 {
     use HasUuids;
-
+[[ model_uses ]]
     protected $table = '[[ table ]]';
 
     protected $fillable = [[ fillable ]];
@@ -40,4 +40,5 @@ class [[ Model ]] extends Model
 [[ search_where ]]
         });
     }
+[[ relations ]]
 }

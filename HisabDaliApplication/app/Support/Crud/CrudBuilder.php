@@ -54,6 +54,14 @@ class CrudBuilder
             throw new InvalidArgumentException("'area' must be one of: ".implode(', ', self::AREAS).'.');
         }
 
+        if (isset($definition['scope']) && $definition['scope'] !== 'business') {
+            throw new InvalidArgumentException("'scope' can only be 'business' (records belong to one business).");
+        }
+
+        if (isset($definition['permission']) && ! preg_match('/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/', $definition['permission'])) {
+            throw new InvalidArgumentException("'permission' is a key without the action, for example core.business.member.");
+        }
+
         foreach ($definition['fields'] as $name => $spec) {
             $this->fields[$name] = new FieldType($name, $spec);
         }
@@ -70,7 +78,7 @@ class CrudBuilder
                     throw new InvalidArgumentException("Help text missing: labels.{$locale}.help.{$name}");
                 }
 
-                if ($field->type() === 'select') {
+                if (in_array($field->type(), ['select', 'checkboxes'], true)) {
                     foreach ($field->spec['options'] as $option) {
                         if (! isset($definition['labels'][$locale]['options'][$name][$option])) {
                             throw new InvalidArgumentException("Label missing: labels.{$locale}.options.{$name}.{$option}");
@@ -119,6 +127,12 @@ class CrudBuilder
         ];
     }
 
+    /** True when every record belongs to one business (business_id, SRS M02.04 data isolation). */
+    public function scoped(): bool
+    {
+        return ($this->definition['scope'] ?? null) === 'business';
+    }
+
     /** "panel" or "admin". */
     public function area(): string
     {
@@ -163,9 +177,14 @@ class CrudBuilder
             $vars .= 'List';
         }
 
-        $fields = $this->fields;
+        $all = $this->fields;
+        // Fields on the add and edit forms; the others are set by the controller.
+        $fields = array_filter($all, fn (FieldType $f) => $f->onForm());
         $byGroup = fn (string $group) => array_keys(array_filter($fields, fn (FieldType $f) => $f->inputGroup() === $group));
-        $listed = array_filter($fields, fn (FieldType $f) => $f->listed());
+        $listed = array_filter($all, fn (FieldType $f) => $f->listed());
+        $permission = $this->definition['permission'] ?? null;
+        $allow = fn (string $action) => $permission ? "@allowed('{$permission}.{$action}')" : '';
+        $endAllow = $permission ? '@endallowed' : '';
         $searchField = $this->searchFields()[0];
 
         return [
@@ -185,10 +204,18 @@ class CrudBuilder
             'per_page' => (string) (int) ($d['per_page'] ?? 20),
             'fillable' => FieldType::phpList(array_keys($fields)),
             'defaults' => $this->phpArray($this->defaults(), 1),
-            'casts' => $this->phpArray(array_filter(array_map(fn (FieldType $f) => $f->castSource(), $fields)), 2),
+            'casts' => $this->phpArray(array_filter(array_map(fn (FieldType $f) => $f->castSource(), $all)), 2),
             'searchable_list' => implode(', ', $this->searchFields()),
             'search_where' => $this->searchWhere(),
-            'columns' => implode("\n", array_map(fn (FieldType $f) => '            '.$f->columnSource(), $fields)),
+            'columns' => $this->columns(),
+            'model_imports' => $this->modelImports(),
+            'model_uses' => $this->scoped() ? "\n    use BelongsToBusiness;\n" : '',
+            'relations' => $this->relations(),
+            'route_middleware' => $this->routeMiddleware(),
+            'allow_create' => $allow('create'),
+            'allow_update' => $allow('update'),
+            'allow_delete' => $allow('delete'),
+            'end_allow' => $endAllow,
             'checks' => $this->checks(),
             'numeric_fields' => FieldType::phpList($byGroup('numeric')),
             'mobile_fields' => FieldType::phpList($byGroup('mobile')),
@@ -208,7 +235,7 @@ class CrudBuilder
             'inputs' => implode("\n", array_map(fn (FieldType $f) => '    '.$f->inputSource($var, $d['route']), $fields)),
             'details' => implode("\n", array_map(
                 fn (FieldType $f) => "        <dt class=\"font-medium text-gray-600\">{{ __('{$d['route']}.fields.{$f->field}') }}</dt>\n        <dd>".$f->displaySource($var, $d['route']).'</dd>',
-                $fields,
+                $all,
             )),
             'example_first' => $this->phpArray($d['examples'][0], 1),
             'example_second' => $this->phpArray($d['examples'][1], 1),
@@ -218,7 +245,82 @@ class CrudBuilder
             'search_field' => $searchField,
             'first_label_bn' => var_export($d['labels']['bn']['fields'][array_key_first($fields)], true),
             'first_label_en' => var_export($d['labels']['en']['fields'][array_key_first($fields)], true),
+            'area_user' => var_export($this->area(), true),
         ];
+    }
+
+    /** Migration columns. In a business-scoped table a unique field is unique within the business. */
+    private function columns(): string
+    {
+        $lines = [];
+        $uniques = [];
+
+        if ($this->scoped()) {
+            $lines[] = "            // The business this record belongs to (SRS M02.04: one business never sees another's data).";
+            $lines[] = "            \$table->foreignUuid('business_id')->constrained()->cascadeOnDelete();";
+        }
+
+        foreach ($this->fields as $name => $field) {
+            $column = $field->columnSource();
+
+            if ($this->scoped() && $field->unique()) {
+                $column = str_replace('->unique()', '', $column);
+                $uniques[] = "            \$table->unique(['business_id', '{$name}']);";
+            }
+
+            $lines[] = '            '.$column;
+        }
+
+        return implode("\n", array_merge($lines, $uniques));
+    }
+
+    private function modelImports(): string
+    {
+        $imports = [];
+
+        if ($this->scoped()) {
+            $imports[] = 'use App\\Models\\Concerns\\BelongsToBusiness;';
+        }
+
+        if ($this->relationFields() !== []) {
+            $imports[] = 'use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;';
+        }
+
+        return $imports === [] ? '' : implode("\n", $imports)."\n";
+    }
+
+    /** @return array<string, FieldType> */
+    private function relationFields(): array
+    {
+        return array_filter($this->fields, fn (FieldType $f) => $f->type() === 'relation');
+    }
+
+    private function relations(): string
+    {
+        $methods = [];
+
+        foreach ($this->relationFields() as $name => $field) {
+            $model = $field->spec['model'];
+            $method = $field->relationName();
+            $methods[] = "\n    public function {$method}(): BelongsTo\n    {\n        return \$this->belongsTo({$model}::class, '{$name}');\n    }";
+        }
+
+        return implode("\n", $methods);
+    }
+
+    /** Permission checks per page (SRS FR-M02.03-02, §2.4), when the definition names a permission. */
+    private function routeMiddleware(): string
+    {
+        $key = $this->definition['permission'] ?? null;
+
+        if (! $key) {
+            return '';
+        }
+
+        return "\n    ->middlewareFor(['index', 'show'], 'permission:{$key}.view')"
+            ."\n    ->middlewareFor(['create', 'store'], 'permission:{$key}.create')"
+            ."\n    ->middlewareFor(['edit', 'update'], 'permission:{$key}.update')"
+            ."\n    ->middlewareFor('destroy', 'permission:{$key}.delete')";
     }
 
     /** @return list<string> */
@@ -279,7 +381,7 @@ class CrudBuilder
 
     private function booleanMerge(): string
     {
-        $names = array_keys(array_filter($this->fields, fn (FieldType $f) => $f->type() === 'boolean'));
+        $names = array_keys(array_filter($this->fields, fn (FieldType $f) => $f->type() === 'boolean' && $f->onForm()));
 
         if ($names === []) {
             return '';
@@ -295,10 +397,15 @@ class CrudBuilder
         $lines = [];
 
         foreach ($this->fields as $name => $field) {
+            if (! $field->onForm()) {
+                continue;
+            }
+
             $rule = '['.($field->type() === 'boolean' ? "'required'" : ($field->required() ? "'required'" : "'nullable'")).', '.$field->ruleSource();
 
             if ($field->unique()) {
-                $rule .= ", Rule::unique('{$this->definition['table']}', '{$name}')->ignore(\$this->route('{$var}'))";
+                $where = $this->scoped() ? "->where('business_id', \\App\\Support\\Access\\CurrentBusiness::id())" : '';
+                $rule .= ", Rule::unique('{$this->definition['table']}', '{$name}'){$where}->ignore(\$this->route('{$var}'))";
             }
 
             $rule .= ']';
@@ -308,6 +415,10 @@ class CrudBuilder
             }
 
             $lines[] = "            '{$name}' => {$rule},";
+
+            if ($item = $field->itemRuleSource()) {
+                $lines[] = "            '{$name}.*' => ".($field->editable() ? $item : "\$this->creating() ? {$item} : ['exclude']").',';
+            }
         }
 
         return implode("\n", $lines);

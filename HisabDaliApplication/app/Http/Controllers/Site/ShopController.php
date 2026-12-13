@@ -189,7 +189,7 @@ class ShopController extends Controller
     public function checkout(Request $request): View|RedirectResponse
     {
         // The address fills in from the person's own district and upazila, else the default saved address (M03.10).
-        $addresses = $request->session()->get(AuthPageController::SIGNED_IN) ? SampleAccount::addresses() : [];
+        $addresses = auth()->check() ? SampleAccount::addresses() : [];
         $default = collect($addresses)->firstWhere('default', true);
         $district = old('district', $this->district($request) ?? $default['district'] ?? null);
         $thana = old('thana', $request->session()->get(self::UPAZILA) ?? ($default && $default['district'] === $district ? $default['upazila'] : null));
@@ -280,7 +280,7 @@ class ShopController extends Controller
         return view('site.shop.contact-seller', [
             'product' => $product,
             'seller' => SampleCatalog::seller($product['seller_slug']),
-            'signedIn' => (bool) session(AuthPageController::SIGNED_IN),
+            'signedIn' => auth()->check(),
         ]);
     }
 

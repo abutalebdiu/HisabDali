@@ -18,8 +18,8 @@
         'site.contact' => 'site.nav.contact',
         'site.help' => 'site.nav.help',
     ];
-    // Sample sign-in flag (MS1a): switches log in / sign up to "my account".
-    $signedIn = (bool) session('site.signed_in');
+    // Signed in: log in / sign up become "my account".
+    $signedIn = auth()->check();
 @endphp
 
 <!DOCTYPE html>

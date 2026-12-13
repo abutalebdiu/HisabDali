@@ -2,7 +2,9 @@
 <x-layouts.admin :title="__('units.title')">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 class="text-xl font-semibold">{{ __('units.title') }}</h1>
+        @allowed('admin.master_data.create')
         <a href="{{ route('admin.units.create') }}" class="btn-primary">+ {{ __('ui.add_new', ['item' => __('units.singular')]) }}</a>
+        @endallowed
     </div>
 
     <form method="GET" action="{{ route('admin.units.index') }}" class="flex gap-2 mb-4" role="search">
@@ -40,7 +42,9 @@
                             <td>{{ \App\Support\Display::number($unit->sort) }}</td>
                             <td class="text-right whitespace-nowrap">
                                 <a href="{{ route('admin.units.show', $unit) }}" class="btn-link">{{ __('ui.view') }}</a>
+                                @allowed('admin.master_data.update')
                                 <a href="{{ route('admin.units.edit', $unit) }}" class="btn-link">{{ __('ui.edit') }}</a>
+                                @endallowed
                             </td>
                         </tr>
                     @endforeach

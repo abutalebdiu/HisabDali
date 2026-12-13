@@ -5,7 +5,7 @@ namespace App\Http\Requests\Site;
 use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
 
-/** Log in (PG-W01), sample in MS1a: the fields are checked, no session is opened. */
+/** Log in (PG-W01): mobile and password. The controller checks the account. */
 class LoginRequest extends FormRequest
 {
     public function authorize(): bool

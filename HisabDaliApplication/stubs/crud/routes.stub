@@ -7,4 +7,4 @@
 use App\Http\Controllers\[[ Area ]]\[[ Model ]]Controller;
 use Illuminate\Support\Facades\Route;
 
-Route::resource('[[ route ]]', [[ Model ]]Controller::class)->parameters(['[[ route ]]' => '[[ var ]]']);
+Route::resource('[[ route ]]', [[ Model ]]Controller::class)->parameters(['[[ route ]]' => '[[ var ]]'])[[ route_middleware ]];

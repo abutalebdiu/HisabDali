@@ -13,10 +13,12 @@
         </div>
     </form>
 
+    [[ allow_delete ]]
     <form method="POST" action="{{ route('[[ route_name ]].destroy', $[[ var ]]) }}" class="mt-4"
           onsubmit="return confirm(@js(__('ui.confirm_delete', ['item' => __('[[ lang ]].singular')])))">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn-danger">{{ __('ui.delete') }}</button>
     </form>
+    [[ end_allow ]]
 </x-layouts.[[ area ]]>

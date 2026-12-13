@@ -7,6 +7,21 @@ return [
     'logout' => 'Log out',
     'sample' => 'Sample',
 
+    'errors' => [
+        'login_failed' => 'The mobile number or password did not match. Try again.',
+        'too_many' => 'Too many wrong tries. Try again in :minutes minutes.',
+        'mobile_taken' => 'This number already has an account. Please log in.',
+    ],
+    'invites' => [
+        'title' => 'Invites for you',
+        'line' => ':business invited you to join as ":role"',
+        'expires' => 'until :date',
+        'accept' => 'Join',
+        'decline' => 'No',
+        'verify_first' => 'You can take an invite once your mobile number is verified.',
+        'joined' => 'You joined :name.',
+        'declined' => 'You turned the invite down.',
+    ],
     'notice' => [
         'logged_in' => 'You are logged in.',
         'logged_out' => 'You are logged out.',
@@ -57,6 +72,7 @@ return [
         'open_panel' => 'Open the panel',
         'new_business' => 'Add a new business',
         'trial_left' => ':days days of free trial left',
+        'no_business' => 'No business yet. Start one, or it will show here when someone invites you.',
         'roles' => ['owner' => 'Owner', 'staff' => 'Staff'],
         'orders' => 'Recent orders',
         'all_orders' => 'All orders',

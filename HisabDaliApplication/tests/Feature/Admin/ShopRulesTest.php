@@ -34,6 +34,7 @@ class ShopRulesTest extends TestCase
     {
         parent::setUp();
         ShopRules::fake(null);
+        $this->signInAdmin();
     }
 
     protected function tearDown(): void

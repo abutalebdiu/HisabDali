@@ -4,7 +4,7 @@
     website (rounded cards, emerald buttons, line icons).
 --}}
 @props(['title' => null, 'query' => '', 'current' => null])
-@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = array_sum(session('shop.cart', [])); $savedCount = count(session('shop.wishlist', [])); $signedIn = (bool) session('site.signed_in'); $buyerDistrict = App\Support\Site\Locations::district(session('shop.location')); @endphp
+@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = array_sum(session('shop.cart', [])); $savedCount = count(session('shop.wishlist', [])); $signedIn = auth()->check(); $buyerDistrict = App\Support\Site\Locations::district(session('shop.location')); @endphp
 
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">

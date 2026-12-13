@@ -112,4 +112,50 @@ class CrudBuilderTest extends TestCase
 
         $this->builder($definition);
     }
+
+    private function moduleFiles(string $name): array
+    {
+        $definition = require dirname(__DIR__, 2).'/crud/'.$name.'.php';
+
+        return (new CrudBuilder($definition, dirname(__DIR__, 2).'/stubs/crud', $name))->files('x');
+    }
+
+    public function test_a_business_module_keeps_each_business_to_its_own_rows(): void
+    {
+        $files = $this->moduleFiles('staff');
+
+        $this->assertStringContainsString('use BelongsToBusiness;', $files['app/Models/Membership.php']);
+        $this->assertStringContainsString("foreignUuid('business_id')->constrained()->cascadeOnDelete()", $files['database/migrations/x_create_memberships_table.php']);
+        $this->assertStringContainsString("->where('business_id', \\App\\Support\\Access\\CurrentBusiness::id())", $files['app/Http/Requests/Panel/MembershipRequest.php']);
+    }
+
+    public function test_a_relation_field_offers_only_the_rows_it_may_point_to(): void
+    {
+        $files = $this->moduleFiles('staff');
+
+        $this->assertStringContainsString("foreignUuid('role_id')->constrained('roles')->restrictOnDelete()", $files['database/migrations/x_create_memberships_table.php']);
+        $this->assertStringContainsString("Rule::in(array_map('strval', array_keys(\\App\\Models\\Role::options())))", $files['app/Http/Requests/Panel/MembershipRequest.php']);
+        $this->assertStringContainsString('public function role(): BelongsTo', $files['app/Models/Membership.php']);
+    }
+
+    public function test_a_permission_guards_every_route_and_button(): void
+    {
+        $files = $this->moduleFiles('staff');
+
+        $this->assertStringContainsString("->middlewareFor(['create', 'store'], 'permission:core.business.member.create')", $files['routes/panel/staff.php']);
+        $this->assertStringContainsString("->middlewareFor('destroy', 'permission:core.business.member.delete')", $files['routes/panel/staff.php']);
+        $this->assertStringContainsString("@allowed('core.business.member.create')", $files['resources/views/panel/staff/index.blade.php']);
+        $this->assertStringContainsString("signInFor('panel')", $files['tests/Feature/Panel/MembershipCrudTest.php']);
+    }
+
+    public function test_checkboxes_store_a_list_of_allowed_keys(): void
+    {
+        $files = $this->moduleFiles('admins');
+
+        $this->assertStringContainsString("'roles' => ['required', 'array', 'min:1']", $files['app/Http/Requests/Admin/PlatformAdminRequest.php']);
+        $this->assertStringContainsString("'roles.*' => ['string', ...FieldRules::oneOf(['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'])]", $files['app/Http/Requests/Admin/PlatformAdminRequest.php']);
+        $this->assertStringContainsString("'roles' => 'array'", $files['app/Models/PlatformAdmin.php']);
+        $this->assertStringContainsString('<x-form.checkboxes name="roles"', $files['resources/views/admin/admins/_form.blade.php']);
+        $this->assertStringContainsString("signInFor('admin')", $files['tests/Feature/Admin/PlatformAdminCrudTest.php']);
+    }
 }

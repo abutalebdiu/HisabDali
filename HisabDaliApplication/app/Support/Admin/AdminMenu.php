@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Support\Admin;
+
+use App\Support\Access\Access;
+use Illuminate\Support\Facades\Route;
+
+/**
+ * The admin panel's side menu (W-ADMIN, SRS Part 1 §4.2 groups). Built
+ * pages link; the rest of each group is listed as "coming" so the admin
+ * sees the whole map. Entries show only with their permission.
+ */
+class AdminMenu
+{
+    /** @return list<array{label: string, items: list<array{label: string, url: ?string, active: bool, icon: string}>}> */
+    public static function groups(): array
+    {
+        $rows = [
+            ['', [
+                ['home', 'admin.home', null, 'home'],
+            ]],
+            ['users', [
+                ['users', null, 'admin.user.view', 'users'],
+                ['businesses', null, 'admin.business.view', 'shop'],
+            ]],
+            ['location', [
+                ['locations', null, 'admin.location.view', 'pin'],
+                ['villages', null, 'admin.village.approve', 'check'],
+            ]],
+            ['master', [
+                ['units', 'admin.units.index', 'admin.master_data.view', 'box'],
+                ['items', null, 'admin.master_data.view', 'tag'],
+            ]],
+            ['config', [
+                ['shop_rules', 'admin.settings.shop', 'admin.settings.view', 'truck'],
+                ['business_types', null, 'admin.business_type.update', 'grid'],
+                ['modules', null, 'admin.module.update', 'grid'],
+            ]],
+            ['content', [
+                ['templates', null, 'admin.content.update', 'mail'],
+                ['policies', null, 'admin.content.update', 'doc'],
+            ]],
+            ['monitoring', [
+                ['sms', null, 'admin.sms.view', 'chat'],
+                ['report', null, 'admin.report.view', 'chart'],
+            ]],
+            ['compliance', [
+                ['audit', null, 'admin.audit.view', 'shield'],
+            ]],
+            ['admins', [
+                ['admin_users', 'admin.admins.index', 'admin.admin_user.view', 'key'],
+            ]],
+        ];
+
+        $groups = [];
+
+        foreach ($rows as [$group, $items]) {
+            $out = [];
+
+            foreach ($items as [$key, $route, $permission, $icon]) {
+                if ($permission !== null && ! Access::allows($permission)) {
+                    continue;
+                }
+
+                $built = $route !== null && Route::has($route);
+                $base = $built ? preg_replace('/\.index$/', '', $route) : null;
+
+                $out[] = [
+                    'label' => __('admin.menu.'.$key),
+                    'url' => $built ? route($route) : null,
+                    'active' => $built && request()->routeIs($route, $base.'.*'),
+                    'icon' => $icon,
+                ];
+            }
+
+            if ($out !== []) {
+                $groups[] = ['label' => $group === '' ? '' : __('admin.menu.group.'.$group), 'items' => $out];
+            }
+        }
+
+        return $groups;
+    }
+}

@@ -58,14 +58,14 @@ class AdController extends Controller
             'ad' => $ad,
             'category' => MarketCategories::find($ad['category']),
             'related' => array_slice(array_values(array_filter(SampleAds::search($ad['category']), fn (array $a) => $a['slug'] !== $slug)), 0, 4),
-            'signedIn' => (bool) $request->session()->get(AuthPageController::SIGNED_IN),
+            'signedIn' => auth()->check(),
         ]);
     }
 
     public function create(Request $request): View|RedirectResponse
     {
         // Posting needs an account (mobile OTP), not a business; the person comes back here after log-in.
-        if (! $request->session()->get(AuthPageController::SIGNED_IN)) {
+        if (! auth()->check()) {
             $request->session()->put('url.intended', $request->fullUrl());
 
             return redirect()->route('login')->with('status', __('market.post.login_first'));
@@ -75,13 +75,13 @@ class AdController extends Controller
             'categories' => MarketCategories::in('ads'),
             'selected' => MarketCategories::find($request->query('category')) ? $request->query('category') : null,
             // District and upazila come from the person's address and can be changed (M03.10).
-            'person' => SampleAccount::person($request->session()->get(AuthPageController::SIGNUP, [])),
+            'person' => SampleAccount::person($request->user() ? ['name' => $request->user()->name, 'mobile' => $request->user()->localMobile(), 'district' => $request->user()->district, 'upazila' => $request->user()->upazila] : []),
         ]);
     }
 
     public function store(AdPostRequest $request): RedirectResponse
     {
-        abort_unless((bool) $request->session()->get(AuthPageController::SIGNED_IN), 403);
+        abort_unless(auth()->check(), 403);
         // MS1a sample: the ad is checked, not saved. In R2 it goes to the review queue (M80.07).
         $request->session()->flash('ad_title', $request->validated('title'));
 

@@ -23,13 +23,31 @@
 
     <div class="mx-auto max-w-6xl px-4 py-8 grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
+            @if ($invites->isNotEmpty())
+            <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm sm:p-6">
+                <h2 class="text-lg font-bold text-gray-900">{{ __('account.invites.title') }}</h2>
+                <ul class="mt-3 grid gap-3">
+                    @foreach ($invites as $invite)
+                        <li class="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-100 bg-white p-4">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-semibold text-gray-900">{{ __('account.invites.line', ['business' => $invite->business->name, 'role' => $invite->role?->optionLabel()]) }}</p>
+                                <p class="text-xs text-gray-500">{{ __('account.invites.expires', ['date' => Display::date($invite->invite_expires_at)]) }}</p>
+                            </div>
+                            <form method="POST" action="{{ route('account.invites.decline', $invite->id) }}">@csrf<button class="btn-secondary h-10">{{ __('account.invites.decline') }}</button></form>
+                            <form method="POST" action="{{ route('account.invites.accept', $invite->id) }}">@csrf<button class="btn-primary h-10">{{ __('account.invites.accept') }}</button></form>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+            @endif
+
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-lg font-bold text-gray-900">{{ __('account.home.businesses') }}</h2>
                     <a href="{{ route('register.setup') }}" class="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-emerald-700 hover:underline">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('account.home.new_business') }}</a>
                 </div>
                 <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-                    @foreach ($businesses as $b)
+                    @forelse ($businesses as $b)
                         <li class="flex flex-col rounded-xl border border-gray-200 p-4">
                             <div class="flex items-center gap-3">
                                 @include('site.partials.icon-tile', ['emoji' => $typeIcons[$b['type']] ?? '🏪', 'size' => 'h-11 w-11'])
@@ -39,9 +57,11 @@
                                 </div>
                             </div>
                             @if ($b['trial_days'])<p class="mt-3 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-800">{{ __('account.home.trial_left', ['days' => Display::number($b['trial_days'])]) }}</p>@endif
-                            <a href="{{ route('panel.home') }}" class="btn-primary mt-3 h-10 justify-center text-sm">{{ __('account.home.open_panel') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
+                            <a href="{{ route('panel.home', isset($b['id']) ? ['business' => $b['id']] : []) }}" class="btn-primary mt-3 h-10 justify-center text-sm">{{ __('account.home.open_panel') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="rounded-xl border border-dashed border-gray-300 p-4 text-sm text-gray-600 sm:col-span-2">{{ __('account.home.no_business') }}</li>
+                    @endforelse
                 </ul>
             </section>
 

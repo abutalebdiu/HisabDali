@@ -13,10 +13,12 @@
         </div>
     </form>
 
+    @allowed('admin.master_data.delete')
     <form method="POST" action="{{ route('admin.units.destroy', $unit) }}" class="mt-4"
           onsubmit="return confirm(@js(__('ui.confirm_delete', ['item' => __('units.singular')])))">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn-danger">{{ __('ui.delete') }}</button>
     </form>
+    @endallowed
 </x-layouts.admin>

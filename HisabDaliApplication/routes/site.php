@@ -28,22 +28,32 @@ Route::controller(PageController::class)->group(function () {
     Route::get('/privacy', 'privacy')->name('site.privacy');
 });
 
+// Accounts (M01). Log in and sign up only when signed out; step 3 "শুরু করুন" needs the account.
 Route::controller(AuthPageController::class)->group(function () {
-    Route::get('/login', 'login')->name('login');
-    Route::post('/login', 'loginStore')->name('login.store');
-    Route::post('/logout', 'logout')->name('logout');
-    Route::get('/register', 'register')->name('register');
-    Route::post('/register', 'registerStore')->name('register.store');
-    Route::get('/register/setup', 'setup')->name('register.setup');
-    Route::post('/register/setup', 'setupStore')->name('register.setup.store');
-    Route::get('/forgot-password', 'forgotPassword')->name('password.request');
-    Route::post('/forgot-password', 'forgotStore')->name('password.store');
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', 'login')->name('login');
+        Route::post('/login', 'loginStore')->middleware('throttle:30,1')->name('login.store');
+        Route::get('/register', 'register')->name('register');
+        Route::post('/register', 'registerStore')->middleware('throttle:10,1')->name('register.store');
+        Route::get('/forgot-password', 'forgotPassword')->name('password.request');
+        Route::post('/forgot-password', 'forgotStore')->name('password.store');
+    });
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', 'logout')->name('logout');
+        Route::get('/register/setup', 'setup')->name('register.setup');
+        Route::post('/register/setup', 'setupStore')->name('register.setup.store');
+        // First log in with a temporary password from the owner (BN-08).
+        Route::get('/password/change', 'changePassword')->name('password.change');
+        Route::post('/password/change', 'changePasswordStore')->middleware('throttle:10,1')->name('password.change.store');
+    });
 });
 
 Route::controller(AccountController::class)->prefix('account')->name('account.')->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/orders', 'orders')->name('orders');
     Route::get('/ads', 'ads')->name('ads');
+    Route::post('/invites/{invite}/accept', 'acceptInvite')->middleware('auth')->whereUuid('invite')->name('invites.accept');
+    Route::post('/invites/{invite}/decline', 'declineInvite')->middleware('auth')->whereUuid('invite')->name('invites.decline');
 });
 
 Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(function () {

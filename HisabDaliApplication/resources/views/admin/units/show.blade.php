@@ -3,7 +3,9 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 class="text-xl font-semibold">{{ __('units.singular') }}</h1>
         <div class="flex gap-2">
+            @allowed('admin.master_data.update')
             <a href="{{ route('admin.units.edit', $unit) }}" class="btn-primary">{{ __('ui.edit') }}</a>
+            @endallowed
             <a href="{{ route('admin.units.index') }}" class="btn-secondary">{{ __('ui.back_to_list') }}</a>
         </div>
     </div>

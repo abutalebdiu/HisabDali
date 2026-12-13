@@ -36,6 +36,8 @@ class [[ Model ]]CrudTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+        // Panel pages need a signed-in business member, admin pages a signed-in admin (Tests\TestCase).
+        $this->signInFor([[ area_user ]]);
     }
 
     private static function banglaDigits(string $value): string

@@ -18,6 +18,7 @@ class UnitRulesTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
+        $this->signInAdmin();
     }
 
     private function unit(array $overrides = []): array

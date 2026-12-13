@@ -4,7 +4,7 @@
     account and "post an ad". Same design system as the shop layout.
 --}}
 @props(['title' => null, 'query' => '', 'active' => 'ads'])
-@php use App\Support\Display; $signedIn = (bool) session('site.signed_in'); @endphp
+@php use App\Support\Display; $signedIn = auth()->check(); @endphp
 
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">

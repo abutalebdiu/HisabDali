@@ -268,6 +268,36 @@ class BusinessGuide
     }
 
     /** All types with their group, optionally filtered by group and search words. */
+    /**
+     * Module codes of a type, for switching modules on when a business is
+     * made (M31.02): its own modules ("M05–M08" means M05 to M08), the ones
+     * on from the start and the optional ones. Null for an unknown type.
+     *
+     * @return array{own: list<string>, signup: list<string>, optional: list<string>}|null
+     */
+    public static function moduleCodes(string $code): ?array
+    {
+        $row = self::rows()[$code] ?? null;
+
+        if ($row === null) {
+            return null;
+        }
+
+        $own = [];
+
+        if ($row[1] && preg_match('/^M(\d+)(?:–M(\d+))?$/u', $row[1], $m)) {
+            foreach (range((int) $m[1], (int) ($m[2] ?? $m[1])) as $n) {
+                $own[] = sprintf('M%02d', $n);
+            }
+        }
+
+        return [
+            'own' => $own,
+            'signup' => array_values(array_filter(explode(' ', $row[5]))),
+            'optional' => array_values(array_filter(explode(' ', $row[6]))),
+        ];
+    }
+
     public static function all(?string $group = null, string $query = ''): array
     {
         $query = mb_strtolower(trim($query));

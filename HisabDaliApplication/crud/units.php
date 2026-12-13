@@ -10,6 +10,7 @@ return [
     // Who uses it: 'panel' (business owner's panel) or 'admin' (HisabDali admin panel).
     'area' => 'admin',
     'module' => 'M04.03',
+    'permission' => 'admin.master_data',
     'per_page' => 20,
     'order_by' => ['dimension' => 'asc', 'sort' => 'asc', 'name_en' => 'asc'],
 

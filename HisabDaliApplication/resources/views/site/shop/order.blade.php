@@ -34,7 +34,7 @@
             <a href="{{ route('shop.products') }}" class="btn-secondary h-12 justify-center">{{ __('site.shop.keep_shopping') }}</a>
         </div>
 
-        @if (session('site.signed_in'))
+        @if (auth()->check())
             <p class="mt-4 text-center"><a href="{{ route('account.orders') }}" class="text-sm font-medium text-emerald-700 hover:underline">{{ __('account.orders.title') }} →</a></p>
         @else
             <div class="mt-5 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center">

@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Support\Access;
+
+/**
+ * The seven platform roles of R1 and the admin permission keys each one
+ * holds (SRS Part 1 §2.4; FR-M24.01-07: no new platform roles in R1).
+ * An admin with several roles holds every key of each (FR-M02.03-R03).
+ *
+ * MS1a covers the admin pages built so far. Each admin page adds its keys
+ * here when it is built.
+ */
+class PlatformRoles
+{
+    public const ROLES = ['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'];
+
+    /**
+     * key => [label bn, label en, roles that hold it]
+     *
+     * @return array<string, array{0: string, 1: string, 2: list<string>}>
+     */
+    private static function rows(): array
+    {
+        return [
+            // Admin users and roles, authenticator reset (M24.01): Super only.
+            'admin.admin_user.view' => ['অ্যাডমিন দেখা', 'View admins', ['super']],
+            'admin.admin_user.create' => ['অ্যাডমিন যোগ', 'Add admins', ['super']],
+            'admin.admin_user.update' => ['অ্যাডমিনের ভূমিকা বদল, authenticator রিসেট', 'Change admin roles, reset authenticator', ['super']],
+            'admin.admin_user.delete' => ['অ্যাডমিন বন্ধ', 'Stop admins', ['super']],
+            // Platform settings, shop rules among them (M24.01, M19.09).
+            'admin.settings.view' => ['প্ল্যাটফর্ম সেটিংস দেখা', 'View platform settings', ['super', 'operations', 'rollout', 'finance']],
+            'admin.settings.update' => ['প্ল্যাটফর্ম সেটিংস বদল', 'Change platform settings', ['super']],
+            // Users and businesses (M24.02).
+            'admin.user.view' => ['ব্যবহারকারী দেখা', 'View users', ['super', 'operations', 'support']],
+            'admin.user.update' => ['ব্যবহারকারী লক, আনলক, সাইন আউট', 'Lock, unlock, sign out users', ['super', 'operations']],
+            // OI-55 default: Support may see a full number after a fresh code, with a reason; audited.
+            'admin.user.reveal_mobile' => ['পুরো মোবাইল নম্বর দেখা', 'See a full mobile number', ['super', 'operations', 'support']],
+            'admin.business.view' => ['ব্যবসা দেখা', 'View businesses', ['super', 'operations', 'support']],
+            'admin.business.update' => ['ব্যবসা স্থগিত বা চালু', 'Suspend or restore businesses', ['super', 'operations']],
+            // OI-17 default: nobody sees business books (no role holds this key).
+            'admin.business.view_books' => ['ব্যবসার হিসাবের খাতা দেখা', 'See business books', []],
+            // Master data: units and the rest (M24.03, M04).
+            'admin.master_data.view' => ['মাস্টার ডাটা দেখা', 'View master data', ['super', 'operations', 'support', 'content']],
+            'admin.master_data.create' => ['মাস্টার ডাটা যোগ', 'Add master data', ['super', 'content']],
+            'admin.master_data.update' => ['মাস্টার ডাটা বদল', 'Edit master data', ['super', 'content']],
+            'admin.master_data.delete' => ['মাস্টার ডাটা মুছে ফেলা', 'Delete master data', ['super', 'content']],
+            // Locations (M24.03, M03.05).
+            'admin.location.view' => ['লোকেশন দেখা', 'View locations', ['super', 'operations', 'support']],
+            'admin.location.update' => ['লোকেশন যোগ ও বদল', 'Add and edit locations', ['super', 'operations']],
+            'admin.village.approve' => ['গ্রামের প্রস্তাব অনুমোদন', 'Approve village proposals', ['super', 'operations', 'verification']],
+            // Business types, modules and rollout (M31, M24.10).
+            'admin.business_type.update' => ['ব্যবসার ধরন ও প্রিসেট বদল', 'Edit business types and presets', ['super', 'rollout']],
+            'admin.module.update' => ['মডিউল ও রোলআউট বদল', 'Change modules and rollout', ['super', 'rollout']],
+            // Content (M22.03, M24.04, M01.07).
+            'admin.content.update' => ['নোটিফিকেশন, নীতিমালা ও সাহায্য লেখা', 'Edit notifications, policies and help', ['super', 'content']],
+            // Money and monitoring.
+            'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
+            'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],
+            'admin.report.view' => ['লোকেশন অনুযায়ী প্ল্যাটফর্ম রিপোর্ট', 'Platform report by location', ['super', 'operations', 'rollout', 'finance']],
+        ];
+    }
+
+    /** @return array<string, string> role key => label in the page language */
+    public static function labels(?string $locale = null): array
+    {
+        $bn = ($locale ?? app()->getLocale()) !== 'en';
+
+        $labels = [
+            'super' => ['সুপার অ্যাডমিন', 'Super admin'],
+            'operations' => ['অপারেশনস', 'Operations'],
+            'support' => ['সাপোর্ট', 'Support'],
+            'content' => ['কনটেন্ট', 'Content'],
+            'rollout' => ['রোলআউট', 'Rollout'],
+            'finance' => ['ফাইন্যান্স', 'Finance'],
+            'verification' => ['যাচাই', 'Verification'],
+        ];
+
+        return array_map(fn (array $l) => $bn ? $l[0] : $l[1], $labels);
+    }
+
+    /** Every admin key with its label in the page language. */
+    public static function keys(?string $locale = null): array
+    {
+        $i = ($locale ?? app()->getLocale()) === 'en' ? 1 : 0;
+
+        return array_map(fn (array $row) => $row[$i], self::rows());
+    }
+
+    /** Keys held by someone with these roles. */
+    public static function keysFor(array $roles): array
+    {
+        $roles = array_intersect($roles, self::ROLES);
+
+        return array_keys(array_filter(self::rows(), fn (array $row) => array_intersect($roles, $row[2]) !== []));
+    }
+
+    /** Roles that hold a key, for the "who can do this" list. */
+    public static function rolesFor(string $key): array
+    {
+        return self::rows()[$key][2] ?? [];
+    }
+}

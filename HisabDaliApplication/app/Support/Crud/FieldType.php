@@ -19,6 +19,7 @@ class FieldType
         'text', 'name', 'code', 'longtext', 'email', 'mobile',
         'money', 'money_or_zero', 'quantity', 'rate', 'percent', 'integer',
         'date', 'plan_date', 'select', 'boolean',
+        'relation', 'checkboxes',
     ];
 
     public function __construct(public readonly string $field, public readonly array $spec)
@@ -29,9 +30,27 @@ class FieldType
             throw new InvalidArgumentException("Field '{$field}': unknown type '".(string) $type."'. Known types: ".implode(', ', self::TYPES));
         }
 
-        if ($type === 'select') {
+        if ($type === 'relation') {
+            // A link to another record, for example a staff member's role (role_id).
+            // The related model gives the choices with a static options() method
+            // (id => label, already limited to what this user may pick) and
+            // shows itself with optionLabel().
+            if (empty($spec['model']) || ! preg_match('/^[A-Z][A-Za-z0-9]*$/', $spec['model'])) {
+                throw new InvalidArgumentException("Field '{$field}': a relation field needs 'model', a class name such as Role.");
+            }
+
+            if (empty($spec['table']) || ! preg_match('/^[a-z][a-z0-9_]*$/', $spec['table'])) {
+                throw new InvalidArgumentException("Field '{$field}': a relation field needs 'table', the related table.");
+            }
+
+            if (! str_ends_with($field, '_id')) {
+                throw new InvalidArgumentException("Field '{$field}': a relation field name ends with _id, for example role_id.");
+            }
+        }
+
+        if ($type === 'select' || $type === 'checkboxes') {
             if (empty($spec['options']) || ! array_is_list($spec['options'])) {
-                throw new InvalidArgumentException("Field '{$field}': a select field needs 'options', a list of keys.");
+                throw new InvalidArgumentException("Field '{$field}': a {$type} field needs 'options', a list of keys.");
             }
 
             foreach ($spec['options'] as $option) {
@@ -83,6 +102,22 @@ class FieldType
         return (bool) ($this->spec['list'] ?? true);
     }
 
+    /**
+     * False means the field is not on the add and edit forms: the controller
+     * sets it (for example a status changed by its own buttons). It still has a
+     * column, a list cell and a line on the details page.
+     */
+    public function onForm(): bool
+    {
+        return (bool) ($this->spec['form'] ?? true);
+    }
+
+    /** For a relation field: the method name on the model, role_id => role. */
+    public function relationName(): string
+    {
+        return substr($this->field, 0, -3);
+    }
+
     /** Which input-cleaning group the field belongs to: numeric, mobile, text or none. */
     public function inputGroup(): string
     {
@@ -119,7 +154,17 @@ class FieldType
             'plan_date' => '...FieldRules::planDate()',
             'select' => '...FieldRules::oneOf('.self::phpList($this->spec['options']).')',
             'boolean' => "'boolean'",
+            'relation' => "Rule::in(array_map('strval', array_keys(\\App\\Models\\{$this->spec['model']}::options())))",
+            'checkboxes' => "'array'".($this->required() ? ", 'min:1'" : ''),
         };
+    }
+
+    /** Rule for each ticked value of a checkboxes field, or null. */
+    public function itemRuleSource(): ?string
+    {
+        return $this->type() === 'checkboxes'
+            ? "['string', ...FieldRules::oneOf(".self::phpList($this->spec['options']).')]'
+            : null;
     }
 
     /** PHP source of the migration column (SRS Part 1 D-9 for number sizes). */
@@ -140,6 +185,8 @@ class FieldType
             'date', 'plan_date' => "\$table->date('{$f}')",
             'select' => "\$table->string('{$f}', 20)",
             'boolean' => "\$table->boolean('{$f}')",
+            'relation' => "\$table->foreignUuid('{$f}')",
+            'checkboxes' => "\$table->json('{$f}')",
         };
 
         if ($this->type() === 'boolean') {
@@ -152,6 +199,11 @@ class FieldType
 
         if ($this->unique()) {
             $col .= '->unique()';
+        }
+
+        if ($this->type() === 'relation') {
+            // A linked record cannot be deleted while this one points to it.
+            $col .= "->constrained('{$this->spec['table']}')->restrictOnDelete()";
         }
 
         return $col.';';
@@ -167,6 +219,7 @@ class FieldType
             'quantity' => 'decimal:3',
             'rate' => 'decimal:4',
             'date', 'plan_date' => 'date:Y-m-d',
+            'checkboxes' => 'array',
             default => null,
         };
     }
@@ -193,6 +246,8 @@ class FieldType
             'integer' => "<x-form.number {$common} :decimals=\"0\" />",
             'date', 'plan_date' => "<x-form.date {$common} />",
             'select' => "<x-form.select {$common} :options=\"__('{$langFile}.options.{$f}')\" />",
+            'relation' => "<x-form.select {$common} :options=\"\\App\\Models\\{$this->spec['model']}::options()\" />",
+            'checkboxes' => "<x-form.checkboxes name=\"{$f}\" :label=\"{$label}\" :value=\"\${$var}?->{$f}\" :options=\"__('{$langFile}.options.{$f}')\"{$req}{$help} />",
             'boolean' => "<x-form.checkbox name=\"{$f}\" :label=\"{$label}\" :checked=\"(bool) \${$var}?->{$f}\"{$help} />",
             'email' => "<x-form.text {$common} type=\"email\" maxlength=\"255\" />",
             'name' => "<x-form.text {$common} maxlength=\"100\" />",
@@ -207,6 +262,8 @@ class FieldType
 
         return match ($this->type()) {
             'select' => "{{ __('{$langFile}.options.{$f}.'.\${$var}->{$f}) }}",
+            'relation' => "{{ \${$var}->".$this->relationName().'?->optionLabel() }}',
+            'checkboxes' => "{{ collect(\${$var}->{$f} ?? [])->map(fn (\$v) => __('{$langFile}.options.{$f}.'.\$v))->join(', ') }}",
             'boolean' => "{{ \${$var}->{$f} ? __('ui.yes') : __('ui.no') }}",
             'money', 'money_or_zero', 'quantity', 'rate', 'percent', 'integer' => "{{ \\App\\Support\\Display::number(\${$var}->{$f}) }}",
             'date', 'plan_date' => "{{ \\App\\Support\\Display::date(\${$var}->{$f}) }}",

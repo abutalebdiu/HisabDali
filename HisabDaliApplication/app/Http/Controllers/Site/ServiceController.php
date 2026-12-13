@@ -76,7 +76,7 @@ class ServiceController extends Controller
         $service = SampleServices::find($slug);
         abort_unless($service !== null, 404);
         // Where the work is fills in from the person's address or a saved address (M03.10).
-        $addresses = $request->session()->get(AuthPageController::SIGNED_IN) ? SampleAccount::addresses() : [];
+        $addresses = auth()->check() ? SampleAccount::addresses() : [];
         $default = collect($addresses)->firstWhere('default', true);
         $district = $this->district($request) ?? $default['district'] ?? 'dhaka';
         $upazila = old('area', $request->session()->get('shop.upazila') ?? ($default && $default['district'] === $district ? $default['upazila'] : null));

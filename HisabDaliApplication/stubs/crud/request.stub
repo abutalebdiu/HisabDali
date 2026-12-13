@@ -15,7 +15,7 @@ class [[ Model ]]Request extends FormRequest
 {
     public function authorize(): bool
     {
-        // Permissions come with the login step. Until then every visitor may use this form.
+        // Who may open this form is checked on the route (permission middleware).
         return true;
     }
 

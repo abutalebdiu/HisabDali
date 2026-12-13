@@ -8,38 +8,31 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Users sign in with a mobile number (+8801XXXXXXXXX) and a password.
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            // 017 followed by 8 random digits, stored the way the forms store it.
+            'mobile' => '+88017'.fake()->unique()->numerify('########'),
+            'mobile_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'district' => 'dhaka',
+            'upazila' => 'ঢাকা উত্তর সিটি কর্পোরেশন',
             'remember_token' => Str::random(10),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
+    /** The number has not been proved with a one-time code yet. */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn (array $attributes) => ['mobile_verified_at' => null]);
     }
 }
