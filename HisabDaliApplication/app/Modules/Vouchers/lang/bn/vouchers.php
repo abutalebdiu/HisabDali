@@ -51,6 +51,8 @@ return [
             'loan_repayment' => 'ঋণ শোধ',
             'loan_given' => 'ঋণ দেওয়া',
             'loan_collected' => 'ঋণ আদায়',
+            'staff_advance' => 'স্টাফকে অগ্রিম',
+            'staff_settlement' => 'স্টাফের হিসাব মেলানো',
         ],
         'status' => [
             'posted' => 'চালু',
@@ -77,6 +79,8 @@ return [
         'loan_repayment' => 'ঋণ শোধ',
         'loan_given' => 'ঋণ দেওয়া',
         'loan_collected' => 'ঋণ আদায়',
+        'staff_advance' => 'স্টাফকে অগ্রিম',
+        'staff_settlement' => 'স্টাফের হিসাব মেলানো',
     ],
     'line_kinds' => [
         'item' => 'পণ্য',

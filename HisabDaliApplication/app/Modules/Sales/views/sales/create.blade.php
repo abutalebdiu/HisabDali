@@ -115,6 +115,8 @@
                 <button type="button" class="btn-link" data-pay-all>{{ __('sales.pay_all') }}</button>
             </div>
             @error('payments')<p class="error">{{ $message }}</p>@enderror
+            {{-- M10.06 credit limit: refusal and, for those allowed, the reason to go over (Parties module). --}}
+            @include('parties::partials.credit_override')
             @for ($p = 0; $p < $paymentRows; $p++)
                 <div class="grid gap-3 grid-cols-2" @if ($p > 0 && empty($oldPayments[$p])) hidden data-more-payment @endif>
                     <x-form.select name="payments[{{ $p }}][account_id]" :label="$p === 0 ? __('sales.fields.payment_account') : null" :value="$oldPayments[$p]['account_id'] ?? ($p === 0 ? $cashAccount : '')" :options="$accounts" />

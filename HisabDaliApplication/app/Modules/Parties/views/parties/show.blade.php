@@ -2,8 +2,13 @@
     M10.01 Party detail: balance, roles, contact, the earlier balance,
     and the actions edit, archive/restore and delete (Owner).
     The full ledger PG-A38 is M10.02 (next); BN-09 explains the balance.
+    Batch 5 (hand-edited): each role chip can be closed and opened again
+    (M10.04; grey when its module is off, MSG-M10.04-06); "বাকির সীমা" with
+    the due on 1100, its age and the late mark (M10.06); SMS choices, the
+    last SMS and "রিমাইন্ডার পাঠান" (M10.05).
 --}}
 @php
+    use App\Modules\Ledger\Support\Money;
     use App\Support\Display;
     $balance = $party->balance();
 @endphp
@@ -21,12 +26,37 @@
                         @if ($party->trade_name)<p class="text-sm text-gray-600">{{ $party->trade_name }}</p>@endif
                         <div class="mt-1.5 flex flex-wrap gap-1">
                             @foreach ($party->roleKeys() as $key)
-                                <span class="rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5 text-xs">{{ __('parties.roles.'.$key) }}</span>
+                                @php $off = in_array($key, $moduleOff, true); @endphp
+                                <span @class(['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs', 'bg-indigo-50 text-indigo-700' => ! $off, 'bg-gray-100 text-gray-500' => $off])
+                                      @if ($off) title="{{ __('parties.role.module_off', ['role' => __('parties.roles.'.$key)]) }}" @endif>
+                                    {{ __('parties.roles.'.$key) }}
+                                    @allowed('core.party.party.update')
+                                        @unless ($party->isArchived())
+                                            <form method="POST" action="{{ route('panel.parties.role_close', [$party, $key]) }}" class="inline"
+                                                  onsubmit="return confirm(@js(__('parties.role.close_confirm', ['name' => $party->name, 'role' => __('parties.roles.'.$key)])))">
+                                                @csrf<button class="leading-none text-gray-400 hover:text-red-700" aria-label="{{ __('parties.role.close', ['role' => __('parties.roles.'.$key)]) }}">×</button>
+                                            </form>
+                                        @endunless
+                                    @endallowed
+                                </span>
+                            @endforeach
+                            @foreach ($party->closedRoleKeys() as $key)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 text-gray-400 px-2 py-0.5 text-xs" title="{{ __('parties.role.closed') }}">
+                                    <span class="line-through">{{ __('parties.roles.'.$key) }}</span>
+                                    @allowed('core.party.party.update')
+                                        <form method="POST" action="{{ route('panel.parties.role_open', [$party, $key]) }}" class="inline">
+                                            @csrf<button class="text-emerald-700 hover:underline">{{ __('parties.role.reopen') }}</button>
+                                        </form>
+                                    @endallowed
+                                </span>
                             @endforeach
                             @if ($party->isArchived())
                                 <span class="rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('parties.filters.archived') }}</span>
                             @endif
                         </div>
+                        @if ($moduleOff !== [])
+                            <p class="help">{{ __('parties.role.module_off', ['role' => implode(', ', array_map(fn ($k) => __('parties.roles.'.$k), $moduleOff))]) }}</p>
+                        @endif
                     </div>
                 </div>
 
@@ -85,6 +115,52 @@
                 @if ($party->mobile)
                     <a href="tel:{{ $party->mobile }}" class="btn-secondary w-full justify-center mt-4">@include('site.partials.icon', ['name' => 'call', 'class' => 'h-4 w-4']) {{ __('parties.call') }}</a>
                 @endif
+            </section>
+
+            {{-- M10.06 Credit limit and dues age --}}
+            <section class="card text-sm" aria-labelledby="credit-card-title">
+                <h2 id="credit-card-title" class="font-semibold">{{ __('parties.section_credit_short') }}</h2>
+                <dl class="mt-3 grid grid-cols-2 gap-3">
+                    <div><dt class="text-gray-500">{{ __('parties.credit.due_now') }}</dt><dd @class(['font-semibold', 'text-emerald-700' => $credit['due'] > 0])>{{ $credit['due'] < 0 ? __('parties.credit.advance').' ' : '' }}{{ Money::show($credit['due']) }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('parties.fields.credit_limit') }}</dt><dd class="font-medium">{{ $credit['limit'] === null ? __('parties.credit.no_limit') : Money::show($credit['limit']) }}</dd></div>
+                    @if ($credit['room'] !== null)
+                        <div><dt class="text-gray-500">{{ __('parties.credit.room') }}</dt><dd @class(['font-medium', 'text-red-700' => $credit['room'] < 0])>{{ $credit['room'] < 0 ? '−' : '' }}{{ Money::show($credit['room']) }}</dd></div>
+                    @endif
+                    <div><dt class="text-gray-500">{{ __('parties.fields.credit_days') }}</dt><dd class="font-medium">{{ $credit['days'] === null ? '—' : __('parties.credit.days', ['days' => Display::number($credit['days'])]) }}</dd></div>
+                </dl>
+                @if ($credit['oldest_age'] !== null)
+                    <p @class(['mt-3 rounded-lg px-3 py-2', 'bg-red-50 text-red-800' => $credit['late'], 'bg-gray-50 text-gray-700' => ! $credit['late']])>
+                        {{ $credit['late'] ? __('parties.credit.late', ['name' => $party->name, 'days' => Display::number($credit['oldest_age'])]) : __('parties.credit.age', ['days' => Display::number($credit['oldest_age'])]) }}
+                    </p>
+                @endif
+                @if ($credit['over'])
+                    <p class="mt-2 rounded-lg bg-amber-50 text-amber-900 px-3 py-2">{{ __('parties.credit.over_now') }}</p>
+                @endif
+                @allowed('core.party.ledger.view')
+                    <a href="{{ route('panel.parties.dues_age') }}" class="btn-link !px-0 mt-2 inline-block">{{ __('parties.dues_age.open') }}</a>
+                @endallowed
+            </section>
+
+            {{-- M10.05 SMS --}}
+            <section class="card text-sm" aria-labelledby="sms-card-title">
+                <h2 id="sms-card-title" class="font-semibold">{{ __('parties.section_sms') }}</h2>
+                <ul class="mt-2 space-y-1 text-gray-700">
+                    @if (! $party->mobile)
+                        <li>{{ __('parties.reminder.skip.no_mobile', ['name' => $party->name]) }}</li>
+                    @elseif ($party->sms_opt_out)
+                        <li>{{ __('parties.sms_state.opt_out') }}</li>
+                    @else
+                        <li>{{ $party->sms_statement ? __('parties.sms_state.statement_on') : __('parties.sms_state.statement_off') }}</li>
+                    @endif
+                    @if ($lastSms)
+                        <li class="text-gray-500">{{ __('parties.sms_state.last', ['date' => Display::date($lastSms->created_at), 'kind' => __('parties.reminder.kinds.'.$lastSms->kind), 'status' => __('parties.reminder.statuses.'.$lastSms->status)]) }}</li>
+                    @endif
+                </ul>
+                @allowed('core.party.reminder.create')
+                    @if ($party->canGetSms() && $credit['due'] > 0)
+                        <a href="{{ route('panel.parties.reminder_create', ['party' => [$party->id]]) }}" class="btn-secondary w-full justify-center mt-3">{{ __('parties.reminder.send_one') }}</a>
+                    @endif
+                @endallowed
             </section>
 
             <section class="card text-sm space-y-2">

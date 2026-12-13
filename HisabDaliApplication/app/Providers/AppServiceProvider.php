@@ -14,7 +14,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Business SMS gateway (M22.06): the log gateway unless HISAB_SMS_GATEWAY says otherwise.
+        $this->app->bind(\App\Modules\Sms\Support\SmsGateway::class, fn () => \App\Modules\Sms\Support\SmsGateways::make());
     }
 
     public function boot(): void

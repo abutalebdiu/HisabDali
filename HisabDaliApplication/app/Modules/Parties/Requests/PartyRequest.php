@@ -4,6 +4,8 @@ namespace App\Modules\Parties\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Parties\Support\PartiesSettings;
+use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\FieldRules;
 use Illuminate\Validation\Rule;
@@ -13,6 +15,9 @@ use Illuminate\Validation\Validator;
  * M10.01 Party form (PG-A37): তথ্য, ভূমিকা, আগের হিসাব.
  * Field rules from SRS R1 Part 3b M07.01 section 2 and Part 4a M10.01 section 2.
  * Bangla digits in the amount and mobile are turned into English digits first.
+ * Batch 5: credit limit and days (M10.06, "৫০,০০০" is 50000.00) and the SMS
+ * choices (M10.05); these follow core.party.party.update, so a person who
+ * may only add parties does not send them (the party gets the defaults).
  */
 class PartyRequest extends FormRequest
 {
@@ -29,7 +34,22 @@ class PartyRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['opening_amount'];
+        return ['opening_amount', 'credit_limit', 'credit_days'];
+    }
+
+    /** Credit and SMS fields need core.party.party.update (§7.1, §7.2 permissions). */
+    protected function setsCredit(): bool
+    {
+        return Access::allows('core.party.party.update');
+    }
+
+    protected function prepareForValidation(): void
+    {
+        parent::prepareForValidation();
+
+        if ($this->setsCredit()) {
+            $this->merge(['sms_statement' => $this->boolean('sms_statement'), 'sms_opt_out' => $this->boolean('sms_opt_out')]);
+        }
     }
 
     protected function mobileFields(): array
@@ -66,6 +86,12 @@ class PartyRequest extends FormRequest
             'opening_side' => $this->creating() ? ['nullable', ...FieldRules::oneOf(['receive', 'pay'])] : ['exclude'],
             'opening_date' => $this->creating() ? ['nullable', ...FieldRules::businessDate()] : ['exclude'],
             'opening_note' => $this->creating() ? ['nullable', ...FieldRules::shortText(200)] : ['exclude'],
+            // M10.06: empty = no limit, 0 = no credit at all; days 0 to 365.
+            'credit_limit' => $this->setsCredit() ? ['nullable', ...FieldRules::moneyOrZero()] : ['exclude'],
+            'credit_days' => $this->setsCredit() ? ['nullable', ...FieldRules::count(0, (int) PartiesSettings::get('credit.max_days'))] : ['exclude'],
+            // M10.05: SMS after each transaction (only with a mobile), and "does not want SMS".
+            'sms_statement' => $this->setsCredit() ? ['boolean'] : ['exclude'],
+            'sms_opt_out' => $this->setsCredit() ? ['boolean'] : ['exclude'],
         ];
     }
 
@@ -79,7 +105,9 @@ class PartyRequest extends FormRequest
     {
         return [
             'mobile.unique' => __('parties.mobile_taken'),
-            'roles.required' => __('parties.role_needed'),
+            // MSG-M10.04-07 when an edit would leave no role.
+            'roles.required' => $this->creating() ? __('parties.role_needed') : __('parties.role.last_role'),
+            'roles.min' => $this->creating() ? __('parties.role_needed') : __('parties.role.last_role'),
         ];
     }
 

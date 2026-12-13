@@ -48,7 +48,7 @@ class AdminMenu
                 ['policies', 'admin.policies.index', 'admin.content.update', 'doc'],
             ]],
             ['monitoring', [
-                ['sms', null, 'admin.sms.view', 'chat'],
+                ['sms', 'admin.sms_packs.index', 'admin.sms.view', 'chat'],
                 ['report', null, 'admin.report.view', 'chart'],
             ]],
             ['compliance', [

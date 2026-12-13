@@ -29,3 +29,10 @@ Schedule::call(function () {
         }
     });
 })->dailyAt('02:30')->timezone('Asia/Dhaka')->name('stock-value-reconcile')->withoutOverlapping();
+
+// Batch 5 (MS3): recurring bills, petty cash alerts, dues reminders, old SMS orders, import file purge.
+Schedule::call(fn () => \App\Modules\Imports\Support\Importer::purgeFiles())->dailyAt('04:00')->timezone('Asia/Dhaka')->name('import-files-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\RecurringBills\Support\BillScheduler::run())->dailyAt('06:00')->timezone('Asia/Dhaka')->name('recurring-bills')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\PettyCash\Support\PettyBoxes::runAlerts())->dailyAt('07:00')->timezone('Asia/Dhaka')->name('petty-cash-alerts')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Parties\Support\DuesReminder::run(now('Asia/Dhaka')))->dailyAt('10:00')->timezone('Asia/Dhaka')->name('parties-dues-reminder')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\SmsPurchases\Support\SmsOrders::cancelStale())->dailyAt('03:00')->timezone('Asia/Dhaka')->name('sms-orders-cancel-stale')->withoutOverlapping();

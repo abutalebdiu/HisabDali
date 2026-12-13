@@ -16,7 +16,28 @@
         <a href="{{ route('panel.parties.create', array_filter(['role' => $role])) }}" class="btn-primary">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('parties.new') }}</a>
         @endallowed
     </div>
-    <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('parties.intro') }}</p>
+    <p class="text-sm text-gray-600 mb-3 max-w-2xl">{{ __('parties.intro') }}</p>
+
+    {{-- Batch 5: dues age (M10.06), SMS reminders and their settings (M10.05). --}}
+    <div class="flex flex-wrap gap-2 mb-4 text-sm">
+        @allowed('core.party.ledger.view')
+            <a href="{{ route('panel.parties.dues_age') }}" class="btn-secondary !py-1.5">@include('site.partials.icon', ['name' => 'clock', 'class' => 'h-4 w-4']) {{ __('parties.dues_age.title') }}</a>
+        @endallowed
+        @allowed('core.party.reminder.create')
+            <a href="{{ route('panel.parties.reminder_create') }}" class="btn-secondary !py-1.5">@include('site.partials.icon', ['name' => 'chat', 'class' => 'h-4 w-4']) {{ __('parties.reminder.send_now') }}</a>
+            <a href="{{ route('panel.parties.reminders') }}" class="btn-link !py-1.5">{{ __('parties.reminder.title') }}</a>
+        @endallowed
+        @allowed('core.party.reminder.update')
+            <a href="{{ route('panel.parties.reminder_settings') }}" class="btn-link !py-1.5">{{ __('parties.reminder_settings.title') }}</a>
+        @endallowed
+    </div>
+
+    @if ($missed > 0)
+        {{-- BR-M10.05-01: "SMS balance নেই, N জনকে reminder যায়নি" --}}
+        <a href="{{ route('panel.parties.reminders') }}" class="block rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 mb-4">
+            {{ __('parties.reminder.missed_banner', ['count' => Display::number($missed)]) }}
+        </a>
+    @endif
 
     {{-- Totals (PG-A36 header) --}}
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">

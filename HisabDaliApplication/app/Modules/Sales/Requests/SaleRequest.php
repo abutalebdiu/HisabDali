@@ -35,7 +35,7 @@ class SaleRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['new_party_name', 'new_party_village', 'notes', 'charges.*.description'];
+        return ['new_party_name', 'new_party_village', 'notes', 'charges.*.description', 'override_reason'];
     }
 
     protected function prepareForValidation(): void
@@ -89,6 +89,8 @@ class SaleRequest extends FormRequest
             'charges.*.description' => ['nullable', ...FieldRules::shortText(200)],
 
             'confirm_below_cost' => ['boolean'],
+            // M10.06 why a due goes over the buyer's credit limit (length checked by CreditLimit, 3–200).
+            'override_reason' => ['nullable', ...FieldRules::shortText(200)],
         ];
     }
 
@@ -127,6 +129,7 @@ class SaleRequest extends FormRequest
             'charges.*.paid_from_account_id' => __('sales.fields.charge_paid_from'),
             'charges.*.amount' => __('sales.fields.charge_amount'),
             'charges.*.description' => __('sales.fields.charge_description'),
+            'override_reason' => __('parties.credit.override_reason'),
         ];
     }
 
@@ -147,6 +150,7 @@ class SaleRequest extends FormRequest
             'bill_discount_value' => $v['bill_discount_value'] ?? null,
             'payments' => $v['payments'] ?? [],
             'charges' => $v['charges'] ?? [],
+            'override_reason' => $v['override_reason'] ?? null,
         ];
     }
 }

@@ -1,8 +1,18 @@
 {{--
     M10.01 Party form (PG-A37): তথ্য, ভূমিকা, আগের হিসাব (create only).
     Field rules: SRS R1 Part 3b M07.01 section 2, Part 4a M10.01 section 2.
+    Batch 5 (hand-edited): unticking a role closes it (M10.04, refused while
+    it has a balance or an open use); closed roles are shown to tick again;
+    "বাকি ও SMS" holds the credit limit and days (M10.06) and the SMS
+    choices (M10.05), for people who may edit parties.
 --}}
-@php $chosen = old('roles', $selected); @endphp
+@php
+    use App\Modules\Ledger\Support\Money;
+    $chosen = old('roles', $selected);
+    $closed = $party->exists ? $party->closedRoleKeys() : [];
+    $roleList = array_values(array_unique([...$offered, ...$closed]));
+    $limitValue = $party->credit_limit_paisa === null ? null : Money::toTaka((int) $party->credit_limit_paisa);
+@endphp
 
 <div class="lg:col-span-2 space-y-4">
     <section class="card" aria-labelledby="info-title">
@@ -25,18 +35,34 @@
         <h2 id="role-title" class="font-semibold">{{ __('parties.fields.roles') }} <span class="text-red-600">*</span></h2>
         <p class="help !mt-0 mb-3">{{ __('parties.help.roles') }}</p>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            @foreach ($offered as $key)
+            @foreach ($roleList as $key)
                 <label class="cursor-pointer">
                     <input type="checkbox" name="roles[]" value="{{ $key }}" class="peer sr-only" @checked(in_array($key, (array) $chosen, true))>
                     <span class="flex items-start gap-2 rounded-xl border-2 border-gray-200 p-3 text-sm peer-checked:border-emerald-600 peer-checked:bg-emerald-50 h-full">
-                        <span class="font-medium">{{ __('parties.roles.'.$key) }}<span class="block text-xs font-normal text-gray-500">{{ __('parties.role_help.'.$key) }}</span></span>
+                        <span class="font-medium">{{ __('parties.roles.'.$key) }}<span class="block text-xs font-normal text-gray-500">{{ in_array($key, $closed, true) ? __('parties.role.closed_tick') : __('parties.role_help.'.$key) }}</span></span>
                     </span>
                 </label>
             @endforeach
         </div>
         @error('roles')<p class="error">{{ $message }}</p>@enderror
         @error('roles.*')<p class="error">{{ $message }}</p>@enderror
+        @if ($party->exists)<p class="help">{{ __('parties.role.untick_help') }}</p>@endif
     </section>
+
+    @allowed('core.party.party.update')
+        <section class="card" aria-labelledby="credit-title">
+            <h2 id="credit-title" class="font-semibold">{{ __('parties.section_credit') }}</h2>
+            <p class="help !mt-0 mb-3">{{ __('parties.help.credit') }}</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-form.number name="credit_limit" :label="__('parties.fields.credit_limit')" :value="$limitValue" :decimals="2" :help="__('parties.help.credit_limit')" />
+                <x-form.number name="credit_days" :label="__('parties.fields.credit_days')" :value="$party->credit_days" :decimals="0" :help="__('parties.help.credit_days')" />
+            </div>
+            <div class="grid gap-2 sm:grid-cols-2 mt-2">
+                <x-form.checkbox name="sms_statement" :label="__('parties.fields.sms_statement')" :checked="$party->exists ? (bool) $party->sms_statement : true" :help="__('parties.help.sms_statement')" />
+                <x-form.checkbox name="sms_opt_out" :label="__('parties.fields.sms_opt_out')" :checked="(bool) $party->sms_opt_out" :help="__('parties.help.sms_opt_out')" />
+            </div>
+        </section>
+    @endallowed
 
     @if (! $party->exists)
         <section class="card" aria-labelledby="opening-title">

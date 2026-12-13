@@ -5,7 +5,13 @@ namespace App\Modules\Parties\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Parties\Requests\PartyRequest;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Parties\Models\PartyReminderLog;
+use App\Modules\Parties\Support\CreditLimit;
+use App\Modules\Parties\Support\PartyRoleException;
+use App\Modules\Parties\Support\PartyRoles;
+use App\Modules\Ledger\Support\Money;
 use App\Support\Access\CurrentBusiness;
+use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +24,11 @@ use Illuminate\View\View;
  *
  * BN-09: the ledger (M13) is not built yet, so the balance shown is the
  * earlier balance kept on the party. Merge, erase and export come later.
+ *
+ * Batch 5 (hand-edited): roles are closed and opened, never deleted
+ * (M10.04, PartyRoles); the form also sets the credit limit and days
+ * (M10.06) and the SMS choices (M10.05); the detail page shows the due
+ * on 1100, its age and the SMS sent.
  */
 class PartyController extends Controller
 {
@@ -27,7 +38,7 @@ class PartyController extends Controller
 
     public function index(Request $request): View
     {
-        $role = in_array($request->query('role'), Party::ROLES, true) ? $request->query('role') : null;
+        $role = in_array($request->query('role'), Party::catalogue(), true) ? $request->query('role') : null;
         $filter = in_array($request->query('filter'), self::FILTERS, true) ? $request->query('filter') : null;
         $sort = in_array($request->query('sort'), self::SORTS, true) ? $request->query('sort') : 'name';
         $search = trim((string) $request->query('q', ''));
@@ -35,6 +46,7 @@ class PartyController extends Controller
         $query = Party::query()->with('roles')->search($search)
             ->where('status', $filter === 'archived' ? Party::ARCHIVED : Party::ACTIVE);
 
+        // roles() are the open roles only, so a closed role leaves this filter (FR-M10.04-05).
         if ($role) {
             $query->whereHas('roles', fn ($q) => $q->where('role_key', $role));
         }
@@ -60,8 +72,12 @@ class PartyController extends Controller
             ],
             'roleCounts' => DB::table('party_roles')->join('parties', 'parties.id', '=', 'party_roles.party_id')
                 ->where('parties.business_id', CurrentBusiness::id())->where('parties.status', Party::ACTIVE)
+                ->whereNull('party_roles.archived_at')
                 ->groupBy('role_key')->pluck(DB::raw('count(*)'), 'role_key'),
             'offered' => Party::offeredRoles(CurrentBusiness::get()),
+            // BR-M10.05-01: "SMS balance নেই, N জনকে reminder যায়নি".
+            'missed' => \App\Support\Access\Access::allows('core.party.reminder.create')
+                ? \App\Modules\Parties\Support\DuesReminder::missed(CurrentBusiness::get())->count() : 0,
             'role' => $role,
             'filter' => $filter,
             'sort' => $sort,
@@ -72,7 +88,7 @@ class PartyController extends Controller
     public function create(Request $request): View
     {
         $party = new Party;
-        $want = in_array($request->query('role'), Party::ROLES, true) ? [$request->query('role')] : ['customer'];
+        $want = in_array($request->query('role'), Party::catalogue(), true) ? [$request->query('role')] : ['customer'];
 
         return view('parties::parties.create', [
             'party' => $party,
@@ -87,6 +103,7 @@ class PartyController extends Controller
 
         $party = DB::transaction(function () use ($data) {
             $party = new Party($data);
+            $party->forceFill(self::creditAndSms($data, null));
             $amount = (float) ($data['opening_amount'] ?? 0);
             if ($amount > 0) {
                 $party->forceFill([
@@ -107,12 +124,21 @@ class PartyController extends Controller
 
     public function show(Party $party): View
     {
-        return view('parties::parties.show', ['party' => $party->load('roles')]);
+        $party->load(['roles', 'allRoles']);
+        $business = CurrentBusiness::get();
+
+        return view('parties::parties.show', [
+            'party' => $party,
+            'offered' => Party::offeredRoles($business),
+            'moduleOff' => PartyRoles::moduleOff($party, $business),
+            'credit' => CreditLimit::summary($party),
+            'lastSms' => PartyReminderLog::query()->where('party_id', $party->id)->latest()->first(),
+        ]);
     }
 
     public function edit(Party $party): View
     {
-        $party->load('roles');
+        $party->load(['roles', 'allRoles']);
 
         return view('parties::parties.edit', [
             'party' => $party,
@@ -121,20 +147,100 @@ class PartyController extends Controller
         ]);
     }
 
+    /**
+     * Unticking a role closes it (refused while it has a balance or an open
+     * use, MSG-M10.04-03, -04); ticking a closed one opens it again.
+     */
     public function update(PartyRequest $request, Party $party): RedirectResponse
     {
         $data = $request->validated();
+        $before = $party->only(['credit_limit_paisa', 'credit_days', 'sms_statement', 'sms_opt_out']);
 
-        DB::transaction(function () use ($party, $data) {
-            $party->fill($data)->save();
-            $keep = array_values(array_unique($data['roles']));
-            $party->roles()->whereNotIn('role_key', $keep)->delete();
-            foreach (array_diff($keep, $party->roleKeys()) as $role) {
-                $party->roles()->create(['role_key' => $role]);
+        try {
+            DB::transaction(function () use ($party, $data) {
+                $party->fill($data)->forceFill(self::creditAndSms($data, $party))->save();
+                PartyRoles::sync($party, $data['roles']);
+            });
+        } catch (PartyRoleException $e) {
+            return back()->withInput()->withErrors(['roles' => $e->getMessage()]);
+        }
+
+        // The credit limit is a money change: audit it (brief: Audit::record for money changes).
+        $after = $party->only(array_keys($before));
+        $changes = [];
+        foreach ($before as $key => $old) {
+            if ($old !== $after[$key]) {
+                $changes[$key] = ['old' => $old, 'new' => $after[$key]];
             }
-        });
+        }
+        if (array_key_exists('credit_limit_paisa', $changes) || array_key_exists('credit_days', $changes)) {
+            Audit::record('core.party.credit_limit.updated', $party,
+                summary: __('parties.audit.credit_limit', ['name' => $party->name, 'limit' => $party->credit_limit_paisa === null ? '—' : Money::show((int) $party->credit_limit_paisa)], 'bn'),
+                changes: $changes);
+        }
 
         return redirect()->route('panel.parties.show', $party)->with('success', __('parties.updated'));
+    }
+
+    /** "এই ভূমিকা বন্ধ" (FR-M10.04-04): MSG-M10.04-01, or why not. */
+    public function closeRole(Party $party, string $role): RedirectResponse
+    {
+        abort_unless(in_array($role, Party::catalogue(), true), 404);
+
+        try {
+            PartyRoles::close($party, $role);
+        } catch (PartyRoleException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', __('parties.role.archived', ['name' => $party->name, 'role' => PartyRoles::label($role)]));
+    }
+
+    /** "আবার চালু" (MSG-M10.04-02); also adds a role the party never had. */
+    public function openRole(Party $party, string $role): RedirectResponse
+    {
+        abort_unless(in_array($role, Party::catalogue(), true), 404);
+        $offered = Party::offeredRoles(CurrentBusiness::get());
+        $had = $party->allRoles()->where('role_key', $role)->exists();
+
+        // A role whose module is off can't be given anew (FR-M10.04-02); a closed one can be opened again.
+        if (! $had && ! in_array($role, $offered, true)) {
+            return back()->with('error', __('parties.role.module_off', ['role' => PartyRoles::label($role)]));
+        }
+
+        PartyRoles::open($party, $role);
+
+        return back()->with('success', __('parties.role.restored', ['name' => $party->name, 'role' => PartyRoles::label($role)]));
+    }
+
+    /**
+     * Credit limit, days and SMS choices from the form (M10.06, M10.05).
+     * Fields the person may not set are not in $data (PartyRequest); then
+     * a new party gets the defaults and an old one keeps its values.
+     */
+    private static function creditAndSms(array $data, ?Party $party): array
+    {
+        $out = [];
+
+        if (array_key_exists('credit_limit', $data)) {
+            $out['credit_limit_paisa'] = $data['credit_limit'] === null || $data['credit_limit'] === '' ? null : (int) round(((float) $data['credit_limit']) * 100);
+        }
+        if (array_key_exists('credit_days', $data)) {
+            $out['credit_days'] = $data['credit_days'] === null || $data['credit_days'] === '' ? null : (int) $data['credit_days'];
+        }
+
+        $hasMobile = filled($data['mobile'] ?? null);
+        if (array_key_exists('sms_statement', $data)) {
+            // Only settable when the party has a mobile (§7.1).
+            $out['sms_statement'] = $hasMobile && (bool) $data['sms_statement'];
+        } elseif ($party === null) {
+            $out['sms_statement'] = $hasMobile;
+        }
+        if (array_key_exists('sms_opt_out', $data)) {
+            $out['sms_opt_out'] = (bool) $data['sms_opt_out'];
+        }
+
+        return $out;
     }
 
     /** "বন্ধ করুন": leaves the list and pickers, history stays. Refused while a due is open (FR-M07.01-08). */

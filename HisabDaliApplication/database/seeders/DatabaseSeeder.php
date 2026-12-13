@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
         $this->call(HelpArticleSeeder::class);
         $this->call(\App\Modules\AppVersions\Database\Seeders\AppVersionSeeder::class);
         $this->call(\App\Modules\DataRetention\Database\Seeders\DataClassSeeder::class);
+        $this->call(\App\Modules\SmsPacks\Database\Seeders\SmsPackSeeder::class);
 
         // Sample owner, staff and admins for trying the panels (password "hisab1234").
         if (app()->environment('local')) {
@@ -67,6 +68,14 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Sales\Database\Seeders\SalesDemoSeeder::class);
             $this->call(\App\Modules\IncomeExpense\Database\Seeders\IncomeExpenseDemoSeeder::class);
             $this->call(\App\Modules\Loans\Database\Seeders\LoanDemoSeeder::class);
+            // Batch 5 (MS3): SMS, parties' credit and reminders, bills, petty cash, imports.
+            $this->call(\App\Modules\Sms\Database\Seeders\SmsDemoSeeder::class);
+            $this->call(\App\Modules\SmsPacks\Database\Seeders\SmsPackDemoSeeder::class);
+            $this->call(\App\Modules\SmsPurchases\Database\Seeders\SmsPurchaseDemoSeeder::class);
+            $this->call(\App\Modules\Parties\Database\Seeders\PartiesDemoSeeder::class);
+            $this->call(\App\Modules\RecurringBills\Database\Seeders\RecurringBillDemoSeeder::class);
+            $this->call(\App\Modules\PettyCash\Database\Seeders\PettyCashDemoSeeder::class);
+            $this->call(\App\Modules\Imports\Database\Seeders\ImportDemoSeeder::class);
         }
     }
 }

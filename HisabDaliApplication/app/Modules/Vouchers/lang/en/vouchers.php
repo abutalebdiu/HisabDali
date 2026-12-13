@@ -49,6 +49,8 @@ return [
             'loan_repayment' => 'Loan repayment',
             'loan_given' => 'Loan given',
             'loan_collected' => 'Loan collected',
+            'staff_advance' => 'Staff advance',
+            'staff_settlement' => 'Staff settlement',
         ],
         'status' => [
             'posted' => 'Posted',
@@ -74,6 +76,8 @@ return [
         'loan_repayment' => 'Loan repayment',
         'loan_given' => 'Loan given',
         'loan_collected' => 'Loan collected',
+        'staff_advance' => 'Staff advance',
+        'staff_settlement' => 'Staff settlement',
     ],
     'line_kinds' => [
         'item' => 'Item',

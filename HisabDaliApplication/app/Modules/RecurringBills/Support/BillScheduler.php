@@ -1,0 +1,215 @@
+<?php
+
+namespace App\Modules\RecurringBills\Support;
+
+use App\Modules\Ledger\Support\Money;
+use App\Modules\RecurringBills\Models\RecurringBill;
+use App\Modules\RecurringBills\Models\RecurringBillRun;
+use App\Support\Display;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * M13.13 The daily bill job (BR-M13.13-01 to -03), 06:00 Asia/Dhaka.
+ * Added by hand. Register in routes/console.php:
+ *
+ *     Schedule::call(fn () => \App\Modules\RecurringBills\Support\BillScheduler::run())
+ *         ->dailyAt('06:00')->timezone('Asia/Dhaka')->name('recurring-bills')->withoutOverlapping();
+ *
+ * 1. Runs: for every active bill, one recurring_bill_runs row per due date
+ *    up to today that has no run yet (unique bill + date, so a second run
+ *    of the job, or the same month, never makes another). A bill started in
+ *    the past makes only its latest catch_up_max runs. A `payable` bill with
+ *    a fixed amount posts its EX voucher due to the party at once
+ *    (origin system); a variable one waits for the amount.
+ * 2. Status: open runs are read again from their vouchers; the day after
+ *    the last date a run turns overdue.
+ * 3. Reminders, STAND-IN: the Notifier of M22.02 (in-app inbox, push) is
+ *    not built, so nothing is sent. Each reminder (remind_before_days
+ *    before the last date, MSG-M13.13-01; again on the last date; overdue,
+ *    MSG-M13.13-02) is written to the log once and stamped on the run; the
+ *    bills page shows the same list to the people who may see bills.
+ *
+ * One bill that fails (a closed heading, a locked period ...) is logged
+ * and skipped; the others go on.
+ */
+final class BillScheduler
+{
+    /** @return array{runs: int, bills_posted: int, failed: int, reminders: int, overdue: int} */
+    public static function run(?string $today = null): array
+    {
+        $today ??= BillSettings::today();
+        $counts = ['runs' => 0, 'bills_posted' => 0, 'failed' => 0, 'reminders' => 0, 'overdue' => 0];
+
+        RecurringBill::withoutGlobalScope('business')->where('active', true)
+            ->where('starts_on', '<=', $today)
+            ->orderBy('business_id')->orderBy('id')
+            ->chunkById(200, function ($bills) use ($today, &$counts) {
+                foreach ($bills as $bill) {
+                    $made = self::makeRuns($bill, $today);
+                    foreach (['runs', 'bills_posted', 'failed'] as $k) {
+                        $counts[$k] += $made[$k];
+                    }
+                }
+            });
+
+        $reminded = self::remind($today);
+        $counts['reminders'] = $reminded['reminders'];
+        $counts['overdue'] = $reminded['overdue'];
+
+        Log::info('recurring_bills.job', ['date' => $today] + $counts);
+
+        return $counts;
+    }
+
+    /**
+     * The runs of one bill due up to today (also called right after a bill
+     * is saved, so a bill due today shows at once).
+     *
+     * @return array{runs: int, bills_posted: int, failed: int}
+     */
+    public static function makeRuns(RecurringBill $bill, ?string $today = null): array
+    {
+        $today ??= BillSettings::today();
+        $out = ['runs' => 0, 'bills_posted' => 0, 'failed' => 0];
+
+        if (! $bill->active) {
+            return $out;
+        }
+
+        $last = RecurringBillRun::withoutGlobalScope('business')->where('recurring_bill_id', $bill->getKey())->max('bill_date');
+        $last = $last ? CarbonImmutable::parse((string) $last)->toDateString() : null;
+        $dates = BillDates::between(self::schedule($bill), $last, $today);
+        $dates = array_slice($dates, -max(1, (int) BillSettings::get('catch_up_max')));
+
+        foreach ($dates as $date) {
+            try {
+                $run = DB::transaction(function () use ($bill, $date) {
+                    $existing = RecurringBillRun::withoutGlobalScope('business')
+                        ->where('recurring_bill_id', $bill->getKey())->where('bill_date', $date)->first();
+
+                    if ($existing) {
+                        return null;
+                    }
+
+                    $billDate = CarbonImmutable::parse($date);
+                    $lastDate = $billDate->addDays((int) $bill->due_after_days);
+
+                    $run = new RecurringBillRun;
+                    $run->forceFill([
+                        'business_id' => $bill->business_id,
+                        'recurring_bill_id' => $bill->getKey(),
+                        'name' => $bill->name,
+                        'auto_create' => $bill->auto_create,
+                        'bill_date' => $date,
+                        'last_date' => $lastDate->toDateString(),
+                        'remind_on' => $lastDate->subDays((int) $bill->remind_before_days)->toDateString(),
+                        'amount_paisa' => $bill->runAmount(),
+                        'status' => RecurringBillRun::DUE,
+                        'meta' => array_filter(['estimated_paisa' => $bill->estimated_paisa, 'template_version' => $bill->version]),
+                    ])->save();
+
+                    return $run;
+                });
+            } catch (\Throwable $e) {
+                $out['failed']++;
+                Log::warning('recurring_bills.run_failed', ['bill_id' => $bill->getKey(), 'date' => $date, 'error' => $e->getMessage()]);
+
+                continue;
+            }
+
+            if ($run === null) {
+                continue;
+            }
+
+            $out['runs']++;
+
+            if ($bill->isPayable() && $bill->isFixed()) {
+                try {
+                    Bills::postBill($run, (int) $bill->amount_paisa, $bill->created_by, 'system');
+                    $out['bills_posted']++;
+                } catch (\Throwable $e) {
+                    // The run stays due; the person can post it from the bills page.
+                    $out['failed']++;
+                    Log::warning('recurring_bills.post_failed', ['run_id' => $run->getKey(), 'error' => $e->getMessage()]);
+                }
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Overdue turns and reminders of every open run (stand-in, see above).
+     *
+     * @return array{reminders: int, overdue: int}
+     */
+    public static function remind(string $today): array
+    {
+        $counts = ['reminders' => 0, 'overdue' => 0];
+
+        RecurringBillRun::withoutGlobalScope('business')->open()
+            ->where('remind_on', '<=', $today)
+            ->orderBy('id')
+            ->chunkById(200, function ($runs) use ($today, &$counts) {
+                foreach ($runs as $run) {
+                    $wasOverdue = $run->overdue_at !== null;
+                    Bills::sync($run, null, $today);
+
+                    if (! $run->isOpen()) {
+                        continue;
+                    }
+
+                    $last = $run->last_date->toDateString();
+                    $stamp = [];
+
+                    if ($run->status === RecurringBillRun::OVERDUE && ! $wasOverdue) {
+                        self::notify($run, 'recurring_bills.msg.overdue');
+                        $counts['overdue']++;
+                    } elseif ($last === $today && $run->last_day_reminded_at === null) {
+                        self::notify($run, 'recurring_bills.msg.due_soon');
+                        $stamp['last_day_reminded_at'] = now();
+                        $counts['reminders']++;
+                    } elseif ($last > $today && $run->reminded_at === null) {
+                        self::notify($run, 'recurring_bills.msg.due_soon');
+                        $stamp['reminded_at'] = now();
+                        $counts['reminders']++;
+                    }
+
+                    if ($stamp !== []) {
+                        $run->forceFill($stamp)->save();
+                    }
+                }
+            });
+
+        return $counts;
+    }
+
+    /** Stand-in for Notifier::send (M22.02): one log line with the message text. */
+    private static function notify(RecurringBillRun $run, string $key): void
+    {
+        $text = __($key, ['name' => $run->name, 'date' => Display::date($run->last_date)], 'bn');
+
+        Log::info('recurring_bills.reminder (stand-in, not sent)', [
+            'business_id' => $run->business_id,
+            'run_id' => $run->getKey(),
+            'key' => $key,
+            'text' => $text,
+            'amount' => $run->amount_paisa !== null ? Money::show((int) $run->amount_paisa) : null,
+        ]);
+    }
+
+    /** The schedule fields BillDates reads. */
+    public static function schedule(RecurringBill $bill): array
+    {
+        return [
+            'frequency' => $bill->frequency,
+            'starts_on' => $bill->starts_on->toDateString(),
+            'ends_on' => $bill->ends_on?->toDateString(),
+            'day_of_month' => $bill->day_of_month,
+            'month_of_year' => $bill->month_of_year,
+            'interval_days' => $bill->interval_days,
+        ];
+    }
+}

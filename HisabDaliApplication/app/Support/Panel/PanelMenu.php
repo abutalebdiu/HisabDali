@@ -68,11 +68,16 @@ class PanelMenu
         $groups[] = ['key' => 'accounts', 'label' => __('panel.menu.accounts'), 'items' => [
             self::item('parties', __('panel.menu.parties'), 'users', 'core.party.party.view', route: 'panel.parties.index'),
             self::item('dues', __('panel.menu.dues'), 'users', 'core.ledger.dues.view', route: 'panel.dues.index'),
+            self::item('dues_age', __('panel.menu.dues_age'), 'clock', 'core.party.ledger.view', route: 'panel.parties.dues_age'),
+            self::item('dues_sms', __('panel.menu.dues_sms'), 'chat', 'core.party.reminder.create', route: 'panel.parties.reminders'),
             self::item('money_accounts', __('panel.menu.cash'), 'cash', 'core.ledger.ledger.view', route: 'panel.money_accounts.index'),
             self::item('cashbook', __('panel.menu.cashbook'), 'doc', 'core.ledger.ledger.view', route: 'panel.cashbook.index'),
             self::item('expenses', __('panel.menu.expenses'), 'doc', 'core.ledger.expense.view', route: 'panel.expenses.index'),
             self::item('incomes', __('panel.menu.incomes'), 'doc', 'core.ledger.income.view', route: 'panel.incomes.index'),
             self::item('transfers', __('panel.menu.transfers'), 'arrow', 'core.ledger.transfer.view', route: 'panel.transfers.index'),
+            self::item('recurring_bills', __('recurring_bills.menu'), 'calendar', 'core.ledger.bill.view', route: 'panel.recurring_bills.index'),
+            self::item('petty_cash', __('petty_cash.menu'), 'cash', 'core.ledger.petty.view', route: 'panel.petty_cash.index'),
+            self::item('staff_cash', __('petty_cash.staff.menu'), 'users', 'core.ledger.staff.view', route: 'panel.staff_cash.index'),
             self::item('loans', __('panel.menu.loans'), 'cash', 'core.ledger.loan.view', route: 'panel.loans.index'),
             self::item('profit_loss', __('panel.menu.profit_loss'), 'chart', 'core.ledger.profit.view', route: 'panel.profit_loss.index'),
             self::item('vouchers', __('panel.menu.vouchers'), 'doc', null, route: 'panel.vouchers.index'),
@@ -92,6 +97,10 @@ class PanelMenu
             self::item('staff', __('panel.menu.staff'), 'users', 'core.business.member.view', route: 'panel.staff.index'),
             self::item('roles', __('panel.menu.roles'), 'key', 'core.business.role.view', route: 'panel.roles.index'),
             self::item('audit', __('panel.menu.audit'), 'shield', 'core.business.audit_log.view', route: 'panel.audit_log.index'),
+            self::item('sms_balance', __('sms.menu.balance'), 'chat', 'core.notification.sms.view', route: 'panel.sms.balance'),
+            self::item('sms_log', __('sms.menu.log'), 'mail', 'core.notification.sms.view', route: 'panel.sms.index'),
+            self::item('sms_purchases', __('panel.menu.sms_purchases'), 'bag', 'core.billing.sms.view', route: 'panel.sms_purchases.index'),
+            self::item('imports', __('imports.menu'), 'download', 'core.security.import.create', route: 'panel.imports.index'),
             self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update'),
         ]];
 

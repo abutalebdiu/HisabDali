@@ -10,8 +10,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * M10.01 Party: a customer, supplier, worker, landlord, lender or borrower
- * of one business (SRS R1 Part 4a). One person can have several roles (M10.04).
+ * M10.01 Party: a customer, supplier, worker, landlord, lender, borrower,
+ * driver or guarantor of one business (SRS R1 Part 4a). One person can have
+ * several roles (M10.04); a role can be closed and opened again
+ * (party_roles.archived_at): roles() are the open ones, allRoles() all.
+ * M10.06 adds the credit limit (credit_limit_paisa, credit_days), M10.05 the
+ * SMS choices (sms_statement, sms_opt_out).
  *
  * BN-09: until the ledger exists the balance is the earlier balance kept
  * on this row. Positive = পাবো (the party owes the business), negative =
@@ -26,8 +30,11 @@ class Party extends Model
 
     public const ARCHIVED = 'archived';
 
-    /** The six R1 roles (M10.04), in list order. */
-    public const ROLES = ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower'];
+    /**
+     * The role catalogue (M10.04, BR-M10.04-01 and module plan v4.3), in list
+     * order. config('hisabdali.parties.roles') may narrow it (PartiesSettings).
+     */
+    public const ROLES = ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'];
 
     /** Roles that follow a module: worker with labour (M07) or HR (M79), landlord with farm and land (M05). */
     public const ROLE_MODULES = ['worker' => ['M07', 'M79'], 'landlord' => ['M05']];
@@ -37,6 +44,8 @@ class Party extends Model
     protected $attributes = [
         'status' => self::ACTIVE,
         'opening_amount' => 0,
+        'sms_statement' => true,
+        'sms_opt_out' => false,
     ];
 
     protected function casts(): array
@@ -45,28 +54,78 @@ class Party extends Model
             'opening_amount' => 'decimal:2',
             'opening_date' => 'date',
             'archived_at' => 'datetime',
+            'credit_limit_paisa' => 'integer',
+            'credit_days' => 'integer',
+            'sms_statement' => 'boolean',
+            'sms_opt_out' => 'boolean',
         ];
     }
 
+    /**
+     * The open roles (party_roles.archived_at NULL). Pickers and the role
+     * filter use these, so a closed role hides the party there
+     * (FR-M10.04-05). Adding a role that was closed opens it again
+     * (PartyRole::creating).
+     */
     public function roles(): HasMany
+    {
+        return $this->hasMany(PartyRole::class)->whereNull('archived_at');
+    }
+
+    /** Every role row, closed ones too (shown grey on the party page). */
+    public function allRoles(): HasMany
     {
         return $this->hasMany(PartyRole::class);
     }
 
-    /** @return list<string> */
+    /** Open role keys in catalogue order. @return list<string> */
     public function roleKeys(): array
     {
         return $this->roles->pluck('role_key')->sortBy(fn ($k) => array_search($k, self::ROLES, true))->values()->all();
     }
 
-    /** Roles this business can give: always customer, supplier, lender, borrower; the others with their module (M10.04). */
+    /** Closed role keys in catalogue order. @return list<string> */
+    public function closedRoleKeys(): array
+    {
+        return $this->allRoles->whereNotNull('archived_at')->pluck('role_key')
+            ->sortBy(fn ($k) => array_search($k, self::ROLES, true))->values()->all();
+    }
+
+    /** The catalogue as configured (PartiesSettings roles), in list order. @return list<string> */
+    public static function catalogue(): array
+    {
+        $configured = \App\Modules\Parties\Support\PartiesSettings::roles();
+
+        return array_values(array_filter(self::ROLES, fn ($r) => in_array($r, $configured, true)));
+    }
+
+    /**
+     * Roles this business can give now (FR-M10.04-02): customer, supplier,
+     * lender, borrower, driver and guarantor always; worker and landlord
+     * with their module; none of the hidden ones.
+     */
     public static function offeredRoles(Business $business): array
     {
         $on = $business->enabledModules();
+        $modules = (array) \App\Modules\Parties\Support\PartiesSettings::get('role_modules');
+        $hidden = (array) \App\Modules\Parties\Support\PartiesSettings::get('hidden_roles');
 
-        return array_values(array_filter(self::ROLES, function ($role) use ($on) {
-            return ! isset(self::ROLE_MODULES[$role]) || array_intersect(self::ROLE_MODULES[$role], $on) !== [];
+        return array_values(array_filter(self::catalogue(), function ($role) use ($on, $modules, $hidden) {
+            return ! in_array($role, $hidden, true)
+                && (! isset($modules[$role]) || array_intersect((array) $modules[$role], $on) !== []);
         }));
+    }
+
+    /** The credit limit in paisa, or null for no limit (M10.06). */
+    public function creditLimit(): ?int
+    {
+        return $this->credit_limit_paisa === null ? null : (int) $this->credit_limit_paisa;
+    }
+
+    /** May an SMS of any kind go to this party (§7.1)? */
+    public function canGetSms(): bool
+    {
+        return $this->mobile !== null && $this->mobile !== '' && ! $this->sms_opt_out && $this->status === self::ACTIVE;
     }
 
     /** Net balance in taka: positive পাবো, negative দেবো (BN-09: the earlier balance only, for now). */

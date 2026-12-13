@@ -6,6 +6,8 @@ use App\Models\Business;
 use App\Models\Voucher;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Parties\Support\CreditLimit;
+use App\Modules\Parties\Support\PartySms;
 use App\Modules\Sales\Support\Types\SaleReturnType;
 use App\Modules\Stock\Models\StockLocation;
 use App\Modules\Stock\Support\Num;
@@ -59,7 +61,17 @@ final class SalesService
                 $header['meta']['customer_role_added'] = true;
             }
 
+            // M10.06 credit limit (Parties module): on the web form a due over the limit is
+            // refused or needs the override key and a reason; other channels only get the flag.
+            $credit = CreditLimit::check($business, $partyId, CreditLimit::dueOfLines($lines), $userId, $input['override_reason'] ?? null, $origin === 'web');
+            if ($credit !== null) {
+                $header['flags'] = [...($header['flags'] ?? []), CreditLimit::FLAG];
+                $header['meta'][CreditLimit::FLAG] = $credit;
+            }
+
             $voucher = Vouchers::create($business, 'sale', $header, $lines, $userId, $origin);
+            // M10.05 statement SMS to the buyer, after the commit (Parties module).
+            PartySms::afterPost($voucher, $userId);
 
             return [$voucher, $roleAdded];
         });
@@ -139,7 +151,10 @@ final class SalesService
                 ],
             ];
 
-            return Vouchers::create($business, 'collection', $header, $lines, $userId, $origin);
+            $voucher = Vouchers::create($business, 'collection', $header, $lines, $userId, $origin);
+            PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
+
+            return $voucher;
         });
     }
 
@@ -254,7 +269,10 @@ final class SalesService
                 'meta' => ['return_reason' => trim((string) $input['return_reason'])],
             ];
 
-            return Vouchers::create($business, 'sale_return', $header, [...$lines, ...$refunds], $userId, $origin);
+            $voucher = Vouchers::create($business, 'sale_return', $header, [...$lines, ...$refunds], $userId, $origin);
+            PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
+
+            return $voucher;
         });
     }
 
