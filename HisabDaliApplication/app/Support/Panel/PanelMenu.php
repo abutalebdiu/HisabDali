@@ -53,8 +53,10 @@ class PanelMenu
 
         $groups[] = ['key' => 'settings', 'label' => __('panel.menu.settings'), 'items' => [
             self::item('business', __('panel.menu.business'), 'shop', 'core.business.profile.view', route: 'panel.business.show'),
+            self::item('villages', __('villages.panel_title'), 'pin', 'core.business.profile.view', route: 'panel.village_proposals.index'),
             self::item('staff', __('panel.menu.staff'), 'users', 'core.business.member.view', route: 'panel.staff.index'),
             self::item('roles', __('panel.menu.roles'), 'key', 'core.business.role.view', route: 'panel.roles.index'),
+            self::item('audit', __('panel.menu.audit'), 'shield', 'core.business.audit_log.view', route: 'panel.audit_log.index'),
             self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update'),
         ]];
 

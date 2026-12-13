@@ -30,6 +30,7 @@ class Business extends Model
             'lng' => 'decimal:6',
             'trial_ends_on' => 'date:Y-m-d',
             'settings' => 'array',
+            'suspended_at' => 'datetime',
         ];
     }
 

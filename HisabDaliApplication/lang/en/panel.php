@@ -14,6 +14,7 @@ return [
         'business' => 'Business details',
         'staff' => 'Staff',
         'roles' => 'Roles and permissions',
+        'audit' => 'Audit log',
         'modules' => 'Modules',
         'open' => 'Open menu',
         'close' => 'Close menu',

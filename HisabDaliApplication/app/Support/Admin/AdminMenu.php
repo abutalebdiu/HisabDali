@@ -20,34 +20,34 @@ class AdminMenu
                 ['home', 'admin.home', null, 'home'],
             ]],
             ['users', [
-                ['users', null, 'admin.user.view', 'users'],
-                ['businesses', null, 'admin.business.view', 'shop'],
+                ['users', 'admin.users.index', 'admin.user.view', 'users'],
+                ['businesses', 'admin.businesses.index', 'admin.business.view', 'shop'],
             ]],
             ['location', [
-                ['locations', null, 'admin.location.view', 'pin'],
-                ['villages', null, 'admin.village.approve', 'check'],
+                ['locations', 'admin.locations.index', 'admin.location.view', 'pin'],
+                ['villages', 'admin.villages.index', 'admin.village.approve', 'check'],
             ]],
             ['master', [
                 ['units', 'admin.units.index', 'admin.master_data.view', 'box'],
                 ['unit_conversions', 'admin.unit_conversions.index', 'admin.master_data.view', 'arrow'],
                 ['categories', 'admin.categories.index', 'admin.master_data.view', 'grid'],
-                ['items', null, 'admin.master_data.view', 'tag'],
+                ['items', 'admin.crops.index', 'admin.master_data.view', 'tag'],
             ]],
             ['config', [
                 ['shop_rules', 'admin.settings.shop', 'admin.settings.view', 'truck'],
-                ['business_types', null, 'admin.business_type.update', 'grid'],
-                ['modules', null, 'admin.module.update', 'grid'],
+                ['business_types', 'admin.business_types.index', 'admin.business_type.update', 'grid'],
+                ['modules', 'admin.modules.index', 'admin.module.update', 'grid'],
             ]],
             ['content', [
-                ['templates', null, 'admin.content.update', 'mail'],
-                ['policies', null, 'admin.content.update', 'doc'],
+                ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],
+                ['policies', 'admin.policies.index', 'admin.content.update', 'doc'],
             ]],
             ['monitoring', [
                 ['sms', null, 'admin.sms.view', 'chat'],
                 ['report', null, 'admin.report.view', 'chart'],
             ]],
             ['compliance', [
-                ['audit', null, 'admin.audit.view', 'shield'],
+                ['audit', 'admin.audit_log.index', 'admin.audit.view', 'shield'],
             ]],
             ['admins', [
                 ['admin_users', 'admin.admins.index', 'admin.admin_user.view', 'key'],

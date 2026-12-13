@@ -78,6 +78,39 @@ return [
     ],
 
     // Signing in.
+    // Batch 1 admin modules (13 Dec 2026). Every value here can be changed later.
+    'locations' => [
+        'geo_code_required' => ['division', 'district'],
+        'name_en_required' => ['division', 'district', 'upazila'],
+        'lat_range' => [20.5, 26.7],
+        'lng_range' => [88.0, 92.7],
+        'children_per_page' => 50,
+        'admin_search_limit' => 50,
+        'search_limit' => 20,
+        'search_limit_max' => 50,
+        'search_max_length' => 50,
+        'api_per_minute' => 60,
+        'api_children_max' => 500,
+        'chain_max' => 10,
+        'reason_min' => 5,
+        'reason_max' => 250,
+    ],
+    'villages' => ['daily_limit' => 5, 'note_min' => 10, 'note_max' => 250, 'similar_max' => 5],
+    'admin_users' => ['per_page' => 25, 'reason_min' => 10, 'reason_max' => 250, 'reveal_needs_code' => true, 'activity_days' => 90],
+    'admin_businesses' => ['per_page' => 25, 'reason_min' => 10, 'reason_max' => 250],
+    'audit' => ['per_page' => 25, 'default_days' => 7, 'max_range_days' => 366, 'retention_years' => 6, 'export_max_rows' => 100000],
+    'crops' => ['default_unit' => 'kg', 'unit_dimensions' => ['mass', 'count'], 'duration_days' => [20, 400]],
+    'business_types' => ['reason' => [10, 250]],
+    'modules' => ['reason' => [10, 250]],
+    'templates' => [
+        'max_segments_default' => 2,
+        'max_segments_limit' => 4,
+        'max_placeholders' => 15,
+        'push_max_chars' => 120,
+        'in_app_max_chars' => 500,
+    ],
+    'policies' => ['body_min' => 100, 'body_max' => 50000],
+
     'auth' => [
         // Wrong passwords on the website before a wait.
         'site_max_tries' => 5,

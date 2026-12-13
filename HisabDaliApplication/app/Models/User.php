@@ -38,6 +38,7 @@ class User extends Authenticatable
         return [
             'mobile_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'locked_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
         ];

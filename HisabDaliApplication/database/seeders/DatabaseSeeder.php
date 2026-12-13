@@ -2,6 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Modules\BusinessTypes\Database\Seeders\BusinessTypeSeeder;
+use App\Modules\Crops\Database\Seeders\CropSeeder;
+use App\Modules\Locations\Database\Seeders\LocationSeeder;
+use App\Modules\ModuleRegistry\Database\Seeders\PlatformModuleSeeder;
+use App\Modules\Policies\Database\Seeders\HelpArticleSeeder;
+use App\Modules\Policies\Database\Seeders\PolicyDocumentSeeder;
+use App\Modules\Templates\Database\Seeders\NotificationTemplateSeeder;
 use App\Modules\Categories\Database\Seeders\ProductCategorySeeder;
 use App\Modules\UnitConversions\Database\Seeders\UnitConversionSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -21,10 +28,21 @@ class DatabaseSeeder extends Seeder
         $this->call(UnitSeeder::class);
         $this->call(UnitConversionSeeder::class);
         $this->call(ProductCategorySeeder::class);
+        $this->call(LocationSeeder::class);
+        $this->call(CropSeeder::class);
+        $this->call(PlatformModuleSeeder::class);
+        $this->call(BusinessTypeSeeder::class);
+        $this->call(NotificationTemplateSeeder::class);
+        $this->call(PolicyDocumentSeeder::class);
+        $this->call(HelpArticleSeeder::class);
 
         // Sample owner, staff and admins for trying the panels (password "hisab1234").
         if (app()->environment('local')) {
             $this->call(PortalDemoSeeder::class);
+            $this->call(\App\Modules\Villages\Database\Seeders\VillageProposalSeeder::class);
+            $this->call(\App\Modules\AdminUsers\Database\Seeders\AdminUsersDemoSeeder::class);
+            $this->call(\App\Modules\AdminBusinesses\Database\Seeders\AdminBusinessesDemoSeeder::class);
+            $this->call(\App\Modules\AuditLog\Database\Seeders\AuditLogDemoSeeder::class);
         }
     }
 }
