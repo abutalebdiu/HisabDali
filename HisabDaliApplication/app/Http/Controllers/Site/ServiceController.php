@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\BookingRequest;
 use App\Support\Site\Locations;
 use App\Support\Site\MarketCategories;
+use App\Support\Site\SampleAccount;
 use App\Support\Site\SampleServices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,11 +75,19 @@ class ServiceController extends Controller
     {
         $service = SampleServices::find($slug);
         abort_unless($service !== null, 404);
-        $district = $this->district($request) ?? 'dhaka';
+        // Where the work is fills in from the person's address or a saved address (M03.10).
+        $addresses = $request->session()->get(AuthPageController::SIGNED_IN) ? SampleAccount::addresses() : [];
+        $default = collect($addresses)->firstWhere('default', true);
+        $district = $this->district($request) ?? $default['district'] ?? 'dhaka';
+        $upazila = old('area', $request->session()->get('shop.upazila') ?? ($default && $default['district'] === $district ? $default['upazila'] : null));
+        $saved = collect($addresses)->first(fn ($a) => $a['district'] === $district && $a['upazila'] === $upazila);
 
         return view('site.services.book', [
             'service' => $service,
             'district' => $district,
+            'addresses' => $addresses,
+            'upazila' => $upazila,
+            'line' => $saved['line'] ?? null,
             'providers' => SampleServices::providersFor($slug, $district, 'rating'),
             'chosen' => SampleServices::provider((string) $request->query('provider'))['slug'] ?? null,
         ]);

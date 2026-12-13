@@ -1,12 +1,13 @@
 {{--
     Sign-up step 3 "শুরু করুন" (PG-W02 first setup, M31.02). Three ways in:
-    start my own business (type from the 42, business name, preview of what
-    switches on), only shop, or join a business with the owner's invite code.
+    start my own business (type from the 46, business name, business area
+    filled in from the sign-up address with a Change option (M03.10) and an
+    optional GPS pin (M03.08), preview of what switches on), only shop, or join a business with the owner's invite code.
     Sample in MS1a: the form is checked and nothing is created. A business
     goes to its panel, shopping to the shop, an invite to My account.
     Without JavaScript every part shows; with it only the chosen part shows.
 --}}
-@php use App\Support\Site\BusinessGuide; use App\Support\Site\SampleCatalog as C; @endphp
+@php use App\Support\Site\BusinessGuide; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; use App\Support\Site\Upazilas; @endphp
 
 <x-layouts.site :title="__('account.setup.title')">
     <x-auth.shell side="register" :title="isset($signup['name']) ? __('account.setup.hello', ['name' => $signup['name']]) : __('account.setup.title')" :intro="__('account.setup.intro')">
@@ -50,6 +51,36 @@
                 </div>
 
                 <x-auth.input name="business_name" icon="shop" :label="__('account.setup.name_label')" maxlength="100" :help="__('account.setup.name_help')" />
+
+                @php $bizDistrict = old('business_district', $person['district']); $bizUpazila = old('business_upazila', $person['upazila']); @endphp
+                <div>
+                    <p class="label">{{ __('location.business_area') }}</p>
+                    <details class="rounded-xl border border-gray-200 bg-white p-3" @if ($errors->hasAny(['business_district', 'business_upazila'])) open @endif>
+                        <summary class="flex cursor-pointer list-none items-center gap-3">
+                            @include('site.partials.icon', ['name' => 'pin', 'class' => 'h-5 w-5 shrink-0 text-emerald-700'])
+                            <span class="min-w-0 flex-1">
+                                <span class="block font-medium text-gray-900">{{ Upazilas::label($bizDistrict, $bizUpazila) }}, {{ C::t(Locations::district($bizDistrict) ?? ['bn' => '', 'en' => '']) }}</span>
+                                <span class="block text-xs text-gray-500">{{ __('location.from_profile') }}</span>
+                            </span>
+                            <span class="shrink-0 text-sm font-medium text-emerald-700">{{ __('location.change') }}</span>
+                        </summary>
+                        <div class="mt-3 grid gap-4 border-t border-gray-100 pt-3 sm:grid-cols-2">
+                            <div>
+                                <label for="business_district" class="label">{{ __('site.auth.district') }}</label>
+                                @include('site.partials.location-select', ['id' => 'business_district', 'name' => 'business_district', 'selected' => $bizDistrict, 'placeholder' => __('account.register.district_pick'), 'class' => 'input h-12'])
+                                @error('business_district')<p class="error">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label for="business_upazila" class="label">{{ __('location.upazila') }}</label>
+                                @include('site.partials.upazila-select', ['id' => 'business_upazila', 'name' => 'business_upazila', 'districtId' => 'business_district', 'selected' => $bizUpazila, 'class' => 'input h-12'])
+                                @error('business_upazila')<p class="error">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+                    </details>
+                    <p class="help">{{ __('location.business_area_help') }}</p>
+                </div>
+
+                @include('site.partials.gps-button')
 
                 <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm">
                     <p class="font-semibold text-gray-900">{{ __('account.setup.preview_title') }}</p>

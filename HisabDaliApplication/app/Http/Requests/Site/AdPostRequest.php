@@ -6,6 +6,7 @@ use App\Http\Requests\FormRequest;
 use App\Support\BanglaInput;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
+use App\Support\Site\Upazilas;
 use App\Support\Site\MarketCategories;
 use App\Support\Site\SampleAds;
 use Illuminate\Validation\Validator;
@@ -68,6 +69,7 @@ class AdPostRequest extends FormRequest
             'photos' => ['required', 'array', 'min:'.($category && in_array($category['slug'], self::THREE_PHOTOS, true) ? 3 : 1), 'max:'.self::MAX_PHOTOS],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::MAX_PHOTO_KB],
             'district' => ['required', ...FieldRules::oneOf(array_keys(Locations::districts()))],
+            'upazila' => ['required', 'string', Upazilas::rule($this->input('district'))],
             'area' => ['required', ...FieldRules::shortText(60)],
             'name' => ['required', ...FieldRules::personName()],
             'mobile' => ['required', ...FieldRules::mobile()],

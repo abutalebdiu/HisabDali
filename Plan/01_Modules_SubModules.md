@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 85 module, 529 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ; business প্রতি fee ও trial-এর জন্য M32.09–13; v4.4-এ e-commerce-এ সহজ listing-এর জন্য M15.09–12; এলাকা, যানবাহন আর delivery-র নিয়মের জন্য M15.13–14, M16.06, M19.08–09; 13 December 2026-এ ব্যক্তিগত বিজ্ঞাপনের জন্য M80: ১৮টি sub-module; সেবা বুকিংয়ের জন্য M81: ১৬টি sub-module; একই দিনে আরও ৪টা business type-এর জন্য M82 রেস্টুরেন্ট (৫), M83 ফার্মেসি (৫), M84 Garage (৫), M85 মাছ চাষ ও হ্যাচারি (৬): ২১টি sub-module, সব R4)
+- মোট 85 module, 530 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ; business প্রতি fee ও trial-এর জন্য M32.09–13; v4.4-এ e-commerce-এ সহজ listing-এর জন্য M15.09–12; এলাকা, যানবাহন আর delivery-র নিয়মের জন্য M15.13–14, M16.06, M19.08–09; 13 December 2026-এ ব্যক্তিগত বিজ্ঞাপনের জন্য M80: ১৮টি sub-module; সেবা বুকিংয়ের জন্য M81: ১৬টি sub-module; একই দিনে আরও ৪টা business type-এর জন্য M82 রেস্টুরেন্ট (৫), M83 ফার্মেসি (৫), M84 Garage (৫), M85 মাছ চাষ ও হ্যাচারি (৬): ২১টি sub-module, সব R4; ঠিকানা একবার নিয়ে সব জায়গায় বসানোর জন্য M03.10 (R1))
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -195,9 +195,9 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
-| M01.01 | Mobile + OTP registration | R1 | MS1 |  |
+| M01.01 | Mobile + OTP registration; জেলা ও উপজেলা (তালিকা থেকে) একবার নেওয়া (M03.10) | R1 | MS1 | নিয়ম যোগ |
 | M01.02 | Login (password/PIN) ও account recovery | R1 | MS1 |  |
-| M01.03 | Profile ও ঠিকানা | R1 | MS1 |  |
+| M01.03 | Profile ও ঠিকানা; সেভ করা ঠিকানা (বাসা, দোকান…), একটা মূল ঠিকানা (M03.10) | R1 | MS1 | নিয়ম যোগ |
 | M01.04 | Multi-role (Farmer, Shop, Supplier, Transport owner, Driver, Buyer, Delivery Agent) ও role switch | R1 | MS1 | নাম/পরিধি বদল |
 | M01.05 | Device/session management ও account delete | R1 | MS1 |  |
 | M01.06 | মোবাইল নম্বর পরিবর্তন ও পুনরায় বিক্রি হওয়া SIM থেকে account সুরক্ষা | R1 | MS1 |  |
@@ -249,11 +249,21 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | M03.07 | নতুন গ্রাম প্রস্তাব → admin approve/merge | R1 | MS1 |  |
 | M03.08 | GPS coordinate (optional) | R1 | MS1 |  |
 | M03.09 | প্রশাসনিক পরিবর্তন: নতুন, স্থানান্তরিত ও একত্র করা এলাকা (version সহ) | R1 | MS1 |  |
+| M03.10 | ঠিকানা একবার নেওয়া, সব জায়গায় বসানো: রেজিস্ট্রেশনে জেলা আর উপজেলা (তালিকা থেকে); ব্যবসা খোলা, নতুন গ্রাহক বা সরবরাহকারী, বিক্রেতার নিজ জেলা, সেবাদাতার এলাকা, বিজ্ঞাপন, checkout ও বুকিং আর খোঁজের filter-এ নিজে থেকে বসে, প্রতিটা জায়গায় "বদলান" বা "অন্য ঠিকানা"; সেভ করা ঠিকানা থেকে বাছাই; ঐচ্ছিক GPS বোতাম (M03.08); অন্যরা শুধু জেলা ও উপজেলা দেখে | R1 | MS1 | নতুন (owner, 13 December 2026) |
 
 **মূল নিয়ম:**
 
 - City corporation-এর ward আর থানার সীমানা একে অন্যকে ছেদ করতে পারে। তাই ward ও থানার link many-to-many।
 - এলাকা বদলালেও পুরনো ঠিকানা ও report ভাঙবে না।
+- **ঠিকানা একবার (owner-এর সিদ্ধান্ত, 13 December 2026):** রেজিস্ট্রেশনে জেলা আর উপজেলা একবার নেওয়া হবে, উপজেলা জেলার তালিকা থেকে বাছাই (হাতে লেখা নয়)। এরপর যেখানে এলাকা লাগে সেখানে এটা নিজে থেকে বসে, আর পাশে "বদলান" থাকে:
+  - নতুন ব্যবসা: ব্যবসার এলাকা owner-এর ঠিকানা থেকে (M02.01, M31.02)।
+  - নতুন গ্রাহক বা সরবরাহকারী: এলাকা শুরুতে ব্যবসার জেলা ও উপজেলা (M10.01)।
+  - বিক্রেতার "নিজ জেলা" (M15.13, M19.08) আর সেবাদাতার কাজের এলাকা (M81.03) ব্যবসার ঠিকানা থেকে।
+  - বিজ্ঞাপন দেওয়া (M80.02): জেলা ও উপজেলা ঠিকানা থেকে।
+  - Checkout (M17.02) ও সেবা বুকিং (M81.04): সেভ করা ঠিকানা (বাসা, দোকান…) থেকে এক চাপে, অথবা "অন্য ঠিকানা"।
+  - দোকান, বিজ্ঞাপন আর সেবার খোঁজ শুরুতে নিজের জেলায়; "সব জেলা" বাছলে সারা দেশ।
+- মূল ব্যবস্থা dropdown, কারণ সবার ফোনে GPS ঠিক কাজ করে না। GPS শুধু ঐচ্ছিক বোতাম "এখানকার অবস্থান নিন"; অনুমতি চাওয়া হবে বোতাম চাপলে, app খোলার সময় নয় (M03.08)। GPS নিজে থেকে জেলা বা উপজেলা বদলায় না।
+- গোপনীয়তা: বিজ্ঞাপন, দোকান আর সেবার পাতায় অন্যরা শুধু জেলা ও উপজেলা (আর বিজ্ঞাপনে নিজের লেখা এলাকা) দেখে। পুরো ঠিকানা আর GPS দেখে শুধু সেই অর্ডার বা বুকিংয়ের বিক্রেতা বা সেবাদাতা।
 
 ### M04 · Master Data
 
@@ -310,7 +320,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
-| M10.01 | Contact ও opening balance | R1 | MS3 |  |
+| M10.01 | Contact ও opening balance; এলাকা শুরুতে ব্যবসার জেলা ও উপজেলা (M03.10) | R1 | MS3 | নিয়ম যোগ |
 | M10.02 | বাকি খাতা (party ledger) | R1 | MS3 |  |
 | M10.03 | Platform account-এর সাথে link | R1 | MS3 |  |
 | M10.04 | Party role: customer, supplier, শ্রমিক, driver, জামিনদার; একজনের একাধিক role | R1 | MS3 | নতুন |
@@ -913,7 +923,7 @@ Order নেওয়া থেকে শেষ পর্যন্ত
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
 | M17.01 | Multi-seller cart → seller অনুযায়ী sub-order | R2 | MS6 |  |
-| M17.02 | Address ও delivery option | R2 | MS6 |  |
+| M17.02 | Address ও delivery option; সেভ করা ঠিকানা থেকে বাছাই বা "অন্য ঠিকানা" (M03.10) | R2 | MS6 | নিয়ম যোগ |
 | M17.03 | Stock reserve ও order status | R2 | MS6 |  |
 | M17.04 | Cancel ও return | R2 | MS6 |  |
 | M17.05 | Invoice | R2 | MS6 |  |

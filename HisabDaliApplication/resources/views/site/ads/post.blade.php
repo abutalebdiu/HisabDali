@@ -103,11 +103,17 @@
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="district" class="label">{{ __('market.post.fields.district') }} <span class="text-red-600">*</span></label>
-                        @include('site.partials.location-select', ['id' => 'district', 'selected' => old('district'), 'required' => true, 'placeholder' => __('market.post.choose'), 'class' => 'input h-12'.($errors->has('district') ? ' input-error' : '')])
+                        @include('site.partials.location-select', ['id' => 'district', 'selected' => old('district', $person['district']), 'required' => true, 'placeholder' => __('market.post.choose'), 'class' => 'input h-12'.($errors->has('district') ? ' input-error' : '')])
                         @error('district')<p class="error">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="upazila" class="label">{{ __('location.upazila') }} <span class="text-red-600">*</span></label>
+                        @include('site.partials.upazila-select', ['id' => 'upazila', 'districtId' => 'district', 'required' => true, 'selected' => old('upazila', $person['upazila']), 'class' => 'input h-12'.($errors->has('upazila') ? ' input-error' : '')])
+                        @error('upazila')<p class="error">{{ $message }}</p>@enderror
                     </div>
                     <x-form.text name="area" :label="__('market.post.fields.area')" required maxlength="60" :help="__('market.post.help.area')" />
                 </div>
+                <p class="mt-3 flex items-start gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">@include('site.partials.icon', ['name' => 'shield', 'class' => 'mt-0.5 h-4 w-4 shrink-0 text-emerald-700'])<span>{{ __('location.ad_note') }}</span></p>
             </section>
 
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">

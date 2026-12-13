@@ -8,6 +8,7 @@ use App\Http\Requests\Site\RegisterRequest;
 use App\Http\Requests\Site\ResetPasswordRequest;
 use App\Http\Requests\Site\SetupRequest;
 use App\Support\Site\BusinessGuide;
+use App\Support\Site\SampleAccount;
 use App\Support\Site\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,6 +70,9 @@ class AuthPageController extends Controller
     {
         $request->session()->put(self::SIGNUP, $request->safe()->only(['name', 'mobile', 'district', 'upazila', 'type', 'plan']));
         $request->session()->put(self::SIGNED_IN, true);
+        // Location is taken once (M03.10): the shop, ads and services start from it.
+        $request->session()->put('shop.location', $request->input('district'));
+        $request->session()->put('shop.upazila', $request->input('upazila'));
 
         return redirect()->route('register.setup', array_filter(['type' => $request->input('type')]));
     }
@@ -82,6 +86,7 @@ class AuthPageController extends Controller
 
         return view('site.auth.setup', [
             'signup' => $signup,
+            'person' => SampleAccount::person($signup),
             'groups' => BusinessGuide::groups(),
             'types' => BusinessGuide::all(),
             'selected' => $preview ? $selected : null,

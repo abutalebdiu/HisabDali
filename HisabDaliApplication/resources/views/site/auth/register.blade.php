@@ -1,6 +1,7 @@
 {{--
     PG-W01 Sign up (sample in MS1a: the fields are checked, nothing is saved, then step 3 "শুরু করুন" opens). Fields: name, mobile, OTP, district, upazila, password, password again, consent.
-    District and upazila are the person's location (M16.06): the shop shows what reaches them and works out delivery charges.
+    District and upazila are the person's location (M16.06), taken once and reused (M03.10): business setup, ad posting,
+    checkout and booking fill them in, and the shop shows what reaches them and works out delivery charges. Upazila is picked from the district's list.
     Website layout W-PUBLIC like the home page, form in x-auth.shell (owner decision, 13 December 2026).
     Step bar on top; the form has two parts: verify the mobile number with an OTP, then your details.
 --}}
@@ -43,9 +44,13 @@
                         @include('site.partials.location-select', ['id' => 'district', 'required' => true, 'selected' => old('district'), 'placeholder' => __('account.register.district_pick'), 'class' => 'input h-12'])
                         @error('district')<p class="error">{{ $message }}</p>@enderror
                     </div>
-                    <x-auth.input name="upazila" icon="pin" :label="__('site.auth.upazila')" required maxlength="50" />
+                    <div>
+                        <label for="upazila" class="label">{{ __('location.upazila') }} <span class="text-red-600">*</span></label>
+                        @include('site.partials.upazila-select', ['id' => 'upazila', 'districtId' => 'district', 'required' => true, 'selected' => old('upazila'), 'class' => 'input h-12'.($errors->has('upazila') ? ' input-error' : '')])
+                        @error('upazila')<p class="error">{{ $message }}</p>@enderror
+                    </div>
                 </div>
-                <p class="help -mt-2">{{ __('site.auth.location_help') }}</p>
+                <p class="help -mt-2">{{ __('location.register_help') }} {{ __('location.upazila_help') }}</p>
                 <x-auth.input name="password" icon="lock" type="password" toggle :label="__('site.auth.password')" required minlength="8" maxlength="64" autocomplete="new-password" :help="__('site.auth.password_help')" />
                 <x-auth.input name="password_confirmation" icon="lock" type="password" toggle :label="__('site.auth.retype_password')" required minlength="8" maxlength="64" autocomplete="new-password" :help="__('site.auth.retype_help')" />
             </fieldset>

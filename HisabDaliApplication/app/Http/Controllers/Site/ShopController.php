@@ -7,6 +7,7 @@ use App\Http\Requests\Site\CheckoutRequest;
 use App\Http\Requests\Site\ContactRequest;
 use App\Support\BanglaInput;
 use App\Support\Site\Locations;
+use App\Support\Site\SampleAccount;
 use App\Support\Site\SampleCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -187,14 +188,19 @@ class ShopController extends Controller
 
     public function checkout(Request $request): View|RedirectResponse
     {
-        $district = old('district', $this->district($request));
-        $cart = SampleCatalog::cart($request->session()->get(self::CART, []), is_string($district) ? $district : null, old('thana', $request->session()->get(self::UPAZILA)));
+        // The address fills in from the person's own district and upazila, else the default saved address (M03.10).
+        $addresses = $request->session()->get(AuthPageController::SIGNED_IN) ? SampleAccount::addresses() : [];
+        $default = collect($addresses)->firstWhere('default', true);
+        $district = old('district', $this->district($request) ?? $default['district'] ?? null);
+        $thana = old('thana', $request->session()->get(self::UPAZILA) ?? ($default && $default['district'] === $district ? $default['upazila'] : null));
+        $cart = SampleCatalog::cart($request->session()->get(self::CART, []), is_string($district) ? $district : null, is_string($thana) ? $thana : null);
 
         if ($cart['lines'] === [] || $cart['blocked'] > 0) {
             return redirect()->route('shop.cart');
         }
+        $saved = collect($addresses)->first(fn ($a) => $a['district'] === $district && $a['upazila'] === $thana);
 
-        return view('site.shop.checkout', ['cart' => $cart]);
+        return view('site.shop.checkout', ['cart' => $cart, 'addresses' => $addresses, 'thana' => $thana, 'line' => $saved['line'] ?? null]);
     }
 
     /** Sample order: checks the form, keeps a summary for the thank-you page and empties the bag. */

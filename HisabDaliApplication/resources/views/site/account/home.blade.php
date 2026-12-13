@@ -12,7 +12,7 @@
             <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-xl font-bold text-white" aria-hidden="true">{{ mb_substr($person['name'], 0, 1) }}</span>
             <div class="min-w-0 flex-1">
                 <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">{{ $person['name'] }}</h1>
-                <p class="mt-1 text-sm text-gray-600">{{ Display::digits($person['mobile']) }} · {{ $person['upazila'] }}, {{ C::t(Locations::district($person['district']) ?? ['bn' => '', 'en' => '']) }}</p>
+                <p class="mt-1 text-sm text-gray-600">{{ Display::digits($person['mobile']) }} · {{ App\Support\Site\Upazilas::label($person['district'], $person['upazila']) }}, {{ C::t(Locations::district($person['district']) ?? ['bn' => '', 'en' => '']) }}</p>
             </div>
             <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                 @csrf
@@ -65,7 +65,7 @@
                     @foreach ($addresses as $a)
                         <li class="rounded-xl bg-gray-50 p-3">
                             <p class="font-medium text-gray-900">{{ C::t($a['label']) }} @if ($a['default'])<span class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">{{ __('account.home.default') }}</span>@endif</p>
-                            <p class="mt-0.5 text-gray-600">{{ Display::digits($a['line']) }}, {{ $a['upazila'] }}, {{ C::t(Locations::district($a['district'])) }}</p>
+                            <p class="mt-0.5 text-gray-600">{{ Display::digits($a['line']) }}, {{ App\Support\Site\Upazilas::label($a['district'], $a['upazila']) }}, {{ C::t(Locations::district($a['district'])) }}</p>
                         </li>
                     @endforeach
                 </ul>

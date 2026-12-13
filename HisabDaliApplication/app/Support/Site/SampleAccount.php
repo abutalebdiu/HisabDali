@@ -19,7 +19,7 @@ class SampleAccount
             'name' => $signup['name'] ?? 'রহিম উদ্দিন',
             'mobile' => $signup['mobile'] ?? '01712-345678',
             'district' => $signup['district'] ?? 'dhaka',
-            'upazila' => $signup['upazila'] ?? 'মিরপুর',
+            'upazila' => $signup['upazila'] ?? 'ঢাকা উত্তর সিটি কর্পোরেশন',
         ];
     }
 
@@ -67,8 +67,8 @@ class SampleAccount
     public static function addresses(): array
     {
         return [
-            ['label' => ['bn' => 'বাসা', 'en' => 'Home'], 'line' => 'বাড়ি ১২, রোড ৪, মিরপুর ১০', 'upazila' => 'মিরপুর', 'district' => 'dhaka', 'default' => true],
-            ['label' => ['bn' => 'দোকান', 'en' => 'Shop'], 'line' => 'বাজার রোড, নওগাঁ সদর', 'upazila' => 'নওগাঁ সদর', 'district' => 'naogaon', 'default' => false],
+            ['label' => ['bn' => 'বাসা', 'en' => 'Home'], 'line' => 'বাড়ি ১২, রোড ৪, মিরপুর ১০', 'upazila' => 'ঢাকা উত্তর সিটি কর্পোরেশন', 'district' => 'dhaka', 'default' => true],
+            ['label' => ['bn' => 'দোকান', 'en' => 'Shop'], 'line' => 'বাজার রোড, পুরাতন বাসস্ট্যান্ড', 'upazila' => 'নওগাঁ সদর', 'district' => 'naogaon', 'default' => false],
         ];
     }
 }

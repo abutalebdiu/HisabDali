@@ -7,6 +7,7 @@ use App\Http\Requests\Site\AdPostRequest;
 use App\Support\BanglaInput;
 use App\Support\Site\Locations;
 use App\Support\Site\MarketCategories;
+use App\Support\Site\SampleAccount;
 use App\Support\Site\SampleAds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,8 @@ class AdController extends Controller
         return view('site.ads.post', [
             'categories' => MarketCategories::in('ads'),
             'selected' => MarketCategories::find($request->query('category')) ? $request->query('category') : null,
+            // District and upazila come from the person's address and can be changed (M03.10).
+            'person' => SampleAccount::person($request->session()->get(AuthPageController::SIGNUP, [])),
         ]);
     }
 
@@ -89,7 +92,8 @@ class AdController extends Controller
     private function filters(Request $request): array
     {
         $num = fn ($v) => is_numeric($n = BanglaInput::number($v)) ? (int) $n : null;
-        $district = $request->query('district');
+        // With no district in the address, start from the person's own district (M03.10); "All districts" sends an empty one.
+        $district = $request->has('district') ? $request->query('district') : $request->session()->get('shop.location');
         $condition = $request->query('condition');
         $sort = $request->query('sort');
 

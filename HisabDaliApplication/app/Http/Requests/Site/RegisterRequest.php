@@ -5,6 +5,7 @@ namespace App\Http\Requests\Site;
 use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
+use App\Support\Site\Upazilas;
 use App\Support\Site\SiteContent;
 
 /**
@@ -41,7 +42,7 @@ class RegisterRequest extends FormRequest
             'otp' => ['required', 'regex:/^[0-9]{6}$/'],
             'name' => ['required', ...FieldRules::personName()],
             'district' => ['required', ...FieldRules::oneOf(array_keys(Locations::districts()))],
-            'upazila' => ['required', ...FieldRules::shortText(50)],
+            'upazila' => ['required', 'string', Upazilas::rule($this->input('district'))],
             'password' => ['required', 'string', 'min:8', 'max:64', 'confirmed'],
             'consent' => ['accepted'],
             'type' => ['nullable', ...FieldRules::oneOf(array_column(SiteContent::businessTypes(), 'code'))],

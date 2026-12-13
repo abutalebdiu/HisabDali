@@ -2640,6 +2640,99 @@ AC-M03.09-02 (negative). Given Union B is `retired`, when an admin merges Union 
 AC-M03.09-03. Given a party whose village was retired without a successor, when a user edits the party, then the form shows MSG-M03.09-03 and does not save until a new area is chosen.
 
 ---
+### M03.10 · Location taken once and reused
+
+**M03.10 · Location taken once and reused · MS1 · Core · M03 (`core.location`) · depends on M03.02, M03.06, M03.08, M01.03 · tables `users` (`location_id`), `user_addresses` (new), `businesses` (`location_id`), `parties` (`location_id`) · no entity type · added by the owner on 13 December 2026**
+
+**1. Description and user story**
+
+The person gives their district and upazila once, at sign-up. Every later form that needs an area starts from it, and the person changes it only where it differs. Saved addresses (home, shop, office) are picked with one tap at checkout and booking.
+
+As a shop owner in Paba, Rajshahi, I want my area filled in when I open my business, add a customer, post an ad or order something, so that I don't type it again each time. Example: রহিম signs up with রাজশাহী / পবা. When he opens "রহিম ট্রেডার্স" the business area already shows "পবা, রাজশাহী" with a "বদলান" link, and he only types the business name.
+
+**2. Input fields**
+
+| Field key | Label (BN / EN) | Type | Req | Validation | Default | Unique scope | Stored as | Offline |
+|---|---|---|---|---|---|---|---|---|
+| `district` | জেলা / District | select | Y at sign-up | One of the 64 active districts (M03.01) | — | — | Resolved into `users.location_id` | Y |
+| `upazila` | উপজেলা / সিটি কর্পোরেশন · Upazila / City Corporation | select (dependent) | Y at sign-up | An active upazila, thana or city corporation under the chosen district (M03.02, M03.06); free text is not accepted | — | — | `users.location_id` (upazila level, or lower if the person adds union and village later) | Y |
+| `label` | নাম / Label | select + text | Y per saved address | বাসা, দোকান, অফিস or own label, 1–30 characters [PROPOSED] | বাসা | Per user | `user_addresses.label` | Y |
+| `address_line` | ঠিকানা / Address | text | N for the profile, Y for delivery | 5–300 characters | — | — | `user_addresses.address_line` | Y |
+| `is_default` | মূল ঠিকানা / Default | toggle | N | Exactly one default per user | First saved address | Per user | `user_addresses.is_default` | Y |
+
+**3. Workflow and functional requirements**
+
+1. Sign-up (PG-W01, PG-A03) asks district, then upazila from that district's list. "তালিকায় না পেলে সবচেয়ে কাছেরটা বাছুন" sits under it; the person may add union and village later in the profile (M03.07 proposals).
+2. Each form below opens with the area filled in and a "বদলান" link or an "অন্য ঠিকানা" choice.
+
+| Where | Filled in from | Can change |
+|---|---|---|
+| New business (PG-W02, PG-A11, M02.01) | The owner's profile area | Yes, per business |
+| New customer or supplier (M10.01) | The business area (district and upazila only) | Yes |
+| Seller's own district for sale area and delivery tier (M15.13, M19.08) | The business area | Only by changing the business area |
+| Service provider's work area (M81.03) | The business area | Yes, more areas can be added |
+| Ad posting (M80.02) | The profile area | Yes, per ad |
+| Checkout (M17.02) and service booking (M81.04) | The default saved address; the list of saved addresses above the fields | Yes: pick another saved one or "অন্য ঠিকানা" |
+| Shop, ads and services search (M16.06, M80.04, M81.05) | The profile area (signed in) or the district picked in the top bar | Yes: "সব জেলা" shows the whole country |
+
+FR-M03.10-01. The system shall take district and upazila at sign-up from M03 lists and store the upazila's `location_id` on the user; it shall not accept a typed upazila name.
+
+FR-M03.10-02. Each form in the table above shall pre-fill its area from the stated source and show where it came from ("আপনার ঠিকানা থেকে নেওয়া").
+
+FR-M03.10-03. A change made on one form shall change only that record. It shall not change the profile area unless the person ticks "আমার মূল ঠিকানাও বদলান" [PROPOSED].
+
+FR-M03.10-04. Checkout and booking shall list the person's saved addresses with the default one chosen; picking one shall fill district, upazila and address line, and every field stays editable. A new address typed there may be saved with one tick.
+
+FR-M03.10-05. GPS stays optional and follows M03.08: permission is asked only when the person taps "এখানকার অবস্থান নিন", and a coordinate never changes the chosen district or upazila (FR-M03.08-04).
+
+FR-M03.10-06. Public pages (ads, shop listings, seller and provider pages) shall show only district and upazila, and for ads the area text the poster typed. The full address line and GPS shall be shown only to the seller or provider of that order or booking, and only while it is open plus 30 days [PROPOSED].
+
+**4. Business rules**
+
+BR-M03.10-01. Pre-filled values are suggestions copied at the moment the form opens; later changes to the profile do not move existing businesses, parties, ads or orders.
+
+BR-M03.10-02. When M03.09 merges or moves an area, every stored `location_id` follows the version rules of M03.09; saved addresses are treated like party addresses.
+
+BR-M03.10-03. A saved address line is personal data (M26.06). It is not used in platform reports; reports use district and upazila only.
+
+**5. Ledger and stock effect:** None.
+
+**6. Status flow:** No status. A saved address can be deleted; a delivered order keeps a copy of the address it used.
+
+**7. Permissions:** the person's own profile (`core.user.profile.update`); business area `core.business.profile.update`; party area the party permission (M10).
+
+**8. Messages**
+
+| Code | Bangla | English |
+|---|---|---|
+| MSG-M03.10-01 | এই জেলার তালিকা থেকে উপজেলা বাছুন। | Pick an upazila from this district's list. |
+| MSG-M03.10-02 | আপনার ঠিকানা থেকে নেওয়া | Taken from your address |
+| MSG-M03.10-03 | পুরো ঠিকানা শুধু বিক্রেতা বা সেবাদাতা দেখবে, এই অর্ডার বা বুকিংয়ের কাজে। | Only the seller or service provider sees the full address, for this order or booking. |
+
+**9. Edge cases**
+
+| Case | Input | Expected |
+|---|---|---|
+| Upazila not in the list | A new upazila not yet imported | Person picks the nearest; admin adds it through M03.09; the person can change later |
+| District changed after upazila | District → Naogaon while upazila is Paba | Upazila clears and its list reloads |
+| No saved address | First order | Fields filled from the profile area, address line empty |
+| Signed out | Shop or services | Top-bar district (M16.06) is used; nothing is saved |
+
+**10. API:** `GET /me` returns the profile area; `GET/POST/PATCH/DELETE /me/addresses` for saved addresses; forms read their defaults from these.
+
+**11. Audit events:** `core.user.address.created`, `core.user.address.updated`, `core.user.address.deleted`.
+
+**12. AI:** No.
+
+**13. Acceptance criteria**
+
+AC-M03.10-01. Given রহিম signed up with রাজশাহী / পবা, when he opens a new business, then its area shows "পবা, রাজশাহী" and saving without changes stores that `location_id`.
+
+AC-M03.10-02. Given two saved addresses (বাসা in ঢাকা, দোকান in নওগাঁ), when রহিম picks দোকান at checkout, then district, upazila and address line change to the দোকান address and the delivery charges are worked out again.
+
+AC-M03.10-03 (negative). Given district রাজশাহী, when the request sends upazila "মিরপুর", then MSG-M03.10-01 is shown and nothing is saved.
+
+---
 ## 3.4 M04 · Master Data (`core.master`)
 
 | Item | Value |

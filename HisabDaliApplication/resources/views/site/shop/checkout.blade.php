@@ -18,6 +18,9 @@
 
             <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <h2 class="flex items-center gap-2 font-semibold text-gray-900">@include('site.partials.icon', ['name' => 'pin', 'class' => 'h-5 w-5 text-emerald-700']) {{ __('site.checkout.address_title') }}</h2>
+                @if ($addresses !== [])
+                    @include('site.partials.saved-addresses', ['districtId' => 'district', 'upazilaId' => 'thana', 'lineId' => 'address', 'current' => ['district' => $cart['district'], 'upazila' => $thana]])
+                @endif
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="district" class="label">{{ __('site.checkout.fields.district') }} <span class="text-red-600">*</span></label>
@@ -25,7 +28,11 @@
                         <p class="help">{{ __('site.checkout.district_help') }}</p>
                         @error('district')<p class="error">{{ $message }}</p>@enderror
                     </div>
-                    <x-auth.input name="thana" :label="__('site.checkout.fields.thana')" maxlength="50" required />
+                    <div>
+                        <label for="thana" class="label">{{ __('location.upazila') }} <span class="text-red-600">*</span></label>
+                        @include('site.partials.upazila-select', ['id' => 'thana', 'name' => 'thana', 'districtId' => 'district', 'required' => true, 'selected' => $thana, 'class' => 'input h-12'.($errors->has('thana') ? ' input-error' : '')])
+                        @error('thana')<p class="error">{{ $message }}</p>@enderror
+                    </div>
                 </div>
                 <div class="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
                     <p class="flex items-center text-sm font-semibold text-emerald-900">@include('site.partials.icon', ['name' => 'truck', 'class' => 'mr-2 h-5 w-5'])<span>{{ __('site.shop.charge_table') }}</span></p>
@@ -45,7 +52,8 @@
                     <p class="mt-2 text-xs text-emerald-800">{{ __('site.shop.per_seller_note') }}</p>
                 </div>
                 <div class="mt-4">
-                    <x-form.textarea name="address" :label="__('site.checkout.fields.address')" :help="__('site.checkout.address_help')" maxlength="300" class="h-24" required />
+                    <x-form.textarea name="address" :label="__('site.checkout.fields.address')" :help="__('site.checkout.address_help')" :value="$line" maxlength="300" class="h-24" required />
+                    <p class="mt-2 flex items-start gap-2 text-xs text-gray-600">@include('site.partials.icon', ['name' => 'shield', 'class' => 'h-4 w-4 shrink-0 text-emerald-700'])<span>{{ __('location.privacy_order') }}</span></p>
                 </div>
                 <div class="mt-4">
                     <x-form.textarea name="note" :label="__('site.checkout.fields.note')" maxlength="300" class="h-20" />

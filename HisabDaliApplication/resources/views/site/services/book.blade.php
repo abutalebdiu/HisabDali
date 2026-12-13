@@ -44,15 +44,23 @@
 
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h2 class="flex items-center gap-2 font-semibold text-gray-900">{!! $step(2, __('market.book.step_where')) !!}</h2>
+                @if ($addresses !== [])
+                    @include('site.partials.saved-addresses', ['districtId' => 'district', 'upazilaId' => 'area', 'lineId' => 'address', 'current' => ['district' => old('district', $district), 'upazila' => $upazila]])
+                @endif
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="district" class="label">{{ __('market.book.fields.district') }} <span class="text-red-600">*</span></label>
                         @include('site.partials.location-select', ['id' => 'district', 'selected' => old('district', $district), 'required' => true, 'placeholder' => __('market.post.choose'), 'class' => 'input h-12'.($errors->has('district') ? ' input-error' : '')])
                         @error('district')<p class="error">{{ $message }}</p>@enderror
                     </div>
-                    <x-form.text name="area" :label="__('market.book.fields.area')" required maxlength="60" value="মিরপুর ১০" />
-                    <x-form.textarea name="address" :label="__('market.book.fields.address')" required minlength="10" maxlength="300" rows="2" :help="__('market.book.help.address')" />
+                    <div>
+                        <label for="area" class="label">{{ __('location.upazila') }} <span class="text-red-600">*</span></label>
+                        @include('site.partials.upazila-select', ['id' => 'area', 'name' => 'area', 'districtId' => 'district', 'required' => true, 'selected' => $upazila, 'class' => 'input h-12'.($errors->has('area') ? ' input-error' : '')])
+                        @error('area')<p class="error">{{ $message }}</p>@enderror
+                    </div>
+                    <x-form.textarea name="address" :label="__('market.book.fields.address')" :value="$line" required minlength="10" maxlength="300" rows="2" :help="__('market.book.help.address')" />
                 </div>
+                <p class="mt-3 flex items-start gap-2 text-xs text-gray-600">@include('site.partials.icon', ['name' => 'shield', 'class' => 'h-4 w-4 shrink-0 text-emerald-700'])<span>{{ __('location.privacy_order') }}</span></p>
             </section>
 
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">

@@ -121,7 +121,7 @@ R1 is the first release of HisabDali, a multi-business platform. It contains the
 
 ### 1.4 In scope (115 sub-modules, plus 14 in Part 7)
 
-Part 7 adds 14 sub-modules that module plan v4.2 and v4.3 put in R1: M10.05, M10.06, M12.05, M13.13, M13.14, M13.17, M22.06, M22.07, M24.12, M26.10, M32.04, M32.08, M32.09, M32.10. With them R1 has 129 sub-modules. The table below lists the first 115.
+Part 7 adds 14 sub-modules that module plan v4.2 and v4.3 put in R1: M10.05, M10.06, M12.05, M13.13, M13.14, M13.17, M22.06, M22.07, M24.12, M26.10, M32.04, M32.08, M32.09, M32.10. With them R1 had 129 sub-modules. On 13 December 2026 the owner added M03.10 (location taken once and reused, Part 2a), so R1 now has 130. The table below lists the first 115.
 
 | Area | Sub-modules (milestone) | Count |
 |---|---|---|

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Site;
 use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
+use App\Support\Site\Upazilas;
 use App\Support\Site\SampleServices;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
@@ -53,7 +54,7 @@ class BookingRequest extends FormRequest
             'option' => ['required', ...FieldRules::oneOf($service ? array_column($service['options'], 'key') : [])],
             'quantity' => ['required', ...FieldRules::count(1, 10)],
             'district' => ['required', ...FieldRules::oneOf(array_keys(Locations::districts()))],
-            'area' => ['required', ...FieldRules::shortText(60)],
+            'area' => ['required', 'string', Upazilas::rule($this->input('district'))],
             'address' => ['required', 'string', 'min:10', 'max:300'],
             'date' => ['required', 'date_format:Y-m-d', "after_or_equal:{$today}", "before_or_equal:{$last}"],
             'slot' => ['required', ...FieldRules::oneOf(SampleServices::SLOTS)],

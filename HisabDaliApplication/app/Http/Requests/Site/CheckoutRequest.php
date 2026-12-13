@@ -5,6 +5,7 @@ namespace App\Http\Requests\Site;
 use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
+use App\Support\Site\Upazilas;
 
 /**
  * Sample checkout form (PG-W34). Same field rules as the rest of HisabDali.
@@ -35,7 +36,7 @@ class CheckoutRequest extends FormRequest
             'name' => ['required', ...FieldRules::personName()],
             'mobile' => ['required', ...FieldRules::mobile()],
             'district' => ['required', ...FieldRules::oneOf(array_keys(Locations::districts()))],
-            'thana' => ['required', ...FieldRules::shortText(50)],
+            'thana' => ['required', 'string', Upazilas::rule($this->input('district'))],
             'address' => ['required', ...FieldRules::longText(300)],
             'note' => ['nullable', ...FieldRules::longText(300)],
             'payment' => ['required', ...FieldRules::oneOf(self::PAYMENTS)],
