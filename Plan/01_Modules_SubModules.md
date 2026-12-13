@@ -148,7 +148,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 
 প্রতিটা preset-এ module-এর নির্ভরতা (ঐচ্ছিক বাদে) আগে থেকেই ধরা আছে। কারণ ও menu-র বিস্তারিত: [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)।
 
-- **মেরামত ও হোম সার্ভিস (owner-এর সিদ্ধান্ত, 13 December 2026):** AC, টিভি, ফ্রিজ, ইলেকট্রনিক্স, ইলেকট্রিক ও প্লাম্বিংয়ের দোকান আর একা technician-এর জন্য। নিজের module নেই; job card (M41), parts stock (M09), বিল (M12) আর সেবা বুকিং (M81) একসাথে চালু। দোকানে parts বিক্রি করলে POS (M14) চালু করা যায়। মোট ৪২টি business type।
+- **মেরামত ও হোম সার্ভিস (owner-এর সিদ্ধান্ত, 13 December 2026):** AC, টিভি, ফ্রিজ, ইলেকট্রনিক্স, ইলেকট্রিক ও প্লাম্বিংয়ের দোকান আর একা technician-এর জন্য। নিজের module নেই; job card (M41), parts stock (M09), বিল (M12) আর সেবা বুকিং (M81) একসাথে চালু। দোকানে parts বিক্রি করলে POS (M14) চালু করা যায়। ধরনটা আর সেবা বুকিং দুটোই R3-এ একসাথে চালু হবে, আগে নয় (owner, 13 December 2026)। মোট ৪২টি business type।
 - **সবসময় চালু থাকবে, বন্ধ করা যাবে না:** M01–M04, M10, M13, M22–M26, M31, M32।
 - **AI (M36):** pilot-এ নির্বাচিত business-এ চালু হবে (M24.10)। পরে যেকোনো business চালু করতে পারবে।
 - **একই user-এর একাধিক business:** যেমন farm আর CNG। প্রতিটা business-এর type ও module আলাদা।
@@ -719,6 +719,7 @@ Business না থাকলেও যে কেউ নিজের নতুন
 - **Release:** R2, R3, R4
 - **Actor:** যেকোনো নিবন্ধিত মানুষ (বিক্রেতা ও ক্রেতা), business (ঐচ্ছিক), platform admin ও moderator
 - **নির্ভরতা:** M02 Business & Permission (অ্যাকাউন্ট), M03 Location, M22 Notification, M26 Security & Compliance · ঐচ্ছিক: M18 Payment & Settlement ও M32 Subscription & Billing (fee), M36 AI Assistant। দোকানের M15–M17-এর উপর নির্ভর করে না
+- **Account (owner, 13 December 2026):** ব্যবসা না থাকলেও শুধু account খুলে (মোবাইল OTP) যে কেউ বিজ্ঞাপন দিতে পারবে; M02-এর শুধু account অংশ লাগে, business খোলা লাগে না।
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|

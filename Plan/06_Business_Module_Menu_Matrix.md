@@ -62,7 +62,7 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 | Doctor Chamber | M76 | M41 | M36, M79 | None |
 | Diagnostic Center | M77 | M09, M41 | M36, M79 | None |
 | Vet Clinic | M78 | M09, M12, M14, M41 | M36, M79 | Added M12, M14 (needed by M14, M78) |
-| Repair & home service | — | M09, M12, M41, M81 | M14, M15, M33, M34, M36, M79 | New type (owner, 13 December 2026); M81 service booking is R3, whole country |
+| Repair & home service | — | M09, M12, M41, M81 | M14, M15, M33, M34, M36, M79 | New type (owner, 13 December 2026); the type and M81 service booking both open in R3, whole country, not earlier |
 
 Notes on the presets:
 
