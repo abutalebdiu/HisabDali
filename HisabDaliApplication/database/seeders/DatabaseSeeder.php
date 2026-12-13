@@ -37,12 +37,14 @@ class DatabaseSeeder extends Seeder
         $this->call(\App\Modules\CropCycles\Database\Seeders\CropTaskTemplateSeeder::class);
         $this->call(BusinessTypeSeeder::class);
         $this->call(NotificationTemplateSeeder::class);
+        $this->call(\App\Modules\Notifications\Database\Seeders\NotificationTemplatesSeeder::class);
         $this->call(PolicyDocumentSeeder::class);
         $this->call(HelpArticleSeeder::class);
         $this->call(\App\Modules\Help\Database\Seeders\HelpSeeder::class);
         $this->call(\App\Modules\AppVersions\Database\Seeders\AppVersionSeeder::class);
         $this->call(\App\Modules\DataRetention\Database\Seeders\DataClassSeeder::class);
         $this->call(\App\Modules\SmsPacks\Database\Seeders\SmsPackSeeder::class);
+        $this->call(\App\Modules\Ai\Database\Seeders\AiSeeder::class);
 
         // Sample owner, staff and admins for trying the panels (password "hisab1234").
         if (app()->environment('local')) {
@@ -80,6 +82,13 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Imports\Database\Seeders\ImportDemoSeeder::class);
             $this->call(\App\Modules\Billing\Database\Seeders\BillingDemoSeeder::class);
             $this->call(\App\Modules\LocationReports\Database\Seeders\LocationStatsSeeder::class);
+            // Batch 7 (MS4/MS5): lots, notifications, system health, data copies, a breach drill, AI drafts.
+            $this->call(\App\Modules\Lots\Database\Seeders\LotDemoSeeder::class);
+            $this->call(\App\Modules\Notifications\Database\Seeders\NotificationsDemoSeeder::class);
+            $this->call(\App\Modules\SystemHealth\Database\Seeders\SystemHealthSeeder::class);
+            $this->call(\App\Modules\DataExports\Database\Seeders\DataExportSeeder::class);
+            $this->call(\App\Modules\Breaches\Database\Seeders\BreachSeeder::class);
+            $this->call(\App\Modules\AiDrafts\Database\Seeders\AiDraftsDemoSeeder::class);
         }
     }
 }

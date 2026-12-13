@@ -253,7 +253,7 @@ class SaleReturnType extends BaseVoucherType
                 'factor' => Num::parse((string) data_get($line, 'factor'), Num::FACTOR),
                 // FR-M12.03-05: at the cost the goods left with.
                 'unit_cost' => $costs[(string) data_get($line, 'ref_line_id')] ?? 0,
-            ];
+            ] + (class_exists($lots = \App\Modules\Lots\Support\VoucherLots::class) ? $lots::saleReturn($voucher, $line) : []); // M09.03 back into the sale's lot (batch 7, added by hand)
         }
 
         return $rows;

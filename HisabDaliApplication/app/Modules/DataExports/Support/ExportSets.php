@@ -1,0 +1,484 @@
+<?php
+
+namespace App\Modules\DataExports\Support;
+
+use App\Models\Business;
+use App\Models\User;
+use App\Modules\Reports\Support\ModuleSwitch;
+use App\Support\Security\SensitiveData;
+use App\Support\Security\SensitiveFields;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
+
+/**
+ * M26.07 What goes into an export and how each row is written. Added by hand.
+ *
+ * A set is one sheet (Excel), one CSV file and one JSON file:
+ *
+ *     ['key' => 'vouchers', 'bn' => 'লেনদেন', 'en' => 'Vouchers', 'table' => 'vouchers',
+ *      'module' => null, 'columns' => [...], 'query' => Builder, 'money' => [...], 'drop' => [...]]
+ *
+ * business(): the 17 sheets of BR-M26.07-02 (the summary is made by
+ * ExportBuilder) plus the extra tables in export settings, each only when
+ * its table exists; sets of a module switched off for the business are left
+ * out and named (FR-M26.07-09). Ledger sets are always in.
+ * personal(): the sets of BR-M26.07-03, only the person's own rows.
+ *
+ * Every row passes clean() (BR-M26.07-04, FR-M26.07-08): hash, encrypted,
+ * password, token and secret columns never leave; a sensitive field is
+ * shown whole only where the "reveal" list allows it for this copy (it is
+ * decrypted from <field>_enc when the plain column is gone), else masked to
+ * its last 4 or left out as config security.sensitive_fields says; money
+ * columns in paisa become taka strings with 2 decimals ("27766.00", the
+ * "_paisa" ending dropped from the heading, FR-M26.07-07); timestamps ISO
+ * 8601 in Asia/Dhaka, dates YYYY-MM-DD; JSON columns stay objects for JSON
+ * and become one column per key for Excel and CSV (FR-M26.07-15).
+ * Document numbers keep their last 4 only (sheet 16). Nothing read here is
+ * ever written to a log.
+ */
+final class ExportSets
+{
+    /** @var array<string, array<string, string>> table => column => type name */
+    private static array $types = [];
+
+    /**
+     * @return array{sets: list<array<string, mixed>>, excluded: list<string>}
+     */
+    public static function business(Business $b): array
+    {
+        $id = (string) $b->getKey();
+        $sets = [];
+        $excluded = [];
+
+        $add = function (array $set) use (&$sets, &$excluded, $b) {
+            if (! Schema::hasTable($set['table'])) {
+                return;
+            }
+
+            if ($set['module'] !== null && ! ModuleSwitch::on($b, $set['module'])) {
+                $excluded[] = $set['module'];
+
+                return;
+            }
+
+            $set['columns'] ??= Schema::getColumnListing($set['table']);
+            $set['query'] ??= DB::table($set['table'])->where('business_id', $b->getKey())->orderBy(self::orderColumn($set['table']))->orderBy('id');
+            $set['money'] ??= [];
+            $set['drop'] ??= [];
+            $sets[] = $set;
+        };
+
+        $add(['key' => 'business', 'bn' => 'ব্যবসার তথ্য', 'en' => 'Business', 'table' => 'businesses', 'module' => null,
+            'query' => DB::table('businesses')->where('id', $id)->orderBy('id')]);
+
+        $add(['key' => 'members', 'bn' => 'কর্মী ও ভূমিকা', 'en' => 'Members and roles', 'table' => 'memberships', 'module' => null,
+            'columns' => ['name', 'mobile', 'role_bn', 'role_en', 'status', 'joined_at', 'removed_at', 'removed_reason', 'invite_expires_at', 'created_at'],
+            'query' => DB::table('memberships as m')->leftJoin('roles as r', 'r.id', '=', 'm.role_id')
+                ->where('m.business_id', $id)->orderBy('m.created_at')->orderBy('m.id')
+                ->select(['m.name', 'm.mobile', 'r.name_bn as role_bn', 'r.name_en as role_en', 'm.status', 'm.joined_at', 'm.removed_at', 'm.removed_reason', 'm.invite_expires_at', 'm.created_at', 'm.id'])]);
+
+        $add(['key' => 'accounts', 'bn' => 'হিসাবের খাতা', 'en' => 'Chart of accounts', 'table' => 'accounts', 'module' => null,
+            'columns' => ['code', 'name_bn', 'name_en', 'account_type', 'subtype', 'normal_balance', 'is_payment_account', 'status', 'debit_total_paisa', 'credit_total_paisa', 'balance_paisa'],
+            'money' => ['debit_total_paisa', 'credit_total_paisa', 'balance_paisa'],
+            'query' => DB::table('accounts as a')
+                ->leftJoinSub(DB::table('ledger_lines')->where('business_id', $id)->groupBy('account_id')
+                    ->selectRaw('account_id, COALESCE(SUM(debit), 0) AS d, COALESCE(SUM(credit), 0) AS c'), 's', 's.account_id', '=', 'a.id')
+                ->where('a.business_id', $id)->orderBy('a.code')->orderBy('a.id')
+                ->select(['a.code', 'a.name_bn', 'a.name_en', 'a.account_type', 'a.subtype', 'a.normal_balance', 'a.is_payment_account', 'a.status', 'a.id'])
+                ->selectRaw('COALESCE(s.d, 0) AS debit_total_paisa, COALESCE(s.c, 0) AS credit_total_paisa')
+                ->selectRaw("CASE WHEN a.normal_balance = 'debit' THEN COALESCE(s.d, 0) - COALESCE(s.c, 0) ELSE COALESCE(s.c, 0) - COALESCE(s.d, 0) END AS balance_paisa")]);
+
+        $add(['key' => 'vouchers', 'bn' => 'লেনদেন', 'en' => 'Vouchers', 'table' => 'vouchers', 'module' => null,
+            'columns' => [...self::columns('vouchers'), 'party_name'],
+            'query' => DB::table('vouchers as v')->leftJoin('parties as p', 'p.id', '=', 'v.party_id')
+                ->where('v.business_id', $id)->orderBy('v.voucher_date')->orderBy('v.number')
+                ->select(['v.*', 'p.name as party_name'])]);
+
+        $add(['key' => 'voucher_lines', 'bn' => 'লেনদেনের লাইন', 'en' => 'Voucher lines', 'table' => 'voucher_lines', 'module' => null,
+            'columns' => ['voucher_number', ...self::columns('voucher_lines')],
+            'query' => DB::table('voucher_lines as l')->join('vouchers as v', 'v.id', '=', 'l.voucher_id')
+                ->where('l.business_id', $id)->orderBy('v.voucher_date')->orderBy('v.number')->orderBy('l.line_no')
+                ->select(['v.number as voucher_number', 'l.*'])]);
+
+        $add(['key' => 'ledger_lines', 'bn' => 'খতিয়ান', 'en' => 'Ledger lines', 'table' => 'ledger_lines', 'module' => null,
+            'columns' => ['entry_date', 'entry_kind', 'source_type', 'source_id', 'voucher_id', 'posted_late', 'line_no', 'account_code', 'debit', 'credit', 'party_id', 'asset_id', 'operation_id', 'branch_id', 'description', 'entry_id'],
+            'money' => ['debit', 'credit'],
+            'query' => DB::table('ledger_lines as l')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->join('accounts as a', 'a.id', '=', 'l.account_id')
+                ->where('l.business_id', $id)->orderBy('l.entry_date')->orderBy('e.posted_at')->orderBy('l.entry_id')->orderBy('l.line_no')
+                ->select(['l.entry_date', 'e.entry_kind', 'e.source_type', 'e.source_id', 'e.voucher_id', 'e.posted_late', 'l.line_no', 'a.code as account_code',
+                    'l.debit', 'l.credit', 'l.party_id', 'l.asset_id', 'l.operation_id', 'l.branch_id', 'l.description', 'l.entry_id'])]);
+
+        $partyColumns = self::columns('parties');
+        $add(['key' => 'parties', 'bn' => 'পক্ষ', 'en' => 'Parties', 'table' => 'parties', 'module' => 'core.party',
+            'columns' => [...$partyColumns, 'roles'],
+            'query' => DB::table('parties as p')->where('p.business_id', $id)->orderBy('p.name')->orderBy('p.id')
+                ->select('p.*')
+                ->selectRaw(Schema::hasTable('party_roles') ? "(SELECT string_agg(pr.role_key, ',' ORDER BY pr.role_key) FROM party_roles pr WHERE pr.party_id = p.id) AS roles" : 'NULL AS roles')]);
+
+        foreach ([
+            ['assets', 'জমি ও সম্পদ', 'Assets', 'core.asset'],
+            ['operations', 'ফসলের চক্র', 'Operations', 'core.operation'],
+            ['activities', 'কাজ', 'Activities', 'core.operation'],
+            ['schedules', 'সময়সূচি', 'Schedules', 'core.operation'],
+            ['schedule_occurrences', 'সময়সূচির দিন', 'Schedule occurrences', 'core.operation'],
+            ['items', 'পণ্য', 'Items', 'core.inventory'],
+            ['stock_locations', 'গুদাম', 'Stores', 'core.inventory'],
+            ['stock_balances', 'মজুদ', 'Stock', 'core.inventory'],
+            ['item_costs', 'গড় দাম', 'Item costs', 'core.inventory'],
+            ['stock_movements', 'মজুদের চলাচল', 'Stock movements', 'core.inventory'],
+            ['lots', 'লট', 'Lots', 'core.inventory'],
+            ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
+            ['business_modules', 'মডিউল', 'Modules', null],
+        ] as [$table, $bn, $en, $module]) {
+            $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => $module,
+                'drop' => $table === 'documents' ? ['file_path'] : [],
+                'last4' => $table === 'documents' ? ['number'] : []]);
+        }
+
+        foreach ((array) ExportSettings::get('extra_tables') as $table => $module) {
+            if (Schema::hasTable((string) $table) && Schema::hasColumn((string) $table, 'business_id')) {
+                $add(['key' => (string) $table, 'bn' => (string) $table, 'en' => (string) $table, 'table' => (string) $table, 'module' => $module]);
+            }
+        }
+
+        return ['sets' => $sets, 'excluded' => array_values(array_unique($excluded))];
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function personal(User $u): array
+    {
+        $id = (string) $u->getKey();
+        $now = CarbonImmutable::now();
+        $sets = [];
+
+        $add = function (array $set) use (&$sets) {
+            if (! Schema::hasTable($set['table'])) {
+                return;
+            }
+
+            $set['columns'] ??= Schema::getColumnListing($set['table']);
+            $set['money'] ??= [];
+            $set['drop'] ??= [];
+            $set['module'] = null;
+            $sets[] = $set;
+        };
+
+        $add(['key' => 'profile', 'bn' => 'প্রোফাইল', 'en' => 'Profile', 'table' => 'users',
+            'drop' => ['added_by', 'ui_theme', 'ui_color', 'must_change_password'],
+            'query' => DB::table('users')->where('id', $id)->orderBy('id')]);
+        $add(['key' => 'consents', 'bn' => 'সম্মতি', 'en' => 'Consents', 'table' => 'consents',
+            'query' => DB::table('consents')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'devices', 'bn' => 'ডিভাইস', 'en' => 'Devices', 'table' => 'user_devices',
+            'query' => DB::table('user_devices')->where('user_id', $id)->orderBy('signed_in_at')->orderBy('id')]);
+
+        if (Schema::hasTable('memberships')) {
+            $add(['key' => 'memberships', 'bn' => 'যেসব ব্যবসায় আছি', 'en' => 'Memberships', 'table' => 'memberships',
+                'columns' => ['business_name', 'role_bn', 'role_en', 'status', 'joined_at', 'removed_at', 'created_at'],
+                'query' => DB::table('memberships as m')->join('businesses as b', 'b.id', '=', 'm.business_id')->leftJoin('roles as r', 'r.id', '=', 'm.role_id')
+                    ->where('m.user_id', $id)->orderBy('m.created_at')->orderBy('m.id')
+                    ->select(['b.name as business_name', 'r.name_bn as role_bn', 'r.name_en as role_en', 'm.status', 'm.joined_at', 'm.removed_at', 'm.created_at', 'm.id'])]);
+        }
+
+        $add(['key' => 'businesses_owned', 'bn' => 'আমার ব্যবসা', 'en' => 'Businesses I own', 'table' => 'businesses',
+            'columns' => ['name', 'type', 'district', 'upazila', 'status', 'created_at', 'note'],
+            'query' => DB::table('businesses')->where('owner_id', $id)->orderBy('created_at')->orderBy('id')
+                ->select(['name', 'type', 'district', 'upazila', 'status', 'created_at', 'id'])
+                ->selectRaw('? AS note', [__('data_exports.readme.business_separate', [], 'bn')])]);
+
+        if (Schema::hasTable('notifications') && Schema::hasColumn('notifications', 'user_id')) {
+            $add(['key' => 'notifications', 'bn' => 'নোটিফিকেশন', 'en' => 'Notifications', 'table' => 'notifications',
+                'query' => DB::table('notifications')->where('user_id', $id)
+                    ->where('created_at', '>=', $now->subDays((int) ExportSettings::get('notifications_days')))->orderBy('created_at')->orderBy('id')]);
+        }
+
+        if (Schema::hasTable('ai_calls') && Schema::hasColumn('ai_calls', 'user_id')) {
+            $add(['key' => 'ai_requests', 'bn' => 'AI অনুরোধ', 'en' => 'AI requests', 'table' => 'ai_calls',
+                'query' => DB::table('ai_calls')->where('user_id', $id)
+                    ->where('created_at', '>=', $now->subDays((int) ExportSettings::get('ai_days')))->orderBy('created_at')->orderBy('id')]);
+        }
+
+        if (Schema::hasTable('feedback')) {
+            $add(['key' => 'feedback', 'bn' => 'মতামত', 'en' => 'Feedback', 'table' => 'feedback',
+                'drop' => ['internal_note', 'assigned_to', 'diagnostics', 'updated_by'],
+                'query' => DB::table('feedback')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        }
+
+        $add(['key' => 'security_events', 'bn' => 'নিরাপত্তার ঘটনা', 'en' => 'Security events', 'table' => 'audit_logs',
+            'columns' => ['created_at', 'event', 'summary', 'ip', 'user_agent'],
+            'query' => DB::table('audit_logs')->whereNull('business_id')
+                ->where(fn (Builder $q) => $q->where('actor_user_id', $id)->orWhere('subject_id', $id))
+                ->orderBy('created_at')->orderBy('id')
+                ->select(['created_at', 'event', 'summary', 'ip', 'user_agent', 'id'])]);
+
+        $add(['key' => 'deletion_requests', 'bn' => 'অ্যাকাউন্ট মোছার অনুরোধ', 'en' => 'Deletion requests', 'table' => 'deletion_requests',
+            'query' => DB::table('deletion_requests')->where('user_id', $id)->orderBy('requested_at')->orderBy('id')]);
+        $add(['key' => 'data_requests', 'bn' => 'তথ্যের অনুরোধ', 'en' => 'Data requests', 'table' => 'data_requests',
+            'drop' => ['handled_by'],
+            'query' => DB::table('data_requests')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+
+        if (Schema::hasTable('parties') && Schema::hasColumn('parties', 'linked_user_id')) {
+            $add(['key' => 'linked_parties', 'bn' => 'আমার সাথে যুক্ত পক্ষ', 'en' => 'Parties linked to me', 'table' => 'parties',
+                'columns' => ['business_name', 'status'],
+                'query' => DB::table('parties as p')->join('businesses as b', 'b.id', '=', 'p.business_id')
+                    ->where('p.linked_user_id', $id)->orderBy('b.name')->orderBy('p.id')
+                    ->select(['b.name as business_name', 'p.status', 'p.id'])]);
+        }
+
+        return $sets;
+    }
+
+    /** Output headings of a set (after cleaning), with JSON columns opened into one column per key. */
+    public static function headings(array $set, string $scope, array $jsonKeys): array
+    {
+        $empty = array_fill_keys($set['columns'], null);
+        $clean = self::clean($set, $empty, $scope);
+        $out = [];
+
+        foreach (array_keys($clean) as $column) {
+            if (isset($jsonKeys[$column])) {
+                foreach ($jsonKeys[$column] as $key) {
+                    $out[] = $column.'.'.$key;
+                }
+
+                if ($jsonKeys[$column] === []) {
+                    $out[] = $column;
+                }
+
+                continue;
+            }
+
+            $out[] = $column;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Keys found in the JSON object columns of a set's base table, for the
+     * Excel and CSV headings (PostgreSQL; elsewhere each JSON column stays
+     * one column). @return array<string, list<string>>
+     */
+    public static function jsonKeys(array $set): array
+    {
+        $out = [];
+
+        foreach (self::typesOf($set['table']) as $column => $type) {
+            if (! in_array($type, ['json', 'jsonb'], true) || ! in_array($column, $set['columns'], true) || in_array($column, $set['drop'], true)) {
+                continue;
+            }
+
+            $out[$column] = [];
+
+            if (DB::getDriverName() !== 'pgsql') {
+                continue;
+            }
+
+            $base = clone $set['query'];
+            $alias = self::alias($base);
+            $col = $alias !== null ? $alias.'.'.$column : $column;
+            $keys = DB::query()->fromSub(
+                $base->reorder()->select([])->selectRaw("CASE WHEN jsonb_typeof(({$col})::jsonb) = 'object' THEN ({$col})::jsonb ELSE '{}'::jsonb END AS j"),
+                'x'
+            )->selectRaw('DISTINCT jsonb_object_keys(x.j) AS k')->pluck('k')->map(fn ($k) => (string) $k)->sort()->values()->all();
+            $out[$column] = $keys;
+        }
+
+        return $out;
+    }
+
+    /**
+     * One database row made safe and plain for the copy.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    public static function clean(array $set, array $row, string $scope): array
+    {
+        $table = (string) $set['table'];
+        $never = (array) ExportSettings::get('never_columns');
+        $reveal = (array) data_get(ExportSettings::get('reveal'), $scope, []);
+        $types = self::typesOf($table);
+        $kept = [];
+
+        // Sensitive fields shown whole in this copy: decrypt when only the encrypted column is left.
+        foreach (SensitiveFields::for($table) as $field => $spec) {
+            if (! in_array($table.'.'.$field, $reveal, true)) {
+                continue;
+            }
+
+            $value = $row[$field] ?? null;
+            $enc = $row[$spec['enc_column']] ?? null;
+
+            if (($value === null || $value === '') && is_string($enc) && $enc !== '') {
+                try {
+                    $value = SensitiveData::decrypt($enc);
+                } catch (Throwable) {
+                    $value = null;
+                }
+            }
+
+            if (array_key_exists($field, $row) || array_key_exists($spec['enc_column'], $row)) {
+                $kept[$field] = $value;
+            }
+        }
+
+        $row = SensitiveFields::forExport($table, $row, false);
+
+        foreach ($kept as $field => $value) {
+            $row[$field] = $value;
+        }
+
+        $out = [];
+
+        foreach ($row as $column => $value) {
+            $column = (string) $column;
+
+            if (in_array($column, $never, true) || in_array($column, (array) $set['drop'], true)
+                || str_ends_with($column, '_hash') || str_ends_with($column, '_enc') || $column === 'id' && ! in_array('id', $set['columns'], true)) {
+                continue;
+            }
+
+            if (in_array($column, (array) ($set['last4'] ?? []), true)) {
+                $out[$column] = $value === null || $value === '' ? $value : SensitiveFields::mask('nid', (string) $value);
+
+                continue;
+            }
+
+            if (in_array($column, (array) $set['money'], true) || str_ends_with($column, '_paisa')) {
+                $out[preg_replace('/_paisa$/', '', $column)] = $value === null ? null : self::taka($value);
+
+                continue;
+            }
+
+            $out[$column] = self::plain($value, $types[$column] ?? null);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Row for Excel and CSV: JSON columns opened into one column per key, in heading order.
+     *
+     * @param  array<string, mixed>  $clean
+     * @return list<mixed>
+     */
+    public static function flat(array $clean, array $headings): array
+    {
+        $flat = [];
+
+        foreach ($clean as $column => $value) {
+            if (is_array($value) && ! array_is_list($value)) {
+                foreach ($value as $key => $inner) {
+                    $flat[$column.'.'.$key] = is_array($inner) ? json_encode($inner, JSON_UNESCAPED_UNICODE) : $inner;
+                }
+
+                $flat[$column] = json_encode($value, JSON_UNESCAPED_UNICODE);
+
+                continue;
+            }
+
+            $flat[$column] = is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value;
+        }
+
+        return array_map(fn ($h) => $flat[$h] ?? null, $headings);
+    }
+
+    /** 2776600 → "27766.00" (exact, no float). */
+    public static function taka(mixed $paisa): string
+    {
+        $p = (int) $paisa;
+        $sign = $p < 0 ? '-' : '';
+        $p = abs($p);
+
+        return $sign.intdiv($p, 100).'.'.str_pad((string) ($p % 100), 2, '0', STR_PAD_LEFT);
+    }
+
+    /** Count of rows a set will write. */
+    public static function count(array $set): int
+    {
+        $q = clone $set['query'];
+
+        return (int) DB::query()->fromSub($q->reorder(), 'c')->count();
+    }
+
+    private static function plain(mixed $value, ?string $type): mixed
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $type = $type === null ? null : strtolower($type);
+
+        if (in_array($type, ['json', 'jsonb'], true) && is_string($value)) {
+            $decoded = json_decode($value, true);
+
+            return json_last_error() === JSON_ERROR_NONE ? $decoded : $value;
+        }
+
+        if ($type !== null && (str_starts_with($type, 'timestamp') || $type === 'datetime')) {
+            try {
+                return CarbonImmutable::parse((string) $value, 'UTC')->setTimezone('Asia/Dhaka')->toIso8601String();
+            } catch (Throwable) {
+                return (string) $value;
+            }
+        }
+
+        if ($type === 'date' && is_string($value)) {
+            return substr($value, 0, 10);
+        }
+
+        if (is_bool($value) || in_array($type, ['bool', 'boolean'], true)) {
+            return (bool) $value;
+        }
+
+        return $value;
+    }
+
+    /** @return array<string, string> column => type name */
+    private static function typesOf(string $table): array
+    {
+        if (! array_key_exists($table, self::$types)) {
+            $types = [];
+
+            try {
+                foreach (Schema::getColumns($table) as $column) {
+                    $types[(string) $column['name']] = (string) ($column['type_name'] ?? $column['type'] ?? '');
+                }
+            } catch (Throwable) {
+                $types = [];
+            }
+
+            self::$types[$table] = $types;
+        }
+
+        return self::$types[$table];
+    }
+
+    /** @return list<string> */
+    private static function columns(string $table): array
+    {
+        return Schema::hasTable($table) ? Schema::getColumnListing($table) : [];
+    }
+
+    private static function orderColumn(string $table): string
+    {
+        foreach (['created_at', 'entry_date', 'id'] as $column) {
+            if (Schema::hasColumn($table, $column)) {
+                return $column;
+            }
+        }
+
+        return 'id';
+    }
+
+    /** "vouchers as v" → "v"; a plain table → null. */
+    private static function alias(Builder $q): ?string
+    {
+        $from = (string) $q->from;
+
+        return preg_match('/\s+as\s+(\w+)$/i', $from, $m) ? $m[1] : null;
+    }
+}

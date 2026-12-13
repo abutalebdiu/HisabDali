@@ -62,6 +62,7 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
+            'tap' => [\App\Modules\SystemHealth\Support\LogTap::class],
             'replace_placeholders' => true,
         ],
 
@@ -70,6 +71,26 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
+            'tap' => [\App\Modules\SystemHealth\Support\LogTap::class],
+            'replace_placeholders' => true,
+        ],
+
+        // M26.03: one JSON line per request (monitor) and admin alerts (alerts), personal data masked.
+        'monitor' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/monitor.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 30,
+            'tap' => [\App\Modules\SystemHealth\Support\LogTap::class.':json'],
+            'replace_placeholders' => true,
+        ],
+
+        'alerts' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/alerts.log'),
+            'level' => 'debug',
+            'days' => 90,
+            'tap' => [\App\Modules\SystemHealth\Support\LogTap::class.':json'],
             'replace_placeholders' => true,
         ],
 

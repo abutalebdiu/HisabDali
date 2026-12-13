@@ -42,7 +42,7 @@ class OpenBusiness
         // M32.06 / M32.10: a limited business keeps viewing and export; new entries stop. Never while the fee system is off.
         if (! $request->isMethodSafe()
             && \App\Modules\Billing\Support\Subscriptions::limited($membership->business)
-            && ! $request->routeIs('panel.subscription.*', 'panel.sms_purchases.*', 'panel.switch', 'panel.feedback.*')) {
+            && ! $request->routeIs('panel.subscription.*', 'panel.sms_purchases.*', 'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*')) {
             return back()->with('error', __('billing.notice.blocked'));
         }
 

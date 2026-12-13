@@ -238,7 +238,7 @@ class SaleType extends BaseVoucherType
                 'qty' => (string) data_get($line, 'qty'),
                 'unit_id' => data_get($line, 'unit_id'),
                 'factor' => Num::parse((string) data_get($line, 'factor'), Num::FACTOR),
-            ];
+            ] + (class_exists($lots = \App\Modules\Lots\Support\VoucherLots::class) ? $lots::out($line) : []); // M09.03 lot (batch 7, added by hand)
         }
 
         return $rows;

@@ -7,6 +7,7 @@
         'devices' => 'account.devices.index',
         'mobile' => 'account.mobile.edit',
         'consents' => 'account.consents.index',
+        'my_data' => 'account.data_exports.index',
         'delete' => 'account.deletion.show',
     ];
 @endphp

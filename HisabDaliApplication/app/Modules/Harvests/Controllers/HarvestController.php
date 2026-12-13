@@ -242,6 +242,11 @@ class HarvestController extends Controller
         if ($harvest->hasFlag('byproduct_zero')) {
             $parts[] = __('harvests.byproduct_zero', ['item' => $harvest->item->name]);
         }
+        // MSG-M08.02-01 / -02 (batch 7, added by hand): the lot number to write on the sacks (Lots module).
+        $lotNo = $harvest->lot_id ? \Illuminate\Support\Facades\DB::table('lots')->where('id', $harvest->lot_id)->value('lot_no') : null;
+        if ($lotNo && \Illuminate\Support\Facades\Lang::has('lots.harvest.created')) {
+            $parts[] = __($harvest->ref_harvest_id ? 'lots.harvest.kept_on_correct' : 'lots.harvest.created', ['lots' => $lotNo]);
+        }
 
         return implode(' ', $parts);
     }

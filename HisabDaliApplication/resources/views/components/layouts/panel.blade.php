@@ -114,6 +114,9 @@
                     @endforeach
                 </nav>
 
+                @if (View::exists('notifications::partials.bell'))
+                    @include('notifications::partials.bell')
+                @else
                 <details class="relative">
                     <summary class="list-none p-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer" title="{{ __('panel.top.notifications') }}">
                         @include('site.partials.icon', ['name' => 'bell', 'class' => 'h-5 w-5'])
@@ -121,6 +124,7 @@
                     </summary>
                     <div class="absolute right-0 mt-2 w-64 card text-sm text-gray-600 z-40">{{ __('panel.top.no_notifications') }}</div>
                 </details>
+                @endif
 
                 <details class="relative">
                     <summary class="list-none flex items-center gap-2 rounded-lg p-1 hover:bg-gray-100 cursor-pointer">

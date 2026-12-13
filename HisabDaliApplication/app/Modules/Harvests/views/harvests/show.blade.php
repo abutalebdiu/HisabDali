@@ -28,6 +28,14 @@
                             <span class="rounded-full bg-lime-50 text-lime-800 px-2 py-0.5">{{ __('harvests.options.line_role.'.$harvest->line_role) }}</span>
                             <span @class(['rounded-full px-2 py-0.5', 'bg-emerald-50 text-emerald-700' => ! $harvest->isReversed(), 'bg-gray-200 text-gray-700' => $harvest->isReversed()])>{{ __('harvests.options.status.'.$harvest->status) }}</span>
                             @if ($harvest->corrects)<a href="{{ route('panel.harvests.show', $harvest->corrects) }}" class="rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5">{{ __('harvests.corrects', ['number' => $harvest->corrects->number]) }}</a>@endif
+                            {{-- M08.02 (batch 7, added by hand): the harvest's lot (Lots module). --}}
+                            @if ($harvest->lot_id && ($lotNo = \Illuminate\Support\Facades\DB::table('lots')->where('id', $harvest->lot_id)->value('lot_no')))
+                                @if (\Illuminate\Support\Facades\Route::has('panel.lots.show'))
+                                    <a href="{{ route('panel.lots.show', $harvest->lot_id) }}" class="rounded-full bg-amber-50 text-amber-800 px-2 py-0.5">{{ __('lots.singular') }} {{ $lotNo }}</a>
+                                @else
+                                    <span class="rounded-full bg-amber-50 text-amber-800 px-2 py-0.5">{{ $lotNo }}</span>
+                                @endif
+                            @endif
                         </div>
                     </div>
                     <div class="text-right">

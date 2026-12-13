@@ -27,6 +27,8 @@ class PanelMenu
 
         $groups[] = ['key' => 'main', 'label' => '', 'items' => [
             self::item('home', __('panel.menu.dashboard'), 'home', 'core.report.dashboard.view', route: 'panel.home'),
+            self::item('ai_drafts', __('ai_drafts.title'), 'sparkle', 'ai.assistant.entry.create', route: 'panel.ai_drafts.create'),
+            self::item('notifications', __('notifications.title'), 'bell', null, route: 'panel.notifications.index'),
         ]];
 
         if ($type) {
@@ -38,6 +40,7 @@ class PanelMenu
                     $items[] = self::item('items', $en ? $menu['en'] : $menu['bn'], 'box', 'core.inventory.item.view', route: 'panel.items.index');
                     $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
                     $items[] = self::item('stores', __('panel.menu.stores'), 'shop', 'core.inventory.stock.view', route: 'panel.stores.index');
+                    $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
 
                     continue;
                 }
@@ -103,7 +106,10 @@ class PanelMenu
             self::item('sms_log', __('sms.menu.log'), 'mail', 'core.notification.sms.view', route: 'panel.sms.index'),
             self::item('sms_purchases', __('panel.menu.sms_purchases'), 'bag', 'core.billing.sms.view', route: 'panel.sms_purchases.index'),
             self::item('imports', __('imports.menu'), 'download', 'core.security.import.create', route: 'panel.imports.index'),
+            self::item('data_exports', __('data_exports.title'), 'download', 'core.security.business_data.export', route: 'panel.data_exports.index'),
             self::item('subscription', __('billing.menu'), 'calendar', 'core.billing.subscription.view', route: 'panel.subscription.show'),
+            self::item('ai_usage', __('ai_usage.title'), 'sparkle', 'ai.assistant.usage.view', route: 'panel.ai_usage.show'),
+            self::item('notification_prefs', __('notifications.prefs.title'), 'bell', null, route: 'panel.notifications.preferences'),
             self::item('help', __('help.title'), 'chat', null, route: 'panel.help.index'),
             self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update'),
         ]];
@@ -164,6 +170,7 @@ class PanelMenu
         if ($has('M05') || $has('M08')) {
             $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             $items[] = self::item('stores', __('panel.menu.stores'), 'shop', 'core.inventory.stock.view', route: 'panel.stores.index');
+            $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
         }
 
         return $items;

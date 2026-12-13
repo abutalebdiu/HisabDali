@@ -49,6 +49,7 @@ return [
         'devices' => 'My devices',
         'mobile' => 'Change mobile number',
         'consents' => 'My consents',
+        'my_data' => 'Copy of my data',
         'delete' => 'Delete account',
     ],
     'msg' => [

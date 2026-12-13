@@ -71,12 +71,15 @@ class DashboardController extends Controller
                 ['name' => 'রূপসা মাছ খামার', 'type' => 'fish', 'district' => 'খুলনা', 'plan' => 'free', 'status' => 'trial', 'ago' => 95],
                 ['name' => 'আল-মদিনা হার্ডওয়্যার', 'type' => 'hardware', 'district' => 'রাজশাহী', 'plan' => 'basic', 'status' => 'due', 'ago' => 140],
             ],
-            'health' => [
-                ['key' => 'sms_gateway', 'state' => 'ok'],
-                ['key' => 'payments', 'state' => 'ok'],
-                ['key' => 'queue', 'state' => 'warn'],
-                ['key' => 'backup', 'state' => 'ok'],
-            ],
+            // M26.03: live status from SystemHealth; the sample rows stay only if that module is missing.
+            'health' => class_exists(\App\Modules\SystemHealth\Support\SystemStatus::class)
+                ? \App\Modules\SystemHealth\Support\SystemStatus::dashboard()
+                : [
+                    ['key' => 'sms_gateway', 'state' => 'ok'],
+                    ['key' => 'payments', 'state' => 'ok'],
+                    ['key' => 'queue', 'state' => 'warn'],
+                    ['key' => 'backup', 'state' => 'ok'],
+                ],
             'tickets' => ['open' => 9, 'urgent' => 2],
         ];
     }

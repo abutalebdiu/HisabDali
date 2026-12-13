@@ -107,10 +107,17 @@ final class Adjustments
 
             if ($type === 'transfer') {
                 $rows = StockService::transfer($business, $item, $store, $to, $qtyBase, $entry, $date,
-                    qty: Num::format($qty, 3), unitId: $data['unit_id'], factor: $factor, reason: $reason, channel: $channel);
+                    qty: Num::format($qty, 3), unitId: $data['unit_id'], factor: $factor, reason: $reason, channel: $channel,
+                    lotId: ($data['lot_id'] ?? null) ?: null);   // M09.03 (batch 7): the lot picked on the form, if any
                 $amount = abs((int) $rows[0]->total_cost_paisa);
             } else {
                 $line = ['item' => $item, 'store' => $store, 'type' => $type, 'qty_base' => $qtyBase];
+
+                // M09.03 (batch 7, Lots module): the lot picked for a found-less or damaged line, and the
+                // "use the expired lot anyway" tick (MSG-M09.03-01). Without them the pick order applies.
+                if ($kind !== 'count' && ! empty($data['lot_id'])) {
+                    $line += ['lot_id' => (string) $data['lot_id'], 'confirm_expired' => ! empty($data['confirm_expired'])];
+                }
 
                 if ($kind === 'count') {
                     $line += ['qty' => Num::format($qtyBase, 3), 'unit_id' => $item->base_unit_id, 'factor' => 1000000];

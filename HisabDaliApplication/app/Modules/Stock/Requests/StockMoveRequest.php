@@ -57,7 +57,18 @@ class StockMoveRequest extends FormRequest
             'reason' => $kind === 'transfer'
                 ? ['nullable', ...FieldRules::shortText($max)]
                 : ['required', ...FieldRules::shortText($max), "min:{$min}"],
+            // M09.03 (batch 7, Lots module): the lot picked for a move, found-less or damaged line; empty = pick order.
+            'lot_id' => $this->lotsReady() && in_array($kind, ['transfer', 'adjust_out', 'damage'], true)
+                ? ['nullable', 'uuid', Rule::exists('lots', 'id')->where('business_id', $business)->where('item_id', (string) $this->input('item_id'))]
+                : ['exclude'],
+            'confirm_expired' => ['nullable', 'boolean'],
         ];
+    }
+
+    /** The Lots module's tables are there (batch 7). */
+    private function lotsReady(): bool
+    {
+        return class_exists(\App\Modules\Lots\Support\LotTracker::class) && \App\Modules\Lots\Support\LotTracker::ready();
     }
 
     public function after(): array

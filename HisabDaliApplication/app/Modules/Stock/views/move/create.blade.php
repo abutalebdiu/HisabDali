@@ -3,7 +3,8 @@
     damaged, count), then item, store(s), quantity and unit, cost when the
     item has none (MSG-M09.02-04) and the reason (MSG-M09.02-02). The page
     shows what the store holds now; for a count it shows the difference
-    before saving (MSG-M09.02-10). Written by hand (batch 3).
+    before saving (MSG-M09.02-10). Written by hand (batch 3). Batch 7: the
+    lot picker for items kept by lot (Lots module, FR-M09.03-06).
 --}}
 @php
     use App\Modules\Stock\Models\StockEntry;
@@ -50,6 +51,21 @@
                 <p class="help hidden" data-only="count">{{ __('stock.movement.counted') }}</p>
             </div>
             <x-form.select name="unit_id" :label="__('stock.unit')" :value="old('unit_id', $itemId ? ($items[$itemId]['unit'] ?? '') : '')" :options="$itemId ? ($items[$itemId]['units'] ?? []) : []" required data-unit />
+            {{-- M09.03 (batch 7, Lots module): which lot, for items kept by lot; empty = the pick order (FEFO). --}}
+            @if ($lotPicker = \Illuminate\Support\Facades\Route::has('panel.lots.pick'))
+                <div class="sm:col-span-2 hidden space-y-2" data-lots>
+                    <label for="lot_id" class="label">{{ __('lots.picker.label') }}</label>
+                    <select name="lot_id" id="lot_id" class="input" data-lot>
+                        <option value="">{{ __('lots.picker.auto') }}</option>
+                    </select>
+                    <p class="help">{{ __('lots.picker.help') }}</p>
+                    @error('lot_id')<p class="error">{{ $message }}</p>@enderror
+                    <label class="flex items-center gap-2 text-sm">
+                        <input type="checkbox" name="confirm_expired" value="1" @checked(old('confirm_expired')) class="h-4 w-4 rounded border-gray-300 text-emerald-600">
+                        {{ __('lots.picker.confirm_expired') }}
+                    </label>
+                </div>
+            @endif
             <p class="sm:col-span-2 text-sm font-medium text-indigo-800 bg-indigo-50 rounded-xl px-3 py-2 hidden" data-count-preview></p>
             <div data-only="adjust_in count">
                 <x-form.number name="rate" :label="__('stock.rate')" :value="old('rate')" :decimals="4" inputmode="decimal" :help="__('stock.movement.rate_help')" />
@@ -110,6 +126,39 @@
             [store, unit].forEach((el) => el.addEventListener('change', refresh));
             form.querySelectorAll('[data-kind]').forEach((el) => el.addEventListener('change', refresh));
             refresh();
+
+            // M09.03 (batch 7): lots of the item in the "from" store, in the pick order.
+            const lotBox = form.querySelector('[data-lots]');
+            const lotSelect = form.querySelector('[data-lot]');
+            const lotUrl = @json(! empty($lotPicker) ? route('panel.lots.pick') : null);
+            const oldLot = @json(old('lot_id'));
+            const lotKinds = ['transfer', 'adjust_out', 'damage'];
+            const showLots = () => lotBox && lotBox.classList.toggle('hidden', ! (lotBox.dataset.tracks && lotKinds.includes(kind())));
+            async function loadLots() {
+                if (! lotBox || ! lotUrl) return;
+                lotSelect.querySelectorAll('option:not([value=""])').forEach((o) => o.remove());
+                lotBox.dataset.tracks = '';
+                if (item.value && store.value) {
+                    try {
+                        const res = await fetch(lotUrl + '?' + new URLSearchParams({ item: item.value, store: store.value }), { headers: { Accept: 'application/json' } });
+                        const data = res.ok ? await res.json() : { tracks: false };
+                        lotBox.dataset.tracks = data.tracks ? '1' : '';
+                        (data.lots || []).filter((l) => l.id).forEach((l) => {
+                            const o = document.createElement('option');
+                            o.value = l.id;
+                            o.textContent = [l.label, l.balance_text, ...(l.chips || [])].join(' · ');
+                            o.selected = l.id === oldLot;
+                            lotSelect.appendChild(o);
+                        });
+                    } catch (e) { lotBox.dataset.tracks = ''; }
+                }
+                showLots();
+            }
+            if (lotBox) {
+                form.querySelectorAll('[data-kind]').forEach((el) => el.addEventListener('change', showLots));
+                [item, store].forEach((el) => el.addEventListener('change', loadLots));
+                loadLots();
+            }
         })();
     </script>
 </x-layouts.panel>

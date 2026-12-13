@@ -189,7 +189,7 @@ class PurchaseReturnType extends BaseVoucherType
                 'qty' => (string) $line->qty,
                 'unit_id' => $line->unit_id,
                 'factor' => Num::parse((string) ($line->factor ?? '1'), Num::FACTOR),
-            ];
+            ] + (class_exists($lots = \App\Modules\Lots\Support\VoucherLots::class) ? $lots::out($line) : []); // M09.03 lot (batch 7, added by hand)
         }
 
         return $moves;

@@ -40,3 +40,28 @@ Schedule::call(fn () => \App\Modules\SmsPurchases\Support\SmsOrders::cancelStale
 // Batch 6: trial and fee status by date (M32.10; does nothing while the fee system is off) and area statistics (M23.04).
 Schedule::call(fn () => \App\Modules\Billing\Support\Subscriptions::advance())->dailyAt('00:30')->timezone('Asia/Dhaka')->name('billing-subscriptions-advance')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LocationReports\Support\LocationStatsJob::run())->dailyAt('02:00')->timezone('Asia/Dhaka')->name('report-location-stats')->withoutOverlapping();
+
+// Batch 7: lot expiry and low stock (M09.03/M09.04), notifications (M22.02), monitoring and backups (M26.02/M26.03),
+// data copies and breach clocks (M26.07/M26.08), AI logs and drafts (M36).
+Schedule::call(fn () => \App\Modules\Lots\Support\StockAlerts::run())->dailyAt('07:00')->timezone('Asia/Dhaka')->name('stock-lot-alerts')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Notifications\Support\Notify::dispatchDue())->everyMinute()->name('notifications-push')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Notifications\Support\Notify::purgeOld())->dailyAt('03:30')->timezone('Asia/Dhaka')->name('notifications-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\SystemHealth\Support\Evaluator::run())->everyMinute()->name('monitor-evaluate')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\SystemHealth\Support\BackupCheck::run())->everyFiveMinutes()->name('backup-check')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\SystemHealth\Support\AlertService::purgeOld())->dailyAt('04:30')->timezone('Asia/Dhaka')->name('system-alerts-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\DataExports\Support\DataExports::purge())->everyTenMinutes()->name('data-exports-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Breaches\Support\Breaches::reminders())->everyFifteenMinutes()->name('breach-deadline-reminders')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Breaches\Support\BreachNotices::runWaves())->everyMinute()->name('breach-notice-waves')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Ai\Support\AiLog::purgeText())->dailyAt('03:45')->timezone('Asia/Dhaka')->name('ai-log-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::closeStale())->hourly()->name('ai-draft-close')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::quality())->dailyAt('02:30')->timezone('Asia/Dhaka')->name('ai-quality-daily')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::retention())->dailyAt('03:00')->timezone('Asia/Dhaka')->name('ai-draft-retention')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\AiDrafts\Support\ReviewSampler::run())->weeklyOn(1, '04:00')->timezone('Asia/Dhaka')->name('ai-review-sample')->withoutOverlapping();
+
+// M26.02: run the configured backup command once (off until hisabdali.system_health.backup_command is set),
+// or record a backup that the hosting made.
+Artisan::command('hisab:backup-run', fn () => $this->line(json_encode(\App\Modules\SystemHealth\Support\BackupRuns::runCommand())))->purpose('Run the configured backup command once (off by default)');
+Artisan::command('hisab:backup-record {kind} {label} {--status=ok} {--size=} {--checksum=} {--location=} {--started=} {--finished=} {--error=}', function () {
+    $run = \App\Modules\SystemHealth\Support\BackupRuns::record(['kind' => $this->argument('kind'), 'backup_label' => $this->argument('label'), 'status' => $this->option('status'), 'size_bytes' => $this->option('size'), 'checksum' => $this->option('checksum'), 'location_label' => $this->option('location'), 'started_at' => $this->option('started'), 'finished_at' => $this->option('finished'), 'error_code' => $this->option('error'), 'source' => 'hosting']);
+    $this->line($run->getKey());
+})->purpose('Record a backup run reported by the hosting');

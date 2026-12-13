@@ -288,7 +288,9 @@
         <section class="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-4 sm:p-5" aria-labelledby="health-title">
             <div class="flex items-center justify-between gap-2">
                 <h2 id="health-title" class="font-semibold">{{ __('admin.dashboard.health') }}</h2>
-                <span class="text-[10px] rounded-full bg-slate-100 px-2 py-0.5 text-slate-500">{{ __('admin.dashboard.sample') }}</span>
+                @if (Route::has('admin.system_health.index'))
+                    <a href="{{ route('admin.system_health.index') }}" class="text-xs font-medium text-indigo-600 hover:underline">{{ __('admin.dashboard.see_all') }}</a>
+                @endif
             </div>
             <ul class="mt-3 divide-y divide-slate-100 text-sm">
                 @foreach ($sample['health'] as $item)

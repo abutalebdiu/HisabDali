@@ -72,6 +72,8 @@ class Permissions
                 'core.sales.sale_return.create' => [['বিক্রি ফেরত লেখা', 'Record sale returns'], false],
                 'core.sales.sale_return.reverse' => [['বিক্রি ফেরত বাতিল', 'Reverse a sale return'], false],
                 'core.sales.memo.share' => [['মেমো শেয়ার (লিংক বা প্রিন্ট)', 'Share a memo (link or print)'], false],
+                'core.sales.sale.confirm_ai' => [['AI-খসড়া থেকে বিক্রি নিশ্চিত', 'Confirm a sale from an AI draft'], false],
+                'core.sales.collection.confirm_ai' => [['AI-খসড়া থেকে টাকা পাওয়া নিশ্চিত', 'Confirm a collection from an AI draft'], false],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
@@ -82,6 +84,8 @@ class Permissions
                 'core.purchase.supplier_payment.reverse' => [['সাপ্লায়ারকে দেওয়া টাকা বাতিল', 'Reverse a supplier payment'], false],
                 'core.purchase.return.create' => [['কেনা ফেরত লেখা', 'Record purchase returns'], false],
                 'core.purchase.return.reverse' => [['কেনা ফেরত বাতিল', 'Reverse a purchase return'], false],
+                'core.purchase.purchase.confirm_ai' => [['AI-খসড়া থেকে কেনা নিশ্চিত', 'Confirm a purchase from an AI draft'], false],
+                'core.purchase.supplier_payment.confirm_ai' => [['AI-খসড়া থেকে টাকা দেওয়া নিশ্চিত', 'Confirm a supplier payment from an AI draft'], false],
             ]],
             'core.inventory' => [['পণ্য ও স্টক', 'Items and stock'], 'M09', [
                 'core.inventory.item.view' => [['পণ্য ও স্টক দেখা', 'View items and stock'], false],
@@ -92,6 +96,9 @@ class Permissions
                 'core.inventory.stock.store' => [['গুদাম যোগ ও বদল', 'Add and edit stores'], false],
                 'core.inventory.stock.opening' => [['শুরুর মজুদ লেখা', 'Enter opening stock'], false],
                 'core.inventory.stock.reverse' => [['মজুদের এন্ট্রি ফেরত', 'Reverse stock entries'], false],
+                'core.inventory.lot.view' => [['লট দেখা', 'View lots'], false],
+                'core.inventory.lot.update' => [['লটের মেয়াদ ও নোট বদল', 'Edit lot expiry and note'], false],
+                'core.inventory.lot.export' => [['লটের তালিকা নামানো', 'Export lots'], false],
             ]],
             'core.ledger' => [['হিসাব, ক্যাশ ও ব্যাংক', 'Accounts, cash and bank'], 'M13', [
                 'core.ledger.ledger.view' => [['ক্যাশ বই ও টাকার হিসাব দেখা', 'View the cash book and money accounts'], false],
@@ -108,6 +115,8 @@ class Permissions
                 'core.ledger.income.create' => [['আয় লেখা', 'Record income'], false],
                 'core.ledger.income.reverse' => [['আয় বাতিল', 'Reverse an income entry'], false],
                 'core.ledger.income.export' => [['আয়ের তালিকা প্রিন্ট বা Excel', 'Print or export income'], false],
+                'core.ledger.expense.confirm_ai' => [['AI-খসড়া থেকে খরচ নিশ্চিত', 'Confirm an expense from an AI draft'], false],
+                'core.ledger.income.confirm_ai' => [['AI-খসড়া থেকে আয় নিশ্চিত', 'Confirm an income from an AI draft'], false],
                 'core.ledger.account.view' => [['হিসাবের খাতা (চার্ট) দেখা', 'View the chart of accounts'], false],
                 'core.ledger.account.create' => [['হিসাবের খাতা (চার্ট) বদল', 'Change the chart of accounts'], false],
                 'core.ledger.voucher.reverse' => [['ভাউচার বাতিল (উল্টো এন্ট্রি)', 'Reverse a voucher'], false],
@@ -152,6 +161,7 @@ class Permissions
             'core.security' => [['তথ্য আনা (ইমপোর্ট)', 'Importing data'], 'M26', [
                 'core.security.import.create' => [['Excel বা CSV থেকে তথ্য আনা', 'Import from Excel or CSV'], true],
                 'core.security.import.reverse' => [['আনা তথ্য ফেরত নেওয়া', 'Undo an import'], true],
+                'core.security.business_data.export' => [['পুরো ব্যবসার তথ্যের কপি নেওয়া', 'Download a copy of the whole business'], true],
             ]],
             'core.report' => [['রিপোর্ট', 'Reports'], 'M23', [
                 'core.report.dashboard.view' => [['ড্যাশবোর্ড দেখা', 'View the dashboard'], false],
@@ -162,6 +172,13 @@ class Permissions
                 'core.report.stock.view' => [['মজুদের রিপোর্ট দেখা', 'View the stock report'], false],
                 'core.report.area.view' => [['এলাকা অনুযায়ী বিক্রি ও বাকি দেখা', 'View sales and dues by area'], false],
                 'core.report.area.export' => [['এলাকার রিপোর্ট প্রিন্ট ও Excel', 'Print and export the area report'], false],
+            ]],
+            // Batch 7 (MS5): the AI assistant (M36.02 entry drafts, M36.07 usage).
+            'ai.assistant' => [['AI সহকারী', 'AI assistant'], 'M36', [
+                'ai.assistant.entry.create' => [['বলে বা লিখে AI-খসড়া বানানো', 'Make AI entry drafts'], false],
+                'ai.assistant.entry.view' => [['নিজের AI-খসড়ার তালিকা দেখা', 'See own AI drafts'], false],
+                'ai.assistant.usage.view' => [['AI-এর ব্যবহার দেখা', 'View AI usage'], false],
+                'ai.assistant.usage.view_members' => [['সদস্যদের AI ব্যবহার দেখা', 'View AI usage by member'], false],
             ]],
             'core.document' => [['কাগজপত্র ও ছবি', 'Documents and photos'], 'M34', [
                 'core.document.document.view' => [['কাগজপত্র দেখা', 'View documents'], false],
@@ -245,6 +262,8 @@ class Permissions
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
                 'agri.harvest.harvest.create' => [['ফসল তোলা লেখা', 'Enter harvests'], false],
                 'agri.harvest.harvest.reverse' => [['ফসল তোলা ফেরত ও সংশোধন', 'Reverse and correct harvests'], false],
+                'agri.harvest.lot.update' => [['ফসলের লটের মান ও আর্দ্রতা বদলানো', 'Change grade and moisture of harvest lots'], false],
+                'agri.harvest.lot.split' => [['ফসলের লট ভাগ করা ও ভাগ বাতিল', 'Split harvest lots and reverse splits'], false],
             ]],
         ];
     }
@@ -290,8 +309,12 @@ class Permissions
                 'agri.labor.machine.view', 'agri.labor.machine.create', 'agri.labor.machine_use.view',
                 'agri.labor.machine_use.create', 'agri.labor.machine_use.update_own',
                 'agri.harvest.harvest.view', 'agri.harvest.harvest.create',
+                'core.inventory.lot.view',
+                'ai.assistant.entry.create', 'ai.assistant.entry.view', 'ai.assistant.usage.view',
+                'core.sales.sale.confirm_ai', 'core.sales.collection.confirm_ai', 'core.purchase.purchase.confirm_ai',
+                'core.purchase.supplier_payment.confirm_ai', 'core.ledger.expense.confirm_ai', 'core.ledger.income.confirm_ai',
             ],
-            'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view'])),
+            'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view'])),
         ];
     }
 

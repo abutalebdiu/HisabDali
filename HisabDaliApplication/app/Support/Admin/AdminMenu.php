@@ -57,11 +57,21 @@ class AdminMenu
                 ['sms', 'admin.sms_packs.index', 'admin.sms.view', 'chat'],
                 ['report', 'admin.reports.index', 'admin.report.view', 'chart'],
                 ['location_report', 'admin.location_report.index', 'admin.report.view', 'pin'],
+                ['system_health', 'admin.system_health.index', 'admin.report.view', 'chart'],
+                ['system_alerts', 'admin.system_alerts.index', 'admin.report.view', 'bell'],
+                ['backups', 'admin.backup_runs.index', 'admin.audit.view', 'download'],
+            ]],
+            ['ai', [
+                ['ai', 'admin.ai_usage.index', 'admin.settings.view', 'sparkle'],
+                ['ai_quality', 'admin.ai_quality.index', 'admin.report.view', 'chart'],
+                ['ai_review', 'admin.ai_review.index', 'admin.module.update', 'check'],
             ]],
             ['compliance', [
                 ['audit', 'admin.audit_log.index', 'admin.audit.view', 'shield'],
                 ['data_requests', 'admin.data_requests.index', 'admin.user.view', 'doc'],
                 ['data_retention', 'admin.data_retention.index', 'admin.settings.view', 'shield'],
+                ['data_exports', 'admin.data_exports.index', 'admin.user.view', 'download'],
+                ['breaches', 'admin.breach_incidents.index', 'admin.user.view', 'shield'],
             ]],
             ['admins', [
                 ['admin_users', 'admin.admins.index', 'admin.admin_user.view', 'key'],

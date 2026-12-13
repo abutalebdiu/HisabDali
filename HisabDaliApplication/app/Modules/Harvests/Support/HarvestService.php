@@ -146,10 +146,18 @@ final class HarvestService
             ]);
             $harvest->save();
 
-            StockService::move($business, [[
+            // M08.02 (batch 7, added by hand): the harvest's lot, new or kept by a correction (Lots module, when present).
+            $lots = \App\Modules\Lots\Support\HarvestLots::class;
+            $lotKeys = class_exists($lots) ? $lots::lineFor($business, $item, $corrects, $cycle, (array) ($data['attributes'] ?? [])) : [];
+
+            $moved = StockService::move($business, [[
                 'item' => $item, 'store' => $store, 'type' => 'harvest_in', 'qty_base' => $qtyBase,
                 'qty' => Num::format($qty, 3), 'unit_id' => $data['unit_id'], 'factor' => $factor, 'total_paisa' => $amount,
-            ]], $harvest, $date, operationId: $cycle->id, channel: $channel, userId: $userId);
+            ] + $lotKeys], $harvest, $date, operationId: $cycle->id, channel: $channel, userId: $userId);
+
+            if ($lotKeys !== []) {
+                $lots::afterCreate($business, $harvest, $moved, $corrects);
+            }
 
             if ($amount > 0) {
                 $journal = Posting::post(

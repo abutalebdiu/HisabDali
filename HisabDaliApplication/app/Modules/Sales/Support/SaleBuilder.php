@@ -138,6 +138,9 @@ final class SaleBuilder
                     'discount_input' => filled($row['discount_value'] ?? null) ? ['type' => $row['discount_type'] ?? 'amount', 'value' => (string) $row['discount_value']] : null,
                     'kg_per_maund' => $kgPerMaund,
                     'item_kind' => $stocked ? null : 'no_stock',
+                    // M09.03 (batch 7, added by hand): a lot the form or the app named; empty = the pick order.
+                    'lot_id' => $stocked && filled($row['lot_id'] ?? null) ? (string) $row['lot_id'] : null,
+                    'confirm_expired' => $stocked && ! empty($row['confirm_expired']) ? true : null,
                 ], fn ($v) => $v !== null),
             ];
 

@@ -42,6 +42,13 @@ use Illuminate\Support\Str;
  *
  * The ledger entry of the paper itself (opening, damage, harvest ...) is
  * posted by the caller with the totals this returns.
+ *
+ * Lots (M09.03, batch 7, added by hand): when the Lots module is there, a
+ * line may also carry 'lot_id', 'new_lot', 'no_lot', 'confirm_expired' and
+ * 'no_repick' (see App\Modules\Lots\Support\LotTracker). Each movement
+ * row then gets its lot_id (one lot) and lot_allocations (every lot part);
+ * items that keep no lots move exactly as before. After the rows are
+ * written the low-stock state of the moved items is worked out (M09.04).
  */
 final class StockService
 {
@@ -82,6 +89,7 @@ final class StockService
             }
 
             self::save($state);
+            self::afterSave($business, $state);
 
             return $rows;
         });
@@ -107,6 +115,7 @@ final class StockService
         ?int $factor = null,
         ?string $reason = null,
         string $channel = Posting::ONLINE,
+        ?string $lotId = null,
     ): array {
         if ($from->getKey() === $to->getKey()) {
             throw new StockException(StockException::SAME_STORE);
@@ -115,8 +124,9 @@ final class StockService
         $group = (string) Str::uuid();
         $common = ['item' => $item, 'qty_base' => $qtyBase, 'qty' => $qty, 'unit_id' => $unitId, 'factor' => $factor, 'transfer_group_id' => $group];
 
+        // Lots (batch 7): the transfer_out takes the named lot (or the pick order); the transfer_in takes the same lots.
         return self::move($business, [
-            $common + ['store' => $from, 'type' => 'transfer_out'],
+            $common + ['store' => $from, 'type' => 'transfer_out'] + ($lotId !== null ? ['lot_id' => $lotId] : []),
             $common + ['store' => $to, 'type' => 'transfer_in'],
         ], $source, $date, $reason, channel: $channel);
     }
@@ -186,6 +196,11 @@ final class StockService
             }
 
             self::save($state);
+            self::afterSave($business, $state);
+
+            if ($lots = self::lots()) {
+                $lots::afterReverse($business, $sourceType, $sourceId);
+            }
 
             return $rows;
         });
@@ -253,6 +268,12 @@ final class StockService
             'unit_cost' => $line['unit_cost'] ?? null,
             'reverses' => $reverses,
             'transfer_group_id' => $line['transfer_group_id'] ?? null,
+            // Lots (batch 7, LotTracker): all optional.
+            'lot_id' => $line['lot_id'] ?? null,
+            'new_lot' => $line['new_lot'] ?? null,
+            'no_lot' => (bool) ($line['no_lot'] ?? false),
+            'confirm_expired' => (bool) ($line['confirm_expired'] ?? false),
+            'no_repick' => (bool) ($line['no_repick'] ?? false),
         ];
     }
 
@@ -375,6 +396,10 @@ final class StockService
             $shortage = true;
         }
 
+        // Lots (batch 7): which lots this row takes from or puts into; may refuse a lot (LotException).
+        $lots = self::lots();
+        $lotPlan = $lots ? $lots::plan($business, $l, $state, $bal['qty'], $channel, $sourceType, $sourceId, $date, $operationId, $userId) : null;
+
         // Shortage re-valued when stock comes in (BR-M13.07-09). Transfers and reversals leave the item's value alone.
         if ($l['in'] && ! $isTransfer && ! $orig) {
             $revalue = CostMath::shortageDifference($cost['qty'], $cost['value'], $q, $total);
@@ -424,7 +449,14 @@ final class StockService
             'device_time' => $deviceTime,
             'created_by' => $userId,
         ]);
+        if ($lotPlan !== null) {
+            $row->forceFill(['lot_id' => $lotPlan['lot_id']]);
+        }
         $row->save();
+
+        if ($lotPlan !== null) {
+            $lots::record($business, $row, $lotPlan, $userId);
+        }
 
         if ($revalue !== 0) {
             self::postRevaluation($business, $item, $row, $revalue, $date, ['qty_before' => $cost['qty'] - $signed, 'qty_in' => $q, 'total_in' => $total]);
@@ -458,6 +490,29 @@ final class StockService
                 }
                 DB::table('stock_balances')->where('item_id', $itemId)->where('stock_location_id', $storeId)->update($update);
             }
+        }
+    }
+
+    /**
+     * The Lots module's tracker when it is installed and migrated (batch 7),
+     * else null, so the Stock module works on its own.
+     *
+     * @return class-string<\App\Modules\Lots\Support\LotTracker>|null
+     */
+    private static function lots(): ?string
+    {
+        $class = \App\Modules\Lots\Support\LotTracker::class;
+
+        return class_exists($class) && $class::ready() ? $class : null;
+    }
+
+    /** After the rows are written: the low-stock state of the moved items (M09.04, batch 7). */
+    private static function afterSave(Business $business, array $state): void
+    {
+        $low = \App\Modules\Lots\Support\LowStock::class;
+
+        if (self::lots() !== null && class_exists($low)) {
+            $low::recompute($business, array_keys(array_filter($state['costs'], fn ($c) => $c['dirty'])));
         }
     }
 
