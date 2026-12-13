@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Requests\Site;
+
+use App\Http\Requests\FormRequest;
+use App\Support\FieldRules;
+use App\Support\Site\SiteContent;
+
+/**
+ * Sign-up step 3, "শুরু করুন" (PG-W02 first setup): start a business (type
+ * and name), only shop, or join a business with an invite code. Sample in
+ * MS1a: nothing is created.
+ */
+class SetupRequest extends FormRequest
+{
+    public const CHOICES = ['business', 'shop', 'invite'];
+
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    protected function textFields(): array
+    {
+        return ['business_name', 'invite_code'];
+    }
+
+    public function rules(): array
+    {
+        return [
+            'choice' => ['required', ...FieldRules::oneOf(self::CHOICES)],
+            'type' => ['required_if:choice,business', 'nullable', ...FieldRules::oneOf(array_column(SiteContent::businessTypes(), 'code'))],
+            'business_name' => ['required_if:choice,business', 'nullable', 'min:2', ...FieldRules::shortText(100)],
+            'invite_code' => ['required_if:choice,invite', 'nullable', 'regex:/^[A-Za-z0-9-]{6,20}$/'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return __('account.fields');
+    }
+}

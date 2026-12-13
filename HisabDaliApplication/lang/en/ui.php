@@ -1,0 +1,37 @@
+<?php
+
+// Words used on every page, in English. Module labels are in lang/en/<module>.php.
+
+return [
+    'app_name' => 'HisabDali',
+    'home' => 'Home',
+    'menu' => 'Menu',
+    'masters' => 'Master data',
+    'language' => 'Language',
+    'welcome' => 'Welcome to HisabDali',
+    'home_intro' => 'Pick a section from the menu on the left.',
+    'add_new' => 'New :item',
+    'edit_item' => 'Edit :item',
+    'save' => 'Save',
+    'cancel' => 'Cancel',
+    'edit' => 'Edit',
+    'view' => 'View',
+    'delete' => 'Delete',
+    'back_to_list' => 'Back to list',
+    'actions' => 'Actions',
+    'search' => 'Search',
+    'search_placeholder' => 'Search by name or code',
+    'clear' => 'Clear',
+    'yes' => 'Yes',
+    'no' => 'No',
+    'empty' => 'No :item yet.',
+    'no_match' => 'Nothing matches the search.',
+    'saved' => ':item saved.',
+    'updated' => ':item updated.',
+    'deleted' => ':item deleted.',
+    'delete_in_use' => 'This :item is used elsewhere, so it cannot be deleted.',
+    'confirm_delete' => 'Delete this :item? This cannot be undone.',
+    'form_has_errors' => 'Some fields have errors. Check the red messages.',
+    'required_mark' => 'Required',
+    'select_one' => 'Select',
+];

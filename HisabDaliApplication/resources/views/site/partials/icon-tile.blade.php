@@ -1,0 +1,2 @@
+{{-- Soft green square holding an emoji or an icon. @include('site.partials.icon-tile', ['emoji' => '🧾']) or ['icon' => 'mail'] --}}
+<span class="grid {{ $size ?? 'h-12 w-12' }} shrink-0 place-items-center rounded-xl bg-emerald-50 text-2xl text-emerald-700 ring-1 ring-emerald-100" aria-hidden="true">@isset($icon)@include('site.partials.icon', ['name' => $icon, 'class' => 'h-6 w-6'])@else{{ $emoji }}@endisset</span>

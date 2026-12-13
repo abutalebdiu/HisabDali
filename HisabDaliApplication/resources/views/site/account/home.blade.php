@@ -1,0 +1,86 @@
+{{--
+    PG-P20 আমার অ্যাকাউন্ট / My account (website, after log-in). One place for
+    a person who owns a business, works in one, buys, or all three: their
+    businesses with a link to each panel, recent orders, saved addresses and
+    quick links. Sample data in MS1a (App\Support\Site\SampleAccount).
+--}}
+@php use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; use App\Support\Site\SiteContent; $typeIcons = array_column(SiteContent::businessTypes(), 'icon', 'code'); @endphp
+
+<x-layouts.site :title="__('account.home.title')">
+    <section class="border-b border-gray-100 bg-gradient-to-b from-emerald-50 to-white">
+        <div class="mx-auto max-w-6xl px-4 py-8 sm:py-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-xl font-bold text-white" aria-hidden="true">{{ mb_substr($person['name'], 0, 1) }}</span>
+            <div class="min-w-0 flex-1">
+                <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">{{ $person['name'] }}</h1>
+                <p class="mt-1 text-sm text-gray-600">{{ Display::digits($person['mobile']) }} · {{ $person['upazila'] }}, {{ C::t(Locations::district($person['district']) ?? ['bn' => '', 'en' => '']) }}</p>
+            </div>
+            <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                @csrf
+                <button type="submit" class="btn-secondary h-10 w-fit justify-center px-4">@include('site.partials.icon', ['name' => 'logout', 'class' => 'h-4 w-4']) {{ __('account.logout') }}</button>
+            </form>
+        </div>
+    </section>
+
+    <div class="mx-auto max-w-6xl px-4 py-8 grid gap-6 lg:grid-cols-3">
+        <div class="space-y-6 lg:col-span-2">
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-bold text-gray-900">{{ __('account.home.businesses') }}</h2>
+                    <a href="{{ route('register.setup') }}" class="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-emerald-700 hover:underline">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('account.home.new_business') }}</a>
+                </div>
+                <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                    @foreach ($businesses as $b)
+                        <li class="flex flex-col rounded-xl border border-gray-200 p-4">
+                            <div class="flex items-center gap-3">
+                                @include('site.partials.icon-tile', ['emoji' => $typeIcons[$b['type']] ?? '🏪', 'size' => 'h-11 w-11'])
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate font-semibold text-gray-900">{{ C::t($b['name']) }}</p>
+                                    <p class="text-xs text-gray-500">{{ __('account.home.roles.'.$b['role']) }} · {{ C::t($b['plan']) }}</p>
+                                </div>
+                            </div>
+                            @if ($b['trial_days'])<p class="mt-3 rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-800">{{ __('account.home.trial_left', ['days' => Display::number($b['trial_days'])]) }}</p>@endif
+                            <a href="{{ route('panel.home') }}" class="btn-primary mt-3 h-10 justify-center text-sm">{{ __('account.home.open_panel') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-bold text-gray-900">{{ __('account.home.orders') }}</h2>
+                    <a href="{{ route('account.orders') }}" class="inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-emerald-700 hover:underline">{{ __('account.home.all_orders') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
+                </div>
+                <ul class="mt-2 divide-y divide-gray-100">
+                    @foreach ($orders as $order)
+                        @include('site.partials.order-row', ['order' => $order])
+                    @endforeach
+                </ul>
+            </section>
+        </div>
+
+        <aside class="space-y-6">
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                <h2 class="font-bold text-gray-900">{{ __('account.home.addresses') }}</h2>
+                <ul class="mt-3 space-y-3 text-sm">
+                    @foreach ($addresses as $a)
+                        <li class="rounded-xl bg-gray-50 p-3">
+                            <p class="font-medium text-gray-900">{{ C::t($a['label']) }} @if ($a['default'])<span class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">{{ __('account.home.default') }}</span>@endif</p>
+                            <p class="mt-0.5 text-gray-600">{{ Display::digits($a['line']) }}, {{ $a['upazila'] }}, {{ C::t(Locations::district($a['district'])) }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                <h2 class="font-bold text-gray-900">{{ __('account.home.quick') }}</h2>
+                <ul class="mt-3 divide-y divide-gray-100 text-sm">
+                    <li><a href="{{ route('shop.wishlist') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'heart', 'class' => 'h-5 w-5 text-rose-500']) <span class="flex-1">{{ __('account.home.saved') }}</span><span class="text-gray-500">{{ __('account.home.saved_count', ['count' => Display::number($saved)]) }}</span></a></li>
+                    <li><a href="{{ route('shop.track') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'truck', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.track') }}</span></a></li>
+                    <li><a href="{{ route('shop.index') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'bag', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('site.nav.shop') }}</span></a></li>
+                    <li><a href="{{ route('site.help') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'chat', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.help') }}</span></a></li>
+                </ul>
+                <p class="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">{{ __('account.home.profile_note') }}</p>
+            </section>
+        </aside>
+    </div>
+</x-layouts.site>

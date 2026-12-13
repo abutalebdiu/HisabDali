@@ -8,6 +8,7 @@
     'name',
     'label' => null,
     'value' => null,
+    'help' => null,
 ])
 
 @php
@@ -17,7 +18,7 @@
 
 <div>
     @if ($label)
-        <label for="{{ $id }}">{{ $label }}</label>
+        <label for="{{ $id }}" class="label">{{ $label }}@if ($attributes->has('required')) <span class="text-red-600" title="{{ __('ui.required_mark') }}">*</span>@endif</label>
     @endif
 
     <input
@@ -30,10 +31,14 @@
         maxlength="20"
         placeholder="০১৭১২৩৪৫৬৭৮"
         @error($errorKey) aria-invalid="true" aria-describedby="{{ $id }}_error" @enderror
-        {{ $attributes->except('id') }}
+        {{ $attributes->except('id')->class(['input', 'input-error' => $errors->has($errorKey)]) }}
     >
 
+    @if ($help)
+        <p class="help">{{ $help }}</p>
+    @endif
+
     @error($errorKey)
-        <p id="{{ $id }}_error" class="text-sm text-red-600">{{ $message }}</p>
+        <p id="{{ $id }}_error" class="error">{{ $message }}</p>
     @enderror
 </div>

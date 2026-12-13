@@ -1,7 +1,17 @@
 <?php
 
+use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+| Three areas, one route file each (see FOLDER_STRUCTURE.md):
+|   routes/site.php   public website:  /, /features, /pricing, /shop, /login ...
+|   routes/panel.php  business owner's panel: /panel/...   (names panel.*)
+|   routes/admin.php  HisabDali admin panel:  /admin/...   (names admin.*)
+*/
+require __DIR__.'/site.php';
+require __DIR__.'/panel.php';
+require __DIR__.'/admin.php';
+
+// Language switch: /lang/bn or /lang/en.
+Route::get('/lang/{locale}', LocaleController::class)->name('locale.switch');

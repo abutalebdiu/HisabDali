@@ -1,0 +1,37 @@
+<?php
+
+// Words used on every page, in Bangla. Module labels are in lang/bn/<module>.php.
+
+return [
+    'app_name' => 'হিসাবডালি',
+    'home' => 'হোম',
+    'menu' => 'মেনু',
+    'masters' => 'মূল তথ্য',
+    'language' => 'ভাষা',
+    'welcome' => 'হিসাবডালিতে স্বাগতম',
+    'home_intro' => 'বাঁ দিকের মেনু থেকে একটি অংশ বাছুন।',
+    'add_new' => 'নতুন :item',
+    'edit_item' => ':item বদলান',
+    'save' => 'সংরক্ষণ',
+    'cancel' => 'বাতিল',
+    'edit' => 'বদলান',
+    'view' => 'দেখুন',
+    'delete' => 'মুছে ফেলুন',
+    'back_to_list' => 'তালিকায় ফিরুন',
+    'actions' => 'কাজ',
+    'search' => 'খুঁজুন',
+    'search_placeholder' => 'নাম বা কোড লিখে খুঁজুন',
+    'clear' => 'মুছুন',
+    'yes' => 'হ্যাঁ',
+    'no' => 'না',
+    'empty' => 'এখনো কোনো :item নেই।',
+    'no_match' => 'খোঁজার সাথে কিছু মেলেনি।',
+    'saved' => ':item সংরক্ষণ হয়েছে।',
+    'updated' => ':item বদলানো হয়েছে।',
+    'deleted' => ':item মুছে ফেলা হয়েছে।',
+    'delete_in_use' => 'এই :item অন্য জায়গায় ব্যবহার হচ্ছে, তাই মুছে ফেলা যাবে না।',
+    'confirm_delete' => 'এই :item মুছে ফেলবেন? এটা ফেরানো যাবে না।',
+    'form_has_errors' => 'কিছু ঘরে ভুল আছে। লাল লেখাগুলো দেখে ঠিক করুন।',
+    'required_mark' => 'অবশ্যই দিতে হবে',
+    'select_one' => 'বাছাই করুন',
+];
