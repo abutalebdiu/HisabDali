@@ -717,7 +717,7 @@ Circuit breaker: 5 failed sends through one provider within 2 minutes mark it do
 
 BR-M22.01-06. The daily cap counts segments of all classes per Asia/Dhaka day. Example: cap 2,000. At 1,600 segments admins get the 80% alert; at 2,000 an OTP request returns `RATE_LIMITED` with MSG-M01.01-05 (M01.01), and a transactional message is stored as `failed` with reason `daily_cap`. The SMS of NTF-30, NTF-31 and NTF-34 are counted against the cap but never refused by it (BR-NTF-01). The counter resets at 00:00.
 
-BR-M22.01-07. In R1 the platform pays for every SMS. No business is charged, and no SMS cost is posted to any business ledger (business SMS and SMS credit are R2: M22.06, M32.07).
+BR-M22.01-07. In R1 the platform pays for every SMS. No business is charged, and no SMS cost is posted to any business ledger (business SMS and SMS credit are R2: M22.06, M32.07). **Changed by Part 7 (v0.4):** this now covers OTP and platform messages only. SMS that a business sends to its own parties (M10.05) are paid from the business's SMS balance from R1 (M22.06, M22.07, M32.08; OI-180).
 
 BR-M22.01-08. Delivery reports: delivered → `delivered`; undeliverable, rejected or expired → `failed` with the provider's reason. A message with no report after 24 hours stays `sent` and is counted as "unknown" on PG-D19.
 

@@ -2094,7 +2094,7 @@ FR-NTF-15. A template edit on PG-D14 shall not change the NTF ID, channel, group
 
 BR-NTF-01. Exception to the cap [PROPOSED]: the SMS of NTF-30 and NTF-31 (critical and resolved) and of NTF-34 shall be counted against `sms.daily_cap_segments` but never refused by it. They are already limited by `monitor.sms_max_per_hour` (6 per person per hour) and by the 1 to 4 people of `monitor.oncall_admin_ids` plus the Super admins, so the worst case is bounded. Reason: a cap reached by an OTP flood must not also silence the night-time alert about that flood or about an outage.
 
-BR-NTF-02. Cost: the SMS cost of each row is segments × `sms.cost_per_segment_bdt` at sending time (FR-M22.01-14); the price is empty until the contract exists (OI-27), and no price is assumed anywhere in this SRS. Push and in-app have no per-message charge to the platform in R1 [UNVERIFIED for push: confirm with the push provider's terms, INT-02]. Business-paid SMS and SMS credit arrive in R2 (M22.06, M32.07, gate G6).
+BR-NTF-02. Cost: the SMS cost of each row is segments × `sms.cost_per_segment_bdt` at sending time (FR-M22.01-14); the price is empty until the contract exists (OI-27), and no price is assumed anywhere in this SRS. Push and in-app have no per-message charge to the platform in R1 [UNVERIFIED for push: confirm with the push provider's terms, INT-02]. Business-paid SMS and SMS credit arrive in R2 (M22.06, M32.07, gate G6). **Changed by Part 7 (v0.4):** business-paid SMS (M22.06, M22.07) and SMS packs (M24.12, M32.08) move to R1; only SMS credit on account (M32.07) stays R2.
 
 **Delivery before M22.02 exists (MS1).** Push, the in-app inbox (PG-A65) and `Notifier` arrive with M22.02 in MS2, while NTF-03 (push part), NTF-04 to NTF-08 and NTF-10 to NTF-12 are raised by MS1 features. How MS1 delivers them is open (OI-156). The catalogue below states the final behaviour; the MS1 behaviour follows the OI-156 decision.
 
@@ -3428,10 +3428,10 @@ These are listed so that the R1 adapters do not block them. None is specified fo
 | Integration | Release, milestone | Sub-modules | Purpose | Gate or legal task | Notes |
 |---|---|---|---|---|---|
 | Payment gateway and mobile wallets (bKash, Nagad, cards) | R2, MS7 | M18.03, M18.04 (escrow), M18.08 (settlement), M32.05 (subscription auto-payment) | Online payment for orders and subscriptions | G1; LEG-03, LEG-07 (merchant account before MS7) | Vendor not chosen; whether the platform may hold money is decided by the written legal answer (M18.08) |
-| Manual payment check | R2, MS5 | M32.04 | Admin checks a bKash or bank reference | — | No API; admin work |
+| Manual payment check | R1, MS3 for SMS packs (Part 7 §7.11); fees R2, MS5 | M32.04 | Admin checks a bKash or bank reference | — | No API; admin work |
 | Courier services | R2, MS8 | M19.04 (parcel, tracking, area mapping, COD remit), M18.07 (COD reconciliation), M24.09 (delivery agents) | Ship orders, track parcels, collect cash on delivery | LEG-08 (merchant account, API, written terms for farm goods) | One adapter per courier; weight limits and excluded goods per courier |
 | E-mail sending | R2, MS5 | M34.02 (expiry reminders by SMS, push and e-mail); invoices of M32.03 if sent by e-mail | Reminders and documents by e-mail | Processor register; data location (G2) | No e-mail in R1 |
-| Business-paid SMS and SMS credit | R2, MS5 | M22.06, M32.07 | Businesses send their own SMS and pay with credit | G6; LEG-13; LEG-05 for non-transactional SMS (AUD A-09 [UNVERIFIED]) | Reuses INT-01; the cost owner changes from the platform to the business |
+| Business-paid SMS and SMS credit | M22.06 R1, MS3 (Part 7 §7.7); M32.07 R2, MS5 | M22.06, M32.07 | Businesses send their own SMS and pay with credit | G6; LEG-13; LEG-05 for non-transactional SMS (AUD A-09 [UNVERIFIED]) | Reuses INT-01; the cost owner changes from the platform to the business |
 | Order and payment notifications | R2, MS6 | M22.04 | Marketplace order and payment notices | — | Reuses INT-01 and INT-02 |
 | Area messages | R2, MS9 | M22.05 | Messages to an area's users | LEG-05 (content and language rules, AUD A-09 [UNVERIFIED]) | Reuses INT-01 and INT-02 |
 | AI on receipt photos, questions on the accounts, dues message drafts | R2, MS5 to MS7 | M36.03, M36.04, M36.05 | Image and text AI features | G2, LEG-14 | Extends INT-04 (an image-capable model for M36.03) |
