@@ -35,12 +35,12 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M34 | Documents & Expiry | Core | R1, R2 | MS2, MS5 | M02, M22 (ঐচ্ছিক: M33) |
 | M35 | QR ও Public Page | Core | R2, R3 | MS9, MS11 | M09, M33, M34 |
 | M41 | Operation, Activity ও Schedule | Core | R1 | MS2 | M02, M13, M22, M31 (ঐচ্ছিক: M33) |
-| M79 | HR ও Payroll | Core | R2, R4 | MS9 | M02, M10, M13, M22 (ঐচ্ছিক: M41) |
+| M79 | HR ও Payroll | Core | R2, R4 | MS9, পরে | M02, M10, M13, M22 (ঐচ্ছিক: M41) |
 | M36 | AI Assistant | AI | R1, R2, R3 | MS4–MS7, MS11 | M02, M13, M31 |
 | M14 | Shop / POS | Commerce | R2 | MS5 | M09, M12, M13 |
 | M80 | ব্যক্তিগত বিজ্ঞাপন (Classifieds) | Commerce | R2, R3, R4 | MS9, MS10, MS11, পরে | M02, M03, M22, M26 (ঐচ্ছিক: M18, M32, M36) |
 | M81 | সেবা বুকিং (Home Service) | Commerce | R3, R4 | MS10, MS11, পরে | M02, M03, M10, M22, M41 (ঐচ্ছিক: M09, M13, M18, M32, M80) |
-| M15 | Seller Center | Commerce | R2 | MS5, MS6, MS7 | M02, M03, M09, M34 (ঐচ্ছিক: M17, M18) |
+| M15 | Seller Center | Commerce | R2 | MS5, MS6, MS7, MS9 | M02, M03, M09, M34 (ঐচ্ছিক: M17, M18) |
 | M16 | Storefront & Catalog | Commerce | R2 | MS6, MS9 | M03, M04, M15 |
 | M17 | Cart, Checkout & Order | Commerce | R2 | MS6 | M03, M09, M16 |
 | M18 | Payment & Settlement | Commerce | R2 | MS6, MS7, MS8 | M13, M17, M19 |
@@ -257,7 +257,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
 | M04.01 | Crop, variety, season (কৃষি vertical-এর set) | R1 | MS1 | নাম/পরিধি বদল |
-| M04.02 | Product category ও product master (সব vertical-এর; কৃষি category একটি set) | R1 | MS1 | নিয়ম যোগ |
+| M04.02 | Product category ও product master (সব vertical-এর; কৃষি category একটি set); দোকান, বিজ্ঞাপন (M80) আর সেবা (M81) এই একই category তালিকা ব্যবহার করে, প্রতিটা category কোন অংশে চলবে admin ঠিক করে | R1 | MS1 | নিয়ম যোগ |
 | M04.03 | Unit ও conversion (কেজি, মণ, বস্তা, হালি, শতাংশ, কাঠা, বিঘা — এলাকাভেদে ভিন্ন) | R1 | MS1 |  |
 | M04.04 | Activity type, income/expense category (business type অনুযায়ী default) | R1 | MS1 | নিয়ম যোগ |
 | M04.05 | বাংলা input মান: Unicode normalize, বাংলা অঙ্ক, বাংলা মাস ও মৌসুম | R1 | MS1 |  |
@@ -722,7 +722,7 @@ Business না থাকলেও যে কেউ নিজের নতুন
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
-| M80.01 | Category, উপ-category, category-র field আর অবস্থার সেট (নতুন, ব্যবহৃত: প্রায় নতুন/ভালো/চলনসই, রিকন্ডিশনড; যানবাহনে নতুন/বিদেশে ব্যবহৃত/দেশে ব্যবহৃত) admin বানায়; ব্র্যান্ড ও model তালিকা, model বাছলে spec নিজে বসে | R2 | MS9 | নতুন (owner, 13 December 2026) |
+| M80.01 | Category (M04.02-এর একই তালিকা থেকে), উপ-category, category-র field আর অবস্থার সেট (নতুন, ব্যবহৃত: প্রায় নতুন/ভালো/চলনসই, রিকন্ডিশনড; যানবাহনে নতুন/বিদেশে ব্যবহৃত/দেশে ব্যবহৃত) admin বানায়; ব্র্যান্ড ও model তালিকা, model বাছলে spec নিজে বসে | R2 | MS9 | নতুন (owner, 13 December 2026) |
 | M80.02 | বিজ্ঞাপন দেওয়া (যে কেউ, business লাগে না; মোবাইল OTP): শিরোনাম থেকে category প্রস্তাব, field, দাম, আলোচনা সাপেক্ষ, exchange সম্ভব, এলাকা (বিভাগ → জেলা → উপজেলা → এলাকা), যোগাযোগের পছন্দ, খসড়া, দেখে নিন; এক বিজ্ঞাপনে এক জিনিস | R2 | MS9 | নতুন (owner, 13 December 2026) |
 | M80.03 | ছবি: ১–১০টা (admin ২০ পর্যন্ত), যানবাহন ও বাড়িতে অন্তত ৩টা; ছোট করা, HisabDali-র ছাপ; আগে ব্যবহৃত ছবি ধরা; ছবিতে নম্বর, logo, watermark, screenshot নয় | R2 | MS9 | নতুন (owner, 13 December 2026) |
 | M80.04 | তালিকা ও খোঁজ: এলাকা (শুরুতে ক্রেতার জেলা), দাম, অবস্থা, category-র field, যাচাইকৃত বিক্রেতা, মালিক না দালাল অনুযায়ী filter; সাজানো; বাজারের দামের পরিসর | R2 | MS9 | নতুন (owner, 13 December 2026) |
@@ -761,7 +761,7 @@ Business না থাকলেও যে কেউ নিজের নতুন
 
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
-| M81.01 | সেবার category, সেবা আর option (যেমন AC basic, jet wash, gas charge টন অনুযায়ী); কী থাকছে/থাকছে না, সময়, warranty দিন; দামের ধরন: ঠিক দাম, visit charge তারপর quote, ঘণ্টা, কয়েকজনের quote | R3 | MS10 | নতুন (owner, 13 December 2026) |
+| M81.01 | সেবার category (M04.02-এর একই তালিকা থেকে), সেবা আর option (যেমন AC basic, jet wash, gas charge টন অনুযায়ী); কী থাকছে/থাকছে না, সময়, warranty দিন; দামের ধরন: ঠিক দাম, visit charge তারপর quote, ঘণ্টা, কয়েকজনের quote | R3 | MS10 | নতুন (owner, 13 December 2026) |
 | M81.02 | সেবাদাতার নিজের দাম: প্রতিটা option, visit charge, মজুরি আর parts-এর দাম সেবাদাতা নিজে বসায়, ক্রেতার জন্য প্রকাশ্য; admin চাইলে category অনুযায়ী সর্বনিম্ন/সর্বোচ্চ ও পরামর্শ দাম (শুরুতে বন্ধ); দাম বদলালে শুধু নতুন বুকিংয়ে, বুকিংয়ের দাম পাকা | R3 | MS10 | নতুন (owner, 13 December 2026) |
 | M81.03 | চালু এলাকা (জেলা/উপজেলা অনুযায়ী) আর সেবাদাতার কাজের এলাকা | R3 | MS10 | নতুন (owner, 13 December 2026) |
 | M81.04 | বুকিং: option ও সংখ্যা, ঠিকানা, খালি দিন ও সময়, সেবাদাতা বাছাই (M81.05), সমস্যার কথা ও ছবি, আনুমানিক বিল | R3 | MS10 | নতুন (owner, 13 December 2026) |
@@ -886,7 +886,7 @@ Business না থাকলেও যে কেউ নিজের নতুন
 | ID | Sub-module | Release | Milestone | v4 |
 |---|---|---|---|---|
 | M16.01 | Home, category, banner | R2 | MS6 |  |
-| M16.02 | Search/filter: জেলা, উপজেলা, ইউনিয়ন, দাম, seller type, কাছাকাছি | R2 | MS6 |  |
+| M16.02 | Search/filter: জেলা, উপজেলা, ইউনিয়ন, দাম, seller type, কাছাকাছি; একটাই খোঁজ, ফলাফল তিন ট্যাবে: দোকান, বিজ্ঞাপন (M80), সেবা (M81) | R2 | MS6 |  |
 | M16.03 | Product page: harvest date, expiry, stock | R2 | MS6 |  |
 | M16.04 | Wishlist | R2 | MS9 |  |
 | M16.05 | দরদাম / bulk quote | R2 | MS9 |  |
@@ -1926,10 +1926,10 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 | MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12.01/02/03/04/05, M13.02/03/04/05/06/08/09/12/13/17, M22.06/07, M24.12, M25.04, M26.10, M32.04/08, M33.02 |
 | MS4 | R1 | M01.07, M13.14, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M32.09/10, M36.01/02/07/08 |
 | MS5 | R2 | M12.06/07/08/09, M13.15/18, M14 (সব), M15.01/02/03, M24.05/11, M32.01/02/03/06/07/11/12/13, M34.02/03/04, M36.03 |
-| MS6 | R2 | M09.05, M15.04/05/06/08/09/10/11/12, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
+| MS6 | R2 | M09.05, M15.04/05/06/08/09/10/11/12/13, M16.01/02/03/06, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03/08/09, M20.01, M22.04, M24.06/07, M36.05 |
 | MS7 | R2 | M13.16, M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
 | MS8 | R2 | M18.07, M19.04/05/06/07, M24.09 |
-| MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03, M79.01–09, M80.01–11/14/16 |
+| MS9 | R2 | M15.14, M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03, M79.01–09, M80.01–11/14/16 |
 | MS10 | R3 | M13.10/20, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05, M80.12/13, M81.01–11/14/15 |
 | MS11 | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 (সব), M80.15, M81.12/13 |
 | পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M13.19, M79.10/11, M42–M78 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে), M80.17/18, M81.16 |

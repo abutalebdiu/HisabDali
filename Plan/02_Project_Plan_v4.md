@@ -105,9 +105,9 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 | Release | বিষয় | Sub-module |
 |---|---|---|
 | R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১২৯ |
-| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation, business প্রতি fee, এক click-এ ও একসাথে অনেক পণ্যের online listing | ১০৩ |
-| R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪); বছর শেষের হিসাব বন্ধ | ২৩ |
-| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, যাকাত হিসাব, নতুন vertical | ২১৪ |
+| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation, business প্রতি fee, এক click-এ ও একসাথে অনেক পণ্যের online listing, বিক্রির এলাকা ও delivery charge-এর admin নিয়ম, ব্যক্তিগত বিজ্ঞাপন (M80) | ১২১ |
+| R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪); বছর শেষের হিসাব বন্ধ; সেবা বুকিং (M81) সারা দেশে, নতুন "মেরামত ও হোম সার্ভিস" ধরনসহ; বিজ্ঞাপনের alert ও rating | ৪১ |
+| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, যাকাত হিসাব, বিজ্ঞাপনে AI ও নিরাপদ লেনদেন (M80.17/18), সেবার membership (M81.16), নতুন vertical | ২১৭ |
 
 ### UI-first ধাপ (সিদ্ধান্ত, 13 December 2026)
 
@@ -213,7 +213,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | উৎপাদন (ছোট কারখানা, furniture, ইটভাটা) | BOM, উৎপাদন order, পিস রেট, দাদন (M70–M72) | R4 |
 | শিক্ষা ও স্বাস্থ্য (school, madrasa, coaching, গৃহশিক্ষক, chamber, diagnostic, vet) | ফি, বকেয়া, serial, বিল, commission (M73–M78) | R4 |
 
-সবসময় চালু থাকবে: account, business, location, party, ledger, notification, report, offline, security, registry, billing। ৪১টা business type-এর module ধরে preset [Module list](01_Modules_SubModules.md)-এ আর [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)-এ আছে।
+সবসময় চালু থাকবে: account, business, location, party, ledger, notification, report, offline, security, registry, billing। ৪২টা business type-এর module ধরে preset [Module list](01_Modules_SubModules.md)-এ আর [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)-এ আছে।
 
 ### নতুন vertical যোগ করার শর্ত (প্রস্তাব)
 
@@ -268,7 +268,7 @@ amar-auto.com 9 December 2026-এ দেখা হয়েছে। এটা C
 | দ্বিতীয় vertical | নেই | R3 Transport (M37–M40) |
 | আগের R3 | AI, আবহাওয়া, বাজার দর, পশু-মাছ | এখন R4 (পরে) |
 | POS | কৃষি-উপকরণের দোকান | যেকোনো দোকান |
-| পরিমাণ | ৩০ module, ১৬৬ sub-module (R1 ৯২) | ৪১ module, ২৩৩ sub-module (R1 ১১৫) |
+| পরিমাণ | ৩০ module, ১৬৬ sub-module (R1 ৯২) | ৪১ module, ২৩৩ sub-module (R1 ১১৫); 13 December 2026 পর্যন্ত বেড়ে ৮১ module, ৫০৮ sub-module (R1 ১২৯) |
 
 যা বদলায়নি: Laravel + PostgreSQL, web ও একটাই Flutter app, গ্রাম পর্যন্ত location, ধাপে ধাপে release ও pilot, online payment ও COD, চার ধরনের delivery, আর v3-এর হিসাব, stock, order ও টাকার সব নিয়ম।
 
@@ -686,9 +686,9 @@ R1 ৯২ থেকে বেড়ে ১১৫ sub-module হয়েছে�
 | MS6 COD marketplace (সীমিত pilot) | R2 | M36.05 | Order → delivery → COD আর দেনা মেলে; সময়সীমা ও complaint চলে; কোনো oversell নেই |
 | MS7 Online payment | R2 | M13.16, M32.05, M36.04 | Live-এর আগে security test হয়েছে; payment, refund, payout আর subscription-এর automatic payment মেলে |
 | MS8 Courier ও agent | R2 | — | চার পদ্ধতিতেই COD reconciliation মেলে |
-| MS9 Launch | R2 | M35.01–03, M79.01–09 | Pilot ও security review পাস; online ও COD দুটো নিয়েই public launch |
-| MS10 Transport foundation | R3 | DISC-12, LEG-15, M13.10, M13.20, M33.03/04, M37.01–04, M38.01–05 | ৫–১০ জন owner-এর এক মাসের দৈনিক জমা, বাকি আর খরচ মেলে |
-| MS11 Transport pilot | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 | Pilot পাস; প্রতি গাড়ির bill চলে; pilot owner-দের অন্তত অর্ধেক টাকা দিতে রাজি |
+| MS9 Launch | R2 | M15.14, M35.01–03, M79.01–09, M80.01–11/14/16 | Pilot ও security review পাস; online ও COD দুটো নিয়েই public launch |
+| MS10 Transport foundation | R3 | DISC-12, LEG-15, M13.10, M13.20, M33.03/04, M37.01–04, M38.01–05, M80.12/13, M81.01–11/14/15 | ৫–১০ জন owner-এর এক মাসের দৈনিক জমা, বাকি আর খরচ মেলে |
+| MS11 Transport pilot | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39, M80.15, M81.12/13 | Pilot পাস; প্রতি গাড়ির bill চলে; pilot owner-দের অন্তত অর্ধেক টাকা দিতে রাজি |
 
 R3 যদি R2-র আগে শুরু হয়, তাহলে MS10 শুরু হবে MS4-এর পরেই। সেক্ষেত্রে M32 (M32.05 বাদে) আর M34.02–04 MS10-এ চলে আসবে।
 
