@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Site\AccountController;
+use App\Http\Controllers\Site\AdController;
 use App\Http\Controllers\Site\AuthPageController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\SearchController;
+use App\Http\Controllers\Site\ServiceController;
 use App\Http\Controllers\Site\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +43,7 @@ Route::controller(AuthPageController::class)->group(function () {
 Route::controller(AccountController::class)->prefix('account')->name('account.')->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/orders', 'orders')->name('orders');
+    Route::get('/ads', 'ads')->name('ads');
 });
 
 Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(function () {
@@ -59,4 +63,28 @@ Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(f
     Route::get('/wishlist', 'wishlist')->name('wishlist');
     Route::post('/wishlist', 'wishlistToggle')->name('wishlist.toggle');
     Route::post('/location', 'location')->name('location');
+});
+
+// One market, three parts (owner, 13 December 2026): the shop above, personal
+// ads (M80, R2) and service booking (M81, R3) below, with one search and one
+// category list. Sample data in MS1a; nothing is saved or sent.
+
+Route::get('/search', [SearchController::class, 'index'])->name('search');
+
+Route::controller(AdController::class)->prefix('ads')->name('ads.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/c/{category}', 'category')->name('category')->where('category', '[a-z-]+');
+    Route::get('/post', 'create')->name('create');
+    Route::post('/post', 'store')->name('store');
+    Route::get('/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
+});
+
+Route::controller(ServiceController::class)->prefix('services')->name('services.')->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('/c/{category}', 'category')->name('category')->where('category', '[a-z-]+');
+    Route::get('/providers/{slug}', 'provider')->name('provider')->where('slug', '[a-z0-9-]+');
+    Route::get('/bookings/{number}', 'booking')->name('booking')->where('number', 'SB-[0-9]{6}-[0-9]{4}');
+    Route::get('/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
+    Route::get('/{slug}/book', 'book')->name('book')->where('slug', '[a-z0-9-]+');
+    Route::post('/{slug}/book', 'bookStore')->name('book.store')->where('slug', '[a-z0-9-]+');
 });

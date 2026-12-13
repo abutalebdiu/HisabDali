@@ -22,6 +22,7 @@
 | 0.3 | 12 December 2026 | Part 1: §5 made the consolidated data model (the "Data dictionary additions and changes" sections of Parts 2a to 6c folded into §5.2 to §5.5, 30 relationship rows, the ER diagram updated), BR-DATE-01 given an explicit scope, a rule for boolean query parameters (§3.0.4); Parts 2a to 6b: the mismatches found in the fold review fixed (export routes and link lives, file versus link of 24-hour exports, notification rows NTF-16, NTF-18, NTF-21, NTF-22, NTF-26, `loan_due` field rules, the restore case of the sync contract, the worker-list totals and the field `net`, the OI-84 recommendation, and others), 1 new FR (FR-M02.05-07); every part: the sample business named "রহিম খামার" (the owner stays রহিম); Part 6c: §14 rows OI-02 and OI-84 aligned, Appendix B rows 253 to 347, register rows AR-1300 to AR-1313, the checklist counts redone. No OI answered, no package signed, no tag removed | — | None signed; Appendix B rows 253 to 347 | SRS editor (draft for the product owner's review) |
 | 0.4 | 13 December 2026 | New Part 7: fields, validation rules, business rules, messages, edge cases and acceptance criteria for the 14 sub-modules that module plan v4.2 and v4.3 added to or moved into R1 (M10.05, M10.06, M12.05, M13.13, M13.14, M13.17, M22.06, M22.07, M24.12, M26.10, M32.04, M32.08, M32.09, M32.10); Parts 1, 3a, 4a, 4b: rate and unit cost limits and two validation message keys (`core.validation.min_length`, `core.validation.pattern`); OI-176 to OI-183 opened, and six of them decided by the product owner the same day (Part 7 §7.15) | — | None signed | SRS editor (draft for the product owner's review) |
 | 0.5 | 13 December 2026 | Part 1: MS1a UI prototype added in three parts in this order: the full website, then two separate dashboard layouts (business panel and admin), then CRUD modules one by one with save, update and delete switched on per approved module (§1.8 row 9); public web pages PG-P01 to PG-P10, web account pages PG-W22 to PG-W26 and admin pages PG-D23, PG-D24 added to §4.3; layout patterns W-PUBLIC, W-AUTH, W-PANEL, W-ADMIN and W-STORE added to §4.4; FR-UI-11 to FR-UI-15 added; `users.ui_theme` and `users.ui_color` proposed in §5.3. No OI answered, no package signed | — | None signed | SRS editor (draft for the product owner's review) |
+| 0.6 | 13 December 2026 | New Part 8 (SRS_R2R3_Part8_Ads_and_Services.md): website pages PG-P24 to PG-P35 for personal ads (M80, R2) and service booking (M81, R3) and the one search, added to §4.3; field rules for the post-an-ad and booking forms; OI-184 to OI-186 opened. No R2 or R3 rule moves into R1 | — | None signed | SRS editor (draft for the product owner's review) |
 
 ### How to read the tags
 
@@ -951,6 +952,18 @@ Served without a sign-in. They use layout W-PUBLIC (W-STORE for PG-P06 to PG-P08
 | PG-P21 | আমার অর্ডার / My orders (status filter: taken, packed, on the way, delivered, cancelled; track a live order, buy again a finished one) | M17.05, M17.03 | R2 (MS1a sample) |
 | PG-P22 | বিক্রেতার সাথে যোগাযোগ / Contact a vehicle seller (call: number shown only to signed-in buyers; book a viewing with day and time slot; or send a question; safety note: no advance payment before seeing) | M15.14 | R2 (MS1a sample; nothing is sent) |
 | PG-P23 | পছন্দের তালিকা / Wishlist (save or remove from the product card or product page; heart with count in the shop top bar) | M16.04 | R2 (MS1a sample, session only) |
+| PG-P24 | বিজ্ঞাপন / Personal ads home (categories, TOP and newest ads, safety tips) | M80.04 | R2 (MS1a sample; Part 8 §8.1) |
+| PG-P25 | বিজ্ঞাপনের category / Ads in a category (district, condition and price filters, sort) | M80.04 | R2 (MS1a sample) |
+| PG-P26 | একটা বিজ্ঞাপন / One ad (photos, details, seller card, number for signed-in buyers, chat, offer, report) | M80.05 | R2 (MS1a sample) |
+| PG-P27 | বিজ্ঞাপন দিন / Post an ad (account only, no business; five steps; field rules Part 8 §8.3) | M80.02, M80.03, M80.07 | R2 (MS1a sample; checked, not saved) |
+| PG-P28 | আমার বিজ্ঞাপন / My ads (live, being checked, sold, expired; edit, mark sold, renew) | M80.09, M80.10 | R2 (MS1a sample) |
+| PG-P29 | সেবা / Services home (kinds of service, popular services, how it works) | M81.01, M81.05 | R3 (MS1a sample) |
+| PG-P30 | সেবার category / Services in one kind | M81.01 | R3 (MS1a sample) |
+| PG-P31 | সেবা ও সেবাদাতা / One service and its providers (own prices, rating, jobs, verified, police clearance; buyer picks) | M81.01, M81.03, M81.05 | R3 (MS1a sample) |
+| PG-P32 | সেবাদাতার প্রোফাইল / Provider profile | M81.10, M81.12 | R3 (MS1a sample) |
+| PG-P33 | বুকিং / Book a service (field rules Part 8 §8.4) | M81.04, M81.05 | R3 (MS1a sample; nothing is sent) |
+| PG-P34 | বুকিংয়ের অবস্থা / Booking status (five steps, locked price, change provider, cancel) | M81.06, M81.08 | R3 (MS1a sample) |
+| PG-P35 | খোঁজ / One search for shop, ads and services, in three tabs | M04.02, M80.04, M81.01 | R2 (shop, ads), R3 (services) |
 
 Sections of each website page (approved 13 December 2026; content [PROPOSED]):
 
@@ -967,6 +980,8 @@ Sections of each website page (approved 13 December 2026; content [PROPOSED]):
 | PG-P11, P12 Business types | Search and group filter · card per type · one type: hero with a sample panel, menus, a day's work, always-on / at sign-up / optional modules, other types, sign-up box |
 | PG-P13–P17 Shop flow | Seller page · bag · checkout in three steps (bag, address and payment, done) · order placed · tracking; demo data, nothing is charged or sent in MS1a |
 | PG-P20–P23 Buyer account | My account · my orders with status filter · vehicle seller contact (call, viewing, question) · wishlist. A wrong number on tracking shows a not-found message |
+| PG-P24–P28 Ads | Ads home · category with filters · one ad · post an ad (sign-in first) · my ads; layout W-MARKET with shop / ads / services tabs and one search (Part 8) |
+| PG-P29–P35 Services and search | Services home · kind · service with providers · provider · booking form · booking status · one search with three tabs (Part 8) |
 | PG-W01, PG-W24 | Sign-in · sign-up with OTP · forgot password: one form each. Sign-up step 3 is PG-W02 first setup: start my own business (type, name, module preview), only buy from the shop, or join a business with an invitation code. A type or plan chosen on PG-P12 or the pricing page is carried into sign-up |
 
 #### Web account pages

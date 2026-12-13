@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Support\Site\SampleAccount;
+use App\Support\Site\SampleAds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -50,6 +51,16 @@ class AccountController extends Controller
             'all' => $orders,
             'orders' => $status ? array_values(array_filter($orders, fn (array $o) => $o['status'] === $status)) : $orders,
         ]);
+    }
+
+    /** My ads (PG-P28, M80.09): live, under review, sold and expired, with views and chats. */
+    public function ads(Request $request): View|RedirectResponse
+    {
+        if (! $this->signedIn($request)) {
+            return $this->toLogin($request);
+        }
+
+        return view('site.account.ads', ['ads' => SampleAds::mine(), 'posted' => $request->session()->get('ad_title')]);
     }
 
     private function toLogin(Request $request): RedirectResponse

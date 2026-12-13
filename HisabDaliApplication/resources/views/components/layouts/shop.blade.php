@@ -50,6 +50,7 @@
                 <span class="ml-3 hidden min-w-0 flex-1 truncate text-xs text-emerald-800 lg:block">{{ $buyerDistrict ? __('site.shop.location_set', ['district' => C::t($buyerDistrict)]) : __('site.shop.location_hint') }}</span>
             </form>
         </div>
+        @include('site.partials.market-tabs', ['active' => 'shop'])
         <nav aria-label="{{ __('site.shop.categories') }}" class="border-t border-gray-100">
             <div class="mx-auto max-w-6xl px-4 py-2 flex gap-2 overflow-x-auto text-sm">
                 <a href="{{ route('shop.products') }}" @class(['whitespace-nowrap rounded-full px-3 py-1', 'bg-emerald-600 text-white' => $current === null, 'bg-gray-100 text-gray-700 hover:bg-gray-200' => $current !== null])>{{ __('site.shop.all') }}</a>

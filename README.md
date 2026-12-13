@@ -16,7 +16,7 @@ An all-in-one income, expense and management platform for people and businesses 
 - [Classifieds plan](Plan/07_Classifieds_Plan.md): personal ads (M80), research and the owner's decisions.
 - [Marketplace and service booking plan](Plan/08_Marketplace_and_Service_Booking_Plan.md): how the shop, ads and service booking (M81) fit together.
 - [Requirement audit](Plan/00_Audit_Report.md): legal, business and technical issues found in the earlier plan.
-- [SRS for Release 1](Plan/srs/): detailed requirements, in 13 parts.
+- [SRS for Release 1](Plan/srs/): detailed requirements, in 13 parts for Release 1, plus Part 8 for personal ads and service booking (R2, R3).
 - [Architecture page](Plan/architecture/index.html): data model and flow diagrams.
 - [ClickUp tasks](Plan/03_ClickUp_Tasks.csv): task import (still the v3 task list, covering M01–M30).
 

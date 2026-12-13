@@ -12,6 +12,8 @@
         'site.features' => 'site.nav.features',
         'site.pricing' => 'site.nav.pricing',
         'shop.index' => 'site.nav.shop',
+        'ads.index' => 'market.tabs.ads',
+        'services.index' => 'market.tabs.services',
         'site.about' => 'site.nav.about',
         'site.contact' => 'site.nav.contact',
         'site.help' => 'site.nav.help',
@@ -90,6 +92,8 @@
                     <li><a class="hover:text-emerald-700" href="{{ route('site.types') }}">{{ __('site.types.title') }}</a></li>
                     <li><a class="hover:text-emerald-700" href="{{ route('site.pricing') }}">{{ __('site.nav.pricing') }}</a></li>
                     <li><a class="hover:text-emerald-700" href="{{ route('shop.index') }}">{{ __('site.nav.shop') }}</a></li>
+                    <li><a class="hover:text-emerald-700" href="{{ route('ads.index') }}">{{ __('market.tabs.ads') }}</a></li>
+                    <li><a class="hover:text-emerald-700" href="{{ route('services.index') }}">{{ __('market.tabs.services') }}</a></li>
                     <li><a class="hover:text-emerald-700" href="{{ route('site.sell') }}">{{ __('site.sell.nav') }}</a></li>
                 </ul>
             </div>

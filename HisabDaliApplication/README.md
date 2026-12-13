@@ -52,6 +52,9 @@ The website shows every service and every business type as available and has no 
 | `/shop/cart`, `/shop/checkout`, `/shop/orders/{number}`, `/shop/track` | Bag, checkout, order placed, order tracking (sample: the bag lives in the session, nothing is charged or sent) | `x-layouts.shop` |
 | `/shop/wishlist`, `/shop/products/{slug}/contact` | Wishlist (session only) and contact a vehicle seller: call, book a viewing or ask a question (sample, nothing is sent) | `x-layouts.shop` |
 | `POST /shop/location` | Buyer picks a district; the shop then hides products that don't deliver there and the bag shows the 50/100/150 charge per seller | `x-layouts.shop` |
+| `/ads`, `/ads/c/{category}`, `/ads/{slug}`, `/ads/post`, `/account/ads` | Personal ads (M80, opens in R2): home, category with filters, one ad, post an ad (sign-in first; checked, not saved), my ads. SRS Part 8 | `x-layouts.market` |
+| `/services`, `/services/c/{category}`, `/services/{slug}`, `/services/providers/{slug}`, `/services/{slug}/book`, `/services/bookings/{number}` | Service booking (M81, opens in R3): kinds, a service with its providers and their own prices, provider profile, booking form (checked, not sent), booking status. SRS Part 8 | `x-layouts.market` |
+| `/search?q=&tab=` | One search for shop, ads and services, in three tabs | `x-layouts.market` |
 | `/sell` | Sell on HisabDali: how any business lists its products, vehicles included | `x-layouts.site` |
 | `/admin/settings/shop` | Shop rules for the HisabDali admin: delivery charge per area (50/100/150 to start), same-upazila rate, per seller or per product, free delivery, sale area per category, vehicle listing fee. Stored in the `settings` table; the shop reads them through `App\Support\Settings\ShopRules` | `x-layouts.admin` |
 | `/panel` | Business owner's panel start page (full panel layout comes in MS1a part 2) | `x-layouts.panel` |
