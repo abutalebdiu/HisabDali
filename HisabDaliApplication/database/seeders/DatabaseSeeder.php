@@ -26,15 +26,19 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call(UnitSeeder::class);
+        $this->call(\App\Modules\AccountHeads\Database\Seeders\AccountHeadsSeeder::class);
         $this->call(UnitConversionSeeder::class);
         $this->call(ProductCategorySeeder::class);
         $this->call(LocationSeeder::class);
         $this->call(CropSeeder::class);
         $this->call(PlatformModuleSeeder::class);
+        $this->call(\App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder::class);
         $this->call(BusinessTypeSeeder::class);
         $this->call(NotificationTemplateSeeder::class);
         $this->call(PolicyDocumentSeeder::class);
         $this->call(HelpArticleSeeder::class);
+        $this->call(\App\Modules\AppVersions\Database\Seeders\AppVersionSeeder::class);
+        $this->call(\App\Modules\DataRetention\Database\Seeders\DataClassSeeder::class);
 
         // Sample owner, staff and admins for trying the panels (password "hisab1234").
         if (app()->environment('local')) {
@@ -43,6 +47,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\AdminUsers\Database\Seeders\AdminUsersDemoSeeder::class);
             $this->call(\App\Modules\AdminBusinesses\Database\Seeders\AdminBusinessesDemoSeeder::class);
             $this->call(\App\Modules\AuditLog\Database\Seeders\AuditLogDemoSeeder::class);
+            $this->call(\App\Modules\Ledger\Database\Seeders\LedgerDemoSeeder::class);
+            $this->call(\App\Modules\AccountSecurity\Database\Seeders\AccountSecuritySeeder::class);
+            $this->call(\App\Modules\NumberChange\Database\Seeders\NumberChangeSeeder::class);
+            $this->call(\App\Modules\Privacy\Database\Seeders\PrivacySeeder::class);
         }
     }
 }

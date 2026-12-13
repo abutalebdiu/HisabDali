@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Modules\DataRetention\Database\Seeders;
+
+use App\Modules\DataRetention\Models\DataClass;
+use App\Modules\DataRetention\Models\DataClassChange;
+use App\Support\Privacy\Retention;
+use Illuminate\Database\Seeder;
+
+/**
+ * M26.06 The starting list of data classes, taken from the SRS: Part 1 §5.9
+ * (classes and retention), Part 2b BR-M26.06-02 (retention policies) and
+ * BR-M26.06-05 (processor register). Periods in months: 30 days = 1, 90
+ * days = 3, 1 year = 12, 6 years = 72 (the exact days are in the legal
+ * basis text). Hosting waits for gate G2 (OI-03), so it says so.
+ * Runs again safely: a class that exists is left as the admin set it.
+ */
+class DataClassSeeder extends Seeder
+{
+    private const G2 = 'এখনো ঠিক হয়নি (G2 সিদ্ধান্তের অপেক্ষায়); তার আগে কোথাও আসল ব্যক্তিগত ডাটা রাখা হয় না';
+
+    public function run(): void
+    {
+        $rows = [
+            ['account', 'অ্যাকাউন্ট ও প্রোফাইল', 'Account and profile', 'personal', 'users, memberships, platform_admins', self::G2, null, 'anonymise',
+                'অ্যাকাউন্ট চালাতে দরকার। অ্যাকাউন্ট মুছলে নাম-পরিচয় মুছে ফেলা হয় (M01.05), শুধু আইন যা রাখতে বলে তা থাকে।', ['sms_provider', 'backup_storage'], 10],
+            ['mobile_numbers', 'মোবাইল, NID ও ব্যাংক নম্বর', 'Mobile, NID and bank numbers', 'sensitive_personal', 'users, parties, memberships, accounts, employees', self::G2, null, 'anonymise',
+                'এনক্রিপ্ট করে রাখা হয় (M26.01); খোঁজা হয় hash দিয়ে, পর্দা আর লগে শুধু শেষ ৪ অঙ্ক। মালিক যতদিন রাখে ততদিন।', ['sms_provider', 'backup_storage'], 20],
+            ['financial_records', 'হিসাবের খাতা ও স্টক', 'Books and stock', 'business_confidential', 'vouchers, voucher_lines, ledger_entries, stock_movements', self::G2, 72, 'keep_for_law',
+                'লেনদেনের পরে অন্তত ৬ বছর রাখা হয় (ধরে নেওয়া, OI-20)। চালু ব্যবসার খাতা কখনো মোছা হয় না (FR-M26.06-05)।', ['backup_storage'], 30],
+            ['closed_business', 'বন্ধ ব্যবসার সব ডাটা', 'All data of a closed business', 'business_confidential', null, self::G2, 72, 'delete',
+                'শেষ এন্ট্রির ৬ বছর পরে, সুপার অ্যাডমিন তালিকা অনুমোদন করলে পুরো ব্যবসা একসাথে মোছা হয়। আইনি সংরক্ষণ থাকলে বাদ যায়।', ['backup_storage'], 40],
+            ['location_gps', 'জমি ও খামারের GPS', 'Plot and farm GPS', 'personal', 'plots, villages', self::G2, null, 'anonymise',
+                'অ্যাপ যে স্থানাঙ্ক নেয় তা শুধু হিসাবডালির নিজের ডাটাবেসে থাকে। R1-এ কোনো GPS পার্টনার নেই (FR-M26.06-09)।', [], 50],
+            ['messages', 'SMS ও নোটিফিকেশন', 'SMS and notifications', 'log', 'notifications', self::G2, 12, 'delete',
+                '১ বছর পরে মোছা হয়। ফোনের লক স্ক্রিনে টাকার অঙ্ক বা ব্যক্তিগত তথ্য দেখায় না (FR-M26.06-10)।', ['sms_provider', 'push_service'], 60],
+            ['otp', 'OTP কোড', 'OTP codes', 'secret', 'otp_requests', self::G2, 1, 'delete',
+                'শুধু সাইন-ইন যাচাইয়ের জন্য; hash করে রাখা হয়, ৩০ দিন পরে প্রতি রাতে মোছা হয়।', ['sms_provider'], 70],
+            ['ai_inputs', 'AI-তে পাঠানো লেখা ও খসড়া', 'AI inputs and drafts', 'log', 'ai_requests, ai_review_items', 'সম্ভবত বাংলাদেশের বাইরে (AI সেবাদাতা); G2 সিদ্ধান্তের অপেক্ষায়', 3, 'anonymise',
+                '৯০ দিন পরে লেখা আর খসড়া মুছে শুধু সংখ্যা ও খরচ রাখা হয়। শুধু মাস্ক করা লেখা যায়, শুধু পাইলট ব্যবসা আর সম্মতি দেওয়া ব্যবহারকারীর (FR-M26.06-08)।', ['ai_provider'], 80],
+            ['audit_log', 'অডিট লগ', 'Audit log', 'log', 'audit_logs', self::G2, 72, 'delete',
+                '৬ বছর রাখা হয়; তারপর মাসের পুরনো ভাগ মোছা হয়। মোবাইল নম্বর শুধু শেষ ৪ অঙ্কে।', ['backup_storage'], 90],
+            ['sync_results', 'সিঙ্কের ফল', 'Sync results', 'log', 'sync_op_results, sync_batches', self::G2, 1, 'delete',
+                '৩০ দিন পরে মোছা হয়। ফোনে পাঠানো এন্ট্রির ফল মেলাতে লাগে।', [], 100],
+            ['sync_changes', 'সিঙ্কের পরিবর্তনের তালিকা', 'Sync change feed', 'log', 'sync_changes', self::G2, 3, 'delete',
+                '৯০ দিন পরে মোছা হয়; এর চেয়ে পুরনো ফোন পুরো ডাটা আবার নামায়।', [], 110],
+            ['documents', 'ছবি ও কাগজপত্র', 'Photos and documents', 'personal', null, self::G2, null, 'delete',
+                'যে রেকর্ডের ফাইল, সেটা যতদিন আছে ততদিন; রেকর্ড মুছলে ফাইলও মোছা হয়। ব্যাকআপ থেকে যায় ব্যাকআপের মেয়াদ শেষে (M26.02)।', ['object_storage', 'backup_storage'], 120],
+            ['export_files', 'এক্সপোর্ট ফাইল', 'Export files', 'personal', 'data_exports', self::G2, 1, 'delete',
+                'ফাইল ৭ দিন পরে মোছা হয় (অ্যাডমিনের CSV ২৪ ঘণ্টা পরে); কে কখন নিল তার সারি থাকে।', ['object_storage'], 130],
+            ['system_logs', 'অ্যাপের লগ ও ভুলের রিপোর্ট', 'Application logs and error reports', 'log', 'system_alerts', 'ডাটাবেস সার্ভারের বাইরে; সেবাদাতা এখনো ঠিক হয়নি (OI-140, G2)', 12, 'delete',
+                'অ্যাপের লগ ৩০ দিন, অনুরোধের লগ আর ভুলের রিপোর্ট ৯০ দিন, সতর্কবার্তা ১ বছর। ব্যক্তিগত তথ্য মুছে পাঠানো হয় (FR-M26.06-11)।', ['log_store', 'error_tracking'], 140],
+            ['public_lists', 'সবার জন্য খোলা তালিকা', 'Public lists', 'public', 'divisions, districts, upazilas, unions, crops, units, product_categories', self::G2, null, 'keep_for_law',
+                'এলাকা, ফসল, একক আর নীতিমালা: কারো ব্যক্তিগত তথ্য নয়, সব সময় রাখা হয়।', [], 150],
+        ];
+
+        foreach ($rows as [$key, $bn, $en, $sensitivity, $tables, $hosting, $months, $end, $basis, $partners, $sort]) {
+            if (DataClass::query()->where('key', $key)->exists()) {
+                continue;
+            }
+
+            $class = DataClass::create([
+                'key' => $key,
+                'name_bn' => $bn,
+                'name_en' => $en,
+                'sensitivity' => $sensitivity,
+                'tables' => $tables,
+                'hosting_location' => $hosting,
+                'retention_months' => $months,
+                'end_action' => $end,
+                'legal_basis' => $basis,
+                'partners' => $partners,
+                'sort' => $sort,
+            ]);
+
+            $change = new DataClassChange;
+            $change->forceFill([
+                'data_class_id' => $class->getKey(),
+                'action' => 'created',
+                'reason' => 'SRS থেকে শুরুর তালিকা (M26.06, §5.9)',
+                'before' => null,
+                'after' => $class->only(DataClass::TRACKED),
+            ])->save();
+        }
+
+        Retention::flush();
+    }
+}

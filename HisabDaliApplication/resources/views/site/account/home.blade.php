@@ -102,6 +102,18 @@
                 </ul>
                 <p class="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">{{ __('account.home.profile_note') }}</p>
             </section>
+
+            {{-- Security pages (M01.05, M01.06, M26.04): devices, number change, consents, delete. --}}
+            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                <h2 class="font-bold text-gray-900">{{ __('devices.links.title') }}</h2>
+                <ul class="mt-3 divide-y divide-gray-100 text-sm">
+                    @foreach (['devices' => ['account.devices.index', 'phone'], 'mobile' => ['account.mobile.edit', 'call'], 'consents' => ['account.consents.index', 'shield'], 'delete' => ['account.deletion.show', 'trash']] as $key => [$route, $icon])
+                        @if (Route::has($route))
+                            <li><a href="{{ route($route) }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => $icon, 'class' => 'h-5 w-5 '.($key === 'delete' ? 'text-rose-500' : 'text-emerald-600')]) <span class="flex-1">{{ __('devices.links.'.$key) }}</span></a></li>
+                        @endif
+                    @endforeach
+                </ul>
+            </section>
         </aside>
     </div>
 </x-layouts.site>

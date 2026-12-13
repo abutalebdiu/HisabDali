@@ -1,0 +1,287 @@
+<?php
+
+namespace App\Modules\AccountSecurity\Support;
+
+use App\Models\Business;
+use App\Models\Membership;
+use App\Models\User;
+use App\Modules\AccountSecurity\Models\DeletionRequest;
+use App\Support\Audit\Audit;
+use App\Support\Display;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * M01.05 Account deletion: request, cancel and the nightly completion,
+ * with the erase-and-keep list of BR-M26.04-05. Added by hand.
+ *
+ * Request: one open request per person (BR-M01.05-03; a second request
+ * returns the open one); effective_at = now + grace days (30, BR-M01.05-01);
+ * NTF-07 by SMS and an in-app note to active members of the person's own
+ * businesses (Notice stand-in). The person stays signed in.
+ *
+ * Completion (runDue, 03:00 Asia/Dhaka), one transaction per person
+ * (FR-M01.05-05):
+ *  1. owned businesses closed (closed_at), every membership in them removed;
+ *  2. the person's memberships elsewhere removed; their name and number on
+ *     membership rows replaced (the business keeps the row, not the person);
+ *  3. the person: name "মুছে ফেলা ব্যবহারকারী", number, e-mail, password,
+ *     district and upazila erased, mobile_last4 kept, status deleted,
+ *     deleted_at and anonymized_at set;
+ *  4. every device signed out, every session and token deleted;
+ *  5. parties.linked_user_id set to NULL (once that column exists);
+ *  6. consents and audit logs kept unchanged; vouchers, ledger, stock and
+ *     audit rows are never touched;
+ *  7. the request completed; NTF-07 sent to the number kept encrypted on
+ *     the request, which is then emptied.
+ * A number change still waiting (M01.06) is cancelled. The same number can
+ * register again as a new person (FR-M01.05-06).
+ */
+class AccountDeletion
+{
+    /** Grace days before deletion (BR-M01.05-01, OI-32). */
+    public static function graceDays(): int
+    {
+        return (int) config('hisabdali.account_security.deletion_grace_days', 30);
+    }
+
+    /** The words that confirm, compared after trimming (MSG-M01.05-07). @return list<string> */
+    public static function confirmWords(): array
+    {
+        return config('hisabdali.account_security.deletion_confirm_words', ['মুছে ফেলুন', 'delete']);
+    }
+
+    public static function confirmed(?string $text): bool
+    {
+        $text = mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $text) ?? ''));
+
+        return in_array($text, array_map('mb_strtolower', self::confirmWords()), true);
+    }
+
+    /**
+     * Active businesses the person owns, each with its number of other
+     * active members (BR-M01.05-02, MSG-M01.05-06).
+     *
+     * @return Collection<int, array{business: Business, members: int}>
+     */
+    public static function ownedBusinesses(User $user): Collection
+    {
+        return Business::query()->where('owner_id', $user->getKey())->where('status', '!=', 'closed')->orderBy('name')->get()
+            ->map(fn (Business $business) => [
+                'business' => $business,
+                'members' => Membership::query()->withoutGlobalScope('business')
+                    ->where('business_id', $business->getKey())
+                    ->where('status', Membership::ACTIVE)
+                    ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $user->getKey()))
+                    ->count(),
+            ]);
+    }
+
+    /** Make the request, or return the open one (BR-M01.05-03). */
+    public static function request(User $user, string $channel, ?string $reason): DeletionRequest
+    {
+        return DB::transaction(function () use ($user, $channel, $reason) {
+            User::query()->whereKey($user->getKey())->lockForUpdate()->first();
+
+            if ($open = DeletionRequest::openFor($user)) {
+                return $open;
+            }
+
+            $request = new DeletionRequest(['reason' => $reason]);
+            $request->forceFill([
+                'user_id' => $user->getKey(),
+                'channel' => $channel,
+                'status' => DeletionRequest::REQUESTED,
+                'requested_at' => now(),
+                'effective_at' => now()->addDays(self::graceDays()),
+                'notice_mobile_enc' => $user->mobile,
+            ])->save();
+
+            Audit::record('core.account.deletion.requested', $request,
+                summary: __('account_deletion.audit.requested', ['name' => $user->name], 'bn'),
+                meta: ['channel' => $channel, 'reason' => $reason, 'effective_at' => $request->effective_at],
+                business: false,
+                actor: $user);
+
+            $date = self::date($request->effective_at);
+            Notice::sms($user->mobile, __('account_deletion.notice.requested_sms', ['date' => $date], 'bn'));
+            self::tellMembers($user, __('account_deletion.notice.members_requested', ['name' => $user->name, 'date' => $date], 'bn'));
+
+            return $request;
+        });
+    }
+
+    /** Cancel before effective_at (FR-M01.05-04: from a signed-in session only; the caller checks). */
+    public static function cancel(DeletionRequest $request, User $user): bool
+    {
+        return DB::transaction(function () use ($request, $user) {
+            $row = DeletionRequest::query()->lockForUpdate()->find($request->getKey());
+
+            if ($row === null || ! $row->isOpen() || $row->user_id !== $user->getKey()) {
+                return false;
+            }
+
+            $row->forceFill(['status' => DeletionRequest::CANCELLED, 'cancelled_at' => now(), 'notice_mobile_enc' => null])->save();
+
+            Audit::record('core.account.deletion.cancelled', $row,
+                summary: __('account_deletion.audit.cancelled', ['name' => $user->name], 'bn'),
+                changes: ['status' => [DeletionRequest::REQUESTED, DeletionRequest::CANCELLED]],
+                business: false,
+                actor: $user);
+
+            Notice::sms($user->mobile, __('account_deletion.notice.cancelled_sms', [], 'bn'));
+            self::tellMembers($user, __('account_deletion.notice.members_cancelled', ['name' => $user->name], 'bn'));
+
+            return true;
+        });
+    }
+
+    /** Complete every request whose effective_at has passed. Returns how many. */
+    public static function runDue(?Carbon $now = null): int
+    {
+        $now ??= now();
+        $done = 0;
+
+        $ids = DeletionRequest::query()->open()->where('effective_at', '<=', $now)->orderBy('effective_at')->pluck('id');
+
+        foreach ($ids as $id) {
+            $done += self::complete($id, $now) ? 1 : 0;
+        }
+
+        return $done;
+    }
+
+    /** One person's deletion, in one transaction (FR-M01.05-05). */
+    public static function complete(string $requestId, ?Carbon $now = null): bool
+    {
+        $now ??= now();
+        $notice = null;
+
+        $done = DB::transaction(function () use ($requestId, $now, &$notice) {
+            $request = DeletionRequest::query()->lockForUpdate()->find($requestId);
+
+            if ($request === null || ! $request->isOpen() || $request->effective_at->greaterThan($now)) {
+                return false;
+            }
+
+            $user = User::query()->lockForUpdate()->find($request->user_id);
+
+            if ($user === null) {
+                return false;
+            }
+
+            $notice = $request->notice_mobile_enc ?: $user->mobile;
+            $erased = (string) config('hisabdali.account_security.deleted_name', 'মুছে ফেলা ব্যবহারকারী');
+
+            // 1. Owned businesses close; everyone in them loses access.
+            foreach (Business::query()->where('owner_id', $user->getKey())->where('status', '!=', 'closed')->get() as $business) {
+                $before = $business->status;
+                $business->forceFill(['status' => 'closed', 'closed_at' => $now])->save();
+
+                DB::table('memberships')->where('business_id', $business->getKey())->where('status', '!=', Membership::REMOVED)
+                    ->update(['status' => Membership::REMOVED, 'removed_at' => $now, 'removed_reason' => 'account_deleted', 'updated_at' => $now]);
+
+                Audit::record('core.business.business.closed', $business,
+                    summary: __('account_deletion.audit.business_closed', ['business' => $business->name], 'bn'),
+                    changes: ['status' => [$before, 'closed']],
+                    meta: ['reason' => 'account_deleted'],
+                    business: $business,
+                    actorType: 'system');
+            }
+
+            // 2. Memberships elsewhere end; the rows keep no name or number.
+            DB::table('memberships')->where('user_id', $user->getKey())->where('status', '!=', Membership::REMOVED)
+                ->update(['status' => Membership::REMOVED, 'removed_at' => $now, 'removed_reason' => 'account_deleted', 'updated_at' => $now]);
+
+            foreach (DB::table('memberships')->where('user_id', $user->getKey())->pluck('id') as $membershipId) {
+                DB::table('memberships')->where('id', $membershipId)->update([
+                    'name' => $erased,
+                    'mobile' => 'del-'.substr(str_replace('-', '', (string) $membershipId), 0, 16),
+                ]);
+            }
+
+            // 4. Devices, sessions and tokens.
+            Devices::signOutOthers($user, null, 'deletion', audit: false);
+
+            // M01.06: a number change still on hold ends with the account.
+            if (Schema::hasTable('account_security_requests')) {
+                DB::table('account_security_requests')->where('user_id', $user->getKey())->whereIn('status', ['pending', 'approved'])
+                    ->update(['status' => 'cancelled', 'review_note' => 'account_deleted', 'updated_at' => $now]);
+            }
+
+            // 5. Links from parties in other businesses.
+            if (Schema::hasColumn('parties', 'linked_user_id')) {
+                DB::table('parties')->where('linked_user_id', $user->getKey())->update(['linked_user_id' => null]);
+            }
+
+            // 3. The person.
+            $last4 = Mobile::last4($user->mobile) ?? $user->mobile_last4;
+            $user->forceFill([
+                'name' => $erased,
+                'mobile' => null,
+                'mobile_last4' => $last4,
+                'email' => null,
+                'password' => Hash::make(Str::random(64)),
+                'district' => null,
+                'upazila' => null,
+                'remember_token' => null,
+                'status' => 'deleted',
+                'deleted_at' => $now,
+                'anonymized_at' => $now,
+            ])->save();
+
+            // 7. Done; the number for the SMS is not kept.
+            $request->forceFill(['status' => DeletionRequest::COMPLETED, 'completed_at' => $now, 'notice_mobile_enc' => null])->save();
+
+            Audit::record('core.account.deletion.completed', $request,
+                summary: __('account_deletion.audit.completed', ['last4' => $last4], 'bn'),
+                changes: ['status' => [DeletionRequest::REQUESTED, DeletionRequest::COMPLETED]],
+                meta: ['mobile_last4' => $last4],
+                business: false,
+                actorType: 'system');
+
+            Audit::record('core.security.account.anonymized', $user,
+                summary: __('account_deletion.audit.anonymized', ['last4' => $last4], 'bn'),
+                business: false,
+                actorType: 'system');
+
+            return true;
+        });
+
+        if ($done) {
+            Notice::sms($notice, __('account_deletion.notice.completed_sms', [], 'bn'));
+        }
+
+        return $done;
+    }
+
+    /** "০৮/০১/২০২৭" in Asia/Dhaka. */
+    public static function date(?\DateTimeInterface $at): string
+    {
+        return $at ? Display::date(Carbon::instance($at)->timezone('Asia/Dhaka')) : '';
+    }
+
+    /** In-app note to active members of the person's own businesses. */
+    private static function tellMembers(User $user, string $text): void
+    {
+        $businessIds = Business::query()->where('owner_id', $user->getKey())->where('status', '!=', 'closed')->pluck('id');
+
+        if ($businessIds->isEmpty()) {
+            return;
+        }
+
+        $members = User::query()->whereIn('id', Membership::query()->withoutGlobalScope('business')
+            ->whereIn('business_id', $businessIds)
+            ->where('status', Membership::ACTIVE)
+            ->where('user_id', '!=', $user->getKey())
+            ->select('user_id'))->get();
+
+        foreach ($members as $member) {
+            Notice::inApp($member, $text);
+        }
+    }
+}

@@ -111,6 +111,79 @@ return [
     ],
     'policies' => ['body_min' => 100, 'body_max' => 50000],
 
+    // Batch 2 (M04.04, M04.06, M13.01/11, M31.05/06, M01.05/06, M26.01/04/06, M25.01/07).
+    'ledger' => [
+        'type_templates' => [
+            'farm' => 'farm', 'poultry' => 'farm', 'dairy' => 'farm', 'fish' => 'farm', 'cattle' => 'farm',
+            'retail' => 'shop', 'supplier' => 'shop', 'feed' => 'shop', 'clothing' => 'shop', 'electronics' => 'shop',
+            'hardware' => 'shop', 'mfs_agent' => 'shop', 'books' => 'shop', 'pharmacy' => 'shop',
+            'salon' => 'service', 'laundry' => 'service', 'travel' => 'service', 'construction' => 'service',
+            'freelancer' => 'service', 'garage' => 'service', 'repair' => 'service', 'catering' => 'service',
+            'hotel' => 'service', 'restaurant' => 'service', 'school' => 'service', 'coaching' => 'service',
+            'tutor' => 'service', 'doctor' => 'service', 'diagnostic' => 'service', 'vet' => 'service',
+        ], // any other type uses default_template
+        'default_template' => 'general',
+        'custom_ranges' => ['cash' => [1011, 1019], 'bank' => [1021, 1029], 'mobile_wallet' => [1032, 1039], 'income' => [4100, 4899], 'expense' => [5300, 5899]],
+        'head_bands' => ['income' => [4000, 4099], 'expense' => [5000, 5299]],
+        'max_lines' => 500,
+        'max_amount_paisa' => 99999999999999,
+        'manual_journal' => true,
+        'manual_lines_max' => 20,
+        'reason' => [10, 250],
+        'name' => [2, 80],
+        'statement_per_page' => 100,
+        'journal_per_page' => 25,
+        'fiscal_year_start_month' => 7,
+    ],
+    'entity_types' => [
+        'admin_creatable' => ['document', 'activity'],
+        'reason' => [10, 250],
+        'options' => [2, 100],
+        'default_decimals' => 2,
+        'max_length' => ['text' => [100, 250], 'long_text' => [1000, 2000]],
+        'max_json_bytes' => 65536,
+        'history_rows' => 20,
+        'default_module' => ['document' => 'M34', 'activity' => 'M41'],
+        'core_columns' => [],
+        'storage' => [
+            'business' => ['table' => 'businesses', 'column' => 'settings', 'type_column' => 'type'],
+        ],
+        'sensitive_keys' => ['mobile', 'phone', 'nid', 'national_id', 'bank_account', 'account_no', 'bkash', 'nagad', 'wallet'],
+        'sensitive_labels' => ['মোবাইল', 'ফোন নম্বর', 'জাতীয় পরিচয়পত্র', 'এনআইডি', 'ব্যাংক হিসাব নম্বর', 'mobile number', 'phone number', 'national id', 'nid number', 'bank account'],
+    ],
+    'app_menu' => [
+        'item_modules' => [
+            'home' => 'M23', 'items' => 'M09', 'parties' => 'M10', 'cash' => 'M13', 'heads' => 'M13', 'expenses' => 'M13', 'reports' => 'M23',
+            'business' => 'M02', 'villages' => 'M03', 'staff' => 'M02', 'roles' => 'M02', 'audit' => 'M02', 'modules' => 'M31',
+        ],
+    ],
+    'account_security' => [
+        'otp' => ['ttl_seconds' => 300, 'max_attempts' => 5, 'resend_seconds' => 60, 'per_number_hour' => 3, 'per_number_day' => 5, 'per_ip_hour' => 20, 'daily_cap' => null, 'log_in_local' => true],
+        'devices_per_page' => 25,
+        'deletion_grace_days' => 30,
+        'deletion_confirm_words' => ['মুছে ফেলুন', 'delete'],
+        'deleted_name' => 'মুছে ফেলা ব্যবহারকারী',
+    ],
+    'number_change' => ['hold_hours' => 72, 'recovery_valid_days' => 7, 'dormant_days' => 180, 'cooldown_days' => 7, 'claim_note_max' => 500, 'review_note_min' => 10, 'review_note_max' => 500, 'per_page' => 25],
+    'privacy' => ['ai_notice_version' => '1.0', 'reconsent_on_new_version' => true, 'request_due_days' => ['export' => 30, 'delete' => 30], 'refuse_reason_min' => 10, 'refuse_reason_max' => 500, 'note_max' => 500, 'per_page' => 25],
+    'app_versions' => ['reason' => [10, 250], 'max_build' => 1000000, 'cache_seconds' => 300],
+    'data_retention' => ['reason' => [10, 250], 'max_months' => 1200],
+    'security' => [
+        'data_key' => env('DATA_ENC_KEY'),
+        'previous_keys' => env('DATA_ENC_PREVIOUS_KEYS', ''),
+        'lookup_key' => env('LOOKUP_HMAC_KEY'),
+        'sensitive_fields' => [
+            'users' => ['mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
+            'parties' => ['mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
+            'memberships' => ['mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
+            'platform_admins' => ['mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
+            'accounts' => ['account_ref' => ['kind' => 'bank_account', 'hash' => false, 'last4' => true, 'export' => 'mask']],
+            'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
+            'employees' => ['nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop']],
+        ],
+    ],
+
     'auth' => [
         // Wrong passwords on the website before a wait.
         'site_max_tries' => 5,

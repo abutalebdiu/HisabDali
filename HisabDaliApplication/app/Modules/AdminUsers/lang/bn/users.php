@@ -19,6 +19,7 @@ return [
             'active' => 'চালু',
             'locked' => 'বন্ধ',
             'deleted' => 'মুছে ফেলা',
+            'dormant' => 'অনেক দিন বন্ধ',
         ],
         'membership' => [
             'invited' => 'আমন্ত্রিত',

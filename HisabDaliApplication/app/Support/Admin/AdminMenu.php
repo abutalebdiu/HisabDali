@@ -22,6 +22,7 @@ class AdminMenu
             ['users', [
                 ['users', 'admin.users.index', 'admin.user.view', 'users'],
                 ['businesses', 'admin.businesses.index', 'admin.business.view', 'shop'],
+                ['number_recovery', 'admin.number_recovery.index', 'admin.user.update', 'key'],
             ]],
             ['location', [
                 ['locations', 'admin.locations.index', 'admin.location.view', 'pin'],
@@ -32,11 +33,15 @@ class AdminMenu
                 ['unit_conversions', 'admin.unit_conversions.index', 'admin.master_data.view', 'arrow'],
                 ['categories', 'admin.categories.index', 'admin.master_data.view', 'grid'],
                 ['items', 'admin.crops.index', 'admin.master_data.view', 'tag'],
+                ['default_heads', 'admin.default_heads.index', 'admin.master_data.view', 'grid'],
+                ['activity_types', 'admin.activity_types.index', 'admin.master_data.view', 'tag'],
             ]],
             ['config', [
                 ['shop_rules', 'admin.settings.shop', 'admin.settings.view', 'truck'],
                 ['business_types', 'admin.business_types.index', 'admin.business_type.update', 'grid'],
                 ['modules', 'admin.modules.index', 'admin.module.update', 'grid'],
+                ['entity_types', 'admin.entity_types.index', 'admin.master_data.view', 'tag'],
+                ['app_versions', 'admin.app_versions.index', 'admin.settings.view', 'grid'],
             ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],
@@ -48,6 +53,8 @@ class AdminMenu
             ]],
             ['compliance', [
                 ['audit', 'admin.audit_log.index', 'admin.audit.view', 'shield'],
+                ['data_requests', 'admin.data_requests.index', 'admin.user.view', 'doc'],
+                ['data_retention', 'admin.data_retention.index', 'admin.settings.view', 'shield'],
             ]],
             ['admins', [
                 ['admin_users', 'admin.admins.index', 'admin.admin_user.view', 'key'],

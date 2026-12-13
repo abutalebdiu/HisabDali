@@ -60,6 +60,9 @@ class BusinessSetup
                 'joined_at' => now(),
             ])->save();
 
+            // Chart of accounts and income/expense headings for this business type (M04.06, M13.01).
+            \App\Modules\Ledger\Support\BusinessBooks::setUp($business);
+
             return $business;
         });
     }

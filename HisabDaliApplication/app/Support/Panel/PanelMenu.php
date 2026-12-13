@@ -46,7 +46,8 @@ class PanelMenu
 
         $groups[] = ['key' => 'accounts', 'label' => __('panel.menu.accounts'), 'items' => [
             self::item('parties', __('panel.menu.parties'), 'users', 'core.party.party.view', route: 'panel.parties.index'),
-            self::item('cash', __('panel.menu.cash'), 'cash', 'core.ledger.account.view'),
+            self::item('cash', __('panel.menu.cash'), 'cash', 'core.ledger.account.view', route: 'panel.accounts.index'),
+            self::item('heads', __('panel.menu.heads'), 'tag', 'core.ledger.expense.view', route: 'panel.heads.index'),
             self::item('expenses', __('panel.menu.expenses'), 'doc', 'core.ledger.expense.view'),
             self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.money.view'),
         ]];

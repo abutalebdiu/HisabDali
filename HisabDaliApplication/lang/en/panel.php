@@ -8,6 +8,7 @@ return [
         'accounts' => 'Accounts',
         'parties' => 'Parties and dues',
         'cash' => 'Cash and bank',
+        'heads' => 'Income & expense headings',
         'expenses' => 'Expenses and income',
         'reports' => 'Reports',
         'settings' => 'Settings',

@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Support\Access\Access;
+use App\Modules\AccountSecurity\Support\DeviceEvents;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -15,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Device list (M01.05): note each sign-in and sign-out.
+        Event::listen(Login::class, [DeviceEvents::class, 'login']);
+        Event::listen(Logout::class, [DeviceEvents::class, 'logout']);
+
         // @allowed('core.business.member.create') ... @endallowed: show a button
         // only to people who may use it. The route check is the protection;
         // this only keeps the page tidy (FR-M02.03-R07).

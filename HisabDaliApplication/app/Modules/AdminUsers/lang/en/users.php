@@ -19,6 +19,7 @@ return [
             'active' => 'Active',
             'locked' => 'Locked',
             'deleted' => 'Deleted',
+            'dormant' => 'Dormant',
         ],
         'membership' => [
             'invited' => 'Invited',

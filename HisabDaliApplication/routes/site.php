@@ -7,6 +7,7 @@ use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\SearchController;
 use App\Http\Controllers\Site\ServiceController;
 use App\Http\Controllers\Site\ShopController;
+use App\Support\Modules\Modules;
 use Illuminate\Support\Facades\Route;
 
 // Public website (MS1a part 1, SRS Part 1 §4.3). UI only for now: forms check
@@ -98,3 +99,13 @@ Route::controller(ServiceController::class)->prefix('services')->name('services.
     Route::get('/{slug}/book', 'book')->name('book')->where('slug', '[a-z0-9-]+');
     Route::post('/{slug}/book', 'bookStore')->name('book.store')->where('slug', '[a-z0-9-]+');
 });
+
+// Public app version check (M25.07): an app that must update may not be signed in.
+Route::get('/app/version', \App\Modules\AppVersions\Controllers\AppVersionCheckController::class)
+    ->middleware('throttle:60,1')->name('app_version');
+
+// Website-area routes from modules (routes/site/*.php): account devices, delete,
+// number change, consents, the public location API.
+foreach (Modules::routeFiles('site') as $moduleRoutes) {
+    require $moduleRoutes;
+}
