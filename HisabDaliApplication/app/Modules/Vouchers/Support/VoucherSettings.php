@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Modules\Vouchers\Support;
+
+/**
+ * Voucher settings from config('hisabdali.vouchers.*'), with the batch-4
+ * defaults below used until that block is added to config/hisabdali.php
+ * (see the batch report, CONFIG). Code reads them only through here.
+ */
+final class VoucherSettings
+{
+    public const DEFAULTS = [
+        // voucher_type => class implementing VoucherType (M13.12). Each owner writes its class.
+        'types' => [
+            'opening_balance' => \App\Modules\Vouchers\Support\Types\OpeningBalanceType::class,
+            'account_transfer' => \App\Modules\Vouchers\Support\Types\AccountTransferType::class,
+            'owner_money' => \App\Modules\Vouchers\Support\Types\OwnerMoneyType::class,
+            'inter_business' => \App\Modules\Vouchers\Support\Types\InterBusinessType::class,
+            'purchase' => \App\Modules\Purchases\Support\Types\PurchaseType::class,
+            'purchase_return' => \App\Modules\Purchases\Support\Types\PurchaseReturnType::class,
+            'supplier_payment' => \App\Modules\Purchases\Support\Types\SupplierPaymentType::class,
+            'sale' => \App\Modules\Sales\Support\Types\SaleType::class,
+            'sale_return' => \App\Modules\Sales\Support\Types\SaleReturnType::class,
+            'collection' => \App\Modules\Sales\Support\Types\CollectionType::class,
+            'expense' => \App\Modules\IncomeExpense\Support\Types\ExpenseType::class,
+            'income' => \App\Modules\IncomeExpense\Support\Types\IncomeType::class,
+            'cash_count' => \App\Modules\Cashbook\Support\Types\CashCountType::class,
+            'loan_received' => \App\Modules\Loans\Support\Types\LoanReceivedType::class,
+            'loan_repayment' => \App\Modules\Loans\Support\Types\LoanRepaymentType::class,
+            'loan_given' => \App\Modules\Loans\Support\Types\LoanGivenType::class,
+            'loan_collected' => \App\Modules\Loans\Support\Types\LoanCollectedType::class,
+        ],
+        // Number prefix per type (§3.0.10, BR-M13.12-01). Unique across types.
+        'prefixes' => [
+            'opening_balance' => 'OB',
+            'account_transfer' => 'TR',
+            'owner_money' => 'OM',
+            'inter_business' => 'IB',
+            'purchase' => 'PU',
+            'purchase_return' => 'PR',
+            'supplier_payment' => 'SP',
+            'sale' => 'SL',
+            'sale_return' => 'SR',
+            'collection' => 'CL',
+            'expense' => 'EX',
+            'income' => 'IN',
+            'cash_count' => 'CA',
+            'loan_received' => 'LR',
+            'loan_repayment' => 'LP',
+            'loan_given' => 'LG',
+            'loan_collected' => 'LC',
+        ],
+        // Owner money keeps the SRS prefixes of its two directions (OC put in, OD taken out).
+        'owner_money_prefixes' => ['in' => 'OC', 'out' => 'OD'],
+        // Device code of web and server entries (SRV0) and the digits of the sequence.
+        'web_device_code' => 'SRV0',
+        'sequence_digits' => 4,
+        // Reason to reverse (BR-POST-03, MSG-M13.11-04).
+        'reason' => [10, 250],
+        // Lines on one voucher (ledger.max_lines_per_entry 500 keeps one for the balancing line).
+        'max_lines' => 499,
+        // Voucher list (PG-W16).
+        'per_page' => 25,
+        // Default list period: this month (days back from today when no dates are given).
+        'list_default_days' => 31,
+        // Who may reverse: holders of core.ledger.voucher.reverse; with owner_only_reverse on, only the owner.
+        // Business setting reversal_needs_owner_approval (FR-M13.12-15) also limits reversal to the owner
+        // until approval requests are built.
+        'owner_only_reverse' => false,
+        // Opening balances: accounts allowed on a row (BR-M13.08-01, payment accounts always).
+        'opening_party_codes' => ['1100', '1110', '2010', '2020'],
+        'opening_rows_max' => 60,
+        // View key per type: the voucher list shows only the types whose key the member holds (FR-M13.12-19).
+        // Types missing here need core.ledger.account.view.
+        'view_keys' => [
+            'opening_balance' => 'core.ledger.opening.view',
+            'account_transfer' => 'core.ledger.transfer.view',
+            'owner_money' => 'core.ledger.owner_money.view',
+            'inter_business' => 'core.ledger.inter_business.view',
+            'purchase' => 'core.purchase.purchase.view',
+            'purchase_return' => 'core.purchase.purchase.view',
+            'supplier_payment' => 'core.purchase.purchase.view',
+            'sale' => 'core.sales.sale.view',
+            'sale_return' => 'core.sales.sale.view',
+            'collection' => 'core.sales.collection.view',
+            'expense' => 'core.ledger.expense.view',
+            'income' => 'core.ledger.income.view',
+            'cash_count' => 'core.ledger.ledger.view',
+            'loan_received' => 'core.ledger.loan.view',
+            'loan_repayment' => 'core.ledger.loan.view',
+            'loan_given' => 'core.ledger.loan.view',
+            'loan_collected' => 'core.ledger.loan.view',
+        ],
+        // Types only the owner sees in full (FR-M13.09-03); their reversal needs this key too.
+        'owner_types' => ['owner_money' => 'core.ledger.owner_money.reverse', 'inter_business' => 'core.ledger.inter_business.reverse'],
+        // Key that shows the ledger entry on the voucher page (FR-M13.12-21).
+        'ledger_view_key' => 'core.ledger.ledger.view',
+        // Accounts the types post to (Part 1 §5.6 codes).
+        'accounts' => [
+            'opening_equity' => '3030',
+            'owner_capital' => '3010',
+            'owner_drawings' => '3020',
+            'inter_business' => '3040',
+            'charges' => '5220',
+        ],
+    ];
+
+    public static function get(string $key): mixed
+    {
+        return config('hisabdali.vouchers.'.$key, data_get(self::DEFAULTS, $key));
+    }
+
+    /** @return array{0: int, 1: int} */
+    public static function range(string $key): array
+    {
+        $value = array_values((array) self::get($key));
+
+        return [(int) ($value[0] ?? 0), (int) ($value[1] ?? 0)];
+    }
+
+    /** Class of a voucher type, or null when unknown. */
+    public static function typeClass(string $key): ?string
+    {
+        $map = config('hisabdali.vouchers.types');
+        $map = is_array($map) ? $map + self::DEFAULTS['types'] : self::DEFAULTS['types'];
+
+        return $map[$key] ?? null;
+    }
+
+    /** @return list<string> every known type key */
+    public static function typeKeys(): array
+    {
+        $map = config('hisabdali.vouchers.types');
+
+        return array_keys(is_array($map) ? $map + self::DEFAULTS['types'] : self::DEFAULTS['types']);
+    }
+
+    public static function prefix(string $type): string
+    {
+        return (string) (self::get('prefixes.'.$type) ?? strtoupper(substr($type, 0, 2)));
+    }
+
+    public static function account(string $key): string
+    {
+        return (string) self::get('accounts.'.$key);
+    }
+}

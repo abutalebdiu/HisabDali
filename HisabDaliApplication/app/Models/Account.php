@@ -56,6 +56,9 @@ class Account extends Model
     /** Only the names are typed by people; everything else is set by the code that makes the account. */
     protected $fillable = ['name_bn', 'name_en'];
 
+    /** The bank or wallet number is kept encrypted and never sent out in arrays or JSON (M13.01). */
+    protected $hidden = ['account_ref_enc'];
+
     protected $attributes = [
         'status' => self::ACTIVE,
         'is_payment_account' => false,

@@ -56,18 +56,38 @@ class PanelMenu
 
         $groups[] = ['key' => 'farm', 'label' => __('panel.menu.farm_work'), 'items' => self::farmItems($business)];
 
+        // Batch 4 (MS2): buying and selling (M11, M12).
+        $groups[] = ['key' => 'trade', 'label' => __('panel.menu.trade'), 'items' => [
+            self::item('sales', __('panel.menu.sales'), 'cash', 'core.sales.sale.view', route: 'panel.sales.index'),
+            self::item('collections', __('panel.menu.collections'), 'tag', 'core.sales.collection.view', route: 'panel.collections.index'),
+            self::item('sale_returns', __('panel.menu.sale_returns'), 'arrow', 'core.sales.sale.view', route: 'panel.sale_returns.index'),
+            self::item('purchases', __('panel.menu.purchases'), 'bag', 'core.purchase.purchase.view', route: 'panel.purchases.index'),
+            self::item('supplier_payments', __('panel.menu.supplier_payments'), 'cash', 'core.purchase.purchase.view', route: 'panel.supplier_payments.index'),
+        ]];
+
         $groups[] = ['key' => 'accounts', 'label' => __('panel.menu.accounts'), 'items' => [
             self::item('parties', __('panel.menu.parties'), 'users', 'core.party.party.view', route: 'panel.parties.index'),
-            self::item('cash', __('panel.menu.cash'), 'cash', 'core.ledger.account.view', route: 'panel.accounts.index'),
+            self::item('dues', __('panel.menu.dues'), 'users', 'core.ledger.dues.view', route: 'panel.dues.index'),
+            self::item('money_accounts', __('panel.menu.cash'), 'cash', 'core.ledger.ledger.view', route: 'panel.money_accounts.index'),
+            self::item('cashbook', __('panel.menu.cashbook'), 'doc', 'core.ledger.ledger.view', route: 'panel.cashbook.index'),
+            self::item('expenses', __('panel.menu.expenses'), 'doc', 'core.ledger.expense.view', route: 'panel.expenses.index'),
+            self::item('incomes', __('panel.menu.incomes'), 'doc', 'core.ledger.income.view', route: 'panel.incomes.index'),
+            self::item('transfers', __('panel.menu.transfers'), 'arrow', 'core.ledger.transfer.view', route: 'panel.transfers.index'),
+            self::item('loans', __('panel.menu.loans'), 'cash', 'core.ledger.loan.view', route: 'panel.loans.index'),
+            self::item('profit_loss', __('panel.menu.profit_loss'), 'chart', 'core.ledger.profit.view', route: 'panel.profit_loss.index'),
+            self::item('vouchers', __('panel.menu.vouchers'), 'doc', null, route: 'panel.vouchers.index'),
+            self::item('opening_balances', __('panel.menu.opening_balances'), 'key', 'core.ledger.opening.view', route: 'panel.opening_balances.index'),
+            self::item('owner_money', __('panel.menu.owner_money'), 'user', 'core.ledger.owner_money.view', route: 'panel.owner_money.index'),
             self::item('heads', __('panel.menu.heads'), 'tag', 'core.ledger.expense.view', route: 'panel.heads.index'),
+            self::item('cash', __('panel.menu.chart'), 'tag', 'core.ledger.account.view', route: 'panel.accounts.index'),
             self::item('assets', __('panel.menu.assets'), 'truck', 'core.asset.asset.view', route: 'panel.assets.index'),
             self::item('documents', __('panel.menu.documents'), 'doc', 'core.document.document.view', route: 'panel.documents.index'),
-            self::item('expenses', __('panel.menu.expenses'), 'doc', 'core.ledger.expense.view'),
             self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.money.view'),
         ]];
 
         $groups[] = ['key' => 'settings', 'label' => __('panel.menu.settings'), 'items' => [
             self::item('business', __('panel.menu.business'), 'shop', 'core.business.profile.view', route: 'panel.business.show'),
+            self::item('sales_settings', __('panel.menu.sales_settings'), 'cog', 'core.business.settings.update', route: 'panel.sales.settings'),
             self::item('villages', __('villages.panel_title'), 'pin', 'core.business.profile.view', route: 'panel.village_proposals.index'),
             self::item('staff', __('panel.menu.staff'), 'users', 'core.business.member.view', route: 'panel.staff.index'),
             self::item('roles', __('panel.menu.roles'), 'key', 'core.business.role.view', route: 'panel.roles.index'),

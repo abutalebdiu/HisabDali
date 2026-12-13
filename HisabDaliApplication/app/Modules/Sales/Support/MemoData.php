@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Modules\Sales\Support;
+
+use App\Models\Business;
+use App\Models\Voucher;
+use App\Models\VoucherLine;
+use App\Modules\Parties\Models\Party;
+
+/**
+ * M12.04 What a printed memo shows: the business, the buyer, the goods
+ * (name, quantity, unit, rate, discount, amount), totals, what was paid
+ * and how, and (when the owner keeps it on) the buyer's total due now.
+ * No cost, no profit and no charges (FR-M12.04-03). Works for a sale, a
+ * sale return and a collection receipt.
+ */
+final class MemoData
+{
+    public const TYPES = ['sale', 'sale_return', 'collection'];
+
+    public static function for(Voucher $voucher): array
+    {
+        $business = Business::query()->findOrFail($voucher->business_id);
+        $lines = VoucherLine::withoutGlobalScope('business')->where('voucher_id', $voucher->getKey())
+            ->with(['unit', 'account' => fn ($q) => $q->withoutGlobalScope('business')])->orderBy('line_no')->get();
+        $party = $voucher->party_id ? Party::withoutGlobalScope('business')->find($voucher->party_id) : null;
+
+        $items = $lines->where('line_kind', VoucherLine::ITEM)->values()->map(fn (VoucherLine $l) => [
+            'name' => (string) $l->description,
+            'qty' => (string) $l->qty,
+            'unit' => (string) ($l->unit?->symbol_bn ?: $l->unit?->name_bn ?: ''),
+            'kg_per_maund' => ((array) $l->meta)['kg_per_maund'] ?? null,
+            'rate' => (int) $l->rate_paisa,
+            'amount' => (int) $l->amount_paisa,
+            'discount' => (int) $l->discount_paisa,
+        ]);
+
+        $payments = $lines->where('line_kind', VoucherLine::PAYMENT)->values()->map(fn (VoucherLine $l) => [
+            'account' => (string) ($l->account?->name_bn ?? ''),
+            'amount' => (int) $l->amount_paisa,
+        ]);
+
+        $owner = $business->owner_id ? \App\Models\User::query()->find($business->owner_id) : null;
+
+        return [
+            'business' => $business,
+            'voucher' => $voucher,
+            'party' => $party,
+            'items' => $items,
+            'payments' => $payments,
+            'phone' => SalesSettings::memo($business, 'phone') ?: ($owner?->mobile ?? null),
+            'footer' => (string) SalesSettings::memo($business, 'footer'),
+            'totalDue' => $party && (bool) SalesSettings::memo($business, 'show_total_due')
+                ? max(0, SalesBook::receivable((string) $business->getKey(), (string) $party->id))
+                : null,
+            'perPage' => (int) SalesSettings::get('memo.max_lines_per_page'),
+        ];
+    }
+}

@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Modules\Purchases\Support;
+
+use App\Models\Account;
+use App\Models\Asset;
+use App\Models\Business;
+use App\Models\Voucher;
+use App\Models\VoucherLine;
+use App\Modules\Items\Models\Item;
+use App\Modules\Purchases\Support\Types\PurchaseType;
+use App\Modules\Stock\Support\ItemUnits;
+use App\Modules\Stock\Support\Num;
+use App\Modules\Stock\Support\Stores;
+
+/**
+ * What the purchase and payment forms need to draw: choices for every
+ * picker (items with their units and last rate, stores, money accounts,
+ * fixed-asset and expense accounts, assets, suppliers with their balance)
+ * and the old values of a purchase being corrected.
+ */
+final class PurchaseForm
+{
+    /** id => "1010 নগদ টাকা" of the active money accounts (cash, bank, bKash, Nagad …). */
+    public static function paymentAccounts(Business $business): array
+    {
+        return Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->pickable()
+            ->where('is_payment_account', true)->orderBy('code')->get()
+            ->mapWithKeys(fn (Account $a) => [$a->id => $a->optionLabel()])->all();
+    }
+
+    /** id => label of the active expense accounts, for a charge not added to cost. */
+    public static function expenseAccounts(Business $business): array
+    {
+        return Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->pickable()
+            ->where('account_type', 'expense')->where('is_category', true)->orderBy('code')->get()
+            ->mapWithKeys(fn (Account $a) => [$a->id => $a->optionLabel()])->all();
+    }
+
+    /**
+     * Items for the purchase form, with what its script needs:
+     * id => [name, stocked, units [id => label], unit, rate].
+     * The rate offered is the rate of the item's last purchase, else its buying price.
+     */
+    public static function items(Business $business): array
+    {
+        $last = self::lastRates($business);
+        $out = [];
+
+        foreach (Item::query()->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get() as $item) {
+            $stocked = (bool) $item->track_stock && $item->item_type !== 'service';
+            $units = ItemUnits::labels($item, $business);
+            $lastRow = $last[$item->id] ?? null;
+
+            $out[$item->id] = [
+                'name' => $item->name.($stocked ? '' : ' · '.__('purchases.no_stock_mark')),
+                'stocked' => $stocked,
+                'units' => $units === [] && $item->base_unit_id ? [$item->base_unit_id => $item->unitSymbol()] : $units,
+                'unit' => $lastRow && isset($units[$lastRow['unit_id']]) ? $lastRow['unit_id'] : ItemUnits::defaultUnit($item, $business),
+                'rate' => $lastRow ? $lastRow['rate'] : ($item->buy_price === null ? '' : PurchaseText::plain((string) $item->buy_price)),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** Stores for a picker, main store first. */
+    public static function stores(Business $business): array
+    {
+        return Stores::options($business);
+    }
+
+    public static function defaultStore(Business $business): string
+    {
+        return (string) Stores::ensureDefault($business)->id;
+    }
+
+    public static function fixedAssetAccounts(Business $business): array
+    {
+        return PurchaseType::fixedAssetAccounts($business->getKey());
+    }
+
+    /** Own machines and buildings (M33.01) a fixed-asset line may name. */
+    public static function assets(): array
+    {
+        return Asset::options(['machine', 'building', 'equipment', 'vehicle']);
+    }
+
+    /**
+     * Form values of an old purchase, for "ঠিক করুন" (FR-M11.01-13): the
+     * same keys the form posts.
+     */
+    public static function valuesOf(Voucher $purchase): array
+    {
+        $lines = $purchase->lines()->get();
+        $paid = $lines->where('line_kind', VoucherLine::PAYMENT);
+
+        return [
+            'voucher_date' => $purchase->voucher_date?->toDateString(),
+            'party_id' => $purchase->party_id,
+            'supplier_memo_no' => data_get($purchase->meta, 'supplier_memo_no'),
+            'discount' => $purchase->discount_paisa > 0 ? Num::taka($purchase->discount_paisa) : '',
+            'notes' => $purchase->notes,
+            'lines' => $lines->where('line_kind', VoucherLine::ITEM)->values()->map(fn (VoucherLine $l) => [
+                'item_id' => $l->item_id,
+                'qty' => PurchaseText::plain((string) $l->qty),
+                'unit_id' => $l->unit_id,
+                'rate' => PurchaseText::plain((string) data_get($l->meta, 'rate', Num::taka((int) $l->rate_paisa))),
+                'store_id' => $l->stock_location_id,
+                'batch_no' => data_get($l->meta, 'batch_no'),
+                'expiry_date' => data_get($l->meta, 'expiry_date'),
+            ])->all(),
+            'assets' => $lines->where('line_kind', VoucherLine::ACCOUNT)->values()->map(fn (VoucherLine $l) => [
+                'account_id' => $l->account_id, 'asset_id' => $l->asset_id, 'amount' => Num::taka((int) $l->amount_paisa), 'description' => $l->description,
+            ])->all(),
+            'charges' => $lines->where('line_kind', VoucherLine::CHARGE)->values()->map(fn (VoucherLine $l) => [
+                'description' => $l->description, 'amount' => Num::taka((int) $l->amount_paisa), 'paid_from_account_id' => $l->paid_from_account_id,
+                'add_to_cost' => $l->add_to_cost ? '1' : '', 'account_id' => $l->account_id,
+            ])->all(),
+            'pay_mode' => $paid->isEmpty() ? 'none' : ($purchase->paid_paisa >= $purchase->total_paisa ? 'full' : 'part'),
+            'payments' => $paid->values()->map(fn (VoucherLine $l) => ['account_id' => $l->account_id, 'amount' => Num::taka((int) $l->amount_paisa)])->all(),
+        ];
+    }
+
+    /** item id => ['rate' => "1400", 'unit_id' => …] of each item's newest posted purchase line. */
+    private static function lastRates(Business $business): array
+    {
+        $out = [];
+
+        VoucherLine::withoutGlobalScope('business')
+            ->join('vouchers', 'vouchers.id', '=', 'voucher_lines.voucher_id')
+            ->where('vouchers.business_id', $business->getKey())
+            ->where('vouchers.voucher_type', 'purchase')
+            ->where('vouchers.status', Voucher::POSTED)
+            ->where('voucher_lines.line_kind', VoucherLine::ITEM)
+            ->orderByDesc('vouchers.voucher_date')->orderByDesc('vouchers.created_at')
+            ->limit(500)
+            ->get(['voucher_lines.item_id', 'voucher_lines.unit_id', 'voucher_lines.rate_paisa', 'voucher_lines.meta'])
+            ->each(function ($row) use (&$out) {
+                if (! isset($out[$row->item_id])) {
+                    $out[$row->item_id] = [
+                        'unit_id' => (string) $row->unit_id,
+                        'rate' => PurchaseText::plain((string) (data_get($row->meta, 'rate') ?? Num::taka((int) $row->rate_paisa))),
+                    ];
+                }
+            });
+
+        return $out;
+    }
+}

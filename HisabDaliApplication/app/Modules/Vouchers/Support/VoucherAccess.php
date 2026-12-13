@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Modules\Vouchers\Support;
+
+use App\Models\Business;
+use App\Models\Voucher;
+use App\Support\Access\Access;
+use App\Support\Access\CurrentBusiness;
+
+/**
+ * Who sees and reverses which vouchers in the panel (SRS R1 Part 4b
+ * FR-M13.12-19, -21, FR-M13.09-03, FR-M13.12-15 stand-in):
+ *  - the list shows the types whose view key (vouchers.view_keys) the
+ *    member holds; owner money and inter-business only to the owner;
+ *  - reversing needs core.ledger.voucher.reverse and the type's view key;
+ *    owner types also need their own reverse key, and an inter-business
+ *    pair needs the person to own the other business too;
+ *  - when the business setting reversal_needs_owner_approval is on (or
+ *    vouchers.owner_only_reverse), only the owner reverses, until the
+ *    approval requests of M13.12 are built.
+ */
+final class VoucherAccess
+{
+    public static function viewKey(string $type): string
+    {
+        return (string) (VoucherSettings::get('view_keys.'.$type) ?? 'core.ledger.account.view');
+    }
+
+    public static function canView(string $type): bool
+    {
+        return Access::allows(self::viewKey($type));
+    }
+
+    /** @return list<string> types this member may see */
+    public static function visibleTypes(): array
+    {
+        return array_values(array_filter(VoucherSettings::typeKeys(), fn (string $t) => self::canView($t)));
+    }
+
+    public static function canSeeLedger(): bool
+    {
+        return Access::allows((string) VoucherSettings::get('ledger_view_key'));
+    }
+
+    public static function isOwner(): bool
+    {
+        return (bool) CurrentBusiness::membership()?->isOwner();
+    }
+
+    /** Must the owner do every reversal here (setting, or owner approval asked by the business)? */
+    public static function ownerOnlyReverse(?Business $business = null): bool
+    {
+        $business ??= CurrentBusiness::get();
+
+        return (bool) VoucherSettings::get('owner_only_reverse') || (bool) $business?->setting('reversal_needs_owner_approval');
+    }
+
+    /** Null when the person may reverse the voucher, else the reason in words. */
+    public static function reverseBlock(Voucher $voucher): ?string
+    {
+        if (! $voucher->isPosted()) {
+            return __('vouchers.errors.already_reversed', ['number' => $voucher->number]);
+        }
+
+        if (! Access::allows('core.ledger.voucher.reverse') || ! self::canView($voucher->voucher_type)) {
+            return __('vouchers.no_reverse_right');
+        }
+
+        $ownerKey = VoucherSettings::get('owner_types.'.$voucher->voucher_type);
+        if ($ownerKey !== null && ! Access::allows((string) $ownerKey)) {
+            return __('vouchers.no_reverse_right');
+        }
+
+        if (self::ownerOnlyReverse() && ! self::isOwner()) {
+            return __('vouchers.owner_must_reverse');
+        }
+
+        if ($voucher->pair_id !== null) {
+            $other = $voucher->pairVoucher();
+            $otherBusiness = $other ? Business::query()->find($other->business_id) : null;
+
+            if (! $otherBusiness || ! InterBusiness::ownsBoth(auth()->id(), $voucher->business_id, $otherBusiness->getKey())) {
+                return __('owner_money.errors.not_owner_of_both');
+            }
+        }
+
+        return null;
+    }
+}

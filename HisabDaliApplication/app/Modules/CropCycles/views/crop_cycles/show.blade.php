@@ -89,5 +89,8 @@
         @endforeach
     </nav>
 
+    @if ($tab === 'summary')
+        <div class="mb-4">@include('profit_loss::profit_loss.partials.cycle_card', ['cycle' => $cycle])</div>
+    @endif
     @include('crop_cycles::crop_cycles._tab_'.$tab)
 </x-layouts.panel>

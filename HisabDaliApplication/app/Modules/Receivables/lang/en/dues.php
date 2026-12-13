@@ -1,0 +1,67 @@
+<?php
+
+// M13.04 Receivables and payables (PG-W17). Messages MSG-M13.04-01 to -13
+// of SRS R1 Part 4b where they apply on the web.
+
+return [
+    'title' => 'Dues',
+    'intro' => 'Who owes you money, whom you owe, and for how long. Every figure comes from the ledger.',
+    'as_of' => 'As of',
+    'show' => 'Show',
+    'totals' => 'To receive :receive · To pay :pay',
+    'sides' => [
+        'receive' => 'To receive',
+        'pay' => 'To pay',
+    ],
+    'parties_count' => ':n parties',
+    'buckets' => [
+        '0_30' => 'Within 30 days',
+        '31_90' => '31–90 days',
+        '91_plus' => 'More than 90 days',
+    ],
+    'group_label' => 'With whom',
+    'groups' => [
+        'all' => 'All',
+        'customer' => 'Customers',
+        'supplier' => 'Suppliers',
+        'wages' => 'Workers',
+        'loans' => 'Loans and dadon',
+    ],
+    'q' => 'Search name',
+    'side' => 'To receive or to pay',
+    'both' => 'Both',
+    'bucket' => 'How old',
+    'any_age' => 'Any',
+    'sort' => 'Sort',
+    'sorts' => [
+        'amount_desc' => 'Largest first',
+        'oldest_first' => 'Oldest first',
+        'name' => 'By name',
+    ],
+    'empty' => 'Nobody owes you anything and you owe nobody',
+    'party' => 'Party',
+    'group' => 'With whom',
+    'amount' => 'Amount',
+    'oldest' => 'Oldest',
+    'archived_party' => 'Archived party',
+    'opening_tag' => 'Opening balance',
+    'opening_age' => 'From the opening balance; how old it is is not known',
+    'advance_received' => 'Advance received :amount',
+    'advance_given' => 'Advance paid :amount',
+    'locked_date' => 'The accounts for this date are closed; these figures will not change',
+    'actions' => [
+        'collect' => 'Money received',
+        'pay' => 'Money paid',
+        'wages' => 'Pay wages',
+        'loans' => 'Loans',
+    ],
+    'party_page' => 'Party ledger',
+    'party_clear' => 'Nothing is owed either way with this party on this date.',
+    'age_days' => ':days days',
+    'of_original' => 'of :amount',
+    'reminder' => 'Send a reminder',
+    'reminder_help' => 'Send this text with your phone\'s or browser\'s share; we send no SMS.',
+    'reminder_share' => 'Share or copy',
+    'copied' => 'Copied',
+    'reminder_text' => ':party, as per the accounts of :business, you owe :amount as of :date. Please pay when convenient.',
+];

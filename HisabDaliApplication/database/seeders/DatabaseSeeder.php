@@ -60,6 +60,13 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Labour\Database\Seeders\LabourDemoSeeder::class);
             $this->call(\App\Modules\Machinery\Database\Seeders\MachineryDemoSeeder::class);
             $this->call(\App\Modules\Harvests\Database\Seeders\HarvestDemoSeeder::class);
+            // Batch 4 (MS2): vouchers, money accounts, buying, selling, income and expense, loans.
+            $this->call(\App\Modules\Vouchers\Database\Seeders\VoucherDemoSeeder::class);
+            $this->call(\App\Modules\Cashbook\Database\Seeders\CashbookDemoSeeder::class);
+            $this->call(\App\Modules\Purchases\Database\Seeders\PurchaseDemoSeeder::class);
+            $this->call(\App\Modules\Sales\Database\Seeders\SalesDemoSeeder::class);
+            $this->call(\App\Modules\IncomeExpense\Database\Seeders\IncomeExpenseDemoSeeder::class);
+            $this->call(\App\Modules\Loans\Database\Seeders\LoanDemoSeeder::class);
         }
     }
 }

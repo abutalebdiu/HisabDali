@@ -1,0 +1,117 @@
+<?php
+
+// M13.03 Expense and income: what both types share. Messages MSG-M13.03-01
+// to -17 of SRS R1 Part 4b where they apply on the web.
+
+return [
+    'errors' => [
+        'line_kind' => 'An expense or income holds only category lines and money paid or received.',
+        'no_lines' => 'Enter at least one category and amount.',
+        'payments_max' => 'Money can be paid or received through at most :max accounts.',
+        'no_discount' => 'An expense or income cannot have a discount.',
+        'amount' => 'Every line must be above zero.',
+        'total_too_large' => 'The total cannot be more than ৳999,999,999,999.99.',
+        'not_payment_account' => 'Money can only be paid or received through an active cash, bank or mobile wallet account.',
+        'operation_not_found' => 'This crop cycle was not found.',
+        'operation_closed' => '":cycle" is completed or abandoned; no new expense or income can be added to it.',
+        'asset_not_found' => 'This plot, machine or store was not found.',
+        'asset_not_active' => 'This asset is archived; choose an active one.',
+    ],
+    'lines_max' => 'One entry cannot have more than :max categories',
+    'paid_over_total' => 'You cannot enter more paid or received than the total (:total)',
+    'category_wrong_type' => '":account" is not a category for this kind of entry; choose another',
+    'due_needs_party' => 'When money is left unpaid, choose who is to be paid or who is to pay',
+    'asset_from_cycle' => 'With a cycle chosen, the plot comes from the cycle; only a machine can be chosen here',
+    'server_computed' => 'The total, paid and due amounts are worked out by the server and cannot be sent.',
+    'fix_errors' => 'Some fields need fixing; see the red text.',
+
+    'fields' => [
+        'voucher_date' => 'Date',
+        'lines' => 'Categories',
+        'category' => 'Category',
+        'amount' => 'Amount',
+        'description' => 'For what',
+        'operation_id' => 'Crop cycle',
+        'asset_id' => 'Plot, machine or store',
+        'activity_id' => 'For which activity',
+        'party_id' => [
+            'expense' => 'Paid to',
+            'income' => 'Received from',
+        ],
+        'payment_account' => 'From or into',
+        'paid_amount' => 'Paid or received now',
+        'paid_in_full' => [
+            'expense' => 'I paid the whole amount now',
+            'income' => 'I received the whole amount now',
+        ],
+        'per_line' => 'A different cycle or asset for each category',
+        'receipt_no' => 'Receipt no.',
+        'notes' => 'Note',
+        'reason' => 'Reason for cancelling',
+    ],
+
+    'saved' => [
+        'expense' => 'Expense :amount recorded (:number)',
+        'income' => 'Income :amount recorded (:number)',
+    ],
+    'reversed' => '":number" was cancelled; the accounts were reversed on :date',
+    'activity_locked' => 'This entry was made by an activity; it changes when that activity is changed or cancelled.',
+    'not_reversible' => 'This entry is already cancelled.',
+
+    'pick_category' => 'Choose a category',
+    'same_as_above' => 'Same as above',
+    'add_line' => 'More categories',
+    'noscript_lines' => 'Empty lines are fine; they are not saved.',
+    'total' => 'Total',
+    'due' => 'Due',
+    'paid' => [
+        'expense' => 'Paid',
+        'income' => 'Received',
+    ],
+    'tags_title' => 'For which crop or asset',
+    'tags_intro' => 'With a cycle, the amount counts in that crop\'s cost or income; with an asset, in the profit of that plot, machine or store.',
+    'asset_help' => 'With a cycle chosen, the plot comes from the cycle; then choose only a machine.',
+    'activity_help' => 'If you like, choose the activity the money was for.',
+    'cycle_preview' => 'Will be added to the cost of ":cycle" · category ":account"',
+    'farm_wide' => 'No cycle or asset chosen; this stays in the accounts of the whole farm',
+    'farm_wide_short' => 'Whole farm',
+    'pay_title' => [
+        'expense' => 'How much did you pay',
+        'income' => 'How much did you receive',
+    ],
+    'split_help' => [
+        'expense' => 'Enter how much you paid from which account. What you did not pay stays due.',
+        'income' => 'Enter how much you received into which account. What you did not receive stays due.',
+    ],
+    'party_help' => 'Required when money is left unpaid.',
+    'hints' => [
+        'stock_hint' => 'If you keep this in stock, record it with "Purchase"; entered here it does not go into stock',
+        'wage_hint' => 'If you keep workers\' dues, enter wages from "Attendance"; entered here they do not reach the worker\'s account',
+        'sale_hint' => 'Crop sold from the store is recorded with "Sale"; record here income such as crop sold standing in the field',
+    ],
+
+    'filters' => [
+        'from' => 'From date',
+        'to' => 'To date',
+        'party' => 'Person or business',
+        'status' => 'Status',
+        'all' => 'All',
+        'q_placeholder' => 'Search by number or note',
+        'apply' => 'Show',
+    ],
+    'statuses' => [
+        'posted' => 'Active',
+        'reversed' => 'Cancelled',
+    ],
+    'switch' => 'Expenses or income',
+    'by_category' => 'Totals by category',
+    'empty_list' => 'No expense or income recorded in this period',
+    'number' => 'Number',
+    'tag' => 'Cycle or asset',
+    'nothing_paid' => 'Nothing paid or received',
+    'ledger' => 'Ledger',
+    'see_entry' => 'See the ledger entry',
+    'reversal_reason' => 'Reason for cancelling',
+    'reverse' => 'Cancel',
+    'reverse_help' => 'Cancelling does not delete the entry; the accounts are put back with a reversing entry. Give a reason (10–250 characters).',
+];

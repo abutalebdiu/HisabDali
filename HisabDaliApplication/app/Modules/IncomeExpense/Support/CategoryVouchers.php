@@ -1,0 +1,239 @@
+<?php
+
+namespace App\Modules\IncomeExpense\Support;
+
+use App\Models\Account;
+use App\Models\Activity;
+use App\Models\Asset;
+use App\Models\Business;
+use App\Models\Operation;
+use App\Models\Voucher;
+use App\Models\VoucherLine;
+use App\Modules\Parties\Models\Party;
+use App\Modules\Vouchers\Support\Vouchers;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * M13.03 Income and expense vouchers (SRS R1 Part 4b M13.03): record,
+ * list, totals by category. Every voucher is made by the universal voucher
+ * engine (App\Modules\Vouchers\Support\Vouchers::create), which numbers it,
+ * runs ExpenseType / IncomeType::check and posts their ledger lines in one
+ * transaction. In the same transaction this adds the party's role when a
+ * due is posted (FR-M13.03-04).
+ */
+final class CategoryVouchers
+{
+    public const TYPES = ['expense', 'income'];
+
+    /**
+     * Record one voucher.
+     *
+     * $input: voucher_date, party_id, operation_id, asset_id, activity_id,
+     * receipt_no, notes, lines (account_id, amount_paisa, description,
+     * operation_id, asset_id), payments (account_id, amount_paisa).
+     */
+    public static function record(Business $business, string $type, array $input, ?string $userId, string $origin = 'web'): Voucher
+    {
+        if (! in_array($type, self::TYPES, true)) {
+            throw new \InvalidArgumentException("Not an income or expense type: {$type}");
+        }
+
+        $lines = [];
+
+        foreach ($input['lines'] ?? [] as $line) {
+            $lines[] = [
+                'line_kind' => 'account',
+                'account_id' => (string) $line['account_id'],
+                'amount_paisa' => (int) $line['amount_paisa'],
+                'description' => ($line['description'] ?? '') !== '' ? $line['description'] : null,
+                'operation_id' => ($line['operation_id'] ?? '') !== '' ? $line['operation_id'] : null,
+                'asset_id' => ($line['asset_id'] ?? '') !== '' ? $line['asset_id'] : null,
+                'side' => $type === 'expense' ? 'debit' : 'credit',
+            ];
+        }
+
+        foreach ($input['payments'] ?? [] as $payment) {
+            $lines[] = [
+                'line_kind' => 'payment',
+                'account_id' => (string) $payment['account_id'],
+                'amount_paisa' => (int) $payment['amount_paisa'],
+                'side' => $type === 'expense' ? 'credit' : 'debit',
+            ];
+        }
+
+        $meta = array_filter([
+            'receipt_no' => ($input['receipt_no'] ?? '') !== '' ? (string) $input['receipt_no'] : null,
+            // The optional link to a farm activity (not the M07.04 activity_id that locks a voucher).
+            'linked_activity_id' => ($input['activity_id'] ?? '') !== '' ? (string) $input['activity_id'] : null,
+        ]);
+
+        $header = [
+            'voucher_date' => $input['voucher_date'],
+            'party_id' => ($input['party_id'] ?? '') !== '' ? $input['party_id'] : null,
+            'operation_id' => ($input['operation_id'] ?? '') !== '' ? $input['operation_id'] : null,
+            'asset_id' => ($input['asset_id'] ?? '') !== '' ? $input['asset_id'] : null,
+            'discount_paisa' => 0,
+            'notes' => ($input['notes'] ?? '') !== '' ? $input['notes'] : null,
+            'meta' => $meta,
+        ];
+
+        return DB::transaction(function () use ($business, $type, $header, $lines, $userId, $origin) {
+            $voucher = Vouchers::create($business, $type, $header, $lines, $userId, $origin);
+
+            if ((int) $voucher->total_paisa > (int) $voucher->paid_paisa && $voucher->party_id) {
+                self::giveRole((string) $voucher->party_id, (string) IncomeExpenseSettings::get('due_role.'.$type));
+            }
+
+            return $voucher;
+        });
+    }
+
+    /** FR-M13.03-04: the party gets supplier (expense) or customer (income) if it lacks it. */
+    public static function giveRole(string $partyId, string $role): void
+    {
+        $party = Party::withoutGlobalScope('business')->with('roles')->find($partyId);
+
+        if ($party && ! in_array($role, $party->roleKeys(), true)) {
+            $party->roles()->firstOrCreate(['role_key' => $role]);
+        }
+    }
+
+    /** The list query of one type with the page's filters (FR-M13.03-15). */
+    public static function query(string $type, array $filters): Builder
+    {
+        $query = Voucher::query()->where('voucher_type', $type);
+
+        if (! empty($filters['from'])) {
+            $query->where('voucher_date', '>=', $filters['from']);
+        }
+        if (! empty($filters['to'])) {
+            $query->where('voucher_date', '<=', $filters['to']);
+        }
+        foreach (['party_id', 'operation_id', 'asset_id'] as $column) {
+            if (! empty($filters[$column])) {
+                $query->where($column, $filters[$column]);
+            }
+        }
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+        if (! empty($filters['account_id'])) {
+            $query->whereIn('id', VoucherLine::withoutGlobalScope('business')->select('voucher_id')
+                ->where('line_kind', 'account')->where('account_id', $filters['account_id']));
+        }
+        if (! empty($filters['payment_account_id'])) {
+            $query->whereIn('id', VoucherLine::withoutGlobalScope('business')->select('voucher_id')
+                ->where('line_kind', 'payment')->where('account_id', $filters['payment_account_id']));
+        }
+        if (! empty($filters['q'])) {
+            $like = '%'.addcslashes(mb_strtolower((string) $filters['q']), '%_\\').'%';
+            $query->where(fn (Builder $q) => $q->whereRaw('lower("number") like ?', [$like])->orWhereRaw('lower(coalesce("notes", \'\')) like ?', [$like]));
+        }
+
+        return $query;
+    }
+
+    /**
+     * Totals of the filter (posted vouchers only): total, paid, due, and the
+     * amount per category (FR-M13.03-15).
+     *
+     * @return array{total: int, paid: int, due: int, count: int, by_account: list<array{account: Account, amount: int}>}
+     */
+    public static function totals(Builder $filtered): array
+    {
+        $posted = (clone $filtered)->where('status', 'posted');
+        $sums = (clone $posted)->toBase()->selectRaw('COUNT(*) AS n, COALESCE(SUM(total_paisa), 0) AS t, COALESCE(SUM(paid_paisa), 0) AS p')->first();
+
+        $byAccount = VoucherLine::withoutGlobalScope('business')
+            ->whereIn('voucher_id', (clone $posted)->select('id'))
+            ->where('line_kind', 'account')
+            ->groupBy('account_id')
+            ->selectRaw('account_id, COALESCE(SUM(amount_paisa), 0) AS amount')
+            ->orderByDesc('amount')
+            ->get();
+
+        $accounts = Account::withoutGlobalScope('business')->whereIn('id', $byAccount->pluck('account_id')->all())->get()->keyBy(fn ($a) => (string) $a->id);
+
+        return [
+            'count' => (int) ($sums->n ?? 0),
+            'total' => (int) ($sums->t ?? 0),
+            'paid' => (int) ($sums->p ?? 0),
+            'due' => (int) ($sums->t ?? 0) - (int) ($sums->p ?? 0),
+            'by_account' => $byAccount->map(fn ($r) => ['account' => $accounts->get((string) $r->account_id), 'amount' => (int) $r->amount])
+                ->filter(fn ($r) => $r['account'] !== null)->values()->all(),
+        ];
+    }
+
+    /** Category names on each voucher of a page: voucher id => "সেচ, পরিবহন". */
+    public static function categoryNames(iterable $vouchers): array
+    {
+        $ids = collect($vouchers)->map(fn ($v) => (string) $v->getKey())->all();
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $lines = VoucherLine::withoutGlobalScope('business')->whereIn('voucher_id', $ids)->where('line_kind', 'account')
+            ->orderBy('line_no')->get(['voucher_id', 'account_id']);
+        $accounts = Account::withoutGlobalScope('business')->whereIn('id', $lines->pluck('account_id')->unique()->all())->get()->keyBy(fn ($a) => (string) $a->id);
+
+        return $lines->groupBy(fn ($l) => (string) $l->voucher_id)
+            ->map(fn ($group) => $group->map(fn ($l) => $accounts->get((string) $l->account_id)?->label())->filter()->unique()->implode(', '))
+            ->all();
+    }
+
+    /** Category picker: the active is_category accounts of the type, template order then name, minus the never-offered codes. */
+    public static function categoryOptions(string $type): array
+    {
+        $never = IncomeExpenseSettings::codes('not_offered.'.$type);
+
+        return Account::query()->pickable()->headings($type)
+            ->whereNotIn('code', $never)
+            ->get()
+            ->mapWithKeys(fn (Account $a) => [(string) $a->id => $a->optionLabel()])
+            ->all();
+    }
+
+    /** Codes of the categories that show a hint, by hint key (BR-M13.03-02). */
+    public static function hintCodes(): array
+    {
+        return array_map(fn ($codes) => array_values(array_map('strval', (array) $codes)), (array) IncomeExpenseSettings::get('hints'));
+    }
+
+    /** Recent activities for the optional link: id => "সেচ · 09-12-2026 · CC-…". */
+    public static function activityOptions(): array
+    {
+        $since = Carbon::now('Asia/Dhaka')->subDays((int) IncomeExpenseSettings::get('activity_days'))->toDateString();
+
+        return Activity::query()->with('operation')
+            ->where('status', Activity::DONE)
+            ->where('done_on', '>=', $since)
+            ->orderByDesc('done_on')
+            ->limit((int) IncomeExpenseSettings::get('activity_options_max'))
+            ->get()
+            ->mapWithKeys(fn (Activity $a) => [(string) $a->getKey() => implode(' · ', array_filter([
+                __('activities.types.'.$a->activity_type),
+                \App\Support\Display::date($a->done_on),
+                $a->operation?->code,
+            ]))])
+            ->all();
+    }
+
+    /** Pickers of the form and the filters. */
+    public static function pickers(string $type, mixed $keepOperation = null): array
+    {
+        // A closed cycle stays in the list only when asked for, so the type can say why it is refused.
+        $keepOperation = is_string($keepOperation) && \Illuminate\Support\Str::isUuid($keepOperation) ? $keepOperation : null;
+
+        return [
+            'categories' => self::categoryOptions($type),
+            'payments' => \App\Modules\Cashbook\Support\MoneyAccounts::options(),
+            'parties' => Party::query()->where('status', Party::ACTIVE)->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => $n])->all(),
+            'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation),
+            'assets' => Asset::options(),
+            'activities' => self::activityOptions(),
+        ];
+    }
+}
