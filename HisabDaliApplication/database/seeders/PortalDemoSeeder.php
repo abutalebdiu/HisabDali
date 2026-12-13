@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Membership;
+use App\Models\Party;
 use App\Models\PlatformAdmin;
 use App\Models\Role;
 use App\Models\User;
@@ -48,6 +49,25 @@ class PortalDemoSeeder extends Seeder
         $this->staff('01711000003', 'সালমা বেগম', $roles['data_entry'], Membership::ACTIVE, $owner);
         $this->staff('01711000004', 'জামাল হোসেন', $roles['viewer'], Membership::REMOVED, $owner, 'দোকানের কাজ ছেড়ে দিয়েছেন');
         $this->staff('01711000005', 'নাসির আহমেদ', $roles['data_entry'], Membership::INVITED, $owner);
+
+        // M10.01 sample parties with earlier balances (BN-09).
+        foreach ([
+            ['নাসির পাইকার', '01811000101', 'সাভার বাজার', ['customer'], 'receive', 3000, 'নাসির স্টোর'],
+            ['সোহেল রানা', '01811000102', 'হেমায়েতপুর', ['customer'], 'receive', 1250.50, null],
+            ['মিনা বেগম', null, 'আশুলিয়া', ['customer'], null, 0, null],
+            ['জামাল হক', '01811000104', 'সাভার', ['customer', 'supplier'], 'receive', 600, 'জামাল বীজ ভান্ডার'],
+            ['বাদল এন্টারপ্রাইজ', '01811000105', 'কারওয়ান বাজার', ['supplier'], 'pay', 12500, 'বাদল এন্টারপ্রাইজ'],
+            ['হারুন ট্রেডার্স', '01811000106', 'মিরপুর', ['supplier'], 'pay', 4800, null],
+            ['গ্রাম সমিতি', null, 'সাভার', ['lender'], 'pay', 20000, null],
+            ['মতিন মিয়া', '01811000108', 'ধামরাই', ['borrower'], 'receive', 5000, null],
+        ] as [$name, $mobile, $village, $partyRoles, $side, $amount, $trade]) {
+            $party = new Party(['name' => $name, 'mobile' => $mobile ? '+88'.$mobile : null, 'village' => $village, 'trade_name' => $trade]);
+            if ($amount > 0) {
+                $party->forceFill(['opening_side' => $side, 'opening_amount' => $amount, 'opening_date' => '2026-12-01', 'opening_note' => 'পুরনো খাতা থেকে']);
+            }
+            $party->save();
+            $party->roles()->createMany(array_map(fn ($r) => ['role_key' => $r], $partyRoles));
+        }
 
         CurrentBusiness::clear();
 

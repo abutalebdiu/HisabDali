@@ -39,14 +39,14 @@ class PanelMenu
         }
 
         $groups[] = ['key' => 'accounts', 'label' => __('panel.menu.accounts'), 'items' => [
-            self::item('parties', __('panel.menu.parties'), 'users', 'core.party.party.view'),
+            self::item('parties', __('panel.menu.parties'), 'users', 'core.party.party.view', route: 'panel.parties.index'),
             self::item('cash', __('panel.menu.cash'), 'cash', 'core.ledger.account.view'),
             self::item('expenses', __('panel.menu.expenses'), 'doc', 'core.ledger.expense.view'),
             self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.money.view'),
         ]];
 
         $groups[] = ['key' => 'settings', 'label' => __('panel.menu.settings'), 'items' => [
-            self::item('business', __('panel.menu.business'), 'shop', 'core.business.profile.view'),
+            self::item('business', __('panel.menu.business'), 'shop', 'core.business.profile.view', route: 'panel.business.show'),
             self::item('staff', __('panel.menu.staff'), 'users', 'core.business.member.view', route: 'panel.staff.index'),
             self::item('roles', __('panel.menu.roles'), 'key', 'core.business.role.view', route: 'panel.roles.index'),
             self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update'),

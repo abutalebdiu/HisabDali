@@ -46,7 +46,7 @@ class Permissions
                 'core.party.party.view' => [['পার্টি দেখা', 'View parties'], false],
                 'core.party.party.create' => [['পার্টি যোগ', 'Add parties'], false],
                 'core.party.party.update' => [['পার্টি বদল', 'Edit parties'], false],
-                'core.party.party.delete' => [['পার্টি মুছে ফেলা', 'Delete parties'], false],
+                'core.party.party.delete' => [['পার্টি মুছে ফেলা', 'Delete parties'], true],
                 'core.ledger.dues.view' => [['পুরো বাকির তালিকা দেখা', 'View the full dues list'], false],
             ]],
             'core.sales' => [['বিক্রি', 'Sales'], 'M12', [

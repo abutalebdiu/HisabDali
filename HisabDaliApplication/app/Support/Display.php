@@ -23,6 +23,22 @@ class Display
         return self::digits((string) $value);
     }
 
+    /**
+     * Money with the taka sign and South Asian grouping (BR-NUM-04):
+     * 1250000.5 becomes "৳১২,৫০,০০০.৫০" in Bangla and "৳12,50,000.50" in English.
+     * The sign is dropped; callers say পাবো or দেবো.
+     */
+    public static function money(mixed $value): string
+    {
+        $fixed = number_format(abs((float) $value), 2, '.', '');
+        [$whole, $paisa] = explode('.', $fixed);
+        $last3 = substr($whole, -3);
+        $rest = substr($whole, 0, -3);
+        $grouped = $rest === '' ? $last3 : preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest).','.$last3;
+
+        return '৳'.self::digits($grouped.'.'.$paisa);
+    }
+
     /** A date as DD-MM-YYYY, in Bangla digits when the page is in Bangla. */
     public static function date(?DateTimeInterface $value): string
     {

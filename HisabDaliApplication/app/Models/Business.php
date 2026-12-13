@@ -16,7 +16,10 @@ class Business extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['owner_id', 'name', 'type', 'district', 'upazila', 'address', 'lat', 'lng', 'status', 'trial_ends_on'];
+    protected $fillable = ['owner_id', 'name', 'type', 'district', 'upazila', 'address', 'lat', 'lng', 'settings', 'status', 'trial_ends_on'];
+
+    /** M02.01 settings and their defaults (FR-M02.01-04: unknown keys are never saved). */
+    public const SETTINGS = ['document_language' => 'bn', 'reversal_needs_owner_approval' => false, 'low_stock_alert' => true];
 
     protected $attributes = ['status' => 'active'];
 
@@ -26,7 +29,14 @@ class Business extends Model
             'lat' => 'decimal:6',
             'lng' => 'decimal:6',
             'trial_ends_on' => 'date:Y-m-d',
+            'settings' => 'array',
         ];
+    }
+
+    /** One setting, with its default when it was never saved. */
+    public function setting(string $key): mixed
+    {
+        return ($this->settings ?? [])[$key] ?? self::SETTINGS[$key] ?? null;
     }
 
     public function owner(): BelongsTo
