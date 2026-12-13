@@ -10,7 +10,7 @@
 | Why this part exists | Module plan v4.2 and v4.3 (Plan/01, Dec 12–13) moved or added 14 sub-modules into Release 1 after Parts 1 to 6 were written. None of them had input fields or validation rules. This part gives each one its fields, validation, rules, messages, edge cases and acceptance criteria, in the same form as Parts 2 to 5. |
 | Sub-modules | M10.05, M10.06, M12.05, M13.13, M13.14, M13.17, M22.06, M22.07, M24.12, M26.10, M32.04, M32.08, M32.09, M32.10 |
 | Milestones | MS3: M10.05, M10.06, M12.05, M13.13, M13.17, M22.06, M22.07, M24.12, M26.10, M32.04, M32.08. MS4: M13.14, M32.09, M32.10 |
-| Status | Every rule here is [PROPOSED] until OI-02 approves it, like the rest of this SRS. Open questions are OI-176 to OI-183 (§7.15). |
+| Status | Every rule here is [PROPOSED] until OI-02 approves it, like the rest of this SRS. Questions OI-176 to OI-183 (§7.15): the product owner decided six on 13 December 2026; OI-180 and OI-181 wait for outside approval. |
 | Common rules | All fields follow Part 1 §3.0.7 to §3.0.9: Bangla and English digits are both accepted in every number, amount, date and mobile field and are stored as ASCII (BR-TXT-03); money 0.01 to 999,999,999,999.99 (2 decimals) where it must be positive; quantity 0.001 to 99,999,999,999.999 (3 decimals); rate and unit cost 0.0000 to 9,999,999,999.9999 (4 decimals); percentages 0 to 100 (2 decimals); business dates not after today in Asia/Dhaka (BR-DATE-01) and after the lock date online; mobiles by BR-TXT-04; text by BR-TXT-01; files by §3.0.16. A field below that says "money", "quantity", "rate" or "percent" uses that rule unless it says otherwise. Messages use the global keys of §3.0.13 unless a key is listed. |
 
 ### What changes elsewhere
@@ -19,7 +19,7 @@
 |---|---|
 | Part 1 §1.4 | R1 scope grows from 115 to 129 sub-modules (these 14). |
 | Part 1 §2.2 | New module key `core.billing` for M32 (Core, platform and business, cannot be switched off). |
-| Part 1 chart of accounts | New 1130 স্টাফের হাতে অগ্রিম / Staff cash advance (asset, advance, Sys, Pty) for M13.17 [PROPOSED, OI-178]. 4910 বিক্রিতে দেওয়া ছাড় / Sales discount (income, contra_income, Sys) only if OI-176 approves it. |
+| Part 1 chart of accounts | New 1130 স্টাফের হাতে অগ্রিম / Staff cash advance (asset, advance, Sys, Pty) for M13.17 (OI-178, decided). No separate sales discount account: discount reduces sales income (OI-176, decided). |
 | Part 1 voucher types | `recurring_bill` is not a new type: a bill makes an ordinary `expense` (EX) voucher. Staff advance and settlement reuse `transfer`, `expense` and two new types: `staff_advance` স্টাফকে অগ্রিম, prefix SV, and `staff_settlement` স্টাফের হিসাব মেলানো, prefix SS, module `core.ledger`, party required (M13.17). |
 | Part 2b BR-M22.01-07 | "In R1 the platform pays for every SMS" now applies only to OTP and platform messages. SMS that a business sends to its parties (M10.05) are paid from the business's SMS balance (M22.06, M22.07, M32.08) from R1. |
 | Part 6a §8.4 | M22.06 and M32.04 move from R2 to R1 (only what this part specifies; the bKash API payment M32.05 stays R2). |
@@ -70,7 +70,7 @@ Send now (from the party list, PG-A36):
 
 BR-M10.05-01. An SMS is sent only when the business's SMS balance holds at least the message's segments (M22.07). Otherwise no SMS is sent, nothing is deducted and the owner gets one in-app item "SMS balance নেই, N জনকে reminder যায়নি" with the list.
 
-BR-M10.05-02. No SMS is sent between 21:00 and 08:00 Asia/Dhaka; reminders due then go at 08:00. Statement SMS after a transaction waits the same way.
+BR-M10.05-02. SMS go at any time of day or night, as soon as they are due; there are no quiet hours (OI-179, decided 13 December 2026).
 
 BR-M10.05-03. The text holds only the business name, the party's due from `party_balances` at sending time, the date and the business's contact number; never item details or other parties. Amounts use Bangla digits (BR-NUM-04).
 
@@ -178,7 +178,7 @@ A sale can have a discount on a line, on the whole bill, or both, as an amount o
 | `lines[].discount_value` | ছাড় / Discount | money or percent | N | For `amount`: 0.00 up to the line amount; for `percent`: 0 to 100, 2 decimals | 0 | — | `voucher_lines.discount_value` | Y |
 | `discount_type` | বিলে ছাড়ের ধরন / Bill discount type | enum | N | `amount` or `percent` | `amount` | — | `vouchers.discount_type` | Y |
 | `discount_value` | বিলে ছাড় / Bill discount | money or percent | N | For `amount`: 0.00 up to the subtotal after line discounts; for `percent`: 0 to 100 | 0 | — | `vouchers.discount_value` | Y |
-| `max_discount_percent` (role editor) | সর্বোচ্চ ছাড় % / Highest discount % | percent | Y | 0 to 100, 2 decimals | Owner 100; Manager 20; Data entry 5; Viewer 0 | — | `roles.settings` | N |
+| `max_discount_percent` (role editor) | সর্বোচ্চ ছাড় % / Highest discount % | percent | Y | 0 to 100, 2 decimals. The Owner sets it for each role and can change it at any time (`core.business.role.update`); the Owner role is always 100 and cannot be changed | Owner 100 (fixed); Manager 20; Data entry 5; Viewer 0 (starting values the Owner can change, OI-177) | — | `roles.settings` | N |
 
 **3. Business rules**
 
@@ -186,7 +186,7 @@ BR-M12.05-01. The server computes `line_discount` = round₂ of the amount or of
 
 BR-M12.05-02. Discount percent of the voucher = `discount_total` ÷ (subtotal before any discount) × 100. If it is above the user's role `max_discount_percent`, the save is refused with MSG-M12.05-01, online and offline (the phone has the role).
 
-BR-M12.05-03. Ledger: until OI-176 is decided, discount reduces income as in BR-M12.01-03 (`sale.v1`). If OI-176 approves a separate heading, `sale.v2` posts income at the gross line amount and debits 4910 Sales discount with `discount_total`.
+BR-M12.05-03. Ledger: discount reduces sales income as in BR-M12.01-03 (`sale.v1`): income is posted at the amount after discount, and there is no separate discount account (OI-176, decided 13 December 2026). Reports still show `discount_total` from the voucher.
 
 **4. Messages**
 
@@ -631,7 +631,7 @@ Business side:
 | `order_id` | কোন অর্ডার / Order | uuid | Y | An `awaiting_payment` order (M32.08) of the business | — | One open claim per order | `payment_claims.order_id` | N |
 | `method` | কীভাবে দিলেন / Paid by | enum | Y | `bkash`, `nagad`, `bank` | `bkash` | — | `payment_claims.method` | N |
 | `sender_account` | কোন নম্বর বা account থেকে / From number or account | string | Y | For `bkash`, `nagad`: BR-TXT-04; for `bank`: 6 to 20 digits after digit conversion | — | — | `payment_claims.sender_account` (encrypted) | N |
-| `txn_id` | Transaction ID | string | Y | 4 to 30 English letters and digits after digit conversion, stored in capitals (OI-182) | — | Method across the platform | `payment_claims.txn_id` | N |
+| `txn_id` | Transaction ID | string | Y | After digit conversion, spaces removed and stored in capitals: `bkash` exactly 10 letters and digits (`^[A-Z0-9]{10}$`); `nagad` exactly 8 letters and digits (`^[A-Z0-9]{8}$`); `bank` 4 to 30 letters, digits and "-" (OI-182) | — | Method across the platform | `payment_claims.txn_id` | N |
 | `amount_paid` | কত দিলেন / Amount paid | money | Y | 0.01 to 999,999,999,999.99 | The order total | — | `payment_claims.amount_paid` | N |
 | `paid_on` | কবে / Date | date | Y | Not after today; not more than 1 day before the order was made | Today | — | `payment_claims.paid_on` | N |
 | `screenshot` | ছবি / Screenshot | file | N | One image by §3.0.16 | — | — | `attachments` | N |
@@ -642,6 +642,8 @@ Admin side: `decision` enum `approved`, `rejected`; `reject_reason` 3 to 200 cha
 
 BR-M32.04-01. The same `txn_id` and method cannot be claimed twice on the platform (MSG-M32.04-01).
 
+BR-M32.04-03. The bKash and Nagad lengths come from public sample messages, not from the providers' documents. If a real payment's ID does not fit, the admin can still approve the claim by typing the ID from the provider statement, and the rule is corrected (OI-182).
+
 BR-M32.04-02. Approval and the balance it adds (M32.08) happen in one transaction; the business gets an in-app and push notice.
 
 **4. Messages**
@@ -649,6 +651,7 @@ BR-M32.04-02. Approval and the balance it adds (M32.08) happen in one transactio
 | ID | Key | Bangla | English |
 |---|---|---|---|
 | MSG-M32.04-01 | `core.billing.payment.txn_used` | এই Transaction ID আগেই দেওয়া হয়েছে | This transaction ID was already used |
+| MSG-M32.04-03 | `core.billing.payment.txn_format` | {method}-এর Transaction ID {length} অক্ষরের হয়, SMS থেকে copy করে দিন | A {method} transaction ID has {length} characters; copy it from the SMS |
 | MSG-M32.04-02 | `core.billing.payment.rejected` | আপনার payment যাচাই হয়নি: {reason} | Your payment was not confirmed: {reason} |
 
 ---
@@ -722,13 +725,13 @@ BR-M32.10-03. Status changes only by these events or an admin extension; there i
 
 ## 7.15 Open items added by this part
 
-| ID | Question | Why it matters | Affects |
-|---|---|---|---|
-| OI-176 | Should discount post to its own heading 4910 (sale.v2) or keep reducing income (sale.v1)? | Plan M12.05 asks for a separate heading; Part 4b posts it net | M12.05, M12.01 |
-| OI-177 | Default role discount limits (Owner 100%, Manager 20%, Data entry 5%, Viewer 0%) | Proposals with no source | M12.05 |
-| OI-178 | Staff advances use a party with role `worker` and new account 1130, until M79 HR (R2) adds staff records | Staff are members, not parties, in R1 | M13.17 |
-| OI-179 | SMS quiet hours 21:00–08:00 and the 15-day repeat for dues reminders | Proposals; check with users and the provider | M10.05 |
-| OI-180 | Business SMS paid by the business in R1 changes BR-M22.01-07; legal check of transactional SMS to parties (G11, LEG-05) | Cost owner moves from platform to business | M10.05, M22.06 |
-| OI-181 | Sender ID length and character rules | Set by BTRC and the provider (G11) | M24.12 |
-| OI-182 | Exact bKash, Nagad and bank transaction ID formats | Not checked against provider documents | M32.04 |
-| OI-183 | Import undo window (7 days) and row limit (5,000) | Proposals | M26.10 |
+| ID | Question | Why it matters | Affects | Decision (13 December 2026) |
+|---|---|---|---|---|
+| OI-176 | Should discount post to its own heading 4910 (sale.v2) or keep reducing income (sale.v1)? | Plan M12.05 asks for a separate heading; Part 4b posts it net | M12.05, M12.01 | Decided: discount reduces sales income (sale.v1); no 4910 |
+| OI-177 | Who sets each role's discount limit? | Proposals with no source | M12.05 | Decided: the Owner sets and changes it for each role; the Owner role always has 100% |
+| OI-178 | Staff advances use a party with role `worker` and new account 1130, until M79 HR (R2) adds staff records | Staff are members, not parties, in R1 | M13.17 | Decided: yes |
+| OI-179 | SMS quiet hours and the dues reminder repeat | Proposals; check with users and the provider | M10.05 | Decided: no quiet hours, SMS always on; repeat stays an Owner setting (default 15 days) |
+| OI-180 | Business SMS paid by the business in R1 changes BR-M22.01-07; legal check of transactional SMS to parties (G11, LEG-05) | Cost owner moves from platform to business | M10.05, M22.06 | Open: the product owner will get the approval |
+| OI-181 | Sender ID length and character rules | Set by BTRC and the provider (G11) | M24.12 | Open: the product owner will get the approval |
+| OI-182 | Exact bKash, Nagad and bank transaction ID formats | Not in the providers' public documents | M32.04 | Set from public sample messages: bKash 10, Nagad 8 letters and digits, bank 4 to 30; confirm with the first real payments (BR-M32.04-03) |
+| OI-183 | Import undo window (7 days) and row limit (5,000) | Proposals | M26.10 | Decided: keep 7 days and 5,000 rows |
