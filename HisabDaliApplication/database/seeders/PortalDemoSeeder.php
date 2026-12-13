@@ -9,6 +9,7 @@ use App\Models\PlatformAdmin;
 use App\Models\ProductCategory;
 use App\Models\Role;
 use App\Models\Unit;
+use App\Models\UnitConversion;
 use App\Models\User;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
@@ -98,6 +99,23 @@ class PortalDemoSeeder extends Seeder
                 $item->forceFill(['opening_qty' => $qty, 'opening_rate' => $buy, 'opening_date' => '2026-12-01']);
             }
             $item->save();
+        }
+
+        // M04.03 sample values (BR-M04.03-01): বিঘা = 33 শতাংশ in সাভার, and
+        // this shop counts 1 মণ as 42 kg from 1 December 2026.
+        $bigha = Unit::where('key', 'bigha')->first();
+        $maund = Unit::where('key', 'maund')->first();
+        if ($bigha) {
+            UnitConversion::firstOrCreate(
+                ['from_unit_id' => $bigha->id, 'scope' => 'location', 'district' => 'dhaka', 'upazila' => 'সাভার', 'valid_from' => '2026-12-01'],
+                ['to_unit_id' => UnitConversion::baseOf($bigha)?->id, 'factor' => '33'],
+            );
+        }
+        if ($maund) {
+            UnitConversion::firstOrCreate(
+                ['from_unit_id' => $maund->id, 'scope' => 'business', 'business_id' => $business->getKey(), 'valid_from' => '2026-12-01'],
+                ['to_unit_id' => UnitConversion::baseOf($maund)?->id, 'factor' => '42', 'created_by' => $owner->getKey()],
+            );
         }
 
         CurrentBusiness::clear();

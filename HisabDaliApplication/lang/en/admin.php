@@ -21,6 +21,7 @@ return [
         'locations' => 'Districts, upazilas, unions',
         'villages' => 'Village proposals',
         'units' => 'Units',
+        'unit_conversions' => 'Unit conversions',
         'categories' => 'Product categories',
         'items' => 'Items and crops',
         'shop_rules' => 'Shop rules and delivery',

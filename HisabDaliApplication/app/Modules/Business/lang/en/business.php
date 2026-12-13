@@ -2,6 +2,7 @@
 
 // M02.01 Business details (PG-W21, PG-A61).
 return [
+    'unit_values' => 'Unit values',
     'title' => 'Business details',
     'intro' => 'Your business name, area and working rules. The business type can\'t change after it is created.',
     'edit' => 'Edit details',
@@ -42,6 +43,7 @@ return [
         'low_stock_alert' => 'Low stock alert',
     ],
     'help' => [
+        'unit_values' => 'How much a maund, bigha and katha is for you',
         'address' => 'Village, market or road. Printed on receipts.',
         'gps' => 'Buyers can find you on the map. Optional.',
         'document_language' => 'Receipts, challans and reports print in this language.',

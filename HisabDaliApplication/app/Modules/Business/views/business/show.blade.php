@@ -81,6 +81,13 @@
                             <span @class(['rounded-full px-2.5 py-1 text-xs font-medium shrink-0', 'bg-emerald-100 text-emerald-800' => $business->setting($key), 'bg-gray-100 text-gray-600' => ! $business->setting($key)])>{{ $business->setting($key) ? __('business.on') : __('business.off') }}</span>
                         </li>
                     @endforeach
+                    {{-- M04.03 unit values: মণ, বিঘা, কাঠা for this business --}}
+                    <li class="py-2.5">
+                        <a href="{{ route('panel.unit_values.index') }}" class="flex items-center justify-between gap-3 hover:text-emerald-700">
+                            <span>{{ __('business.unit_values') }}<span class="block text-xs text-gray-500">{{ __('business.help.unit_values') }}</span></span>
+                            <span class="text-xs font-medium text-emerald-700 shrink-0">{{ __('business.open') }} →</span>
+                        </a>
+                    </li>
                 </ul>
             </section>
         </div>

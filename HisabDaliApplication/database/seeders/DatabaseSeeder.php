@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Categories\Database\Seeders\ProductCategorySeeder;
+use App\Modules\UnitConversions\Database\Seeders\UnitConversionSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -18,6 +19,7 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call(UnitSeeder::class);
+        $this->call(UnitConversionSeeder::class);
         $this->call(ProductCategorySeeder::class);
 
         // Sample owner, staff and admins for trying the panels (password "hisab1234").

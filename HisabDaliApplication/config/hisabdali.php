@@ -63,6 +63,20 @@ return [
         'pack_default_range' => [0.001, 1000],
     ],
 
+    // Unit conversions (M04.03): 1 মণ = ? কেজি, 1 বিঘা = ? শতাংশ ...
+    'units' => [
+        // Allowed value by unit key (SRS M04.03 guard ranges, OI-05, OI-42).
+        'factor_ranges' => [
+            'maund' => [30, 50],
+            'bigha' => [10, 200],
+            'katha' => [0.5, 10],
+        ],
+        // Any other unit: above 0 and at most this.
+        'factor_max' => 1000000,
+        // Units a business owner can set for the business (page "এককের মাপ").
+        'business_units' => ['maund', 'bigha', 'katha'],
+    ],
+
     // Signing in.
     'auth' => [
         // Wrong passwords on the website before a wait.
