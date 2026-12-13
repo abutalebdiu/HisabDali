@@ -243,7 +243,7 @@ v3-এর তুলনায় R1-এ ২৩টি sub-module বেড়ে�
 | Shop | যেকোনো দোকানের POS, barcode, একাধিক shop, daily closing | M14 |
 | বিক্রির কাগজ ও হিসাব | দামের তালিকা, quotation থেকে order ও invoice, delivery challan, print template ও letterhead; cheque ও PDC, bank reconciliation, VAT (মূসক) invoice ও register | M12.06–09, M13.15/16/18 |
 | Staff ও বেতন | যেকোনো business-এর কর্মচারী, হাজিরা, ছুটি, বেতন, অগ্রিম, উৎসব ভাতা ও payslip; বেতন M13-এ post হয়; বেতনের তথ্য শুধু অনুমতিপ্রাপ্ত role দেখে | M79.01–09 |
-| Seller | Verification, premises অনুযায়ী license, stock থেকে এক click-এ বা একসাথে অনেক পণ্যের listing, ছবি ও variant, listing যাচাই, order সামলানো | M15 |
+| Seller | Verification, premises অনুযায়ী license, stock থেকে এক click-এ বা একসাথে অনেক পণ্যের listing, basic পণ্য থেকে আলাদা listing record-এ বিবরণ, অনেক ছবি ও variant, listing যাচাই, order সামলানো | M15 |
 | Storefront | Browse, এলাকা অনুযায়ী search, বাংলায় দরকারি তথ্য | M16 |
 | Order | Multi-seller cart, সময়সীমা, ওজনের পার্থক্য, return | M17 |
 | Payment | COD, gateway, escrow, seller দেনা, payout, VAT/কর, ঝুঁকি নিয়ন্ত্রণ | M18 |

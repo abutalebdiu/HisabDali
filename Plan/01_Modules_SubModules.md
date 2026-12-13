@@ -168,7 +168,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | `entity_types`, `field_definitions` | `rules` | M31 | সবাই |
 | `employees`, `attendance`, `leaves`, `payroll_runs`, `staff_advances` | `meta` | M79 | M07.02/03, M42.04, M48.03, M73.04 আর অন্য vertical-এর মজুরি |
 
-Order, payment, settlement আর delivery-র নিজস্ব table থাকবে (M17–M19), কারণ এদের জটিল status আর আইনি audit লাগে। টাকার ঘটনা ঘটলে (যেমন delivery বা payment) এগুলো M13.12-এর voucher তৈরি করবে; ঠিক কোন ধাপে, তা হিসাবরক্ষকের সাথে ঠিক হবে।
+অনলাইন listing-এর নিজস্ব table থাকবে (M15: `listings`, `listing_images`, `listing_variants`; প্রতিটা listing একটা বা একাধিক `items`-এর সাথে যুক্ত), যাতে basic `items` হালকা থাকে। Order, payment, settlement আর delivery-র নিজস্ব table থাকবে (M17–M19), কারণ এদের জটিল status আর আইনি audit লাগে। টাকার ঘটনা ঘটলে (যেমন delivery বা payment) এগুলো M13.12-এর voucher তৈরি করবে; ঠিক কোন ধাপে, তা হিসাবরক্ষকের সাথে ঠিক হবে।
 
 ## ক. SME Core
 
@@ -779,17 +779,17 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 | M15.06 | Delivery area, charge, pickup সময় | R2 | MS6 |  |
 | M15.07 | Seller order ও earning dashboard | R2 | MS7 |  |
 | M15.08 | Seller order গ্রহণ, বাতিল, packing ও হস্তান্তর | R2 | MS6 |  |
-| M15.09 | এক click-এ অনলাইনে দেওয়া: stock-এর পণ্য তালিকায় প্রতিটা পণ্যের পাশে "অনলাইনে দিন" চালু/বন্ধ; নাম, unit, category আর দাম (M12.06) নিজে থেকে বসে; online quantity বরাদ্দ M15.04 ও M09.05 দিয়ে | R2 | MS6 | নতুন (v4.4) |
-| M15.10 | Bulk listing: অনেক পণ্য একসাথে বাছাই করে অনলাইনে দেওয়া বা বন্ধ করা, দাম ও online quantity একসাথে বদলানো; Excel বা CSV থেকে listing (M26.10-এর import ব্যবহার করে) | R2 | MS6 | নতুন (v4.4) |
-| M15.11 | পণ্যের ছবি (একাধিক, ছোট করে রাখা), অনলাইনের নাম ও বিবরণ, variant (size, রং, ওজন বা pack), আর business-এর নিজের category থেকে marketplace-এর category-তে মেলানো | R2 | MS6 | নতুন (v4.4) |
-| M15.12 | Listing-এর অবস্থা ও যাচাই: draft, যাচাইয়ে, live, বন্ধ, বাতিল (কারণসহ); নতুন seller-এর প্রথম listing-গুলো আর সীমাবদ্ধ category platform admin দেখে; stock শূন্য হলে নিজে থেকে বন্ধ, stock এলে আবার live; দাম বা stock বদলালে listing-এ সাথে সাথে বদলায় | R2 | MS6 | নতুন (v4.4) |
+| M15.09 | এক click-এ অনলাইনে দেওয়া: stock-এর পণ্য তালিকায় প্রতিটা পণ্যের পাশে "অনলাইনে দিন" button; চাপলে সেই basic পণ্যের সাথে যুক্ত একটা draft listing (M15.11) তৈরি হয়, নাম, unit, category আর দাম (M12.06) নিজে থেকে বসে; seller ছবি ও বিবরণ দিয়ে live করে; online quantity বরাদ্দ M15.04 ও M09.05 দিয়ে | R2 | MS6 | নতুন (v4.4) |
+| M15.10 | Bulk listing: অনেক পণ্য একসাথে বাছাই করে draft listing তৈরি, অনেক listing একসাথে live বা বন্ধ করা, অনলাইনের দাম ও online quantity একসাথে বদলানো; Excel বা CSV থেকে listing (M26.10-এর import ব্যবহার করে) | R2 | MS6 | নতুন (v4.4) |
+| M15.11 | অনলাইন listing-এর আলাদা record, basic পণ্যের (M09) সাথে যুক্ত: অনলাইনের নাম, বিস্তারিত বিবরণ, ১০টা পর্যন্ত ছবি (ছোট করে রাখা), specification, marketplace category, delivery-র ওজন ও মাপ, minimum order, return-এর নিয়ম; size, রং বা ওজনের প্রতিটা variant আলাদা stock পণ্য, একটা listing-এ একসাথে দেখায়; দাম basic পণ্য থেকে আসে, চাইলে অনলাইনের আলাদা দাম | R2 | MS6 | নতুন (v4.4) |
+| M15.12 | Listing-এর অবস্থা ও যাচাই: draft, যাচাইয়ে, live, বন্ধ, বাতিল (কারণসহ); নতুন seller-এর প্রথম listing-গুলো আর সীমাবদ্ধ category platform admin দেখে; stock শূন্য হলে নিজে থেকে বন্ধ, stock এলে আবার live; basic পণ্য বন্ধ বা মুছলে listing নিজে থেকে বন্ধ; দাম বা stock বদলালে listing-এ সাথে সাথে বদলায় | R2 | MS6 | নতুন (v4.4) |
 
 **মূল নিয়ম:**
 
 - License দোকান বা premises অনুযায়ী, আর ধরন অনুযায়ী (retail/wholesale) হবে।
 - আইনি অনুমতি না আসা পর্যন্ত restricted category বন্ধ থাকবে।
 - **কে বিক্রি করতে পারবে (Plan প্রশ্ন ১৬, 13 December 2026):** যে কেউ। আইনে বৈধ সব পণ্য বিক্রি করা যাবে; সীমাবদ্ধ category (বালাইনাশক, বীজ, সার, ওষুধ ইত্যাদি) license ও আইনি অনুমতি না আসা পর্যন্ত বন্ধ থাকবে। Stock রাখে এমন সব business type-এ Seller Center ঐচ্ছিক add-on; কোনো ব্যক্তি নিজের নামে একটা ছোট দোকান business খুলে বিক্রি করতে পারবে। Fee সেই business-এর plan অনুযায়ী (M32)।
-- **সহজ listing (v4.4):** আলাদা করে পণ্য তৈরি করতে হবে না। M09-এর stock-এর পণ্যই listing হবে (M15.09), তাই POS আর অনলাইন একই stock আর একই দামের তালিকা ব্যবহার করবে। Listing-এর জন্য internet লাগবে; offline-এ তৈরি হলে draft হয়ে থাকবে।
+- **Basic পণ্য আর অনলাইন listing আলাদা (v4.4, 13 December 2026):** basic পণ্য (M04.02, M09) হালকা থাকবে: নাম, unit, category, barcode, কেনা-বেচার দাম আর stock। POS, বিক্রি আর offline app শুধু এটাই ব্যবহার করবে; এতে বড় বিবরণ বা অনেক ছবি থাকবে না। অনলাইনের বাড়তি তথ্য আর ছবি থাকবে basic পণ্যের সাথে যুক্ত আলাদা listing record-এ (M15.11)। আলাদা করে পণ্য তৈরি করতে হবে না: stock সবসময় basic পণ্য থেকে আসবে, তাই POS আর অনলাইন একই stock ব্যবহার করবে। Listing-এর ছবি offline app-এ sync হবে না। Listing-এর জন্য internet লাগবে; offline-এ শুরু করলে draft হয়ে থাকবে।
 - নতুন seller-এর প্রথম কয়েকটা listing (সংখ্যা admin ঠিক করবে) আর সীমাবদ্ধ category-র সব listing admin যাচাইয়ের পরে live হবে; বাকিগুলো সাথে সাথে live হবে, তবে admin পরে বন্ধ করতে পারবে (M15.12)।
 
 ### M16 · Storefront & Catalog
