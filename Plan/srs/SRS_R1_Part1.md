@@ -554,7 +554,7 @@ Example: 5 মণ of rice at ৳1,200.00 per মণ, with 1 মণ = 40 kg.
 | Base quantity | 5 × 40.000000 | 200.000 kg |
 | Rate per base unit | 6,000.00 ÷ 200.000 | ৳30.0000 per kg |
 
-BR-NUM-03. Money fields that must be positive accept 0.01 to 999,999,999,999.99. Quantity fields accept 0.001 to 99,999,999,999.999.
+BR-NUM-03. Money fields that must be positive accept 0.01 to 999,999,999,999.99. Quantity fields accept 0.001 to 99,999,999,999.999. Rate and unit cost fields accept 0.0000 to 9,999,999,999.9999, the most `NUMERIC(14,4)` holds; a larger value is refused with `core.validation.max`, never left to the database.
 
 BR-NUM-04. Display uses Indian digit grouping (১২,৩৪,৫৬৭.৮৯) with Bangla digits in Bangla and ASCII digits in English. [PROPOSED]
 
@@ -641,6 +641,8 @@ Format: `<module_key>.<feature>.<event>`, for example `core.sales.sale.created`.
 | `core.validation.min` | {field} {min}-এর কম হতে পারবে না | {field} cannot be less than {min} |
 | `core.validation.max` | {field} {max}-এর বেশি হতে পারবে না | {field} cannot be more than {max} |
 | `core.validation.max_length` | {field} সর্বোচ্চ {max} অক্ষর | {field} can have at most {max} characters |
+| `core.validation.min_length` | {field} কমপক্ষে {min} অক্ষর হতে হবে | {field} must have at least {min} characters |
+| `core.validation.pattern` | {field}-এর লেখার ধরন ঠিক নেই | {field} is not in the right format |
 | `core.validation.decimals` | {field}-এ দশমিকের পরে সর্বোচ্চ {n} ঘর | {field} can have at most {n} decimal places |
 | `core.validation.date_future` | ভবিষ্যতের তারিখ দেওয়া যাবে না | A future date is not allowed |
 | `core.validation.mobile_invalid` | সঠিক মোবাইল নম্বর দিন (যেমন ০১৭১২৩৪৫৬৭৮) | Enter a valid mobile number (e.g. 01712345678) |

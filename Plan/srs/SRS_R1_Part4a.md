@@ -2793,7 +2793,7 @@ Item lines (one per item, store and lot; at most `purchase.max_lines` lines of a
 | `item_id` | পণ্য / Item | picker or quick add (M04.02) | Y | Active business item or catalogue item (a catalogue item gets a business copy, BR-M04.02-03); not of type `service` unless `track_stock` = false | — | — | `voucher_lines.item_id` | Y |
 | `qty` | পরিমাণ / Quantity | quantity | Y | 0.001–99,999,999,999.999 (BR-NUM-03) | — | — | `voucher_lines.qty` | Y |
 | `unit_id` | একক / Unit | unit picker | Y | A unit of the item's dimension with a known factor for this item (BR-UNIT-01; বস্তা and প্যাকেট need an item conversion, M04.03) | The unit used last time for this item, else the base unit | — | `voucher_lines.unit_id`, `factor`, `qty_base` | Y |
-| `rate` | প্রতি এককের দাম / Price per unit | rate | Y | 0.0000–999,999,999,999.9999; 0 only after the warning of FR-M11.01-10 | The rate of the last purchase of the item | — | `voucher_lines.rate` (per entered unit) | Y |
+| `rate` | প্রতি এককের দাম / Price per unit | rate | Y | 0.0000–9,999,999,999.9999 (BR-NUM-03); 0 only after the warning of FR-M11.01-10 | The rate of the last purchase of the item | — | `voucher_lines.rate` (per entered unit) | Y |
 | `amount` | দাম / Amount | money | — | round₂(qty × rate), read-only (FR-M11.01-02) | — | — | `voucher_lines.amount` | Y |
 | `stock_location_id` | গুদাম / Store | picker | Y for stocked items | Active store | The header store | — | `voucher_lines.stock_location_id` | Y |
 | `lot` | ব্যাচ নম্বর ও মেয়াদ / Batch and expiry | block | Y for items with `track_lots` | See M11.04 | — | — | `lots` row and `voucher_lines.lot_id` (M11.04) | Y |

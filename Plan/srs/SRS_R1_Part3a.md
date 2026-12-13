@@ -105,7 +105,7 @@ Opening stock (PG-A50 → tab "মজুদ"; one `opening_balance` voucher with
 | `lines[].stock_location_id` | গুদাম / Store | picker | Y | Active store | Main store | — | `voucher_lines.stock_location_id` | N |
 | `lines[].qty` | পরিমাণ / Quantity | quantity | Y | 0.001–99,999,999,999.999 (BR-NUM-03) | — | — | `voucher_lines.qty` | N |
 | `lines[].unit_id` | একক / Unit | unit picker | Y | A unit of the item's dimension with a known factor (BR-UNIT-01) | Item display unit | — | `voucher_lines.unit_id`, `factor`, `qty_base` | N |
-| `lines[].rate` | প্রতি এককের দাম / Price per unit | money | Y | 0.00–999,999,999,999.99; 0 allowed after the warning MSG-M09.01-07 | — | — | `voucher_lines.rate` (per entered unit), `amount` | N |
+| `lines[].rate` | প্রতি এককের দাম / Price per unit | rate | Y | 0.0000–9,999,999,999.9999, 4 decimals (BR-NUM-03); 0 allowed after the warning MSG-M09.01-07 | — | — | `voucher_lines.rate` (per entered unit), `amount` | N |
 | `notes` | নোট / Note | string | N | ≤ 500 characters | — | — | `vouchers.notes` | N |
 
 Line amount = round₂(qty × rate); base quantity = round₃(qty × factor) (BR-NUM-01, BR-NUM-02).
@@ -314,7 +314,7 @@ As a manager, I want to count the paddy and let the app fix the difference so th
 | `to_stock_location_id` | কোন গুদামে / To store | picker | Y if `transfer` | Active store, different from the from-store | — | — | `voucher_lines.to_stock_location_id` (new column) | Y |
 | `qty`, `unit_id` | পরিমাণ / Quantity | quantity + unit | Y unless `count` | 0.001–99,999,999,999.999; unit with a known factor | — | — | `voucher_lines.qty`, `unit_id`, `factor`, `qty_base` | Y |
 | `counted_qty`, `unit_id` | গুনে পাওয়া পরিমাণ / Counted quantity | quantity + unit | Y if `count` | 0–99,999,999,999.999 | — | — | `voucher_lines.counted_qty_base` (new column); the server also stores the balance it counted against in `voucher_lines.book_qty_base` | Y |
-| `unit_cost` | প্রতি এককের দাম / Cost per unit | money | Y only for `adjust_in` when the item has no average cost yet | 0.00–999,999,999,999.99 | — | — | `voucher_lines.rate` | Y |
+| `unit_cost` | প্রতি এককের দাম / Cost per unit | rate | Y only for `adjust_in` when the item has no average cost yet | 0.0000–9,999,999,999.9999, 4 decimals (BR-NUM-03) | — | — | `voucher_lines.rate` | Y |
 | `reason` | কারণ / Reason | string | Y for `adjust_in`, `adjust_out`, `damage`, `count` | 5–200 characters | — | — | `vouchers.notes` | Y |
 | `operation_id` | কোন চক্রের / Crop cycle | picker | N | Active operation; only for `damage` of produce from that cycle | — | — | `vouchers.operation_id` | Y |
 
@@ -1976,7 +1976,7 @@ FR-M31.07-14. A form shall render within 300 ms for 30 type fields on the refere
 
 BR-M31.07-01. Plot form example (Part 1 seed, entity `asset`, type `land`): core fields name, ownership, landlord (when not own), location; type fields in `sort` order: area value (10), area unit (20), area in decimals (30, computed, read-only), landlord share (40, visible if ownership = borga, required when visible), lease from (50) and lease to (60) (visible if ownership = lease), land level (70); soil type, irrigation source, mouza, dag no. and khatian no. are optional fields after the fourth and sit under "আরও তথ্য (ঐচ্ছিক)".
 
-BR-M31.07-02. Rule set used on both sides: `required`, `min`, `max`, `decimals`, `max_length`, `min_length`, `pattern`, `options`, `max_items`, `dimension`, `visible_if`, `min_date`, `max_date` (`"today"` allowed), `min_field`, `max_field`, `default`. The messages are the global keys `core.validation.required`, `.min`, `.max`, `.decimals`, `.max_length`, `.date_future`, `.exists` (for an option), and the new `core.validation.not_before_field` and `core.validation.not_after_field` (MSG-M31.07-08, -09).
+BR-M31.07-02. Rule set used on both sides: `required`, `min`, `max`, `decimals`, `max_length`, `min_length`, `pattern`, `options`, `max_items`, `dimension`, `visible_if`, `min_date`, `max_date` (`"today"` allowed), `min_field`, `max_field`, `default`. The messages are the global keys `core.validation.required`, `.min`, `.max`, `.decimals`, `.max_length`, `.min_length`, `.pattern`, `.date_future`, `.exists` (for an option), and the new `core.validation.not_before_field` and `core.validation.not_after_field` (MSG-M31.07-08, -09).
 
 BR-M31.07-03. Draft example: on 16/12/2026 a manager starts a plot with `flood_risk` = "sometimes" (`fields_version` 14), but does not save. On 17/12/2026 the field is retired (version 15). Reopening the draft on 18/12/2026 rebuilds the form without `flood_risk`, drops its value and shows "ফর্ম বদলেছে: বন্যার ঝুঁকি আর নেই, তাই বাদ দেওয়া হয়েছে".
 
