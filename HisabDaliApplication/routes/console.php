@@ -58,6 +58,13 @@ Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::quality())->dai
 Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::retention())->dailyAt('03:00')->timezone('Asia/Dhaka')->name('ai-draft-retention')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\AiDrafts\Support\ReviewSampler::run())->weeklyOn(1, '04:00')->timezone('Asia/Dhaka')->name('ai-review-sample')->withoutOverlapping();
 
+// Batch 8: profile photos, offline sync housekeeping, party link expiry.
+Schedule::call(fn () => \App\Modules\Profile\Support\ProfilePhotos::purge())->dailyAt('03:40')->timezone('Asia/Dhaka')->name('profile-photo-cleanup')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Sync\Support\Tombstones::prune())->dailyAt('03:10')->timezone('Asia/Dhaka')->name('sync-tombstones-prune')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Sync\Support\SyncHousekeeping::run())->dailyAt('03:15')->timezone('Asia/Dhaka')->name('sync-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Sync\Support\SyncConflicts::remind())->hourly()->name('sync-conflict-reminders')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Parties\Support\PartyLinks::expireDue())->dailyAt('01:00')->timezone('Asia/Dhaka')->name('party-links-expire')->withoutOverlapping();
+
 // M26.02: run the configured backup command once (off until hisabdali.system_health.backup_command is set),
 // or record a backup that the hosting made.
 Artisan::command('hisab:backup-run', fn () => $this->line(json_encode(\App\Modules\SystemHealth\Support\BackupRuns::runCommand())))->purpose('Run the configured backup command once (off by default)');

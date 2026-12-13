@@ -117,6 +117,9 @@
                 @endif
             </section>
 
+            {{-- M10.03 App link (batch 8) --}}
+            @includeIf('parties::partials.party_link', ['party' => $party])
+
             {{-- M10.06 Credit limit and dues age --}}
             <section class="card text-sm" aria-labelledby="credit-card-title">
                 <h2 id="credit-card-title" class="font-semibold">{{ __('parties.section_credit_short') }}</h2>

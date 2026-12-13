@@ -140,6 +140,8 @@
                             @endif
                         </div>
                         <a href="{{ route('account.home') }}" class="side-link mt-1 flex items-center gap-2">@include('site.partials.icon', ['name' => 'user', 'class' => 'h-4 w-4']) {{ __('panel.top.account') }}</a>
+                        @if (Route::has('account.profile.edit'))<a href="{{ route('account.profile.edit') }}" class="side-link flex items-center gap-2">@include('site.partials.icon', ['name' => 'user', 'class' => 'h-4 w-4']) {{ __('profile.links.profile') }}</a>@endif
+                        @if (Route::has('account.businesses.summary'))<a href="{{ route('account.businesses.summary') }}" class="side-link flex items-center gap-2">@include('site.partials.icon', ['name' => 'chart', 'class' => 'h-4 w-4']) {{ __('profile.links.summary') }}</a>@endif
                         <a href="{{ route('home') }}" class="side-link flex items-center gap-2">@include('site.partials.icon', ['name' => 'home', 'class' => 'h-4 w-4']) {{ __('panel.top.website') }}</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

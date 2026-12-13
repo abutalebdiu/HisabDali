@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class Item extends Model
 {
+    use \App\Modules\Sync\Support\HasSyncVersion;
+
     use BelongsToBusiness;
     use HasUuids;
 

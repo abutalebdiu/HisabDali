@@ -100,6 +100,7 @@ class PanelMenu
             self::item('sales_settings', __('panel.menu.sales_settings'), 'cog', 'core.business.settings.update', route: 'panel.sales.settings'),
             self::item('villages', __('villages.panel_title'), 'pin', 'core.business.profile.view', route: 'panel.village_proposals.index'),
             self::item('staff', __('panel.menu.staff'), 'users', 'core.business.member.view', route: 'panel.staff.index'),
+            self::item('staff_devices', __('staff_devices.title'), 'phone', 'core.business.member.view', route: 'panel.staff_devices.index'),
             self::item('roles', __('panel.menu.roles'), 'key', 'core.business.role.view', route: 'panel.roles.index'),
             self::item('audit', __('panel.menu.audit'), 'shield', 'core.business.audit_log.view', route: 'panel.audit_log.index'),
             self::item('sms_balance', __('sms.menu.balance'), 'chat', 'core.notification.sms.view', route: 'panel.sms.balance'),
@@ -107,6 +108,7 @@ class PanelMenu
             self::item('sms_purchases', __('panel.menu.sms_purchases'), 'bag', 'core.billing.sms.view', route: 'panel.sms_purchases.index'),
             self::item('imports', __('imports.menu'), 'download', 'core.security.import.create', route: 'panel.imports.index'),
             self::item('data_exports', __('data_exports.title'), 'download', 'core.security.business_data.export', route: 'panel.data_exports.index'),
+            self::item('sync_conflicts', __('sync_conflicts.title'), 'arrow', 'core.business.profile.view', route: 'panel.sync_conflicts.index'),
             self::item('subscription', __('billing.menu'), 'calendar', 'core.billing.subscription.view', route: 'panel.subscription.show'),
             self::item('ai_usage', __('ai_usage.title'), 'sparkle', 'ai.assistant.usage.view', route: 'panel.ai_usage.show'),
             self::item('notification_prefs', __('notifications.prefs.title'), 'bell', null, route: 'panel.notifications.preferences'),
@@ -161,6 +163,7 @@ class PanelMenu
         if ($has('M06')) {
             $items[] = self::item('tasks', __('panel.menu.tasks'), 'check', null, route: 'panel.tasks.index');
             $items[] = self::item('schedules', __('panel.menu.schedules'), 'clock', 'agri.crop_cycle.schedule.view', route: 'panel.schedules.index');
+            $items[] = self::item('input_uses', __('input_uses.title'), 'box', 'agri.crop_cycle.activity.view', route: 'panel.input_uses.index');
         }
         if ($has('M07')) {
             $items[] = self::item('attendance', __('panel.menu.attendance'), 'calendar', 'agri.labor.attendance.view', route: 'panel.attendance.index');
@@ -171,6 +174,9 @@ class PanelMenu
             $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             $items[] = self::item('stores', __('panel.menu.stores'), 'shop', 'core.inventory.stock.view', route: 'panel.stores.index');
             $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
+        }
+        if ($has('M08')) {
+            $items[] = self::item('crop_uses', __('crop_uses.title'), 'heart', 'agri.harvest.other_use.view', route: 'panel.crop_uses.index');
         }
 
         return $items;

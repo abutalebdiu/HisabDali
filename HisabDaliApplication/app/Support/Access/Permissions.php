@@ -47,6 +47,7 @@ class Permissions
                 'core.party.party.create' => [['পার্টি যোগ', 'Add parties'], false],
                 'core.party.party.update' => [['পার্টি বদল', 'Edit parties'], false],
                 'core.party.party.delete' => [['পার্টি মুছে ফেলা', 'Delete parties'], true],
+                'core.party.party.link' => [['পার্টিকে অ্যাপ অ্যাকাউন্টের সাথে যুক্ত করা', 'Link parties to app accounts'], false],
                 'core.ledger.dues.view' => [['পুরো বাকির তালিকা দেখা', 'View the full dues list'], false],
                 'core.ledger.dues.export' => [['পাওনা-দেনার তালিকা প্রিন্ট বা Excel', 'Print or export the dues list'], false],
                 'core.ledger.meter.view' => [['মিটার ও রিডিং দেখা', 'View meters and readings'], false],
@@ -172,6 +173,7 @@ class Permissions
                 'core.report.stock.view' => [['মজুদের রিপোর্ট দেখা', 'View the stock report'], false],
                 'core.report.area.view' => [['এলাকা অনুযায়ী বিক্রি ও বাকি দেখা', 'View sales and dues by area'], false],
                 'core.report.area.export' => [['এলাকার রিপোর্ট প্রিন্ট ও Excel', 'Print and export the area report'], false],
+                'core.report.summary.view' => [['সব ব্যবসার সারাংশ দেখা', 'View combined summary'], false],
             ]],
             // Batch 7 (MS5): the AI assistant (M36.02 entry drafts, M36.07 usage).
             'ai.assistant' => [['AI সহকারী', 'AI assistant'], 'M36', [
@@ -264,6 +266,10 @@ class Permissions
                 'agri.harvest.harvest.reverse' => [['ফসল তোলা ফেরত ও সংশোধন', 'Reverse and correct harvests'], false],
                 'agri.harvest.lot.update' => [['ফসলের লটের মান ও আর্দ্রতা বদলানো', 'Change grade and moisture of harvest lots'], false],
                 'agri.harvest.lot.split' => [['ফসলের লট ভাগ করা ও ভাগ বাতিল', 'Split harvest lots and reverse splits'], false],
+                'agri.harvest.other_use.view' => [['ফসলের অন্য ব্যবহার দেখা', 'View other use of crop'], false],
+                'agri.harvest.other_use.create' => [['ফসলের অন্য ব্যবহার লেখা', 'Enter other use of crop'], false],
+                'agri.harvest.other_use.reverse' => [['ফসলের অন্য ব্যবহার ফেরত ও সংশোধন', 'Reverse and correct other use of crop'], false],
+                'agri.harvest.other_use.export' => [['ফসলের অন্য ব্যবহার প্রিন্ট বা Excel', 'Export other use of crop'], false],
             ]],
         ];
     }
@@ -309,6 +315,7 @@ class Permissions
                 'agri.labor.machine.view', 'agri.labor.machine.create', 'agri.labor.machine_use.view',
                 'agri.labor.machine_use.create', 'agri.labor.machine_use.update_own',
                 'agri.harvest.harvest.view', 'agri.harvest.harvest.create',
+                'agri.harvest.other_use.view', 'agri.harvest.other_use.create',
                 'core.inventory.lot.view',
                 'ai.assistant.entry.create', 'ai.assistant.entry.view', 'ai.assistant.usage.view',
                 'core.sales.sale.confirm_ai', 'core.sales.collection.confirm_ai', 'core.purchase.purchase.confirm_ai',

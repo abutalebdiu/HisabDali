@@ -24,6 +24,12 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, [DeviceEvents::class, 'login']);
         Event::listen(Logout::class, [DeviceEvents::class, 'logout']);
 
+        // M25.06: removing a member queues a wipe order for their phones.
+        \App\Modules\AccountSecurity\Support\MembershipWatcher::register();
+
+        // M25.05: note hard deletes of synced records so phones remove them too.
+        \App\Modules\Sync\Support\Tombstones::observe();
+
         // @allowed('core.business.member.create') ... @endallowed: show a button
         // only to people who may use it. The route check is the protection;
         // this only keeps the page tidy (FR-M02.03-R07).

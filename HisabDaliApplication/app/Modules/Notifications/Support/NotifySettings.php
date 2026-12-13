@@ -85,6 +85,9 @@ final class NotifySettings
             'billing.payment_received' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             // NTF-28 feedback answered, NTF-32 data export ready: to the named person.
             'feedback.replied' => ['ntf' => 'NTF-28', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'sync.conflict_waiting' => ['ntf' => 'NTF-16', 'group' => 'system', 'permission' => null, 'module' => 'core.business', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'party.link_request' => ['ntf' => 'NTF-23', 'group' => 'team', 'permission' => null, 'module' => 'core.party', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'party.link_accepted' => ['ntf' => 'NTF-23', 'group' => 'team', 'permission' => 'core.party.party.link', 'module' => 'core.party', 'urgent' => false, 'push' => true, 'push_template' => null],
             'ai.limit_warning' => ['ntf' => 'NTF-36', 'group' => 'system', 'permission' => 'ai.assistant.usage.view_members', 'module' => 'ai.assistant', 'urgent' => false, 'push' => true, 'push_template' => null],
             'privacy.export_ready' => ['ntf' => 'NTF-32', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // FR-M22.03-05: test sends from the template page are stored with ntf_id TEST.

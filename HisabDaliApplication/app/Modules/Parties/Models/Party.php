@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Party extends Model
 {
+    use \App\Modules\Sync\Support\HasSyncVersion;
+
     use BelongsToBusiness;
     use HasUuids;
 
@@ -58,6 +60,8 @@ class Party extends Model
             'credit_days' => 'integer',
             'sms_statement' => 'boolean',
             'sms_opt_out' => 'boolean',
+            'flags' => 'array',
+            'version' => 'integer',
         ];
     }
 

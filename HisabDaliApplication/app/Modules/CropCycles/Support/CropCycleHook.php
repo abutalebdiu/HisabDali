@@ -37,5 +37,10 @@ final class CropCycleHook
         if (in_array($activity->activity_type, ['sowing', 'transplanting'], true)) {
             CropCalendar::reanchor($cycle);
         }
+
+        // M06.03 (batch 8): cancel reverses the activity's input use; a new date replaces it.
+        if (class_exists(\App\Modules\InputUse\Support\InputUses::class)) {
+            \App\Modules\InputUse\Support\InputUses::onActivity($cycle, $activity, $event, $oldDoneOn);
+        }
     }
 }

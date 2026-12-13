@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Activity extends Model
 {
+    use \App\Modules\Sync\Support\HasSyncVersion;
+
     use BelongsToBusiness;
     use HasClientId;
     use HasUuids;

@@ -28,7 +28,7 @@ class OpenBusiness
         }
 
         // ?business= from "open panel" on the account page, else the last one opened.
-        $wanted = $request->query('business') ?: $request->session()->get(CurrentBusiness::SESSION_KEY);
+        $wanted = $request->query('business') ?: $request->session()->get(CurrentBusiness::SESSION_KEY) ?: $user->getAttribute('last_business_id');
         /** @var Membership $membership */
         $membership = $memberships->firstWhere('business_id', $wanted) ?? $memberships->first();
 
@@ -42,7 +42,7 @@ class OpenBusiness
         // M32.06 / M32.10: a limited business keeps viewing and export; new entries stop. Never while the fee system is off.
         if (! $request->isMethodSafe()
             && \App\Modules\Billing\Support\Subscriptions::limited($membership->business)
-            && ! $request->routeIs('panel.subscription.*', 'panel.sms_purchases.*', 'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*')) {
+            && ! $request->routeIs('panel.subscription.*', 'panel.sms_purchases.*', 'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*', 'panel.api_sync_*', 'panel.staff_devices.*')) {
             return back()->with('error', __('billing.notice.blocked'));
         }
 

@@ -23,6 +23,7 @@ class AdminMenu
                 ['users', 'admin.users.index', 'admin.user.view', 'users'],
                 ['businesses', 'admin.businesses.index', 'admin.business.view', 'shop'],
                 ['number_recovery', 'admin.number_recovery.index', 'admin.user.update', 'key'],
+                ['devices', 'admin.devices.index', 'admin.user.view', 'phone'],
             ]],
             ['location', [
                 ['locations', 'admin.locations.index', 'admin.location.view', 'pin'],
@@ -41,6 +42,7 @@ class AdminMenu
                 ['business_types', 'admin.business_types.index', 'admin.business_type.update', 'grid'],
                 ['modules', 'admin.modules.index', 'admin.module.update', 'grid'],
                 ['entity_types', 'admin.entity_types.index', 'admin.master_data.view', 'tag'],
+                ['forms_preview', 'admin.forms.preview', 'admin.master_data.view', 'doc'],
                 ['app_versions', 'admin.app_versions.index', 'admin.settings.view', 'grid'],
             ]],
             ['billing', [

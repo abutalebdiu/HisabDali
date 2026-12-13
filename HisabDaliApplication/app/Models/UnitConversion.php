@@ -23,6 +23,8 @@ use Illuminate\Support\Collection;
  */
 class UnitConversion extends Model
 {
+    use \App\Modules\Sync\Support\HasSyncVersion;
+
     use HasUuids;
 
     public const SCOPES = ['platform', 'location', 'business', 'item'];

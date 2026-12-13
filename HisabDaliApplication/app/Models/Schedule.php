@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Schedule extends Model
 {
+    use \App\Modules\Sync\Support\HasSyncVersion;
+
     use BelongsToBusiness;
     use HasClientId;
     use HasUuids;

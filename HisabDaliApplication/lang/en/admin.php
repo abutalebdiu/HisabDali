@@ -46,6 +46,8 @@ return [
         'report' => 'Platform report',
         'audit' => 'Audit log',
         'number_recovery' => 'Account security requests',
+        'devices' => 'Phones and devices',
+        'forms_preview' => 'Form preview',
         'default_heads' => 'Default headings',
         'activity_types' => 'Activity types',
         'entity_types' => 'Entity types and fields',

@@ -100,7 +100,16 @@
                     <li><a href="{{ route('shop.index') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'bag', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('site.nav.shop') }}</span></a></li>
                     <li><a href="{{ route('site.help') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'chat', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.help') }}</span></a></li>
                 </ul>
-                <p class="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">{{ __('account.home.profile_note') }}</p>
+                {{-- M01.03 / M01.04 (batch 8, added by hand): profile, my businesses and the combined summary, once their routes are loaded. --}}
+                @if (Route::has('account.profile.edit'))
+                    <ul class="mt-3 divide-y divide-gray-100 border-t border-gray-100 text-sm">
+                        @foreach (['profile' => ['account.profile.edit', 'user'], 'businesses' => ['account.businesses.index', 'shop'], 'summary' => ['account.businesses.summary', 'chart']] as $key => [$route, $icon])
+                            <li><a href="{{ route($route) }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => $icon, 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('profile.links.'.$key) }}</span></a></li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">{{ __('account.home.profile_note') }}</p>
+                @endif
             </section>
 
             {{-- Security pages (M01.05, M01.06, M26.04): devices, number change, consents, delete. --}}

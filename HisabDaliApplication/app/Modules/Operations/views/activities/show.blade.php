@@ -86,6 +86,8 @@
         <dd>{{ $activity->creator?->name }} · {{ Display::date($activity->created_at) }}</dd>
     </dl>
 
+    @includeIf('input_use::partials.activity_inputs', ['activity' => $activity])
+
     @if ($canCancel)
         <form method="POST" action="{{ route('panel.activities.cancel', $activity) }}" class="card mt-4 space-y-3">
             @csrf

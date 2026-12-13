@@ -55,6 +55,7 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\AuditLog\Database\Seeders\AuditLogDemoSeeder::class);
             $this->call(\App\Modules\Ledger\Database\Seeders\LedgerDemoSeeder::class);
             $this->call(\App\Modules\AccountSecurity\Database\Seeders\AccountSecuritySeeder::class);
+            $this->call(\App\Modules\AccountSecurity\Database\Seeders\DeviceProtectionSeeder::class);
             $this->call(\App\Modules\NumberChange\Database\Seeders\NumberChangeSeeder::class);
             $this->call(\App\Modules\Privacy\Database\Seeders\PrivacySeeder::class);
             // Batch 3: the farm "রহিম খামার" with plots, stock, a crop cycle, workers, machines and a harvest.
@@ -89,6 +90,11 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\DataExports\Database\Seeders\DataExportSeeder::class);
             $this->call(\App\Modules\Breaches\Database\Seeders\BreachSeeder::class);
             $this->call(\App\Modules\AiDrafts\Database\Seeders\AiDraftsDemoSeeder::class);
+            // Batch 8: a second business and role for রহিম, input use, other crop use, a sync conflict.
+            $this->call(\App\Modules\Profile\Database\Seeders\ProfileDemoSeeder::class);
+            $this->call(\App\Modules\InputUse\Database\Seeders\InputUseDemoSeeder::class);
+            $this->call(\App\Modules\CropUses\Database\Seeders\CropUseDemoSeeder::class);
+            $this->call(\App\Modules\Sync\Database\Seeders\SyncDemoSeeder::class);
         }
     }
 }

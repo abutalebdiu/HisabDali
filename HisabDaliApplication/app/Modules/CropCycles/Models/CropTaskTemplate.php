@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class CropTaskTemplate extends Model
 {
+    use \App\Modules\Sync\Support\HasSyncVersion;
+
     use HasUuids;
 
     public const DRAFT = 'draft';

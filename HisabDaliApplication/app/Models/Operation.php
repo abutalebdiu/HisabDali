@@ -32,6 +32,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Operation extends Model
 {
+    use \App\Modules\Sync\Support\HasSyncVersion;
+
     use BelongsToBusiness;
     use HasClientId;
     use HasUuids;

@@ -46,6 +46,8 @@ return [
         'report' => 'প্ল্যাটফর্ম রিপোর্ট',
         'audit' => 'অডিট লগ',
         'number_recovery' => 'নিরাপত্তা অনুরোধ',
+        'devices' => 'ফোন ও ডিভাইস',
+        'forms_preview' => 'ফর্মের নমুনা',
         'default_heads' => 'খাতের ছাঁচ',
         'activity_types' => 'কাজের ধরন',
         'entity_types' => 'ধরন ও বাড়তি ঘর',

@@ -133,6 +133,9 @@
     </section>
 @endif
 
+@includeIf('input_use::partials.cycle_inputs', ['cycle' => $cycle])
+@includeIf('crop_uses::partials.cycle_uses', ['cycle' => $cycle])
+
 @allowed('agri.crop_cycle.cycle.delete')
     @if ($cycle->status === 'planned')
         <form method="POST" action="{{ route('panel.crop_cycles.destroy', $cycle) }}" class="mt-4"

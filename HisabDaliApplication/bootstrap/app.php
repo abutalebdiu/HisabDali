@@ -27,6 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \App\Http\Middleware\CheckPermission::class,
             'business' => \App\Http\Middleware\OpenBusiness::class,
             'admin.access' => \App\Http\Middleware\AdminAccess::class,
+            // M31.04 / M25: module switch, sync API guard, web idempotency key.
+            'module' => \App\Modules\Sync\Middleware\RequireModule::class,
+            'sync.api' => \App\Modules\Sync\Middleware\SyncApiGuard::class,
+            'idempotent' => \App\Modules\Sync\Middleware\IdempotentRequest::class,
         ]);
 
         // Open the business before route records are looked up, so a staff or

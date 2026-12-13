@@ -45,6 +45,14 @@ class UserDevice extends Model
             'last_push_at' => 'datetime',
             'last_pull_at' => 'datetime',
             'revoked_at' => 'datetime',
+            // M25.06 (batch 8): device protection, lock and wipe.
+            'wipe_business_ids' => 'array',
+            'wipe_requested_at' => 'datetime',
+            'revoked_seen_at' => 'datetime',
+            'wiped_at' => 'datetime',
+            'lock_requested_at' => 'datetime',
+            'integrity_checked_at' => 'datetime',
+            'last_check_at' => 'datetime',
         ];
     }
 
@@ -75,6 +83,18 @@ class UserDevice extends Model
     public function isActive(): bool
     {
         return $this->revoked_at === null;
+    }
+
+    /** M25.06: a remote lock is on (the app asks for the password, data kept). */
+    public function isLocked(): bool
+    {
+        return $this->revoked_at === null && $this->lock_requested_at !== null;
+    }
+
+    /** M25.06: businesses this phone must delete at its next contact. @return list<string> */
+    public function wipeBusinessIds(): array
+    {
+        return array_values(array_unique(array_filter(array_map('strval', (array) ($this->wipe_business_ids ?? [])))));
     }
 
     /** "Chrome · Android (M3XR)" for messages and the audit log. */
