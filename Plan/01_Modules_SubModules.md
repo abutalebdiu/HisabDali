@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 81 module, 508 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ; business প্রতি fee ও trial-এর জন্য M32.09–13; v4.4-এ e-commerce-এ সহজ listing-এর জন্য M15.09–12; এলাকা, যানবাহন আর delivery-র নিয়মের জন্য M15.13–14, M16.06, M19.08–09; 13 December 2026-এ ব্যক্তিগত বিজ্ঞাপনের জন্য M80: ১৮টি sub-module; সেবা বুকিংয়ের জন্য M81: ১৬টি sub-module)
+- মোট 85 module, 529 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ; business প্রতি fee ও trial-এর জন্য M32.09–13; v4.4-এ e-commerce-এ সহজ listing-এর জন্য M15.09–12; এলাকা, যানবাহন আর delivery-র নিয়মের জন্য M15.13–14, M16.06, M19.08–09; 13 December 2026-এ ব্যক্তিগত বিজ্ঞাপনের জন্য M80: ১৮টি sub-module; সেবা বুকিংয়ের জন্য M81: ১৬টি sub-module; একই দিনে আরও ৪টা business type-এর জন্য M82 রেস্টুরেন্ট (৫), M83 ফার্মেসি (৫), M84 Garage (৫), M85 মাছ চাষ ও হ্যাচারি (৬): ২১টি sub-module, সব R4)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -96,6 +96,10 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 | M76 | Doctor Chamber | স্বাস্থ্য | R4 | পরে | M10, M13, M22, M41 |
 | M77 | Diagnostic Center | স্বাস্থ্য | R4 | পরে | M09, M10, M13, M22, M41 |
 | M78 | Vet Clinic | স্বাস্থ্য | R4 | পরে | M09, M10, M14, M41 |
+| M82 | Restaurant ও খাবারের হোটেল | খাবার | R4 | পরে | M09, M10, M12, M14, M41 |
+| M83 | ফার্মেসি (ঔষধের দোকান) | দোকান | R4 | পরে | M09, M10, M11, M12, M14, M34 |
+| M84 | Garage ও Workshop | সেবা | R4 | পরে | M09, M10, M12, M34, M41 |
+| M85 | মাছ চাষ ও হ্যাচারি | কৃষি | R4 | পরে | M05, M09, M10, M13, M41 |
 
 ## Business type ও default module (প্রস্তাব)
 
@@ -113,6 +117,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | Construction Contractor | M45 | M09, M33, M41 | M34, M36, M79 | R4 |
 | Printing Press | M46 | M09, M41 | M14, M36, M79 | R4 |
 | Freelancer / IT Agency | M47 | M34, M41 | M36, M79 | R4 |
+| Garage ও Workshop (owner, 13 December 2026) | M84 | M09, M12, M34, M41 | M14, M15, M33, M36, M79 | R4 |
 | Mosque | M48 | M09, M33, M34, M35, M41 | M36, M79 | R4 |
 | Cooperative / Association | M49 | M41 | M33, M34, M36, M79 | R4 |
 | Apartment Owners' Association | M50 | M33, M41 | M34, M36, M79 | R4 |
@@ -124,6 +129,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | Personal Assistant | M56 | M34, M36, M41 | — | R4 |
 | Poultry Farm | M57 | M05, M09, M33, M41 | M15, M36, M79 | R1 |
 | Dairy Farm | M58 | M05, M09, M33, M41 | M15, M36, M79 | R1 |
+| মাছ চাষ ও হ্যাচারি / Fish farm & hatchery (owner, 13 December 2026) | M85 | M05, M09, M41 | M15, M36, M79 | R4 |
 | Cattle Fattening | M59 | M09, M33, M41 | M05, M15, M36, M79 | R4 |
 | Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36, M79 | R4 |
 | Rice Mill / Cold Storage | M61 | M09, M34, M41 | M15, M36, M79 | R4 |
@@ -133,9 +139,11 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36, M79 | R4 |
 | Mobile Banking Agent | M65 | M41 | M36 | R4 |
 | Books / Stationery | M66 | M09, M12, M14 | M15, M36, M79 | R4 |
+| ফার্মেসি / Pharmacy (owner, 13 December 2026) | M83 | M09, M11, M12, M14, M34 | M15, M36, M79 | R4 |
 | Bakery / Sweets | M67 | M09, M12, M14, M41 | M15, M36, M79 | R4 |
 | Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36, M79 | R4 |
 | Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36, M79 | R4 |
+| রেস্টুরেন্ট ও খাবারের হোটেল / Restaurant (owner, 13 December 2026) | M82 | M09, M12, M14, M41 | M15, M33, M34, M36, M79 | R4 |
 | Small Factory | M70 | M09, M11, M12, M41 | M15, M33, M36, M79 | R4 |
 | Furniture Workshop | M71 | M09, M12, M14, M41 | M15, M36, M79 | R4 |
 | Brick Kiln | M72 | M09, M34, M41 | M15, M36, M79 | R4 |
@@ -148,7 +156,8 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 
 প্রতিটা preset-এ module-এর নির্ভরতা (ঐচ্ছিক বাদে) আগে থেকেই ধরা আছে। কারণ ও menu-র বিস্তারিত: [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)।
 
-- **মেরামত ও হোম সার্ভিস (owner-এর সিদ্ধান্ত, 13 December 2026):** AC, টিভি, ফ্রিজ, ইলেকট্রনিক্স, ইলেকট্রিক ও প্লাম্বিংয়ের দোকান আর একা technician-এর জন্য। নিজের module নেই; job card (M41), parts stock (M09), বিল (M12) আর সেবা বুকিং (M81) একসাথে চালু। দোকানে parts বিক্রি করলে POS (M14) চালু করা যায়। ধরনটা আর সেবা বুকিং দুটোই R3-এ একসাথে চালু হবে, আগে নয় (owner, 13 December 2026)। মোট ৪২টি business type।
+- **মেরামত ও হোম সার্ভিস (owner-এর সিদ্ধান্ত, 13 December 2026):** AC, টিভি, ফ্রিজ, ইলেকট্রনিক্স, ইলেকট্রিক ও প্লাম্বিংয়ের দোকান আর একা technician-এর জন্য। নিজের module নেই; job card (M41), parts stock (M09), বিল (M12) আর সেবা বুকিং (M81) একসাথে চালু। দোকানে parts বিক্রি করলে POS (M14) চালু করা যায়। ধরনটা আর সেবা বুকিং দুটোই R3-এ একসাথে চালু হবে, আগে নয় (owner, 13 December 2026)।
+- **আরও ৪টা ধরন (owner-এর সিদ্ধান্ত, 13 December 2026):** রেস্টুরেন্ট ও খাবারের হোটেল (M82), ফার্মেসি (M83), Garage ও Workshop (M84), মাছ চাষ ও হ্যাচারি (M85)। চারটাই R4, বাকি vertical-এর মতো। মোট ৪৬টি business type।
 - **সবসময় চালু থাকবে, বন্ধ করা যাবে না:** M01–M04, M10, M13, M22–M26, M31, M32।
 - **AI (M36):** pilot-এ নির্বাচিত business-এ চালু হবে (M24.10)। পরে যেকোনো business চালু করতে পারবে।
 - **একই user-এর একাধিক business:** যেমন farm আর CNG। প্রতিটা business-এর type ও module আলাদা।
@@ -1330,6 +1339,24 @@ Client, project, invoice আর বিদেশি আয়
 | M47.05 | Client-এর domain ও hosting renewal-এর reminder (M34, M41.03) | R4 | পরে | নতুন (v4.1) |
 | M47.06 | Project অনুযায়ী লাভ; remittance আয়ের তথ্য (কর ছাড় কর পরামর্শক যাচাই করবেন) | R4 | পরে | নতুন (v4.1) |
 
+### M84 · Garage ও Workshop
+
+গ্রাহকের গাড়ির ইতিহাস, job card, parts আর মজুরি মিলিয়ে বিল, মেকানিকের কাজ
+
+- **Release:** R4
+- **Actor:** মালিক, মেকানিক, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M12 Sales, M34 Documents & Expiry, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M84.01 | গ্রাহকের গাড়ি: registration নম্বর, ধরন (bike, CNG, car, truck), model, km; গাড়ি অনুযায়ী আগের সব কাজ | R4 | পরে | নতুন (v4.5) |
+| M84.02 | Job card (M41 operation): সমস্যা, আনুমানিক খরচ, গ্রাহকের সম্মতি, কাজের অবস্থা, গাড়ি ফেরত | R4 | পরে | নতুন (v4.5) |
+| M84.03 | Parts (M09) আর মজুরি মিলিয়ে বিল (M12); বাইরের দোকান থেকে আনা parts-এর দাম বিলে যোগ | R4 | পরে | নতুন (v4.5) |
+| M84.04 | মেকানিক অনুযায়ী কাজ আর মজুরি বা কমিশন; কমিশনের ধরন owner-এর setting: নির্দিষ্ট টাকা না শতাংশ, অঙ্ক owner টাইপ করবে (যেমন ৫, ১০ বা ১৫%) | R4 | পরে | নতুন (v4.5) |
+| M84.05 | কাজের warranty (M34) আর পরের service-এর reminder, তারিখ বা km ধরে (M41.03, M22) | R4 | পরে | নতুন (v4.5) |
+
+**মূল নিয়ম:** নিজের গাড়ির হিসাব Transport (M37) দিয়ে, অন্যের গাড়ি মেরামত এই module দিয়ে। বাসার জিনিস মেরামত "মেরামত ও হোম সার্ভিস" ধরনে থাকবে। মেকানিকের কমিশন (owner-এর সিদ্ধান্ত, 13 December 2026): প্রতিটা business-এর setting-এ ধরন বেছে নেবে, নির্দিষ্ট টাকা না শতাংশ, আর অঙ্কটা নিজে টাইপ করবে (যেমন ৫, ১০ বা ১৫%)। পরে আলাদা করে কিছু যোগ করতে হবে না।
+
 ## ঙ২. Vertical: সমিতি ও প্রতিষ্ঠান (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
 
 মসজিদ, সমিতি বা সমবায়, apartment-এর মালিক সমিতি আর club, NGO বা trust-এর জন্য। চারটাতেই সদস্য আর নিয়মিত চাঁদা লাগে, তাই Plan-এর "দুবার দরকার হলে তবেই generic" নিয়মে সদস্য = party (M10) আর চাঁদা = schedule (M41.03) হবে; নতুন table নয়। Fund অনুযায়ী আলাদা হিসাব ledger-এর dimension দিয়ে হবে।
@@ -1418,10 +1445,10 @@ Flat অনুযায়ী service charge, সাধারণ খরচ আ�
 | Vertical | Core ও Commerce থেকে যা পাবে | নতুন যা লাগবে | মন্তব্য |
 |---|---|---|---|
 | দোকান (যেকোনো পণ্য) | M09–M14, M13, M36 | পণ্যের generic category set (M04.02) | R2-এর POS দিয়েই প্রায় তৈরি |
-| Garage ও workshop | M09, M10, M13.12, M14, M33, M34, M41 (job card = operation, mechanic = party, warranty = document, service reminder = schedule) | Manifest, commission-এর posting rule, কয়েকটা screen ও report; নতুন table লাগে না | Transport-এর পাশের ব্যবসা; ধাপগুলো Plan §১-এ |
+| Garage ও workshop (এখন business type, M84) | M09, M10, M13.12, M14, M33, M34, M41 (job card = operation, mechanic = party, warranty = document, service reminder = schedule) | Manifest, commission-এর posting rule, কয়েকটা screen ও report; নতুন table লাগে না | Transport-এর পাশের ব্যবসা; ধাপগুলো Plan §১-এ |
 | গাড়ির showroom | M13, M16, M33, M35 | গাড়ি অনুযায়ী ক্রয়-বিক্রয়ের খরচ, import/LC, commission | |
-| ঔষধের দোকান | M09 (lot, expiry), M14, M34 | Drug license, generic নাম | আইনি শর্ত যাচাই লাগবে |
-| রেস্টুরেন্ট ও খাবার | M09, M14 | Table/order, recipe অনুযায়ী stock | |
+| ঔষধের দোকান (এখন business type, M83) | M09 (lot, expiry), M14, M34 | Drug license, generic নাম | আইনি শর্ত যাচাই লাগবে |
+| রেস্টুরেন্ট ও খাবার (এখন business type, M82) | M09, M14 | Table/order, recipe অনুযায়ী stock | |
 
 ## ছ. Vertical: ব্যক্তিগত ও পরিবার (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
 
@@ -1603,6 +1630,25 @@ Batch অনুযায়ী খাদ্য, মৃত্যু, টিকা
 | M61.04 | বস্তার বিপরীতে কৃষককে অগ্রিম (licensed lender-এর মাধ্যমে, Softech টাকা দেবে না) | R4 | পরে | নতুন (v4.1) |
 | M61.05 | বিদ্যুৎ, শ্রমিক ও মেরামতের খরচ; license (M34) | R4 | পরে | নতুন (v4.1) |
 
+### M85 · মাছ চাষ ও হ্যাচারি
+
+পুকুর বা ঘের অনুযায়ী পোনা, খাদ্য, মাছ ধরা আর বিক্রি; হ্যাচারিতে রেণু ও পোনা
+
+- **Release:** R4
+- **Actor:** মাছচাষি, হ্যাচারি মালিক, Staff
+- **নির্ভরতা:** M05 Farm & Land, M09 Inventory, M10 Party, M13 Accounting & Finance, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M85.01 | পুকুর বা ঘের (M05 plot): আয়তন, নিজের না লিজ, লিজের মেয়াদ ও টাকা | R4 | পরে | নতুন (v4.5) |
+| M85.02 | চাষের চক্র (M41 operation): পোনা ছাড়ার তারিখ, প্রজাতি, সংখ্যা বা ওজন, কোথা থেকে কেনা | R4 | পরে | নতুন (v4.5) |
+| M85.03 | দৈনিক খাদ্য, ঔষধ, চুন ও সার; নমুনা ওজন আর মৃত্যু | R4 | পরে | নতুন (v4.5) |
+| M85.04 | মাছ ধরা ও বিক্রি: আড়ত, পাইকার বা খুচরা; আড়তদারের কাছে বাকি ও কমিশন | R4 | পরে | নতুন (v4.5) |
+| M85.05 | হ্যাচারি: ব্রুড মাছ, রেণু ও পোনা উৎপাদন আর বিক্রি | R4 | পরে | নতুন (v4.5) |
+| M85.06 | চক্র অনুযায়ী খরচ, খাদ্য রূপান্তর হার (FCR), কেজিপ্রতি খরচ ও লাভ | R4 | পরে | নতুন (v4.5) |
+
+**মূল নিয়ম:** M30-এর মাছের লাইন যেমন আছে তেমন থাকবে; আলাদা ব্যবসা হিসেবে মাছ চাষ এই module দিয়ে চলবে (owner, 13 December 2026)। পোনা বা খাদ্যের মান নিয়ে কোনো সরকারি নিয়ম রাখতে হবে কি না, যাচাই সাপেক্ষে।
+
 ## ঝ. Vertical: খুচরা দোকান (বিশেষ) (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
 
 সাধারণ দোকান M14 POS দিয়েই চলবে। নিচের দোকানগুলোর এমন কিছু লাগে যা সাধারণ POS-এ নেই।
@@ -1688,9 +1734,27 @@ bKash ও Nagad agent-এর float, cash আর commission
 | M66.03 | স্কুল বা প্রতিষ্ঠানের order ও বাকি | R4 | পরে | নতুন (v4.1) |
 | M66.04 | বছরের শুরুর মৌসুমি stock ও প্রকাশককে ফেরত | R4 | পরে | নতুন (v4.1) |
 
+### M83 · ফার্মেসি (ঔষধের দোকান)
+
+Brand ও generic নাম, batch ও মেয়াদ, পাতা ধরে বিক্রি আর drug license
+
+- **Release:** R4
+- **Actor:** দোকানদার, Staff
+- **নির্ভরতা:** M09 Inventory, M10 Party, M11 Purchase, M12 Sales, M14 Shop / POS, M34 Documents & Expiry
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M83.01 | ঔষধের তালিকা: brand, generic নাম, শক্তি, ধরন (tablet, syrup, injection), কোম্পানি; generic দিয়ে খুঁজে অন্য brand দেখা | R4 | পরে | নতুন (v4.5) |
+| M83.02 | Batch ও মেয়াদ (M09 lot): আগে মেয়াদ শেষ হবে এমন batch আগে বিক্রি; মেয়াদ শেষের আগে alert; মেয়াদোত্তীর্ণ batch বিক্রি বন্ধ | R4 | পরে | নতুন (v4.5) |
+| M83.03 | বাক্স, পাতা বা পিস ধরে বিক্রি (M04.03 unit); POS-এ দ্রুত বিক্রি (M14) আর thermal printer-এ ছোট রসিদ (M14.02) | R4 | পরে | নতুন (v4.5) |
+| M83.04 | কোম্পানি বা ডিস্ট্রিবিউটর থেকে কেনা, তাদের কাছে বাকি; মেয়াদোত্তীর্ণ ঔষধ ফেরত বা বদল | R4 | পরে | নতুন (v4.5) |
+| M83.05 | Drug license ও trade license-এর মেয়াদ (M34); ঔষধ সীমাবদ্ধ category, তাই license ও আইনি অনুমতি না আসা পর্যন্ত online দোকানে ঔষধের listing বন্ধ (M15.02, M15.12) | R4 | পরে | নতুন (v4.5) |
+
+**মূল নিয়ম (owner-এর সিদ্ধান্ত, 13 December 2026):** HisabDali শুধু পণ্য বিক্রির হিসাব রাখবে। Prescription বা নিয়ন্ত্রিত ঔষধের আলাদা খাতা থাকবে না; বিক্রিতে POS-এর সাধারণ রসিদই যথেষ্ট। Drug license রাখা আর online-এ ঔষধ listing license ছাড়া বন্ধ থাকার নিয়ম আগের মতোই।
+
 ## ঞ. Vertical: খাবার ও আতিথেয়তা (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
 
-রেস্টুরেন্ট §চ-এ আছে। নিচের তিনটা আলাদা ধরনের ব্যবসা।
+নিচের চারটা আলাদা ধরনের ব্যবসা। রেস্টুরেন্ট (M82) 13 December 2026-এ যোগ হয়েছে (owner)।
 
 ### M67 · Bakery ও মিষ্টির দোকান
 
@@ -1743,6 +1807,27 @@ Room booking, check-in, check-out আর অতিথির বিল
 | M69.06 | Occupancy ও আয়ের report | R4 | পরে | নতুন (v4.1) |
 
 **মূল নিয়ম:** অতিথির পরিচয়পত্রের তথ্য রাখার শর্ত আইনজীবী যাচাই করবেন; রাখলে encrypted থাকবে।
+
+### M82 · Restaurant ও খাবারের হোটেল
+
+টেবিল ও order, রান্নাঘরের slip, রেসিপি অনুযায়ী কাঁচামাল আর দিন শেষের হিসাব
+
+- **Release:** R4
+- **Actor:** মালিক, Manager, Waiter, Cashier
+- **নির্ভরতা:** M09 Inventory, M10 Party, M12 Sales, M14 Shop / POS, M41 Operation, Activity ও Schedule
+
+| ID | Sub-module | Release | Milestone | v4 |
+|---|---|---|---|---|
+| M82.01 | Menu: খাবার, দাম, পরিমাণ (half, full), category; POS-এর একই item তালিকা (M14) | R4 | পরে | নতুন (v4.5) |
+| M82.02 | টেবিল ও order: টেবিলে বসে, parcel বা delivery; রান্নাঘরে order slip (KOT); order বদল ও বাতিল | R4 | পরে | নতুন (v4.5) |
+| M82.03 | রেসিপি অনুযায়ী কাঁচামাল: খাবার বিক্রি হলে stock থেকে কাঁচামাল কমে (M09); প্রতি plate-এর খরচ | R4 | পরে | নতুন (v4.5) |
+| M82.04 | প্রতিদিনের বাজার কেনা আর নষ্ট বা ফেলে দেওয়া খাবার | R4 | পরে | নতুন (v4.5) |
+| M82.05 | বিল: ছাড়, VAT ও service charge (owner-এর setting; service charge নির্দিষ্ট টাকা বা শতাংশ), টেবিল ভাগ করে বিল, cash, card ও bKash; waiter অনুযায়ী বিক্রি আর দিন শেষের হিসাব | R4 | পরে | নতুন (v4.5) |
+
+**মূল নিয়ম:**
+
+- **VAT ও service charge (owner-এর সিদ্ধান্ত, 13 December 2026):** business খোলার সময় বা পরে settings-এ owner ঠিক করবে VAT লাগবে কি না, আর লাগলে কত শতাংশ। Service charge লাগলে owner তার ধরন বেছে নেবে, নির্দিষ্ট টাকা না শতাংশ, আর অঙ্কটা টাইপ করবে (যেমন ৫, ১০ বা ১৫%)। দুটোই প্রতিটা business-এর নিজের setting, বিলে আলাদা লাইনে দেখাবে। HisabDali নিজে কোনো হার ঠিক করে দেবে না।
+- খাবার পৌঁছানোর app-এর order আর তাদের কমিশন আলাদা হিসাবে রাখা হবে কি না, খোলা প্রশ্ন।
 
 ## ট. Vertical: উৎপাদন ও ছোট শিল্প (প্রাথমিক; সাক্ষাৎকারের পরে চূড়ান্ত)
 
@@ -1933,6 +2018,6 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 | MS9 | R2 | M15.14, M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03, M79.01–09, M80.01–11/14/16 |
 | MS10 | R3 | M13.10/20, M33.03/04, M37.01/02/03/04, M38.01/02/03/04/05, M80.12/13, M81.01–11/14/15 |
 | MS11 | R3 | M23.07, M35.04, M36.06, M37.05/06, M38.06, M39 (সব), M80.15, M81.12/13 |
-| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M13.19, M79.10/11, M42–M78 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে), M80.17/18, M81.16 |
+| পরে | R4 | M27.01/03/04, M28 (সব), M29 (সব), M30 (সব), M33.05, M40 (সব), M13.19, M79.10/11, M42–M78, M82–M85 (সব; প্রতিটা vertical Plan §১-এর শর্ত মিললে), M80.17/18, M81.16 |
 
 R3 যদি R2-র আগে শুরু হয়, তাহলে M32 (MS7-এর M32.05 বাদে) ও M34.02/03/04 MS10-এ চলে আসবে।

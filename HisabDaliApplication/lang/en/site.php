@@ -40,7 +40,7 @@ return [
         'badge' => 'Made for businesses in Bangladesh',
         'trust' => ['One month free', 'Bangla and English', 'Write even without internet'],
         'eyebrow_services' => 'Every service in one place',
-        'eyebrow_types' => '42 business types',
+        'eyebrow_types' => '46 business types',
         'eyebrow_steps' => 'Easy to start',
         'eyebrow_features' => 'Core features',
         'mock_title' => 'This month',
@@ -53,7 +53,7 @@ return [
         'cta_pricing' => 'See pricing',
         'trial_note' => 'One month free for every business. No payment to start.',
         'types_title' => 'For every kind of business',
-        'types_text' => 'Pick your business type and the services it needs turn on by themselves. Made for 42 kinds of business.',
+        'types_text' => 'Pick your business type and the services it needs turn on by themselves. Made for 46 kinds of business.',
         'types_more' => 'See all types',
         'steps_title' => 'Start in three steps',
         'steps' => [
@@ -82,7 +82,7 @@ return [
 
     'types' => [
         'title' => 'Business types',
-        'intro' => 'HisabDali is made for 42 kinds of business. Find yours and click it to see what you get and how the work goes.',
+        'intro' => 'HisabDali is made for 46 kinds of business. Find yours and click it to see what you get and how the work goes.',
         'search' => 'Search a business type, such as shop, farm or school',
         'all' => 'All',
         'count' => ':count types',

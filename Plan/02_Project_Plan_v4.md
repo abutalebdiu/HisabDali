@@ -107,7 +107,7 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 | R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১২৯ |
 | R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation, business প্রতি fee, এক click-এ ও একসাথে অনেক পণ্যের online listing, বিক্রির এলাকা ও delivery charge-এর admin নিয়ম, ব্যক্তিগত বিজ্ঞাপন (M80) | ১২১ |
 | R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪); বছর শেষের হিসাব বন্ধ; সেবা বুকিং (M81) সারা দেশে, নতুন "মেরামত ও হোম সার্ভিস" ধরনসহ; বিজ্ঞাপনের alert ও rating | ৪১ |
-| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, যাকাত হিসাব, বিজ্ঞাপনে AI ও নিরাপদ লেনদেন (M80.17/18), সেবার membership (M81.16), নতুন vertical | ২১৭ |
+| R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৪১টি business type-এর vertical (M42–M78, M82–M85), M79-এর কর ও শেষ পাওনা, যাকাত হিসাব, বিজ্ঞাপনে AI ও নিরাপদ লেনদেন (M80.17/18), সেবার membership (M81.16), নতুন vertical | ২৩৮ |
 
 ### UI-first ধাপ (সিদ্ধান্ত, 13 December 2026)
 
@@ -213,7 +213,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | উৎপাদন (ছোট কারখানা, furniture, ইটভাটা) | BOM, উৎপাদন order, পিস রেট, দাদন (M70–M72) | R4 |
 | শিক্ষা ও স্বাস্থ্য (school, madrasa, coaching, গৃহশিক্ষক, chamber, diagnostic, vet) | ফি, বকেয়া, serial, বিল, commission (M73–M78) | R4 |
 
-সবসময় চালু থাকবে: account, business, location, party, ledger, notification, report, offline, security, registry, billing। ৪২টা business type-এর module ধরে preset [Module list](01_Modules_SubModules.md)-এ আর [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)-এ আছে।
+সবসময় চালু থাকবে: account, business, location, party, ledger, notification, report, offline, security, registry, billing। ৪৬টা business type-এর module ধরে preset [Module list](01_Modules_SubModules.md)-এ আর [Business type × module × menu matrix](06_Business_Module_Menu_Matrix.md)-এ আছে।
 
 ### নতুন vertical যোগ করার শর্ত (প্রস্তাব)
 
@@ -268,7 +268,7 @@ amar-auto.com 9 December 2026-এ দেখা হয়েছে। এটা C
 | দ্বিতীয় vertical | নেই | R3 Transport (M37–M40) |
 | আগের R3 | AI, আবহাওয়া, বাজার দর, পশু-মাছ | এখন R4 (পরে) |
 | POS | কৃষি-উপকরণের দোকান | যেকোনো দোকান |
-| পরিমাণ | ৩০ module, ১৬৬ sub-module (R1 ৯২) | ৪১ module, ২৩৩ sub-module (R1 ১১৫); 13 December 2026 পর্যন্ত বেড়ে ৮১ module, ৫০৮ sub-module (R1 ১২৯) |
+| পরিমাণ | ৩০ module, ১৬৬ sub-module (R1 ৯২) | ৪১ module, ২৩৩ sub-module (R1 ১১৫); 13 December 2026 পর্যন্ত বেড়ে ৮৫ module, ৫২৯ sub-module (R1 ১২৯) |
 
 যা বদলায়নি: Laravel + PostgreSQL, web ও একটাই Flutter app, গ্রাম পর্যন্ত location, ধাপে ধাপে release ও pilot, online payment ও COD, চার ধরনের delivery, আর v3-এর হিসাব, stock, order ও টাকার সব নিয়ম।
 

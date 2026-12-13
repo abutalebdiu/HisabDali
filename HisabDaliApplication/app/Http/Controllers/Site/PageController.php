@@ -27,7 +27,7 @@ class PageController extends Controller
         return view('site.features', ['types' => SiteContent::businessTypes()]);
     }
 
-    /** All 42 business types with search and group filter. */
+    /** All 46 business types with search and group filter. */
     public function businessTypes(Request $request): View
     {
         $query = mb_substr(trim((string) $request->query('q', '')), 0, 100);

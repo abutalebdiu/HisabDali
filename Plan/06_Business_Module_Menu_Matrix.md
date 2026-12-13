@@ -31,6 +31,7 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 | Construction Contractor | M45 | M09, M33, M41 | M34, M36, M79 | None |
 | Printing Press | M46 | M09, M41 | M14, M36, M79 | None |
 | Freelancer / IT Agency | M47 | M34, M41 | M36, M79 | Added M34 (needed by M47) |
+| Garage / Workshop | M84 | M09, M12, M34, M41 | M14, M15, M33, M36, M79 | New type (owner, 13 December 2026), R4 like the other verticals. Customers' vehicles only; own vehicles stay in Transport (M37), home appliance repair in Repair & home service |
 | Mosque | M48 | M09, M33, M34, M35, M41 | M36, M79 | Added M09, M33, M34, M35 (needed by M35, M48) |
 | Cooperative / Association | M49 | M41 | M33, M34, M36, M79 | None |
 | Apartment Owners' Association | M50 | M33, M41 | M34, M36, M79 | Added M33 (needed by M50) |
@@ -42,6 +43,7 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 | Personal Assistant | M56 | M34, M36, M41 | — | Added M34, M36 (needed by M56) |
 | Poultry Farm | M57 | M05, M09, M33, M41 | M15, M36, M79 | Added M05, M33 (needed by M05, M57) |
 | Dairy Farm | M58 | M05, M09, M33, M41 | M15, M36, M79 | Added M05, M33 (needed by M05, M58) |
+| Fish Farm / Hatchery | M85 | M05, M09, M41 | M15, M36, M79 | New type (owner, 13 December 2026), R4 like the other verticals. M85 needs M05 for ponds and M41 for culture cycles; M30 stays as it is |
 | Cattle Fattening | M59 | M09, M33, M41 | M05, M15, M36, M79 | Added M33 (needed by M59) |
 | Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36, M79 | Added M34 (needed by M60) |
 | Rice Mill / Cold Storage | M61 | M09, M34, M41 | M15, M36, M79 | Added M34 (needed by M61) |
@@ -50,9 +52,11 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 | Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36, M79 | None |
 | Mobile Banking Agent | M65 | M41 | M36 | None |
 | Books / Stationery | M66 | M09, M12, M14 | M15, M36, M79 | Added M12 (needed by M14) |
+| Pharmacy | M83 | M09, M11, M12, M14, M34 | M15, M36, M79 | New type (owner, 13 December 2026), R4 like the other verticals. M34 holds the drug licence. Medicine is a restricted category, so Seller Center listings stay off until the licence and legal approval (M15.02, M15.12) |
 | Bakery / Sweets | M67 | M09, M12, M14, M41 | M15, M36, M79 | Added M12 (needed by M14) |
 | Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36, M79 | None |
 | Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36, M79 | Added M09, M12, M14 (needed by M12, M14, M69) |
+| Restaurant / Food Hotel | M82 | M09, M12, M14, M41 | M15, M33, M34, M36, M79 | New type (owner, 13 December 2026), R4 like the other verticals. M14 is the only POS; M82 adds tables, kitchen slips and recipes to it |
 | Small Factory | M70 | M09, M11, M12, M41 | M15, M33, M36, M79 | None |
 | Furniture Workshop | M71 | M09, M12, M14, M41 | M15, M36, M79 | Added M12, M14 (needed by M14, M71) |
 | Brick Kiln | M72 | M09, M34, M41 | M15, M36, M79 | Added M34 (needed by M72) |
@@ -157,6 +161,10 @@ Notes on the presets:
 | M79 | HR ও Payroll | M79.01–M79.11 (11) | Employees · Attendance · Leave · Salary Structure · Payroll · Advances & Loans · Payslips · Bonus · Staff Dues | Added 13 December 2026, not in the review draft. Optional for any business with staff. Salary, NID and attendance are personal data: only the owner and roles with an HR permission see them, and staff see only their own payslip. **Bonus** covers festival bonus (M79.08). Tax, provident fund and final settlement (M79.10, M79.11) come later in R4. |
 | M80 | ব্যক্তিগত বিজ্ঞাপন (Classifieds) | M80.01–M80.18 (18) | Post an Ad · My Ads · Saved Searches · Ad Settings (admin) | Added 13 December 2026, not in the review draft; labels are proposed. For anyone, with or without a business; a business can post items it does not stock. Same category list as the shop (M04.02) and one shared search (M16.02). All ad fees start off. See Plan/07. |
 | M81 | সেবা বুকিং (Home Service) | M81.01–M81.16 (16) | Services · My Prices · Bookings · Quotes · Earnings · Service Settings (admin) | Added 13 December 2026, not in the review draft; labels are proposed. Providers set their own prices and buyers pick the provider. Turned on at signup for the Repair & home service type; other types can add it. A booking opens a job card (M41). See Plan/08. |
+| M82 | Restaurant ও খাবারের হোটেল | M82.01–M82.05 (5) | Menu · Tables & Orders · Kitchen Slips · Recipes · Daily Market & Waste · Day Close | Added 13 December 2026, not in the review draft; labels are proposed. Billing and payment use M14 POS; VAT (yes or no, and the percent) and the service charge (fixed amount or percent, value typed by the owner) are the owner's settings per business (owner, 13 December 2026); recipes take raw material out of M09 stock. |
+| M83 | ফার্মেসি (ঔষধের দোকান) | M83.01–M83.05 (5) | Medicines · Generic Search · Batch & Expiry · Company Dues · Licences | Added 13 December 2026, not in the review draft; labels are proposed. Selling is in M14 POS with a small thermal receipt. No prescription or controlled-drug register (owner, 13 December 2026). |
+| M84 | Garage ও Workshop | M84.01–M84.05 (5) | Customer Vehicles · Job Cards · Parts & Labour Bill · Mechanics · Service Reminders | Added 13 December 2026, not in the review draft; labels are proposed. A job card is an M41 operation. Mechanic commission type is the owner's setting per business: fixed amount or percent, with the value typed in, e.g. 5, 10 or 15% (owner, 13 December 2026). |
+| M85 | মাছ চাষ ও হ্যাচারি | M85.01–M85.06 (6) | Ponds · Culture Cycles · Feed & Treatment · Harvest & Sales · Hatchery · Cycle Profit | Added 13 December 2026, not in the review draft; labels are proposed. Ponds are M05 plots. |
 
 ## 4. Menu rendering and feature activation rules
 
@@ -216,7 +224,7 @@ These belong to M31 (module registry, presets, per-business toggles and server c
 ## 8. Differences from the review draft and the module plan
 
 - **Module names:** the review draft shortens or renames some modules. The plan names are used in section 3: M10 Party: Supplier, Customer ও অন্যান্য (draft: Party Management), M30 গবাদি পশু ও মাছ চাষ (Livestock & Fish), M31 Module Registry, Business Type & Field Definition (Module Registry & Fields), M41 Operation, Activity ও Schedule (Operation & Schedule), M49 সমিতি ও সমবায় (Association & Cooperative), M55 Landlord ও বাড়িভাড়া (Landlord & Rent).
-- **Presets in the module plan's own table** used to differ (its Supplier type turned on M14 and M15 at signup, and its Farm type offered M15 but not M27–M30). On 13 December 2026 that table was replaced with the 41 presets in section 2, so the two now match. The same day the owner added a 42nd type, Repair & home service, to both tables.
+- **Presets in the module plan's own table** used to differ (its Supplier type turned on M14 and M15 at signup, and its Farm type offered M15 but not M27–M30). On 13 December 2026 that table was replaced with the 41 presets in section 2, so the two now match. The same day the owner added a 42nd type, Repair & home service, to both tables. Later that day the owner added four more types (Restaurant, Pharmacy, Garage, Fish farm and hatchery, M82–M85), so both tables now have 46.
 - **Menu labels with no sub-module:** Public ID, Branches, Address Book, Purchase Orders, Sales Hold, Product Visibility, Promotion Reports, Price Trends, BOQ, Work Progress, Milestones, Timesheets, Announcements, Beneficiaries, Net Worth, Shelf Life, Waste, Housekeeping, Sample Collection and Lab Workflow, plus every M40 label. Either add sub-modules for them or drop the labels.
 - **Sub-modules with no menu label:** listed per module in section 3. The ones that matter most are legal: seller verification and licence (M15.01, M15.02), licences in M60.05 and M72.05, and loans in M49.03 (off until the legal check).
 - **Email:** the plan sends SMS and push only, so the M22 label is SMS Templates.
@@ -247,7 +255,7 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [ ] Keep R4 verticals hidden until they are built.
 - [x] Billing model: a fee per business with a default 1-month trial, a global on/off switch and dynamic prices by business type, plan and module (decided 13 December 2026).
 - [x] Set the starting prices, grace days and multi-business discount steps (Plan question 15, decided 13 December 2026: base fee ৳0 / ৳199 / ৳399 / ৳799 per business per month, 7 grace days, 10% off the 2nd business and 20% off the 3rd and later; all admin-changeable).
-- [x] Who can sell on the marketplace (Plan question 16, decided 13 December 2026): anyone; all legal products; restricted categories stay off until licensed. Seller Center is now an optional add-on for every business type that keeps stock (16 types; added for Farm, Poultry, Dairy, Cattle Fattening, Rice Mill, Bakery, Small Factory, Furniture and Brick Kiln).
+- [x] Who can sell on the marketplace (Plan question 16, decided 13 December 2026): anyone; all legal products; restricted categories stay off until licensed. Seller Center is now an optional add-on for every business type that keeps stock (16 types; added for Farm, Poultry, Dairy, Cattle Fattening, Rice Mill, Bakery, Small Factory, Furniture and Brick Kiln; 20 with the four types added later the same day).
 - [ ] Set the marketplace commission rate and decide whether it is on top of the monthly fee (Plan question 1).
-- [ ] Check the regulated verticals (health, MFS agent, travel and Hajj, cooperatives, marketplace payments) with a lawyer before production.
+- [ ] Check the regulated verticals (health, pharmacy, MFS agent, travel and Hajj, cooperatives, marketplace payments) with a lawyer before production.
 - [x] Replace the Vue and Inertia references in the plan with the Laravel + Blade decision (done 13 December 2026).

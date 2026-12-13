@@ -11,7 +11,7 @@ An all-in-one income, expense and management platform for people and businesses 
 
 - [Decision questions](Plan/05_Decision_Questions.md): the open decisions to settle before building.
 - [Project Plan v4](Plan/02_Project_Plan_v4.md): vision, releases, business flows, stack and milestones.
-- [Modules and sub-modules](Plan/01_Modules_SubModules.md): every module (M01–M81, including M79 HR and Payroll, M80 personal ads and M81 service booking) with its release and milestone.
+- [Modules and sub-modules](Plan/01_Modules_SubModules.md): every module (M01–M85, including M79 HR and Payroll, M80 personal ads, M81 service booking and M82–M85 for restaurant, pharmacy, garage and fish farm) with its release and milestone.
 - [Business type × module × menu matrix](Plan/06_Business_Module_Menu_Matrix.md): presets for each business type, sidebar menus per module and the feature activation rules.
 - [Classifieds plan](Plan/07_Classifieds_Plan.md): personal ads (M80), research and the owner's decisions.
 - [Marketplace and service booking plan](Plan/08_Marketplace_and_Service_Booking_Plan.md): how the shop, ads and service booking (M81) fit together.

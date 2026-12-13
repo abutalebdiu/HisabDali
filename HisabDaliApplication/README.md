@@ -47,7 +47,7 @@ The website shows every service and every business type as available and has no 
 | `/login`, `/register`, `/forgot-password` | Log in, sign up, forgot password | `x-layouts.site` + `x-auth.shell` (same menu and footer as the home page; form card with a green side panel) |
 | `/register/setup` | Sign-up step 3: start my own business (type, name, which modules start), only buy, or join with an invitation code | `x-layouts.site` + `x-auth.shell` |
 | `/account`, `/account/orders` | My account (businesses, recent orders, addresses) and my orders with a status filter; needs the sample log-in | `x-layouts.site` |
-| `/business-types`, `/business-types/{code}` | All 42 business types with search and group filter; one page per type (menus, a day's work, modules) | `x-layouts.site` |
+| `/business-types`, `/business-types/{code}` | All 46 business types with search and group filter; one page per type (menus, a day's work, modules) | `x-layouts.site` |
 | `/shop`, `/shop/products`, `/shop/products/{slug}`, `/shop/sellers/{slug}` | Shop with sample products: categories, filters, sort, product page, seller page | `x-layouts.shop` |
 | `/shop/cart`, `/shop/checkout`, `/shop/orders/{number}`, `/shop/track` | Bag, checkout, order placed, order tracking (sample: the bag lives in the session, nothing is charged or sent) | `x-layouts.shop` |
 | `/shop/wishlist`, `/shop/products/{slug}/contact` | Wishlist (session only) and contact a vehicle seller: call, book a viewing or ask a question (sample, nothing is sent) | `x-layouts.shop` |
@@ -60,7 +60,7 @@ The website shows every service and every business type as available and has no 
 | `/panel` | Business owner's panel start page (full panel layout comes in MS1a part 2) | `x-layouts.panel` |
 | `/admin` | HisabDali admin panel start page; Units at `/admin/units` | `x-layouts.admin` |
 
-Words are in `lang/bn/site.php` and `lang/en/site.php`. Business types are in `app/Support/Site/SiteContent.php` (42 types); service groups are in the language files under `home.services`; sample products are in `app/Support/Site/SampleCatalog.php`. Routes are in `routes/site.php`; the panel and admin routes are in `routes/panel.php` and `routes/admin.php`.
+Words are in `lang/bn/site.php` and `lang/en/site.php`. Business types are in `app/Support/Site/SiteContent.php` (46 types); service groups are in the language files under `home.services`; sample products are in `app/Support/Site/SampleCatalog.php`. Routes are in `routes/site.php`; the panel and admin routes are in `routes/panel.php` and `routes/admin.php`.
 
 ## Automatic CRUD (stubs)
 

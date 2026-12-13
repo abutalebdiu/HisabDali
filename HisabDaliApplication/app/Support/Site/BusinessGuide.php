@@ -3,7 +3,7 @@
 namespace App\Support\Site;
 
 /**
- * Detail pages for the 42 business types on the website. Modules and menus
+ * Detail pages for the 46 business types on the website. Modules and menus
  * follow Plan/06 §2 (presets) and §3 (menu labels); the daily steps are plain
  * examples of how the owner works. Each guide has: group, intro, menus of the
  * type's own module, the daily steps, and the modules turned on at signup and
@@ -108,6 +108,10 @@ class BusinessGuide
                 ['ক্লায়েন্ট|প্রকল্প|ইনভয়েস|মার্কেটপ্লেসের ফি|টিমের পেমেন্ট|ডোমেইন ও হোস্টিং রিনিউ', 'Clients|Projects|Invoices|Marketplace fees|Team payments|Domain and hosting renewals'],
                 ['ক্লায়েন্ট আর প্রকল্প যোগ করুন|কাজ শেষে ইনভয়েস দিন, ডলার আয় টাকায় লিখুন|টিমের কাজের টাকা আর ফি লিখুন|রিনিউয়ের আগে সতর্কতা পান, প্রকল্প ধরে লাভ দেখুন', 'Add clients and projects|Invoice when work is done and record dollar income in taka|Record team payments and fees|Get alerts before renewals and see profit per project'],
                 'M34 M41', 'M36 M79'],
+            'garage' => ['service', 'M84', ['মোটরসাইকেল, সিএনজি, গাড়ি আর ট্রাকের গ্যারেজ। গ্রাহকের গাড়ির আগের সব কাজ, জব কার্ড, পার্টস আর মজুরির বিল আর মেকানিকের কাজ এক জায়গায়।', 'For motorcycle, CNG, car and truck garages. Each customer vehicle\'s past work, job cards, parts and labour bills and mechanics\' work in one place.'],
+                ['গ্রাহকের গাড়ি|জব কার্ড|পার্টস ও মজুরির বিল|মেকানিক|পরের সার্ভিসের রিমাইন্ডার', 'Customer vehicles|Job cards|Parts and labour bill|Mechanics|Service reminders'],
+                ['গাড়ির নম্বর দিয়ে খুঁজুন, আগের কাজ দেখুন|সমস্যা আর আনুমানিক খরচ লিখে জব কার্ড খুলুন|কাজে লাগা পার্টস আর মজুরি দিয়ে বিল দিন|পরের সার্ভিসের দিনে গ্রাহক নিজে থেকে SMS পান', 'Find the vehicle by its number and see past work|Open a job card with the problem and an estimate|Bill the parts used and the labour|The customer gets an SMS when the next service is due'],
+                'M09 M12 M34 M41', 'M14 M15 M33 M36 M79'],
             'mosque' => ['community', 'M48', ['দাতা, দান, ইমাম-মুয়াজ্জিনের বেতন আর মসজিদের খরচের স্বচ্ছ হিসাব। চাইলে মুসল্লিদের জন্য পাবলিক হিসাব।', 'Clear accounts of donors, donations, imam and muazzin pay and mosque costs, with an optional public page.'],
                 ['দাতা|দান|খরচের তহবিল|কমিটি|ইমাম ও মুয়াজ্জিনের বেতন|পাবলিক হিসাব', 'Donors|Donations|Expense funds|Committee|Imam and muazzin pay|Public accounts'],
                 ['দাতা আর মাসিক চাঁদা যোগ করুন|জুমার কালেকশন আর দান লিখুন, রসিদ দিন|বিদ্যুৎ, বেতন আর মেরামতের খরচ লিখুন|মাসের হিসাব কমিটিকে দেখান, QR দিয়ে পাবলিক পাতা খুলুন', 'Add donors and monthly pledges|Record Friday collections and donations and give receipts|Record electricity, salaries and repairs|Show the month to the committee and open a public page by QR'],
@@ -152,6 +156,10 @@ class BusinessGuide
                 ['গরু|দুধ উৎপাদন|খাবার|চিকিৎসা|দুধ বিক্রি', 'Animals|Milk production|Feed|Health|Milk sales'],
                 ['প্রতিটা গরুর তথ্য যোগ করুন|সকাল-বিকাল দুধের পরিমাণ লিখুন|খাবার আর চিকিৎসার খরচ লিখুন|দুধ বিক্রি আর বাকি দেখুন, গরু ধরে লাভ', 'Add each cow\'s details|Record morning and evening milk|Record feed and vet costs|See milk sales, dues and profit per cow'],
                 'M05 M09 M33 M41', 'M15 M36 M79'],
+            'fish' => ['farm', 'M85', ['পুকুর বা ঘের ধরে পোনা, খাবার, ঔষধ, মাছ ধরা আর বিক্রির হিসাব। হ্যাচারিতে রেণু আর পোনা উৎপাদনও।', 'Fry, feed, treatment, harvest and sales for each pond or gher, plus spawn and fry for hatcheries.'],
+                ['পুকুর / ঘের|চাষের চক্র|খাবার ও ঔষধ|মাছ ধরা ও বিক্রি|হ্যাচারি|চক্রের লাভ', 'Ponds|Culture cycles|Feed and treatment|Harvest and sales|Hatchery|Cycle profit'],
+                ['পুকুর বা ঘের আর তার আয়তন যোগ করুন|পোনা ছাড়ার দিন প্রজাতি আর সংখ্যা লিখুন|রোজ খাবার, ঔষধ আর মাঝে মাঝে নমুনা ওজন লিখুন|মাছ বেচে চক্র ধরে কেজিপ্রতি খরচ আর লাভ দেখুন', 'Add each pond or gher and its size|Record the species and number of fry on stocking day|Write daily feed, treatment and sample weights now and then|Sell the fish and see cost per kg and profit per cycle'],
+                'M05 M09 M41', 'M15 M36 M79'],
             'cattle' => ['farm', 'M59', ['গরু মোটাতাজাকরণের ব্যাচ, কেনা, খাবারের খরচ, ওজন আর বিক্রি।', 'Batches, purchase, feed cost, weight and sale for cattle fattening.'],
                 ['গরুর ব্যাচ|কেনা|খাবারের খরচ|ওজন|বিক্রি', 'Animal batches|Purchase|Feed cost|Weight|Sales'],
                 ['হাট থেকে কেনা গরু আর দাম লিখুন|খাবারের খরচ ব্যাচ ধরে লিখুন|মাসে মাসে ওজন লিখে বৃদ্ধি দেখুন|কোরবানির হাটে বেচে প্রতিটা গরুর লাভ দেখুন', 'Record cattle bought at the market and their price|Record feed cost per batch|Write the weight each month and see the gain|Sell at the Eid market and see profit per animal'],
@@ -188,6 +196,10 @@ class BusinessGuide
                 ['টাইটেল / SKU|স্কুলের অর্ডার|মৌসুমের চাহিদা', 'Titles and SKUs|School orders|Season demand'],
                 ['বই আর স্টেশনারি টাইটেল ধরে রাখুন|স্কুলের তালিকা ধরে বড় অর্ডার নিন|বছরের শুরুর মৌসুমে কী বেশি লাগে দেখুন|POS-এ বিক্রি আর লাভ দেখুন', 'Keep books and stationery by title|Take bulk orders from school lists|See what sells most at the start of the year|Sell at the POS and see profit'],
                 'M09 M12 M14', 'M15 M36 M79'],
+            'pharmacy' => ['shop', 'M83', ['ওষুধের brand আর generic নাম, ব্যাচ, মেয়াদ, পাতা ধরে বিক্রি, কোম্পানির পাওনা আর ড্রাগ লাইসেন্স।', 'Brand and generic names, batches, expiry, selling by the strip, company dues and the drug licence.'],
+                ['ওষুধ|generic দিয়ে খোঁজ|ব্যাচ ও মেয়াদ|কোম্পানির পাওনা|লাইসেন্স', 'Medicines|Generic search|Batch and expiry|Company dues|Licences'],
+                ['কোম্পানি থেকে ওষুধ কিনুন, ব্যাচ আর মেয়াদ দিন|POS-এ বাক্স, পাতা বা পিস ধরে বিক্রি করুন, ছোট রসিদ দিন|generic নাম দিয়ে খুঁজে অন্য brand দেখান|মেয়াদ শেষের আগে সতর্কতা পান, ফেরত দেওয়ার তালিকা বানান', 'Buy medicines from the company with batch and expiry|Sell by box, strip or piece at the POS and print a small receipt|Search by generic name to show other brands|Get an alert before expiry and make a return list'],
+                'M09 M11 M12 M14 M34', 'M15 M36 M79'],
             'bakery' => ['make', 'M67', ['রেসিপি, প্রতিদিনের উৎপাদন, মেয়াদ, নষ্ট হওয়া আর অনুষ্ঠানের অর্ডার।', 'Recipes, daily production, shelf life, waste and event orders.'],
                 ['রেসিপি|উৎপাদনের ব্যাচ|মেয়াদ|নষ্ট|অনুষ্ঠানের অর্ডার|আউটলেটে সরবরাহ', 'Recipes|Production batch|Shelf life|Waste|Event orders|Outlet supply'],
                 ['রেসিপিতে ময়দা, চিনি, ঘি কতটা লাগে দিন|প্রতিদিন কত পিস বানালেন লিখুন, কাঁচামাল নিজে কাটে|মেয়াদ পেরোনো আর নষ্ট মাল লিখুন|POS-এ বিক্রি করুন, অনুষ্ঠানের অর্ডার নিন', 'Set how much flour, sugar and ghee each recipe uses|Record pieces made each day; raw materials are taken out|Record expired and wasted goods|Sell at the POS and take event orders'],
@@ -200,6 +212,10 @@ class BusinessGuide
                 ['রুম|বুকিং|চেক-ইন / চেক-আউট|অতিথির বিল|হাউসকিপিং|অনলাইন এজেন্টের কমিশন', 'Rooms|Reservations|Check-in and out|Guest billing|Housekeeping|Online agent commission'],
                 ['রুম আর ভাড়া যোগ করুন|বুকিং নিন, কোন রুম খালি ক্যালেন্ডারে দেখুন|চেক-ইনে অতিথির তথ্য, খাবার আর সেবা বিলে যোগ হয়|চেক-আউটে বিল দিন, রুম ধরে আয় দেখুন', 'Add rooms and rates|Take bookings and see free rooms on a calendar|Check guests in; food and services go on the bill|Bill at check-out and see income per room'],
                 'M09 M12 M14 M33 M41', 'M36 M79'],
+            'restaurant' => ['service', 'M82', ['রেস্টুরেন্ট আর ভাতের হোটেলের মেনু, টেবিলের অর্ডার, রান্নাঘরের স্লিপ, রেসিপি ধরে কাঁচামাল আর দিন শেষের হিসাব।', 'Menu, table orders, kitchen slips, raw material by recipe and day close for restaurants and food hotels.'],
+                ['মেনু|টেবিল ও অর্ডার|রান্নাঘরের স্লিপ|রেসিপি|বাজার ও নষ্ট|দিন শেষের হিসাব', 'Menu|Tables and orders|Kitchen slips|Recipes|Daily market and waste|Day close'],
+                ['মেনুর খাবার, দাম আর চাইলে VAT ও সার্ভিস চার্জ বসান|টেবিল বা পার্সেলের অর্ডার নিন, রান্নাঘরে স্লিপ যায়|বিল দিলে রেসিপি ধরে কাঁচামালের স্টক নিজে কমে|দিন শেষে ক্যাশ, কার্ড আর বিকাশ মিলিয়ে দেখুন', 'Add your dishes and prices, and set VAT and a service charge if you charge them|Take table or parcel orders and send a slip to the kitchen|When you bill, raw material stock goes down by the recipe|At day close match cash, card and bKash'],
+                'M09 M12 M14 M41', 'M15 M33 M34 M36 M79'],
             'factory' => ['make', 'M70', ['ছোট কারখানার কাঁচামাল, উৎপাদন অর্ডার, তৈরি মাল আর খরচের হিসাব।', 'Raw materials, production orders, finished goods and costing for small factories.'],
                 ['কাঁচামালের তালিকা (BOM)|উৎপাদন অর্ডার|কাঁচামাল|তৈরি মাল|খরচের হিসাব|ক্রেতার অর্ডার', 'Bill of materials|Production orders|Raw materials|Finished goods|Costing|Buyer orders'],
                 ['এক পিস বানাতে কী কী লাগে তা দিন|উৎপাদন অর্ডার দিন, কাঁচামাল নিজে কাটে|তৈরি মাল স্টকে উঠে যায়|প্রতি পিসের খরচ আর লাভ দেখুন', 'Set what one piece needs|Raise a production order; raw materials are taken out|Finished goods go into stock|See cost and profit per piece'],
