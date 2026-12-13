@@ -33,6 +33,8 @@ class DatabaseSeeder extends Seeder
         $this->call(CropSeeder::class);
         $this->call(PlatformModuleSeeder::class);
         $this->call(\App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder::class);
+        $this->call(\App\Modules\Assets\Database\Seeders\AssetTypeSeeder::class);
+        $this->call(\App\Modules\CropCycles\Database\Seeders\CropTaskTemplateSeeder::class);
         $this->call(BusinessTypeSeeder::class);
         $this->call(NotificationTemplateSeeder::class);
         $this->call(PolicyDocumentSeeder::class);
@@ -51,6 +53,13 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\AccountSecurity\Database\Seeders\AccountSecuritySeeder::class);
             $this->call(\App\Modules\NumberChange\Database\Seeders\NumberChangeSeeder::class);
             $this->call(\App\Modules\Privacy\Database\Seeders\PrivacySeeder::class);
+            // Batch 3: the farm "রহিম খামার" with plots, stock, a crop cycle, workers, machines and a harvest.
+            $this->call(\App\Modules\Farm\Database\Seeders\FarmDemoSeeder::class);
+            $this->call(\App\Modules\Stock\Database\Seeders\StockDemoSeeder::class);
+            $this->call(\App\Modules\CropCycles\Database\Seeders\CropCycleDemoSeeder::class);
+            $this->call(\App\Modules\Labour\Database\Seeders\LabourDemoSeeder::class);
+            $this->call(\App\Modules\Machinery\Database\Seeders\MachineryDemoSeeder::class);
+            $this->call(\App\Modules\Harvests\Database\Seeders\HarvestDemoSeeder::class);
         }
     }
 }

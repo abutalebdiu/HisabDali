@@ -67,6 +67,9 @@
                 @endif
                 <p class="help">{{ __('parties.ledger_later') }}</p>
             </section>
+
+            {{-- M34.01 Papers of this party (agreements, receipts). --}}
+            @include('documents::partials.attached', ['owner' => $party, 'only' => 'papers'])
         </div>
 
         <aside class="space-y-4">

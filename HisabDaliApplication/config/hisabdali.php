@@ -167,6 +167,275 @@ return [
     'number_change' => ['hold_hours' => 72, 'recovery_valid_days' => 7, 'dormant_days' => 180, 'cooldown_days' => 7, 'claim_note_max' => 500, 'review_note_min' => 10, 'review_note_max' => 500, 'per_page' => 25],
     'privacy' => ['ai_notice_version' => '1.0', 'reconsent_on_new_version' => true, 'request_due_days' => ['export' => 30, 'delete' => 30], 'refuse_reason_min' => 10, 'refuse_reason_max' => 500, 'note_max' => 500, 'per_page' => 25],
     'app_versions' => ['reason' => [10, 250], 'max_build' => 1000000, 'cache_seconds' => 300],
+    // M33 Assets (batch 3). Ownerships per type when entity_types.rules has none;
+    // code prefix per type ("MC-001"); party role asked for a held asset.
+    'assets' => [
+        'per_page' => 20,
+        'code_digits' => 3,
+        'code_prefixes' => ['land' => 'PL', 'pond' => 'PD', 'machine' => 'MC', 'vehicle' => 'VH', 'building' => 'BL', 'animal_group' => 'AG', 'equipment' => 'EQ', '*' => 'AS'],
+        'ownerships' => ['land' => ['own', 'lease', 'borga'], 'pond' => ['own', 'lease'], '*' => ['own', 'hired']],
+        'counterparty_roles' => ['lease' => 'landlord', 'borga' => 'landlord', 'hired' => 'supplier'],
+        'reason_required' => ['sold', 'retired'],
+        'reason' => [3, 250],
+        'closed_operation_statuses' => ['completed', 'abandoned', 'cancelled', 'closed'],
+        'open_schedule_statuses' => ['active', 'paused'],
+    ],
+
+    // M34.01 Documents and photos. Quota 1 GB per business and 30 days to
+    // restore are OI-65 assumptions; change here.
+    'documents' => [
+        'per_page' => 20,
+        'disk' => 'local',
+        'max_kb' => 10240,
+        'mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+        'max_files' => 10,
+        'max_photos' => 5,
+        'restore_days' => 30,
+        'quota_bytes' => 1073741824,
+        'quota_warn_percent' => 80,
+    ],
+
+    // M05 Farm and land. expected_papers: document types a plot should have
+    // per ownership (BR-M05.04-01, unverified with farmers).
+    'farm' => [
+        'facts' => ['farming_since', 'family_workers', 'usual_market', 'farm_note'],
+        'farming_since_min' => 1940,
+        'main_crops_days' => 365,
+        'main_crops_max' => 3,
+        'planned_cycle_statuses' => ['planned'],
+        'running_cycle_statuses' => ['active', 'harvesting'],
+        'export_max_rows' => 5000,
+        'expected_papers' => [
+            'own' => [['land_deed'], ['khatian', 'porcha'], ['mutation'], ['land_tax_receipt']],
+            'lease' => [['lease_agreement']],
+            'borga' => [['borga_agreement']],
+        ],
+        'lease' => [
+            'ending_notice_days' => 30,
+            'open_end_years' => 3,
+            'remind_before_days' => 7,
+            'remind_max' => 30,
+        ],
+    ],
+
+    // Batch 3 (MS2). Each module also has these values as DEFAULTS in its
+    // Support/*Settings class; what is here wins. Change them here.
+    'stock' => [
+        'default_store' => [
+            'name' => 'বাড়ি',
+            'kind' => 'home',
+        ],
+        'field_store_name' => 'মাঠ',
+        'store_name' => [2, 80],
+        'reason' => [5, 200],
+        'reverse_reason' => [10, 250],
+        'max_opening_lines' => 50,
+        'prefixes' => [
+            'opening' => 'OB',
+            'adjustment' => 'SA',
+            'harvest' => 'HV',
+        ],
+        'web_device_code' => 'SRV0',
+        'allow_negative_stock' => false,
+        'crop_display_unit' => 'maund',
+        'stock_accounts' => [
+            'farm' => [
+                'produce' => '1210',
+                'input' => '1200',
+                'goods' => '1220',
+            ],
+            'shop' => [
+                'produce' => '1220',
+                'input' => '1220',
+                'goods' => '1200',
+            ],
+            'service' => [
+                'produce' => '1200',
+                'input' => '1200',
+                'goods' => '1200',
+            ],
+            'general' => [
+                'produce' => '1200',
+                'input' => '1200',
+                'goods' => '1200',
+            ],
+        ],
+        'accounts' => [
+            'opening_equity' => '3030',
+            'damage' => '5230',
+            'count_difference' => '5910',
+            'crop_cost_moved' => '5900',
+        ],
+        'not_production_cost' => ['5175', '5230', '5240', '5910', '5920'],
+        'count_unposted_activity_costs' => false,
+        'over_plan_warning_pct' => 150,
+        'harvest_reason' => [10, 250],
+        'card_per_page' => 50,
+    ],
+
+    'operations' => [
+        'schedule' => [
+            'horizon_days' => 60,
+            'missed_after_days' => 3,
+            'generate_time' => '01:30',
+            'reminder_time' => '07:00',
+            'match_window_days' => 7,
+            'max_preview' => 5,
+            'max_occurrences_per_run' => 400,
+        ],
+        'crop_cycle' => [
+            'season_windows' => [
+                'kharif2' => '07-16',
+                'rabi' => '10-16',
+                'kharif1' => '03-16',
+            ],
+            'budget_warn_pct' => 90,
+            'irrigation_hours_warn' => 24,
+            'name_template' => '{crop} {season} {year} – {plot}',
+        ],
+        'calendar' => [
+            'on_time_days' => 2,
+            'projection_days' => 365,
+            'max_range_days' => 92,
+            'per_page' => 100,
+        ],
+        'code_device' => 'SRV0',
+        'prefixes' => [
+            'crop_cycle' => 'CC',
+            'trip' => 'TR',
+            'rental_booking' => 'RB',
+            'job_card' => 'JC',
+        ],
+        'fallback_flow' => [
+            'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+            'transitions' => [
+                [
+                    'from' => 'planned',
+                    'to' => 'active',
+                ],
+                [
+                    'from' => 'active',
+                    'to' => 'completed',
+                ],
+                [
+                    'from' => 'planned',
+                    'to' => 'cancelled',
+                ],
+                [
+                    'from' => 'active',
+                    'to' => 'cancelled',
+                ],
+                [
+                    'from' => 'completed',
+                    'to' => 'active',
+                ],
+            ],
+            'final' => ['completed', 'cancelled'],
+        ],
+        'final_statuses' => ['completed', 'abandoned', 'cancelled', 'closed'],
+        'close_schedule_status' => [
+            'completed' => 'completed',
+            'abandoned' => 'cancelled',
+            'cancelled' => 'cancelled',
+            'closed' => 'completed',
+        ],
+        'auto_start' => [
+            'crop_cycle' => [
+                'from' => 'planned',
+                'to' => 'active',
+            ],
+        ],
+        'permission_prefix' => [
+            'crop_cycle' => 'agri.crop_cycle.cycle',
+        ],
+        'activity_permission_prefix' => [
+            'crop_cycle' => 'agri.crop_cycle.activity',
+        ],
+        'hooks' => [
+            'crop_cycle' => 'App\\Modules\\CropCycles\\Support\\CropCycleHook',
+        ],
+        'expense_heads' => [
+            'farm' => [
+                'land_preparation' => '5160',
+                'seedbed' => '5100',
+                'sowing' => '5100',
+                'transplanting' => '5100',
+                'irrigation' => '5130',
+                'fertilizer' => '5110',
+                'pesticide' => '5120',
+                'weeding' => '5140',
+                'labour_attendance' => '5140',
+                'machine_use' => '5150',
+                'other' => '5290',
+            ],
+        ],
+        'expense_head_default' => '5290',
+        'payment_account_default' => '1010',
+        'reason' => [10, 250],
+        'notes_max' => 500,
+        'own_edit_same_day' => true,
+    ],
+
+    'labour' => [
+        'module' => 'M07',
+        'accounts' => [
+            'wages' => '5140',
+            'wages_payable' => '2020',
+            'advance' => '1110',
+            'default_payment' => '1010',
+        ],
+        'portions' => [
+            'full' => 1,
+            'half' => 0.5,
+        ],
+        'max_daily_rate' => 99999.99,
+        'max_headcount' => 50,
+        'max_contract_amount' => 9999999.99,
+        'sheet_max_rows' => 300,
+        'closed_operation_statuses' => ['completed', 'abandoned', 'cancelled', 'closed'],
+        'reason' => [10, 250],
+        'week_starts_on' => 6,
+        'skills' => ['general', 'tilling', 'planting', 'weeding', 'harvesting', 'spraying', 'irrigation', 'sardar'],
+        'recent_rows' => 31,
+    ],
+
+    'machinery' => [
+        'module' => 'M07',
+        'hire_in_accounts' => [
+            'tilling' => '5160',
+            'irrigation' => '5130',
+            'carrying' => '5200',
+            'others' => '5150',
+        ],
+        'hire_out_account' => '4030',
+        'payable' => '2010',
+        'receivable' => '1100',
+        'default_payment' => '1010',
+        'cost_accounts' => [
+            'fuel' => '5180',
+            'repair' => '5190',
+            'other' => '5290',
+        ],
+        'work_kinds' => ['tilling', 'irrigation', 'threshing', 'harvesting', 'spraying', 'carrying', 'other'],
+        'work_kind_from_machine' => [
+            'power_tiller' => 'tilling',
+            'tractor' => 'tilling',
+            'pump' => 'irrigation',
+            'thresher' => 'threshing',
+            'harvester' => 'harvesting',
+            'sprayer' => 'spraying',
+            'other' => 'other',
+        ],
+        'charge_bases' => ['hour', 'area', 'day', 'fixed'],
+        'max_hours_per_entry' => 24,
+        'max_days_per_entry' => 366,
+        'rented_ownerships' => ['lease', 'hired'],
+        'closed_operation_statuses' => ['completed', 'abandoned', 'cancelled', 'closed'],
+        'max_rate' => 9999999999.9999,
+        'max_amount' => 999999999999.99,
+        'recent_rows' => 20,
+    ],
+
     'data_retention' => ['reason' => [10, 250], 'max_months' => 1200],
     'security' => [
         'data_key' => env('DATA_ENC_KEY'),

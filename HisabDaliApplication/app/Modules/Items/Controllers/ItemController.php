@@ -7,7 +7,9 @@ use App\Modules\Items\Requests\ItemRequest;
 use App\Modules\Items\Models\Item;
 use App\Models\ProductCategory;
 use App\Models\Unit;
+use App\Modules\Stock\Support\StockBackfill;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -44,25 +46,27 @@ class ItemController extends Controller
         if ($category !== '') {
             $query->where('category_id', $category);
         }
+        // Added by hand (batch 3, Stock): on hand comes from item_costs once stock moves (Item::onHandSql()).
+        $onHand = Item::onHandSql();
         if ($filter === 'out') {
-            $query->where('track_stock', true)->where('opening_qty', '<=', 0);
+            $query->where('track_stock', true)->whereRaw("{$onHand} <= 0");
         }
         if ($filter === 'low') {
-            $query->where('track_stock', true)->where('opening_qty', '>', 0)
-                ->whereNotNull('low_stock_qty')->whereColumn('opening_qty', '<=', 'low_stock_qty');
+            $query->where('track_stock', true)->whereRaw("{$onHand} > 0")
+                ->whereNotNull('low_stock_qty')->whereRaw("{$onHand} <= items.low_stock_qty");
         }
 
         match ($sort) {
-            'stock' => $query->orderByDesc('track_stock')->orderBy('opening_qty')->orderBy('name'),
+            'stock' => $query->orderByDesc('track_stock')->orderByRaw($onHand)->orderBy('name'),
             'recent' => $query->orderByDesc('updated_at'),
             default => $query->orderBy('name'),
         };
 
         // Totals are for all active items, not only the page (PG-A31 header).
-        $active = Item::query()->where('status', Item::ACTIVE)->get(['id', 'item_type', 'track_stock', 'opening_qty', 'opening_rate', 'buy_price', 'low_stock_qty']);
+        $active = Item::query()->where('status', Item::ACTIVE)->with('stockCost')->get(['id', 'item_type', 'track_stock', 'opening_qty', 'opening_rate', 'buy_price', 'low_stock_qty']);
 
         return view('items::items.index', [
-            'items' => $query->paginate(config('hisabdali.lists.per_page'))->withQueryString(),
+            'items' => $query->with('stockCost')->paginate(config('hisabdali.lists.per_page'))->withQueryString(),
             'totals' => [
                 'count' => $active->count(),
                 'value' => round($active->sum(fn (Item $i) => $i->stockValue()), 2),
@@ -104,7 +108,12 @@ class ItemController extends Controller
                 'opening_date' => $data['opening_date'] ?? now('Asia/Dhaka')->toDateString(),
             ]);
         }
-        $item->save();
+        // Added by hand (batch 3, Stock): the opening stock becomes an opening paper in the main store
+        // (movement, item_costs, Dr stock / Cr 3030), in the same transaction as the item.
+        DB::transaction(function () use ($item) {
+            $item->save();
+            StockBackfill::forItem($item);
+        });
 
         return redirect()->route('panel.items.show', $item)->with('success', __('items.saved', ['name' => $item->name]));
     }
@@ -127,7 +136,12 @@ class ItemController extends Controller
         $item->fill($this->fields($data, $item));
         // FR-M04.02-03: the restricted mark follows the category.
         $item->is_restricted = (bool) ProductCategory::find($data['category_id'])?->is_restricted;
-        $item->save();
+        // Added by hand (batch 3, Stock): the opening stock becomes an opening paper in the main store
+        // (movement, item_costs, Dr stock / Cr 3030), in the same transaction as the item.
+        DB::transaction(function () use ($item) {
+            $item->save();
+            StockBackfill::forItem($item);
+        });
 
         return redirect()->route('panel.items.show', $item)->with('success', __('items.saved', ['name' => $item->name]));
     }
@@ -188,7 +202,8 @@ class ItemController extends Controller
             'requiresRegistration' => ProductCategory::where('requires_registration', true)->pluck('id')->all(),
             'baseUnits' => $units->where('is_base', true)->mapWithKeys(fn (Unit $u) => [$u->id => $this->unitLabel($u)])->all(),
             'packUnits' => $units->where('is_base', false)->mapWithKeys(fn (Unit $u) => [$u->id => $this->unitLabel($u)])->all(),
-            'stockLocked' => $item->exists && (float) $item->opening_qty > 0,
+            // Added by hand (batch 3, Stock): locked too once the item has stock movements (MSG-M09.01-08).
+            'stockLocked' => $item->exists && ((float) $item->opening_qty > 0 || DB::table('stock_movements')->where('item_id', $item->id)->exists()),
         ];
     }
 

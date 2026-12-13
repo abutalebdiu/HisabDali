@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * M04.02 Product (item) of one business, with the light stock fields of
@@ -80,15 +81,43 @@ class Item extends Model
         return $this->status === self::ARCHIVED;
     }
 
-    /** Quantity on hand in the base unit (BN-11: the opening stock, for now). */
-    public function stockQty(): float
+    /**
+     * Added by hand (batch 3, Stock): the item's running quantity and value
+     * (M09.02 / M13.07 item_costs). Null until the item's first stock
+     * movement; until then the BN-11 opening columns are read.
+     */
+    public function stockCost(): HasOne
     {
-        return $this->track_stock ? (float) $this->opening_qty : 0.0;
+        return $this->hasOne(\App\Modules\Stock\Models\ItemCost::class, 'item_id')->withoutGlobalScope('business');
     }
 
-    /** Value of the stock at its own cost (M13.07 later; BN-11: opening price for now). */
+    /** SQL for the quantity on hand of the "items" row, for filters and sorting (batch 3, Stock). */
+    public static function onHandSql(): string
+    {
+        return '(COALESCE((SELECT ic.qty_on_hand FROM item_costs ic WHERE ic.item_id = items.id), items.opening_qty))';
+    }
+
+    /** Quantity on hand in the base unit: item_costs once stock moves (M09.02), else the BN-11 opening stock. */
+    public function stockQty(): float
+    {
+        if (! $this->track_stock) {
+            return 0.0;
+        }
+
+        $cost = $this->stockCost;
+
+        return $cost ? (float) $cost->qty_on_hand : (float) $this->opening_qty;
+    }
+
+    /** Value of the stock at moving average cost (M13.07), else the BN-11 opening price. */
     public function stockValue(): float
     {
+        $cost = $this->track_stock ? $this->stockCost : null;
+
+        if ($cost) {
+            return round(((int) $cost->value_paisa) / 100, 2);
+        }
+
         return round($this->stockQty() * (float) ($this->opening_rate ?? $this->buy_price ?? 0), 2);
     }
 

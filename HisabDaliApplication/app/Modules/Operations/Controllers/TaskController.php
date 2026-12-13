@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Modules\Operations\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\Schedule;
+use App\Models\ScheduleOccurrence;
+use App\Modules\Operations\Support\OperationException;
+use App\Modules\Operations\Support\ScheduleEngine;
+use App\Support\Access\Access;
+use App\Support\Access\CurrentBusiness;
+use App\Support\BanglaInput;
+use App\Support\Display;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * M41.03 "আজকের কাজ / সামনের কাজ" (PG-A24 list view): open tasks and
+ * reminders due today or overdue, and those of the next days, with "কাজ
+ * লিখুন" (crop tasks open the field work form prefilled), "হয়ে গেছে"
+ * (reminders) and "বাদ দিন". Written by hand. Each schedule type is shown
+ * only to holders of its view key (FR-M06.04-10). No push is sent (the
+ * Notifier stand-in, ReminderJob).
+ */
+class TaskController extends Controller
+{
+    /** Schedule type => view key. */
+    public const VIEW_KEYS = [
+        'crop_task' => 'agri.crop_cycle.schedule.view',
+        'reminder' => 'core.operation.reminder.view',
+        'lease_due' => 'agri.farm.lease.view',
+        'loan_due' => 'core.ledger.loan.view',
+    ];
+
+    /** Schedule type => key to act on its dates. */
+    public const UPDATE_KEYS = [
+        'crop_task' => 'agri.crop_cycle.schedule.update',
+        'reminder' => 'core.operation.reminder.update',
+        'lease_due' => 'agri.farm.lease.update',
+        'loan_due' => 'core.ledger.loan.update',
+    ];
+
+    public function index(Request $request): View
+    {
+        $types = self::visibleTypes();
+        $days = max(1, min(60, (int) $request->query('days', 14)));
+        $board = $types === [] ? ['today' => [], 'upcoming' => []] : ScheduleEngine::taskBoard((string) CurrentBusiness::id(), $days, ['schedule_types' => $types]);
+
+        return view('operations::tasks.index', ['board' => $board, 'days' => $days]);
+    }
+
+    public function skip(Request $request, ScheduleOccurrence $occurrence): RedirectResponse
+    {
+        $schedule = $this->authorizeAct($occurrence);
+        $reason = BanglaInput::text($request->input('reason'));
+
+        try {
+            ScheduleEngine::skip($occurrence, is_string($reason) ? $reason : null);
+        } catch (OperationException $e) {
+            return back()->with('error', $e->text());
+        }
+
+        return back()->with('success', __('schedules.msg.skipped', ['title' => $schedule->title, 'date' => Display::date($occurrence->due_on)]));
+    }
+
+    public function done(ScheduleOccurrence $occurrence): RedirectResponse
+    {
+        $schedule = $this->authorizeAct($occurrence);
+
+        // A crop task is done by recording the work, so the cycle's history has it (FR-M41.02-04).
+        if ($schedule->isCropTask() && $schedule->operation_id) {
+            return redirect()->route('panel.activities.create', ['operation_id' => $schedule->operation_id, 'activity_type' => $schedule->activity_type, 'occurrence' => $occurrence->getKey()]);
+        }
+
+        try {
+            ScheduleEngine::markDone($occurrence);
+        } catch (OperationException $e) {
+            return back()->with('error', $e->text());
+        }
+
+        return back()->with('success', __('schedules.msg.marked_done', ['title' => $schedule->title, 'date' => Display::date($occurrence->due_on)]));
+    }
+
+    /** @return list<string> */
+    public static function visibleTypes(): array
+    {
+        return array_keys(array_filter(self::VIEW_KEYS, fn (string $key) => Access::allows($key)));
+    }
+
+    private function authorizeAct(ScheduleOccurrence $occurrence): Schedule
+    {
+        $schedule = $occurrence->schedule;
+        abort_if($schedule === null, 404);
+        abort_unless(Access::allows(self::UPDATE_KEYS[$schedule->schedule_type] ?? 'core.operation.reminder.update'), 403);
+
+        return $schedule;
+    }
+}

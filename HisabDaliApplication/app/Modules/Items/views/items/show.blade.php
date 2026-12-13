@@ -44,6 +44,10 @@
                                 <p class="text-xs text-gray-600">= {{ Display::quantity(round($item->stockQty() / (float) $item->pack_factor, 3)) }} {{ $item->packSymbol() }}</p>
                             @endif
                             <p class="text-xs mt-1 {{ $state === 'ok' ? 'text-gray-500' : 'font-medium' }}">{{ __('items.state.'.$state) }}</p>
+                            {{-- Added by hand (batch 3, Stock): every movement on the stock card. --}}
+                            @allowed('core.inventory.stock.view')
+                            <a href="{{ route('panel.stock.card', $item) }}" class="text-xs text-emerald-700 underline">{{ __('stock.actions.card') }}</a>
+                            @endallowed
                         @endif
                     </div>
                     <div class="rounded-2xl bg-gray-50 p-4">

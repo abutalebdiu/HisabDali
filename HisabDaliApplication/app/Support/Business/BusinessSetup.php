@@ -62,6 +62,8 @@ class BusinessSetup
 
             // Chart of accounts and income/expense headings for this business type (M04.06, M13.01).
             \App\Modules\Ledger\Support\BusinessBooks::setUp($business);
+            // Main store "বাড়ি" for stock (M09.01).
+            \App\Modules\Stock\Support\Stores::ensureDefault($business);
 
             return $business;
         });

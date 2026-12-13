@@ -108,5 +108,10 @@
                 @endif
             </aside>
         @endunless
+
+        {{-- M34.01 Papers of this staff member (appointment letter, NID copy). --}}
+        <div class="lg:col-span-2">
+            @include('documents::partials.attached', ['owner' => $membership, 'only' => 'papers'])
+        </div>
     </div>
 </x-layouts.panel>

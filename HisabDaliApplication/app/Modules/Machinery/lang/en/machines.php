@@ -1,0 +1,43 @@
+<?php
+
+// M07.04 Machines (PG-A28 tab "যন্ত্র", BR-M07.04-09). Messages: SRS R1 Part 3b M07.04 section 8.
+return [
+    'title' => 'Machinery',
+    'intro' => 'Own and rented machines: hours worked, hire income, and what fuel and repairs cost.',
+    'new' => 'New machine',
+    'back' => 'Back to machines',
+    'tabs' => ['machines' => 'Machines', 'uses' => 'Use', 'costs' => 'Fuel and repairs'],
+    'empty_list' => 'No machines yet. Add your own machine; record a hired machine\'s cost directly from "Record use".',
+    'hired_cost_month' => 'Hired machines this month',
+    'hired_due' => 'Still owed to machine owners',
+    'own' => 'Own',
+    'rented' => 'Rented in (owner: :owner)',
+    'rents_out_on' => 'Rented out to others',
+    'rents_out_off' => 'Not rented out',
+    'not_active' => 'Not active',
+    'hours_month' => ':hours hours this month',
+    'hired_out_hours' => ':hours hours hired out',
+    'kinds' => [
+        'power_tiller' => 'Power tiller', 'tractor' => 'Tractor', 'pump' => 'Irrigation pump', 'sprayer' => 'Sprayer',
+        'thresher' => 'Thresher', 'harvester' => 'Combine harvester', 'other' => 'Other machine',
+    ],
+    'recent_uses' => 'Recent use',
+    'recent_costs' => 'Recent fuel and repairs',
+    'see_all' => 'See all',
+    'no_uses' => 'No use recorded yet.',
+    'no_costs' => 'No costs recorded yet.',
+    'from' => 'From',
+    'to' => 'To',
+    'apply' => 'Show',
+    'summary' => ':period: :hours hours of use · hire income :income · :due to receive',
+    'hours_by' => ['own_use' => 'Own use (hours)', 'hire_out' => 'Hired out (hours)', 'hire_in' => 'Hired in (hours)'],
+    'hours_total' => 'Total hours',
+    'income' => 'Hire income',
+    'due_from_hirers' => 'Due from hirers',
+    'running_costs' => 'Fuel and repairs',
+    'record_hire_out' => 'Record a hire out',
+    'open_asset' => 'Machine details and papers',
+    'help' => [
+        'costs' => 'Fuel, repairs and other costs are recorded against this machine, so you can see whether it pays for itself.',
+    ],
+];

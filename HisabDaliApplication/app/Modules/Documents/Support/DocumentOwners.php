@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Modules\Documents\Support;
+
+use App\Models\Asset;
+use App\Models\Business;
+use App\Models\Document;
+use App\Models\Membership;
+use App\Modules\Assets\Support\AssetTypes;
+use App\Modules\Parties\Models\Party;
+use App\Support\Access\Access;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Route;
+
+/**
+ * M34.01 What a document's owner record is, who may see its papers, and
+ * whether papers may be added to it (FR-M34.01-01, -05; BR-M34.01-02).
+ * Added by hand.
+ *
+ * Seeing a document needs core.document.document.view and the view right
+ * on the owner record (a plot's papers: agri.farm.plot.view; a party's:
+ * core.party.party.view ...). Farm and plot photos follow the document
+ * keys (M05.04 §7), so adding needs only core.document.document.create.
+ */
+class DocumentOwners
+{
+    /** The view key of the owner record. */
+    public static function viewPermission(Model $owner): string
+    {
+        return match (true) {
+            $owner instanceof Asset => AssetTypes::permission($owner->asset_type, 'view'),
+            $owner instanceof Party => 'core.party.party.view',
+            $owner instanceof Membership => 'core.business.member.view',
+            $owner instanceof Business => 'core.business.profile.view',
+            default => 'core.document.document.view',
+        };
+    }
+
+    /** May the signed-in person see this owner's documents? */
+    public static function canView(Model $owner): bool
+    {
+        if (! Access::allows('core.document.document.view')) {
+            return false;
+        }
+
+        // The farm page shows the business's photos to anyone who can see the farm (M05.01).
+        if ($owner instanceof Business) {
+            return Access::allowsAny(['core.business.profile.view', 'agri.farm.farm.view']);
+        }
+
+        return Access::allows(self::viewPermission($owner));
+    }
+
+    /** May papers be added to it now? Not to an archived, sold or retired record (BR-M34.01-02, MSG-M34.01-10). */
+    public static function acceptsNew(Model $owner): bool
+    {
+        return match (true) {
+            $owner instanceof Asset => $owner->isActive(),
+            $owner instanceof Party => ! $owner->isArchived(),
+            $owner instanceof Membership => $owner->status !== Membership::REMOVED,
+            default => true,
+        };
+    }
+
+    /** "উত্তরের জমি (PL-001)", "করিম মিয়া", "রহিম খামার". */
+    public static function label(?Model $owner): string
+    {
+        return match (true) {
+            $owner === null => '—',
+            $owner instanceof Asset => $owner->name.' ('.$owner->code.')',
+            $owner instanceof Business, $owner instanceof Party, $owner instanceof Membership => (string) $owner->name,
+            default => (string) ($owner->getAttribute('title') ?? $owner->getAttribute('name') ?? $owner->getKey()),
+        };
+    }
+
+    /** "জমি", "পার্টি" ... the kind of owner, for MSG-M34.01-10. */
+    public static function kindLabel(?Model $owner): string
+    {
+        if ($owner instanceof Asset) {
+            return $owner->typeLabel();
+        }
+
+        $type = $owner ? Document::ownerTypeOf($owner) : null;
+
+        return $type ? __('documents.owner_types.'.$type) : '';
+    }
+
+    /** Page of the owner record, or null when there is none to link. */
+    public static function url(?Model $owner): ?string
+    {
+        $route = match (true) {
+            $owner instanceof Asset => $owner->isLand() ? 'panel.plots.show' : 'panel.assets.show',
+            $owner instanceof Party => 'panel.parties.show',
+            $owner instanceof Membership => 'panel.staff.show',
+            $owner instanceof Business => Route::has('panel.farm.show') && $owner->type === 'farm' ? 'panel.farm.show' : 'panel.business.show',
+            default => null,
+        };
+
+        if ($route === null || ! Route::has($route)) {
+            return null;
+        }
+
+        return $owner instanceof Business ? route($route) : route($route, $owner);
+    }
+
+    /**
+     * Document types offered for an owner: the active types of entity_types
+     * 'document' (the lang list when none), plus "photo".
+     *
+     * @return array<string, string> key => label
+     */
+    public static function kinds(): array
+    {
+        $kinds = [];
+
+        try {
+            foreach (\App\Models\EntityType::query()->platform()->active()->where('entity', 'document')->orderBy('sort')->get() as $type) {
+                $kinds[$type->type_key] = $type->label();
+            }
+        } catch (\Throwable) {
+            // entity_types not migrated: use the lang list.
+        }
+
+        if ($kinds === []) {
+            $kinds = (array) __('documents.kinds');
+        }
+
+        $kinds[Document::PHOTO] = __('documents.kinds.photo');
+
+        return $kinds;
+    }
+}

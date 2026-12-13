@@ -55,8 +55,10 @@ class BusinessProfileController extends Controller
             'address' => $data['address'] ?? null,
             'lat' => $data['lat'] ?? null,
             'lng' => $data['lng'] ?? null,
-            // Only the known keys (FR-M02.01-04).
+            // Only the keys this form owns change (FR-M02.01-04); keys other
+            // modules keep in settings (farm facts, stock rules ...) stay.
             'settings' => [
+                ...(array) ($business->settings ?? []),
                 'document_language' => $data['document_language'],
                 'reversal_needs_owner_approval' => $request->boolean('reversal_needs_owner_approval'),
                 'low_stock_alert' => $request->boolean('low_stock_alert'),

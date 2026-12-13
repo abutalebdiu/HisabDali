@@ -1,0 +1,52 @@
+<?php
+
+// M07.04 Running costs of own machines (BR-M07.04-08; M13.03 in MS3, built early).
+return [
+    'title' => 'Fuel and repairs',
+    'singular' => 'machine cost',
+    'intro' => 'Fuel, repairs and other costs of your own machines, recorded against each machine.',
+    'new' => 'Record fuel or repair',
+    'back' => 'Back to machine costs',
+    'show_title' => 'Machine cost',
+    'save' => 'Save',
+    'total' => 'Total cost',
+    'all_kinds' => 'All kinds',
+    'none_yet' => 'No costs recorded yet.',
+    'work_placeholder' => 'For example: diesel 10 litres',
+    'headings_title' => 'Where it goes',
+    'fields' => [
+        'asset_id' => 'Machine',
+        'cost_kind' => 'Kind of cost',
+        'spent_on' => 'Date',
+        'work' => 'Detail',
+        'qty' => 'Quantity (litres or pieces)',
+        'amount' => 'Total cost (taka)',
+        'paid_amount' => 'Paid now (taka)',
+        'payment_account_id' => 'Paid from',
+        'party_id' => 'Shop or mechanic',
+        'operation_id' => 'Crop cycle',
+        'notes' => 'Note',
+    ],
+    'options' => [
+        'cost_kind' => ['fuel' => 'Fuel', 'repair' => 'Repair', 'other' => 'Other cost'],
+    ],
+    'help' => [
+        'qty' => 'Optional, for information only.',
+        'operation_id' => 'Pick it when the cost was for one crop only; the crop counts it too.',
+        'paid_amount' => 'Paid in full: type the whole cost. If something is owed, pick the shop or mechanic.',
+        'party_id' => 'Needed when something is owed.',
+        'cancel' => 'Cancelling reverses this cost in the books. If it was wrong, cancel it and enter it again.',
+        'early' => 'Fuel and repairs are kept against the machine, so you can see its profit or loss.',
+    ],
+    'written_by' => 'Recorded by :name',
+    'cancel_title' => 'Cancel cost',
+    'memo' => ':kind of :machine',
+    // Messages
+    'saved' => ':kind of :machine, :amount, recorded',
+    'saved_due' => ':kind of :machine, :amount, recorded; :due still owed to :party',
+    'paid_over_amount' => 'The amount paid now cannot be more than the total cost',
+    'party_for_due' => 'When something is owed, pick the shop or mechanic it is owed to',
+    'already_cancelled' => 'This cost is already cancelled.',
+    'cancelled' => 'Cost cancelled; it has been reversed in the books',
+    'audit_cancelled' => ':amount cost of :machine cancelled',
+];
