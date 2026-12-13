@@ -180,12 +180,8 @@
     </aside>
 
     <div class="md:pl-60">
-        @if ($trialDays !== null)
-            <div class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-sm text-amber-900 flex flex-wrap items-center gap-x-3">
-                <span>{{ __('panel.trial', ['days' => Display::number($trialDays)]) }}</span>
-                <a href="{{ route('site.features') }}" class="font-medium underline">{{ __('panel.trial_link') }}</a>
-            </div>
-        @endif
+        {{-- Trial, grace and limited notice (M32.10); shows nothing while the fee system is off. --}}
+        @include('billing::partials.notice', ['business' => $business])
 
         <main class="mx-auto max-w-6xl px-4 py-5 sm:py-6">
             @if (session('success'))

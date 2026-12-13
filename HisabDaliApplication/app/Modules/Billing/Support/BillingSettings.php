@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Modules\Billing\Support;
+
+use Carbon\CarbonImmutable;
+
+/**
+ * Settings of M32.09 and M32.10 from config('hisabdali.billing.*'), with the
+ * batch-6 defaults below used until that block is added to
+ * config/hisabdali.php (see the batch report, CONFIG). Code reads them only
+ * through here. Added by hand.
+ *
+ * The first group are the STARTING VALUES of what the admin changes at
+ * /admin/billing/settings (FeeSettings keeps the saved values in the
+ * settings table, row "billing.settings"). The second group are limits and
+ * switches that only change in config.
+ *
+ * Prices and discounts are the product owner's starting numbers
+ * (13 December 2026): plans free / ৳199 / ৳399 / ৳799 a month, each
+ * business pays its own fee, the owner's 2nd business 10% off and the 3rd
+ * and later 20% off, 1 month trial, fee system off in the pilot. All are
+ * editable and are listed in the batch report to be confirmed.
+ */
+final class BillingSettings
+{
+    public const DEFAULTS = [
+        // ---- Starting values; the admin changes them at /admin/billing/settings (M32.09).
+        // Fee system switch: off in the R1 pilot (Plan/01 M32 rules).
+        'enabled' => false,
+        // Trial of a new business, days (BR-M32.10-01). 0 to 365.
+        'trial_days' => 30,
+        // Grace after the trial or the paid period ends, days (M32.06). 0 to 60.
+        'grace_days' => 7,
+        // M32.03: one invoice per owner with a line per business, or one per business.
+        'invoice_mode' => 'per_owner',
+        // Module keys that are always free besides the core ones (M32.09 free_module_keys).
+        'free_module_keys' => [],
+        // Plans and monthly price in paisa (owner's starting prices; M32.11 pricing rules are R2).
+        'plans' => [
+            ['key' => 'free', 'name_bn' => 'ফ্রি', 'name_en' => 'Free', 'price_paisa' => 0],
+            ['key' => 'basic', 'name_bn' => 'বেসিক', 'name_en' => 'Basic', 'price_paisa' => 19900],
+            ['key' => 'standard', 'name_bn' => 'স্ট্যান্ডার্ড', 'name_en' => 'Standard', 'price_paisa' => 39900],
+            ['key' => 'pro', 'name_bn' => 'প্রো', 'name_en' => 'Pro', 'price_paisa' => 79900],
+        ],
+        // M32.13 more than one business of one owner: percent off the 2nd, and the 3rd and later.
+        'multi_discount_enabled' => true,
+        'second_business_discount' => 10,
+        'third_business_discount' => 20,
+
+        // ---- Limits (config only).
+        'invoice_modes' => ['per_owner', 'per_business'],
+        'trial_days_range' => [0, 365],
+        'grace_days_range' => [0, 60],
+        'discount_range' => [0, 100],
+        // Highest monthly plan price, taka.
+        'plan_price_max' => 100000,
+        'plan_name_max' => 30,
+        // Words that switch the fee system on (confirm_text).
+        'confirm_words' => ['চালু করুন', 'turn on'],
+        // change_reason and the extension reason, characters.
+        'reason' => [3, 200],
+        // A trial can be extended to at most today + this many days.
+        'extend_max_days' => 365,
+        // Modules that can never be switched off are always free and are not listed (Plan/01: M01–M04, M10, M13, M22–M26, M31, M32).
+        'always_free_keys' => ['core.business', 'core.party', 'core.ledger', 'core.notification', 'core.billing', 'core.security', 'core.report'],
+        // Panel banner turns amber this many days before the trial or paid period ends.
+        'warn_days' => 7,
+        // "Trial ends within" filter on the admin list, days.
+        'ending_within' => [7, 15, 30],
+        'per_page' => 25,
+        // Daily status job (BR-M32.10-02), Asia/Dhaka.
+        'job_time' => '00:30',
+    ];
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        return config('hisabdali.billing.'.$key, data_get(self::DEFAULTS, $key, $default));
+    }
+
+    /** @return array{0: int, 1: int} */
+    public static function range(string $key): array
+    {
+        $value = array_values((array) self::get($key));
+
+        return [(int) ($value[0] ?? 0), (int) ($value[1] ?? 0)];
+    }
+
+    /** Today in Asia/Dhaka, at midnight. */
+    public static function today(): CarbonImmutable
+    {
+        return CarbonImmutable::now('Asia/Dhaka')->startOfDay();
+    }
+}

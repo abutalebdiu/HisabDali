@@ -36,3 +36,7 @@ Schedule::call(fn () => \App\Modules\RecurringBills\Support\BillScheduler::run()
 Schedule::call(fn () => \App\Modules\PettyCash\Support\PettyBoxes::runAlerts())->dailyAt('07:00')->timezone('Asia/Dhaka')->name('petty-cash-alerts')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Parties\Support\DuesReminder::run(now('Asia/Dhaka')))->dailyAt('10:00')->timezone('Asia/Dhaka')->name('parties-dues-reminder')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\SmsPurchases\Support\SmsOrders::cancelStale())->dailyAt('03:00')->timezone('Asia/Dhaka')->name('sms-orders-cancel-stale')->withoutOverlapping();
+
+// Batch 6: trial and fee status by date (M32.10; does nothing while the fee system is off) and area statistics (M23.04).
+Schedule::call(fn () => \App\Modules\Billing\Support\Subscriptions::advance())->dailyAt('00:30')->timezone('Asia/Dhaka')->name('billing-subscriptions-advance')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\LocationReports\Support\LocationStatsJob::run())->dailyAt('02:00')->timezone('Asia/Dhaka')->name('report-location-stats')->withoutOverlapping();

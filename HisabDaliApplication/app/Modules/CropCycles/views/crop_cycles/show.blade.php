@@ -35,6 +35,9 @@
             @if ($canEdit)
                 <a href="{{ route('panel.crop_cycles.edit', $cycle) }}" class="btn-secondary">{{ __('ui.edit') }}</a>
             @endif
+            @allowed('agri.crop_cycle.cycle.export')
+                <a href="{{ route('panel.reports.cycle_summary', $cycle) }}" class="btn-secondary">{{ __('crop_reports.summary.title') }}</a>
+            @endallowed
             <a href="{{ route('panel.crop_cycles.index') }}" class="btn-secondary">{{ __('ui.back_to_list') }}</a>
         </div>
     </div>

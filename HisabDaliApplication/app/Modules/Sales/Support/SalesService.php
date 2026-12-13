@@ -70,6 +70,8 @@ final class SalesService
             }
 
             $voucher = Vouchers::create($business, 'sale', $header, $lines, $userId, $origin);
+            // M12.05 discount type and value columns (Discounts module, batch 6).
+            \App\Modules\Discounts\Support\DiscountColumns::store($voucher);
             // M10.05 statement SMS to the buyer, after the commit (Parties module).
             PartySms::afterPost($voucher, $userId);
 

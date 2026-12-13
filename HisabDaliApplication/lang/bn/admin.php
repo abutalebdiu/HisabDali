@@ -6,6 +6,7 @@ return [
     'brand' => 'হিসাবডালি Admin',
     'menu' => [
         'group' => [
+            'billing' => 'ফি ও সাবস্ক্রিপশন',
             'users' => 'ব্যবহারকারী ও ব্যবসা',
             'location' => 'লোকেশন',
             'master' => 'মাস্টার ডাটা',
@@ -29,6 +30,11 @@ return [
         'modules' => 'মডিউল ও রোলআউট',
         'templates' => 'SMS ও নোটিফিকেশন',
         'policies' => 'নীতিমালা ও সাহায্য',
+        'billing_settings' => 'ফি-র সেটিং',
+        'business_subscriptions' => 'ব্যবসার ট্রায়াল ও ফি',
+        'app_help' => 'অ্যাপের সাহায্য',
+        'feedback' => 'ব্যবহারকারীর মতামত',
+        'location_report' => 'এলাকার পরিসংখ্যান',
         'sms' => 'SMS খরচ',
         'report' => 'প্ল্যাটফর্ম রিপোর্ট',
         'audit' => 'অডিট লগ',

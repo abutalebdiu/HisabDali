@@ -83,7 +83,11 @@ final class DiscountLimits
 
         $show = \App\Support\Display::number(rtrim(rtrim(number_format($limit, 2, '.', ''), '0'), '.'));
 
-        foreach ($lines as $line) {
+        // BR-M12.05-02 counts the whole voucher; the per-line check is a
+        // switch (discounts.check_each_line, off by default; batch 6).
+        $eachLine = (bool) \App\Modules\Discounts\Support\DiscountSettings::get('check_each_line');
+
+        foreach ($eachLine ? $lines : [] as $line) {
             if (! self::within($line['discount'], $line['amount'], $limit)) {
                 throw new SalesException('discount_over_limit_line', ['item' => $line['name'], 'limit' => $show], 'items');
             }

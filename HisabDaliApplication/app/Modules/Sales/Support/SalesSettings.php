@@ -33,7 +33,7 @@ final class SalesSettings
         // bill (line discounts and the bill discount together). The owner
         // has no limit. Roles not listed (custom roles) get "other".
         // The owner changes these on /panel/sales/settings (businesses.settings.discount_limits).
-        'discount_limits' => ['manager' => 10, 'data_entry' => 5, 'viewer' => 0],
+        'discount_limits' => ['manager' => 20, 'data_entry' => 5, 'viewer' => 0], // OI-177 starting values
         'discount_limit_other_roles' => 0,
         // Ledger accounts by code (BR-M12.01-01, BR-M12.02-01, BR-M12.03-01).
         'accounts' => [

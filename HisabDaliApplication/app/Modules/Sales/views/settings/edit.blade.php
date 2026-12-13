@@ -17,6 +17,11 @@
         <section class="card space-y-3">
             <h2 class="font-semibold">{{ __('sales.settings.limits') }}</h2>
             <p class="help">{{ __('sales.settings.limits_help') }}</p>
+            {{-- OI-177: the Owner always has 100%, not changeable (Discounts module, batch 6). --}}
+            <div class="grid grid-cols-3 gap-3 items-center">
+                <p class="col-span-2 text-sm font-medium">{{ __('discounts.owner_role') }}</p>
+                <p class="text-sm text-gray-700">{{ __('discounts.owner_fixed', ['limit' => Display::number(100)]) }}</p>
+            </div>
             @forelse ($roles as $role)
                 <div class="grid grid-cols-3 gap-3 items-end">
                     <p class="col-span-2 text-sm font-medium pb-2">{{ $role['name'] }}</p>

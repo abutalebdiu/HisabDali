@@ -32,6 +32,8 @@ return [
         'owner_money' => 'Owner money',
         'chart' => 'Chart of accounts',
         'sales_settings' => 'Sales settings',
+        'discounts' => 'Discounts',
+        'meters' => 'Utility meters',
         'dues_age' => 'Dues age',
         'dues_sms' => 'Dues SMS',
         'sms_purchases' => 'Buy SMS',

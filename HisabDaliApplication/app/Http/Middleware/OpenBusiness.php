@@ -39,6 +39,13 @@ class OpenBusiness
         View::share('currentMembership', $membership);
         View::share('myBusinesses', $memberships->pluck('business'));
 
+        // M32.06 / M32.10: a limited business keeps viewing and export; new entries stop. Never while the fee system is off.
+        if (! $request->isMethodSafe()
+            && \App\Modules\Billing\Support\Subscriptions::limited($membership->business)
+            && ! $request->routeIs('panel.subscription.*', 'panel.sms_purchases.*', 'panel.switch', 'panel.feedback.*')) {
+            return back()->with('error', __('billing.notice.blocked'));
+        }
+
         return $next($request);
     }
 }

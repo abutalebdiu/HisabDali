@@ -15,3 +15,6 @@ require __DIR__.'/admin.php';
 
 // Language switch: /lang/bn or /lang/en.
 Route::get('/lang/{locale}', LocaleController::class)->name('locale.switch');
+
+// M01.07: help articles for the signed-out app pages (public bundle).
+Route::get('/help/bundle', [\App\Modules\Help\Controllers\HelpApiController::class, 'publicBundle'])->middleware('throttle:60,1')->name('help.bundle');

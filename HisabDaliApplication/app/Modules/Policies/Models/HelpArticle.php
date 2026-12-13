@@ -24,6 +24,12 @@ class HelpArticle extends Model
 
     protected $table = 'help_articles';
 
+    /** In-app help rows (M01.07, app/Modules/Help) share this table and are left out here. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('website', fn (Builder $q) => $q->whereNull('help_articles.screen_key'));
+    }
+
     protected $fillable = ['category', 'title_bn', 'title_en', 'body_bn', 'body_en', 'sort', 'status'];
 
     /** Values a new record starts with. */

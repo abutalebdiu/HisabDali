@@ -44,6 +44,8 @@ return [
         'owner_money' => 'মালিকের টাকা',
         'chart' => 'হিসাবের খাতা',
         'sales_settings' => 'বিক্রির সেটিংস',
+        'discounts' => 'ছাড়ের হিসাব',
+        'meters' => 'বিদ্যুৎ-গ্যাস-পানির মিটার',
         'dues_age' => 'বাকির বয়স',
         'dues_sms' => 'বাকির SMS',
         'sms_purchases' => 'SMS কিনুন',

@@ -6,6 +6,7 @@ return [
     'brand' => 'HisabDali Admin',
     'menu' => [
         'group' => [
+            'billing' => 'Fees and subscriptions',
             'users' => 'Users and businesses',
             'location' => 'Location',
             'master' => 'Master data',
@@ -29,6 +30,11 @@ return [
         'modules' => 'Modules and rollout',
         'templates' => 'SMS and notifications',
         'policies' => 'Policies and help',
+        'billing_settings' => 'Fee settings',
+        'business_subscriptions' => 'Business trials and fees',
+        'app_help' => 'In-app help',
+        'feedback' => 'User feedback',
+        'location_report' => 'Statistics by area',
         'sms' => 'SMS cost',
         'report' => 'Platform report',
         'audit' => 'Audit log',

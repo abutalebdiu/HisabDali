@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Modules\Reports\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\Membership;
+use App\Models\Voucher;
+use App\Modules\Parties\Models\Party;
+use App\Modules\ProfitLoss\Support\ProfitService;
+use App\Modules\Reports\Support\CardProvider;
+use App\Modules\Reports\Support\ModuleSwitch;
+use App\Modules\Reports\Support\ReportAccess;
+use App\Modules\Reports\Support\ReportPeriod;
+use App\Modules\Reports\Support\ReportRegistry;
+use App\Modules\Reports\Support\ReportSettings;
+use App\Support\Access\CurrentBusiness;
+use App\Support\Site\BusinessGuide;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Throwable;
+
+/**
+ * M23.03 Panel dashboard (PG-W03), replacing the batch-1 page of sample
+ * figures. Added by hand.
+ *
+ *  - The cards are the registry cards this person may see (FR-M23.03-01,
+ *    ReportRegistry::cards), in registry order; the dashboard holds no list.
+ *  - Each card's provider runs on its own inside one read-only snapshot: a
+ *    failing card shows MSG-M23.03-02 with a trace code and the others still
+ *    show (FR-M23.03-03). A card with empty: hide and no rows is left out.
+ *  - The period chips change only the period-aware cards (default this_month).
+ *  - Without a card's money key the provider leaves amounts out (data entry
+ *    sees counts).
+ *  - Kept from the old page: greeting, date, quick actions (now real pages,
+ *    each only with its key), first steps (now checked against real data) and the team.
+ *
+ * Reading writes nothing (FR-M23.03-14).
+ */
+class DashboardController extends Controller
+{
+    public function __invoke(Request $request): View
+    {
+        $business = CurrentBusiness::get();
+        $user = $request->user();
+        $period = ReportPeriod::fromRequest($request, (string) ReportSettings::get('dashboard.default_preset'));
+
+        $entries = ReportRegistry::cards($business, $user);
+        $cards = ProfitService::snapshot(fn () => array_values(array_filter(array_map(fn (array $entry) => self::fill($entry, $business, $user, $period), $entries))));
+
+        $staff = Membership::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $hasEntries = Voucher::query()->exists();
+
+        return view('reports::dashboard.index', [
+            'business' => $business,
+            'guide' => BusinessGuide::find((string) $business->type),
+            'period' => $period,
+            'cards' => $cards,
+            'hasPeriodCards' => collect($cards)->contains(fn ($c) => $c['entry']['period_aware']),
+            'firstEntry' => ! $hasEntries,
+            'staffActive' => (int) ($staff[Membership::ACTIVE] ?? 0),
+            'staffInvited' => (int) ($staff[Membership::INVITED] ?? 0),
+            'quick' => self::quick($business, $user),
+            'steps' => self::steps($business, $user, (int) ($staff[Membership::ACTIVE] ?? 0) + (int) ($staff[Membership::INVITED] ?? 0), $hasEntries),
+            'reportsUrl' => ReportRegistry::reports($business, $user) !== [] ? route('panel.reports.index') : null,
+        ]);
+    }
+
+    /** One card with its data, or null when it is empty and declared empty: hide. */
+    private static function fill(array $entry, $business, $user, ReportPeriod $period): ?array
+    {
+        try {
+            /** @var CardProvider $provider */
+            $provider = app($entry['provider']);
+            $data = DB::transaction(fn () => $provider->card($business, $user, $period, (bool) $entry['money_visible']));
+        } catch (Throwable $e) {
+            $trace = Str::upper(Str::random(8));
+            Log::error('dashboard card failed', ['card' => $entry['key'], 'trace' => $trace, 'error' => $e->getMessage()]);
+
+            return ['entry' => $entry, 'status' => 'error', 'trace' => $trace, 'data' => []];
+        }
+
+        if (($data['empty'] ?? false) && $entry['empty'] === 'hide') {
+            return null;
+        }
+
+        if ($entry['widget'] === 'list' && isset($data['rows'])) {
+            $data['rows'] = array_slice($data['rows'], 0, max(1, (int) $entry['max_rows']));
+        }
+
+        $url = $entry['url'];
+        if ($url && $entry['period_aware']) {
+            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($period->query());
+        }
+
+        return ['entry' => $entry + ['open_url' => $url], 'status' => 'ok', 'trace' => null, 'data' => $data];
+    }
+
+    /** Quick actions: each needs its page to exist, its key and its module. */
+    private static function quick($business, $user): array
+    {
+        $rows = [
+            ['label' => __('panel.dashboard.q_sale'), 'icon' => 'bag', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+            ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
+            ['label' => __('panel.dashboard.q_collect'), 'icon' => 'cash', 'route' => 'panel.collections.create', 'key' => 'core.sales.collection.create', 'module' => 'core.sales'],
+            ['label' => __('reports.dashboard.q_purchase'), 'icon' => 'truck', 'route' => 'panel.purchases.create', 'key' => 'core.purchase.purchase.create', 'module' => 'core.purchase'],
+            ['label' => __('panel.dashboard.q_staff'), 'icon' => 'users', 'route' => 'panel.staff.create', 'key' => 'core.business.member.create', 'module' => 'core.business'],
+        ];
+
+        return array_values(array_map(fn ($r) => $r + ['url' => route($r['route'])], array_filter($rows, fn ($r) => Route::has($r['route'])
+            && ReportAccess::holds($business, $user, $r['key']) && ModuleSwitch::on($business, $r['module']))));
+    }
+
+    /** First steps (kept from the old page), now done when the data says so. */
+    private static function steps($business, $user, int $team, bool $hasEntries): array
+    {
+        $url = fn (string $route, string $key) => Route::has($route) && ReportAccess::holds($business, $user, $key) ? route($route) : null;
+        $hasParty = class_exists(Party::class) ? Party::query()->exists() : false;
+        $hasSale = Voucher::query()->where('voucher_type', 'sale')->exists();
+
+        return [
+            ['label' => __('panel.dashboard.business_made'), 'done' => true, 'url' => null],
+            ['label' => __('panel.dashboard.step_staff'), 'done' => $team > 1, 'url' => $url('panel.staff.create', 'core.business.member.create')],
+            ['label' => __('panel.dashboard.step_party'), 'done' => $hasParty, 'url' => $url('panel.parties.create', 'core.party.party.create')],
+            ['label' => __('panel.dashboard.step_sale'), 'done' => $hasSale || ($hasEntries && ! ModuleSwitch::on($business, 'core.sales')), 'url' => ModuleSwitch::on($business, 'core.sales') ? $url('panel.sales.create', 'core.sales.sale.create') : null],
+        ];
+    }
+}

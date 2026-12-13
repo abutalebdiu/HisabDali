@@ -63,6 +63,7 @@ class PanelMenu
             self::item('sale_returns', __('panel.menu.sale_returns'), 'arrow', 'core.sales.sale.view', route: 'panel.sale_returns.index'),
             self::item('purchases', __('panel.menu.purchases'), 'bag', 'core.purchase.purchase.view', route: 'panel.purchases.index'),
             self::item('supplier_payments', __('panel.menu.supplier_payments'), 'cash', 'core.purchase.purchase.view', route: 'panel.supplier_payments.index'),
+            self::item('discounts', __('panel.menu.discounts'), 'tag', 'core.sales.sale.view', route: 'panel.discounts.index'),
         ]];
 
         $groups[] = ['key' => 'accounts', 'label' => __('panel.menu.accounts'), 'items' => [
@@ -78,6 +79,7 @@ class PanelMenu
             self::item('recurring_bills', __('recurring_bills.menu'), 'calendar', 'core.ledger.bill.view', route: 'panel.recurring_bills.index'),
             self::item('petty_cash', __('petty_cash.menu'), 'cash', 'core.ledger.petty.view', route: 'panel.petty_cash.index'),
             self::item('staff_cash', __('petty_cash.staff.menu'), 'users', 'core.ledger.staff.view', route: 'panel.staff_cash.index'),
+            self::item('meters', __('panel.menu.meters'), 'clock', 'core.ledger.meter.view', route: 'panel.meters.index'),
             self::item('loans', __('panel.menu.loans'), 'cash', 'core.ledger.loan.view', route: 'panel.loans.index'),
             self::item('profit_loss', __('panel.menu.profit_loss'), 'chart', 'core.ledger.profit.view', route: 'panel.profit_loss.index'),
             self::item('vouchers', __('panel.menu.vouchers'), 'doc', null, route: 'panel.vouchers.index'),
@@ -87,7 +89,7 @@ class PanelMenu
             self::item('cash', __('panel.menu.chart'), 'tag', 'core.ledger.account.view', route: 'panel.accounts.index'),
             self::item('assets', __('panel.menu.assets'), 'truck', 'core.asset.asset.view', route: 'panel.assets.index'),
             self::item('documents', __('panel.menu.documents'), 'doc', 'core.document.document.view', route: 'panel.documents.index'),
-            self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.money.view'),
+            self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.dashboard.view', route: 'panel.reports.index'),
         ]];
 
         $groups[] = ['key' => 'settings', 'label' => __('panel.menu.settings'), 'items' => [
@@ -101,6 +103,8 @@ class PanelMenu
             self::item('sms_log', __('sms.menu.log'), 'mail', 'core.notification.sms.view', route: 'panel.sms.index'),
             self::item('sms_purchases', __('panel.menu.sms_purchases'), 'bag', 'core.billing.sms.view', route: 'panel.sms_purchases.index'),
             self::item('imports', __('imports.menu'), 'download', 'core.security.import.create', route: 'panel.imports.index'),
+            self::item('subscription', __('billing.menu'), 'calendar', 'core.billing.subscription.view', route: 'panel.subscription.show'),
+            self::item('help', __('help.title'), 'chat', null, route: 'panel.help.index'),
             self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update'),
         ]];
 

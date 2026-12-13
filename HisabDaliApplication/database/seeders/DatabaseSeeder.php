@@ -39,6 +39,7 @@ class DatabaseSeeder extends Seeder
         $this->call(NotificationTemplateSeeder::class);
         $this->call(PolicyDocumentSeeder::class);
         $this->call(HelpArticleSeeder::class);
+        $this->call(\App\Modules\Help\Database\Seeders\HelpSeeder::class);
         $this->call(\App\Modules\AppVersions\Database\Seeders\AppVersionSeeder::class);
         $this->call(\App\Modules\DataRetention\Database\Seeders\DataClassSeeder::class);
         $this->call(\App\Modules\SmsPacks\Database\Seeders\SmsPackSeeder::class);
@@ -74,8 +75,11 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\SmsPurchases\Database\Seeders\SmsPurchaseDemoSeeder::class);
             $this->call(\App\Modules\Parties\Database\Seeders\PartiesDemoSeeder::class);
             $this->call(\App\Modules\RecurringBills\Database\Seeders\RecurringBillDemoSeeder::class);
+            $this->call(\App\Modules\Meters\Database\Seeders\MeterDemoSeeder::class);
             $this->call(\App\Modules\PettyCash\Database\Seeders\PettyCashDemoSeeder::class);
             $this->call(\App\Modules\Imports\Database\Seeders\ImportDemoSeeder::class);
+            $this->call(\App\Modules\Billing\Database\Seeders\BillingDemoSeeder::class);
+            $this->call(\App\Modules\LocationReports\Database\Seeders\LocationStatsSeeder::class);
         }
     }
 }

@@ -64,6 +64,8 @@ class BusinessSetup
             \App\Modules\Ledger\Support\BusinessBooks::setUp($business);
             // Main store "বাড়ি" for stock (M09.01).
             \App\Modules\Stock\Support\Stores::ensureDefault($business);
+            // Fee trial (M32.10, BR-M32.10-01): a row only while the fee system is on; keeps businesses.trial_ends_on in step.
+            \App\Modules\Billing\Support\Subscriptions::createFor($business);
 
             return $business;
         });

@@ -118,7 +118,7 @@ return [
         'line_discount_over' => 'The discount on :item cannot be more than its value.',
         'bill_discount_over' => 'The bill discount cannot be more than the value of the goods.',
         'discount_value_max' => 'The discount is too large.',
-        'discount_over_limit' => 'You may give at most :limit% of the total as discount. Ask the owner for a larger discount.',
+        'discount_over_limit' => 'You can give at most :limit% discount. Ask the owner for more.',
         'discount_over_limit_line' => 'You may give at most :limit% discount on :item. Ask the owner for a larger discount.',
         'paid_over_total' => 'Money received (:paid) cannot be more than the total (:total). Record extra money separately with "Money received".', // MSG-M12.01-03
         'buyer_needed' => 'A buyer is needed when money is left due.', // MSG-M12.01-02

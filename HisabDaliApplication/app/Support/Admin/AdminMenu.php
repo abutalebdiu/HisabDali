@@ -43,13 +43,20 @@ class AdminMenu
                 ['entity_types', 'admin.entity_types.index', 'admin.master_data.view', 'tag'],
                 ['app_versions', 'admin.app_versions.index', 'admin.settings.view', 'grid'],
             ]],
+            ['billing', [
+                ['billing_settings', 'admin.billing_settings.edit', 'admin.settings.view', 'cog'],
+                ['business_subscriptions', 'admin.business_subscriptions.index', 'admin.settings.view', 'calendar'],
+            ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],
                 ['policies', 'admin.policies.index', 'admin.content.update', 'doc'],
+                ['app_help', 'admin.app_help.index', 'admin.content.update', 'doc'],
+                ['feedback', 'admin.feedback.index', 'admin.user.view', 'chat'],
             ]],
             ['monitoring', [
                 ['sms', 'admin.sms_packs.index', 'admin.sms.view', 'chat'],
-                ['report', null, 'admin.report.view', 'chart'],
+                ['report', 'admin.reports.index', 'admin.report.view', 'chart'],
+                ['location_report', 'admin.location_report.index', 'admin.report.view', 'pin'],
             ]],
             ['compliance', [
                 ['audit', 'admin.audit_log.index', 'admin.audit.view', 'shield'],

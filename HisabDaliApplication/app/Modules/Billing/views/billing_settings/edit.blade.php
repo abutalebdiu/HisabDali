@@ -1,0 +1,153 @@
+{{--
+    M32.09 Fee system settings (platform admin), /admin/billing/settings.
+    Added by hand (a settings page like admin.settings.shop, not a generated
+    CRUD): what runs now, the on/off switch with the confirm words, trial and
+    grace days, invoice mode, always-free modules, plan names and monthly
+    prices, the multi-business discount, and the reason for the change.
+--}}
+@php
+    use App\Modules\Billing\Support\BillingAdminKeys;
+    use App\Modules\Billing\Support\FeeSettings;
+    use App\Modules\Ledger\Support\Money;
+    use App\Support\Display;
+
+    $taka = fn (int $paisa) => Display::money($paisa / 100);
+    $enabled = (bool) old('enabled', $settings['enabled']);
+    $discountOn = (bool) old('multi_discount_enabled', $settings['multi_discount_enabled']);
+    $mode = old('invoice_mode', $settings['invoice_mode']);
+    $example = collect($settings['plans'])->firstWhere('price_paisa', '>', 0) ?? $settings['plans'][0];
+@endphp
+
+<x-layouts.admin :title="__('billing_settings.title')">
+    <div class="mb-6">
+        <p class="text-sm font-medium text-indigo-700">{{ __('billing_settings.kicker') }}</p>
+        <h1 class="mt-1 text-xl sm:text-2xl font-semibold text-gray-900">{{ __('billing_settings.title') }}</h1>
+        <p class="mt-2 max-w-3xl text-sm leading-relaxed text-gray-600">{{ __('billing_settings.intro') }}</p>
+    </div>
+
+    <section class="card mb-6">
+        <p class="text-sm font-semibold text-gray-900">{{ __('billing_settings.now') }}</p>
+        <dl class="mt-3 grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">
+            <div @class(['rounded-lg px-3 py-2', 'bg-emerald-50' => $settings['enabled'], 'bg-gray-50' => ! $settings['enabled']])>
+                <dt class="text-xs text-gray-500">{{ __('billing_settings.fields.enabled') }}</dt>
+                <dd class="text-lg font-bold text-gray-900">{{ $settings['enabled'] ? __('billing_settings.on') : __('billing_settings.off') }}</dd>
+            </div>
+            <div class="rounded-lg bg-gray-50 px-3 py-2"><dt class="text-xs text-gray-500">{{ __('billing_settings.fields.trial_days') }}</dt><dd class="text-lg font-bold text-gray-900">{{ Display::number((string) $settings['trial_days']) }}</dd></div>
+            <div class="rounded-lg bg-gray-50 px-3 py-2"><dt class="text-xs text-gray-500">{{ __('billing_settings.fields.grace_days') }}</dt><dd class="text-lg font-bold text-gray-900">{{ Display::number((string) $settings['grace_days']) }}</dd></div>
+            <div class="rounded-lg bg-gray-50 px-3 py-2"><dt class="text-xs text-gray-500">{{ __('billing_settings.fields.invoice_mode') }}</dt><dd class="font-medium text-gray-900">{{ __('billing_settings.invoice_modes.'.$settings['invoice_mode'].'.title') }}</dd></div>
+        </dl>
+        @if (! $settings['enabled'])
+            <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('billing_settings.pilot_note') }}</p>
+        @endif
+        @if ($counts !== [])
+            <p class="mt-3 text-sm text-gray-600">
+                <span class="font-medium text-gray-900">{{ __('billing_settings.counts') }}:</span>
+                @foreach ($counts as $status => $n)
+                    {{ __('business_subscriptions.options.status.'.$status) }} {{ Display::number((string) $n) }}@if (! $loop->last) · @endif
+                @endforeach
+                · <a href="{{ route('admin.business_subscriptions.index') }}" class="text-indigo-700 hover:underline">{{ __('billing_settings.see_list') }}</a>
+            </p>
+        @endif
+    </section>
+
+    <form method="POST" action="{{ route('admin.billing_settings.update') }}" class="space-y-6" novalidate>
+        @csrf
+        @method('PUT')
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.switch_title') }}</h2>
+            <label class="mt-4 flex items-start">
+                <input type="checkbox" name="enabled" value="1" @checked($enabled) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_settings.switch_on') }}</span><span class="help block">{{ __('billing_settings.switch_help') }}</span></span>
+            </label>
+            @if (! $settings['enabled'])
+                <div class="mt-4 sm:w-1/2">
+                    <x-form.text name="confirm_text" :label="__('billing_settings.fields.confirm_text')" :help="__('billing_settings.confirm_help')" maxlength="30" autocomplete="off" />
+                </div>
+            @endif
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.days_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('billing_settings.days_help') }}</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <x-form.number name="trial_days" :label="__('billing_settings.fields.trial_days')" :value="$settings['trial_days']" :decimals="0" required
+                               :help="__('billing_settings.help.trial_days').' '.__('billing_settings.default', ['value' => Display::number((string) $defaults['trial_days'])])" />
+                <x-form.number name="grace_days" :label="__('billing_settings.fields.grace_days')" :value="$settings['grace_days']" :decimals="0" required
+                               :help="__('billing_settings.help.grace_days').' '.__('billing_settings.default', ['value' => Display::number((string) $defaults['grace_days'])])" />
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.invoice_title') }}</h2>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                @foreach (array_keys(__('billing_settings.invoice_modes')) as $key)
+                    <label @class(['flex items-start rounded-lg border p-4', 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-600/20' => $mode === $key, 'border-gray-200' => $mode !== $key])>
+                        <input type="radio" name="invoice_mode" value="{{ $key }}" @checked($mode === $key) class="mr-3 mt-1 h-4 w-4 border-gray-300 text-indigo-600">
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_settings.invoice_modes.'.$key.'.title') }}</span><span class="help block">{{ __('billing_settings.invoice_modes.'.$key.'.text') }}</span></span>
+                    </label>
+                @endforeach
+            </div>
+            @error('invoice_mode')<p class="error">{{ $message }}</p>@enderror
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.free_title') }}</h2>
+            <p class="mt-1 mb-4 text-sm text-gray-500">{{ __('billing_settings.free_help') }}</p>
+            <x-form.checkboxes name="free_module_keys" :options="$moduleOptions" :value="$settings['free_module_keys']" />
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.plans_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('billing_settings.plans_help') }}</p>
+
+            <div class="mt-4 space-y-4">
+                @foreach ($settings['plans'] as $plan)
+                    @php $start = collect($defaults['plans'])->firstWhere('key', $plan['key']); @endphp
+                    <fieldset class="rounded-lg border border-gray-200 p-4">
+                        <legend class="px-1 text-sm font-medium text-gray-900">{{ __('billing_settings.plan_key') }}: <code class="text-xs text-gray-500">{{ $plan['key'] }}</code></legend>
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <x-form.text :name="'plans['.$plan['key'].'][name_bn]'" :label="__('billing_settings.fields.plan_name_bn')" :value="$plan['name_bn']" maxlength="30" required />
+                            <x-form.text :name="'plans['.$plan['key'].'][name_en]'" :label="__('billing_settings.fields.plan_name_en')" :value="$plan['name_en']" maxlength="30" required />
+                            <x-form.number :name="'plans['.$plan['key'].'][price]'" :label="__('billing_settings.fields.plan_price')" :value="Money::toTaka($plan['price_paisa'])" :decimals="2" required
+                                           :help="$start ? __('billing_settings.default', ['value' => $taka((int) $start['price_paisa'])]) : null" />
+                        </div>
+                    </fieldset>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.discount_title') }}</h2>
+            <label class="mt-4 flex items-start">
+                <input type="checkbox" name="multi_discount_enabled" value="1" @checked($discountOn) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_settings.discount_on') }}</span><span class="help block">{{ __('billing_settings.discount_help') }}</span></span>
+            </label>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                <x-form.number name="second_business_discount" :label="__('billing_settings.fields.second_business_discount')" :value="$settings['second_business_discount']" :decimals="0" required
+                               :help="__('billing_settings.default', ['value' => Display::number((string) $defaults['second_business_discount']).'%'])" />
+                <x-form.number name="third_business_discount" :label="__('billing_settings.fields.third_business_discount')" :value="$settings['third_business_discount']" :decimals="0" required
+                               :help="__('billing_settings.default', ['value' => Display::number((string) $defaults['third_business_discount']).'%'])" />
+            </div>
+            <p class="mt-3 text-sm text-gray-600">{{ __('billing_settings.discount_example', [
+                'plan' => FeeSettings::planName($example['key']),
+                'first' => $taka(FeeSettings::priceFor($example['key'], 1)),
+                'second' => $taka(FeeSettings::priceFor($example['key'], 2)),
+                'third' => $taka(FeeSettings::priceFor($example['key'], 3)),
+            ]) }}</p>
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.reason_title') }}</h2>
+            <div class="mt-4">
+                <x-form.textarea name="change_reason" :label="__('billing_settings.fields.change_reason')" :help="__('billing_settings.help.change_reason')" maxlength="200" rows="2" required />
+            </div>
+        </section>
+
+        @allowed(BillingAdminKeys::SETTINGS_UPDATE)
+        <div>
+            <button type="submit" class="btn-primary h-11 px-6 !bg-indigo-600 hover:!bg-indigo-700">{{ __('billing_settings.save') }}</button>
+        </div>
+        @endallowed
+    </form>
+</x-layouts.admin>
