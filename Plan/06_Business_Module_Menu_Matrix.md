@@ -1,6 +1,6 @@
 # HisabDali: Business type × Module × Menu matrix
 
-Draft v1.9 · 13 December 2026 · Owner: Softech Bangladesh
+Draft v2.0 · 13 December 2026 · Owner: Softech Bangladesh
 
 This file turns the review draft *HisabDali Business × Module × Sub-module × Menu Matrix v1.0* (13 December 2026) into a plan document, checked against [Modules and sub-modules](01_Modules_SubModules.md) and [Project Plan v4](02_Project_Plan_v4.md). Where the two disagree, the module plan wins and the difference is listed in section 8. Decisions D1 and D2 (13 December 2026) have been applied to the module plan. Menu labels are proposed UI names only; the sub-module IDs in the module plan stay the source of truth.
 
@@ -21,7 +21,7 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 
 | Business type | Own module | Turned on at signup | Optional add-ons | Change from the review draft |
 |---|---|---|---|---|
-| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36, M79 | Added M41 (needed by M06) |
+| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M15, M27, M28, M29, M30, M34, M36, M79 | Added M41 (needed by M06) |
 | সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36, M79 | None |
 | Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36, M79 | None |
 | Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40, M79 | Added M41 (needed by M37, M38) |
@@ -40,22 +40,22 @@ Web stack: Laravel + Blade, decided 13 December 2026 (Plan v4 §7, decision ঘ�
 | Mess | M54 | M41 | M36 | None |
 | Landlord / Property Rental | M55 | M33, M34, M41 | M36 | Added M34 (needed by M55) |
 | Personal Assistant | M56 | M34, M36, M41 | — | Added M34, M36 (needed by M56) |
-| Poultry Farm | M57 | M05, M09, M33, M41 | M36, M79 | Added M05, M33 (needed by M05, M57) |
-| Dairy Farm | M58 | M05, M09, M33, M41 | M36, M79 | Added M05, M33 (needed by M05, M58) |
-| Cattle Fattening | M59 | M09, M33, M41 | M05, M36, M79 | Added M33 (needed by M59) |
+| Poultry Farm | M57 | M05, M09, M33, M41 | M15, M36, M79 | Added M05, M33 (needed by M05, M57) |
+| Dairy Farm | M58 | M05, M09, M33, M41 | M15, M36, M79 | Added M05, M33 (needed by M05, M58) |
+| Cattle Fattening | M59 | M09, M33, M41 | M05, M15, M36, M79 | Added M33 (needed by M59) |
 | Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36, M79 | Added M34 (needed by M60) |
-| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36, M79 | Added M34 (needed by M61) |
+| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M15, M36, M79 | Added M34 (needed by M61) |
 | Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36, M79 | Added M12 (needed by M14) |
 | Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36, M79 | Added M12, M34 (needed by M14, M63) |
 | Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36, M79 | None |
 | Mobile Banking Agent | M65 | M41 | M36 | None |
 | Books / Stationery | M66 | M09, M12, M14 | M15, M36, M79 | Added M12 (needed by M14) |
-| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36, M79 | Added M12 (needed by M14) |
+| Bakery / Sweets | M67 | M09, M12, M14, M41 | M15, M36, M79 | Added M12 (needed by M14) |
 | Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36, M79 | None |
 | Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36, M79 | Added M09, M12, M14 (needed by M12, M14, M69) |
-| Small Factory | M70 | M09, M11, M12, M41 | M33, M36, M79 | None |
-| Furniture Workshop | M71 | M09, M12, M14, M41 | M36, M79 | Added M12, M14 (needed by M14, M71) |
-| Brick Kiln | M72 | M09, M34, M41 | M36, M79 | Added M34 (needed by M72) |
+| Small Factory | M70 | M09, M11, M12, M41 | M15, M33, M36, M79 | None |
+| Furniture Workshop | M71 | M09, M12, M14, M41 | M15, M36, M79 | Added M12, M14 (needed by M14, M71) |
+| Brick Kiln | M72 | M09, M34, M41 | M15, M36, M79 | Added M34 (needed by M72) |
 | School / Madrasa | M73 | M41 | M36, M79 | None |
 | Coaching Center | M74 | M41 | M36, M79 | None |
 | Private Tutor | M75 | M41 | M36 | None |
@@ -89,8 +89,8 @@ Notes on the presets:
 | M12 | Sales | M12.01–M12.09 (9) | Quotations · Sales Orders · Sales Invoices · Delivery Challans · Sales Returns · Customer Collections · Price Lists · Print Templates | **Quotations** and **Sales Orders** are M12.07; a quotation becomes an order and then an invoice. Discounts (M12.05) sit inside the invoice and POS screens, so they get no menu. **Delivery Challans** is M12.09, **Price Lists** M12.06 and **Print Templates** M12.08 (invoice, memo and money receipt layouts, letterhead). Memo and PDF share (M12.04) has no label. |
 | M13 | Accounting & Finance | M13.01–M13.20 (20) | Cash & Bank · Vouchers · Journal · Ledger · Receivables · Payables · Expenses · Recurring Bills · Meter Readings · Petty Cash · Cheques & PDC · Bank Reconciliation · VAT (Mushak) · Zakat · Year-End Close · Financial Reports | Loans and dadon (M13.05), owner's money (M13.09) and instalments (M13.10) have no label. The plan keeps double entry in the background (M13.01), so **Journal** and **Ledger** should be accountant-only. **Recurring Bills** (M13.13, added 13 December 2026) holds templates for rent, electricity, internet and other bills, makes a draft or payable on each due date with a reminder first, and marks it paid; bill photos attach to any expense. **Meter Readings** is M13.14. Added on 13 December 2026: **Cheques & PDC** (M13.15), **Bank Reconciliation** (M13.16), **Petty Cash** (M13.17), **VAT (Mushak)** (M13.18, off unless the business is VAT registered), **Zakat** (M13.19, R4) and **Year-End Close** (M13.20, accountant or owner only). |
 | M14 | Shop / POS | M14.01–M14.06 (6) | POS Counter · Barcode · Sales Hold · Receipt · Shift Close | No **Sales Hold** sub-module. Retail and wholesale price (M14.03) takes prices from the M12.06 price lists. Many shops (M14.04) has no label. M14 is the only POS (see section 5). |
-| M15 | Seller Center | M15.01–M15.08 (8) | Seller Profile · Listings · Seller Orders · Seller Settlement | Seller verification (M15.01) and licence (M15.02) have no label, and they are legal must-haves before selling. |
-| M16 | Storefront & Catalog | M16.01–M16.05 (5) | Storefront · Catalog · Pricing · Product Visibility | Plan sub-modules are home, search, product page, wishlist and bulk quote. **Pricing** is M15.05, and **Product Visibility** has no sub-module. |
+| M15 | Seller Center | M15.01–M15.12 (12) | Seller Profile · Listings · Seller Orders · Seller Settlement | Seller verification (M15.01) and licence (M15.02) have no label, and they are legal must-haves before selling. Added 13 December 2026 under **Listings**: an "online" switch beside each stock item (M15.09), bulk and Excel listing (M15.10), photos, description, variants and category mapping (M15.11), and listing status with admin review and auto-pause when stock runs out (M15.12). The admin review queue is a platform admin screen, not in a business sidebar. |
+| M16 | Storefront & Catalog | M16.01–M16.05 (5) | Storefront · Catalog · Pricing · Product Visibility | Plan sub-modules are home, search, product page, wishlist and bulk quote. **Pricing** is M15.05, and **Product Visibility** is the listing status in M15.12 (added 13 December 2026). |
 | M17 | Cart, Checkout & Order | M17.01–M17.08 (8) | Cart · Checkout · Orders · Order Status · Cancellation | Matches the plan. |
 | M18 | Payment & Settlement | M18.01–M18.12 (12) | Payment Methods · Payment Tracking · Settlement · Refunds | Commission, escrow, COD reconciliation and VAT (M18.02, .04, .07, .12) have no label. Live payment waits on the payment licence (G1). |
 | M19 | Delivery | M19.01–M19.07 (7) | Delivery Zones · Dispatch · Tracking · Proof of Delivery | Delivery agents (M19.05–.07) and courier (M19.04) have no label. |
@@ -244,5 +244,7 @@ Two months later he turns on Storefront. The system checks M16's dependencies an
 - [ ] Keep R4 verticals hidden until they are built.
 - [x] Billing model: a fee per business with a default 1-month trial, a global on/off switch and dynamic prices by business type, plan and module (decided 13 December 2026).
 - [x] Set the starting prices, grace days and multi-business discount steps (Plan question 15, decided 13 December 2026: base fee ৳0 / ৳199 / ৳399 / ৳799 per business per month, 7 grace days, 10% off the 2nd business and 20% off the 3rd and later; all admin-changeable).
+- [x] Who can sell on the marketplace (Plan question 16, decided 13 December 2026): anyone; all legal products; restricted categories stay off until licensed. Seller Center is now an optional add-on for every business type that keeps stock (16 types; added for Farm, Poultry, Dairy, Cattle Fattening, Rice Mill, Bakery, Small Factory, Furniture and Brick Kiln).
+- [ ] Set the marketplace commission rate and decide whether it is on top of the monthly fee (Plan question 1).
 - [ ] Check the regulated verticals (health, MFS agent, travel and Hajj, cooperatives, marketplace payments) with a lawyer before production.
 - [x] Replace the Vue and Inertia references in the plan with the Laravel + Blade decision (done 13 December 2026).

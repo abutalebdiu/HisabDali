@@ -7,7 +7,7 @@ Version 4 · Draft · 9 December 2026 · আগের version: Module v3 (পু
 - **MS0–MS11** = milestone (বিস্তারিত Project Plan-এ)
 - **নির্ভরতা** = module-টি সম্পূর্ণ করতে যে module লাগে। "ঐচ্ছিক" লেখা module চালু থাকলে একসাথে কাজ করে, কিন্তু চালু করতে লাগে না, আর নিজে থেকে চালুও হয় না (সিদ্ধান্ত, 13 December 2026; [matrix](06_Business_Module_Menu_Matrix.md))
 - **v4** column: খালি = v3-এর মতোই। Module ID বদলানো হয়নি, তাই ClickUp task-এর module field ঠিক থাকবে।
-- মোট 79 module, 465 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ; business প্রতি fee ও trial-এর জন্য M32.09–13)
+- মোট 79 module, 469 sub-module (v3-এর তুলনায় 11টি module ও 68টি sub-module নতুন, 26টি বদলানো, 1টি সরানো; v4.1-এ নতুন ৩৭টি business type-এর জন্য M42–M78: 37টি module ও 197টি sub-module যোগ, সব R4; 13 December 2026-এ সব business-এর জন্য M79 HR ও Payroll: ১১টি sub-module; নিয়মিত খরচ ও বিলের জন্য M13.13 ও M13.14; v4.3-এ প্রতিদিনের ছোট কাজের জন্য ১৪টি: M10.05/06, M12.05–09, M13.15–20, M26.10; তারপর SMS balance-এর জন্য M22.07, M24.12, M32.08, আর M22.06 ও M32.04 R2 থেকে R1-এ; business প্রতি fee ও trial-এর জন্য M32.09–13; v4.4-এ e-commerce-এ সহজ listing-এর জন্য M15.09–12)
 - v4-এর নতুন অংশ (Core-এর generic module, data model, Billing, AI layer, Transport pack) পুরোটাই প্রস্তাব
 - Data model: ১২টা সার্বজনীন table সব vertical ব্যবহার করবে, type-ভিত্তিক তথ্য থাকবে JSONB-এ ([Plan §৭](02_Project_Plan_v4.md), [Architecture page](architecture/index.html#data))। নিচে "সার্বজনীন table ও মালিক module" দেখুন।
 
@@ -101,7 +101,7 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 
 | Business type | নিজের module | Default চালু | ইচ্ছা করলে চালু | Release |
 |---|---|---|---|---|
-| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M27, M28, M29, M30, M34, M36, M79 | R1 |
+| কৃষি / Farm | M05, M06, M07, M08 | M09, M11, M12, M33, M41 | M14, M15, M27, M28, M29, M30, M34, M36, M79 | R1 |
 | সাধারণ দোকান / Retail | — | M09, M11, M12, M14 | M15, M16, M17, M18, M19, M21, M33, M34, M36, M79 | R2 |
 | Supplier / Wholesale | — | M09, M11, M12 | M14, M15, M16, M17, M18, M19, M34, M36, M79 | R2 |
 | Transport (CNG, auto, rent-a-car, truck, bus) | M37, M38 | M33, M34, M41 | M09, M36, M39, M40, M79 | R3 |
@@ -120,22 +120,22 @@ Onboarding-এ user ব্যবসার ধরন বাছবে, আর স�
 | Mess | M54 | M41 | M36 | R4 |
 | Landlord / Property Rental | M55 | M33, M34, M41 | M36 | R4 |
 | Personal Assistant | M56 | M34, M36, M41 | — | R4 |
-| Poultry Farm | M57 | M05, M09, M33, M41 | M36, M79 | R1 |
-| Dairy Farm | M58 | M05, M09, M33, M41 | M36, M79 | R1 |
-| Cattle Fattening | M59 | M09, M33, M41 | M05, M36, M79 | R4 |
+| Poultry Farm | M57 | M05, M09, M33, M41 | M15, M36, M79 | R1 |
+| Dairy Farm | M58 | M05, M09, M33, M41 | M15, M36, M79 | R1 |
+| Cattle Fattening | M59 | M09, M33, M41 | M05, M15, M36, M79 | R4 |
 | Feed / Vet Medicine Shop | M60 | M09, M11, M12, M14, M34 | M15, M36, M79 | R4 |
-| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M36, M79 | R4 |
+| Rice Mill / Cold Storage | M61 | M09, M34, M41 | M15, M36, M79 | R4 |
 | Clothing / Tailoring | M62 | M09, M12, M14, M41 | M15, M34, M36, M79 | R4 |
 | Mobile / Electronics | M63 | M09, M12, M14, M34, M41 | M15, M36, M79 | R4 |
 | Hardware / Building Materials | M64 | M09, M11, M12, M14 | M15, M36, M79 | R4 |
 | Mobile Banking Agent | M65 | M41 | M36 | R4 |
 | Books / Stationery | M66 | M09, M12, M14 | M15, M36, M79 | R4 |
-| Bakery / Sweets | M67 | M09, M12, M14, M41 | M36, M79 | R4 |
+| Bakery / Sweets | M67 | M09, M12, M14, M41 | M15, M36, M79 | R4 |
 | Catering / Decorator / Community Center | M68 | M09, M33, M41 | M34, M36, M79 | R4 |
 | Hotel / Guest House / Resort | M69 | M09, M12, M14, M33, M41 | M36, M79 | R4 |
-| Small Factory | M70 | M09, M11, M12, M41 | M33, M36, M79 | R4 |
-| Furniture Workshop | M71 | M09, M12, M14, M41 | M36, M79 | R4 |
-| Brick Kiln | M72 | M09, M34, M41 | M36, M79 | R4 |
+| Small Factory | M70 | M09, M11, M12, M41 | M15, M33, M36, M79 | R4 |
+| Furniture Workshop | M71 | M09, M12, M14, M41 | M15, M36, M79 | R4 |
+| Brick Kiln | M72 | M09, M34, M41 | M15, M36, M79 | R4 |
 | School / Madrasa | M73 | M41 | M36, M79 | R4 |
 | Coaching Center | M74 | M41 | M36, M79 | R4 |
 | Private Tutor | M75 | M41 | M36 | R4 |
@@ -763,7 +763,7 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 
 ### M15 · Seller Center
 
-কৃষক, দোকান ও supplier-এর online বিক্রির ব্যবস্থা
+পণ্য বিক্রি করে এমন যেকোনো business-এর (কৃষক, খামার, দোকান, supplier, কারখানা) online বিক্রির ব্যবস্থা
 
 - **Release:** R2
 - **Actor:** Farmer, Shop owner, Supplier, Platform admin
@@ -779,12 +779,18 @@ Business, asset বা lot-এর QR; scan করলে যাচাইয়ে
 | M15.06 | Delivery area, charge, pickup সময় | R2 | MS6 |  |
 | M15.07 | Seller order ও earning dashboard | R2 | MS7 |  |
 | M15.08 | Seller order গ্রহণ, বাতিল, packing ও হস্তান্তর | R2 | MS6 |  |
+| M15.09 | এক click-এ অনলাইনে দেওয়া: stock-এর পণ্য তালিকায় প্রতিটা পণ্যের পাশে "অনলাইনে দিন" চালু/বন্ধ; নাম, unit, category আর দাম (M12.06) নিজে থেকে বসে; online quantity বরাদ্দ M15.04 ও M09.05 দিয়ে | R2 | MS6 | নতুন (v4.4) |
+| M15.10 | Bulk listing: অনেক পণ্য একসাথে বাছাই করে অনলাইনে দেওয়া বা বন্ধ করা, দাম ও online quantity একসাথে বদলানো; Excel বা CSV থেকে listing (M26.10-এর import ব্যবহার করে) | R2 | MS6 | নতুন (v4.4) |
+| M15.11 | পণ্যের ছবি (একাধিক, ছোট করে রাখা), অনলাইনের নাম ও বিবরণ, variant (size, রং, ওজন বা pack), আর business-এর নিজের category থেকে marketplace-এর category-তে মেলানো | R2 | MS6 | নতুন (v4.4) |
+| M15.12 | Listing-এর অবস্থা ও যাচাই: draft, যাচাইয়ে, live, বন্ধ, বাতিল (কারণসহ); নতুন seller-এর প্রথম listing-গুলো আর সীমাবদ্ধ category platform admin দেখে; stock শূন্য হলে নিজে থেকে বন্ধ, stock এলে আবার live; দাম বা stock বদলালে listing-এ সাথে সাথে বদলায় | R2 | MS6 | নতুন (v4.4) |
 
 **মূল নিয়ম:**
 
 - License দোকান বা premises অনুযায়ী, আর ধরন অনুযায়ী (retail/wholesale) হবে।
 - আইনি অনুমতি না আসা পর্যন্ত restricted category বন্ধ থাকবে।
-- Marketplace-এ শুরুতে কোন কোন পণ্য বিক্রি হবে, তা ঠিক হয়নি (Plan প্রশ্ন ১৬)। প্রস্তাব হলো শুরুতে শুধু কৃষিপণ্য ও কৃষি উপকরণ।
+- **কে বিক্রি করতে পারবে (Plan প্রশ্ন ১৬, 13 December 2026):** যে কেউ। আইনে বৈধ সব পণ্য বিক্রি করা যাবে; সীমাবদ্ধ category (বালাইনাশক, বীজ, সার, ওষুধ ইত্যাদি) license ও আইনি অনুমতি না আসা পর্যন্ত বন্ধ থাকবে। Stock রাখে এমন সব business type-এ Seller Center ঐচ্ছিক add-on; কোনো ব্যক্তি নিজের নামে একটা ছোট দোকান business খুলে বিক্রি করতে পারবে। Fee সেই business-এর plan অনুযায়ী (M32)।
+- **সহজ listing (v4.4):** আলাদা করে পণ্য তৈরি করতে হবে না। M09-এর stock-এর পণ্যই listing হবে (M15.09), তাই POS আর অনলাইন একই stock আর একই দামের তালিকা ব্যবহার করবে। Listing-এর জন্য internet লাগবে; offline-এ তৈরি হলে draft হয়ে থাকবে।
+- নতুন seller-এর প্রথম কয়েকটা listing (সংখ্যা admin ঠিক করবে) আর সীমাবদ্ধ category-র সব listing admin যাচাইয়ের পরে live হবে; বাকিগুলো সাথে সাথে live হবে, তবে admin পরে বন্ধ করতে পারবে (M15.12)।
 
 ### M16 · Storefront & Catalog
 
@@ -1830,7 +1836,7 @@ App-এর menu server থেকে আসবে (M31.05)। User শুধু �
 | MS3 | R1 | M06.03, M07.03, M08.02/04/05, M09.03/04, M10 (সব), M11 (সব), M12.01/02/03/04/05, M13.02/03/04/05/06/08/09/12/13/17, M22.06/07, M24.12, M25.04, M26.10, M32.04/08, M33.02 |
 | MS4 | R1 | M01.07, M13.14, M23.01/02/03/04/06, M24.04/10, M26.02/03/07/08, M32.09/10, M36.01/02/07/08 |
 | MS5 | R2 | M12.06/07/08/09, M13.15/18, M14 (সব), M15.01/02/03, M24.05/11, M32.01/02/03/06/07/11/12/13, M34.02/03/04, M36.03 |
-| MS6 | R2 | M09.05, M15.04/05/06/08, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
+| MS6 | R2 | M09.05, M15.04/05/06/08/09/10/11/12, M16.01/02/03, M17 (সব), M18.01/02/05/09/10/12, M19.01/02/03, M20.01, M22.04, M24.06/07, M36.05 |
 | MS7 | R2 | M13.16, M15.07, M18.03/04/06/08/11, M20.02, M23.05, M24.08, M26.09, M32.05, M36.04 |
 | MS8 | R2 | M18.07, M19.04/05/06/07, M24.09 |
 | MS9 | R2 | M16.04/05, M20.03/04, M21 (সব), M22.05, M26.05, M35.01/02/03, M79.01–09 |

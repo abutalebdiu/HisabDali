@@ -105,7 +105,7 @@ Mobile-first ও বাংলা-first একটি SaaS platform, যেখা�
 | Release | বিষয় | Sub-module |
 |---|---|---|
 | R1 | SME Core, কৃষি vertical, AI entry (beta) — web ও Flutter app | ১২৯ |
-| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation, business প্রতি fee | ৯৯ |
+| R2 | Commerce (যেকোনো দোকানের POS, marketplace, payment, delivery), subscription billing চালু, সব business-এর জন্য HR ও Payroll (M79), quotation, challan, cheque, VAT ও bank reconciliation, business প্রতি fee, এক click-এ ও একসাথে অনেক পণ্যের online listing | ১০৩ |
 | R3 | Transport vertical — R2-র আগে বা সমান্তরালে শুরু হতে পারে (প্রশ্ন ১৪); বছর শেষের হিসাব বন্ধ | ২৩ |
 | R4 (পরে) | AI কৃষি পরামর্শ, আবহাওয়া, বাজার দর, পশু ও মাছ, fleet add-on, নতুন ৩৭টি business type-এর vertical (M42–M78), M79-এর কর ও শেষ পাওনা, যাকাত হিসাব, নতুন vertical | ২১৪ |
 
@@ -243,7 +243,7 @@ v3-এর তুলনায় R1-এ ২৩টি sub-module বেড়ে�
 | Shop | যেকোনো দোকানের POS, barcode, একাধিক shop, daily closing | M14 |
 | বিক্রির কাগজ ও হিসাব | দামের তালিকা, quotation থেকে order ও invoice, delivery challan, print template ও letterhead; cheque ও PDC, bank reconciliation, VAT (মূসক) invoice ও register | M12.06–09, M13.15/16/18 |
 | Staff ও বেতন | যেকোনো business-এর কর্মচারী, হাজিরা, ছুটি, বেতন, অগ্রিম, উৎসব ভাতা ও payslip; বেতন M13-এ post হয়; বেতনের তথ্য শুধু অনুমতিপ্রাপ্ত role দেখে | M79.01–09 |
-| Seller | Verification, premises অনুযায়ী license, listing, order সামলানো | M15 |
+| Seller | Verification, premises অনুযায়ী license, stock থেকে এক click-এ বা একসাথে অনেক পণ্যের listing, ছবি ও variant, listing যাচাই, order সামলানো | M15 |
 | Storefront | Browse, এলাকা অনুযায়ী search, বাংলায় দরকারি তথ্য | M16 |
 | Order | Multi-seller cart, সময়সীমা, ওজনের পার্থক্য, return | M17 |
 | Payment | COD, gateway, escrow, seller দেনা, payout, VAT/কর, ঝুঁকি নিয়ন্ত্রণ | M18 |
@@ -255,7 +255,7 @@ v3-এর তুলনায় R1-এ ২৩টি sub-module বেড়ে�
 | AI | রসিদের ছবি থেকে entry, বাকি আদায়ের বার্তা, হিসাব নিয়ে প্রশ্ন | M36.03–05 |
 | QR | Business ও lot-এর QR, public page, ফসলের traceability | M35.01–03 |
 
-Marketplace-এ শুরুতে কোন পণ্য থাকবে, তা প্রশ্ন ১৬-তে খোলা আছে। প্রস্তাব হলো শুরুতে শুধু কৃষিপণ্য ও কৃষি উপকরণ।
+Marketplace-এ যে কেউ আইনে বৈধ সব পণ্য বিক্রি করতে পারবে; সীমাবদ্ধ category license ও আইনি অনুমতি না আসা পর্যন্ত বন্ধ (প্রশ্ন ১৬, 13 December 2026)। Stock রাখে এমন সব business type-এ Seller Center ঐচ্ছিক।
 
 ### Release 3 — Transport
 
@@ -704,7 +704,7 @@ R3 যদি R2-র আগে শুরু হয়, তাহলে MS10 শ�
 13. Subsidy-র সার আর বালাইনাশক বাদ দিয়ে marketplace launch করা চলবে?
 14. R3 (Transport) কখন হবে: R2-র আগে, সমান্তরালে, নাকি পরে?
 15. ~~দাম কত হবে? কৃষকের মূল হিসাব কি বিনামূল্যে থাকবে? দোকান, supplier ও transport-এর billable unit আর মাসিক দাম কত? Trial কত দিনের? Postpaid না prepaid?~~ **ঠিক হয়েছে (13 December 2026):** শুরুর মান "আয়ের মডেল"-এর "শুরুর দাম" টেবিলে: মূল fee ৳০ / ৳১৯৯ / ৳৩৯৯ / ৳৭৯৯, ১ মাস trial, ৭ দিন grace, দ্বিতীয় business-এ ১০% আর পরেরগুলোতে ২০% ছাড়, SMS pack ৳০.৩৬–০.৫০ প্রতি SMS, prepaid। Billable unit হলো business; user, outlet আর গাড়ি add-on। সব admin বদলাতে পারবে।
-16. Marketplace-এ শুধু কৃষিপণ্য আর উপকরণ থাকবে, নাকি সব দোকানের সব পণ্য? (প্রস্তাব: শুরুতে কৃষি)
+16. ~~Marketplace-এ শুধু কৃষিপণ্য আর উপকরণ থাকবে, নাকি সব দোকানের সব পণ্য?~~ **ঠিক হয়েছে (13 December 2026):** যে কেউ বিক্রি করতে পারবে, আইনে বৈধ সব পণ্য; সীমাবদ্ধ category (বালাইনাশক, বীজ, সার, ওষুধ ইত্যাদি) license ও আইনি অনুমতি না আসা পর্যন্ত বন্ধ। Stock রাখে এমন সব business type-এ Seller Center ঐচ্ছিক। সহজ listing: M15.09–12।
 17. দ্বিতীয় vertical কি Transport-ই হবে, নাকি দোকান/retail বা অন্য কিছু?
 18. সব plan-এ সব feature থাকবে, নাকি plan অনুযায়ী feature আলাদা হবে?
 19. Driver-কে app-এ login দেওয়া হবে কি?
