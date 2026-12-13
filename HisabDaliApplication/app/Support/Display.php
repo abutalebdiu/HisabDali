@@ -39,6 +39,21 @@ class Display
         return '৳'.self::digits($grouped.'.'.$paisa);
     }
 
+    /**
+     * A quantity with up to 3 decimals and South Asian grouping, without
+     * trailing zeros: 1000 becomes "১,০০০", 20.500 becomes "২০.৫".
+     */
+    public static function quantity(mixed $value): string
+    {
+        $fixed = rtrim(rtrim(number_format(abs((float) $value), 3, '.', ''), '0'), '.');
+        [$whole, $part] = array_pad(explode('.', $fixed), 2, null);
+        $last3 = substr($whole, -3);
+        $rest = substr($whole, 0, -3);
+        $grouped = $rest === '' ? $last3 : preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest).','.$last3;
+
+        return self::digits(((float) $value < 0 ? '-' : '').$grouped.($part !== null ? '.'.$part : ''));
+    }
+
     /** A date as DD-MM-YYYY, in Bangla digits when the page is in Bangla. */
     public static function date(?DateTimeInterface $value): string
     {

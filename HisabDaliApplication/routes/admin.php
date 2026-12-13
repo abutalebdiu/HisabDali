@@ -2,13 +2,14 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Support\Modules\Modules;
 use Illuminate\Support\Facades\Route;
 
 // HisabDali admin panel (W-ADMIN). URL /admin/..., route names admin.*.
 // Separate sign-in ("admin" guard, FR-M24.01-14): mobile and password, then
 // the authenticator code. Every other page needs "admin.access".
-// Each module made with "php artisan hisab:crud <name>" ('area' => 'admin')
-// adds one file in routes/admin/, loaded here.
+// Each module in app/Modules keeps its admin routes in
+// app/Modules/<Module>/routes/admin/*.php, loaded here (FOLDER_STRUCTURE.md).
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::controller(AuthController::class)->group(function () {
         Route::middleware('guest:admin')->group(function () {
@@ -26,7 +27,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', DashboardController::class)->name('home');
         Route::get('/verify/recovery-codes', [AuthController::class, 'recoveryCodes'])->name('mfa.codes');
 
-        foreach (glob(__DIR__.'/admin/*.php') ?: [] as $moduleRoutes) {
+        foreach (Modules::routeFiles('admin') as $moduleRoutes) {
             require $moduleRoutes;
         }
     });

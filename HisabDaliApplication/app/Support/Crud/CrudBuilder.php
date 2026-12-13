@@ -5,7 +5,7 @@ namespace App\Support\Crud;
 use InvalidArgumentException;
 
 /**
- * Turns one module definition (crud/<name>.php) into the files of a full
+ * Turns one module definition (app/Modules/<Module>/crud/<name>.php) into the files of a full
  * CRUD: model, migration, form request with validation, controller, routes,
  * Blade views in Bangla and English, language files and a feature test.
  *
@@ -13,10 +13,16 @@ use InvalidArgumentException;
  * [[ name ]] so they never clash with Blade's {{ }}. Change a stub to change
  * every module made after that.
  *
+ * Every file lands in the module's own folder, app/Modules/<Module>/
+ * (Controllers, Requests, Models, Database/Migrations, routes, views, lang,
+ * Tests), as listed in FOLDER_STRUCTURE.md. A model that several modules use
+ * ('shared_model' => true) goes to app/Models and its migration to
+ * database/migrations instead.
+ *
  * Every module belongs to one area, set by 'area' in the definition:
  * "panel" (the business owner's panel, the default) or "admin" (the
- * HisabDali admin panel). The area decides the folders, the namespace, the
- * URL prefix, the route names and the layout, as listed in FOLDER_STRUCTURE.md.
+ * HisabDali admin panel). The area decides the URL prefix, the route names,
+ * the route folder and the layout.
  *
  * Plain PHP only, no Laravel calls, so it can be tested and run on its own.
  * The artisan command App\Console\Commands\MakeCrud writes the files.
@@ -29,15 +35,30 @@ class CrudBuilder
     /** @var array<string, FieldType> */
     private array $fields = [];
 
+    /** Module folder in app/Modules, for example Items. */
+    private readonly string $folder;
+
+    /**
+     * @param  ?string  $folder  module folder in app/Modules; by default the route in StudlyCase (units → Units)
+     * @param  ?string  $modulePath  absolute path of that folder, used to find related models of the same module
+     */
     public function __construct(
         private readonly array $definition,
         private readonly string $stubPath,
         private readonly string $definitionName,
+        ?string $folder = null,
+        private readonly ?string $modulePath = null,
     ) {
         foreach (['model', 'table', 'route', 'module', 'fields', 'labels', 'examples'] as $key) {
             if (empty($definition[$key])) {
                 throw new InvalidArgumentException("The definition needs '{$key}'.");
             }
+        }
+
+        $this->folder = $folder ?? str_replace(' ', '', ucwords(str_replace('_', ' ', (string) $definition['route'])));
+
+        if (! preg_match('/^[A-Z][A-Za-z0-9]*$/', $this->folder)) {
+            throw new InvalidArgumentException("The module folder must be a class-style name such as Items, not '{$this->folder}'.");
         }
 
         if (! preg_match('/^[A-Z][A-Za-z0-9]*$/', $definition['model'])) {
@@ -63,6 +84,9 @@ class CrudBuilder
         }
 
         foreach ($definition['fields'] as $name => $spec) {
+            if (($spec['type'] ?? null) === 'relation' && isset($spec['model']) && is_string($spec['model'])) {
+                $spec['class'] = $this->modelClass($spec['model']);
+            }
             $this->fields[$name] = new FieldType($name, $spec);
         }
 
@@ -108,23 +132,71 @@ class CrudBuilder
         $route = $d['route'];
         $model = $d['model'];
         $area = $this->area();
-        $Area = ucfirst($area);
+        $base = $this->moduleDir();
+        $shared = $this->sharedModel();
 
         return [
-            "app/Models/{$model}.php" => $this->render('model'),
-            "database/migrations/{$timestamp}_create_{$d['table']}_table.php" => $this->render('migration'),
-            "app/Http/Requests/{$Area}/{$model}Request.php" => $this->render('request'),
-            "app/Http/Controllers/{$Area}/{$model}Controller.php" => $this->render('controller'),
-            "routes/{$area}/{$route}.php" => $this->render('routes'),
-            "resources/views/{$area}/{$route}/index.blade.php" => $this->render('view-index'),
-            "resources/views/{$area}/{$route}/_form.blade.php" => $this->render('view-form'),
-            "resources/views/{$area}/{$route}/create.blade.php" => $this->render('view-create'),
-            "resources/views/{$area}/{$route}/edit.blade.php" => $this->render('view-edit'),
-            "resources/views/{$area}/{$route}/show.blade.php" => $this->render('view-show'),
-            "lang/bn/{$route}.php" => $this->render('lang', ['lang_array' => $this->langArray('bn'), 'locale_name' => 'Bangla']),
-            "lang/en/{$route}.php" => $this->render('lang', ['lang_array' => $this->langArray('en'), 'locale_name' => 'English']),
-            "tests/Feature/{$Area}/{$model}CrudTest.php" => $this->render('test'),
+            ($shared ? 'app/Models' : "{$base}/Models")."/{$model}.php" => $this->render('model'),
+            ($shared ? 'database/migrations' : "{$base}/Database/Migrations")."/{$timestamp}_create_{$d['table']}_table.php" => $this->render('migration'),
+            "{$base}/Requests/{$model}Request.php" => $this->render('request'),
+            "{$base}/Controllers/{$model}Controller.php" => $this->render('controller'),
+            "{$base}/routes/{$area}/{$route}.php" => $this->render('routes'),
+            "{$base}/views/{$route}/index.blade.php" => $this->render('view-index'),
+            "{$base}/views/{$route}/_form.blade.php" => $this->render('view-form'),
+            "{$base}/views/{$route}/create.blade.php" => $this->render('view-create'),
+            "{$base}/views/{$route}/edit.blade.php" => $this->render('view-edit'),
+            "{$base}/views/{$route}/show.blade.php" => $this->render('view-show'),
+            "{$base}/lang/bn/{$route}.php" => $this->render('lang', ['lang_array' => $this->langArray('bn'), 'locale_name' => 'Bangla']),
+            "{$base}/lang/en/{$route}.php" => $this->render('lang', ['lang_array' => $this->langArray('en'), 'locale_name' => 'English']),
+            "{$base}/Tests/{$model}CrudTest.php" => $this->render('test'),
         ];
+    }
+
+    /** Module folder, relative to the application folder: app/Modules/Items. */
+    public function moduleDir(): string
+    {
+        return "app/Modules/{$this->folder}";
+    }
+
+    /** Folder of the migration this module writes, relative to the application folder. */
+    public function migrationDir(): string
+    {
+        return $this->sharedModel() ? 'database/migrations' : $this->moduleDir().'/Database/Migrations';
+    }
+
+    /** True when the model is used by several modules and lives in app/Models. */
+    public function sharedModel(): bool
+    {
+        return (bool) ($this->definition['shared_model'] ?? false);
+    }
+
+    /** Namespace of the module: App\Modules\Items. */
+    public function moduleNamespace(): string
+    {
+        return 'App\\Modules\\'.$this->folder;
+    }
+
+    /** View namespace: the folder in snake case (Items → items, PlatformAdmins → platform_admins). */
+    public function viewNamespace(): string
+    {
+        return strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $this->folder));
+    }
+
+    /**
+     * Full class name of a model named in the definition. A class name with a
+     * namespace is kept; this module's own model, or one that exists in the
+     * module's Models folder, is the module's; anything else is shared (App\Models).
+     */
+    public function modelClass(string $model): string
+    {
+        if (str_contains($model, '\\')) {
+            return ltrim($model, '\\');
+        }
+
+        $own = $model === $this->definition['model'] && ! $this->sharedModel();
+        $inModule = $this->modulePath !== null && is_file($this->modulePath.'/Models/'.$model.'.php');
+
+        return ($own || $inModule) ? $this->moduleNamespace().'\\Models\\'.$model : 'App\\Models\\'.$model;
     }
 
     /** True when every record belongs to one business (business_id, SRS M02.04 data isolation). */
@@ -194,14 +266,19 @@ class CrudBuilder
             'area' => $this->area(),
             'Area' => ucfirst($this->area()),
             'route_name' => $this->area().'.'.$d['route'],
-            'view' => $this->area().'.'.$d['route'],
+            'view' => $this->viewNamespace().'::'.$d['route'],
+            'module_ns' => $this->moduleNamespace(),
+            'model_class' => $this->modelClass($d['model']),
+            'model_ns' => substr($this->modelClass($d['model']), 0, (int) strrpos($this->modelClass($d['model']), '\\')),
+            'module_dir' => $this->moduleDir(),
             'lang' => $d['route'],
             'var' => $var,
             'vars' => $vars,
             'module' => $d['module'],
             'title_en' => $d['labels']['en']['title'],
             'definition' => $this->definitionName,
-            'per_page' => (string) (int) ($d['per_page'] ?? 20),
+            // No per_page in the definition: the list size from config/hisabdali.php.
+            'per_page' => isset($d['per_page']) ? (string) (int) $d['per_page'] : "config('hisabdali.lists.per_page')",
             'fillable' => FieldType::phpList(array_keys($fields)),
             'defaults' => $this->phpArray($this->defaults(), 1),
             'casts' => $this->phpArray(array_filter(array_map(fn (FieldType $f) => $f->castSource(), $all)), 2),
@@ -300,7 +377,7 @@ class CrudBuilder
         $methods = [];
 
         foreach ($this->relationFields() as $name => $field) {
-            $model = $field->spec['model'];
+            $model = '\\'.$field->modelClass();
             $method = $field->relationName();
             $methods[] = "\n    public function {$method}(): BelongsTo\n    {\n        return \$this->belongsTo({$model}::class, '{$name}');\n    }";
         }

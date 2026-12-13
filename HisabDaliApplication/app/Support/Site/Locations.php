@@ -2,7 +2,7 @@
 
 namespace App\Support\Site;
 
-use App\Support\Settings\ShopRules;
+use App\Modules\Settings\ShopRules;
 
 /**
  * Bangladesh's 8 divisions and 64 districts (M03 location hierarchy, first

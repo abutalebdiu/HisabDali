@@ -86,7 +86,7 @@
         </div>
     </div>
 
-    @if ($counts['supers'] < \App\Models\PlatformAdmin::MIN_SUPERS)
+    @if ($counts['supers'] < config('hisabdali.admin.min_supers'))
         <div class="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
             <span class="flex items-center gap-2">@include('site.partials.icon', ['name' => 'shield', 'class' => 'h-5 w-5 shrink-0']) {{ __('admin.dashboard.supers_low') }}</span>
             @allowed('admin.admin_user.create')

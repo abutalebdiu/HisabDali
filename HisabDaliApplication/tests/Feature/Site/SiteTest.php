@@ -106,7 +106,7 @@ class SiteTest extends TestCase
 
     public function test_contact_details_show_only_when_set(): void
     {
-        config(['site.contact.phone' => '09600000000', 'site.contact.address' => '']);
+        config(['hisabdali.site.contact.phone' => '09600000000', 'hisabdali.site.contact.address' => '']);
 
         $this->withSession(['locale' => 'en'])->get(route('site.contact'))
             ->assertSee('09600000000')

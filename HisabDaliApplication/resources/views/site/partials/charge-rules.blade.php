@@ -1,4 +1,4 @@
-@php use App\Support\Display; use App\Support\Settings\ShopRules; $free = ShopRules::freeFrom(); @endphp
+@php use App\Support\Display; use App\Modules\Settings\ShopRules; $free = ShopRules::freeFrom(); @endphp
 {{--
     The admin's extra delivery rules in one or two short lines (M19.09):
     per product line instead of per seller, and free delivery from an amount.

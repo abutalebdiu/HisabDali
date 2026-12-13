@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Platform settings the HisabDali admin changes from /admin/settings
  * (M32 platform settings). One row per group, such as "shop.rules";
- * the value is a JSON object read through App\Support\Settings\ShopRules.
+ * the value is a JSON object read through App\Modules\Settings\ShopRules.
  */
 class Setting extends Model
 {

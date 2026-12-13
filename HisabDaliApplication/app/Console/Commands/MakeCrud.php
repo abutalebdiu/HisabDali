@@ -3,13 +3,18 @@
 namespace App\Console\Commands;
 
 use App\Support\Crud\CrudBuilder;
+use App\Support\Modules\Modules;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 
 /**
- * Builds a full CRUD module from a definition in crud/<name>.php, using the
- * stubs in stubs/crud/. See crud/README.md.
+ * Builds a full CRUD module from a definition in
+ * app/Modules/<Module>/crud/<name>.php, using the stubs in stubs/crud/.
+ * Every file goes into that module's folder. See crud/README.md.
+ *
+ * A new module: make the folder and its definition first, for example
+ * app/Modules/Expenses/crud/expenses.php, then run the command.
  *
  *     php artisan hisab:crud units          # make the files, skip any that exist
  *     php artisan hisab:crud units --dry    # list the files without writing
@@ -18,11 +23,11 @@ use InvalidArgumentException;
 class MakeCrud extends Command
 {
     protected $signature = 'hisab:crud
-        {definition : Name of the definition file in crud/, without .php}
+        {definition : Name of the definition file in app/Modules/*/crud/, without .php}
         {--force : Overwrite files that already exist}
         {--dry : Only list the files}';
 
-    protected $description = 'Make model, migration, validation, controller, routes, Bangla/English views and tests from a crud/ definition';
+    protected $description = 'Make model, migration, validation, controller, routes, Bangla/English views and tests from a module crud definition';
 
     public function handle(): int
     {
@@ -34,16 +39,18 @@ class MakeCrud extends Command
             return self::FAILURE;
         }
 
-        $path = base_path("crud/{$name}.php");
+        $path = Modules::crudDefinitions()[$name] ?? null;
 
-        if (! is_file($path)) {
-            $this->error("No definition at crud/{$name}.php");
+        if ($path === null) {
+            $this->error("No definition named {$name}.php in app/Modules/*/crud/");
 
             return self::FAILURE;
         }
 
+        $modulePath = dirname($path, 2);
+
         try {
-            $builder = new CrudBuilder(require $path, base_path('stubs/crud'), $name);
+            $builder = new CrudBuilder(require $path, base_path('stubs/crud'), $name, basename($modulePath), $modulePath);
             $files = $builder->files(now()->format('Y_m_d_His'));
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());
@@ -52,11 +59,12 @@ class MakeCrud extends Command
         }
 
         // One migration per table: reuse the existing file name if there is one.
-        $existing = glob(database_path('migrations/*'.$builder->migrationSuffix())) ?: [];
+        $migrationDir = $builder->migrationDir();
+        $existing = glob(base_path($migrationDir.'/*'.$builder->migrationSuffix())) ?: [];
 
         foreach (array_keys($files) as $file) {
-            if (str_starts_with($file, 'database/migrations/') && $existing !== []) {
-                $files['database/migrations/'.basename($existing[0])] = $files[$file];
+            if (str_starts_with($file, $migrationDir.'/') && $existing !== []) {
+                $files[$migrationDir.'/'.basename($existing[0])] = $files[$file];
                 unset($files[$file]);
             }
         }

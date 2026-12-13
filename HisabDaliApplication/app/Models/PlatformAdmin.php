@@ -23,8 +23,7 @@ class PlatformAdmin extends Model
 
     public const INACTIVE = 'inactive';
 
-    /** At least this many active super admins at all times (FR-M24.01-08). */
-    public const MIN_SUPERS = 2;
+    // Fewest active super admins: config('hisabdali.admin.min_supers') (FR-M24.01-08).
 
     protected $table = 'platform_admins';
 

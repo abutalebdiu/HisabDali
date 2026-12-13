@@ -19,8 +19,7 @@ class Role extends Model
     /** Key of the Owner role: holds every key, can't be edited or deleted (FR-M02.03-03, -07). */
     public const OWNER = 'owner';
 
-    /** At most this many roles in one business, built-in ones included (BR-M02.03-03). */
-    public const MAX = 20;
+    // Most roles in one business: config('hisabdali.staff.max_roles') (BR-M02.03-03).
 
     use HasUuids;
 

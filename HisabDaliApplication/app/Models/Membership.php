@@ -26,14 +26,7 @@ class Membership extends Model
 
     public const REMOVED = 'removed';
 
-    /** An invite works for 7 days (FR-M02.02-03). */
-    public const INVITE_DAYS = 7;
-
-    /** At most 3 resends of one invite (BR-M02.02-01). */
-    public const MAX_RESENDS = 3;
-
-    /** At most 10 invites per business per day (BR-M02.02-01). */
-    public const DAILY_INVITES = 10;
+    // Invite days, resends and daily invites: config/hisabdali.php, 'staff'.
 
     protected $table = 'memberships';
 

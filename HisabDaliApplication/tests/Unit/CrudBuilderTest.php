@@ -10,7 +10,7 @@ class CrudBuilderTest extends TestCase
 {
     private function definition(): array
     {
-        return require dirname(__DIR__, 2).'/crud/units.php';
+        return require dirname(__DIR__, 2).'/app/Modules/Units/crud/units.php';
     }
 
     private function builder(?array $definition = null): CrudBuilder
@@ -23,19 +23,20 @@ class CrudBuilderTest extends TestCase
         $files = $this->builder()->files('2026_12_13_100000');
 
         $this->assertSame([
+            // Unit is shared by several modules ('shared_model'), so its model and table stay in the core folders.
             'app/Models/Unit.php',
             'database/migrations/2026_12_13_100000_create_units_table.php',
-            'app/Http/Requests/Admin/UnitRequest.php',
-            'app/Http/Controllers/Admin/UnitController.php',
-            'routes/admin/units.php',
-            'resources/views/admin/units/index.blade.php',
-            'resources/views/admin/units/_form.blade.php',
-            'resources/views/admin/units/create.blade.php',
-            'resources/views/admin/units/edit.blade.php',
-            'resources/views/admin/units/show.blade.php',
-            'lang/bn/units.php',
-            'lang/en/units.php',
-            'tests/Feature/Admin/UnitCrudTest.php',
+            'app/Modules/Units/Requests/UnitRequest.php',
+            'app/Modules/Units/Controllers/UnitController.php',
+            'app/Modules/Units/routes/admin/units.php',
+            'app/Modules/Units/views/units/index.blade.php',
+            'app/Modules/Units/views/units/_form.blade.php',
+            'app/Modules/Units/views/units/create.blade.php',
+            'app/Modules/Units/views/units/edit.blade.php',
+            'app/Modules/Units/views/units/show.blade.php',
+            'app/Modules/Units/lang/bn/units.php',
+            'app/Modules/Units/lang/en/units.php',
+            'app/Modules/Units/Tests/UnitCrudTest.php',
         ], array_keys($files));
 
         foreach ($files as $path => $content) {
@@ -45,7 +46,7 @@ class CrudBuilderTest extends TestCase
 
     public function test_validation_uses_the_shared_field_rules(): void
     {
-        $request = $this->builder()->files('x')['app/Http/Requests/Admin/UnitRequest.php'];
+        $request = $this->builder()->files('x')['app/Modules/Units/Requests/UnitRequest.php'];
 
         $this->assertStringContainsString("'name_bn' => ['required', ...FieldRules::shortText(30)]", $request);
         $this->assertStringContainsString("'sort' => ['required', ...FieldRules::count(0, 32767)]", $request);
@@ -63,7 +64,7 @@ class CrudBuilderTest extends TestCase
         $files = $this->builder()->files('x');
 
         foreach (['bn' => 'মাপের ধরন', 'en' => 'Dimension'] as $locale => $label) {
-            $this->assertStringContainsString("'dimension' => '{$label}'", $files["lang/{$locale}/units.php"]);
+            $this->assertStringContainsString("'dimension' => '{$label}'", $files["app/Modules/Units/lang/{$locale}/units.php"]);
         }
     }
 
@@ -94,12 +95,26 @@ class CrudBuilderTest extends TestCase
         $definition['area'] = 'panel';
         $files = $this->builder($definition)->files('x');
 
-        $this->assertArrayHasKey('app/Http/Controllers/Panel/UnitController.php', $files);
-        $this->assertArrayHasKey('routes/panel/units.php', $files);
-        $this->assertArrayHasKey('resources/views/panel/units/index.blade.php', $files);
-        $this->assertStringContainsString('namespace App\\Http\\Controllers\\Panel;', $files['app/Http/Controllers/Panel/UnitController.php']);
-        $this->assertStringContainsString("route('panel.units.index')", $files['resources/views/panel/units/index.blade.php']);
-        $this->assertStringContainsString('<x-layouts.panel', $files['resources/views/panel/units/index.blade.php']);
+        $this->assertArrayHasKey('app/Modules/Units/Controllers/UnitController.php', $files);
+        $this->assertArrayHasKey('app/Modules/Units/routes/panel/units.php', $files);
+        $this->assertArrayHasKey('app/Modules/Units/views/units/index.blade.php', $files);
+        $this->assertStringContainsString('namespace App\\Modules\\Units\\Controllers;', $files['app/Modules/Units/Controllers/UnitController.php']);
+        $this->assertStringContainsString("view('units::units.index'", $files['app/Modules/Units/Controllers/UnitController.php']);
+        $this->assertStringContainsString("route('panel.units.index')", $files['app/Modules/Units/views/units/index.blade.php']);
+        $this->assertStringContainsString('<x-layouts.panel', $files['app/Modules/Units/views/units/index.blade.php']);
+    }
+
+    public function test_a_module_model_lives_in_its_own_folder(): void
+    {
+        $definition = $this->definition();
+        unset($definition['shared_model']);
+        $files = (new CrudBuilder($definition, dirname(__DIR__, 2).'/stubs/crud', 'units', 'Measures'))->files('x');
+
+        $this->assertArrayHasKey('app/Modules/Measures/Models/Unit.php', $files);
+        $this->assertArrayHasKey('app/Modules/Measures/Database/Migrations/x_create_units_table.php', $files);
+        $this->assertStringContainsString('namespace App\\Modules\\Measures\\Models;', $files['app/Modules/Measures/Models/Unit.php']);
+        $this->assertStringContainsString('use App\\Modules\\Measures\\Models\\Unit;', $files['app/Modules/Measures/Controllers/UnitController.php']);
+        $this->assertStringContainsString("@include('measures::units._form'", $files['app/Modules/Measures/views/units/create.blade.php']);
     }
 
     public function test_an_unknown_area_is_reported(): void
@@ -115,9 +130,9 @@ class CrudBuilderTest extends TestCase
 
     private function moduleFiles(string $name): array
     {
-        $definition = require dirname(__DIR__, 2).'/crud/'.$name.'.php';
+        $path = glob(dirname(__DIR__, 2).'/app/Modules/*/crud/'.$name.'.php')[0];
 
-        return (new CrudBuilder($definition, dirname(__DIR__, 2).'/stubs/crud', $name))->files('x');
+        return (new CrudBuilder(require $path, dirname(__DIR__, 2).'/stubs/crud', $name, basename(dirname($path, 2))))->files('x');
     }
 
     public function test_a_business_module_keeps_each_business_to_its_own_rows(): void
@@ -126,7 +141,7 @@ class CrudBuilderTest extends TestCase
 
         $this->assertStringContainsString('use BelongsToBusiness;', $files['app/Models/Membership.php']);
         $this->assertStringContainsString("foreignUuid('business_id')->constrained()->cascadeOnDelete()", $files['database/migrations/x_create_memberships_table.php']);
-        $this->assertStringContainsString("->where('business_id', \\App\\Support\\Access\\CurrentBusiness::id())", $files['app/Http/Requests/Panel/MembershipRequest.php']);
+        $this->assertStringContainsString("->where('business_id', \\App\\Support\\Access\\CurrentBusiness::id())", $files['app/Modules/Staff/Requests/MembershipRequest.php']);
     }
 
     public function test_a_relation_field_offers_only_the_rows_it_may_point_to(): void
@@ -134,7 +149,7 @@ class CrudBuilderTest extends TestCase
         $files = $this->moduleFiles('staff');
 
         $this->assertStringContainsString("foreignUuid('role_id')->constrained('roles')->restrictOnDelete()", $files['database/migrations/x_create_memberships_table.php']);
-        $this->assertStringContainsString("Rule::in(array_map('strval', array_keys(\\App\\Models\\Role::options())))", $files['app/Http/Requests/Panel/MembershipRequest.php']);
+        $this->assertStringContainsString("Rule::in(array_map('strval', array_keys(\\App\\Models\\Role::options())))", $files['app/Modules/Staff/Requests/MembershipRequest.php']);
         $this->assertStringContainsString('public function role(): BelongsTo', $files['app/Models/Membership.php']);
     }
 
@@ -142,20 +157,20 @@ class CrudBuilderTest extends TestCase
     {
         $files = $this->moduleFiles('staff');
 
-        $this->assertStringContainsString("->middlewareFor(['create', 'store'], 'permission:core.business.member.create')", $files['routes/panel/staff.php']);
-        $this->assertStringContainsString("->middlewareFor('destroy', 'permission:core.business.member.delete')", $files['routes/panel/staff.php']);
-        $this->assertStringContainsString("@allowed('core.business.member.create')", $files['resources/views/panel/staff/index.blade.php']);
-        $this->assertStringContainsString("signInFor('panel')", $files['tests/Feature/Panel/MembershipCrudTest.php']);
+        $this->assertStringContainsString("->middlewareFor(['create', 'store'], 'permission:core.business.member.create')", $files['app/Modules/Staff/routes/panel/staff.php']);
+        $this->assertStringContainsString("->middlewareFor('destroy', 'permission:core.business.member.delete')", $files['app/Modules/Staff/routes/panel/staff.php']);
+        $this->assertStringContainsString("@allowed('core.business.member.create')", $files['app/Modules/Staff/views/staff/index.blade.php']);
+        $this->assertStringContainsString("signInFor('panel')", $files['app/Modules/Staff/Tests/MembershipCrudTest.php']);
     }
 
     public function test_checkboxes_store_a_list_of_allowed_keys(): void
     {
         $files = $this->moduleFiles('admins');
 
-        $this->assertStringContainsString("'roles' => ['required', 'array', 'min:1']", $files['app/Http/Requests/Admin/PlatformAdminRequest.php']);
-        $this->assertStringContainsString("'roles.*' => ['string', ...FieldRules::oneOf(['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'])]", $files['app/Http/Requests/Admin/PlatformAdminRequest.php']);
+        $this->assertStringContainsString("'roles' => ['required', 'array', 'min:1']", $files['app/Modules/Admins/Requests/PlatformAdminRequest.php']);
+        $this->assertStringContainsString("'roles.*' => ['string', ...FieldRules::oneOf(['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'])]", $files['app/Modules/Admins/Requests/PlatformAdminRequest.php']);
         $this->assertStringContainsString("'roles' => 'array'", $files['app/Models/PlatformAdmin.php']);
-        $this->assertStringContainsString('<x-form.checkboxes name="roles"', $files['resources/views/admin/admins/_form.blade.php']);
-        $this->assertStringContainsString("signInFor('admin')", $files['tests/Feature/Admin/PlatformAdminCrudTest.php']);
+        $this->assertStringContainsString('<x-form.checkboxes name="roles"', $files['app/Modules/Admins/views/admins/_form.blade.php']);
+        $this->assertStringContainsString("signInFor('admin')", $files['app/Modules/Admins/Tests/PlatformAdminCrudTest.php']);
     }
 }

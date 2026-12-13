@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\[[ Area ]];
+namespace [[ module_ns ]]\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\[[ Area ]]\[[ Model ]]Request;
-use App\Models\[[ Model ]];
+use [[ model_class ]];
+use [[ module_ns ]]\Requests\[[ Model ]]Request;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

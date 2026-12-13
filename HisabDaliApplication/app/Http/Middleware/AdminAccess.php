@@ -19,9 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class AdminAccess
 {
-    public const IDLE_MINUTES = 30;
-
-    public const MAX_HOURS = 12;
+    // Idle and total session limits: config('hisabdali.admin.idle_minutes') and 'max_hours'.
 
     public const MFA_AT = 'admin.mfa_at';
 
@@ -40,8 +38,8 @@ class AdminAccess
         }
 
         $now = time();
-        $expired = ($now - (int) $session->get(self::LAST_SEEN, 0)) > self::IDLE_MINUTES * 60
-            || ($now - (int) $session->get(self::SIGNED_IN_AT, 0)) > self::MAX_HOURS * 3600;
+        $expired = ($now - (int) $session->get(self::LAST_SEEN, 0)) > config('hisabdali.admin.idle_minutes') * 60
+            || ($now - (int) $session->get(self::SIGNED_IN_AT, 0)) > config('hisabdali.admin.max_hours') * 3600;
 
         if (! $user->isPlatformAdmin() || ($session->has(self::MFA_AT) && $expired)) {
             self::signOut($request);

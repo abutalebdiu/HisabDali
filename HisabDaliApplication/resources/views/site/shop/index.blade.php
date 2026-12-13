@@ -1,5 +1,5 @@
 {{-- PG-P06 Shop home (sample content): hero, perks, categories, deals, popular products, vehicles for sale (M15.14), sellers, sell-with-us band. Lists only what reaches the buyer's district (M16.06). --}}
-@php use App\Support\Display; use App\Support\Settings\ShopRules; use App\Support\Site\SampleCatalog as C; $charges = []; foreach (['district', 'division', 'country'] as $t) { $charges[':'.$t] = '৳'.Display::number(ShopRules::charge($t)); } @endphp
+@php use App\Support\Display; use App\Modules\Settings\ShopRules; use App\Support\Site\SampleCatalog as C; $charges = []; foreach (['district', 'division', 'country'] as $t) { $charges[':'.$t] = '৳'.Display::number(ShopRules::charge($t)); } @endphp
 
 <x-layouts.shop :title="__('site.shop.title')">
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-8 text-white sm:p-10">

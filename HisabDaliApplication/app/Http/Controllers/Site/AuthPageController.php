@@ -32,8 +32,7 @@ use Illuminate\View\View;
  */
 class AuthPageController extends Controller
 {
-    /** Wrong tries allowed per number and address before a 15-minute wait (OI-32). */
-    public const MAX_TRIES = 5;
+    // Wrong tries per number and address before a 15-minute wait: config('hisabdali.auth.site_max_tries') (OI-32).
 
     public const SIGNUP = 'site.signup';
 
@@ -48,7 +47,7 @@ class AuthPageController extends Controller
     {
         $key = 'login|'.$request->input('mobile').'|'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($key, self::MAX_TRIES)) {
+        if (RateLimiter::tooManyAttempts($key, config('hisabdali.auth.site_max_tries'))) {
             throw ValidationException::withMessages(['mobile' => __('account.errors.too_many', ['minutes' => ceil(RateLimiter::availableIn($key) / 60)])]);
         }
 

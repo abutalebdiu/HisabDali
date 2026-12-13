@@ -24,7 +24,7 @@ use Illuminate\View\View;
  * from the district given at sign-up). Only listings that can reach it are
  * shown unless the buyer asks to see all, and the delivery charge comes from
  * the seller's district and the buyer's, under the admin's shop rules
- * (M19.08, M19.09: App\Support\Settings\ShopRules).
+ * (M19.08, M19.09: App\Modules\Settings\ShopRules).
  */
 class ShopController extends Controller
 {

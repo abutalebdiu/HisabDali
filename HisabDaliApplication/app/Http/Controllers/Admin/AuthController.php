@@ -27,11 +27,7 @@ use Illuminate\View\View;
  */
 class AuthController extends Controller
 {
-    public const MAX_TRIES = 5;
-
-    public const BLOCK_SECONDS = 15 * 60;
-
-    public const RECOVERY_CODES = 10;
+    // Tries, block time and recovery codes: config/hisabdali.php, 'admin'.
 
     private const ENROL_SECRET = 'admin.enrol_secret';
 
@@ -58,7 +54,7 @@ class AuthController extends Controller
 
         if (! $ok || ! $user?->isPlatformAdmin()) {
             Auth::guard('admin')->logout();
-            RateLimiter::hit($key, self::BLOCK_SECONDS);
+            RateLimiter::hit($key, config('hisabdali.admin.block_seconds'));
 
             throw ValidationException::withMessages(['mobile' => __('admin_auth.failed')]);
         }
@@ -113,7 +109,7 @@ class AuthController extends Controller
         }
 
         if (! $ok) {
-            RateLimiter::hit($key, self::BLOCK_SECONDS);
+            RateLimiter::hit($key, config('hisabdali.admin.block_seconds'));
 
             throw ValidationException::withMessages(['code' => __('admin_auth.failed')]);
         }
@@ -152,7 +148,7 @@ class AuthController extends Controller
 
     private function ensureNotBlocked(string $key, ?Request $request = null): void
     {
-        if (! RateLimiter::tooManyAttempts($key, self::MAX_TRIES)) {
+        if (! RateLimiter::tooManyAttempts($key, config('hisabdali.admin.max_tries'))) {
             return;
         }
 
@@ -207,7 +203,7 @@ class AuthController extends Controller
 
         $codes = [];
 
-        for ($i = 0; $i < self::RECOVERY_CODES; $i++) {
+        for ($i = 0; $i < config('hisabdali.admin.recovery_codes'); $i++) {
             $codes[] = strtolower(Str::random(4).'-'.Str::random(4));
         }
 

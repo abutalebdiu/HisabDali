@@ -124,7 +124,7 @@
                 <h2 class="text-xl font-bold text-gray-900">{{ __('site.home.app_title') }}</h2>
                 <p class="mt-1 text-gray-600">{{ __('site.home.app_text') }}</p>
             </div>
-            <a href="{{ config('site.app_url') }}" class="btn-primary h-12 justify-center px-6 text-base sm:shrink-0">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-5 w-5']) {{ __('site.home.app_button') }}</a>
+            <a href="{{ config('hisabdali.site.app_url') }}" class="btn-primary h-12 justify-center px-6 text-base sm:shrink-0">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-5 w-5']) {{ __('site.home.app_button') }}</a>
         </div>
     </section>
 </x-layouts.site>

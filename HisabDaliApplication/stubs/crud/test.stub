@@ -1,8 +1,8 @@
 <?php
 
-namespace Tests\Feature\[[ Area ]];
+namespace [[ module_ns ]]\Tests;
 
-use App\Models\[[ Model ]];
+use [[ model_class ]];
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -45,6 +45,12 @@ class [[ Model ]]CrudTest extends TestCase
         return strtr($value, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']);
     }
 
+    /** A record as the database holds it: list fields (ticked boxes) are JSON, compared as jsonb. */
+    private function row(array $record): array
+    {
+        return array_map(fn ($value) => is_array($value) ? $this->castAsJson($value) : $value, $record);
+    }
+
     public function test_list_page_shows_records_and_search_filters_them(): void
     {
         [[ Model ]]::create(self::FIRST);
@@ -73,7 +79,7 @@ class [[ Model ]]CrudTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $this->assertDatabaseHas('[[ table ]]', self::FIRST);
+        $this->assertDatabaseHas('[[ table ]]', $this->row(self::FIRST));
     }
 
     public function test_numbers_typed_in_bangla_digits_are_saved_as_english_digits(): void
@@ -88,7 +94,7 @@ class [[ Model ]]CrudTest extends TestCase
 
         $this->post(route('[[ route_name ]].store'), $payload)->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('[[ table ]]', self::FIRST);
+        $this->assertDatabaseHas('[[ table ]]', $this->row(self::FIRST));
     }
 
     public function test_required_fields_are_checked(): void
@@ -129,7 +135,7 @@ class [[ Model ]]CrudTest extends TestCase
 
         $expected = array_replace(self::SECOND, array_intersect_key(self::FIRST, array_flip(self::LOCKED_FIELDS)));
 
-        $this->assertDatabaseHas('[[ table ]]', ['id' => $[[ var ]]->id] + $expected);
+        $this->assertDatabaseHas('[[ table ]]', ['id' => $[[ var ]]->id] + $this->row($expected));
     }
 
     public function test_a_record_is_deleted(): void

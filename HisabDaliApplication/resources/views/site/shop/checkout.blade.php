@@ -1,5 +1,5 @@
 {{-- PG-P15 Checkout (sample): who it goes to, district (sets each seller's charge tier, M19.08) and address, payment, summary. Places a sample order only. --}}
-@php use App\Support\Display; use App\Support\Settings\ShopRules; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; $pay = old('payment', 'cod'); @endphp
+@php use App\Support\Display; use App\Modules\Settings\ShopRules; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; $pay = old('payment', 'cod'); @endphp
 
 <x-layouts.shop :title="__('site.checkout.title')">
     @include('site.partials.checkout-steps', ['step' => 1])

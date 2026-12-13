@@ -5,12 +5,12 @@
     <section class="mx-auto max-w-6xl px-4 py-14 flex flex-col gap-6 lg:flex-row lg:items-start">
         <div class="space-y-4 lg:w-5/12">
             @foreach ([['pin', 'address'], ['call', 'phone'], ['mail', 'email']] as [$icon, $key])
-                @if (filled(config('site.contact.'.$key)))
+                @if (filled(config('hisabdali.site.contact.'.$key)))
                     <div class="flex gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                         @include('site.partials.icon-tile', ['icon' => $icon])
                         <div class="min-w-0 flex-1">
                             <p class="font-semibold text-gray-900">{{ __('site.contact.'.$key) }}</p>
-                            <p class="mt-0.5 text-sm text-gray-600">{{ config('site.contact.'.$key) }}</p>
+                            <p class="mt-0.5 text-sm text-gray-600">{{ config('hisabdali.site.contact.'.$key) }}</p>
                         </div>
                     </div>
                 @endif

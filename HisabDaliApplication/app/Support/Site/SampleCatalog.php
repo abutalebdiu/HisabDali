@@ -2,7 +2,7 @@
 
 namespace App\Support\Site;
 
-use App\Support\Settings\ShopRules;
+use App\Modules\Settings\ShopRules;
 use Illuminate\Support\Arr;
 
 /**
@@ -17,7 +17,7 @@ class SampleCatalog
 {
     /*
      * Widest sale area per category (M15.13) comes from the admin's shop
-     * rules (App\Support\Settings\ShopRules): perishables stay in the
+     * rules (App\Modules\Settings\ShopRules): perishables stay in the
      * seller's own district, vehicles are pickup only. A seller may narrow a
      * listing but not widen it.
      */

@@ -2,10 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Items\Models\Item;
 use App\Models\Membership;
-use App\Models\Party;
+use App\Modules\Parties\Models\Party;
 use App\Models\PlatformAdmin;
+use App\Models\ProductCategory;
 use App\Models\Role;
+use App\Models\Unit;
 use App\Models\User;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
@@ -69,6 +72,34 @@ class PortalDemoSeeder extends Seeder
             $party->roles()->createMany(array_map(fn ($r) => ['role_key' => $r], $partyRoles));
         }
 
+        // M04.02 / M09.01 sample products with opening stock (BN-11). Prices per base unit.
+        $unit = Unit::pluck('id', 'key');
+        $category = ProductCategory::pluck('id', 'key');
+        foreach ([
+            // name, kind, category, code, base unit, pack unit, pack factor, buy, sell, low alert, opening qty, brand, pack size, registration
+            ['মিনিকেট চাল', 'goods', 'grocery', 'CHL-001', 'kg', 'bag', 50, 62, 68, 100, 500, 'রশিদ', null, null],
+            ['মসুর ডাল (মোটা)', 'goods', 'grocery', 'DAL-002', 'kg', null, null, 105, 115, 100, 80, null, null, null],
+            ['সয়াবিন তেল ৫ লিটার', 'goods', 'grocery', '8941100500012', 'piece', null, null, 820, 860, 10, 24, 'রূপচাঁদা', '৫ লিটার', null],
+            ['চিনি', 'goods', 'grocery', 'CHN-004', 'kg', 'bag', 50, 120, 130, 20, 0, null, null, null],
+            ['ডিম (লাল)', 'goods', 'grocery', null, 'piece', 'hali', 4, 12, 13.5, 60, 300, null, null, null],
+            ['লবণ ১ কেজি', 'goods', 'grocery', '8941100500111', 'piece', null, null, 38, 42, 20, 60, 'মোল্লা', '১ কেজি', null],
+            ['লাক্স সাবান', 'goods', 'personal_care', '8941100500234', 'piece', 'dozen', 12, 55, 60, 24, 48, 'লাক্স', '১০০ গ্রাম', null],
+            ['আটা ২ কেজি', 'goods', 'grocery', 'ATA-008', 'piece', null, null, 125, 135, 12, 9, 'তীর', '২ কেজি', null],
+            ['ইউরিয়া সার', 'goods', 'fertilizer', 'SAR-009', 'kg', 'bag', 50, 27, 30, 100, 1000, null, null, 'নমুনা-১২৩৪'],
+            ['হোম ডেলিভারি', 'service', 'service', null, 'piece', null, null, null, 30, null, 0, null, null, null],
+        ] as [$name, $kind, $cat, $code, $base, $pack, $factor, $buy, $sell, $low, $qty, $brand, $size, $reg]) {
+            $item = new Item([
+                'item_type' => $kind, 'name' => $name, 'category_id' => $category[$cat], 'code' => $code,
+                'base_unit_id' => $unit[$base], 'pack_unit_id' => $pack ? $unit[$pack] : null, 'pack_factor' => $factor,
+                'buy_price' => $buy, 'sell_price' => $sell, 'track_stock' => $kind !== 'service', 'low_stock_qty' => $low,
+                'registration_no' => $reg, 'details' => array_filter(['brand' => $brand, 'pack_size' => $size]) ?: null,
+            ]);
+            if ($qty > 0) {
+                $item->forceFill(['opening_qty' => $qty, 'opening_rate' => $buy, 'opening_date' => '2026-12-01']);
+            }
+            $item->save();
+        }
+
         CurrentBusiness::clear();
 
         $first = $this->admin('01711000009', 'প্রধান অ্যাডমিন', ['super'], null);
@@ -100,7 +131,7 @@ class PortalDemoSeeder extends Seeder
             'user_id' => $user?->getKey(),
             'status' => $status,
             'invited_by' => $owner->getKey(),
-            'invite_expires_at' => $status === Membership::INVITED ? now()->addDays(Membership::INVITE_DAYS) : null,
+            'invite_expires_at' => $status === Membership::INVITED ? now()->addDays(config('hisabdali.staff.invite_days')) : null,
             'joined_at' => $status === Membership::INVITED ? null : now()->subDays(20),
             'removed_at' => $status === Membership::REMOVED ? now()->subDays(3) : null,
             'removed_reason' => $reason,

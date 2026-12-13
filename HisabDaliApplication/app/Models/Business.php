@@ -19,7 +19,7 @@ class Business extends Model
     protected $fillable = ['owner_id', 'name', 'type', 'district', 'upazila', 'address', 'lat', 'lng', 'settings', 'status', 'trial_ends_on'];
 
     /** M02.01 settings and their defaults (FR-M02.01-04: unknown keys are never saved). */
-    public const SETTINGS = ['document_language' => 'bn', 'reversal_needs_owner_approval' => false, 'low_stock_alert' => true];
+    // Starting values of the settings: config('hisabdali.business.settings').
 
     protected $attributes = ['status' => 'active'];
 
@@ -36,7 +36,7 @@ class Business extends Model
     /** One setting, with its default when it was never saved. */
     public function setting(string $key): mixed
     {
-        return ($this->settings ?? [])[$key] ?? self::SETTINGS[$key] ?? null;
+        return ($this->settings ?? [])[$key] ?? config('hisabdali.business.settings.'.$key) ?? null;
     }
 
     public function owner(): BelongsTo

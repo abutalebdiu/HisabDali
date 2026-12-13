@@ -19,8 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 class BusinessSetup
 {
-    /** Free trial length before the monthly fee (HisabDali pricing rule, admin-changeable later). */
-    public const TRIAL_DAYS = 30;
+    // Free trial length before the monthly fee: config('hisabdali.business.trial_days').
 
     /** Always on for every business: accounts, parties, reports, documents. */
     public const CORE_MODULES = ['M02', 'M10', 'M13', 'M23'];
@@ -41,7 +40,7 @@ class BusinessSetup
                 'lat' => $data['lat'] ?? null,
                 'lng' => $data['lng'] ?? null,
                 'status' => 'active',
-                'trial_ends_on' => now('Asia/Dhaka')->addDays(self::TRIAL_DAYS)->toDateString(),
+                'trial_ends_on' => now('Asia/Dhaka')->addDays(config('hisabdali.business.trial_days'))->toDateString(),
             ]);
 
             $codes = BusinessGuide::moduleCodes($data['type']) ?? ['own' => [], 'signup' => [], 'optional' => []];

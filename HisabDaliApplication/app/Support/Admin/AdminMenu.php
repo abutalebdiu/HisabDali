@@ -29,6 +29,7 @@ class AdminMenu
             ]],
             ['master', [
                 ['units', 'admin.units.index', 'admin.master_data.view', 'box'],
+                ['categories', 'admin.categories.index', 'admin.master_data.view', 'grid'],
                 ['items', null, 'admin.master_data.view', 'tag'],
             ]],
             ['config', [

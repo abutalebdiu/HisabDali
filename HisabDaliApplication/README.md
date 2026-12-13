@@ -38,7 +38,7 @@ Pages are in Bangla by default (`APP_LOCALE=bn`; set it in your own `.env` too).
 
 ## Website pages (MS1a part 1)
 
-The website shows every service and every business type as available and has no "coming soon" text, because it goes live only after every service is built. In development the form buttons look normal but send nothing. Contact details and the app link come from `config/site.php` (`SITE_CONTACT_*`, `SITE_APP_URL` in `.env`).
+The website shows every service and every business type as available and has no "coming soon" text, because it goes live only after every service is built. In development the form buttons look normal but send nothing. Contact details and the app link come from `config/hisabdali.php`, section `site` (`SITE_CONTACT_*`, `SITE_APP_URL` in `.env`).
 
 | Address | Page | Layout |
 |---|---|---|
@@ -64,7 +64,7 @@ Words are in `lang/bn/site.php` and `lang/en/site.php`. Business types are in `a
 
 ## Automatic CRUD (stubs)
 
-New list-and-form modules are made from a definition in `crud/` and the stubs in `stubs/crud/`:
+New list-and-form modules are made from a definition in the module folder (`app/Modules/<Module>/crud/`) and the stubs in `stubs/crud/`:
 
 ```sh
 php artisan hisab:crud units

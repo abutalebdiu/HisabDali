@@ -2,7 +2,7 @@
     PG-P19 Sell on HisabDali (Seller Center intro, M15.11–M15.14, M19.08): steps, what can be sold
     (vehicles included), sale areas with the admin's charge tiers, seller rules.
 --}}
-@php use App\Support\Display; use App\Support\Settings\ShopRules; use App\Support\Site\Locations; @endphp
+@php use App\Support\Display; use App\Modules\Settings\ShopRules; use App\Support\Site\Locations; @endphp
 <x-layouts.site :title="__('site.sell.title')">
     @include('site.partials.page-head', ['heading' => __('site.sell.title'), 'intro' => __('site.sell.intro')])
 

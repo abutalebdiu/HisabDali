@@ -112,6 +112,12 @@ class FieldType
         return (bool) ($this->spec['form'] ?? true);
     }
 
+    /** For a relation field: the full class of the related model (set by CrudBuilder; App\\Models by default). */
+    public function modelClass(): string
+    {
+        return $this->spec['class'] ?? 'App\\Models\\'.$this->spec['model'];
+    }
+
     /** For a relation field: the method name on the model, role_id => role. */
     public function relationName(): string
     {
@@ -154,7 +160,7 @@ class FieldType
             'plan_date' => '...FieldRules::planDate()',
             'select' => '...FieldRules::oneOf('.self::phpList($this->spec['options']).')',
             'boolean' => "'boolean'",
-            'relation' => "Rule::in(array_map('strval', array_keys(\\App\\Models\\{$this->spec['model']}::options())))",
+            'relation' => "Rule::in(array_map('strval', array_keys(\\{$this->modelClass()}::options())))",
             'checkboxes' => "'array'".($this->required() ? ", 'min:1'" : ''),
         };
     }
@@ -186,7 +192,8 @@ class FieldType
             'select' => "\$table->string('{$f}', 20)",
             'boolean' => "\$table->boolean('{$f}')",
             'relation' => "\$table->foreignUuid('{$f}')",
-            'checkboxes' => "\$table->json('{$f}')",
+            // jsonb, so the database can compare and index it (SRS Part 1 uses JSONB).
+            'checkboxes' => "\$table->jsonb('{$f}')",
         };
 
         if ($this->type() === 'boolean') {
@@ -246,7 +253,7 @@ class FieldType
             'integer' => "<x-form.number {$common} :decimals=\"0\" />",
             'date', 'plan_date' => "<x-form.date {$common} />",
             'select' => "<x-form.select {$common} :options=\"__('{$langFile}.options.{$f}')\" />",
-            'relation' => "<x-form.select {$common} :options=\"\\App\\Models\\{$this->spec['model']}::options()\" />",
+            'relation' => "<x-form.select {$common} :options=\"\\{$this->modelClass()}::options()\" />",
             'checkboxes' => "<x-form.checkboxes name=\"{$f}\" :label=\"{$label}\" :value=\"\${$var}?->{$f}\" :options=\"__('{$langFile}.options.{$f}')\"{$req}{$help} />",
             'boolean' => "<x-form.checkbox name=\"{$f}\" :label=\"{$label}\" :checked=\"(bool) \${$var}?->{$f}\"{$help} />",
             'email' => "<x-form.text {$common} type=\"email\" maxlength=\"255\" />",

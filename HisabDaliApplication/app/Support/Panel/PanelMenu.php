@@ -32,6 +32,12 @@ class PanelMenu
             $items = [];
 
             foreach ($type['menus'] as $i => $menu) {
+                // A type's own stock menu ("Products and stock", "Parts stock" ...) opens the product list (M09).
+                if (self::isStockMenu($menu['en'])) {
+                    $items[] = self::item('items', $en ? $menu['en'] : $menu['bn'], 'box', 'core.inventory.item.view', route: 'panel.items.index');
+
+                    continue;
+                }
                 $items[] = self::item('type-'.$i, $en ? $menu['en'] : $menu['bn'], 'grid', null);
             }
 
@@ -57,6 +63,12 @@ class PanelMenu
         }
 
         return array_values(array_filter($groups, fn ($g) => $g['items'] !== []));
+    }
+
+    /** "Products and stock", "Stock", "Parts stock", "Cosmetics stock" and the like. */
+    public static function isStockMenu(string $english): bool
+    {
+        return $english === 'Products and stock' || preg_match('/(^|\s)stock$/i', $english) === 1;
     }
 
     /** Label of a menu that is not built yet, for the "next step" page. */
