@@ -56,7 +56,7 @@ return [
             'posted' => 'Posted',
             'reversed' => 'Reversed',
         ],
-        'origin' => ['app' => 'Phone', 'web' => 'Web', 'ai' => 'AI', 'system' => 'Automatic'],
+        'origin' => ['app' => 'Phone', 'web' => 'Web', 'ai' => 'AI', 'system' => 'Automatic', 'pos' => 'POS counter'], // pos: added by hand (batch 9, M14.01)
     ],
     'types' => [
         'opening_balance' => 'Opening balance',

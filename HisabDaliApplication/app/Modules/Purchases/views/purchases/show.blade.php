@@ -12,7 +12,9 @@
     use App\Modules\Stock\Support\StockQty;
 
     $items = $purchase->lines->where('line_kind', VoucherLine::ITEM);
-    $assetLines = $purchase->lines->where('line_kind', VoucherLine::ACCOUNT);
+    // M13.18 VAT (batch 9, added by hand): the VAT line is shown as a VAT row, not as a fixed asset.
+    $assetLines = $purchase->lines->where('line_kind', VoucherLine::ACCOUNT)->reject(fn ($l) => \App\Modules\Vat\Support\VatLines::isCarrier($l));
+    $vat = \App\Modules\Vat\Support\VatLines::summary($purchase, $purchase->lines);
     $charges = $purchase->lines->where('line_kind', VoucherLine::CHARGE);
     $paidLines = $purchase->lines->where('line_kind', VoucherLine::PAYMENT);
     $unitName = fn ($unit) => app()->getLocale() === 'en' ? ($unit?->name_en ?? $unit?->name_bn) : $unit?->name_bn;
@@ -121,9 +123,12 @@
                     @endforeach
                 </ul>
                 <dl class="px-4 py-3 border-t border-gray-100 text-sm space-y-1">
-                    <div class="flex justify-between"><dt>{{ __('purchases.fields.subtotal') }}</dt><dd>{{ Display::money(Num::taka($purchase->subtotal_paisa)) }}</dd></div>
+                    <div class="flex justify-between"><dt>{{ __('purchases.fields.subtotal') }}</dt><dd>{{ Display::money(Num::taka($vat['goods_subtotal'])) }}</dd></div>
                     @if ($purchase->discount_paisa > 0)
                         <div class="flex justify-between"><dt>{{ __('purchases.fields.discount_total') }}</dt><dd>− {{ Display::money(Num::taka($purchase->discount_paisa)) }}</dd></div>
+                    @endif
+                    @if ($vat['vat'] > 0)
+                        <div class="flex justify-between"><dt>{{ __($vat['inclusive'] ? 'vat.input_vat_inside' : 'vat.input_vat') }}</dt><dd>{{ $vat['inclusive'] ? '' : '+ ' }}{{ Display::money(Num::taka($vat['vat'])) }}</dd></div>
                     @endif
                     <div class="flex justify-between font-semibold"><dt>{{ __('purchases.fields.total') }}</dt><dd>{{ Display::money(Num::taka($purchase->total_paisa)) }}</dd></div>
                 </dl>

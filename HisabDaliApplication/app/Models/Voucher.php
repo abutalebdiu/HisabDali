@@ -34,7 +34,8 @@ class Voucher extends Model
 
     public const REVERSED = 'reversed';
 
-    public const ORIGINS = ['app', 'web', 'ai', 'system'];
+    // Added by hand (batch 9, M14.01): "pos" for a POS counter bill (migration 2026_12_17_290700 in app/Modules/Pos).
+    public const ORIGINS = ['app', 'web', 'ai', 'system', 'pos'];
 
     protected $table = 'vouchers';
 

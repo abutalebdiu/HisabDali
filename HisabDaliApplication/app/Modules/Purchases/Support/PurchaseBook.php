@@ -122,7 +122,20 @@ final class PurchaseBook
             $lines[$i]['discount_paisa'] = $share;
         }
 
-        $total = $subtotal - $discount;
+        // M13.18 VAT (batch 9, added by hand): with VAT on and purchase VAT kept (VatBook::onPurchases),
+        // each item line gets its input VAT after its discount share (meta.vat) and VAT-exclusive VAT is
+        // one account line on 1150, so the total owed to the supplier includes it. Fixed-asset lines take
+        // no VAT [to confirm]. With VAT off nothing here changes the purchase.
+        $vat = ['vat' => 0, 'exclusive' => 0, 'carrier' => null];
+        if (\App\Modules\Vat\Support\VatBook::onPurchases($business)) {
+            $vat = \App\Modules\Vat\Support\VatLines::apply($business, $lines, 'input');
+            $lines = $vat['lines'];
+            if ($vat['carrier']) {
+                $lines[] = $vat['carrier'];
+            }
+        }
+
+        $total = $subtotal - $discount + $vat['exclusive'];
 
         $cash = Suppliers::accountId($business, PurchaseSettings::account('cash'));
         $chargeExpense = Suppliers::accountId($business, PurchaseSettings::chargeExpenseAccount($business));
@@ -288,6 +301,10 @@ final class PurchaseBook
         $original = $purchase->lines()->get()->keyBy('id');
         $lines = [];
         $total = 0;
+        // M13.18 (batch 9, added by hand): input VAT already taken back on each purchase line.
+        $vatBefore = \App\Modules\Vat\Support\VatLines::returnedVat($original->keys()->map(fn ($id) => (string) $id)->all(), 'purchase_return');
+        $left = PurchaseDues::returnable($purchase->setRelation('lines', $original->values()));
+        $vatBack = 0;
 
         foreach ((array) ($data['lines'] ?? []) as $refId => $row) {
             $ref = $original[$refId] ?? null;
@@ -316,6 +333,21 @@ final class PurchaseBook
                 'ref_line_id' => $ref->id,
                 'meta' => array_filter(['batch_no' => data_get($ref->meta, 'batch_no'), 'expiry_date' => data_get($ref->meta, 'expiry_date')]),
             ];
+
+            // M13.18 (batch 9, added by hand): the line's input VAT goes back in proportion to the
+            // quantity returned; the return that empties the line takes the rest.
+            $vatShare = \App\Modules\Vat\Support\VatLines::returnShare($ref, $qtyBase, Num::parse((string) $ref->qty_base, Num::QTY),
+                isset($left[$ref->id]) && $qtyBase >= $left[$ref->id]['left'], (int) ($vatBefore[(string) $ref->id] ?? 0));
+            if ($vatShare !== null && $vatShare['vat_paisa'] > 0) {
+                $lines[array_key_last($lines)]['meta']['vat'] = $vatShare;
+                $vatBack += $vatShare['inclusive'] ? 0 : $vatShare['vat_paisa'];
+            }
+        }
+
+        // M13.18 (batch 9, added by hand): VAT-exclusive input VAT comes back off 1150 (one account line).
+        if ($vatBack > 0) {
+            $lines[] = \App\Modules\Vat\Support\VatLines::carrier($business, 'input', $vatBack, 'credit');
+            $total += $vatBack;
         }
 
         if ($lines === []) {

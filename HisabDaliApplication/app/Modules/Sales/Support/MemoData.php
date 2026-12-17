@@ -12,7 +12,9 @@ use App\Modules\Parties\Models\Party;
  * (name, quantity, unit, rate, discount, amount), totals, what was paid
  * and how, and (when the owner keeps it on) the buyer's total due now.
  * No cost, no profit and no charges (FR-M12.04-03). Works for a sale, a
- * sale return and a collection receipt.
+ * sale return and a collection receipt. Batch 9 (M13.18, added by hand):
+ * vat_total_paisa (Σ VAT, 0 without VAT), vat_inclusive and
+ * goods_subtotal_paisa (subtotal without the VAT line).
  */
 final class MemoData
 {
@@ -41,6 +43,10 @@ final class MemoData
         ]);
 
         $owner = $business->owner_id ? \App\Models\User::query()->find($business->owner_id) : null;
+        // M13.18 VAT (batch 9, added by hand): Σ VAT of the lines (0 without VAT). With VAT-exclusive
+        // prices the voucher's subtotal_paisa includes the VAT line, so goods_subtotal_paisa is the
+        // goods' value to show as the subtotal when vat_total_paisa > 0.
+        $vat = \App\Modules\Vat\Support\VatLines::summary($voucher, $lines);
 
         return [
             'business' => $business,
@@ -54,6 +60,9 @@ final class MemoData
                 ? max(0, SalesBook::receivable((string) $business->getKey(), (string) $party->id))
                 : null,
             'perPage' => (int) SalesSettings::get('memo.max_lines_per_page'),
+            'vat_total_paisa' => $vat['vat'],
+            'vat_inclusive' => $vat['inclusive'],
+            'goods_subtotal_paisa' => $vat['goods_subtotal'],
         ];
     }
 }

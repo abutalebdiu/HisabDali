@@ -12,6 +12,8 @@ use App\Modules\Purchases\Support\PurchaseSettings;
 use App\Modules\Purchases\Support\PurchaseText;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockAccounts;
+use App\Modules\Vat\Support\VatLines;
+use App\Modules\Vat\Support\VatSettings;
 use App\Modules\Vouchers\Support\BaseVoucherType;
 use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
@@ -27,6 +29,7 @@ use Illuminate\Support\Collection;
  *   due (total − paid)  Cr 2010 Payable with the supplier
  *   charge, add to cost Cr paid_from (the debit sits inside the stock lines)
  *   charge, not added   Dr its expense account / Cr paid_from
+ *   input VAT           Dr 1150 (M13.18, batch 9): the VAT line, or the VAT inside VAT-inclusive prices
  *
  * Stock: one purchase_in movement per stocked line at its stock cost
  * (FR-M11.04-01, -02); the shortage revaluation of BR-M13.07-09 is posted
@@ -93,7 +96,15 @@ class PurchaseType extends BaseVoucherType
             }
         }
 
+        // M13.18 VAT (batch 9, added by hand): VAT on each line is the server's figure and the VAT line
+        // is Σ VAT-exclusive VAT on 1150; that line is not a fixed asset.
+        VatLines::check(Business::query()->findOrFail($voucher->business_id), $lines, 'input');
+
         foreach ($this->ofKind($lines, VoucherLine::ACCOUNT) as $line) {
+            if (VatLines::isCarrier($line, 'input')) {
+                continue;
+            }
+
             $account = $this->account($voucher, $line->account_id);
 
             if ($account->subtype !== PurchaseSettings::get('fixed_asset_subtype') || (int) $line->amount_paisa <= 0) {
@@ -148,8 +159,9 @@ class PurchaseType extends BaseVoucherType
 
         $items = $this->items($voucher, $lines);
         $keyed = $lines->keyBy('line_no');
-        $costs = PurchaseMath::costs($keyed, $this->stockedMap($keyed, $items));
+        $costs = self::lessInclusiveVat(PurchaseMath::costs($keyed, $this->stockedMap($keyed, $items)), $keyed);
         $rows = [];
+        $vatTotal = 0; // M13.18 (batch 9)
 
         foreach ($keyed as $id => $line) {
             $none = ['party_id' => null, 'operation_id' => null, 'asset_id' => null];
@@ -158,6 +170,7 @@ class PurchaseType extends BaseVoucherType
                 case VoucherLine::ITEM:
                     $item = $items[$line->item_id];
                     $text = PurchaseText::lineMemo('purchases.memo.line', $item, $line);
+                    $vatTotal += VatLines::inclusiveVat($line); // M13.18 VAT inside the price (batch 9)
 
                     if ($this->stocked($item)) {
                         $rows[] = ['account' => StockAccounts::stockAccount($business, $item), 'debit' => $costs[$id]['cost'], 'description' => $text] + $none;
@@ -168,6 +181,7 @@ class PurchaseType extends BaseVoucherType
                     break;
 
                 case VoucherLine::ACCOUNT:
+                    // M13.18 (batch 9): the VAT line posts Dr 1150 with the line's amount, like any account line.
                     $rows[] = ['account' => $line->account_id, 'debit' => $costs[$id]['net'], 'description' => mb_substr((string) $line->description, 0, 200) ?: null,
                         'party_id' => null, 'operation_id' => null, 'asset_id' => $line->asset_id];
                     break;
@@ -185,6 +199,12 @@ class PurchaseType extends BaseVoucherType
             }
         }
 
+        // M13.18 (batch 9, added by hand): VAT inside VAT-inclusive prices, taken out of stock / expense above.
+        if ($vatTotal > 0) {
+            $rows[] = ['account' => VatSettings::account('input'), 'debit' => $vatTotal, 'party_id' => null, 'operation_id' => null, 'asset_id' => null,
+                'description' => mb_substr(__('vat.line.input', [], 'bn'), 0, 200)];
+        }
+
         $due = (int) $voucher->total_paisa - (int) $voucher->paid_paisa;
 
         if ($due > 0) {
@@ -200,7 +220,7 @@ class PurchaseType extends BaseVoucherType
     {
         $items = $this->items($voucher, $lines);
         $keyed = $lines->keyBy('line_no');
-        $costs = PurchaseMath::costs($keyed, $this->stockedMap($keyed, $items));
+        $costs = self::lessInclusiveVat(PurchaseMath::costs($keyed, $this->stockedMap($keyed, $items)), $keyed);
         $moves = [];
 
         foreach ($keyed as $id => $line) {
@@ -224,6 +244,28 @@ class PurchaseType extends BaseVoucherType
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /**
+     * M13.18 (batch 9, added by hand): with VAT-inclusive prices the input
+     * VAT inside an item line is not stock or expense; take it off the
+     * line's net and cost (it is posted to 1150). Lines without VAT are
+     * returned as they are.
+     *
+     * @param  array<int|string, array{net: int, charge: int, cost: int}>  $costs
+     * @return array<int|string, array{net: int, charge: int, cost: int}>
+     */
+    public static function lessInclusiveVat(array $costs, Collection $keyed): array
+    {
+        foreach ($costs as $key => $c) {
+            $vat = isset($keyed[$key]) && $keyed[$key]->line_kind === VoucherLine::ITEM ? VatLines::inclusiveVat($keyed[$key]) : 0;
+
+            if ($vat > 0) {
+                $costs[$key] = ['net' => $c['net'] - $vat, 'charge' => $c['charge'], 'cost' => $c['cost'] - $vat];
+            }
+        }
+
+        return $costs;
+    }
 
     /** Does this item keep stock (M04.02 track_stock, not a service)? */
     protected function stocked(Item $item): bool

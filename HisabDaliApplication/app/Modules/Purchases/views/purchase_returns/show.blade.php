@@ -34,6 +34,11 @@
                 @if ($voucher->notes)<p class="mt-2 text-sm"><span class="text-gray-500">{{ __('purchase_returns.fields.reason') }}:</span> {{ $voucher->notes }}</p>@endif
                 <dl class="grid grid-cols-2 gap-2 mt-3 text-sm">
                     <div><dt class="text-gray-500">{{ __('purchase_returns.fields.settle_due') }}</dt><dd class="font-medium">{{ Display::money(Num::taka($voucher->total_paisa - $voucher->paid_paisa)) }}</dd></div>
+                    {{-- M13.18 (batch 9, added by hand): input VAT taken back with the goods. --}}
+                    @php $vat = \App\Modules\Vat\Support\VatLines::summary($voucher, $voucher->lines); @endphp
+                    @if ($vat['vat'] > 0)
+                        <div><dt class="text-gray-500">{{ __($vat['inclusive'] ? 'vat.input_vat_inside' : 'vat.input_vat') }}</dt><dd class="font-medium">{{ Display::money(Num::taka($vat['vat'])) }}</dd></div>
+                    @endif
                     <div><dt class="text-gray-500">{{ __('purchase_returns.money_back') }}</dt><dd class="font-medium">{{ Display::money(Num::taka($voucher->paid_paisa)) }}@foreach ($refund as $r) · {{ $r->account?->label() }}@endforeach</dd></div>
                 </dl>
                 @if ($voucher->isReversed())

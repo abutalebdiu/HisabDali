@@ -33,6 +33,10 @@ use App\Modules\Stock\Support\Num;
  *  - paid = Σ money lines ≤ total (MSG-M12.01-03); due = total − paid; a
  *    due needs a buyer (MSG-M12.01-02): a walk-in cash buyer only when
  *    fully paid.
+ *  - M13.18 VAT (batch 9, added by hand): when the business has VAT on
+ *    (Vat\Support\VatBook::enabled), VatLines::apply puts each line's VAT
+ *    on it after the discounts and, for VAT-exclusive prices, adds one VAT
+ *    line (account 2050) so total = subtotal − discount + VAT.
  */
 final class SaleBuilder
 {
@@ -167,7 +171,17 @@ final class SaleBuilder
         unset($line);
 
         $discount = array_sum(array_column($lines, 'discount_paisa'));
-        $total = $subtotal - $discount;
+
+        // M13.18 VAT (batch 9, added by hand): with VAT on, each item line gets its VAT on the amount
+        // after discount (meta.vat) and VAT-exclusive VAT is carried by one account line on 2050, so the
+        // bill total includes it. With VAT off nothing here changes the sale.
+        $vat = ['vat' => 0, 'exclusive' => 0, 'carrier' => null];
+        if (\App\Modules\Vat\Support\VatBook::enabled($business)) {
+            $vat = \App\Modules\Vat\Support\VatLines::apply($business, $lines, 'output');
+            $lines = $vat['lines'];
+        }
+
+        $total = $subtotal - $discount + $vat['exclusive'];
 
         // Money lines.
         $payments = self::moneyLines($business, (array) ($input['payments'] ?? []));
@@ -195,13 +209,16 @@ final class SaleBuilder
             'meta' => array_filter([
                 'bill_discount' => $bill > 0 ? ['type' => $input['bill_discount_type'] ?? 'amount', 'value' => (string) $input['bill_discount_value'], 'paisa' => $bill] : null,
                 'cash_buyer' => $partyId === null ? true : null,
+                // M13.18 (batch 9, added by hand): Σ VAT of the lines, for the memo and lists.
+                'vat_total_paisa' => $vat['vat'] > 0 ? $vat['vat'] : null,
             ], fn ($v) => $v !== null),
         ];
 
         return [
             'header' => $header,
-            'lines' => [...$lines, ...$payments, ...$charges],
-            'totals' => ['subtotal' => $subtotal, 'discount' => $discount, 'bill_discount' => $bill, 'total' => $total, 'paid' => $paid, 'due' => $due],
+            'lines' => [...$lines, ...($vat['carrier'] ? [$vat['carrier']] : []), ...$payments, ...$charges],
+            // 'subtotal' stays the goods before discount; 'vat' (batch 9) is Σ VAT; 'total' includes VAT-exclusive VAT.
+            'totals' => ['subtotal' => $subtotal, 'discount' => $discount, 'bill_discount' => $bill, 'total' => $total, 'paid' => $paid, 'due' => $due, 'vat' => $vat['vat']],
             'discounts' => $ownDiscounts,
         ];
     }

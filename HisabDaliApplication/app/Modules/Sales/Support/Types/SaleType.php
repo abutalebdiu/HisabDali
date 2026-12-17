@@ -14,6 +14,8 @@ use App\Modules\Sales\Support\SalesException;
 use App\Modules\Sales\Support\SalesSettings;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockAccounts;
+use App\Modules\Vat\Support\VatLines;
+use App\Modules\Vat\Support\VatSettings;
 use App\Modules\Vouchers\Support\BaseVoucherType;
 use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
@@ -29,6 +31,7 @@ use Illuminate\Support\Facades\Auth;
  *                                  the owner's rule, no discount expense)
  *   Dr 5010 / Cr stock account     the cost of each line's sale_out movement
  *   Dr charge heading / Cr money   selling costs, outside the bill
+ *   Cr 2050 output VAT             Σ VAT of the lines (M13.18, batch 9; none without VAT)
  *
  * Income and cost lines carry the line's crop cycle and plot when it has
  * one (FR-M12.01-08; SaleCycles stand-in). Stock leaves through
@@ -69,6 +72,9 @@ class SaleType extends BaseVoucherType
 
         foreach ($lines as $line) {
             $kind = data_get($line, 'line_kind');
+            if (VatLines::isCarrier($line, 'output')) {
+                continue; // M13.18 the VAT line (batch 9, added by hand), checked by VatLines::check below
+            }
             if (! in_array($kind, ['item', 'payment', 'charge'], true)) {
                 // Set-off on 2110 (দাদন) waits for M13.05 Loans; account lines are not part of a sale.
                 throw new VoucherException('line_kind', __('sales.errors.line_kind'));
@@ -123,7 +129,10 @@ class SaleType extends BaseVoucherType
             throw new VoucherException('server_computed', __('sales.errors.server_computed'));
         }
 
-        $total = $subtotal - $discount;
+        // M13.18 VAT (batch 9, added by hand): VAT on each line is the server's figure, the VAT line is
+        // Σ VAT-exclusive VAT on 2050, and it belongs in the total the buyer pays.
+        $vat = VatLines::check($business, $lines, 'output');
+        $total = $subtotal - $discount + $vat['exclusive'];
         $paid = 0;
         $accounts = Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('status', Account::ACTIVE)->get()->keyBy('id');
 
@@ -174,6 +183,7 @@ class SaleType extends BaseVoucherType
         $paid = 0;
         $total = 0;
         $cycles = [];
+        $vatTotal = 0; // M13.18 (batch 9)
 
         foreach ($lines as $i => $line) {
             $kind = data_get($line, 'line_kind');
@@ -197,8 +207,10 @@ class SaleType extends BaseVoucherType
             $net = $amount - (int) data_get($line, 'discount_paisa', 0);
             $total += $net;
             $cycles[] = $op.'|'.$asset;
+            // M13.18 (batch 9, added by hand): VAT inside a VAT-inclusive price is not income.
+            $vatTotal += VatLines::vatOf($line);
 
-            $out->credit(LedgerLines::incomeAccount($business, $item), $net, $party, $op, $asset);
+            $out->credit(LedgerLines::incomeAccount($business, $item), $net - VatLines::inclusiveVat($line), $party, $op, $asset);
 
             if (isset($costs[$i]) && $costs[$i] > 0) {
                 $out->debit(SalesSettings::account('cogs'), $costs[$i], null, $op, $asset);
@@ -206,7 +218,10 @@ class SaleType extends BaseVoucherType
             }
         }
 
-        $out->debit(SalesSettings::account('receivable'), $total - $paid, $party);
+        // M13.18 (batch 9, added by hand): the buyer also owes VAT-exclusive VAT (the VAT line);
+        // all the sale's VAT goes to 2050 output VAT. Both are 0 on a sale without VAT.
+        $out->debit(SalesSettings::account('receivable'), $total + VatLines::sums($lines)['carrier'] - $paid, $party);
+        $out->credit(VatSettings::account('output'), $vatTotal);
 
         // A charge carries the cycle only when every item line shares one (FR-M12.01-11).
         $shared = count(array_unique($cycles)) === 1 ? explode('|', $cycles[0]) : [null, null];

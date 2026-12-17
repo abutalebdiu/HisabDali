@@ -630,6 +630,227 @@ return [
         ],
     ],
 
+    // M12.07 Quotation, estimate and sales order (app/Modules/Quotations, batch 9).
+    'quotations' => [
+        // Days a new quotation stays valid (valid_until = date + days). The owner may
+        // change it per business on the quotation settings page [default to confirm].
+        'valid_days' => 15,
+        // The owner may choose 1–365 days.
+        'valid_days_range' => [1, 365],
+        // Terms printed under a new quotation; the owner writes their own on the settings page.
+        'terms' => '',
+        'terms_max' => 1000,
+        'notes_max' => 500,
+        // Item lines on one quotation, and empty rows the form starts with.
+        'max_item_lines' => 100,
+        'form_item_rows' => 3,
+        // Number series per business: PREFIX-YY-DEVICE-NNNN, like vouchers (fiscal year July).
+        'prefixes' => ['quotation' => 'QT', 'estimate' => 'ES', 'order' => 'SO'],
+        // Characters in a reason to reject or cancel.
+        'reason' => [3, 200],
+        // Days a shared quotation link works (signed URL), and views per minute per IP.
+        'link_days' => 15,
+        'web_rate_per_minute' => 30,
+        // SMS: purpose key in sms_messages, longest text the preview allows.
+        'sms_purpose' => 'quotation',
+        'sms_max_chars' => 480,
+        // Mark draft/sent quotations past valid_until as expired when a list or page is read
+        // (the daily job in routes/console.php does the same for every business).
+        'expire_on_read' => true,
+        // Show the estimated VAT on a quotation when M13.18 VAT is on for the business.
+        'show_vat_estimate' => true,
+        'per_page' => 25,
+    ],
+
+    // M12.09 Delivery challan (app/Modules/Challans, batch 9). A challan never moves stock.
+    'challans' => [
+        // Number series per business: DC-YY-DEVICE-NNNN (like vouchers).
+        'prefix' => 'DC',
+        // Lines on one challan.
+        'max_lines' => 100,
+        // Field limits.
+        'name_max' => 100,
+        'address_max' => 300,
+        'vehicle_max' => 150,
+        'notes_max' => 500,
+        // Characters in a reason to cancel.
+        'reason' => [3, 200],
+        // The receiver's signature or photo: private disk, largest file in KB, file kinds [default to confirm].
+        'proof_disk' => 'local',
+        'proof_max_kb' => 2048,
+        'proof_mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+        'per_page' => 25,
+    ],
+
+    // M12.06 Price lists (batch 9). App\Modules\PriceLists\Support\PriceListSettings.
+    // Lists, their rates and customers are the business's own data (tables price_lists, price_list_lines,
+    // price_list_parties); these are the rules and limits.
+    'price_lists' => [
+        // The four kinds of price list (plan M12.06).
+        'kinds' => ['retail', 'wholesale', 'dealer', 'special'],
+        // When a customer is on more than one list valid that day, the first kind here wins
+        // (most specific first) [default to confirm].
+        'party_kind_order' => ['special', 'dealer', 'wholesale', 'retail'],
+        // With no list given and no list of the customer's own, the default list of the asked kind is
+        // used; when that kind has no rate for the item, fall back to the default retail list
+        // [default to confirm].
+        'fallback_to_retail' => true,
+        // The kind used when nobody says which (sale form, contract 2).
+        'default_kind' => 'retail',
+        // Field limits.
+        'name' => [2, 80],
+        'notes_max' => 500,
+        // Lines on one list, and empty rows the rate editor starts with.
+        'max_lines' => 2000,
+        'empty_rows' => 5,
+        // Lists per page.
+        'per_page' => 25,
+    ],
+
+    // M14 Shop / POS (batch 9): M14.01 bill, M14.02 barcode and receipt, M14.03 retail / wholesale
+    // price, M14.04 outlets. App\Modules\Pos\Support\PosSettings. The owner's own choice
+    // businesses.settings "pos_auto_print" wins over auto_print (no settings page for it yet).
+    'pos' => [
+        // The outlet made the first time a business opens the POS with none [default to confirm].
+        'default_outlet_name' => 'মূল দোকান',
+        // M14.04: an outlet with no staff list is open to everyone who may use the POS;
+        // false = only the owner and the listed staff [default to confirm].
+        'open_when_no_staff' => true,
+        // Field limits.
+        'name' => [2, 80],
+        'address_max' => 200,
+        // M14.01 bill: lines and money lines (split payment) on one bill.
+        'max_lines' => 100,
+        'max_payment_lines' => 4,
+        // The price kinds the POS switch offers (M14.03); dealer and special lists reach a bill through
+        // the customer's own list.
+        'kinds' => ['retail', 'wholesale'],
+        // After saving, open the receipt and start printing [default to confirm].
+        'auto_print' => true,
+        // M14.02 receipt: paper sizes; the outlet picks one, the receipt page may switch.
+        'papers' => ['thermal80', 'a5', 'a4'],
+        'default_paper' => 'thermal80',
+        // M14.02 barcode labels (Code 128, drawn as SVG on the server, no package).
+        'labels' => [
+            'max_total' => 500,
+            'max_copies' => 100,
+            'rows' => 10,
+            // Label size in millimetres and the bar height; sheet = A4 grid, roll = one label per page.
+            'width_mm' => 50,
+            'height_mm' => 30,
+            'bar_height' => 40,
+            'module_px' => 1.4,
+            'layouts' => ['sheet', 'roll'],
+            'default_layout' => 'sheet',
+            'show_price' => true,
+            'show_business' => true,
+        ],
+        // Outlets per page.
+        'per_page' => 25,
+    ],
+
+    // M12.08 Print templates and letterhead (batch 9). App\Modules\PrintTemplates\Support\PrintTemplateSettings.
+    // A business's own choices are its templates (table print_templates); these are the limits and the
+    // fallbacks used when a business has no template.
+    'print_templates' => [
+        'per_page' => 20,
+        // Templates one business can keep.
+        'max_per_business' => 20,
+        // Signature lines on one template, and the length of one label.
+        'max_signatures' => 4,
+        'signature_label_max' => 40,
+        // Paper when the business has no template for that document [default to confirm].
+        'default_paper' => [
+            'invoice' => 'a4',
+            'memo' => 'thermal80',
+            'receipt' => 'thermal80',
+            'quotation' => 'a4',
+            'challan' => 'a4',
+            'tax_invoice' => 'a4',
+        ],
+        // Signature lines when the business has no template [default to confirm].
+        'default_signatures' => [
+            'bn' => ['গ্রহীতার সই', 'বিক্রেতার সই'],
+            'en' => ["Receiver's signature", "Seller's signature"],
+        ],
+        // Documents that show signature lines when there is no template (a small receipt has none).
+        'signature_doc_types' => ['invoice', 'quotation', 'challan', 'tax_invoice'],
+        // Logo upload: private disk, drawn inline (data URI) on print pages and shared links.
+        'logo' => [
+            'disk' => 'local',
+            'max_kb' => 300,
+            'mimes' => ['png', 'jpg', 'jpeg', 'webp'],
+            // Shown height on paper (mm); thermal receipts use the smaller one.
+            'height_mm' => 18,
+            'thermal_height_mm' => 12,
+        ],
+    ],
+
+    // M13.15 Cheque register and post-dated cheques (batch 9). App\Modules\Cheques\Support\ChequeSettings.
+    // Nothing is posted to the bank until a cheque clears.
+    'cheques' => [
+        'per_page' => 25,
+        // Reminder N days before the cheque date (and again on the date) [default to confirm: 3].
+        'remind_days_before' => 3,
+        // "Due this week" on the PDC list = today and the next N-1 days [default to confirm: 7].
+        'week_days' => 7,
+        // Which money accounts a cheque can go into / be drawn on [default to confirm: bank only].
+        'account_subtypes' => ['bank'],
+        // A cheque cannot clear before the date written on it [default to confirm: true].
+        'no_clear_before_cheque_date' => true,
+        // A cheque is valid this many months from its date (Bangladesh banks: 6) [default to confirm].
+        'valid_months' => 6,
+        // Reason length for bounce and cancel.
+        'reason' => [5, 250],
+        // The same cheque number twice from one bank (not cancelled) is refused.
+        'unique_number_per_bank' => true,
+        // Optional bank charge on a bounce, posted as an expense from our bank account
+        // [default to confirm: off]. Account by code: 5220 ব্যাংক ও মোবাইল চার্জ (5290 if missing).
+        'bounce_charge' => [
+            'enabled' => false,
+            'expense_account' => '5220',
+            'fallback_account' => '5290',
+        ],
+        // Optional photo of the cheque (private disk, shown through a route that checks the right).
+        'photo' => [
+            'disk' => 'local',
+            'max_kb' => 2048,
+            'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        ],
+    ],
+
+    /*
+     * M13.18 VAT (মূসক), batch 9 package D. Read by App\Modules\Vat\Support\VatSettings.
+     * Owner choices live in businesses.settings ("bin" and "vat"). All rates, kinds,
+     * account codes and form numbers are defaults TO CONFIRM with a VAT consultant.
+     */
+    'vat' => [
+        'enabled_by_default' => false,
+        'registration_default' => 'none',
+        'can_enable' => ['registered'],
+        'prices_include_vat' => false,
+        'purchase_vat' => true,
+        'default_rates' => [
+            ['name_bn' => 'সাধারণ হার ১৫%', 'name_en' => 'Standard 15%', 'kind' => 'standard', 'percent' => '15.00'],
+            ['name_bn' => 'কম হার ১০%', 'name_en' => 'Reduced 10%', 'kind' => 'reduced', 'percent' => '10.00'],
+            ['name_bn' => 'কম হার ৭.৫%', 'name_en' => 'Reduced 7.5%', 'kind' => 'reduced', 'percent' => '7.50'],
+            ['name_bn' => 'কম হার ৫%', 'name_en' => 'Reduced 5%', 'kind' => 'reduced', 'percent' => '5.00'],
+            ['name_bn' => 'অব্যাহতি', 'name_en' => 'Exempt', 'kind' => 'exempt', 'percent' => '0.00'],
+            ['name_bn' => 'শূন্য হার (রপ্তানি)', 'name_en' => 'Zero-rated (export)', 'kind' => 'zero', 'percent' => '0.00'],
+        ],
+        'zero_percent_kinds' => ['exempt', 'zero'],
+        'accounts' => ['output' => '2050', 'input' => '1150'],
+        'account_rows' => [
+            'output' => ['code' => '2050', 'name_bn' => 'আউটপুট ভ্যাট (দেয়)', 'name_en' => 'Output VAT payable', 'type' => 'liability', 'subtype' => 'payable'],
+            'input' => ['code' => '1150', 'name_bn' => 'ইনপুট ভ্যাট (রেয়াত)', 'name_en' => 'Input VAT credit', 'type' => 'asset', 'subtype' => 'advance'],
+        ],
+        'bin_digits' => [9, 13],
+        'forms' => ['tax_invoice' => '6.3', 'purchase_register' => '6.1', 'sales_register' => '6.2', 'return' => '9.1'],
+        'tax_invoice' => ['paper' => 'a4', 'show_supplementary_duty' => true],
+        'signer_max' => 80,
+        'items_per_page' => 50,
+    ],
+
     'loans' => [
         'kinds' => [
             'borrowing' => [
@@ -1548,6 +1769,9 @@ return [
                 'push' => true,
                 'push_template' => 'reminder.payment_push',
             ],
+            // M13.15 cheque reminders (batch 9): N days before the cheque date, and on the date.
+            'cheques.due_soon' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.cheque.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'cheques.due_today' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.cheque.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
             'recurring_bills.due_soon' => [
                 'ntf' => 'NTF-18',
                 'group' => 'reminders',

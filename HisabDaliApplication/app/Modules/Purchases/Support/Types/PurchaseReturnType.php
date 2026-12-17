@@ -13,6 +13,8 @@ use App\Modules\Purchases\Support\PurchaseText;
 use App\Modules\Stock\Support\CostMath;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockAccounts;
+use App\Modules\Vat\Support\VatLines;
+use App\Modules\Vat\Support\VatSettings;
 use App\Modules\Vouchers\Support\BaseVoucherType;
 use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
@@ -28,6 +30,7 @@ use Illuminate\Support\Facades\DB;
  *   each refund line      Dr its money account
  *   each returned item    Cr stock account by item kind, at the stock cost of the movement
  *   difference            Cr 5910 when the return value is above that cost, Dr 5910 when below
+ *   input VAT given back  Cr 1150 (M13.18, batch 9; the VAT line or the VAT inside inclusive prices)
  *
  * Stand-in (reported): StockService costs every out-line at the moving
  * average and takes no cost from the caller, so the purchase_return_out
@@ -61,7 +64,17 @@ class PurchaseReturnType extends BaseVoucherType
         $this->requireKinds($lines, [
             VoucherLine::ITEM => [1, (int) PurchaseSettings::get('max_lines')],
             VoucherLine::PAYMENT => [0, PHP_INT_MAX],
+            VoucherLine::ACCOUNT => [0, 1], // M13.18 the VAT line only (batch 9, added by hand)
         ]);
+
+        // M13.18 (batch 9, added by hand): the account line can only be the input VAT line, Σ of the
+        // VAT-exclusive VAT on the lines, and no line gives back more VAT than its purchase line had.
+        foreach ($this->ofKind($lines, VoucherLine::ACCOUNT) as $line) {
+            if (! VatLines::isCarrier($line, 'input')) {
+                throw new VoucherException('line_kind_not_allowed', __('vouchers.errors.line_kind_not_allowed'));
+            }
+        }
+        VatLines::check(Business::query()->findOrFail($voucher->business_id), $lines, 'input', recompute: false);
 
         $original = $voucher->ref_voucher_id
             ? Voucher::withoutGlobalScope('business')->where('business_id', $voucher->business_id)->ofType('purchase')->find($voucher->ref_voucher_id)
@@ -97,6 +110,10 @@ class PurchaseReturnType extends BaseVoucherType
             }
 
             $asked[$ref->id] = ($asked[$ref->id] ?? 0) + $q;
+
+            if (VatLines::vatOf($line) > VatLines::vatOf($ref)) {
+                throw new VoucherException('bad_line', __('purchase_returns.messages.bad_line')); // M13.18 (batch 9)
+            }
 
             if ($asked[$ref->id] > $left[$ref->id]['left']) {
                 $item = Item::withoutGlobalScope('business')->find($ref->item_id);
@@ -155,15 +172,24 @@ class PurchaseReturnType extends BaseVoucherType
 
         $value = 0;
         $cost = 0;
+        $vatTotal = 0; // M13.18 (batch 9)
 
         foreach ($itemLines as $line) {
             $item = $items[$line->item_id];
-            $lineCost = $costs[$line->line_no] ?? (int) $line->amount_paisa;
-            $value += (int) $line->amount_paisa;
+            $lineCost = $costs[$line->line_no] ?? (int) $line->amount_paisa - VatLines::inclusiveVat($line);
+            // M13.18 (batch 9, added by hand): VAT inside a VAT-inclusive price is not stock value.
+            $value += (int) $line->amount_paisa - VatLines::inclusiveVat($line);
+            $vatTotal += VatLines::vatOf($line);
             $cost += $lineCost;
 
             $rows[] = ['account' => StockAccounts::stockAccount($business, $item), 'credit' => $lineCost,
                 'description' => PurchaseText::lineMemo('purchase_returns.memo.line', $item, $line)] + $none;
+        }
+
+        // M13.18 (batch 9, added by hand): the input VAT given back comes off 1150 (0 without VAT).
+        if ($vatTotal > 0) {
+            $rows[] = ['account' => VatSettings::account('input'), 'credit' => $vatTotal,
+                'description' => mb_substr(__('vat.line.input_back', [], 'bn'), 0, 200)] + $none;
         }
 
         $diff = $value - $cost;

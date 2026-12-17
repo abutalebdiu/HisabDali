@@ -3,7 +3,10 @@
 namespace App\Modules\Sales\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Business;
 use App\Models\Voucher;
+use App\Modules\PrintTemplates\Models\PrintTemplate;
+use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Modules\Sales\Support\MemoData;
 use App\Modules\Sales\Support\SalesSettings;
 use App\Support\Audit\Audit;
@@ -20,6 +23,14 @@ use Illuminate\View\View;
  * link that expires (memo.link_days); the public page shows the same memo
  * to whoever has the link, nothing else. Written by hand (a print page,
  * not a CRUD).
+ *
+ * Added by hand (batch 9, M12.08): the memo prints with the business's
+ * default "memo" print template (a collection uses a "receipt" template
+ * when the business has one): paper (A4, A5 or 80 mm), language, logo,
+ * letterhead (name, address, phone, TIN/BIN, header), footer and signature
+ * lines. ?size=receipt|a4|a5 still picks the paper on the panel page;
+ * without it the template's paper is used. With no template the memo is
+ * as before: Bangla, the business profile, the sales memo footer setting.
  */
 class MemoController extends Controller
 {
@@ -57,12 +68,45 @@ class MemoController extends Controller
 
     private function render(Voucher $voucher, string $size, bool $shared): View
     {
-        // FR-M12.04-02: the memo is in Bangla with Bangla digits whatever the page language.
-        App::setLocale('bn');
+        $data = MemoData::for($voucher);
+        /** @var Business $business */
+        $business = $data['business'];
 
-        return view('sales::memo.memo', MemoData::for($voucher) + [
-            'size' => $size === 'a4' ? 'a4' : 'receipt',
+        // Added by hand (batch 9, M12.08): the print template. A size asked for on the panel page wins.
+        $paper = ['receipt' => 'thermal80', 'a4' => 'a4', 'a5' => 'a5'][$size] ?? null;
+        $layout = PrintLayout::for($business, $this->docType($business, (string) $voucher->voucher_type), null, $shared ? null : $paper);
+
+        if ($layout['template_id'] === null) {
+            // FR-M12.04-02: with no template the memo is in Bangla with Bangla digits whatever the page language.
+            $layout['language'] = 'bn';
+        }
+
+        // Footer and phone: the template's own, else the sales memo settings (as before).
+        $layout['footer_text'] = $layout['footer_text'] !== '' ? $layout['footer_text'] : (string) $data['footer'];
+        $layout['phone'] = $layout['template_id'] !== null && $layout['phone'] !== '' ? $layout['phone'] : (string) ($data['phone'] ?? '');
+
+        // The template's language decides the words and the digits (Display follows the page language).
+        App::setLocale($layout['language']);
+
+        return view('sales::memo.memo', $data + [
+            'layout' => $layout,
+            'size' => $layout['paper'] === 'thermal80' ? 'receipt' : $layout['paper'],
             'shared' => $shared,
+            // Contract 3 (package D adds vat_total_paisa to MemoData): VAT row when above 0.
+            'vatTotal' => (int) ($data['vat_total_paisa'] ?? 0),
         ]);
+    }
+
+    /** Added by hand (batch 9): a collection uses a "receipt" template when the business has one, else the memo's. */
+    private function docType(Business $business, string $voucherType): string
+    {
+        if ($voucherType !== 'collection') {
+            return 'memo';
+        }
+
+        $hasReceipt = PrintTemplate::query()->withoutGlobalScope('business')
+            ->where('business_id', $business->getKey())->where('active', true)->where('doc_type', 'receipt')->exists();
+
+        return $hasReceipt ? 'receipt' : 'memo';
     }
 }

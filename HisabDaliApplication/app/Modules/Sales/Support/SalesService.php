@@ -60,10 +60,16 @@ final class SalesService
             if ($roleAdded) {
                 $header['meta']['customer_role_added'] = true;
             }
+            // Added by hand (batch 9, M14.01 POS, contract 4): header meta a calling service adds, such as
+            // the POS bill's outlet_id. Only services set extra_meta; SaleRequest never passes it on.
+            if (! empty($input['extra_meta']) && is_array($input['extra_meta'])) {
+                $header['meta'] = [...(array) ($header['meta'] ?? []), ...$input['extra_meta']];
+            }
 
             // M10.06 credit limit (Parties module): on the web form a due over the limit is
             // refused or needs the override key and a reason; other channels only get the flag.
-            $credit = CreditLimit::check($business, $partyId, CreditLimit::dueOfLines($lines), $userId, $input['override_reason'] ?? null, $origin === 'web');
+            // Added by hand (batch 9): the POS counter (origin "pos") is a web page too, so it is strict as well.
+            $credit = CreditLimit::check($business, $partyId, CreditLimit::dueOfLines($lines), $userId, $input['override_reason'] ?? null, in_array($origin, ['web', 'pos'], true));
             if ($credit !== null) {
                 $header['flags'] = [...($header['flags'] ?? []), CreditLimit::FLAG];
                 $header['meta'][CreditLimit::FLAG] = $credit;
@@ -147,8 +153,13 @@ final class SalesService
                 'voucher_date' => (string) $input['voucher_date'],
                 'party_id' => (string) $party->id,
                 'notes' => filled($input['notes'] ?? null) ? (string) $input['notes'] : null,
+                // Added by hand (batch 9, M12.07): a caller may add its own meta (an order advance
+                // carries sales_order_id) and may keep the money unallocated ('allocate' => false),
+                // so an advance on an order is not set against older sales; the order's invoice
+                // takes it later (App\Modules\Quotations\Support\QuotationInvoicer).
                 'meta' => [
-                    'allocations' => SalesBook::allocate($businessId, (string) $party->id, $amount, $typed),
+                    ...array_diff_key((array) ($input['meta'] ?? []), ['allocations' => true, 'owed_before_paisa' => true]),
+                    'allocations' => ($input['allocate'] ?? true) === false ? [] : SalesBook::allocate($businessId, (string) $party->id, $amount, $typed),
                     'owed_before_paisa' => $owed,
                 ],
             ];
@@ -197,6 +208,9 @@ final class SalesService
             $typed = (array) ($input['lines'] ?? []);
             $lines = [];
             $total = 0;
+            // M13.18 (batch 9, added by hand): VAT already taken back on each sale line.
+            $vatBefore = \App\Modules\Vat\Support\VatLines::returnedVat($saleLines->pluck('id')->map(fn ($id) => (string) $id)->all(), 'sale_return');
+            $vatBack = 0;
 
             foreach ($saleLines as $saleLine) {
                 $row = $typed[(string) $saleLine->id] ?? null;
@@ -247,10 +261,25 @@ final class SalesService
                     'operation_id' => $saleLine->operation_id,
                     'asset_id' => $saleLine->asset_id,
                 ];
+
+                // M13.18 (batch 9, added by hand): the sale line's VAT comes back in proportion to the
+                // value returned; the return that closes the line takes the rest.
+                $vatShare = \App\Modules\Vat\Support\VatLines::returnShare($saleLine, $amount, $saleLine->netPaisa(),
+                    $done['qty'] + $q >= Num::parse((string) $saleLine->qty, Num::QTY), (int) ($vatBefore[(string) $saleLine->id] ?? 0));
+                if ($vatShare !== null) {
+                    $lines[array_key_last($lines)]['meta'] = ['vat' => $vatShare];
+                    $vatBack += $vatShare['inclusive'] ? 0 : $vatShare['vat_paisa'];
+                }
             }
 
             if ($lines === []) {
                 throw new SalesException('nothing_entered', [], 'lines', 'sale_returns');
+            }
+
+            // M13.18 (batch 9, added by hand): VAT-exclusive VAT goes back with the goods (one line on 2050).
+            if ($vatBack > 0) {
+                $lines[] = \App\Modules\Vat\Support\VatLines::carrier($business, 'output', $vatBack, 'debit');
+                $total += $vatBack;
             }
 
             $refunds = SaleBuilder::moneyLines($business, (array) ($input['refunds'] ?? []), 'refunds');

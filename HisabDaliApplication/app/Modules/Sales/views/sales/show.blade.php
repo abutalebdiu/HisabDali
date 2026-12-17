@@ -10,6 +10,8 @@
     use App\Modules\Stock\Support\Num;
     $money = fn ($p) => Display::money(Num::taka((int) $p));
     $costTotal = 0;
+    // M13.18 (batch 9, added by hand): VAT on this sale; the subtotal shows goods only.
+    $vat = \App\Modules\Vat\Support\VatLines::summary($sale);
 @endphp
 <x-layouts.panel :title="$sale->number">
     <a href="{{ route('panel.sales.index') }}" class="btn-link !px-0">← {{ __('sales.title') }}</a>
@@ -96,8 +98,12 @@
                     </table>
                 </div>
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm px-4 py-4 border-t">
-                    <dt class="text-gray-600">{{ __('sales.fields.subtotal') }}</dt><dd class="text-right">{{ $money($sale->subtotal_paisa) }}</dd>
+                    <dt class="text-gray-600">{{ __('sales.fields.subtotal') }}</dt><dd class="text-right">{{ $money($vat['goods_subtotal']) }}</dd>
                     <dt class="text-gray-600">{{ __('sales.fields.discount') }}</dt><dd class="text-right">{{ $money($sale->discount_paisa) }}</dd>
+                    {{-- M13.18 (batch 9, added by hand) --}}
+                    @if ($vat['vat'] > 0)
+                        <dt class="text-gray-600">{{ __($vat['inclusive'] ? 'vat.output_vat_inside' : 'vat.output_vat') }}</dt><dd class="text-right">{{ $money($vat['vat']) }}</dd>
+                    @endif
                     <dt class="font-semibold">{{ __('sales.fields.total') }}</dt><dd class="text-right font-semibold">{{ $money($sale->total_paisa) }}</dd>
                     <dt class="text-gray-600">{{ __('sales.fields.paid') }}</dt><dd class="text-right">{{ $money($sale->paid_paisa) }}</dd>
                     <dt class="text-gray-600">{{ __('sales.fields.due') }}</dt><dd class="text-right">{{ $money($sale->due_paisa) }}</dd>
@@ -105,7 +111,7 @@
                         <dt class="text-gray-600">{{ __('sales.open_now') }}</dt><dd class="text-right text-amber-700">{{ $money($open) }}</dd>
                     @endif
                     @if ($seeCost && $costTotal > 0)
-                        <dt class="text-gray-600">{{ __('sales.gross_profit') }}</dt><dd class="text-right">{{ $sale->total_paisa - $costTotal < 0 ? '−' : '' }}{{ $money($sale->total_paisa - $costTotal) }}</dd>
+                        <dt class="text-gray-600">{{ __('sales.gross_profit') }}</dt><dd class="text-right">{{ $sale->total_paisa - $vat['vat'] - $costTotal < 0 ? '−' : '' }}{{ $money($sale->total_paisa - $vat['vat'] - $costTotal) }}</dd>{{-- M13.18 (batch 9, added by hand): profit leaves VAT out --}}
                     @endif
                 </dl>
             </section>
@@ -149,6 +155,10 @@
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('panel.sales.memo', $sale) }}" target="_blank" rel="noopener" class="btn-secondary">{{ __('sales.memo.receipt') }}</a>
                     <a href="{{ route('panel.sales.memo', ['voucher' => $sale, 'size' => 'a4']) }}" target="_blank" rel="noopener" class="btn-secondary">{{ __('sales.memo.a4') }}</a>
+                    {{-- M13.18 (batch 9, added by hand): VAT tax invoice (Mushak 6.3) --}}
+                    @if ($vat['has_vat'] && \Illuminate\Support\Facades\Route::has('panel.vat.tax_invoice'))
+                        <a href="{{ route('panel.vat.tax_invoice', $sale) }}" target="_blank" rel="noopener" class="btn-secondary">{{ __('vat.invoice.link') }}</a>
+                    @endif
                 </div>
                 @allowed('core.sales.memo.share')
                 <form method="POST" action="{{ route('panel.sales.memo_link', $sale) }}">

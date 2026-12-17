@@ -46,7 +46,9 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($purchase->lines->whereIn('line_kind', [VoucherLine::ITEM, VoucherLine::ACCOUNT]) as $line)
+                {{-- M13.18 (batch 9, added by hand): the VAT line prints as a VAT row below, not as a goods line. --}}
+                @php $vat = \App\Modules\Vat\Support\VatLines::summary($purchase, $purchase->lines); @endphp
+                @foreach ($purchase->lines->whereIn('line_kind', [VoucherLine::ITEM, VoucherLine::ACCOUNT])->reject(fn ($l) => \App\Modules\Vat\Support\VatLines::isCarrier($l)) as $line)
                     <tr class="border-b border-gray-100">
                         <td class="py-1">{{ $line->item?->name ?? $line->description }}</td>
                         <td class="py-1 text-right">@if ($line->line_kind === VoucherLine::ITEM){{ Display::quantity($line->qty) }} {{ $unitName($line->unit) }}@endif</td>
@@ -58,8 +60,9 @@
         </table>
 
         <dl class="mt-3 ml-auto max-w-xs space-y-1">
-            <div class="flex justify-between"><dt>{{ __('purchases.fields.subtotal') }}</dt><dd>{{ Display::money(Num::taka($purchase->subtotal_paisa)) }}</dd></div>
+            <div class="flex justify-between"><dt>{{ __('purchases.fields.subtotal') }}</dt><dd>{{ Display::money(Num::taka($vat['goods_subtotal'])) }}</dd></div>
             @if ($purchase->discount_paisa > 0)<div class="flex justify-between"><dt>{{ __('purchases.fields.discount_total') }}</dt><dd>− {{ Display::money(Num::taka($purchase->discount_paisa)) }}</dd></div>@endif
+            @if ($vat['vat'] > 0)<div class="flex justify-between"><dt>{{ __($vat['inclusive'] ? 'vat.input_vat_inside' : 'vat.input_vat') }}</dt><dd>{{ Display::money(Num::taka($vat['vat'])) }}</dd></div>@endif
             <div class="flex justify-between font-semibold border-t pt-1"><dt>{{ __('purchases.fields.total') }}</dt><dd>{{ Display::money(Num::taka($purchase->total_paisa)) }}</dd></div>
             <div class="flex justify-between"><dt>{{ __('purchases.fields.paid') }}</dt><dd>{{ Display::money(Num::taka($purchase->paid_paisa)) }}</dd></div>
             <div class="flex justify-between font-semibold"><dt>{{ __('purchases.fields.due') }}</dt><dd>{{ Display::money(Num::taka($purchase->total_paisa - $purchase->paid_paisa)) }}</dd></div>

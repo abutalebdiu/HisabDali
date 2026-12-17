@@ -44,6 +44,11 @@
                     @endforeach
                 </ul>
                 <dl class="grid grid-cols-2 gap-y-1 border-t pt-2 mt-2">
+                    {{-- M13.18 (batch 9, added by hand): VAT given back with the goods. --}}
+                    @php $vat = \App\Modules\Vat\Support\VatLines::summary($return); @endphp
+                    @if ($vat['vat'] > 0)
+                        <dt class="text-gray-600">{{ __($vat['inclusive'] ? 'vat.output_vat_inside' : 'vat.output_vat') }}</dt><dd class="text-right">{{ $money($vat['vat']) }}</dd>
+                    @endif
                     <dt class="text-gray-600">{{ __('sale_returns.refunded') }}</dt><dd class="text-right">{{ $money($return->paid_paisa) }}</dd>
                     <dt class="text-gray-600">{{ __('sale_returns.off_due') }}</dt><dd class="text-right">{{ $money($return->due_paisa) }}</dd>
                 </dl>

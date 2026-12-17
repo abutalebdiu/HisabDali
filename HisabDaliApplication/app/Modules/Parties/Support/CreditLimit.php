@@ -42,6 +42,9 @@ final class CreditLimit
                 $total += (int) data_get($line, 'amount_paisa') - (int) data_get($line, 'discount_paisa', 0);
             } elseif ($kind === 'payment') {
                 $paid += (int) data_get($line, 'amount_paisa');
+            } elseif ($kind === 'account' && data_get($line, 'meta.vat_line') === 'output') {
+                // M13.18 (batch 9, added by hand): VAT added on top of the price is due too.
+                $total += (int) data_get($line, 'amount_paisa');
             }
         }
 

@@ -14,6 +14,8 @@ use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Sales\Support\SalesSettings;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockAccounts;
+use App\Modules\Vat\Support\VatLines;
+use App\Modules\Vat\Support\VatSettings;
 use App\Modules\Vouchers\Support\BaseVoucherType;
 use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
@@ -27,6 +29,7 @@ use Illuminate\Support\Collection;
  *   Cr each money account                     refund
  *   Cr 1100 পাওনা (buyer)                       the rest (comes off the due)
  *   Dr stock account / Cr 5010                goods back at the sale's cost
+ *   Dr 2050 output VAT                        the sale's VAT given back (M13.18, batch 9)
  *
  * Each line names its sale line (ref_line_id) and copies its item, unit,
  * factor and rate; its quantity is at most what was sold minus what posted
@@ -161,9 +164,19 @@ class SaleReturnType extends BaseVoucherType
             ->where('status', Account::ACTIVE)->where('is_payment_account', true)->pluck('id')->map(fn ($id) => (string) $id)->all();
         $refund = 0;
 
+        // M13.18 (batch 9, added by hand): VAT given back, never more than the sale line had.
+        $vat = VatLines::check(Business::findOrFail($voucher->business_id), $lines, 'output', recompute: false);
+        foreach ($items as $line) {
+            $saleVat = VatLines::vatOf($saleLines->get((string) data_get($line, 'ref_line_id')));
+            if (VatLines::vatOf($line) > $saleVat) {
+                throw new VoucherException('server_computed', __('sales.errors.server_computed'));
+            }
+        }
+        $total += $vat['exclusive'];
+
         foreach ($lines as $line) {
             $kind = data_get($line, 'line_kind');
-            if ($kind === 'item') {
+            if ($kind === 'item' || VatLines::isCarrier($line, 'output')) {
                 continue;
             }
             if ($kind !== 'payment' || ! in_array((string) data_get($line, 'account_id'), $accounts, true) || (int) data_get($line, 'amount_paisa') <= 0) {
@@ -191,6 +204,7 @@ class SaleReturnType extends BaseVoucherType
         $out = new LedgerLines;
         $total = 0;
         $refund = 0;
+        $vatTotal = 0; // M13.18 (batch 9)
         $lines = $lines->values();
 
         // Vouchers::create moves stock first: use the value each movement took in.
@@ -208,13 +222,19 @@ class SaleReturnType extends BaseVoucherType
                 continue;
             }
 
+            if (VatLines::isCarrier($line)) {
+                continue; // M13.18 the VAT line (batch 9): posted below as Dr 2050
+            }
+
             $ref = (string) data_get($line, 'ref_line_id');
             $saleLine = $saleLines->get($ref);
             $op = $saleLine?->operation_id ? (string) $saleLine->operation_id : null;
             $asset = $saleLine?->asset_id ? (string) $saleLine->asset_id : null;
             $total += $amount;
+            // M13.18 (batch 9, added by hand): VAT inside a VAT-inclusive price goes back to 2050, not 4900.
+            $vatTotal += VatLines::vatOf($line);
 
-            $out->debit(SalesSettings::account('sales_returns'), $amount, $party, $op, $asset);
+            $out->debit(SalesSettings::account('sales_returns'), $amount - VatLines::inclusiveVat($line), $party, $op, $asset);
 
             if (data_get($line, 'stock_location_id') && (isset($moved[$i]) || isset($costs[$ref]))) {
                 $cost = isset($moved[$i])
@@ -228,7 +248,10 @@ class SaleReturnType extends BaseVoucherType
             }
         }
 
-        $out->credit(SalesSettings::account('receivable'), $total - $refund, $party);
+        // M13.18 (batch 9, added by hand): Dr 2050 for the VAT given back; the buyer's credit includes
+        // VAT-exclusive VAT. Both 0 on a return without VAT.
+        $out->debit(VatSettings::account('output'), $vatTotal);
+        $out->credit(SalesSettings::account('receivable'), $total + VatLines::sums($lines)['carrier'] - $refund, $party);
 
         return $out->all();
     }

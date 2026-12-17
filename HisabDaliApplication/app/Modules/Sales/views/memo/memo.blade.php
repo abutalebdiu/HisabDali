@@ -7,6 +7,13 @@
     A4. No cost, profit or charges. A reversed memo is stamped. There is
     no PDF library: "PDF" is the browser's print dialog ("Save as PDF").
     Written by hand.
+
+    Added by hand (batch 9, M12.08): the business's print template
+    ($layout from PrintLayout::for, set by MemoController): paper A4, A5 or
+    80 mm, language (words and digits), logo, letterhead (name, address,
+    phone, TIN/BIN, header text), signature lines and footer (template
+    footer, else the sales memo footer setting). Contract 3: a VAT row when
+    vat_total_paisa ($vatTotal) is above 0.
 --}}
 @php
     use App\Support\Display;
@@ -15,20 +22,30 @@
     $type = $voucher->voucher_type;
     $title = __('sales.memo.titles.'.$type);
     $chunks = $items->chunk(max(1, $perPage));
+    // Added by hand (batch 9): print template.
+    $paper = $layout['paper'];
+    $logoMm = (int) \App\Modules\PrintTemplates\Support\PrintTemplateSettings::get($paper === 'thermal80' ? 'logo.thermal_height_mm' : 'logo.height_mm');
+    $vatTotal = (int) ($vatTotal ?? 0);
 @endphp
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="{{ $layout['language'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $title }} {{ $voucher->number }} · {{ $business->name }}</title>
+    <title>{{ $title }} {{ $voucher->number }} · {{ $layout['business_name'] }}</title>
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", "SolaimanLipi", sans-serif; color: #111; background: #f3f4f6; }
         .page { background: #fff; margin: 12px auto; padding: 14px; position: relative; }
         .receipt .page { width: 80mm; font-size: 12px; }
         .a4 .page { width: 210mm; min-height: 297mm; padding: 18mm; font-size: 14px; }
+        .a5 .page { width: 148mm; min-height: 210mm; padding: 10mm; font-size: 12px; }
+        .logo { display: block; margin: 0 auto 4px; height: {{ $logoMm }}mm; max-width: 40mm; object-fit: contain; }
+        .header-text, .footer-text { white-space: pre-line; }
+        .signatures { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; }
+        .receipt .signatures { margin-top: 26px; }
+        .signatures div { flex: 1; text-align: center; border-top: 1px solid #111; padding-top: 3px; font-size: .9em; }
         h1 { font-size: 1.4em; margin: 0; text-align: center; }
         .center { text-align: center; }
         .muted { color: #555; }
@@ -48,19 +65,25 @@
             .tools { display: none; }
             .page { margin: 0; box-shadow: none; }
             .receipt .page { width: auto; padding: 0; }
-            @page { margin: 6mm; }
+            .a4 .page, .a5 .page { width: auto; min-height: 0; padding: 0; }
+            @page { size: {{ ['a4' => 'A4', 'a5' => 'A5', 'thermal80' => '80mm auto'][$paper] ?? 'auto' }}; margin: 6mm; }
         }
     </style>
 </head>
-<body class="{{ $size }}">
+<body class="{{ $size }} paper-{{ $paper }}">
     <div class="tools">
         <button type="button" onclick="window.print()">{{ __('sales.memo.print_now') }}</button>
         {{-- A shared link is signed over its whole address, so it has no size switch. --}}
         @if (! $shared)
-            @if ($size === 'a4')
+            {{-- Added by hand (batch 9): every paper other than the one shown. --}}
+            @if ($size !== 'receipt')
                 <a class="alt" href="{{ request()->fullUrlWithQuery(['size' => 'receipt']) }}">{{ __('sales.memo.receipt') }}</a>
-            @else
+            @endif
+            @if ($size !== 'a4')
                 <a class="alt" href="{{ request()->fullUrlWithQuery(['size' => 'a4']) }}">{{ __('sales.memo.a4') }}</a>
+            @endif
+            @if ($size !== 'a5')
+                <a class="alt" href="{{ request()->fullUrlWithQuery(['size' => 'a5']) }}">{{ __('print_templates.memo.a5') }}</a>
             @endif
         @endif
     </div>
@@ -71,9 +94,21 @@
                 <div class="stamp">{{ __('sales.memo.reversed') }}</div>
             @endif
 
-            <h1>{{ $business->name }}</h1>
-            @if ($business->address)<p class="center muted" style="margin:2px 0">{{ $business->address }}</p>@endif
-            @if ($phone)<p class="center muted" style="margin:2px 0">{{ __('sales.memo.phone') }}: {{ Display::digits((string) $phone) }}</p>@endif
+            {{-- Added by hand (batch 9): letterhead from the print template. --}}
+            @if ($layout['show_logo'] && $layout['logo_url'])
+                <img class="logo" src="{{ $layout['logo_url'] }}" alt="">
+            @endif
+            <h1>{{ $layout['business_name'] }}</h1>
+            @if ($layout['address'] !== '')<p class="center muted" style="margin:2px 0">{{ $layout['address'] }}</p>@endif
+            @if ($layout['phone'] !== '')<p class="center muted" style="margin:2px 0">{{ __('sales.memo.phone') }}: {{ Display::digits((string) $layout['phone']) }}</p>@endif
+            @if ($layout['tin'] !== '' || $layout['bin'] !== '')
+                <p class="center muted" style="margin:2px 0">
+                    @if ($layout['tin'] !== ''){{ __('print_templates.sheet.tin') }}: {{ Display::digits($layout['tin']) }}@endif
+                    @if ($layout['tin'] !== '' && $layout['bin'] !== '') · @endif
+                    @if ($layout['bin'] !== ''){{ __('print_templates.sheet.bin') }}: {{ Display::digits($layout['bin']) }}@endif
+                </p>
+            @endif
+            @if ($layout['header_text'] !== '')<p class="center header-text" style="margin:4px 0">{{ $layout['header_text'] }}</p>@endif
             <p class="center" style="margin:6px 0;font-weight:600">{{ $title }}</p>
 
             <table>
@@ -112,9 +147,14 @@
             @if ($loop->last)
                 <table>
                     @if ($type !== 'collection')
-                        <tr class="totals"><td>{{ __('sales.memo.subtotal') }}</td><td class="num">{{ $money($voucher->subtotal_paisa) }}</td></tr>
+                        {{-- Hand-edited (batch 9, contract 3): with VAT-exclusive prices the voucher's subtotal holds the VAT line, so the goods' value (goods_subtotal_paisa) is shown. --}}
+                        <tr class="totals"><td>{{ __('sales.memo.subtotal') }}</td><td class="num">{{ $money($vatTotal > 0 && isset($goods_subtotal_paisa) ? $goods_subtotal_paisa : $voucher->subtotal_paisa) }}</td></tr>
                         @if ($voucher->discount_paisa > 0)
                             <tr><td>{{ __('sales.memo.discount') }}</td><td class="num">{{ $money($voucher->discount_paisa) }}</td></tr>
+                        @endif
+                        {{-- Added by hand (batch 9, contract 3): VAT on the memo when there is any. --}}
+                        @if ($vatTotal > 0)
+                            <tr><td>{{ __(! empty($vat_inclusive) ? 'print_templates.memo.vat_included' : 'print_templates.memo.vat') }}</td><td class="num">{{ $money($vatTotal) }}</td></tr>
                         @endif
                     @endif
                     <tr class="big"><td>{{ __('sales.memo.total_'.$type) }}</td><td class="num">{{ $money($voucher->total_paisa) }}</td></tr>
@@ -131,8 +171,16 @@
                     @endif
                 </table>
 
-                @if ($footer !== '')
-                    <p class="center" style="margin-top:14px">{{ $footer }}</p>
+                {{-- Added by hand (batch 9): signature lines and footer from the print template (footer falls back to the memo setting). --}}
+                @if ($layout['show_signature'] && $layout['signatures'] !== [])
+                    <div class="signatures">
+                        @foreach ($layout['signatures'] as $label)
+                            <div>{{ $label }}</div>
+                        @endforeach
+                    </div>
+                @endif
+                @if ($layout['footer_text'] !== '')
+                    <p class="center footer-text" style="margin-top:14px">{{ $layout['footer_text'] }}</p>
                 @endif
                 <p class="center muted" style="margin-top:6px;font-size:.85em">{{ __('sales.memo.made_with') }}</p>
             @endif

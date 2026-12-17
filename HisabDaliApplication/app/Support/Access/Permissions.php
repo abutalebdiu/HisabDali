@@ -40,6 +40,11 @@ class Permissions
                 'core.business.role.update' => [['ভূমিকা বদল', 'Edit roles'], true],
                 'core.business.role.delete' => [['ভূমিকা মুছে ফেলা', 'Delete roles'], true],
                 'core.business.audit_log.view' => [['কে কী বদলেছে দেখা', 'View the change log'], false],
+                // Batch 9: M12.08 print templates and letterhead.
+                'core.business.print_template.view' => [['প্রিন্ট টেমপ্লেট দেখা', 'View print templates'], false],
+                'core.business.print_template.create' => [['প্রিন্ট টেমপ্লেট যোগ করা', 'Add print templates'], false],
+                'core.business.print_template.update' => [['প্রিন্ট টেমপ্লেট বদল (লোগো, প্যাড, মূল টেমপ্লেট)', 'Edit print templates (logo, letterhead, default)'], false],
+                'core.business.print_template.delete' => [['প্রিন্ট টেমপ্লেট মুছে ফেলা', 'Delete print templates'], false],
                 'core.registry.module.update' => [['মডিউল চালু বা বন্ধ', 'Switch modules on or off'], true],
             ]],
             'core.party' => [['পার্টি ও বাকি', 'Parties and dues'], 'M10', [
@@ -75,6 +80,28 @@ class Permissions
                 'core.sales.memo.share' => [['মেমো শেয়ার (লিংক বা প্রিন্ট)', 'Share a memo (link or print)'], false],
                 'core.sales.sale.confirm_ai' => [['AI-খসড়া থেকে বিক্রি নিশ্চিত', 'Confirm a sale from an AI draft'], false],
                 'core.sales.collection.confirm_ai' => [['AI-খসড়া থেকে টাকা পাওয়া নিশ্চিত', 'Confirm a collection from an AI draft'], false],
+                // Batch 9: M12.06 price lists, M12.07 quotations and sales orders, M12.09 delivery challans.
+                'core.sales.price_list.view' => [['দামের তালিকা দেখা', 'View price lists'], false],
+                'core.sales.price_list.create' => [['দামের তালিকা যোগ করা', 'Add price lists'], false],
+                'core.sales.price_list.update' => [['দামের তালিকা, দর ও ক্রেতা বদল', 'Edit price lists, their rates and customers'], false],
+                'core.sales.price_list.delete' => [['দামের তালিকা মুছে ফেলা', 'Delete price lists'], false],
+                'core.sales.quotation.view' => [['কোটেশন ও বিক্রির অর্ডার দেখা', 'View quotations and sales orders'], false],
+                'core.sales.quotation.create' => [['কোটেশন লেখা', 'Write quotations'], false],
+                'core.sales.quotation.update' => [['কোটেশন বদল, গ্রহণ, অর্ডার ও বাতিল', 'Change, accept, order or cancel quotations'], false],
+                'core.sales.quotation.send' => [['কোটেশন পাঠানো (প্রিন্ট, লিংক, SMS)', 'Send quotations (print, link, SMS)'], false],
+                'core.sales.challan.view' => [['ডেলিভারি চালান দেখা', 'View delivery challans'], false],
+                'core.sales.challan.create' => [['ডেলিভারি চালান বানানো', 'Make delivery challans'], false],
+                'core.sales.challan.update' => [['চালান বদল, ডেলিভারি ও বাতিল', 'Change, deliver or cancel challans'], false],
+            ]],
+            // Batch 9: M14 Shop / POS (counter, receipt, barcode labels, outlets).
+            'commerce.pos' => [['দোকান / POS', 'Shop / POS'], 'M14', [
+                'commerce.pos.sale.create' => [['POS কাউন্টারে বিক্রি', 'Sell at the POS counter'], false],
+                'commerce.pos.sale.view' => [['POS রসিদ দেখা ও প্রিন্ট', 'View and print POS receipts'], false],
+                'commerce.pos.label.print' => [['বারকোড লেবেল প্রিন্ট', 'Print barcode labels'], false],
+                'commerce.pos.outlet.view' => [['দোকান ও শাখা দেখা', 'View shops and branches'], false],
+                'commerce.pos.outlet.create' => [['দোকান ও শাখা যোগ করা', 'Add shops and branches'], false],
+                'commerce.pos.outlet.update' => [['দোকান ও শাখা বদল, কে বিক্রি করবে', 'Edit shops and branches, who sells there'], false],
+                'commerce.pos.outlet.delete' => [['দোকান ও শাখা মুছে ফেলা', 'Delete shops and branches'], true],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
@@ -148,6 +175,16 @@ class Permissions
                 'core.ledger.owner_money.reverse' => [['মালিকের টাকা আনা-নেওয়া বাতিল', 'Reverse owner money'], true],
                 'core.ledger.inter_business.view' => [['নিজের দুই ব্যবসার মধ্যে টাকা দেখা', 'View money between own businesses'], true],
                 'core.ledger.inter_business.reverse' => [['নিজের দুই ব্যবসার মধ্যে টাকা বাতিল', 'Reverse money between own businesses'], true],
+                // Batch 9: M13.15 cheque register and post-dated cheques, M13.18 VAT.
+                'core.ledger.cheque.view' => [['চেক রেজিস্টার ও পোস্ট-ডেটেড চেক দেখা', 'View the cheque register and post-dated cheques'], false],
+                'core.ledger.cheque.create' => [['চেক লেখা (পাওয়া বা দেওয়া)', 'Record cheques (received or issued)'], false],
+                'core.ledger.cheque.update' => [['চেক বদল, জমা দেওয়া, ফেরত বা বাতিল', 'Edit, deposit, return or cancel cheques'], false],
+                'core.ledger.cheque.clear' => [['চেক ক্লিয়ার বা বাউন্স (ব্যাংকে টাকা ওঠে)', 'Clear or bounce cheques (posts to the bank)'], false],
+                'core.ledger.vat.view' => [['ভ্যাট হার, হিসাব পুস্তক ও মাসিক সারাংশ দেখা', 'View VAT rates, registers and the monthly summary'], false],
+                'core.ledger.vat.create' => [['ভ্যাট হার যোগ করা', 'Add VAT rates'], false],
+                'core.ledger.vat.update' => [['ভ্যাট হার, পণ্যের হার ও বিআইএন বদল', 'Change VAT rates, item rates and BINs'], false],
+                'core.ledger.vat.delete' => [['ভ্যাট হার মোছা', 'Delete VAT rates'], false],
+                'core.ledger.vat.export' => [['ভ্যাট হিসাব পুস্তক প্রিন্ট বা Excel', 'Print or export VAT registers and summary'], false],
             ]],
             // Batch 5 (MS3): business SMS, SMS purchases and imports.
             'core.notification' => [['SMS ও নোটিফিকেশন', 'SMS and notifications'], 'M22', [
@@ -320,6 +357,13 @@ class Permissions
                 'ai.assistant.entry.create', 'ai.assistant.entry.view', 'ai.assistant.usage.view',
                 'core.sales.sale.confirm_ai', 'core.sales.collection.confirm_ai', 'core.purchase.purchase.confirm_ai',
                 'core.purchase.supplier_payment.confirm_ai', 'core.ledger.expense.confirm_ai', 'core.ledger.income.confirm_ai',
+                // Batch 9: price lists, quotations, challans, POS counter, cheques, VAT.
+                'core.sales.price_list.view',
+                'core.sales.quotation.view', 'core.sales.quotation.create', 'core.sales.quotation.send',
+                'core.sales.challan.view', 'core.sales.challan.create', 'core.sales.challan.update',
+                'commerce.pos.sale.create', 'commerce.pos.sale.view', 'commerce.pos.label.print', 'commerce.pos.outlet.view',
+                'core.ledger.cheque.view', 'core.ledger.cheque.create',
+                'core.ledger.vat.view',
             ],
             'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view'])),
         ];

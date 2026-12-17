@@ -110,7 +110,8 @@ final class PurchaseForm
                 'batch_no' => data_get($l->meta, 'batch_no'),
                 'expiry_date' => data_get($l->meta, 'expiry_date'),
             ])->all(),
-            'assets' => $lines->where('line_kind', VoucherLine::ACCOUNT)->values()->map(fn (VoucherLine $l) => [
+            // M13.18 (batch 9, added by hand): the VAT line is worked out again, not a fixed-asset row.
+            'assets' => $lines->where('line_kind', VoucherLine::ACCOUNT)->reject(fn (VoucherLine $l) => \App\Modules\Vat\Support\VatLines::isCarrier($l))->values()->map(fn (VoucherLine $l) => [
                 'account_id' => $l->account_id, 'asset_id' => $l->asset_id, 'amount' => Num::taka((int) $l->amount_paisa), 'description' => $l->description,
             ])->all(),
             'charges' => $lines->where('line_kind', VoucherLine::CHARGE)->values()->map(fn (VoucherLine $l) => [

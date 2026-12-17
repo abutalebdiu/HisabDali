@@ -34,6 +34,10 @@ Schedule::call(function () {
 Schedule::call(fn () => \App\Modules\Imports\Support\Importer::purgeFiles())->dailyAt('04:00')->timezone('Asia/Dhaka')->name('import-files-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\RecurringBills\Support\BillScheduler::run())->dailyAt('06:00')->timezone('Asia/Dhaka')->name('recurring-bills')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\PettyCash\Support\PettyBoxes::runAlerts())->dailyAt('07:00')->timezone('Asia/Dhaka')->name('petty-cash-alerts')->withoutOverlapping();
+// Added by hand (batch 9, M12.07): draft/sent quotations past their valid-until date become "expired".
+Schedule::call(fn () => \App\Modules\Quotations\Support\Quotations::runDaily())->dailyAt('00:45')->timezone('Asia/Dhaka')->name('quotations-expire')->withoutOverlapping();
+// Batch 9: cheque reminders (M13.15): N days before the cheque date and on the date (cheques.remind_days_before).
+Schedule::call(fn () => \App\Modules\Cheques\Support\ChequeReminders::run())->dailyAt('07:15')->timezone('Asia/Dhaka')->name('cheque-reminders')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Parties\Support\DuesReminder::run(now('Asia/Dhaka')))->dailyAt('10:00')->timezone('Asia/Dhaka')->name('parties-dues-reminder')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\SmsPurchases\Support\SmsOrders::cancelStale())->dailyAt('03:00')->timezone('Asia/Dhaka')->name('sms-orders-cancel-stale')->withoutOverlapping();
 

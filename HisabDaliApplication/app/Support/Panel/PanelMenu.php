@@ -64,10 +64,25 @@ class PanelMenu
             self::item('sales', __('panel.menu.sales'), 'cash', 'core.sales.sale.view', route: 'panel.sales.index'),
             self::item('collections', __('panel.menu.collections'), 'tag', 'core.sales.collection.view', route: 'panel.collections.index'),
             self::item('sale_returns', __('panel.menu.sale_returns'), 'arrow', 'core.sales.sale.view', route: 'panel.sale_returns.index'),
+            // Batch 9: quotations, sales orders, delivery challans (M12.07, M12.09).
+            self::item('quotations', __('quotations.menu.quotations'), 'doc', 'core.sales.quotation.view', route: 'panel.quotations.index'),
+            self::item('sales_orders', __('quotations.menu.orders'), 'bag', 'core.sales.quotation.view', route: 'panel.quotations.orders'),
+            self::item('challans', __('challans.menu'), 'arrow', 'core.sales.challan.view', route: 'panel.challans.index'),
             self::item('purchases', __('panel.menu.purchases'), 'bag', 'core.purchase.purchase.view', route: 'panel.purchases.index'),
             self::item('supplier_payments', __('panel.menu.supplier_payments'), 'cash', 'core.purchase.purchase.view', route: 'panel.supplier_payments.index'),
             self::item('discounts', __('panel.menu.discounts'), 'tag', 'core.sales.sale.view', route: 'panel.discounts.index'),
+            // Batch 9: price lists (M12.06).
+            self::item('price_lists', __('price_lists.menu'), 'tag', 'core.sales.price_list.view', route: 'panel.price_lists.index'),
         ]];
+
+        // Batch 9: the shop counter (M14), when the business has M14 on.
+        if (in_array('M14', CustomFields::modulesOn($business), true)) {
+            $groups[] = ['key' => 'shop', 'label' => __('pos.menu_group'), 'items' => [
+                self::item('pos', __('pos.menu'), 'cash', 'commerce.pos.sale.create', route: 'panel.pos.index'),
+                self::item('outlets', __('outlets.title'), 'shop', 'commerce.pos.outlet.view', route: 'panel.outlets.index'),
+                self::item('pos_labels', __('pos.labels.menu'), 'tag', 'commerce.pos.label.print', route: 'panel.pos.labels'),
+            ]];
+        }
 
         $groups[] = ['key' => 'accounts', 'label' => __('panel.menu.accounts'), 'items' => [
             self::item('parties', __('panel.menu.parties'), 'users', 'core.party.party.view', route: 'panel.parties.index'),
@@ -79,12 +94,17 @@ class PanelMenu
             self::item('expenses', __('panel.menu.expenses'), 'doc', 'core.ledger.expense.view', route: 'panel.expenses.index'),
             self::item('incomes', __('panel.menu.incomes'), 'doc', 'core.ledger.income.view', route: 'panel.incomes.index'),
             self::item('transfers', __('panel.menu.transfers'), 'arrow', 'core.ledger.transfer.view', route: 'panel.transfers.index'),
+            // Batch 9: cheque register and post-dated cheques (M13.15).
+            self::item('cheques', __('cheques.menu'), 'doc', 'core.ledger.cheque.view', route: 'panel.cheques.index'),
+            self::item('cheques_pdc', __('cheques.pdc.menu'), 'calendar', 'core.ledger.cheque.view', route: 'panel.cheques.pdc'),
             self::item('recurring_bills', __('recurring_bills.menu'), 'calendar', 'core.ledger.bill.view', route: 'panel.recurring_bills.index'),
             self::item('petty_cash', __('petty_cash.menu'), 'cash', 'core.ledger.petty.view', route: 'panel.petty_cash.index'),
             self::item('staff_cash', __('petty_cash.staff.menu'), 'users', 'core.ledger.staff.view', route: 'panel.staff_cash.index'),
             self::item('meters', __('panel.menu.meters'), 'clock', 'core.ledger.meter.view', route: 'panel.meters.index'),
             self::item('loans', __('panel.menu.loans'), 'cash', 'core.ledger.loan.view', route: 'panel.loans.index'),
             self::item('profit_loss', __('panel.menu.profit_loss'), 'chart', 'core.ledger.profit.view', route: 'panel.profit_loss.index'),
+            // Batch 9: VAT (M13.18).
+            self::item('vat', __('vat.menu'), 'doc', 'core.ledger.vat.view', route: 'panel.vat.summary'),
             self::item('vouchers', __('panel.menu.vouchers'), 'doc', null, route: 'panel.vouchers.index'),
             self::item('opening_balances', __('panel.menu.opening_balances'), 'key', 'core.ledger.opening.view', route: 'panel.opening_balances.index'),
             self::item('owner_money', __('panel.menu.owner_money'), 'user', 'core.ledger.owner_money.view', route: 'panel.owner_money.index'),
@@ -98,6 +118,10 @@ class PanelMenu
         $groups[] = ['key' => 'settings', 'label' => __('panel.menu.settings'), 'items' => [
             self::item('business', __('panel.menu.business'), 'shop', 'core.business.profile.view', route: 'panel.business.show'),
             self::item('sales_settings', __('panel.menu.sales_settings'), 'cog', 'core.business.settings.update', route: 'panel.sales.settings'),
+            // Batch 9: print templates (M12.08), quotation and VAT settings.
+            self::item('print_templates', __('print_templates.menu'), 'doc', 'core.business.print_template.view', route: 'panel.print_templates.index'),
+            self::item('quotation_settings', __('quotations.menu.settings'), 'cog', 'core.business.settings.update', route: 'panel.quotations.settings'),
+            self::item('vat_settings', __('vat.settings_menu'), 'cog', 'core.business.settings.update', route: 'panel.vat.settings'),
             self::item('villages', __('villages.panel_title'), 'pin', 'core.business.profile.view', route: 'panel.village_proposals.index'),
             self::item('staff', __('panel.menu.staff'), 'users', 'core.business.member.view', route: 'panel.staff.index'),
             self::item('staff_devices', __('staff_devices.title'), 'phone', 'core.business.member.view', route: 'panel.staff_devices.index'),
@@ -142,6 +166,7 @@ class PanelMenu
         'Workers and wages' => ['workers', 'users', 'agri.labor.worker.view', 'panel.workers.index'],
         'Machine hire' => ['machine_uses', 'truck', 'agri.labor.machine_use.view', 'panel.machine_uses.index'],
         'Harvest and crop profit' => ['harvests', 'sparkle', 'agri.harvest.harvest.view', 'panel.harvests.index'],
+        'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 
     /**

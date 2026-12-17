@@ -58,7 +58,7 @@ return [
             'posted' => 'চালু',
             'reversed' => 'বাতিল',
         ],
-        'origin' => ['app' => 'ফোন', 'web' => 'ওয়েব', 'ai' => 'এআই', 'system' => 'নিজে থেকে'],
+        'origin' => ['app' => 'ফোন', 'web' => 'ওয়েব', 'ai' => 'এআই', 'system' => 'নিজে থেকে', 'pos' => 'POS কাউন্টার'], // pos: added by hand (batch 9, M14.01)
     ],
     // Short names of the types, used by every module (Vouchers::label).
     'types' => [
