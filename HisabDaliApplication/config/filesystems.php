@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // M26.05 (batch 18): NID pictures, papers and chats lie here; no address may ever open them.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

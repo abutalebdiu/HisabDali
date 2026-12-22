@@ -78,6 +78,7 @@ return [
         'party' => 'Party',
         'staff' => 'Staff',
         'operation' => 'Work',
+        'employee' => 'Employee',
     ],
 
     'created' => '":title" has been saved (:owner)',

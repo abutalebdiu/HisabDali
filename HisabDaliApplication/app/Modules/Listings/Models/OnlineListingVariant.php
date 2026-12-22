@@ -33,6 +33,7 @@ class OnlineListingVariant extends Model
         return [
             'price_paisa' => 'integer',
             'price_now_paisa' => 'integer',
+            'price_before_paisa' => 'integer',
             'min_order' => 'decimal:3',
             'order_step' => 'decimal:3',
             'max_order' => 'decimal:3',

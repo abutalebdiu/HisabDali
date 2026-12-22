@@ -6,7 +6,13 @@
     ShopBag::make().
 --}}
 <dl class="space-y-3 text-sm">
-    <div class="flex justify-between gap-4"><dt class="text-gray-600">{{ __('site.shop.subtotal') }} ({{ __('site.shop.item_count', ['count' => Display::number($cart['count'])]) }})</dt><dd class="font-medium text-gray-900">{{ ShopCatalog::taka($cart['subtotal_paisa']) }}</dd></div>
+    <div class="flex justify-between gap-4"><dt class="text-gray-600">{{ __('site.shop.subtotal') }} ({{ __('site.shop.item_count', ['count' => Display::number($cart['count'])]) }})</dt><dd class="font-medium text-gray-900">{{ ShopCatalog::taka($cart['subtotal_paisa'] + ($cart['coupon_paisa'] ?? 0)) }}</dd></div>
+    {{-- Batch 18 (M21.01): what the codes take off. --}}
+    @foreach ($cart['groups'] as $group)
+        @if ($group['coupon'] ?? null)
+            <div class="flex justify-between gap-4 text-emerald-700"><dt>{{ __('coupon.bag.line', ['code' => $group['coupon']['code']]) }} <span class="block text-xs">{{ C::t($group['seller']['name']) }}</span></dt><dd class="font-medium">− {{ ShopCatalog::taka($group['coupon']['off_paisa']) }}</dd></div>
+        @endif
+    @endforeach
     @if ($cart['vat_paisa'] > 0)
         <div class="flex justify-between gap-4"><dt class="text-gray-600">{{ __('shop_order.vat') }}</dt><dd class="font-medium text-gray-900">{{ ShopCatalog::taka($cart['vat_paisa']) }}</dd></div>
     @endif

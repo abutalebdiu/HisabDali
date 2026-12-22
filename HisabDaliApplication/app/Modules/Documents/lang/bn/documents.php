@@ -79,6 +79,7 @@ return [
         'party' => 'পার্টি',
         'staff' => 'কর্মী',
         'operation' => 'কাজ',
+        'employee' => 'কর্মচারী',
     ],
 
     // Messages (MSG-M34.01-01..10, MSG-M05.04-06, -11).

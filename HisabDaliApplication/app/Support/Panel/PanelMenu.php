@@ -114,6 +114,11 @@ class PanelMenu
                 // Batch 17: vehicles and big machines, and who comes to see them (M15.14).
                 self::item('big_listings', __('big_listings.title'), 'truck', 'commerce.seller.listing.view', route: 'panel.big_listings.index'),
                 self::item('viewings', __('listing_viewings.title'), 'calendar', 'commerce.seller.order.view', route: 'panel.viewings.index'),
+                // Batch 18: offers and coupons (M21.01, M21.02).
+                self::item('shop_offers', __('shop_offer.title'), 'tag', 'commerce.seller.promotion.view', route: 'panel.shop_offers.index'),
+                self::item('coupons', __('coupon.title'), 'cash', 'commerce.seller.promotion.view', route: 'panel.coupons.index'),
+                // Batch 18: products in front (M21.03).
+                self::item('featured', __('featured.panel.title'), 'sparkle', 'commerce.seller.featured.view', route: 'panel.featured.index'),
                 self::item('seller_delivery', __('panel.menu.seller_delivery'), 'truck', 'commerce.seller.delivery.view', route: 'panel.seller_delivery.edit'),
                 self::item('seller_messages', __('order_messages.panel.title'), 'chat', 'commerce.seller.order.view', route: 'panel.seller_messages.edit'),
                 self::item('cod_records', __('panel.menu.cod_records'), 'cash', 'commerce.seller.order.view', route: 'panel.cod_records.index'),
@@ -165,8 +170,19 @@ class PanelMenu
             self::item('documents', __('panel.menu.documents'), 'doc', 'core.document.document.view', route: 'panel.documents.index'),
             // Batch 11: papers that end soon (M34.04).
             self::item('documents_expiry', __('panel.menu.documents_expiry'), 'calendar', 'core.document.document.view', route: 'panel.documents.expiry'),
+            // Batch 18: QR codes and stickers (M35), when the business has M35 on.
+            ...(in_array('M35', CustomFields::modulesOn($business), true) ? [self::item('qr_codes', __('qr_codes.menu'), 'grid', 'core.qr.code.view', route: 'panel.qr_codes.index')] : []),
             self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.dashboard.view', route: 'panel.reports.index'),
         ]];
+
+        // Batch 18: employees and attendance (M79.01, M79.02), when the business has M79 on; an employee's own page needs only his login.
+        if (in_array('M79', CustomFields::modulesOn($business), true)) {
+            $groups[] = ['key' => 'hr', 'label' => __('hr.title'), 'items' => [
+                self::item('employees', __('hr.title'), 'users', 'hr.employee.view', route: 'panel.employees.index'),
+                self::item('hr_attendance', __('hr_attendance.title'), 'calendar', 'hr.attendance.view', route: 'panel.hr_attendance.index'),
+                ...(\App\Modules\Hr\Support\Employees::behind(\App\Support\Access\CurrentBusiness::membership()) ? [self::item('my_attendance', __('hr_attendance.mine.title'), 'clock', null, route: 'panel.my_attendance.index')] : []),
+            ]];
+        }
 
         $groups[] = ['key' => 'settings', 'label' => __('panel.menu.settings'), 'items' => [
             self::item('business', __('panel.menu.business'), 'shop', 'core.business.profile.view', route: 'panel.business.show'),
@@ -191,7 +207,7 @@ class PanelMenu
             self::item('ai_credits', __('ai_credits.title'), 'sparkle', 'core.billing.ai_credit.view', route: 'panel.ai_credits.index'),
             self::item('notification_prefs', __('notifications.prefs.title'), 'bell', null, route: 'panel.notifications.preferences'),
             self::item('help', __('help.title'), 'chat', null, route: 'panel.help.index'),
-            self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update'),
+            self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update', route: 'panel.modules.index'),
         ]];
 
         $seen = [];

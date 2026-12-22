@@ -69,6 +69,16 @@ class PlatformRoles
             'admin.big_listing.view' => ['গাড়ি ও বড় যন্ত্রের ধরন, ব্র্যান্ড ও ফি দেখা', 'View kinds, brands and fees of vehicles', ['super', 'operations', 'content', 'finance']],
             'admin.big_listing.update' => ['গাড়ি ও বড় যন্ত্রের ধরন, ব্র্যান্ড ও নিয়ম বদল', 'Change kinds, brands and rules of vehicles', ['super', 'operations', 'content']],
             'admin.big_listing.collect' => ['গাড়ি ও বড় যন্ত্রের লিস্টিং ফি যাচাই', 'Check listing fees of vehicles', ['super', 'finance']],
+            // Products in front (M21.03, batch 18): the money is checked by finance.
+            // Offers and coupons (M21.01, M21.02, batch 18); a coupon of HisabDali is HisabDali's money.
+            'admin.promotion.view' => ['অফার, কুপন ও মেলা দেখা', 'View offers, coupons and fairs', ['super', 'operations', 'content', 'finance', 'support']],
+            'admin.promotion.create' => ['মেলা খোলা', 'Open fairs', ['super', 'operations', 'content']],
+            'admin.promotion.update' => ['মেলা বদল, বিক্রেতার অফার বা কুপন কারণ লিখে বন্ধ করা', 'Change fairs, stop offers and coupons of sellers with a reason', ['super', 'operations', 'content']],
+            'admin.promotion.delete' => ['মেলা মোছা', 'Delete fairs', ['super', 'operations']],
+            'admin.promotion.spend' => ['HisabDali-র নিজের কুপন খোলা', 'Open HisabDali\'s own coupons', ['super', 'finance']],
+            'admin.featured.view' => ['সামনে রাখা পণ্য দেখা', 'View products in front', ['super', 'operations', 'content', 'finance']],
+            'admin.featured.update' => ['পণ্য সামনে রাখা ও থামানো, দাম ও নিয়ম বদল', 'Put products in front, stop them, change prices and rules', ['super', 'operations']],
+            'admin.featured.decide' => ['সামনে রাখার টাকা যাচাই', 'Check payments for products in front', ['super', 'finance']],
             'admin.shop_front.view' => ['দোকানের ব্যানার ও হোম পাতা দেখা', 'View shop banners and front pages', ['super', 'operations', 'content']],
             'admin.shop_front.update' => ['দোকানের ব্যানার ও হোম পাতা বদল', 'Change shop banners and front pages', ['super', 'content']],
             // Which goods go which way, and orders finished without the buyer's code (M19.01, M19.02, batch 14).
@@ -86,6 +96,10 @@ class PlatformRoles
             // What is told about online orders and in which words (M22.04, batch 15).
             'admin.order_message.view' => ['অর্ডারের বার্তা দেখা', 'View order messages', ['super', 'operations', 'content']],
             'admin.order_message.update' => ['অর্ডারের বার্তা ও SMS চালু, বন্ধ বা বদল', 'Switch and change order messages and SMS', ['super', 'operations']],
+            // Messages to everybody in a place (M22.05, batch 18): one writes, another approves.
+            'admin.area_message.view' => ['এলাকায় বার্তা দেখা', 'View messages to an area', ['super', 'operations', 'content', 'support']],
+            'admin.area_message.write' => ['এলাকায় বার্তা লেখা', 'Write messages to an area', ['super', 'operations', 'content']],
+            'admin.area_message.approve' => ['এলাকায় বার্তার অনুমোদন, থামানো ও নিয়ম বদল', 'Approve and stop messages to an area, change their rules', ['super', 'operations']],
             // Calling off an order that was not sent yet (M24.07), complaints (M20.01), batch 15.
             'admin.shop_order.cancel' => ['না পাঠানো অনলাইন অর্ডার বাতিল', 'Call off online orders not sent yet', ['super', 'operations']],
             'admin.complaint.view' => ['অভিযোগ দেখা', 'View complaints', ['super', 'operations', 'support']],
@@ -120,9 +134,16 @@ class PlatformRoles
             // The security test before real money (M26.09, batch 16).
             'admin.payment_security.view' => ['পেমেন্টের নিরাপত্তা পরীক্ষা দেখা', 'View the payment security test', ['super', 'finance']],
             'admin.payment_security.update' => ['পেমেন্টের নিরাপত্তা পরীক্ষা চালানো ও সই', 'Run and sign the payment security test', ['super']],
+            // The security review before the shop opens to everybody (M26.05, batch 18).
+            'admin.launch_review.view' => ['খোলার আগের নিরাপত্তা পরীক্ষা দেখা', 'View the security review before launch', ['super', 'operations']],
+            'admin.launch_review.update' => ['খোলার আগের পরীক্ষা চালানো, বিষয় ও সমস্যা লেখা', 'Work on the security review and its findings', ['super', 'operations']],
+            'admin.launch_review.sign' => ['খোলার আগের পরীক্ষায় সই, দোকান খোলা ও বন্ধ', 'Sign the security review, open and close the shop', ['super']],
             // Money and monitoring.
             'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
             'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],
+            // QR codes and their public pages (M35.02, batch 18).
+            'admin.qr.view' => ['QR কোড খুঁজে দেখা', 'Look up QR codes', ['super', 'operations', 'support']],
+            'admin.qr.stop' => ['QR কোড কারণ লিখে বন্ধ করা', 'Stop QR codes with a reason', ['super', 'operations', 'support']],
             'admin.report.view' => ['লোকেশন অনুযায়ী প্ল্যাটফর্ম রিপোর্ট', 'Platform report by location', ['super', 'operations', 'rollout', 'finance']],
         ];
     }

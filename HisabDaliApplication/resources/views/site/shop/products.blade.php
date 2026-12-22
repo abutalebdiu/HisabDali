@@ -25,6 +25,7 @@
 
         <div class="min-w-0 lg:col-span-3">
             @include('site.partials.shop-sorts', ['route' => 'shop.products', 'extra' => []])
+            @include('featured::site.list')
 
             @if ($products->isEmpty())
                 <div class="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">

@@ -125,7 +125,7 @@ final class ReportExport
         fwrite($out, "\xEF\xBB\xBF");
 
         foreach (self::headerLines($doc) as $line) {
-            fputcsv($out, [self::ascii($line)]);
+            fputcsv($out, [self::safeCell(self::ascii($line))]);
         }
         fputcsv($out, []);
         fputcsv($out, array_map(fn ($c) => $c['label'], $doc['columns']));
@@ -294,10 +294,16 @@ final class ReportExport
                 $v = $firstLabel;
             }
 
-            $out[] = self::numericColumn($c) && self::plain($v) !== null ? self::plain($v) : self::ascii($v);
+            $out[] = self::numericColumn($c) && self::plain($v) !== null ? self::plain($v) : self::safeCell(self::ascii($v));
         }
 
         return $out;
+    }
+
+    /** A name that begins like a formula must stay a text in a spreadsheet (M26.05, batch 18). */
+    public static function safeCell(string $value): string
+    {
+        return ! is_numeric($value) && preg_match('/^[=+@\t\r]|^-(?![\d\s]|$)/', $value) === 1 ? "'".$value : $value;
     }
 
     /** @return list<array{0: string, 1: int, 2: bool}> value, style, numeric */

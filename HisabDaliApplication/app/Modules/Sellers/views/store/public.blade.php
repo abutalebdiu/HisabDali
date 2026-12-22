@@ -75,6 +75,7 @@
                 </ul>
                 @include('shop_chats::partials.start', ['listing' => null, 'order' => null, 'store' => $store])
                 @include('price_offers::partials.store', ['store' => $store])
+                @include('coupons::partials.shown', ['business' => (string) $store->business_id, 'listing' => null])
             </section>
 
             @if ($licences->isNotEmpty())

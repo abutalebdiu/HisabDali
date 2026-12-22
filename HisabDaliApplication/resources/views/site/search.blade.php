@@ -29,6 +29,7 @@
             </aside>
             <div class="min-w-0 lg:col-span-3">
                 @include('site.partials.shop-sorts', ['route' => 'search', 'extra' => ['tab' => 'shop']])
+                @include('featured::site.list')
                 @if ($counts['shop'] === 0)
                     <p class="mt-5 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">{{ $filters->isPlain() && $filters->category === null ? __('market.search.none', ['query' => $query]) : __('site.shop.none').' '.__('site.shop.none_hint') }}</p>
                 @else

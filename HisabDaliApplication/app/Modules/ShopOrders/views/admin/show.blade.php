@@ -29,6 +29,7 @@
                 <h2 class="font-semibold">{{ __('shop_order.admin.who_money') }}</h2>
                 <p class="mt-1">{{ __('site.checkout.payments.'.$order->payment_method.'.title') }} · {{ __('shop_order.admin.money.'.$order->payment_state) }}</p>
                 @if ($cod)<p class="mt-1 text-gray-600">{{ __('shop_order.admin.money_at.'.$cod->state) }}</p>@endif
+                @include('coupons::partials.order', ['order' => $order, 'side' => 'seller'])
                 @includeIf('online_payments::partials.part', ['part' => $order, 'side' => 'admin'])
             </section>
 

@@ -90,6 +90,7 @@
                     </li>
                 </ul>
             </section>
+            @include('qr_codes::partials.button', ['record' => $business])
         </div>
 
         {{-- Your businesses (one person, several businesses: M02.01) --}}

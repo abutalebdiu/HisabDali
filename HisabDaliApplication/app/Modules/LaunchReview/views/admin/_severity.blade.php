@@ -1,0 +1,2 @@
+{{-- M26.05 How bad a finding is. Needs $severity. Added by hand (batch 18). --}}
+<span @class(['inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', 'bg-red-100 text-red-900 ring-red-300' => $severity === 'critical', 'bg-red-50 text-red-800 ring-red-200' => $severity === 'high', 'bg-amber-50 text-amber-800 ring-amber-200' => $severity === 'medium', 'bg-gray-50 text-gray-700 ring-gray-200' => $severity === 'low'])>{{ __('launch_review.severity.'.$severity) }}</span>

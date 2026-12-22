@@ -54,6 +54,7 @@ return [
         'empty' => 'এখনো কোনো লেনদেন নেই।',
     ],
     'kinds' => [
+        'coupon' => 'HisabDali-র কুপনের টাকা', 'coupon_back' => 'কুপনের টাকা ফেরত (পণ্য ফিরেছে)',
         'offset' => 'পাঠানো টাকা থেকে কাটা পাওনা',
         'withheld' => 'অনলাইন পেমেন্ট থেকে কেটে রাখা',
         'commission' => 'Commission',

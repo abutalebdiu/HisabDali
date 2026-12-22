@@ -2,6 +2,7 @@
 
 namespace App\Modules\LocationReports\Support;
 
+use App\Modules\Reports\Support\ReportExport;
 use Symfony\Component\HttpFoundation\Response;
 use ZipArchive;
 
@@ -29,7 +30,8 @@ final class PlatformExport
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, $header, ',', '"', '\\');
         foreach ($rows as $row) {
-            fputcsv($out, $row, ',', '"', '\\');
+            // M26.05 (batch 18): names typed by businesses stay a text in the admin's spreadsheet.
+            fputcsv($out, array_map(fn ($v) => ReportExport::safeCell((string) $v), $row), ',', '"', '\\');
         }
         rewind($out);
         $body = (string) stream_get_contents($out);

@@ -53,7 +53,7 @@ final class ProductFacts
      *
      * @param  int  $reserved  thousandths
      */
-    private static function nextLot(OnlineListingVariant $row, StockLocation $store, int $reserved): ?Lot
+    public static function nextLot(OnlineListingVariant $row, StockLocation $store, int $reserved): ?Lot
     {
         if ($row->item === null || ! LotTracker::ready() || ! LotTracker::tracks($row->item)) {
             return null;

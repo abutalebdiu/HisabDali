@@ -18,6 +18,7 @@
     </section>
     @endif
 
+    @include('featured::site.home')
     @foreach ($content['sections'] as $section)
         {{-- "Nothing here yet" stands where the first row of products would be. --}}
         @if (! $begun && ! in_array($section, ['perks', 'categories', 'picked', 'sellers', 'sell', 'faq'], true))

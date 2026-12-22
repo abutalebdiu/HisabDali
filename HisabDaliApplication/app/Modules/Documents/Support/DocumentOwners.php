@@ -37,6 +37,7 @@ class DocumentOwners
             $owner instanceof Party => ['core.party.party.view'],
             $owner instanceof Membership => ['core.business.member.view'],
             $owner instanceof Business => ['core.business.profile.view', 'agri.farm.farm.view'],
+            $owner instanceof \App\Modules\Hr\Models\Employee => ['hr.employee.view'],
             default => ['core.document.document.view'],
         };
     }
@@ -54,6 +55,7 @@ class DocumentOwners
             $owner instanceof Asset => $owner->isActive(),
             $owner instanceof Party => ! $owner->isArchived(),
             $owner instanceof Membership => $owner->status !== Membership::REMOVED,
+            $owner instanceof \App\Modules\Hr\Models\Employee => ! $owner->isLeft(),
             default => true,
         };
     }
@@ -65,6 +67,7 @@ class DocumentOwners
             $owner === null => '—',
             $owner instanceof Asset => $owner->name.' ('.$owner->code.')',
             $owner instanceof Business, $owner instanceof Party, $owner instanceof Membership => (string) $owner->name,
+            $owner instanceof \App\Modules\Hr\Models\Employee => $owner->displayName(),
             default => (string) ($owner->getAttribute('title') ?? $owner->getAttribute('name') ?? $owner->getKey()),
         };
     }
@@ -88,6 +91,7 @@ class DocumentOwners
             $owner instanceof Asset => $owner->isLand() ? 'panel.plots.show' : 'panel.assets.show',
             $owner instanceof Party => 'panel.parties.show',
             $owner instanceof Membership => 'panel.staff.show',
+            $owner instanceof \App\Modules\Hr\Models\Employee => 'panel.employees.show',
             $owner instanceof Business => Route::has('panel.farm.show') && $owner->type === 'farm' ? 'panel.farm.show' : 'panel.business.show',
             default => null,
         };

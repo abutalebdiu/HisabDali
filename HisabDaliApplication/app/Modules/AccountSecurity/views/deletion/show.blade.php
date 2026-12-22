@@ -25,6 +25,14 @@
         @endif
         @include('account_security::partials.flash')
 
+        {{-- Batch 18: a delivery agent hands over goods and money first; with an open request it waits for that. --}}
+        @if ($whyNot ?? null)
+            <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900" role="alert">
+                <p class="font-medium">{{ $whyNot }}</p>
+                <p class="mt-2"><a href="{{ route('agent.home') }}" class="font-medium underline">{{ __('account_deletion.agent.go') }}</a></p>
+            </div>
+        @endif
+
         @if ($open)
             <div class="mt-5 rounded-2xl border border-red-200 bg-red-50 p-5">
                 <h2 class="text-lg font-bold text-red-900">{{ __('account_deletion.open_title') }}</h2>
@@ -35,7 +43,7 @@
                     <button type="submit" class="btn-primary h-11 justify-center px-5">{{ __('account_deletion.cancel') }}</button>
                 </form>
             </div>
-        @else
+        @elseif (($whyNot ?? null) === null)
             <div class="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h2 class="font-bold text-gray-900">{{ __('account_deletion.effects_title') }}</h2>
                 <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-700">

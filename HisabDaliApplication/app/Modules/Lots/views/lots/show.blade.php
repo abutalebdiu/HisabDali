@@ -224,6 +224,7 @@
                 @endallowed
                 <p class="text-xs text-gray-500">{{ __('lots.no_delete') }}</p>
             </section>
+            @include('qr_codes::partials.button', ['record' => $lot])
         </aside>
     </div>
 </x-layouts.panel>

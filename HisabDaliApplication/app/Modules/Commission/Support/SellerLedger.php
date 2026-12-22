@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\DB;
  *  - paid(): an approved payment (SellerPayments);
  *  - withheld(): commission kept out of money paid online (Holds, M18.04);
  *  - offset(): other dues kept out of a payout (Payouts, M18.11);
+ *  - coupon(), couponBack(): what HisabDali's own coupon took off (M21.01);
  *  - adjust(): the admin, with a reason; also the way to put a mistake right.
  *
  * Entries are only added, under the lock of the seller's account; the limit
@@ -128,6 +129,18 @@ final class SellerLedger
     public static function offset(string $businessId, int $paisa, string $payoutNumber, ?string $adminId): void
     {
         self::write($businessId, [['kind' => Entry::OFFSET, 'amount_paisa' => -$paisa, 'note' => $payoutNumber]], $adminId);
+    }
+
+    /** HisabDali's own coupon made this order cheaper: the seller gets that from HisabDali (M21.01, batch 18). After sold(), in its transaction. */
+    public static function coupon(SellerOrder $order, int $paisa, string $code): void
+    {
+        self::write((string) $order->business_id, [['kind' => Entry::COUPON, 'amount_paisa' => -$paisa, 'seller_order_id' => $order->getKey(), 'note' => $code]]);
+    }
+
+    /** That part of it whose goods came back. */
+    public static function couponBack(SellerOrder $order, OrderReturn $return, int $paisa, string $code): void
+    {
+        self::write((string) $order->business_id, [['kind' => Entry::COUPON_BACK, 'amount_paisa' => $paisa, 'seller_order_id' => $order->getKey(), 'order_return_id' => $return->getKey(), 'note' => $code]]);
     }
 
     /** The admin puts something right: plus = the seller owes more. */

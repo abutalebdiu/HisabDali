@@ -10,6 +10,7 @@ use App\Modules\BuyerEntries\Support\BuyerEntries;
 use App\Modules\Cod\Support\CodRecords;
 use App\Modules\Commission\Support\CommissionRules;
 use App\Modules\Commission\Support\SellerLedger;
+use App\Modules\Coupons\Support\CouponUses;
 use App\Modules\Couriers\Support\Parcels;
 use App\Modules\Delivery\Support\DeliveryClasses;
 use App\Modules\Delivery\Support\DoorCodes;
@@ -72,7 +73,7 @@ final class SellerOrders
      * What a buyer would pay this seller now, checked like an order but
      * nothing is kept yet.
      *
-     * @param  list<array{variant_id: string, qty: int, rate_paisa?: ?int}>  $lines  qty in thousandths of the row's unit; rate_paisa an agreed price (M16.05)
+     * @param  list<array{variant_id: string, qty: int, rate_paisa?: ?int}>  $lines  qty in thousandths of the row's unit; rate_paisa an agreed price (M16.05); coupon_off_paisa what a coupon takes off one unit (M21.01)
      * @param  array{district?: ?string, upazila?: ?string}  $place
      * @return array{lines: list<array<string, mixed>>, items_paisa: int, vat_paisa: int, methods: array<string, array<string, mixed>>}
      *
@@ -192,6 +193,10 @@ final class SellerOrders
                         // What was ordered, whatever is packed or taken later (M17.08), and today's commission (M18.02).
                         'ordered_qty' => Num::format($row['qty'], 3),
                         'ordered_rate_paisa' => $row['rate_paisa'],
+                        // The usual price, the seller's offer and the coupon (M21.01, M21.02).
+                        'before_paisa' => $row['before_paisa'],
+                        'shop_offer_id' => $row['offer_id'],
+                        'coupon_off_paisa' => $row['coupon_off_paisa'],
                         'commission_bp' => CommissionRules::percentFor($business, $row['listing']->category_id),
                         'return_rule' => $row['listing']->return_rule,
                     ])->save();
@@ -363,6 +368,7 @@ final class SellerOrders
             self::done($business, $row, 'picked_up', SellerOrder::PACKED, 'seller', $userId);
             $row->isOnline() ? Holds::delivered($row) : CodRecords::received($row, $accountId, $userId);
             SellerLedger::sold($row);
+            CouponUses::sold($row);
             DB::afterCommit(fn () => BuyerEntries::arrived($row));
         });
     }
@@ -429,6 +435,7 @@ final class SellerOrders
                 default => CodRecords::received($row, $accountId, $userId),
             };
             SellerLedger::sold($row);
+            CouponUses::sold($row);
             DB::afterCommit(function () use ($row) {
                 OrderNotices::toBuyer($row, 'delivered');
                 BuyerEntries::arrived($row);
@@ -772,6 +779,8 @@ final class SellerOrders
         AgentJobs::follow($order);
         // So does a parcel at a courier (M19.04, batch 17).
         Parcels::follow($order);
+        // And the use of a coupon (M21.01, batch 18).
+        CouponUses::follow($order);
         self::step($order, $action, $from, $side, $userId, $note);
         Audit::record('commerce.seller.order.'.$action, $order,
             summary: __('seller_order.audit.'.$action, ['number' => $order->number], 'bn'),
@@ -955,7 +964,16 @@ final class SellerOrders
 
             // M16.05 (batch 17): a price this buyer and the seller agreed on; only the checkout gives one, after Deals::take().
             if (isset($line['rate_paisa']) && $quote['rate_paisa'] !== null) {
-                $quote = array_replace($quote, ['rate_paisa' => (int) $line['rate_paisa'], 'amount_paisa' => Num::mulDiv((int) $line['rate_paisa'], $quote['qty'], 1000), 'tier' => null]);
+                $quote = array_replace($quote, ['rate_paisa' => (int) $line['rate_paisa'], 'amount_paisa' => Num::mulDiv((int) $line['rate_paisa'], $quote['qty'], 1000), 'tier' => null, 'offer' => null]);
+            }
+
+            // M21.01 (batch 18): what a coupon takes off one unit, worked out by CouponCount from the same prices.
+            $less = (int) ($line['coupon_off_paisa'] ?? 0);
+            $before = $less > 0 || $quote['offer'] !== null ? ($quote['offer'] !== null ? $quote['base_paisa'] : $quote['rate_paisa']) : null;
+
+            if ($less > 0 && $quote['rate_paisa'] !== null) {
+                $rate = max(1, $quote['rate_paisa'] - $less);
+                $quote = array_replace($quote, ['rate_paisa' => $rate, 'amount_paisa' => Num::mulDiv($rate, $quote['qty'], 1000)]);
             }
 
             if ($quote['error'] !== null || $quote['amount_paisa'] < 1) {
@@ -982,6 +1000,9 @@ final class SellerOrders
                 'rate_paisa' => $quote['rate_paisa'],
                 'amount_paisa' => $quote['amount_paisa'],
                 'tier' => $quote['tier'],
+                'before_paisa' => $before,
+                'offer_id' => $quote['offer']?->getKey(),
+                'coupon_off_paisa' => $less,
                 'milli_kg' => ParcelWeight::ofLine($business, $listing, $variant->item, $quote['qty'], ListingStock::toBase($business, $variant, $quote['qty'])),
             ];
         }

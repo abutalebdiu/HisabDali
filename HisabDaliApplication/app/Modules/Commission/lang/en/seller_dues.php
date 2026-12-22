@@ -54,6 +54,7 @@ return [
         'empty' => 'Nothing here yet.',
     ],
     'kinds' => [
+        'coupon' => 'Coupon paid by HisabDali', 'coupon_back' => 'Coupon taken back (goods returned)',
         'offset' => 'Dues kept out of a payout',
         'withheld' => 'Kept back from online money',
         'commission' => 'Commission',

@@ -125,8 +125,9 @@ final class GatewayStatements
      */
     public static function missing(GatewayStatement $statement): Collection
     {
-        $from = Carbon::parse($statement->from_on->toDateString(), 'Asia/Dhaka')->startOfDay();
-        $to = Carbon::parse($statement->to_on->toDateString(), 'Asia/Dhaka')->endOfDay();
+        // The days are of Dhaka, the times in the table UTC: before 6 in the morning the date differs (found in batch 18).
+        $from = Carbon::parse($statement->from_on->toDateString(), 'Asia/Dhaka')->startOfDay()->utc();
+        $to = Carbon::parse($statement->to_on->toDateString(), 'Asia/Dhaka')->endOfDay()->utc();
         $sandbox = Gateways::row($statement->gateway)->sandbox;
         $has = fn (string $column) => fn ($q) => $q->select($column)->from('gateway_statement_lines')->where('gateway_statement_id', $statement->getKey())->whereNotNull($column);
         // Money that came and was not accepted is there as well: refused ones have a sum received.

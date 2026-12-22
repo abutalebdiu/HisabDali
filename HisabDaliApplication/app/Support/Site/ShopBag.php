@@ -3,6 +3,7 @@
 namespace App\Support\Site;
 
 use App\Models\Business;
+use App\Modules\Coupons\Support\CouponCount;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\Listings\Support\ListingPrices;
@@ -12,6 +13,7 @@ use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrderException;
 use App\Modules\SellerOrders\Support\SellerOrders;
 use App\Modules\Settings\ShopRules;
+use App\Modules\ShopOffers\Support\ShopOffers;
 use App\Modules\Stock\Support\Num;
 use App\Support\Display;
 
@@ -111,11 +113,23 @@ final class ShopBag
             $groups[$line['product']['seller_key']]['lines'][] = $line;
         }
 
-        $sum = ['subtotal_paisa' => 0, 'vat_paisa' => 0, 'delivery_paisa' => 0];
-        $open = $lines === [];
         foreach ($groups as $key => &$group) {
             $group = $group['lines'][0]['product']['live'] ? self::liveGroup($group['lines'], $district, $upazila, $methods[$key] ?? null)
                 : self::group($group['lines'], $district, $upazila);
+        }
+        unset($group);
+
+        // M21.01 (batch 18): the codes the buyer typed make one unit of some lines cheaper; those parts are worked out again.
+        $coupons = CouponCount::plan($groups);
+        foreach ($coupons['groups'] as $key => $part) {
+            $group = self::liveGroup(array_map(fn (array $l) => ['coupon_unit' => $part['units'][$l['key']] ?? 0] + $l, $groups[$key]['lines']), $district, $upazila, $methods[$key] ?? null);
+            $groups[$key] = ['coupon' => ['coupon' => $part['coupon'], 'code' => (string) $part['coupon']->code, 'off_paisa' => $part['off_paisa']]] + $group;
+        }
+
+        $sum = ['subtotal_paisa' => 0, 'vat_paisa' => 0, 'delivery_paisa' => 0];
+        $open = $lines === [];
+        foreach ($groups as &$group) {
+            $group += ['coupon' => null];
             $open = $open || $group['delivery_paisa'] === null;
             foreach (array_keys($sum) as $part) {
                 $sum[$part] += (int) $group[$part];
@@ -136,6 +150,8 @@ final class ShopBag
             'problems' => count(array_filter($lines, fn (array $l) => $l['reaches'] && $l['error'] !== null)) + count(array_filter($groups, fn (array $g) => $g['error'] !== null)),
             'samples' => count(array_filter($lines, fn (array $l) => ! $l['product']['live'])),
             'total_paisa' => $total, 'total' => intdiv($total, 100),
+            // What the codes take off, already out of the sums above; and what is to be said about each code.
+            'coupon_paisa' => (int) array_sum(array_map(fn (array $g) => $g['coupon']['off_paisa'] ?? 0, $groups)), 'codes' => $coupons['codes'],
         ];
     }
 
@@ -156,18 +172,20 @@ final class ShopBag
             // The shop may have become cheaper than what was agreed.
             $deal = $deal !== null && $quote['rate_paisa'] !== null && $deal['rate_paisa'] < $quote['rate_paisa'] ? $deal : null;
             if ($deal !== null) {
-                $quote = array_replace($quote, ['rate_paisa' => $deal['rate_paisa'], 'amount_paisa' => Num::mulDiv($deal['rate_paisa'], $milli, 1000), 'tier' => null]);
+                $quote = array_replace($quote, ['rate_paisa' => $deal['rate_paisa'], 'amount_paisa' => Num::mulDiv($deal['rate_paisa'], $milli, 1000), 'tier' => null, 'offer' => null]);
             }
             $product = ShopCatalog::product($listing);
             // The unit and price of this row, not of the cheapest one.
             $product = array_replace($product, [
                 'unit' => ['bn' => (string) $row->unit?->name_bn, 'en' => (string) $row->unit?->name_en],
                 'price_paisa' => (int) ($quote['rate_paisa'] ?? $quote['base_paisa']),
+                'before_paisa' => $quote['offer'] === null ? null : (int) $quote['base_paisa'],
+                'offer' => $quote['offer'] === null ? null : ['name' => (string) $quote['offer']->name, 'until' => $quote['offer']->ends_on, 'percent' => ShopOffers::percentOff((int) $quote['base_paisa'], (int) $quote['rate_paisa'])],
             ]);
             $reaches = ShopCatalog::canReach($product, $district);
 
             return [
-                'key' => $key, 'product' => $product, 'business' => $listing->business, 'row' => $product['rows'] > 1 ? $row->title() : null,
+                'key' => $key, 'product' => $product, 'business' => $listing->business, 'listing' => $listing, 'row' => $product['rows'] > 1 ? $row->title() : null,
                 'qty' => Num::format($milli, 3), 'qty_text' => $row->qtyText(Num::format($milli, 3)), 'wholesale' => $quote['tier'] !== null,
                 'total_paisa' => (int) $quote['amount_paisa'], 'total' => intdiv((int) $quote['amount_paisa'], 100),
                 'reaches' => $reaches, 'error' => $quote['error'], 'ok' => $reaches && $quote['error'] === null,
@@ -191,10 +209,10 @@ final class ShopBag
         ];
     }
 
-    /** A line of the bag as SellerOrders wants it. @return array{variant_id: ?string, qty: int, rate_paisa: ?int} */
+    /** A line of the bag as SellerOrders wants it. @return array{variant_id: ?string, qty: int, rate_paisa: ?int, coupon_off_paisa: int} */
     public static function orderLine(array $line): array
     {
-        return ['variant_id' => self::split($line['key'])[1], 'qty' => Num::parse((string) $line['qty'], Num::QTY), 'rate_paisa' => $line['deal']['rate_paisa'] ?? null];
+        return ['variant_id' => self::split($line['key'])[1], 'qty' => Num::parse((string) $line['qty'], Num::QTY), 'rate_paisa' => $line['deal']['rate_paisa'] ?? null, 'coupon_off_paisa' => (int) ($line['coupon_unit'] ?? 0)];
     }
 
     /**

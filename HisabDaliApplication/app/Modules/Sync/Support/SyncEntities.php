@@ -344,6 +344,8 @@ final class SyncEntities
                 'model' => Document::class, 'module_key' => 'core.document', 'view' => 'core.document.document.view', 'tier' => 2,
                 // Metadata only; the file is fetched online when opened (BR-M25.05-01).
                 'hidden' => ['file_path', 'purged_at'],
+                // Batch 18 (M79.01): papers of an employee only for who may see employees.
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) || in_array('hr.employee.view', $keys, true) ? $q : $q->where('documentable_type', '!=', 'employee'),
             ],
             'loan' => ['model' => Loan::class, 'module_key' => 'core.ledger', 'view' => 'core.ledger.loan.view', 'tier' => 2],
 

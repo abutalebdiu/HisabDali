@@ -58,6 +58,7 @@
                     <li class="flex justify-between py-2 font-semibold"><span>{{ __('site.shop.total') }}</span><span>{{ Money::show($part->total_paisa) }}</span></li>
                 </ul>
 
+                @include('coupons::partials.order', ['order' => $part, 'side' => 'buyer'])
                 @include('online_payments::partials.part', ['part' => $part, 'side' => 'buyer'])
                 @include('shop_reviews::partials.buyer', ['order' => $order, 'part' => $part])
 

@@ -42,8 +42,13 @@ class SellerLedgerEntry extends Model
     /** Other dues kept out of a payout (M18.11, batch 16); like a payment. */
     public const OFFSET = 'offset';
 
-    /** Money that came to HisabDali: never a part of a commission invoice. */
-    public const PAYMENTS = [self::PAYMENT, self::WITHHELD, self::OFFSET];
+    /** What HisabDali's own coupon took off an order (M21.01, batch 18): HisabDali owes it to the seller; back when the goods come back. */
+    public const COUPON = 'coupon';
+
+    public const COUPON_BACK = 'coupon_back';
+
+    /** Money that came to HisabDali, and coupons it pays: never a part of a commission invoice. */
+    public const PAYMENTS = [self::PAYMENT, self::WITHHELD, self::OFFSET, self::COUPON, self::COUPON_BACK];
 
     protected $table = 'seller_ledger_entries';
 

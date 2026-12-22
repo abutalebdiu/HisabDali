@@ -8,6 +8,7 @@ use App\Modules\AccountSecurity\Models\DeletionRequest;
 use App\Modules\AccountSecurity\Requests\DeletionCodeRequest;
 use App\Modules\AccountSecurity\Requests\DeletionRequestRequest;
 use App\Modules\AccountSecurity\Support\AccountDeletion;
+use App\Modules\AccountSecurity\Support\DeletionBlocked;
 use App\Modules\AccountSecurity\Support\Mobile;
 use App\Modules\AccountSecurity\Support\Otp;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +53,7 @@ class AccountDeletionController extends Controller
         return view('account_security::deletion.show', [
             'user' => $user,
             'open' => DeletionRequest::openFor($user),
+            'whyNot' => AccountDeletion::whyNot($user),
             'owned' => AccountDeletion::ownedBusinesses($user),
             'guestMobile' => null,
             'codeWaiting' => Otp::waiting('delete_account', $user->mobile),
@@ -89,7 +91,12 @@ class AccountDeletionController extends Controller
             $request->session()->forget(self::GUEST_MOBILE);
         }
 
-        $deletion = AccountDeletion::request($user, $channel, $request->validated('reason'));
+        try {
+            $deletion = AccountDeletion::request($user, $channel, $request->validated('reason'));
+        } catch (DeletionBlocked $e) {
+            return redirect()->route('account.deletion.show')->with('error', $e->getMessage());
+        }
+
         $date = AccountDeletion::date($deletion->effective_at);
 
         return redirect()->route('account.deletion.show')->with('status', $request->user()

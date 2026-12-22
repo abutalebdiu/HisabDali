@@ -212,6 +212,12 @@ final class PartyRoles
             $uses[] = __('parties.role.labour_list');
         }
 
+        // Batch 18 (M79.01): somebody still on the list of employees.
+        if ($role === 'worker' && Schema::hasTable('employees')
+            && DB::table('employees')->where('business_id', $businessId)->where('party_id', $partyId)->where('state', '!=', 'left')->exists()) {
+            $uses[] = __('hr.nav.employees');
+        }
+
         return array_values(array_unique($uses));
     }
 

@@ -54,7 +54,7 @@
             <h1 class="mt-3 break-words text-2xl font-bold text-gray-900 sm:text-3xl">{{ C::t($product['name']) }}</h1>
             <p class="mt-2 empty:hidden">@include('shop_reviews::partials.short', ['sum' => App\Modules\ShopReviews\Support\RatingSums::ofListing($listing), 'href' => '#reviews'])</p>
             @if ($product['sold'] > 0)<p class="mt-2 text-sm text-gray-500">{{ __('storefront.listing.sold', ['count' => Display::number($product['sold'])]) }}</p>@endif
-            <p class="mt-3 flex flex-wrap items-baseline gap-2"><span class="text-3xl font-bold text-emerald-700">{{ $product['price_from'] ? __('storefront.from', ['price' => ShopCatalog::taka($product['price_paisa'])]) : ShopCatalog::taka($product['price_paisa']) }}</span> <span class="text-gray-500">{{ __('site.shop.per', ['unit' => C::t($product['unit'])]) }}</span></p>
+            <p class="mt-3 flex flex-wrap items-baseline gap-2"><span class="text-3xl font-bold text-emerald-700">{{ $product['price_from'] ? __('storefront.from', ['price' => ShopCatalog::taka($product['price_paisa'])]) : ShopCatalog::taka($product['price_paisa']) }}</span> <span class="text-gray-500">{{ __('site.shop.per', ['unit' => C::t($product['unit'])]) }}</span> @include('shop_offers::partials.price', ['long' => true])</p>
             <p class="mt-3"><span @class(['inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium', 'bg-sky-50 text-sky-700' => $product['scope'] === 'country', 'bg-teal-50 text-teal-700' => $product['scope'] === 'division', 'bg-lime-50 text-lime-700' => $product['scope'] === 'district', 'bg-amber-50 text-amber-700' => $pickup])>@include('site.partials.icon', ['name' => $pickup ? 'pin' : 'truck', 'class' => 'h-3.5 w-3.5']) {{ ShopCatalog::scopeLabel($product) }}</span></p>
 
             <form method="POST" action="{{ route('shop.cart.add') }}" class="mt-6">
@@ -72,7 +72,7 @@
                                     <span class="min-w-0 flex-1">
                                         <span class="flex flex-wrap items-baseline justify-between gap-x-3">
                                             <span class="break-words font-medium text-gray-900">{{ $many ? $row->title() : $unit }}</span>
-                                            @if ($quote['base_paisa'] !== null)<span class="font-semibold text-emerald-700">{{ ShopCatalog::taka($quote['base_paisa']) }} <span class="text-xs font-normal text-gray-500">/ {{ $unit }}</span></span>@endif
+                                            @if ($quote['base_paisa'] !== null)<span class="font-semibold text-emerald-700">@if ($quote['offer'] ?? null)<span class="text-xs font-normal text-gray-400 line-through">{{ ShopCatalog::taka($quote['base_paisa']) }}</span> @endif{{ ShopCatalog::taka(($quote['offer'] ?? null) ? $quote['rate_paisa'] : $quote['base_paisa']) }} <span class="text-xs font-normal text-gray-500">/ {{ $unit }}</span></span>@endif
                                         </span>
                                         <span class="mt-0.5 block text-xs text-gray-500">
                                             @if (! $free)
@@ -92,7 +92,7 @@
                                             <span class="mt-2 block rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
                                                 <span class="font-medium">{{ __('storefront.listing.wholesale') }}</span>
                                                 @foreach ($row->tiers as $step)
-                                                    @if ($step->price_paisa < $quote['base_paisa'])
+                                                    @if ($step->price_paisa < (($quote['offer'] ?? null) ? $quote['rate_paisa'] : $quote['base_paisa']))
                                                         <span class="flex justify-between gap-3"><span>{{ __('storefront.listing.tier', ['qty' => $row->qtyText($step->min_qty)]) }}</span><span class="font-semibold">{{ __('storefront.listing.tier_price', ['unit' => $unit, 'price' => ShopCatalog::taka($step->price_paisa)]) }}</span></span>
                                                     @endif
                                                 @endforeach
@@ -124,9 +124,11 @@
                     <button type="submit" class="btn-primary mt-5 h-12 w-full justify-center text-base">@include('site.partials.icon', ['name' => 'bag', 'class' => 'h-5 w-5']) {{ __('site.shop.add_to_cart') }}</button>
                 @endif
             </form>
+            @include('coupons::partials.shown', ['business' => (string) $listing->business_id, 'listing' => $listing])
             @include('site.partials.wishlist-button', ['slug' => $product['slug']])
             @include('price_offers::partials.ask', ['listing' => $listing])
             @include('shop_chats::partials.start', ['listing' => $listing])
+            @include('qr_codes::partials.product', ['listing' => $listing])
 
             @if ($reaches)@include('site.partials.delivery-ways')@endif
 

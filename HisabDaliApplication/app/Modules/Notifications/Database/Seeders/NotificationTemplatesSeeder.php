@@ -60,6 +60,9 @@ class NotificationTemplatesSeeder extends Seeder
                 'টাকা দেওয়ার দিন', 'Payment due', '{party}-কে ৳{amount} ({title})', 'Tk {amount} to {party} ({title})'),
             self::row('reminder.payment_push', 'push', 'টাকা দেওয়ার দিন (ফোনে)', 'Payment due (phone)', ['app'],
                 null, null, '{app}: টাকা দেওয়ার দিন এসেছে', '{app}: a payment is due'),
+            // M22.05 (batch 18): an important message to a place on the lock screen.
+            self::row('area.important', 'push', 'এলাকার জরুরি বার্তা (ফোনে)', 'Important message for an area (phone)', ['app'],
+                null, null, '{app}: আপনার এলাকার জরুরি বার্তা আছে', '{app}: an important message for your area'),
             // M22.07 MSG-M22.07-02 (sms.balance_low is in NotificationTemplateSeeder).
             self::row('sms.balance_empty', 'in_app', 'SMS শেষ', 'SMS used up', [],
                 'SMS শেষ', 'SMS used up', 'SMS balance শেষ। এখন শুধু app-এ মনে করানো হবে। চালু রাখতে SMS প্যাক কিনুন।', 'SMS balance is used up. Reminders now show only in the app. Buy an SMS pack to keep them going.'),

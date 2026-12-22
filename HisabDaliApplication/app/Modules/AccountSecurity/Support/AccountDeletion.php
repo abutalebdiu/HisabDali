@@ -6,6 +6,9 @@ use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
 use App\Modules\AccountSecurity\Models\DeletionRequest;
+use App\Modules\Agents\Support\Agents;
+use App\Modules\Coupons\Support\CouponUses;
+use App\Modules\Ledger\Support\Money;
 use App\Modules\ShopChats\Support\ShopChats;
 use App\Support\Audit\Audit;
 use App\Support\Display;
@@ -19,6 +22,9 @@ use Illuminate\Support\Str;
 /**
  * M01.05 Account deletion: request, cancel and the nightly completion,
  * with the erase-and-keep list of BR-M26.04-05. Added by hand.
+ *
+ * Not while whyNot() has a reason: a delivery agent with goods or money of
+ * sellers in hand (batch 18); on the day itself it then waits for the next night.
  *
  * Request: one open request per person (BR-M01.05-03; a second request
  * returns the open one); effective_at = now + grace days (30, BR-M01.05-01);
@@ -82,7 +88,26 @@ class AccountDeletion
             ]);
     }
 
-    /** Make the request, or return the open one (BR-M01.05-03). */
+    /**
+     * Why the account cannot be deleted now, ready to show, or null. Batch 18: a delivery agent first hands over the goods and
+     * the money of sellers (M19.06, M19.07).
+     */
+    public static function whyNot(User $user): ?string
+    {
+        $has = Schema::hasTable('delivery_agents') ? Agents::mustHandOver($user) : null;
+
+        return $has === null ? null : implode(' ', array_filter([
+            __('account_deletion.agent.first'),
+            $has['goods'] > 0 ? __('account_deletion.agent.goods', ['count' => Display::number($has['goods'])]) : null,
+            $has['orders'] > 0 ? __('account_deletion.agent.cash', ['amount' => Money::show($has['cash_paisa']), 'count' => Display::number($has['orders'])]) : null,
+        ]));
+    }
+
+    /**
+     * Make the request, or return the open one (BR-M01.05-03).
+     *
+     * @throws DeletionBlocked while whyNot() has a reason
+     */
     public static function request(User $user, string $channel, ?string $reason): DeletionRequest
     {
         return DB::transaction(function () use ($user, $channel, $reason) {
@@ -90,6 +115,10 @@ class AccountDeletion
 
             if ($open = DeletionRequest::openFor($user)) {
                 return $open;
+            }
+
+            if (($why = self::whyNot($user)) !== null) {
+                throw new DeletionBlocked($why);
             }
 
             $request = new DeletionRequest(['reason' => $reason]);
@@ -175,6 +204,13 @@ class AccountDeletion
                 return false;
             }
 
+            // Batch 18: goods or money of a seller are still with this agent. The request stays open and the next night looks again.
+            if (($why = self::whyNot($user)) !== null) {
+                Notice::inApp($user, $why);
+
+                return false;
+            }
+
             $notice = $request->notice_mobile_enc ?: $user->mobile;
             $erased = (string) config('hisabdali.account_security.deleted_name', 'মুছে ফেলা ব্যবহারকারী');
 
@@ -236,6 +272,10 @@ class AccountDeletion
             if (Schema::hasTable('order_message_stops')) {
                 DB::table('order_message_stops')->where('user_id', $user->getKey())->delete();
             }
+            // M22.05 (batch 18): whether they wanted news.
+            if (Schema::hasTable('area_message_stops')) {
+                \App\Modules\AreaMessages\Support\NewsStops::forget($user);
+            }
 
             // M36.04 (batch 16): what they asked about the books.
             if (Schema::hasTable('ai_questions')) {
@@ -255,6 +295,11 @@ class AccountDeletion
                 \App\Modules\Agents\Support\Agents::forget((string) $user->getKey(), $erased);
             }
 
+            // M79.01 (batch 18): the employer's own record stays, without the link to this account.
+            if (Schema::hasTable('employees')) {
+                \App\Modules\Hr\Support\Employees::forget((string) $user->getKey());
+            }
+
             // M15.14 (batch 17): visits to see a vehicle go with the person; the seller has no use for them any more.
             if (Schema::hasTable('listing_viewings')) {
                 DB::table('listing_viewings')->where('user_id', $user->getKey())->delete();
@@ -268,6 +313,11 @@ class AccountDeletion
             // M20.04 (batch 17): their talks with shops go, and what a report or a dispute still keeps as soon as that is over.
             if (Schema::hasTable('shop_chats')) {
                 ShopChats::forget((string) $user->getKey());
+            }
+
+            // M21.01 (batch 18): a used coupon stays counted, without the person.
+            if (Schema::hasTable('coupon_uses')) {
+                CouponUses::forget((string) $user->getKey());
             }
 
             // M16.05 (batch 17): price offers stay for the seller, without the person and what they wrote.

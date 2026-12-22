@@ -199,6 +199,26 @@ final class Agents
         self::step($agent, 'deleted', 'system', null);
     }
 
+    /**
+     * What an agent must still hand over: the account cannot be deleted before (M01.05, batch 18). Money the agent says was
+     * given counts until the seller confirmed it.
+     *
+     * @return array{goods: int, orders: int, cash_paisa: int}|null goods: parcels in hand; orders: whose money is; null when there is nothing
+     */
+    public static function mustHandOver(User|string $user): ?array
+    {
+        $agent = DeliveryAgent::query()->where('user_id', $user instanceof User ? $user->getKey() : $user)->first();
+
+        if ($agent === null) {
+            return null;
+        }
+
+        $goods = AgentJob::query()->withoutGlobalScope('business')->where('delivery_agent_id', $agent->getKey())->whereIn('state', [AgentJob::WITH_AGENT, AgentJob::RETURNING])->count();
+        $held = AgentMoney::held($agent);
+
+        return $goods === 0 && $held->isEmpty() ? null : ['goods' => $goods, 'orders' => $held->count(), 'cash_paisa' => (int) $held->sum('left')];
+    }
+
     /** Has the person something to bring to an end, even when the service is off? */
     public static function hasWork(DeliveryAgent $agent): bool
     {

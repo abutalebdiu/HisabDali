@@ -184,6 +184,7 @@
                     <div class="flex justify-between text-base font-semibold"><dt>{{ __('seller_order.total') }}</dt><dd>{{ Money::show($order->total_paisa) }}</dd></div>
                 </dl>
                 @if (! $over && ! $order->isSold())<p class="mt-2 text-xs text-gray-600">{{ __('seller_order.pay.'.$order->payment_method) }}@unless ($order->isOnline()) · {{ __('seller_order.cod_note') }}@endunless</p>@endif
+                @include('coupons::partials.order', ['order' => $order, 'side' => 'seller'])
                 @include('online_payments::partials.part', ['part' => $order, 'side' => 'seller'])
             </section>
 

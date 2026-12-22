@@ -320,7 +320,8 @@ class AttendanceController extends Controller
             }
         }
 
-        return $out;
+        // Batch 18 (M79.02): people who are employees too, with the month closed or away that day.
+        return [...$out, ...\App\Modules\Hr\Support\AttendanceBook::labourWarnings(\App\Support\Access\CurrentBusiness::get(), $date, array_map('strval', array_column($rows, 'party_id')))];
     }
 
     /** Rows already written on a date, per worker: where, and the day portions of single-person rows. @return array<string, array{where: string, days: float, single: bool}> */

@@ -55,6 +55,7 @@
 
         <aside class="space-y-4">
             @include('profit_loss::profit_loss.partials.asset_card', ['asset' => $asset])
+            @include('qr_codes::partials.button', ['record' => $asset])
             <section class="card text-sm">
                 <h2 class="font-semibold">{{ __('assets.section_info') }}</h2>
                 <dl class="mt-3 space-y-3">

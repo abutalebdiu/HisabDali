@@ -7,6 +7,9 @@ use App\Modules\Addresses\Support\Addresses;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
 use App\Modules\BuyerEntries\Support\BuyerEntryException;
 use App\Modules\Cod\Support\CodRisk;
+use App\Modules\Coupons\Support\CouponCount;
+use App\Modules\Coupons\Support\CouponException;
+use App\Modules\Coupons\Support\CouponUses;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\PriceOffers\Support\Deals;
@@ -82,6 +85,7 @@ final class Checkout
 
         OrderAccess::remember($order);
         Cart::remove(array_column($cart['lines'], 'key'));
+        CouponCount::drop();
         self::extras($order, $form, $user);
 
         return $order;
@@ -141,6 +145,16 @@ final class Checkout
             throw new CheckoutException($e->reason, text: $e->userMessage());
         }
 
+        // M21.01 (batch 18): the coupons, looked at again with the mobile and under their lock.
+        $coupons = CouponCount::used($cart);
+
+        try {
+            CouponUses::take($coupons, $coupons->map(fn ($c, $id) => (int) collect($cart['groups'])->sum(fn (array $g) => (string) ($g['coupon']['coupon']->id ?? '') === $id ? $g['coupon']['off_paisa'] : 0))->all(), $user === null ? null : (string) $user->getKey(), $mobile);
+        } catch (CouponException $e) {
+            CouponCount::drop($coupons->pluck('code')->all());
+            throw new CheckoutException('coupon', text: $e->userMessage().' '.__('coupon.errors.taken_out'));
+        }
+
         foreach (collect($cart['groups'])->sortBy(fn (array $g) => (string) $g['business']->getKey()) as $group) {
             try {
                 $part = SellerOrders::place($group['business'], [
@@ -157,6 +171,10 @@ final class Checkout
             }
 
             Deals::used($deals($group['lines']), $part);
+
+            if ($group['coupon'] !== null) {
+                CouponUses::used($group['coupon']['coupon'], $group['coupon']['off_paisa'], $part);
+            }
         }
 
         Audit::record('commerce.shop.order.placed', $order,

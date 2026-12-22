@@ -61,6 +61,7 @@
                                         <a href="{{ route('shop.show', $p['slug']) }}" class="font-medium text-gray-900 hover:text-emerald-700">{{ C::t($p['name']) }}</a>
                                         @if ($line['row'])<p class="text-sm text-gray-600">{{ $line['row'] }}</p>@endif
                                         <p class="mt-0.5 text-xs text-gray-500">{{ ShopCatalog::taka($p['price_paisa']) }} / {{ C::t($p['unit']) }}@if ($line['wholesale']) <span class="font-medium text-emerald-700">({{ __('storefront.bag.wholesale') }})</span>@endif · {{ ShopCatalog::scopeLabel($p) }}@if (! $p['live']) · <span class="font-medium text-amber-800">{{ __('shop_order.sample') }}</span>@endif</p>
+                                        @if ($p['offer'] ?? null)<p class="mt-1 text-xs font-medium text-red-700">{{ $p['offer']['name'] }} · @include('shop_offers::partials.price', ['product' => $p])</p>@endif
                                         @include('price_offers::partials.bag', ['line' => $line])
                                         @if (! $line['reaches'])
                                             <p class="mt-1 text-xs font-medium text-red-700">{{ __('site.shop.not_your_area') }}</p>
@@ -100,6 +101,7 @@
             <aside class="h-fit rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <h2 class="font-semibold text-gray-900">{{ __('site.shop.summary') }}</h2>
                 <div class="mt-4">@include('site.partials.order-summary', ['cart' => $cart])</div>
+                @include('coupons::partials.bag')
                 @include('site.partials.charge-rules', ['class' => 'mt-3 space-y-1 text-xs text-gray-600'])
                 @if ($cart['blocked'] > 0 || $cart['problems'] > 0 || $cart['samples'] > 0)
                     <span class="mt-5 flex h-12 w-full items-center justify-center rounded-lg bg-gray-100 text-base font-medium text-gray-400">{{ __('site.shop.to_checkout') }}</span>

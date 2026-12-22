@@ -59,6 +59,8 @@ class Document extends Model
         'party' => Party::class,
         'staff' => Membership::class,
         'operation' => 'App\\Models\\Operation',
+        // Batch 18 (M79.01): papers of an employee, seen with hr.employee.view.
+        'employee' => \App\Modules\Hr\Models\Employee::class,
     ];
 
     protected $table = 'documents';

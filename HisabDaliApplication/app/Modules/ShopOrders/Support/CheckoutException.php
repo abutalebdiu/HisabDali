@@ -9,7 +9,7 @@ use RuntimeException;
 final class CheckoutException extends RuntimeException
 {
     /** Something in the bag has to be put right first: back to the bag, not to the form. */
-    public const BAG = ['empty', 'blocked', 'problems', 'samples', 'deal_gone'];
+    public const BAG = ['empty', 'blocked', 'problems', 'samples', 'deal_gone', 'coupon'];
 
     public function __construct(public readonly string $reason, public readonly array $values = [], public readonly string $field = 'order', private readonly ?string $text = null)
     {

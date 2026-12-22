@@ -83,6 +83,12 @@ final class ShopFilters
         return ShopCatalog::search($this->category, $this->words, $this->forCatalog($this->all ? null : $this->district));
     }
 
+    /** The same filters for the products in front (M21.03, batch 18): always only what reaches the buyer. @return array<string, mixed> */
+    public function forFeatured(): array
+    {
+        return $this->forCatalog($this->district);
+    }
+
     /** How many of the found products do not reach the buyer: left out, or greyed while all are shown. */
     public function notReaching(int $shown): int
     {

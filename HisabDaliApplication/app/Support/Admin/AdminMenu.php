@@ -22,6 +22,8 @@ class AdminMenu
             ['users', [
                 ['users', 'admin.users.index', 'admin.user.view', 'users'],
                 ['businesses', 'admin.businesses.index', 'admin.business.view', 'shop'],
+                // Batch 18: QR codes and their public pages (M35).
+                ['qr_codes', 'admin.qr_codes.index', 'admin.qr.view', 'grid'],
                 ['number_recovery', 'admin.number_recovery.index', 'admin.user.update', 'key'],
                 ['devices', 'admin.devices.index', 'admin.user.view', 'phone'],
             ]],
@@ -67,6 +69,9 @@ class AdminMenu
                 ['listing_review', 'admin.listing_review.index', 'admin.listing.view', 'box'],
                 // Batch 17: vehicles and big machines; fees, kinds, brands and rules are tabs there (M15.14).
                 ['big_listings', 'admin.big_listing_fees.index', 'admin.big_listing.view', 'truck'],
+                // Batch 18: products in front (M21.03).
+                ['promotions', 'admin.promotions.index', 'admin.promotion.view', 'tag'],
+                ['featured', 'admin.featured.index', 'admin.featured.view', 'sparkle'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).
@@ -100,6 +105,8 @@ class AdminMenu
                 ['online_payments', 'admin.online_payments.index', 'admin.online_payment.view', 'cash'],
                 // Batch 16: the security test before real money (M26.09).
                 ['payment_security', 'admin.payment_security.index', 'admin.payment_security.view', 'shield'],
+                // Batch 18: the security review before the shop opens to everybody (M26.05).
+                ['launch_review', 'admin.launch_review.index', 'admin.launch_review.view', 'shield'],
                 // Batch 15: what is told about an order, how and in which words (M22.04).
                 ['order_messages', 'admin.order_messages.index', 'admin.order_message.view', 'chat'],
                 ['shop_banners', 'admin.shop_banners.index', 'admin.shop_front.view', 'sparkle'],
@@ -110,6 +117,8 @@ class AdminMenu
             ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],
+                // Batch 18: messages to everybody in a place (M22.05).
+                ['area_messages', 'admin.area_messages.index', 'admin.area_message.view', 'chat'],
                 ['policies', 'admin.policies.index', 'admin.content.update', 'doc'],
                 ['app_help', 'admin.app_help.index', 'admin.content.update', 'doc'],
                 ['feedback', 'admin.feedback.index', 'admin.user.view', 'chat'],

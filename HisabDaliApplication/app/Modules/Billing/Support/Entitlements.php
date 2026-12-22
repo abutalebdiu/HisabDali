@@ -35,6 +35,12 @@ final class Entitlements
 
         $parts = explode('.', $key);
 
+        // Batch 18: hr.employee.manage has three words (module hr, part hr.employee).
+        if (count($parts) === 3 && $parts[0] === 'hr') {
+            return in_array($parts[2], (array) BillingSettings::get('always_allowed_actions'), true)
+                || ($plan = self::planOf($business)) === null || self::opens($plan, 'hr', 'hr.'.$parts[1]);
+        }
+
         if (count($parts) < 4 || in_array(end($parts), (array) BillingSettings::get('always_allowed_actions'), true)) {
             return true;
         }
@@ -104,6 +110,12 @@ final class Entitlements
 
             foreach ($group['permissions'] as $key => $row) {
                 $parts = explode('.', $key);
+
+                if ($module === 'hr' && ! in_array(end($parts), $always, true)) {
+                    $out['hr']['hr.'.$parts[1]] ??= (string) $row['label'];
+
+                    continue;
+                }
 
                 // Only parts with something to block, inside their own module.
                 if (count($parts) < 4 || in_array(end($parts), $always, true) || $parts[0].'.'.$parts[1] !== $module) {

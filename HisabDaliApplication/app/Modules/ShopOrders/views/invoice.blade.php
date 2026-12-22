@@ -80,6 +80,7 @@
         </tfoot>
     </table>
 
+    @include('coupons::partials.order', ['order' => $part, 'side' => 'buyer'])
     @if ($vat_inside_paisa > 0)<p class="muted" style="margin-top: 6px;">{{ __('order_invoice.vat_inside', ['amount' => $m($vat_inside_paisa)]) }}</p>@endif
     @if ($part->vat_paisa > 0 || $vat_inside_paisa > 0)<p class="muted" style="margin-top: 2px;">{{ __('order_invoice.not_tax_invoice') }}</p>@endif
 @endsection

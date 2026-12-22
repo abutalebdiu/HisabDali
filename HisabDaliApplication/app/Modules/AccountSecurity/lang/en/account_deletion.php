@@ -58,6 +58,12 @@ return [
         'no_account' => 'No account uses this number',
         'nothing_open' => 'There is no open deletion request',
     ],
+    'agent' => [
+        'first' => 'You are a delivery agent. Before your account can be deleted, hand all goods and money in your hands over to the sellers.',
+        'goods' => 'Goods you have: :count orders.',
+        'cash' => 'Money of sellers you have: :amount (:count orders). It counts until the seller confirms it.',
+        'go' => 'See my delivery work',
+    ],
     'notice' => [
         'requested_sms' => 'HisabDali: your account will be deleted on :date. If you did not ask for this, log in to the app and cancel.',
         'cancelled_sms' => 'HisabDali: the account deletion has been cancelled.',

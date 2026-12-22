@@ -116,6 +116,12 @@
             form.addEventListener('change', (e) => {
                 if (e.target.name === 'district' || e.target.name === 'thana' || e.target.name === 'saved_address' || e.target.name.startsWith('method[')) look();
             });
+            // Enter: in the coupon field it puts the code in, anywhere else it orders (batch 18).
+            form.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.type === 'submit') return;
+                e.preventDefault();
+                parts.querySelector(e.target.name === 'coupon_code' ? '[data-coupon-add]' : '[data-place]')?.click();
+            });
             form.addEventListener('submit', () => setTimeout(() => parts.querySelectorAll('button[type="submit"]').forEach((b) => { b.disabled = true; })));
             window.addEventListener('pageshow', (e) => { if (e.persisted) look(); });
         })();

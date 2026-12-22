@@ -59,6 +59,7 @@
                     @endif
                     @endallowed
                 </div>
+                <div class="mt-2">@include('hr::partials.worker_link')</div>
             </section>
 
             <section class="grid grid-cols-2 gap-3">

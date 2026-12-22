@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('shop')->name('shop.')->group(function () {
     Route::controller(CartController::class)->group(function () {
         Route::get('/cart', 'show')->name('cart');
-        Route::post('/cart', 'add')->name('cart.add');
-        Route::post('/cart/update', 'update')->name('cart.update');
+        Route::post('/cart', 'add')->name('cart.add')->middleware('throttle:120,1,shop-cart');
+        Route::post('/cart/update', 'update')->name('cart.update')->middleware('throttle:120,1,shop-cart');
     });
 
     Route::controller(CheckoutController::class)->group(function () {
@@ -25,10 +25,10 @@ Route::prefix('shop')->name('shop.')->group(function () {
 
     Route::controller(OrderController::class)->prefix('orders/{number}')->where(['number' => 'HD-[0-9]{6}-[0-9]{4,8}', 'part' => 'SO-[0-9]{2}-[0-9]{6,10}'])->group(function () {
         Route::get('/', 'show')->name('order');
-        Route::post('/{part}/cancel', 'cancel')->name('order.cancel');
-        Route::post('/{part}/got', 'got')->name('order.got');
-        Route::post('/{part}/return', 'askReturn')->name('order.return');
-        Route::post('/{part}/return/withdraw', 'withdrawReturn')->name('order.return.withdraw');
+        Route::post('/{part}/cancel', 'cancel')->name('order.cancel')->middleware('throttle:20,1,shop-orders');
+        Route::post('/{part}/got', 'got')->name('order.got')->middleware('throttle:20,1,shop-orders');
+        Route::post('/{part}/return', 'askReturn')->name('order.return')->middleware('throttle:20,1,shop-orders');
+        Route::post('/{part}/return/withdraw', 'withdrawReturn')->name('order.return.withdraw')->middleware('throttle:20,1,shop-orders');
     });
 
     // The old address of "where is my order"; still in banners, links and bookmarks.

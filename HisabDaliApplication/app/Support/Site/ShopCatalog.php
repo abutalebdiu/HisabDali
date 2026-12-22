@@ -9,10 +9,14 @@ use App\Modules\BigListings\Support\BigFilter;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\Listings\Support\ListingPhotos;
+use App\Modules\Listings\Support\ListingPrices;
 use App\Modules\Listings\Support\ListingRefresh;
 use App\Modules\Listings\Support\PublicListings;
 use App\Modules\Sellers\Models\SellerProfile;
 use App\Modules\Sellers\Models\SellerStore;
+use App\Modules\ShopOffers\Support\OfferBook;
+use App\Modules\ShopOffers\Support\PromotionSettings;
+use App\Modules\ShopOffers\Support\ShopOffers;
 use App\Modules\ShopReviews\Support\RatingSums;
 use App\Modules\ShopReviews\Support\ReviewSettings;
 use App\Modules\Stock\Support\Num;
@@ -129,6 +133,28 @@ final class ShopCatalog
         return array_slice([...$found, ...array_values($samples)], 0, $limit);
     }
 
+    /**
+     * Those of these listings that a filter finds, in the order given, a few
+     * at most: the products in front (M21.03, batch 18).
+     *
+     * @param  list<string>  $ids
+     * @return list<array<string, mixed>>
+     */
+    public static function among(array $ids, int $limit, ?string $category = null, ?string $words = null, array $filters = []): array
+    {
+        $real = $ids === [] ? null : self::query($category, $words, $filters);
+
+        return $real === null ? [] : self::products($real->whereKey($ids)->orderByRaw('array_position(?::uuid[], online_listings.id)', ['{'.implode(',', $ids).'}'])->limit($limit)->get());
+    }
+
+    /** What is on offer today (M21.02), sold most first. @param array<string, mixed> $filters @return list<array<string, mixed>> */
+    public static function onOffer(int $limit, array $filters = []): array
+    {
+        $real = $limit < 1 || ! PromotionSettings::get('offers_on') ? null : self::query(null, null, ['offer' => ''] + $filters);
+
+        return $real === null ? [] : self::products(self::sorted($real, 'popular')->limit($limit)->get());
+    }
+
     /** Products of one seller, a page at a time, for the store page (M15.03). */
     public static function ofSeller(Business $business): LengthAwarePaginator
     {
@@ -178,7 +204,8 @@ final class ShopCatalog
         return [
             'new' => $new,
             'popular' => array_slice([...$sold, ...$samples], 0, $limit('home_popular')),
-            'deals' => array_slice(array_values(array_filter($samples, fn (array $p) => SampleCatalog::discount($p) >= 10)), 0, $limit('home_deals')),
+            // Real offers first (M21.02, batch 18).
+            'deals' => array_slice([...self::onOffer($limit('home_deals'), $reach), ...array_values(array_filter($samples, fn (array $p) => SampleCatalog::discount($p) >= 10))], 0, $limit('home_deals')),
             'rows' => $rows,
             'vehicles' => self::some($limit('home_vehicles'), null, $reach + ['big' => []]),
             'sellers' => self::sellers($limit('home_sellers')),
@@ -386,6 +413,14 @@ final class ShopCatalog
         $photo = $listing->photos->first();
         $prices = $listing->variants->pluck('price_now_paisa')->filter()->unique();
         $paisa = (int) ($row?->price_now_paisa ?? $listing->price_paisa);
+        $before = null;
+        $offer = null;
+
+        // Batch 18 (M21.02): the offer of this very day, whatever the price kept for the lists still says.
+        if ($row?->price_now_paisa !== null && ! $listing->isBig()) {
+            $before = (int) ($row->price_before_paisa ?? $row->price_now_paisa);
+            [$paisa, $offer] = ListingPrices::today($row, $before);
+        }
 
         $product = [
             'live' => true,
@@ -402,6 +437,9 @@ final class ShopCatalog
             'price_paisa' => $paisa,
             'price_from' => $prices->count() > 1,
             'old_price' => null,
+            // The usual price and the offer that lowers it today, both null without one.
+            'before_paisa' => $offer === null ? null : $before,
+            'offer' => $offer === null ? null : ['name' => (string) $offer->name, 'until' => $offer->ends_on, 'percent' => ShopOffers::percentOff((int) $before, (int) $paisa)],
             'unit' => self::both($row?->unit?->name_bn, $row?->unit?->name_en),
             'variant_id' => $row === null ? null : (string) $row->id,
             'rows' => $listing->variants->count(),
@@ -457,7 +495,7 @@ final class ShopCatalog
     {
         return array_replace($p, [
             'live' => false, 'id' => null, 'sending' => null, 'category' => self::sampleCategory($p['category']),
-            'price_paisa' => $p['price'] * 100, 'price_from' => false, 'variant_id' => null, 'rows' => 1, 'min_order' => null, 'photo' => null,
+            'price_paisa' => $p['price'] * 100, 'before_paisa' => null, 'offer' => null, 'price_from' => false, 'variant_id' => null, 'rows' => 1, 'min_order' => null, 'photo' => null,
             'seller_key' => $p['seller_slug'], 'seller_url' => route('shop.seller', $p['seller_slug']), 'sold' => 0,
         ]);
     }
@@ -475,7 +513,7 @@ final class ShopCatalog
         }
 
         // What kind of seller a sample has is not known, so that filter leaves them out; nor the kind and brand of a vehicle.
-        if (($filters['kinds'] ?? []) !== [] || ($filters['big'] ?? []) !== []) {
+        if (($filters['kinds'] ?? []) !== [] || ($filters['big'] ?? []) !== [] || ($filters['offer'] ?? null) !== null) {
             return [];
         }
 
@@ -531,6 +569,11 @@ final class ShopCatalog
         // Batch 17 (M15.14): only vehicles and machines, of the kind, brand, year and state chosen.
         if (($filters['big'] ?? null) !== null) {
             $query = BigFilter::apply($query, $filters['big']);
+        }
+
+        // Batch 18 (M21.02): only what is on offer today; a fair's id, or '' for every offer.
+        if (($filters['offer'] ?? null) !== null) {
+            $query = OfferBook::narrow($query, $filters['offer'] === '' ? null : $filters['offer']);
         }
 
         if (($filters['min'] ?? null) !== null) {

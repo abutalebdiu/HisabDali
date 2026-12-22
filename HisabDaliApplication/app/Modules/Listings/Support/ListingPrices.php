@@ -6,6 +6,8 @@ use App\Models\Business;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\PriceLists\Support\PriceBook;
+use App\Modules\ShopOffers\Models\ShopOffer;
+use App\Modules\ShopOffers\Support\OfferBook;
 use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
 use Illuminate\Support\Carbon;
@@ -19,13 +21,14 @@ use Illuminate\Support\Carbon;
  *     $quote = ListingPrices::quote($business, $variant, 5000);   // 5 of its unit, thousandths
  *     $quote['error']          // null, or min, step, max, price (lang online_listings.quote.*)
  *     $quote['rate_paisa'], $quote['amount_paisa'], $quote['tier']
+ *     $quote['base_paisa'], $quote['offer']   // the price without the seller's offer of today (M21.02), and that offer
  *
  * Quantities are thousandths of the row's unit, money whole paisa. Added by
  * hand (batch 12).
  */
 final class ListingPrices
 {
-    /** One of the row's unit now, before wholesale steps; null when nobody gave a price. */
+    /** One of the row's unit, before wholesale steps and offers; null when nobody gave a price. */
     public static function base(Business $business, OnlineListingVariant $variant): ?int
     {
         return $variant->price_paisa !== null ? (int) $variant->price_paisa : self::fromProduct($business, $variant);
@@ -53,6 +56,14 @@ final class ListingPrices
         return $paisa > 0 ? $paisa : null;
     }
 
+    /** That price with the offer of today, if one covers it (M21.02, batch 18). @return array{0: ?int, 1: ?ShopOffer} */
+    public static function today(OnlineListingVariant $variant, ?int $base): array
+    {
+        $best = $base === null ? null : OfferBook::now()->best((string) $variant->business_id, (string) $variant->online_listing_id, $base);
+
+        return $best === null ? [$base, null] : [$best['paisa'], $best['offer']];
+    }
+
     /**
      * The price of one at a quantity.
      *
@@ -73,19 +84,25 @@ final class ListingPrices
 
     /**
      * @param  int  $qty  thousandths of the row's unit
-     * @return array{error: ?string, values: array<string, string>, qty: int, rate_paisa: ?int, amount_paisa: ?int, base_paisa: ?int, tier: ?array{min_qty: string, price_paisa: int}}
+     * @return array{error: ?string, values: array<string, string>, qty: int, rate_paisa: ?int, amount_paisa: ?int, base_paisa: ?int, tier: ?array{min_qty: string, price_paisa: int}, offer: ?ShopOffer}
      */
     public static function quote(Business $business, OnlineListingVariant $variant, int $qty): array
     {
         $base = self::base($business, $variant);
         [$error, $values] = self::problem($variant, $qty);
-        $out = ['error' => $base === null ? 'price' : $error, 'values' => $values, 'qty' => $qty, 'rate_paisa' => null, 'amount_paisa' => null, 'base_paisa' => $base, 'tier' => null];
+        $out = ['error' => $base === null ? 'price' : $error, 'values' => $values, 'qty' => $qty, 'rate_paisa' => null, 'amount_paisa' => null, 'base_paisa' => $base, 'tier' => null, 'offer' => null];
 
         if ($base === null || $qty <= 0) {
             return $out;
         }
 
         [$rate, $tier] = self::rateAt($variant, $base, $qty);
+        [$less, $offer] = self::today($variant, $base);
+
+        // The wholesale step or the offer, whichever is lower; never both.
+        if ($offer !== null && $less < $rate) {
+            return array_replace($out, ['rate_paisa' => $less, 'amount_paisa' => Num::mulDiv($less, $qty, 1000), 'offer' => $offer]);
+        }
 
         return array_replace($out, ['rate_paisa' => $rate, 'amount_paisa' => Num::mulDiv($rate, $qty, 1000), 'tier' => $tier]);
     }

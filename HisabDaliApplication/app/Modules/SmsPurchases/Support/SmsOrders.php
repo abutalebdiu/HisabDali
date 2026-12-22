@@ -333,6 +333,8 @@ final class SmsOrders
             || \App\Modules\Commission\Support\SellerPayments::usedHere($method, $txnId)
             // Batch 17 (M15.14): nor on a listing fee of a vehicle.
             || \App\Modules\BigListings\Support\BigFees::usedHere($method, $txnId)
+            // Batch 18 (M21.03): nor for a product in front.
+            || \App\Modules\Featured\Support\FeaturedListings::usedHere($method, $txnId)
             // Batch 16 (M32.05): nor the ID of a payment that came through a payment company.
             || Txns::online($txnId) !== null;
     }

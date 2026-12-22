@@ -53,4 +53,5 @@
             <button type="submit" class="btn-primary">{{ __('notifications.prefs.save') }}</button>
         </div>
     </form>
+    @include('area_messages::partials.person', ['class' => 'card mt-4'])
 </x-layouts.panel>

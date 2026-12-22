@@ -4,6 +4,7 @@
     @include('site.partials.page-head', ['heading' => __('my_notices.title'), 'intro' => __('my_notices.intro'), 'parent' => [__('account.menu'), route('account.home')]])
 
     <section class="mx-auto max-w-3xl space-y-4 px-4 py-8">
+        @include('area_messages::partials.person', ['class' => 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm'])
         @if ($unread > 0)<form method="POST" action="{{ route('account.notices.read_all') }}">@csrf<button type="submit" class="btn-secondary h-10">{{ __('my_notices.read_all') }}</button></form>@endif
         @if ($notices->isEmpty())
             <p class="rounded-2xl border border-gray-200 bg-white p-6 text-gray-600 shadow-sm">{{ __('my_notices.empty') }}</p>

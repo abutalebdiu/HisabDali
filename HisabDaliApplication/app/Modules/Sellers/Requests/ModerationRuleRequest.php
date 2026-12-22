@@ -65,7 +65,7 @@ class ModerationRuleRequest extends FormRequest
             'terms' => ['nullable', ...FieldRules::longText(2000)],
             'category_id' => ['nullable', Rule::in(array_map('strval', array_keys(ModerationRules::categoryOptions())))],
             'action' => ['required', ...FieldRules::oneOf(ModerationRule::ACTIONS)],
-            'licence_type' => ['nullable', ...FieldRules::oneOf(SellerLicence::TYPES)],
+            'licence_type' => ['nullable', ...FieldRules::oneOf(array_values(array_diff(SellerLicence::TYPES, [SellerLicence::PESTICIDE_AD])))],
             'reason_bn' => ['required', ...FieldRules::shortText(250)],
             'reason_en' => ['required', ...FieldRules::shortText(250)],
             'is_active' => ['required', 'boolean'],

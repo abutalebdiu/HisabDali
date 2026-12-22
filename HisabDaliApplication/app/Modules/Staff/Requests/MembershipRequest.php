@@ -73,7 +73,7 @@ class MembershipRequest extends FormRequest
                 }
 
                 $sentToday = Membership::query()
-                    ->where('invite_expires_at', '>=', now('Asia/Dhaka')->startOfDay()->addDays(config('hisabdali.staff.invite_days')))
+                    ->where('invite_expires_at', '>=', now('Asia/Dhaka')->startOfDay()->addDays(config('hisabdali.staff.invite_days'))->utc())
                     ->count();
 
                 if ($sentToday >= config('hisabdali.staff.daily_invites')) {

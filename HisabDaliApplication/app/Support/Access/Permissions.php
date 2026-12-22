@@ -145,6 +145,12 @@ class Permissions
                 'commerce.seller.chat.reply' => [['ক্রেতার মেসেজের উত্তর দেওয়া', 'Answer messages of buyers'], false],
                 'commerce.seller.offer.view' => [['দরদাম ও পাইকারি দাম চাওয়া দেখা', 'View price offers and bulk requests'], false],
                 'commerce.seller.offer.update' => [['দরদামের উত্তর দেওয়া, দাম মানা', 'Answer price offers and agree on prices'], false],
+                // Batch 18: products in front (M21.03); asking for one costs money.
+                // Batch 18: offers and coupons (M21.01, M21.02); how much off is still limited by the role (M12.05).
+                'commerce.seller.promotion.view' => [['অফার ও কুপন দেখা', 'View offers and coupons'], false],
+                'commerce.seller.promotion.manage' => [['অফার ও কুপন খোলা, বদল ও বন্ধ করা', 'Open, change and stop offers and coupons'], false],
+                'commerce.seller.featured.view' => [['সামনে রাখা পণ্য ও কতজন দেখল দেখা', 'View products in front and their figures'], false],
+                'commerce.seller.featured.create' => [['টাকা দিয়ে পণ্য সামনে রাখা', 'Pay to put products in front'], false],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
@@ -282,6 +288,15 @@ class Permissions
                 'core.document.document.update' => [['কাগজপত্রের তথ্য বদলানো', 'Change document details'], false],
                 'core.document.document.delete' => [['কাগজপত্র মুছে ফেলা', 'Delete documents'], false],
             ]],
+            // Batch 18: QR codes and their public pages (M35.01 to M35.03).
+            'core.qr' => [['QR কোড ও পাবলিক পাতা', 'QR codes and public pages'], 'M35', [
+                'core.qr.code.view' => [['QR কোড ও কতবার খোলা হয়েছে দেখা', 'View QR codes and how often they were opened'], false],
+                'core.qr.code.create' => [['QR কোড বানানো', 'Make QR codes'], false],
+                'core.qr.code.update' => [['পাতায় কী দেখাবে বদল, কোড বন্ধ বা নতুন করা', 'Change what pages show, switch codes off or make new ones'], false],
+                'core.qr.code.print' => [['QR স্টিকার প্রিন্ট', 'Print QR stickers'], false],
+                'core.qr.contact.update' => [['QR পাতায় মালিকের মোবাইল ও ঠিকানা দেখানো', 'Show the owner\'s mobile and address on QR pages'], true],
+                'core.qr.consent.update' => [['খামারের নাম দেখানোর অনুমতি দেওয়া বা ফিরিয়ে নেওয়া', 'Agree to show the farm\'s name, or take it back'], true],
+            ]],
             // Batch 3 (MS2): assets, operations, farm, crop cycles, labour and machinery, harvest.
             'core.asset' => [['সম্পদ', 'Assets'], 'M33', [
                 'core.asset.asset.view' => [['সম্পদ দেখা', 'View assets'], false],
@@ -354,6 +369,14 @@ class Permissions
                 'agri.labor.machine_use.reverse' => [['যন্ত্রের ভাড়া ও খরচ বাতিল', 'Cancel machine hire and costs'], false],
                 'agri.labor.machine_use.export' => [['যন্ত্রের ব্যবহার প্রিন্ট বা Excel', 'Print or export machine use'], false],
             ]],
+            // Batch 18: employees and attendance (M79.01, M79.02). An employee with a login sees his own page without any of these.
+            'hr' => [['কর্মচারী ও হাজিরা', 'Employees and attendance'], 'M79', [
+                'hr.employee.view' => [['কর্মচারীর তথ্য দেখা', 'View employees'], false],
+                'hr.employee.manage' => [['কর্মচারী যোগ ও বদল', 'Add and change employees'], false],
+                'hr.employee.nid' => [['কর্মচারীর পুরো NID নম্বর দেখা', 'See the whole NID number of employees'], false],
+                'hr.attendance.view' => [['কর্মচারীর হাজিরা দেখা', 'View attendance of employees'], false],
+                'hr.attendance.manage' => [['হাজিরা লেখা, ঠিক করা ও মাস বন্ধ করা', 'Write and correct attendance, close a month'], false],
+            ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
                 'agri.harvest.harvest.create' => [['ফসল তোলা লেখা', 'Enter harvests'], false],
@@ -381,7 +404,8 @@ class Permissions
         $views = array_values(array_filter($notOwnerOnly, fn ($k) => str_ends_with($k, '.view')));
 
         return [
-            'manager' => $notOwnerOnly,
+            // Batch 18: a whole NID number only when the owner gives that right.
+            'manager' => array_values(array_diff($notOwnerOnly, ['hr.employee.nid'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -397,6 +421,8 @@ class Permissions
                 'core.ledger.staff.view', 'core.ledger.staff.advance', 'core.ledger.staff.settle',
                 'core.ledger.meter.view', 'core.ledger.meter.reading', 'core.ledger.meter.recharge',
                 'core.document.document.view', 'core.document.document.create',
+                // Batch 18: prints stickers; what a page shows stays with the manager.
+                'core.qr.code.view', 'core.qr.code.print',
                 'core.inventory.stock.view',
                 'core.asset.asset.view', 'core.asset.asset.create',
                 'core.operation.reminder.view', 'core.operation.reminder.create', 'core.operation.reminder.update_own',
@@ -431,8 +457,10 @@ class Permissions
                 'commerce.seller.remit.view', 'commerce.seller.remit.create',
                 // Batch 17: answers buyers; agreeing on another price stays with the manager.
                 'commerce.seller.chat.view', 'commerce.seller.chat.reply', 'commerce.seller.offer.view',
+                // Batch 18: sees the offers and coupons; making them stays with the manager.
+                'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

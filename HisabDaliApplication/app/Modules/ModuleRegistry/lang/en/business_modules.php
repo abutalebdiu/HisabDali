@@ -1,0 +1,20 @@
+<?php
+
+// Extra parts of the software for one business (/panel/modules): words in English. Added by hand (batch 18).
+
+return [
+    'title' => 'Switch extra parts on or off',
+    'intro' => 'Switch on only the parts you need. Only the owner can change this. Switches for the other parts will come here later.',
+    'none' => 'There is no extra part to switch on in your area now.',
+    'is_on' => 'On', 'is_off' => 'Off', 'turn_on' => 'Switch on', 'turn_off' => 'Switch off',
+    'with' => 'These are switched on with it: :modules.',
+    'blocked' => ':name cannot be switched on, because these are not here yet: :modules.',
+    'needed' => ':name cannot be switched off, because these need it: :modules.',
+    'off_help' => 'When a part is off its pages are gone, but nothing that was written is deleted. Switch it on again and everything is as before.',
+    'about' => [
+        'M35' => 'QR stickers for the business, its assets and lots. Whoever scans one sees only what you want to show.',
+        'M79' => 'Employees, daily attendance, shifts and the month\'s figures. Making the payroll comes in the next step.',
+    ],
+    'done' => ['on' => ':name is on. You find it in the side menu.', 'off' => ':name is off. What was written stays.'],
+    'audit' => ['on' => 'Module switched on: :modules', 'off' => 'Module switched off: :modules'],
+];

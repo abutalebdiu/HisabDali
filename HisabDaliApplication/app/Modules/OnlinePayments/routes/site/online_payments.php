@@ -20,7 +20,7 @@ Route::prefix('shop')->name('shop.')->controller(PayController::class)->group(fu
 
     Route::prefix('pay')->name('pay.')->group(function () {
         Route::get('/{payment}/test', 'test')->whereUuid('payment')->name('test');
-        Route::post('/{payment}/test', 'testSay')->whereUuid('payment')->name('test.say');
+        Route::post('/{payment}/test', 'testSay')->whereUuid('payment')->name('test.say')->middleware('throttle:30,1,pay-test');
 
         Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, SetLocale::class, RequirePasswordChange::class])
             ->middleware('throttle:60,1')->group(function () {

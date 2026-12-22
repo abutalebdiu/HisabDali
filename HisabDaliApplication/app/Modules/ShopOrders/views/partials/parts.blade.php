@@ -57,12 +57,13 @@
     @endforeach
 
     <div class="mt-4">@include('site.partials.order-summary', ['cart' => $cart])</div>
+    @include('coupons::partials.bag', ['inside' => true])
     <input type="hidden" name="total" value="{{ $cart['total_paisa'] }}">
     @if ($stop)
         <p class="mt-4 text-sm text-red-700" role="alert">{{ __('shop_order.errors.'.($cart['blocked'] > 0 ? 'blocked' : 'problems'), ['count' => Display::number($cart['blocked'])]) }}</p>
         <a href="{{ route('shop.cart') }}" class="btn-secondary mt-3 h-12 w-full justify-center text-base">{{ __('site.checkout.back_to_cart') }}</a>
     @else
-        <button type="submit" class="btn-primary mt-5 h-12 w-full justify-center text-base">{{ __('site.checkout.place') }}</button>
+        <button type="submit" data-place class="btn-primary mt-5 h-12 w-full justify-center text-base">{{ __('site.checkout.place') }}</button>
         <p class="mt-3 text-center text-xs text-gray-500">{{ __('site.checkout.agree') }}</p>
         <a href="{{ route('shop.cart') }}" class="mt-3 block text-center text-sm font-medium text-emerald-700 hover:underline">← {{ __('site.checkout.back_to_cart') }}</a>
     @endif

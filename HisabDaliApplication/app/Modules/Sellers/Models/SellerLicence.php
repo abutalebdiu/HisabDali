@@ -27,7 +27,10 @@ class SellerLicence extends Model
 
     use BelongsToBusiness;
 
-    public const TYPES = ['trade', 'pesticide', 'seed', 'fertilizer', 'drug', 'vet_drug', 'food', 'other'];
+    /** Batch 18 (M21.03, Plan A-03): advertising pesticide has a licence of its own; it does not let anybody sell. */
+    public const PESTICIDE_AD = 'pesticide_ad';
+
+    public const TYPES = ['trade', 'pesticide', self::PESTICIDE_AD, 'seed', 'fertilizer', 'drug', 'vet_drug', 'food', 'other'];
 
     public const SCALES = ['retail', 'wholesale', 'both'];
 

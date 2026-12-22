@@ -36,6 +36,8 @@ class SellerOrderLine extends Model
             'ordered_qty' => 'decimal:3',
             'ordered_rate_paisa' => 'integer',
             'commission_bp' => 'integer',
+            'before_paisa' => 'integer',
+            'coupon_off_paisa' => 'integer',
         ];
     }
 

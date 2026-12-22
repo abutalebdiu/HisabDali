@@ -35,6 +35,8 @@ return [
         'max_per_owner' => 10,
         // Free days before the monthly fee starts.
         'trial_days' => 30,
+        // Parts the owner switches on and off at /panel/modules (batch 18); the page for every module is M31.03.
+        'owner_modules' => ['M35', 'M79'],
         // Starting values of a new business's own settings.
         'settings' => [
             'document_language' => 'bn',
@@ -1508,6 +1510,7 @@ return [
             'core.billing' => 'M32',
             'core.asset' => 'M33',
             'core.document' => 'M34',
+            'core.qr' => 'M35',
             'core.operation' => 'M41',
             'agri.farm' => 'M05',
             'agri.crop_cycle' => 'M06',
@@ -2000,6 +2003,14 @@ return [
             'complaint.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 17 (M15.14): the days and the fee of a vehicle in the shop; who comes to see it, for the seller and the buyer.
             'big_listing.days' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.listing.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 18 (M21.03): a product in front was approved, refused, stopped, ended or may not be shown.
+            'featured.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.featured.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 18 (M22.05): HisabDali to everybody in a place; an important one cannot be switched off and comes at once, news only in the app.
+            'area.important' => ['ntf' => null, 'group' => 'security', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'area.news' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => false, 'push_template' => null, 'allow_non_member' => true],
+            'area.for_admin' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 18 (M26.05): the security review before launch wants a signature, soon ends, or found something grave.
+            'launch.for_admin' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'viewing.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'viewing.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'complaint.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
@@ -2026,6 +2037,8 @@ return [
             'agent.for_agent' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'agent.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'agent.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 18 (M35.02): HisabDali stopped a QR code, or allows it again.
+            'qr_code.for_owner' => ['ntf' => null, 'group' => 'system', 'permission' => 'core.qr.code.view', 'module' => 'core.qr', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 15 (M18.03, M18.04): a payment a person must look at; money paid online that was sent to the seller.
             'payment.for_finance' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'order.money_sent' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.dues.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2874,7 +2887,10 @@ return [
             ],
             'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
-            'employees' => ['nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop']],
+            'employees' => [
+                'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
+                'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
+            ],
         ],
     ],
 
@@ -3050,6 +3066,20 @@ return [
         // The super admins hear so many days before the test ends; admins who can let money go must be so many.
         'remind_days' => [14, 3, 1],
         'min_admins' => 2,
+    ],
+
+    // The security review before the shop opens to everybody (M26.05, batch 18); the starting values of the days, the admin changes them at
+    // /admin/launch_review/settings. The other keys have their defaults in LaunchReview\Support\LaunchSettings.
+    'launch_review' => [
+        'valid_days' => 180,
+        'due_critical' => 1,
+        'due_high' => 7,
+        'due_medium' => 30,
+        'due_low' => 90,
+        // What the server saw may be so many hours old when somebody signs.
+        'fresh_hours' => 24,
+        'remind_days' => [14, 3, 1],
+        'job_time' => '08:20',
     ],
 
     // Paying online (M18.03, M18.04, batch 15); the gateways, their keys, limits and switches are the admin's (/admin/payment_gateways),
@@ -3315,6 +3345,34 @@ return [
         'desk_days' => 30,
     ],
 
+    // QR codes and their public pages (M35.01 to M35.03, batch 18). The first seven are only where the admin's own settings start
+    // (/admin/qr_codes/settings); read by App\Modules\QrCodes\Support\QrSettings.
+    'qr_codes' => [
+        // Stickers side by side and below each other on an A4 page, by size; the most stickers in one print.
+        'small_cols' => 5,
+        'small_rows' => 7,
+        'medium_cols' => 3,
+        'medium_rows' => 5,
+        'large_cols' => 2,
+        'large_rows' => 3,
+        'max_stickers' => 300,
+        // Millimetres: the empty edge of the page, between stickers, and the smallest picture a phone reads easily.
+        'page_margin' => 8,
+        'gap' => 2,
+        'min_side' => 18,
+        // What a page shows before the owner decides, where it differs from App\Modules\QrCodes\Support\QrFields::FIELDS,
+        // for example ['business' => ['shop' => false]]. The mobile number and the address start hidden.
+        'starts' => [],
+        // Kinds of papers (document_types.group_key) whose "in time" may be shown.
+        'paper_groups' => ['licence', 'tax', 'vehicle'],
+        // Days in the figures of a code.
+        'chart_days' => 30,
+        // Openings of public pages, and typed numbers, from one network address in a minute.
+        'web_per_minute' => 120,
+        'find_per_minute' => 20,
+        'per_page' => 25,
+    ],
+
     // Delivery agents (M19.05 to M19.07, batch 17). Up to 'max_zones' only where the admin's own settings start
     // (/admin/delivery_agents/settings); read by App\Modules\Agents\Support\AgentSettings. The service starts off.
     'agents' => [
@@ -3385,6 +3443,47 @@ return [
         'send_per_minute' => 10,
     ],
 
+    // Offers and coupons (M21.01, M21.02, batch 18): only where the admin's own settings start (/admin/promotions/settings); the
+    // other keys have their defaults in App\Modules\ShopOffers\Support\PromotionSettings. HisabDali's own coupons cost it money: off.
+    'promotions' => [
+        'offers_on' => true,
+        'coupons_on' => true,
+        'platform_coupons_on' => false,
+        // Most percent off with one offer or coupon, and the longest run in days.
+        'max_percent' => 70,
+        'max_days' => 90,
+        // Of one shop at a time; uses of one coupon by one buyer.
+        'max_offers' => 20,
+        'max_coupons' => 20,
+        'uses_per_buyer' => 1,
+    ],
+
+    // Products in front in the shop (M21.03, batch 18): only where the admin's own settings start (/admin/featured/settings); off, and
+    // without prices. The other keys have their defaults in App\Modules\Featured\Support\FeaturedSettings.
+    'featured' => [
+        'on' => false,
+        'sell' => false,
+        // How many are shown at once in each place; when there are more they take turns.
+        'slots_home' => 4,
+        'slots_category' => 3,
+        'slots_search' => 3,
+        'days_min' => 3,
+        'days_max' => 30,
+    ],
+
+    // Messages to everybody in a place (M22.05, batch 18). The first five are only where the admin's own settings start
+    // (/admin/area_messages/settings); SMS cost money and start off. The other keys: App\Modules\AreaMessages\Support\AreaSettings.
+    'area_messages' => [
+        'sms_important' => false,
+        'sms_news' => false,
+        'sms_per_day' => 500,
+        'sms_parts_max' => 3,
+        'keep_months' => 12,
+        // People told in one wave, and SMS in one wave; a wave a minute.
+        'batch' => 200,
+        'sms_batch' => 100,
+    ],
+
     // Saved products (M16.04, batch 17). The first three are only where the admin's own settings start (/admin/wishlists); read by
     // App\Modules\Wishlists\Support\WishlistSettings.
     'wishlists' => [
@@ -3395,6 +3494,33 @@ return [
         // Hours between two notes about one product.
         'quiet_hours' => 24,
         'send_per_minute' => 60,
+    ],
+
+    // Employees and attendance (M79.01, M79.02, batch 18). The first seven are only where a business's own rules start
+    // (/panel/hr_settings); read by App\Modules\Hr\Support\HrSettings, which has the defaults of the other keys.
+    'hr' => [
+        'weekly_off' => ['fri'],
+        // Days in which a past day can be changed; minutes late, and percent of the shift worked, that make it half a day; minutes after
+        // the shift from which time is extra.
+        'edit_days' => 7,
+        'half_late_minutes' => 120,
+        'half_work_percent' => 60,
+        'over_after' => 30,
+        // Employees mark themselves with their own login; with the number shown at the shop.
+        'self_check' => 0,
+        'self_code' => 1,
+        'number_prefix' => 'E',
+        'number_pad' => 4,
+        'per_page' => 25,
+        'photo_kb' => 6144,
+        // The number at the shop: minutes it stands, wrong tries, minutes to wait after them.
+        'code_minutes' => 5,
+        'code_tries' => 5,
+        'code_wait' => 15,
+        // Hours after the shift in which "I am leaving" can still be pressed; the longest day.
+        'open_hours' => 6,
+        'longest_hours' => 20,
+        'sheet_max' => 500,
     ],
 
     // Commission on online sales (M18, batch 14). The first seven are only where the admin's own settings start

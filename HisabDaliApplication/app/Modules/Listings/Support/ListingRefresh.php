@@ -104,7 +104,10 @@ final class ListingRefresh
 
         foreach ($variants as $variant) {
             $ok = Allotments::usable($variant->item);
-            $price = $ok ? ListingPrices::base($business, $variant) : null;
+            // The price the shop's lists sort by is today's, with an offer (M21.02); then the usual one is kept beside it.
+            $usual = $ok ? ListingPrices::base($business, $variant) : null;
+            [$price] = ListingPrices::today($variant, $usual);
+            $before = $price === $usual ? null : $usual;
             $have = $price !== null && ListingStock::orderable($business, $listing, $variant, $numbers) > 0;
             $usable = $usable || $ok;
             $stocked = $stocked || $have;
@@ -113,8 +116,8 @@ final class ListingRefresh
                 $prices[] = $price;
             }
 
-            if ($variant->price_now_paisa !== $price || $variant->in_stock !== $have) {
-                $variant->forceFill(['price_now_paisa' => $price, 'in_stock' => $have])->saveQuietly();
+            if ($variant->price_now_paisa !== $price || $variant->price_before_paisa !== $before || $variant->in_stock !== $have) {
+                $variant->forceFill(['price_now_paisa' => $price, 'price_before_paisa' => $before, 'in_stock' => $have])->saveQuietly();
             }
         }
 

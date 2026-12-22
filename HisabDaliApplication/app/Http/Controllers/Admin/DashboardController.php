@@ -23,7 +23,7 @@ class DashboardController extends Controller
         return view('admin.home', [
             'counts' => [
                 'users' => User::query()->count(),
-                'users_today' => User::query()->where('created_at', '>=', $today)->count(),
+                'users_today' => User::query()->where('created_at', '>=', $today->copy()->utc())->count(),
                 'businesses' => Business::query()->where('status', 'active')->count(),
                 'trial' => Business::query()->where('trial_ends_on', '>=', $today->toDateString())->count(),
                 'staff' => Membership::withoutGlobalScope('business')->where('status', Membership::ACTIVE)->count(),

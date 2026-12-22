@@ -68,6 +68,8 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Labour\Database\Seeders\LabourDemoSeeder::class);
             $this->call(\App\Modules\Machinery\Database\Seeders\MachineryDemoSeeder::class);
             $this->call(\App\Modules\Harvests\Database\Seeders\HarvestDemoSeeder::class);
+            // Batch 18: employees and attendance of the farm (M79).
+            $this->call(\App\Modules\Hr\Database\Seeders\HrDemoSeeder::class);
             // Batch 4 (MS2): vouchers, money accounts, buying, selling, income and expense, loans.
             $this->call(\App\Modules\Vouchers\Database\Seeders\VoucherDemoSeeder::class);
             $this->call(\App\Modules\Cashbook\Database\Seeders\CashbookDemoSeeder::class);
@@ -98,6 +100,8 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\InputUse\Database\Seeders\InputUseDemoSeeder::class);
             $this->call(\App\Modules\CropUses\Database\Seeders\CropUseDemoSeeder::class);
             $this->call(\App\Modules\Sync\Database\Seeders\SyncDemoSeeder::class);
+            // Batch 18: QR codes of রহিম খামার, a machine and a harvest lot.
+            $this->call(\App\Modules\QrCodes\Database\Seeders\QrCodeDemoSeeder::class);
         }
     }
 }

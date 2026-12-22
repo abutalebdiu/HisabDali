@@ -23,7 +23,7 @@ Route::controller(PageController::class)->group(function () {
     Route::get('/sell', 'sell')->name('site.sell');
     Route::get('/about', 'about')->name('site.about');
     Route::get('/contact', 'contact')->name('site.contact');
-    Route::post('/contact', 'contactStore')->name('site.contact.store');
+    Route::post('/contact', 'contactStore')->middleware('throttle:10,1,site-contact')->name('site.contact.store');
     Route::get('/help', 'help')->name('site.help');
     Route::get('/terms', 'terms')->name('site.terms');
     Route::get('/privacy', 'privacy')->name('site.privacy');
@@ -37,12 +37,12 @@ Route::controller(AuthPageController::class)->group(function () {
         Route::get('/register', 'register')->name('register');
         Route::post('/register', 'registerStore')->middleware('throttle:10,1')->name('register.store');
         Route::get('/forgot-password', 'forgotPassword')->name('password.request');
-        Route::post('/forgot-password', 'forgotStore')->name('password.store');
+        Route::post('/forgot-password', 'forgotStore')->middleware('throttle:10,1')->name('password.store');
     });
     Route::middleware('auth')->group(function () {
         Route::post('/logout', 'logout')->name('logout');
         Route::get('/register/setup', 'setup')->name('register.setup');
-        Route::post('/register/setup', 'setupStore')->name('register.setup.store');
+        Route::post('/register/setup', 'setupStore')->middleware('throttle:10,1,site-setup')->name('register.setup.store');
         // First log in with a temporary password from the owner (BN-08).
         Route::get('/password/change', 'changePassword')->name('password.change');
         Route::post('/password/change', 'changePasswordStore')->middleware('throttle:10,1')->name('password.change.store');
@@ -62,9 +62,9 @@ Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(f
     Route::get('/products', 'products')->name('products');
     Route::get('/products/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
     Route::get('/products/{slug}/contact', 'contactSeller')->name('contact')->where('slug', '[a-z0-9-]+');
-    Route::post('/products/{slug}/contact', 'contactSellerStore')->name('contact.store')->where('slug', '[a-z0-9-]+');
+    Route::post('/products/{slug}/contact', 'contactSellerStore')->middleware('throttle:10,1,shop-contact')->name('contact.store')->where('slug', '[a-z0-9-]+');
     Route::get('/sellers/{slug}', 'seller')->name('seller')->where('slug', '[a-z0-9-]+');
-    Route::post('/location', 'location')->name('location');
+    Route::post('/location', 'location')->middleware('throttle:60,1,shop-location')->name('location');
 });
 
 // One market, three parts (owner, 13 December 2026): the shop above, personal
@@ -77,7 +77,7 @@ Route::controller(AdController::class)->prefix('ads')->name('ads.')->group(funct
     Route::get('/', 'index')->name('index');
     Route::get('/c/{category}', 'category')->name('category')->where('category', '[a-z-]+');
     Route::get('/post', 'create')->name('create');
-    Route::post('/post', 'store')->name('store');
+    Route::post('/post', 'store')->middleware('throttle:20,1,ads')->name('store');
     Route::get('/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
 });
 
@@ -88,7 +88,7 @@ Route::controller(ServiceController::class)->prefix('services')->name('services.
     Route::get('/bookings/{number}', 'booking')->name('booking')->where('number', 'SB-[0-9]{6}-[0-9]{4}');
     Route::get('/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
     Route::get('/{slug}/book', 'book')->name('book')->where('slug', '[a-z0-9-]+');
-    Route::post('/{slug}/book', 'bookStore')->name('book.store')->where('slug', '[a-z0-9-]+');
+    Route::post('/{slug}/book', 'bookStore')->middleware('throttle:10,1,services')->name('book.store')->where('slug', '[a-z0-9-]+');
 });
 
 // Public app version check (M25.07): an app that must update may not be signed in.

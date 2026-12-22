@@ -5,6 +5,7 @@ namespace App\Modules\OrderReturns\Support;
 use App\Models\Business;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
 use App\Modules\Commission\Support\SellerLedger;
+use App\Modules\Coupons\Support\CouponUses;
 use App\Modules\Disputes\Support\Disputes;
 use App\Modules\Disputes\Support\DisputeSettings;
 use App\Modules\Ledger\Support\Money;
@@ -274,6 +275,7 @@ final class OrderReturns
             Disputes::followReturn($order, $row);
             // M18.05 (batch 14): the commission of what came back is given back as well.
             SellerLedger::returned($order, $row);
+            CouponUses::returned($order, $row);
 
             if ($fromHold) {
                 Holds::returned($order, $refund);

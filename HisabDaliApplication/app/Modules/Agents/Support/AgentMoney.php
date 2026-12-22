@@ -3,6 +3,7 @@
 namespace App\Modules\Agents\Support;
 
 use App\Models\Business;
+use App\Modules\AccountSecurity\Models\DeletionRequest;
 use App\Modules\Agents\Models\AgentJob;
 use App\Modules\Agents\Models\AgentSettlement;
 use App\Modules\Agents\Models\AgentSettlementLine;
@@ -92,6 +93,8 @@ final class AgentMoney
 
         return match (true) {
             ! $agent->isActive() => 'not_active',
+            // Batch 18 (M01.05): nobody takes goods or money along while the account is going to be deleted.
+            DeletionRequest::query()->open()->where('user_id', $agent->user_id)->exists() => 'deleting',
             $milliKg > (int) (((array) AgentSettings::get('transports'))[$agent->transport] ?? 0) * 1000 => 'weight',
             $open->count() >= $agent->jobs_limit => 'jobs',
             $held->contains('late', true) => 'late',

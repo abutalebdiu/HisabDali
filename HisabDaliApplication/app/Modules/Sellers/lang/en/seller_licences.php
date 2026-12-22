@@ -21,6 +21,7 @@ return [
         'licence_type' => [
             'trade' => 'Trade licence',
             'pesticide' => 'Pesticide licence',
+            'pesticide_ad' => 'Licence to advertise pesticide',
             'seed' => 'Seed dealer registration',
             'fertilizer' => 'Fertiliser dealer registration',
             'drug' => 'Drug licence',

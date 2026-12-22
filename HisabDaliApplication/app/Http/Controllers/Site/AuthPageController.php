@@ -220,6 +220,7 @@ class AuthPageController extends Controller
 
     public function forgotStore(ResetPasswordRequest $request): RedirectResponse
     {
-        return redirect()->route('login')->with('status', __('account.notice.password_changed'));
+        // M26.05 (batch 18): the code is not checked and nothing is changed here yet, so the page must not say that it was.
+        return redirect()->route('password.request')->withInput($request->only('mobile'))->withErrors(['mobile' => __('launch_review.reset_off')]);
     }
 }
