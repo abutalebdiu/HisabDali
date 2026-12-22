@@ -17,6 +17,7 @@ use App\Modules\Billing\Support\InvoicePayments;
 use App\Modules\Billing\Support\Meters;
 use App\Modules\Billing\Support\PlatformInvoices;
 use App\Modules\Billing\Support\Plans;
+use App\Modules\Billing\Support\Prices;
 use App\Modules\Billing\Support\Subscriptions;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
@@ -55,6 +56,7 @@ class FeeInvoicesTest extends TestCase
     private function forget(): void
     {
         Plans::flush();
+        Prices::flush();
         Subscriptions::flush();
     }
 

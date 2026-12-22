@@ -19,7 +19,8 @@ use Throwable;
  *   daily 02:30   quality()     BR-M36.08-01 measures of the last window_days, stored in
  *                               job_runs.counts, and the alerts of BR-M36.08-03
  *   daily 03:00   retention()   text, answer and card of drafts older than log_days cleared;
- *                               pending review items of those drafts → expired
+ *                               pending review items of those drafts → expired; photos of
+ *                               drafts nobody saved deleted (M36.03, photo.unused_keep_days)
  *   Monday 04:00  ReviewSampler::run()
  *
  * STAND-IN for NTF-37 (platform alerts): an alert is an audit event
@@ -42,8 +43,10 @@ final class DraftJobs
             $days = (int) AiDraftSettings::get('quality.window_days');
             $from = $now->subDays($days)->startOfDay();
             $to = $now->subDay()->startOfDay();
-            $m = QualityMeasures::compute($from, $to, [], $now);
-            $alerts = self::alerts($m, $now);
+            // Words and photos are watched apart: a photo takes longer and is changed more often.
+            $m = QualityMeasures::compute($from, $to, ['not_mode' => 'photo'], $now);
+            $photos = QualityMeasures::compute($from, $to, ['mode' => 'photo'], $now);
+            $alerts = [...self::alerts($m, $now, ['not_mode' => 'photo']), ...self::alerts($photos, $now, ['mode' => 'photo'])];
 
             foreach ($alerts as $alert) {
                 Audit::record('ai.assistant.quality.alert', null, summary: __('ai_quality.alerts.'.$alert['key'], $alert['params'], 'bn'),
@@ -55,18 +58,22 @@ final class DraftJobs
                 'period' => $m['period'],
                 'measures' => array_intersect_key($m, array_flip(['U', 'E', 'X', 'X_cm', 'X_w', 'A', 'P', 'F', 'C', 'D', 'unchanged_rate', 'edited_rate',
                     'discard_rate', 'wrong_rate', 'abandon_rate', 'question_rate', 'failure_rate', 'cost_per_confirmed_paisa', 'latency_p50', 'latency_p90'])),
-                'alerts' => array_column($alerts, 'key'),
+                'photos' => array_intersect_key($photos, array_flip(['U', 'E', 'X', 'A', 'P', 'F', 'C', 'D', 'unchanged_rate', 'failure_rate', 'cost_paisa', 'latency_p90'])),
+                'alerts' => array_map(fn ($a) => $a['key'].($a['mode'] === null ? '' : '.'.$a['mode']), $alerts),
             ];
         });
     }
 
     /**
-     * BR-M36.08-03 alerts.
+     * BR-M36.08-03 alerts. $filters: the same ones $m was counted with, for
+     * the last day's speed; photos have their own time target (M36.03).
      *
-     * @return list<array{key: string, params: array}>
+     * @return list<array{key: string, params: array, mode: ?string}>
      */
-    public static function alerts(array $m, CarbonImmutable $now): array
+    public static function alerts(array $m, CarbonImmutable $now, array $filters = []): array
     {
+        $photo = ($filters['mode'] ?? null) === 'photo';
+        $target = (int) AiDraftSettings::get($photo ? 'photo.target_ms' : 'quality.target_ms');
         $min = (int) AiDraftSettings::get('quality.min_sample');
         $alerts = [];
 
@@ -91,15 +98,15 @@ final class DraftJobs
         }
 
         // Latency over the last day.
-        $day = QualityMeasures::measure(QualityMeasures::rows($now->subDay()->startOfDay(), $now->subDay()->startOfDay()), $now, false);
-        if ($day['latency_n'] >= $min && $day['latency_p90'] !== null && $day['latency_p90'] > (int) AiDraftSettings::get('quality.target_ms')) {
-            $alerts[] = ['key' => 'latency_high', 'params' => ['ms' => (string) $day['latency_p90'], 'target' => (string) AiDraftSettings::get('quality.target_ms')]];
+        $day = QualityMeasures::measure(QualityMeasures::rows($now->subDay()->startOfDay(), $now->subDay()->startOfDay(), $filters), $now, false);
+        if ($day['latency_n'] >= $min && $day['latency_p90'] !== null && $day['latency_p90'] > $target) {
+            $alerts[] = ['key' => 'latency_high', 'params' => ['ms' => (string) $day['latency_p90'], 'target' => (string) $target]];
         }
 
-        return $alerts;
+        return array_map(fn ($a) => $a + ['mode' => $photo ? 'photo' : null], $alerts);
     }
 
-    /** @return array{cleared: int, expired: int, notes_cleared: int} */
+    /** @return array{cleared: int, expired: int, notes_cleared: int, photos: int} */
     public static function retention(?CarbonImmutable $now = null): array
     {
         $now ??= CarbonImmutable::now();
@@ -122,6 +129,8 @@ final class DraftJobs
             $counts['notes_cleared'] = AiReviewItem::query()->where('week_start', '<', $cut->toDateString())
                 ->where(fn ($q) => $q->whereNotNull('note')->orWhereNotNull('eval_suggestion'))
                 ->update(['note' => null, 'eval_suggestion' => null, 'updated_at' => now()]);
+
+            $counts['photos'] = DraftPhotos::purge();
 
             return $counts;
         });

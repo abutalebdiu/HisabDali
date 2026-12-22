@@ -24,31 +24,27 @@ use Illuminate\Support\Facades\Route;
  */
 class DocumentOwners
 {
-    /** The view key of the owner record. */
-    public static function viewPermission(Model $owner): string
+    /**
+     * Keys of which one is enough to see the owner record. The farm page
+     * shows the business's photos to anyone who can see the farm (M05.01).
+     *
+     * @return non-empty-list<string>
+     */
+    public static function viewKeys(Model $owner): array
     {
         return match (true) {
-            $owner instanceof Asset => AssetTypes::permission($owner->asset_type, 'view'),
-            $owner instanceof Party => 'core.party.party.view',
-            $owner instanceof Membership => 'core.business.member.view',
-            $owner instanceof Business => 'core.business.profile.view',
-            default => 'core.document.document.view',
+            $owner instanceof Asset => [AssetTypes::permission($owner->asset_type, 'view')],
+            $owner instanceof Party => ['core.party.party.view'],
+            $owner instanceof Membership => ['core.business.member.view'],
+            $owner instanceof Business => ['core.business.profile.view', 'agri.farm.farm.view'],
+            default => ['core.document.document.view'],
         };
     }
 
     /** May the signed-in person see this owner's documents? */
     public static function canView(Model $owner): bool
     {
-        if (! Access::allows('core.document.document.view')) {
-            return false;
-        }
-
-        // The farm page shows the business's photos to anyone who can see the farm (M05.01).
-        if ($owner instanceof Business) {
-            return Access::allowsAny(['core.business.profile.view', 'agri.farm.farm.view']);
-        }
-
-        return Access::allows(self::viewPermission($owner));
+        return Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner));
     }
 
     /** May papers be added to it now? Not to an archived, sold or retired record (BR-M34.01-02, MSG-M34.01-10). */
@@ -104,29 +100,39 @@ class DocumentOwners
     }
 
     /**
-     * Document types offered for an owner: the active types of entity_types
-     * 'document' (the lang list when none), plus "photo".
+     * Owner records of a list of documents of one business, keyed "type:id".
+     *
+     * @param  iterable<Document>  $documents
+     * @return array<string, Model>
+     */
+    public static function map(iterable $documents, string $businessId): array
+    {
+        $owners = [];
+
+        foreach (collect($documents)->groupBy('documentable_type') as $type => $rows) {
+            $class = Document::OWNER_TYPES[$type] ?? null;
+            if ($class === null || ! class_exists($class)) {
+                continue;
+            }
+            $ids = $rows->pluck('documentable_id')->unique()->values()->all();
+            $models = $type === 'business'
+                ? Business::query()->whereKey($businessId)->get()
+                : $class::query()->withoutGlobalScope('business')->where('business_id', $businessId)->whereKey($ids)->get();
+            foreach ($models as $model) {
+                $owners[$type.':'.$model->getKey()] = $model;
+            }
+        }
+
+        return $owners;
+    }
+
+    /**
+     * Every type a paper may have now, plus "photo" (the catalog, M34.03).
      *
      * @return array<string, string> key => label
      */
     public static function kinds(): array
     {
-        $kinds = [];
-
-        try {
-            foreach (\App\Models\EntityType::query()->platform()->active()->where('entity', 'document')->orderBy('sort')->get() as $type) {
-                $kinds[$type->type_key] = $type->label();
-            }
-        } catch (\Throwable) {
-            // entity_types not migrated: use the lang list.
-        }
-
-        if ($kinds === []) {
-            $kinds = (array) __('documents.kinds');
-        }
-
-        $kinds[Document::PHOTO] = __('documents.kinds.photo');
-
-        return $kinds;
+        return DocumentTypes::options();
     }
 }

@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * M36.08 "মান" — AI draft quality on PG-D18 (platform admin). Added by
  * hand: the measures of BR-M36.08-01 for a period (default the last
  * quality.window_days), per kind, per prompt version and per week, the
- * field error rates, the alert checks of BR-M36.08-03, the review verdict
+ * field error rates, photos apart from words (M36.03), the alert checks of BR-M36.08-03, the review verdict
  * counts, and the "পাইলট মূল্যায়ন" CSV (counts, rates and cost only, no
  * text, user or business: FR-M36.08-11).
  */
@@ -42,7 +42,7 @@ class AiQualityController extends Controller
         return view('ai_drafts::ai_quality.index', [
             'm' => $m,
             'weeks' => $weeks,
-            'alerts' => DraftJobs::alerts($m, $now),
+            'alerts' => DraftJobs::alerts($m, $now, $filters),
             'verdicts' => $this->verdicts($from, $to),
             'pending' => AiReviewItem::query()->where('status', AiReviewItem::PENDING)->count(),
             'from' => $from,

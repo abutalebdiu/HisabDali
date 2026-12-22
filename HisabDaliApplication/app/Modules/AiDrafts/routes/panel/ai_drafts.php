@@ -7,8 +7,18 @@
 // Confirm also needs the kind's create and confirm_ai keys (DraftKinds::userMay, checked in EntryDrafts).
 
 use App\Modules\AiDrafts\Controllers\AiDraftController;
+use App\Modules\AiDrafts\Controllers\AiPhotoDraftController;
 use App\Modules\AiDrafts\Support\AiDraftKeys;
 use Illuminate\Support\Facades\Route;
+
+// M36.03 "ছবি থেকে এন্ট্রি" (batch 11), before the draft's own pages. The picture itself has no permission key on the
+// route: the draft's maker or anyone who may open the saved entry sees it (DraftPhotos::mayView, else 404).
+Route::prefix('ai_drafts')->name('ai_photos.')->controller(AiPhotoDraftController::class)->group(function () {
+    Route::get('/photo', 'create')->name('create')->middleware('permission:'.AiDraftKeys::ENTRY_CREATE);
+    Route::post('/photo', 'store')->name('store')->middleware(['permission:'.AiDraftKeys::ENTRY_CREATE, 'throttle:10,1']);
+    Route::get('/photos/{aiDraftPhoto}', 'photo')->name('photo')->whereUuid('aiDraftPhoto');
+    Route::post('/{aiDraft}/photo_again', 'again')->name('again')->whereUuid('aiDraft')->middleware(['permission:'.AiDraftKeys::ENTRY_CREATE, 'throttle:10,1']);
+});
 
 Route::prefix('ai_drafts')->name('ai_drafts.')->controller(AiDraftController::class)->group(function () {
     Route::get('/', 'index')->name('index')->middleware('permission:'.AiDraftKeys::ENTRY_VIEW);

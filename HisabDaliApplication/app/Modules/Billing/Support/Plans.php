@@ -17,7 +17,7 @@ use Throwable;
  * (business_subscriptions.next_plan), else the one already paid for from a
  * later day (paid_plan), else the one it has, else the default
  * of its type: the cheapest active plan its type may take. (Prices per
- * business type and module come with the price rules, M32.11.)
+ * business type and module: Prices, M32.11.)
  */
 final class Plans
 {
@@ -63,7 +63,8 @@ final class Plans
 
     public static function defaultFor(?string $businessType): ?BillingPlan
     {
-        return self::forType($businessType)->sortBy('price_paisa')->first();
+        // Batch 11 (M32.11): cheapest by what this type pays today, not by the plan's own price.
+        return self::forType($businessType)->sortBy(fn (BillingPlan $p) => Prices::fee($p, $businessType))->first();
     }
 
     /** The plan the next invoice of this business is for. */

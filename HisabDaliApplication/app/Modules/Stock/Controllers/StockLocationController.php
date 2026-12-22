@@ -93,13 +93,21 @@ class StockLocationController extends Controller
         ]);
     }
 
-    public function edit(StockLocation $stockLocation): View
+    public function edit(StockLocation $stockLocation): View|RedirectResponse
     {
+        if ($stockLocation->isTransit()) {
+            return redirect()->route('panel.stores.show', $stockLocation)->with('error', __('stores.transit_locked'));
+        }
+
         return view('stock::stores.edit', ['stockLocation' => $stockLocation]);
     }
 
     public function update(StockLocationRequest $request, StockLocation $stockLocation): RedirectResponse
     {
+        if ($stockLocation->isTransit()) {
+            return redirect()->route('panel.stores.show', $stockLocation)->with('error', __('stores.transit_locked'));
+        }
+
         $stockLocation->fill($request->safe()->only(['name', 'kind', 'address', 'notes']));
         $stockLocation->name = trim(preg_replace('/\s+/u', ' ', $stockLocation->name));
         $stockLocation->save();
@@ -115,6 +123,10 @@ class StockLocationController extends Controller
     /** BR-M09.01-02, -03: not the main store, and nothing left in it. */
     public function archive(StockLocation $stockLocation): RedirectResponse
     {
+        if ($stockLocation->isTransit()) {
+            return back()->with('error', __('stores.transit_locked'));
+        }
+
         if ($stockLocation->is_default) {
             return back()->with('error', __('stores.default_locked'));
         }
@@ -147,6 +159,10 @@ class StockLocationController extends Controller
 
     public function makeDefault(StockLocation $stockLocation): RedirectResponse
     {
+        if ($stockLocation->isTransit()) {
+            return back()->with('error', __('stores.transit_locked'));
+        }
+
         if ($stockLocation->isArchived()) {
             return back()->with('error', __('stock.errors.store_archived', ['store' => $stockLocation->name]));
         }

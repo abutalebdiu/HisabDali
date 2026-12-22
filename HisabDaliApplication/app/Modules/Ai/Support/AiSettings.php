@@ -33,7 +33,7 @@ final class AiSettings
         // Emergency switch for every AI call (FR-M36.01-20); not the G7/G2 rollout gate.
         'enabled' => true,
         // Per-feature switches (ai.feature.<feature>.enabled).
-        'features' => ['entry_draft' => true],
+        'features' => ['entry_draft' => true, 'photo_draft' => true],
         // M36.07 limits (OI-148 proposals).
         'default_monthly_requests' => 300,
         'max_requests_per_user_day' => 50,
@@ -54,7 +54,10 @@ final class AiSettings
         // Adapter keys that may be used (FR-M36.01-11).
         'approved_providers' => ['fake', 'http'],
         // HttpProvider: everything from the environment. Never write a URL, key or model name here.
-        'http' => ['url' => null, 'key' => null, 'model' => null],
+        // Pictures go out only with HISAB_AI_PICTURES=true; HISAB_AI_PICTURE_MODEL = another model for them (M36.03).
+        'http' => ['url' => null, 'key' => null, 'model' => null, 'pictures' => null, 'picture_model' => null],
+        // One call with pictures (M36.03, batch 11): how many, size of each after shrinking, kinds, and its own longer wait.
+        'pictures' => ['max' => 3, 'max_kb' => 2048, 'mimes' => ['image/jpeg'], 'timeout_seconds' => 25],
         // Module and consent checks (BR-M36.01-01 checks 2 and 4).
         'module_key' => 'ai.assistant',
         'require_consent' => true,
@@ -82,7 +85,7 @@ final class AiSettings
         // Prompt versions (ai_prompts).
         'prompt' => ['key_max' => 40, 'body_min' => 20, 'body_max' => 20000, 'notes_max' => 500, 'reason' => [10, 250]],
         // Prompt keys known to the admin page (feature => prompt key).
-        'prompt_keys' => ['entry_draft'],
+        'prompt_keys' => ['entry_draft', 'photo_draft'],
         // Limit overrides (M36.07 BR-M36.07-06).
         'override' => ['max' => 100000, 'months_ahead' => 12, 'reason' => [10, 250]],
         'settings_reason' => [10, 250],
@@ -149,7 +152,13 @@ final class AiSettings
 
     public static function featureEnabled(string $feature): bool
     {
-        return (bool) (((array) self::get('features'))[$feature] ?? false);
+        return (bool) (self::features()[$feature] ?? false);
+    }
+
+    /** Every feature switch; one added after the admin last saved starts with its config value (batch 11). @return array<string, mixed> */
+    public static function features(): array
+    {
+        return array_replace((array) self::DEFAULTS['features'], (array) config('hisabdali.ai.features', []), (array) (self::saved()['features'] ?? []));
     }
 
     /** Price per million tokens, or null when not set. */
@@ -202,7 +211,7 @@ final class AiSettings
     /** @return array<string, mixed> the editable values now in force */
     public static function editable(): array
     {
-        return array_replace(self::defaults(), self::saved());
+        return ['features' => self::features()] + array_replace(self::defaults(), self::saved());
     }
 
     /** Store the admin's values with a reason; every changed value is audited with old and new. */

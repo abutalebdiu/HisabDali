@@ -58,6 +58,8 @@ return [
         'discount' => 'ছাড়',
         'amount' => 'টাকা',
         'plan' => ':plan প্ল্যান',
+        'term' => ':months মাস একসাথে',
+        'multi' => 'একাধিক ব্যবসা :percent%',
         'months' => 'মাস',
     ],
     'payments' => 'টাকার তথ্য',

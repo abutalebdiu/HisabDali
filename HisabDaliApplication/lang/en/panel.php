@@ -51,6 +51,7 @@ return [
         'stores' => 'Stores',
         'assets' => 'Assets',
         'documents' => 'Documents',
+        'documents_expiry' => 'Paper expiry',
         'open' => 'Open menu',
         'close' => 'Close menu',
     ],

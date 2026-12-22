@@ -13,6 +13,8 @@ Route::prefix('subscription')->name('subscription.')->group(function () {
     Route::controller(SubscriptionController::class)->group(function () {
         Route::get('/', 'show')->name('show')->middleware('permission:core.billing.subscription.view');
         Route::put('/plan', 'plan')->name('plan')->middleware('permission:core.billing.subscription.update');
+        // Batch 11 (M32.06): in place of a form while limited; any member may see it.
+        Route::get('/limited', 'limited')->name('limited');
         Route::post('/invoice', 'invoice')->name('invoice')->middleware('permission:core.billing.subscription.update');
     });
 

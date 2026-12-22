@@ -10,6 +10,7 @@
 // open business, files served only through a permission-checked controller,
 // remove = archive with restore within the configured days, audit events,
 // and the partial "documents::partials.attached" other modules include.
+// Batch 11 added by hand: renewing, reminders and the expiry page (see Support/ and routes/panel/documents.php).
 // Do not run "hisab:crud documents --force".
 
 return [

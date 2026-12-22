@@ -2,8 +2,8 @@
     M32.09 Fee system settings (platform admin), /admin/billing/settings.
     Added by hand (a settings page like admin.settings.shop, not a generated
     CRUD): what runs now, the on/off switch with the confirm words, trial and
-    grace days, invoice mode, always-free modules, the multi-business
-    discount, and the reason for the change. Batch 10: plan names and prices
+    grace days, invoice mode, always-free modules, when the owner is reminded
+    (batch 11), and the reason for the change. Batch 10: plan names and prices
     moved to the plans page (M32.01); VAT and the invoice's sender are here.
 --}}
 @php
@@ -14,10 +14,9 @@
 
     $taka = fn (int $paisa) => Display::money($paisa / 100);
     $enabled = (bool) old('enabled', $settings['enabled']);
-    $discountOn = (bool) old('multi_discount_enabled', $settings['multi_discount_enabled']);
+    $days = fn (array $list) => Display::digits(implode(', ', $list));
     $mode = old('invoice_mode', $settings['invoice_mode']);
     $plans = FeeSettings::plans();
-    $example = collect($plans)->firstWhere('price_paisa', '>', 0) ?? $plans[0];
 @endphp
 
 <x-layouts.admin :title="__('billing_settings.title')">
@@ -123,23 +122,25 @@
         </section>
 
         <section class="card">
-            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.discount_title') }}</h2>
-            <label class="mt-4 flex items-start">
-                <input type="checkbox" name="multi_discount_enabled" value="1" @checked($discountOn) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
-                <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_settings.discount_on') }}</span><span class="help block">{{ __('billing_settings.discount_help') }}</span></span>
-            </label>
-            <div class="mt-3 grid gap-4 sm:grid-cols-2">
-                <x-form.number name="second_business_discount" :label="__('billing_settings.fields.second_business_discount')" :value="$settings['second_business_discount']" :decimals="0" required
-                               :help="__('billing_settings.default', ['value' => Display::number((string) $defaults['second_business_discount']).'%'])" />
-                <x-form.number name="third_business_discount" :label="__('billing_settings.fields.third_business_discount')" :value="$settings['third_business_discount']" :decimals="0" required
-                               :help="__('billing_settings.default', ['value' => Display::number((string) $defaults['third_business_discount']).'%'])" />
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.remind_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('billing_settings.remind_help') }}</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <x-form.text name="trial_remind_days" :label="__('billing_settings.fields.trial_remind_days')" :value="$days($settings['trial_remind_days'])" :help="__('billing_settings.help.remind_days')" maxlength="30" inputmode="numeric" />
+                <x-form.text name="grace_remind_days" :label="__('billing_settings.fields.grace_remind_days')" :value="$days($settings['grace_remind_days'])" :help="__('billing_settings.help.grace_remind_days')" maxlength="30" inputmode="numeric" />
             </div>
-            <p class="mt-3 text-sm text-gray-600">{{ __('billing_settings.discount_example', [
-                'plan' => FeeSettings::planName($example['key']),
-                'first' => $taka(FeeSettings::priceFor($example['key'], 1)),
-                'second' => $taka(FeeSettings::priceFor($example['key'], 2)),
-                'third' => $taka(FeeSettings::priceFor($example['key'], 3)),
-            ]) }}</p>
+            <label class="mt-4 flex items-start">
+                <input type="checkbox" name="remind_sms" value="1" @checked(old('remind_sms', $settings['remind_sms'])) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_settings.fields.remind_sms') }}</span><span class="help block">{{ __('billing_settings.help.remind_sms') }}</span></span>
+            </label>
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.discount_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('billing_settings.discount_moved') }}</p>
+            <div class="mt-3 flex flex-wrap gap-4 text-sm">
+                <a href="{{ route('admin.billing_discounts.edit') }}" class="text-indigo-700 hover:underline">{{ __('billing_discounts.title') }} →</a>
+                <a href="{{ route('admin.billing_price_rules.index') }}" class="text-indigo-700 hover:underline">{{ __('billing_price_rules.title') }} →</a>
+            </div>
         </section>
 
         <section class="card">

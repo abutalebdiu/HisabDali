@@ -5,7 +5,9 @@
     10% or less, red at 0 with MSG-M36.07-03), the reset date, the user's
     own count today against the daily limit, and — with
     ai.assistant.usage.view_members — drafts per member (counts only; the
-    texts are never shown here). Failed requests are not counted.
+    texts are never shown here). Failed requests are not counted. Batch 11
+    (M32.07): the bought AI credit, used after the free drafts, and the way
+    to buy more.
 --}}
 @php
     use App\Support\Display;
@@ -13,7 +15,7 @@
 
     $t = $totals;
     $resets = CarbonImmutable::parse($t['resets_on']);
-    $tone = $t['remaining'] === 0 ? 'red' : ($t['low'] ? 'amber' : 'emerald');
+    $tone = $t['remaining'] === 0 ? ($credits > 0 ? 'amber' : 'red') : ($t['low'] ? 'amber' : 'emerald');
 @endphp
 
 <x-layouts.panel :title="__('ai_usage.title')">
@@ -36,7 +38,9 @@
                     <div @class(['h-3 rounded-full', 'bg-emerald-600' => $tone === 'emerald', 'bg-amber-500' => $tone === 'amber', 'bg-red-600' => $tone === 'red']) style="width: {{ $t['percent'] }}%"></div>
                 </div>
                 <p @class(['mt-3 font-medium', 'text-emerald-800' => $tone === 'emerald', 'text-amber-800' => $tone === 'amber', 'text-red-800' => $tone === 'red'])>
-                    @if ($t['remaining'] === 0)
+                    @if ($t['remaining'] === 0 && $credits > 0)
+                        {{ __('ai_usage.on_credit') }}
+                    @elseif ($t['remaining'] === 0)
                         {{ __('ai_gateway.errors.business_limit', ['limit' => Display::number((string) $t['limit']), 'date' => Display::date($resets)]) }}
                     @else
                         {{ __('ai_usage.remaining', ['n' => Display::number((string) $t['remaining'])]) }}
@@ -50,7 +54,19 @@
                 <h2 class="font-semibold text-gray-900">{{ __('ai_usage.my_today') }}</h2>
                 <p class="mt-2 text-2xl font-bold text-gray-900">{{ __('ai_usage.used_of', ['used' => Display::number((string) $myToday), 'limit' => Display::number((string) $dailyLimit)]) }}</p>
                 <p class="mt-1 text-sm text-gray-600">{{ __('ai_usage.my_today_help') }}</p>
-                <p class="mt-3 text-sm text-gray-600">{{ __('ai_usage.more_help') }}</p>
+            </section>
+
+            <section class="card lg:col-span-2 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-semibold text-gray-900">{{ __('ai_usage.credit_title') }}</h2>
+                    <p class="mt-1 text-2xl font-bold text-gray-900">{{ __('ai_usage.credit_left', ['n' => Display::quantity($credits)]) }}</p>
+                    <p class="mt-1 text-sm text-gray-600">{{ $t['credit_drafts'] > 0 ? __('ai_usage.credit_drafts', ['n' => Display::number((string) $t['credit_drafts'])]) : __('ai_usage.credit_help') }}</p>
+                </div>
+                @if (\App\Support\Access\Access::allows('core.billing.ai_credit.view'))
+                    <a href="{{ route('panel.ai_credits.index') }}" @class(['btn-primary' => $t['remaining'] === 0, 'btn-secondary' => $t['remaining'] > 0])>{{ __('ai_usage.credit_buy') }}</a>
+                @else
+                    <p class="text-sm text-gray-600">{{ __('ai_usage.credit_ask_owner') }}</p>
+                @endif
             </section>
         </div>
 

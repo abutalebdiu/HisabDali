@@ -130,6 +130,9 @@ final class ExportSets
             ['item_costs', 'গড় দাম', 'Item costs', 'core.inventory'],
             ['stock_movements', 'মজুদের চলাচল', 'Stock movements', 'core.inventory'],
             ['lots', 'লট', 'Lots', 'core.inventory'],
+            ['online_allotments', 'অনলাইনের মজুদ', 'Online stock', 'core.inventory'],
+            ['stock_reservations', 'অর্ডারের জন্য রাখা মজুদ', 'Reserved stock', 'core.inventory'],
+            ['stock_on_way', 'পথে থাকা পণ্য', 'Goods on the way', 'core.inventory'],
             ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
             ['business_modules', 'মডিউল', 'Modules', null],
         ] as [$table, $bn, $en, $module]) {

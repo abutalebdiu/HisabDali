@@ -41,11 +41,11 @@ final class StockConflicts
      * how much of this item in this store is kept for online orders, in
      * thousandths of the base unit. Goods kept that way are not free for
      * the counter, so an offline bill that takes them makes a row of kind
-     * "online". 0 until M09.05 is built.
+     * "online". The part given to online that no order took yet has already shrunk by then (OnlineStock::settle).
      */
     public static function heldForOnline(Business $business, string $itemId, string $storeId): int
     {
-        return 0;
+        return \App\Modules\OnlineStock\Support\OnlineStock::reserved($itemId, $storeId);
     }
 
     /**

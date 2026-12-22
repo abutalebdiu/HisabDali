@@ -24,6 +24,7 @@ return [
             'rented_store' => 'Rented store',
             'cold_storage' => 'Cold storage',
             'field' => 'In the field',
+            'transit' => 'Out for delivery',
         ],
         'status' => [
             'active' => 'Active',
@@ -37,6 +38,7 @@ return [
         'is_default' => 'New entries start with this store. There is one main store.',
     ],
     'saved' => 'Store ":name" has been saved',
+    'transit_locked' => 'This store of goods on the way is run by the online orders; it cannot be changed or closed.',
     'has_stock' => '":name" still holds :n items. Move or sell them first.',
     'default_locked' => 'The main store cannot be archived. Make another store the main one first.',
     'name_exists' => 'A store called ":name" already exists',

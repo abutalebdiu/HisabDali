@@ -28,6 +28,8 @@ class PanelMenu
         $groups[] = ['key' => 'main', 'label' => '', 'items' => [
             self::item('home', __('panel.menu.dashboard'), 'home', 'core.report.dashboard.view', route: 'panel.home'),
             self::item('ai_drafts', __('ai_drafts.title'), 'sparkle', 'ai.assistant.entry.create', route: 'panel.ai_drafts.create'),
+            // Batch 11: entry from a photo of a paper (M36.03).
+            self::item('ai_photos', __('ai_photos.title'), 'sparkle', 'ai.assistant.entry.create', route: 'panel.ai_photos.create'),
             self::item('notifications', __('notifications.title'), 'bell', null, route: 'panel.notifications.index'),
         ]];
 
@@ -40,6 +42,7 @@ class PanelMenu
                     $items[] = self::item('items', $en ? $menu['en'] : $menu['bn'], 'box', 'core.inventory.item.view', route: 'panel.items.index');
                     $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
                     $items[] = self::item('stores', __('panel.menu.stores'), 'shop', 'core.inventory.stock.view', route: 'panel.stores.index');
+                    $items[] = self::item('online_stock', __('online_stock.menu'), 'bag', 'core.inventory.online.view', route: 'panel.online_allotments.index');
                     $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
 
                     continue;
@@ -125,6 +128,8 @@ class PanelMenu
             self::item('cash', __('panel.menu.chart'), 'tag', 'core.ledger.account.view', route: 'panel.accounts.index'),
             self::item('assets', __('panel.menu.assets'), 'truck', 'core.asset.asset.view', route: 'panel.assets.index'),
             self::item('documents', __('panel.menu.documents'), 'doc', 'core.document.document.view', route: 'panel.documents.index'),
+            // Batch 11: papers that end soon (M34.04).
+            self::item('documents_expiry', __('panel.menu.documents_expiry'), 'calendar', 'core.document.document.view', route: 'panel.documents.expiry'),
             self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.dashboard.view', route: 'panel.reports.index'),
         ]];
 
@@ -148,6 +153,7 @@ class PanelMenu
             self::item('sync_conflicts', __('sync_conflicts.title'), 'arrow', 'core.business.profile.view', route: 'panel.sync_conflicts.index'),
             self::item('subscription', __('billing.menu'), 'calendar', 'core.billing.subscription.view', route: 'panel.subscription.show'),
             self::item('ai_usage', __('ai_usage.title'), 'sparkle', 'ai.assistant.usage.view', route: 'panel.ai_usage.show'),
+            self::item('ai_credits', __('ai_credits.title'), 'sparkle', 'core.billing.ai_credit.view', route: 'panel.ai_credits.index'),
             self::item('notification_prefs', __('notifications.prefs.title'), 'bell', null, route: 'panel.notifications.preferences'),
             self::item('help', __('help.title'), 'chat', null, route: 'panel.help.index'),
             self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update'),
@@ -211,6 +217,7 @@ class PanelMenu
         if ($has('M05') || $has('M08')) {
             $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             $items[] = self::item('stores', __('panel.menu.stores'), 'shop', 'core.inventory.stock.view', route: 'panel.stores.index');
+            $items[] = self::item('online_stock', __('online_stock.menu'), 'bag', 'core.inventory.online.view', route: 'panel.online_allotments.index');
             $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
         }
         if ($has('M08')) {

@@ -5,6 +5,8 @@ namespace App\Modules\Billing\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\Billing\Support\BillingSettings as S;
 use App\Modules\Billing\Support\FeeSettings;
+use App\Support\BanglaInput;
+use App\Support\Display;
 use App\Support\FieldRules;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -17,7 +19,9 @@ use Illuminate\Validation\Validator;
  *    "turn on" (switching off needs nothing);
  *  - trial_days 0 to 365, grace_days 0 to 60, invoice_mode, free_module_keys
  *    from the module list (core modules are always free and not offered);
- *  - the 2nd and 3rd+ business discount in percent;
+ *  - batch 11: the days on which the owner is reminded, written as
+ *    "7, 3, 1" (Bangla digits too), and whether by SMS (M32.12, M32.06); the
+ *    multi-business discount has its own page (M32.13, DiscountSettingsRequest);
  *  - batch 10: VAT percent, and the name, address and BIN on the invoices
  *    (VAT above 0 needs the BIN). Plan names and prices moved to the plans
  *    page (M32.01, /admin/billing/plans);
@@ -34,7 +38,7 @@ class FeeSettingsRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['trial_days', 'grace_days', 'second_business_discount', 'third_business_discount', 'vat_percent', 'issuer_bin'];
+        return ['trial_days', 'grace_days', 'vat_percent', 'issuer_bin'];
     }
 
     protected function textFields(): array
@@ -49,8 +53,10 @@ class FeeSettingsRequest extends FormRequest
         // An unticked box sends nothing; read it as false.
         $this->merge([
             'enabled' => $this->boolean('enabled'),
-            'multi_discount_enabled' => $this->boolean('multi_discount_enabled'),
+            'remind_sms' => $this->boolean('remind_sms'),
             'free_module_keys' => array_values((array) $this->input('free_module_keys', [])),
+            'trial_remind_days' => BanglaInput::digits($this->input('trial_remind_days')),
+            'grace_remind_days' => BanglaInput::digits($this->input('grace_remind_days')),
         ]);
     }
 
@@ -58,7 +64,6 @@ class FeeSettingsRequest extends FormRequest
     {
         [$tMin, $tMax] = S::range('trial_days_range');
         [$gMin, $gMax] = S::range('grace_days_range');
-        [$dMin, $dMax] = S::range('discount_range');
         [$rMin, $rMax] = S::range('reason');
 
         return [
@@ -69,9 +74,10 @@ class FeeSettingsRequest extends FormRequest
             'invoice_mode' => ['required', ...FieldRules::oneOf((array) S::get('invoice_modes'))],
             'free_module_keys' => ['array'],
             'free_module_keys.*' => ['string', Rule::in(array_keys(FeeSettings::freeModuleOptions()))],
-            'multi_discount_enabled' => ['required', 'boolean'],
-            'second_business_discount' => ['required', ...FieldRules::count($dMin, $dMax)],
-            'third_business_discount' => ['required', ...FieldRules::count($dMin, $dMax)],
+            // Batch 11: empty = no reminder of that kind.
+            'trial_remind_days' => ['nullable', 'string', 'max:30', 'regex:/^\s*\d{1,2}(\s*[,;\s]\s*\d{1,2})*\s*$/'],
+            'grace_remind_days' => ['nullable', 'string', 'max:30', 'regex:/^\s*\d{1,2}(\s*[,;\s]\s*\d{1,2})*\s*$/'],
+            'remind_sms' => ['required', 'boolean'],
             // Batch 10 (M32.03): VAT on the fee needs HisabDali's own BIN on the invoice.
             'vat_percent' => ['required', ...FieldRules::percent()],
             'issuer_name' => ['required', ...FieldRules::shortText((int) S::get('issuer_name_max'))],
@@ -92,6 +98,18 @@ class FeeSettingsRequest extends FormRequest
                 // Switching the fee system on needs the confirm words (M32.09 confirm_text).
                 if (! FeeSettings::enabled() && $this->boolean('enabled') && ! $this->confirmed()) {
                     $validator->errors()->add('confirm_text', __('billing_settings.errors.confirm'));
+                }
+
+                [, $longest] = S::range('remind_days_range');
+
+                foreach (['trial_remind_days', 'grace_remind_days'] as $field) {
+                    $days = self::days($this->input($field));
+
+                    if (count($days) > (int) S::get('remind_days_max') || ($days !== [] && max($days) > $longest)) {
+                        $validator->errors()->add($field, __('billing_settings.errors.remind_days', [
+                            'count' => Display::number((string) S::get('remind_days_max')), 'days' => Display::number((string) $longest),
+                        ]));
+                    }
                 }
 
                 if ((float) $this->input('vat_percent') > 0 && ! $this->filled('issuer_bin')) {
@@ -133,9 +151,11 @@ class FeeSettingsRequest extends FormRequest
             'free_module_keys' => $free,
             // Plan names and prices live in billing_plans (M32.01); the old list stays as it was.
             'plans' => FeeSettings::all()['plans'],
-            'multi_discount_enabled' => $this->boolean('multi_discount_enabled'),
-            'second_business_discount' => (int) $this->input('second_business_discount'),
-            'third_business_discount' => (int) $this->input('third_business_discount'),
+            // M32.13 and the months at once are changed on their own page.
+            ...array_intersect_key(FeeSettings::all(), array_flip(['multi_discount_enabled', 'discount_steps', 'terms'])),
+            'trial_remind_days' => self::days($this->input('trial_remind_days')),
+            'grace_remind_days' => self::days($this->input('grace_remind_days')),
+            'remind_sms' => $this->boolean('remind_sms'),
             'vat_percent' => round((float) $this->input('vat_percent'), 2),
             'issuer_name' => (string) $this->input('issuer_name'),
             'issuer_address' => (string) $this->input('issuer_address'),
@@ -143,13 +163,23 @@ class FeeSettingsRequest extends FormRequest
         ];
     }
 
+    /** "7, 3, 1" as FeeSettings keeps it: the longest first, each once. @return list<int> */
+    private static function days(mixed $text): array
+    {
+        preg_match_all('/\d+/', (string) $text, $found);
+        $days = array_values(array_unique(array_map('intval', $found[0])));
+        rsort($days);
+
+        return $days;
+    }
+
     public function attributes(): array
     {
         $attributes = [];
-        foreach (['enabled', 'confirm_text', 'trial_days', 'grace_days', 'invoice_mode', 'free_module_keys', 'multi_discount_enabled', 'second_business_discount', 'third_business_discount', 'vat_percent', 'issuer_name', 'issuer_address', 'issuer_bin', 'change_reason'] as $field) {
+        foreach (['enabled', 'confirm_text', 'trial_days', 'grace_days', 'invoice_mode', 'free_module_keys', 'trial_remind_days', 'grace_remind_days', 'remind_sms', 'vat_percent', 'issuer_name', 'issuer_address', 'issuer_bin', 'change_reason'] as $field) {
             $attributes[$field] = __('billing_settings.fields.'.$field);
         }
-        $attributes['free_module_keys.*'] = __('billing_settings.fields.free_module_keys');
+        $attributes['free_module_keys.*'] = $attributes['free_module_keys'];
 
         return $attributes;
     }

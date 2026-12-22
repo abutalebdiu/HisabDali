@@ -47,6 +47,8 @@ use Throwable;
  * "trial" filter, account page) show the same date. This table is the
  * source of truth for billing.
  *
+ * giveTime(): the admin's extra days before or after the limit (batch 11).
+ *
  * limited($business) is what other code checks before a new entry
  * (M32.06: view and export stay open). It is false while the fee system
  * is off, so nothing is ever limited in the pilot.
@@ -110,6 +112,7 @@ final class Subscriptions
                 // Same owner, same type, closed after its trial: no new trial (Plan/01 M32 rule), straight to grace.
                 $row->forceFill([
                     'status' => BusinessSubscription::GRACE,
+                    'grace_starts_on' => $day->toDateString(),
                     'grace_ends_on' => $day->addDays(FeeSettings::graceDays())->toDateString(),
                 ])->save();
                 $business->forceFill(['trial_ends_on' => null])->save();
@@ -119,7 +122,9 @@ final class Subscriptions
                     meta: ['no_trial' => true, 'grace_ends_on' => $row->grace_ends_on?->toDateString()],
                     business: $business, actorType: 'system');
             } else {
-                $ends = $day->addDays(FeeSettings::trialDays());
+                // Batch 11 (M32.11): the trial can have its own length for a business type or plan.
+                $days = Prices::trialDays($business->type, $day);
+                $ends = $day->addDays($days);
                 $row->forceFill([
                     'status' => BusinessSubscription::TRIAL,
                     'trial_starts_on' => $day->toDateString(),
@@ -130,7 +135,7 @@ final class Subscriptions
 
                 Audit::record('platform.billing.subscription.created', $row,
                     summary: __('business_subscriptions.audit.created', ['business' => $business->name, 'date' => $ends->toDateString()]),
-                    meta: ['trial_starts_on' => $day->toDateString(), 'trial_ends_on' => $ends->toDateString(), 'trial_days' => FeeSettings::trialDays()],
+                    meta: ['trial_starts_on' => $day->toDateString(), 'trial_ends_on' => $ends->toDateString(), 'trial_days' => $days],
                     business: $business, actorType: 'system');
             }
 
@@ -169,6 +174,7 @@ final class Subscriptions
     public static function advance(?CarbonInterface $day = null): array
     {
         $counts = ['closed' => 0, 'grace' => 0, 'limited' => 0];
+        Prices::flush();
 
         if (! self::enabled()) {
             return $counts;
@@ -199,6 +205,7 @@ final class Subscriptions
             ->whereNotNull('trial_ends_on')->where('trial_ends_on', '<', $today)
             ->lazyById(200)->each(function (BusinessSubscription $row) use (&$counts) {
                 self::move($row, BusinessSubscription::GRACE, [
+                    'grace_starts_on' => $row->trial_ends_on->copy()->addDay()->toDateString(),
                     'grace_ends_on' => $row->trial_ends_on->copy()->addDays(FeeSettings::graceDays())->toDateString(),
                 ], 'trial_over');
                 $counts['grace']++;
@@ -209,15 +216,40 @@ final class Subscriptions
             ->whereNotNull('paid_until')->where('paid_until', '<', $today)
             ->lazyById(200)->each(function (BusinessSubscription $row) use (&$counts) {
                 self::move($row, BusinessSubscription::GRACE, [
+                    'grace_starts_on' => $row->paid_until->copy()->addDay()->toDateString(),
                     'grace_ends_on' => $row->paid_until->copy()->addDays(FeeSettings::graceDays())->toDateString(),
                 ], 'paid_period_over');
                 $counts['grace']++;
             });
 
-        // Grace over → limited.
+        // Batch 11 (M32.11): what cost nothing has a price now (a free time ended, a paid module was switched on).
+        BusinessSubscription::query()->with('business')->where('status', BusinessSubscription::ACTIVE)
+            ->whereNull('paid_until')->whereNotNull('plan')
+            ->lazyById(200)->each(function (BusinessSubscription $row) use (&$counts, $today) {
+                $plan = Plans::find($row->plan);
+
+                if ($row->business === null || $plan === null || Prices::isFree($row->business, $plan, $today)) {
+                    return;
+                }
+
+                $lastFree = CarbonImmutable::parse($today, 'Asia/Dhaka')->subDay();
+                self::move($row, BusinessSubscription::GRACE, [
+                    // Free up to yesterday, so the first bill begins today.
+                    'paid_until' => $lastFree->toDateString(),
+                    'grace_starts_on' => $today,
+                    'grace_ends_on' => $lastFree->addDays(FeeSettings::graceDays())->toDateString(),
+                ], 'free_time_over');
+                $counts['grace']++;
+            });
+
+        // Grace over → limited. Batch 11 (M32.06): not while the owner's payment waits to be checked by us.
         BusinessSubscription::query()->with('business')->where('status', BusinessSubscription::GRACE)
             ->whereNotNull('grace_ends_on')->where('grace_ends_on', '<', $today)
             ->lazyById(200)->each(function (BusinessSubscription $row) use (&$counts) {
+                if ($row->business && PlatformInvoices::openFor($row->business)?->pendingPayment()) {
+                    return;
+                }
+
                 self::move($row, BusinessSubscription::LIMITED, [], 'grace_over');
                 $counts['limited']++;
             });
@@ -258,7 +290,9 @@ final class Subscriptions
             $row->forceFill([
                 'status' => BusinessSubscription::ACTIVE,
                 'paid_until' => $until,
+                'grace_starts_on' => null,
                 'grace_ends_on' => null,
+                'lost_days' => 0,
                 // Batch 10 (M32.01): the chosen plan is paid for.
                 'plan' => $later ? $row->plan : $plan,
                 'paid_plan' => $later ? $plan : null,
@@ -295,7 +329,9 @@ final class Subscriptions
             $row->forceFill([
                 'status' => BusinessSubscription::ACTIVE,
                 'paid_until' => null,
+                'grace_starts_on' => null,
                 'grace_ends_on' => null,
+                'lost_days' => 0,
                 'plan' => $plan,
                 'next_plan' => null,
                 'paid_plan' => null,
@@ -380,7 +416,9 @@ final class Subscriptions
                 'trial_starts_on' => $row->trial_starts_on?->toDateString() ?? BillingSettings::today()->toDateString(),
                 'trial_ends_on' => $end,
                 'trial_used_at' => $row->trial_used_at ?? now(),
+                'grace_starts_on' => null,
                 'grace_ends_on' => null,
+                'lost_days' => 0,
                 'status_changed_at' => $old['status'] !== BusinessSubscription::TRIAL ? now() : $row->status_changed_at,
             ])->save();
             $row->business?->forceFill(['trial_ends_on' => $end])->save();
@@ -400,6 +438,88 @@ final class Subscriptions
 
             return $row;
         });
+    }
+
+    /**
+     * M32.06 More time before the business is limited, or after it was: the
+     * admin's word that the money is coming. The unpaid bill stays as it is,
+     * and days already lost to the limit are given back when it pays.
+     */
+    public static function canGiveTime(BusinessSubscription $row): bool
+    {
+        return in_array($row->status, [BusinessSubscription::GRACE, BusinessSubscription::LIMITED], true);
+    }
+
+    /** Latest day the admin may give: today + more_time_max_days. */
+    public static function maxMoreTime(): CarbonImmutable
+    {
+        return BillingSettings::today()->addDays((int) BillingSettings::get('more_time_max_days'));
+    }
+
+    /** Earliest: after the current last day, and not before today. */
+    public static function minMoreTime(BusinessSubscription $row): CarbonImmutable
+    {
+        $today = BillingSettings::today();
+        $end = $row->grace_ends_on ? CarbonImmutable::parse($row->grace_ends_on->toDateString(), 'Asia/Dhaka')->addDay() : $today;
+
+        return $end->lt($today) ? $today : $end;
+    }
+
+    public static function giveTime(BusinessSubscription $row, CarbonInterface $until, string $reason): BusinessSubscription
+    {
+        return DB::transaction(function () use ($row, $until, $reason) {
+            $row = BusinessSubscription::query()->with('business')->lockForUpdate()->findOrFail($row->getKey());
+
+            if (! self::canGiveTime($row)) {
+                throw new DomainException('no_more_time');
+            }
+
+            $old = ['status' => $row->status, 'grace_ends_on' => $row->grace_ends_on?->toDateString()];
+            $end = $until->toDateString();
+
+            $row->forceFill([
+                'status' => BusinessSubscription::GRACE,
+                // Kept from the first unpaid day, so the next bill still begins there.
+                'grace_starts_on' => $row->grace_starts_on?->toDateString() ?? PlatformInvoices::unpaidFrom($row)?->toDateString(),
+                'grace_ends_on' => $end,
+                'lost_days' => (int) $row->lost_days + self::limitedDays($row),
+                'status_changed_at' => $old['status'] !== BusinessSubscription::GRACE ? now() : $row->status_changed_at,
+            ])->save();
+
+            Audit::record('platform.billing.subscription.more_time', $row,
+                summary: __('business_subscriptions.audit.more_time', ['business' => $row->business?->name, 'date' => $end]),
+                changes: Audit::compare($old, ['status' => BusinessSubscription::GRACE, 'grace_ends_on' => $end]),
+                meta: ['reason' => $reason],
+                business: $row->business ?? false);
+
+            return self::$cache[(string) $row->business_id] = $row;
+        });
+    }
+
+    /** Whole days this business has been limited in this turn, up to yesterday. */
+    public static function limitedDays(BusinessSubscription $row, ?string $notBefore = null): int
+    {
+        if ($row->status !== BusinessSubscription::LIMITED || $row->grace_ends_on === null) {
+            return 0;
+        }
+
+        $from = max($row->grace_ends_on->copy()->addDay()->toDateString(), (string) $notBefore);
+
+        return InvoiceMath::days($from, BillingSettings::today()->subDay()->toDateString());
+    }
+
+    /** Businesses that may not get new entries now, for jobs that would write some (M32.06). Empty while the fee system is off. @return list<string> */
+    public static function limitedIds(): array
+    {
+        if (! self::enabled()) {
+            return [];
+        }
+
+        try {
+            return BusinessSubscription::query()->where('status', BusinessSubscription::LIMITED)->pluck('business_id')->map(fn ($id) => (string) $id)->all();
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     /** Whole days from today to a date (0 when it is today or past). */

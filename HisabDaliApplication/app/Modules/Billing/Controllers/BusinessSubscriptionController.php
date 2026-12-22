@@ -3,6 +3,7 @@
 namespace App\Modules\Billing\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Models\BillingReminder;
 use App\Modules\Billing\Models\BusinessSubscription;
 use App\Modules\Billing\Requests\TrialExtensionRequest;
 use App\Modules\Billing\Support\BillingException;
@@ -10,7 +11,9 @@ use App\Modules\Billing\Support\BillingSettings;
 use App\Modules\Billing\Support\FeeSettings;
 use App\Modules\Billing\Support\Plans;
 use App\Modules\Billing\Support\Subscriptions;
+use App\Support\BanglaInput;
 use App\Support\Display;
+use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +28,8 @@ use Illuminate\View\View;
  * filters by status and "trial ends within N days" and searches the
  * business name or plan; the details page shows the dates and the trial
  * extension form (only in trial or grace), which is audited.
+ * Batch 11: more time for a business in its extra time or limited (M32.06),
+ * and the reminders its owner got (M32.12).
  */
 class BusinessSubscriptionController extends Controller
 {
@@ -71,6 +76,11 @@ class BusinessSubscriptionController extends Controller
             'maxDate' => Subscriptions::maxExtendDate(),
             'plans' => Plans::forType($businessSubscription->business?->type)->mapWithKeys(fn ($plan) => [$plan->key => $plan->label().' ('.$plan->priceText().')'])->all(),
             'enabled' => FeeSettings::enabled(),
+            // Batch 11: more time (M32.06) and what the owner was told (M32.12).
+            'canGiveTime' => Subscriptions::canGiveTime($businessSubscription),
+            'minMore' => Subscriptions::minMoreTime($businessSubscription),
+            'maxMore' => Subscriptions::maxMoreTime(),
+            'reminders' => BillingReminder::query()->where('business_id', $businessSubscription->business_id)->latest('sent_at')->limit(20)->get(),
         ]);
     }
 
@@ -87,5 +97,26 @@ class BusinessSubscriptionController extends Controller
         return redirect()
             ->route('admin.business_subscriptions.show', $row)
             ->with('success', __('business_subscriptions.msg.extended', ['date' => Display::date($row->trial_ends_on)]));
+    }
+
+    /** M32.06 More time before or after the limit. */
+    public function moreTime(Request $request, BusinessSubscription $businessSubscription): RedirectResponse
+    {
+        [$min, $max] = BillingSettings::range('reason');
+        $request->merge(['more_until' => BanglaInput::digits($request->input('more_until')), 'more_reason' => BanglaInput::text($request->input('more_reason'))]);
+        $data = $request->validate([
+            'more_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.Subscriptions::minMoreTime($businessSubscription)->toDateString(), 'before_or_equal:'.Subscriptions::maxMoreTime()->toDateString()],
+            'more_reason' => ['required', 'string', 'min:'.$min, 'max:'.$max],
+        ], [], ['more_until' => __('business_subscriptions.fields.more_until'), 'more_reason' => __('business_subscriptions.fields.reason')]);
+
+        try {
+            $row = Subscriptions::giveTime($businessSubscription, CarbonImmutable::parse($data['more_until'], 'Asia/Dhaka'), $data['more_reason']);
+        } catch (DomainException) {
+            return back()->withErrors(['more_until' => __('business_subscriptions.errors.no_more_time', ['status' => $businessSubscription->statusLabel()])]);
+        }
+
+        return redirect()
+            ->route('admin.business_subscriptions.show', $row)
+            ->with('success', __('business_subscriptions.msg.more_time', ['date' => Display::date($row->grace_ends_on)]));
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Models\Membership;
+use App\Modules\Billing\Support\BillingSettings;
+use App\Modules\Billing\Support\Subscriptions;
 use App\Support\Access\CurrentBusiness;
 use Closure;
 use Illuminate\Http\Request;
@@ -40,15 +42,19 @@ class OpenBusiness
         View::share('myBusinesses', $memberships->pluck('business'));
 
         // M32.06 / M32.10: a limited business keeps viewing and export; new entries stop. Never while the fee system is off.
-        if (! $request->isMethodSafe()
-            && \App\Modules\Billing\Support\Subscriptions::limited($membership->business)
-            && ! $request->routeIs('panel.subscription.*', 'panel.sms_purchases.*', 'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*', 'panel.api_sync_*', 'panel.staff_devices.*')) {
+        // Batch 11: the lists are in config hisabdali.billing (limited_routes, limited_form_routes).
+        if ((! $request->isMethodSafe() || $request->routeIs(...(array) BillingSettings::get('limited_form_routes')))
+            && Subscriptions::limited($membership->business)
+            && ! $request->routeIs(...(array) BillingSettings::get('limited_routes'))) {
             // The POS counter saves with fetch and cannot follow a redirect.
             if ($request->expectsJson()) {
                 return response()->json(['message' => __('billing.notice.blocked')], 403);
             }
 
-            return back()->with('error', __('billing.notice.blocked'));
+            // A form that could not be saved is not opened; the page says what still works and how to pay.
+            return $request->isMethodSafe()
+                ? redirect()->route('panel.subscription.limited')
+                : back()->with('error', __('billing.notice.blocked'));
         }
 
         return $next($request);

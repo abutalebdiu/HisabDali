@@ -11,6 +11,11 @@
         @endallowed
     </div>
 
+    {{-- M36.03 --}}
+    @if ($moduleOn && $photosOn)
+        <a href="{{ route('panel.ai_photos.create') }}" class="btn-secondary mb-4">{{ __('ai_photos.title') }}</a>
+    @endif
+
     @if (! $moduleOn)
         <p class="card text-gray-700">{{ __('ai_drafts.messages.module_off') }}</p>
     @elseif (! $consent)
@@ -23,6 +28,7 @@
     @elseif ($kinds === [])
         <p class="card text-gray-700">{{ __('ai_drafts.messages.no_kinds') }}</p>
     @else
+        @include('ai_credits::partials.buy_hint', ['feature' => 'entry_draft'])
         <form method="POST" action="{{ route('panel.ai_drafts.store') }}" class="card space-y-4">
             @csrf
             <input type="hidden" name="client_request_id" value="{{ $clientRequestId }}">

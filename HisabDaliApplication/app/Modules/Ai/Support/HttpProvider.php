@@ -21,17 +21,24 @@ use RuntimeException;
  *     {"choices": [{"message": {"content": …}}], "usage": {"prompt_tokens": n, "completion_tokens": n}}
  * A gateway service in front of the vendor can map other shapes to these.
  *
+ * Pictures (M36.03, batch 11): only when HISAB_AI_PICTURES=true says that the
+ * chosen model reads them (and that sending them was cleared, gate G2). The
+ * content of the last message is then a list:
+ *     [{"type": "text", "text": …}, {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,…"}}, …]
+ * HISAB_AI_PICTURE_MODEL names another model for pictures; empty = the same one.
+ *
  * Throws on a missing setting, a connection error, a non-2xx answer or an
  * answer without text; the gateway turns that into provider_error or timeout.
  * Tests never call it without Http::fake().
  */
-final class HttpProvider implements AiProvider
+final class HttpProvider implements PictureProvider
 {
     public function complete(array $messages, array $opts): array
     {
         $url = self::setting('url', 'HISAB_AI_URL');
         $key = self::setting('key', 'HISAB_AI_KEY');
-        $model = self::setting('model', 'HISAB_AI_MODEL');
+        $pictures = (array) ($opts['pictures'] ?? []);
+        $model = $pictures === [] ? self::model() : self::pictureModel();
 
         if ($url === null || $model === null) {
             throw new RuntimeException('ai_http_not_configured');
@@ -44,7 +51,7 @@ final class HttpProvider implements AiProvider
 
         $response = $request->post($url, [
             'model' => $model,
-            'messages' => array_values($messages),
+            'messages' => self::withPictures(array_values($messages), $pictures),
             'response_format' => ! empty($opts['json']) ? 'json' : 'text',
         ]);
 
@@ -70,6 +77,34 @@ final class HttpProvider implements AiProvider
     public static function model(): ?string
     {
         return self::setting('model', 'HISAB_AI_MODEL');
+    }
+
+    /** The model that reads pictures, or null when none is set. */
+    public static function pictureModel(): ?string
+    {
+        return self::setting('picture_model', 'HISAB_AI_PICTURE_MODEL') ?? self::model();
+    }
+
+    public function takesPictures(): bool
+    {
+        return self::configured() && filter_var(AiSettings::get('http.pictures') ?? env('HISAB_AI_PICTURES', false), FILTER_VALIDATE_BOOL);
+    }
+
+    /** The pictures added to the last message. */
+    private static function withPictures(array $messages, array $pictures): array
+    {
+        if ($pictures === [] || $messages === []) {
+            return $messages;
+        }
+
+        $last = array_key_last($messages);
+        $parts = [['type' => 'text', 'text' => (string) $messages[$last]['content']]];
+        foreach ($pictures as $p) {
+            $parts[] = ['type' => 'image_url', 'image_url' => ['url' => 'data:'.$p['mime'].';base64,'.base64_encode((string) $p['bytes'])]];
+        }
+        $messages[$last]['content'] = $parts;
+
+        return $messages;
     }
 
     public static function configured(): bool

@@ -215,9 +215,13 @@ final class InvoicePayments
             $until = CarbonImmutable::parse($line->period_end->toDateString(), 'Asia/Dhaka');
             $row = BusinessSubscription::query()->where('business_id', $business->getKey())->first();
 
-            if ($row?->status === BusinessSubscription::LIMITED && $row->grace_ends_on !== null) {
-                $limitedFrom = max($row->grace_ends_on->copy()->addDay()->toDateString(), $line->period_start->toDateString());
-                $lost = InvoiceMath::days($limitedFrom, $today->subDay()->toDateString());
+            // Batch 11: also the days lost before the admin gave more time (M32.06).
+            $start = $line->period_start->toDateString();
+            $lost = $row === null ? 0 : Subscriptions::limitedDays($row, $start)
+                // Only for the bill of that unpaid time, not for one made later from another day.
+                + ($row->grace_starts_on !== null && $start <= $row->grace_starts_on->toDateString() ? (int) $row->lost_days : 0);
+
+            if ($lost > 0) {
                 $until = $until->addDays($lost);
             } elseif ($row?->status === BusinessSubscription::ACTIVE && $row->paid_until === null) {
                 // It stayed on the free plan until now: the paid days start today.

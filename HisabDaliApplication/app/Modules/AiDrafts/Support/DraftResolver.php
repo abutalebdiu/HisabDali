@@ -22,6 +22,12 @@ use Carbon\CarbonImmutable;
  *    or check (taken, but the user must look: a figure not said, a total
  *    that does not add up, a large amount).
  *
+ * $paper (M36.03, batch 11: receipt, memo, challan, unsure): the text is what
+ * stands on a photographed paper. Then nothing is guessed from the rest of
+ * the text, because a paper is full of other numbers and names (the shop's
+ * phone, "bKash accepted here", yesterday's dues); a field the model did not
+ * name is a question.
+ *
  * The result is the draft array kept in ai_drafts.draft:
  *   kind, values (what the form shows), fields (path => state, reason,
  *   words, candidates, choices), unhandled (words the model left), spoken_total.
@@ -40,7 +46,7 @@ final class DraftResolver
 
     private string $text;
 
-    public function __construct(private readonly DraftRecords $records, private readonly CarbonImmutable $today) {}
+    public function __construct(private readonly DraftRecords $records, private readonly CarbonImmutable $today, private readonly ?string $paper = null) {}
 
     /**
      * @param  array  $ai  AiJson::normalize() output with result "draft"
@@ -61,7 +67,7 @@ final class DraftResolver
         $values['voucher_date'] = $this->date($ai['date'] ?? []);
 
         $lineKind = DraftKinds::lineKind($kind);
-        $max = (int) AiDraftSettings::get('max_lines.'.$kind) ?: 10;
+        $max = (int) ($this->paper !== null ? AiDraftSettings::get('photo.max_lines.'.$kind) : 0) ?: ((int) AiDraftSettings::get('max_lines.'.$kind) ?: 10);
         $aiLines = array_slice((array) ($ai['lines'] ?? []), 0, $max);
         if (count((array) ($ai['lines'] ?? [])) > $max) {
             $this->field('lines', 'check', 'too_many_lines');
@@ -99,10 +105,15 @@ final class DraftResolver
 
     private function date(array $date): string
     {
-        $r = SpokenDates::resolve($date['words'] ?? null, $this->text, $this->today);
+        $r = SpokenDates::resolve($date['words'] ?? null, $this->paper === null ? $this->text : '', $this->today);
         $value = $r['date'] ?? $this->today->toDateString();
         $state = $r['state'];
         $reason = $r['reason'] ?? null;
+
+        if ($this->paper !== null && $state === 'default') {
+            $state = 'check';
+            $reason = 'date_not_on_paper';
+        }
 
         $lock = $this->records->business->lock_date ?? null;
         if ($r['date'] !== null && $lock !== null && $r['date'] <= CarbonImmutable::parse($lock)->toDateString()) {
@@ -133,7 +144,7 @@ final class DraftResolver
         if ($words !== null) {
             $d = NameMatch::decide(NameMatch::rank($words, $this->records->parties()), 'new');
         } else {
-            $found = NameMatch::findIn($this->text, $this->records->parties());
+            $found = $this->paper === null ? NameMatch::findIn($this->text, $this->records->parties()) : ['words' => null, 'ranked' => []];
             $words = $found['words'];
             $d = NameMatch::decide($found['ranked'], $needed ? 'missing' : 'default');
         }
@@ -145,7 +156,9 @@ final class DraftResolver
 
                 return [null, $name];
             }
-            $this->field('party', 'missing', 'party_not_found', $words);
+            // A shop's name on a receipt that is paid in full: the entry can do without it.
+            $left = $this->paper !== null && ! $needed;
+            $this->field('party', $left ? 'check' : 'missing', $left ? 'party_left_out' : 'party_not_found', $words);
 
             return [null, null];
         }
@@ -182,7 +195,7 @@ final class DraftResolver
             if ($words !== null) {
                 $d = NameMatch::decide(NameMatch::rank($words, $this->records->items()), 'missing');
             } else {
-                $found = count($aiLines) === 1 ? NameMatch::findIn($this->text, $this->records->items(), true) : ['words' => null, 'ranked' => []];
+                $found = count($aiLines) === 1 && $this->paper === null ? NameMatch::findIn($this->text, $this->records->items(), true) : ['words' => null, 'ranked' => []];
                 $words = $found['words'];
                 $d = NameMatch::decide($found['ranked'], 'missing');
             }
@@ -215,7 +228,7 @@ final class DraftResolver
             }
 
             // Only a quantity: the one "… টাকায়" of the sentence is the line amount.
-            if ($line['rate'] === null && $line['amount'] === null && count($aiLines) === 1 && ($hint = $this->amountHint()) !== null) {
+            if ($this->paper === null && $line['rate'] === null && $line['amount'] === null && count($aiLines) === 1 && ($hint = $this->amountHint()) !== null) {
                 $line['amount'] = $hint;
                 $amount = ['state' => 'check', 'reason' => 'amount_from_text', 'words' => null];
             }
@@ -223,7 +236,7 @@ final class DraftResolver
             if ($line['rate'] === null && $line['amount'] !== null && $line['qty'] !== null) {
                 $rate = ['state' => 'check', 'reason' => 'rate_from_total', 'words' => null];
             } elseif ($line['rate'] === null && $line['amount'] === null) {
-                $rate = ['state' => 'missing', 'reason' => 'rate_missing', 'words' => $rate['words']];
+                $rate = ['state' => 'missing', 'reason' => $this->paper === 'challan' ? 'challan_no_price' : 'rate_missing', 'words' => $rate['words']];
             }
 
             $this->field($p.'rate', $rate['state'], $rate['reason'] ?? null, $rate['words'] ?? null);
@@ -315,7 +328,7 @@ final class DraftResolver
 
             $words = $row['category_words'] ?? $row['item_words'] ?? null;
             $d = $words !== null ? NameMatch::decide(NameMatch::rank($words, $categories), 'missing') : ['state' => 'missing', 'id' => null, 'candidates' => []];
-            if ($d['state'] === 'missing') {
+            if ($d['state'] === 'missing' && $this->paper === null) {
                 $found = NameMatch::findIn($this->text, $categories, true);
                 if ($found['ranked'] !== []) {
                     $words ??= $found['words'];
@@ -327,8 +340,9 @@ final class DraftResolver
 
             $amount = $this->number($row['amount'] ?? null);
             if ($amount['value'] === null && count($aiLines) === 1) {
-                $pay = $this->number($ai['payments'][0]['amount'] ?? null);
-                $amount = $pay['value'] !== null ? $pay : $this->firstNumber();
+                // On a paper: its total; in a sentence: the money paid, else its first number.
+                $pay = $this->number($this->paper !== null ? ($ai['total'] ?? null) : ($ai['payments'][0]['amount'] ?? null));
+                $amount = $pay['value'] !== null || $this->paper !== null ? $pay : $this->firstNumber();
             }
             $line['amount'] = $this->taka($amount['value']);
             $this->field($p.'amount', $amount['state'], $amount['reason'] ?? ($amount['state'] === 'missing' ? 'amount_missing' : null), $amount['words']);
@@ -363,7 +377,7 @@ final class DraftResolver
             $row = $aiPayments[0] ?? ['account_words' => null, 'amount' => $ai['lines'][0]['amount'] ?? null];
             $amount = $this->number($row['amount'] ?? null);
             if ($amount['value'] === null) {
-                $amount = $this->firstNumber();
+                $amount = $this->paper !== null ? $this->number($ai['total'] ?? null) : $this->firstNumber();
             }
             $account = $this->account('payments.0.account', $row['account_words'] ?? null);
             $this->field('payments.0.amount', $amount['state'], $amount['reason'] ?? ($amount['state'] === 'missing' ? 'amount_missing' : null), $amount['words']);
@@ -373,15 +387,19 @@ final class DraftResolver
 
         $state = $ai['payment_state'] ?? 'unknown';
         $stateReason = null;
-        $stateField = 'ok';
+        // Paid or not is seldom written on a paper: without a sum that was paid, the person looks.
+        $stateField = $this->paper !== null && $aiPayments === [] ? 'check' : 'ok';
 
         if ($state === 'unknown') {
             $stateField = 'check';
-            if ($this->has(AiDraftSettings::list('paid_none_words'))) {
+            if ($this->paper === 'challan') {
+                // Goods came with a delivery note: the bill is still to be paid.
+                $state = 'none';
+            } elseif ($this->has(AiDraftSettings::list('paid_none_words'))) {
                 $state = 'none';
             } elseif ($this->has(AiDraftSettings::list('paid_full_words'))) {
                 $state = 'full';
-            } elseif ($this->dueHint() !== null || $aiPayments !== []) {
+            } elseif ($aiPayments !== [] || ($this->paper === null && $this->dueHint() !== null)) {
                 $state = 'partial';
             } elseif (in_array($kind, ['expense', 'income'], true)) {
                 $state = 'full';
@@ -412,7 +430,7 @@ final class DraftResolver
             $this->field('payments.'.$i.'.amount', $amount['state'], $amount['reason'] ?? ($amount['state'] === 'missing' ? 'amount_missing' : null), $amount['words']);
         }
 
-        if ($out === [] && ($due = $this->dueHint()) !== null) {
+        if ($out === [] && $this->paper === null && ($due = $this->dueHint()) !== null) {
             $total = $this->linesTotal($lines);
             $paid = $total !== null ? max(0, $total - (int) round(((float) $due) * 100)) : null;
             $out[] = ['account_id' => $this->account('payments.0.account', null), 'amount' => $paid !== null ? number_format($paid / 100, 2, '.', '') : null];
@@ -426,7 +444,7 @@ final class DraftResolver
     private function account(string $path, ?string $words): ?string
     {
         $codes = (array) AiDraftSettings::get('account_codes');
-        $group = $this->accountGroup($words) ?? $this->accountGroup($this->text);
+        $group = $this->accountGroup($words) ?? ($this->paper === null ? $this->accountGroup($this->text) : null);
         $cash = $this->records->accountByCode((string) ($codes['cash'] ?? '1010'));
         $fallback = $cash ?? array_key_first($this->records->moneyAccounts());
 
@@ -623,6 +641,15 @@ final class DraftResolver
 
     private function field(string $path, string $state, ?string $reason = null, ?string $words = null, array $candidates = [], array $choices = []): void
     {
+        // "Not in your words" and the like, said for a paper.
+        if ($this->paper !== null) {
+            $reason = match ($reason) {
+                'words_not_said', 'value_not_said' => 'not_on_paper',
+                'qty_missing', 'rate_missing', 'amount_missing' => 'not_read',
+                default => $reason,
+            };
+        }
+
         $this->fields[$path] = array_filter([
             'state' => $state,
             'reason' => $reason,

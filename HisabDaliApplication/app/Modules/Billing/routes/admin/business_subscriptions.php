@@ -12,4 +12,6 @@ Route::prefix('billing/subscriptions')->name('business_subscriptions.')->control
     Route::get('/', 'index')->name('index')->middleware('permission:'.BillingAdminKeys::VIEW);
     Route::get('/{businessSubscription}', 'show')->whereUuid('businessSubscription')->name('show')->middleware('permission:'.BillingAdminKeys::VIEW);
     Route::patch('/{businessSubscription}/extend', 'extend')->whereUuid('businessSubscription')->name('extend')->middleware('permission:'.BillingAdminKeys::TRIAL_EXTEND);
+    // Batch 11 (M32.06): more time before or after the limit.
+    Route::patch('/{businessSubscription}/more-time', 'moreTime')->whereUuid('businessSubscription')->name('more_time')->middleware('permission:'.BillingAdminKeys::TRIAL_EXTEND);
 });

@@ -28,12 +28,14 @@ use Throwable;
  * Like a real model it gives only the WORDS of numbers ("value" stays null):
  * the server reads them (FR-M36.01-15). A kind outside vars.allowed_kinds
  * gives result "unsupported"; no money words give "not_understood".
+ * For "photo_draft" (M36.03) it does not look at the picture: it gives a fixed paper
+ * (photoDraft()) that fits vars.paper and vars.allowed_kinds, so the page can be tried.
  * Any other prompt key gets a short fixed text (or {"result": "ok"} as JSON).
  *
  * Tests: FakeProvider::$calls holds every request (to check that only masked
  * text was sent); queue an answer or a failure with respond() / failNext().
  */
-final class FakeProvider implements AiProvider
+final class FakeProvider implements PictureProvider
 {
     /** @var list<array{messages: array, opts: array}> */
     public static array $calls = [];
@@ -79,6 +81,8 @@ final class FakeProvider implements AiProvider
 
         if ($prompt === 'entry_draft') {
             $text = json_encode(self::entryDraft($input, (array) (($opts['vars'] ?? [])['allowed_kinds'] ?? [])), JSON_UNESCAPED_UNICODE);
+        } elseif ($prompt === 'photo_draft') {
+            $text = json_encode(self::photoDraft((array) ($opts['vars'] ?? [])), JSON_UNESCAPED_UNICODE);
         } elseif (! empty($opts['json'])) {
             $text = json_encode(['result' => 'ok', 'echo' => $input], JSON_UNESCAPED_UNICODE);
         } else {
@@ -89,6 +93,56 @@ final class FakeProvider implements AiProvider
             'text' => (string) $text,
             'input_tokens' => self::tokens(implode("\n", array_column($messages, 'content'))),
             'output_tokens' => self::tokens((string) $text),
+        ];
+    }
+
+    public function takesPictures(): bool
+    {
+        return true;
+    }
+
+    // ---------------------------------------------------------------- photo draft (M36.03)
+
+    /**
+     * A sample paper, the same whatever the picture is. A challan has no prices.
+     *
+     * @param  array{paper?: string, allowed_kinds?: list<string>, today?: string}  $vars
+     * @return array<string, mixed>
+     */
+    public static function photoDraft(array $vars): array
+    {
+        $paper = (string) ($vars['paper'] ?? 'unsure');
+        $allowed = (array) ($vars['allowed_kinds'] ?? []);
+        $order = $paper === 'memo' ? ['sale', 'collection'] : ['purchase', 'expense', 'sale', 'supplier_payment', 'collection', 'income'];
+        $kind = null;
+        foreach ($order as $candidate) {
+            if (in_array($candidate, $allowed, true)) {
+                $kind = $candidate;
+                break;
+            }
+        }
+
+        $day = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) ($vars['today'] ?? ''), $m) ? $m[3].'/'.$m[2].'/'.$m[1] : null;
+        $n = fn (?string $words) => $words === null ? null : ['words' => $words, 'value' => null];
+        $prices = $paper !== 'challan';
+        $text = $prices
+            ? ['নমুনা কৃষি ভান্ডার', 'তারিখ: '.$day, 'ইউরিয়া সার ২ বস্তা দর ১৪০০ ২৮০০/-', 'ডিএপি সার ১ বস্তা দর ১২০০ ১২০০/-', 'মোট ৪০০০/-', 'জমা ৩০০০/-']
+            : ['নমুনা কৃষি ভান্ডার', 'চালান', 'তারিখ: '.$day, 'ইউরিয়া সার ২ বস্তা', 'ডিএপি সার ১ বস্তা'];
+
+        $lines = $kind === 'expense' || $kind === 'income'
+            ? [['category_words' => 'সার', 'amount' => $n('৪০০০/-')]]
+            : [
+                ['item_words' => 'ইউরিয়া সার', 'qty' => $n('২'), 'unit_words' => 'বস্তা', 'rate' => $n($prices ? '১৪০০' : null), 'amount' => $n($prices ? '২৮০০/-' : null)],
+                ['item_words' => 'ডিএপি সার', 'qty' => $n('১'), 'unit_words' => 'বস্তা', 'rate' => $n($prices ? '১২০০' : null), 'amount' => $n($prices ? '১২০০/-' : null)],
+            ];
+
+        return [
+            'result' => $kind === null ? 'unsupported' : 'draft', 'draft_kind' => $kind, 'unsupported_kind' => $kind === null ? 'other' : null,
+            'paper_text' => $text, 'date' => ['words' => $day], 'party' => ['name_words' => 'নমুনা কৃষি ভান্ডার'],
+            'lines' => $lines, 'discount' => null, 'total' => $n($prices ? '৪০০০/-' : null),
+            'payment_state' => $prices ? 'partial' : 'unknown',
+            'payments' => $prices ? [['account_words' => null, 'amount' => $n('৩০০০/-')]] : [],
+            'meta' => ['supplier_memo_no' => null, 'receipt_no' => null], 'unsure' => [], 'unhandled_words' => [],
         ];
     }
 

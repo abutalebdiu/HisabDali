@@ -9,6 +9,8 @@
         'payments' => 'admin.invoice_payments.index',
         'subscriptions' => 'admin.business_subscriptions.index',
         'plans' => 'admin.billing_plans.index',
+        'prices' => 'admin.billing_price_rules.index',
+        'discounts' => 'admin.billing_discounts.edit',
         'meters' => 'admin.billing_meters.index',
         'settings' => 'admin.billing_settings.edit',
     ];

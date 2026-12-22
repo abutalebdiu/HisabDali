@@ -63,7 +63,11 @@ class DocumentRequest extends FormRequest
 
     public function rules(): array
     {
+        // Every active type of the catalog (M34.03); a paper keeps an archived type it already has.
         $kinds = array_keys(DocumentOwners::kinds());
+        if (! $this->creating() && ($document = $this->route('document')) instanceof Document) {
+            $kinds[] = (string) $document->kind;
+        }
         $maxKb = (int) config('hisabdali.documents.max_kb');
         $mimes = implode(',', (array) config('hisabdali.documents.mimes'));
 

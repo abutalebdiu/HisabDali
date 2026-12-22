@@ -24,8 +24,9 @@
         <div class="space-y-3 sm:hidden">
             @foreach ($drafts as $d)
                 <a href="{{ route('panel.ai_drafts.show', $d) }}" class="card block">
-                    <p class="text-sm">{{ $d->input_text_masked ?? __('ai_drafts.card.text_cleared') }}</p>
+                    <p class="text-sm">{{ \Illuminate\Support\Str::limit($d->input_text_masked ?? __('ai_drafts.card.text_cleared'), 160) }}</p>
                     <p class="mt-1 text-xs text-gray-600">
+                        @if ($d->isPhoto()){{ __('ai_drafts.modes.photo') }} · @endif
                         {{ $d->draft_kind ? __('ai_drafts.kinds.'.$d->draft_kind) : '—' }} ·
                         {{ __('ai_drafts.statuses.'.$d->status) }} ·
                         {{ \App\Support\Display::date($d->created_at) }}
@@ -48,7 +49,7 @@
                 <tbody>
                     @foreach ($drafts as $d)
                         <tr>
-                            <td class="max-w-md">{{ $d->input_text_masked ?? __('ai_drafts.card.text_cleared') }}</td>
+                            <td class="max-w-md">@if ($d->isPhoto())<span class="text-xs text-gray-500">{{ __('ai_drafts.modes.photo') }}:</span> @endif{{ \Illuminate\Support\Str::limit($d->input_text_masked ?? __('ai_drafts.card.text_cleared'), 160) }}</td>
                             <td>{{ $d->draft_kind ? __('ai_drafts.kinds.'.$d->draft_kind) : '—' }}</td>
                             <td>{{ __('ai_drafts.statuses.'.$d->status) }}</td>
                             <td class="whitespace-nowrap">{{ \App\Support\Display::date($d->created_at) }}</td>

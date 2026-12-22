@@ -25,7 +25,7 @@ return [
 
     'fields' => [
         'input_text_masked' => ['type' => 'longtext', 'max' => 600, 'searchable' => true],
-        'input_mode' => ['type' => 'select', 'options' => ['text', 'voice'], 'default' => 'text', 'form' => false],
+        'input_mode' => ['type' => 'select', 'options' => ['text', 'voice', 'photo'], 'default' => 'text', 'form' => false],
         'draft_kind' => ['type' => 'select', 'options' => ['sale', 'purchase', 'expense', 'income', 'collection', 'supplier_payment'], 'form' => false],
         'status' => ['type' => 'select', 'options' => ['drafted', 'confirmed', 'changed', 'discarded', 'failed'], 'form' => false],
         'discard_reason' => ['type' => 'select', 'options' => ['wrong_kind', 'wrong_amount', 'wrong_quantity', 'wrong_party', 'wrong_item', 'wrong_date', 'not_understood', 'changed_mind', 'other', 'superseded', 'timeout', 'consent_withdrawn', 'module_off'], 'form' => false, 'list' => false],
@@ -43,7 +43,7 @@ return [
                 'discard_reason' => 'বাতিলের কারণ',
             ],
             'options' => [
-                'input_mode' => ['text' => 'লিখে', 'voice' => 'বলে'],
+                'input_mode' => ['text' => 'লিখে', 'voice' => 'বলে', 'photo' => 'ছবি থেকে'],
                 'draft_kind' => ['sale' => 'বিক্রি', 'purchase' => 'কেনা', 'expense' => 'খরচ', 'income' => 'আয়', 'collection' => 'টাকা পেলাম', 'supplier_payment' => 'টাকা দিলাম'],
                 'status' => ['drafted' => 'খসড়া খোলা', 'confirmed' => 'নিশ্চিত (বদল ছাড়া)', 'changed' => 'নিশ্চিত (বদল করে)', 'discarded' => 'বাতিল', 'failed' => 'বোঝা যায়নি'],
                 'discard_reason' => [
@@ -65,7 +65,7 @@ return [
                 'discard_reason' => 'Reason discarded',
             ],
             'options' => [
-                'input_mode' => ['text' => 'Typed', 'voice' => 'Spoken'],
+                'input_mode' => ['text' => 'Typed', 'voice' => 'Spoken', 'photo' => 'From a photo'],
                 'draft_kind' => ['sale' => 'Sale', 'purchase' => 'Purchase', 'expense' => 'Expense', 'income' => 'Income', 'collection' => 'Money received', 'supplier_payment' => 'Money paid'],
                 'status' => ['drafted' => 'Open draft', 'confirmed' => 'Confirmed (no change)', 'changed' => 'Confirmed (changed)', 'discarded' => 'Discarded', 'failed' => 'Not understood'],
                 'discard_reason' => [

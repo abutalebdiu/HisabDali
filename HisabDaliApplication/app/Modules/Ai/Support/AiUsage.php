@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Ai\Models\AiCall;
 use App\Modules\Ai\Models\AiLimitOverride;
 use App\Modules\Ai\Models\AiUsageMonth;
+use App\Modules\AiCredits\Support\AiCreditWallet;
 use App\Modules\Notifications\Support\Notify;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Audit\Audit;
@@ -29,10 +30,18 @@ use Throwable;
  * ai.max_requests_per_user_minute (cache counters, BR-M36.07-05). Platform:
  * ai.platform_monthly_budget_usd (sum of the month's cost_usd).
  *
- *  - remaining($b):  requests left this month (never below 0);
- *  - canUse($b, $f): switches on, module on, requests left, budget not used up;
+ * Batch 11 (M32.07): the monthly limit is the FREE part. When it is used up a
+ * draft is paid with the AI credit the business bought (AiCreditWallet); only
+ * without enough credit is the call refused. A draft paid with credit is
+ * counted in credit_requests, never in requests, and a failed one gives its
+ * credit back.
+ *
+ *  - remaining($b):  free requests left this month (never below 0);
+ *  - canUse($b, $f): switches on, module on, free requests or credit left,
+ *    budget not used up;
  *  - monthTotals($b, 'YYYY-MM'): used, limit, remaining, failed, blocked,
- *    tokens, cost, resets_on, state (ok | warned | reached), percent.
+ *    tokens, cost, resets_on, state (ok | warned | reached), percent, and
+ *    credit_drafts (drafts of the month paid with credit).
  *
  * The gateway uses reserve(), settle(), blocked() and the user counters.
  * Warnings at ai.warn_percent and at 100% go once per business-month: an
@@ -42,6 +51,9 @@ use Throwable;
  */
 final class AiUsage
 {
+    /** @var array<string, string> business id => the credit entry that paid the call running now (one call at a time in a request) */
+    private static array $paidWith = [];
+
     // ---------------------------------------------------------------- contract
 
     public static function remaining(Business $b): int
@@ -56,14 +68,14 @@ final class AiUsage
         return AiSettings::enabled()
             && AiSettings::featureEnabled($feature)
             && self::moduleOn($b)
-            && self::remaining($b) > 0
+            && (self::remaining($b) > 0 || AiCreditWallet::canPay($b, $feature))
             && self::budgetState() !== 'reached';
     }
 
     /**
      * Totals of one business-month ('YYYY-MM' or a date in it; now when null).
      *
-     * @return array{month: string, used: int, limit: int, remaining: int, failed: int, blocked: int,
+     * @return array{month: string, used: int, limit: int, remaining: int, credit_drafts: int, failed: int, blocked: int,
      *               input_tokens: int, output_tokens: int, cost_usd: float, cost_paisa: int,
      *               resets_on: string, state: string, percent: int, low: bool}
      */
@@ -80,6 +92,7 @@ final class AiUsage
             'used' => $used,
             'limit' => $limit,
             'remaining' => $remaining,
+            'credit_drafts' => (int) ($row->credit_requests ?? 0),
             'failed' => (int) ($row->requests_failed ?? 0),
             'blocked' => (int) ($row->requests_blocked ?? 0),
             'input_tokens' => (int) ($row->input_tokens ?? 0),
@@ -95,7 +108,7 @@ final class AiUsage
 
     // ---------------------------------------------------------------- limits
 
-    /** Effective limit L of a business in a month (BR-M36.07-02); R2 credits add nothing in R1. */
+    /** Effective limit L of a business in a month (BR-M36.07-02): the free drafts. Bought credit is not part of it (M32.07). */
     public static function limitFor(Business $b, ?string $month = null): int
     {
         $month = self::monthStart($month);
@@ -144,12 +157,15 @@ final class AiUsage
 
     /**
      * Reserve one request of the month (FR-M36.07-02): the conditional UPDATE
-     * serializes on the row, so the month never goes over the limit.
+     * serializes on the row, so the month never goes over the limit. When
+     * the free part is used up, the draft of this feature is paid with
+     * credit (M32.07); settle() gives it back when the call fails.
      *
-     * @return array{ok: bool, used: int, limit: int}
+     * @return array{ok: bool, used: int, limit: int, credit: bool}
      */
-    public static function reserve(Business $b, string $month): array
+    public static function reserve(Business $b, string $month, ?string $feature = null, ?User $u = null): array
     {
+        unset(self::$paidWith[(string) $b->getKey()]);
         $limit = self::limitFor($b, $month);
         $now = now();
 
@@ -172,12 +188,19 @@ final class AiUsage
         }
 
         if ($used === null) {
-            return ['ok' => false, 'used' => (int) (clone $query)->value('requests'), 'limit' => $limit];
+            $entry = AiCreditWallet::spend($b, $feature, $u !== null ? (string) $u->getKey() : null);
+
+            if ($entry !== null) {
+                (clone $query)->update(['credit_requests' => DB::raw('credit_requests + 1'), 'updated_at' => $now]);
+                self::$paidWith[(string) $b->getKey()] = (string) $entry->getKey();
+            }
+
+            return ['ok' => $entry !== null, 'used' => (int) (clone $query)->value('requests'), 'limit' => $limit, 'credit' => $entry !== null];
         }
 
         self::warn($b, $month, $used, $limit);
 
-        return ['ok' => true, 'used' => $used, 'limit' => $limit];
+        return ['ok' => true, 'used' => $used, 'limit' => $limit, 'credit' => false];
     }
 
     /** After the call: add tokens and cost; on failure give the request back (BR-M36.07-01). */
@@ -192,7 +215,16 @@ final class AiUsage
         ];
 
         if (! $success) {
-            $changes['requests'] = DB::raw('GREATEST(requests - 1, 0)');
+            // Give back what reserve() took: the credit of this call, or one free request.
+            $entryId = self::$paidWith[(string) $b->getKey()] ?? null;
+            unset(self::$paidWith[(string) $b->getKey()]);
+
+            if ($entryId === null) {
+                $changes['requests'] = DB::raw('GREATEST(requests - 1, 0)');
+            } elseif (AiCreditWallet::giveBack($entryId)) {
+                $changes['credit_requests'] = DB::raw('GREATEST(credit_requests - 1, 0)');
+            }
+
             $changes['requests_failed'] = DB::raw('requests_failed + 1');
         }
 

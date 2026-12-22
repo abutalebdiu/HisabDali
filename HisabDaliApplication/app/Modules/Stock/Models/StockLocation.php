@@ -25,6 +25,9 @@ class StockLocation extends Model
 
     public const KINDS = ['home', 'own_store', 'rented_store', 'cold_storage', 'field'];
 
+    /** Goods out for delivery (M09.05, batch 11): one per business, made and used only by App\Modules\OnlineStock\Support\Transit. */
+    public const TRANSIT = 'transit';
+
     public const ACTIVE = 'active';
 
     public const ARCHIVED = 'archived';
@@ -58,15 +61,21 @@ class StockLocation extends Model
         return $this->status === self::ARCHIVED;
     }
 
+    public function isTransit(): bool
+    {
+        return $this->kind === self::TRANSIT;
+    }
+
     /** "বাড়ি (মূল গুদাম)" for pickers. */
     public function label(): string
     {
         return $this->name.($this->is_default ? ' ('.__('stores.main_mark').')' : '').($this->isArchived() ? ' ('.__('stores.options.status.archived').')' : '');
     }
 
+    /** Stores people pick from; goods on the way (M09.05) are in none of the pickers. */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', self::ACTIVE);
+        return $query->where('status', self::ACTIVE)->where('kind', '!=', self::TRANSIT);
     }
 
     /** Main store first, then by name. */

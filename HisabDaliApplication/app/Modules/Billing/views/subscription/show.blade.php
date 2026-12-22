@@ -18,6 +18,8 @@
     $tones = ['info' => 'bg-sky-50 text-sky-900', 'warn' => 'bg-amber-50 text-amber-900', 'stop' => 'bg-red-50 text-red-900'];
     $modules = Entitlements::moduleOptions();
     $discount = FeeSettings::discountFor($position);
+    $nextTotal = array_sum(array_column($next, 'amount_paisa'));
+    $day = fn (string $d) => Display::date(new \DateTimeImmutable($d));
 @endphp
 
 <x-layouts.panel :title="__('billing.title')">
@@ -76,13 +78,32 @@
                 <h2 class="font-semibold text-gray-900">{{ __('billing.next_bill') }}</h2>
                 @if ($open)
                     <p class="mt-2 text-sm text-gray-600">{{ __('billing.next_after_open') }}</p>
-                @elseif ($next)
-                    <p class="mt-2 text-lg font-bold">{{ Money::show($next['amount_paisa']) }}</p>
-                    <p class="text-sm text-gray-600">{{ __('billing.next_period', ['from' => Display::date(new \DateTimeImmutable($next['period_start'])), 'to' => Display::date(new \DateTimeImmutable($next['period_end']))]) }}</p>
+                @elseif ($next !== [])
+                    <p class="mt-2 text-lg font-bold">{{ Money::show($nextTotal) }}</p>
+                    <p class="text-sm text-gray-600">{{ __('billing.next_period', ['from' => $day($next[0]['period_start']), 'to' => $day($next[0]['period_end'])]) }}</p>
+                    @if (count($next) > 1)
+                        <ul class="mt-2 text-sm text-gray-600">
+                            @foreach ($next as $line)
+                                <li class="flex justify-between gap-3"><span>{{ app()->getLocale() === 'en' ? $line['name_en'] : $line['name_bn'] }}</span><span>{{ Money::show($line['amount_paisa']) }}</span></li>
+                            @endforeach
+                        </ul>
+                    @endif
                     @if ((float) $settings['vat_percent'] > 0)<p class="text-xs text-gray-500">{{ __('billing.plus_vat', ['percent' => Display::quantity($settings['vat_percent'])]) }}</p>@endif
                     @allowed('core.billing.subscription.update')
                     <form method="POST" action="{{ route('panel.subscription.invoice') }}" class="mt-3">
                         @csrf
+                        @if ($terms !== [])
+                            <fieldset class="mb-3 space-y-1.5 text-sm">
+                                <legend class="mb-1 font-medium text-gray-900">{{ __('billing.how_long') }}</legend>
+                                <label class="flex items-center gap-2"><input type="radio" name="months" value="1" checked class="h-4 w-4 border-gray-300 text-emerald-700"> {{ __('billing.one_month', ['total' => Money::show($nextTotal)]) }}</label>
+                                @foreach ($terms as $term)
+                                    <label class="flex items-start gap-2"><input type="radio" name="months" value="{{ $term['months'] }}" class="mt-0.5 h-4 w-4 border-gray-300 text-emerald-700">
+                                        <span>{{ __('billing.term', ['months' => Display::number((string) $term['months']), 'total' => Money::show($term['amount_paisa'])]) }}
+                                            <span class="block text-xs text-gray-500">{{ __('billing.term_until', ['date' => $day($term['until'])]) }}@if ($term['saved_paisa'] > 0). {{ $term['free_months'] > 0 ? __('billing.term_free', ['months' => Display::number((string) $term['free_months']), 'saved' => Money::show($term['saved_paisa'])]) : __('billing.term_percent', ['percent' => Display::quantity($term['percent']), 'saved' => Money::show($term['saved_paisa'])]) }}@endif</span></span></label>
+                                @endforeach
+                                @error('months')<p class="error">{{ $message }}</p>@enderror
+                            </fieldset>
+                        @endif
                         <button type="submit" class="btn-secondary">{{ __('billing.pay_early') }}</button>
                     </form>
                     @endallowed
@@ -110,13 +131,19 @@
             <p class="mt-1 text-sm text-gray-500">{{ __('billing.plans_help') }}</p>
             <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 @foreach ($plans as $option)
-                    @php $mine = $plan?->key === $option->key; @endphp
-                    <div @class(['flex flex-col rounded-lg border p-4', 'border-emerald-600 bg-emerald-50' => $mine, 'border-gray-200' => ! $mine])>
+                    @php
+                        $chosen = $plan?->key === $option->key;
+                        $fee = (int) ($prices[$option->key]['fee'] ?? 0);
+                    @endphp
+                    <div @class(['flex flex-col rounded-lg border p-4', 'border-emerald-600 bg-emerald-50' => $chosen, 'border-gray-200' => ! $chosen])>
                         <p class="font-medium text-gray-900">{{ $option->label() }}</p>
-                        <p class="mt-1 text-lg font-bold text-gray-900">{{ $option->isFree() ? __('billing.free') : __('billing.per_month', ['price' => $option->priceText()]) }}</p>
-                        @if (! $option->isFree() && $discount > 0)
-                            <p class="text-xs text-emerald-800">{{ __('billing.your_price', ['price' => Money::show(FeeSettings::priceFor($option->key, $position))]) }}</p>
+                        <p class="mt-1 text-lg font-bold text-gray-900">{{ $fee === 0 ? __('billing.free') : __('billing.per_month', ['price' => Money::show($fee)]) }}</p>
+                        @if ($fee > 0 && $discount > 0)
+                            <p class="text-xs text-emerald-800">{{ __('billing.your_price', ['price' => Money::show($fee - \App\Modules\Billing\Support\InvoiceMath::discount($fee, (float) $discount))]) }}</p>
                         @endif
+                        @foreach ($prices[$option->key]['modules'] ?? [] as $module)
+                            <p class="text-xs text-gray-700">+ {{ app()->getLocale() === 'en' ? $module['name_en'] : $module['name_bn'] }}: {{ __('billing.per_month', ['price' => Money::show($module['price_paisa'])]) }}</p>
+                        @endforeach
                         @if ($option->note() !== '')<p class="mt-1 text-xs text-gray-500">{{ $option->note() }}</p>@endif
                         <ul class="mt-2 mb-3 space-y-0.5 text-xs text-gray-600">
                             <li>{{ $option->module_mode === BillingPlan::ALL_MODULES ? __('billing.all_modules') : __('billing.some_modules', ['modules' => collect($option->module_keys)->map(fn ($k) => $modules[$k] ?? $k)->implode(', ')]) }}</li>
@@ -125,7 +152,7 @@
                             @endforeach
                         </ul>
                         <div class="mt-auto">
-                            @if ($mine)
+                            @if ($chosen)
                                 <p class="text-sm font-medium text-emerald-800">✓ {{ __('billing.chosen') }}</p>
                             @elseif ($row)
                                 @allowed('core.billing.subscription.update')
@@ -143,11 +170,15 @@
             </div>
             @error('plan')<p class="error">{{ $message }}</p>@enderror
 
-            @if ($settings['multi_discount_enabled'])
+            {{-- Batch 11 (M32.13): what each own business gets. --}}
+            @if ($settings['multi_discount_enabled'] && $mine !== [])
                 <div class="mt-4 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">
                     <p class="font-medium text-gray-900">{{ __('billing.discount_title') }}</p>
-                    <p>{{ __('billing.discount_text', ['second' => Display::number((string) $settings['second_business_discount']), 'third' => Display::number((string) $settings['third_business_discount'])]) }}</p>
-                    <p class="text-gray-500">{{ __('billing.this_position', ['n' => Display::number((string) $position)]) }}</p>
+                    <ul class="mt-1">
+                        @foreach ($mine as $own)
+                            <li @class(['font-medium' => $own['open']])>{{ $own['name'] }}: {{ $own['free'] ? __('billing.free') : ($own['percent'] > 0 ? __('billing.discount_line', ['percent' => Display::number((string) $own['percent'])]) : __('billing.discount_none')) }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
         </section>

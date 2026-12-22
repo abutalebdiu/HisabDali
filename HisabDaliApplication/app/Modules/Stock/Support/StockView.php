@@ -17,11 +17,15 @@ final class StockView
 {
     /**
      * @param  Collection<int, StockBalance>  $balances  with item (and store) loaded
-     * @return list<array{balance: StockBalance, item: mixed, store: mixed, qty: int, text: string, value: int, shortage: bool, field_days: ?int}>
+     * @return list<array{balance: StockBalance, item: mixed, store: mixed, qty: int, text: string, value: int, shortage: bool, field_days: ?int, online: ?array}>
+     *                                                                                                                                                             online: a row of OnlineStock::numbers (M09.05, batch 11), null when the module is not there
      */
     public static function rows(Business $business, Collection $balances): array
     {
         $costs = DB::table('item_costs')->whereIn('item_id', $balances->pluck('item_id')->unique()->all())->get()->keyBy('item_id');
+        $online = class_exists(\App\Modules\OnlineStock\Support\OnlineStock::class) && \App\Modules\OnlineStock\Support\OnlineStock::ready()
+            ? \App\Modules\OnlineStock\Support\OnlineStock::numbers($business, $balances->pluck('item_id')->unique()->values()->all())
+            : [];
         $rows = [];
 
         foreach ($balances as $b) {
@@ -41,6 +45,7 @@ final class StockView
                 'field_days' => ($b->relationLoaded('store') && $b->store?->kind === 'field' && $qty > 0 && $b->last_in_at)
                     ? (int) Carbon::parse($b->last_in_at)->startOfDay()->diffInDays(now()->startOfDay())
                     : null,
+                'online' => $online[$b->item_id.'|'.$b->stock_location_id] ?? null,
             ];
         }
 

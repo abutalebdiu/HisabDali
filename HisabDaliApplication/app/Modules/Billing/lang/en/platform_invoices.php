@@ -58,6 +58,8 @@ return [
         'discount' => 'Discount',
         'amount' => 'Amount',
         'plan' => ':plan plan',
+        'term' => ':months months at once',
+        'multi' => 'more than one business :percent%',
         'months' => 'months',
     ],
     'payments' => 'Payments',

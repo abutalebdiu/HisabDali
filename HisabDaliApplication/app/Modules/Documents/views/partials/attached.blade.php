@@ -10,7 +10,8 @@
     Shows nothing when the person may not see this record's papers.
     Photos are shown small from the private file route (no thumbnails are
     made; the browser scales them). Removing goes to the removed list
-    for 30 days (FR-M34.01-07).
+    for 30 days (FR-M34.01-07). Batch 11: a renewed paper is not listed (it
+    is on the new one's page); further pages are counted on their first page.
     Added by hand (not from the generator).
 --}}
 @php
@@ -21,9 +22,10 @@
     $only = $only ?? null;
     $canSee = isset($owner) && $owner && Document::ownerTypeOf($owner) !== null && DocumentOwners::canView($owner);
     if ($canSee) {
-        $all = Document::forOwner($owner)->active()->latest()->get();
+        $all = Document::forOwner($owner)->current()->latest()->get();
         $photos = $all->where('kind', Document::PHOTO)->values();
-        $papers = $all->where('kind', '!=', Document::PHOTO)->values();
+        $papers = $all->where('kind', '!=', Document::PHOTO)->whereNull('page_of_id')->values();
+        $pageCounts = $all->whereNotNull('page_of_id')->countBy('page_of_id');
         $ownerKey = Document::ownerTypeOf($owner).':'.$owner->getKey();
         $back = '/'.ltrim(request()->path(), '/');
         $open = DocumentOwners::acceptsNew($owner);
@@ -84,7 +86,8 @@
                             <span class="h-9 w-9 shrink-0 rounded-lg bg-emerald-50 text-emerald-700 grid place-items-center">@include('site.partials.icon', ['name' => 'doc', 'class' => 'h-4 w-4'])</span>
                             <a href="{{ route('panel.documents.show', $paper) }}" class="min-w-0 flex-1">
                                 <span class="block font-medium truncate">{{ $paper->displayTitle() }}</span>
-                                <span class="block text-xs text-gray-500 truncate">{{ Document::kindLabel($paper->kind) }}@if ($paper->number) · {{ Display::number($paper->number) }}@endif · {{ $paper->sizeText() }}</span>
+                                <span class="block text-xs text-gray-500 truncate">{{ Document::kindLabel($paper->kind) }}@if ($paper->number) · {{ Display::number($paper->number) }}@endif · {{ ($pageCounts[(string) $paper->getKey()] ?? 0) ? __('documents.pages').': '.Display::number((string) ($pageCounts[(string) $paper->getKey()] + 1)) : $paper->sizeText() }}</span>
+                                @include('documents::partials.end_date', ['document' => $paper])
                             </a>
                             <a href="{{ route('panel.documents.file', ['document' => $paper, 'download' => 1]) }}" class="btn-link !px-2" aria-label="{{ __('documents.download') }}">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-4 w-4'])</a>
                         </li>

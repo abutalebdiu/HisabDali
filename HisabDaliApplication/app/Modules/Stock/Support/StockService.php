@@ -49,6 +49,12 @@ use Illuminate\Support\Str;
  * row then gets its lot_id (one lot) and lot_allocations (every lot part);
  * items that keep no lots move exactly as before. After the rows are
  * written the low-stock state of the moved items is worked out (M09.04).
+ *
+ * Online stock (M09.05, batch 11, added by hand): when the OnlineStock
+ * module is there, an out-line entered now may take only what is not kept
+ * for online orders (OnlineStock::check), afterwards the kept quantities are
+ * brought in line with the balances (OnlineStock::settle), and the store of
+ * goods on the way takes no movement outside Transit::run().
  */
 final class StockService
 {
@@ -81,6 +87,7 @@ final class StockService
             }
 
             $state = self::lock($business, $prepared);
+            $state['kept'] = self::kept($state);
             $rows = [];
             $allowNegative = $channel !== Posting::ONLINE || StockSettings::allowsNegative($business);
 
@@ -188,6 +195,7 @@ final class StockService
             }
 
             $state = self::lock($business, $lines);
+            $state['kept'] = self::kept($state);
             $allowNegative = $channel !== Posting::ONLINE || StockSettings::allowsNegative($business);
             $rows = [];
 
@@ -224,6 +232,22 @@ final class StockService
         return Num::parse((string) ($q->sum('qty_base') ?? '0'), Num::QTY);
     }
 
+    /**
+     * Lock the stock rows of these item and store pairs in the order move()
+     * does, and say what each holds. For code that must decide on the
+     * quantity before anything moves (online allotments and reservations,
+     * M09.05). Call it inside a transaction, before locking rows of its own.
+     *
+     * @param  list<array{0: string, 1: string}>  $pairs  item id, store id
+     * @return array<string, int> "item|store" => on hand, thousandths of the base unit
+     */
+    public static function lockBalances(Business $business, array $pairs): array
+    {
+        $state = self::lock($business, array_map(fn ($p) => ['item' => (object) ['id' => $p[0]], 'store' => (object) ['id' => $p[1]]], $pairs));
+
+        return array_map(fn ($b) => $b['qty'], $state['balances']);
+    }
+
     // ------------------------------------------------------------------ steps
 
     /** Resolve models and check what the caller gave. */
@@ -250,6 +274,11 @@ final class StockService
         /** @var StockMovement|null $reverses */
         $reverses = $line['reverses'] ?? null;
         $in = $reverses ? Num::parse((string) $reverses->qty_base, Num::QTY) < 0 : self::isIn($type);
+
+        // Goods on the way (M09.05): only OnTheWay and the sale it asks for move them.
+        if ($store->isTransit() && ! \App\Modules\OnlineStock\Support\Transit::isOpen()) {
+            throw new StockException(StockException::TRANSIT_STORE, ['item' => $item->name]);
+        }
 
         if ($store->isArchived() && $in && ! $reverses) {
             throw new StockException(StockException::STORE_ARCHIVED, ['store' => $store->name]);
@@ -396,6 +425,11 @@ final class StockService
             $shortage = true;
         }
 
+        // Online stock (batch 11): goods kept for orders are not the shop's to take (OnlineStockException).
+        if (! $l['in'] && ($online = self::online())) {
+            $online::check($business, $l, $bal['qty'], $state['kept'][$item->id.'|'.$store->id] ?? null, $channel);
+        }
+
         // Lots (batch 7): which lots this row takes from or puts into; may refuse a lot (LotException).
         $lots = self::lots();
         $lotPlan = $lots ? $lots::plan($business, $l, $state, $bal['qty'], $channel, $sourceType, $sourceId, $date, $operationId, $userId) : null;
@@ -506,9 +540,38 @@ final class StockService
         return class_exists($class) && $class::ready() ? $class : null;
     }
 
-    /** After the rows are written: the low-stock state of the moved items (M09.04, batch 7). */
+    /**
+     * The OnlineStock module when it is installed and migrated (batch 11),
+     * else null, so the Stock module works on its own.
+     *
+     * @return class-string<\App\Modules\OnlineStock\Support\OnlineStock>|null
+     */
+    private static function online(): ?string
+    {
+        $class = \App\Modules\OnlineStock\Support\OnlineStock::class;
+
+        return class_exists($class) && $class::ready() ? $class : null;
+    }
+
+    /** What is kept for online orders of the locked item and store pairs (M09.05). @return array<string, array{reserved: int, given: int}> */
+    private static function kept(array $state): array
+    {
+        $online = self::online();
+
+        return $online ? $online::protect(array_keys($state['balances'])) : [];
+    }
+
+    /**
+     * After the rows are written: the kept online quantities follow the
+     * balances (M09.05, batch 11), and the low-stock state of the moved
+     * items (M09.04, batch 7).
+     */
     private static function afterSave(Business $business, array $state): void
     {
+        if ($online = self::online()) {
+            $online::settle($business, array_map(fn ($b) => $b['qty'], array_filter($state['balances'], fn ($b) => $b['dirty'])));
+        }
+
         $low = \App\Modules\Lots\Support\LowStock::class;
 
         if (self::lots() !== null && class_exists($low)) {

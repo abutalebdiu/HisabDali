@@ -3,7 +3,7 @@
 namespace App\Modules\AiDrafts\Support;
 
 /**
- * Settings of M36.02 (entry draft) and M36.08 (quality check) from
+ * Settings of M36.02 (entry draft), M36.03 (from a photo) and M36.08 (quality check) from
  * config('hisabdali.ai_drafts.*'), with the defaults below used until the
  * lead copies this block into config/hisabdali.php (batch 7 report,
  * CONFIG). Code reads these settings only through here.
@@ -70,6 +70,44 @@ final class AiDraftSettings
         'system_reasons' => ['superseded', 'timeout', 'consent_withdrawn', 'module_off'],
 
         // M36.08 (BR-M36.08-08).
+        // M36.03 (batch 11) entry draft from a photo of a receipt, memo or challan.
+        'photo' => [
+            // Photos of one paper in one request (at most ai.pictures.max).
+            'max_pages' => 3,
+            // The upload: size, kinds and longest side before we shrink it (the browser shrinks it first when it can).
+            'max_kb' => 8192,
+            'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+            'upload_max_side' => 6000,
+            // What we keep and send: a new JPEG without EXIF (place, phone), longest side in pixels and quality.
+            'keep_side' => 2000,
+            'quality' => 82,
+            // Encrypted on this private disk.
+            'disk' => 'local',
+            // What the paper is => the kinds of entry it may become.
+            'papers' => [
+                'receipt' => ['purchase', 'expense', 'supplier_payment'],
+                'memo' => ['sale', 'collection'],
+                'challan' => ['purchase'],
+                'unsure' => ['purchase', 'expense', 'sale', 'collection', 'supplier_payment', 'income'],
+            ],
+            // Item lines of one paper (a typed sentence takes fewer: max_lines).
+            'max_lines' => ['sale' => 20, 'purchase' => 20],
+            // Letters of the paper kept with the draft, masked.
+            'text_max' => 2000,
+            // Short unit words printed on papers => a word of unit_words.
+            'unit_words' => ['pcs' => 'piece', 'pc' => 'piece', 'ltr' => 'litre', 'lt' => 'litre', 'gm' => 'গ্রাম', 'g' => 'গ্রাম', 'dz' => 'ডজন', 'doz' => 'ডজন', 'mon' => 'maund', 'মণঃ' => 'maund'],
+            // The person agrees to this text at every upload: a picture cannot be masked before it goes out.
+            'notice_version' => '2026-12',
+            // Seconds to wait for the answer.
+            'timeout_seconds' => 25,
+            // Photos of a draft that was discarded or failed are deleted after this many days; those of a saved entry stay with it.
+            'unused_keep_days' => 7,
+            // Bills like this one already in the books shown on the card.
+            'similar_max' => 3,
+            // M36.08: slower than a sentence, so its own time target.
+            'target_ms' => 20000,
+        ],
+
         'quality' => [
             'window_days' => 7,
             'min_sample' => 30,

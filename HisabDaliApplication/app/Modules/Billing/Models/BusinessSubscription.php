@@ -50,7 +50,9 @@ class BusinessSubscription extends Model
             'trial_ends_on' => 'date:Y-m-d',
             'trial_used_at' => 'datetime',
             'paid_until' => 'date:Y-m-d',
+            'grace_starts_on' => 'date:Y-m-d',
             'grace_ends_on' => 'date:Y-m-d',
+            'lost_days' => 'integer',
             'paid_plan_from' => 'date:Y-m-d',
             'status_changed_at' => 'datetime',
         ];

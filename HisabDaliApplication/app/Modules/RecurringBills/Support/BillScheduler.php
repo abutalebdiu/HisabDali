@@ -2,6 +2,7 @@
 
 namespace App\Modules\RecurringBills\Support;
 
+use App\Modules\Billing\Support\Subscriptions;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\RecurringBills\Models\RecurringBill;
 use App\Modules\RecurringBills\Models\RecurringBillRun;
@@ -44,6 +45,8 @@ final class BillScheduler
 
         RecurringBill::withoutGlobalScope('business')->where('active', true)
             ->where('starts_on', '<=', $today)
+            // Batch 11 (M32.06): no new entries for a limited business; its latest bills are made the morning after it pays.
+            ->whereNotIn('business_id', Subscriptions::limitedIds())
             ->orderBy('business_id')->orderBy('id')
             ->chunkById(200, function ($bills) use ($today, &$counts) {
                 foreach ($bills as $bill) {

@@ -49,7 +49,8 @@ class FeeSettingsTest extends TestCase
             'trial_days' => '৩০', 'grace_days' => '৭', 'invoice_mode' => 'per_owner', 'free_module_keys' => [],
             // Batch 10: plan names and prices are on the plans page (M32.01).
             'vat_percent' => '০', 'issuer_name' => FeeSettings::defaults()['issuer_name'], 'issuer_address' => '', 'issuer_bin' => '',
-            'multi_discount_enabled' => '1', 'second_business_discount' => '১০', 'third_business_discount' => '২০',
+            // Batch 11: reminder days in one line; the discounts have their own page.
+            'trial_remind_days' => '৭, ৩, ১', 'grace_remind_days' => '১', 'remind_sms' => '1',
             'change_reason' => 'মালিকের সাথে কথা বলে ঠিক করা',
         ], $changes);
     }
@@ -131,7 +132,7 @@ class FeeSettingsTest extends TestCase
 
         $this->put(route('admin.billing_settings.update'), $this->form([
             'vat_percent' => '১৫', 'issuer_bin' => '০০১২৩৪৫৬৭-০১০১',
-            'grace_days' => '১০',
+            'grace_days' => '১০', 'trial_remind_days' => '৩ ১৪,৩',
             'free_module_keys' => ['agri.harvest'],
         ]))->assertSessionHasNoErrors();
 
@@ -146,6 +147,10 @@ class FeeSettingsTest extends TestCase
         $changes = AuditLog::query()->where('event', 'platform.billing.settings.updated')->firstOrFail()->changes;
         $this->assertArrayHasKey('vat_percent', $changes);
         $this->assertSame([7, 10], $changes['grace_days']);
+        $this->assertSame([14, 3], FeeSettings::get('trial_remind_days'));
+        $this->assertSame(['7, 3, 1', '14, 3'], $changes['trial_remind_days']);
+        // The discounts stay as they were.
+        $this->assertSame(10, FeeSettings::discountFor(2));
         $this->assertArrayNotHasKey('trial_days', $changes);
     }
 
@@ -156,11 +161,14 @@ class FeeSettingsTest extends TestCase
         $this->put(route('admin.billing_settings.update'), $this->form([
             'trial_days' => '৪০০', 'grace_days' => '61', 'invoice_mode' => 'weekly',
             'free_module_keys' => ['core.ledger'], 'vat_percent' => '120', 'issuer_bin' => '12',
-            'second_business_discount' => '101', 'change_reason' => 'ক',
+            'trial_remind_days' => '৭ দিন', 'change_reason' => 'ক',
         ]))->assertSessionHasErrors([
             'trial_days', 'grace_days', 'invoice_mode', 'free_module_keys.0', 'vat_percent', 'issuer_bin',
-            'second_business_discount', 'change_reason',
+            'trial_remind_days', 'change_reason',
         ]);
+
+        // At most five days, each up to 30.
+        $this->put(route('admin.billing_settings.update'), $this->form(['trial_remind_days' => '৪৫']))->assertSessionHasErrors('trial_remind_days');
 
         // VAT needs the BIN.
         $this->put(route('admin.billing_settings.update'), $this->form(['vat_percent' => '১৫']))->assertSessionHasErrors('issuer_bin');

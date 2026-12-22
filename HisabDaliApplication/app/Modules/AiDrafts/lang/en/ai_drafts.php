@@ -49,6 +49,7 @@ return [
     'modes' => [
         'text' => 'Typed',
         'voice' => 'Spoken',
+        'photo' => 'From a photo',
     ],
 
     'statuses' => [
@@ -100,6 +101,12 @@ return [
         'value_not_said' => 'This number is not in what you said. Please check it',
         'too_many_lines' => 'Too many lines at once; enter the rest separately',
         'no_lines' => 'No line was understood',
+        'party_left_out' => 'Not on your list; the entry will be written without this name',
+        'date_not_on_paper' => 'No date found on the paper; today is taken',
+        'challan_no_price' => 'A delivery note has no price; give the rate',
+        'not_on_paper' => 'Not found in the text of the photo. Check it against the paper',
+        'not_read' => 'Not on the paper or could not be read; type it',
+        'hard_to_read' => 'The writing is not clear; check it against the paper',
         'user' => 'Given by you',
     ],
 
@@ -165,7 +172,7 @@ return [
         'user_minute_limit' => 'Wait a moment and try again.',
         'user_day_limit' => 'Your AI drafts for today are used up.',
         'platform_budget' => 'The AI service is not available now.',
-        'business_limit' => 'This month\'s AI entries are used up.',
+        'business_limit' => 'This month\'s free AI drafts are used up and there is not enough AI credit.',
     ],
 
     'unsupported' => [

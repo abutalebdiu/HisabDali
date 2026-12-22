@@ -54,6 +54,11 @@ class StockLocationWriter extends BaseWriter
     protected function updateRecord(Business $b, User $u, Model $record, array $data): Model
     {
         /** @var StockLocation $record */
+        // Batch 11 (M09.05): the store of goods on the way is not the phone's to change.
+        if ($record->isTransit()) {
+            throw SyncWriteException::invalid(['status' => __('stores.transit_locked')]);
+        }
+
         $values = array_intersect_key($this->formValues($record), array_flip(self::FORM));
         $request = FormRunner::run(StockLocationRequest::class, array_replace($values, $data), 'PUT', ['stockLocation' => $record], $u);
 
@@ -71,6 +76,11 @@ class StockLocationWriter extends BaseWriter
     protected function archiveRecord(Business $b, User $u, Model $record, array $data): Model
     {
         /** @var StockLocation $record */
+        // Batch 11 (M09.05): the store of goods on the way is not the phone's to change.
+        if ($record->isTransit()) {
+            throw SyncWriteException::invalid(['status' => __('stores.transit_locked')]);
+        }
+
         if ($record->is_default) {
             throw SyncWriteException::invalid(['status' => __('stores.default_locked')]);
         }

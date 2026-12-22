@@ -42,7 +42,7 @@
                     <label for="files" class="label">{{ __('documents.fields.files') }} <span class="text-red-600" title="{{ __('ui.required_mark') }}">*</span></label>
                     <input id="files" type="file" name="files[]" multiple accept="{{ $accept }}" capture="environment" required
                            @class(['input file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-emerald-700', 'input-error' => $errors->has('files') || $errors->has('files.*')])>
-                    <p class="help">{{ __('documents.help.files', ['max' => $maxMb, 'count' => Display::number(config('hisabdali.documents.max_files'))]) }}</p>
+                    <p class="help">{{ __('documents.help.files', ['max' => $maxMb, 'count' => Display::number(config('hisabdali.documents.max_files'))]) }} {{ __('documents.files_are_pages') }}</p>
                     @error('files')<p class="error">{{ $message }}</p>@enderror
                     @foreach ($errors->get('files.*') as $messages)
                         <p class="error">{{ $messages[0] }}</p>

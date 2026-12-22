@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Modules\Documents\Support\DocumentSettings;
+use App\Modules\Documents\Support\DocumentTypes;
+use App\Modules\Documents\Support\ExpiryMath;
 use App\Modules\Parties\Models\Party;
 use App\Support\Display;
 use Carbon\Carbon;
@@ -10,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * M34.01 One document or photo file of a business (SRS R1 Part 3a M34.01,
@@ -26,7 +30,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * The owner record is a short type name plus its uuid (OWNER_TYPES), not a
  * Laravel morph class, so renaming a model class never breaks old rows.
- * kind is a document type key of entity_types 'document' or "photo".
+ * kind is a document type key of the catalog (document_types, M34.03, read
+ * through App\Modules\Documents\Support\DocumentTypes) or "photo".
+ *
+ * Batch 11 (M34.02): a renewed paper stays here with renewed_at set and the
+ * new one points to it (renews_id); page_of_id marks the further pages of
+ * one paper; expiry_watch false means no reminders. current() leaves out
+ * the renewed ones.
  */
 class Document extends Model
 {
@@ -59,6 +69,7 @@ class Document extends Model
         'kind' => 'other',
         'status' => self::ACTIVE,
         'size_bytes' => 0,
+        'expiry_watch' => true,
     ];
 
     protected function casts(): array
@@ -69,12 +80,44 @@ class Document extends Model
             'expires_on' => 'date:Y-m-d',
             'archived_at' => 'datetime',
             'purged_at' => 'datetime',
+            'renewed_at' => 'datetime',
+            'expiry_watch' => 'boolean',
         ];
     }
 
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** The older paper this one replaced (M34.02). */
+    public function renews(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'renews_id')->withoutGlobalScope('business');
+    }
+
+    /** The newer papers that replaced this one: one, or its pages too. */
+    public function renewals(): HasMany
+    {
+        return $this->hasMany(self::class, 'renews_id')->withoutGlobalScope('business');
+    }
+
+    /** The further pages added together with this paper. */
+    public function pages(): HasMany
+    {
+        return $this->hasMany(self::class, 'page_of_id')->withoutGlobalScope('business');
+    }
+
+    public function isRenewed(): bool
+    {
+        return $this->renewed_at !== null;
+    }
+
+    /** Whole days to the last valid day (Asia/Dhaka), negative when it is over, null without a date. */
+    public function daysLeft(): ?int
+    {
+        return $this->expires_on === null ? null
+            : ExpiryMath::daysLeft(DocumentSettings::today(), $this->expires_on->format('Y-m-d'));
     }
 
     /** The short owner type of a record ("asset" for an Asset), or null when documents cannot hang on it. */
@@ -164,9 +207,9 @@ class Document extends Model
     }
 
     /** Title, or the type's name when there is none ("দলিল"). */
-    public function displayTitle(): string
+    public function displayTitle(?string $locale = null): string
     {
-        return filled($this->title) ? (string) $this->title : self::kindLabel((string) $this->kind);
+        return filled($this->title) ? (string) $this->title : self::kindLabel((string) $this->kind, $locale);
     }
 
     /** "৩১০ KB", "১.২ MB". */
@@ -179,32 +222,21 @@ class Document extends Model
             : Display::number((string) max(1, (int) round($bytes / 1024))).' KB';
     }
 
-    /** Name of a document type in the page language, from entity_types 'document' (the lang file as fallback). */
-    public static function kindLabel(string $kind): string
+    /** Name of a document type in the page language, or the given one, from the catalog (M34.03). */
+    public static function kindLabel(string $kind, ?string $locale = null): string
     {
-        static $names = null;
-
-        if ($names === null) {
-            try {
-                $names = EntityType::query()->whereNull('business_id')->where('entity', 'document')->get()
-                    ->mapWithKeys(fn (EntityType $t) => [$t->type_key => $t])->all();
-            } catch (\Throwable) {
-                $names = [];
-            }
-        }
-
-        if (isset($names[$kind])) {
-            return $names[$kind]->label();
-        }
-
-        $key = 'documents.kinds.'.$kind;
-
-        return __($key) !== $key ? __($key) : $kind;
+        return DocumentTypes::label($kind, $locale);
     }
 
     public function scopeActive(Builder $query): Builder
     {
         return $query->where($this->qualifyColumn('status'), self::ACTIVE);
+    }
+
+    /** Active and not replaced by a newer paper. */
+    public function scopeCurrent(Builder $query): Builder
+    {
+        return $query->active()->whereNull($this->qualifyColumn('renewed_at'));
     }
 
     public function scopeArchived(Builder $query): Builder

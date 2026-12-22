@@ -21,6 +21,7 @@ return [
             'dues_reminder' => 'বাকির রিমাইন্ডার',
             'receipt' => 'রসিদ',
             'manual' => 'নিজে পাঠানো',
+            'document_expiry' => 'কাগজের মেয়াদ',
         ],
         'status' => [
             'queued' => 'পাঠানো হচ্ছে',

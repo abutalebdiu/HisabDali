@@ -42,6 +42,7 @@ class AdminMenu
                 ['business_types', 'admin.business_types.index', 'admin.business_type.update', 'grid'],
                 ['modules', 'admin.modules.index', 'admin.module.update', 'grid'],
                 ['entity_types', 'admin.entity_types.index', 'admin.master_data.view', 'tag'],
+                ['document_types', 'admin.document_types.index', 'admin.master_data.view', 'doc'],
                 ['forms_preview', 'admin.forms.preview', 'admin.master_data.view', 'doc'],
                 ['app_versions', 'admin.app_versions.index', 'admin.settings.view', 'grid'],
             ]],
@@ -51,7 +52,11 @@ class AdminMenu
                 ['invoice_payments', 'admin.invoice_payments.index', 'admin.billing.view', 'cash'],
                 ['business_subscriptions', 'admin.business_subscriptions.index', 'admin.billing.view', 'calendar'],
                 ['billing_plans', 'admin.billing_plans.index', 'admin.billing.view', 'tag'],
+                // Batch 11: price rules (M32.11), discounts (M32.13), AI credit (M32.07).
+                ['billing_price_rules', 'admin.billing_price_rules.index', 'admin.billing.view', 'tag'],
+                ['billing_discounts', 'admin.billing_discounts.edit', 'admin.billing.view', 'cash'],
                 ['billing_meters', 'admin.billing_meters.index', 'admin.billing.view', 'plus'],
+                ['ai_credits', 'admin.ai_credit_packs.index', 'admin.billing.view', 'sparkle'],
                 ['billing_settings', 'admin.billing_settings.edit', 'admin.billing.view', 'cog'],
             ]],
             ['market', [

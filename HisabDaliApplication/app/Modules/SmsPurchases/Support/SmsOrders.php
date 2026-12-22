@@ -303,7 +303,9 @@ final class SmsOrders
             ->when($exceptClaimId, fn ($q) => $q->whereKeyNot($exceptClaimId))
             ->exists()
             // Batch 10 (M32.03): nor on a payment of the monthly fee.
-            || InvoicePayments::usedHere($method, $txnId);
+            || InvoicePayments::usedHere($method, $txnId)
+            // Batch 11 (M32.07): nor on a payment for AI credit.
+            || \App\Modules\AiCredits\Support\AiCreditOrders::usedHere($method, $txnId);
     }
 
     /** "bk 7a2c 9x1q" → "BK7A2C9X1Q": Bangla digits to English, spaces out, capitals. */

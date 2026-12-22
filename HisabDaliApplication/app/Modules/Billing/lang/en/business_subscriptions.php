@@ -29,6 +29,9 @@ return [
     'extend_range' => 'between :from and :to',
     'extend_button' => 'Extend trial',
     'not_extendable' => 'Only a business in trial or grace can have its trial extended. This business is now ":status".',
+    'more_title' => 'Give more time',
+    'more_help' => 'When the owner promises to pay, put off the limit or open a limited business again. The unpaid bill stays as it is, and days lost to the limit are given back when it is paid.',
+    'more_button' => 'Give time',
     'back' => 'All businesses',
     'fields' => [
         'business_id' => 'Business',
@@ -40,6 +43,7 @@ return [
         'grace_ends_on' => 'Grace ends',
         'new_trial_ends_on' => 'New trial end',
         'reason' => 'Reason',
+        'more_until' => 'Until',
         'next_plan' => 'Next plan',
     ],
     'help' => [
@@ -56,14 +60,17 @@ return [
     ],
     'msg' => [
         'extended' => 'Trial extended to :date.',
+        'more_time' => 'Everything works until :date.',
         'plan_set' => ':plan plan from the next invoice.',
     ],
     'errors' => [
+        'no_more_time' => 'This business is ":status" now, so it needs no extra time.',
         'not_extendable' => 'This business is now ":status", so its trial cannot be extended.',
         'not_after' => 'Pick a date after the current end, :date.',
         'too_far' => 'It can be extended to :date at the most.',
     ],
     'audit' => [
+        'more_time' => ':business got more time, until :date',
         'created' => 'Trial of :business started, ends :date',
         'created_no_trial' => ':business got no new trial (the same owner\'s business of this type had one before)',
         'moved' => ':business: :from to :to',

@@ -44,7 +44,7 @@ final class SellerSettings
         'licence_remind_days' => [30, 7, 1],
         'licence_max_years' => 10,
         // M34 document type of a licence paper; any other type is kept as "other" with its name as title.
-        'document_kinds' => ['trade' => 'trade_license'],
+        'document_kinds' => ['trade' => 'trade_license', 'pesticide' => 'pesticide_license', 'seed' => 'seed_license', 'fertilizer' => 'fertilizer_license', 'drug' => 'drug_license'],
         // Buying wholesale in this licence type needs the buyer's own licence of this scale (M17 asks Licences::mayBuyWholesale).
         'wholesale_buyer_scale' => ['pesticide' => 'retail'],
         'job_time' => '07:20',

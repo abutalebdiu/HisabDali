@@ -195,6 +195,28 @@ return [
         'restore_days' => 30,
         'quota_bytes' => 1073741824,
         'quota_warn_percent' => 80,
+        // M34.02 to M34.04: expiry reminders and the expiry page.
+        'expiry' => [
+            // Reminder days when neither the owner nor the paper's type says otherwise.
+            'remind_days' => [30, 7, 1],
+            'max_days' => 365,
+            'max_steps' => 6,
+            // Starting choices of a business. In-app is always on; push follows each person's own notification choices.
+            'business' => ['enabled' => true, 'ended' => true, 'sms' => false, 'email' => false],
+            // A paper that ended longer ago than this gets no "it has ended" notice.
+            'ended_catch_up_days' => 30,
+            'reminder_permission' => 'core.document.document.update',
+            // One SMS a day for all papers of a business; this many are named in it.
+            'sms_max_papers' => 1,
+            'email_max_papers' => 20,
+            'within_days' => [7, 30, 60, 90],
+            'soon_days' => 30,
+            'per_page' => 30,
+            'card_max' => 5,
+            'export_max_rows' => 5000,
+            // Daily job, Asia/Dhaka.
+            'job_time' => '07:40',
+        ],
     ],
 
     // M05 Farm and land. expected_papers: document types a plot should have
@@ -817,7 +839,7 @@ return [
         'licence_remind_days' => [30, 7, 1],
         'licence_max_years' => 10,
         // M34 document type of a licence paper; any other type is kept as "other" with its name as title.
-        'document_kinds' => ['trade' => 'trade_license'],
+        'document_kinds' => ['trade' => 'trade_license', 'pesticide' => 'pesticide_license', 'seed' => 'seed_license', 'fertilizer' => 'fertilizer_license', 'drug' => 'drug_license'],
         // Buying wholesale in this licence type needs the buyer's own licence of this scale (M17 asks Licences::mayBuyWholesale).
         'wholesale_buyer_scale' => ['pesticide' => 'retail'],
         'job_time' => '07:20',
@@ -1236,7 +1258,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         'sender_id' => NULL,
         'bulksmsbd' => [
@@ -1272,6 +1294,29 @@ return [
         'disk' => 'local',
     ],
 
+    // M32.07 AI credit. The first four are starting values the admin changes at /admin/ai_credit_settings.
+    'ai_credits' => [
+        'selling' => true,
+        'default_cost' => 1,
+        'costs' => ['photo_draft' => 2],
+        'low_balance_alert' => 10,
+        'cost_range' => [1, 100],
+        'low_balance_range' => [0, 10000],
+        'name_min' => 2,
+        'name_max' => 60,
+        'credits_max' => 100000,
+        'sort_max' => 999,
+        'quantity_max' => 10,
+        'cancel_after_days' => 7,
+        'number_prefix' => 'AC',
+        'number_pad' => 5,
+        'grant_max' => 10000,
+        'reason' => [3, 200],
+        'business_search_max' => 20,
+        'use_days' => 14,
+        'entries_per_page' => 20,
+        'cost_months' => 2,
+    ],
     'sms_purchases' => [
         'quantity_max' => 20,
         'cancel_after_days' => 7,
@@ -1599,9 +1644,19 @@ return [
                 'price_paisa' => 79900,
             ],
         ],
+        // M32.13 more than one business of one owner: percent off from the 2nd, from the 3rd and so on.
         'multi_discount_enabled' => true,
-        'second_business_discount' => 10,
-        'third_business_discount' => 20,
+        'discount_steps' => [['from' => 2, 'percent' => 10], ['from' => 3, 'percent' => 20]],
+        // M32.11 paying several months at once: percent off, or months free.
+        'terms' => [
+            ['months' => 6, 'percent' => 10, 'free_months' => 0],
+            ['months' => 12, 'percent' => 0, 'free_months' => 2],
+        ],
+        // M32.12 days before the trial ends, and M32.06 days before the extra time ends, on which the owner is told.
+        'trial_remind_days' => [7, 3, 1],
+        'grace_remind_days' => [1],
+        // The same reminders by SMS, paid by HisabDali and never from the business's own SMS balance.
+        'remind_sms' => true,
         'invoice_modes' => ['per_owner', 'per_business'],
         'trial_days_range' => [0, 365],
         'grace_days_range' => [0, 60],
@@ -1646,6 +1701,28 @@ return [
         'count_time' => '23:45',
         'invoice_time' => '00:50',
         'overview_rows' => 10,
+        // ---- Batch 11 (M32.06, M32.11 to M32.13).
+        // Most rows of discount steps, months at once and reminder days the admin may give.
+        'discount_steps_max' => 5,
+        'terms_max' => 5,
+        'term_months_range' => [2, 36],
+        'remind_days_max' => 5,
+        'remind_days_range' => [0, 30],
+        // A dearer price is announced at least this many days before it counts (Plan/01 M32: owners hear of it first).
+        'price_notice_days' => 7,
+        // More time from the admin for a business in its extra time or limited: at most today + this many days.
+        'more_time_max_days' => 30,
+        // The reminder job, Asia/Dhaka (after the invoice job; not in the night, because it sends SMS).
+        'remind_time' => '09:10',
+        // What still works while a business is limited (M32.06): paying, SMS and AI credit, switching business,
+        // notices, one's own data copy, the phone's own sync answers and locking a lost phone.
+        'limited_routes' => [
+            'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel',
+            'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*',
+            'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit',
+        ],
+        // Pages that only lead to a new entry or a change: they show the "limited" page instead of a form that cannot be saved.
+        'limited_form_routes' => ['panel.*.create', 'panel.*.edit'],
     ],
 
     'help' => [
@@ -1744,6 +1821,21 @@ return [
         'picker_max' => 50,
         'card_max' => 5,
         'alerts_shown' => 50,
+    ],
+
+    // Batch 11: online allotment, reservation and goods on the way (M09.05).
+    'online_stock' => [
+        'hold_minutes' => 30,             // an unpaid order keeps its goods this long (Plan/02)
+        'hold_minutes_max' => 1440,
+        // The shop counter: refuse = open stock only; free = also goods no order asked for; allow = always, the owner is told [default to confirm].
+        'shop_rule' => 'refuse',
+        'shop_rules' => ['refuse', 'free', 'allow'],
+        'always_through' => ['adjust_out', 'damage_out'], // it already happened
+        'transit_store_name' => 'পথে থাকা পণ্য',
+        'reason' => [5, 250],
+        'items_per_page' => 25,
+        'per_page' => 25,
+        'expire_batch' => 500,
     ],
 
     'notifications' => [
@@ -1897,6 +1989,19 @@ return [
             'billing.invoice_paid' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             'billing.payment_rejected' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             'billing.price_changed' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 11: the extra time, the limit, and a free plan after the trial (M32.06, M32.12).
+            'billing.trial_free' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => false, 'push_template' => null],
+            'billing.grace' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.limited' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 11: paper expiry (M34.02), online stock (M09.05), AI credit (M32.07).
+            'document.expiring' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'document.expired' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M09.05 (batch 11): the online quantity shrank because the store fell; goods kept for an order are short.
+            'online_stock.cut' => ['ntf' => null, 'group' => 'stock', 'permission' => 'core.inventory.online.update', 'module' => 'core.inventory', 'urgent' => false, 'push' => true, 'push_template' => 'stock.news_push'],
+            'online_stock.reserved_short' => ['ntf' => null, 'group' => 'stock', 'permission' => 'core.inventory.online.update', 'module' => 'core.inventory', 'urgent' => false, 'push' => true, 'push_template' => 'stock.news_push'],
+            'ai.credit_low' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'ai.credit_added' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'ai.credit_payment_problem' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             'recurring_bills.due_soon' => [
                 'ntf' => 'NTF-18',
                 'group' => 'reminders',
@@ -2172,6 +2277,7 @@ return [
         'enabled' => true,
         'features' => [
             'entry_draft' => true,
+            'photo_draft' => true,   // M36.03
         ],
         'default_monthly_requests' => 300,
         'max_requests_per_user_day' => 50,
@@ -2188,7 +2294,13 @@ return [
             'url' => env('HISAB_AI_URL'),
             'key' => env('HISAB_AI_KEY'),
             'model' => env('HISAB_AI_MODEL'),
+            // M36.03: photos leave the server only when this is true (gate G2: a photo cannot be masked).
+            'pictures' => env('HISAB_AI_PICTURES', false),
+            // Another model for photos; empty = the same one.
+            'picture_model' => env('HISAB_AI_PICTURE_MODEL'),
         ],
+        // One call with pictures (M36.03): how many, size of each after shrinking, kinds, and its own longer wait.
+        'pictures' => ['max' => 3, 'max_kb' => 2048, 'mimes' => ['image/jpeg'], 'timeout_seconds' => 25],
         'module_key' => 'ai.assistant',
         'require_consent' => true,
         'budget_required_in_production' => true,
@@ -2250,7 +2362,7 @@ return [
             'notes_max' => 500,
             'reason' => [10, 250],
         ],
-        'prompt_keys' => ['entry_draft'],
+        'prompt_keys' => ['entry_draft', 'photo_draft'],
         'override' => [
             'max' => 100000,
             'months_ahead' => 12,
@@ -2380,6 +2492,30 @@ return [
             'other',
         ],
         'system_reasons' => ['superseded', 'timeout', 'consent_withdrawn', 'module_off'],
+        // M36.03 (batch 11): entry draft from a photo of a receipt, memo or challan.
+        'photo' => [
+            'max_pages' => 3,             // at most ai.pictures.max
+            'max_kb' => 8192,             // the upload
+            'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+            'upload_max_side' => 6000,
+            'keep_side' => 2000,          // kept and sent: a new JPEG without EXIF
+            'quality' => 82,
+            'disk' => 'local',            // encrypted
+            'papers' => [
+                'receipt' => ['purchase', 'expense', 'supplier_payment'],
+                'memo' => ['sale', 'collection'],
+                'challan' => ['purchase'],
+                'unsure' => ['purchase', 'expense', 'sale', 'collection', 'supplier_payment', 'income'],
+            ],
+            'max_lines' => ['sale' => 20, 'purchase' => 20],
+            'text_max' => 2000,
+            'unit_words' => ['pcs' => 'piece', 'pc' => 'piece', 'ltr' => 'litre', 'lt' => 'litre', 'gm' => 'গ্রাম', 'g' => 'গ্রাম', 'dz' => 'ডজন', 'doz' => 'ডজন', 'mon' => 'maund', 'মণঃ' => 'maund'],
+            'notice_version' => '2026-12',
+            'timeout_seconds' => 25,
+            'unused_keep_days' => 7,      // photos of a draft nobody saved [default to confirm]
+            'similar_max' => 3,
+            'target_ms' => 20000,         // M36.08 time target for photos
+        ],
         'quality' => [
             'window_days' => 7,
             'min_sample' => 30,

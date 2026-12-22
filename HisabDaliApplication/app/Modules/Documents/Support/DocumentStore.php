@@ -37,9 +37,12 @@ class DocumentStore
     /**
      * Keep one uploaded file for an owner record.
      *
+     * Batch 11 (M34.02): $pageOf makes it a further page of that paper;
+     * $renews is the older paper it replaces (use Renewals::renew()).
+     *
      * @param  array{kind: string, title?: ?string, number?: ?string, taken_on?: ?string, expires_on?: ?string, notes?: ?string}  $meta
      */
-    public static function store(UploadedFile $file, Model $owner, array $meta, Business $business): Document
+    public static function store(UploadedFile $file, Model $owner, array $meta, Business $business, ?Document $pageOf = null, ?Document $renews = null): Document
     {
         $type = Document::ownerTypeOf($owner);
         $id = (string) Str::uuid7();
@@ -56,7 +59,7 @@ class DocumentStore
         }
 
         try {
-            return DB::transaction(function () use ($id, $path, $file, $owner, $type, $meta, $business, $sha, $size, $mime) {
+            return DB::transaction(function () use ($id, $path, $file, $owner, $type, $meta, $business, $sha, $size, $mime, $pageOf, $renews) {
                 $document = new Document([
                     'kind' => $meta['kind'],
                     'title' => $meta['title'] ?? null,
@@ -75,6 +78,8 @@ class DocumentStore
                     'mime' => $mime,
                     'size_bytes' => $size,
                     'sha256' => $sha,
+                    'page_of_id' => $pageOf?->getKey(),
+                    'renews_id' => $renews?->getKey(),
                     'created_by' => auth()->id(),
                 ])->save();
 
@@ -129,6 +134,8 @@ class DocumentStore
         $document->forceFill(['status' => Document::ARCHIVED, 'archived_at' => now(), 'archived_by' => auth()->id()])->save();
         Audit::record('core.document.document.archived', $document, summary: __('documents.archived', ['title' => $document->displayTitle()]),
             changes: ['status' => [Document::ACTIVE, Document::ARCHIVED]]);
+        Renewals::firstPageRemoved($document);
+        Renewals::newOneRemoved($document);
     }
 
     public static function restore(Document $document): bool
@@ -137,11 +144,21 @@ class DocumentStore
             return false;
         }
 
-        $document->forceFill(['status' => Document::ACTIVE, 'archived_at' => null, 'archived_by' => null])->save();
+        // A page whose first page is gone comes back as a paper of its own.
+        $first = $document->page_of_id ? Document::query()->withoutGlobalScope('business')->active()->whereKey($document->page_of_id)->value('id') : null;
+        $document->forceFill(['status' => Document::ACTIVE, 'archived_at' => null, 'archived_by' => null, 'page_of_id' => $first])->save();
         Audit::record('core.document.document.restored', $document, summary: __('documents.restored', ['title' => $document->displayTitle()]),
             changes: ['status' => [Document::ARCHIVED, Document::ACTIVE]]);
+        Renewals::newOneBack($document);
 
         return true;
+    }
+
+    /** How many further pages these papers have. @param  list<string>  $ids @return array<string, int> */
+    public static function pageCounts(array $ids): array
+    {
+        return $ids === [] ? [] : array_map('intval', Document::query()->active()->whereIn('page_of_id', $ids)
+            ->selectRaw('page_of_id, count(*) as n')->groupBy('page_of_id')->pluck('n', 'page_of_id')->all());
     }
 
     /** Delete the stored file of a row (the row itself is left to the caller). */

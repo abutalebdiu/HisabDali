@@ -67,11 +67,11 @@ final class DraftForm
     }
 
     /**
-     * Totals and the reasons the draft cannot be saved yet.
+     * Totals and the reasons the draft cannot be saved yet. $maxLines: more lines than usual (a photo of a memo, M36.03).
      *
      * @return array{errors: array<string, string>, values: array, lines: list<int>, subtotal: int, discount: int, total: int, paid: int, due: int, large: bool}
      */
-    public static function evaluate(DraftRecords $r, string $kind, array $values, CarbonImmutable $today): array
+    public static function evaluate(DraftRecords $r, string $kind, array $values, CarbonImmutable $today, ?int $maxLines = null): array
     {
         $errors = [];
         $lineKind = DraftKinds::lineKind($kind);
@@ -92,7 +92,7 @@ final class DraftForm
 
         // Lines.
         $amounts = [];
-        $max = (int) AiDraftSettings::get('max_lines.'.$kind) ?: 10;
+        $max = $maxLines ?? ((int) AiDraftSettings::get('max_lines.'.$kind) ?: 10);
         if ($lineKind !== 'none') {
             if ($values['lines'] === []) {
                 $errors['lines'] = 'no_lines';

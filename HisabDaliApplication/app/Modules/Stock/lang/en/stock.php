@@ -150,6 +150,7 @@ return [
         'no_difference' => 'The count matches the records; nothing to change',
         'already_reversed' => ':number is already reversed',
         'not_stocked' => 'Stock is not kept for ":item"',
+        'transit_store' => '":item" is out for delivery; only its order changes it. To enter a sale return, pick another store.',
         'foreign' => 'This item or store was not found',
         'unit_not_allowed' => 'This unit has no value set for this item; choose another unit',
         'item_required' => 'Choose an item',

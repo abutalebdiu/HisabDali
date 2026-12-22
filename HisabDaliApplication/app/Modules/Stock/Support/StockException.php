@@ -25,6 +25,8 @@ class StockException extends RuntimeException
 
     public const NOT_STOCKED = 'not_stocked';                   // item without track_stock
 
+    public const TRANSIT_STORE = 'transit_store';               // goods on the way move only with their order (M09.05)
+
     public const FOREIGN = 'foreign';                           // a record of another business
 
     public function __construct(public readonly string $reason, public readonly array $values = [], ?string $detail = null)

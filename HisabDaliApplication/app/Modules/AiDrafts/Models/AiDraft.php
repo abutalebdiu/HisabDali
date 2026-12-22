@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -38,7 +39,7 @@ class AiDraft extends Model
 
     public const STATUSES = [self::DRAFTED, self::CONFIRMED, self::CHANGED, self::DISCARDED, self::FAILED];
 
-    public const MODES = ['text', 'voice'];
+    public const MODES = ['text', 'voice', 'photo'];
 
     protected $table = 'ai_drafts';
 
@@ -72,6 +73,7 @@ class AiDraft extends Model
             'confirmed_at' => 'datetime',
             'discarded_at' => 'datetime',
             'text_cleared_at' => 'datetime',
+            'notice_at' => 'datetime',
         ];
     }
 
@@ -88,6 +90,17 @@ class AiDraft extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** M36.03: the pages this draft was read from. */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(AiDraftPhoto::class, 'ai_draft_id')->withoutGlobalScope('business')->orderBy('page');
+    }
+
+    public function isPhoto(): bool
+    {
+        return $this->input_mode === 'photo';
     }
 
     public function reviewItem(): HasOne

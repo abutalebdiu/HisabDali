@@ -2,7 +2,7 @@
     M36.08 "মান" — AI draft quality (PG-D18, platform admin). Added by hand (no generated CRUD for a report page):
     period and filters (kind, input mode, prompt version); the BR-M36.08-01 measures with "—" for a zero
     denominator and the small-sample note (MSG-M36.08-11); alerts of BR-M36.08-03 as they stand now; field error
-    rates; per kind, per prompt version and weekly tables; retention; review verdict counts; CSV export.
+    rates; per way of entering (typed, spoken, photo: M36.03), per kind, per prompt version and weekly tables; retention; review verdict counts; CSV export.
     Phone: cards; wider: tables. No text, user or business name is shown here.
 --}}
 @use('App\Support\Display')
@@ -33,7 +33,7 @@
             <label for="mode" class="label">{{ __('ai_quality.mode') }}</label>
             <select id="mode" name="mode" class="input w-auto">
                 <option value="">{{ __('ai_quality.all') }}</option>
-                @foreach (['text', 'voice'] as $mode)<option value="{{ $mode }}" @selected(($filters['mode'] ?? null) === $mode)>{{ __('ai_drafts.modes.'.$mode) }}</option>@endforeach
+                @foreach (\App\Modules\AiDrafts\Models\AiDraft::MODES as $mode)<option value="{{ $mode }}" @selected(($filters['mode'] ?? null) === $mode)>{{ __('ai_drafts.modes.'.$mode) }}</option>@endforeach
             </select>
         </div>
         <div>
@@ -52,7 +52,7 @@
         <section class="card mb-4 border-amber-300 bg-amber-50">
             <h2 class="font-semibold text-amber-900">{{ __('ai_quality.alerts_title') }}</h2>
             <ul class="mt-1 list-disc pl-5 text-sm text-amber-900">
-                @foreach ($alerts as $alert)<li>{{ __('ai_quality.alerts.'.$alert['key'], $alert['params']) }}</li>@endforeach
+                @foreach ($alerts as $alert)<li>@if ($alert['mode'] ?? null){{ __('ai_drafts.modes.'.$alert['mode']) }}: @endif{{ __('ai_quality.alerts.'.$alert['key'], $alert['params']) }}</li>@endforeach
             </ul>
         </section>
     @endif
@@ -94,16 +94,19 @@
         @endif
     </section>
 
-    @foreach (['by_kind' => 'kinds_title', 'by_version' => 'versions_title'] as $group => $title)
+    @foreach (['by_mode' => 'modes_title', 'by_kind' => 'kinds_title', 'by_version' => 'versions_title'] as $group => $title)
+        @php
+            $names = fn ($label) => match ($group) { 'by_kind' => __('ai_drafts.kinds.'.$label), 'by_mode' => __('ai_drafts.modes.'.$label), default => $label };
+        @endphp
         <section class="card mb-4">
             <h2 class="font-semibold text-gray-900 mb-2">{{ __('ai_quality.'.$title) }}</h2>
-            @if ($m[$group] === [])
+            @if (($m[$group] ?? []) === [])
                 <p class="text-sm text-gray-600">{{ __('ai_quality.none') }}</p>
             @else
                 <div class="space-y-2 sm:hidden">
                     @foreach ($m[$group] as $label => $g)
                         <div class="rounded-lg bg-gray-50 px-3 py-2 text-sm">
-                            <p class="font-medium">{{ $group === 'by_kind' ? __('ai_drafts.kinds.'.$label) : $label }}</p>
+                            <p class="font-medium">{{ $names($label) }}</p>
                             <p class="text-gray-600">{{ __('ai_quality.row_line', ['c' => $n($g['C']), 'u' => $pct($g['unchanged_rate']), 'w' => $pct($g['wrong_rate']), 'f' => $pct($g['failure_rate'])]) }}</p>
                         </div>
                     @endforeach
@@ -114,7 +117,7 @@
                         <tbody>
                             @foreach ($m[$group] as $label => $g)
                                 <tr>
-                                    <td>{{ $group === 'by_kind' ? __('ai_drafts.kinds.'.$label) : $label }}</td>
+                                    <td>{{ $names($label) }}</td>
                                     <td class="text-right">{{ $n($g['C']) }}</td><td class="text-right">{{ $n($g['D']) }}</td>
                                     <td class="text-right">{{ $pct($g['unchanged_rate']) }}</td><td class="text-right">{{ $pct($g['wrong_rate']) }}</td>
                                     <td class="text-right">{{ $pct($g['failure_rate']) }}</td><td class="text-right">{{ $ms($g['latency_p90']) }}</td>

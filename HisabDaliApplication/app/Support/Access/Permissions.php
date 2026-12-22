@@ -146,6 +146,10 @@ class Permissions
                 'core.inventory.lot.view' => [['লট দেখা', 'View lots'], false],
                 'core.inventory.lot.update' => [['লটের মেয়াদ ও নোট বদল', 'Edit lot expiry and note'], false],
                 'core.inventory.lot.export' => [['লটের তালিকা নামানো', 'Export lots'], false],
+                // Batch 11 (M09.05): online stock, goods kept for orders, goods on the way.
+                'core.inventory.online.view' => [['অনলাইনের মজুদ, অর্ডারের জন্য রাখা ও পথের মাল দেখা', 'View online stock, goods kept for orders and on the way'], false],
+                'core.inventory.online.update' => [['অনলাইনে কতটুকু বিক্রি হবে ঠিক করা', 'Set how much may be sold online'], false],
+                'core.inventory.online.release' => [['অর্ডারের জন্য রাখা মাল হাতে ছেড়ে দেওয়া', 'Let go goods kept for an order'], false],
             ]],
             'core.ledger' => [['হিসাব, ক্যাশ ও ব্যাংক', 'Accounts, cash and bank'], 'M13', [
                 'core.ledger.ledger.view' => [['ক্যাশ বই ও টাকার হিসাব দেখা', 'View the cash book and money accounts'], false],
@@ -215,6 +219,9 @@ class Permissions
                 'core.billing.subscription.update' => [['প্ল্যান বাছাই ও ফি দেওয়া', 'Choose the plan and pay the fee'], true],
                 'core.billing.sms.view' => [['SMS কেনা ও রসিদ দেখা', 'View SMS orders and receipts'], false],
                 'core.billing.sms.create' => [['SMS কেনা, টাকার তথ্য দেওয়া, Sender ID আবেদন', 'Buy SMS, send payment details, apply for a sender ID'], true],
+                // Batch 11: AI credit (M32.07).
+                'core.billing.ai_credit.view' => [['AI ক্রেডিট, খাতা ও রসিদ দেখা', 'View AI credit, its book and receipts'], false],
+                'core.billing.ai_credit.create' => [['AI ক্রেডিট কেনা ও টাকার তথ্য দেওয়া', 'Buy AI credit and send payment details'], true],
             ]],
             'core.security' => [['তথ্য আনা (ইমপোর্ট)', 'Importing data'], 'M26', [
                 'core.security.import.create' => [['Excel বা CSV থেকে তথ্য আনা', 'Import from Excel or CSV'], true],
@@ -351,7 +358,7 @@ class Permissions
                 'core.sales.sale.view', 'core.sales.sale.create', 'core.sales.collection.create', 'core.sales.sale.export',
                 'core.sales.collection.view', 'core.sales.collection.export', 'core.sales.sale_return.create', 'core.sales.memo.share',
                 'core.purchase.purchase.view', 'core.purchase.purchase.create', 'core.purchase.supplier_payment.create', 'core.purchase.return.create',
-                'core.inventory.item.view', 'core.inventory.item.create',
+                'core.inventory.online.view', 'core.inventory.item.view', 'core.inventory.item.create',
                 'core.ledger.expense.view', 'core.ledger.expense.create',
                 'core.ledger.income.view', 'core.ledger.income.create', 'core.ledger.transfer.view', 'core.ledger.transfer.create',
                 'core.ledger.ledger.view', 'core.ledger.loan.view',

@@ -27,8 +27,8 @@ final class BillingOverview
             'enabled' => FeeSettings::enabled(),
             'statuses' => array_map('intval', BusinessSubscription::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status')->all()),
             'by_plan' => $byPlan,
-            // Plan prices of the active businesses, before the multi-business discount.
-            'monthly_paisa' => array_sum(array_map(fn (string $key, int $n) => $n * (int) (Plans::find($key)?->price_paisa ?? 0), array_keys($byPlan), $byPlan)),
+            // What the active businesses' plans cost by their type (M32.11), before any discount and without paid modules.
+            'monthly_paisa' => self::monthly(),
             // paid_at is stored in UTC; the month is Dhaka's.
             'received_paisa' => (int) PlatformInvoice::query()->where('status', PlatformInvoice::PAID)
                 ->where('paid_at', '>=', $today->startOfMonth()->utc())->sum('received_paisa'),
@@ -39,6 +39,16 @@ final class BillingOverview
                 ->whereBetween('trial_ends_on', [$today->toDateString(), $today->addDays((int) BillingSettings::get('warn_days'))->toDateString()])->count(),
             'owing' => self::owing(),
         ];
+    }
+
+    private static function monthly(): int
+    {
+        return (int) BusinessSubscription::query()
+            ->join('businesses', 'businesses.id', '=', 'business_subscriptions.business_id')
+            ->where('business_subscriptions.status', BusinessSubscription::ACTIVE)->whereNotNull('business_subscriptions.plan')
+            ->selectRaw('business_subscriptions.plan as plan_key, businesses.type as business_type, count(*) as n')
+            ->groupBy('business_subscriptions.plan', 'businesses.type')->toBase()->get()
+            ->sum(fn ($r) => (int) $r->n * (($plan = Plans::find($r->plan_key)) ? Prices::fee($plan, $r->business_type) : 0));
     }
 
     /**

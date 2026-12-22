@@ -42,6 +42,10 @@ use Illuminate\Support\Facades\DB;
  * back after the limit pays from that day. An issued invoice keeps its
  * prices when a plan's price changes (Plan/01 M32: a new price counts from
  * the next bill).
+ *
+ * Batch 11: the price comes from the price rules (Prices, M32.11), modules
+ * with a price have their own line, and a business may pay several months at
+ * once (FeeSettings terms).
  */
 final class PlatformInvoices
 {
@@ -71,7 +75,7 @@ final class PlatformInvoices
                 $plan = Plans::billed($business, $row);
                 $start = self::autoStart($row, $day);
 
-                if ($start !== null && ($plan === null || $plan->isFree())) {
+                if ($start !== null && ($plan === null || Prices::isFree($business, $plan, $start))) {
                     // Nothing to pay for the plan: on it as soon as the trial or the paid time is over.
                     if ($plan !== null && $row->status === BusinessSubscription::GRACE) {
                         Subscriptions::activateFree($business, $plan->key);
@@ -85,7 +89,7 @@ final class PlatformInvoices
                 }
 
                 $lines = [
-                    ...($start !== null && $plan !== null ? [self::planLine($business, $plan, $start)] : []),
+                    ...($start !== null && $plan !== null ? self::feeLines($business, $plan, $start) : []),
                     ...self::meterLines($row, $plan, $day),
                 ];
 
@@ -110,9 +114,10 @@ final class PlatformInvoices
 
     /**
      * An invoice for one business now. Throws BillingException with the
-     * reason when there is nothing to bill.
+     * reason when there is nothing to bill. $months: 1, or one of the longer
+     * periods the admin offers (M32.11 terms).
      */
-    public static function forBusiness(Business $business, string $source, ?string $userId, ?CarbonInterface $day = null): ?PlatformInvoice
+    public static function forBusiness(Business $business, string $source, ?string $userId, ?CarbonInterface $day = null, int $months = 1): ?PlatformInvoice
     {
         $day = self::day($day);
         $row = self::mustHaveRow($business);
@@ -126,7 +131,9 @@ final class PlatformInvoices
             throw new BillingException('open_invoice');
         }
 
-        if ($plan->isFree()) {
+        $start = self::nextStart($row, $day);
+
+        if (Prices::isFree($business, $plan, $start)) {
             if ($row->status !== BusinessSubscription::TRIAL) {
                 Subscriptions::activateFree($business, $plan->key);
             }
@@ -134,14 +141,16 @@ final class PlatformInvoices
             throw new BillingException('free_plan');
         }
 
-        $start = self::nextStart($row, $day);
+        if ($months !== 1 && FeeSettings::term($months) === null) {
+            throw new BillingException('term_not_offered');
+        }
 
         // At most one period ahead, so nobody pays the same month twice by pressing the button again.
         if ($start->toDateString() > $day->addMonthNoOverflow()->endOfMonth()->toDateString() || self::billedFrom($business, $start, false)) {
             throw new BillingException('already_paid');
         }
 
-        $entry = ['business' => $business, 'lines' => [self::planLine($business, $plan, $start), ...self::meterLines($row, $plan, $day, false)]];
+        $entry = ['business' => $business, 'lines' => [...self::feeLines($business, $plan, $start, $months), ...self::meterLines($row, $plan, $day, false)]];
 
         return self::issue($business->owner()->firstOrFail(), [$entry], $day, $source, $userId)[0] ?? null;
     }
@@ -176,12 +185,12 @@ final class PlatformInvoices
                 changes: ['next_plan' => [$old, $plan->key]], meta: ['source' => $source], business: $business);
 
             // A free plan needs no payment: at once, except while a trial or a paid period still runs.
-            if ($plan->isFree() && in_array($row->status, [BusinessSubscription::GRACE, BusinessSubscription::LIMITED], true)) {
+            if (Prices::isFree($business, $plan, $day) && in_array($row->status, [BusinessSubscription::GRACE, BusinessSubscription::LIMITED], true)) {
                 Subscriptions::activateFree($business, $plan->key);
             }
 
             // From the free plan to a paid one: its first invoice now; the free plan goes on until it is paid.
-            if ($open === null && ! $plan->isFree() && self::onFreePlan($row)) {
+            if ($open === null && ! Prices::isFree($business, $plan, $day) && self::onFreePlan($row)) {
                 return self::forBusiness($business, $source, $userId, $day);
             }
 
@@ -225,16 +234,19 @@ final class PlatformInvoices
 
     /**
      * Which paying business of its owner this is (1 = first), for the
-     * multi-business discount (M32.13): the owner's open businesses on a plan
-     * with a price, oldest first.
+     * multi-business discount (M32.13): the owner's open businesses with a fee,
+     * oldest first. One that is limited pays nothing, so it does not make the
+     * discount of the others bigger.
      */
     public static function position(Business $business): int
     {
         $position = 0;
 
         foreach (Business::query()->where('owner_id', $business->owner_id)->where('status', '!=', 'closed')->orderBy('created_at')->orderBy('id')->get() as $own) {
-            $plan = Plans::billed($own, Subscriptions::for($own));
-            $counts = $plan !== null && ! $plan->isFree();
+            $row = Subscriptions::for($own);
+            $plan = Plans::billed($own, $row);
+            $counts = $plan !== null && ! Prices::isFree($own, $plan)
+                && ($own->is($business) || $row?->status !== BusinessSubscription::LIMITED);
             $position += $counts ? 1 : 0;
 
             if ($own->is($business)) {
@@ -246,34 +258,56 @@ final class PlatformInvoices
     }
 
     /**
-     * What one business would pay for a period from $start, in the shape of
-     * an invoice line; the owner's page shows it before any invoice is made.
+     * What one business pays for a period from $start: the plan fee, then a
+     * line for each module with its own price (M32.11), in the shape of
+     * invoice lines; the owner's page shows them before any invoice is made.
+     * The plan line is always there, also when the fee is 0 and only a module
+     * costs money, because paying it is what keeps the business open.
      *
-     * @return array<string, mixed>
+     * @return list<array<string, mixed>>
      */
-    public static function planLine(Business $business, BillingPlan $plan, CarbonImmutable $start): array
+    public static function feeLines(Business $business, BillingPlan $plan, CarbonImmutable $start, int $months = 1): array
     {
         $period = InvoiceMath::period($start->toDateString(), (int) BillingSettings::get('short_first_days'));
-        $gross = InvoiceMath::fee((int) $plan->price_paisa, $period['start'], $period['end'], (int) BillingSettings::get('round_fee_to'));
-        $percent = (float) FeeSettings::discountFor(self::position($business));
-        $discount = InvoiceMath::discount($gross, $percent);
 
-        return [
-            'business_id' => (string) $business->getKey(),
-            'business_name' => (string) $business->name,
-            'kind' => PlatformInvoiceLine::PLAN,
-            'item_key' => $plan->key,
-            'name_bn' => $plan->name_bn,
-            'name_en' => $plan->name_en,
-            'period_start' => $period['start'],
-            'period_end' => $period['end'],
-            'quantity' => $period['months'],
-            'unit_price_paisa' => (int) $plan->price_paisa,
-            'gross_paisa' => $gross,
-            'discount_percent' => $percent,
-            'discount_paisa' => $discount,
-            'amount_paisa' => $gross - $discount,
+        if ($months > 1) {
+            // The first (part of a) month counts as one of them.
+            $end = CarbonImmutable::parse($period['end'], 'Asia/Dhaka')->startOfMonth()->addMonths($months - 1)->endOfMonth()->toDateString();
+            $period = ['start' => $period['start'], 'end' => $end, 'months' => InvoiceMath::months($period['start'], $end)];
+        }
+
+        $day = $start->toDateString();
+        $term = $months > 1 ? FeeSettings::term($months) : null;
+        $percent = (float) FeeSettings::discountFor(self::position($business));
+        $items = [
+            ['kind' => PlatformInvoiceLine::PLAN, 'key' => $plan->key, 'name_bn' => $plan->name_bn, 'name_en' => $plan->name_en, 'price_paisa' => Prices::fee($plan, $business->type, $day)],
+            ...array_map(fn (array $m) => ['kind' => PlatformInvoiceLine::MODULE] + $m, Prices::modules($business, $plan, $day)),
         ];
+
+        return array_map(function (array $item) use ($business, $period, $term, $months, $percent) {
+            $gross = InvoiceMath::fee($item['price_paisa'], $period['start'], $period['end'], (int) BillingSettings::get('round_fee_to'));
+            $off = PriceRuleMath::discounts($gross, $item['price_paisa'], $term, $percent);
+
+            return [
+                'business_id' => (string) $business->getKey(),
+                'business_name' => (string) $business->name,
+                'kind' => $item['kind'],
+                'item_key' => $item['key'],
+                'name_bn' => $item['name_bn'],
+                'name_en' => $item['name_en'],
+                'period_start' => $period['start'],
+                'period_end' => $period['end'],
+                'term_months' => $months,
+                'quantity' => $period['months'],
+                'unit_price_paisa' => $item['price_paisa'],
+                'gross_paisa' => $gross,
+                // All discounts of the line together; what they are is in "discounts".
+                'discount_percent' => $gross > 0 ? round($off['discount_paisa'] * 100 / $gross, 2) : 0.0,
+                'discount_paisa' => $off['discount_paisa'],
+                'discounts' => $off['parts'] === [] ? null : $off['parts'],
+                'amount_paisa' => $gross - $off['discount_paisa'],
+            ];
+        }, $items);
     }
 
     /** First day of the next period of a business: after its trial or paid time, or today after the limit. */
@@ -283,15 +317,25 @@ final class PlatformInvoices
             return $day;
         }
 
+        return self::unpaidFrom($row) ?? $day;
+    }
+
+    /** The first day after the trial or the paid time; null when the row says nothing. */
+    public static function unpaidFrom(BusinessSubscription $row): ?CarbonImmutable
+    {
         $end = collect([$row->trial_ends_on, $row->paid_until])->filter()->map(fn ($d) => $d->toDateString())->max();
 
         if ($end !== null) {
             return CarbonImmutable::parse($end, 'Asia/Dhaka')->addDay();
         }
 
-        // No trial (a second business of the same type): from the first day of its grace time, the same day on every run.
-        return $row->grace_ends_on === null ? $day
-            : CarbonImmutable::parse($row->grace_ends_on->toDateString(), 'Asia/Dhaka')->subDays(FeeSettings::graceDays());
+        // No trial (a second business of the same type): the first day of its grace time, the same day on every run.
+        // Batch 11 keeps that day itself, so more time from the admin does not move it.
+        return match (true) {
+            $row->grace_starts_on !== null => CarbonImmutable::parse($row->grace_starts_on->toDateString(), 'Asia/Dhaka'),
+            $row->grace_ends_on !== null => CarbonImmutable::parse($row->grace_ends_on->toDateString(), 'Asia/Dhaka')->subDays(FeeSettings::graceDays()),
+            default => null,
+        };
     }
 
     /** Active without a paid-until day: on a plan that costs nothing. */
@@ -518,6 +562,11 @@ final class PlatformInvoices
             $row = BusinessSubscription::query()->where('business_id', $businessId)->first();
 
             foreach ($lines as $line) {
+                if ($line->isModule()) {
+                    // Made again with the plan below, at today's rules.
+                    continue;
+                }
+
                 if (! $line->isPlan()) {
                     $new[] = array_diff_key($line->getAttributes(), array_flip(['id', 'invoice_id', 'sort', 'expense_voucher_id', 'created_at', 'updated_at']));
 
@@ -527,8 +576,10 @@ final class PlatformInvoices
                 $plan = Plans::billed($business, $row);
                 $inTrial = $row?->status === BusinessSubscription::TRIAL && $row->trial_ends_on?->toDateString() >= $line->period_start->toDateString();
 
-                if ($plan !== null && ! $plan->isFree() && ! $inTrial) {
-                    $new[] = self::planLine($business, $plan, CarbonImmutable::parse($line->period_start->toDateString(), 'Asia/Dhaka'));
+                $start = CarbonImmutable::parse($line->period_start->toDateString(), 'Asia/Dhaka');
+
+                if ($plan !== null && ! $inTrial && ! Prices::isFree($business, $plan, $start)) {
+                    array_push($new, ...self::feeLines($business, $plan, $start, FeeSettings::term((int) $line->term_months) ? (int) $line->term_months : 1));
                 }
             }
 

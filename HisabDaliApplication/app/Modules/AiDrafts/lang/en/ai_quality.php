@@ -29,6 +29,7 @@ return [
     'n_f' => 'Filled by AI',
     'e_f' => 'Changed',
     'rate' => 'Rate',
+    'modes_title' => 'Typed, spoken and photo apart',
     'kinds_title' => 'By kind',
     'versions_title' => 'By prompt version',
     'row_line' => 'Total :c · unchanged :u · wrong :w · failed :f',

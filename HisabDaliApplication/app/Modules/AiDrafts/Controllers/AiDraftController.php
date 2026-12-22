@@ -14,6 +14,7 @@ use App\Modules\AiDrafts\Support\DraftException;
 use App\Modules\AiDrafts\Support\DraftKinds;
 use App\Modules\AiDrafts\Support\DraftRecords;
 use App\Modules\AiDrafts\Support\EntryDrafts;
+use App\Modules\AiDrafts\Support\PhotoDrafts;
 use App\Modules\Privacy\Support\Consents;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
@@ -68,6 +69,7 @@ class AiDraftController extends Controller
             'parent' => $parent,
             'text' => (string) ($request->session()->get('ai_drafts.text') ?? old('text', '')),
             'max' => (int) AiDraftSettings::get('max_input_chars'),
+            'photosOn' => PhotoDrafts::on(),
         ]);
     }
 
@@ -103,6 +105,9 @@ class AiDraftController extends Controller
             $data['voucherUrl'] = route($route, $aiDraft->voucher_id);
         }
 
+        // M36.03: the pages it was read from, and what else the paper may be.
+        $data['photos'] = $aiDraft->isPhoto() ? $aiDraft->photos()->whereNull('purged_at')->get() : collect();
+        $data['papers'] = $aiDraft->isPhoto() && ! $aiDraft->isSaved() && PhotoDrafts::on() ? PhotoDrafts::papers($business) : [];
         $data['lastText'] = $request->session()->get('ai_drafts.last.'.$aiDraft->id);
 
         return view('ai_drafts::ai_drafts.show', $data);
@@ -152,7 +157,7 @@ class AiDraftController extends Controller
         $request->session()->forget('ai_drafts.last.'.$aiDraft->id);
 
         return redirect()->route('panel.ai_drafts.show', $aiDraft)
-            ->with('success', __('ai_drafts.messages.saved', ['no' => (string) ($voucher->voucher_no ?? '')]));
+            ->with('success', __('ai_drafts.messages.saved', ['no' => (string) $voucher->number]));
     }
 
     public function discard(AiDraftDiscardRequest $request, AiDraft $aiDraft): RedirectResponse

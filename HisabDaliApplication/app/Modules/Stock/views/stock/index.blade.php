@@ -83,6 +83,8 @@
                                         @if ($row['shortage'])<span class="rounded-full bg-rose-50 text-rose-700 px-2 py-0.5 text-xs">{{ __('stock.shortage_word') }}</span>@endif
                                     </span>
                                 </span>
+                                {{-- Batch 11 (M09.05): kept for orders, given to online, on the way. --}}
+                                @if ($row['online'])@include('online_stock::partials.kept', ['item' => $item, 'online' => $row['online'], 'business' => \App\Support\Access\CurrentBusiness::get()])@endif
                             @endforeach
                         </span>
                     </a>

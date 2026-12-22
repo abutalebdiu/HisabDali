@@ -37,7 +37,7 @@ class AiUsageAdminController extends Controller
         $monthRows = AiUsageMonth::query()->whereDate('month', $start)->with('business:id,name')->orderByDesc('requests')->get();
         $totals = [
             'businesses' => $monthRows->where('requests', '>', 0)->count(),
-            'drafts' => (int) $monthRows->sum('requests'),
+            'drafts' => (int) $monthRows->sum('requests') + (int) $monthRows->sum('credit_requests'),
             'failed' => (int) $monthRows->sum('requests_failed'),
             'blocked' => (int) $monthRows->sum('requests_blocked'),
             'input_tokens' => (int) $monthRows->sum('input_tokens'),
@@ -49,7 +49,7 @@ class AiUsageAdminController extends Controller
         $rows = match ($group) {
             'business' => $monthRows->map(fn (AiUsageMonth $r) => [
                 'label' => $r->business?->name ?? '—', 'business_id' => (string) $r->business_id,
-                'drafts' => $r->requests, 'failed' => $r->requests_failed, 'blocked' => $r->requests_blocked,
+                'drafts' => (int) $r->requests + (int) $r->credit_requests, 'failed' => $r->requests_failed, 'blocked' => $r->requests_blocked,
                 'limit' => $r->limit_requests, 'tokens' => $r->input_tokens + $r->output_tokens, 'cost_usd' => (float) $r->cost_usd,
             ])->all(),
             default => $this->fromCalls($start, $group),

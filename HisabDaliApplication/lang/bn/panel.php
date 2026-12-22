@@ -27,6 +27,7 @@ return [
         'stores' => 'গুদাম',
         'assets' => 'সম্পদ',
         'documents' => 'কাগজপত্র',
+        'documents_expiry' => 'কাগজের মেয়াদ',
         'trade' => 'কেনা-বেচা',
         'sales' => 'বিক্রি',
         'collections' => 'টাকা আদায়',

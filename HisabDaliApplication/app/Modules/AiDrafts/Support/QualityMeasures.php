@@ -27,7 +27,7 @@ final class QualityMeasures
     public const EXCLUDED_REASONS = ['consent_withdrawn', 'module_off'];
 
     /**
-     * @param  array{kind?: ?string, mode?: ?string, prompt_version?: ?string}  $filters
+     * @param  array{kind?: ?string, mode?: ?string, not_mode?: ?string, prompt_version?: ?string}  $filters
      */
     public static function compute(CarbonImmutable $from, CarbonImmutable $to, array $filters = [], ?CarbonImmutable $now = null): array
     {
@@ -41,6 +41,14 @@ final class QualityMeasures
             $part = array_values(array_filter($rows, fn ($r) => $r['draft_kind'] === $kind));
             if ($part !== []) {
                 $m['by_kind'][$kind] = self::measure($part, $now, false);
+            }
+        }
+        // M36.03: photos are read by another prompt and are harder, so they are counted apart from words.
+        $m['by_mode'] = [];
+        foreach (AiDraft::MODES as $mode) {
+            $part = array_values(array_filter($rows, fn ($r) => $r['input_mode'] === $mode));
+            if ($part !== []) {
+                $m['by_mode'][$mode] = self::measure($part, $now, false);
             }
         }
         $m['by_version'] = [];
@@ -77,13 +85,14 @@ final class QualityMeasures
             ->where(fn ($q) => $q->whereNull('discard_reason')->orWhereNotIn('discard_reason', self::EXCLUDED_REASONS))
             ->when($filters['kind'] ?? null, fn ($q, $k) => $q->where('draft_kind', $k))
             ->when($filters['mode'] ?? null, fn ($q, $mode) => $q->where('input_mode', $mode))
+            ->when($filters['not_mode'] ?? null, fn ($q, $mode) => $q->where('input_mode', '!=', $mode))
             ->when($filters['prompt_version'] ?? null, fn ($q, $v) => $q->where('prompt_version', $v))
             ->orderBy('created_at')
-            ->get(['id', 'user_id', 'ai_call_id', 'status', 'discard_reason', 'draft_kind', 'prompt_version', 'latency_ms', 'cost_paisa',
+            ->get(['id', 'user_id', 'ai_call_id', 'status', 'discard_reason', 'input_mode', 'draft_kind', 'prompt_version', 'latency_ms', 'cost_paisa',
                 'draft_fields', 'edited_fields', 'resolved_fields', 'created_at', 'confirmed_at'])
             ->map(fn (AiDraft $d) => [
                 'id' => (string) $d->id, 'user_id' => (string) $d->user_id, 'ai_call_id' => $d->ai_call_id, 'status' => $d->status,
-                'discard_reason' => $d->discard_reason, 'draft_kind' => $d->draft_kind, 'prompt_version' => $d->prompt_version,
+                'discard_reason' => $d->discard_reason, 'input_mode' => $d->input_mode, 'draft_kind' => $d->draft_kind, 'prompt_version' => $d->prompt_version,
                 'latency_ms' => $d->latency_ms, 'cost_paisa' => (int) $d->cost_paisa,
                 'draft_fields' => (array) $d->draft_fields, 'edited_fields' => (array) $d->edited_fields, 'resolved_fields' => (array) $d->resolved_fields,
                 'created_at' => CarbonImmutable::parse($d->created_at),

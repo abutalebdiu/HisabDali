@@ -96,6 +96,19 @@ final class NotifySettings
             'billing.invoice_paid' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             'billing.payment_rejected' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             'billing.price_changed' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 11: the extra time, the limit, and a free plan after the trial (M32.06, M32.12).
+            'billing.trial_free' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => false, 'push_template' => null],
+            'billing.grace' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.limited' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 11: paper expiry (M34.02), online stock (M09.05), AI credit (M32.07).
+            'document.expiring' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'document.expired' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M09.05 (batch 11): the online quantity shrank because the store fell; goods kept for an order are short.
+            'online_stock.cut' => ['ntf' => null, 'group' => 'stock', 'permission' => 'core.inventory.online.update', 'module' => 'core.inventory', 'urgent' => false, 'push' => true, 'push_template' => 'stock.news_push'],
+            'online_stock.reserved_short' => ['ntf' => null, 'group' => 'stock', 'permission' => 'core.inventory.online.update', 'module' => 'core.inventory', 'urgent' => false, 'push' => true, 'push_template' => 'stock.news_push'],
+            'ai.credit_low' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'ai.credit_added' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'ai.credit_payment_problem' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             // NTF-28 feedback answered, NTF-32 data export ready: to the named person.
             'feedback.replied' => ['ntf' => 'NTF-28', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'sync.conflict_waiting' => ['ntf' => 'NTF-16', 'group' => 'system', 'permission' => null, 'module' => 'core.business', 'urgent' => false, 'push' => true, 'push_template' => null],

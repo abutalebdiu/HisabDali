@@ -37,6 +37,11 @@ use Throwable;
  *             of a business whose AI module is off, of a user whose consent
  *             was withdrawn.
  *
+ * M36.03 (batch 11): PhotoDrafts asks the gateway about a photo and hands the
+ * answer to fromAi() with meta "paper"; everything after that is the same,
+ * plus two things the person must look at before saving: a total on the
+ * paper that the lines do not give, and a bill like it already in the books.
+ *
  * Status changes only drafted → confirmed | changed | discarded; a closed
  * draft is never opened again (already_recorded).
  */
@@ -123,8 +128,11 @@ final class EntryDrafts
     public static function fromAi(Business $b, User $u, string $text, ?array $json, bool $ok, ?string $error, array $meta = []): AiDraft
     {
         $masker = new DraftMasker($b, $u);
-        $text = (string) BanglaInput::text($text);
-        $ai = AiJson::normalize($json);
+        $paper = $meta['paper'] ?? null;
+        $ai = $paper === null ? AiJson::normalize($json) : PhotoReading::normalize($json);
+        // A photo: the words are the lines that stand on the paper.
+        $text = $paper === null ? (string) BanglaInput::text($text) : PhotoReading::text($ai);
+        $kept = $paper === null ? $text : implode("\n", $ai['paper_text']);
         $allowed = (array) ($meta['allowed_kinds'] ?? AiDraftSettings::list('draft_types'));
 
         $row = [
@@ -134,8 +142,11 @@ final class EntryDrafts
             'client_request_id' => $meta['client_request_id'] ?? null,
             'parent_id' => $meta['parent_id'] ?? null,
             'kind_hint' => $meta['kind_hint'] ?? null,
-            'input_mode' => 'text',
-            'input_text_masked' => $masker->text($text),
+            'input_mode' => $paper === null ? 'text' : 'photo',
+            'paper_kind' => $paper,
+            'notice_version' => $paper === null ? null : (string) AiDraftSettings::get('photo.notice_version'),
+            'notice_at' => $paper === null ? null : now(),
+            'input_text_masked' => $kept === '' ? null : $masker->text($kept),
             'ai_json' => $json !== null ? $masker->array($json) : null,
             'prompt_version' => $meta['prompt_version'] ?? null,
             'latency_ms' => $meta['latency_ms'] ?? null,
@@ -163,8 +174,9 @@ final class EntryDrafts
                 'unsupported_kind' => $ai['unsupported_kind'] ?? ($failed === 'kind_not_allowed' ? 'other' : null),
             ])->save();
         } else {
-            $resolver = new DraftResolver(new DraftRecords($b), self::today($b));
+            $resolver = new DraftResolver(new DraftRecords($b), self::today($b), $paper);
             $built = $resolver->build($ai['draft_kind'], $ai, $text);
+            $built = $paper === null ? $built : PhotoReading::mark($built, $ai['unsure']);
             $built['fields'] = self::maskWords($built['fields'], $masker);
             $built['unhandled'] = array_values(array_filter(array_map(fn ($w) => $masker->text((string) $w), $built['unhandled'])));
             $built['original'] = ['values' => $built['values'], 'fields' => $built['fields']];
@@ -190,9 +202,13 @@ final class EntryDrafts
         $b = self::business($d);
         $draft = (array) $d->draft;
         $values = (array) ($draft['values'] ?? []);
-        $eval = DraftForm::evaluate(new DraftRecords($b), (string) $d->draft_kind, DraftForm::clean($values, (string) $d->draft_kind), self::today($b));
+        $eval = DraftForm::evaluate(new DraftRecords($b), (string) $d->draft_kind, DraftForm::clean($values, (string) $d->draft_kind), self::today($b), self::maxLines($d));
 
-        return ['values' => $values, 'fields' => (array) ($draft['fields'] ?? []), 'eval' => $eval, 'draft' => $draft];
+        return [
+            'values' => $values, 'fields' => (array) ($draft['fields'] ?? []), 'eval' => $eval, 'draft' => $draft,
+            'totalOff' => PhotoDrafts::totalOff($d, $draft, $eval),
+            'similar' => $d->isPhoto() ? SimilarBills::find($b, (string) $d->draft_kind, $eval) : [],
+        ];
     }
 
     /** FR-M36.02-16: the user's changes, worked out again; no AI call, nothing counted. */
@@ -232,7 +248,7 @@ final class EntryDrafts
 
             $records = new DraftRecords($b);
             $values = DraftForm::clean($posted, $kind);
-            $eval = DraftForm::evaluate($records, $kind, $values, self::today($b));
+            $eval = DraftForm::evaluate($records, $kind, $values, self::today($b), self::maxLines($d));
 
             if ($eval['errors'] !== []) {
                 throw new DraftException('fix_fields', $eval['errors']);
@@ -241,7 +257,9 @@ final class EntryDrafts
             $draftData = (array) $d->draft;
             $fields = self::userSet((array) ($draftData['values'] ?? []), $values, (array) ($draftData['fields'] ?? []));
             $amber = array_filter($fields, fn ($f) => in_array($f['state'] ?? 'ok', DraftResolver::AMBER, true));
-            if (($amber !== [] || $eval['large']) && ! $checksSeen) {
+            $look = $amber !== [] || $eval['large'] || PhotoDrafts::totalOff($d, $draftData, $eval) !== null
+                || ($d->isPhoto() && SimilarBills::find($b, $kind, $eval) !== []);
+            if ($look && ! $checksSeen) {
                 throw new DraftException('checks_needed', array_map(fn () => 'check_needed', $amber));
             }
 
@@ -270,8 +288,12 @@ final class EntryDrafts
                 'confirmed_at' => now(),
             ])->save();
 
+            if ($d->isPhoto()) {
+                DraftPhotos::keepWith($d, $voucher);
+            }
+
             Audit::record('ai.assistant.draft.confirmed', $d,
-                summary: __('ai_drafts.audit.confirmed', ['kind' => __('ai_drafts.kinds.'.$kind), 'no' => (string) ($voucher->voucher_no ?? '')], 'bn'),
+                summary: __('ai_drafts.audit.confirmed', ['kind' => __('ai_drafts.kinds.'.$kind), 'no' => (string) $voucher->number], 'bn'),
                 meta: ['draft_kind' => $kind, 'voucher_id' => (string) $voucher->getKey(), 'status' => $status, 'edited_fields' => $diff['edited']],
                 business: $b, actor: $u);
 
@@ -358,6 +380,12 @@ final class EntryDrafts
     public static function today(Business $b): CarbonImmutable
     {
         return CarbonImmutable::now('Asia/Dhaka')->startOfDay();
+    }
+
+    /** Item lines a paper may have; null = the usual number (ai_drafts.max_lines). */
+    public static function maxLines(AiDraft $d): ?int
+    {
+        return $d->isPhoto() ? ((int) AiDraftSettings::get('photo.max_lines.'.$d->draft_kind) ?: null) : null;
     }
 
     // ---------------------------------------------------------------- internals

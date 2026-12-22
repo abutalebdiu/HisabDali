@@ -89,6 +89,10 @@
                 <p class="text-gray-500">{{ __('stores.help.kind') }}</p>
             </section>
 
+            {{-- Batch 11 (M09.05): the store of goods on the way is run by the online orders. --}}
+            @if ($stockLocation->isTransit())
+            <p class="card text-sm text-sky-900 bg-sky-50">{{ __('stores.transit_locked') }}</p>
+            @else
             @allowed('core.inventory.stock.store')
             <section class="card space-y-2">
                 <a href="{{ route('panel.stores.edit', $stockLocation) }}" class="btn-secondary w-full justify-center">{{ __('ui.edit') }}</a>
@@ -115,6 +119,7 @@
             @allowed('core.inventory.stock.adjust')
             <a href="{{ route('panel.stock.move_create', ['store' => $stockLocation->id]) }}" class="btn-primary w-full justify-center">{{ __('stock.actions.move') }}</a>
             @endallowed
+            @endif
         </aside>
     </div>
 </x-layouts.panel>

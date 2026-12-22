@@ -29,6 +29,9 @@ final class PosForms
             ->where('stock_location_id', $outlet->stock_location_id)->pluck('qty_base', 'item_id')
             ->mapWithKeys(fn ($qty, $id) => [(string) $id => (string) $qty])->all();
 
+        // Batch 11 (M09.05): goods kept for online are not the counter's to sell.
+        $open = \App\Modules\OnlineStock\Support\OnlineStock::openForShop($business, (string) $outlet->stock_location_id);
+
         $out = [];
 
         foreach (Item::withoutGlobalScope('business')->where('business_id', $business->getKey())
@@ -53,7 +56,7 @@ final class PosForms
                 'unit' => $item->base_unit_id && isset($units[(string) $item->base_unit_id]) ? (string) $item->base_unit_id : array_key_first($units),
                 'sell' => $item->sell_price === null ? null : Money::toPaisa(Num::format(Num::parse((string) $item->sell_price, 2), 2)),
                 'stocked' => $stocked,
-                'on_hand' => $stocked ? ($balances[(string) $item->id] ?? '0') : null,
+                'on_hand' => $stocked ? ($open[(string) $item->id] ?? $balances[(string) $item->id] ?? '0') : null,
             ];
         }
 

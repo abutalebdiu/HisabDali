@@ -24,10 +24,10 @@
                     <td><span class="font-medium">{{ $line->business_name }}</span><span class="block text-xs text-gray-500">{{ $line->isPlan() ? __('platform_invoices.line.plan', ['plan' => $line->label()]) : $line->label() }}</span></td>
                     <td class="whitespace-nowrap">{{ Display::date($line->period_start) }}<span class="block">{{ __('platform_invoices.line.to', ['date' => Display::date($line->period_end)]) }}</span></td>
                     <td class="text-right whitespace-nowrap">{{ Money::show($line->unit_price_paisa) }}
-                        @if ($line->quantity !== 1.0)<span class="block text-xs text-gray-500">× {{ Display::quantity(round($line->quantity, 2)) }} {{ $line->isPlan() ? __('platform_invoices.line.months') : '' }}</span>@endif
+                        @if ($line->quantity !== 1.0)<span class="block text-xs text-gray-500">× {{ Display::quantity(round($line->quantity, 2)) }} {{ $line->isPlan() || $line->isModule() ? __('platform_invoices.line.months') : '' }}</span>@endif
                     </td>
                     <td class="text-right whitespace-nowrap">
-                        @if ($line->discount_paisa > 0){{ Money::show($line->discount_paisa) }}<span class="block text-xs text-gray-500">{{ Display::quantity($line->discount_percent) }}%</span>@else — @endif
+                        @if ($line->discount_paisa > 0){{ Money::show($line->discount_paisa) }}<span class="block text-xs text-gray-500 whitespace-normal">{{ $line->discountText() ?: Display::quantity($line->discount_percent).'%' }}</span>@else — @endif
                     </td>
                     <td class="text-right whitespace-nowrap font-medium">{{ $line->amountText() }}</td>
                 </tr>

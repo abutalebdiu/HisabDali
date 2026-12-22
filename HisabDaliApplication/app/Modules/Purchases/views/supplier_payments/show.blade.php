@@ -84,4 +84,6 @@
             @endif
         </aside>
     </div>
+    {{-- Batch 11 (M36.03): the paper this entry was made from. --}}
+    @include('ai_drafts::partials.voucher_photos', ['voucherId' => $voucher->id])
 </x-layouts.panel>

@@ -46,9 +46,13 @@
             <h2 class="font-semibold mb-2">{{ __('stock.card.by_store') }}</h2>
             <ul class="divide-y divide-gray-100">
                 @foreach ($byStore as $row)
-                    <li class="py-2 flex items-center justify-between gap-2 text-sm">
-                        <a href="{{ route('panel.stock.card', ['item' => $item, 'store' => $row['store']?->id]) }}" class="btn-link !px-0 truncate">{{ $row['store']?->name }}</a>
-                        <span @class(['font-medium shrink-0', 'text-rose-700' => $row['shortage']])>{{ $row['text'] }}@if ($row['shortage']) · {{ __('stock.shortage_word') }}@endif</span>
+                    <li class="py-2 text-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <a href="{{ route('panel.stock.card', ['item' => $item, 'store' => $row['store']?->id]) }}" class="btn-link !px-0 truncate">{{ $row['store']?->name }}</a>
+                            <span @class(['font-medium shrink-0', 'text-rose-700' => $row['shortage']])>{{ $row['text'] }}@if ($row['shortage']) · {{ __('stock.shortage_word') }}@endif</span>
+                        </div>
+                        {{-- Batch 11 (M09.05): kept for orders, given to online, on the way. --}}
+                        @if ($row['online'])@include('online_stock::partials.kept', ['item' => $item, 'online' => $row['online'], 'business' => $business])@endif
                     </li>
                 @endforeach
             </ul>

@@ -24,6 +24,8 @@ use Throwable;
  *  - a change of trial_days or grace_days counts only for trials and grace
  *    periods that start later: running ones keep their stored dates
  *    (BR-M32.09-01).
+ * Batch 11: discount steps for more than one business (M32.13), months paid
+ * at once (M32.11) and when the owner is reminded (M32.12, M32.06).
  */
 final class FeeSettings
 {
@@ -32,7 +34,7 @@ final class FeeSettings
     /** Values the admin changes; everything else in BillingSettings is config only. */
     public const EDITABLE = [
         'enabled', 'trial_days', 'grace_days', 'invoice_mode', 'free_module_keys',
-        'plans', 'multi_discount_enabled', 'second_business_discount', 'third_business_discount',
+        'plans', 'multi_discount_enabled', 'discount_steps', 'terms', 'trial_remind_days', 'grace_remind_days', 'remind_sms',
         // Batch 10 (M32.03): VAT on the fee and who the invoice is from.
         'vat_percent', 'issuer_name', 'issuer_address', 'issuer_bin',
     ];
@@ -150,11 +152,19 @@ final class FeeSettings
      */
     public static function discountFor(int $position): int
     {
-        if (! self::get('multi_discount_enabled') || $position < 2) {
-            return 0;
+        return self::get('multi_discount_enabled') ? PriceRuleMath::stepPercent((array) self::get('discount_steps'), $position) : 0;
+    }
+
+    /** M32.11 What paying this many months at once gives, or null when it is not offered. @return array{months: int, percent: float, free_months: int}|null */
+    public static function term(int $months): ?array
+    {
+        foreach ((array) self::get('terms') as $term) {
+            if ((int) $term['months'] === $months) {
+                return $term;
+            }
         }
 
-        return (int) ($position === 2 ? self::get('second_business_discount') : self::get('third_business_discount'));
+        return null;
     }
 
     /** Monthly fee in paisa of a plan for the owner's n-th business, after the discount (rounded down to whole paisa). */
@@ -243,6 +253,12 @@ final class FeeSettings
                     $list = array_values((array) $value);
                     sort($list);
                     $out[$key] = implode(', ', $list);
+                } elseif ($key === 'discount_steps') {
+                    $out[$key] = implode(', ', array_map(fn ($s) => $s['from'].': '.$s['percent'].'%', (array) $value));
+                } elseif ($key === 'terms') {
+                    $out[$key] = implode(', ', array_map(fn ($t) => $t['months'].': '.($t['free_months'] > 0 ? $t['free_months'].' free' : $t['percent'].'%'), (array) $value));
+                } elseif (is_array($value)) {
+                    $out[$key] = implode(', ', $value);
                 } else {
                     $out[$key] = $value;
                 }
@@ -268,13 +284,31 @@ final class FeeSettings
     private static function merge(array $saved): array
     {
         $defaults = self::defaults();
+
+        // Batch 11 (M32.13): saved before the steps existed, as one number for the 2nd and one for the 3rd and later.
+        if (! isset($saved['discount_steps']) && isset($saved['second_business_discount'], $saved['third_business_discount'])) {
+            $saved['discount_steps'] = [
+                ['from' => 2, 'percent' => (int) $saved['second_business_discount']],
+                ['from' => 3, 'percent' => (int) $saved['third_business_discount']],
+            ];
+        }
         $out = array_replace($defaults, array_intersect_key($saved, $defaults));
 
         $out['enabled'] = (bool) $out['enabled'];
         $out['multi_discount_enabled'] = (bool) $out['multi_discount_enabled'];
-        foreach (['trial_days', 'grace_days', 'second_business_discount', 'third_business_discount'] as $key) {
+        $out['remind_sms'] = (bool) $out['remind_sms'];
+        foreach (['trial_days', 'grace_days'] as $key) {
             $out[$key] = (int) $out[$key];
         }
+        foreach (['trial_remind_days', 'grace_remind_days'] as $key) {
+            $days = array_values(array_unique(array_map('intval', (array) $out[$key])));
+            rsort($days);
+            $out[$key] = $days;
+        }
+        $out['discount_steps'] = collect((array) $out['discount_steps'])
+            ->map(fn ($s) => ['from' => (int) $s['from'], 'percent' => (int) $s['percent']])->sortBy('from')->values()->all();
+        $out['terms'] = collect((array) $out['terms'])
+            ->map(fn ($t) => ['months' => (int) $t['months'], 'percent' => (float) $t['percent'], 'free_months' => (int) $t['free_months']])->sortBy('months')->values()->all();
         $out['invoice_mode'] = (string) $out['invoice_mode'];
         $out['vat_percent'] = round((float) $out['vat_percent'], 2);
         foreach (['issuer_name', 'issuer_address', 'issuer_bin'] as $key) {

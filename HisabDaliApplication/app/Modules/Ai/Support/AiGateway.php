@@ -38,12 +38,17 @@ use Throwable;
  *  - permission (string): the feature's business permission the user must hold (check 3);
  *  - client_request_id (uuid): a repeat within ai.replay_hours returns the stored result (FR-M36.01-03);
  *  - names (list): more names to mask, strings or ['name', 'id', 'kind'];
- *    the business's parties, members and the user are always added.
+ *    the business's parties, members and the user are always added;
+ *  - pictures (list, batch 11, M36.03): ['mime', 'bytes'] of each picture. A
+ *    picture cannot be masked, so the caller must have told the user; it is
+ *    never logged. The answer is what stands on the user's own paper: the
+ *    caller gets it as it is, the log keeps it masked (names too);
+ *  - timeout (int): seconds for a call with pictures.
  *
  * Order (BR-M36.01-01): 1 switches (paused) · 2 module ai.assistant on
  * (module_disabled) · 3 member and permission (forbidden) · 4 ai_processing
- * consent (consent_required) · 5 input size (input_empty, input_too_long) —
- * no row, nothing counted · 6 replay · 7 user minute (no row) and day limits
+ * consent (consent_required) · 5 input size (input_empty, input_too_long) and
+ * pictures (pictures_off, pictures_invalid) — no row, nothing counted · 6 replay · 7 user minute (no row) and day limits
  * · 8 platform budget · 9 business month (reserve one request) · 10 active
  * prompt, approved provider, circuit · 11 mask · 12 call · 13 validate,
  * scan the answer for unmasked numbers (masking anomaly) · 14 cost, settle
@@ -61,7 +66,7 @@ final class AiGateway
     /** Error codes of AiResult::$error, with whether a limit refused the call. */
     public const ERRORS = [
         'paused' => false, 'module_disabled' => false, 'forbidden' => false, 'consent_required' => false,
-        'input_empty' => false, 'input_too_long' => false,
+        'input_empty' => false, 'input_too_long' => false, 'pictures_off' => false, 'pictures_invalid' => false,
         'user_minute_limit' => true, 'user_day_limit' => true, 'platform_budget' => true, 'business_limit' => true,
         'provider_down' => false, 'timeout' => false, 'provider_error' => false, 'invalid_output' => false, 'masking_failed' => false,
     ];
@@ -109,6 +114,17 @@ final class AiGateway
             return self::refuse('input_too_long', ['max' => Display::number((string) $max)]);
         }
 
+        // 5b. Pictures (M36.03): only to a provider that reads them, and only what the settings allow.
+        $pictures = array_values((array) ($opts['pictures'] ?? []));
+        if ($pictures !== []) {
+            if (! self::takesPictures()) {
+                return self::refuse('pictures_off');
+            }
+            if (! self::picturesFit($pictures)) {
+                return self::refuse('pictures_invalid');
+            }
+        }
+
         $names = self::names($b, $u, (array) ($opts['names'] ?? []));
         $crid = isset($opts['client_request_id']) && Str::isUuid((string) $opts['client_request_id']) ? (string) $opts['client_request_id'] : null;
 
@@ -140,7 +156,7 @@ final class AiGateway
         }
 
         // 9. Business month: reserve one request (atomic, FR-M36.07-02).
-        $reserved = AiUsage::reserve($b, $month);
+        $reserved = AiUsage::reserve($b, $month, $feature, $u);
         if (! $reserved['ok']) {
             self::release($u);
 
@@ -168,8 +184,8 @@ final class AiGateway
 
         $maskedInput = $input !== null ? (string) $masked[$inputVar] : (json_encode($masked, JSON_UNESCAPED_UNICODE) ?: '');
         $base += self::promptCols($prompt) + [
-            'model' => $provider === 'http' ? HttpProvider::model() : null,
-            'masked_input_hash' => hash('sha256', $maskedInput),
+            'model' => $provider === 'http' ? ($pictures === [] ? HttpProvider::model() : HttpProvider::pictureModel()) : null,
+            'masked_input_hash' => hash('sha256', $maskedInput.implode('', array_map(fn ($p) => hash('sha256', (string) $p['bytes']), $pictures))),
             'masked_input' => AiSettings::get('log_text') ? $maskedInput : null,
         ];
 
@@ -177,8 +193,10 @@ final class AiGateway
         try {
             $answer = $adapter->complete(AiPrompts::messages($prompt, $masked, $input !== null ? $maskedInput : null), [
                 'feature' => $feature, 'prompt_key' => $promptKey, 'json' => ! empty($opts['json']),
-                'timeout' => (int) AiSettings::get('llm_timeout_seconds'), 'vars' => $masked,
-            ]);
+                'timeout' => $pictures === [] ? (int) AiSettings::get('llm_timeout_seconds')
+                    : (int) ($opts['timeout'] ?? AiSettings::get('pictures.timeout_seconds')),
+                'vars' => $masked,
+            ] + ($pictures === [] ? [] : ['pictures' => $pictures]));
             self::circuitSucceeded($provider);
         } catch (Throwable $e) {
             self::circuitFailed($provider);
@@ -193,16 +211,18 @@ final class AiGateway
         $usage = ['input_tokens' => $inTokens, 'output_tokens' => $outTokens, 'cost_usd' => $costUsd, 'cost_paisa' => $costPaisa];
 
         // 13. Scan the answer: a number the model wrote that was not a placeholder is masked (FR-M36.01-16).
-        $scan = PersonalData::mask($text, [], ['counts' => self::countsFromMap($map)]);
+        // A paper has its own numbers and names on it, so with pictures that is no anomaly: they are masked for the log only.
+        $scan = PersonalData::mask($text, $pictures === [] ? [] : $names, ['counts' => self::countsFromMap($map)]);
         $outText = $scan['text'];
+        $answerText = $pictures === [] ? $outText : $text;
         $allCounts = ['input' => $counts, 'output' => $scan['counts']];
-        if ($scan['counts'] !== []) {
+        if ($scan['counts'] !== [] && $pictures === []) {
             self::anomaly($b, PersonalData::total($scan['counts']));
         }
 
         $json = null;
         if (! empty($opts['json'])) {
-            $json = self::decode($outText);
+            $json = self::decode($answerText);
             $missing = array_diff((array) ($opts['required_keys'] ?? []), array_keys($json ?? []));
             if ($json === null || $missing !== []) {
                 return self::fail($b, $u, $base + $usage + ['masked_counts' => $allCounts, 'masked_output' => AiSettings::get('log_text') ? $outText : null], 'invalid_output', $started);
@@ -225,13 +245,14 @@ final class AiGateway
         }
 
         Audit::record('ai.assistant.draft.created', $call, summary: $prompt->label(),
-            meta: ['feature' => $feature, 'prompt_version' => $prompt->label(), 'latency_ms' => $call->latency_ms],
+            meta: ['feature' => $feature, 'prompt_version' => $prompt->label(), 'latency_ms' => $call->latency_ms]
+                + ($pictures === [] ? [] : ['pictures' => count($pictures)]),
             business: $b, actor: $u, actorType: 'ai');
         AiUsage::checkBudget($month);
 
         return new AiResult(
             ok: true,
-            text: PersonalData::unmask($outText, $map),
+            text: PersonalData::unmask($answerText, $map),
             json: $json !== null ? PersonalData::unmaskArray($json, $map) : null,
             callId: (string) $call->getKey(),
             inputTokens: $inTokens,
@@ -246,6 +267,14 @@ final class AiGateway
     public static function message(string $error, array $params = []): string
     {
         return __('ai_gateway.errors.'.$error, $params);
+    }
+
+    /** May pictures be sent now: the provider in use is approved, set up and reads pictures (M36.03). */
+    public static function takesPictures(): bool
+    {
+        $adapter = self::provider((string) AiSettings::get('provider'));
+
+        return $adapter instanceof PictureProvider && $adapter->takesPictures();
     }
 
     // ---------------------------------------------------------------- tests
@@ -319,6 +348,24 @@ final class AiGateway
         }
 
         return app(self::PROVIDERS[$key]);
+    }
+
+    /** @param  list<array{mime?: string, bytes?: string}>  $pictures */
+    private static function picturesFit(array $pictures): bool
+    {
+        if (count($pictures) > (int) AiSettings::get('pictures.max')) {
+            return false;
+        }
+
+        foreach ($pictures as $p) {
+            $bytes = is_array($p) ? ($p['bytes'] ?? null) : null;
+            if (! is_string($bytes) || $bytes === '' || strlen($bytes) > (int) AiSettings::get('pictures.max_kb') * 1024
+                || ! in_array($p['mime'] ?? null, AiSettings::list('pictures.mimes'), true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // ---------------------------------------------------------------- circuit (BR-M36.01-07)

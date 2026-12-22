@@ -21,6 +21,7 @@ return [
             'dues_reminder' => 'Dues reminder',
             'receipt' => 'Receipt',
             'manual' => 'Sent by hand',
+            'document_expiry' => 'Paper expiry',
         ],
         'status' => [
             'queued' => 'Sending',

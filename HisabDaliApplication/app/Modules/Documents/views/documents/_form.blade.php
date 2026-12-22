@@ -1,6 +1,7 @@
 {{--
     M34.01 Document details (shared by add and edit). The files box is on
     the add page only: a stored file is never replaced (FR-M34.01-06).
+    Batch 11: the catalog's note and usual end date for the chosen type.
 --}}
 <div class="grid gap-4 sm:grid-cols-2">
     <x-form.select name="kind" :label="__('documents.fields.kind')" :options="$kinds" :value="$document->kind" required />
@@ -10,5 +11,8 @@
     <x-form.date name="expires_on" :label="__('documents.fields.expires_on')" :value="$document->expires_on?->format('Y-m-d')" :help="__('documents.help.expires_on')" />
     <div class="sm:col-span-2">
         <x-form.textarea name="notes" :label="__('documents.fields.notes')" :value="$document->notes" maxlength="500" rows="2" />
+    </div>
+    <div class="sm:col-span-2">
+        @include('documents::partials.type_hints', ['hints' => \App\Modules\Documents\Support\DocumentTypes::hints($kinds)])
     </div>
 </div>

@@ -42,10 +42,19 @@ final class BillingSettings
             ['key' => 'standard', 'name_bn' => 'স্ট্যান্ডার্ড', 'name_en' => 'Standard', 'price_paisa' => 39900],
             ['key' => 'pro', 'name_bn' => 'প্রো', 'name_en' => 'Pro', 'price_paisa' => 79900],
         ],
-        // M32.13 more than one business of one owner: percent off the 2nd, and the 3rd and later.
+        // M32.13 more than one business of one owner: percent off from the 2nd, from the 3rd and so on.
         'multi_discount_enabled' => true,
-        'second_business_discount' => 10,
-        'third_business_discount' => 20,
+        'discount_steps' => [['from' => 2, 'percent' => 10], ['from' => 3, 'percent' => 20]],
+        // M32.11 paying several months at once: percent off, or months free.
+        'terms' => [
+            ['months' => 6, 'percent' => 10, 'free_months' => 0],
+            ['months' => 12, 'percent' => 0, 'free_months' => 2],
+        ],
+        // M32.12 days before the trial ends, and M32.06 days before the extra time ends, on which the owner is told.
+        'trial_remind_days' => [7, 3, 1],
+        'grace_remind_days' => [1],
+        // The same reminders by SMS, paid by HisabDali and never from the business's own SMS balance.
+        'remind_sms' => true,
 
         // ---- Limits (config only).
         'invoice_modes' => ['per_owner', 'per_business'],
@@ -102,6 +111,29 @@ final class BillingSettings
         'invoice_time' => '00:50',
         // Overdue owners shown on the overview page.
         'overview_rows' => 10,
+
+        // ---- Batch 11 (M32.06, M32.11 to M32.13).
+        // Most rows of discount steps, months at once and reminder days the admin may give.
+        'discount_steps_max' => 5,
+        'terms_max' => 5,
+        'term_months_range' => [2, 36],
+        'remind_days_max' => 5,
+        'remind_days_range' => [0, 30],
+        // A dearer price is announced at least this many days before it counts (Plan/01 M32: owners hear of it first).
+        'price_notice_days' => 7,
+        // More time from the admin for a business in its extra time or limited: at most today + this many days.
+        'more_time_max_days' => 30,
+        // The reminder job, Asia/Dhaka (after the invoice job; not in the night, because it sends SMS).
+        'remind_time' => '09:10',
+        // What still works while a business is limited (M32.06): paying, SMS and AI credit, switching business,
+        // notices, one's own data copy, the phone's own sync answers and locking a lost phone.
+        'limited_routes' => [
+            'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel',
+            'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*',
+            'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit',
+        ],
+        // Pages that only lead to a new entry or a change: they show the "limited" page instead of a form that cannot be saved.
+        'limited_form_routes' => ['panel.*.create', 'panel.*.edit'],
     ];
 
     public static function get(string $key, mixed $default = null): mixed

@@ -80,6 +80,24 @@
         </div>
         @endallowed
 
+        {{-- Batch 11 (M32.06): only while the business owes. --}}
+        @if ($canGiveTime && $enabled)
+        @allowed(BillingAdminKeys::TRIAL_EXTEND)
+        <div class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('business_subscriptions.more_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('business_subscriptions.more_help') }}</p>
+            <form method="POST" action="{{ route('admin.business_subscriptions.more_time', $row) }}" class="mt-4 space-y-4" novalidate>
+                @csrf
+                @method('PATCH')
+                <x-form.date name="more_until" :label="__('business_subscriptions.fields.more_until')" :min="$minMore->toDateString()" :max="$maxMore->toDateString()" required
+                             :help="__('business_subscriptions.extend_range', ['from' => Display::date($minMore), 'to' => Display::date($maxMore)])" />
+                <x-form.textarea name="more_reason" :label="__('business_subscriptions.fields.reason')" maxlength="200" rows="2" required />
+                <button type="submit" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('business_subscriptions.more_button') }}</button>
+            </form>
+        </div>
+        @endallowed
+        @endif
+
         <div class="card">
             <h2 class="font-semibold text-gray-900">{{ __('business_subscriptions.plan_title') }}</h2>
             <p class="mt-1 text-sm text-gray-500">{{ __('business_subscriptions.plan_help') }}</p>
@@ -101,6 +119,22 @@
             @endallowed
             @if ($business?->owner_id)
                 <a href="{{ route('admin.platform_invoices.index', ['owner' => $business->owner_id]) }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('business_subscriptions.see_invoices') }} →</a>
+            @endif
+        </div>
+
+        <div class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_reminders.log.title') }}</h2>
+            @if ($reminders->isEmpty())
+                <p class="mt-2 text-sm text-gray-600">{{ __('billing_reminders.log.empty') }}</p>
+            @else
+                <ul class="mt-2 divide-y divide-gray-100 text-sm">
+                    @foreach ($reminders as $reminder)
+                        <li class="flex flex-wrap justify-between gap-x-3 py-1.5">
+                            <span>{{ __('billing_reminders.log.kinds.'.$reminder->kind) }} ({{ Display::date($reminder->for_date) }})</span>
+                            <span class="text-gray-500">{{ Display::date($reminder->sent_at) }} · {{ __('billing_reminders.log.sms.'.$reminder->sms_status) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
             @endif
         </div>
     </div>
