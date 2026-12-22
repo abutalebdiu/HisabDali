@@ -322,6 +322,8 @@ final class ScheduleEngine
     {
         $today = OperationSettings::today();
         $types = $filters['schedule_types'] ?? null;
+        // Batch 21: a driver's daily target is nobody's task, so it comes only when it is asked for by name.
+        $quiet = $types ? [] : ScheduleLinks::quiet();
         $operationId = $filters['operation_id'] ?? null;
         $statuses = $filters['statuses'] ?? null;
 
@@ -330,9 +332,10 @@ final class ScheduleEngine
             ->where('schedule_occurrences.business_id', $businessId)
             ->whereBetween('due_on', [$from, $to])
             ->when($statuses, fn ($q) => $q->whereIn('status', (array) $statuses))
-            ->whereHas('schedule', function ($q) use ($types, $operationId) {
+            ->whereHas('schedule', function ($q) use ($types, $operationId, $quiet) {
                 $q->withoutGlobalScope('business')
                     ->when($types, fn ($t) => $t->whereIn('schedule_type', (array) $types))
+                    ->whereNotIn('schedule_type', $quiet)
                     ->when($operationId, fn ($t) => $t->where('operation_id', $operationId));
             })
             ->orderBy('due_on')
@@ -364,6 +367,7 @@ final class ScheduleEngine
                 ->where('business_id', $businessId)
                 ->where('status', Schedule::ACTIVE)
                 ->when($types, fn ($q) => $q->whereIn('schedule_type', (array) $types))
+                ->whereNotIn('schedule_type', $quiet)
                 ->when($operationId, fn ($q) => $q->where('operation_id', $operationId))
                 ->get();
 

@@ -39,6 +39,7 @@
                         @endforeach
                     </dl>
                 @endif
+                @include('vehicles::partials.asset_link', ['asset' => $asset])
             </section>
 
             @if ($uses !== [])
@@ -50,11 +51,16 @@
                 </section>
             @endif
 
+            {{-- Batch 21 (M33.03) --}}
+            @include('asset_care::partials.services', ['asset' => $asset])
             @include('documents::partials.attached', ['owner' => $asset])
         </div>
 
         <aside class="space-y-4">
+            {{-- Batch 21 (M33.04) --}}
+            @include('asset_care::partials.holder', ['asset' => $asset])
             @include('profit_loss::profit_loss.partials.asset_card', ['asset' => $asset])
+            @include('instalments::partials.asset_line', ['asset' => $asset])
             @include('qr_codes::partials.button', ['record' => $asset])
             <section class="card text-sm">
                 <h2 class="font-semibold">{{ __('assets.section_info') }}</h2>

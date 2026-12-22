@@ -186,6 +186,7 @@ return [
     // Audit summaries (always written in Bangla)
     'audit' => [
         'created' => '":name" খাতা যোগ (কোড :code)',
+        'system_account' => 'হিসাবের খাতা যোগ: :code :name',
         'books_set_up' => ':template ছাঁচ থেকে :count টি খাতা তৈরি',
         'renamed' => 'খাতার নাম বদল: :old → :new',
         'archived' => '":name" খাতা বন্ধ',

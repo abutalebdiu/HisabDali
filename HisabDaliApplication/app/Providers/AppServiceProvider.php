@@ -35,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
         // M16.06 (batch 13): the shop's lists follow a seller's place and delivery rules at once.
         \App\Modules\Storefront\Support\ShopSellers::register();
 
+        // M13.20 (batch 21): the lock date of a business never goes back into a closed year.
+        \App\Modules\YearClose\Support\YearCloses::watch();
+
         // @allowed('core.business.member.create') ... @endallowed: show a button
         // only to people who may use it. The route check is the protection;
         // this only keeps the page tidy (FR-M02.03-R07).

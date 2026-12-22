@@ -300,6 +300,11 @@ class AccountDeletion
                 \App\Modules\Hr\Support\Employees::forget((string) $user->getKey());
             }
 
+            // M37.02 (batch 21): the business of this owner is closed now; NID, licences and pictures of its drivers go.
+            if (Schema::hasTable('drivers')) {
+                \App\Modules\Drivers\Support\Drivers::forget((string) $user->getKey());
+            }
+
             // M15.14 (batch 17): visits to see a vehicle go with the person; the seller has no use for them any more.
             if (Schema::hasTable('listing_viewings')) {
                 DB::table('listing_viewings')->where('user_id', $user->getKey())->delete();

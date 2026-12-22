@@ -43,8 +43,10 @@ use Illuminate\Database\Eloquent\Model;
  *   supplier_payment → SupplierPaymentRequest, PurchaseBook::payment
  *   account_transfer, owner_money (in, out) → TransferRequest, OwnerMoneyRequest, Vouchers::create
  *       (no token: the change's client_uuid is used)
- * The last four post on the sync channel, so a date in a closed period is
- * posted late (BR-POST-08) instead of refused. Keys the form does not know
+ * All of them post on the sync channel, so a date in a closed period is
+ * posted late (BR-POST-08) instead of refused, and goods really sold on the
+ * phone are kept and marked as a shortage when the store holds less
+ * (BR-M09.02-06), as for a bill of the offline POS. Keys the form does not know
  * (extra_meta, flags, number …) never reach a service. The web's questions
  * (below cost, more than owed, memo number seen before) never refuse an op.
  * Types SyncEntities::VOUCHER_TYPES gives no create key are refused
@@ -55,10 +57,8 @@ use Illuminate\Database\Eloquent\Model;
  * Vouchers::reverse on the sync channel. The panel's reverse rules apply
  * (VoucherAccess::reverseBlock: owner-only reversal, owner types, pairs).
  *
- * Known gap: SalesService and CategoryVouchers post on the online channel
- * only, so a sale, collection, expense or income dated in a closed period
- * is refused PERIOD_LOCKED instead of posted late (needs a channel argument
- * in those services). Added by hand.
+ * Added by hand; sale, collection, sale_return, expense and income got the
+ * sync channel in batch 21 (they were refused PERIOD_LOCKED before).
  */
 class VoucherWriter extends BaseWriter
 {
@@ -93,12 +93,12 @@ class VoucherWriter extends BaseWriter
         unset($data['voucher_type'], $data['id']);
 
         $voucher = match ($type) {
-            'sale' => SalesService::createSale($b, FormRunner::run(SaleRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app')[0],
-            'collection' => SalesService::createCollection($b, FormRunner::run(CollectionRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app'),
-            'sale_return' => SalesService::createReturn($b, $this->saleOf($b, $data), FormRunner::run(SaleReturnRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app'),
+            'sale' => SalesService::createSale($b, FormRunner::run(SaleRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app', Posting::SYNC)[0],
+            'collection' => SalesService::createCollection($b, FormRunner::run(CollectionRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app', Posting::SYNC),
+            'sale_return' => SalesService::createReturn($b, $this->saleOf($b, $data), FormRunner::run(SaleReturnRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app', Posting::SYNC),
             // One request for both types: the route's name says which.
             'expense', 'income' => CategoryVouchers::record($b, $type,
-                FormRunner::run(CategoryVoucherRequest::class, $data, 'POST', [], $u, "panel.{$type}s.store")->voucherInput(), $uid, 'app'),
+                FormRunner::run(CategoryVoucherRequest::class, $data, 'POST', [], $u, "panel.{$type}s.store")->voucherInput(), $uid, 'app', Posting::SYNC),
             'purchase' => PurchaseBook::purchase($b, FormRunner::run(PurchaseRequest::class, $data, 'POST', [], $u)->validated(), $uid, [], 'app', Posting::SYNC),
             'supplier_payment' => PurchaseBook::payment($b, FormRunner::run(SupplierPaymentRequest::class, $data, 'POST', [], $u)->validated(), $uid, 'app', Posting::SYNC),
             'account_transfer' => $this->transfer($b, $u, $data, $clientUuid),

@@ -48,6 +48,7 @@ final class Costing
             ->join('accounts', 'accounts.id', '=', 'ledger_lines.account_id')
             ->where('ledger_lines.business_id', $business->id)
             ->where('ledger_lines.operation_id', $operationId)
+            ->where('ledger_lines.is_closing', false) // M13.20
             ->where('accounts.account_type', 'expense')
             ->where('accounts.subtype', 'expense')
             ->whereNotIn('accounts.code', $exclude)
@@ -70,6 +71,7 @@ final class Costing
             ->join('accounts', 'accounts.id', '=', 'ledger_lines.account_id')
             ->where('ledger_lines.business_id', $business->id)
             ->where('ledger_lines.operation_id', $operationId)
+            ->where('ledger_lines.is_closing', false) // M13.20
             ->where('accounts.code', StockAccounts::named('crop_cost_moved'))
             ->selectRaw('COALESCE(SUM(ledger_lines.debit), 0) AS d, COALESCE(SUM(ledger_lines.credit), 0) AS c')
             ->first();

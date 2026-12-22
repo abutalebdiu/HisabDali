@@ -64,6 +64,9 @@ class Asset extends Model
         'purchase_date', 'purchase_cost_paisa', 'attributes', 'notes',
     ];
 
+    /** M37.01 (batch 21): the search key of a vehicle's number (Vehicles::settle); not for the change log. */
+    protected $hidden = ['reg_key', 'reg_double'];
+
     /** Values a new record starts with. */
     protected $attributes = [
         'ownership' => 'own',
@@ -84,6 +87,7 @@ class Asset extends Model
             'attributes' => \App\Support\Casts\JsonObject::class,
             'status_on' => 'date:Y-m-d',
             'archived_at' => 'datetime',
+            'reg_double' => 'boolean',
         ];
     }
 

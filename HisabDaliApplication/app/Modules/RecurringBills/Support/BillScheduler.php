@@ -2,11 +2,11 @@
 
 namespace App\Modules\RecurringBills\Support;
 
+use App\Models\Business;
 use App\Modules\Billing\Support\Subscriptions;
-use App\Modules\Ledger\Support\Money;
+use App\Modules\Notifications\Support\Notify;
 use App\Modules\RecurringBills\Models\RecurringBill;
 use App\Modules\RecurringBills\Models\RecurringBillRun;
-use App\Support\Display;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -26,11 +26,10 @@ use Illuminate\Support\Facades\Log;
  *    (origin system); a variable one waits for the amount.
  * 2. Status: open runs are read again from their vouchers; the day after
  *    the last date a run turns overdue.
- * 3. Reminders, STAND-IN: the Notifier of M22.02 (in-app inbox, push) is
- *    not built, so nothing is sent. Each reminder (remind_before_days
- *    before the last date, MSG-M13.13-01; again on the last date; overdue,
- *    MSG-M13.13-02) is written to the log once and stamped on the run; the
- *    bills page shows the same list to the people who may see bills.
+ * 3. Reminders in the app and on the phone (Notify, M22.02) to the people who
+ *    may see bills: remind_before_days before the last date (MSG-M13.13-01),
+ *    again on the last date, and when it is overdue (MSG-M13.13-02), each once
+ *    and stamped on the run. Until batch 21 these were only written in the log.
  *
  * One bill that fails (a closed heading, a locked period ...) is logged
  * and skipped; the others go on.
@@ -144,7 +143,7 @@ final class BillScheduler
     }
 
     /**
-     * Overdue turns and reminders of every open run (stand-in, see above).
+     * Overdue turns and reminders of every open run.
      *
      * @return array{reminders: int, overdue: int}
      */
@@ -168,14 +167,14 @@ final class BillScheduler
                     $stamp = [];
 
                     if ($run->status === RecurringBillRun::OVERDUE && ! $wasOverdue) {
-                        self::notify($run, 'recurring_bills.msg.overdue');
+                        self::notify($run, 'recurring_bills.msg.overdue', $today);
                         $counts['overdue']++;
                     } elseif ($last === $today && $run->last_day_reminded_at === null) {
-                        self::notify($run, 'recurring_bills.msg.due_soon');
+                        self::notify($run, 'recurring_bills.msg.due_soon', $today);
                         $stamp['last_day_reminded_at'] = now();
                         $counts['reminders']++;
                     } elseif ($last > $today && $run->reminded_at === null) {
-                        self::notify($run, 'recurring_bills.msg.due_soon');
+                        self::notify($run, 'recurring_bills.msg.due_soon', $today);
                         $stamp['reminded_at'] = now();
                         $counts['reminders']++;
                     }
@@ -189,18 +188,23 @@ final class BillScheduler
         return $counts;
     }
 
-    /** Stand-in for Notifier::send (M22.02): one log line with the message text. */
-    private static function notify(RecurringBillRun $run, string $key): void
+    /** The people who may see bills hear of it in the app and on the phone (M22.02); each date of a bill once for each kind of news. */
+    private static function notify(RecurringBillRun $run, string $key, string $today): void
     {
-        $text = __($key, ['name' => $run->name, 'date' => Display::date($run->last_date)], 'bn');
+        $business = Business::query()->find($run->business_id);
 
-        Log::info('recurring_bills.reminder (stand-in, not sent)', [
-            'business_id' => $run->business_id,
-            'run_id' => $run->getKey(),
-            'key' => $key,
-            'text' => $text,
-            'amount' => $run->amount_paisa !== null ? Money::show((int) $run->amount_paisa) : null,
-        ]);
+        if ($business === null) {
+            return;
+        }
+
+        Notify::send($business, null, 'bill.due', [
+            'title_key' => 'recurring_bills.msg.title', 'body_key' => $key,
+            'name' => $run->name, 'date' => $run->last_date,
+            '_dedupe' => $run->getKey().':'.($key === 'recurring_bills.msg.overdue' ? 'late' : ($run->last_date->toDateString() === $today ? 'today' : 'before')),
+            '_push_dedupe' => $run->business_id.':bills:'.$today,
+            '_subject_type' => 'recurring_bill_run',
+            '_subject_id' => (string) $run->getKey(),
+        ], route('panel.recurring_bills.show', $run->recurring_bill_id, false));
     }
 
     /** The schedule fields BillDates reads. */

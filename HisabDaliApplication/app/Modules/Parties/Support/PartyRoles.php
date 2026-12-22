@@ -218,6 +218,16 @@ final class PartyRoles
             $uses[] = __('hr.nav.employees');
         }
 
+        // Batch 21 (M37.02): somebody who still drives, or stands guarantee for a driver.
+        if ($role === 'driver' && Schema::hasTable('drivers')
+            && DB::table('drivers')->where('business_id', $businessId)->where('party_id', $partyId)->where('status', 'active')->exists()) {
+            $uses[] = __('drivers.errors.list');
+        }
+        if ($role === 'guarantor' && Schema::hasTable('driver_guarantors')
+            && DB::table('driver_guarantors')->join('drivers', 'drivers.id', '=', 'driver_guarantors.driver_id')->where('driver_guarantors.business_id', $businessId)->where('driver_guarantors.party_id', $partyId)->where('drivers.status', 'active')->exists()) {
+            $uses[] = __('drivers.parts.guarantors');
+        }
+
         return array_values(array_unique($uses));
     }
 

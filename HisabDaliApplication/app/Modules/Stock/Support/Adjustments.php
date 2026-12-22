@@ -46,6 +46,7 @@ final class Adjustments
         $date = (string) $data['date'];
 
         return DB::transaction(function () use ($business, $kind, $data, $channel, $userId, $clientUuid, $date) {
+            Posting::assertOpen($business, $date, $channel); // a transfer writes no entry, but the period is closed all the same (M13.20)
             $item = Item::withoutGlobalScope('business')->where('business_id', $business->id)->findOrFail($data['item_id']);
             $store = StockLocation::withoutGlobalScope('business')->where('business_id', $business->id)->findOrFail($data['store_id']);
             $to = $kind === 'transfer'

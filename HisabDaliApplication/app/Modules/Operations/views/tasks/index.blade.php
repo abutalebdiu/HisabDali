@@ -2,7 +2,8 @@
     M41.03 "আজকের কাজ / সামনের কাজ" (FR-M41.03-04, FR-M06.04-10): crop tasks
     and reminders due today or overdue (oldest first), then the next days.
     A crop task opens the field work form prefilled; a reminder is ticked
-    done; any date can be skipped. No push yet (stand-in note).
+    done; any date can be skipped. A loan, an instalment or a service of an
+    asset is opened on its own page. The job of 07:00 tells people (ReminderJob).
     Written by hand.
 --}}
 @php
@@ -38,8 +39,8 @@
                         <li class="card !p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                             <div class="min-w-0 flex-1">
                                 <p class="font-medium">
-                                    @if (\App\Support\Access\Access::allows(\App\Modules\Operations\Controllers\TaskController::VIEW_KEYS[$schedule->schedule_type] ?? ''))
-                                        <a href="{{ route('panel.schedules.show', $schedule) }}" class="hover:underline">{{ $schedule->title }}</a>
+                                    @if ($page = \App\Modules\Operations\Support\ScheduleLinks::url($schedule))
+                                        <a href="{{ $page }}" class="hover:underline">{{ $schedule->title }}</a>
                                     @else
                                         {{ $schedule->title }}
                                     @endif
@@ -63,7 +64,9 @@
                                     @endif
                                 </p>
                             </div>
-                            @if ($occ && $canAct($schedule))
+                            @if ($page && \App\Modules\Operations\Support\ScheduleLinks::ownPage($schedule->schedule_type))
+                                <a href="{{ $page }}" class="btn-secondary shrink-0">{{ __('schedules.actions.open') }}</a>
+                            @elseif ($occ && $canAct($schedule))
                                 <div class="flex gap-2 shrink-0">
                                     <form method="POST" action="{{ route('panel.tasks.done', $occ) }}">
                                         @csrf

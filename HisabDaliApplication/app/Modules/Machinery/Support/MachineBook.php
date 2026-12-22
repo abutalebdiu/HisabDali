@@ -51,6 +51,7 @@ class MachineBook
             ->where('business_id', $businessId)
             ->where('account_id', $accountId)
             ->where('asset_id', $assetId)
+            ->where('is_closing', false) // M13.20
             ->whereBetween('entry_date', [$from, $to])
             ->sum(DB::raw('credit - debit'));
     }

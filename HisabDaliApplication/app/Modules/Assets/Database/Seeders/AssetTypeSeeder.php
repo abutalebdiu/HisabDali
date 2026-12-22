@@ -75,6 +75,15 @@ class AssetTypeSeeder extends Seeder
             ['key' => 'boat', 'label_bn' => 'নৌকা', 'label_en' => 'Boat'],
             $other,
         ]], 10);
+        // Batch 21 (M37.01): the kinds of a transport business; every value that was there stays.
+        $this->moreOptions('vehicle', 'vehicle_kind', [
+            ['key' => 'cng', 'label_bn' => 'সিএনজি', 'label_en' => 'CNG'],
+            ['key' => 'auto', 'label_bn' => 'অটোরিকশা', 'label_en' => 'Auto rickshaw'],
+            ['key' => 'easybike', 'label_bn' => 'ইজিবাইক', 'label_en' => 'Easy bike'],
+            ['key' => 'car', 'label_bn' => 'কার', 'label_en' => 'Car'],
+            ['key' => 'micro', 'label_bn' => 'মাইক্রোবাস', 'label_en' => 'Microbus'],
+            ['key' => 'bus', 'label_bn' => 'বাস', 'label_en' => 'Bus'],
+        ]);
         $this->field('vehicle', 'reg_no', 'নিবন্ধন নম্বর', 'Registration no.', 'text', ['max_length' => 30], 20);
 
         AssetTypes::flush();
@@ -82,6 +91,24 @@ class AssetTypeSeeder extends Seeder
         if ($this->added > 0) {
             FieldsVersion::bump();
         }
+    }
+
+    /** Adds options a list does not have yet, before "other"; what an admin changed stays. */
+    private function moreOptions(string $type, string $key, array $options): void
+    {
+        $field = FieldDefinition::query()->whereNull('business_id')->where('entity', 'asset')->where('type_key', $type)->where('field_key', $key)->first();
+        $rules = (array) ($field?->rules ?? []);
+        $have = (array) ($rules['options'] ?? []);
+        $new = array_values(array_filter($options, fn (array $o) => ! in_array($o['key'], array_column($have, 'key'), true)));
+
+        if ($field === null || $new === []) {
+            return;
+        }
+
+        $last = array_filter($have, fn (array $o) => $o['key'] === 'other');
+        $rules['options'] = array_values([...array_filter($have, fn (array $o) => $o['key'] !== 'other'), ...$new, ...$last]);
+        $field->forceFill(['rules' => $rules])->save();
+        $this->added++;
     }
 
     private function field(string $type, string $key, string $bn, string $en, string $dataType, array $rules, int $sort): void

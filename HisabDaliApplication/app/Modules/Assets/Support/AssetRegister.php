@@ -46,6 +46,8 @@ class AssetRegister
 
             self::clearForOwnership($asset);
             self::applyArea($asset, $business);
+            // M37.01 (batch 21): one active vehicle per registration number.
+            \App\Modules\Vehicles\Support\Vehicles::settle($asset);
 
             $asset->code = AssetCodes::next((string) $asset->business_id, $type);
             $asset->save();
@@ -75,8 +77,10 @@ class AssetRegister
                 self::applyArea($asset, $business);
             }
 
-            $changes = Audit::diff($asset);
+            \App\Modules\Vehicles\Support\Vehicles::settle($asset);
             $asset->save();
+            // Batch 21: read after saving; before it nothing was ever written into the change log.
+            $changes = Audit::diff($asset);
 
             if ($changes !== []) {
                 Audit::record('core.asset.asset.updated', $asset, summary: __('assets.audit.updated', ['code' => $asset->code, 'name' => $asset->name]), changes: $changes);
@@ -155,7 +159,8 @@ class AssetRegister
 
         if (Schema::hasTable('schedules') && Schema::hasColumn('schedules', 'asset_id')) {
             $open = (array) config('hisabdali.assets.open_schedule_statuses');
-            $count = DB::table('schedules')->where('asset_id', $id)->whereIn('status', $open)->count();
+            // Batch 21: service dates (M33.03) stop with the asset, they do not hold it back.
+            $count = DB::table('schedules')->where('asset_id', $id)->whereIn('status', $open)->where('schedule_type', '!=', 'asset_service')->count();
             if ($count > 0) {
                 $uses[] = __('assets.uses.schedules', ['n' => Display::number($count)]);
             }
@@ -229,6 +234,11 @@ class AssetRegister
                 summary: __('assets.audit.'.$status, ['code' => $asset->code, 'name' => $asset->name]),
                 changes: ['status' => [$old, $status]],
                 meta: array_filter(['reason' => $reason, 'on' => $on]));
+            // M33.03, M33.04 (batch 21): no more services, and nobody has it any more.
+            \App\Modules\AssetCare\Support\AssetServices::assetClosed($asset);
+            \App\Modules\AssetCare\Support\Holders::assetClosed($asset);
+            // M37.03 (batch 21): nobody drives a vehicle that is gone.
+            \App\Modules\Drivers\Support\Duties::vehicleGone($asset, $asset->status_on->toDateString());
 
             return $asset;
         });
@@ -247,7 +257,9 @@ class AssetRegister
 
         return DB::transaction(function () use ($asset) {
             $old = $asset->status;
-            $asset->forceFill(['status' => Asset::ACTIVE, 'status_reason' => null, 'status_on' => null, 'archived_at' => null])->save();
+            $asset->forceFill(['status' => Asset::ACTIVE, 'status_reason' => null, 'status_on' => null, 'archived_at' => null]);
+            \App\Modules\Vehicles\Support\Vehicles::settle($asset);
+            $asset->save();
             Audit::record('core.asset.asset.restored', $asset, summary: __('assets.audit.restored', ['code' => $asset->code, 'name' => $asset->name]), changes: ['status' => [$old, Asset::ACTIVE]]);
 
             return $asset;

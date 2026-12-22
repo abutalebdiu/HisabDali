@@ -50,9 +50,9 @@ final class ExportSettings
         // Reason an admin types to cancel or expire one (§6).
         'admin_reason' => [10, 250],
         // BR-M26.07-05 party_balances: control accounts whose ledger balance must equal the sum of party balances.
-        'party_accounts' => ['1100', '1110', '1120', '2010', '2020', '2100', '2110'],
+        'party_accounts' => ['1100', '1110', '1120', '2010', '2020', '2100', '2110', '2120'],
         // First sheet: balances shown besides every cash, bank and mobile money account.
-        'summary_accounts' => ['1100', '1110', '1120', '1200', '1210', '1220', '2010', '2020', '2100', '2110'],
+        'summary_accounts' => ['1100', '1110', '1120', '1200', '1210', '1220', '2010', '2020', '2100', '2110', '2120'],
         // Business tables exported besides the 17 sheets of BR-M26.07-02, when they exist:
         // table => module key (null: always). Rows are read by business_id.
         'extra_tables' => [

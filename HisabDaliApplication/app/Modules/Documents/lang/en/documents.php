@@ -27,6 +27,8 @@ return [
     'section_details' => 'Document details',
     'for_owner' => ':kind: :owner',
     'private_note' => 'Files are kept in private storage. There is no public link; only people with permission can see them.',
+    // Batch 21 (M37.02).
+    'no_file' => 'There is no picture here; it is only written down to remember the last day. The pictures of a driver\'s licence are on the page of the driver.',
     'no_preview' => 'This file cannot be shown here; download it to view',
     'purged' => 'The file has been deleted for good',
     'storage' => 'Storage',

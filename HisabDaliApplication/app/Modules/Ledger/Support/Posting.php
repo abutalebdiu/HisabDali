@@ -59,6 +59,12 @@ use Illuminate\Support\Str;
  * same source and event again with the same lines returns the first
  * entry; with other lines it fails with "conflict" (FR-M13.11-04).
  *
+ * Closing a year (M13.20, batch 21): closing: true marks every line of the
+ * entry with is_closing, and the reversal of such an entry marks its own.
+ * Reports of income and expense leave these lines out, balances keep them.
+ * A closing line on an account that needs a party may stand without one,
+ * since the whole account is closed at once. Only the YearClose module uses it.
+ *
  * Every refusal is a PostingException with a reason (see that class).
  *
  * Not built yet (stand-ins written down in the batch report): the posting
@@ -98,6 +104,7 @@ final class Posting
         ?string $rule = null,
         ?string $voucherId = null,
         ?string $userId = null,
+        bool $closing = false,
     ): ?JournalEntry {
         [$sourceType, $sourceId] = self::sourceOf($source);
         $rule ??= ($sourceType === JournalEntry::MANUAL ? 'manual' : 'generic').'.v1';
@@ -106,9 +113,9 @@ final class Posting
         self::checkHeader($channel, $rule, $event, $memo, $date);
         $businessId = $business instanceof Business ? $business->getKey() : $business;
 
-        return DB::transaction(function () use ($businessId, $date, $lines, $sourceType, $sourceId, $dimensions, $memo, $event, $channel, $rule, $voucherId, $userId) {
+        return DB::transaction(function () use ($businessId, $date, $lines, $sourceType, $sourceId, $dimensions, $memo, $event, $channel, $rule, $voucherId, $userId, $closing) {
             $business = self::lockBusiness($businessId, $channel);
-            $normal = self::resolve($business, self::normalise($lines, $dimensions));
+            $normal = self::resolve($business, self::normalise($lines, $dimensions), $closing);
 
             if ($normal === []) {
                 return null;
@@ -135,6 +142,7 @@ final class Posting
                     'posting_rule' => $rule,
                     'description' => $memo,
                     'posted_late' => $late,
+                    'written_on' => $late ? $date : null,
                     'posted_by' => $userId ?? Auth::id(),
                 ], $normal));
             } catch (UniqueConstraintViolationException) {
@@ -192,6 +200,7 @@ final class Posting
                 'operation_id' => $l->operation_id,
                 'branch_id' => $l->branch_id,
                 'description' => $l->description,
+                'is_closing' => $l->is_closing,
             ])->all();
 
             try {
@@ -209,6 +218,7 @@ final class Posting
                     'posting_rule' => $original->posting_rule,
                     'description' => $original->description,
                     'posted_late' => $moved,
+                    'written_on' => $moved ? $date : null,
                     'posted_by' => $userId ?? Auth::id(),
                 ], $lines));
             } catch (UniqueConstraintViolationException) {
@@ -229,6 +239,18 @@ final class Posting
             ->where('entry_kind', JournalEntry::ORIGINAL)
             ->with('lines')
             ->first();
+    }
+
+    /**
+     * Refuse a day in a closed period for a paper that writes no entry itself
+     * (goods moved from store to store), the way post() refuses one that does:
+     * only online, a phone's paper is taken (batch 21).
+     *
+     * @throws PostingException
+     */
+    public static function assertOpen(Business|string $business, string $date, string $channel = self::ONLINE): void
+    {
+        self::dateFor(self::lockBusiness($business instanceof Business ? $business->getKey() : $business, $channel), $date, $channel);
     }
 
     /** @return array{0: string, 1: string} source type and id */
@@ -386,7 +408,7 @@ final class Posting
      *
      * @return list<array<string, mixed>>
      */
-    private static function resolve(Business $business, array $rows): array
+    private static function resolve(Business $business, array $rows, bool $closing = false): array
     {
         if ($rows === []) {
             return [];
@@ -414,7 +436,7 @@ final class Posting
                 throw new PostingException(Str::isUuid($row['account']) ? PostingException::FOREIGN_REFERENCE : PostingException::ACCOUNT_MISSING, ['account' => $row['account']], "account {$row['account']}");
             }
 
-            if ($account->requires_party && $row['party_id'] === null) {
+            if ($account->requires_party && $row['party_id'] === null && ! $closing) {
                 throw new PostingException(PostingException::PARTY_REQUIRED, ['account' => $account->code], "account {$account->code} needs a party");
             }
 
@@ -430,7 +452,7 @@ final class Posting
             }
 
             unset($rows[$i]['account']);
-            $rows[$i] = ['account_id' => $account->getKey()] + $rows[$i];
+            $rows[$i] = ['account_id' => $account->getKey(), 'is_closing' => $closing] + $rows[$i];
         }
 
         return array_values($rows);
@@ -489,6 +511,7 @@ final class Posting
                 'operation_id' => $row['operation_id'] ?? null,
                 'branch_id' => $row['branch_id'] ?? null,
                 'description' => $row['description'] ?? null,
+                'is_closing' => (bool) ($row['is_closing'] ?? false),
             ])->save();
         }
 

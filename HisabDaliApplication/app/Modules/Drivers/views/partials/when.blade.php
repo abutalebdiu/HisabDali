@@ -1,0 +1,3 @@
+{{-- M37.03 "রাত ১৮:০০-০৬:০০ · প্রতিদিন · 01-12-2026 থেকে". Needs $duty. Added by hand (batch 21). --}}
+@php use App\Support\Display; @endphp
+{{ __('vehicle_duties.shifts.'.$duty->shift) }}@if ($duty->clock('starts_at')) {{ Display::digits($duty->clock('starts_at').'-'.$duty->clock('ends_at')) }}@endif · {{ $duty->weekdays === null ? __('vehicle_duties.every_day') : collect([6, 0, 1, 2, 3, 4, 5])->intersect($duty->weekdays)->map(fn ($d) => __('vehicle_duties.days.'.$d))->join(', ') }} · {{ $duty->to_on === null ? __('vehicle_duties.since', ['from' => Display::date($duty->from_on)]) : __('vehicle_duties.span', ['from' => Display::date($duty->from_on), 'to' => Display::date($duty->to_on)]) }}

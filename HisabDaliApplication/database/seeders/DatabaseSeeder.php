@@ -105,6 +105,8 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Sync\Database\Seeders\SyncDemoSeeder::class);
             // Batch 18: QR codes of রহিম খামার, a machine and a harvest lot.
             $this->call(\App\Modules\QrCodes\Database\Seeders\QrCodeDemoSeeder::class);
+            // Batch 21: vehicles, drivers, duties and papers of "রহিম পরিবহন" (M37).
+            $this->call(\App\Modules\Vehicles\Database\Seeders\TransportDemoSeeder::class);
         }
     }
 }

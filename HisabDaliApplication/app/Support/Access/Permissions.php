@@ -228,6 +228,15 @@ class Permissions
                 'core.ledger.owner_money.reverse' => [['মালিকের টাকা আনা-নেওয়া বাতিল', 'Reverse owner money'], true],
                 'core.ledger.inter_business.view' => [['নিজের দুই ব্যবসার মধ্যে টাকা দেখা', 'View money between own businesses'], true],
                 'core.ledger.inter_business.reverse' => [['নিজের দুই ব্যবসার মধ্যে টাকা বাতিল', 'Reverse money between own businesses'], true],
+                // Batch 21: buying in instalments (M13.10), closing the year (M13.20).
+                'core.ledger.instalment.view' => [['কিস্তির তালিকা দেখা', 'View instalments'], false],
+                'core.ledger.instalment.create' => [['কিস্তিতে কেনা লেখা', 'Record purchases in instalments'], false],
+                'core.ledger.instalment.update' => [['কিস্তির দিন ও শর্ত বদল', 'Change instalment days and terms'], false],
+                'core.ledger.instalment.pay' => [['কিস্তি পরিশোধ লেখা', 'Record instalments paid'], false],
+                'core.ledger.instalment.reverse' => [['কিস্তির লেনদেন বাতিল', 'Reverse an instalment entry'], false],
+                'core.ledger.year.view' => [['বছর শেষের হিসাব দেখা', 'View year-end closing'], false],
+                'core.ledger.year.close' => [['বছরের হিসাব বন্ধ করা', 'Close a year'], false],
+                'core.ledger.year.reopen' => [['বন্ধ বছর আবার খোলা', 'Open a closed year again'], false],
                 // Batch 9: M13.15 cheque register and post-dated cheques, M13.18 VAT.
                 'core.ledger.cheque.view' => [['চেক রেজিস্টার ও পোস্ট-ডেটেড চেক দেখা', 'View the cheque register and post-dated cheques'], false],
                 'core.ledger.cheque.create' => [['চেক লেখা (পাওয়া বা দেওয়া)', 'Record cheques (received or issued)'], false],
@@ -303,6 +312,12 @@ class Permissions
                 'core.asset.asset.create' => [['সম্পদ যোগ', 'Add assets'], false],
                 'core.asset.asset.update' => [['সম্পদ বদলানো ও বন্ধ করা', 'Change and close assets'], false],
                 'core.asset.asset.delete' => [['সম্পদ মুছে ফেলা', 'Delete assets'], true],
+                // Batch 21: service of assets (M33.03), who has an asset (M33.04).
+                'core.asset.service.view' => [['সম্পদের সার্ভিস ও মেরামতের দিন দেখা', 'View service days of assets'], false],
+                'core.asset.service.manage' => [['সার্ভিসের নিয়ম লেখা, বদল ও বন্ধ করা', 'Write, change and stop service plans'], false],
+                'core.asset.service.record' => [['সার্ভিস হয়েছে লেখা, কিমি বা ঘণ্টা লেখা', 'Record a service done, write km or hours'], false],
+                'core.asset.holder.view' => [['কোন সম্পদ কার কাছে দেখা', 'View who has which asset'], false],
+                'core.asset.holder.manage' => [['সম্পদ কারো দায়িত্বে দেওয়া ও ফেরত নেওয়া', 'Give assets into somebody\'s care and take them back'], false],
             ]],
             'core.operation' => [['কাজের পরিকল্পনা ও রিমাইন্ডার', 'Plans and reminders'], 'M41', [
                 'core.operation.reminder.view' => [['রিমাইন্ডার দেখা', 'View reminders'], false],
@@ -385,6 +400,23 @@ class Permissions
                 'hr.leave.view' => [['কর্মচারীর ছুটি, কারণ ও বাকি দেখা', 'View leave of employees, why and what is left'], false],
                 'hr.leave.manage' => [['ছুটি লেখা, মঞ্জুর করা ও তুলে নেওয়া', 'Write, approve and take back leave'], false],
             ]],
+            // Batch 21: vehicles, drivers, duty and papers (M37); the daily deposit (M38).
+            'transport.vehicle' => [['গাড়ি ও চালক', 'Vehicles and drivers'], 'M37', [
+                'transport.vehicle.vehicle.view' => [['গাড়ি ও গাড়ির কাগজ দেখা', 'View vehicles and their papers'], false],
+                'transport.vehicle.vehicle.manage' => [['গাড়ি যোগ ও বদল', 'Add and change vehicles'], false],
+                'transport.vehicle.driver.view' => [['চালকের তথ্য দেখা', 'View drivers'], false],
+                'transport.vehicle.driver.manage' => [['চালক যোগ ও বদল', 'Add and change drivers'], false],
+                'transport.vehicle.driver.kyc' => [['চালকের পুরো NID, লাইসেন্স নম্বর ও কাগজের ছবি দেখা', 'See whole NID and licence numbers and pictures of papers of drivers'], false],
+                'transport.vehicle.duty.view' => [['কে কোন গাড়ি চালায় দেখা', 'View who drives which vehicle'], false],
+                'transport.vehicle.duty.manage' => [['চালককে গাড়ি ও শিফট দেওয়া', 'Give drivers vehicles and shifts'], false],
+            ]],
+            'transport.collection' => [['চালকের দৈনিক জমা', 'Daily deposit of drivers'], 'M38', [
+                'transport.collection.deposit.view' => [['দৈনিক জমা দেখা', 'View daily deposits'], false],
+                'transport.collection.deposit.create' => [['দৈনিক জমা লেখা, গাড়ি চলেনি লেখা', 'Record daily deposits and days a vehicle stood'], false],
+                'transport.collection.deposit.reverse' => [['জমা বাতিল', 'Reverse a deposit'], false],
+                'transport.collection.target.view' => [['চালকের দৈনিক জমার অঙ্ক দেখা', 'View daily targets'], false],
+                'transport.collection.target.manage' => [['চালকের দৈনিক জমার অঙ্ক ঠিক করা', 'Set daily targets'], false],
+            ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
                 'agri.harvest.harvest.create' => [['ফসল তোলা লেখা', 'Enter harvests'], false],
@@ -414,7 +446,9 @@ class Permissions
         return [
             // Batch 18: a whole NID number only when the owner gives that right.
             // Batch 19: nor what anybody earns (M79.04 to M79.09).
-            'manager' => array_values(array_diff($notOwnerOnly, ['hr.employee.nid', 'hr.salary.view', 'hr.salary.manage', 'hr.salary.approve', 'hr.salary.pay'])),
+            'manager' => array_values(array_diff($notOwnerOnly, ['hr.employee.nid', 'hr.salary.view', 'hr.salary.manage', 'hr.salary.approve', 'hr.salary.pay',
+                // Batch 21: closing a year and the whole papers of a driver, only when the owner gives it.
+                'core.ledger.year.close', 'core.ledger.year.reopen', 'transport.vehicle.driver.kyc'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -466,6 +500,10 @@ class Permissions
                 'commerce.seller.remit.view', 'commerce.seller.remit.create',
                 // Batch 17: answers buyers; agreeing on another price stays with the manager.
                 'commerce.seller.chat.view', 'commerce.seller.chat.reply', 'commerce.seller.offer.view',
+                // Batch 21: writes deposits, services and instalments paid; targets, duty and terms stay with the manager.
+                'core.ledger.instalment.view', 'core.ledger.instalment.pay', 'core.asset.service.view', 'core.asset.service.record', 'core.asset.holder.view',
+                'transport.vehicle.vehicle.view', 'transport.vehicle.driver.view', 'transport.vehicle.duty.view',
+                'transport.collection.deposit.view', 'transport.collection.deposit.create', 'transport.collection.target.view',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],

@@ -295,7 +295,7 @@ final class QuestionAnswers
             $rows[] = ['kind' => 'bill', 'name' => (string) $run->name, 'on' => $run->last_date->toDateString(), 'paisa' => $run->openPaisa()];
         }
         foreach ($cheques ? Cheque::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->open()->where('cheque_date', '<=', $until)->with('party')->get() : [] as $cheque) {
-            $rows[] = ['kind' => $cheque->direction, 'name' => trim(($cheque->party?->name ?? '').' · '.$cheque->cheque_no, ' ·'), 'on' => $cheque->cheque_date->toDateString(), 'paisa' => (int) $cheque->amount_paisa];
+            $rows[] = ['kind' => $cheque->direction, 'name' => mb_trim(($cheque->party?->name ?? '').' · '.$cheque->cheque_no, ' ·'), 'on' => $cheque->cheque_date->toDateString(), 'paisa' => (int) $cheque->amount_paisa];
         }
 
         usort($rows, fn (array $x, array $y) => [$x['on'], $x['name']] <=> [$y['on'], $y['name']]);

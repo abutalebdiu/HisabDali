@@ -17,7 +17,7 @@ return [
     'due_today' => 'Today',
     'reminding' => 'Reminding',
     'all_plans' => 'All plans',
-    'push_standin' => 'Phone notifications are not switched on yet; check here every day.',
+    'push_standin' => 'Every day at 7 in the morning the app reminds you of the work of the day and of coming dates.',
     'fields' => [
         'schedule_type' => 'Kind',
         'title' => 'What to do',
@@ -40,11 +40,31 @@ return [
         'next_due_on' => 'Next date',
         'skip_reason' => 'Reason for skipping',
     ],
+    // Batch 21: what the job of 07:00 writes (ReminderJob).
+    'news' => [
+        'tasks_title' => "Today's work",
+        'tasks' => ':n things to look at today.',
+        'pay_title' => 'A payment is due',
+        'pay_before' => ':what: ৳:amount to pay on :date (:who).',
+        'pay_today' => ':what: ৳:amount to pay today (:who).',
+        'pay_late' => ':what: ৳:amount was to be paid on :date (:who).',
+        'get_title' => 'Money is due to you',
+        'get_before' => ':what: ৳:amount comes on :date (:who).',
+        'get_today' => ':what: ৳:amount is due to you today (:who).',
+        'get_late' => ':what: ৳:amount was due to you on :date (:who).',
+        'service_title' => 'A service is due',
+        'service_before' => ':who: :what, on :date.',
+        'service_today' => ':who: :what, due today.',
+        'service_late' => ':who: :what, was due on :date.',
+    ],
     'types' => [
         'crop_task' => 'Crop task',
         'reminder' => 'Reminder',
         'lease_due' => 'Lease payment due',
         'loan_due' => 'Loan instalment due',
+        'instalment_due' => 'Purchase instalment due',
+        'asset_service' => 'Service of an asset',
+        'daily_target' => 'Daily deposit of a driver',
     ],
     'freqs' => [
         'once' => 'Once',
@@ -82,6 +102,7 @@ return [
         'offset_days' => 'Counted from the cycle\'s start',
     ],
     'actions' => [
+        'open' => 'Open',
         'record' => 'Record work',
         'done' => 'Done',
         'skip' => 'Skip',

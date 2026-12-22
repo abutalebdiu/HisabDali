@@ -104,11 +104,11 @@ final class ExportSets
                 ->select(['v.number as voucher_number', 'l.*'])]);
 
         $add(['key' => 'ledger_lines', 'bn' => 'খতিয়ান', 'en' => 'Ledger lines', 'table' => 'ledger_lines', 'module' => null,
-            'columns' => ['entry_date', 'entry_kind', 'source_type', 'source_id', 'voucher_id', 'posted_late', 'line_no', 'account_code', 'debit', 'credit', 'party_id', 'asset_id', 'operation_id', 'branch_id', 'description', 'entry_id'],
+            'columns' => ['entry_date', 'entry_kind', 'source_type', 'source_id', 'voucher_id', 'posted_late', 'written_on', 'is_closing', 'line_no', 'account_code', 'debit', 'credit', 'party_id', 'asset_id', 'operation_id', 'branch_id', 'description', 'entry_id'],
             'money' => ['debit', 'credit'],
             'query' => DB::table('ledger_lines as l')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->join('accounts as a', 'a.id', '=', 'l.account_id')
                 ->where('l.business_id', $id)->orderBy('l.entry_date')->orderBy('e.posted_at')->orderBy('l.entry_id')->orderBy('l.line_no')
-                ->select(['l.entry_date', 'e.entry_kind', 'e.source_type', 'e.source_id', 'e.voucher_id', 'e.posted_late', 'l.line_no', 'a.code as account_code',
+                ->select(['l.entry_date', 'e.entry_kind', 'e.source_type', 'e.source_id', 'e.voucher_id', 'e.posted_late', 'e.written_on', 'l.is_closing', 'l.line_no', 'a.code as account_code',
                     'l.debit', 'l.credit', 'l.party_id', 'l.asset_id', 'l.operation_id', 'l.branch_id', 'l.description', 'l.entry_id'])]);
 
         $partyColumns = self::columns('parties');
@@ -174,6 +174,7 @@ final class ExportSets
             ['payment_holds', 'অনলাইনে পাওয়া টাকা', 'Money paid online', 'commerce.seller'],
             ['seller_payouts', 'পাঠানো টাকা', 'Payouts', 'commerce.seller'],
             ['seller_payout_accounts', 'টাকা নেওয়ার অ্যাকাউন্ট', 'Accounts for payouts', 'commerce.seller'],
+            ['year_closes', 'বন্ধ করা অর্থবছর', 'Closed fiscal years', 'core.ledger'],
             ['bank_recons', 'ব্যাংক মেলানো', 'Bank reconciliations', 'core.ledger'],
             ['bank_recon_lines', 'ব্যাংক স্টেটমেন্টের লাইন', 'Bank statement lines', 'core.ledger'],
             ['dues_promises', 'বাকি দেওয়ার কথা', 'Promises to pay dues', 'core.party'],
@@ -202,6 +203,24 @@ final class ExportSets
             ['staff_advance_changes', 'কিস্তির বদল', 'Changes of instalments', 'hr'],
             ['staff_payments', 'কর্মচারীকে দেওয়া টাকা', 'Payments to employees', 'hr'],
             ['staff_payment_runs', 'কোন বেতনের জন্য দেওয়া', 'What payments were for', 'hr'],
+            // Batch 21 (M13.10).
+            ['instalment_plans', 'কিস্তিতে কেনা', 'Bought in instalments', null],
+            ['instalment_rows', 'কিস্তির তালিকা', 'Instalments', null],
+            ['instalment_changes', 'কিস্তির শর্ত বদল', 'Changes of instalment terms', null],
+            // Batch 21 (M33.03, M33.04): their pages are open to every business, so is the copy.
+            ['asset_services', 'সম্পদের সার্ভিসের নিয়ম', 'Service plans of assets', null],
+            ['asset_service_logs', 'সার্ভিস যা হয়েছে', 'Services done', null],
+            ['asset_readings', 'সম্পদের কিমি ও ঘণ্টা', 'Km and hours of assets', null],
+            ['asset_assignments', 'কার কাছে কোন সম্পদ', 'Who has which asset', null],
+            // Batch 21 (M38.01, M38.02).
+            ['daily_deposit_days', 'চালকের দিনের তালিকা', 'Days of drivers', 'transport.collection'],
+            ['daily_deposits', 'চালকের জমা', 'Deposits of drivers', 'transport.collection'],
+            // Batch 21 (M37): numbers of drivers as the list of sensitive fields says; never the pictures.
+            ['vehicle_details', 'গাড়ির তথ্য', 'Details of vehicles', 'transport.vehicle'],
+            ['drivers', 'চালক', 'Drivers', 'transport.vehicle'],
+            ['driver_guarantors', 'চালকের জামিনদার', 'Guarantors of drivers', 'transport.vehicle'],
+            ['driver_papers', 'চালকের কোন কাগজ রাখা আছে', 'Which papers of drivers are kept', 'transport.vehicle'],
+            ['vehicle_duties', 'কে কোন গাড়ি চালায়', 'Who drives which vehicle', 'transport.vehicle'],
             ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
             ['qr_codes', 'QR কোড', 'QR codes', 'core.qr'],
             ['qr_scans', 'QR পাতা কতবার খোলা হয়েছে', 'Openings of QR pages', 'core.qr'],
@@ -211,7 +230,7 @@ final class ExportSets
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => $module,
                 // One never paid online is not the seller's to see (M18.03).
                 'query' => $table !== 'seller_orders' ? null : DB::table($table)->where('business_id', $id)->where(fn ($q) => $q->where('payment_method', 'cod')->orWhereNotNull('paid_at'))->orderBy('placed_at')->orderBy('id'),
-                'drop' => ['employees' => ['photo_path'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['employees' => ['photo_path'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'daily_deposits' => ['form_key'], 'asset_service_logs' => ['form_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
 
@@ -328,6 +347,11 @@ final class ExportSets
         $add(['key' => 'hr_leaves', 'bn' => 'আমার ছুটি', 'en' => 'My leave', 'table' => 'hr_leaves', 'columns' => ['number', 'state', 'from_day', 'to_day', 'half_part', 'halves', 'decision_note', 'cancel_reason', 'created_at'], 'query' => $mine('hr_leaves')]);
         $add(['key' => 'staff_advances', 'bn' => 'আমার অগ্রিম', 'en' => 'My advances', 'table' => 'staff_advances', 'columns' => ['number', 'state', 'amount_paisa', 'instalment_paisa', 'first_month', 'given_on', 'decision_note', 'cancel_reason', 'created_at'], 'money' => ['amount_paisa', 'instalment_paisa'], 'query' => $mine('staff_advances')]);
         $add(['key' => 'staff_payments', 'bn' => 'আমাকে দেওয়া বেতন', 'en' => 'Pay given to me', 'table' => 'staff_payments', 'columns' => ['number', 'state', 'amount_paisa', 'paid_on', 'reference', 'note', 'created_at'], 'money' => ['amount_paisa'], 'query' => $mine('staff_payments')]);
+        // M33.04 (batch 21): what I had in my care, by my login or as an employee.
+        $add(['key' => 'asset_assignments', 'bn' => 'আমার কাছে যা ছিল', 'en' => 'Things I had in my care', 'table' => 'asset_assignments', 'columns' => ['asset', 'from_at', 'to_at', 'state_given', 'state_back'],
+            'query' => DB::table('asset_assignments')->join('assets', 'assets.id', '=', 'asset_assignments.asset_id')->where(fn ($q) => $q->whereIn('asset_assignments.membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))
+                ->orWhereIn('asset_assignments.party_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('party_id')))
+                ->orderBy('asset_assignments.from_at')->orderBy('asset_assignments.id')->select('asset_assignments.*', 'assets.name as asset')]);
         $add(['key' => 'shop_reviews', 'bn' => 'আমার রিভিউ', 'en' => 'My reviews', 'table' => 'shop_reviews', 'columns' => ['shown_name', 'district', 'stars', 'body', 'written_at', 'changed_at', 'answer', 'hidden_at', 'hidden_reason', 'decision_note'],
             'query' => DB::table('shop_reviews')->where('user_id', $id)->orderBy('written_at')->orderBy('id')]);
         $add(['key' => 'seller_ratings', 'bn' => 'বিক্রেতাকে দেওয়া আমার তারা', 'en' => 'My stars for sellers', 'table' => 'seller_ratings', 'columns' => ['as_described', 'sending', 'talking', 'created_at'],

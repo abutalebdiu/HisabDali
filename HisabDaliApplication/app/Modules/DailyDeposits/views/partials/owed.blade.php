@@ -1,0 +1,2 @@
+{{-- M38 What a driver owes in words: owes, square, or paid ahead. Needs $paisa. Added by hand (batch 21). --}}
+@if ($paisa > 0)<span class="font-medium text-rose-700">{{ __('daily_deposits.owes', ['amount' => \App\Modules\Ledger\Support\Money::show($paisa)]) }}</span>@elseif ($paisa < 0)<span class="font-medium text-sky-700">{{ __('daily_deposits.ahead', ['amount' => \App\Modules\Ledger\Support\Money::show($paisa)]) }}</span>@else<span class="font-medium text-emerald-700">{{ __('daily_deposits.square') }}</span>@endif

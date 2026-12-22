@@ -25,6 +25,7 @@ return [
             'order_update' => 'অনলাইন অর্ডারের খবর',
             'door_code' => 'পণ্য নেওয়ার কোড',
             'payslip' => 'বেতনের স্লিপ', // batch 19 (M79.07)
+            'daily_deposit' => 'চালকের জমা', // batch 21 (M38.02)
         ],
         'status' => [
             'queued' => 'পাঠানো হচ্ছে',

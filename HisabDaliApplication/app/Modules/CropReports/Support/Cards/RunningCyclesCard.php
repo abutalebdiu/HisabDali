@@ -28,7 +28,7 @@ final class RunningCyclesCard implements CardProvider
         $rows = [];
 
         foreach ($query->orderByDesc('starts_on')->orderBy('code')->limit((int) CropReportSettings::get('card_rows'))->get() as $cycle) {
-            $sub = trim(($cycle->crop?->label() ?? '').' · '.__('operations.status.'.$cycle->status), ' ·');
+            $sub = mb_trim(($cycle->crop?->label() ?? '').' · '.__('operations.status.'.$cycle->status), ' ·');
 
             if ($money) {
                 $sub .= ' · '.__('crop_reports.cards.cost_so_far', ['amount' => ProfitFormat::money(Costing::cycleCost($b, (string) $cycle->getKey()))]);

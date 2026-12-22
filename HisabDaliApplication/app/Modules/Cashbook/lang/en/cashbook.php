@@ -53,5 +53,7 @@ return [
         'loan_repayment' => 'Loan repaid',
         'loan_given' => 'Loan given',
         'loan_collected' => 'Loan collected',
+        'asset_purchase' => 'Bought in instalments',
+        'asset_instalment' => 'Instalment paid',
     ],
 ];

@@ -17,7 +17,7 @@ final class ReceivablesSettings
             'customer' => ['accounts' => ['1100'], 'one_row_per_account' => false],
             'supplier' => ['accounts' => ['2010'], 'one_row_per_account' => false],
             'wages' => ['accounts' => ['2020', '1110'], 'one_row_per_account' => false],
-            'loans' => ['accounts' => ['1120', '2100', '2110'], 'one_row_per_account' => true],
+            'loans' => ['accounts' => ['1120', '2100', '2110', '2120'], 'one_row_per_account' => true],
         ],
         // BR-M13.04-03 (dues.ageing_days): ≤ 30, 31–90, ≥ 91.
         'ageing_days' => [30, 90],

@@ -49,7 +49,7 @@ Every error that stops a whole request:
 | `VERSION_CONFLICT` | 409 | Per op: status `conflict` (M25.04) |
 | `INVALID_TRANSITION` | 409 | Per op: status not reachable, record closed or still referred to, already reversed |
 | `PERIOD_LOCKED` | 409 | Per op: a service that posts only online refused a locked date |
-| `INSUFFICIENT_STOCK` | 409 | Per op: stock would go below zero |
+| `INSUFFICIENT_STOCK` | 409 | Per op: stock would go below zero (not for a sale: it is kept and marked as a shortage) |
 | `DEPENDENCY_REJECTED` | 409 | Per op: an op it `depends_on` in this batch was not applied |
 | `APP_VERSION_UNSUPPORTED` | 426 | Push from a build that may no longer push |
 | `RATE_LIMITED` | 429 | More than `sync.push_rate_per_minute` (30) pushes or `pull_rate_per_minute` (60) pulls a minute per person and device; `Retry-After` header |
@@ -220,8 +220,9 @@ checked per op.
   soft-deleted rows and `sync_tombstones` as deletes. A transaction longer than the lag that commits
   an older `updated_at` can be missed until the record changes again; the cursor is opaque so the
   feed can be swapped without a phone change.
-* Services that post only online (sales, collections, returns, expense and income, crop-cycle
-  hooks) refuse a locked date with `PERIOD_LOCKED` instead of posting late (FR-M25.05-08 posts late
-  only where the service takes the sync channel: `Vouchers::create`, harvests).
+* Every voucher a phone may push posts on the sync channel (sales, collections, returns, expense
+  and income since batch 21), so a locked date is posted late with the flag `posted_late`
+  (FR-M25.05-08) and a sale is never refused for lack of stock. Services that post only online
+  (crop-cycle hooks) still answer `PERIOD_LOCKED`.
 * Pulled only for now (no writer yet): attendance, wage payments, machine use, workers, schedules,
   documents, loans, cash counts, unit conversions, lots.

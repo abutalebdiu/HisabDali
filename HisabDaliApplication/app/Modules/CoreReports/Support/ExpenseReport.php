@@ -159,6 +159,7 @@ final class ExpenseReport
             ->leftJoin('assets as la', 'la.id', '=', 'll.asset_id')
             ->where('ll.business_id', $businessId)
             ->whereIn('ll.account_id', $accountIds)
+            ->where('ll.is_closing', false) // the closing of a year is no expense (M13.20)
             ->whereBetween('ll.entry_date', [$from, $to]);
 
         foreach (['operation_id' => 'operation', 'asset_id' => 'asset', 'party_id' => 'party'] as $field => $group) {

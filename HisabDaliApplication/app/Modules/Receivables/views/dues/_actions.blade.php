@@ -9,7 +9,7 @@
         'customer' => ['panel.collections.create', 'core.sales.collection.create', ['party' => $row['party_id']], 'dues.actions.collect'],
         'supplier' => ['panel.supplier_payments.create', 'core.purchase.supplier_payment.create', ['party' => $row['party_id']], 'dues.actions.pay'],
         'wages' => ['panel.wage_payments.create', 'agri.labor.wage.pay', ['worker' => $row['party_id']], 'dues.actions.wages'],
-        'loans' => ['panel.loans.index', 'core.ledger.loan.view', [], 'dues.actions.loans'],
+        'loans' => ($row['account_code'] ?? null) === '2120' ? ['panel.instalments.index', 'core.ledger.instalment.view', ['tab' => 'bought'], 'instalments.title'] : ['panel.loans.index', 'core.ledger.loan.view', [], 'dues.actions.loans'],
         default => null,
     };
 @endphp

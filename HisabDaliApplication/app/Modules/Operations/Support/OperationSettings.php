@@ -22,6 +22,10 @@ final class OperationSettings
             'match_window_days' => 7,
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
+            // Batch 21: dates settled on their own page; types that are nobody's task; which news a due date sends (ReminderJob).
+            'own_page' => ['loan_due', 'instalment_due', 'asset_service'],
+            'quiet_types' => ['daily_target'],
+            'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due'],
         ],
         // M06.01 (BR-M06.01-02, -06; BR-M06.02-04)
         'crop_cycle' => [
@@ -44,6 +48,7 @@ final class OperationSettings
             'trip' => 'TR',
             'rental_booking' => 'RB',
             'job_card' => 'JC',
+            'instalment_purchase' => 'KS',
         ],
         // Used only when the type has no entity_types row (yet)
         'fallback_flow' => [

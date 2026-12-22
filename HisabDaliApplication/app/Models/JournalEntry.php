@@ -45,6 +45,7 @@ class JournalEntry extends Model
             'entry_date' => 'date',
             'posted_at' => 'datetime',
             'posted_late' => 'boolean',
+            'written_on' => 'date',
             'total' => 'integer',
         ];
     }

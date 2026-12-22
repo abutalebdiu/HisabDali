@@ -125,6 +125,7 @@ return [
         'save' => 'Record payment',
     ],
     'msg' => [
+        'title' => 'A bill is due',
         'due_soon' => 'The :name bill is due by :date',
         'overdue' => 'The :name bill was due on :date',
         'need_party' => 'Choose who is paid to keep it as a payable',

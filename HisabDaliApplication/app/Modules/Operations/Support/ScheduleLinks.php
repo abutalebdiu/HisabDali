@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Modules\Operations\Support;
+
+use App\Models\Schedule;
+use Illuminate\Support\Facades\Route;
+
+/**
+ * M41.03 Where a schedule is looked at and settled. Plans and reminders have
+ * the Operations pages; an instalment, a lease or a service of an asset
+ * belongs to its own record, which the module that made the schedule names
+ * in "attributes" (loan_id, plan_id, service_id) or by asset_id. Added by
+ * hand (batch 21).
+ */
+final class ScheduleLinks
+{
+    /** schedule type => [route, name in attributes, or null for the schedule's asset] */
+    private const PAGES = [
+        'loan_due' => ['panel.loans.show', 'loan_id'],
+        'instalment_due' => ['panel.instalments.show', 'plan_id'],
+        'asset_service' => ['panel.asset_services.show', 'service_id'],
+        'lease_due' => ['panel.plots.show', null],
+    ];
+
+    /** Path of the page (no host), or null when there is none. */
+    public static function url(Schedule $schedule): ?string
+    {
+        [$route, $key] = self::PAGES[$schedule->schedule_type] ?? ['panel.schedules.show', false];
+        $id = match ($key) {
+            false => $schedule->getKey(),
+            null => $schedule->asset_id,
+            default => ((array) $schedule->getAttribute('attributes'))[$key] ?? null,
+        };
+
+        return $id && Route::has($route) ? route($route, $id, false) : null;
+    }
+
+    /** Is a date of this type settled on its own page (paid, serviced), so that nobody ticks it off in the list? */
+    public static function ownPage(string $type): bool
+    {
+        return in_array($type, (array) OperationSettings::get('schedule.own_page'), true);
+    }
+
+    /** Types that are nobody's task and send no news (the daily target of a driver). @return list<string> */
+    public static function quiet(): array
+    {
+        return array_values((array) OperationSettings::get('schedule.quiet_types'));
+    }
+}

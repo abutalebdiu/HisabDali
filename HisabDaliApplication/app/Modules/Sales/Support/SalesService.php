@@ -131,9 +131,9 @@ final class SalesService
      *
      * @throws SalesException
      */
-    public static function createCollection(Business $business, array $input, ?string $userId = null, string $origin = 'web'): Voucher
+    public static function createCollection(Business $business, array $input, ?string $userId = null, string $origin = 'web', ?string $channel = null): Voucher
     {
-        return DB::transaction(function () use ($business, $input, $userId, $origin) {
+        return DB::transaction(function () use ($business, $input, $userId, $origin, $channel) {
             $businessId = (string) $business->getKey();
             $party = Party::withoutGlobalScope('business')->where('business_id', $businessId)->find($input['party_id'] ?? null);
 
@@ -178,7 +178,7 @@ final class SalesService
                 ],
             ];
 
-            $voucher = Vouchers::create($business, 'collection', $header, $lines, $userId, $origin);
+            $voucher = Vouchers::create($business, 'collection', $header, $lines, $userId, $origin, $channel);
             PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
 
             return $voucher;
@@ -202,9 +202,9 @@ final class SalesService
      *
      * @throws SalesException
      */
-    public static function createReturn(Business $business, Voucher $sale, array $input, ?string $userId = null, string $origin = 'web'): Voucher
+    public static function createReturn(Business $business, Voucher $sale, array $input, ?string $userId = null, string $origin = 'web', ?string $channel = null): Voucher
     {
-        return DB::transaction(function () use ($business, $sale, $input, $userId, $origin) {
+        return DB::transaction(function () use ($business, $sale, $input, $userId, $origin, $channel) {
             $sale = Voucher::withoutGlobalScope('business')->where('business_id', $business->getKey())
                 ->where('voucher_type', 'sale')->lockForUpdate()->findOrFail($sale->getKey());
 
@@ -237,7 +237,7 @@ final class SalesService
                 'meta' => ['return_reason' => trim((string) $input['return_reason'])],
             ];
 
-            $voucher = Vouchers::create($business, 'sale_return', $header, [...$lines, ...$refunds], $userId, $origin);
+            $voucher = Vouchers::create($business, 'sale_return', $header, [...$lines, ...$refunds], $userId, $origin, $channel);
             PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
 
             return $voucher;

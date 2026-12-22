@@ -160,6 +160,17 @@ class AssetRequest extends FormRequest
                     $validator->errors()->add('name', __('assets.name_exists', ['name' => $this->input('name'), 'type' => AssetTypes::label($this->type())]));
                 }
             },
+            // M37.01 (batch 21): one active vehicle per registration number; one that stays as it was is left alone.
+            function (Validator $validator) {
+                $reg = $this->input('attributes.reg_no');
+                $asset = $this->asset();
+                if ($this->type() !== 'vehicle' || ! is_string($reg) || ($asset?->isActive() && $asset->reg_key === \App\Modules\Vehicles\Support\RegNo::key($reg))) {
+                    return;
+                }
+                if ($other = \App\Modules\Vehicles\Support\Vehicles::withNumber((string) CurrentBusiness::id(), $reg, $asset?->getKey())) {
+                    $validator->errors()->add('attributes.reg_no', __('vehicles.errors.reg_taken', ['number' => \App\Support\Display::digits($reg), 'name' => $other->label()]));
+                }
+            },
             // The counterparty must be an active party (BR-M33.01-03).
             function (Validator $validator) {
                 $id = $this->input('owner_party_id');

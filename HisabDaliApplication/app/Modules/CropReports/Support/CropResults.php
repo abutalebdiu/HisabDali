@@ -341,7 +341,7 @@ final class CropResults
     {
         return Asset::withoutGlobalScope('business')->where('business_id', $business->getKey())
             ->whereIn('asset_type', ['land', 'pond'])->orderBy('code')->get()
-            ->mapWithKeys(fn (Asset $a) => [(string) $a->id => trim($a->code.' · '.$a->name, ' ·')])->all();
+            ->mapWithKeys(fn (Asset $a) => [(string) $a->id => mb_trim($a->code.' · '.$a->name, ' ·')])->all();
     }
 
     private static function year(mixed $value): ?int

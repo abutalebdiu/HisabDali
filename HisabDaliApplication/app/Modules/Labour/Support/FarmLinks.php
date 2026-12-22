@@ -160,6 +160,6 @@ class FarmLinks
         $type = __('workers.activity_types.'.$activity->activity_type);
         $type = str_starts_with($type, 'workers.') ? (string) $activity->activity_type : $type;
 
-        return trim($date.' · '.$type.($activity->notes ? ' · '.\Illuminate\Support\Str::limit((string) $activity->notes, 30) : ''), ' ·');
+        return mb_trim($date.' · '.$type.($activity->notes ? ' · '.\Illuminate\Support\Str::limit((string) $activity->notes, 30) : ''), ' ·');
     }
 }

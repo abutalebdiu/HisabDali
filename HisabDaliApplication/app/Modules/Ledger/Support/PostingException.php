@@ -75,7 +75,9 @@ class PostingException extends RuntimeException
     /** Text for the person, in the page language. */
     public function message(): string
     {
-        $replace = array_map(fn ($v) => is_scalar($v) ? (string) $v : '', $this->context);
+        // A day reads the way the pages write one: ৩০-০৬-২০২৬.
+        $replace = array_map(fn ($v) => ! is_scalar($v) ? '' : (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v)
+            ? \App\Support\Display::date(\Carbon\CarbonImmutable::parse((string) $v)) : (string) $v), $this->context);
 
         return $this->isBug()
             ? __('ledger.posting.failed', ['trace' => substr(md5($this->getMessage()), 0, 8)])

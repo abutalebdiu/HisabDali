@@ -131,6 +131,6 @@ class PosStockConflict extends Model
 
     public function auditLabel(): string
     {
-        return trim(((string) $this->item?->name).' · '.((string) $this->voucher?->number), ' ·');
+        return mb_trim(((string) $this->item?->name).' · '.((string) $this->voucher?->number), ' ·');
     }
 }

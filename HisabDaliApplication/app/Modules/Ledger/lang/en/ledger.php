@@ -178,6 +178,7 @@ return [
 
     'audit' => [
         'created' => 'Account ":name" added (code :code)',
+        'system_account' => 'Account added: :code :name',
         'books_set_up' => ':count accounts set up from the :template template',
         'renamed' => 'Account renamed: :old → :new',
         'archived' => 'Account ":name" archived',

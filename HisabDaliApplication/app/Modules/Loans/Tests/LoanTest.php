@@ -129,6 +129,26 @@ class LoanTest extends TestCase
         $this->assertSame(Voucher::REVERSED, $voucher->fresh()->status);
     }
 
+    /** Batch 21: reversed from the page of vouchers, not from the loan. */
+    public function test_a_reversal_on_the_page_of_vouchers_reopens_the_loan_too(): void
+    {
+        $loan = $this->borrow(['plan' => ['freq' => 'monthly', 'instalment_paisa' => 1500000, 'first_due_on' => $this->day(10), 'count' => 2, 'remind_before_days' => 3]]);
+        $voucher = Loans::record($loan, 'back', ['voucher_date' => $this->day(1), 'account_id' => $this->account('1010'), 'principal_paisa' => 3000000]);
+        $this->assertTrue($loan->refresh()->isSettled());
+
+        try {
+            \App\Modules\Vouchers\Support\Vouchers::reverse($loan->firstVoucher, 'প্রথম লেনদেন ভুল ছিল, আবার লিখব');
+            $this->fail('The first entry went before the later one.');
+        } catch (\App\Modules\Vouchers\Support\VoucherException $e) {
+            $this->assertSame('loan_later_first', $e->codeKey);
+        }
+
+        \App\Modules\Vouchers\Support\Vouchers::reverse($voucher, 'ভুল করে পুরো টাকা লেখা হয়েছিল');
+        $this->assertFalse($loan->refresh()->isSettled());
+        $this->assertSame('overdue', LoanSchedule::instalments($loan)[0]['state']);
+        $this->assertSame(0, DB::table('schedule_occurrences')->where('schedule_id', $loan->schedule_id)->where('status', 'done')->count());
+    }
+
     public function test_the_first_entry_waits_until_later_entries_are_reversed(): void
     {
         $loan = $this->borrow();

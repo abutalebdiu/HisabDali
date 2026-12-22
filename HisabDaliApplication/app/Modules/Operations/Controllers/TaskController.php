@@ -7,6 +7,7 @@ use App\Models\Schedule;
 use App\Models\ScheduleOccurrence;
 use App\Modules\Operations\Support\OperationException;
 use App\Modules\Operations\Support\ScheduleEngine;
+use App\Modules\Operations\Support\ScheduleLinks;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\BanglaInput;
@@ -31,6 +32,9 @@ class TaskController extends Controller
         'reminder' => 'core.operation.reminder.view',
         'lease_due' => 'agri.farm.lease.view',
         'loan_due' => 'core.ledger.loan.view',
+        // Batch 21 (M13.10, M33.03): settled on their own pages (ScheduleLinks).
+        'instalment_due' => 'core.ledger.instalment.view',
+        'asset_service' => 'core.asset.service.view',
     ];
 
     /** Schedule type => key to act on its dates. */
@@ -39,6 +43,8 @@ class TaskController extends Controller
         'reminder' => 'core.operation.reminder.update',
         'lease_due' => 'agri.farm.lease.update',
         'loan_due' => 'core.ledger.loan.update',
+        'instalment_due' => 'core.ledger.instalment.pay',
+        'asset_service' => 'core.asset.service.record',
     ];
 
     public function index(Request $request): View
@@ -93,6 +99,8 @@ class TaskController extends Controller
         $schedule = $occurrence->schedule;
         abort_if($schedule === null, 404);
         abort_unless(Access::allows(self::UPDATE_KEYS[$schedule->schedule_type] ?? 'core.operation.reminder.update'), 403);
+        // Batch 21: a loan or an instalment is over when it is paid, a service when it is written down, never by a tick here.
+        abort_if(ScheduleLinks::ownPage($schedule->schedule_type), 404);
 
         return $schedule;
     }

@@ -75,6 +75,8 @@
         </div>
 
         <aside class="space-y-4">
+            {{-- Batch 21 (M33.04) --}}
+            @include('asset_care::partials.still_has', ['partyId' => (string) $employee->party_id, 'membershipId' => $employee->membership_id])
             @allowed('hr.attendance.view')
                 <section class="card" aria-labelledby="month-title">
                     <h2 id="month-title" class="mb-2 font-semibold">{{ __('hr_attendance.this_month') }}</h2>

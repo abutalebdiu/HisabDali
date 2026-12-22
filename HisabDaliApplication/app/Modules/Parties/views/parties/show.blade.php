@@ -144,6 +144,9 @@
                 @endallowed
             </section>
 
+            {{-- M13.10 Things bought from this party in instalments (batch 21) --}}
+            @include('instalments::partials.party_line', ['party' => $party])
+
             {{-- M10.05 SMS --}}
             <section class="card text-sm" aria-labelledby="sms-card-title">
                 <h2 id="sms-card-title" class="font-semibold">{{ __('parties.section_sms') }}</h2>
@@ -165,6 +168,9 @@
                     @endif
                 @endallowed
             </section>
+
+            {{-- M33.04 (batch 21) --}}
+            @include('asset_care::partials.still_has', ['partyId' => (string) $party->getKey()])
 
             <section class="card text-sm space-y-2">
                 @allowed('core.party.party.update')

@@ -1,0 +1,2 @@
+{{-- M33.03 The state of a service as a small mark. Needs $state. Added by hand (batch 21). --}}
+<span @class(['inline-block shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-red-100 text-red-800' => $state === 'late', 'bg-amber-100 text-amber-900' => in_array($state, ['today', 'soon'], true), 'bg-emerald-100 text-emerald-800' => $state === 'fine', 'bg-gray-200 text-gray-700' => $state === 'stopped'])>{{ __('asset_care.states.'.$state) }}</span>

@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\DB;
  *     expense = Σ (debit − credit) on accounts of type expense (expense, cogs, contra_expense)
  *     profit  = income − expense
  *
- * A line counts on its own entry_date (originals and reversals alike).
+ * A line counts on its own entry_date (originals and reversals alike); the
+ * lines that close a fiscal year (is_closing, M13.20) never count.
  * Splits give each line at most one key (FR-M13.06-04, BR-M33.02-01):
  *
  *     operation: the line's operation when it is a crop cycle (a loan never is)
@@ -226,6 +227,8 @@ final class ProfitService
             ->leftJoin('assets as la', 'la.id', '=', 'll.asset_id')
             ->where('ll.business_id', $businessId)
             ->whereIn('a.account_type', ['income', 'expense'])
+            // The entry that closes a year is no income or expense (M13.20).
+            ->where('ll.is_closing', false)
             ->whereBetween('ll.entry_date', [$from, $to]);
 
         if (! empty($filter['operation_id'])) {

@@ -109,7 +109,7 @@ final class ReportPeriod
             'this_week' => [$today->subDays(($today->dayOfWeek + 1) % 7), $today],
             'last_month' => [$today->subMonthNoOverflow()->startOfMonth(), $today->subMonthNoOverflow()->endOfMonth()->startOfDay()],
             'this_year' => [$today->startOfYear(), $today],
-            'this_fy' => [$today->month >= 7 ? $today->setDate($today->year, 7, 1) : $today->setDate($today->year - 1, 7, 1), $today],
+            'this_fy' => [CarbonImmutable::parse(\App\Modules\YearClose\Support\FiscalYear::start($today->toDateString()), 'Asia/Dhaka'), $today],
             default => [$today->startOfMonth(), $today],
         };
     }

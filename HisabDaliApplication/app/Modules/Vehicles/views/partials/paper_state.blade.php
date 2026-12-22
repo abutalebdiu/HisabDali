@@ -1,0 +1,2 @@
+{{-- M37.04 The state of a paper as a small coloured label, in words too. Needs $state. Added by hand (batch 21). --}}
+<span @class(['inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium', 'bg-emerald-50 text-emerald-800' => $state === 'ok', 'bg-amber-50 text-amber-800' => in_array($state, ['soon', 'no_date'], true), 'bg-rose-50 text-rose-700' => in_array($state, ['over', 'missing'], true), 'bg-gray-100 text-gray-600' => $state === 'none'])>{{ __('vehicles.papers.states.'.$state) }}</span>

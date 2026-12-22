@@ -36,7 +36,7 @@ return [
         // Free days before the monthly fee starts.
         'trial_days' => 30,
         // Parts the owner switches on and off at /panel/modules (batch 18); the page for every module is M31.03.
-        'owner_modules' => ['M35', 'M79'],
+        'owner_modules' => ['M35', 'M37', 'M38', 'M79'],
         // Starting values of a new business's own settings.
         'settings' => [
             'document_language' => 'bn',
@@ -312,6 +312,11 @@ return [
             'match_window_days' => 7,
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
+            // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
+            'own_page' => ['loan_due', 'instalment_due', 'asset_service'],
+            'quiet_types' => ['daily_target'],
+            // Which news a due date sends in the morning (ReminderJob); types not named here are counted in one line a day.
+            'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due'],
         ],
         'crop_cycle' => [
             'season_windows' => [
@@ -335,6 +340,7 @@ return [
             'trip' => 'TR',
             'rental_booking' => 'RB',
             'job_card' => 'JC',
+            'instalment_purchase' => 'KS',
         ],
         'fallback_flow' => [
             'statuses' => ['planned', 'active', 'completed', 'cancelled'],
@@ -488,6 +494,11 @@ return [
             'loan_collected' => 'App\\Modules\\Loans\\Support\\Types\\LoanCollectedType',
             'staff_advance' => 'App\\Modules\\PettyCash\\Support\\Types\\StaffAdvanceType',
             'staff_settlement' => 'App\\Modules\\PettyCash\\Support\\Types\\StaffSettlementType',
+            // Batch 21: buying a thing in instalments (M13.10); a driver's day and what he hands in (M38.01, M38.02).
+            'asset_purchase' => 'App\\Modules\\Instalments\\Support\\Types\\AssetPurchaseType',
+            'asset_instalment' => 'App\\Modules\\Instalments\\Support\\Types\\AssetInstalmentType',
+            'daily_due' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyDueType',
+            'daily_deposit' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyDepositType',
             'input_use' => 'App\\Modules\\InputUse\\Support\\InputUseType',
             'crop_other_use' => 'App\\Modules\\CropUses\\Support\\CropUseType',
         ],
@@ -511,6 +522,10 @@ return [
             'loan_collected' => 'LC',
             'staff_advance' => 'SV',
             'staff_settlement' => 'SS',
+            'asset_purchase' => 'AP',
+            'asset_instalment' => 'AI',
+            'daily_due' => 'DD',
+            'daily_deposit' => 'DP',
             'input_use' => 'IU',
             'crop_other_use' => 'OU',
         ],
@@ -547,6 +562,10 @@ return [
             'loan_collected' => 'core.ledger.loan.view',
             'staff_advance' => 'core.ledger.staff.view',
             'staff_settlement' => 'core.ledger.staff.view',
+            'asset_purchase' => 'core.ledger.instalment.view',
+            'asset_instalment' => 'core.ledger.instalment.view',
+            'daily_due' => 'transport.collection.deposit.view',
+            'daily_deposit' => 'transport.collection.deposit.view',
             'input_use' => 'agri.crop_cycle.activity.view',
             'crop_other_use' => 'agri.harvest.other_use.view',
         ],
@@ -1118,7 +1137,7 @@ return [
                 'one_row_per_account' => false,
             ],
             'loans' => [
-                'accounts' => ['1120', '2100', '2110'],
+                'accounts' => ['1120', '2100', '2110', '2120'],
                 'one_row_per_account' => true,
             ],
         ],
@@ -1142,10 +1161,10 @@ return [
         'hidden_roles' => [],
         'role_accounts' => [
             'customer' => ['1100'],
-            'supplier' => ['2010'],
+            'supplier' => ['2010', '2120'],
             'worker' => ['2020', '1110'],
             'landlord' => ['2010'],
-            'lender' => ['2100', '2110'],
+            'lender' => ['2100', '2110', '2120'],
             'borrower' => ['1120'],
             'driver' => ['2020', '1110'],
             'guarantor' => [],
@@ -1264,7 +1283,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1983,6 +2002,14 @@ return [
                 'push' => true,
                 'push_template' => 'reminder.payment_push',
             ],
+            // Batch 21: dates of loans, leases, instalments, bills and services; until now these were only written in the log.
+            'loan.due' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.loan.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'lease.due' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'agri.farm.lease.view', 'module' => 'agri.farm', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'instalment.due' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.instalment.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'bill.due' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.bill.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'asset.service_due' => ['ntf' => 'NTF-14', 'group' => 'reminders', 'permission' => 'core.asset.service.view', 'module' => null, 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M13.20 (batch 21): entries that came late into a closed year; who may close it.
+            'year_close.late' => ['ntf' => null, 'group' => 'system', 'permission' => 'core.ledger.year.close', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
             // M13.15 cheque reminders (batch 9): N days before the cheque date, and on the date.
             'cheques.due_soon' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.cheque.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
             'cheques.due_today' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.cheque.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2298,8 +2325,8 @@ return [
         'list_last' => 5,
         'per_page' => 25,
         'admin_reason' => [10, 250],
-        'party_accounts' => ['1100', '1110', '1120', '2010', '2020', '2100', '2110'],
-        'summary_accounts' => ['1100', '1110', '1120', '1200', '1210', '1220', '2010', '2020', '2100', '2110'],
+        'party_accounts' => ['1100', '1110', '1120', '2010', '2020', '2100', '2110', '2120'],
+        'summary_accounts' => ['1100', '1110', '1120', '1200', '1210', '1220', '2010', '2020', '2100', '2110', '2120'],
         'extra_tables' => [
             'loans' => 'core.ledger',
             'cash_counts' => 'core.ledger',
@@ -2916,6 +2943,15 @@ return [
                 'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
                 'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
             ],
+            // Batch 21 (M37.02): drivers and who stands guarantee for them.
+            'drivers' => [
+                'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
+                'licence' => ['kind' => 'text', 'hash' => true, 'last4' => true, 'export' => 'drop'],
+                'birth_date' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'address' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
+            ],
+            'driver_guarantors' => ['nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop']],
         ],
     ],
 
@@ -3585,6 +3621,141 @@ return [
         // Hours between two notes about one product.
         'quiet_hours' => 24,
         'send_per_minute' => 60,
+    ],
+
+    // Services of assets and who has them (M33.03, M33.04, batch 21); read by App\Modules\AssetCare\Support\AssetCareSettings, which has
+    // the defaults of the other keys.
+    'asset_care' => [
+        // Asset types a service plan is offered for, and that can be in somebody's care. Land is neither.
+        'service_types' => ['vehicle', 'machine', 'equipment', 'building', 'store', 'pond', 'other'],
+        'holder_types' => ['vehicle', 'machine', 'equipment', 'building', 'store', 'animal_group', 'pond', 'other'],
+        // What the meter counts at the start of a form.
+        'meter' => ['vehicle' => 'km', 'machine' => 'hour', 'equipment' => 'hour'],
+        // Usual services to start from: name (lang asset_care.suggest) => [every, day|week|month, every so much, km|hour]. Only starting
+        // values, the book of the maker counts.
+        'suggest' => [
+            'vehicle' => [
+                'engine_oil' => [2, 'month', 3000, 'km'], 'filters' => [6, 'month', 10000, 'km'], 'brake' => [6, 'month', 10000, 'km'], 'tyre' => [6, 'month', 10000, 'km'],
+                'gear_oil' => [12, 'month', 20000, 'km'], 'battery' => [6, 'month', null, null], 'gas_cylinder' => [60, 'month', null, null], 'wash' => [1, 'week', null, null],
+            ],
+            'machine' => ['engine_oil' => [6, 'month', 100, 'hour'], 'filters' => [6, 'month', 50, 'hour'], 'belt' => [6, 'month', null, null], 'pump' => [12, 'month', null, null], 'battery' => [6, 'month', null, null]],
+            'equipment' => ['general' => [6, 'month', null, null], 'cleaning' => [1, 'month', null, null]],
+            'building' => ['water_tank' => [6, 'month', null, null], 'electric' => [12, 'month', null, null], 'paint' => [36, 'month', null, null]],
+            'store' => ['pests' => [3, 'month', null, null], 'electric' => [12, 'month', null, null]],
+            'pond' => ['pump' => [12, 'month', null, null]],
+            'other' => ['general' => [6, 'month', null, null]],
+        ],
+        // Days before the date people hear of it, at the start of a form.
+        'remind_days' => 3,
+        // More than this between two readings is a slip of the finger.
+        'most_a_day' => ['km' => 1500, 'hour' => 24],
+        // The average use is taken over so many days, when the readings span at least the second number.
+        'average_days' => 90,
+        'average_least_days' => 7,
+        // Heading of the cost by chart template (Ledger ChartTemplates); the person can pick another one.
+        'repair_accounts' => ['farm' => '5190', '*' => '5160'],
+        // Service plans one asset can have at a time.
+        'plans_max' => 30,
+        // Hours ahead an asset can be given from.
+        'give_ahead_hours' => 24,
+        // Daily job, Asia/Dhaka: km or hours reached before the day (the days themselves are told by the job of 07:00).
+        'job_time' => '07:05',
+        'per_page' => 25,
+    ],
+
+    // Vehicles, their papers and who drives them (M37.01, M37.03, M37.04, batch 21). "papers" (what each kind has to have; the rest is not
+    // asked for), "refuse_over" and the hours are only where a business's own rules start (/panel/vehicle_papers/settings); read by
+    // App\Modules\Vehicles\Support\VehicleSettings, which has the defaults of the other keys. What the law asks was not checked by a lawyer.
+    'vehicles' => [
+        'papers' => [
+            'cng' => ['vehicle_registration', 'fitness', 'tax_token', 'route_permit', 'driving_license'],
+            'auto' => ['vehicle_registration', 'fitness', 'tax_token', 'route_permit', 'driving_license'],
+            'easybike' => [],
+            'motorcycle' => ['vehicle_registration', 'tax_token', 'driving_license'],
+            'car' => ['vehicle_registration', 'fitness', 'tax_token', 'driving_license'],
+            'micro' => ['vehicle_registration', 'fitness', 'tax_token', 'driving_license'],
+            'bus' => ['vehicle_registration', 'fitness', 'tax_token', 'route_permit', 'driving_license'],
+            'truck' => ['vehicle_registration', 'fitness', 'tax_token', 'route_permit', 'driving_license'],
+            'pickup' => ['vehicle_registration', 'fitness', 'tax_token', 'route_permit', 'driving_license'],
+            'van' => [],
+            'boat' => [],
+            'other' => [],
+        ],
+        // 1 = a duty is refused when the fitness or the licence is over; 0 = only said.
+        'refuse_over' => 0,
+        // Hours of a shift nobody wrote hours for; a night ends on the next day.
+        'day_from' => '06:00',
+        'day_to' => '18:00',
+        'night_from' => '18:00',
+        'night_to' => '06:00',
+        // A substitute drives at most this many days in one go.
+        'substitute_days' => 60,
+        'per_page' => 25,
+        'photo_kb' => 6144,
+    ],
+
+    // Drivers (M37.02, batch 21); read by App\Modules\Drivers\Support\Drivers, which has the defaults of the other keys.
+    'drivers' => [
+        'least_age' => 18,
+        'guarantors' => 2,
+        'photo_kb' => 6144,
+        // Months after a driver left when NID, licence number and pictures are deleted, unless money is still open; 0 = never by itself.
+        'purge_months' => 12,
+        'job_time' => '03:25',
+        'per_page' => 25,
+    ],
+
+    // The end of the fiscal year (M13.20, batch 21); read by App\Modules\YearClose\Support\YearCloseSettings.
+    // The first month of the year is ledger.fiscal_year_start_month until a business picks its own.
+    'year_close' => [
+        'capital_account' => '3010',       // profit or loss goes here
+        'drawings_account' => '3020',      // stays as it is, only shown
+        'cash_count_days' => [7, 45],      // a cash count so many days before or after the last day counts for the year
+        'stock_count_days' => [30, 45],    // the same for a count of goods
+        'named' => 5,                      // examples named under one check
+        'years_shown' => 20,
+        'late_per_page' => 25,
+        'reason' => [10, 250],             // letters of the reason for opening a year again
+        'note_max' => 250,
+        'job_time' => '09:15',             // notice of entries that came late (Asia/Dhaka)
+    ],
+
+    // Things bought in instalments and the page of all instalments (M13.10, batch 21); read by
+    // App\Modules\Instalments\Support\InstalmentSettings, which has the defaults of the other keys.
+    'instalments' => [
+        // How often: 1 to so many weeks or months between two instalments.
+        'freqs' => ['weekly' => 4, 'monthly' => 12],
+        'max_count' => 520,
+        'max_years' => 30,
+        'default_count' => 12,
+        // Whole taka when the sum does not divide; the last instalment takes what is left over.
+        'whole_taka' => true,
+        'default_remind_before_days' => 3,
+        'remind_before_max' => 30,
+        // Types of a thing that can be added with its name on the same form; a plot is added on its own page first.
+        'new_asset_types' => ['vehicle', 'machine', 'equipment', 'building', 'other'],
+        // The list: days ahead, when "soon" begins, and the months with sums.
+        'days_ahead' => 30,
+        'due_soon_days' => 7,
+        'months' => 6,
+        'per_page' => 25,
+    ],
+
+    // The daily deposit of drivers (M38, batch 21). The first three are only where a business's own rules start (/panel/daily_deposits/settings);
+    // read by App\Modules\DailyDeposits\Support\DailySettings, which has the defaults of the other keys.
+    'daily_deposits' => [
+        // Days back that can still be written; an SMS to the driver for each deposit (paid by the business, so off); paper of the receipt.
+        'back_days' => 7,
+        'sms' => 0,
+        'paper' => 'thermal80',
+        // When the due of the day is posted (also when the list of the day is opened).
+        'job_time' => '06:00',
+        'back_days_max' => 60,
+        'ahead_days' => 365,
+        'rows_max' => 300,
+        'sms_batch' => 60,
+        // An SMS that could not go for so many hours is left out.
+        'sms_late_hours' => 20,
     ],
 
     // Employees and attendance (M79.01, M79.02, batch 18). The first seven are only where a business's own rules start

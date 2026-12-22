@@ -64,6 +64,9 @@ class PanelMenu
 
         $groups[] = ['key' => 'farm', 'label' => __('panel.menu.farm_work'), 'items' => self::farmItems($business)];
 
+        // Batch 21: vehicles, drivers and the daily deposit (M37, M38), when the business has them on.
+        $groups[] = ['key' => 'transport', 'label' => __('panel.menu.transport'), 'items' => self::transportItems($business)];
+
         // Batch 4 (MS2): buying and selling (M11, M12).
         $groups[] = ['key' => 'trade', 'label' => __('panel.menu.trade'), 'items' => [
             self::item('sales', __('panel.menu.sales'), 'cash', 'core.sales.sale.view', route: 'panel.sales.index'),
@@ -158,15 +161,22 @@ class PanelMenu
             self::item('staff_cash', __('petty_cash.staff.menu'), 'users', 'core.ledger.staff.view', route: 'panel.staff_cash.index'),
             self::item('meters', __('panel.menu.meters'), 'clock', 'core.ledger.meter.view', route: 'panel.meters.index'),
             self::item('loans', __('panel.menu.loans'), 'cash', 'core.ledger.loan.view', route: 'panel.loans.index'),
+            // Batch 21: what is bought or borrowed in instalments (M13.10).
+            self::item('instalments', __('panel.menu.instalments'), 'calendar', 'core.ledger.instalment.view', route: 'panel.instalments.index'),
             self::item('profit_loss', __('panel.menu.profit_loss'), 'chart', 'core.ledger.profit.view', route: 'panel.profit_loss.index'),
             // Batch 9: VAT (M13.18).
             self::item('vat', __('vat.menu'), 'doc', 'core.ledger.vat.view', route: 'panel.vat.summary'),
             self::item('vouchers', __('panel.menu.vouchers'), 'doc', null, route: 'panel.vouchers.index'),
             self::item('opening_balances', __('panel.menu.opening_balances'), 'key', 'core.ledger.opening.view', route: 'panel.opening_balances.index'),
+            // Batch 21: closing the year (M13.20).
+            self::item('year_close', __('panel.menu.year_close'), 'key', 'core.ledger.year.view', route: 'panel.year_close.index'),
             self::item('owner_money', __('panel.menu.owner_money'), 'user', 'core.ledger.owner_money.view', route: 'panel.owner_money.index'),
             self::item('heads', __('panel.menu.heads'), 'tag', 'core.ledger.expense.view', route: 'panel.heads.index'),
             self::item('cash', __('panel.menu.chart'), 'tag', 'core.ledger.account.view', route: 'panel.accounts.index'),
             self::item('assets', __('panel.menu.assets'), 'truck', 'core.asset.asset.view', route: 'panel.assets.index'),
+            // Batch 21: services of an asset and who has it now (M33.03, M33.04).
+            self::item('asset_services', __('panel.menu.asset_services'), 'cog', 'core.asset.service.view', route: 'panel.asset_services.index'),
+            self::item('asset_holders', __('panel.menu.asset_holders'), 'users', 'core.asset.holder.view', route: 'panel.asset_holders.index'),
             self::item('documents', __('panel.menu.documents'), 'doc', 'core.document.document.view', route: 'panel.documents.index'),
             // Batch 11: papers that end soon (M34.04).
             self::item('documents_expiry', __('panel.menu.documents_expiry'), 'calendar', 'core.document.document.view', route: 'panel.documents.expiry'),
@@ -243,8 +253,38 @@ class PanelMenu
         'Workers and wages' => ['workers', 'users', 'agri.labor.worker.view', 'panel.workers.index'],
         'Machine hire' => ['machine_uses', 'truck', 'agri.labor.machine_use.view', 'panel.machine_uses.index'],
         'Harvest and crop profit' => ['harvests', 'sparkle', 'agri.harvest.harvest.view', 'panel.harvests.index'],
+        // Batch 21: a transport business (M37, M38).
+        'Vehicles' => ['vehicles', 'truck', 'transport.vehicle.vehicle.view', 'panel.vehicles.index'],
+        'Drivers' => ['drivers', 'users', 'transport.vehicle.driver.view', 'panel.drivers.index'],
+        'Vehicle documents' => ['vehicle_papers', 'doc', 'transport.vehicle.vehicle.view', 'panel.vehicle_papers.index'],
+        'Daily deposit' => ['daily_deposits', 'cash', 'transport.collection.deposit.view', 'panel.daily_deposits.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
+
+    /**
+     * The pages of vehicles and drivers (M37, M38), shown when the business
+     * has those modules on (batch 21).
+     *
+     * @return list<array|null>
+     */
+    private static function transportItems(Business $business): array
+    {
+        $on = CustomFields::modulesOn($business);
+        $items = [];
+
+        if (in_array('M38', $on, true)) {
+            $items[] = self::item('daily_deposits', __('panel.menu.daily_deposits'), 'cash', 'transport.collection.deposit.view', route: 'panel.daily_deposits.index');
+            $items[] = self::item('daily_targets', __('panel.menu.daily_targets'), 'check', 'transport.collection.target.view', route: 'panel.daily_targets.index');
+        }
+        if (in_array('M37', $on, true)) {
+            $items[] = self::item('vehicles', __('panel.menu.vehicles'), 'truck', 'transport.vehicle.vehicle.view', route: 'panel.vehicles.index');
+            $items[] = self::item('drivers', __('panel.menu.drivers'), 'users', 'transport.vehicle.driver.view', route: 'panel.drivers.index');
+            $items[] = self::item('vehicle_duties', __('panel.menu.vehicle_duties'), 'calendar', 'transport.vehicle.duty.view', route: 'panel.vehicle_duties.index');
+            $items[] = self::item('vehicle_papers', __('panel.menu.vehicle_papers'), 'doc', 'transport.vehicle.vehicle.view', route: 'panel.vehicle_papers.index');
+        }
+
+        return $items;
+    }
 
     /**
      * The farm's other pages (M05 to M08, M41), shown when the business has

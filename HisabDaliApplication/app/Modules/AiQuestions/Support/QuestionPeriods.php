@@ -90,12 +90,12 @@ final class QuestionPeriods
     public static function range(string $key, CarbonImmutable $today): array
     {
         $week = $today->subDays(($today->dayOfWeek + 1) % 7);
-        $fy = $today->month >= 7 ? $today->year : $today->year - 1;
+        $fy = CarbonImmutable::parse(\App\Modules\YearClose\Support\FiscalYear::start($today->toDateString()), 'Asia/Dhaka');
 
         [$from, $to] = match ($key) {
             'last_week' => [$week->subDays(7), $week->subDay()],
             'last_year' => [$today->subYearNoOverflow()->startOfYear(), $today->subYearNoOverflow()->endOfYear()],
-            'last_fy' => [$today->setDate($fy - 1, 7, 1), $today->setDate($fy, 6, 30)],
+            'last_fy' => [$fy->subYear(), $fy->subDay()],
             default => (fn (ReportPeriod $p) => [$p->from, $p->to])(ReportPeriod::make($key, today: $today->toDateString())),
         };
 

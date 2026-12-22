@@ -204,6 +204,8 @@ class DocumentController extends Controller
         if ($owner instanceof Asset && $owner->isLand() && $document->kind !== Document::PHOTO) {
             PaperChecklist::paperAdded($owner, (string) $document->kind);
         }
+        // M37.02 (batch 21): the last day of a driver's licence.
+        \App\Modules\Drivers\Support\LicencePaper::follow($document);
 
         return redirect()->route('panel.documents.show', $document)->with('success', __('documents.updated'));
     }

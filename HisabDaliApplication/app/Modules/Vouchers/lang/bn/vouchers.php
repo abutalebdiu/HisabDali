@@ -81,6 +81,13 @@ return [
         'loan_collected' => 'ঋণ আদায়',
         'staff_advance' => 'স্টাফকে অগ্রিম',
         'staff_settlement' => 'স্টাফের হিসাব মেলানো',
+        'input_use' => 'উপকরণ ব্যবহার',
+        'crop_other_use' => 'ফসলের অন্য ব্যবহার',
+        // Batch 21.
+        'asset_purchase' => 'কিস্তিতে সম্পদ কেনা',
+        'asset_instalment' => 'কিস্তি পরিশোধ',
+        'daily_due' => 'চালকের দিনের জমা (পাওনা)',
+        'daily_deposit' => 'চালকের জমা',
     ],
     'line_kinds' => [
         'item' => 'পণ্য',

@@ -42,6 +42,8 @@ final class Renewals
                 summary: __('documents.expiry.audit.renewed', ['title' => $new->displayTitle('bn')], 'bn'),
                 changes: ['expires_on' => [$old->expires_on?->toDateString(), $new->expires_on?->toDateString()]],
                 meta: ['renews' => (string) $old->getKey()], business: $business);
+            // M37.02 (batch 21): the last day of a driver's licence.
+            \App\Modules\Drivers\Support\LicencePaper::follow($new);
 
             return $new;
         });

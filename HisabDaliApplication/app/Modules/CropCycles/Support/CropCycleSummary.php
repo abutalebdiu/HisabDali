@@ -37,6 +37,7 @@ final class CropCycleSummary
             ->join('accounts as a', 'a.id', '=', 'l.account_id')
             ->where('l.business_id', $cycle->business_id)
             ->where('l.operation_id', $cycle->getKey())
+            ->where('l.is_closing', false) // M13.20
             ->where('a.account_type', 'expense')
             ->groupBy('a.id', 'a.code', 'a.name_bn', 'a.name_en')
             ->orderBy('a.code')

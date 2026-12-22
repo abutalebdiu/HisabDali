@@ -212,6 +212,11 @@ final class Vouchers
         }
 
         return DB::transaction(function () use ($voucher, $reason, $userId, $channel) {
+            // Batch 21: whoever keeps a plan next to its vouchers is asked first and told afterwards (VoucherKeeper).
+            foreach ((array) VoucherSettings::get('keepers') as $keeper) {
+                $keeper::beforeReverse($voucher);
+            }
+
             $done = self::reverseOne($voucher->getKey(), $reason, $userId, $channel);
 
             if ($done->pair_id !== null) {
@@ -220,6 +225,10 @@ final class Vouchers
                 if ($other && $other->isPosted()) {
                     self::reverseOne($other->getKey(), $reason, $userId, $channel);
                 }
+            }
+
+            foreach ((array) VoucherSettings::get('keepers') as $keeper) {
+                $keeper::afterReverse($done);
             }
 
             return $done;

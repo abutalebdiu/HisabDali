@@ -78,6 +78,13 @@ return [
         'loan_collected' => 'Loan collected',
         'staff_advance' => 'Staff advance',
         'staff_settlement' => 'Staff settlement',
+        'input_use' => 'Input use',
+        'crop_other_use' => 'Other use of crop',
+        // Batch 21.
+        'asset_purchase' => 'Asset bought in instalments',
+        'asset_instalment' => 'Instalment paid',
+        'daily_due' => 'Daily deposit due from a driver',
+        'daily_deposit' => 'Deposit of a driver',
     ],
     'line_kinds' => [
         'item' => 'Item',

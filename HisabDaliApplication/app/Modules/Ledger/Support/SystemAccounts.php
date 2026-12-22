@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Modules\Ledger\Support;
+
+use App\Models\Account;
+use App\Models\Business;
+use App\Support\Audit\Audit;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * System accounts that only some businesses need: made the first time a
+ * module asks for one, the same way BusinessBooks makes a template row. They
+ * are left out of the chart templates (ChartTemplates), so a business that
+ * never buys in instalments or keeps no vehicles has no empty account.
+ *
+ *     SystemAccounts::ensure($business, '2120');   // the Account
+ *
+ *   2120 কিস্তির দেনা        what is still owed on things bought in instalments (M13.10), by party
+ *   4950 গাড়ির দৈনিক জমা   income from the daily deposit of drivers (M38), by vehicle
+ *
+ * 4950 lies outside the ranges of own headings and of the admin's default
+ * headings, so it can never meet one. [To confirm with the accountant, G4.]
+ * Added by hand (batch 21).
+ */
+final class SystemAccounts
+{
+    /** code => [name bn, name en, type, subtype, needs a party, after which account it is listed] */
+    private const ROWS = [
+        '2120' => ['কিস্তির দেনা', 'Instalments payable', 'liability', 'loan', true, '2100'],
+        '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
+    ];
+
+    public static function ensure(Business|string $business, string $code): Account
+    {
+        $id = $business instanceof Business ? (string) $business->getKey() : $business;
+        $find = fn () => Account::withoutGlobalScope('business')->where('business_id', $id)->where('code', $code)->first();
+
+        return $find() ?? DB::transaction(function () use ($id, $code, $find) {
+            $business = Business::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+
+            if (! Account::withoutGlobalScope('business')->where('business_id', $id)->exists()) {
+                BusinessBooks::setUp($business);
+            }
+
+            if ($have = $find()) {
+                return $have;
+            }
+
+            [$bn, $en, $type, $subtype, $party, $after] = self::ROWS[$code] ?? throw new \InvalidArgumentException("No system account {$code}");
+            $like = Account::withoutGlobalScope('business')->where('business_id', $id)->where('code', $after)->first();
+
+            $account = new Account(['name_bn' => $bn, 'name_en' => $en]);
+            $account->forceFill([
+                'business_id' => $id,
+                'code' => $code,
+                'account_type' => $type,
+                'subtype' => $subtype,
+                'parent_id' => null,
+                'normal_balance' => Account::normalBalanceFor($type, $subtype),
+                'is_payment_account' => false,
+                'is_category' => false,
+                'is_system' => true,
+                'requires_party' => $party,
+                'template_code' => $code,
+                'template_key' => $like?->template_key,
+                'sort' => (int) $like?->sort + 5,
+            ])->save();
+
+            Audit::record('core.ledger.account.created', $account,
+                summary: __('ledger.audit.system_account', ['code' => $code, 'name' => $bn], 'bn'), meta: ['source' => 'system', 'code' => $code], business: $business);
+
+            return $account;
+        });
+    }
+}

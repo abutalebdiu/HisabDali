@@ -17,7 +17,7 @@ return [
     'due_today' => 'আজ',
     'reminding' => 'মনে করানো চলছে',
     'all_plans' => 'সব পরিকল্পনা',
-    'push_standin' => 'ফোনে নোটিফিকেশন এখনো চালু হয়নি; প্রতিদিন এখানে দেখুন।',
+    'push_standin' => 'প্রতিদিন সকাল ৭টায় আজকের কাজ আর সামনের তারিখ অ্যাপে মনে করিয়ে দেওয়া হয়।',
     'fields' => [
         'schedule_type' => 'কিসের জন্য',
         'title' => 'কী করতে হবে',
@@ -40,11 +40,31 @@ return [
         'next_due_on' => 'পরের দিন',
         'skip_reason' => 'বাদ দেওয়ার কারণ',
     ],
+    // Batch 21: what the job of 07:00 writes (ReminderJob).
+    'news' => [
+        'tasks_title' => 'আজকের কাজ',
+        'tasks' => 'আজ :nটি কাজ দেখার আছে।',
+        'pay_title' => 'টাকা দেওয়ার দিন',
+        'pay_before' => ':what: :date তারিখে দিতে হবে ৳:amount (:who)।',
+        'pay_today' => ':what: আজ দিতে হবে ৳:amount (:who)।',
+        'pay_late' => ':what: :date তারিখে দেওয়ার কথা ছিল ৳:amount (:who)।',
+        'get_title' => 'টাকা পাওয়ার দিন',
+        'get_before' => ':what: :date তারিখে পাবেন ৳:amount (:who)।',
+        'get_today' => ':what: আজ পাওয়ার কথা ৳:amount (:who)।',
+        'get_late' => ':what: :date তারিখে পাওয়ার কথা ছিল ৳:amount (:who)।',
+        'service_title' => 'সার্ভিসের দিন',
+        'service_before' => ':who: :what, তারিখ :date।',
+        'service_today' => ':who: :what, আজ করার দিন।',
+        'service_late' => ':who: :what, :date তারিখে করার কথা ছিল।',
+    ],
     'types' => [
         'crop_task' => 'ফসলের কাজ',
         'reminder' => 'রিমাইন্ডার',
         'lease_due' => 'লিজের টাকা',
         'loan_due' => 'ঋণের কিস্তি',
+        'instalment_due' => 'কেনার কিস্তি',
+        'asset_service' => 'সম্পদের সার্ভিস',
+        'daily_target' => 'চালকের দৈনিক জমা',
     ],
     'freqs' => [
         'once' => 'একবার',
@@ -82,6 +102,7 @@ return [
         'offset_days' => 'চক্র শুরুর দিন থেকে গুনে',
     ],
     'actions' => [
+        'open' => 'খুলুন',
         'record' => 'কাজ লিখুন',
         'done' => 'হয়ে গেছে',
         'skip' => 'বাদ দিন',

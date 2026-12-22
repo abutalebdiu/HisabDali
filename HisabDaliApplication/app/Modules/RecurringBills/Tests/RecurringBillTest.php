@@ -142,6 +142,12 @@ class RecurringBillTest extends TestCase
         // The day after the last date it turns overdue.
         Carbon::setTestNow(Carbon::parse('2027-01-13 07:00', 'Asia/Dhaka'));
         $this->assertSame(1, BillScheduler::remind('2027-01-13')['overdue']);
+
+        // Batch 21: both were really told in the app, each once, and lead to the bill.
+        $told = \App\Modules\Notifications\Models\Notification::withoutGlobalScopes()->where('type', 'bill.due')->where('channel', 'in_app')->orderBy('created_at')->get();
+        $this->assertCount(2, $told);
+        $this->assertStringContainsString('12', strtr((string) $told[0]->body, ['১' => '1', '২' => '2']));
+        $this->assertStringContainsString('/panel/recurring_bills/'.$run->recurring_bill_id, (string) $told[0]->url);
         $this->assertSame(RecurringBillRun::OVERDUE, $run->fresh()->status);
     }
 

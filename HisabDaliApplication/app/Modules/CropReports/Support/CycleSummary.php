@@ -55,7 +55,7 @@ final class CycleSummary
                     'business' => (string) $business->name,
                     'title' => (string) $cycle->title,
                     'code' => (string) $cycle->code,
-                    'crop' => trim(($cycle->crop?->label() ?? '').($cycle->variety ? ' · '.$cycle->variety->label() : ''), ' ·'),
+                    'crop' => mb_trim(($cycle->crop?->label() ?? '').($cycle->variety ? ' · '.$cycle->variety->label() : ''), ' ·'),
                     'plot' => $cycle->asset()->withoutGlobalScope('business')->value('name'),
                     'area' => $cycle->area_dec !== null ? AreaUnits::show((float) $cycle->area_dec, $business) : '—',
                     'season' => trim(CropSeasons::label($cycle->season_key, $cycle->crop?->key).' '.CropSeasons::yearLabel($cycle->crop_year)),

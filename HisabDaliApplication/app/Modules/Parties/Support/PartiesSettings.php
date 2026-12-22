@@ -30,10 +30,10 @@ final class PartiesSettings
         // 2010 is shared by supplier and landlord. A driver is paid like a worker.
         'role_accounts' => [
             'customer' => ['1100'],
-            'supplier' => ['2010'],
+            'supplier' => ['2010', '2120'],
             'worker' => ['2020', '1110'],
             'landlord' => ['2010'],
-            'lender' => ['2100', '2110'],
+            'lender' => ['2100', '2110', '2120'],
             'borrower' => ['1120'],
             'driver' => ['2020', '1110'],
             'guarantor' => [],

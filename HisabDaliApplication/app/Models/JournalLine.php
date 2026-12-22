@@ -33,6 +33,7 @@ class JournalLine extends Model
             'line_no' => 'integer',
             'debit' => 'integer',
             'credit' => 'integer',
+            'is_closing' => 'boolean',
         ];
     }
 

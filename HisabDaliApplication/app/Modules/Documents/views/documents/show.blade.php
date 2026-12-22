@@ -48,7 +48,7 @@
                     @elseif ($document->isPdf())
                         <iframe src="{{ route('panel.documents.file', $document) }}" title="{{ $document->displayTitle() }}" class="w-full h-[70vh] rounded-xl bg-white"></iframe>
                     @else
-                        <p class="text-sm text-gray-500 p-8">{{ __('documents.no_preview') }}</p>
+                        <p class="text-sm text-gray-500 p-8">{{ $document->file_path === '' ? __('documents.no_file') : __('documents.no_preview') }}</p>
                     @endif
                 </div>
             </section>
@@ -120,7 +120,7 @@
             </section>
 
             <section class="card text-sm space-y-2">
-                @unless ($document->isPurged())
+                @unless ($document->isPurged() || $document->file_path === '')
                     <a href="{{ route('panel.documents.file', ['document' => $document, 'download' => 1]) }}" class="btn-secondary w-full justify-center">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-4 w-4']) {{ __('documents.download') }}</a>
                 @endunless
                 @if ($canRenew && ! $isLicence)

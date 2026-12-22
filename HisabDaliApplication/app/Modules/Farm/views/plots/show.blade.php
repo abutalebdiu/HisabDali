@@ -191,6 +191,7 @@
 
         <aside class="space-y-4">
             @include('profit_loss::profit_loss.partials.asset_card', ['asset' => $plot])
+            @include('instalments::partials.asset_line', ['asset' => $plot])
             <section class="card text-sm">
                 <h2 class="font-semibold">{{ __('plots.section_land') }}</h2>
                 <dl class="mt-3 space-y-3">

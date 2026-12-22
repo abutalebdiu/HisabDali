@@ -288,6 +288,7 @@ final class SalesReport
             ->join('ledger_entries as e', 'e.id', '=', 'll.entry_id')
             ->leftJoin('vouchers as v', 'v.id', '=', 'e.voucher_id')
             ->where('ll.business_id', $businessId)
+            ->where('ll.is_closing', false) // the closing of a year is no sale (M13.20)
             ->whereBetween('ll.entry_date', [$from, $to]);
 
         $mine = $base()->whereIn('v.voucher_type', $types)

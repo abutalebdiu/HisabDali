@@ -39,14 +39,10 @@ class LedgerReport
         return $date === $value && $date >= '2000-01-01' && $date <= self::today() ? $date : $fallback;
     }
 
-    /** First day of the fiscal year that holds $date (July to June, FR-M13.01-09). */
-    public static function fiscalYearStart(?string $date = null): string
+    /** First day of the fiscal year that holds $date (FR-M13.01-09): July to June unless the business has another first month (M13.20). */
+    public static function fiscalYearStart(?string $date = null, ?Business $business = null): string
     {
-        $day = Carbon::parse($date ?? self::today());
-        $month = (int) LedgerSettings::get('fiscal_year_start_month');
-        $year = $day->month >= $month ? $day->year : $day->year - 1;
-
-        return Carbon::create($year, $month, 1)->toDateString();
+        return \App\Modules\YearClose\Support\FiscalYear::start($date ?? self::today(), $business);
     }
 
     /**

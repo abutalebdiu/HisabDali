@@ -83,7 +83,7 @@ class SyncWritersTest extends TestCase
     /** Push a voucher, check it is saved once with the phone's id, and return it. */
     private function voucher(string $type, array $data): Voucher
     {
-        $change = $this->change('voucher', ['voucher_type' => $type, 'voucher_date' => $this->today()] + $data);
+        $change = $this->change('voucher', ['voucher_type' => $type] + $data + ['voucher_date' => $this->today()]);
 
         $this->push($change)->assertJsonPath('results.0.error', null)->assertJsonPath('results.0.status', 'applied');
         $this->push($change)->assertJsonPath('results.0.status', 'duplicate')->assertJsonPath('results.0.replayed', true);
@@ -246,6 +246,40 @@ class SyncWritersTest extends TestCase
         $return = $this->voucher('sale_return', ['sale_id' => $sale->client_uuid, 'return_reason' => 'ভেজা মাল ফেরত', 'lines' => [$line => ['qty' => '২']]]);
         $this->assertSame(22000, (int) $return->total_paisa);
         $this->assertSame((string) $sale->id, (string) $return->ref_voucher_id);
+    }
+
+    /** Batch 21 (M13.20): written on a day of a closed period, posted on the first open day like the other types (BR-POST-08). */
+    public function test_entries_dated_in_a_closed_period_are_posted_late(): void
+    {
+        $item = $this->item();
+        $buyer = $this->party('নাসির', 'customer');
+        $sale = $this->voucher('sale', ['party_id' => (string) $buyer->id, 'items' => $this->saleLines($item)]);
+        $this->assertNotContains('posted_late', $sale->flags);
+        $old = now('Asia/Dhaka')->subDays(3)->toDateString();
+        $first = now('Asia/Dhaka')->subDay()->toDateString();
+        $this->business->refresh()->forceFill(['lock_date' => now('Asia/Dhaka')->subDays(2)->toDateString()])->save();
+        // The sale returned was made before the return, so it is dated on the same old day.
+        \Illuminate\Support\Facades\DB::table('vouchers')->where('id', $sale->id)->update(['voucher_date' => $old]);
+
+        $line = (string) $sale->lines()->where('line_kind', 'item')->value('id');
+        $pay = [['account_id' => $this->account('1010'), 'amount' => '100']];
+        $late = [
+            $this->voucher('sale', ['voucher_date' => $old, 'party_id' => (string) $buyer->id, 'items' => $this->saleLines($item, '5'), 'payments' => $pay]),
+            $this->voucher('collection', ['voucher_date' => $old, 'party_id' => (string) $buyer->id, 'payments' => $pay]),
+            $this->voucher('sale_return', ['voucher_date' => $old, 'sale_id' => (string) $sale->id, 'return_reason' => 'ভেজা মাল ফেরত', 'lines' => [$line => ['qty' => '1']]]),
+            $this->voucher('expense', ['voucher_date' => $old, 'lines' => [['account_id' => $this->account('5130'), 'amount' => '200']], 'payments' => [['account_id' => $this->account('1010'), 'amount' => '200']]]),
+            $this->voucher('income', ['voucher_date' => $old, 'lines' => [['account_id' => $this->account('4090'), 'amount' => '300']], 'payments' => [['account_id' => $this->account('1010'), 'amount' => '300']]]),
+        ];
+
+        foreach ($late as $voucher) {
+            $entry = \App\Models\JournalEntry::withoutGlobalScopes()->findOrFail($voucher->journal_entry_id);
+            $this->assertSame([$old, $first, true, $old], [$voucher->voucher_date->toDateString(), $entry->entry_date->toDateString(), $entry->posted_late, $entry->written_on->toDateString()], $voucher->voucher_type);
+            $this->assertContains('posted_late', $voucher->flags);
+        }
+
+        // Goods really sold on the phone are kept and marked, not refused.
+        $short = $this->voucher('sale', ['party_id' => (string) $buyer->id, 'items' => $this->saleLines($item, '500')]);
+        $this->assertEquals(500.0, (float) $short->lines()->where('line_kind', 'item')->value('qty'));
     }
 
     public function test_a_purchase_a_supplier_payment_a_transfer_and_owner_money(): void

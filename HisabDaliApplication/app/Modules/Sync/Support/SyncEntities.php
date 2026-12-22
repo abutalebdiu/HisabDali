@@ -103,6 +103,11 @@ final class SyncEntities
         'loan_repayment' => ['core.ledger', 'core.ledger.loan.view', null, null],
         'loan_given' => ['core.ledger', 'core.ledger.loan.view', null, null],
         'loan_collected' => ['core.ledger', 'core.ledger.loan.view', null, null],
+        // M38 (batch 21): the phone reads them, writing a deposit from it comes later.
+        'daily_due' => ['transport.collection', 'transport.collection.deposit.view', null, null],
+        'daily_deposit' => ['transport.collection', 'transport.collection.deposit.view', null, null],
+        'asset_purchase' => ['core.ledger', 'core.ledger.instalment.view', null, null],
+        'asset_instalment' => ['core.ledger', 'core.ledger.instalment.view', null, null],
     ];
 
     /** @var array<string, array<string, mixed>>|null */
@@ -260,7 +265,7 @@ final class SyncEntities
             // Tier 0: what the phone needs before any screen opens.
             'business_config' => [
                 'model' => Business::class, 'module_key' => 'core.business', 'scope' => 'self', 'tier' => 0,
-                'columns' => ['id', 'name', 'type', 'district', 'upazila', 'address', 'status', 'settings', 'trial_ends_on', 'lock_date', 'updated_at'],
+                'columns' => ['id', 'name', 'type', 'district', 'upazila', 'address', 'status', 'settings', 'trial_ends_on', 'lock_date', 'fiscal_start_month', 'updated_at'],
             ],
             'member' => [
                 'model' => Membership::class, 'module_key' => 'core.business', 'tier' => 0,
@@ -334,10 +339,13 @@ final class SyncEntities
             'schedule' => [
                 'model' => Schedule::class, 'module_key' => 'core.operation', 'tier' => 2,
                 'view' => ['agri.crop_cycle.schedule.view', 'core.operation.reminder.view'],
+                // Batch 21: what a driver has to bring is nobody's task and not for everybody who sees reminders.
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('schedule_type', \App\Modules\Operations\Support\ScheduleLinks::quiet()),
             ],
             'schedule_occurrence' => [
                 'model' => ScheduleOccurrence::class, 'module_key' => 'core.operation', 'tier' => 2,
                 'view' => ['agri.crop_cycle.schedule.view', 'core.operation.reminder.view'],
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('schedule_id', \Illuminate\Support\Facades\DB::table('schedules')->where('business_id', $b->getKey())->whereIn('schedule_type', \App\Modules\Operations\Support\ScheduleLinks::quiet())->select('id')),
                 'history_filter' => fn (Builder $q, string $from) => $q->where(fn ($w) => $w->where('status', 'pending')->orWhere('due_on', '>=', $from)),
             ],
             'document' => [

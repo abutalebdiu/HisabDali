@@ -32,9 +32,10 @@ final class CategoryVouchers
      *
      * $input: voucher_date, party_id, operation_id, asset_id, activity_id,
      * receipt_no, notes, lines (account_id, amount_paisa, description,
-     * operation_id, asset_id), payments (account_id, amount_paisa).
+     * operation_id, asset_id), payments (account_id, amount_paisa). $channel Posting::SYNC for an entry of
+     * a phone (batch 21): one dated in a closed period is then posted late instead of refused.
      */
-    public static function record(Business $business, string $type, array $input, ?string $userId, string $origin = 'web'): Voucher
+    public static function record(Business $business, string $type, array $input, ?string $userId, string $origin = 'web', ?string $channel = null): Voucher
     {
         if (! in_array($type, self::TYPES, true)) {
             throw new \InvalidArgumentException("Not an income or expense type: {$type}");
@@ -79,8 +80,8 @@ final class CategoryVouchers
             'meta' => $meta,
         ];
 
-        return DB::transaction(function () use ($business, $type, $header, $lines, $userId, $origin) {
-            $voucher = Vouchers::create($business, $type, $header, $lines, $userId, $origin);
+        return DB::transaction(function () use ($business, $type, $header, $lines, $userId, $origin, $channel) {
+            $voucher = Vouchers::create($business, $type, $header, $lines, $userId, $origin, $channel);
 
             if ((int) $voucher->total_paisa > (int) $voucher->paid_paisa && $voucher->party_id) {
                 self::giveRole((string) $voucher->party_id, (string) IncomeExpenseSettings::get('due_role.'.$type));

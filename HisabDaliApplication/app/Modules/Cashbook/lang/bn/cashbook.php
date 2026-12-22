@@ -54,5 +54,7 @@ return [
         'loan_repayment' => 'ঋণ শোধ',
         'loan_given' => 'ঋণ দেওয়া',
         'loan_collected' => 'ঋণ আদায়',
+        'asset_purchase' => 'কিস্তিতে কেনা',
+        'asset_instalment' => 'কিস্তি দেওয়া',
     ],
 ];

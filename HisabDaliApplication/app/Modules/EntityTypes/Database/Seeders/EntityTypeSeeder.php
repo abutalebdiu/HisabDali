@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38',
     ];
 
     private int $added = 0;
@@ -146,6 +146,10 @@ class EntityTypeSeeder extends Seeder
             ['schedule', 'reminder', 'রিমাইন্ডার', 'Reminder', 'core.operation', $schedule],
             ['schedule', 'lease_due', 'লিজের টাকা', 'Lease payment due', 'agri.farm', $schedule],
             ['schedule', 'loan_due', 'ঋণের কিস্তি', 'Loan instalment due', 'core.ledger', $schedule],
+            // Batch 21: M13.10, M33.03, M38.01.
+            ['schedule', 'instalment_due', 'কেনার কিস্তি', 'Purchase instalment due', 'core.ledger', $schedule],
+            ['schedule', 'asset_service', 'সম্পদের সার্ভিস', 'Service of an asset', 'core.asset', $schedule],
+            ['schedule', 'daily_target', 'চালকের দৈনিক জমা', 'Daily deposit of a driver', 'transport.collection', $schedule],
 
             // Documents (M34); none is sensitive in R1
             ['document', 'land_deed', 'দলিল', 'Land deed', 'core.document', $archive],

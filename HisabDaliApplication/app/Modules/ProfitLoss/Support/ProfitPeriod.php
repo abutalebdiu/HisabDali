@@ -9,7 +9,8 @@ use Carbon\CarbonImmutable;
  * M13.06 Period presets (FR-M13.06-09, BR-M13.06-05), in Asia/Dhaka: today;
  * this_week from the latest Saturday; this_month from the 1st; this_season
  * from the start of the season window that holds today
- * (crop_cycle.season_windows); this_fy from 1 July; each up to today.
+ * (crop_cycle.season_windows); this_fy from the first day of the fiscal
+ * year (1 July unless the business chose another month); each up to today.
  * "life" (one crop cycle) and "all" (one asset) start at the first line,
  * given by the caller. Added by hand.
  */
@@ -53,13 +54,10 @@ final class ProfitPeriod
         return ['preset' => $preset, 'from' => $f, 'to' => $e, 'error' => $error];
     }
 
-    /** 1 July of the fiscal year holding the day (FR-M13.01-09). */
+    /** First day of the fiscal year holding the day (FR-M13.01-09): 1 July unless the open business has another first month (M13.20). */
     public static function fyStart(string $day): string
     {
-        $d = CarbonImmutable::parse($day);
-        $year = $d->month >= 7 ? $d->year : $d->year - 1;
-
-        return sprintf('%04d-07-01', $year);
+        return \App\Modules\YearClose\Support\FiscalYear::start($day);
     }
 
     /** First day of the season window that holds the day (BR-M06.01-02). */
