@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Modules\Commission\Models;
+
+use App\Models\User;
+use App\Modules\OrderReturns\Models\OrderReturn;
+use App\Modules\SellerOrders\Models\SellerOrder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * M18.05 One line of a seller's account with HisabDali: plus = owes more,
+ * minus = owes less. Added only by SellerLedger, never changed or deleted
+ * (the database refuses it as well). Added by hand (batch 14).
+ */
+class SellerLedgerEntry extends Model
+{
+    use HasUuids;
+
+    public const UPDATED_AT = null;
+
+    public const COMMISSION = 'commission';
+
+    public const VAT = 'vat';
+
+    public const TAX = 'tax';
+
+    public const COMMISSION_BACK = 'commission_back';
+
+    public const VAT_BACK = 'vat_back';
+
+    public const TAX_BACK = 'tax_back';
+
+    public const PAYMENT = 'payment';
+
+    public const ADJUSTMENT = 'adjustment';
+
+    protected $table = 'seller_ledger_entries';
+
+    protected $guarded = ['*'];
+
+    protected static function booted(): void
+    {
+        $no = fn () => throw new \LogicException('A seller ledger entry is final; add an adjustment instead.');
+        static::updating($no);
+        static::deleting($no);
+    }
+
+    protected function casts(): array
+    {
+        return ['entry_no' => 'integer', 'entry_on' => 'date:Y-m-d', 'amount_paisa' => 'integer', 'balance_after_paisa' => 'integer', 'base_paisa' => 'integer', 'rate_bp' => 'integer'];
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(SellerOrder::class, 'seller_order_id')->withoutGlobalScope('business');
+    }
+
+    public function orderReturn(): BelongsTo
+    {
+        return $this->belongsTo(OrderReturn::class, 'order_return_id')->withoutGlobalScope('business');
+    }
+
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(SellerPayment::class, 'seller_payment_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function kindLabel(): string
+    {
+        return (string) __('seller_dues.kinds.'.$this->kind);
+    }
+
+    /** What it is about: the order, the return, the transaction or the admin's reason. */
+    public function about(): string
+    {
+        return implode(' · ', array_filter([$this->order?->number, $this->orderReturn?->number, $this->payment?->txn_id, $this->note]));
+    }
+}

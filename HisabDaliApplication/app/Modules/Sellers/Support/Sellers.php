@@ -3,6 +3,7 @@
 namespace App\Modules\Sellers\Support;
 
 use App\Models\Business;
+use App\Modules\Commission\Support\SellerStanding;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\Sellers\Models\SellerLicence;
 use App\Modules\Sellers\Models\SellerPaper;
@@ -90,6 +91,11 @@ final class Sellers
             if (! Licences::query($business)->where('licence_type', $type)->valid()->exists()) {
                 return 'licence';
             }
+        }
+
+        // Batch 14 (M18.09): too much owed to HisabDali, or an invoice past its last day.
+        if (SellerStanding::stopped($business)) {
+            return 'dues';
         }
 
         return null;

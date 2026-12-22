@@ -67,6 +67,12 @@ class AdminMenu
                 ['listing_review', 'admin.listing_review.index', 'admin.listing.view', 'box'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
+                // Batch 14: delivery by kind of goods (M19.01), orders finished without the buyer's code (M19.02).
+                ['delivery_classes', 'admin.delivery_classes.index', 'admin.delivery.view', 'truck'],
+                ['deliveries_no_code', 'admin.deliveries_no_code.index', 'admin.delivery.view', 'shield'],
+                ['cod_blocks', 'admin.cod_blocks.index', 'admin.cod_block.view', 'shield'],
+                // Batch 14: what sellers owe HisabDali; payments, invoices, rules and settings are tabs there (M18).
+                ['seller_dues', 'admin.seller_dues.index', 'admin.commission.view', 'cash'],
                 ['shop_banners', 'admin.shop_banners.index', 'admin.shop_front.view', 'sparkle'],
             ]],
             ['content', [

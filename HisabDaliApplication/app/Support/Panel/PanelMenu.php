@@ -96,9 +96,12 @@ class PanelMenu
             $groups[] = ['key' => 'seller', 'label' => __('sellers.center.title'), 'items' => [
                 // Batch 12: orders (M15.08), online products (M15.11), delivery rules (M15.06).
                 self::item('seller_orders', __('panel.menu.seller_orders'), 'bag', 'commerce.seller.order.view', route: 'panel.seller_orders.index'),
+                self::item('seller_round', __('panel.menu.seller_round'), 'truck', 'commerce.seller.order.view', route: 'panel.seller_round.index'),
                 self::item('order_returns', __('panel.menu.order_returns'), 'check', 'commerce.seller.order.view', route: 'panel.order_returns.index'),
                 self::item('online_listings', __('panel.menu.online_listings'), 'box', 'commerce.seller.listing.view', route: 'panel.online_listings.index'),
                 self::item('seller_delivery', __('panel.menu.seller_delivery'), 'truck', 'commerce.seller.delivery.view', route: 'panel.seller_delivery.edit'),
+                self::item('cod_records', __('panel.menu.cod_records'), 'cash', 'commerce.seller.order.view', route: 'panel.cod_records.index'),
+                self::item('seller_dues', __('panel.menu.seller_dues'), 'cash', 'commerce.seller.dues.view', route: 'panel.seller_dues.index'),
                 self::item('seller', __('panel.menu.seller'), 'shield', 'commerce.seller.profile.view', route: 'panel.seller.show'),
                 self::item('seller_licences', __('seller_licences.title'), 'doc', 'commerce.seller.licence.view', route: 'panel.seller_licences.index'),
                 self::item('seller_store', __('seller_store.title'), 'shop', 'commerce.seller.store.view', route: 'panel.seller_store.edit'),

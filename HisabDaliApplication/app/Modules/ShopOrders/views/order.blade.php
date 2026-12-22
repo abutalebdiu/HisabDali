@@ -44,10 +44,12 @@
                     @include('seller_orders::seller_orders.badge', ['order' => $part])
                 </div>
                 @include('shop_orders::partials.part-state', ['part' => $part])
+                @include('order_changes::partials.buyer', ['part' => $part])
+                @include('delivery::partials.buyer', ['part' => $part])
 
                 <ul class="mt-4 divide-y divide-gray-100 border-t border-gray-100 text-sm">
                     @foreach ($part->lines as $line)
-                        <li class="flex justify-between gap-3 py-2"><span class="min-w-0 flex-1">{{ $line->title() }}, {{ $line->qtyText() }}</span><span class="shrink-0">{{ Money::show($line->amount_paisa) }}</span></li>
+                        <li class="flex justify-between gap-3 py-2"><span class="min-w-0 flex-1">{{ $line->title() }}, {{ $line->qtyText() }}@if ($line->isChanged())<span class="block text-xs text-amber-800">{{ __('seller_order.real.ordered', ['qty' => $line->qtyText($line->ordered_qty), 'rate' => Money::show($line->ordered_rate_paisa)]) }}</span>@endif</span><span class="shrink-0">{{ Money::show($line->amount_paisa) }}</span></li>
                     @endforeach
                     @if ($part->vat_paisa > 0)<li class="flex justify-between py-2 text-gray-600"><span>{{ __('shop_order.vat') }}</span><span>{{ Money::show($part->vat_paisa) }}</span></li>@endif
                     <li class="flex justify-between py-2 text-gray-600"><span>{{ __('shop_order.methods.'.$part->method) }}</span><span>{{ $part->delivery_paisa === 0 ? __('site.shop.free') : Money::show($part->delivery_paisa) }}</span></li>

@@ -43,7 +43,7 @@ final class BuyerVouchers
         $rest = (int) $part->items_paisa;
         $stocked = false;
 
-        foreach ($part->lines as $line) {
+        foreach ($part->takenLines() as $line) {
             $as = $items->for($line);
             $lines[] = ['item_id' => (string) $as['item']->getKey(), 'unit_id' => $as['unit_id'], 'qty' => Num::format($as['qty'], 3), 'rate' => Num::format($as['rate'], 4)];
             $rest -= Num::amount($as['qty'], $as['rate']);
@@ -75,13 +75,13 @@ final class BuyerVouchers
 
         $mine = $voucher->lines()->where('line_kind', VoucherLine::ITEM)->orderBy('line_no')->pluck('id')->all();
 
-        return [$voucher, array_combine($part->lines->map(fn ($l) => (string) $l->getKey())->all(), array_map('strval', $mine))];
+        return [$voucher, array_combine($part->takenLines()->map(fn ($l) => (string) $l->getKey())->all(), array_map('strval', $mine))];
     }
 
     public static function expense(Business $business, SellerOrder $part, string $userId): Voucher
     {
         return self::money($business, 'expense', (int) $part->total_paisa, $part, $userId,
-            self::note('expense_note', $part, $part->lines->map(fn (SellerOrderLine $l) => $l->title().' '.$l->qtyText())->implode(', ')));
+            self::note('expense_note', $part, $part->takenLines()->map(fn (SellerOrderLine $l) => $l->title().' '.$l->qtyText())->implode(', ')));
     }
 
     /**

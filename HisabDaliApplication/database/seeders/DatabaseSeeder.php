@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
         $this->call(UnitConversionSeeder::class);
         $this->call(ProductCategorySeeder::class);
         $this->call(\App\Modules\Sellers\Database\Seeders\ModerationRuleSeeder::class);
+        $this->call(\App\Modules\Delivery\Database\Seeders\DeliveryClassSeeder::class);
         $this->call(LocationSeeder::class);
         $this->call(CropSeeder::class);
         $this->call(PlatformModuleSeeder::class);

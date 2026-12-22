@@ -4,13 +4,18 @@ namespace App\Modules\SellerOrders\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Cashbook\Support\MoneyAccounts;
+use App\Modules\Cod\Support\CodRecords;
+use App\Modules\Cod\Support\CodRisk;
+use App\Modules\Delivery\Support\DeliveryClasses;
 use App\Modules\Listings\Support\PublicListings;
+use App\Modules\OrderChanges\Support\OrderChanges;
 use App\Modules\OrderReturns\Support\OrderReturns;
 use App\Modules\Sales\Support\SalesException;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Requests\OrderCameBackRequest;
 use App\Modules\SellerOrders\Requests\OrderDeliveredRequest;
 use App\Modules\SellerOrders\Requests\OrderHandOverRequest;
+use App\Modules\SellerOrders\Requests\OrderPaidRequest;
 use App\Modules\SellerOrders\Requests\OrderPickupRequest;
 use App\Modules\SellerOrders\Requests\OrderReasonRequest;
 use App\Modules\SellerOrders\Support\SellerOrderException;
@@ -82,6 +87,11 @@ class SellerOrderController extends Controller
             'accounts' => ($sellerOrder->state === SellerOrder::PACKED && $sellerOrder->isPickup()) || $sellerOrder->state === SellerOrder::HANDED_OVER
                 || ($sellerOrder->state === SellerOrder::DELIVERED && ! $sellerOrder->isPaid()) ? MoneyAccounts::options() : [],
             'left' => $sellerOrder->state === SellerOrder::DELIVERED ? SellerOrders::leftToPay($business, $sellerOrder) : 0,
+            'change' => OrderChanges::current($sellerOrder),
+            'mayChange' => OrderChanges::may($sellerOrder),
+            'cod' => CodRecords::of($sellerOrder),
+            'history' => $sellerOrder->isLost() ? null : CodRisk::history((string) $sellerOrder->buyer_mobile),
+            'carriers' => $sellerOrder->state === SellerOrder::PACKED && ! $sellerOrder->isPickup() ? DeliveryClasses::carriers($sellerOrder) : [],
             'returns' => $sellerOrder->isSold() ? OrderReturns::of($sellerOrder) : collect(),
             'reasonRange' => SellerOrderSettings::reason(),
             'canMove' => Access::allows('commerce.seller.order.update'),
@@ -117,21 +127,21 @@ class SellerOrderController extends Controller
 
     public function pickedUp(OrderPickupRequest $request, SellerOrder $sellerOrder): RedirectResponse
     {
-        return $this->act($sellerOrder, 'picked_up', fn ($business) => SellerOrders::pickedUp($business, $sellerOrder, (string) $request->validated('account_id'), (string) $request->user()->getKey()));
+        return $this->act($sellerOrder, 'picked_up', fn ($business) => SellerOrders::pickedUp($business, $sellerOrder, (string) $request->validated('account_id'), (string) $request->user()->getKey(), $request->door()));
     }
 
     public function delivered(OrderDeliveredRequest $request, SellerOrder $sellerOrder): RedirectResponse
     {
-        return $this->act($sellerOrder, $request->accountId() === null ? 'delivered_due' : 'delivered', fn ($business) => SellerOrders::delivered($business, $sellerOrder, $request->accountId(), (string) $request->user()->getKey()));
+        return $this->act($sellerOrder, $request->accountId() === null ? 'delivered_due' : 'delivered', fn ($business) => SellerOrders::delivered($business, $sellerOrder, $request->accountId(), (string) $request->user()->getKey(), $request->door()));
     }
 
     public function cameBack(OrderCameBackRequest $request, SellerOrder $sellerOrder): RedirectResponse
     {
-        return $this->act($sellerOrder, 'came_back', fn ($business) => SellerOrders::cameBack($business, $sellerOrder, (string) $request->validated('reason'), $request->spoiled(), (string) $request->user()->getKey()));
+        return $this->act($sellerOrder, 'came_back', fn ($business) => SellerOrders::cameBack($business, $sellerOrder, (string) $request->validated('reason'), $request->spoiled(), (string) $request->user()->getKey(), (string) $request->validated('kind')));
     }
 
     /** The money of an order delivered before it was paid. */
-    public function paid(OrderPickupRequest $request, SellerOrder $sellerOrder): RedirectResponse
+    public function paid(OrderPaidRequest $request, SellerOrder $sellerOrder): RedirectResponse
     {
         return $this->act($sellerOrder, 'paid', fn ($business) => SellerOrders::paid($business, $sellerOrder, (string) $request->validated('account_id'), (string) $request->user()->getKey()));
     }
@@ -159,7 +169,7 @@ class SellerOrderController extends Controller
         try {
             $step(CurrentBusiness::get());
         } catch (SellerOrderException|SalesException $e) {
-            return $to->with('error', $e->userMessage());
+            return $to->withInput()->with('error', $e->userMessage())->withErrors($e instanceof SellerOrderException && $e->field !== 'order' ? [$e->field => $e->userMessage()] : []);
         } catch (Throwable $e) {
             // A closed month, no stock left in the store …: the books' and the stock's own words.
             return $to->with('error', Vouchers::message($e) ?? throw $e);

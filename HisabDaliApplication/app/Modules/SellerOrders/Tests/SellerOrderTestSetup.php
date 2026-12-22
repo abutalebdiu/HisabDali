@@ -47,7 +47,8 @@ trait SellerOrderTestSetup
     {
         $this->withoutVite();
         $this->seed([UnitSeeder::class, UnitConversionSeeder::class, ProductCategorySeeder::class]);
-        ShopRules::fake([]);
+        // The buyer's code (M19.02, batch 14) has its own tests in the Delivery module.
+        ShopRules::fake(['door_code' => false]);
         PublicListings::forget();
 
         $this->owner = $this->seller();

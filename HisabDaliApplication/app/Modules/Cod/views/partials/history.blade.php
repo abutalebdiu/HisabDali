@@ -1,0 +1,3 @@
+{{-- M18.10 What this number did with its earlier orders, all sellers together and never which. Needs $history (CodRisk::history). Added by hand (batch 14). --}}
+@php use App\Support\Display; $bad = $history['refused'] + $history['away']; @endphp
+<p @class(['mt-2 rounded-lg px-3 py-2', 'bg-gray-50 text-gray-700' => $bad === 0, 'bg-amber-50 text-amber-900' => $bad > 0])>{{ __('cod.history.'.($bad > 0 ? 'mixed' : 'good'), ['days' => Display::number($history['days']), 'taken' => Display::number($history['taken']), 'refused' => Display::number($history['refused']), 'away' => Display::number($history['away'])]) }}</p>

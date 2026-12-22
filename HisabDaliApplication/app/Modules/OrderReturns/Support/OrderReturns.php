@@ -4,6 +4,7 @@ namespace App\Modules\OrderReturns\Support;
 
 use App\Models\Business;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
+use App\Modules\Commission\Support\SellerLedger;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\OrderReturns\Models\OrderReturn;
 use App\Modules\OrderReturns\Models\OrderReturnLine;
@@ -181,9 +182,9 @@ final class OrderReturns
     {
         return self::move($return, OrderReturn::OPEN, function (OrderReturn $row, SellerOrder $order) use ($business, $accountId, $spoiled, $userId) {
             $sale = $order->sale ?? throw new OrderReturnException('no_sale');
-            // The sale was written from the order's lines in the same order (SellerOrders::saleInput).
+            // The sale was written from the order's lines in the same order, without those of nothing (SellerOrders::saleInput).
             $saleLines = SalesBook::lines($sale, 'item')->values();
-            $orderLines = $order->lines()->get()->values();
+            $orderLines = $order->takenLines();
             $input = [];
             $back = [];
 
@@ -233,6 +234,8 @@ final class OrderReturns
                 'return_voucher_id' => $voucher->getKey(), 'refund_paisa' => $refund,
             ])->save();
             self::audit($row, 'done', $order);
+            // M18.05 (batch 14): the commission of what came back is given back as well.
+            SellerLedger::returned($order, $row);
             DB::afterCommit(function () use ($order, $row, $gone) {
                 self::tellBuyer($order, $row);
                 BuyerEntries::cameBack($order, $gone);

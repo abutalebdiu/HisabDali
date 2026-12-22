@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Addresses\Support\Addresses;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
 use App\Modules\BuyerEntries\Support\BuyerEntryException;
+use App\Modules\Cod\Support\CodRisk;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrderException;
@@ -62,6 +63,8 @@ final class Checkout
         try {
             $order = DB::transaction(function () use ($form, $cart, $user, $mobile) {
                 self::notTooMany($mobile);
+                // M18.10 (batch 14): only what is sent and paid at the door.
+                CodRisk::check($mobile, $user, (int) collect($cart['groups'])->where('method', SellerOrder::DELIVERY)->sum('total_paisa'));
 
                 return self::make($form, $cart, $user, $mobile);
             });

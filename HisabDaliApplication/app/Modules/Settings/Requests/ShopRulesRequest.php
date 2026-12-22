@@ -16,7 +16,9 @@ use Illuminate\Validation\Validator;
 class ShopRulesRequest extends FormRequest
 {
     /** Time limits of an order and how many one mobile may have open (M17.07, M17.04, M17.02; batch 13). */
-    private const ORDER_LIMITS = ['answer_hours', 'cancel_hours', 'near_days', 'far_days', 'pickup_days', 'wrong_days', 'max_open_orders'];
+    private const ORDER_LIMITS = ['answer_hours', 'cancel_hours', 'near_days', 'far_days', 'pickup_days', 'wrong_days', 'max_open_orders',
+        // Batch 14: real weight (M17.08), paid at the door (M18.10), the code and coming again (M19.02, M19.03).
+        'weight_less', 'change_hours', 'cod_max', 'cod_guest_max', 'cod_refused', 'cod_refused_days', 'door_code_tries', 'delivery_tries', 'pickup_more_days'];
 
     public function authorize(): bool
     {
@@ -41,6 +43,7 @@ class ShopRulesRequest extends FormRequest
             'vehicle_fee_enabled' => $this->boolean('vehicle_fee_enabled'),
             'cancel_unsent' => $this->boolean('cancel_unsent'),
             'guest_orders' => $this->boolean('guest_orders'),
+            'door_code' => $this->boolean('door_code'),
         ]);
     }
 
@@ -76,6 +79,16 @@ class ShopRulesRequest extends FormRequest
             'pickup_days' => ['nullable', ...FieldRules::count(1, 60)],
             'wrong_days' => ['nullable', ...FieldRules::count(0, 60)],
             'max_open_orders' => ['nullable', ...FieldRules::count(0, 100)],
+            'weight_less' => ['nullable', ...FieldRules::count(0, 50)],
+            'change_hours' => ['nullable', ...FieldRules::count(1, 168)],
+            'cod_max' => ['nullable', ...FieldRules::count(0, 10000000)],
+            'cod_guest_max' => ['nullable', ...FieldRules::count(0, 10000000)],
+            'cod_refused' => ['nullable', ...FieldRules::count(0, 50)],
+            'cod_refused_days' => ['nullable', ...FieldRules::count(1, 1000)],
+            'door_code_tries' => ['nullable', ...FieldRules::count(3, 20)],
+            'delivery_tries' => ['nullable', ...FieldRules::count(1, 10)],
+            'pickup_more_days' => ['nullable', ...FieldRules::count(0, 30)],
+            'door_code' => ['required', 'boolean'],
             'cancel_unsent' => ['required', 'boolean'],
             'guest_orders' => ['required', 'boolean'],
         ];
@@ -118,6 +131,9 @@ class ShopRulesRequest extends FormRequest
                 if ($limit('cancel_hours') > 0 && $limit('cancel_hours') < $limit('answer_hours')) {
                     $validator->errors()->add('cancel_hours', __('settings.shop.errors.cancel_before_late'));
                 }
+                if ($limit('cod_max') > 0 && $limit('cod_guest_max') > $limit('cod_max')) {
+                    $validator->errors()->add('cod_guest_max', __('settings.shop.errors.guest_over_max'));
+                }
                 if ($limit('far_days') < $limit('near_days')) {
                     $validator->errors()->add('far_days', __('settings.shop.errors.far_before_near'));
                 }
@@ -152,6 +168,7 @@ class ShopRulesRequest extends FormRequest
             'review_first' => filled($this->input('review_first')) ? (int) $this->input('review_first') : (int) ShopRules::get('review_first'),
             'cancel_unsent' => $this->boolean('cancel_unsent'),
             'guest_orders' => $this->boolean('guest_orders'),
+            'door_code' => $this->boolean('door_code'),
         ] + collect(self::ORDER_LIMITS)->mapWithKeys(fn (string $k) => [$k => filled($this->input($k)) ? (int) $this->input($k) : (int) ShopRules::get($k)])->all();
     }
 

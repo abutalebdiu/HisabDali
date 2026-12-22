@@ -1,7 +1,7 @@
 # Seller's orders and delivery, for the cart, payment and delivery (M15.06, M15.08)
 
-Written by hand in batch 12; the checkout (M17, `App\Modules\ShopOrders`) calls it since batch 13. Payment
-(M18) and delivery (M19) are later batches; this is what they call. Nothing else may write `seller_orders`, `seller_order_lines`, `seller_order_steps` or
+Written by hand in batch 12; the checkout (M17, `App\Modules\ShopOrders`) calls it since batch 13. Commission,
+the buyer's code and who has the money (M18, M19) came with batch 14; online payment and couriers are later. Nothing else may write `seller_orders`, `seller_order_lines`, `seller_order_steps` or
 `seller_delivery_rules`. One order is one seller's part of a checkout: a bag with goods of three sellers makes
 three orders.
 
@@ -46,8 +46,11 @@ prices are without VAT; show it before the buyer orders.
   unanswered order off, `near_days` / `far_days` / `pickup_days` set `deliver_by`. `answer_by` and `deliver_by` are
   written on the order, so a changed rule never touches an order already placed.
 - **The buyer calls it off:** the same with `'buyer'`; possible until the goods leave. The seller is told.
-- **Real weight at packing (M17.08) is not built.** It changes what the buyer pays, so it needs their yes; then
-  `Reservations::resize()` and new figures on the line and the order.
+- **Real weight before it leaves (M17.08):** `OrderChanges::write()` (batch 14). A little less or cheaper is written at
+  once, anything else waits for `OrderChanges::answer()`; `pack()`, `handOver()` and `pickedUp()` refuse with
+  `change_waits` until then. `change()` and `figuresFor()` are the only places that work out new figures. A line the
+  buyer does not get stays with quantity 0, so use `$order->takenLines()` for sales, invoices and returns;
+  `ordered_qty` and `ordered_rate_paisa` are what was ordered.
 
 ## Steps
 
@@ -64,10 +67,19 @@ the sale on the buyer's name; `paid()` collects it later; `leftToPay()` is what 
 Every step locks the order row, then the stock, and refuses with `state` when somebody was quicker. Goods let
 go by hand on the stock page stop the order (`let_go`) until `keepAgain()`.
 
-## For the delivery module (M19.02, not built)
+## At the door and at the counter (batch 14)
 
-It calls `delivered()` or `cameBack()` after its own proof at the door (OTP), and `paid()` when the courier hands
-the money over. Part of the goods taken needs `$took` of `OnTheWay::deliver` and new figures on the order (M17.08).
+    SellerOrders::delivered($business, $order, $accountIdOrNull, $userId, [
+        'took' => [$lineId => 3000], 'rates' => [$lineId => 10000], 'spoiled' => [$lineId => 500],   // thousandths, paisa; left out = as ordered
+        'holder' => 'carrier',                       // who has the money when no account is given: carrier or buyer
+        'proof' => DoorCodes::proofFrom($input),     // the buyer's code, or a reason without it
+    ]);
+    SellerOrders::cameBack($business, $order, $reason, $spoiled, $userId, 'away');                     // buyer, away or seller
+
+What was not taken goes back to its store. `App\Modules\Delivery` (M19.01 to M19.03) says which ways are possible, checks
+the code and keeps the tries; `App\Modules\Cod\Support\CodRecords` follows the money (M18.01); `CodRisk::check` is asked
+by the checkout (M18.10); `App\Modules\Commission\Support\SellerLedger` writes the commission of a sale and of a return
+(M18.05). They are called from inside the step's own transaction.
 
 ## The buyer's page
 

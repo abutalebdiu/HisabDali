@@ -3,6 +3,7 @@
 namespace App\Modules\SellerOrders\Support;
 
 use App\Models\Business;
+use App\Modules\OrderChanges\Support\OrderChanges;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\Settings\ShopRules;
 use Closure;
@@ -36,6 +37,9 @@ final class OrderDeadlines
         if (! Schema::hasColumn('seller_orders', 'deliver_by')) {
             return $done;
         }
+
+        // M17.08 (batch 14): changes the buyer did not answer in time are dropped first, the order goes on as it was.
+        OrderChanges::lapse();
 
         $done['cancelled'] += self::each(fn (Builder $q) => $q->where('state', SellerOrder::NEW)->where('answer_by', '<=', now()),
             fn (SellerOrder $o, Business $b) => self::callOff($b, $o, 'unanswered'));

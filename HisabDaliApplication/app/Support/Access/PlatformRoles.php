@@ -67,6 +67,16 @@ class PlatformRoles
             'admin.listing.approve' => ['অনলাইনের পণ্য যাচাই, বন্ধ ও চালু', 'Check, stop and restore online products', ['super', 'verification']],
             'admin.shop_front.view' => ['দোকানের ব্যানার দেখা', 'View shop banners', ['super', 'operations', 'content']],
             'admin.shop_front.update' => ['দোকানের ব্যানার বদল', 'Change shop banners', ['super', 'content']],
+            // Which goods go which way, and orders finished without the buyer's code (M19.01, M19.02, batch 14).
+            'admin.delivery.view' => ['Delivery-র নিয়ম আর কোড ছাড়া অর্ডার দেখা', 'View delivery rules and orders without a code', ['super', 'operations', 'verification']],
+            'admin.delivery.update' => ['পণ্যের ধরন অনুযায়ী delivery-র নিয়ম বদল', 'Change delivery rules by kind of goods', ['super', 'operations']],
+            // Numbers that may not pay at the door (M18.10, batch 14).
+            'admin.cod_block.view' => ['হাতে টাকা দেওয়া বন্ধ নম্বর দেখা', 'View numbers stopped from paying at the door', ['super', 'operations']],
+            'admin.cod_block.update' => ['নম্বর বন্ধ করা বা চালু করা', 'Stop a number or let it through', ['super', 'operations']],
+            // Commission: rules and settings, what sellers owe, their payments and invoices (M18.02, .05, .09, .12, batch 14).
+            'admin.commission.view' => ['Commission, বিক্রেতাদের বাকি ও ইনভয়েস দেখা', 'View commission, what sellers owe and invoices', ['super', 'operations', 'finance']],
+            'admin.commission.update' => ['Commission-এর নিয়ম ও সেটিং বদল', 'Change commission rules and settings', ['super', 'finance']],
+            'admin.commission.collect' => ['Commission-এর টাকা যাচাই, হিসাব ঠিক করা ও ইনভয়েস করা', 'Check commission payments, put accounts right, make invoices', ['super', 'finance']],
             // Every shop's online orders, late ones first (M17.07, batch 13). Only to look at.
             'admin.shop_order.view' => ['অনলাইন অর্ডার দেখা', 'View online orders', ['super', 'operations']],
             // Money and monitoring.

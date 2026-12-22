@@ -6,6 +6,11 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\Voucher;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
+use App\Modules\Cod\Support\CodRecords;
+use App\Modules\Commission\Support\CommissionRules;
+use App\Modules\Commission\Support\SellerLedger;
+use App\Modules\Delivery\Support\DeliveryClasses;
+use App\Modules\Delivery\Support\DoorCodes;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Ledger\Support\ChartTemplates;
 use App\Modules\Ledger\Support\Money;
@@ -19,6 +24,7 @@ use App\Modules\OnlineStock\Models\StockReservation;
 use App\Modules\OnlineStock\Support\OnlineStockException;
 use App\Modules\OnlineStock\Support\OnTheWay;
 use App\Modules\OnlineStock\Support\Reservations;
+use App\Modules\OrderChanges\Support\OrderChanges;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Sales\Support\SaleBuilder;
 use App\Modules\Sales\Support\SalesService;
@@ -76,7 +82,9 @@ final class SellerOrders
     {
         $rows = self::check($business, array_values($lines));
         $items = array_sum(array_column($rows, 'amount_paisa'));
-        $vat = self::vatOnTop($business, $rows, $items);
+        $vat = self::vatOnTop($business, array_map(fn ($r) => [
+            (string) $r['variant']->item_id, (string) $r['listing']->stock_location_id, (string) $r['variant']->unit_id, $r['qty'], $r['rate_paisa'],
+        ], $rows), $items);
         $methods = DeliveryOptions::for($business, array_column($rows, 'listing'), ($place['district'] ?? null) ?: null, ($place['upazila'] ?? null) ?: null, $items);
 
         foreach ($methods as &$method) {
@@ -178,6 +186,10 @@ final class SellerOrders
                         'qty_base' => Num::format($row['qty_base'], 3),
                         'rate_paisa' => $row['rate_paisa'],
                         'amount_paisa' => $row['amount_paisa'],
+                        // What was ordered, whatever is packed or taken later (M17.08), and today's commission (M18.02).
+                        'ordered_qty' => Num::format($row['qty'], 3),
+                        'ordered_rate_paisa' => $row['rate_paisa'],
+                        'commission_bp' => CommissionRules::percentFor($business, $row['listing']->category_id),
                         'return_rule' => $row['listing']->return_rule,
                     ])->save();
                 }
@@ -235,11 +247,13 @@ final class SellerOrders
     {
         return self::move($business, $order, [SellerOrder::ACCEPTED], function (SellerOrder $row) use ($business, $userId) {
             self::mustBeKept($business, $row);
+            OrderChanges::mustBeAnswered($row);
             $row->forceFill(['state' => SellerOrder::PACKED, 'packed_at' => now()]
                 + ($row->isPickup() ? ['deliver_by' => now()->addDays((int) ShopRules::get('pickup_days')), 'late_told_at' => null] : []))->save();
             self::done($business, $row, 'packed', SellerOrder::ACCEPTED, 'seller', $userId);
 
             if ($row->isPickup()) {
+                DoorCodes::make($row);
                 DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'ready'));
             }
         });
@@ -257,6 +271,8 @@ final class SellerOrders
         return self::move($business, $order, [SellerOrder::PACKED], function (SellerOrder $row) use ($business, $carrier, $userId) {
             self::mustBe($row, SellerOrder::DELIVERY);
             self::mustBeKept($business, $row);
+            OrderChanges::mustBeAnswered($row);
+            DeliveryClasses::mustAllow($row, (string) $carrier['carrier_kind']);
             OnTheWay::send($business, $row->stockSource(), $userId);
 
             $row->forceFill([
@@ -268,6 +284,8 @@ final class SellerOrders
                 'tracking_no' => ($carrier['tracking_no'] ?? null) ?: null,
             ])->save();
             self::done($business, $row, 'handed_over', SellerOrder::PACKED, 'seller', $userId);
+            CodRecords::sent($row, $userId);
+            DoorCodes::make($row);
             DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'handed_over'));
         });
     }
@@ -277,12 +295,22 @@ final class SellerOrders
      * the goods were kept in, with the order's own prices.
      *
      * @param  string  $accountId  the cash or bank account the money went into
+     * @param  array{took?: array<string, int>, rates?: array<string, int>, proof?: array{code?: ?string, why?: ?string}}  $door  as for delivered()
      */
-    public static function pickedUp(Business $business, SellerOrder $order, string $accountId, ?string $userId): SellerOrder
+    public static function pickedUp(Business $business, SellerOrder $order, string $accountId, ?string $userId, array $door = []): SellerOrder
     {
-        return self::move($business, $order, [SellerOrder::PACKED], function (SellerOrder $row) use ($business, $accountId, $userId) {
+        DoorCodes::check($order, $door['proof'] ?? null, $userId);
+
+        return self::move($business, $order, [SellerOrder::PACKED], function (SellerOrder $row) use ($business, $accountId, $userId, $door) {
             self::mustBe($row, SellerOrder::PICKUP);
             self::mustBeKept($business, $row);
+            OrderChanges::mustBeAnswered($row);
+            DoorCodes::close($row, $door['proof'] ?? null, $userId);
+
+            if (($real = self::real($row, $door)) !== []) {
+                self::change($business, $row, $real, $userId);
+            }
+
             $sale = self::saleInput($business, $row);
             $sale['payments'] = [['account_id' => $accountId, 'amount' => Money::toTaka((int) $row->total_paisa)]];
 
@@ -295,6 +323,8 @@ final class SellerOrders
             ])->save();
             self::countSold($row);
             self::done($business, $row, 'picked_up', SellerOrder::PACKED, 'seller', $userId);
+            CodRecords::received($row, $accountId, $userId);
+            SellerLedger::sold($row);
             DB::afterCommit(fn () => BuyerEntries::arrived($row));
         });
     }
@@ -306,15 +336,35 @@ final class SellerOrders
      * courier or the buyer and the sale is written on the buyer's name,
      * until paid(). The delivery charge is income of its own.
      *
-     * The proof at the door (OTP) and part of the goods taken come with
-     * M19.02 and M17.08, which call this.
+     * What the buyer did not take goes back to its store, and the order, the
+     * sale and the money become the real ones (M17.08).
+     *
+     * $door, all optional: took (order line id => thousandths of its unit the
+     * buyer took, 0 = none of it; left out = all), rates (order line id =>
+     * the lower price of one unit agreed at the door, paisa), spoiled (order
+     * line id => thousandths of what came back that cannot be sold), holder
+     * (who has the money while there is no account: carrier or buyer), proof
+     * (code, or why there is none; M19.02).
      *
      * @param  string|null  $accountId  the cash or bank account the whole total went into, or null
+     * @param  array{took?: array<string, int>, rates?: array<string, int>, spoiled?: array<string, int>, holder?: ?string, proof?: array{code?: ?string, why?: ?string}}  $door
      */
-    public static function delivered(Business $business, SellerOrder $order, ?string $accountId, ?string $userId): SellerOrder
+    public static function delivered(Business $business, SellerOrder $order, ?string $accountId, ?string $userId, array $door = []): SellerOrder
     {
-        return self::move($business, $order, [SellerOrder::HANDED_OVER], function (SellerOrder $row) use ($business, $accountId, $userId) {
+        DoorCodes::check($order, $door['proof'] ?? null, $userId);
+
+        return self::move($business, $order, [SellerOrder::HANDED_OVER], function (SellerOrder $row) use ($business, $accountId, $userId, $door) {
+            DoorCodes::close($row, $door['proof'] ?? null, $userId);
+            $real = self::real($row, $door);
+
+            if ($real !== []) {
+                // The goods are in the transit store, not kept in their own any more: only the figures change here.
+                self::figures($business, $row, $real);
+                self::step($row, 'changed', $row->state, 'seller', $userId);
+            }
+
             $goods = (int) $row->total_paisa - (int) $row->delivery_paisa;
+            [$took, $bad] = self::waysOf($row, $door['spoiled'] ?? []);
 
             $sale = OnTheWay::deliver($business, $row->stockSource(), function ($ways, $transit) use ($business, $row, $accountId, $userId, $goods) {
                 $input = self::saleInput($business, $row, (string) $transit->getKey());
@@ -326,7 +376,7 @@ final class SellerOrders
                 }
 
                 return SalesService::createSale($business, $input, $userId)[0];
-            }, [], $userId);
+            }, $took, $userId, $bad);
 
             $row->forceFill([
                 'state' => SellerOrder::DELIVERED, 'delivered_at' => now(), 'closed_at' => now(), 'sale_voucher_id' => $sale->getKey(),
@@ -334,6 +384,8 @@ final class SellerOrders
             ] + ($accountId === null ? [] : ['payment_state' => SellerOrder::PAID, 'paid_at' => now()]))->save();
             self::countSold($row);
             self::done($business, $row, 'delivered', SellerOrder::HANDED_OVER, 'seller', $userId);
+            $accountId === null ? CodRecords::collected($row, $door['holder'] ?? null, $userId) : CodRecords::received($row, $accountId, $userId);
+            SellerLedger::sold($row);
             DB::afterCommit(function () use ($row) {
                 OrderNotices::toBuyer($row, 'delivered');
                 BuyerEntries::arrived($row);
@@ -362,6 +414,7 @@ final class SellerOrders
             ], $userId);
             $row->forceFill(['payment_state' => SellerOrder::PAID, 'paid_at' => now(), 'payment_voucher_id' => $voucher->getKey()])->save();
             self::done($business, $row, 'paid', $row->state, 'seller', $userId);
+            CodRecords::received($row, $accountId, $userId, $left);
         });
     }
 
@@ -377,26 +430,17 @@ final class SellerOrders
      * the store they left, nothing was sold.
      *
      * @param  array<string, int>  $spoiled  order line id => spoiled quantity, thousandths of the line's unit
+     * @param  string  $kind  whose doing it was: buyer (did not take it), away (not there) or seller; the first two count against the number (M18.10)
      */
-    public static function cameBack(Business $business, SellerOrder $order, string $reason, array $spoiled, ?string $userId): SellerOrder
+    public static function cameBack(Business $business, SellerOrder $order, string $reason, array $spoiled, ?string $userId, string $kind = 'seller'): SellerOrder
     {
-        return self::move($business, $order, [SellerOrder::HANDED_OVER], function (SellerOrder $row) use ($business, $reason, $spoiled, $userId) {
+        return self::move($business, $order, [SellerOrder::HANDED_OVER], function (SellerOrder $row) use ($business, $reason, $spoiled, $userId, $kind) {
             $reason = mb_substr(trim($reason), 0, 300);
-            $lines = $row->lines()->get()->keyBy('line_no');
-            $bad = [];
-
-            foreach (StockOnWay::withoutGlobalScope('business')->with('reservation')->where('source_type', $row->stockSource()['type'])->where('source_id', $row->getKey())->get() as $way) {
-                $line = $lines->get($way->reservation?->line_no);
-                $qty = $line === null ? 0 : min(Num::parse((string) $line->qty, Num::QTY), max(0, $spoiled[(string) $line->getKey()] ?? 0));
-
-                if ($qty > 0) {
-                    $bad[(string) $way->getKey()] = Num::toBase($qty, Num::parse((string) $line->factor, Num::FACTOR));
-                }
-            }
-
+            [, $bad] = self::waysOf($row, $spoiled, all: true);
             OnTheWay::bringBack($business, $row->stockSource(), $reason, $bad, $userId);
-            $row->forceFill(['state' => SellerOrder::CAME_BACK, 'closed_at' => now(), 'close_reason' => $reason, 'closed_by' => 'seller'])->save();
+            $row->forceFill(['state' => SellerOrder::CAME_BACK, 'came_back_kind' => $kind, 'closed_at' => now(), 'close_reason' => $reason, 'closed_by' => 'seller'])->save();
             self::done($business, $row, 'came_back', SellerOrder::HANDED_OVER, 'seller', $userId, $reason);
+            CodRecords::nothing($row, $userId);
             DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'came_back'));
         });
     }
@@ -453,6 +497,73 @@ final class SellerOrders
         });
     }
 
+    // -------------------------------------------- the real figures (M17.08)
+
+    /**
+     * Other quantities or lower prices for goods still in the store: the
+     * order, what is kept for it and its money follow. OrderChanges decides
+     * whether the buyer must agree first; at the counter pickedUp() calls it.
+     *
+     * @internal only under the order's lock (OrderChanges, pickedUp)
+     *
+     * @param  array<string, array{qty: int, rate_paisa: int}>  $real  order line id => the new figures
+     */
+    public static function change(Business $business, SellerOrder $row, array $real, ?string $userId, string $side = 'seller', ?string $note = null): void
+    {
+        $kept = self::kept($business, $row);
+        self::figures($business, $row, $real);
+
+        foreach ($row->lines as $line) {
+            $reservation = $kept->get($line->line_no);
+            $qty = Num::parse((string) $line->qty_base, Num::QTY);
+
+            if ($reservation === null || $reservation->qty() === $qty) {
+                continue;
+            }
+
+            try {
+                $qty === 0 ? Reservations::releaseOne($business, $reservation, (string) __('seller_order.not_taken', [], 'bn'), $userId) : Reservations::resize($business, $reservation, $qty);
+            } catch (OnlineStockException) {
+                throw new SellerOrderException(SellerOrderException::STOCK, ['item' => $line->title()], 'lines.'.$line->getKey());
+            }
+        }
+
+        self::done($business, $row, 'changed', $row->state, $side, $userId, $note);
+    }
+
+    /**
+     * What these figures would make of the order; nothing is saved.
+     *
+     * @param  array<string, array{qty: int, rate_paisa: int}>  $real
+     * @return array{lines: array<string, array{qty: int, qty_base: int, rate_paisa: int, amount_paisa: int}>, items_paisa: int, vat_paisa: int, total_paisa: int}
+     */
+    public static function figuresFor(Business $business, SellerOrder $row, array $real): array
+    {
+        $lines = [];
+        $rows = [];
+
+        foreach ($row->lines as $line) {
+            $id = (string) $line->getKey();
+            $qty = $real[$id]['qty'] ?? Num::parse((string) $line->qty, Num::QTY);
+            $rate = $real[$id]['rate_paisa'] ?? (int) $line->rate_paisa;
+            $lines[$id] = ['qty' => $qty, 'qty_base' => Num::toBase($qty, Num::parse((string) $line->factor, Num::FACTOR)), 'rate_paisa' => $rate, 'amount_paisa' => Num::mulDiv($rate, $qty, 1000)];
+
+            if ($qty > 0) {
+                $rows[] = [(string) $line->item_id, (string) $line->stock_location_id, (string) $line->unit_id, $qty, $rate];
+            }
+        }
+
+        $items = array_sum(array_column($lines, 'amount_paisa'));
+
+        if ($items < 1) {
+            throw new SellerOrderException('nothing_left', ['number' => $row->number]);
+        }
+
+        $vat = self::vatOnTop($business, $rows, $items);
+
+        return ['lines' => $lines, 'items_paisa' => $items, 'vat_paisa' => $vat, 'total_paisa' => $items + $vat + (int) $row->delivery_paisa];
+    }
+
     // ------------------------------------------------------- for the pages
 
     /** The open reservations of an order by its line number. @return Collection<int, StockReservation> */
@@ -467,7 +578,7 @@ final class SellerOrders
     {
         $kept ??= self::kept($business, $order);
 
-        return $order->lines->filter(function (SellerOrderLine $line) use ($kept) {
+        return $order->takenLines()->filter(function (SellerOrderLine $line) use ($kept) {
             $row = $kept->get($line->line_no);
 
             return $row === null || $row->status !== StockReservation::CONFIRMED || $row->qty() !== Num::parse((string) $line->qty_base, Num::QTY);
@@ -475,6 +586,85 @@ final class SellerOrders
     }
 
     // -------------------------------------------------------------- inside
+
+    /** Save new figures of the lines and the order's own sums. @param array<string, array{qty: int, rate_paisa: int}> $real */
+    private static function figures(Business $business, SellerOrder $row, array $real): void
+    {
+        $new = self::figuresFor($business, $row, $real);
+
+        foreach ($row->lines as $line) {
+            $f = $new['lines'][(string) $line->getKey()];
+            $line->forceFill(['qty' => Num::format($f['qty'], 3), 'qty_base' => Num::format($f['qty_base'], 3), 'rate_paisa' => $f['rate_paisa'], 'amount_paisa' => $f['amount_paisa']])->save();
+        }
+
+        $row->forceFill(['items_paisa' => $new['items_paisa'], 'vat_paisa' => $new['vat_paisa'], 'total_paisa' => $new['total_paisa']])->save();
+    }
+
+    /**
+     * What the buyer took and paid at the door, only the lines that differ:
+     * never more than was sent and never dearer than ordered.
+     *
+     * @return array<string, array{qty: int, rate_paisa: int}>
+     */
+    private static function real(SellerOrder $row, array $door): array
+    {
+        $out = [];
+
+        foreach ($row->lines as $line) {
+            $id = (string) $line->getKey();
+            $was = Num::parse((string) $line->qty, Num::QTY);
+            $qty = $door['took'][$id] ?? $was;
+            $rate = $door['rates'][$id] ?? (int) $line->rate_paisa;
+
+            if ($qty < 0 || $qty > $was) {
+                throw new SellerOrderException('took_too_much', ['item' => $line->title(), 'qty' => $line->qtyText()], 'took.'.$id);
+            }
+
+            if ($rate < 1 || $rate > (int) $line->rate_paisa) {
+                throw new SellerOrderException('rate_higher', ['item' => $line->title(), 'rate' => Money::show($line->rate_paisa)], 'rates.'.$id);
+            }
+
+            if ($qty !== $was || $rate !== (int) $line->rate_paisa) {
+                $out[$id] = ['qty' => $qty, 'rate_paisa' => $rate];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The order's lines as the goods on the way: what was taken and what of
+     * the rest is spoiled, by row of stock_on_way, in the base unit.
+     *
+     * @param  array<string, int>  $spoiled  order line id => thousandths of the line's unit
+     * @param  bool  $all  everything came back
+     * @return array{0: array<string, int>, 1: array<string, int>}
+     */
+    private static function waysOf(SellerOrder $row, array $spoiled, bool $all = false): array
+    {
+        $lines = $row->lines()->get()->keyBy('line_no');
+        $took = [];
+        $bad = [];
+
+        foreach (StockOnWay::withoutGlobalScope('business')->with('reservation')->where('source_type', $row->stockSource()['type'])->where('source_id', $row->getKey())->get() as $way) {
+            $line = $lines->get($way->reservation?->line_no);
+
+            if ($line === null) {
+                continue;
+            }
+
+            $id = (string) $way->getKey();
+            $taken = $all ? 0 : Num::parse((string) $line->qty_base, Num::QTY);
+            $took[$id] = $taken;
+            $qty = min($way->qty() - $taken, Num::toBase(max(0, $spoiled[(string) $line->getKey()] ?? 0), Num::parse((string) $line->factor, Num::FACTOR)));
+
+            if ($qty > 0) {
+                $bad[$id] = $qty;
+            }
+        }
+
+        return [$took, $bad];
+    }
 
     /** Under the order's lock, only from the given states. @param list<string> $from */
     private static function move(Business $business, SellerOrder $order, array $from, Closure $do): SellerOrder
@@ -501,6 +691,7 @@ final class SellerOrders
             $reason = mb_substr(trim($reason), 0, 300);
             Reservations::release($business, $row->stockSource(), $reason, $userId);
             $row->forceFill(['state' => $to, 'closed_at' => now(), 'close_reason' => $reason, 'closed_by' => $side])->save();
+            OrderChanges::drop($row);
             self::done($business, $row, $to, $was, $side, $userId, $reason);
 
             DB::afterCommit(fn () => match ($side) {
@@ -553,7 +744,7 @@ final class SellerOrders
     /** All its goods or none, for as long as the order is open. */
     private static function keepGoods(Business $business, SellerOrder $order, ?string $userId): void
     {
-        $lines = $order->lines()->get();
+        $lines = $order->lines()->where('qty', '>', 0)->get();
 
         try {
             Reservations::hold($business, $lines->map(fn (SellerOrderLine $l) => [
@@ -561,7 +752,14 @@ final class SellerOrders
                 'store' => (string) $l->stock_location_id,
                 'qty_base' => Num::parse((string) $l->qty_base, Num::QTY),
             ])->all(), $order->stockSource(), (string) $order->hold_key, userId: $userId);
-            Reservations::confirm($business, (string) $order->hold_key);
+            $rows = Reservations::confirm($business, (string) $order->hold_key)->keyBy('line_no');
+
+            // A line of nothing (M17.08) is not kept, so the others keep the number of their own line; the last one first.
+            foreach ($lines->reverse() as $i => $line) {
+                if ((int) $line->line_no !== $i + 1) {
+                    $rows[$i + 1]->forceFill(['line_no' => $line->line_no])->save();
+                }
+            }
         } catch (OnlineStockException $e) {
             $line = $e->rowKey === null ? null : $lines->get((int) $e->rowKey);
 
@@ -603,7 +801,7 @@ final class SellerOrders
     /** One more buyer for each product, counted when the buyer has the goods. */
     private static function countSold(SellerOrder $order): void
     {
-        OnlineListing::query()->withoutGlobalScope('business')->whereKey($order->lines()->pluck('online_listing_id')->unique()->values()->all())
+        OnlineListing::query()->withoutGlobalScope('business')->whereKey($order->lines()->where('qty', '>', 0)->pluck('online_listing_id')->unique()->values()->all())
             ->toBase()->increment('sold_count');
     }
 
@@ -618,7 +816,7 @@ final class SellerOrders
         $today = Carbon::now('Asia/Dhaka')->toDateString();
         $items = [];
 
-        foreach ($order->lines()->with('item')->get() as $line) {
+        foreach ($order->lines()->where('qty', '>', 0)->with('item')->get() as $line) {
             if (ItemUnits::factor($line->item, $business, (string) $line->unit_id, $today) !== Num::parse((string) $line->factor, Num::FACTOR)) {
                 throw new SellerOrderException('unit_changed', ['item' => $line->title()]);
             }
@@ -720,6 +918,8 @@ final class SellerOrders
     /**
      * VAT a seller adds on top of their prices (M13.18, prices typed without
      * VAT), as the sale will count it: the buyer must see it before ordering.
+     *
+     * @param  list<array{0: string, 1: string, 2: string, 3: int, 4: int}>  $rows  item, store, unit, quantity in thousandths, rate in paisa
      */
     private static function vatOnTop(Business $business, array $rows, int $items): int
     {
@@ -730,12 +930,8 @@ final class SellerOrders
         $built = SaleBuilder::build($business, [
             'voucher_date' => Carbon::now('Asia/Dhaka')->toDateString(),
             'party_id' => self::PREVIEW_PARTY,
-            'items' => array_map(fn ($r) => [
-                'item_id' => (string) $r['variant']->item_id,
-                'stock_location_id' => (string) $r['listing']->stock_location_id,
-                'unit_id' => (string) $r['variant']->unit_id,
-                'qty' => Num::format($r['qty'], 3),
-                'rate' => Money::toTaka($r['rate_paisa']),
+            'items' => array_map(fn (array $r) => [
+                'item_id' => $r[0], 'stock_location_id' => $r[1], 'unit_id' => $r[2], 'qty' => Num::format($r[3], 3), 'rate' => Money::toTaka($r[4]),
             ], $rows),
         ]);
 

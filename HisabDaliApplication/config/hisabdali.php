@@ -1993,6 +1993,9 @@ return [
             'order.late' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'order.timed_out' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'order.return_asked' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 14 (M18.09): near or over the limit, products off and back, invoices, payments checked.
+            'commission.dues' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.dues.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'order.change_answered' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'order.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // M32.03 fee invoices, M32.01 plan prices (batch 10): the owner.
             'billing.invoice_issued' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2958,6 +2961,25 @@ return [
         'status_per_minute' => 10,
     ],
 
+    // Delivery by the seller and pickup (batch 14); the admin's own limits are in 'shop' below.
+    'delivery' => [
+        // M19.02, M19.03 (batch 14). Digits of the code the buyer says; the shortest and longest reason for finishing without it.
+        'code_length' => 4,
+        'why' => [5, 300],
+        // How many days ahead the seller may come again.
+        'next_try_days' => 14,
+        // New codes an hour from one address.
+        'new_codes_per_hour' => 10,
+        // The buyer is reminded so many hours before goods packed for pickup go back on sale.
+        'remind_hours' => 24,
+        'remind_batch' => 500,
+        'per_page' => 25,
+        // The admin's list of orders finished without a code looks back so many days.
+        'no_code_days' => 90,
+        // M19.01: the highest courier limit the admin may type, kg.
+        'courier_kg_max' => 10000,
+    ],
+
     // Shop delivery and listing rules (M19.08, M19.09, M15.13, M15.14).
     // Starting values only: the admin changes them at /admin/settings/shop.
     'shop' => [
@@ -2992,6 +3014,47 @@ return [
         // Orders without signing in, and how many open orders one mobile number may have (0 = no limit).
         'guest_orders' => true,
         'max_open_orders' => 5,
+        // Batch 14. M17.08: up to this percent less than ordered may be packed without asking the buyer (they pay less);
+        // more or dearer always needs their yes, within so many hours.
+        'weight_less' => 5,
+        'change_hours' => 24,
+        // M18.10: the most one order may cost when it is paid at the door, taka (0 = no limit); without signing in; and
+        // after how many parcels not taken in how many days a number can only fetch its goods from the shop (0 = never).
+        'cod_max' => 50000,
+        'cod_guest_max' => 10000,
+        'cod_refused' => 3,
+        'cod_refused_days' => 180,
+        // M19.02, M19.03: the buyer's code at the door and at the counter, how many wrong tries, how often the seller
+        // comes again, and how many more days goods packed for pickup may be kept.
+        'door_code' => true,
+        'door_code_tries' => 5,
+        'delivery_tries' => 3,
+        'pickup_more_days' => 3,
+    ],
+
+    // Commission on online sales (M18, batch 14). The first seven are only where the admin's own settings start
+    // (/admin/commission/settings); everything that costs a seller money starts off.
+    'commission' => [
+        'enabled' => false,
+        // VAT on the commission, and tax at source of the price of the goods, percent.
+        'vat_percent' => '0',
+        'tax_percent' => '0',
+        // Taka a seller may owe (0 = no limit), the percent of it at which they are warned, and the days over it before their
+        // products are not shown.
+        'due_limit' => 2000,
+        'warn_percent' => 80,
+        'limit_days' => 3,
+        // Days to pay a monthly invoice, and how many days before the end the seller hears of it again.
+        'pay_days' => 7,
+        'remind_days' => 2,
+        // Invoice numbers: CI-26-000001. When the daily job runs (Asia/Dhaka).
+        'number_prefix' => 'CI',
+        'number_pad' => 6,
+        'job_time' => '01:10',
+        'per_page' => 25,
+        // An admin's reason, characters (least, most), and the most extra time given at once, days.
+        'reason' => [3, 200],
+        'extra_days_max' => 90,
     ],
 
 ];

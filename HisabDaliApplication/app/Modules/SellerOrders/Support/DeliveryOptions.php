@@ -3,6 +3,7 @@
 namespace App\Modules\SellerOrders\Support;
 
 use App\Models\Business;
+use App\Modules\Delivery\Support\DeliveryClasses;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Support\PublicListings;
 use App\Modules\SellerOrders\Models\SellerDeliveryRule;
@@ -22,6 +23,9 @@ use App\Support\Site\Upazilas;
  *  - pickup: the seller has it on. The buyer comes, so the place does not
  *    matter; a product for sale at the shop only (sale_scope "pickup") can
  *    be got this way alone.
+ *
+ * The kind of goods (M19.01, DeliveryClasses, batch 14) can rule out either:
+ * vegetables stay in the seller's district, pesticide is not sent with food.
  *
  * The charge is the admin's for the tier (ShopRules, M19.08), or the
  * seller's own lower one; per order or per product as the admin chose; free
@@ -47,7 +51,7 @@ final class DeliveryOptions
             $out['delivery'] = self::delivery($business, $rule, count($listings), $district, $upazila, $subtotalPaisa);
         }
 
-        if ($listings !== [] && $rule->pickup) {
+        if ($listings !== [] && $rule->pickup && DeliveryClasses::mayFetch($listings)) {
             $out['pickup'] = [
                 'method' => SellerOrder::PICKUP,
                 'charge_paisa' => 0,
@@ -66,7 +70,8 @@ final class DeliveryOptions
     /**
      * Why these goods cannot be sent to a district (lang seller_order.no_delivery.*):
      * off, no_place (the seller gave no district), listing (a product's own
-     * area), area (the shop's), not_served; null when they can.
+     * area), area (the shop's), not_served, or the kind of goods: class,
+     * class_far, class_together (M19.01); null when they can.
      *
      * @param  iterable<OnlineListing>  $listings
      */
@@ -92,7 +97,7 @@ final class DeliveryOptions
         }
 
         if ($district === null) {
-            return null;
+            return DeliveryClasses::whyNotSent($listings, null);
         }
 
         if (Locations::district($district) === null) {
@@ -108,7 +113,7 @@ final class DeliveryOptions
         return match (true) {
             ! Locations::reaches((string) $rule->widest_scope, $from, $district) => 'area',
             in_array($district, (array) $rule->not_served, true) => 'not_served',
-            default => null,
+            default => DeliveryClasses::whyNotSent($listings, $district === $from),
         };
     }
 

@@ -131,6 +131,9 @@ class Permissions
                 'commerce.seller.order.view' => [['অনলাইন অর্ডার দেখা', 'View online orders'], false],
                 'commerce.seller.order.update' => [['অর্ডার নেওয়া, প্যাক করা ও হাতে দেওয়া', 'Accept, pack and hand over orders'], false],
                 'commerce.seller.order.cancel' => [['অর্ডার ফিরিয়ে দেওয়া ও বাতিল', 'Refuse and cancel orders'], false],
+                // Batch 14: what the seller owes HisabDali (M18.05, .09, .12).
+                'commerce.seller.dues.view' => [['HisabDali-র পাওনা ও ইনভয়েস দেখা', 'View what is due to HisabDali and invoices'], false],
+                'commerce.seller.dues.pay' => [['HisabDali-কে টাকা দেওয়ার তথ্য পাঠানো', 'Send payment details to HisabDali'], false],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],

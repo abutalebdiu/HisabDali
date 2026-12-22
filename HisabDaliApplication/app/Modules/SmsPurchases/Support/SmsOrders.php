@@ -305,7 +305,9 @@ final class SmsOrders
             // Batch 10 (M32.03): nor on a payment of the monthly fee.
             || InvoicePayments::usedHere($method, $txnId)
             // Batch 11 (M32.07): nor on a payment for AI credit.
-            || \App\Modules\AiCredits\Support\AiCreditOrders::usedHere($method, $txnId);
+            || \App\Modules\AiCredits\Support\AiCreditOrders::usedHere($method, $txnId)
+            // Batch 14 (M18.09): nor on a payment of commission.
+            || \App\Modules\Commission\Support\SellerPayments::usedHere($method, $txnId);
     }
 
     /** "bk 7a2c 9x1q" → "BK7A2C9X1Q": Bangla digits to English, spaces out, capitals. */

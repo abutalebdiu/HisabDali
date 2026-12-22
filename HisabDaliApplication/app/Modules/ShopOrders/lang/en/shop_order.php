@@ -26,6 +26,7 @@ return [
     'cancel_reasons' => ['mind' => 'No longer needed', 'mistake' => 'Wrong product or quantity', 'late' => 'It takes too long', 'elsewhere' => 'Bought somewhere else', 'other' => 'Another reason'],
     'cancel' => 'Cancel the order',
     'steps' => [
+        'changed' => 'Weight or price changed',
         'placed' => 'Order placed', 'accepted' => 'The seller accepted the order', 'packed' => 'Packed', 'handed_over' => 'Sent',
         'buyer_got' => 'The buyer says it arrived', 'delivered' => 'Delivered', 'picked_up' => 'Picked up by the buyer', 'came_back' => 'Went back to the seller',
         'refused' => 'The seller could not take it', 'cancelled' => 'Cancelled',
@@ -38,6 +39,9 @@ return [
         'return_withdrawn' => 'The return is withdrawn.',
     ],
     'errors' => [
+        'cod_blocked' => 'Goods cannot be sent to this number now, because some earlier orders were not taken. You can still order and fetch them from the shop. Tell us if this looks wrong.',
+        'cod_max' => 'Paid at the door, one order can be :max at most. Split the order or fetch it from the shop.',
+        'cod_guest' => 'Sign in first to order for more than :max, or fetch it from the shop.',
         'empty' => 'The bag is empty.',
         'blocked' => ':count products do not go to your district. Take them out, then order.',
         'problems' => 'First put right the products marked red in the bag.',

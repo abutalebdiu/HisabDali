@@ -4,6 +4,7 @@ namespace App\Modules\OnlineStock\Support;
 
 use App\Models\Business;
 use App\Modules\OnlineStock\Models\StockOnWay;
+use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Models\StockLocation;
 use App\Modules\Stock\Support\Adjustments;
 use App\Modules\Stock\Support\Num;
@@ -74,44 +75,48 @@ final class OnTheWay
      *
      * @param  array{type: string, id: string}  $source  the order
      * @param  callable(Collection<int, StockOnWay>, StockLocation): T  $sell  posts the sale; its lines take delivered_qty of each row out of the given (transit) store
-     * @param  array<string, int>  $took  row id => what the buyer took, thousandths; left out = everything
+     * @param  array<string, int>  $took  row id => what the buyer took, thousandths, 0 = none of it; left out = everything
+     * @param  array<string, int>  $damaged  row id => what of the rest is spoiled, thousandths (batch 14)
      * @return T
      *
      * @throws OnlineStockException not_on_way
      */
-    public static function deliver(Business $business, array $source, callable $sell, array $took = [], ?string $userId = null): mixed
+    public static function deliver(Business $business, array $source, callable $sell, array $took = [], ?string $userId = null, array $damaged = []): mixed
     {
         $transit = Transit::store($business);
 
-        return DB::transaction(fn () => Transit::run(function () use ($business, $source, $sell, $took, $userId, $transit) {
+        return DB::transaction(fn () => Transit::run(function () use ($business, $source, $sell, $took, $userId, $transit, $damaged) {
             $ways = self::lock($business, $source, $transit);
 
             foreach ($ways as $way) {
-                $qty = min($way->qty(), max(0, $took[(string) $way->id] ?? $way->qty()));
+                $way->forceFill(['delivered_qty' => Num::format(min($way->qty(), max(0, $took[(string) $way->id] ?? $way->qty())), 3)]);
+            }
 
-                if ($qty === 0) {
-                    throw new \InvalidArgumentException('Nothing taken: call bringBack() for this order.');
-                }
-
-                $way->forceFill(['delivered_qty' => Num::format($qty, 3)]);
+            if ($ways->every(fn (StockOnWay $w) => Num::parse((string) $w->delivered_qty, Num::QTY) === 0)) {
+                throw new \InvalidArgumentException('Nothing taken: call bringBack() for this order.');
             }
 
             $before = $ways->mapWithKeys(fn ($w) => [OnlineStock::key((string) $w->item_id, (string) $transit->id) => StockService::onHand((string) $w->item_id, (string) $transit->id)])->all();
             $result = $sell($ways, $transit);
-            Reservations::mustHaveLeft($ways->map(fn ($w) => [(string) $w->item_id, (string) $transit->id, Num::parse((string) $w->delivered_qty, Num::QTY)])->all(), $before);
+            Reservations::mustHaveLeft($ways->filter(fn ($w) => Num::parse((string) $w->delivered_qty, Num::QTY) > 0)->values()->map(fn ($w) => [(string) $w->item_id, (string) $transit->id, Num::parse((string) $w->delivered_qty, Num::QTY)])->all(), $before);
 
             foreach ($ways as $way) {
                 $rest = $way->qty() - Num::parse((string) $way->delivered_qty, Num::QTY);
+                $bad = min($rest, max(0, $damaged[(string) $way->id] ?? 0));
+                $entry = null;
 
                 if ($rest > 0) {
-                    StockService::transfer($business, $way->item, $transit, $way->store, $rest, $way, self::today(),
-                        reason: __('online_stock.movement.back', ['order' => self::label($way)], 'bn'));
-                    self::giveBack($way, $rest);
+                    $why = __('online_stock.movement.back', ['order' => self::label($way)], 'bn');
+                    StockService::transfer($business, $way->item, $transit, $way->store, $rest, $way, self::today(), reason: $why);
+                    $entry = $bad > 0 ? self::damage($business, $way, $bad, $why, $userId) : null;
+                    self::giveBack($way, $rest - $bad);
                 }
 
                 $way->forceFill([
-                    'status' => StockOnWay::DELIVERED,
-                    'returned_qty' => Num::format($rest, 3),
+                    'status' => $rest === $way->qty() ? StockOnWay::RETURNED : StockOnWay::DELIVERED,
+                    'returned_qty' => Num::format($rest - $bad, 3),
+                    'damaged_qty' => Num::format($bad, 3),
+                    'damage_entry_id' => $entry?->id,
                     'closed_at' => now(),
                     'closed_by' => $userId,
                 ])->save();
@@ -143,14 +148,7 @@ final class OnTheWay
 
                 StockService::reverse($business, $way, self::today(), $why, userId: $userId);
 
-                $entry = $bad > 0 ? Adjustments::create($business, 'damage', [
-                    'item_id' => (string) $way->item_id,
-                    'store_id' => (string) $way->stock_location_id,
-                    'qty' => Num::format($bad, 3),
-                    'unit_id' => (string) $way->item->base_unit_id,
-                    'reason' => $why,
-                    'date' => self::today(),
-                ], userId: $userId) : null;
+                $entry = $bad > 0 ? self::damage($business, $way, $bad, $why, $userId) : null;
 
                 self::giveBack($way, $way->qty() - $bad);
                 $way->forceFill([
@@ -191,6 +189,19 @@ final class OnTheWay
         }
 
         return $ways;
+    }
+
+    /** Goods back in their store that nobody can buy any more. */
+    private static function damage(Business $business, StockOnWay $way, int $qty, string $why, ?string $userId): StockEntry
+    {
+        return Adjustments::create($business, 'damage', [
+            'item_id' => (string) $way->item_id,
+            'store_id' => (string) $way->stock_location_id,
+            'qty' => Num::format($qty, 3),
+            'unit_id' => (string) $way->item->base_unit_id,
+            'reason' => mb_substr($why, 0, 200),
+            'date' => self::today(),
+        ], userId: $userId);
     }
 
     /** Back to where it came from: the set online quantity, when the order took it from there. */

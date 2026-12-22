@@ -2,6 +2,9 @@
 
 namespace App\Modules\SellerOrders\Tests;
 
+use App\Models\ProductCategory;
+use App\Modules\Delivery\Database\Seeders\DeliveryClassSeeder;
+use App\Modules\Delivery\Support\DeliveryClasses;
 use App\Modules\SellerOrders\Models\SellerDeliveryRule;
 use App\Modules\SellerOrders\Support\DeliveryOptions;
 use App\Modules\SellerOrders\Support\DeliveryRules;
@@ -130,6 +133,21 @@ class DeliveryOptionsTest extends TestCase
         $this->assertSame('district', $this->delivery('dhaka', 100, 'ধামরাই')['tier']);
         $this->saveRules(['charge_upazila' => 10]);
         $this->assertSame(1000, $this->delivery('dhaka', 100, 'Savar')['charge_paisa']);
+    }
+
+    /** M19.01 The kind of goods is asked last, after the shop's own places and the product's own scope (batch 14). */
+    public function test_the_kind_of_goods_can_keep_a_product_near(): void
+    {
+        $this->seed(DeliveryClassSeeder::class);
+        $this->assertNotNull($this->delivery('sylhet'));
+        $this->listing->forceFill(['category_id' => ProductCategory::query()->where('key', 'vegetables')->value('id')])->save();
+        DeliveryClasses::forget();
+        $this->assertNotNull($this->delivery('dhaka'));
+        $this->assertNull($this->delivery('sylhet'));
+        $this->assertSame('class_far', DeliveryOptions::whyNoDelivery($this->business, [$this->listing], 'sylhet'));
+
+        $this->saveRules(['widest_scope' => 'district']);
+        $this->assertSame('area', DeliveryOptions::whyNoDelivery($this->business, [$this->listing], 'sylhet'));
     }
 
     public function test_the_form_refuses_what_would_leave_nobody_able_to_order(): void

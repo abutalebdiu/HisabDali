@@ -75,8 +75,8 @@ class ShopOrderAfterTest extends TestCase
         $part = $this->sent();
         $line = (string) $part->lines->sole()->id;
         $this->asSeller();
-        $this->post(route('panel.seller_orders.came_back', $part), ['reason' => ''])->assertSessionHasErrors('reason');
-        $this->post(route('panel.seller_orders.came_back', $part), ['reason' => 'ক্রেতা বাসায় ছিলেন না', 'spoiled' => [$line => '২']])->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->post(route('panel.seller_orders.came_back', $part), ['kind' => 'away', 'reason' => ''])->assertSessionHasErrors('reason');
+        $this->post(route('panel.seller_orders.came_back', $part), ['kind' => 'away', 'reason' => 'ক্রেতা বাসায় ছিলেন না', 'spoiled' => [$line => '২']])->assertSessionHasNoErrors()->assertSessionHas('success');
         $this->assertSame([SellerOrder::CAME_BACK, [98, 0]], [$part->refresh()->state, $this->stock()]);
         $this->assertSame(0, Voucher::query()->where('voucher_type', 'sale')->count());
         $this->post(route('panel.seller_orders.delivered', $part), ['account_id' => 'later'])->assertSessionHas('error');

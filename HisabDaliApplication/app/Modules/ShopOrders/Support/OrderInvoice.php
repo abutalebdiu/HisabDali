@@ -59,7 +59,7 @@ final class OrderInvoice
             'docDate' => ($sold ? $sale->voucher_date : $part->placed_at->copy()->timezone('Asia/Dhaka'))->format('d/m/Y'),
             'part' => $part,
             'order' => $part->shopOrder,
-            'rows' => $part->lines->map(fn (SellerOrderLine $l) => [
+            'rows' => $part->takenLines()->map(fn (SellerOrderLine $l) => [
                 'name' => $l->title(), 'qty' => $l->qtyText(), 'rate_paisa' => (int) $l->rate_paisa, 'amount_paisa' => (int) $l->amount_paisa,
             ])->all(),
             // VAT inside the prices is only told; VAT on top is a row of its own and in the total.

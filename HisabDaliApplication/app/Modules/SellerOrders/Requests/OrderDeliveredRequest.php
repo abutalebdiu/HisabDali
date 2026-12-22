@@ -2,32 +2,29 @@
 
 namespace App\Modules\SellerOrders\Requests;
 
-use App\Http\Requests\FormRequest;
-use App\Modules\Cashbook\Support\MoneyAccounts;
-use App\Support\FieldRules;
-
-/** M17.03 The buyer has it: the account the money went into, or "not paid yet". Added by hand (batch 13). */
-class OrderDeliveredRequest extends FormRequest
+/**
+ * M17.03 The buyer has it: the account the money went into, or who has it
+ * while it is not paid yet: the carrier ("later") or the buyer, who owes it
+ * (M18.01, batch 14). Added by hand (batch 13).
+ */
+class OrderDeliveredRequest extends OrderPickupRequest
 {
     public const LATER = 'later';
 
-    public function authorize(): bool
-    {
-        return true;
-    }
+    public const OWES = 'owes';
 
-    public function rules(): array
+    protected function accounts(): array
     {
-        return ['account_id' => ['required', ...FieldRules::oneOf([self::LATER, ...array_map(strval(...), array_keys(MoneyAccounts::options()))])]];
+        return [self::LATER, self::OWES, ...parent::accounts()];
     }
 
     public function accountId(): ?string
     {
-        return $this->validated('account_id') === self::LATER ? null : (string) $this->validated('account_id');
+        return in_array($this->validated('account_id'), [self::LATER, self::OWES], true) ? null : (string) $this->validated('account_id');
     }
 
-    public function attributes(): array
+    public function door(): array
     {
-        return ['account_id' => __('seller_order.account')];
+        return parent::door() + ['holder' => $this->validated('account_id') === self::OWES ? 'buyer' : 'carrier'];
     }
 }

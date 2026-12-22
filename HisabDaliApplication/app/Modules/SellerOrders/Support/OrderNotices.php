@@ -52,6 +52,14 @@ final class OrderNotices
         self::send($order, 'order.return_asked', $takenBack ? 'return_withdrawn' : 'return_asked', $returnId.($takenBack ? '-x' : ''));
     }
 
+    /** The buyer's answer to another weight or price (M17.08); null = none in time. */
+    public static function changeAnswered(SellerOrder $order, string $changeId, ?bool $yes): void
+    {
+        self::send($order, 'order.change_answered', 'change_'.match ($yes) {
+            true => 'yes', false => 'no', null => 'silent'
+        }, $changeId);
+    }
+
     /**
      * The buyer, when they have an account: in the app only; SMS and the
      * rest come with M22.04. A visitor looks with the number and the mobile.

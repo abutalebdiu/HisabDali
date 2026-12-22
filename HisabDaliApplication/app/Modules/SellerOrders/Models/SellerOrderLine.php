@@ -33,6 +33,9 @@ class SellerOrderLine extends Model
             'qty_base' => 'decimal:3',
             'rate_paisa' => 'integer',
             'amount_paisa' => 'integer',
+            'ordered_qty' => 'decimal:3',
+            'ordered_rate_paisa' => 'integer',
+            'commission_bp' => 'integer',
         ];
     }
 
@@ -68,10 +71,16 @@ class SellerOrderLine extends Model
     }
 
     /** "৫ কেজি". */
-    public function qtyText(): string
+    public function qtyText(?string $qty = null): string
     {
         $unit = app()->getLocale() === 'en' ? $this->unit?->name_en : null;
 
-        return Display::quantity($this->qty).' '.($unit ?: $this->unit_label);
+        return Display::quantity($qty ?? $this->qty).' '.($unit ?: $this->unit_label);
+    }
+
+    /** Another quantity or price than was ordered (M17.08). */
+    public function isChanged(): bool
+    {
+        return (string) $this->qty !== (string) $this->ordered_qty || $this->rate_paisa !== $this->ordered_rate_paisa;
     }
 }

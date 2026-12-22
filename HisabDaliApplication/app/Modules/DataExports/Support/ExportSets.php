@@ -139,13 +139,20 @@ final class ExportSets
             ['seller_orders', 'অনলাইন অর্ডার', 'Online orders', 'commerce.seller'],
             ['seller_order_lines', 'অনলাইন অর্ডারের পণ্য', 'Online order lines', 'commerce.seller'],
             ['seller_order_steps', 'অনলাইন অর্ডারের ধাপ', 'Online order steps', 'commerce.seller'],
+            ['order_changes', 'অর্ডারের বদল', 'Changes to orders', 'commerce.seller'],
+            ['cod_records', 'টাকা কার হাতে', 'Who has the money', 'commerce.seller'],
+            ['delivery_tries', 'ক্রেতাকে না পাওয়া', 'Deliveries not given', 'commerce.seller'],
+            ['pickup_plans', 'দোকান থেকে নেওয়ার দিন', 'Pickup days', 'commerce.seller'],
             ['order_returns', 'অনলাইনের ফেরত', 'Online returns', 'commerce.seller'],
             ['order_return_lines', 'অনলাইনের ফেরতের পণ্য', 'Online return lines', 'commerce.seller'],
+            ['seller_ledger_entries', 'HisabDali-র সাথে হিসাব', 'Account with HisabDali', 'commerce.seller'],
+            ['seller_payments', 'HisabDali-কে দেওয়া টাকা', 'Payments to HisabDali', 'commerce.seller'],
+            ['commission_invoices', 'Commission-এর ইনভয়েস', 'Commission invoices', 'commerce.seller'],
             ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
             ['business_modules', 'মডিউল', 'Modules', null],
         ] as [$table, $bn, $en, $module]) {
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => $module,
-                'drop' => $table === 'documents' ? ['file_path'] : [],
+                'drop' => ['documents' => ['file_path'], 'seller_payments' => ['sender_account', 'screenshot_path']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
 

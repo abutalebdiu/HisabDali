@@ -51,33 +51,36 @@
 
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
+            @if ($change)@include('order_changes::partials.seller', ['change' => $change, 'order' => $order, 'canMove' => $canMove])@endif
             @if ($order->state === SellerOrder::NEW && $canMove && $ready)
                 <section class="card">
                     <p class="text-sm text-gray-600">{{ __('seller_order.answer_by', ['time' => $time($order->placed_at->copy()->addHours((int) \App\Modules\Settings\ShopRules::get('answer_hours')))]) }} @if ($order->answer_by){{ __('seller_order.cancel_at', ['time' => $time($order->answer_by)]) }}@endif {{ __('seller_order.accept_help', ['hours' => Display::number($order->ready_hours)]) }}</p>
                     <form method="POST" action="{{ route('panel.seller_orders.accept', $order) }}" class="mt-3">@csrf<button type="submit" class="btn-primary">{{ __('seller_order.accept') }}</button></form>
                 </section>
-            @elseif ($order->state === SellerOrder::ACCEPTED && $canMove && $ready)
+            @elseif ($order->state === SellerOrder::ACCEPTED && $canMove && $ready && ! $change)
                 <section class="card">
                     <p class="text-sm text-gray-600">{{ __('seller_order.ready_by', ['time' => $time($order->ready_by)]) }} {{ __('seller_order.pack_help') }} @if ($order->deliver_by && ! $order->isPickup()){{ __('seller_order.deliver_by', ['time' => $time($order->deliver_by)]) }}@endif</p>
                     <form method="POST" action="{{ route('panel.seller_orders.pack', $order) }}" class="mt-3">@csrf<button type="submit" class="btn-primary">{{ __('seller_order.pack') }}</button></form>
                 </section>
-            @elseif ($order->state === SellerOrder::PACKED && $canMove && $ready && $order->isPickup())
+            @elseif ($order->state === SellerOrder::PACKED && $canMove && $ready && ! $change && $order->isPickup())
                 <section class="card">
                     <h2 class="font-semibold">{{ __('seller_order.picked_up_title') }}</h2>
                     <p class="text-sm text-gray-600">{{ __('seller_order.picked_up_help', ['total' => Money::show($order->total_paisa)]) }} @if ($order->deliver_by && \App\Modules\Settings\ShopRules::get('cancel_unsent')){{ __('seller_order.fetch_by', ['time' => $time($order->deliver_by)]) }}@endif</p>
                     <form method="POST" action="{{ route('panel.seller_orders.picked_up', $order) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
                         @csrf
+                        @include('delivery::partials.proof', ['order' => $order])
                         <x-form.select name="account_id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts" required />
+                        @include('seller_orders::seller_orders.real', ['order' => $order, 'spoiled' => false])
                         <div class="sm:col-span-2"><button type="submit" class="btn-primary">{{ __('seller_order.picked_up') }}</button></div>
                     </form>
                 </section>
-            @elseif ($order->state === SellerOrder::PACKED && $canMove && $ready)
+            @elseif ($order->state === SellerOrder::PACKED && $canMove && $ready && ! $change)
                 <section class="card">
                     <h2 class="font-semibold">{{ __('seller_order.hand_over_title') }}</h2>
                     <p class="text-sm text-gray-600">{{ __('seller_order.hand_over_help') }}</p>
                     <form method="POST" action="{{ route('panel.seller_orders.hand_over', $order) }}" class="mt-3 grid gap-3 sm:grid-cols-2" novalidate>
                         @csrf
-                        <x-form.select name="carrier_kind" :label="__('seller_order.carrier.carrier_kind')" value="own" :options="__('seller_order.carriers')" required />
+                        <x-form.select name="carrier_kind" :label="__('seller_order.carrier.carrier_kind')" :value="$carriers[0] ?? null" :options="array_intersect_key(__('seller_order.carriers'), array_flip($carriers))" required />
                         <x-form.text name="carrier_name" :label="__('seller_order.carrier.carrier_name')" maxlength="100" />
                         <x-form.mobile name="carrier_mobile" :label="__('seller_order.carrier.carrier_mobile')" />
                         <x-form.text name="tracking_no" :label="__('seller_order.carrier.tracking_no')" maxlength="60" />
@@ -92,22 +95,25 @@
                     @if ($order->deliver_by)<p class="mt-2 text-gray-600">{{ __('seller_order.deliver_by', ['time' => $time($order->deliver_by)]) }}</p>@endif
                     @if ($order->buyer_got_at)<p class="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-emerald-900">{{ __('seller_order.buyer_got_note', ['time' => $time($order->buyer_got_at)]) }}</p>@endif
                 </section>
-                {{-- M17.03 (batch 13) the result at the door; the OTP proof comes here with M19.02. --}}
+                {{-- M17.03 (batch 13) the result at the door, with the buyer's code (M19.02) and what they really took (M17.08) since batch 14. --}}
                 @if ($canMove)
                     <section class="card">
                         <h2 class="font-semibold">{{ __('seller_order.delivered_title') }}</h2>
                         <p class="text-sm text-gray-600">{{ __('seller_order.delivered_help', ['total' => Money::show($order->total_paisa)]) }}</p>
                         <form method="POST" action="{{ route('panel.seller_orders.delivered', $order) }}" class="mt-3 grid gap-3 sm:grid-cols-2" novalidate>
                             @csrf
-                            <x-form.select name="account_id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts + ['later' => __('seller_order.later')]" required />
+                            @include('delivery::partials.proof', ['order' => $order])
+                            <x-form.select name="account_id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts + ['later' => __('seller_order.later'), 'owes' => __('seller_order.owes')]" required />
+                            @include('seller_orders::seller_orders.real', ['order' => $order, 'spoiled' => true])
                             <div class="sm:col-span-2"><button type="submit" class="btn-primary">{{ __('seller_order.delivered_do') }}</button></div>
                         </form>
                     </section>
-                    <details class="card" @if ($errors->has('reason') || $errors->has('spoiled.*')) open @endif>
+                    <details class="card" @if ($errors->has('reason') || $errors->has('kind')) open @endif>
                         <summary class="btn-link !px-0 cursor-pointer text-sm">{{ __('seller_order.came_back_title') }}</summary>
                         <form method="POST" action="{{ route('panel.seller_orders.came_back', $order) }}" class="mt-2 max-w-xl space-y-2" novalidate>
                             @csrf
                             <p class="text-sm text-gray-600">{{ __('seller_order.came_back_help') }}</p>
+                            <x-form.select name="kind" :label="__('seller_order.came_back_kind')" :options="__('seller_order.came_back_kinds')" :help="__('seller_order.came_back_kind_help')" required />
                             <x-form.text name="reason" :label="__('seller_order.reason')" :minlength="$reasonRange[0]" :maxlength="$reasonRange[1]" required />
                             @foreach ($order->lines as $line)
                                 <x-form.number :name="'spoiled['.$line->id.']'" :label="$line->title().' ('.$line->unit_label.'): '.__('seller_order.spoiled')" :decimals="3" />
@@ -148,6 +154,9 @@
                 <p class="card text-sm">{{ __('seller_order.closed_reason', ['reason' => $order->close_reason]) }} ({{ __('seller_order.side.'.$order->closed_by) }})</p>
             @endif
 
+            @include('delivery::partials.seller', ['order' => $order])
+            @if ($cod)@include('cod::partials.record', ['record' => $cod])@endif
+
             <section class="card">
                 <h2 class="mb-2 font-semibold">{{ __('seller_order.goods') }}</h2>
                 <ul class="divide-y divide-gray-100">
@@ -155,6 +164,7 @@
                         <li class="flex items-start justify-between gap-3 py-2 text-sm">
                             <span class="min-w-0"><span class="font-medium">{{ $line->title() }}</span>
                                 <span class="block text-gray-600">{{ $line->qtyText() }} × {{ Money::show($line->rate_paisa) }}</span>
+                                @if ($line->isChanged())<span class="block text-xs text-amber-800">{{ __('seller_order.real.ordered', ['qty' => $line->qtyText($line->ordered_qty), 'rate' => Money::show($line->ordered_rate_paisa)]) }}</span>@endif
                                 @if ($line->store)<span class="block text-xs text-gray-500">{{ __('seller_order.store', ['store' => $line->store->name]) }}</span>@endif</span>
                             <span class="shrink-0">{{ Money::show($line->amount_paisa) }}</span>
                         </li>
@@ -168,6 +178,8 @@
                 </dl>
                 @if (! $over && ! $order->isSold())<p class="mt-2 text-xs text-gray-600">{{ __('seller_order.pay.'.$order->payment_method) }} · {{ __('seller_order.cod_note') }}</p>@endif
             </section>
+
+            @if ($mayChange && $canMove && ! $change)@include('order_changes::partials.form', ['order' => $order])@endif
 
             @if ($order->isOpen() && $canStop)
                 <details class="card" @if ($errors->has('reason')) open @endif>
@@ -191,6 +203,7 @@
                 @else
                     <p>{{ Display::digits($order->mobileText()) }} <a href="tel:{{ $order->buyer_mobile }}" class="btn-link">{{ __('seller_order.call') }}</a></p>
                 @endif
+                @if ($history)@include('cod::partials.history', ['history' => $history])@endif
                 <p class="mt-2">{{ __('seller_orders.options.method.'.$order->method) }}</p>
                 @if ($order->isPickup())
                     <p class="text-gray-600">{{ __('seller_order.pickup_at', ['place' => $order->pickup_info['place'] ?? '—']) }}</p>
