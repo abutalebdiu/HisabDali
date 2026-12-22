@@ -65,6 +65,12 @@ class SmsMessage extends Model
         return $this->belongsTo(Party::class)->withoutGlobalScope('business');
     }
 
+    /** Batch 19 (M79.07): a payslip SMS says what somebody earns; only for who may see salaries. */
+    public function shownBody(): string
+    {
+        return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

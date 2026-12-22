@@ -179,7 +179,8 @@ final class ExpenseReport
             'account' => 'll.account_id',
             'operation' => ProfitService::keyExpr('operation'),
             'asset' => 'COALESCE('.ProfitService::keyExpr('plot').', '.ProfitService::keyExpr('machine').', '.ProfitService::keyExpr('store').')',
-            'party' => 'COALESCE(ll.party_id, v.party_id)',
+            // Batch 19 (M79.05): a salary has no name here for who may not see salaries.
+            'party' => \App\Modules\Payroll\Support\SalaryVeil::partySql('COALESCE(ll.party_id, v.party_id)', 'e.posting_rule'),
             'month' => DB::getDriverName() === 'pgsql' ? "to_char(ll.entry_date, 'YYYY-MM')" : "strftime('%Y-%m', ll.entry_date)",
             'voucher' => 'll.entry_id',
             default => 'NULL',
@@ -255,7 +256,7 @@ final class ExpenseReport
 
         $entries = DB::table('ledger_entries as e')->leftJoin('vouchers as v', 'v.id', '=', 'e.voucher_id')
             ->whereIn('e.id', $entryIds)
-            ->get(['e.id', 'e.entry_date', 'e.entry_kind', 'e.posted_at', 'e.description', 'e.voucher_id', 'v.number', 'v.party_id'])
+            ->get(['e.id', 'e.entry_date', 'e.entry_kind', 'e.posted_at', 'e.description', 'e.posting_rule', 'e.voucher_id', 'v.number', 'v.party_id'])
             ->keyBy('id');
         $heads = DB::table('ledger_lines')->whereIn('entry_id', $entryIds)->whereIn('account_id', array_keys($accounts))
             ->select('entry_id', 'account_id', 'party_id')->distinct()->get()->groupBy('entry_id');
@@ -266,6 +267,8 @@ final class ExpenseReport
             $e = $entries->get($r['key']);
             $lines = $heads->get($r['key'], collect());
             $party = $lines->pluck('party_id')->filter()->first() ?? $e?->party_id;
+            // Batch 19 (M79.05): a salary sheet is of many people.
+            \App\Modules\Payroll\Support\SalaryVeil::isSalary($e?->posting_rule) && $party = null;
             $names = $lines->pluck('account_id')->unique()->map(fn ($id) => $accounts[(string) $id]['name'] ?? '—')->sort()->values()->all();
 
             $r += [

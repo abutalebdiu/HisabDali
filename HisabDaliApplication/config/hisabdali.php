@@ -162,7 +162,11 @@ return [
         ],
     ],
     'account_security' => [
-        'otp' => ['ttl_seconds' => 300, 'max_attempts' => 5, 'resend_seconds' => 60, 'per_number_hour' => 3, 'per_number_day' => 5, 'per_ip_hour' => 20, 'daily_cap' => null, 'log_in_local' => true],
+        // Codes by SMS (batch 19). daily_cap, per_number_* and per_ip_hour are only where the admin's own limits start (/admin/code_sms).
+        'otp' => ['ttl_seconds' => 300, 'max_attempts' => 5, 'resend_seconds' => 60, 'per_number_hour' => 3, 'per_number_day' => 5, 'per_ip_hour' => 20, 'daily_cap' => 1000, 'warn_percent' => 80, 'log_in_local' => true],
+        // Passwords nobody may pick, besides the own mobile number and one letter repeated (BR-M01.01-08).
+        'weak_passwords' => ['12345678', '123456789', '1234567890', '0123456789', '87654321', '11223344', '12341234', '12344321', 'password', 'password1', 'password123', 'passw0rd', 'qwertyui', 'qwerty123', 'qwertyuiop', 'asdfghjkl', 'asdf1234', 'abcd1234', 'abc12345', 'abcdefgh', 'iloveyou', 'bangladesh', 'bangladesh1', 'hisabdali', 'hisabdali123', 'admin123', 'admin1234', 'welcome1', '1q2w3e4r', 'a1b2c3d4', 'zxcvbnm1', 'sunshine', 'princess', 'football'],
+        'code_sms_per_page' => 25,
         'devices_per_page' => 25,
         'deletion_grace_days' => 30,
         'deletion_confirm_words' => ['মুছে ফেলুন', 'delete'],
@@ -1260,12 +1264,15 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
-        'sender_id' => NULL,
+        // The approved sender ID, or the number the company gave (batch 19: from .env).
+        'sender_id' => env('HISAB_SMS_SENDER_ID'),
         'bulksmsbd' => [
             'url' => 'https://bulksmsbd.net/api/smsapi',
             'timeout' => 8,
+            // Never written here: the key stands in .env on the server only.
+            'api_key' => env('BULKSMSBD_API_KEY'),
         ],
     ],
 
@@ -2001,6 +2008,8 @@ return [
             // Batch 15 (M20.01): complaints; the seller, the one who complained, HisabDali's admins.
             'complaint.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'complaint.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 19 (M80.02): an admin took a personal ad down.
+            'ad.for_poster' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 17 (M15.14): the days and the fee of a vehicle in the shop; who comes to see it, for the seller and the buyer.
             'big_listing.days' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.listing.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 18 (M21.03): a product in front was approved, refused, stopped, ended or may not be shown.
@@ -2030,6 +2039,13 @@ return [
             'review.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'review.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'review.remind' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => false, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 19 (M79.07): a payslip is ready; the employee with a login.
+            'payroll.slip' => ['ntf' => null, 'group' => 'team', 'permission' => null, 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 19 (M79.03, M79.06, M79.09): leave, advances and pay of employees; who decides, and the employee with a login.
+            'leave.for_office' => ['ntf' => null, 'group' => 'team', 'permission' => 'hr.leave.manage', 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'leave.for_employee' => ['ntf' => null, 'group' => 'team', 'permission' => null, 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'staff_money.for_office' => ['ntf' => null, 'group' => 'team', 'permission' => 'hr.salary.pay', 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'staff_money.for_employee' => ['ntf' => null, 'group' => 'team', 'permission' => null, 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
             'wishlist.news' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => false, 'push_template' => null, 'allow_non_member' => true],
             // Batch 17 (M19.04): news of parcels at couriers, for the seller.
             'parcel.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2887,6 +2903,9 @@ return [
             ],
             'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
+            // Batch 19: why somebody was away, and why they needed money.
+            'hr_leaves' => ['reason' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'staff_advances' => ['reason' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'employees' => [
                 'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
                 'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
@@ -3278,6 +3297,40 @@ return [
         'send_per_minute' => 10,
     ],
 
+    // Personal ads (M80.02, M80.03, batch 19). These are only where the admin's own settings start (/admin/ads/settings); the other keys
+    // (sizes, letters, thresholds of the photo warnings) have their defaults in App\Modules\Classifieds\Support\AdSettings. No fee is here.
+    'ads' => [
+        'open' => 1,
+        // Free ads of one person in so many days, by the group of the category (Plan 07 §8).
+        'limits_on' => 1,
+        'limit_days' => 30,
+        'free_mobile' => 2,
+        'free_electronics' => 3,
+        'free_vehicles' => 1,
+        'free_property' => 2,
+        'free_services' => 3,
+        'free_other' => 5,
+        'life_days' => 60,
+        'max_photos' => 10,
+        'max_drafts' => 10,
+        'draft_days' => 60,
+        // On top of the words the shop does not take (/admin/moderation_rules), which hold for ads as well.
+        'banned_words' => 'তলোয়ার, রামদা, sword, সিম ক্লোন, sim clone, গিফট কার্ড, gift card, এমএলএম, mlm, ঋণ দেওয়া হয়, লোন দেওয়া হয়, instant loan, এসকর্ট, escort, পাসপোর্ট বিক্রি, ভোটার আইডি, চোরাই, চুরির, stolen, লক করা ফোন, আইক্লাউড লক, icloud lock, icloud locked, কাগজ ছাড়া গাড়ি, কাগজ ছাড়া বাইক, without papers',
+        // Things and work that need a licence: not refused, but marked for the admin.
+        'check_words' => 'বীজ, সার, কীটনাশক, বালাইনাশক, seeds, fertilizer, fertiliser, pesticide, ওষুধ, medicine, ডাক্তার, আইনজীবী, উকিল, doctor, lawyer, advocate',
+        // The date of the first version of the rules; a change by the admin moves both on.
+        'rules_version' => 1,
+        'rules_on' => '2026-12-22',
+        // One photo: kilobytes, and the longest side kept of the big and the small one. The server's own limits (upload_max_filesize,
+        // post_max_size, max_file_uploads) must let a few of them through at once.
+        'photo_kb' => 5120,
+        'photo_side' => 1600,
+        'thumb_side' => 480,
+        'send_per_minute' => 30,
+        // When untouched drafts are deleted, each night.
+        'job_time' => '03:40',
+    ],
+
     // Price offers and bulk quotes (M16.05, batch 17). These are only where the admin's own settings start
     // (/admin/price_offers/settings); the other keys have their defaults in App\Modules\PriceOffers\Support\PriceOfferSettings.
     // Which prices can be talked about is each seller's choice and starts off.
@@ -3521,6 +3574,76 @@ return [
         'open_hours' => 6,
         'longest_hours' => 20,
         'sheet_max' => 500,
+    ],
+
+    // Leave (M79.03, batch 19). The first three are only where a business's own rules start (/panel/hr_leave/settings), "kinds" what its
+    // list of leave starts with (Labour Act 2006, read on secondary pages, not checked by a lawyer; names in lang hr_leave.start_kinds);
+    // read by App\Modules\HrLeave\Support\LeaveSettings and LeaveKinds, which have the defaults of the other keys.
+    'leave' => [
+        'self_request' => 1,
+        // More than is left: warn or refuse. A day marked "leave" without a leave written: with pay (1) or not (0).
+        'over' => 'warn',
+        'unnamed_paid' => 1,
+        'kinds' => [
+            'casual' => ['paid' => true, 'days_a_year' => 10, 'part_year' => true],
+            'sick' => ['paid' => true, 'days_a_year' => 14, 'paper_after' => 2],
+            // One day for every 18 days of work, after a year; kept up to 60 days (the law: 60 in a shop or office, 40 in a factory).
+            'annual' => ['paid' => true, 'worked_days' => 18, 'after_months' => 12, 'carry' => true, 'carry_most' => 60],
+            'maternity' => ['paid' => true, 'days_a_year' => 120, 'most_at_once' => 120, 'half_days' => false, 'count_off' => true],
+            'unpaid' => ['paid' => false],
+        ],
+        // How long ago a leave may have begun, and how far ahead it may lie, in days.
+        'back_days' => 120,
+        'ahead_days' => 400,
+        'waiting_max' => 5,
+        'paper_kb' => 6144,
+        'per_page' => 25,
+    ],
+
+    // Advances and pay of employees (M79.06, M79.09, batch 19). The first three are only where a business's own rules start
+    // (/panel/staff_advances/settings); read by App\Modules\StaffMoney\Support\StaffMoneySettings, which has the defaults of the other keys.
+    'staff_money' => [
+        // Employees ask for an advance with their own login.
+        'self_ask' => 0,
+        // Most that somebody may have out, percent of a month's pay (0 = no limit), and whether more is refused or only said.
+        'limit_percent' => 100,
+        'over' => 'warn',
+        'months_max' => 60,
+        'people_max' => 300,
+        'waiting_max' => 2,
+        'per_page' => 25,
+    ],
+
+    // Salary, payslips and bonuses (M79.04 to M79.08, batch 19). Only values to start with, each business sets its own
+    // (/panel/payroll_settings). They follow what we read of the Bangladesh Labour Act 2006 and Rules 2015; no lawyer has looked at them.
+    'payroll' => [
+        // A day away costs the month's pay divided by: calendar (days of the month), thirty, working (working days), none.
+        'absence_by' => 'calendar',
+        'cut_from' => 'gross',
+        'cut_half' => 1,
+        // So many late days cost one day; 0 = never.
+        'late_days' => 0,
+        // A working day nobody marked: paid (with a warning) or absent.
+        'not_marked' => 'paid',
+        // An hour of overtime: basic / 208, twice (hundredths).
+        'day_hours' => 8,
+        'month_hours' => 208,
+        'over_times' => 200,
+        // Percent of the pay, 0 = no limit; taka a month, 0 = no warning.
+        'fine_max_percent' => 10,
+        'minimum_taka' => 0,
+        // Bonus: months in the job; percent of the basic a festival bonus is warned about.
+        'bonus_min_months' => 12,
+        'festival_max_percent' => 100,
+        // Who checked a sheet does not approve it while somebody else could; working days in which to pay.
+        'two_people' => 1,
+        'pay_within_days' => 7,
+        'accounts' => ['wages' => '5140', 'payable' => '2020', 'advance' => '1110'],
+        'max_taka' => 10000000,
+        'per_page' => 24,
+        // Employees in one entry of the books (three lines each); SMS sent at one press.
+        'entry_people' => 150,
+        'sms_batch' => 100,
     ],
 
     // Commission on online sales (M18, batch 14). The first seven are only where the admin's own settings start

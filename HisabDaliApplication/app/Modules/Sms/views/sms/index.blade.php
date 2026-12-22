@@ -66,7 +66,7 @@
                             <span class="font-medium truncate">{{ $sms->party?->name ?? Display::digits($full ? $sms->localMobile() : $sms->maskedMobile()) }}</span>
                             @include('sms::sms._labels', ['what' => 'status', 'value' => $sms->status])
                         </span>
-                        <span class="block text-sm text-gray-700 mt-1 line-clamp-2">{{ $sms->body }}</span>
+                        <span class="block text-sm text-gray-700 mt-1 line-clamp-2">{{ $sms->shownBody() }}</span>
                         <span class="block text-xs text-gray-500 mt-1">
                             {{ $time($sms->created_at) }} · @include('sms::sms._labels', ['what' => 'purpose', 'value' => $sms->purpose]) · {{ __('sms.segments_count', ['count' => Display::number($sms->segments)]) }}
                         </span>
@@ -97,7 +97,7 @@
                                     <span class="block text-xs text-gray-500">{{ $sms->party->name }}</span>
                                 @endif
                             </td>
-                            <td class="max-w-md"><span class="line-clamp-2">{{ $sms->body }}</span></td>
+                            <td class="max-w-md"><span class="line-clamp-2">{{ $sms->shownBody() }}</span></td>
                             <td class="text-sm">@include('sms::sms._labels', ['what' => 'purpose', 'value' => $sms->purpose])</td>
                             <td class="text-right">{{ Display::number($sms->segments) }}</td>
                             <td>

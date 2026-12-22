@@ -29,7 +29,7 @@
         {{ $attributes->except('id')->class(['input', 'input-error' => $errors->has($errorKey)]) }}
     >
         <option value="">{{ __('ui.select_one') }}</option>
-        @foreach ((array) $options as $key => $text)
+        @foreach (collect($options)->all() as $key => $text)
             <option value="{{ $key }}" @selected($selected === (string) $key)>{{ $text }}</option>
         @endforeach
     </select>

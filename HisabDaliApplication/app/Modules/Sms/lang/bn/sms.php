@@ -24,6 +24,7 @@ return [
             'document_expiry' => 'কাগজের মেয়াদ',
             'order_update' => 'অনলাইন অর্ডারের খবর',
             'door_code' => 'পণ্য নেওয়ার কোড',
+            'payslip' => 'বেতনের স্লিপ', // batch 19 (M79.07)
         ],
         'status' => [
             'queued' => 'পাঠানো হচ্ছে',

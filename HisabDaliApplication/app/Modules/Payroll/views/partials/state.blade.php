@@ -1,0 +1,2 @@
+{{-- M79.05 The state of a run as a small coloured word. Needs $state. Added by hand (batch 19). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap', 'bg-gray-100 text-gray-700' => $state === 'draft', 'bg-sky-100 text-sky-800' => $state === 'checked', 'bg-emerald-100 text-emerald-800' => $state === 'approved', 'bg-rose-100 text-rose-800' => $state === 'reversed'])>{{ __('payroll.states.'.$state) }}</span>

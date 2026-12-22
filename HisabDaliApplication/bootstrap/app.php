@@ -33,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // M31.04 / M25: module switch, sync API guard, web idempotency key.
             'module' => \App\Modules\Sync\Middleware\RequireModule::class,
             'sync.api' => \App\Modules\Sync\Middleware\SyncApiGuard::class,
+            // M01.01 (batch 19): the account's number is proved by a code.
+            'mobile.proved' => \App\Http\Middleware\MobileProved::class,
             'idempotent' => \App\Modules\Sync\Middleware\IdempotentRequest::class,
         ]);
 

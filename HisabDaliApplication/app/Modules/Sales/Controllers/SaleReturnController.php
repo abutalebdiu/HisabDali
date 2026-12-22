@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -47,7 +48,7 @@ class SaleReturnController extends Controller
     public function create(Request $request): View|RedirectResponse
     {
         $business = CurrentBusiness::get();
-        $sale = Voucher::query()->ofType('sale')->find((string) $request->query('sale'));
+        $sale = Str::isUuid($request->query('sale')) ? Voucher::query()->ofType('sale')->find((string) $request->query('sale')) : null;
 
         if (! $sale) {
             return redirect()->route('panel.sales.index')->with('error', __('sale_returns.pick_sale'));

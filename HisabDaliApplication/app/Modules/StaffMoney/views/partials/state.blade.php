@@ -1,0 +1,2 @@
+{{-- M79.06 The state of an advance as a small coloured word. Needs $advance. Added by hand (batch 19). --}}
+<span @class(['inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium', 'bg-amber-100 text-amber-900' => $advance->state === 'asked', 'bg-emerald-100 text-emerald-800' => $advance->state === 'given', 'bg-rose-100 text-rose-800' => $advance->state === 'refused', 'bg-gray-100 text-gray-700' => in_array($advance->state, ['withdrawn', 'cancelled'], true)])>{{ $advance->stateLabel() }}</span>

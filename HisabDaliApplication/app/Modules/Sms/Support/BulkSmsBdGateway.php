@@ -17,9 +17,21 @@ use Illuminate\Support\Facades\Http;
  */
 final class BulkSmsBdGateway implements SmsGateway
 {
+    /** Is there a key on this server? Without one nothing can go out. */
+    public static function hasKey(): bool
+    {
+        return self::key() !== '';
+    }
+
+    /** Through the config, because env() answers nothing once "artisan config:cache" has run (batch 19). */
+    private static function key(): string
+    {
+        return trim((string) config('hisabdali.sms_business.bulksmsbd.api_key', ''));
+    }
+
     public function send(string $mobile, string $body, ?string $senderId = null): array
     {
-        $key = (string) env('BULKSMSBD_API_KEY', '');
+        $key = self::key();
 
         if ($key === '') {
             return ['ok' => false, 'provider_ref' => null, 'error' => 'no_api_key'];

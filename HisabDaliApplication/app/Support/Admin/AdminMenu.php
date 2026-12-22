@@ -72,6 +72,8 @@ class AdminMenu
                 // Batch 18: products in front (M21.03).
                 ['promotions', 'admin.promotions.index', 'admin.promotion.view', 'tag'],
                 ['featured', 'admin.featured.index', 'admin.featured.view', 'sparkle'],
+                // Batch 19: personal ads; categories, fields, brands, models and rules are tabs there (M80).
+                ['ads', 'admin.ads.index', 'admin.ad.view', 'tag'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).

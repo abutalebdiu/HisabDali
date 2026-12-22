@@ -376,6 +376,14 @@ class Permissions
                 'hr.employee.nid' => [['কর্মচারীর পুরো NID নম্বর দেখা', 'See the whole NID number of employees'], false],
                 'hr.attendance.view' => [['কর্মচারীর হাজিরা দেখা', 'View attendance of employees'], false],
                 'hr.attendance.manage' => [['হাজিরা লেখা, ঠিক করা ও মাস বন্ধ করা', 'Write and correct attendance, close a month'], false],
+                // Batch 19: pay, payslips and bonuses (M79.04 to M79.09); only to whom the owner gives it.
+                'hr.salary.view' => [['কর্মচারীর বেতন, অগ্রিম ও দেনা-পাওনা দেখা', 'View pay, advances and what employees are owed'], false],
+                'hr.salary.manage' => [['বেতন ঠিক করা ও মাসের বেতন হিসাব করা', 'Write pay, make the salary of a month'], false],
+                'hr.salary.approve' => [['বেতন অনুমোদন করা ও ফেরত নেওয়া', 'Approve salaries and take them back'], false],
+                'hr.salary.pay' => [['কর্মচারীকে বেতন ও অগ্রিম দেওয়া', 'Pay employees and give advances'], false],
+                // Batch 19: leave (M79.03).
+                'hr.leave.view' => [['কর্মচারীর ছুটি, কারণ ও বাকি দেখা', 'View leave of employees, why and what is left'], false],
+                'hr.leave.manage' => [['ছুটি লেখা, মঞ্জুর করা ও তুলে নেওয়া', 'Write, approve and take back leave'], false],
             ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
@@ -405,7 +413,8 @@ class Permissions
 
         return [
             // Batch 18: a whole NID number only when the owner gives that right.
-            'manager' => array_values(array_diff($notOwnerOnly, ['hr.employee.nid'])),
+            // Batch 19: nor what anybody earns (M79.04 to M79.09).
+            'manager' => array_values(array_diff($notOwnerOnly, ['hr.employee.nid', 'hr.salary.view', 'hr.salary.manage', 'hr.salary.approve', 'hr.salary.pay'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -460,7 +469,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.leave.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

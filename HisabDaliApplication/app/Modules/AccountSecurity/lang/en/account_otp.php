@@ -1,6 +1,6 @@
 <?php
 
-// One-time codes for M01.05, M01.06 and M26.04 (OTP stand-in): English. Added by hand. MSG-M01.01-01 to -05.
+// One-time codes by SMS, sign-up, forgotten password, proving one's number: English. Added by hand. MSG-M01.01-01 to -05.
 
 return [
     'code' => '6-digit code',
@@ -14,4 +14,26 @@ return [
     'too_many' => 'Too many attempts. Try again in :minutes minutes.',
     'wait' => 'You can ask for a new code in :seconds seconds',
     'daily_cap' => 'Codes cannot be sent right now. Please try later.',
+    'sms' => 'HisabDali code: :code. Valid :minutes min. Do not share it.',
+    'not_ready' => 'Codes cannot be sent by SMS right now, so this cannot be done yet. Try again later or ask HisabDali for help.',
+    'not_sent' => 'The code could not be sent. Try again in a while.',
+    'local_note' => 'This is a test computer, so no SMS goes out. The code is written to storage/logs/laravel.log.',
+    'weak_password' => 'This password is easy to guess. Do not use your mobile number, one character repeated or a well-known password.',
+    'no_account' => 'There is no account with this number. Sign up first.',
+    'dormant' => 'This account was not used for a long time and the number may belong to somebody else now. Ask for it on the "Get my account back" page below.',
+    'closed' => 'This account is closed. Ask HisabDali for help.',
+    'admin' => 'The password of this account cannot be changed here. Tell a super admin of HisabDali.',
+    'reset_done' => 'The new password is saved, and every phone and computer was signed out. Log in with the new password.',
+    'reset_sms' => 'HisabDali: your password was changed. If it was not you, tell us now.',
+    'no_sim' => 'No longer have the old number?',
+    'no_sim_link' => 'Get my account back',
+    'prove_title' => 'Verify your mobile number',
+    'prove_intro' => 'We send a code to your number. Type it here to show that the number is yours.',
+    'prove_first' => 'Verify your mobile number first. You do this only once.',
+    'prove_number' => 'The number of your account',
+    'prove_button' => 'Verify',
+    'proved' => 'Your mobile number is verified.',
+    'prove_other' => 'Is the number wrong?',
+    'prove_other_link' => 'Change the number',
+    'audit' => ['reset' => 'New password with a code by SMS (last 4 digits :last4)', 'proved' => 'Mobile number verified (last 4 digits :last4)'],
 ];

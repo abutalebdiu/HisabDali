@@ -24,6 +24,7 @@ return [
             'document_expiry' => 'Paper expiry',
             'order_update' => 'Online order news',
             'door_code' => 'Code for the goods',
+            'payslip' => 'Payslip', // batch 19 (M79.07)
         ],
         'status' => [
             'queued' => 'Sending',

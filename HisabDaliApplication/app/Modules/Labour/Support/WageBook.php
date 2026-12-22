@@ -54,6 +54,32 @@ class WageBook
             ->all();
     }
 
+    /**
+     * As owed(), for a page: who may not see salaries (M79, batch 19) sees of
+     * a worker who is an employee too only what the farm owes him, never the
+     * salary or advances that stand on the same account.
+     *
+     * @param  list<string>|null  $partyIds
+     * @return array<string, int>
+     */
+    public static function shown(string $businessId, ?array $partyIds = null): array
+    {
+        $all = self::owed($businessId, $partyIds);
+
+        if (! \App\Modules\Payroll\Support\SalaryVeil::isOn() || $all === []) {
+            return $all;
+        }
+
+        $farm = DB::table('ledger_lines as l')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->where('l.business_id', $businessId)
+            ->where('l.account_id', self::accountId($businessId, LabourSettings::account('wages_payable')))->whereIn('l.party_id', array_keys($all))
+            ->whereNotIn('e.posting_rule', \App\Modules\Payroll\Support\SalaryVeil::RULES)->groupBy('l.party_id')
+            ->selectRaw('l.party_id, COALESCE(SUM(l.credit), 0) - COALESCE(SUM(l.debit), 0) AS owed')->pluck('owed', 'party_id');
+        $paid = DB::table('ledger_lines as l')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->where('l.business_id', $businessId)->whereIn('l.party_id', array_keys($all))
+            ->whereIn('e.posting_rule', \App\Modules\Payroll\Support\SalaryVeil::RULES)->distinct()->pluck('l.party_id')->flip();
+
+        return array_map(fn (string $id) => isset($paid[$id]) ? max(0, min((int) ($farm[$id] ?? 0), $all[$id])) : $all[$id], array_combine(array_keys($all), array_map(strval(...), array_keys($all))));
+    }
+
     /** Owed to one worker in paisa. */
     public static function owedTo(string $businessId, string $partyId, ?string $asOf = null): int
     {
@@ -80,6 +106,8 @@ class WageBook
             ->where('ledger_lines.account_id', $accountId)
             ->where('ledger_lines.party_id', $partyId)
             ->join('ledger_entries', 'ledger_entries.id', '=', 'ledger_lines.entry_id')
+            // Batch 19 (M79): salary lines only for who may see salaries.
+            ->when(\App\Modules\Payroll\Support\SalaryVeil::isOn(), fn ($q) => $q->whereNotIn('ledger_entries.posting_rule', \App\Modules\Payroll\Support\SalaryVeil::RULES))
             ->orderBy('ledger_lines.entry_date')->orderBy('ledger_entries.posted_at')->orderBy('ledger_lines.line_no')
             ->get(['ledger_lines.entry_date', 'ledger_lines.debit', 'ledger_lines.credit', 'ledger_entries.entry_kind', 'ledger_entries.description', 'ledger_entries.source_type', 'ledger_entries.source_id']);
 

@@ -6,11 +6,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Stand-in for the security notices of M01.05, M01.06 and M26.04 (NTF-03,
- * NTF-07) until SMS sending (M22.01) and the in-app inbox (M22.02) exist.
- * Added by hand.
- *
- * Nothing is sent. On a local machine the text is written to the log with
+ * Security notices of M01.02, M01.05, M01.06 and M26.04 (NTF-03, NTF-07).
+ * Added by hand. security() goes out by SMS for real where the server can
+ * send (batch 19, CodeSms::notice). sms() and inApp() are still stand-ins for
+ * the others (breaches, data requests): nothing is sent. On a local machine the text is written to the log with
  * the number masked, so a developer can follow the flow; in tests it is
  * kept in Notice::$sent; anywhere else nothing happens. When M22 lands,
  * these two methods call the real senders with the same texts.
@@ -28,6 +27,16 @@ class Notice
         }
 
         self::keep('sms', Mobile::masked($mobile), $text);
+    }
+
+    /** An SMS about the person's own account (password or number changed, account to be deleted): sent for real. */
+    public static function security(?string $mobile, string $text, string $purpose = 'account'): void
+    {
+        self::sms($mobile, $text);
+
+        if ($mobile !== null && $mobile !== '') {
+            CodeSms::notice($purpose, $mobile, $text);
+        }
     }
 
     /** An in-app note (and push) to a person. */

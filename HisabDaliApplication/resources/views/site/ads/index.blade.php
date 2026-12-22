@@ -47,7 +47,16 @@
         </section>
     @endif
 
-    <section class="mt-10">
+    @if (! $latest)
+        {{-- Batch 19: no samples on a live site, and the real list opens with M80.04. --}}
+        <section class="mt-10 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center">
+            <h2 class="font-semibold text-gray-900">{{ __('classifieds.nothing_yet.title') }}</h2>
+            <p class="mx-auto mt-2 max-w-xl text-gray-600">{{ __('classifieds.nothing_yet.text') }}</p>
+            <a href="{{ route('ads.create') }}" class="btn-primary mt-4 h-11 px-6">{{ __('market.ads.post') }}</a>
+        </section>
+    @endif
+
+    <section @class(['mt-10', 'hidden' => ! $latest])>
         <h2 class="text-xl font-bold text-gray-900">{{ __('market.ads.latest') }}</h2>
         <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             @foreach ($latest as $ad)

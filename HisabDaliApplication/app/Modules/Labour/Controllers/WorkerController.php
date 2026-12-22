@@ -42,7 +42,7 @@ class WorkerController extends Controller
 
         // Balances of every active worker: the totals and the "বাকি আছে" filter need them all.
         $activeParties = Worker::query()->active()->pluck('party_id')->map(fn ($id) => (string) $id)->all();
-        $owed = WageBook::owed($businessId, $activeParties);
+        $owed = WageBook::shown($businessId, $activeParties);
 
         $query = Worker::query()->with('party')->search($search)
             ->when($filter === 'left', fn ($q) => $q->whereNotNull('labour_workers.archived_at'), fn ($q) => $q->active());
@@ -59,7 +59,7 @@ class WorkerController extends Controller
 
         $pageParties = $workers->getCollection()->pluck('party_id')->map(fn ($id) => (string) $id)->all();
         if ($filter === 'left') {
-            $owed += WageBook::owed($businessId, $pageParties);
+            $owed += WageBook::shown($businessId, $pageParties);
         }
 
         return view('labour::workers.index', [
@@ -135,7 +135,7 @@ class WorkerController extends Controller
 
         return view('labour::workers.show', [
             'worker' => $worker,
-            'owed' => WageBook::owedTo($businessId, $worker->party_id),
+            'owed' => WageBook::shown($businessId, [(string) $worker->party_id])[(string) $worker->party_id] ?? 0,
             'statement' => WageBook::statement($businessId, $worker->party_id, 50),
             'rows' => $rows,
             'monthDays' => (float) Attendance::query()->done()->where('party_id', $worker->party_id)->where('worked_on', '>=', $monthStart)->sum('qty'),

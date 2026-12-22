@@ -185,6 +185,23 @@ final class ExportSets
             ['hr_attendances', 'কর্মচারীর হাজিরা', 'Attendance of employees', 'hr'],
             ['hr_attendance_changes', 'হাজিরার বদল', 'Changes of attendance', 'hr'],
             ['hr_months', 'হাজিরার মাস', 'Months of attendance', 'hr'],
+            // Batch 19 (M79.04 to M79.08): only the owner can take the copy of a business.
+            ['pay_items', 'ভাতা ও পিসের নাম', 'Names of allowances and piece work', 'hr'],
+            ['pay_structures', 'কর্মচারীর বেতন', 'Pay of employees', 'hr'],
+            ['pay_bonuses', 'বোনাস', 'Bonuses', 'hr'],
+            ['pay_runs', 'বেতনের হিসাব', 'Salary sheets', 'hr'],
+            ['pay_lines', 'কর্মচারী অনুযায়ী বেতন', 'Salary by employee', 'hr'],
+            ['pay_changes', 'বেতনে হাতে যোগ বা কাটা', 'Changes of salary by hand', 'hr'],
+            // Batch 19 (M79.03, M79.06, M79.09): never why somebody was away or needed money.
+            ['hr_leave_kinds', 'ছুটির ধরন', 'Kinds of leave', 'hr'],
+            ['hr_leaves', 'কর্মচারীর ছুটি', 'Leave of employees', 'hr'],
+            ['hr_leave_days', 'ছুটির দিন ধরে হিসাব', 'Days of leave', 'hr'],
+            ['hr_leave_adjusts', 'ছুটি হাতে ঠিক করা', 'Leave changed by hand', 'hr'],
+            ['staff_advances', 'কর্মচারীর অগ্রিম', 'Advances to employees', 'hr'],
+            ['staff_advance_entries', 'অগ্রিম শোধ', 'Advances paid back', 'hr'],
+            ['staff_advance_changes', 'কিস্তির বদল', 'Changes of instalments', 'hr'],
+            ['staff_payments', 'কর্মচারীকে দেওয়া টাকা', 'Payments to employees', 'hr'],
+            ['staff_payment_runs', 'কোন বেতনের জন্য দেওয়া', 'What payments were for', 'hr'],
             ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
             ['qr_codes', 'QR কোড', 'QR codes', 'core.qr'],
             ['qr_scans', 'QR পাতা কতবার খোলা হয়েছে', 'Openings of QR pages', 'core.qr'],
@@ -194,7 +211,7 @@ final class ExportSets
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => $module,
                 // One never paid online is not the seller's to see (M18.03).
                 'query' => $table !== 'seller_orders' ? null : DB::table($table)->where('business_id', $id)->where(fn ($q) => $q->where('payment_method', 'cod')->orWhereNotNull('paid_at'))->orderBy('placed_at')->orderBy('id'),
-                'drop' => ['employees' => ['photo_path'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['employees' => ['photo_path'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
 
@@ -253,6 +270,12 @@ final class ExportSets
             'query' => DB::table('disputes')->where('user_id', $id)->orderBy('opened_at')->orderBy('id')]);
         $add(['key' => 'dispute_messages', 'bn' => 'বিরোধে যা লিখেছি', 'en' => 'What I wrote in disputes', 'table' => 'dispute_messages',
             'query' => DB::table('dispute_messages')->where('user_id', $id)->where('side', 'buyer')->orderBy('created_at')->orderBy('id')]);
+        // M80 (batch 19): my ads and drafts, and which pictures they have; the files themselves are on the page of the ad.
+        $add(['key' => 'ads', 'bn' => 'আমার বিজ্ঞাপন', 'en' => 'My ads', 'table' => 'ads',
+            'columns' => ['number', 'state', 'title', 'description', 'condition', 'price_paisa', 'price_type', 'negotiable', 'exchange', 'brand_name', 'model_name', 'details', 'district', 'upazila', 'area', 'contact_name', 'contact_mobile', 'contact_mode', 'whatsapp', 'rules_version', 'rules_agreed_at', 'submitted_at', 'closed_at', 'admin_reason', 'created_at'],
+            'money' => ['price_paisa'], 'query' => DB::table('ads')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'ad_photos', 'bn' => 'আমার বিজ্ঞাপনের ছবি', 'en' => 'Pictures of my ads', 'table' => 'ad_photos', 'columns' => ['ad_id', 'sort', 'width', 'height', 'created_at'],
+            'query' => DB::table('ad_photos')->whereIn('ad_id', DB::table('ads')->where('user_id', $id)->select('id'))->orderBy('ad_id')->orderBy('sort')->orderBy('id')]);
         $add(['key' => 'shop_chats', 'bn' => 'দোকানের সাথে আমার মেসেজ', 'en' => 'My talks with shops', 'table' => 'shop_chats', 'drop' => ['seller_unread', 'delete_after'],
             'query' => DB::table('shop_chats')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'shop_chat_messages', 'bn' => 'দোকানকে যা লিখেছি', 'en' => 'What I wrote to shops', 'table' => 'shop_chat_messages',
@@ -270,6 +293,16 @@ final class ExportSets
         $add(['key' => 'hr_attendances', 'bn' => 'আমার হাজিরা', 'en' => 'My attendance', 'table' => 'hr_attendances',
             'columns' => ['day', 'mark', 'in_at', 'out_at', 'minutes_worked', 'minutes_late', 'minutes_over', 'note'],
             'query' => DB::table('hr_attendances')->whereIn('employee_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id'))->orderBy('day')->orderBy('id')]);
+        // M79.07 (batch 19): my payslips, approved ones only.
+        $add(['key' => 'pay_lines', 'bn' => 'আমার বেতনের স্লিপ', 'en' => 'My payslips', 'table' => 'pay_lines', 'money' => ['gross_paisa', 'cut_paisa', 'advance_paisa', 'net_paisa'],
+            'columns' => ['month', 'pay_kind', 'items', 'gross_paisa', 'cut_paisa', 'advance_paisa', 'net_paisa', 'created_at'],
+            'query' => DB::table('pay_lines')->join('pay_runs', 'pay_runs.id', '=', 'pay_lines.pay_run_id')->where('pay_runs.state', 'approved')->whereIn('pay_lines.employee_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id'))
+                ->orderBy('pay_runs.month')->orderBy('pay_lines.id')->select('pay_lines.*', 'pay_runs.month')]);
+        // M79.03, M79.06, M79.09 (batch 19): my leave, advances and what I was paid.
+        $mine = fn (string $table) => DB::table($table)->whereIn('employee_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id'))->orderBy('created_at')->orderBy('id');
+        $add(['key' => 'hr_leaves', 'bn' => 'আমার ছুটি', 'en' => 'My leave', 'table' => 'hr_leaves', 'columns' => ['number', 'state', 'from_day', 'to_day', 'half_part', 'halves', 'decision_note', 'cancel_reason', 'created_at'], 'query' => $mine('hr_leaves')]);
+        $add(['key' => 'staff_advances', 'bn' => 'আমার অগ্রিম', 'en' => 'My advances', 'table' => 'staff_advances', 'columns' => ['number', 'state', 'amount_paisa', 'instalment_paisa', 'first_month', 'given_on', 'decision_note', 'cancel_reason', 'created_at'], 'money' => ['amount_paisa', 'instalment_paisa'], 'query' => $mine('staff_advances')]);
+        $add(['key' => 'staff_payments', 'bn' => 'আমাকে দেওয়া বেতন', 'en' => 'Pay given to me', 'table' => 'staff_payments', 'columns' => ['number', 'state', 'amount_paisa', 'paid_on', 'reference', 'note', 'created_at'], 'money' => ['amount_paisa'], 'query' => $mine('staff_payments')]);
         $add(['key' => 'shop_reviews', 'bn' => 'আমার রিভিউ', 'en' => 'My reviews', 'table' => 'shop_reviews', 'columns' => ['shown_name', 'district', 'stars', 'body', 'written_at', 'changed_at', 'answer', 'hidden_at', 'hidden_reason', 'decision_note'],
             'query' => DB::table('shop_reviews')->where('user_id', $id)->orderBy('written_at')->orderBy('id')]);
         $add(['key' => 'seller_ratings', 'bn' => 'বিক্রেতাকে দেওয়া আমার তারা', 'en' => 'My stars for sellers', 'table' => 'seller_ratings', 'columns' => ['as_described', 'sending', 'talking', 'created_at'],

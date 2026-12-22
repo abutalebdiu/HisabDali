@@ -202,7 +202,7 @@ class MobileChange
 
         if ($result instanceof AccountSecurityRequest && $result->wasRecentlyCreated) {
             $text = __('number_change.msg.change_pending', ['date' => AccountDeletion::date($result->effective_at)], 'bn');
-            Notice::sms($user->mobile, $text);
+            Notice::security($user->mobile, $text);
             Notice::inApp($user, $text);
         }
 
@@ -231,7 +231,7 @@ class MobileChange
         });
 
         if ($done) {
-            Notice::sms($user->mobile, __('number_change.notice.cancelled_sms', [], 'bn'));
+            Notice::security($user->mobile, __('number_change.notice.cancelled_sms', [], 'bn'));
         }
 
         return $done;
@@ -324,7 +324,7 @@ class MobileChange
         });
 
         if ($state === 'in_use') {
-            Notice::sms($user?->mobile, __('number_change.msg.in_use', [], 'bn'));
+            Notice::security($user?->mobile, __('number_change.msg.in_use', [], 'bn'));
         }
 
         if ($state !== 'done') {
@@ -382,7 +382,7 @@ class MobileChange
             actorType: 'user');
 
         // The owner's old number is warned too, in case the claim is not theirs.
-        Notice::sms($user->mobile, __('number_change.notice.recovery_requested_sms', [], 'bn'));
+        Notice::security($user->mobile, __('number_change.notice.recovery_requested_sms', [], 'bn'));
 
         return null;
     }
@@ -516,7 +516,7 @@ class MobileChange
             Devices::signOutOthers($tell[2], null, 'number_change', audit: false);
         }
 
-        Notice::sms($tell[0] ?? null, $tell[1] ?? '');
+        Notice::security($tell[0] ?? null, $tell[1] ?? '');
 
         return null;
     }
@@ -559,7 +559,7 @@ class MobileChange
         });
 
         if ($error === null) {
-            Notice::sms($mobile, __('number_change.notice.rejected_sms', [], 'bn'));
+            Notice::security($mobile, __('number_change.notice.rejected_sms', [], 'bn'));
         }
 
         return $error;
@@ -654,9 +654,9 @@ class MobileChange
         $text = __('number_change.msg.changed', [], 'bn');
 
         if ($old !== null && $old !== $new) {
-            Notice::sms($old, $text);
+            Notice::security($old, $text);
         }
 
-        Notice::sms($new, $text);
+        Notice::security($new, $text);
     }
 }

@@ -22,7 +22,7 @@
     </div>
 
     <section class="card mb-4">
-        <p class="whitespace-pre-line">{{ $sms->body }}</p>
+        <p class="whitespace-pre-line">{{ $sms->shownBody() }}</p>
         <p class="text-xs text-gray-500 mt-2">{{ __('sms.segments_count', ['count' => Display::number($sms->segments)]) }} · {{ $sms->unicode ? __('sms.unicode') : __('sms.gsm') }}</p>
     </section>
 

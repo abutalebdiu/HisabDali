@@ -48,7 +48,7 @@ class WageRegisterController extends Controller
             ->where(fn ($q) => $q->whereNull('labour_workers.archived_at')->orWhereIn('party_id', $partyIds))
             ->get()->sortBy(fn (Worker $w) => $w->name())->values();
 
-        $owed = WageBook::owed(CurrentBusiness::id(), $workers->pluck('party_id')->map(fn ($id) => (string) $id)->all());
+        $owed = WageBook::shown(CurrentBusiness::id(), $workers->pluck('party_id')->map(fn ($id) => (string) $id)->all());
 
         $days = [];
         $grid = [];

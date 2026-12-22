@@ -3,22 +3,19 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Site\AdPostRequest;
 use App\Modules\Storefront\Support\BuyerArea;
 use App\Support\BanglaInput;
 use App\Support\Site\Locations;
 use App\Support\Site\MarketCategories;
-use App\Support\Site\SampleAccount;
 use App\Support\Site\SampleAds;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Personal ads (M80; PG-P24–P28) with sample ads. Anyone with an account can
- * post, no business needed; every ad is reviewed before it goes live; an ad
- * lasts 60 days; buyers call (signed in) or chat. Nothing is saved in MS1a:
- * posting checks the form and shows "under review". Live in R2 (MS9).
+ * The public pages of personal ads (M80; PG-P24 to P26), still with the
+ * sample ads, and only while samples are shown at all (SampleAds::ads()):
+ * the real list, one real ad and the search come with M80.04 and M80.05.
+ * Posting is real since batch 19: App\Modules\Classifieds.
  */
 class AdController extends Controller
 {
@@ -61,32 +58,6 @@ class AdController extends Controller
             'related' => array_slice(array_values(array_filter(SampleAds::search($ad['category']), fn (array $a) => $a['slug'] !== $slug)), 0, 4),
             'signedIn' => auth()->check(),
         ]);
-    }
-
-    public function create(Request $request): View|RedirectResponse
-    {
-        // Posting needs an account (mobile OTP), not a business; the person comes back here after log-in.
-        if (! auth()->check()) {
-            $request->session()->put('url.intended', $request->fullUrl());
-
-            return redirect()->route('login')->with('status', __('market.post.login_first'));
-        }
-
-        return view('site.ads.post', [
-            'categories' => MarketCategories::in('ads'),
-            'selected' => MarketCategories::find($request->query('category')) ? $request->query('category') : null,
-            // District and upazila come from the person's address and can be changed (M03.10).
-            'person' => SampleAccount::person($request->user() ? ['name' => $request->user()->name, 'mobile' => $request->user()->localMobile(), 'district' => $request->user()->district, 'upazila' => $request->user()->upazila] : []),
-        ]);
-    }
-
-    public function store(AdPostRequest $request): RedirectResponse
-    {
-        abort_unless(auth()->check(), 403);
-        // MS1a sample: the ad is checked, not saved. In R2 it goes to the review queue (M80.07).
-        $request->session()->flash('ad_title', $request->validated('title'));
-
-        return redirect()->route('account.ads')->with('status', __('market.post.sent'));
     }
 
     /** Query filters, Bangla or English digits in the price range. */

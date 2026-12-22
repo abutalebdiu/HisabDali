@@ -36,7 +36,10 @@ Route::controller(AuthPageController::class)->group(function () {
         Route::post('/login', 'loginStore')->middleware('throttle:30,1')->name('login.store');
         Route::get('/register', 'register')->name('register');
         Route::post('/register', 'registerStore')->middleware('throttle:10,1')->name('register.store');
+        // Batch 19: the code by SMS for both (M01.01, M01.02).
+        Route::post('/register/code', 'registerCode')->middleware('throttle:10,1')->name('register.code');
         Route::get('/forgot-password', 'forgotPassword')->name('password.request');
+        Route::post('/forgot-password/code', 'forgotCode')->middleware('throttle:10,1')->name('password.code');
         Route::post('/forgot-password', 'forgotStore')->middleware('throttle:10,1')->name('password.store');
     });
     Route::middleware('auth')->group(function () {
@@ -52,7 +55,7 @@ Route::controller(AuthPageController::class)->group(function () {
 Route::controller(AccountController::class)->prefix('account')->name('account.')->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/orders', 'orders')->name('orders');
-    Route::get('/ads', 'ads')->name('ads');
+    Route::get('/ads', [\App\Modules\Classifieds\Controllers\MyAdController::class, 'index'])->name('ads');
     Route::post('/invites/{invite}/accept', 'acceptInvite')->middleware('auth')->whereUuid('invite')->name('invites.accept');
     Route::post('/invites/{invite}/decline', 'declineInvite')->middleware('auth')->whereUuid('invite')->name('invites.decline');
 });
@@ -69,15 +72,17 @@ Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(f
 
 // One market, three parts (owner, 13 December 2026): the shop above, personal
 // ads (M80, R2) and service booking (M81, R3) below, with one search and one
-// category list. Sample data in MS1a; nothing is saved or sent.
+// category list. The list of ads and the services are still sample data (M80.04, M81); posting an ad is real (batch 19).
 
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
 Route::controller(AdController::class)->prefix('ads')->name('ads.')->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('/c/{category}', 'category')->name('category')->where('category', '[a-z-]+');
-    Route::get('/post', 'create')->name('create');
-    Route::post('/post', 'store')->middleware('throttle:20,1,ads')->name('store');
+    // Batch 19 (M80.02): posting is real; the rest of it stands in app/Modules/Classifieds/routes/site/ads.php.
+    Route::get('/rules', [\App\Modules\Classifieds\Controllers\PostAdController::class, 'rules'])->name('rules');
+    Route::get('/post', [\App\Modules\Classifieds\Controllers\PostAdController::class, 'create'])->middleware('mobile.proved')->name('create');
+    Route::post('/post', [\App\Modules\Classifieds\Controllers\PostAdController::class, 'store'])->middleware(['auth', 'mobile.proved', 'throttle:20,1,ads'])->name('store');
     Route::get('/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
 });
 

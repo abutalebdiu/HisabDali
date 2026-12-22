@@ -13,7 +13,7 @@ return [
     'off_help' => 'When a part is off its pages are gone, but nothing that was written is deleted. Switch it on again and everything is as before.',
     'about' => [
         'M35' => 'QR stickers for the business, its assets and lots. Whoever scans one sees only what you want to show.',
-        'M79' => 'Employees, daily attendance, shifts and the month\'s figures. Making the payroll comes in the next step.',
+        'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],
     'done' => ['on' => ':name is on. You find it in the side menu.', 'off' => ':name is off. What was written stays.'],
     'audit' => ['on' => 'Module switched on: :modules', 'off' => 'Module switched off: :modules'],

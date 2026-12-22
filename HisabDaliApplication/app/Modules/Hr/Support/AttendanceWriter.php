@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
  *  - sheet(): one day for many employees; what did not change is not written;
  *  - day(): one employee's day with times and a note;
  *  - selfIn(), selfOut(): the employee's own press.
+ *  - leave(), unleave(): an approved leave and one taken back (M79.03, batch 19).
  *
  * Every write holds the row of the month (hr_months), so a month cannot be
  * closed in between and two presses cannot both count. Never written: a day
@@ -170,6 +171,111 @@ final class AttendanceWriter
             self::write($row, HrSettings::of($employee->business), 'self_out', null, $userId);
 
             return $row;
+        });
+    }
+
+    /**
+     * M79.03 An approved leave: "leave" on whole days, "half" on a day with
+     * half a day's leave; days to come too. Added by hand (batch 19); called
+     * by App\Modules\HrLeave\Support\Leaves inside its transaction.
+     *
+     * @param  array<string, int>  $days  day => half days of leave (1 or 2)
+     * @return array<string, ?string> day => the mark before, null when there was none
+     *
+     * @throws HrException month_closed, farm_on, leave_came
+     */
+    public static function leave(Employee $employee, array $days, string $userId): array
+    {
+        ksort($days);
+        $business = $employee->business;
+
+        return self::inMonths($business, array_keys($days), function () use ($business, $employee, $days, $userId) {
+            $rows = self::rowsOf($employee, array_keys($days));
+            $off = AttendanceBook::daysOff($business, (string) array_key_first($days), (string) array_key_last($days));
+            $shift = AttendanceBook::shiftOf($employee);
+            $settings = HrSettings::of($business);
+            $was = [];
+
+            foreach ($days as $day => $halves) {
+                $row = $rows[$day] ?? null;
+                $was[$day] = $row?->mark;
+
+                if ($day <= Employees::today() && AttendanceBook::labourOn($business, collect([$employee]), $day) !== []) {
+                    throw new HrException('farm_on', ['day' => Display::date(Carbon::parse($day))], 'leave');
+                }
+
+                if ($halves === 2 && $row?->came()) {
+                    throw new HrException('leave_came', ['day' => Display::date(Carbon::parse($day))], 'leave');
+                }
+
+                if ($halves === 1 && $row?->mark === 'leave') {
+                    continue;
+                }
+
+                $row ??= self::blank($employee, $day, $shift, array_key_exists($day, $off));
+                $row->forceFill(['mark' => $halves === 2 ? 'leave' : 'half', 'by_hand' => true]);
+                self::write($row, $settings, 'leave', null, $userId);
+            }
+
+            return $was;
+        });
+    }
+
+    /**
+     * The leave is taken back: each day says again what it said before. A day
+     * changed since then stays as it is; one that had no mark has none again.
+     *
+     * @param  array<string, array{halves: int, was: ?string}>  $days
+     *
+     * @throws HrException month_closed
+     */
+    public static function unleave(Employee $employee, array $days, string $userId): void
+    {
+        ksort($days);
+
+        self::inMonths($employee->business, array_keys($days), function () use ($employee, $days, $userId) {
+            $rows = self::rowsOf($employee, array_keys($days));
+            $settings = HrSettings::of($employee->business);
+
+            foreach ($days as $day => ['halves' => $halves, 'was' => $was]) {
+                $row = $rows[$day] ?? null;
+                $given = $halves === 2 ? 'leave' : 'half';
+
+                if ($row === null || $row->mark !== $given || $was === $given) {
+                    continue;
+                }
+
+                if ($was === null && $row->in_at === null) {
+                    // With its history; the change log says who took the leave back.
+                    $row->delete();
+
+                    continue;
+                }
+
+                // Pressed "I am here" since: the times decide again.
+                $row->forceFill($was === null ? ['by_hand' => false] : ['mark' => $was, 'by_hand' => true]);
+                self::write($row, $settings, 'leave', null, $userId);
+            }
+        });
+    }
+
+    /** @param list<string> $days @return \Illuminate\Support\Collection<string, HrAttendance> day => the held row */
+    private static function rowsOf(Employee $employee, array $days): \Illuminate\Support\Collection
+    {
+        return HrAttendance::query()->withoutGlobalScope('business')->where('employee_id', $employee->getKey())->whereIn('day', $days)->orderBy('id')->lockForUpdate()->get()->keyBy(fn (HrAttendance $r) => $r->day->toDateString());
+    }
+
+    /** As inMonth(), for days of several months, held in order. @param list<string> $days @throws HrException month_closed */
+    private static function inMonths(Business $business, array $days, \Closure $do): mixed
+    {
+        return DB::transaction(function () use ($business, $days, $do) {
+            foreach (array_unique(array_map(fn ($day) => substr($day, 0, 7), $days)) as $month) {
+                if (self::lockMonth($business, $month)->isClosed()) {
+                    throw new HrException('month_closed', ['month' => MonthClose::label($month)], 'leave');
+                }
+            }
+
+            return $do();
         });
     }
 

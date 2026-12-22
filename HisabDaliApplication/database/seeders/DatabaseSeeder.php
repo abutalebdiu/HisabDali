@@ -34,6 +34,8 @@ class DatabaseSeeder extends Seeder
         $this->call(\App\Modules\Couriers\Database\Seeders\CourierSeeder::class);
         $this->call(LocationSeeder::class);
         $this->call(CropSeeder::class);
+        // M80.01 (batch 19): after the product categories, some of which it is linked to.
+        $this->call(\App\Modules\Classifieds\Database\Seeders\AdCategorySeeder::class);
         $this->call(PlatformModuleSeeder::class);
         $this->call(\App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder::class);
         $this->call(\App\Modules\Assets\Database\Seeders\AssetTypeSeeder::class);

@@ -7,7 +7,6 @@ use App\Models\Membership;
 use App\Modules\Addresses\Support\Addresses;
 use App\Modules\ShopOrders\Models\ShopOrder;
 use App\Modules\Wishlists\Support\Wishlist;
-use App\Support\Site\SampleAds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -57,16 +56,6 @@ class AccountController extends Controller
         ]);
     }
 
-    /** My ads (PG-P28, M80.09): live, under review, sold and expired, with views and chats. */
-    public function ads(Request $request): View|RedirectResponse
-    {
-        if (! $this->signedIn($request)) {
-            return $this->toLogin($request);
-        }
-
-        return view('site.account.ads', ['ads' => SampleAds::mine(), 'posted' => $request->session()->get('ad_title')]);
-    }
-
     private function toLogin(Request $request): RedirectResponse
     {
         $request->session()->put('url.intended', $request->fullUrl());
@@ -103,7 +92,7 @@ class AccountController extends Controller
         $membership = $this->invites($request)->findOrFail($invite);
 
         if ($request->user()->mobile_verified_at === null) {
-            return back()->with('status', __('account.invites.verify_first'));
+            return redirect()->route('mobile.prove')->with('status', __('account.invites.verify_first'));
         }
 
         $membership->forceFill([

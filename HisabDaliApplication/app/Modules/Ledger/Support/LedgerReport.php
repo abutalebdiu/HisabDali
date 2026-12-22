@@ -169,7 +169,8 @@ class LedgerReport
             $carried += $sign * ($line->debit - $line->credit);
             $line->setAttribute('running_balance', $carried);
 
-            return $line;
+            // Batch 19 (M79.05): whose salary it is only for who may see salaries.
+            return \App\Modules\Payroll\Support\SalaryVeil::line($line, $line->entry?->posting_rule);
         });
 
         return [

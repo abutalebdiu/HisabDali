@@ -138,7 +138,7 @@ class AccountDeletion
                 actor: $user);
 
             $date = self::date($request->effective_at);
-            Notice::sms($user->mobile, __('account_deletion.notice.requested_sms', ['date' => $date], 'bn'));
+            Notice::security($user->mobile, __('account_deletion.notice.requested_sms', ['date' => $date], 'bn'));
             self::tellMembers($user, __('account_deletion.notice.members_requested', ['name' => $user->name, 'date' => $date], 'bn'));
 
             return $request;
@@ -163,7 +163,7 @@ class AccountDeletion
                 business: false,
                 actor: $user);
 
-            Notice::sms($user->mobile, __('account_deletion.notice.cancelled_sms', [], 'bn'));
+            Notice::security($user->mobile, __('account_deletion.notice.cancelled_sms', [], 'bn'));
             self::tellMembers($user, __('account_deletion.notice.members_cancelled', ['name' => $user->name], 'bn'));
 
             return true;
@@ -305,6 +305,11 @@ class AccountDeletion
                 DB::table('listing_viewings')->where('user_id', $user->getKey())->delete();
             }
 
+            // M80.02 (batch 19): their ads, drafts and pictures go.
+            if (Schema::hasTable('ads')) {
+                \App\Modules\Classifieds\Support\Ads::forget((string) $user->getKey());
+            }
+
             // M20.01 (batch 15): what was complained stays for the seller and the law, without the person.
             if (Schema::hasTable('complaints')) {
                 DB::table('complaints')->where('user_id', $user->getKey())->update(['person_name' => $erased, 'person_mobile' => '']);
@@ -361,7 +366,7 @@ class AccountDeletion
         });
 
         if ($done) {
-            Notice::sms($notice, __('account_deletion.notice.completed_sms', [], 'bn'));
+            Notice::security($notice, __('account_deletion.notice.completed_sms', [], 'bn'));
         }
 
         return $done;

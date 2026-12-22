@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Modules\Classifieds\Models;
+
+use App\Models\Business;
+use App\Models\User;
+use App\Modules\AccountSecurity\Support\Mobile;
+use App\Modules\Classifieds\Support\AdTree;
+use App\Modules\Classifieds\Support\OptionLines;
+use App\Support\Audit\Mask;
+use App\Support\Casts\JsonObject;
+use App\Support\Display;
+use App\Support\Site\Locations;
+use App\Support\Site\SampleCatalog;
+use App\Support\Site\Upazilas;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * M80.02 One personal ad, from the first words of a draft on. Written only by
+ * App\Modules\Classifieds\Support\Ads and AdPhotos. Never bound to a route:
+ * the poster's pages ask Ads::mine(), the admin's never see a draft, and the
+ * public pages (M80.04) take only live().
+ * Added by hand (batch 19).
+ */
+class Ad extends Model
+{
+    use HasUuids;
+
+    /** Being written; waits for the admin; the admin wants something changed; seen by all; sold; the poster ended it; its days are over; refused or taken down. */
+    public const STATES = [self::DRAFT, self::REVIEW, self::FIX, self::LIVE, self::SOLD, self::CLOSED, self::EXPIRED, self::REJECTED];
+
+    public const DRAFT = 'draft';
+
+    public const REVIEW = 'review';
+
+    public const FIX = 'fix';
+
+    public const LIVE = 'live';
+
+    public const SOLD = 'sold';
+
+    public const CLOSED = 'closed';
+
+    public const EXPIRED = 'expired';
+
+    public const REJECTED = 'rejected';
+
+    public const PRICE_TYPES = ['total', 'per_month', 'from'];
+
+    public const CONTACTS = ['phone_chat', 'chat'];
+
+    protected $table = 'ads';
+
+    protected $guarded = ['*'];
+
+    protected $attributes = [
+        'state' => self::DRAFT, 'title' => '', 'price_type' => 'total', 'negotiable' => false, 'exchange' => false,
+        'details' => '{}', 'contact_mode' => 'phone_chat', 'whatsapp' => false,
+    ];
+
+    /** Numbers never travel with the ad by accident. */
+    protected $hidden = ['contact_mobile', 'proved_mobile'];
+
+    protected function casts(): array
+    {
+        return [
+            'price_paisa' => 'integer', 'negotiable' => 'boolean', 'exchange' => 'boolean', 'whatsapp' => 'boolean', 'details' => JsonObject::class,
+            'rules_version' => 'integer', 'rules_agreed_at' => 'datetime', 'submitted_at' => 'datetime', 'counted_at' => 'datetime', 'live_at' => 'datetime',
+            'expires_at' => 'datetime', 'closed_at' => 'datetime', 'touched_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(AdCategory::class, 'ad_category_id');
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(AdBrand::class, 'ad_brand_id');
+    }
+
+    public function brandModel(): BelongsTo
+    {
+        return $this->belongsTo(AdModel::class, 'ad_model_id');
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(AdPhoto::class)->orderBy('sort')->orderBy('id');
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->state === self::DRAFT;
+    }
+
+    /** Seen by everybody right now. */
+    public function isLive(): bool
+    {
+        return $this->state === self::LIVE && ($this->expires_at === null || $this->expires_at->isFuture());
+    }
+
+    public function scopeLive(Builder $query): Builder
+    {
+        return $query->where('state', self::LIVE)->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    /** What an admin may see: never a draft, also not one that was taken back to be changed. */
+    public function scopeSent(Builder $query): Builder
+    {
+        return $query->where('state', '!=', self::DRAFT);
+    }
+
+    /** With a picture that stands in somebody else's ad as well (M80.03). */
+    public function scopeRepeated(Builder $query): Builder
+    {
+        return $query->whereExists(fn ($q) => $q->selectRaw('1')->from('ad_photos')->join('ad_photo_matches', fn ($j) => $j->on('ad_photo_matches.ad_photo_id', '=', 'ad_photos.id')->orOn('ad_photo_matches.earlier_photo_id', '=', 'ad_photos.id'))
+            ->whereColumn('ad_photos.ad_id', 'ads.id'));
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
+
+        return $query->where(fn (Builder $q) => $q->whereRaw('lower(number) like ?', [$like])->orWhereRaw('lower(title) like ?', [$like])->orWhereRaw('lower(contact_name) like ?', [$like]));
+    }
+
+    public function shownTitle(): string
+    {
+        return $this->title === '' ? (string) __('classifieds.no_title') : (string) $this->title;
+    }
+
+    /** "৳১৮,০০০/মাস"; null while there is no price. */
+    public function priceLabel(): ?string
+    {
+        if ($this->price_paisa === null) {
+            return null;
+        }
+
+        $amount = preg_replace('/\.[0০]{2}$/u', '', Display::money(intdiv($this->price_paisa, 100)));
+
+        return match ($this->price_type) {
+            'per_month' => (string) __('market.ads.per_month', ['amount' => $amount]),
+            'from' => (string) __('market.ads.price_from', ['amount' => $amount]),
+            default => (string) $amount,
+        };
+    }
+
+    public function conditionLabel(?string $locale = null): ?string
+    {
+        if ($this->condition === null) {
+            return null;
+        }
+
+        $names = $this->category === null ? null : (AdTree::conditions($this->category)[$this->condition] ?? null);
+
+        return $names === null ? $this->condition : OptionLines::label($names, $locale);
+    }
+
+    public function brandLabel(): ?string
+    {
+        return $this->brand?->label() ?? $this->brand_name;
+    }
+
+    public function modelLabel(): ?string
+    {
+        return $this->brandModel?->name ?? $this->model_name;
+    }
+
+    /** "মিরপুর ১০, সাভার, ঢাকা". */
+    public function placeLabel(): string
+    {
+        $district = Locations::district($this->district);
+
+        return collect([$this->area, $this->upazila === null ? null : Upazilas::label($this->district, $this->upazila), $district ? SampleCatalog::t($district) : null])->filter()->join(', ');
+    }
+
+    /** What the poster filled in, in the category's order. @return list<array{key: string, label: string, value: string, in_list: bool}> */
+    public function facts(): array
+    {
+        $out = [];
+
+        foreach ([['brand', $this->brandLabel()], ['model', $this->modelLabel()]] as [$key, $value]) {
+            if ($value !== null && $value !== '') {
+                $out[] = ['key' => $key, 'label' => (string) __('classifieds.fields.'.$key), 'value' => (string) $value, 'in_list' => true];
+            }
+        }
+
+        if ($this->category === null) {
+            return $out;
+        }
+
+        $details = (array) $this->details;
+
+        foreach (AdTree::fields($this->category, all: true) as $field) {
+            if (isset($details[$field->key]) && $details[$field->key] !== '') {
+                $out[] = ['key' => $field->key, 'label' => $field->label(), 'value' => $field->show((string) $details[$field->key]), 'in_list' => $field->in_list];
+            }
+        }
+
+        return $out;
+    }
+
+    /** The number buyers would call is the account's proved one, or passed its own code. */
+    public function contactProved(?User $user = null): bool
+    {
+        $user ??= $this->user;
+        $mobile = Mobile::normalize($this->contact_mobile);
+
+        return $mobile !== null && (($user?->mobile_verified_at !== null && $mobile === Mobile::normalize($user->mobile)) || $mobile === Mobile::normalize($this->proved_mobile));
+    }
+
+    /** Only the last four digits, for the admin. */
+    public function maskedMobile(): string
+    {
+        return $this->contact_mobile === null ? '—' : Display::digits(Mask::mobile($this->contact_mobile));
+    }
+
+    /** Never the title: the audit log is no second copy of the ad. */
+    public function auditLabel(): string
+    {
+        return (string) ($this->number ?? '-');
+    }
+}

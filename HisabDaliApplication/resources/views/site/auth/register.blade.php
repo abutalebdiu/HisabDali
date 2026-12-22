@@ -1,5 +1,5 @@
 {{--
-    PG-W01 Sign up (sample in MS1a: the fields are checked, nothing is saved, then step 3 "শুরু করুন" opens). Fields: name, mobile, OTP, district, upazila, password, password again, consent.
+    PG-W01 Sign up. "OTP পাঠান" sends the form to register.code, which sends the SMS and brings back what was typed; the account opens only with the right code (batch 19), then step 3 "শুরু করুন". Fields: name, mobile, OTP, district, upazila, password, password again, consent.
     District and upazila are the person's location (M16.06), taken once and reused (M03.10): business setup, ad posting,
     checkout and booking fill them in, and the shop shows what reaches them and works out delivery charges. Upazila is picked from the district's list.
     Website layout W-PUBLIC like the home page, form in x-auth.shell (owner decision, 13 December 2026).
@@ -22,15 +22,19 @@
             </div>
         @endif
 
+        @include('account_security::partials.code_mode', ['mode' => $mode])
+
         <form method="POST" action="{{ route('register.store') }}" class="mt-6 space-y-6">
             @csrf
+            {{-- Enter in any field means "open the account", not "send a code" again. --}}
+            <button type="submit" class="hidden" tabindex="-1" aria-hidden="true"></button>
             @if ($chosenType)<input type="hidden" name="type" value="{{ $chosenType['code'] }}">@endif
             @if ($plan !== null)<input type="hidden" name="plan" value="{{ $plan }}">@endif
             <fieldset class="space-y-4">
                 <legend class="mb-3 text-sm font-semibold text-gray-900">{{ __('site.auth.section_verify') }}</legend>
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
                     <div class="min-w-0 flex-1"><x-auth.input name="mobile" icon="phone" type="tel" :label="__('site.auth.mobile')" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="০১৭১২-৩৪৫৬৭৮" :help="__('site.auth.mobile_help')" /></div>
-                    <button type="button" class="btn-secondary h-12 w-full justify-center rounded-lg whitespace-nowrap border-emerald-600 font-medium text-emerald-700 sm:mt-6 sm:w-auto">{{ __('site.auth.send_otp') }}</button>
+                    <button type="submit" formaction="{{ route('register.code') }}" formnovalidate class="btn-secondary h-12 w-full justify-center rounded-lg whitespace-nowrap border-emerald-600 font-medium text-emerald-700 sm:mt-6 sm:w-auto">{{ __('site.auth.send_otp') }}</button>
                 </div>
                 <x-auth.input name="otp" icon="shield" :label="__('site.auth.otp')" required inputmode="numeric" maxlength="6" autocomplete="one-time-code" :placeholder="__('site.auth.otp_placeholder')" class="tracking-widest" :help="__('site.auth.otp_help')" />
             </fieldset>

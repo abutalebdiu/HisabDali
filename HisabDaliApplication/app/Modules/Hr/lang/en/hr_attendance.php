@@ -39,7 +39,7 @@ return [
     'out_help' => 'A time before the time of coming is the next day.',
     'own_press' => 'pressed themself',
     'history' => 'Who changed what',
-    'ways' => ['sheet' => 'From the day sheet', 'day' => 'From this page', 'self_in' => 'Themself: came', 'self_out' => 'Themself: leaving'],
+    'ways' => ['sheet' => 'From the day sheet', 'day' => 'From this page', 'self_in' => 'Themself: came', 'self_out' => 'Themself: leaving', 'leave' => 'From a leave'],
     'week' => ['sat' => 'Saturday', 'sun' => 'Sunday', 'mon' => 'Monday', 'tue' => 'Tuesday', 'wed' => 'Wednesday', 'thu' => 'Thursday', 'fri' => 'Friday'],
     'marks' => ['present' => 'Present', 'late' => 'Late', 'half' => 'Half day', 'absent' => 'Absent', 'leave' => 'Leave', 'off' => 'Day off', 'holiday' => 'Day off', 'not_marked' => 'Not marked'],
     'short' => ['present' => 'P', 'late' => 'Lt', 'half' => 'H', 'absent' => 'A', 'leave' => 'L', 'holiday' => 'O', 'not_marked' => '?'],

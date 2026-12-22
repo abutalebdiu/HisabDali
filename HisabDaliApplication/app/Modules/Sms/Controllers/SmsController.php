@@ -37,6 +37,8 @@ class SmsController extends Controller
 
         $messages = SmsMessage::query()
             ->search($filters['q'])
+            // Batch 19: nor can the sum of a payslip be searched for.
+            ->when($filters['q'] !== '' && \App\Modules\Payroll\Support\SalaryVeil::isOn(), fn ($q) => $q->where('purpose', '<>', 'payslip'))
             ->when($filters['purpose'] !== '', fn ($q) => $q->where('purpose', $filters['purpose']))
             ->when($filters['status'] !== '', fn ($q) => $q->where('status', $filters['status']))
             ->when($filters['from'] !== '', fn ($q) => $q->where('created_at', '>=', Carbon::parse($filters['from'], 'Asia/Dhaka')->startOfDay()->utc()))

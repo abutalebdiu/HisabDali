@@ -116,6 +116,7 @@ return [
     // MSG-M26.03-09..24 and the M26.02 titles (NTF-31). :value, :threshold, :queue, :build, :resource, :minutes,
     // :hours, :days, :check, :duration and :rule come from the alert.
     'alert_titles' => [
+        'sms_code_cap' => 'আজকের SMS কোডের সীমার বেশির ভাগ বা সবটা শেষ; সীমা /admin/code_sms-এ বাড়ানো যায়',
         'uptime_down' => 'API সাড়া দিচ্ছে না',
         'api_error_rate' => 'সার্ভারে ত্রুটি বেশি: :value% অনুরোধ ব্যর্থ',
         'api_latency_p95' => 'API ধীর: ৯৫% অনুরোধে :value ms পর্যন্ত লাগছে',

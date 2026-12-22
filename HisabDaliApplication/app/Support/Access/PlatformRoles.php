@@ -102,6 +102,13 @@ class PlatformRoles
             'admin.area_message.approve' => ['এলাকায় বার্তার অনুমোদন, থামানো ও নিয়ম বদল', 'Approve and stop messages to an area, change their rules', ['super', 'operations']],
             // Calling off an order that was not sent yet (M24.07), complaints (M20.01), batch 15.
             'admin.shop_order.cancel' => ['না পাঠানো অনলাইন অর্ডার বাতিল', 'Call off online orders not sent yet', ['super', 'operations']],
+            // Personal ads (M80, batch 19): what was sent, taking one down; categories, fields, brands and models.
+            'admin.ad.view' => ['ব্যক্তিগত বিজ্ঞাপন দেখা', 'View personal ads', ['super', 'operations', 'support', 'content', 'verification']],
+            'admin.ad.update' => ['ব্যক্তিগত বিজ্ঞাপন কারণ লিখে নামানো', 'Take personal ads down with a reason', ['super', 'operations', 'verification']],
+            'admin.ad_setup.view' => ['বিজ্ঞাপনের ক্যাটাগরি, ঘর, ব্র্যান্ড ও মডেল দেখা', 'View categories, fields, brands and models of ads', ['super', 'operations', 'support', 'content', 'verification']],
+            'admin.ad_setup.create' => ['বিজ্ঞাপনের ক্যাটাগরি, ঘর, ব্র্যান্ড ও মডেল যোগ', 'Add categories, fields, brands and models of ads', ['super', 'operations', 'content']],
+            'admin.ad_setup.update' => ['বিজ্ঞাপনের ক্যাটাগরি, ঘর, ব্র্যান্ড ও মডেল বদল', 'Change categories, fields, brands and models of ads', ['super', 'operations', 'content']],
+            'admin.ad_setup.delete' => ['বিজ্ঞাপনের ক্যাটাগরি, ঘর, ব্র্যান্ড ও মডেল মোছা', 'Delete categories, fields, brands and models of ads', ['super', 'content']],
             'admin.complaint.view' => ['অভিযোগ দেখা', 'View complaints', ['super', 'operations', 'support']],
             'admin.complaint.answer' => ['অভিযোগের উত্তর ও সিদ্ধান্ত', 'Answer and decide complaints', ['super', 'operations', 'support']],
             // Disputes (M20.02, batch 16): goods back or nothing, and money back, are two rights.
@@ -139,6 +146,7 @@ class PlatformRoles
             'admin.launch_review.update' => ['খোলার আগের পরীক্ষা চালানো, বিষয় ও সমস্যা লেখা', 'Work on the security review and its findings', ['super', 'operations']],
             'admin.launch_review.sign' => ['খোলার আগের পরীক্ষায় সই, দোকান খোলা ও বন্ধ', 'Sign the security review, open and close the shop', ['super']],
             // Money and monitoring.
+            'admin.code_sms.update' => ['SMS কোডের সীমা বদল', 'Change the limits of codes by SMS', ['super']],
             'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
             'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],
             // QR codes and their public pages (M35.02, batch 18).

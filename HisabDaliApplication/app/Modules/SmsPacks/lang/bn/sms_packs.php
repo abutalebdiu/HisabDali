@@ -56,6 +56,7 @@ return [
         'grants' => 'বিনা মূল্যে SMS',
         'sender_ids' => 'Sender ID',
         'payments' => 'টাকা যাচাই',
+        'codes' => 'লগইনের কোড',
     ],
     'costs' => [
         'title' => 'Gateway-এর খরচ',

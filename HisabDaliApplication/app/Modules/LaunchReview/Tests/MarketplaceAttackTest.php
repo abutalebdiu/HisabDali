@@ -451,12 +451,12 @@ class MarketplaceAttackTest extends TestCase
         }
     }
 
-    public function test_the_page_for_a_forgotten_password_does_not_say_what_it_did_not_do(): void
+    public function test_a_forgotten_password_is_not_changed_without_the_right_code(): void
     {
         $this->visitor();
         $old = $this->buyer->password;
         $this->post(route('password.store'), ['mobile' => '01755667788', 'otp' => '123456', 'password' => 'Taken-over-1', 'password_confirmation' => 'Taken-over-1'])
-            ->assertRedirect(route('password.request'))->assertSessionHasErrors('mobile')->assertSessionMissing('status');
+            ->assertSessionHasErrors('otp')->assertSessionMissing('status');
         $this->assertSame($old, $this->buyer->refresh()->password);
     }
 

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  * M79.02 Closing a month: from then on nothing in it changes, and its days are
  * kept as they were, whatever happens to weekly days off, holidays or the
  * farm's wage sheet later. The owner can open it again with a reason; payroll
- * (M79.05) will refuse that once a month is paid. Added by hand (batch 18).
+ * (M79.05) refuses that once a salary of the month is approved. Added by hand (batch 18).
  */
 final class MonthClose
 {
@@ -56,6 +56,9 @@ final class MonthClose
             if (! $row->isClosed()) {
                 throw new HrException('month_open', [], 'month');
             }
+
+            // Batch 19 (M79.05): not while a salary stands on it.
+            \App\Modules\Payroll\Support\PayRuns::mayReopen($business, $month);
 
             $row->forceFill(['closed_at' => null, 'closed_by' => null, 'totals' => null])->save();
             Audit::record('hr.month.reopened', $row, summary: __('hr_attendance.audit.reopened', ['month' => $month], 'bn'), meta: ['reason' => $reason], business: $business);

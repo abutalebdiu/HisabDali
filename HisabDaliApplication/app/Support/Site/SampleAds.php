@@ -3,9 +3,9 @@
 namespace App\Support\Site;
 
 /**
- * Sample personal ads (M80) for the MS1a screens. Nothing here is real and
- * nothing is saved: posting an ad checks the form and shows "under review".
- * Ads go live in R2 (MS9) with M80.01–M80.11.
+ * Sample personal ads (M80) for the public pages until the real list opens
+ * (M80.04). Nothing here is real. Posting an ad, "my ads" and their admin
+ * page are real since batch 19 (App\Modules\Classifieds).
  *
  * Owner's decisions (13 December 2026): anyone with an account can post, no
  * business needed; a business may post items it does not stock; number and
@@ -31,9 +31,13 @@ class SampleAds
         return in_array($category, self::NO_CONDITION, true) ? [] : self::CONDITIONS;
     }
 
-    /** @return array<string, array> slug => ad */
+    /** None where the sample products of the shop are off (storefront.sample_products): a live site never shows invented ads as real. @return array<string, array> slug => ad */
     public static function ads(): array
     {
+        if (! \App\Modules\Storefront\Support\StorefrontSettings::samples()) {
+            return [];
+        }
+
         // slug, category, icon, title bn, title en, price, price type, negotiable, condition, district, area bn, area en,
         // days ago, poster bn, poster en, poster kind (person/business), verified, member since, photos, top, urgent,
         // details [[bn label, en label, bn value, en value]], description bn, description en
@@ -164,23 +168,6 @@ class SampleAds
         }
 
         return $counts;
-    }
-
-    /** The signed-in person's own ads, with their state (M80.09). */
-    public static function mine(): array
-    {
-        $states = [
-            'samsung-a54-used' => ['live', 214, 9, 58],
-            'walton-fridge' => ['review', 0, 0, 60],
-            'hp-laptop' => ['sold', 96, 4, 0],
-            'office-table-used' => ['expired', 41, 1, 0],
-        ];
-        $out = [];
-        foreach ($states as $slug => [$state, $views, $chats, $left]) {
-            $out[] = self::find($slug) + ['state' => $state, 'views' => $views, 'chats' => $chats, 'days_left' => $left];
-        }
-
-        return $out;
     }
 
     /** Price as shown: Bangladeshi grouping, "/month" or "from" by type. */

@@ -71,6 +71,8 @@ class JournalController extends Controller
     public function show(JournalEntry $entry): View
     {
         $entry->load(['lines.account', 'lines.party', 'reverses', 'reversal', 'poster:id,name']);
+        // Batch 19 (M79.05): whose salary it is only for who may see salaries.
+        $entry->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $entry->posting_rule));
 
         return view('ledger::journal.show', [
             'entry' => $entry,

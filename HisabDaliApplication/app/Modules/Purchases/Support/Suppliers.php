@@ -134,7 +134,8 @@ final class Suppliers
         $out = [];
 
         foreach (['2020', '2100', '2110'] as $code) {
-            $owed = -self::net($business, $partyId, $code);
+            // Batch 19 (M79): what somebody earns only for who may see salaries.
+            $owed = $code === '2020' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? 0 : -self::net($business, $partyId, $code);
             if ($owed > 0) {
                 $out[$code] = $owed;
             }

@@ -3,16 +3,19 @@
 namespace App\Http\Requests\Site;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\AccountSecurity\Support\Otp;
+use App\Modules\AccountSecurity\Support\PasswordRule;
 use App\Support\FieldRules;
-use Illuminate\Validation\Rule;
 use App\Support\Site\Locations;
 use App\Support\Site\Upazilas;
 use App\Support\Site\SiteContent;
+use Illuminate\Validation\Validator;
 
 /**
- * Sign-up (PG-W01), sample in MS1a: the fields are checked, nothing is saved
- * and no OTP is sent. The real account comes with M01 after approval.
- * The business type and plan chosen on the website ride along to step 3.
+ * Sign-up (PG-W01): the fields, and the code that went to the number by SMS.
+ * That a number has an account already is said by the controller, only after
+ * its code was right. The business type and plan chosen on the website ride
+ * along to step 3.
  */
 class RegisterRequest extends FormRequest
 {
@@ -39,14 +42,12 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // An account a shop made with a temporary password, not opened yet, doesn't block
-            // the sign-up; the controller takes it over only with a verified number (BN-08).
-            'mobile' => ['required', ...FieldRules::mobile(), Rule::unique('users', 'mobile')->where(fn ($q) => $q->where(fn ($w) => $w->whereNull('added_by')->orWhere('must_change_password', false)->orWhereNotNull('mobile_verified_at')))],
+            'mobile' => ['required', ...FieldRules::mobile()],
             'otp' => ['required', 'regex:/^[0-9]{6}$/'],
             'name' => ['required', ...FieldRules::personName()],
             'district' => ['required', ...FieldRules::oneOf(array_keys(Locations::districts()))],
             'upazila' => ['required', 'string', Upazilas::rule($this->input('district'))],
-            'password' => ['required', 'string', 'min:8', 'max:64', 'confirmed'],
+            'password' => PasswordRule::rules($this->input('mobile')),
             'consent' => ['accepted'],
             'type' => ['nullable', ...FieldRules::oneOf(array_column(SiteContent::businessTypes(), 'code'))],
             'plan' => ['nullable', 'integer', 'min:0', 'max:3'],
@@ -58,8 +59,15 @@ class RegisterRequest extends FormRequest
         return __('account.fields');
     }
 
-    public function messages(): array
+    /** The code is looked at last, when nothing else is wrong: a right one is used up. */
+    public function after(): array
     {
-        return ['mobile.unique' => __('account.errors.mobile_taken')];
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isEmpty() && ($error = Otp::verify('sign_up', $this->input('mobile'), $this->input('otp')))) {
+                    $validator->errors()->add('otp', $error);
+                }
+            },
+        ];
     }
 }

@@ -20,10 +20,9 @@ return [
         'signin' => 'Sign in and sessions', 'access' => 'Who may see what', 'orders' => 'Orders and checkout', 'uploads' => 'Uploads and pictures', 'personal' => 'Personal data', 'admins' => 'Admins and two-step sign in',
         'config' => 'Secrets and server settings', 'backups' => 'Backups', 'alerts' => 'Logs and alerts', 'payments' => 'Payments', 'delivery' => 'Agents and couriers', 'talk' => 'Chat and reviews',
     ],
-    'stand_ins' => ['sign_up_code' => 'the code at sign-up (any six digits pass)', 'forgot_password' => 'a forgotten password', 'codes_by_sms' => 'codes by SMS (made, never sent)', 'contact' => 'the contact form', 'ads' => 'posting an ad', 'services' => 'booking a service'],
-    'reset_off' => 'A password cannot be changed here yet. If you work in a shop, its owner can give you a new one. If your old number is gone, use the account recovery page.',
+    'stand_ins' => ['sign_up_code' => 'the code at sign-up (any six digits pass)', 'forgot_password' => 'a forgotten password', 'codes_by_sms' => 'codes by SMS (this server has no key of the SMS company)', 'contact' => 'the contact form', 'ads' => 'ads (saved and seen by an admin, but the step that puts them live is not there yet)', 'services' => 'booking a service'],
     'checks' => [
-        'stand_ins' => ['title' => 'Signing up and codes are real', 'bad' => 'These only look real yet: :list', 'fix' => 'Build sending the code by SMS and checking it at sign-up and for a forgotten password. Until then anybody can sign up with the number of somebody else.'],
+        'stand_ins' => ['title' => 'Signing up and codes are real', 'bad' => 'These only look real yet: :list', 'fix' => 'Put the SMS company and its key in the .env file of the server (HISAB_SMS_GATEWAY, BULKSMSBD_API_KEY). Until then new accounts, forgotten passwords and changes of number stay closed; nothing passes without a checked code.'],
         'sample_pages' => ['title' => 'No page only pretends', 'bad' => 'What people type there reaches nobody: :list', 'fix' => 'Build them, or take them off the website menu until they are built.'],
         'csrf' => ['title' => 'Every form carries its own token', 'bad' => 'These forms work without a token, so another site could send them: :list', 'fix' => 'Put the routes back under the web group and take them off any exception list.'],
         'brakes' => ['title' => 'Forms open to strangers have a brake', 'bad' => 'These can be sent without any limit: :list', 'fix' => 'Add a throttle to the routes.'],

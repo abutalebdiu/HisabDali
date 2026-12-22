@@ -5,6 +5,7 @@ namespace App\Modules\LaunchReview\Support;
 use App\Models\AdminMfa;
 use App\Models\PlatformAdmin;
 use App\Models\User;
+use App\Modules\AccountSecurity\Support\CodeSms;
 use App\Modules\Couriers\Models\SellerCourier;
 use App\Modules\LaunchReview\Middleware\SecurityHeaders;
 use App\Modules\OnlinePayments\Models\PaymentGateway;
@@ -67,11 +68,10 @@ final class LaunchChecks
     ];
 
     /**
-     * Steps of signing in that only look real: any six digits pass at sign-up (AuthPageController::registerStore), nobody can reset a
-     * forgotten password by themselves (forgotStore), and the codes of AccountSecurity\Support\Otp are made but never sent in production.
-     * Whoever builds one for real takes its word out here; the words are in lang launch_review.stand_ins.
+     * Steps of signing in that only look real. Sign-up, a forgotten password and the codes themselves were (batch 18) and are built since
+     * batch 19; what is left is asked at the server: codes_by_sms while no real gateway with its key is there (CodeSms::mode).
      */
-    private const STAND_INS = ['sign_up_code', 'forgot_password', 'codes_by_sms'];
+    private const STAND_INS = [];
 
     /** Pages of the website that only show how it will be: what is typed there reaches nobody. */
     private const SAMPLE_PAGES = ['contact', 'ads', 'services'];
@@ -199,7 +199,8 @@ final class LaunchChecks
 
     private static function checkStandIns(): array
     {
-        return self::named(self::$fakes['stand_ins'] ?? self::STAND_INS);
+        // The log of a developer's machine is no SMS either.
+        return self::named(self::$fakes['stand_ins'] ?? [...self::STAND_INS, ...(CodeSms::mode() === 'sms' ? [] : ['codes_by_sms'])]);
     }
 
     private static function checkSamplePages(): array

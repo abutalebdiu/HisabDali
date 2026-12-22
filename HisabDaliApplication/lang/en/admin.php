@@ -59,6 +59,7 @@ return [
         'cod_blocks' => 'Paying at the door',
         'shop_banners' => 'Shop banners',
         'big_listings' => 'Vehicles and big machines',
+        'ads' => 'Personal ads',
         'promotions' => 'Offers and coupons',
         'featured' => 'Products in front',
         'area_messages' => 'Messages to an area',

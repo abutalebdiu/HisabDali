@@ -4,6 +4,7 @@ namespace App\Modules\NumberChange\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Modules\AccountSecurity\Support\Otp;
+use App\Modules\AccountSecurity\Support\PasswordRule;
 use App\Support\FieldRules;
 use Illuminate\Validation\Validator;
 
@@ -34,7 +35,7 @@ class RecoveryPasswordRequest extends FormRequest
         return [
             'mobile' => ['required', ...FieldRules::mobile()],
             'code' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'max:64', 'confirmed'],
+            'password' => PasswordRule::rules($this->input('mobile')),
         ];
     }
 

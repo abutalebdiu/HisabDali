@@ -52,7 +52,7 @@ class WagePaymentController extends Controller
     {
         $workers = Worker::query()->active()->with('party')->get()->sortBy(fn (Worker $w) => $w->name());
         $partyId = (string) $request->query('worker', '');
-        $owed = WageBook::owed(CurrentBusiness::id(), $workers->pluck('party_id')->map(fn ($id) => (string) $id)->all());
+        $owed = WageBook::shown(CurrentBusiness::id(), $workers->pluck('party_id')->map(fn ($id) => (string) $id)->all());
         $accounts = WageBook::paymentAccounts();
 
         return view('labour::wage_payments.create', [
@@ -88,7 +88,7 @@ class WagePaymentController extends Controller
             return back()->withInput()->with('error', $e->message());
         }
 
-        $owed = WageBook::owedTo(CurrentBusiness::id(), $payment->party_id);
+        $owed = WageBook::shown(CurrentBusiness::id(), [(string) $payment->party_id])[(string) $payment->party_id] ?? 0;
         $worker = Worker::query()->where('party_id', $payment->party_id)->first();
 
         return redirect()->route($worker ? 'panel.workers.show' : 'panel.wage_payments.show', $worker ?? $payment)

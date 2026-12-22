@@ -11,6 +11,7 @@
         'grants' => 'admin.sms_grants.index',
         'sender_ids' => 'admin.sms_sender_ids.index',
         'payments' => 'admin.sms_payments.index',
+        'codes' => 'admin.code_sms.index',
     ];
 @endphp
 <nav class="flex gap-1 overflow-x-auto mb-4 -mx-1 px-1" aria-label="SMS">

@@ -1,0 +1,60 @@
+<?php
+
+// M01.01 /admin/code_sms: English. Added by hand (batch 19).
+
+return [
+    'title' => 'Sign-in codes (SMS)',
+    'intro' => 'Codes for a new account, a forgotten password and a change of number go by SMS at HisabDali\'s cost. A code is never shown or kept.',
+    'mode' => [
+        'sms' => 'Codes go out from this server by real SMS.',
+        'off' => 'No code goes out from this server, so new accounts, forgotten passwords and changes of number are closed. Put HISAB_SMS_GATEWAY=bulksmsbd and BULKSMSBD_API_KEY in the .env file of the server.',
+        'log' => 'This is a test computer: no SMS goes out, the code is written to storage/logs/laravel.log.',
+        'test' => 'A test is running.',
+    ],
+    'today' => 'Codes sent today / daily limit',
+    'month_sent' => 'Codes sent this month',
+    'month_failed' => 'Did not go this month',
+    'month_notices' => 'Security notices this month',
+    'parts' => ':n parts',
+    'limits' => 'Limits',
+    'fields' => [
+        'daily_cap' => 'Codes a day in all',
+        'per_number_hour' => 'Codes to one number an hour',
+        'per_number_day' => 'Codes to one number a day',
+        'per_ip_hour' => 'Codes from one internet connection an hour',
+        'change_reason' => 'Reason for the change',
+    ],
+    'help' => [
+        'daily_cap' => 'When they are used up nobody gets a code until midnight, and no new account can be opened.',
+        'per_number_hour' => 'Keeps somebody from being bothered with codes.',
+        'per_number_day' => 'In 24 hours.',
+        'per_ip_hour' => 'Many people of one office or mobile company can share a connection; do not set it too low.',
+    ],
+    'save' => 'Save',
+    'saved' => 'The limits are saved',
+    'last' => 'Last codes',
+    'none' => 'No code was sent yet.',
+    'when' => 'When',
+    'what' => 'What for',
+    'number' => 'Number',
+    'state' => 'State',
+    'states' => [
+        'sent' => 'Sent',
+        'failed' => 'Did not go',
+    ],
+    'purposes' => [
+        'sign_up' => 'New account',
+        'password_reset' => 'Forgotten password',
+        'prove_mobile' => 'Number check',
+        'ad_contact' => 'Number of an ad',
+        'delete_account' => 'Delete account',
+        'change_mobile_old' => 'Change number: old number',
+        'change_mobile_new' => 'Change number: new number',
+        'number_release' => 'Release a number',
+        'recovery_reset' => 'Get an account back',
+        'guardian_consent' => 'Guardian consent',
+        'data_export' => 'Download all data',
+        'account' => 'Security notice of an account',
+    ],
+    'audit' => 'Limits of codes by SMS changed: :count',
+];

@@ -55,6 +55,11 @@ final class DuesBook
             $streams[$key]['lines'][] = $line;
         }
 
+        // Batch 19 (M79.05): what an employee is owed as salary is only for who may see salaries.
+        if (\App\Modules\Payroll\Support\SalaryVeil::isOn()) {
+            $streams = array_filter($streams, fn ($s) => collect($s['lines'])->doesntContain(fn ($l) => \App\Modules\Payroll\Support\SalaryVeil::isSalary($l->posting_rule)));
+        }
+
         $parties = Party::withoutGlobalScope('business')->whereIn('id', array_unique(array_column($streams, 'party_id')))
             ->get(['id', 'name', 'mobile', 'status'])->keyBy(fn ($p) => (string) $p->id);
         $rows = [];
@@ -241,7 +246,7 @@ final class DuesBook
             ->get([
                 'ledger_lines.entry_date', 'ledger_lines.line_no', 'ledger_lines.account_id', 'ledger_lines.party_id',
                 'ledger_lines.debit', 'ledger_lines.credit', 'ledger_lines.description AS line_description',
-                'ledger_entries.voucher_id', 'ledger_entries.description', 'ledger_entries.posted_at',
+                'ledger_entries.voucher_id', 'ledger_entries.description', 'ledger_entries.posted_at', 'ledger_entries.posting_rule',
             ]);
     }
 

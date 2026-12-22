@@ -180,7 +180,14 @@ class PanelMenu
             $groups[] = ['key' => 'hr', 'label' => __('hr.title'), 'items' => [
                 self::item('employees', __('hr.title'), 'users', 'hr.employee.view', route: 'panel.employees.index'),
                 self::item('hr_attendance', __('hr_attendance.title'), 'calendar', 'hr.attendance.view', route: 'panel.hr_attendance.index'),
-                ...(\App\Modules\Hr\Support\Employees::behind(\App\Support\Access\CurrentBusiness::membership()) ? [self::item('my_attendance', __('hr_attendance.mine.title'), 'clock', null, route: 'panel.my_attendance.index')] : []),
+                // Batch 19: salary sheets (M79.05).
+                self::item('payroll', __('payroll.title'), 'doc', 'hr.salary.view', route: 'panel.payroll.index'),
+                // Batch 19: leave (M79.03), what employees are owed (M79.09).
+                self::item('hr_leave', __('hr_leave.title'), 'calendar', 'hr.leave.view', route: 'panel.hr_leave.index'),
+                self::item('staff_book', __('staff_money.title'), 'cash', 'hr.salary.view', route: 'panel.staff_book.index'),
+                ...(\App\Modules\Hr\Support\Employees::behind(\App\Support\Access\CurrentBusiness::membership()) ? [self::item('my_attendance', __('hr_attendance.mine.title'), 'clock', null, route: 'panel.my_attendance.index'),
+                    self::item('my_leave', __('hr_leave.mine.title'), 'calendar', null, route: 'panel.my_leave.index'), self::item('my_salary', __('staff_money.mine.title'), 'cash', null, route: 'panel.my_salary.index'),
+                    self::item('my_payslips', __('payroll.slip.mine'), 'doc', null, route: 'panel.my_payslips.index')] : []),
             ]];
         }
 

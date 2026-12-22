@@ -90,6 +90,8 @@ Schedule::call(fn () => \App\Modules\Listings\Support\ListingRefresh::run())->da
 // Batch 17 (M15.14): vehicles whose days in the shop end, and visits: reminders, no answer, old ones deleted.
 Schedule::call(fn () => \App\Modules\BigListings\Support\BigTerms::run())->hourly()->name('big-listings')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\BigListings\Support\Viewings::run())->everyThirtyMinutes()->name('listing-viewings')->withoutOverlapping();
+// Batch 19 (M80.02): drafts of ads nobody touched for a long time go with their pictures.
+Schedule::call(fn () => \App\Modules\Classifieds\Support\Ads::run())->dailyAt((string) \App\Modules\Classifieds\Support\AdSettings::get('job_time'))->timezone('Asia/Dhaka')->name('ad-drafts-purge')->withoutOverlapping();
 // Batch 18 (M21.03): products in front whose days are over, or that may not be shown any more.
 Schedule::call(fn () => \App\Modules\Featured\Support\FeaturedListings::run())->hourly()->name('featured-listings')->withoutOverlapping();
 // Batch 13 (M17.07): orders not answered, not sent or not delivered in time.
@@ -129,6 +131,8 @@ Schedule::call(fn () => \App\Modules\OrderMessages\Support\OrderSmsSender::run()
 // Batch 17 (M19.04): where parcels are at couriers with a server, and those nobody heard of for too long.
 Schedule::call(fn () => \App\Modules\Couriers\Support\Parcels::run())->everyTenMinutes()->name('courier-looks')->withoutOverlapping();
 // Batch 11 (M32.07): AI credit orders nobody paid.
+// Batch 19 (M01.01): old rows about codes by SMS, and the alert of a day that is over.
+Schedule::call(fn () => \App\Modules\AccountSecurity\Support\CodeSms::tidy())->hourly()->name('code-sms-tidy')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\AiCredits\Support\AiCreditOrders::cancelStale())->dailyAt('03:05')->timezone('Asia/Dhaka')->name('ai-credit-orders-cancel-stale')->withoutOverlapping();
 
 // M26.09 (batch 16): the security test before real money; exit code 1 while a "must" is not right.

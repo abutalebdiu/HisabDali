@@ -56,6 +56,7 @@ return [
         'grants' => 'Free SMS',
         'sender_ids' => 'Sender ID',
         'payments' => 'Payment check',
+        'codes' => 'Sign-in codes',
     ],
     'costs' => [
         'title' => 'Gateway cost',

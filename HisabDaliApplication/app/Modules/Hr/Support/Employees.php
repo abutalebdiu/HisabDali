@@ -164,6 +164,8 @@ final class Employees
                     throw new HrException('left_before_joined', ['day' => Display::date($row->joined_on)], 'day');
                 }
 
+                // Batch 19 (M79.03): leave after the last day falls away.
+                \App\Modules\HrLeave\Support\Leaves::left($row, $day, $userId);
                 $last = HrAttendance::query()->withoutGlobalScope('business')->where('employee_id', $row->getKey())->whereIn('mark', HrAttendance::CAME)->max('day');
 
                 if ($last !== null && Carbon::parse($last)->toDateString() > $day) {
@@ -204,6 +206,15 @@ final class Employees
                 ->whereNotIn('id', Employee::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereNotNull('membership_id')->select('membership_id'))
                 ->when($keep, fn ($k) => $k->orWhere('id', $keep)))
             ->orderBy('name')->get()->mapWithKeys(fn (Membership $m) => [(string) $m->getKey() => $m->name.' ('.$m->role?->optionLabel().')'])->all();
+    }
+
+    /** M79.04 (batch 19): how somebody is paid follows the pay written for them (Payroll\Support\Structures, which holds the employee's row). */
+    public static function payKind(Employee $employee, string $kind): void
+    {
+        if ($employee->pay_kind !== $kind) {
+            $employee->forceFill(['pay_kind' => $kind])->save();
+            Audit::record('hr.employee.updated', $employee, summary: __('hr.audit.updated', ['name' => $employee->auditLabel()], 'bn'), changes: Audit::diff($employee), business: (string) $employee->business_id);
+        }
     }
 
     /** The employee behind a login, or null. */

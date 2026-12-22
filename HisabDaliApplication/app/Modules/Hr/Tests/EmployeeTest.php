@@ -144,7 +144,7 @@ class EmployeeTest extends TestCase
     public function test_a_plan_can_leave_hr_out_but_never_hides_what_is_written(): void
     {
         [, $business] = $this->owner();
-        $this->assertSame(['hr.employee', 'hr.attendance'], array_keys(\App\Modules\Billing\Support\Entitlements::partOptions()['hr']));
+        $this->assertSame(['hr.employee', 'hr.attendance', 'hr.salary', 'hr.leave'], array_keys(\App\Modules\Billing\Support\Entitlements::partOptions()['hr']));
         $plan = new \App\Modules\Billing\Models\BillingPlan;
         $plan->forceFill(['module_mode' => \App\Modules\Billing\Models\BillingPlan::LISTED_MODULES, 'module_keys' => ['commerce.pos'], 'blocked_parts' => []]);
         $this->assertFalse(\App\Modules\Billing\Support\Entitlements::opens($plan, 'hr', 'hr.employee'));

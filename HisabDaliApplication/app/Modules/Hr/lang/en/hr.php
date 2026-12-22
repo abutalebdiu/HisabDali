@@ -4,7 +4,7 @@
 
 return [
     'title' => 'Employees',
-    'intro' => 'People who work for a salary or a wage. The amounts of their pay come in the next step.',
+    'intro' => 'People who work for a salary or a wage. Their pay is written at "Pay".',
     'new' => 'New employee',
     'edit' => 'Change :name',
     'page' => 'Employee\'s page',
@@ -20,7 +20,7 @@ return [
     'photo_remove' => 'Remove the photo',
     'same_person' => 'Yes, the same person. Make them an employee',
     'steps_title' => 'What happened when',
-    'nav' => ['employees' => 'Employees', 'sheet' => 'Day sheet', 'month' => 'Month', 'shifts' => 'Working hours', 'holidays' => 'Holidays', 'posts' => 'Posts and sections', 'settings' => 'Rules'],
+    'nav' => ['salaries' => 'Pay', 'payroll' => 'Salary sheets', 'pay_bonuses' => 'Bonuses', 'payroll_settings' => 'Rules for pay', 'employees' => 'Employees', 'sheet' => 'Day sheet', 'month' => 'Month', 'leave' => 'Leave', 'staff_book' => 'Pay book', 'staff_advances' => 'Advances', 'shifts' => 'Working hours', 'holidays' => 'Holidays', 'posts' => 'Posts and sections', 'settings' => 'Rules'],
     'states' => ['working' => 'Working', 'on_leave' => 'On long leave', 'left' => 'Left'],
     'steps' => ['joined' => 'Joined', 'taken_over' => 'From the list of workers', 'leave' => 'On leave', 'back' => 'Back from leave', 'left' => 'Left', 'again' => 'Works here again'],
     'pay_kinds' => ['monthly' => 'Monthly salary', 'daily' => 'By the day', 'hourly' => 'By the hour', 'piece' => 'By the piece', 'commission' => 'Commission'],
@@ -68,6 +68,10 @@ return [
         'month_gaps' => ':not_marked days are not marked, and :open times somebody came without a time of leaving. Put them right first, or tick the box to close the month as it is.',
         'day_to_come' => 'Attendance cannot be written for a day to come.', 'day_too_old' => 'A day cannot be changed after :days days.', 'not_there' => ':name did not work here on that day.',
         'farm_day' => 'The wage of this day is written on the farm\'s wage sheet. Change it there.', 'time_to_come' => 'This time has not come yet.', 'too_long' => 'A day cannot have more than :hours hours. Check the two times.',
+        // Batch 19 (M79.05).
+        'month_paid' => 'The salary of :month is approved, so its attendance stays closed. Take the salary back first, or put the difference right by hand next month.',
+        // Batch 19 (M79.03).
+        'leave_came' => 'The attendance says that they came on :day. Put that day right first.', 'farm_on' => 'The wage of :day is written in the farm\'s wage sheet, so it cannot be leave.',
         'times_away' => 'Leave the times empty for somebody who did not come.', 'auto_needs_time' => 'The time of coming is needed to work it out.',
         'self_off' => 'Attendance with your own login is off.', 'self_state' => 'You cannot do this now. State: :state.', 'self_leave' => 'You are written as on leave today. Tell the owner if you came to work.', 'already_in' => 'Your time of coming is written already.', 'not_in' => 'There is no time of coming, or it was long ago. Ask the owner to put it right.',
         'code_missing' => 'Write the number shown at the shop.', 'code_wrong' => 'The number does not match. Write the one on the shop\'s screen now.', 'code_wait' => 'Several wrong tries. Try again in :minutes minutes.',

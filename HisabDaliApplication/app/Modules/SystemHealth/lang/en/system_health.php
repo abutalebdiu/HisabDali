@@ -115,6 +115,7 @@ return [
 
     // MSG-M26.03-09..24 and the M26.02 titles (NTF-31).
     'alert_titles' => [
+        'sms_code_cap' => 'Most or all codes by SMS of today are used; the limit can be raised at /admin/code_sms',
         'uptime_down' => 'The API is not responding',
         'api_error_rate' => 'High server error rate: :value% of requests failed',
         'api_latency_p95' => 'The API is slow: 95% of requests take up to :value ms',

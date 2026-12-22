@@ -1,0 +1,2 @@
+{{-- M79.03 The state of a leave as a small coloured word. Needs $leave. Added by hand (batch 19). --}}
+<span @class(['inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium', 'bg-amber-100 text-amber-900' => $leave->state === 'asked', 'bg-emerald-100 text-emerald-800' => $leave->state === 'approved', 'bg-rose-100 text-rose-800' => $leave->state === 'refused', 'bg-gray-100 text-gray-700' => in_array($leave->state, ['withdrawn', 'cancelled'], true)])>{{ $leave->stateLabel() }}</span>

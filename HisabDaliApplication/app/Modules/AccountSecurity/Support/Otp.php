@@ -2,43 +2,32 @@
 
 namespace App\Modules\AccountSecurity\Support;
 
-use App\Modules\Templates\Models\NotificationTemplate;
 use App\Support\BanglaInput;
 use App\Support\Display;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Schema;
-use Throwable;
 
 /**
- * One-time codes for M01.05 (delete account), M01.06 (change number,
- * number release, recovery) and M26.04 (guardian consent). Added by hand.
- *
- * STAND-IN until SMS sending (M22.01) and the otp_requests table (M01.01)
- * exist. Unlike the sign-up page's sample (any 6 digits pass), a real
- * 6-digit code is made and checked here, so the flows behave as they will:
+ * One-time codes: sign-up, forgotten password and proving one's number
+ * (M01.01, M01.02), delete account (M01.05), change number, number release
+ * and recovery (M01.06), guardian consent (M26.04), all data of a business
+ * (M26.10), the contact number of an ad (M80.02). Added by hand; sent for
+ * real by CodeSms since batch 19.
  *  - the code lives hisabdali.account_security.otp.ttl_seconds (300) and
  *    allows max_attempts (5) wrong tries; a new code replaces the old one
  *    (BR-M01.01-01, -02, FR-M01.01-03);
  *  - "আবার পাঠান" waits resend_seconds (60); per number 3 an hour and 5 a
- *    day, per IP address 20 an hour (BR-M01.01-04), counted per purpose's
- *    number (a guardian's number for guardian codes, FR-M26.04-05);
- *  - only an HMAC of the code is kept, in the cache, never the code.
- * Nothing is sent: on a local machine the code is written to the log (with
- * the number masked); in tests it is kept in Otp::$sent; elsewhere it is
- * not shown anywhere.
+ *    day, per IP address 20 an hour (BR-M01.01-04), and all codes of a day
+ *    in Dhaka (BR-M01.01-05), changed by the admin (CodeSettings);
+ *  - only an HMAC of the code is kept, in the cache, never the code;
+ *  - a code belongs to one purpose and one number: a code to sign up opens
+ *    nothing else;
+ *  - a server that cannot send SMS makes no code and says so.
  */
 class Otp
 {
-    public const PURPOSES = ['delete_account', 'change_mobile_old', 'change_mobile_new', 'number_release', 'recovery_reset', 'guardian_consent'];
-
-    /** SMS template of each purpose (Templates module); others use otp.code. */
-    private const TEMPLATES = [
-        'delete_account' => 'otp.code_delete',
-        'change_mobile_old' => 'otp.code_change_mobile',
-        'change_mobile_new' => 'otp.code_change_mobile',
-    ];
+    public const PURPOSES = ['delete_account', 'change_mobile_old', 'change_mobile_new', 'number_release', 'recovery_reset', 'guardian_consent', 'data_export', 'sign_up', 'password_reset', 'prove_mobile', 'ad_contact'];
 
     /** @var list<array{purpose: string, mobile: string, code: string}> codes made while tests run */
     public static array $sent = [];
@@ -50,6 +39,11 @@ class Otp
         $hash = Mobile::hash($mobile);
         $key = self::key($purpose, $hash);
         $now = now()->getTimestamp();
+
+        // No SMS from this server: say so, and make no code that nobody will ever read.
+        if (! CodeSms::ready()) {
+            return __('account_otp.not_ready');
+        }
 
         $current = Cache::get($key);
         $resend = (int) self::setting('resend_seconds', 60);
@@ -73,18 +67,12 @@ class Otp
             }
         }
 
-        $cap = self::setting('daily_cap');
-
-        if ($cap !== null && RateLimiter::tooManyAttempts('otp-platform-day', (int) $cap)) {
+        if (CodeSms::capReached()) {
             return __('account_otp.daily_cap');
         }
 
         foreach ($limits as [$limitKey, , $decay]) {
             RateLimiter::hit($limitKey, $decay);
-        }
-
-        if ($cap !== null) {
-            RateLimiter::hit('otp-platform-day', 86400);
         }
 
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -97,7 +85,20 @@ class Otp
             'sent_at' => $now,
         ], $ttl + $resend);
 
-        self::deliver($purpose, $mobile, $code, $ttl);
+        if (app()->runningUnitTests()) {
+            self::$sent[] = ['purpose' => $purpose, 'mobile' => $mobile, 'code' => $code];
+        }
+
+        if (! CodeSms::code($purpose, $mobile, $code, (int) ceil($ttl / 60))) {
+            // It did not go: nobody has to wait for it, and it does not count against the number.
+            Cache::forget($key);
+
+            foreach (array_slice($limits, 0, 2) as [$limitKey, , $decay]) {
+                RateLimiter::decrement($limitKey, $decay);
+            }
+
+            return __('account_otp.not_sent');
+        }
 
         return null;
     }
@@ -111,6 +112,17 @@ class Otp
     {
         $mobile = Mobile::normalize($mobile) ?? (string) $mobile;
         $key = self::key($purpose, Mobile::hash($mobile));
+
+        try {
+            // One try at a time: many tries sent at the same moment must not count as one.
+            return Cache::lock($key.':try', 10)->block(5, fn () => self::check($key, $purpose, $mobile, $code, $consume));
+        } catch (LockTimeoutException) {
+            return __('account_otp.wait', ['seconds' => Display::number(5)]);
+        }
+    }
+
+    private static function check(string $key, string $purpose, string $mobile, mixed $code, bool $consume): ?string
+    {
         $entry = Cache::get($key);
         $now = now()->getTimestamp();
         $code = trim((string) BanglaInput::digits((string) $code));
@@ -174,33 +186,6 @@ class Otp
 
     private static function setting(string $key, mixed $default = null): mixed
     {
-        return config('hisabdali.account_security.otp.'.$key, $default);
-    }
-
-    private static function deliver(string $purpose, string $mobile, string $code, int $ttl): void
-    {
-        if (app()->runningUnitTests()) {
-            self::$sent[] = ['purpose' => $purpose, 'mobile' => $mobile, 'code' => $code];
-
-            return;
-        }
-
-        if (! app()->environment('local') || ! self::setting('log_in_local', true)) {
-            return;
-        }
-
-        $text = null;
-
-        try {
-            if (class_exists(NotificationTemplate::class) && Schema::hasTable('notification_templates')) {
-                $text = NotificationTemplate::render(self::TEMPLATES[$purpose] ?? 'otp.code', 'sms', 'bn', [
-                    'app' => 'হিসাবডালি', 'code' => $code, 'minutes' => (int) ceil($ttl / 60), 'hash' => '',
-                ])['body'] ?? null;
-            }
-        } catch (Throwable) {
-            $text = null;
-        }
-
-        Log::info('OTP stand-in (local only, not sent) '.$purpose.' to '.Mobile::masked($mobile).': '.$code.($text ? ' — '.$text : ''));
+        return CodeSettings::get($key, $default);
     }
 }

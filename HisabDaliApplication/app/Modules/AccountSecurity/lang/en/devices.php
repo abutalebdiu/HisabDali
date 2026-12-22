@@ -25,6 +25,7 @@ return [
             'others' => 'Signed out with "all others"',
             'admin' => 'Signed out by support',
             'number_change' => 'Signed out when the number changed',
+            'password_reset' => 'Signed out when the password was set again',
             'deletion' => 'Signed out when the account was deleted',
         ],
     ],

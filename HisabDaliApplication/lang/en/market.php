@@ -24,7 +24,7 @@ return [
 
     'sample_note' => [
         'shop' => 'Sample page: products and prices are examples.',
-        'ads' => 'Sample page: these ads are examples. Personal ads open in R2.',
+        'ads' => 'Sample page: the ads here are examples. You can send your own ad already; the real list opens once ads are checked.',
         'services' => 'Sample page: services and providers are examples. Service booking opens in R3, across the country.',
     ],
 
@@ -108,84 +108,12 @@ return [
         ],
     ],
 
-    'post' => [
-        'title' => 'Post an ad',
-        'intro' => 'Five steps. We check each ad, usually within a few hours.',
-        'badges' => ['An account is enough', 'Free to start', 'Bangla or English digits'],
-        'login_first' => 'Log in to post an ad. No account? Open one with your mobile number.',
-        'fix_errors' => 'Some fields need fixing. See the red notes.',
-        'choose' => 'Choose',
-        'step_what' => 'What are you selling',
-        'step_details' => 'Condition, price and description',
-        'step_photos' => 'Photos',
-        'step_where' => 'Where',
-        'step_contact' => 'How buyers reach you',
-        'photos_pick' => 'Choose photos',
-        'fields' => [
-            'category' => 'Category',
-            'title' => 'Title',
-            'condition' => 'Condition',
-            'price' => 'Price (Tk)',
-            'price_type' => 'Price type',
-            'negotiable' => 'Price is negotiable',
-            'description' => 'Description',
-            'photos' => 'photos',
-            'photos.*' => 'photo',
-            'district' => 'District',
-            'area' => 'Area',
-            'name' => 'Your name',
-            'mobile' => 'Mobile number',
-            'contact' => 'How to contact',
-            'rules' => 'ad rules',
-        ],
-        'help' => [
-            'title' => '10 to 70 characters. No phone numbers or links.',
-            'condition' => 'Not needed for land, flats to rent, animals and service ads.',
-            'price' => 'Like 25000 or ২৫০০০. No commas needed.',
-            'description' => '20 to 4000 characters. Say what is included, how long it was used and any faults.',
-            'photos' => 'At least 1, or 3 for vehicles and property; up to :max, each up to :mb MB (JPG, PNG, WebP).',
-            'area' => 'Like Mirpur 10 or Sadar Bazar.',
-        ],
-        'price_types' => [
-            'total' => 'Total price',
-            'per_month' => 'Per month',
-            'from' => 'Starting from',
-        ],
-        'contact' => [
-            'phone_chat' => 'Phone and chat',
-            'phone_chat_help' => 'Logged-in buyers see your number.',
-            'chat' => 'Chat only',
-            'chat_help' => 'Your number stays hidden.',
-        ],
-        'review_note' => 'Once sent, we check the ad; then it stays live for :days days.',
-        'submit' => 'Send the ad',
-        'sent' => 'Your ad was sent and will go live after a check. (Sample: nothing was saved)',
-        'errors' => [
-            'per_month' => 'A "per month" price is only for flats to rent, property and tuition.',
-            'from' => 'A "starting from" price is only for work and service ads.',
-            'title_contact' => 'The title cannot hold a phone number or a link. Put those in the contact fields.',
-        ],
-    ],
+    // Posting an ad and "my ads" have their own words since batch 19: app/Modules/Classifieds/lang/*/classifieds.php.
+    // Also on the booking form (M81).
+    'post' => ['choose' => 'Choose', 'fix_errors' => 'Some fields are not right. Fix the ones marked in red.'],
 
     'mine' => [
         'title' => 'My ads',
-        'intro' => 'All your ads. Each stays live for :days days and can then be renewed.',
-        'posted' => '":title" was sent and is being checked.',
-        'count' => ':count ads',
-        'states' => [
-            'live' => 'Live',
-            'review' => 'Being checked',
-            'sold' => 'Sold',
-            'expired' => 'Expired',
-        ],
-        'views' => ':count views',
-        'chats' => ':count chats',
-        'days_left' => ':days days left',
-        'review_note' => 'usually takes a few hours',
-        'edit' => 'Edit',
-        'mark_sold' => 'Mark as sold',
-        'renew' => 'Renew',
-        'note' => 'An edited ad is checked again. TOP and urgent fees are set by admin and are off at the start.',
     ],
 
     'services' => [

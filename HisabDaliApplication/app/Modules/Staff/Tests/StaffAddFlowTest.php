@@ -5,6 +5,7 @@ namespace App\Modules\Staff\Tests;
 use App\Models\Membership;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\AccountSecurity\Support\Otp;
 use App\Support\Access\StaffAccounts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -114,12 +115,21 @@ class StaffAddFlowTest extends TestCase
         $this->add(['access' => 'password', 'temp_password' => 'temp-pass-1', 'temp_password_confirmation' => 'temp-pass-1']);
         auth()->logout();
 
-        // The OTP is a sample in MS1a, so the sign-up is refused for this number.
-        $this->post(route('register.store'), [
-            'mobile' => '01811000002', 'otp' => '123456', 'name' => 'করিম মিয়া', 'district' => 'dhaka', 'upazila' => 'সাভার',
+        $form = fn (string $code) => [
+            'mobile' => '01811000002', 'otp' => $code, 'name' => 'করিম মিয়া', 'district' => 'dhaka', 'upazila' => 'সাভার',
             'password' => 'new-pass-12', 'password_confirmation' => 'new-pass-12', 'consent' => '1',
-        ])->assertSessionHasErrors('mobile');
+        ];
+        $old = fn () => Hash::check('temp-pass-1', User::query()->where('mobile', '+8801811000002')->value('password'));
+        $this->post(route('register.store'), $form('123456'))->assertSessionHasErrors('otp');
+        $this->assertTrue($old());
 
-        $this->assertTrue(Hash::check('temp-pass-1', User::query()->where('mobile', '+8801811000002')->value('password')));
+        // Batch 19: with the code that went to the number the person takes the account over.
+        Otp::$sent = [];
+        $this->post(route('register.code'), ['mobile' => '01811000002'])->assertSessionHasNoErrors();
+        $this->post(route('register.store'), $form(Otp::$sent[0]['code']))->assertSessionHasNoErrors()->assertRedirect(route('register.setup'));
+        $this->assertFalse($old());
+        $person = User::query()->where('mobile', '+8801811000002')->sole();
+        $this->assertSame([false, true], [$person->must_change_password, $person->mobile_verified_at !== null]);
+        $this->assertAuthenticatedAs($person);
     }
 }
