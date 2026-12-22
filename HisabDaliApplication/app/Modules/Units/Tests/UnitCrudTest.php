@@ -74,7 +74,9 @@ class UnitCrudTest extends TestCase
             ->assertOk()
             ->assertSee(self::FIRST['key']);
 
-        $this->get(route('admin.units.index', ['q' => 'zzz-not-there']))
+        // The key is only two letters (kg): a random form token could hold them too, so the token is a known word here.
+        $this->withSession(['_token' => 'known-token'])
+            ->get(route('admin.units.index', ['q' => 'zzz-not-there']))
             ->assertOk()
             ->assertDontSee(self::FIRST['key']);
     }

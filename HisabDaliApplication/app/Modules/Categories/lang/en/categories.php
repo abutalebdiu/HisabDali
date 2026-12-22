@@ -14,6 +14,7 @@ return [
         'sections' => 'Where it shows',
         'is_restricted' => 'Restricted product',
         'requires_registration' => 'Needs registration no.',
+        'is_big' => 'Vehicles or big machines',
         'icon' => 'Small picture (emoji)',
         'sort' => 'Sort order',
         'status' => 'Status',
@@ -39,6 +40,7 @@ return [
         'sections' => 'Every category is available for products. Choose where it shows online.',
         'is_restricted' => 'For example pesticide: cannot be sold online without a licence. Copied to the product.',
         'requires_registration' => 'For example fertiliser, seed, medicine: the product form asks for a registration number.',
+        'is_big' => 'Ticked: things of this category never go in the bag; the buyer calls, writes or comes to see them. Its sub-categories follow.',
         'icon' => 'Shows beside the category name on the shop pages. Give one emoji, for example 🥬.',
     ],
 
@@ -70,6 +72,7 @@ return [
     'in_use' => 'This category has :count active products, so it cannot be archived',
     'archive_blocked' => 'This category has :count active products. Move them to another category before archiving it.',
     'has_children' => 'Active sub-categories sit under this one. Archive or move them first.',
+    'big_stays' => 'There are vehicles or machines listed in this category, so it has to stay ticked.',
     'parent_archived' => 'The parent category ":parent" is archived. Make it active first.',
     'parent_has_children' => 'This category has sub-categories, so it cannot go under another category',
 ];

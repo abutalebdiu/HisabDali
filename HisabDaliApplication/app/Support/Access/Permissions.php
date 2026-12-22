@@ -140,6 +140,11 @@ class Permissions
                 'commerce.seller.remit.view' => [['কুরিয়ারের টাকার হিসাব দেখা', 'View money from couriers'], false],
                 'commerce.seller.remit.create' => [['কুরিয়ারের টাকা মেলানোর খসড়া করা', 'Draft what couriers hand over'], false],
                 'commerce.seller.remit.confirm' => [['কুরিয়ারের টাকা খাতায় লেখা ও তুলে নেওয়া', 'Write money from couriers in the books, or take it back'], false],
+                // Batch 17: messages of buyers (M20.04), bargaining and bulk quotes (M16.05).
+                'commerce.seller.chat.view' => [['ক্রেতার মেসেজ দেখা', 'View messages of buyers'], false],
+                'commerce.seller.chat.reply' => [['ক্রেতার মেসেজের উত্তর দেওয়া', 'Answer messages of buyers'], false],
+                'commerce.seller.offer.view' => [['দরদাম ও পাইকারি দাম চাওয়া দেখা', 'View price offers and bulk requests'], false],
+                'commerce.seller.offer.update' => [['দরদামের উত্তর দেওয়া, দাম মানা', 'Answer price offers and agree on prices'], false],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
@@ -424,6 +429,8 @@ class Permissions
                 'commerce.seller.delivery.view', 'commerce.seller.order.view', 'commerce.seller.order.update',
                 // Batch 16: drafts what a courier handed over; the manager writes it in the books.
                 'commerce.seller.remit.view', 'commerce.seller.remit.create',
+                // Batch 17: answers buyers; agreeing on another price stays with the manager.
+                'commerce.seller.chat.view', 'commerce.seller.chat.reply', 'commerce.seller.offer.view',
             ],
             'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];

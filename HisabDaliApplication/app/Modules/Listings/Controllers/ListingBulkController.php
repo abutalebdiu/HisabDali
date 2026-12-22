@@ -90,7 +90,7 @@ class ListingBulkController extends Controller
         $userId = (string) $request->user()->getKey();
         $action = (string) $request->validated('action');
         $ids = array_map(strval(...), $request->validated('ids'));
-        $listings = OnlineListing::query()->whereKey($ids)->orderBy('name')->get();
+        $listings = OnlineListing::query()->goods()->whereKey($ids)->orderBy('name')->get();
         $result = ($action === 'live' ? ['live' => 0, 'in_review' => 0] : ['paused' => 0]) + ['same' => 0, 'refused' => $this->gone(count($ids) - $listings->count(), 'listing_gone')];
         $same = $action === 'live' ? [OnlineListing::LIVE, OnlineListing::IN_REVIEW] : [OnlineListing::PAUSED, OnlineListing::DRAFT, OnlineListing::REJECTED];
 
@@ -129,7 +129,7 @@ class ListingBulkController extends Controller
         $status = in_array($request->query('status'), OnlineListing::STATUSES, true) ? (string) $request->query('status') : null;
 
         $rows = OnlineListingVariant::query()->select('online_listing_variants.*')
-            ->join('online_listings', 'online_listings.id', '=', 'online_listing_variants.online_listing_id')
+            ->join('online_listings', 'online_listings.id', '=', 'online_listing_variants.online_listing_id')->where('online_listings.kind', OnlineListing::ITEM)
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->whereHas('listing', fn ($l) => $l->search($search))->orWhereHas('item', fn ($i) => $i->search($search))))
             ->when($category !== '', fn ($q) => $q->where('online_listings.category_id', $category))

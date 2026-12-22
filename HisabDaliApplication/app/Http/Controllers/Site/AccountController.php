@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Membership;
 use App\Modules\Addresses\Support\Addresses;
 use App\Modules\ShopOrders\Models\ShopOrder;
+use App\Modules\Wishlists\Support\Wishlist;
 use App\Support\Site\SampleAds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,7 +37,7 @@ class AccountController extends Controller
             'invites' => $this->invites($request)->get(),
             'orders' => ShopOrder::ofBuyer($request->user())->limit(3)->get(),
             'addresses' => Addresses::of($request->user()),
-            'saved' => count($request->session()->get(ShopController::WISHLIST, [])),
+            'saved' => Wishlist::count(),
         ]);
     }
 

@@ -4,6 +4,8 @@ namespace App\Support\Site;
 
 use App\Models\Business;
 use App\Models\ProductCategory;
+use App\Modules\BigListings\Support\BigCard;
+use App\Modules\BigListings\Support\BigFilter;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\Listings\Support\ListingPhotos;
@@ -11,6 +13,8 @@ use App\Modules\Listings\Support\ListingRefresh;
 use App\Modules\Listings\Support\PublicListings;
 use App\Modules\Sellers\Models\SellerProfile;
 use App\Modules\Sellers\Models\SellerStore;
+use App\Modules\ShopReviews\Support\RatingSums;
+use App\Modules\ShopReviews\Support\ReviewSettings;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Storefront\Support\ShopSellers;
 use App\Modules\Storefront\Support\ShopWords;
@@ -52,8 +56,6 @@ final class ShopCatalog
 {
     /** Orders of the product list. */
     public const SORTS = ['popular', 'near', 'new', 'price_low', 'price_high', 'rating'];
-
-    private const VEHICLES = 'vehicles';
 
     // ------------------------------------------------------------ products
 
@@ -167,7 +169,7 @@ final class ShopCatalog
             if (count($rows) >= $limit('home_rows')) {
                 break;
             }
-            $products = $slug === self::VEHICLES ? [] : self::some($limit('home_row_products'), $slug, $reach);
+            $products = ShopCategories::isBig($slug) ? [] : self::some($limit('home_row_products'), $slug, $reach);
             if ($products !== []) {
                 $rows[] = ['category' => self::category($slug), 'products' => $products];
             }
@@ -178,7 +180,7 @@ final class ShopCatalog
             'popular' => array_slice([...$sold, ...$samples], 0, $limit('home_popular')),
             'deals' => array_slice(array_values(array_filter($samples, fn (array $p) => SampleCatalog::discount($p) >= 10)), 0, $limit('home_deals')),
             'rows' => $rows,
-            'vehicles' => self::some($limit('home_vehicles'), self::VEHICLES, $reach),
+            'vehicles' => self::some($limit('home_vehicles'), null, $reach + ['big' => []]),
             'sellers' => self::sellers($limit('home_sellers')),
         ];
     }
@@ -303,12 +305,12 @@ final class ShopCatalog
         return array_values(array_intersect(SellerProfile::KINDS, array_column(self::sending(), 'kind')));
     }
 
-    /** @return list<string> the orders a buyer may choose: "near" when we know where they are, ratings only with the samples (reviews: M16.05) */
+    /** @return list<string> the orders a buyer may choose: "near" when we know where they are, "rating" when something has enough reviews (M20.03) */
     public static function sorts(?string $district = null): array
     {
         return array_values(array_filter(self::SORTS, fn (string $s) => match ($s) {
             'near' => $district !== null,
-            'rating' => StorefrontSettings::samples(),
+            'rating' => StorefrontSettings::samples() || RatingSums::any(),
             default => true,
         }));
     }
@@ -385,7 +387,7 @@ final class ShopCatalog
         $prices = $listing->variants->pluck('price_now_paisa')->filter()->unique();
         $paisa = (int) ($row?->price_now_paisa ?? $listing->price_paisa);
 
-        return [
+        $product = [
             'live' => true,
             'id' => (string) $listing->getKey(),
             'slug' => (string) $listing->slug,
@@ -412,10 +414,14 @@ final class ShopCatalog
             'seller_upazila' => $seller['upazila'],
             'district' => $seller['district'],
             'area' => $seller['area'],
-            'rating' => null,
-            'reviews' => 0,
+            // M20.03 (batch 17): only when enough people reviewed it.
+            'rating' => ($tenths = $listing->ratingSum?->tenths()) === null ? null : $tenths / 10,
+            'reviews' => (int) $listing->ratingSum?->reviews,
             'sold' => (int) $listing->sold_count,
         ];
+
+        // Batch 17 (M15.14): a vehicle or machine, with its own facts and nothing for the bag.
+        return $listing->isBig() ? BigCard::of($product, $listing) : $product;
     }
 
     /** The row a card shows: the cheapest that can be bought now. */
@@ -468,8 +474,8 @@ final class ShopCatalog
             return [];
         }
 
-        // What kind of seller a sample has is not known, so that filter leaves them out.
-        if (($filters['kinds'] ?? []) !== []) {
+        // What kind of seller a sample has is not known, so that filter leaves them out; nor the kind and brand of a vehicle.
+        if (($filters['kinds'] ?? []) !== [] || ($filters['big'] ?? []) !== []) {
             return [];
         }
 
@@ -479,7 +485,7 @@ final class ShopCatalog
         [$district, $upazila] = self::place($filters['upazila'] ?? null);
 
         $found = array_values(array_filter(array_map(self::sample(...), $found),
-            fn (array $p) => ($category === null || $p['category'] === $category) && self::canReach($p, $reach)
+            fn (array $p) => ($category === null || $p['category'] === $category) && (! isset($filters['big']) || $p['kind'] === 'vehicle') && self::canReach($p, $reach)
                 && ($upazila === null || ($p['district'] === $district && ($sellers[$p['seller_slug']]['upazila']['bn'] ?? null) === $upazila))
                 && ShopWords::inSample($p, $query)));
 
@@ -522,6 +528,11 @@ final class ShopCatalog
             $query->whereIn('online_listings.category_id', ShopCategories::idsOf($id));
         }
 
+        // Batch 17 (M15.14): only vehicles and machines, of the kind, brand, year and state chosen.
+        if (($filters['big'] ?? null) !== null) {
+            $query = BigFilter::apply($query, $filters['big']);
+        }
+
         if (($filters['min'] ?? null) !== null) {
             $query->where('online_listings.price_paisa', '>=', $filters['min'] * 100);
         }
@@ -553,6 +564,9 @@ final class ShopCatalog
         }
 
         return $query->where(function (Builder $q) use ($buyer) {
+            // Seen and bought at the seller's place, from any district (M15.14).
+            $q->where('online_listings.kind', OnlineListing::BIG);
+
             foreach (ShopSellers::byScope($buyer) as $scope => ['in' => $in, 'out' => $out]) {
                 $q->orWhere(fn (Builder $w) => $w->where('online_listings.sale_scope', $scope)
                     // The shorter list of the two: most sellers send everywhere.
@@ -570,8 +584,11 @@ final class ShopCatalog
 
         return (match ($sort) {
             'price_low' => $query->orderBy('online_listings.price_paisa'),
-            'price_high' => $query->orderByDesc('online_listings.price_paisa'),
+            'price_high' => $query->orderByRaw('online_listings.price_paisa DESC NULLS LAST'),
             'new' => $query,
+            // Best rated first (M20.03), those with too few reviews after them.
+            'rating' => $query->orderByRaw('(select case when r.reviews >= ? then r.stars * 1.0 / r.reviews end from rating_sums r where r.online_listing_id = online_listings.id) desc nulls last', [max(1, (int) ReviewSettings::get('shown_from'))])
+                ->orderByDesc('online_listings.sold_count'),
             // Found by its own name before found by its category or seller.
             default => ShopWords::bestFirst($query, $words)->orderByDesc('online_listings.sold_count'),
         })->orderByRaw('online_listings.live_at DESC NULLS LAST')->orderBy('online_listings.id');

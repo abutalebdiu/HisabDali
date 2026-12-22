@@ -3,7 +3,8 @@
     or colours with price, minimum order, wholesale steps, harvest day, last
     day and stock ($facts: ProductFacts), bag, the ways to get it with the
     charge for the buyer's place, seller, returns and facts. Prices and stock
-    are asked now (App\Support\Site\ShopBag::quote). Reviews: M16.05.
+    are asked now (App\Support\Site\ShopBag::quote). Reviews of those who
+    got it: M20.03 (batch 17).
 --}}
 @php
     use App\Modules\Listings\Support\ListingPhotos;
@@ -51,6 +52,7 @@
         <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
             @if ($category)<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">{{ $category['icon'] }} {{ C::t($category) }}</span>@endif
             <h1 class="mt-3 break-words text-2xl font-bold text-gray-900 sm:text-3xl">{{ C::t($product['name']) }}</h1>
+            <p class="mt-2 empty:hidden">@include('shop_reviews::partials.short', ['sum' => App\Modules\ShopReviews\Support\RatingSums::ofListing($listing), 'href' => '#reviews'])</p>
             @if ($product['sold'] > 0)<p class="mt-2 text-sm text-gray-500">{{ __('storefront.listing.sold', ['count' => Display::number($product['sold'])]) }}</p>@endif
             <p class="mt-3 flex flex-wrap items-baseline gap-2"><span class="text-3xl font-bold text-emerald-700">{{ $product['price_from'] ? __('storefront.from', ['price' => ShopCatalog::taka($product['price_paisa'])]) : ShopCatalog::taka($product['price_paisa']) }}</span> <span class="text-gray-500">{{ __('site.shop.per', ['unit' => C::t($product['unit'])]) }}</span></p>
             <p class="mt-3"><span @class(['inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium', 'bg-sky-50 text-sky-700' => $product['scope'] === 'country', 'bg-teal-50 text-teal-700' => $product['scope'] === 'division', 'bg-lime-50 text-lime-700' => $product['scope'] === 'district', 'bg-amber-50 text-amber-700' => $pickup])>@include('site.partials.icon', ['name' => $pickup ? 'pin' : 'truck', 'class' => 'h-3.5 w-3.5']) {{ ShopCatalog::scopeLabel($product) }}</span></p>
@@ -123,6 +125,8 @@
                 @endif
             </form>
             @include('site.partials.wishlist-button', ['slug' => $product['slug']])
+            @include('price_offers::partials.ask', ['listing' => $listing])
+            @include('shop_chats::partials.start', ['listing' => $listing])
 
             @if ($reaches)@include('site.partials.delivery-ways')@endif
 
@@ -164,6 +168,8 @@
             <p class="mt-2 text-xs text-gray-500">{{ __('storefront.listing.return_always') }}</p>
         </section>
     </div>
+
+    @include('shop_reviews::partials.product', ['listing' => $listing])
 
     @if ($related !== [])
         <section class="mt-10">

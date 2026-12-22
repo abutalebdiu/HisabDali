@@ -30,6 +30,8 @@ class DatabaseSeeder extends Seeder
         $this->call(ProductCategorySeeder::class);
         $this->call(\App\Modules\Sellers\Database\Seeders\ModerationRuleSeeder::class);
         $this->call(\App\Modules\Delivery\Database\Seeders\DeliveryClassSeeder::class);
+        // Batch 17 (M19.04): courier companies, without prices.
+        $this->call(\App\Modules\Couriers\Database\Seeders\CourierSeeder::class);
         $this->call(LocationSeeder::class);
         $this->call(CropSeeder::class);
         $this->call(PlatformModuleSeeder::class);

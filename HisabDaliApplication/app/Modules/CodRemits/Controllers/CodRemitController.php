@@ -53,6 +53,10 @@ class CodRemitController extends Controller
     public function create(Request $request): View|RedirectResponse
     {
         $kind = in_array($request->query('kind'), CodRemitSettings::KINDS, true) ? (string) $request->query('kind') : 'courier';
+        if ($kind === 'agent') {
+            return redirect()->route('panel.agent_money.index');
+        }
+
         $name = mb_substr(is_string($request->query('name')) ? (string) $request->query('name') : '', 0, 100) ?: null;
         $orders = CarriedMoney::orders(CurrentBusiness::get(), $kind, $name);
 

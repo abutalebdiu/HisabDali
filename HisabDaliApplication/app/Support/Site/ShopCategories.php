@@ -79,6 +79,12 @@ final class ShopCategories
         return $out;
     }
 
+    /** Whether a category, named by its slug, holds things that never go into the bag (M15.14, batch 17). */
+    public static function isBig(?string $slug): bool
+    {
+        return $slug !== null && (bool) (self::find($slug)['big'] ?? $slug === 'vehicles');
+    }
+
     public static function slug(ProductCategory $category): string
     {
         return strtr((string) $category->key, '_', '-');
@@ -131,6 +137,8 @@ final class ShopCategories
             'en' => (string) $c->name_en,
             'icon' => (string) ($c->icon ?: '🛍️'),
             'scope' => self::widestScope($c),
+            // Vehicles and big machines (M15.14, batch 17).
+            'big' => $c->is_big || ($c->parent_id !== null && $c->isBigThing()),
         ];
     }
 }

@@ -33,6 +33,8 @@ return [
         'is_restricted' => ['type' => 'boolean', 'help' => true, 'list' => false],
         // Fertiliser, seed, pesticide, medicine: the product form asks for a registration number.
         'requires_registration' => ['type' => 'boolean', 'help' => true, 'list' => false],
+        // Vehicles and big machines: never in the bag (M15.14, batch 17).
+        'is_big' => ['type' => 'boolean', 'help' => true, 'list' => false],
         // The small picture (one emoji) beside the name on the shop pages (M16.01, batch 12).
         'icon' => ['type' => 'text', 'max' => 16, 'help' => true, 'list' => false],
         'sort' => ['type' => 'integer', 'min' => 0, 'max' => 32767, 'required' => true, 'default' => 0],
@@ -52,6 +54,7 @@ return [
                 'sections' => 'কোথায় দেখাবে',
                 'is_restricted' => 'নিয়ন্ত্রিত পণ্য',
                 'requires_registration' => 'নিবন্ধন নম্বর লাগে',
+                'is_big' => 'গাড়ি বা বড় যন্ত্র',
                 'icon' => 'ছোট ছবি (ইমোজি)',
                 'sort' => 'ক্রম',
                 'status' => 'অবস্থা',
@@ -67,6 +70,7 @@ return [
                 'sections' => 'পণ্যের হিসাবে সব ক্যাটাগরি থাকে। এখানে ঠিক করুন অনলাইনে কোন অংশে দেখাবে।',
                 'is_restricted' => 'যেমন কীটনাশক: লাইসেন্স ছাড়া অনলাইনে বিক্রি করা যাবে না। পণ্যে নিজে থেকে বসে।',
                 'requires_registration' => 'যেমন সার, বীজ, ওষুধ: পণ্য যোগের সময় নিবন্ধন নম্বর চাওয়া হবে।',
+                'is_big' => 'টিক দিলে এই ক্যাটাগরির জিনিস ব্যাগে যায় না: ক্রেতা কল করেন, বার্তা দেন বা দেখতে আসেন। নিচের ক্যাটাগরিতেও খাটে।',
                 'icon' => 'দোকানের পাতায় ক্যাটাগরির নামের পাশে দেখাবে। একটা ইমোজি দিন, যেমন 🥬।',
             ],
         ],

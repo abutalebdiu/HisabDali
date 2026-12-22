@@ -28,6 +28,7 @@
                 <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emerald-50">
                     <span class="flex items-center gap-1">@include('site.partials.icon', ['name' => 'pin', 'class' => 'h-4 w-4']) {{ $store->areaLabel() }}</span>
                     <span class="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">✓ {{ __('seller_store.public.verified') }}</span>
+                    @include('shop_reviews::partials.short', ['sum' => App\Modules\ShopReviews\Support\RatingSums::ofShop((string) $store->business_id), 'href' => '#reviews', 'class' => 'text-emerald-50 hover:underline'])
                 </p>
             </div>
         </div>
@@ -54,6 +55,7 @@
                     @if ($products->hasPages())<div class="mt-4">{{ $products->links() }}</div>@endif
                 @endif
             </section>
+            @include('shop_reviews::partials.store', ['store' => $store])
         </div>
 
         <aside class="space-y-4">
@@ -71,6 +73,8 @@
                         <li><a href="tel:{{ $store->phone }}" class="font-medium text-emerald-700 hover:underline">{{ Display::digits($phone) }}</a></li>
                     @endif
                 </ul>
+                @include('shop_chats::partials.start', ['listing' => null, 'order' => null, 'store' => $store])
+                @include('price_offers::partials.store', ['store' => $store])
             </section>
 
             @if ($licences->isNotEmpty())

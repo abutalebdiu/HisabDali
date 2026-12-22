@@ -5,10 +5,12 @@ namespace App\Modules\SellerOrders\Support;
 use App\Models\Account;
 use App\Models\Business;
 use App\Models\Voucher;
+use App\Modules\Agents\Support\AgentJobs;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
 use App\Modules\Cod\Support\CodRecords;
 use App\Modules\Commission\Support\CommissionRules;
 use App\Modules\Commission\Support\SellerLedger;
+use App\Modules\Couriers\Support\Parcels;
 use App\Modules\Delivery\Support\DeliveryClasses;
 use App\Modules\Delivery\Support\DoorCodes;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
@@ -70,7 +72,7 @@ final class SellerOrders
      * What a buyer would pay this seller now, checked like an order but
      * nothing is kept yet.
      *
-     * @param  list<array{variant_id: string, qty: int}>  $lines  qty in thousandths of the row's unit
+     * @param  list<array{variant_id: string, qty: int, rate_paisa?: ?int}>  $lines  qty in thousandths of the row's unit; rate_paisa an agreed price (M16.05)
      * @param  array{district?: ?string, upazila?: ?string}  $place
      * @return array{lines: list<array<string, mixed>>, items_paisa: int, vat_paisa: int, methods: array<string, array<string, mixed>>}
      *
@@ -766,6 +768,10 @@ final class SellerOrders
 
     private static function done(Business $business, SellerOrder $order, string $action, string $from, string $side, ?string $userId, ?string $note = null): void
     {
+        // An agent's job goes with its order (M19.06, batch 17).
+        AgentJobs::follow($order);
+        // So does a parcel at a courier (M19.04, batch 17).
+        Parcels::follow($order);
         self::step($order, $action, $from, $side, $userId, $note);
         Audit::record('commerce.seller.order.'.$action, $order,
             summary: __('seller_order.audit.'.$action, ['number' => $order->number], 'bn'),
@@ -914,7 +920,7 @@ final class SellerOrders
     /**
      * Every line of a wanted order, or the first thing wrong with it.
      *
-     * @param  list<array{variant_id: string, qty: int}>  $lines
+     * @param  list<array{variant_id: string, qty: int, rate_paisa?: ?int}>  $lines
      * @return list<array<string, mixed>>
      */
     private static function check(Business $business, array $lines): array
@@ -946,6 +952,11 @@ final class SellerOrders
 
             $name = $listing->title().(filled($variant->label) ? ' ('.$variant->label.')' : '');
             $quote = ListingPrices::quote($business, $variant, (int) $line['qty']);
+
+            // M16.05 (batch 17): a price this buyer and the seller agreed on; only the checkout gives one, after Deals::take().
+            if (isset($line['rate_paisa']) && $quote['rate_paisa'] !== null) {
+                $quote = array_replace($quote, ['rate_paisa' => (int) $line['rate_paisa'], 'amount_paisa' => Num::mulDiv((int) $line['rate_paisa'], $quote['qty'], 1000), 'tier' => null]);
+            }
 
             if ($quote['error'] !== null || $quote['amount_paisa'] < 1) {
                 throw new SellerOrderException(match ($quote['error']) {

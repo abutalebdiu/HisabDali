@@ -42,6 +42,7 @@
                 <p class="text-sm text-gray-600">{{ Display::date($order->placed_at->copy()->timezone('Asia/Dhaka')) }}</p>
             </div>
         </header>
+        @include('couriers::partials.slip', ['order' => $order])
 
         <section class="border-b border-gray-300 py-3">
             <p class="text-sm text-gray-500">{{ __('seller_order.slip.to') }}</p>

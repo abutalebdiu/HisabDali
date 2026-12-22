@@ -18,7 +18,7 @@
         @include('delivery::partials.tries', ['tries' => $tries])
     </section>
 @endif
-@if ($order->state === SellerOrder::HANDED_OVER && $may)
+@if ($order->state === SellerOrder::HANDED_OVER && $may && $order->carrier_kind !== 'agent')
     @include('delivery::partials.not_given', ['order' => $order, 'left' => DeliveryTries::left($order, $tries), 'from' => 'order'])
 @endif
 @if ($order->isPickup() && $order->state === SellerOrder::PACKED)

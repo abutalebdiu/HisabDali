@@ -28,3 +28,4 @@
         <li><span class="font-medium">{{ __('shop_order.steps.'.$step->action) }}</span> <span class="block text-xs text-gray-500">{{ $time($step->created_at) }}</span></li>
     @endforeach
 </ol>
+@include('couriers::partials.buyer', ['part' => $part])

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\ContactRequest;
+use App\Modules\BigListings\Support\BigPage;
 use App\Modules\HomeContent\Support\HomeContent;
 use App\Modules\Listings\Support\ListingStock;
 use App\Modules\SellerOrders\Support\DeliveryOptions;
@@ -36,9 +37,6 @@ use Illuminate\View\View;
  */
 class ShopController extends Controller
 {
-    /** Saved products (M16.04 wishlist), a list of slugs in the session. */
-    public const WISHLIST = 'shop.wishlist';
-
     /** The top bar's pick; an empty district means all districts. */
     public function location(Request $request): RedirectResponse
     {
@@ -89,6 +87,11 @@ class ShopController extends Controller
     {
         $district = BuyerArea::district();
         $listing = ShopCatalog::listing($slug);
+
+        // Batch 17 (M15.14): a vehicle or big machine has a page of its own.
+        if ($listing?->isBig()) {
+            return BigPage::view($listing, $this->related(ShopCatalog::product($listing), $district));
+        }
 
         if ($listing !== null) {
             $product = ShopCatalog::product($listing);
@@ -150,34 +153,16 @@ class ShopController extends Controller
         ]);
     }
 
-    /** Saved products (M16.04): kept in this browser only. */
-    public function wishlist(Request $request): View
-    {
-        $products = array_values(array_filter(array_map(ShopCatalog::find(...), (array) $request->session()->get(self::WISHLIST, []))));
-
-        return view('site.shop.wishlist', ['products' => $products]);
-    }
-
-    /** Save or remove a product from the list. */
-    public function wishlistToggle(Request $request): RedirectResponse
-    {
-        $data = $request->validate(['slug' => ['required', 'string', 'max:100']]);
-        $list = (array) $request->session()->get(self::WISHLIST, []);
-        $saved = in_array($data['slug'], $list, true);
-        // A saved one that is no longer sold can still be taken off.
-        abort_if(! $saved && ShopCatalog::find($data['slug']) === null, 404);
-
-        $list = $saved ? array_values(array_diff($list, [$data['slug']])) : [...$list, $data['slug']];
-        $request->session()->put(self::WISHLIST, $list);
-
-        return back()->with('status', __($saved ? 'account.wishlist.removed' : 'account.wishlist.added'));
-    }
-
     /** Vehicle listing (M15.14): ask to see it, send a message, or see how to call (PG-P22). */
-    public function contactSeller(string $slug): View
+    public function contactSeller(string $slug): View|RedirectResponse
     {
         $product = ShopCatalog::find($slug);
         abort_if($product === null || $product['kind'] !== 'vehicle', 404);
+
+        // A seller's own thing has all of it on its page; this one is for the samples.
+        if ($product['live']) {
+            return redirect()->to(route('shop.show', $slug).'#viewing');
+        }
 
         return view('site.shop.contact-seller', [
             'product' => $product,
@@ -190,7 +175,7 @@ class ShopController extends Controller
     public function contactSellerStore(ContactRequest $request, string $slug): RedirectResponse
     {
         $product = ShopCatalog::find($slug);
-        abort_if($product === null || $product['kind'] !== 'vehicle', 404);
+        abort_if($product === null || $product['kind'] !== 'vehicle' || $product['live'], 404);
 
         return redirect()->route('shop.contact', $slug)->with('sent', $request->input('kind', 'message'));
     }

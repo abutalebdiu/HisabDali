@@ -29,7 +29,8 @@ final class ListingStock
     {
         $item = $variant->item;
 
-        if (! Allotments::usable($item)) {
+        // A vehicle or big machine is never ordered (M15.14), whatever rows it may have from before.
+        if ($listing->isBig() || ! Allotments::usable($item)) {
             return 0;
         }
 

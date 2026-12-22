@@ -3,6 +3,7 @@
 namespace App\Modules\PlatformPay\Support;
 
 use App\Modules\AiCredits\Support\AiCreditOrders;
+use App\Modules\BigListings\Support\BigFees;
 use App\Modules\Billing\Support\InvoicePayments;
 use App\Modules\Commission\Support\SellerPayments;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
@@ -31,7 +32,7 @@ final class Txns
     {
         // Money of a card can have been claimed as a bank transfer.
         foreach ($gateway === 'card' ? ['card', 'bank'] : [$gateway] as $method) {
-            if (InvoicePayments::usedHere($method, $txn) || SmsOrders::usedHere($method, $txn) || AiCreditOrders::usedHere($method, $txn) || SellerPayments::usedHere($method, $txn)) {
+            if (InvoicePayments::usedHere($method, $txn) || SmsOrders::usedHere($method, $txn) || AiCreditOrders::usedHere($method, $txn) || SellerPayments::usedHere($method, $txn) || BigFees::usedHere($method, $txn)) {
                 return true;
             }
         }

@@ -4,7 +4,7 @@
     website (rounded cards, emerald buttons, line icons).
 --}}
 @props(['title' => null, 'query' => '', 'current' => null])
-@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = App\Modules\ShopOrders\Support\Cart::count(); $savedCount = count(session('shop.wishlist', [])); $signedIn = auth()->check(); @endphp
+@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = App\Modules\ShopOrders\Support\Cart::count(); $savedCount = App\Modules\Wishlists\Support\Wishlist::count(); $signedIn = auth()->check(); @endphp
 
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -80,6 +80,8 @@
                 <a class="hover:text-emerald-700" href="{{ route('home') }}">{{ __('site.nav.home') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('shop.order_status') }}">{{ __('site.shop.hero_track') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('account.orders') }}">{{ __('account.orders.title') }}</a>
+                <a class="hover:text-emerald-700" href="{{ route('account.chats.index') }}">{{ __('shop_chat.mine') }}</a>
+                <a class="hover:text-emerald-700" href="{{ route('shop.viewings.index') }}">{{ __('listing_viewings.mine') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('complaints.index') }}">{{ __('complaint.mine') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.help') }}">{{ __('site.nav.help') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.terms') }}">{{ __('site.footer.terms') }}</a>

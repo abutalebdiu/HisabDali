@@ -6,6 +6,7 @@
     <x-form.select name="own" :label="__('delivery_classes.fields.own')" :value="$deliveryClass?->own" required :options="__('delivery_classes.options.own')" />
     <x-form.select name="courier" :label="__('delivery_classes.fields.courier')" :value="$deliveryClass?->courier" required :options="__('delivery_classes.options.courier')" />
     <x-form.select name="other" :label="__('delivery_classes.fields.other')" :value="$deliveryClass?->other" required :help="__('delivery_classes.help.other')" :options="__('delivery_classes.options.other')" />
+    <x-form.select name="agent" :label="__('delivery_classes.fields.agent')" :value="$deliveryClass?->agent" required :help="__('delivery_classes.help.agent')" :options="__('delivery_classes.options.agent')" />
     <x-form.checkbox name="pickup" :label="__('delivery_classes.fields.pickup')" :checked="(bool) $deliveryClass?->pickup" :help="__('delivery_classes.help.pickup')" />
     <x-form.number name="courier_max_kg" :label="__('delivery_classes.fields.courier_max_kg')" :value="$deliveryClass?->courier_max_kg" :help="__('delivery_classes.help.courier_max_kg')" :decimals="0" />
     <x-form.checkboxes name="apart" :label="__('delivery_classes.fields.apart')" :value="$deliveryClass?->apart" :options="$kinds" :help="__('delivery_classes.help.apart')" />

@@ -56,6 +56,8 @@ class ProductCategorySeeder extends Seeder
                 'vertical_key' => $vertical,
                 'is_restricted' => $restricted,
                 'requires_registration' => $registration,
+                // Never in the bag (M15.14).
+                'is_big' => $key === 'vehicles',
                 'sections' => $sections,
                 'sort' => $sort,
             ]);

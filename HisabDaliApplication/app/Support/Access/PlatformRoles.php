@@ -65,6 +65,10 @@ class PlatformRoles
             // Online products waiting for the admin (M15.12) and the shop's front page (M16.01, M24.06), batch 12.
             'admin.listing.view' => ['অনলাইনের পণ্য দেখা', 'View online products', ['super', 'operations', 'verification', 'content']],
             'admin.listing.approve' => ['অনলাইনের পণ্য যাচাই, বন্ধ ও চালু', 'Check, stop and restore online products', ['super', 'verification']],
+            // Vehicles and big machines (M15.14, batch 17): kinds, brands and rules; the listing fee is money.
+            'admin.big_listing.view' => ['গাড়ি ও বড় যন্ত্রের ধরন, ব্র্যান্ড ও ফি দেখা', 'View kinds, brands and fees of vehicles', ['super', 'operations', 'content', 'finance']],
+            'admin.big_listing.update' => ['গাড়ি ও বড় যন্ত্রের ধরন, ব্র্যান্ড ও নিয়ম বদল', 'Change kinds, brands and rules of vehicles', ['super', 'operations', 'content']],
+            'admin.big_listing.collect' => ['গাড়ি ও বড় যন্ত্রের লিস্টিং ফি যাচাই', 'Check listing fees of vehicles', ['super', 'finance']],
             'admin.shop_front.view' => ['দোকানের ব্যানার ও হোম পাতা দেখা', 'View shop banners and front pages', ['super', 'operations', 'content']],
             'admin.shop_front.update' => ['দোকানের ব্যানার ও হোম পাতা বদল', 'Change shop banners and front pages', ['super', 'content']],
             // Which goods go which way, and orders finished without the buyer's code (M19.01, M19.02, batch 14).
@@ -90,8 +94,20 @@ class PlatformRoles
             'admin.dispute.view' => ['বিরোধ দেখা', 'View disputes', ['super', 'operations', 'support', 'finance']],
             'admin.dispute.decide' => ['বিরোধ শুরু করা, পণ্য ফেরতের সিদ্ধান্ত', 'Start disputes, decide that goods go back or nothing does', ['super', 'operations', 'support']],
             'admin.dispute.money' => ['বিরোধে টাকা ফেরতের সিদ্ধান্ত', 'Decide in disputes that money goes back', ['super', 'operations', 'finance']],
+            // Reviews (M20.03, batch 17): hiding one is always with a reason everybody reads.
+            'admin.review.view' => ['রিভিউ দেখা', 'View reviews', ['super', 'operations', 'support']],
+            'admin.review.decide' => ['রিভিউ রাখা বা কারণ লিখে লুকানো', 'Keep reviews or hide them with a reason', ['super', 'operations', 'support']],
+            // Messages of buyers and sellers that were reported (M20.04), batch 17.
+            'admin.shop_chat.view' => ['জানানো মেসেজ পড়া', 'Read reported messages', ['super', 'operations', 'support']],
+            'admin.shop_chat.decide' => ['মেসেজের অভিযোগের সিদ্ধান্ত, মেসেজ বন্ধ করা', 'Decide on reported messages, stop messages', ['super', 'operations', 'support']],
             // Couriers who keep sellers' money too long (M18.07, batch 16).
             'admin.cod_remit.view' => ['কুরিয়ারের কাছে বিক্রেতাদের টাকা দেখা', 'View sellers\' money with couriers', ['super', 'operations', 'finance']],
+            // Courier companies, and all deliveries at a glance (M19.04, M24.09, batch 17).
+            'admin.courier.view' => ['কুরিয়ার কোম্পানি আর সব ডেলিভারির হিসাব দেখা', 'View courier companies and all deliveries', ['super', 'operations', 'support', 'finance']],
+            'admin.courier.update' => ['কুরিয়ার কোম্পানি, দাম আর এলাকা বদল', 'Change courier companies, their prices and areas', ['super', 'operations']],
+            // Delivery agents: who they are, zones, limits, papers (M19.05, batch 17).
+            'admin.agent.view' => ['Delivery agent দেখা', 'View delivery agents', ['super', 'operations', 'support', 'finance']],
+            'admin.agent.decide' => ['Delivery agent অনুমোদন, থামানো ও সীমা ঠিক করা', 'Approve and stop delivery agents, set their limits', ['super', 'operations']],
             // Money paid online and the gateways (M18.03, M18.04, batch 15).
             'admin.online_payment.view' => ['অনলাইন পেমেন্ট দেখা', 'View online payments', ['super', 'operations', 'finance']],
             'admin.online_payment.settle' => ['অনলাইনের টাকা বিক্রেতাকে পাঠানো ও ক্রেতাকে ফেরত লেখা', 'Settle online money: to sellers and back to buyers', ['super', 'finance']],

@@ -1,5 +1,5 @@
 {{-- Save / unsave a product (M16.04). @include('site.partials.wishlist-button', ['slug' => $product['slug']]) --}}
-@php $isSaved = in_array($slug, session('shop.wishlist', []), true); @endphp
+@php $isSaved = App\Modules\Wishlists\Support\Wishlist::has($slug); @endphp
 <form method="POST" action="{{ route('shop.wishlist.toggle') }}" class="{{ $class ?? 'mt-3' }}">
     @csrf
     <input type="hidden" name="slug" value="{{ $slug }}">

@@ -1,0 +1,2 @@
+{{-- M20.03 One to five stars to look at. Needs $stars; $class if larger. Added by hand (batch 17). --}}
+<span class="whitespace-nowrap {{ $class ?? 'text-sm' }}"><span class="sr-only">{{ __('shop_review.of_five', ['stars' => App\Support\Display::number($stars)]) }}</span><span aria-hidden="true" class="text-amber-500">{{ str_repeat('★', $stars) }}</span><span aria-hidden="true" class="text-gray-300">{{ str_repeat('★', 5 - $stars) }}</span></span>

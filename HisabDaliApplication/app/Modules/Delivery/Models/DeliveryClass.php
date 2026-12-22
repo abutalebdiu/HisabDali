@@ -15,13 +15,14 @@ class DeliveryClass extends Model
 
     protected $table = 'delivery_classes';
 
-    protected $fillable = ['key', 'name_bn', 'name_en', 'own', 'courier', 'other', 'pickup', 'courier_max_kg', 'apart', 'sort'];
+    protected $fillable = ['key', 'name_bn', 'name_en', 'own', 'courier', 'other', 'agent', 'pickup', 'courier_max_kg', 'apart', 'sort'];
 
     /** Values a new record starts with. */
     protected $attributes = [
         'own' => 'yes',
         'courier' => 'yes',
         'other' => 'yes',
+        'agent' => 'yes',
         'pickup' => true,
         'sort' => 10,
     ];

@@ -58,6 +58,8 @@ class DeliveryClassRequest extends FormRequest
             'own' => ['required', ...FieldRules::oneOf(['yes', 'near', 'no'])],
             'courier' => ['required', ...FieldRules::oneOf(['yes', 'near', 'no'])],
             'other' => ['required', ...FieldRules::oneOf(['yes', 'near', 'no'])],
+            // Batch 17: left out, it stays as it is.
+            'agent' => ['sometimes', 'required', ...FieldRules::oneOf(['yes', 'near', 'no'])],
             'pickup' => ['required', 'boolean'],
             'courier_max_kg' => ['nullable', ...FieldRules::count(1, 10000)],
             'apart' => ['nullable', 'array'],
@@ -75,6 +77,7 @@ class DeliveryClassRequest extends FormRequest
             'own' => __('delivery_classes.fields.own'),
             'courier' => __('delivery_classes.fields.courier'),
             'other' => __('delivery_classes.fields.other'),
+            'agent' => __('delivery_classes.fields.agent'),
             'pickup' => __('delivery_classes.fields.pickup'),
             'courier_max_kg' => __('delivery_classes.fields.courier_max_kg'),
             'apart' => __('delivery_classes.fields.apart'),

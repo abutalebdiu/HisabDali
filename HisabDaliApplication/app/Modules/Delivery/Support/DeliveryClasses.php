@@ -66,7 +66,7 @@ final class DeliveryClasses
     /**
      * Who may carry this order now, for the form at handing over.
      *
-     * @return list<string> of SellerOrder::CARRIERS
+     * @return list<string> of SellerOrder::TYPED_CARRIERS; whether an agent may is allowsAgent()
      */
     public static function carriers(SellerOrder $order): array
     {
@@ -77,16 +77,22 @@ final class DeliveryClasses
         return $max !== null && in_array('courier', $ways, true) && self::kg($order) > $max * 1000 ? array_values(array_diff($ways, ['courier'])) : $ways;
     }
 
+    /** M19.06 May these goods go with a delivery agent? Which agents there are is App\Modules\Agents. */
+    public static function allowsAgent(SellerOrder $order): bool
+    {
+        return in_array('agent', self::waysOf(self::ofOrder($order), self::isNear($order), true), true);
+    }
+
     /** @throws SellerOrderException class_carrier or class_weight */
     public static function mustAllow(SellerOrder $order, string $carrierKind): void
     {
-        if (in_array($carrierKind, self::carriers($order), true)) {
+        if ($carrierKind === 'agent' ? self::allowsAgent($order) : in_array($carrierKind, self::carriers($order), true)) {
             return;
         }
 
         $classes = self::ofOrder($order);
         $near = self::isNear($order);
-        $bad = array_filter($classes, fn (array $c) => ! in_array($carrierKind, self::waysOf([$c], $near), true));
+        $bad = array_filter($classes, fn (array $c) => ! in_array($carrierKind, self::waysOf([$c], $near, true), true));
 
         if ($bad === []) {
             throw new SellerOrderException('class_weight', ['max' => Display::number((int) self::courierKg($classes))], 'carrier_kind');
@@ -96,6 +102,12 @@ final class DeliveryClasses
             'class' => implode(', ', array_map(fn (array $c) => app()->getLocale() === 'en' ? $c['en'] : $c['bn'], $bad)),
             'carrier' => (string) __('seller_order.carriers.'.$carrierKind),
         ], 'carrier_kind');
+    }
+
+    /** The kinds of goods in this order and its known weight, for the courier companies (M19.04, batch 17). @return array{kinds: list<string>, milli_kg: int} */
+    public static function facts(SellerOrder $order): array
+    {
+        return ['kinds' => array_keys(self::ofOrder($order)), 'milli_kg' => self::kg($order)];
     }
 
     // ------------------------------------------------------- the admin's page
@@ -209,7 +221,7 @@ final class DeliveryClasses
         $keys = $classes->pluck('key', 'id');
         $all = [
             'classes' => $classes->mapWithKeys(fn (DeliveryClass $c) => [$c->key => [
-                'key' => $c->key, 'bn' => $c->name_bn, 'en' => $c->name_en, 'own' => $c->own, 'courier' => $c->courier, 'other' => $c->other,
+                'key' => $c->key, 'bn' => $c->name_bn, 'en' => $c->name_en, 'own' => $c->own, 'courier' => $c->courier, 'other' => $c->other, 'agent' => $c->agent ?? $c->other,
                 'pickup' => (bool) $c->pickup, 'kg' => $c->courier_max_kg, 'apart' => array_values((array) $c->apart),
             ]])->all(),
             'categories' => DB::table('delivery_class_categories')->pluck('delivery_class_id', 'category_id')->map(fn ($id) => (string) $keys[$id])->all(),
@@ -228,7 +240,7 @@ final class DeliveryClasses
         foreach ($listings as $listing) {
             $id = (string) $listing->category_id;
             $key = $all['categories'][$id] ?? ($id === '' || $all['categories'] === [] ? null : $all['categories'][(string) $listing->category?->parent_id] ?? null) ?? self::NORMAL;
-            $out[$key] = $all['classes'][$key] ?? ['key' => self::NORMAL, 'bn' => '', 'en' => '', 'own' => 'yes', 'courier' => 'yes', 'other' => 'yes', 'pickup' => true, 'kg' => null, 'apart' => []];
+            $out[$key] = $all['classes'][$key] ?? ['key' => self::NORMAL, 'bn' => '', 'en' => '', 'own' => 'yes', 'courier' => 'yes', 'other' => 'yes', 'agent' => 'yes', 'pickup' => true, 'kg' => null, 'apart' => []];
         }
 
         return $out;
@@ -242,12 +254,12 @@ final class DeliveryClasses
         return self::ofListings($order->takenLines()->map(fn (SellerOrderLine $l) => $l->listing)->filter()->all());
     }
 
-    /** The ways every one of these kinds may go. @param array<array<string, mixed>> $classes @return list<string> */
-    private static function waysOf(array $classes, bool $near): array
+    /** The ways every one of these kinds may go. An agent is not counted before an order: there may be none in that place (M19.06). @param array<array<string, mixed>> $classes @return list<string> */
+    private static function waysOf(array $classes, bool $near, bool $agent = false): array
     {
-        return array_values(array_filter(SellerOrder::CARRIERS, function (string $way) use ($classes, $near) {
+        return array_values(array_filter($agent ? SellerOrder::CARRIERS : SellerOrder::TYPED_CARRIERS, function (string $way) use ($classes, $near) {
             foreach ($classes as $class) {
-                if ($class[$way] === 'no' || ($class[$way] === 'near' && ! $near)) {
+                if (($class[$way] ?? $class['other']) === 'no' || (($class[$way] ?? $class['other']) === 'near' && ! $near)) {
                     return false;
                 }
             }

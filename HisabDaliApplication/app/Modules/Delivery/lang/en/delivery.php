@@ -46,6 +46,7 @@ return [
         'kept_note' => 'Kept :days days longer.',
     ],
     'buyer' => [
+        'agent' => ':name is bringing it.',
         'code_title' => 'Your code',
         'code_help_door' => 'Say it only after you have the goods in your hands and looked at them. Never tell it to anyone on the phone.',
         'code_help_pickup' => 'Say it at the shop with the goods in your hands. Never tell it to anyone on the phone.',

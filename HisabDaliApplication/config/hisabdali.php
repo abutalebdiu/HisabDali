@@ -1998,11 +1998,34 @@ return [
             // Batch 15 (M20.01): complaints; the seller, the one who complained, HisabDali's admins.
             'complaint.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'complaint.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 17 (M15.14): the days and the fee of a vehicle in the shop; who comes to see it, for the seller and the buyer.
+            'big_listing.days' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.listing.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'viewing.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'viewing.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'complaint.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 17 (M20.04): a message of the other side (one until they look), a talk reported to HisabDali.
+            'chat.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.chat.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'chat.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'chat.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 17 (M16.05): price offers and bulk requests, whose turn it is.
+            'offer.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.offer.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'offer.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 16 (M20.02): disputes; the seller, the buyer, the admins who may decide.
             'dispute.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => true, 'push' => true, 'push_template' => null],
             'dispute.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'dispute.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 17 (M20.03): reviews; the seller, the buyer, the admins who decide, and the reminder in the app only. (M16.04): saved products.
+            'review.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'review.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'review.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'review.remind' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => false, 'push_template' => null, 'allow_non_member' => true],
+            'wishlist.news' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => false, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 17 (M19.04): news of parcels at couriers, for the seller.
+            'parcel.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 17 (M19.05 to M19.07): delivery agents; the agent, the seller, the admins who decide about agents.
+            'agent.for_agent' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'agent.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'agent.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 15 (M18.03, M18.04): a payment a person must look at; money paid online that was sent to the seller.
             'payment.for_finance' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'order.money_sent' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.dues.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2843,6 +2866,12 @@ return [
                 'mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask'],
                 'address' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
             ],
+            // Batch 17 (M19.05): delivery agents.
+            'delivery_agents' => [
+                'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
+                'birth_date' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'relative_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
+            ],
             'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
             'employees' => ['nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop']],
@@ -3168,6 +3197,33 @@ return [
     // "home.content" (/admin/home_content); without it both pages are as they were made.
     'home_content' => ['products' => 8, 'sellers' => 6],
 
+    // Vehicles and big machines (M15.14, batch 17). The first ten are only where the admin's own settings start
+    // (/admin/big_listings/settings); read by App\Modules\BigListings\Support\BigSettings. The fee and its days: 'shop' above.
+    'big_listings' => [
+        // Days one stays in the shop while there is no fee (0 = without end), and days before the end when the seller hears it.
+        'free_days' => 0,
+        'end_notice_days' => 3,
+        // The seller's number only for people with an account, and how many one person may see in a day.
+        'call_login' => 1,
+        'call_per_day' => 20,
+        // Coming to see it: also without an account; days ahead, hours before, minutes for one visit, open ones of a person.
+        'guest_viewings' => 1,
+        'days_ahead' => 30,
+        'notice_hours' => 3,
+        'slot_minutes' => 60,
+        'max_open' => 5,
+        // Hours before the time when both are reminded.
+        'remind_hours' => 3,
+        'per_page' => 20,
+        // The oldest year of make the form takes.
+        'year_from' => 1950,
+        'note_max' => 500,
+        'answer_max' => 300,
+        'send_per_minute' => 10,
+        // Months after which a visit that is over is deleted.
+        'keep_months' => 6,
+    ],
+
     // Complaints (M20.01, batch 15). The first six are only where the admin's own settings start (/admin/complaints/settings);
     // read by App\Modules\Complaints\Support\ComplaintSettings.
     'complaints' => [
@@ -3192,6 +3248,35 @@ return [
         'send_per_minute' => 10,
     ],
 
+    // Price offers and bulk quotes (M16.05, batch 17). These are only where the admin's own settings start
+    // (/admin/price_offers/settings); the other keys have their defaults in App\Modules\PriceOffers\Support\PriceOfferSettings.
+    // Which prices can be talked about is each seller's choice and starts off.
+    'price_offers' => [
+        'enabled' => true,
+        // How often a buyer may name a price in one offer; hours to answer, and to order at an agreed price.
+        'max_rounds' => 3,
+        'offer_hours' => 48,
+        'buy_hours' => 48,
+        // One buyer: running at a time, new ones a day.
+        'max_open' => 10,
+        'per_day' => 20,
+    ],
+
+    // Messages of buyers and shops (M20.04, batch 17). These are only where the admin's own settings start
+    // (/admin/shop_chats/settings); the other keys have their defaults in App\Modules\ShopChats\Support\ChatSettings.
+    'shop_chats' => [
+        'enabled' => true,
+        // Mobile numbers, e-mails and links before there is an order: allow, warn or hide.
+        'contacts' => 'warn',
+        // Words of the blocked products stop a message.
+        'check_words' => true,
+        // Messages of one person a minute, new talks of one buyer a day, months a talk is kept, seconds between looks for new ones.
+        'per_minute' => 10,
+        'new_per_day' => 20,
+        'keep_months' => 12,
+        'poll_seconds' => 8,
+    ],
+
     // Money handed over by couriers and delivery people (M18.07, batch 16): days after which it is late, by kind of carrier, are only
     // where the admin's own settings start (/admin/cod_remits/settings). Headings of couriers' files and the other keys have their
     // defaults in App\Modules\CodRemits\Support\CodRemitSettings.
@@ -3207,6 +3292,56 @@ return [
         'max_lines' => 300,
         'max_kb' => 5120,
         'max_rows' => 2000,
+    ],
+
+    // Courier companies (M19.04, batch 17): how we talk to their servers; what differs by company the admin writes at /admin/couriers.
+    // Read by App\Modules\Couriers\Support\CourierSettings.
+    'couriers' => [
+        'urls' => [
+            'steadfast' => ['live' => 'https://portal.packzy.com/api/v1'],
+            'pathao' => ['live' => 'https://api-hermes.pathao.com', 'sandbox' => 'https://courier-api-sandbox.pathao.com'],
+        ],
+        // Seconds to wait; minutes between two looks at one parcel, parcels in one run, days after which we stop asking.
+        'timeout' => 20,
+        'look_minutes' => 60,
+        'look_batch' => 200,
+        'look_days' => 60,
+        'notices_per_minute' => 120,
+        'per_page' => 25,
+        'max_grams' => 1000000,
+        'area_rows' => 2000,
+        'area_kb' => 1024,
+        // Days the admin's delivery desk (M24.09) looks back at first.
+        'desk_days' => 30,
+    ],
+
+    // Delivery agents (M19.05 to M19.07, batch 17). Up to 'max_zones' only where the admin's own settings start
+    // (/admin/delivery_agents/settings); read by App\Modules\Agents\Support\AgentSettings. The service starts off.
+    'agents' => [
+        'enabled' => 0,
+        // Hours to answer an offer, and to fetch the goods after taking it.
+        'offer_hours' => 3,
+        'fetch_hours' => 24,
+        // Where an approval starts: most cash in hand (taka) and jobs at a time.
+        'cash_limit' => 5000,
+        'jobs_limit' => 5,
+        // Fee in whole taka inside one union, one upazila, one district; more for each started kg above free_kg.
+        'fee_union' => 30,
+        'fee_upazila' => 40,
+        'fee_district' => 60,
+        'free_kg' => 5,
+        'per_kg' => 5,
+        // Percent of the fee for goods that came back.
+        'back_percent' => 0,
+        'confirm_days' => 2,
+        'min_age' => 18,
+        'max_zones' => 5,
+        // The heaviest parcel of each kind of transport, kg.
+        'transports' => ['foot' => 5, 'bicycle' => 15, 'motorcycle' => 30, 'van' => 200, 'pickup' => 1000],
+        'per_page' => 25,
+        'photo_kb' => 6144,
+        // Wrong codes before the seller has to take a new one.
+        'code_tries' => 5,
     ],
 
     // Disputes (M20.02, batch 16). The first nine are only where the admin's own settings start (/admin/disputes/settings); read by
@@ -3231,6 +3366,35 @@ return [
         'body' => [5, 2000],
         'note' => [5, 1000],
         'send_per_minute' => 10,
+    ],
+
+    // Verified reviews (M20.03, batch 17). The first four are only where the admin's own settings start (/admin/reviews/settings); the
+    // other keys have their defaults in App\Modules\ShopReviews\Support\ReviewSettings.
+    'shop_reviews' => [
+        // Days after getting the goods to review them, and after writing to change it; reviews needed to show the average.
+        'write_days' => 60,
+        'edit_days' => 7,
+        'shown_from' => 3,
+        // Days after getting the goods when the buyer is reminded once, in the app only; 0 = never. When the job runs (Asia/Dhaka).
+        'remind_days' => 3,
+        'job_time' => '10:15',
+        // Photos of a review: how many, how big, the longest side kept.
+        'photos' => 3,
+        'photo_kb' => 6144,
+        'photo_side' => 1600,
+        'send_per_minute' => 10,
+    ],
+
+    // Saved products (M16.04, batch 17). The first three are only where the admin's own settings start (/admin/wishlists); read by
+    // App\Modules\Wishlists\Support\WishlistSettings.
+    'wishlists' => [
+        // How many one person can keep; percent a price must fall before they are told; 0 = nobody is told anything.
+        'max' => 100,
+        'drop_percent' => 5,
+        'tell_news' => 1,
+        // Hours between two notes about one product.
+        'quiet_hours' => 24,
+        'send_per_minute' => 60,
     ],
 
     // Commission on online sales (M18, batch 14). The first seven are only where the admin's own settings start

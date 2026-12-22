@@ -25,14 +25,14 @@ final class PublicListings
     {
         return OnlineListing::query()->withoutGlobalScope('business')->onSale()
             ->whereIn('online_listings.business_id', self::sellerIds())
-            ->with(['category.parent', 'photos', 'variants.item.baseUnit', 'variants.item.packUnit', 'variants.unit', 'variants.tiers', 'business']);
+            ->with(['category.parent', 'photos', 'variants.item.baseUnit', 'variants.item.packUnit', 'variants.unit', 'variants.tiers', 'big.bigKind', 'big.bigBrand', 'business', 'ratingSum']);
     }
 
     /** One listing a buyer may open and order, or null. */
     public static function find(string $slug): ?OnlineListing
     {
         $listing = OnlineListing::query()->withoutGlobalScope('business')->onSale()->where('slug', $slug)
-            ->with(['category.parent', 'photos', 'variants.item.baseUnit', 'variants.item.packUnit', 'variants.unit', 'variants.tiers', 'business'])->first();
+            ->with(['category.parent', 'photos', 'variants.item.baseUnit', 'variants.item.packUnit', 'variants.unit', 'variants.tiers', 'big.bigKind', 'big.bigBrand', 'business', 'ratingSum'])->first();
 
         return $listing !== null && $listing->business !== null && Sellers::canPublish($listing->business) ? $listing : null;
     }

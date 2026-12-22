@@ -216,7 +216,8 @@ class ShopPagesTest extends TestCase
         $this->get(route('shop.wishlist'))->assertSee('কালিজিরা চাল');
 
         $listing->forceFill(['status' => OnlineListing::PAUSED])->save();
-        $this->get(route('shop.wishlist'))->assertOk()->assertDontSee('কালিজিরা চাল');
+        // Batch 17 (M16.04): the list says that it is not sold now, where it left it out before.
+        $this->get(route('shop.wishlist'))->assertOk()->assertSee('কালিজিরা চাল')->assertSee('এখন আর বিক্রি হচ্ছে না');
         $this->post(route('shop.wishlist.toggle'), ['slug' => $listing->slug])->assertSessionHas('shop.wishlist', []);
         $this->post(route('shop.wishlist.toggle'), ['slug' => $listing->slug])->assertNotFound();
         $this->assertGreaterThanOrEqual(0, ListingRefresh::run());

@@ -31,7 +31,7 @@ class DeliveryClassSeeder extends Seeder
             ['pesticide', 'কীটনাশক', 'Pesticide', 'no', 'no', 'no', true, null, ['perishable', 'food', 'feed'], ['pesticide']],
         ] as $i => [$key, $bn, $en, $own, $courier, $other, $pickup, $kg, $apart, $categories]) {
             $class = DeliveryClass::firstOrCreate(['key' => $key], [
-                'name_bn' => $bn, 'name_en' => $en, 'own' => $own, 'courier' => $courier, 'other' => $other, 'pickup' => $pickup,
+                'name_bn' => $bn, 'name_en' => $en, 'own' => $own, 'courier' => $courier, 'other' => $other, 'agent' => $other, 'pickup' => $pickup,
                 'courier_max_kg' => $kg, 'apart' => $apart, 'sort' => ($i + 1) * 10,
             ]);
 

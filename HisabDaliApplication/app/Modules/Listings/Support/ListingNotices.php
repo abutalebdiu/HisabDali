@@ -35,7 +35,7 @@ final class ListingNotices
 
         try {
             Notify::send($business, null, 'listing.decision', ['title' => $title, 'body' => $body],
-                route('panel.online_listings.show', $listing, absolute: false));
+                $listing->panelUrl(absolute: false));
         } catch (Throwable $e) {
             Log::warning('listings.notice failed', ['listing_id' => $listing->getKey(), 'error' => $e->getMessage()]);
         }

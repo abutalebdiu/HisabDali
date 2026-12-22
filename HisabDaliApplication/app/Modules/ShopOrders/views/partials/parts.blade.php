@@ -22,6 +22,7 @@
                             <span class="min-w-0 flex-1 text-gray-700">{{ C::t($row['product']['name']) }}@if ($row['row']) ({{ $row['row'] }})@endif, {{ $row['qty_text'] }}</span>
                             <span @class(['shrink-0 font-medium', 'text-gray-900' => $row['ok'], 'text-gray-400 line-through' => ! $row['ok']])>{{ ShopCatalog::taka($row['total_paisa']) }}</span>
                         </div>
+                        @include('price_offers::partials.bag', ['line' => $row])
                         @if (! $row['reaches'])<p class="text-xs font-medium text-red-700">{{ __('site.shop.not_your_area') }}</p>@elseif ($row['error'])<p class="text-xs font-medium text-red-700">{{ $row['error'] }}</p>@endif
                     </li>
                 @endforeach

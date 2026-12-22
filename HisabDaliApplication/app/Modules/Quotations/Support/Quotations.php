@@ -374,7 +374,7 @@ final class Quotations
             Audit::record('core.sales.quotation.'.$event, $row,
                 summary: __('quotations.audit.'.$event, ['number' => $row->displayNumber()], 'bn'),
                 changes: ['status' => [$old, $to]],
-                meta: array_filter(['reason' => $reason]));
+                meta: array_filter(['reason' => $reason]), business: (string) $row->business_id);
 
             $quotation->setRawAttributes($row->getAttributes(), true);
         });

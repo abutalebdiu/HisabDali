@@ -27,6 +27,7 @@
                         <th>{{ __('delivery_classes.fields.own') }}</th>
                         <th>{{ __('delivery_classes.fields.courier') }}</th>
                         <th>{{ __('delivery_classes.fields.other') }}</th>
+                        <th>{{ __('delivery_classes.fields.agent') }}</th>
                         <th>{{ __('delivery_classes.fields.pickup') }}</th>
                         <th>{{ __('delivery_classes.fields.courier_max_kg') }}</th>
                         <th>{{ __('delivery_classes.fields.apart') }}</th>
@@ -41,6 +42,7 @@
                             <td>{{ __('delivery_classes.options.own.'.$deliveryClass->own) }}</td>
                             <td>{{ __('delivery_classes.options.courier.'.$deliveryClass->courier) }}</td>
                             <td>{{ __('delivery_classes.options.other.'.$deliveryClass->other) }}</td>
+                            <td>{{ __('delivery_classes.options.agent.'.$deliveryClass->agent) }}</td>
                             <td>{{ $deliveryClass->pickup ? __('ui.yes') : __('ui.no') }}</td>
                             <td>{{ $deliveryClass->courier_max_kg ? \App\Support\Display::number($deliveryClass->courier_max_kg) : '—' }}</td>
                             <td>{{ collect($deliveryClass->apart ?? [])->map(fn ($v) => $kinds[$v] ?? $v)->join(', ') }}</td>

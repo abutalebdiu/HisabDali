@@ -196,10 +196,10 @@ final class DoorCodes
 
     // -------------------------------------------------------------- inside
 
-    /** The kind of order that has a code: fetched from the shop, or brought by the seller's own man. */
+    /** The kind of order that has a code: fetched from the shop, or brought by the seller's own man or a delivery agent (M19.06). */
     private static function applies(SellerOrder $order): bool
     {
-        return $order->isPickup() || $order->carrier_kind === 'own';
+        return $order->isPickup() || in_array($order->carrier_kind, ['own', 'agent'], true);
     }
 
     /** The goods can change hands now. */

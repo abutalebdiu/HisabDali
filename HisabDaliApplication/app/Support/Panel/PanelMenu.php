@@ -104,11 +104,24 @@ class PanelMenu
                 self::item('order_returns', __('panel.menu.order_returns'), 'check', 'commerce.seller.order.view', route: 'panel.order_returns.index'),
                 self::item('complaints', __('panel.menu.complaints'), 'chat', 'commerce.seller.order.view', route: 'panel.complaints.index'),
                 self::item('disputes', __('dispute.menu'), 'shield', 'commerce.seller.order.view', route: 'panel.disputes.index'),
+                // Batch 17: reviews of the shop's goods (M20.03).
+                self::item('reviews', __('shop_review.panel.title'), 'chat', 'commerce.seller.order.view', route: 'panel.reviews.index'),
+                // Batch 17: messages of buyers (M20.04).
+                self::item('shop_chats', __('shop_chat.title'), 'chat', 'commerce.seller.chat.view', route: 'panel.shop_chats.index'),
+                // Batch 17: price offers and bulk requests (M16.05).
+                self::item('price_offers', __('price_offer.title'), 'tag', 'commerce.seller.offer.view', route: 'panel.price_offers.index'),
                 self::item('online_listings', __('panel.menu.online_listings'), 'box', 'commerce.seller.listing.view', route: 'panel.online_listings.index'),
+                // Batch 17: vehicles and big machines, and who comes to see them (M15.14).
+                self::item('big_listings', __('big_listings.title'), 'truck', 'commerce.seller.listing.view', route: 'panel.big_listings.index'),
+                self::item('viewings', __('listing_viewings.title'), 'calendar', 'commerce.seller.order.view', route: 'panel.viewings.index'),
                 self::item('seller_delivery', __('panel.menu.seller_delivery'), 'truck', 'commerce.seller.delivery.view', route: 'panel.seller_delivery.edit'),
                 self::item('seller_messages', __('order_messages.panel.title'), 'chat', 'commerce.seller.order.view', route: 'panel.seller_messages.edit'),
                 self::item('cod_records', __('panel.menu.cod_records'), 'cash', 'commerce.seller.order.view', route: 'panel.cod_records.index'),
                 self::item('cod_remits', __('cod_remit.title'), 'truck', 'commerce.seller.remit.view', route: 'panel.cod_remits.index'),
+                // Batch 17: parcels at couriers; the seller's own courier accounts are a button there (M19.04).
+                self::item('parcels', __('parcel.title'), 'truck', 'commerce.seller.order.view', route: 'panel.parcels.index'),
+                // Batch 17: money and fees of delivery agents (M19.07), once an agent carried something or agents are on.
+                ...(\App\Modules\Agents\Support\AgentAccess::inPanel($business) ? [self::item('agent_money', __('agent_money.title'), 'cash', 'commerce.seller.remit.view', route: 'panel.agent_money.index')] : []),
                 self::item('online_money', __('online_payment.seller.title'), 'cash', 'commerce.seller.dues.view', route: 'panel.online_money.index'),
                 self::item('seller_payouts', __('seller_payout.panel.title'), 'cash', 'commerce.seller.dues.view', route: 'panel.seller_payouts.index'),
                 self::item('seller_dues', __('panel.menu.seller_dues'), 'cash', 'commerce.seller.dues.view', route: 'panel.seller_dues.index'),

@@ -30,7 +30,7 @@ class ProductCategory extends Model
 
     protected $table = 'product_categories';
 
-    protected $fillable = ['key', 'name_bn', 'name_en', 'parent_id', 'vertical_key', 'sections', 'is_restricted', 'requires_registration', 'icon', 'sort'];
+    protected $fillable = ['key', 'name_bn', 'name_en', 'parent_id', 'vertical_key', 'sections', 'is_restricted', 'requires_registration', 'is_big', 'icon', 'sort'];
 
     /** Values a new record starts with. */
     protected $attributes = [
@@ -38,6 +38,7 @@ class ProductCategory extends Model
         'sections' => '["shop"]',
         'is_restricted' => false,
         'requires_registration' => false,
+        'is_big' => false,
         'sort' => 0,
         'status' => self::ACTIVE,
     ];
@@ -48,6 +49,7 @@ class ProductCategory extends Model
             'sections' => 'array',
             'is_restricted' => 'boolean',
             'requires_registration' => 'boolean',
+            'is_big' => 'boolean',
             'sort' => 'integer',
         ];
     }
@@ -84,6 +86,12 @@ class ProductCategory extends Model
     public function children(): HasMany
     {
         return $this->hasMany(ProductCategory::class, 'parent_id');
+    }
+
+    /** M15.14 (batch 17): vehicles and big machines, never in the bag; a sub-category follows the one above it. */
+    public function isBigThing(): bool
+    {
+        return $this->is_big || (bool) $this->parent?->is_big;
     }
 
     public function label(): string

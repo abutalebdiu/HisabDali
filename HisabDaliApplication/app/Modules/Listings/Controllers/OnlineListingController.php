@@ -38,9 +38,9 @@ class OnlineListingController extends Controller
         $search = trim((string) $request->query('q', ''));
         $status = in_array($request->query('status'), OnlineListing::STATUSES, true) ? (string) $request->query('status') : '';
         $held = $request->boolean('held');
-        $counts = OnlineListing::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts = OnlineListing::query()->goods()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
-        $onlineListings = OnlineListing::query()
+        $onlineListings = OnlineListing::query()->goods()
             ->with(['category', 'photos', 'variants.item', 'variants.unit'])
             ->search($search)
             ->when($held, fn ($q) => $q->where('status', OnlineListing::LIVE)->whereNotNull('hold_reason'))
@@ -55,7 +55,7 @@ class OnlineListingController extends Controller
             'status' => $status,
             'held' => $held,
             'counts' => collect(OnlineListing::STATUSES)->mapWithKeys(fn ($s) => [$s => (int) ($counts[$s] ?? 0)])->all(),
-            'heldCount' => OnlineListing::query()->where('status', OnlineListing::LIVE)->whereNotNull('hold_reason')->count(),
+            'heldCount' => OnlineListing::query()->goods()->where('status', OnlineListing::LIVE)->whereNotNull('hold_reason')->count(),
             'why' => Sellers::whyNotPublish(CurrentBusiness::get()),
         ]);
     }
@@ -74,8 +74,12 @@ class OnlineListingController extends Controller
             ->with('success', __('online_listings.msg.created'));
     }
 
-    public function show(OnlineListing $onlineListing): View
+    public function show(OnlineListing $onlineListing): View|RedirectResponse
     {
+        if ($onlineListing->isBig()) {
+            return redirect()->to($onlineListing->panelUrl());
+        }
+
         $business = CurrentBusiness::get();
         $onlineListing->load(['category.parent', 'store', 'photos', 'variants.item.baseUnit', 'variants.item.packUnit', 'variants.unit', 'variants.tiers']);
 
@@ -95,6 +99,10 @@ class OnlineListingController extends Controller
 
     public function edit(OnlineListing $onlineListing): View|RedirectResponse
     {
+        if ($onlineListing->isBig()) {
+            return redirect()->to($onlineListing->panelUrl('edit'));
+        }
+
         if (! $onlineListing->isEditable()) {
             return redirect()->route('panel.online_listings.show', $onlineListing)->with('error', __('online_listings.errors.in_review'));
         }
@@ -116,6 +124,8 @@ class OnlineListingController extends Controller
 
     public function destroy(OnlineListing $onlineListing): RedirectResponse
     {
+        abort_if($onlineListing->isBig(), 404);
+
         try {
             Listings::delete(CurrentBusiness::get(), $onlineListing);
         } catch (ListingException $e) {
@@ -137,6 +147,8 @@ class OnlineListingController extends Controller
     /** Put it online, take it off, or take it back from the admin's queue (M15.12). */
     public function state(Request $request, OnlineListing $onlineListing): RedirectResponse
     {
+        abort_if($onlineListing->isBig(), 404);
+
         $action = (string) $request->validate(['action' => ['required', 'string', 'in:submit,pause']])['action'];
         $business = CurrentBusiness::get();
         $userId = (string) $request->user()->getKey();

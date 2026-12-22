@@ -59,6 +59,7 @@
                 </ul>
 
                 @include('online_payments::partials.part', ['part' => $part, 'side' => 'buyer'])
+                @include('shop_reviews::partials.buyer', ['order' => $order, 'part' => $part])
 
                 @foreach ($returns as $return)
                     <div class="mt-3 rounded-xl bg-gray-50 px-4 py-3 text-sm">
@@ -106,6 +107,7 @@
                     </details>
                 @endif
 
+                @include('shop_chats::partials.start', ['listing' => null, 'store' => null, 'order' => $part])
                 @include('complaints::partials.buyer', ['order' => $order, 'part' => $part])
                 @include('disputes::partials.buyer', ['order' => $order, 'part' => $part])
                 @include('buyer_entries::partials.part', ['part' => $part])

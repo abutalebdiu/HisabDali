@@ -3,6 +3,7 @@
 namespace App\Modules\Storefront\Support;
 
 use App\Models\ProductCategory;
+use App\Modules\BigListings\Models\BigListing;
 use App\Modules\Sellers\Support\WordMatch;
 use App\Support\Site\SampleCatalog;
 use App\Support\Site\ShopCategories;
@@ -42,6 +43,8 @@ final class ShopWords
             $sellers = ShopSellers::where(fn (array $s) => $has(WordMatch::clean(implode(' ', $s['names']))));
 
             $query->where(fn (Builder $q) => self::name($q, $word)
+                // Batch 17 (M15.14): the kind, brand and model of a vehicle or machine.
+                ->orWhereIn('online_listings.id', BigListing::query()->select('online_listing_id')->where('search_words', 'like', self::like($word)))
                 ->when($inCategories !== [], fn (Builder $w) => $w->orWhereIn('online_listings.category_id', $inCategories))
                 ->when($sellers !== [], fn (Builder $w) => $w->orWhereIn('online_listings.business_id', $sellers)));
         }

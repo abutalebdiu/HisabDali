@@ -28,6 +28,8 @@
         <dd>{{ __('delivery_classes.options.courier.'.$deliveryClass->courier) }}</dd>
         <dt class="font-medium text-gray-600">{{ __('delivery_classes.fields.other') }}</dt>
         <dd>{{ __('delivery_classes.options.other.'.$deliveryClass->other) }}</dd>
+        <dt class="font-medium text-gray-600">{{ __('delivery_classes.fields.agent') }}</dt>
+        <dd>{{ __('delivery_classes.options.agent.'.$deliveryClass->agent) }}</dd>
         <dt class="font-medium text-gray-600">{{ __('delivery_classes.fields.pickup') }}</dt>
         <dd>{{ $deliveryClass->pickup ? __('ui.yes') : __('ui.no') }}</dd>
         <dt class="font-medium text-gray-600">{{ __('delivery_classes.fields.courier_max_kg') }}</dt>

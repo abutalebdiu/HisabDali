@@ -3,6 +3,7 @@
 namespace App\Modules\Listings\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\BigListings\Support\BigListings;
 use App\Modules\Items\Models\Item;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Support\Listings;
@@ -15,7 +16,6 @@ use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use App\Support\FieldRules;
-use App\Support\Site\ShopCategories;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -71,7 +71,7 @@ class OnlineListingRequest extends FormRequest
         return [
             'name' => ['required', 'min:2', ...FieldRules::shortText(140)],
             'name_en' => ['nullable', ...FieldRules::shortText(140)],
-            'category_id' => ['required', Rule::in(array_map('strval', array_keys(ShopCategories::options())))],
+            'category_id' => ['required', Rule::in(array_map('strval', array_keys(BigListings::otherCategoryOptions())))],
             'stock_location_id' => ['required', Rule::in(array_map('strval', array_keys(Listings::storeOptions(CurrentBusiness::get()))))],
             'description' => ['nullable', ...FieldRules::longText(5000)],
             'specs' => ['array', 'max:'.(int) ListingSettings::get('max_specs')],

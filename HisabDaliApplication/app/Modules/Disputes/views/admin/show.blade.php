@@ -9,6 +9,7 @@
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="min-w-0 space-y-4 lg:col-span-2">
             <section class="card">@include('disputes::partials.thread', ['viewer' => 'support', 'photoRoute' => 'admin.disputes.photo'])</section>
+            @include('shop_chats::partials.admin_order', ['order' => $order])
 
             @if ($decisions !== [])
                 <form method="POST" action="{{ route('admin.disputes.decide', $dispute->number) }}" class="card space-y-3" novalidate>

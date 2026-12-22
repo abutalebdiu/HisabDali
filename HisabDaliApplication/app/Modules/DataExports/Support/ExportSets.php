@@ -134,6 +134,9 @@ final class ExportSets
             ['stock_reservations', 'অর্ডারের জন্য রাখা মজুদ', 'Reserved stock', 'core.inventory'],
             ['stock_on_way', 'পথে থাকা পণ্য', 'Goods on the way', 'core.inventory'],
             ['online_listings', 'অনলাইনের পণ্য', 'Online products', 'commerce.seller'],
+            ['big_listings', 'গাড়ি ও বড় যন্ত্র', 'Vehicles and big machines', 'commerce.seller'],
+            ['big_listing_fees', 'গাড়ির লিস্টিং ফি', 'Listing fees of vehicles', 'commerce.seller'],
+            ['listing_viewings', 'কারা দেখতে এসেছেন', 'Who came to see', 'commerce.seller'],
             ['online_listing_variants', 'অনলাইনের পণ্যের মাপ ও দাম', 'Online product sizes and prices', 'commerce.seller'],
             ['seller_delivery_rules', 'Delivery ও pickup', 'Delivery and pickup', 'commerce.seller'],
             ['seller_orders', 'অনলাইন অর্ডার', 'Online orders', 'commerce.seller'],
@@ -144,12 +147,23 @@ final class ExportSets
             ['cod_records', 'টাকা কার হাতে', 'Who has the money', 'commerce.seller'],
             ['cod_remits', 'কুরিয়ারের দেওয়া টাকা', 'Money handed over by couriers', 'commerce.seller'],
             ['cod_remit_lines', 'কুরিয়ারের দেওয়া টাকার অর্ডার', 'Orders of money handed over', 'commerce.seller'],
+            ['parcels', 'কুরিয়ারের পার্সেল', 'Courier parcels', 'commerce.seller'],
+            ['seller_couriers', 'কুরিয়ারের অ্যাকাউন্ট', 'Courier accounts', 'commerce.seller'],
+            ['agent_jobs', 'Delivery agent-এর কাজ', 'Jobs of delivery agents', 'commerce.seller'],
+            ['agent_settlements', 'Delivery agent-এর টাকা ও ফি', 'Money and fees of delivery agents', 'commerce.seller'],
+            ['agent_settlement_lines', 'Delivery agent-এর টাকার অর্ডার', 'Orders of agents\' money', 'commerce.seller'],
             ['delivery_tries', 'ক্রেতাকে না পাওয়া', 'Deliveries not given', 'commerce.seller'],
             ['pickup_plans', 'দোকান থেকে নেওয়ার দিন', 'Pickup days', 'commerce.seller'],
             ['order_returns', 'অনলাইনের ফেরত', 'Online returns', 'commerce.seller'],
             ['order_return_lines', 'অনলাইনের ফেরতের পণ্য', 'Online return lines', 'commerce.seller'],
             ['complaints', 'অনলাইন অর্ডারের অভিযোগ', 'Complaints about online orders', 'commerce.seller'],
             ['disputes', 'অনলাইন অর্ডারের বিরোধ', 'Disputes about online orders', 'commerce.seller'],
+            ['seller_ratings', 'বিক্রেতাকে দেওয়া তারা', 'Stars for the seller', 'commerce.seller'],
+            ['shop_chats', 'ক্রেতার সাথে মেসেজ', 'Talks with buyers', 'commerce.seller'],
+            ['shop_chat_messages', 'ক্রেতার সাথে যা লেখা হয়েছে', 'Messages with buyers', 'commerce.seller'],
+            ['price_talks', 'কোন পণ্যে দরদাম চলে', 'Prices that can be talked about', 'commerce.seller'],
+            ['price_offers', 'দরদাম', 'Price offers', 'commerce.seller'],
+            ['price_offer_lines', 'দরদামের পণ্য', 'Price offer lines', 'commerce.seller'],
             ['seller_ledger_entries', 'HisabDali-র সাথে হিসাব', 'Account with HisabDali', 'commerce.seller'],
             ['seller_payments', 'HisabDali-কে দেওয়া টাকা', 'Payments to HisabDali', 'commerce.seller'],
             ['commission_invoices', 'Commission-এর ইনভয়েস', 'Commission invoices', 'commerce.seller'],
@@ -165,9 +179,14 @@ final class ExportSets
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => $module,
                 // One never paid online is not the seller's to see (M18.03).
                 'query' => $table !== 'seller_orders' ? null : DB::table($table)->where('business_id', $id)->where(fn ($q) => $q->where('payment_method', 'cod')->orWhereNotNull('paid_at'))->orderBy('placed_at')->orderBy('id'),
-                'drop' => ['documents' => ['file_path'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['documents' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'listing_viewings' => ['view_key', 'user_id'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
+
+        // M20.03 (batch 17): what everybody reads; a hidden one without its words, and never whose account it is.
+        $add(['key' => 'shop_reviews', 'bn' => 'ক্রেতাদের রিভিউ', 'en' => 'Reviews by buyers', 'table' => 'shop_reviews', 'module' => 'commerce.seller',
+            'columns' => ['id', 'seller_order_id', 'seller_order_line_id', 'online_listing_id', 'shown_name', 'district', 'stars', 'words', 'written_at', 'changed_at', 'answer', 'answered_at', 'report_state', 'report_reason', 'report_note', 'reported_at', 'hidden_at', 'hidden_reason', 'decision_note'],
+            'query' => DB::table('shop_reviews')->where('business_id', $id)->orderBy('written_at')->orderBy('id')->select('*')->selectRaw('case when hidden_at is null then body end as words')]);
 
         foreach ((array) ExportSettings::get('extra_tables') as $table => $module) {
             if (Schema::hasTable((string) $table) && Schema::hasColumn((string) $table, 'business_id')) {
@@ -206,6 +225,8 @@ final class ExportSets
             'query' => DB::table('shop_orders')->where('buyer_user_id', $id)->orderBy('placed_at')->orderBy('id')]);
         $add(['key' => 'online_payments', 'bn' => 'আমার অনলাইন পেমেন্ট', 'en' => 'My online payments', 'table' => 'online_payments', 'drop' => ['parts', 'pay_url', 'decided_by', 'decision_note'],
             'query' => DB::table('online_payments')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'listing_viewings', 'bn' => 'আমার দেখতে যাওয়া', 'en' => 'My visits to see vehicles', 'table' => 'listing_viewings', 'drop' => ['view_key'],
+            'query' => DB::table('listing_viewings')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'complaints', 'bn' => 'আমার অভিযোগ', 'en' => 'My complaints', 'table' => 'complaints',
             'query' => DB::table('complaints')->where('user_id', $id)->orderBy('opened_at')->orderBy('id')]);
         $add(['key' => 'complaint_messages', 'bn' => 'অভিযোগে যা লিখেছি', 'en' => 'What I wrote in complaints', 'table' => 'complaint_messages',
@@ -215,6 +236,24 @@ final class ExportSets
             'query' => DB::table('disputes')->where('user_id', $id)->orderBy('opened_at')->orderBy('id')]);
         $add(['key' => 'dispute_messages', 'bn' => 'বিরোধে যা লিখেছি', 'en' => 'What I wrote in disputes', 'table' => 'dispute_messages',
             'query' => DB::table('dispute_messages')->where('user_id', $id)->where('side', 'buyer')->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'shop_chats', 'bn' => 'দোকানের সাথে আমার মেসেজ', 'en' => 'My talks with shops', 'table' => 'shop_chats', 'drop' => ['seller_unread', 'delete_after'],
+            'query' => DB::table('shop_chats')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'shop_chat_messages', 'bn' => 'দোকানকে যা লিখেছি', 'en' => 'What I wrote to shops', 'table' => 'shop_chat_messages',
+            'query' => DB::table('shop_chat_messages')->where('user_id', $id)->where('side', 'buyer')->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'delivery_agent', 'bn' => 'Delivery agent হিসেবে আমার তথ্য', 'en' => 'Me as a delivery agent', 'table' => 'delivery_agents',
+            'columns' => ['number', 'state', 'name', 'relative_name', 'relative_mobile_last4', 'nid_last4', 'transport', 'days', 'from_time', 'to_time', 'note', 'rules_version', 'agreed_at', 'cash_limit_paisa', 'jobs_limit', 'applied_at', 'decided_at', 'reason'],
+            'query' => DB::table('delivery_agents')->where('user_id', $id)->orderBy('id')]);
+        $add(['key' => 'agent_jobs', 'bn' => 'Agent হিসেবে আমার কাজ', 'en' => 'My jobs as an agent', 'table' => 'agent_jobs',
+            'columns' => ['state', 'district', 'from_upazila', 'to_upazila', 'collect_paisa', 'fee_paisa', 'earned_paisa', 'fee_state', 'taken_at', 'left_at', 'over_at'],
+            'query' => DB::table('agent_jobs')->whereIn('delivery_agent_id', DB::table('delivery_agents')->where('user_id', $id)->select('id'))->orderBy('taken_at')->orderBy('id')]);
+        $add(['key' => 'shop_reviews', 'bn' => 'আমার রিভিউ', 'en' => 'My reviews', 'table' => 'shop_reviews', 'columns' => ['shown_name', 'district', 'stars', 'body', 'written_at', 'changed_at', 'answer', 'hidden_at', 'hidden_reason', 'decision_note'],
+            'query' => DB::table('shop_reviews')->where('user_id', $id)->orderBy('written_at')->orderBy('id')]);
+        $add(['key' => 'seller_ratings', 'bn' => 'বিক্রেতাকে দেওয়া আমার তারা', 'en' => 'My stars for sellers', 'table' => 'seller_ratings', 'columns' => ['as_described', 'sending', 'talking', 'created_at'],
+            'query' => DB::table('seller_ratings')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'wishlist', 'bn' => 'আমার পছন্দের তালিকা', 'en' => 'My saved products', 'table' => 'wishlist_items', 'columns' => ['name', 'slug', 'price_paisa', 'created_at'], 'money' => ['price_paisa'],
+            'query' => DB::table('wishlist_items')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'price_offers', 'bn' => 'আমার দরদাম', 'en' => 'My price offers', 'table' => 'price_offers', 'drop' => ['quotation_id'],
+            'query' => DB::table('price_offers')->where('user_id', $id)->orderBy('opened_at')->orderBy('id')]);
         $add(['key' => 'ai_questions', 'bn' => 'হিসাব নিয়ে আমার প্রশ্ন', 'en' => 'My questions about the books', 'table' => 'ai_questions', 'columns' => ['question', 'tool', 'rating', 'rating_note', 'created_at'],
             'query' => DB::table('ai_questions')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'consents', 'bn' => 'সম্মতি', 'en' => 'Consents', 'table' => 'consents',

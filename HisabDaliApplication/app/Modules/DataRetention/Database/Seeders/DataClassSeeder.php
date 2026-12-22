@@ -22,17 +22,17 @@ class DataClassSeeder extends Seeder
     public function run(): void
     {
         $rows = [
-            ['account', 'অ্যাকাউন্ট ও প্রোফাইল', 'Account and profile', 'personal', 'users, memberships, platform_admins, user_addresses', self::G2, null, 'anonymise',
+            ['account', 'অ্যাকাউন্ট ও প্রোফাইল', 'Account and profile', 'personal', 'users, memberships, platform_admins, user_addresses, wishlist_items, shop_reviews, seller_ratings, delivery_agents, agent_zones, agent_papers, agent_steps', self::G2, null, 'anonymise',
                 'অ্যাকাউন্ট চালাতে দরকার। অ্যাকাউন্ট মুছলে নাম-পরিচয় মুছে ফেলা হয় (M01.05), শুধু আইন যা রাখতে বলে তা থাকে।', ['sms_provider', 'backup_storage'], 10],
-            ['mobile_numbers', 'মোবাইল, NID ও ব্যাংক নম্বর', 'Mobile, NID and bank numbers', 'sensitive_personal', 'users, parties, memberships, accounts, employees', self::G2, null, 'anonymise',
+            ['mobile_numbers', 'মোবাইল, NID ও ব্যাংক নম্বর', 'Mobile, NID and bank numbers', 'sensitive_personal', 'users, parties, memberships, accounts, employees, delivery_agents', self::G2, null, 'anonymise',
                 'এনক্রিপ্ট করে রাখা হয় (M26.01); খোঁজা হয় hash দিয়ে, পর্দা আর লগে শুধু শেষ ৪ অঙ্ক। মালিক যতদিন রাখে ততদিন।', ['sms_provider', 'backup_storage'], 20],
-            ['financial_records', 'হিসাবের খাতা ও স্টক', 'Books and stock', 'business_confidential', 'vouchers, voucher_lines, ledger_entries, stock_movements, seller_orders, shop_orders, order_returns, order_changes, cod_records, cod_remits, cod_remit_lines, order_sms, seller_ledger_entries, seller_payments, commission_invoices, bank_recons, bank_recon_lines, dues_promises, complaints, disputes, dispute_messages, online_payments, payment_holds, payment_refunds, seller_payouts, seller_payout_accounts, gateway_statements, gateway_statement_lines', self::G2, 72, 'keep_for_law',
+            ['financial_records', 'হিসাবের খাতা ও স্টক', 'Books and stock', 'business_confidential', 'vouchers, voucher_lines, ledger_entries, stock_movements, seller_orders, shop_orders, price_offers, price_offer_lines, price_talks, order_returns, order_changes, cod_records, cod_remits, cod_remit_lines, parcels, parcel_steps, seller_couriers, agent_jobs, agent_offers, agent_settlements, agent_settlement_lines, order_sms, seller_ledger_entries, seller_payments, big_listing_fees, commission_invoices, bank_recons, bank_recon_lines, dues_promises, complaints, disputes, dispute_messages, online_payments, payment_holds, payment_refunds, seller_payouts, seller_payout_accounts, gateway_statements, gateway_statement_lines', self::G2, 72, 'keep_for_law',
                 'লেনদেনের পরে অন্তত ৬ বছর রাখা হয় (ধরে নেওয়া, OI-20)। চালু ব্যবসার খাতা কখনো মোছা হয় না (FR-M26.06-05)।', ['backup_storage'], 30],
             ['closed_business', 'বন্ধ ব্যবসার সব ডাটা', 'All data of a closed business', 'business_confidential', null, self::G2, 72, 'delete',
                 'শেষ এন্ট্রির ৬ বছর পরে, সুপার অ্যাডমিন তালিকা অনুমোদন করলে পুরো ব্যবসা একসাথে মোছা হয়। আইনি সংরক্ষণ থাকলে বাদ যায়।', ['backup_storage'], 40],
             ['location_gps', 'জমি ও খামারের GPS', 'Plot and farm GPS', 'personal', 'plots, villages', self::G2, null, 'anonymise',
                 'অ্যাপ যে স্থানাঙ্ক নেয় তা শুধু হিসাবডালির নিজের ডাটাবেসে থাকে। R1-এ কোনো GPS পার্টনার নেই (FR-M26.06-09)।', [], 50],
-            ['messages', 'SMS ও নোটিফিকেশন', 'SMS and notifications', 'log', 'notifications', self::G2, 12, 'delete',
+            ['messages', 'SMS ও নোটিফিকেশন', 'SMS and notifications', 'log', 'notifications, listing_viewings, shop_chats, shop_chat_messages, shop_chat_photos', self::G2, 12, 'delete',
                 '১ বছর পরে মোছা হয়। ফোনের লক স্ক্রিনে টাকার অঙ্ক বা ব্যক্তিগত তথ্য দেখায় না (FR-M26.06-10)।', ['sms_provider', 'push_service'], 60],
             ['otp', 'OTP কোড', 'OTP codes', 'secret', 'otp_requests', self::G2, 1, 'delete',
                 'শুধু সাইন-ইন যাচাইয়ের জন্য; hash করে রাখা হয়, ৩০ দিন পরে প্রতি রাতে মোছা হয়।', ['sms_provider'], 70],

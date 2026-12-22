@@ -52,7 +52,7 @@ return [
     'hand_over_title' => 'কার হাতে দিলেন',
     'hand_over_help' => 'পণ্য দোকানের মজুদ থেকে "পথে" চলে যাবে। বিক্রি লেখা হবে ক্রেতা হাতে পেলে।',
     'carrier' => ['carrier_kind' => 'কে নিয়ে যাবেন', 'carrier_name' => 'নাম', 'carrier_mobile' => 'মোবাইল', 'tracking_no' => 'Tracking নম্বর'],
-    'carriers' => ['own' => 'আমার নিজের লোক', 'courier' => 'কুরিয়ার', 'other' => 'অন্য কেউ'],
+    'carriers' => ['own' => 'আমার নিজের লোক', 'courier' => 'কুরিয়ার', 'other' => 'অন্য কেউ', 'agent' => 'Delivery agent'],
     'picked_up' => 'টাকা পেয়েছি, পণ্য দিয়েছি',
     'picked_up_title' => 'ক্রেতা নিতে এসেছেন',
     'picked_up_help' => ':total নিন। বিক্রির memo নিজে নিজে লেখা হবে, মজুদও কমবে।',

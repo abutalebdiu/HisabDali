@@ -3,6 +3,7 @@
 namespace App\Modules\Listings\Support;
 
 use App\Models\Business;
+use App\Modules\BigListings\Support\BigTerms;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\OnlineStock\Support\Allotments;
@@ -88,6 +89,13 @@ final class ListingRefresh
     /** Work out one listing again: price and stock of its rows, its lowest price, and why it is held. */
     public static function listing(Business $business, OnlineListing $listing, bool $withRules = false): void
     {
+        // Batch 17 (M15.14): a vehicle or machine has no stock and no rows; its days and its price say whether it is shown.
+        if ($listing->isBig()) {
+            self::keep($listing, BigTerms::look($listing, self::forbidden($business, $listing, $withRules)));
+
+            return;
+        }
+
         $variants = $listing->variants()->with(['item.baseUnit', 'item.packUnit', 'unit'])->get();
         $numbers = OnlineStock::numbers($business, $variants->pluck('item_id')->map(strval(...))->unique()->values()->all(), (string) $listing->stock_location_id);
         $usable = false;
@@ -114,12 +122,21 @@ final class ListingRefresh
             ! $usable => 'item',
             $prices === [] => 'price',
             // Only a pass with the rules may take this one off: it asks licences and the admin's list.
-            $withRules ? $listing->isLive() && ListingStatus::verdict($business, $listing)->isBlocked() && self::blockedByProduct($business, $listing) : $listing->hold_reason === 'rule' => 'rule',
+            self::forbidden($business, $listing, $withRules) => 'rule',
             ! $stocked => 'stock',
             default => null,
         };
-        $new = ['price_paisa' => $prices === [] ? null : min($prices), 'hold_reason' => $listing->isLive() ? $hold : null];
+        self::keep($listing, ['price_paisa' => $prices === [] ? null : min($prices), 'hold_reason' => $listing->isLive() ? $hold : null]);
+    }
 
+    private static function forbidden(Business $business, OnlineListing $listing, bool $withRules): bool
+    {
+        return $withRules ? $listing->isLive() && ListingStatus::verdict($business, $listing)->isBlocked() && self::blockedByProduct($business, $listing) : $listing->hold_reason === 'rule';
+    }
+
+    /** @param array{price_paisa: ?int, hold_reason: ?string} $new */
+    private static function keep(OnlineListing $listing, array $new): void
+    {
         if ($listing->price_paisa !== $new['price_paisa'] || $listing->hold_reason !== $new['hold_reason']) {
             $listing->forceFill($new);
             // The list order "last changed" is for the seller's own edits.

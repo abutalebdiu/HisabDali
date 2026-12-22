@@ -3,6 +3,7 @@
 namespace App\Modules\Listings\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\BigListings\Support\BigListings;
 use App\Modules\Items\Models\Item;
 use App\Modules\Listings\Support\ListingException;
 use App\Modules\Listings\Support\Listings;
@@ -25,6 +26,11 @@ class ListingQuickController extends Controller
         $business = CurrentBusiness::get();
         // The model's own scope: a product of another business is not found.
         $item = Item::query()->with(['category', 'baseUnit', 'packUnit'])->findOrFail($data['item_id']);
+
+        // Batch 17 (M15.14): a vehicle or machine goes to its own form, with the product filled in.
+        if (BigListings::isBig($item->category)) {
+            return redirect()->route('panel.big_listings.create', ['item' => $item->getKey()]);
+        }
 
         try {
             [$listing, $new] = Listings::draftFor($business, $item, (string) $request->user()->getKey());

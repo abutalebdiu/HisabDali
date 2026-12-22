@@ -84,12 +84,22 @@ Schedule::call(fn () => \App\Modules\Documents\Support\ExpiryReminders::run())->
 Schedule::call(fn () => \App\Modules\OnlineStock\Support\Reservations::expireDue())->everyFiveMinutes()->name('online-stock-expire')->withoutOverlapping();
 // Batch 12 (M15.12): every live listing against its price lists, licences and the admin's rules; stock and price changes are followed at once.
 Schedule::call(fn () => \App\Modules\Listings\Support\ListingRefresh::run())->dailyAt(\App\Modules\Listings\Support\ListingSettings::get('refresh_time'))->timezone('Asia/Dhaka')->name('listings-refresh')->withoutOverlapping();
+// Batch 17 (M15.14): vehicles whose days in the shop end, and visits: reminders, no answer, old ones deleted.
+Schedule::call(fn () => \App\Modules\BigListings\Support\BigTerms::run())->hourly()->name('big-listings')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\BigListings\Support\Viewings::run())->everyThirtyMinutes()->name('listing-viewings')->withoutOverlapping();
 // Batch 13 (M17.07): orders not answered, not sent or not delivered in time.
 Schedule::call(fn () => \App\Modules\SellerOrders\Support\OrderDeadlines::run())->everyThirtyMinutes()->name('shop-order-deadlines')->withoutOverlapping();
 // Batch 15 (M20.01): complaints the seller did not answer, past their time, or without the buyer's answer.
 Schedule::call(fn () => \App\Modules\Complaints\Support\Complaints::run())->everyFifteenMinutes()->name('complaints')->withoutOverlapping();
 // Batch 16 (M20.02): disputes nobody answered, decisions nobody appealed against, money sellers did not give back in time.
 Schedule::call(fn () => \App\Modules\Disputes\Support\Disputes::run())->everyFifteenMinutes()->name('disputes')->withoutOverlapping();
+// Batch 17 (M20.03): one reminder in the app to buyers who have the goods and wrote nothing. (M16.04): saved products that are cheaper or back.
+Schedule::call(fn () => \App\Modules\ShopReviews\Support\Reviews::remind())->dailyAt((string) config('hisabdali.shop_reviews.job_time', '10:15'))->timezone('Asia/Dhaka')->name('review-reminders')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Wishlists\Support\WishlistNews::run())->hourly()->name('wishlist-news')->withoutOverlapping();
+// Batch 17 (M16.05): price offers nobody answered, agreed prices nobody used.
+Schedule::call(fn () => \App\Modules\PriceOffers\Support\PriceOffers::run())->everyFifteenMinutes()->name('price-offers')->withoutOverlapping();
+// Batch 17 (M20.04): talks of buyers and shops nobody wrote in for a year go with their pictures.
+Schedule::call(fn () => \App\Modules\ShopChats\Support\ShopChats::run())->dailyAt(\App\Modules\ShopChats\Support\ChatSettings::get('job_time'))->timezone('Asia/Dhaka')->name('shop-chats-purge')->withoutOverlapping();
 // Batch 15 (M18.03): payments nobody came back from, and orders not paid in time.
 Schedule::call(fn () => \App\Modules\OnlinePayments\Support\OnlinePayments::run())->everyFiveMinutes()->name('online-payments')->withoutOverlapping();
 // Batch 16 (M26.09): the super admins hear that the payment security test soon ends; without it nobody can pay online.
@@ -98,12 +108,17 @@ Schedule::call(fn () => \App\Modules\PaymentSecurity\Support\PaymentSecurity::re
 Schedule::call(fn () => \App\Modules\OnlinePayments\Support\Refunds::run())->everyTenMinutes()->name('online-refunds')->withoutOverlapping();
 // Batch 16 (M18.11): drafts of payouts to sellers; they move no money.
 Schedule::call(fn () => \App\Modules\SellerPayouts\Support\Payouts::run())->dailyAt(\App\Modules\SellerPayouts\Support\PayoutSettings::get('job_time'))->timezone('Asia/Dhaka')->name('seller-payouts')->withoutOverlapping();
+// Batch 17 (M19.06, M19.07): offers agents did not answer, goods they did not fetch, and money nobody confirmed yet.
+Schedule::call(fn () => \App\Modules\Agents\Support\AgentJobs::run())->everyTenMinutes()->name('agent-jobs')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Agents\Support\AgentMoney::remind())->dailyAt('10:15')->timezone('Asia/Dhaka')->name('agent-money-remind')->withoutOverlapping();
 // Batch 14 (M19.03): the buyer hears it a day before goods packed for pickup go back on sale.
 Schedule::call(fn () => \App\Modules\Delivery\Support\PickupPlans::remind())->hourly()->name('pickup-reminders')->withoutOverlapping();
 // Batch 14 (M18.12, M18.09): commission invoices of last month, a reminder before the last day, and sellers who owe too much.
 Schedule::call(fn () => \App\Modules\Commission\Support\CommissionInvoices::run())->dailyAt(\App\Modules\Commission\Support\CommissionSettings::get('job_time'))->timezone('Asia/Dhaka')->name('commission-daily')->withoutOverlapping();
 // Batch 15 (M22.04): SMS to buyers about their orders, written down when something happens; none at night.
 Schedule::call(fn () => \App\Modules\OrderMessages\Support\OrderSmsSender::run())->everyMinute()->name('order-sms')->withoutOverlapping();
+// Batch 17 (M19.04): where parcels are at couriers with a server, and those nobody heard of for too long.
+Schedule::call(fn () => \App\Modules\Couriers\Support\Parcels::run())->everyTenMinutes()->name('courier-looks')->withoutOverlapping();
 // Batch 11 (M32.07): AI credit orders nobody paid.
 Schedule::call(fn () => \App\Modules\AiCredits\Support\AiCreditOrders::cancelStale())->dailyAt('03:05')->timezone('Asia/Dhaka')->name('ai-credit-orders-cancel-stale')->withoutOverlapping();
 

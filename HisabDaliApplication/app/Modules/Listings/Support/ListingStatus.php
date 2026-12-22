@@ -4,6 +4,7 @@ namespace App\Modules\Listings\Support;
 
 use App\Models\Business;
 use App\Models\ProductCategory;
+use App\Modules\BigListings\Support\BigListings;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\OnlineStock\Support\Allotments;
 use App\Modules\Pos\Models\Outlet;
@@ -195,6 +196,10 @@ final class ListingStatus
      */
     public static function missing(Business $business, OnlineListing $listing): array
     {
+        if ($listing->isBig()) {
+            return BigListings::missing($listing);
+        }
+
         $missing = [];
         $variants = $listing->variants()->with(['item.baseUnit', 'item.packUnit', 'unit'])->get();
         $photos = (int) ListingSettings::get('min_photos');
@@ -228,7 +233,7 @@ final class ListingStatus
         $outletId = Outlet::withoutGlobalScope('business')->where('business_id', $business->getKey())
             ->where('stock_location_id', $listing->stock_location_id)->value('id');
         $variants = $listing->variants()->with(['item', 'tiers'])->get();
-        $specs = implode(' | ', array_map(fn ($r) => $r['label'].' '.$r['value'], $listing->specRows()));
+        $specs = implode(' | ', [...array_map(fn ($r) => $r['label'].' '.$r['value'], $listing->specRows()), ...($listing->isBig() ? [BigListings::words($listing)] : [])]);
         $out = new ListingVerdict;
 
         foreach ($variants->isEmpty() ? [null] : $variants as $variant) {

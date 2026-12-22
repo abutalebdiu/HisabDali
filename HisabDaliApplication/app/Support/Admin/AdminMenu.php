@@ -65,18 +65,31 @@ class AdminMenu
                 ['moderation_rules', 'admin.moderation_rules.index', 'admin.moderation.view', 'shield'],
                 // Batch 12: online products to check (M15.12), banners of the shop (M16.01).
                 ['listing_review', 'admin.listing_review.index', 'admin.listing.view', 'box'],
+                // Batch 17: vehicles and big machines; fees, kinds, brands and rules are tabs there (M15.14).
+                ['big_listings', 'admin.big_listing_fees.index', 'admin.big_listing.view', 'truck'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).
                 ['complaints', 'admin.complaints.index', 'admin.complaint.view', 'chat'],
                 // Batch 16: disputes (M20.02).
                 ['disputes', 'admin.disputes.index', 'admin.dispute.view', 'shield'],
+                // Batch 17: reviews (M20.03).
+                ['reviews', 'admin.reviews.index', 'admin.review.view', 'chat'],
+                // Batch 17: reported messages of buyers and sellers (M20.04).
+                ['shop_chats', 'admin.shop_chats.index', 'admin.shop_chat.view', 'chat'],
+                // Batch 17: the rules of price offers (M16.05).
+                ['price_offers', 'admin.price_offers.settings', 'admin.shop_order.view', 'tag'],
                 // Batch 14: delivery by kind of goods (M19.01), orders finished without the buyer's code (M19.02).
                 ['delivery_classes', 'admin.delivery_classes.index', 'admin.delivery.view', 'truck'],
                 ['deliveries_no_code', 'admin.deliveries_no_code.index', 'admin.delivery.view', 'shield'],
                 ['cod_blocks', 'admin.cod_blocks.index', 'admin.cod_block.view', 'shield'],
                 // Batch 16: couriers who keep sellers' money too long (M18.07).
                 ['cod_remits', 'admin.cod_remits.index', 'admin.cod_remit.view', 'truck'],
+                // Batch 17: all deliveries at a glance (M24.09), courier companies (M19.04).
+                ['delivery_desk', 'admin.delivery_desk.index', 'admin.courier.view', 'chart'],
+                ['couriers', 'admin.couriers.index', 'admin.courier.view', 'truck'],
+                // Batch 17: delivery agents (M19.05).
+                ['delivery_agents', 'admin.delivery_agents.index', 'admin.agent.view', 'users'],
                 // Batch 14: what sellers owe HisabDali; payments, invoices, rules and settings are tabs there (M18).
                 ['seller_dues', 'admin.seller_dues.index', 'admin.commission.view', 'cash'],
                 // Batch 16: reports of all online selling (M23.05).
@@ -92,6 +105,8 @@ class AdminMenu
                 ['shop_banners', 'admin.shop_banners.index', 'admin.shop_front.view', 'sparkle'],
                 // Batch 15: the words, sections, picks and questions of the front pages (M24.06).
                 ['home_content', 'admin.home_content.index', 'admin.shop_front.view', 'home'],
+                // Batch 17: saved products (M16.04).
+                ['wishlists', 'admin.wishlists.index', 'admin.shop_front.view', 'tag'],
             ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],

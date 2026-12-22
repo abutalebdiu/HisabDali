@@ -1,7 +1,7 @@
 # Seller's orders and delivery, for the cart, payment and delivery (M15.06, M15.08)
 
 Written by hand in batch 12; the checkout (M17, `App\Modules\ShopOrders`) calls it since batch 13. Commission,
-the buyer's code and who has the money (M18, M19) came with batch 14, online payment and the charge for heavy goods with batch 15; couriers are later. Nothing else may write `seller_orders`, `seller_order_lines`, `seller_order_steps` or
+the buyer's code and who has the money (M18, M19) came with batch 14, online payment and the charge for heavy goods with batch 15; couriers (Couriers, Parcels::follow) and delivery agents (Agents) with batch 17. Nothing else may write `seller_orders`, `seller_order_lines`, `seller_order_steps` or
 `seller_delivery_rules`. One order is one seller's part of a checkout: a bag with goods of three sellers makes
 three orders.
 

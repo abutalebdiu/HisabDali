@@ -52,6 +52,8 @@
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
             @if ($change)@include('order_changes::partials.seller', ['change' => $change, 'order' => $order, 'canMove' => $canMove])@endif
+            {{-- M19.04 (batch 17) by courier company: book, give, follow. --}}
+            @include('couriers::partials.seller', ['order' => $order, 'canMove' => $canMove && $ready && ! $change])
             @if ($order->state === SellerOrder::NEW && $canMove && $ready)
                 <section class="card">
                     <p class="text-sm text-gray-600">{{ __('seller_order.answer_by', ['time' => $time($order->placed_at->copy()->addHours((int) \App\Modules\Settings\ShopRules::get('answer_hours')))]) }} @if ($order->answer_by){{ __('seller_order.cancel_at', ['time' => $time($order->answer_by)]) }}@endif {{ __('seller_order.accept_help', ['hours' => Display::number($order->ready_hours)]) }}</p>
@@ -154,6 +156,9 @@
                 <p class="card text-sm">{{ __('seller_order.closed_reason', ['reason' => $order->close_reason]) }} ({{ __('seller_order.side.'.$order->closed_by) }})</p>
             @endif
 
+            @include('shop_chats::partials.seller', ['order' => $order])
+            @include('price_offers::partials.order', ['order' => $order])
+            @include('agents::partials.seller', ['order' => $order, 'canMove' => $canMove && $ready])
             @include('complaints::partials.seller', ['order' => $order])
             @include('disputes::partials.seller', ['order' => $order])
             @include('delivery::partials.seller', ['order' => $order])

@@ -26,7 +26,7 @@ class OnlineListingPhotoController extends Controller
         $business = CurrentBusiness::get();
 
         if (! $onlineListing->isEditable()) {
-            return redirect()->route('panel.online_listings.show', $onlineListing)->with('error', __('online_listings.errors.in_review'));
+            return redirect()->to($onlineListing->panelUrl())->with('error', __('online_listings.errors.in_review'));
         }
 
         try {
@@ -39,7 +39,7 @@ class OnlineListingPhotoController extends Controller
             ListingStatus::afterEdit($business, $onlineListing, true, (string) $request->user()->getKey());
         }
 
-        return ($onlineListing->isEditable() ? $this->back($onlineListing) : redirect()->route('panel.online_listings.show', $onlineListing))
+        return ($onlineListing->isEditable() ? $this->back($onlineListing) : redirect()->to($onlineListing->panelUrl()))
             ->with('success', __($added > 0 ? 'online_listings.msg.photos_added' : 'online_listings.msg.photos_same', ['n' => Display::number($added)]));
     }
 
@@ -82,6 +82,6 @@ class OnlineListingPhotoController extends Controller
 
     private function back(OnlineListing $listing): RedirectResponse
     {
-        return redirect()->to(route('panel.online_listings.edit', $listing).'#photos');
+        return redirect()->to($listing->panelUrl('edit').'#photos');
     }
 }

@@ -8,6 +8,7 @@
     <x-form.checkboxes name="sections" :label="__('categories.fields.sections')" :value="$productCategory?->sections" :options="__('categories.options.sections')" required :help="__('categories.help.sections')" />
     <x-form.checkbox name="is_restricted" :label="__('categories.fields.is_restricted')" :checked="(bool) $productCategory?->is_restricted" :help="__('categories.help.is_restricted')" />
     <x-form.checkbox name="requires_registration" :label="__('categories.fields.requires_registration')" :checked="(bool) $productCategory?->requires_registration" :help="__('categories.help.requires_registration')" />
+    <x-form.checkbox name="is_big" :label="__('categories.fields.is_big')" :checked="(bool) $productCategory?->is_big" :help="__('categories.help.is_big')" />
     <x-form.text name="icon" :label="__('categories.fields.icon')" :value="$productCategory?->icon" :help="__('categories.help.icon')" maxlength="16" />
     <x-form.number name="sort" :label="__('categories.fields.sort')" :value="$productCategory?->sort" required :decimals="0" />
 </div>

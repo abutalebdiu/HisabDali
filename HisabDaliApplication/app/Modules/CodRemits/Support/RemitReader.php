@@ -114,7 +114,7 @@ final class RemitReader
     {
         $wanted = self::numbers($number);
         $hit = $wanted === [] ? null : $orders->first(fn ($o) => in_array($o->number, $wanted, true));
-        $hit ??= $tracking === '' ? null : $orders->first(fn ($o) => filled($o->tracking_no) && self::code((string) $o->tracking_no) === self::code($tracking));
+        $hit ??= $tracking === '' ? null : $orders->first(fn ($o) => in_array(self::code($tracking), array_map(self::code(...), array_filter([(string) $o->tracking_no, (string) ($o->consignment_no ?? '')], filled(...))), true));
 
         if ($hit !== null) {
             return [(string) $hit->order_id, ''];

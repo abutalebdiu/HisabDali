@@ -33,6 +33,8 @@ final class CarriedMoney
         return DB::table('cod_records as r')->join('seller_orders as o', 'o.id', '=', 'r.seller_order_id')->where('r.state', CodRecord::CARRIED)
             ->when($business, fn (Builder $q) => $q->where('r.business_id', $business->getKey()))
             ->select(['o.id as order_id', 'r.business_id', 'o.number', 'o.buyer_name', 'o.buyer_mobile', 'o.tracking_no', 'o.total_paisa as total', 'r.since', 'r.received_paisa as part'])
+            // The courier's other number of the same parcel (M19.04, batch 17).
+            ->selectRaw("(select p.consignment_no from parcels p where p.seller_order_id = o.id and p.state <> 'cancelled' limit 1) as consignment_no")
             ->selectRaw("coalesce(r.carrier_kind, 'other') as kind, r.holder_name as name, r.holder_mobile as mobile, lower(btrim(regexp_replace(coalesce(r.holder_name, ''), '\\s+', ' ', 'g'))) as holder, ".self::LEFT.' as "left"')
             ->whereRaw(self::LEFT.' > 0');
     }

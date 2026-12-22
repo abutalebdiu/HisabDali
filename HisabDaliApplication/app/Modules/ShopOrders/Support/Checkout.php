@@ -9,12 +9,13 @@ use App\Modules\BuyerEntries\Support\BuyerEntryException;
 use App\Modules\Cod\Support\CodRisk;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\OnlinePayments\Support\Gateways;
+use App\Modules\PriceOffers\Support\Deals;
+use App\Modules\PriceOffers\Support\PriceOfferException;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrderException;
 use App\Modules\SellerOrders\Support\SellerOrders;
 use App\Modules\Settings\ShopRules;
 use App\Modules\ShopOrders\Models\ShopOrder;
-use App\Modules\Stock\Support\Num;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Display;
@@ -131,13 +132,22 @@ final class Checkout
             'placed_at' => now(),
         ])->save();
 
+        // M16.05 (batch 17): prices agreed on with a seller, looked at again under their lock and used up with the order.
+        $deals = fn (array $lines) => array_values(array_filter(array_map(fn (array $l) => $l['deal']['line_id'] ?? null, $lines)));
+
+        try {
+            Deals::take($deals($cart['lines']), (string) $user?->getKey());
+        } catch (PriceOfferException $e) {
+            throw new CheckoutException($e->reason, text: $e->userMessage());
+        }
+
         foreach (collect($cart['groups'])->sortBy(fn (array $g) => (string) $g['business']->getKey()) as $group) {
             try {
-                SellerOrders::place($group['business'], [
+                $part = SellerOrders::place($group['business'], [
                     'client_key' => $form['key'].'-'.$group['business']->getKey(),
                     'method' => $group['method'],
                     'payment_method' => $form['payment'],
-                    'lines' => array_map(fn (array $l) => ['variant_id' => ShopBag::split($l['key'])[1], 'qty' => Num::parse((string) $l['qty'], Num::QTY)], $group['lines']),
+                    'lines' => array_map(ShopBag::orderLine(...), $group['lines']),
                     'buyer' => $buyer,
                     'expected_total_paisa' => $group['total_paisa'],
                     'shop_order_id' => (string) $order->getKey(),
@@ -145,6 +155,8 @@ final class Checkout
             } catch (SellerOrderException $e) {
                 throw CheckoutException::from($e, (string) $group['business']->name);
             }
+
+            Deals::used($deals($group['lines']), $part);
         }
 
         Audit::record('commerce.shop.order.placed', $order,

@@ -13,6 +13,9 @@
     $tries = $part->isPickup() ? collect() : DeliveryTries::of($part);
     $number = $part->shopOrder?->number;
 @endphp
+@if ($part->carrier_kind === 'agent' && $part->state === \App\Modules\SellerOrders\Models\SellerOrder::HANDED_OVER)
+    <p class="mt-3 text-sm text-gray-700">{{ __('delivery.buyer.agent', ['name' => $part->carrier_name]) }} @if ($part->carrier_mobile)<a href="tel:{{ $part->carrier_mobile }}" class="font-medium text-emerald-700 hover:underline">{{ Display::digits((string) preg_replace('/^\+88/', '', $part->carrier_mobile)) }}</a>@endif</p>
+@endif
 @if ($code !== null && $number !== null)
     <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
         <p class="font-medium">{{ __('delivery.buyer.code_title') }}</p>

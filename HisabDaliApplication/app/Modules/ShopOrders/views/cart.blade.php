@@ -61,6 +61,7 @@
                                         <a href="{{ route('shop.show', $p['slug']) }}" class="font-medium text-gray-900 hover:text-emerald-700">{{ C::t($p['name']) }}</a>
                                         @if ($line['row'])<p class="text-sm text-gray-600">{{ $line['row'] }}</p>@endif
                                         <p class="mt-0.5 text-xs text-gray-500">{{ ShopCatalog::taka($p['price_paisa']) }} / {{ C::t($p['unit']) }}@if ($line['wholesale']) <span class="font-medium text-emerald-700">({{ __('storefront.bag.wholesale') }})</span>@endif · {{ ShopCatalog::scopeLabel($p) }}@if (! $p['live']) · <span class="font-medium text-amber-800">{{ __('shop_order.sample') }}</span>@endif</p>
+                                        @include('price_offers::partials.bag', ['line' => $line])
                                         @if (! $line['reaches'])
                                             <p class="mt-1 text-xs font-medium text-red-700">{{ __('site.shop.not_your_area') }}</p>
                                         @elseif ($line['error'])

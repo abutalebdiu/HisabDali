@@ -12,6 +12,7 @@ return [
         'own' => 'The seller\'s own man',
         'courier' => 'Courier',
         'other' => 'Somebody else',
+        'agent' => 'Delivery agent',
         'pickup' => 'May be fetched from the shop',
         'courier_max_kg' => 'Most kg by courier',
         'apart' => 'Not sent together with',
@@ -33,6 +34,11 @@ return [
             'near' => 'Own district only',
             'no' => 'No',
         ],
+        'agent' => [
+            'yes' => 'Everywhere',
+            'near' => 'Own district only',
+            'no' => 'No',
+        ],
         'apart' => [
             'perishable' => 'Perishable',
             'food' => 'Food',
@@ -42,6 +48,7 @@ return [
     'help' => [
         'key' => 'Small English letters, for example fragile. It cannot be changed later.',
         'other' => 'A van, somebody known or a bus.',
+        'agent' => 'An agent HisabDali checked. They work in their own upazilas only.',
         'pickup' => 'Off: the buyer cannot fetch it from the shop either.',
         'courier_max_kg' => 'Above this, when the weight is known, a courier cannot be chosen. Empty = no limit.',
         'apart' => 'In one order of one seller these are not sent home together with this kind.',

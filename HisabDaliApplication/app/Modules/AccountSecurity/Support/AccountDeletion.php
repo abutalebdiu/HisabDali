@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
 use App\Modules\AccountSecurity\Models\DeletionRequest;
+use App\Modules\ShopChats\Support\ShopChats;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Support\Carbon;
@@ -223,6 +224,14 @@ class AccountDeletion
                 DB::table('user_addresses')->where('user_id', $user->getKey())->delete();
             }
 
+            // M20.03, M16.04 (batch 17): a review stays without the person and their photos; what they saved goes.
+            if (Schema::hasTable('shop_reviews')) {
+                \App\Modules\ShopReviews\Support\Reviews::forget($user);
+            }
+            if (Schema::hasTable('wishlist_items')) {
+                \App\Modules\Wishlists\Support\Wishlist::forget($user);
+            }
+
             // M22.04 (batch 15): what they did not want to hear.
             if (Schema::hasTable('order_message_stops')) {
                 DB::table('order_message_stops')->where('user_id', $user->getKey())->delete();
@@ -241,9 +250,30 @@ class AccountDeletion
                 ]);
             }
 
+            // M19.05 (batch 17): a delivery agent's name, papers and zones go; what sellers wrote about the money stays in their books.
+            if (Schema::hasTable('delivery_agents')) {
+                \App\Modules\Agents\Support\Agents::forget((string) $user->getKey(), $erased);
+            }
+
+            // M15.14 (batch 17): visits to see a vehicle go with the person; the seller has no use for them any more.
+            if (Schema::hasTable('listing_viewings')) {
+                DB::table('listing_viewings')->where('user_id', $user->getKey())->delete();
+            }
+
             // M20.01 (batch 15): what was complained stays for the seller and the law, without the person.
             if (Schema::hasTable('complaints')) {
                 DB::table('complaints')->where('user_id', $user->getKey())->update(['person_name' => $erased, 'person_mobile' => '']);
+            }
+
+            // M20.04 (batch 17): their talks with shops go, and what a report or a dispute still keeps as soon as that is over.
+            if (Schema::hasTable('shop_chats')) {
+                ShopChats::forget((string) $user->getKey());
+            }
+
+            // M16.05 (batch 17): price offers stay for the seller, without the person and what they wrote.
+            if (Schema::hasTable('price_offers')) {
+                DB::table('price_offer_steps')->where('user_id', $user->getKey())->where('side', 'buyer')->update(['note' => null]);
+                DB::table('price_offers')->where('user_id', $user->getKey())->update(['person_name' => $erased]);
             }
 
             // 3. The person.

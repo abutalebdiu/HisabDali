@@ -143,6 +143,8 @@ return [
         'price' => 'No price',
         'stock' => 'Out of stock',
         'rule' => 'Held by a rule',
+        'fee' => 'Listing fee to pay',
+        'ended' => 'Its days in the shop are over',
     ],
     'missing' => [
         'description' => 'a description',
@@ -217,6 +219,7 @@ return [
         'already_decided' => 'The state changed meanwhile (:status). Look at the page and decide again.',
         'own_business' => 'You cannot decide on products of your own business.',
         'not_stock' => '":item" cannot go online. Only active products whose stock is kept can.',
+        'big_category' => 'Vehicles and big machines cannot be added here. Use the page "Vehicles and big machines".',
         'no_category' => 'The market has no open category yet. Please tell support.',
         'in_review' => 'The product is in review, so it cannot be changed. Take it back first.',
         'delete_used' => 'A product buyers have seen, or one in review, cannot be deleted. Take it offline.',

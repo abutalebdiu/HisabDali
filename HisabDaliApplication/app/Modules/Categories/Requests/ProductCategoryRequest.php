@@ -5,6 +5,7 @@ namespace App\Modules\Categories\Requests;
 use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
 use App\Models\ProductCategory;
+use App\Modules\BigListings\Support\BigListings;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -50,7 +51,7 @@ class ProductCategoryRequest extends FormRequest
         parent::prepareForValidation();
 
         // An unticked box sends nothing; read it as false.
-        $this->merge(['is_restricted' => $this->boolean('is_restricted'), 'requires_registration' => $this->boolean('requires_registration')]);
+        $this->merge(['is_restricted' => $this->boolean('is_restricted'), 'requires_registration' => $this->boolean('requires_registration'), 'is_big' => $this->boolean('is_big')]);
     }
 
     public function rules(): array
@@ -65,6 +66,7 @@ class ProductCategoryRequest extends FormRequest
             'sections.*' => ['string', ...FieldRules::oneOf(['shop', 'ads', 'services'])],
             'is_restricted' => ['required', 'boolean'],
             'requires_registration' => ['required', 'boolean'],
+            'is_big' => ['required', 'boolean'],
             // Added by hand (batch 12): one emoji, never typed letters or marks that mean something in a page.
             'icon' => ['nullable', ...FieldRules::shortText(16), 'not_regex:/[\\p{L}<>&"\'\\\\]/u'],
             'sort' => ['required', ...FieldRules::count(0, 32767)],
@@ -81,6 +83,11 @@ class ProductCategoryRequest extends FormRequest
                 if ($category && $this->filled('parent_id') && $category->children()->exists()) {
                     $validator->errors()->add('parent_id', __('categories.parent_has_children'));
                 }
+
+                // Batch 17 (M15.14): vehicles listed there cannot turn into goods for the bag.
+                if ($category?->is_big && ! $this->boolean('is_big') && BigListings::inCategory($category)) {
+                    $validator->errors()->add('is_big', __('categories.big_stays'));
+                }
             },
         ];
     }
@@ -96,6 +103,7 @@ class ProductCategoryRequest extends FormRequest
             'sections' => __('categories.fields.sections'),
             'is_restricted' => __('categories.fields.is_restricted'),
             'requires_registration' => __('categories.fields.requires_registration'),
+            'is_big' => __('categories.fields.is_big'),
             'icon' => __('categories.fields.icon'),
             'sort' => __('categories.fields.sort'),
         ];

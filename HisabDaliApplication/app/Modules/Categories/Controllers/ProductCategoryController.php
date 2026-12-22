@@ -4,6 +4,7 @@ namespace App\Modules\Categories\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProductCategory;
+use App\Modules\BigListings\Support\BigListings;
 use App\Modules\Categories\Requests\ProductCategoryRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -82,6 +83,11 @@ class ProductCategoryController extends Controller
     public function update(ProductCategoryRequest $request, ProductCategory $productCategory): RedirectResponse
     {
         $productCategory->update($request->validated());
+
+        // Batch 17 (M15.14): what is listed there already leaves the bag too.
+        if ($productCategory->load('parent')->isBigThing()) {
+            BigListings::adopt($productCategory);
+        }
 
         return redirect()
             ->route('admin.categories.show', $productCategory)

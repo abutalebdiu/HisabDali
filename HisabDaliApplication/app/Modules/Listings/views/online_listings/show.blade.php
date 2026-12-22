@@ -37,6 +37,7 @@
                 @allowed('commerce.seller.profile.view')<a href="{{ route('panel.seller.show') }}" class="font-medium underline">{{ __('online_listings.seller_link') }}</a>@endallowed
             </p>
         @endif
+        @include('wishlists::partials.seller', ['listing' => $onlineListing])
         <div class="mt-3 flex flex-wrap gap-2">
             @allowed('commerce.seller.listing.update')
             @foreach ($actions as $action)
@@ -53,6 +54,7 @@
         </div>
     </section>
 
+    @include('price_offers::partials.listing', ['listing' => $onlineListing])
     @if ($onlineListing->isEditable() && ! $onlineListing->isLive())
         @include('listings::online_listings._missing')
     @endif

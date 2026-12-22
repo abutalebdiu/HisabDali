@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings\Support;
 
+use App\Modules\BigListings\Models\BigListing;
 use App\Modules\Items\Models\Item;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
@@ -41,6 +42,9 @@ final class ItemListings
         $listings = $ids === [] ? [] : OnlineListingVariant::withoutGlobalScope('business')->where('business_id', $business->getKey())
             ->whereIn('item_id', $ids)->with('listing')->orderBy('created_at')->get()
             ->filter(fn ($v) => $v->listing !== null)->unique('item_id')->mapWithKeys(fn ($v) => [(string) $v->item_id => $v->listing])->all();
+        // Batch 17 (M15.14): a vehicle or machine sold as this product.
+        $listings += $ids === [] ? [] : BigListing::query()->where('business_id', $business->getKey())->whereIn('item_id', $ids)->with('listing')->orderByDesc('created_at')->get()
+            ->mapWithKeys(fn ($b) => [(string) $b->item_id => $b->listing])->all();
 
         return new self(true, $listings, $mayView, $mayCreate);
     }

@@ -52,7 +52,7 @@ return [
     'hand_over_title' => 'Who takes it',
     'hand_over_help' => 'The goods leave the shop stock and are "on the way". The sale is written when the buyer has them.',
     'carrier' => ['carrier_kind' => 'Who carries it', 'carrier_name' => 'Name', 'carrier_mobile' => 'Mobile', 'tracking_no' => 'Tracking number'],
-    'carriers' => ['own' => 'My own person', 'courier' => 'Courier', 'other' => 'Somebody else'],
+    'carriers' => ['own' => 'My own person', 'courier' => 'Courier', 'other' => 'Somebody else', 'agent' => 'Delivery agent'],
     'picked_up' => 'Paid and handed over',
     'picked_up_title' => 'The buyer is here',
     'picked_up_help' => 'Take :total. The sale is written by itself and the stock goes down.',

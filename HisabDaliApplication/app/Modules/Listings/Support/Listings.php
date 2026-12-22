@@ -4,6 +4,7 @@ namespace App\Modules\Listings\Support;
 
 use App\Models\Business;
 use App\Models\ProductCategory;
+use App\Modules\BigListings\Support\BigListings;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Listings\Models\OnlineListing;
@@ -96,6 +97,11 @@ final class Listings
 
             if (! $new && ! $row->isEditable()) {
                 throw new ListingException('in_review');
+            }
+
+            // Batch 17 (M15.14): vehicles and big machines have a form of their own.
+            if ($row->isBig() || (isset($fields['category_id']) && BigListings::isBig(ProductCategory::query()->with('parent')->find($fields['category_id'])))) {
+                throw new ListingException('big_category', field: 'category_id');
             }
 
             $row->fill($fields);
@@ -396,7 +402,7 @@ final class Listings
     }
 
     /** "miniket-rice-k3v9xq": from the English name, or "product-…" when there are no Latin letters. */
-    private static function slug(OnlineListing $listing): string
+    public static function slug(OnlineListing $listing): string
     {
         $stem = Str::limit(Str::slug((string) ($listing->name_en ?: $listing->name)), 70, '');
         $stem = preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', trim($stem, '-')) ? trim($stem, '-') : 'product';

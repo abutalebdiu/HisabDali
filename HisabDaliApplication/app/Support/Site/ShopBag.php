@@ -7,6 +7,7 @@ use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\Listings\Support\ListingPrices;
 use App\Modules\Listings\Support\ListingStock;
+use App\Modules\PriceOffers\Support\Deals;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrderException;
 use App\Modules\SellerOrders\Support\SellerOrders;
@@ -22,7 +23,9 @@ use App\Support\Display;
  * about price or stock is kept: every look at the bag asks ListingPrices,
  * ListingStock and DeliveryOptions again, so a changed price, a wholesale
  * step, an empty shelf or a new charge shows at once. Added by hand (batch
- * 12), one order per seller with delivery or pickup in batch 13.
+ * 12), one order per seller with delivery or pickup in batch 13. A price the
+ * signed-in buyer agreed on with the seller counts for exactly the agreed
+ * quantity (Deals, M16.05, batch 17).
  */
 final class ShopBag
 {
@@ -48,7 +51,8 @@ final class ShopBag
     public static function row(string $slug, ?string $variantId): ?array
     {
         $listing = ShopCatalog::listing($slug);
-        $row = $listing === null ? null : ($variantId !== null ? $listing->variants->firstWhere('id', $variantId)
+        // A vehicle or big machine is never in the bag (M15.14).
+        $row = $listing === null || $listing->isBig() ? null : ($variantId !== null ? $listing->variants->firstWhere('id', $variantId)
             : ($listing->variants->count() === 1 ? $listing->variants->first() : null));
 
         return $row === null ? null : [$listing, $row];
@@ -95,9 +99,10 @@ final class ShopBag
         $district = Locations::district($district) !== null ? $district : null;
         $lines = [];
         $gone = [];
+        $deals = $items === [] ? [] : Deals::live();
 
         foreach ($items as $key => $qty) {
-            $line = self::line((string) $key, $qty, $district);
+            $line = self::line((string) $key, $qty, $district, $deals);
             $line === null ? $gone[] = (string) $key : $lines[] = $line;
         }
 
@@ -134,8 +139,8 @@ final class ShopBag
         ];
     }
 
-    /** One line, or null when the product is not sold any more. */
-    private static function line(string $key, mixed $qty, ?string $district): ?array
+    /** One line, or null when the product is not sold any more. "deal": the agreed price it has now, "deal_other": one for another quantity. @param array<string, array<string, mixed>> $deals */
+    private static function line(string $key, mixed $qty, ?string $district, array $deals): ?array
     {
         [$slug, $variantId] = self::split($key);
 
@@ -147,6 +152,12 @@ final class ShopBag
             [$listing, $row] = $found;
             $milli = Num::parse((string) $qty, Num::QTY);
             $quote = self::quote($listing, $row, $milli);
+            $deal = $deals[Deals::key($variantId, $milli)] ?? null;
+            // The shop may have become cheaper than what was agreed.
+            $deal = $deal !== null && $quote['rate_paisa'] !== null && $deal['rate_paisa'] < $quote['rate_paisa'] ? $deal : null;
+            if ($deal !== null) {
+                $quote = array_replace($quote, ['rate_paisa' => $deal['rate_paisa'], 'amount_paisa' => Num::mulDiv($deal['rate_paisa'], $milli, 1000), 'tier' => null]);
+            }
             $product = ShopCatalog::product($listing);
             // The unit and price of this row, not of the cheapest one.
             $product = array_replace($product, [
@@ -160,6 +171,7 @@ final class ShopBag
                 'qty' => Num::format($milli, 3), 'qty_text' => $row->qtyText(Num::format($milli, 3)), 'wholesale' => $quote['tier'] !== null,
                 'total_paisa' => (int) $quote['amount_paisa'], 'total' => intdiv((int) $quote['amount_paisa'], 100),
                 'reaches' => $reaches, 'error' => $quote['error'], 'ok' => $reaches && $quote['error'] === null,
+                'deal' => $deal, 'deal_other' => $deal !== null ? null : collect($deals)->first(fn (array $d) => $d['variant_id'] === $variantId && $d['qty'] !== $milli),
             ];
         }
 
@@ -175,8 +187,14 @@ final class ShopBag
         return [
             'key' => $key, 'product' => $product, 'row' => null, 'qty' => $qty, 'qty_text' => Display::number($qty), 'wholesale' => false,
             'total_paisa' => $product['price_paisa'] * $qty, 'total' => $product['price'] * $qty,
-            'reaches' => $reaches, 'error' => null, 'ok' => $reaches,
+            'reaches' => $reaches, 'error' => null, 'ok' => $reaches, 'deal' => null, 'deal_other' => null,
         ];
+    }
+
+    /** A line of the bag as SellerOrders wants it. @return array{variant_id: ?string, qty: int, rate_paisa: ?int} */
+    public static function orderLine(array $line): array
+    {
+        return ['variant_id' => self::split($line['key'])[1], 'qty' => Num::parse((string) $line['qty'], Num::QTY), 'rate_paisa' => $line['deal']['rate_paisa'] ?? null];
     }
 
     /**
@@ -202,7 +220,7 @@ final class ShopBag
         }
 
         try {
-            $quote = SellerOrders::quote($business, array_map(fn (array $l) => ['variant_id' => self::split($l['key'])[1], 'qty' => Num::parse((string) $l['qty'], Num::QTY)], $ok), ['district' => $district, 'upazila' => $upazila]);
+            $quote = SellerOrders::quote($business, array_map(self::orderLine(...), $ok), ['district' => $district, 'upazila' => $upazila]);
         } catch (SellerOrderException $e) {
             return ['error' => $e->userMessage()] + $out;
         }

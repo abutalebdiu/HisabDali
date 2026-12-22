@@ -24,7 +24,8 @@ class RemitNewRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'carrier_kind' => ['required', ...FieldRules::oneOf(CodRemitSettings::KINDS)],
+            // An agent's money comes in at /panel/agent_money, with their fees (M19.07, batch 17).
+            'carrier_kind' => ['required', ...FieldRules::oneOf(array_values(array_diff(CodRemitSettings::KINDS, ['agent'])))],
             'holder_name' => ['nullable', ...FieldRules::shortText(100)],
             'remitted_on' => ['required', ...FieldRules::businessDate()],
             'account_id' => ['required', ...FieldRules::oneOf(array_map(strval(...), array_keys(MoneyAccounts::options())))],

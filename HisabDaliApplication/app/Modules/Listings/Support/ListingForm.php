@@ -3,6 +3,7 @@
 namespace App\Modules\Listings\Support;
 
 use App\Models\Business;
+use App\Modules\BigListings\Support\BigListings;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Listings\Models\OnlineListing;
@@ -15,7 +16,6 @@ use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockQty;
 use App\Modules\Stock\Support\Stores;
 use App\Support\Access\Access;
-use App\Support\Site\ShopCategories;
 
 /**
  * What the form of an online product needs (M15.11, M15.04, M15.05): its
@@ -53,7 +53,7 @@ final class ListingForm
                 ->reject(fn (Item $i) => isset($taken[(string) $i->id]) && ! isset($picked[(string) $i->id]))
                 ->mapWithKeys(fn (Item $i) => [(string) $i->id => $i->name.($i->code ? ' ('.$i->code.')' : '')])->all(),
             'stores' => Listings::storeOptions($business),
-            'categories' => ShopCategories::options(),
+            'categories' => BigListings::otherCategoryOptions(),
             'mayStock' => Access::allows('core.inventory.online.update'),
             'mayNarrow' => (bool) ShopRules::get('seller_may_narrow'),
         ];

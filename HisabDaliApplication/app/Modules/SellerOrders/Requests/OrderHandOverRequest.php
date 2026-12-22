@@ -27,7 +27,7 @@ class OrderHandOverRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'carrier_kind' => ['required', ...FieldRules::oneOf(SellerOrder::CARRIERS)],
+            'carrier_kind' => ['required', ...FieldRules::oneOf(SellerOrder::TYPED_CARRIERS)],
             'carrier_name' => ['nullable', 'required_unless:carrier_kind,own', ...FieldRules::shortText(100)],
             'carrier_mobile' => ['nullable', ...FieldRules::mobile()],
             'tracking_no' => ['nullable', ...FieldRules::shortText(60)],

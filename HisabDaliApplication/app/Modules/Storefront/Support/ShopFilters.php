@@ -2,10 +2,12 @@
 
 namespace App\Modules\Storefront\Support;
 
+use App\Modules\BigListings\Support\BigFilter;
 use App\Modules\Sellers\Models\SellerProfile;
 use App\Support\BanglaInput;
 use App\Support\Site\Locations;
 use App\Support\Site\ShopCatalog;
+use App\Support\Site\ShopCategories;
 use App\Support\Site\Upazilas;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -24,6 +26,7 @@ final class ShopFilters
      * @param  string|null  $upazila  "bogura:শেরপুর"
      * @param  list<string>  $kinds  SellerProfile::KINDS
      * @param  bool  $all  also products that do not reach the buyer
+     * @param  array<string, string|int>  $big  BigFilter::read(), only in a category of vehicles or machines ($onBig; M15.14, batch 17)
      */
     private function __construct(
         public readonly ?string $category,
@@ -37,6 +40,8 @@ final class ShopFilters
         public readonly bool $all,
         public readonly ?string $district,
         public readonly ?string $buyerUpazila,
+        public readonly array $big = [],
+        public readonly bool $onBig = false,
     ) {}
 
     public static function read(Request $request): self
@@ -46,14 +51,17 @@ final class ShopFilters
         $taka = function (string $key) use ($text): ?int {
             $value = BanglaInput::number($text($key));
 
-            return is_numeric($value) ? (int) min(9999999, max(0, (int) $value)) : null;
+            return is_numeric($value) ? (int) min(999999999, max(0, (int) $value)) : null;
         };
         $district = BuyerArea::district();
         $areas = array_values(array_intersect(array_unique($list('area')), array_keys(ShopCatalog::areas())));
 
+        // An old address ("books") opens the category that stands for it now.
+        $category = ShopCatalog::category($text('category'))['slug'] ?? null;
+        $onBig = ShopCategories::isBig($category);
+
         return new self(
-            // An old address ("books") opens the category that stands for it now.
-            category: ShopCatalog::category($text('category'))['slug'] ?? null,
+            category: $category,
             words: mb_substr($text('q'), 0, 100),
             sort: in_array($text('sort'), ShopCatalog::sorts($district), true) ? $text('sort') : 'popular',
             min: $taka('min'),
@@ -64,6 +72,8 @@ final class ShopFilters
             all: $request->boolean('all'),
             district: $district,
             buyerUpazila: BuyerArea::upazila(),
+            big: $onBig ? BigFilter::read($request) : [],
+            onBig: $onBig,
         );
     }
 
@@ -86,7 +96,7 @@ final class ShopFilters
     /** Nothing chosen but the category and the words. */
     public function isPlain(): bool
     {
-        return $this->min === null && $this->max === null && $this->areas === [] && $this->upazila === null && $this->kinds === [];
+        return $this->min === null && $this->max === null && $this->areas === [] && $this->upazila === null && $this->kinds === [] && $this->big === [];
     }
 
     /**
@@ -101,7 +111,7 @@ final class ShopFilters
             'category' => $this->category, 'q' => $this->words, 'min' => $this->min, 'max' => $this->max,
             'area' => $this->areas, 'upazila' => $this->upazila, 'kind' => $this->kinds,
             'sort' => $this->sort === 'popular' ? null : $this->sort, 'all' => $this->all ? 1 : null,
-        ], $change), fn ($v) => $v !== null && $v !== '' && $v !== []);
+        ] + array_replace(array_fill_keys(BigFilter::KEYS, null), $this->big), $change), fn ($v) => $v !== null && $v !== '' && $v !== []);
     }
 
     /** @return array<string, mixed> as ShopCatalog::search() takes them */
@@ -110,7 +120,7 @@ final class ShopFilters
         return [
             'sort' => $this->sort, 'min' => $this->min, 'max' => $this->max, 'areas' => $this->areas, 'upazila' => $this->upazila,
             'kinds' => $this->kinds, 'reach' => $reach, 'near' => $this->district === null ? null : [$this->district, $this->buyerUpazila],
-        ];
+        ] + ($this->big === [] ? [] : ['big' => $this->big]);
     }
 
     /** An upazila on its district's list; one outside the ticked districts would find nothing, so it is left out. */

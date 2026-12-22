@@ -12,17 +12,18 @@
     product (batch 12) has its photo, and with several sizes its button
     opens the page to choose one.
 --}}
-<div @class(['group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-md', 'border-gray-200' => $reaches, 'border-dashed border-gray-300 opacity-60' => ! $reaches])>
+<div @class(['group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-md', 'border-gray-200' => $reaches, 'border-dashed border-gray-300 opacity-60' => ! $reaches])>
     <a href="{{ route('shop.show', $product['slug']) }}" @class(['relative grid h-32 place-items-center text-5xl sm:h-36', 'bg-gradient-to-br from-emerald-50 to-teal-50' => $reaches && ! $vehicle, 'bg-gradient-to-br from-amber-50 to-orange-50' => $reaches && $vehicle, 'bg-gray-100 grayscale' => ! $reaches]) aria-hidden="true" tabindex="-1">
         @if ($product['photo'])<img src="{{ $product['photo'] }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">@else{{ $product['icon'] }}@endif
         @if ($off && $reaches)<span class="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{{ __('site.shop.off', ['percent' => Display::number($off)]) }}</span>@endif
         @if (! $reaches)<span class="absolute left-2 top-2 rounded-full bg-gray-700 px-2 py-0.5 text-xs font-semibold text-white">{{ __('storefront.area.not_here') }}</span>@endif
     </a>
+    @include('wishlists::partials.heart', ['slug' => $product['slug']])
     <div class="flex flex-1 flex-col p-3 sm:p-4">
         <a href="{{ route('shop.show', $product['slug']) }}" class="font-medium leading-snug text-gray-900 group-hover:text-emerald-700">{{ C::t($product['name']) }}</a>
         @if ($vehicle)
-            <p class="mt-1 text-xs text-gray-500">{{ Display::digits($product['vehicle']['year']) }} · {{ $product['vehicle']['km'] ? __('site.shop.km', ['km' => Display::number(number_format($product['vehicle']['km']))]) : C::t($product['vehicle']['condition']) }}</p>
-            <p class="mt-1"><span class="font-semibold text-emerald-700">৳{{ Display::number(C::lakhs($product['price'])) }}</span>@if ($product['negotiable']) <span class="rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700">{{ __('site.shop.negotiable') }}</span>@endif</p>
+            <p class="mt-1 text-xs text-gray-500">{{ App\Modules\BigListings\Support\BigCard::line($product) }}</p>
+            <p class="mt-1"><span class="font-semibold text-emerald-700">{{ $product['price'] === null ? __('big_listings.site.price_ask') : '৳'.Display::number(C::lakhs($product['price'])) }}</span>@if ($product['negotiable']) <span class="rounded bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700">{{ __('site.shop.negotiable') }}</span>@endif</p>
         @else
             @if ($product['rating'])<p class="mt-1 text-xs text-amber-600"><span aria-hidden="true">★</span> {{ Display::number(number_format($product['rating'], 1)) }} <span class="text-gray-400">({{ Display::number($product['reviews']) }})</span></p>@endif
             <p class="mt-1"><span class="font-semibold text-emerald-700">{{ $product['price_from'] ? __('storefront.from', ['price' => ShopCatalog::taka($product['price_paisa'])]) : ShopCatalog::taka($product['price_paisa']) }}</span>@if ($product['old_price']) <span class="text-xs text-gray-400 line-through">৳{{ Display::number(number_format($product['old_price'])) }}</span>@endif <span class="text-xs text-gray-500">/ {{ C::t($product['unit']) }}</span></p>
@@ -32,7 +33,7 @@
         <p class="mt-2"><span @class(['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-sky-50 text-sky-700' => $product['scope'] === 'country', 'bg-teal-50 text-teal-700' => $product['scope'] === 'division', 'bg-lime-50 text-lime-700' => $product['scope'] === 'district', 'bg-amber-50 text-amber-700' => $product['scope'] === 'pickup'])>@include('site.partials.icon', ['name' => $product['scope'] === 'pickup' ? 'pin' : 'truck', 'class' => 'h-3.5 w-3.5']) {{ ShopCatalog::scopeLabel($product) }}</span></p>
         <div class="mt-auto pt-3">
             @if ($vehicle)
-                <a href="{{ route('shop.contact', $product['slug']) }}#viewing" class="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-500 text-sm font-medium text-amber-700 hover:bg-amber-500 hover:text-white">@include('site.partials.icon', ['name' => 'calendar', 'class' => 'h-4 w-4']) {{ __('site.shop.book_viewing') }}</a>
+                <a href="{{ $product['live'] ? route('shop.show', $product['slug']) : route('shop.contact', $product['slug']) }}#viewing" class="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-500 text-sm font-medium text-amber-700 hover:bg-amber-500 hover:text-white">@include('site.partials.icon', ['name' => 'calendar', 'class' => 'h-4 w-4']) {{ __('site.shop.book_viewing') }}</a>
             @elseif ($reaches && $product['rows'] > 1)
                 <a href="{{ route('shop.show', $product['slug']) }}" class="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-600 text-sm font-medium text-emerald-700 hover:bg-emerald-600 hover:text-white">{{ __('storefront.choose_row') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
             @elseif ($reaches)

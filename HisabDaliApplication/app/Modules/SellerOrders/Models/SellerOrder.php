@@ -83,7 +83,10 @@ class SellerOrder extends Model
 
     public const METHODS = [self::DELIVERY, self::PICKUP];
 
-    public const CARRIERS = ['own', 'courier', 'other'];
+    /** An agent only through App\Modules\Agents\Support\AgentJobs (M19.06, batch 17); the others are chosen at handing over. */
+    public const CARRIERS = ['own', 'courier', 'other', 'agent'];
+
+    public const TYPED_CARRIERS = ['own', 'courier', 'other'];
 
     protected $table = 'seller_orders';
 

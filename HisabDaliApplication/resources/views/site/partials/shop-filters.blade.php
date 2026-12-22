@@ -16,7 +16,7 @@
         @if ($used)<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">{{ __('storefront.filter.on') }}</span>@endif
     </summary>
     <form method="GET" action="{{ route($route) }}" class="space-y-6 border-t border-gray-100 px-5 py-5">
-        @foreach ($extra + $filters->query(['category' => null, 'min' => null, 'max' => null, 'area' => null, 'upazila' => null, 'kind' => null]) as $key => $value)
+        @foreach ($extra + $filters->query(['category' => null, 'min' => null, 'max' => null, 'area' => null, 'upazila' => null, 'kind' => null] + array_fill_keys(\App\Modules\BigListings\Support\BigFilter::KEYS, null)) as $key => $value)
             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
         @endforeach
 
@@ -29,6 +29,8 @@
                 @endforeach
             </div>
         </fieldset>
+
+        @if ($filters->onBig)@include('big_listings::site.filters')@endif
 
         <fieldset>
             <legend class="text-sm font-semibold text-gray-900">{{ __('site.shop.price_range') }}</legend>

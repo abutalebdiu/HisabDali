@@ -38,6 +38,8 @@
         @endif
     </section>
 
+    @include('shop_reviews::partials.dashboard', ['business' => $business])
+
     <form method="GET" class="card mb-4 flex flex-wrap items-end gap-3">
         <div><label for="period" class="label">{{ __('seller_dashboard.period') }}</label>
             <select id="period" name="period" class="input">@foreach (ReportPeriod::presets() as $preset)<option value="{{ $preset }}" @selected(($period->error === null ? $period->preset : 'custom') === $preset)>{{ __('reports.presets.'.$preset) }}</option>@endforeach</select></div>

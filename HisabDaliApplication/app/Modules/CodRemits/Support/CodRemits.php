@@ -4,6 +4,7 @@ namespace App\Modules\CodRemits\Support;
 
 use App\Models\Business;
 use App\Models\Voucher;
+use App\Modules\Agents\Support\AgentMoney;
 use App\Modules\Cod\Support\CodRecords;
 use App\Modules\CodRemits\Models\CodRemit;
 use App\Modules\CodRemits\Models\CodRemitLine;
@@ -271,6 +272,8 @@ final class CodRemits
             }
 
             $row->forceFill(['state' => CodRemit::TAKEN_BACK, 'taken_back_at' => now(), 'taken_back_by' => $userId, 'taken_back_why' => $why])->save();
+            // An agent's fees that were taken off it are due again (M19.07, batch 17).
+            AgentMoney::remitTakenBack($row, $why);
             self::audit($row, 'taken_back', ['reason' => $why]);
         });
     }
