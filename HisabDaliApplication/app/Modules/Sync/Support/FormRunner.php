@@ -16,6 +16,7 @@ use Illuminate\Routing\Route;
  *     $request = FormRunner::run(PartyRequest::class, $payload, 'POST');
  *     $request->validated();                 // the same rules, Bangla digits, messages
  *     FormRunner::run(PartyRequest::class, $payload, 'PUT', ['party' => $party]);
+ *     FormRunner::run(CategoryVoucherRequest::class, $payload, 'POST', [], $user, 'panel.incomes.store'); // a request that reads its route's name
  *
  * The route parameters the request reads ($this->route('party')) are given
  * as $params; the user is the one pushing. Throws the rules'
@@ -31,7 +32,7 @@ final class FormRunner
      * @param  array<string, mixed>  $params
      * @return T
      */
-    public static function run(string $class, array $data, string $method = 'POST', array $params = [], ?User $user = null): FormRequest
+    public static function run(string $class, array $data, string $method = 'POST', array $params = [], ?User $user = null, ?string $routeName = null): FormRequest
     {
         $base = Request::create('/sync/form', strtoupper($method), $data, [], [], ['HTTP_ACCEPT' => 'application/json']);
 
@@ -40,7 +41,7 @@ final class FormRunner
         $request->setContainer(app())->setRedirector(app('redirect'));
         $request->setUserResolver(fn () => $user ?? auth()->user());
 
-        $route = new Route([strtoupper($method)], 'sync/form', []);
+        $route = new Route([strtoupper($method)], 'sync/form', $routeName !== null ? ['as' => $routeName] : []);
         $route->parameters = $params;
         $request->setRouteResolver(fn () => $route);
 

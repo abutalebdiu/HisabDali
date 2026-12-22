@@ -5,12 +5,25 @@ namespace App\Modules\Sync\Support\Writers;
 use App\Models\Business;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Models\VoucherLine;
+use App\Modules\IncomeExpense\Requests\CategoryVoucherRequest;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
+use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
+use App\Modules\Purchases\Requests\PurchaseRequest;
+use App\Modules\Purchases\Requests\SupplierPaymentRequest;
+use App\Modules\Purchases\Support\PurchaseBook;
+use App\Modules\Sales\Requests\CollectionRequest;
+use App\Modules\Sales\Requests\SaleRequest;
+use App\Modules\Sales\Requests\SaleReturnRequest;
 use App\Modules\Sales\Support\SalesService;
+use App\Modules\Sync\Support\FormRunner;
 use App\Modules\Sync\Support\SyncEntities;
 use App\Modules\Sync\Support\SyncErrors;
 use App\Modules\Sync\Support\SyncWriteException;
+use App\Modules\Vouchers\Controllers\TransferController;
+use App\Modules\Vouchers\Requests\OwnerMoneyRequest;
+use App\Modules\Vouchers\Requests\TransferRequest;
 use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use Illuminate\Database\Eloquent\Model;
@@ -18,19 +31,25 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Voucher (M13.12 and the modules that own each type): create and reverse
  * (FR-ID-06: a posted voucher is never updated; "ঠিক করুন" is a reverse op
- * plus a dependent create op with ref_voucher_id). Each type goes through
- * its owning module's service, the same one the web form calls:
+ * plus a dependent create op). The payload is voucher_type and the body of
+ * that type's web form (API.md: taka, Y-m-d, Bangla digits), checked by the
+ * form's own request, then handed to the service the web form calls:
  *
- *   sale → SalesService::createSale     collection → SalesService::createCollection
- *   sale_return → SalesService::createReturn (payload sale_id or ref_voucher_id)
- *   expense, income → CategoryVouchers::record
- *   purchase, supplier_payment, account_transfer, owner_money → Vouchers::create
- *       (payload: the header keys of Vouchers::HEADER and lines[], amounts in paisa),
- *       posted on the sync channel, so a date in a closed period is posted late
- *       (BR-POST-08) instead of refused.
+ *   sale → SaleRequest, SalesService::createSale
+ *   collection → CollectionRequest, SalesService::createCollection
+ *   sale_return → SaleReturnRequest, SalesService::createReturn (plus sale_id or ref_voucher_id)
+ *   expense, income → CategoryVoucherRequest, CategoryVouchers::record
+ *   purchase → PurchaseRequest, PurchaseBook::purchase
+ *   supplier_payment → SupplierPaymentRequest, PurchaseBook::payment
+ *   account_transfer, owner_money (in, out) → TransferRequest, OwnerMoneyRequest, Vouchers::create
+ *       (no token: the change's client_uuid is used)
+ * The last four post on the sync channel, so a date in a closed period is
+ * posted late (BR-POST-08) instead of refused. Keys the form does not know
+ * (extra_meta, flags, number …) never reach a service. The web's questions
+ * (below cost, more than owed, memo number seen before) never refuse an op.
  * Types SyncEntities::VOUCHER_TYPES gives no create key are refused
  * (UNSUPPORTED_ACTION): opening balances, loans, cash counts and
- * inter-business vouchers are made online.
+ * inter-business vouchers (owner_money to other_business too) are made online.
  *
  * Reverse: SalesService for sales, collections and returns, else
  * Vouchers::reverse on the sync channel. The panel's reverse rules apply
@@ -74,16 +93,75 @@ class VoucherWriter extends BaseWriter
         unset($data['voucher_type'], $data['id']);
 
         $voucher = match ($type) {
-            'sale' => SalesService::createSale($b, $data, $uid, 'app')[0],
-            'collection' => SalesService::createCollection($b, $data, $uid, 'app'),
-            'sale_return' => SalesService::createReturn($b, $this->saleOf($b, $data), $data, $uid, 'app'),
-            'expense', 'income' => CategoryVouchers::record($b, $type, $data, $uid, 'app'),
-            default => Vouchers::create($b, $type,
-                ['client_uuid' => $clientUuid] + array_intersect_key($data, array_flip(Vouchers::HEADER)),
-                array_values((array) ($data['lines'] ?? [])), $uid, 'app', Posting::SYNC),
+            'sale' => SalesService::createSale($b, FormRunner::run(SaleRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app')[0],
+            'collection' => SalesService::createCollection($b, FormRunner::run(CollectionRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app'),
+            'sale_return' => SalesService::createReturn($b, $this->saleOf($b, $data), FormRunner::run(SaleReturnRequest::class, $data, 'POST', [], $u)->serviceData(), $uid, 'app'),
+            // One request for both types: the route's name says which.
+            'expense', 'income' => CategoryVouchers::record($b, $type,
+                FormRunner::run(CategoryVoucherRequest::class, $data, 'POST', [], $u, "panel.{$type}s.store")->voucherInput(), $uid, 'app'),
+            'purchase' => PurchaseBook::purchase($b, FormRunner::run(PurchaseRequest::class, $data, 'POST', [], $u)->validated(), $uid, [], 'app', Posting::SYNC),
+            'supplier_payment' => PurchaseBook::payment($b, FormRunner::run(SupplierPaymentRequest::class, $data, 'POST', [], $u)->validated(), $uid, 'app', Posting::SYNC),
+            'account_transfer' => $this->transfer($b, $u, $data, $clientUuid),
+            'owner_money' => $this->ownerMoney($b, $u, $data, $clientUuid),
+            default => throw new SyncWriteException(SyncErrors::UNSUPPORTED_ACTION),
         };
 
         return $this->keepClientId($voucher, $clientUuid);
+    }
+
+    /** M13.08, as TransferController::store does. */
+    private function transfer(Business $b, User $u, array $data, string $clientUuid): Voucher
+    {
+        $v = FormRunner::run(TransferRequest::class, ['token' => $clientUuid] + $data, 'POST', [], $u)->validated();
+        $amount = Money::toPaisa($v['amount']);
+        $charge = filled($v['charge_amount'] ?? null) ? Money::toPaisa($v['charge_amount']) : 0;
+
+        $lines = [
+            ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $v['to_account_id'], 'amount_paisa' => $amount],
+            ['line_kind' => VoucherLine::PAYMENT, 'account_id' => $v['from_account_id'], 'amount_paisa' => $amount],
+        ];
+
+        if ($charge > 0) {
+            $account = TransferController::chargeAccount()
+                ?? throw SyncWriteException::invalid(['charge_amount' => __('vouchers.errors.account_not_allowed')]);
+
+            $lines[] = [
+                'line_kind' => VoucherLine::CHARGE,
+                'account_id' => $account->getKey(),
+                'paid_from_account_id' => $v['charge_paid_from_account_id'] ?? $v['from_account_id'],
+                'amount_paisa' => $charge,
+            ];
+        }
+
+        return Vouchers::create($b, 'account_transfer', [
+            'voucher_date' => $v['voucher_date'],
+            'notes' => $v['notes'] ?? null,
+            'client_uuid' => $clientUuid,
+        ], $lines, (string) $u->getKey(), 'app', Posting::SYNC);
+    }
+
+    /** M13.09 money in or out, as OwnerMoneyController::store does; only the Owner. */
+    private function ownerMoney(Business $b, User $u, array $data, string $clientUuid): Voucher
+    {
+        if (! VoucherAccess::isOwner()) {
+            throw new SyncWriteException(SyncErrors::FORBIDDEN, __('owner_money.owner_only'));
+        }
+
+        // Sent to another business is a pair of vouchers (InterBusiness): made online.
+        if (($data['direction'] ?? null) === 'other_business') {
+            throw new SyncWriteException(SyncErrors::UNSUPPORTED_ACTION);
+        }
+
+        $v = FormRunner::run(OwnerMoneyRequest::class, ['token' => $clientUuid] + $data, 'POST', [], $u)->validated();
+
+        return Vouchers::create($b, 'owner_money', [
+            'voucher_date' => $v['voucher_date'],
+            'notes' => $v['notes'] ?? null,
+            'meta' => ['direction' => $v['direction']],
+            'client_uuid' => $clientUuid,
+        ], [
+            ['line_kind' => VoucherLine::PAYMENT, 'account_id' => $v['account_id'], 'amount_paisa' => Money::toPaisa($v['amount'])],
+        ], (string) $u->getKey(), 'app', Posting::SYNC);
     }
 
     protected function reverseRecord(Business $b, User $u, Model $record, string $reason, array $data): Model

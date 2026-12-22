@@ -234,7 +234,8 @@ final class ConflictRule
         $index = function (array $list) use ($keyName): array {
             $out = [];
             foreach ($list as $el) {
-                $el = (array) $el;
+                // A form's body names an element by its key alone (a party's roles: ['customer', 'supplier']).
+                $el = is_scalar($el) ? [$keyName => $el] : (array) $el;
                 if (isset($el[$keyName]) && $el[$keyName] !== '') {
                     $out[(string) $el[$keyName]] = $el;
                 }
@@ -255,6 +256,11 @@ final class ConflictRule
 
             if (! isset($theirs[$key])) {
                 if ($baseList !== null && isset($baseList[$key])) {
+                    // They removed what I did not touch: it stays removed.
+                    if (self::same($el, $baseList[$key])) {
+                        continue;
+                    }
+
                     // They removed what I changed.
                     $rows[] = self::row($entity, $prefix, $field, $el, null, $baseList[$key], 'conflict');
                 } else {

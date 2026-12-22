@@ -102,6 +102,17 @@ Rules:
 * **Payload** = the online form's body (FR-M25.05-02): money in taka (`"1250.50"`), dates `Y-m-d`,
   Bangla digits accepted. The same validation runs; the web's warnings (area, overlap, over-plan)
   never refuse an op.
+  The body of a `voucher` create is `voucher_type` plus the body of that type's form: `sale`, `collection`,
+  `sale_return` (plus `sale_id`), `expense`, `income`, `purchase`, `supplier_payment`, `account_transfer`,
+  `owner_money` (`in` or `out`; to another business only online). No `_form` or `token` is needed, and
+  keys the form does not know are dropped. Example:
+
+  ```json
+  { "entity": "voucher", "op": "create", "client_uuid": "0193fa11-…-v001",
+    "data": { "voucher_type": "expense", "voucher_date": "2026-12-22",
+              "lines": [ { "account_id": "…5130", "amount": "১৫০০", "description": "সেচের পানি" } ],
+              "payments": [ { "account_id": "…1010", "amount": "500" } ], "party_id": "…p001" } }
+  ```
 * **Order.** Ops are applied in the order sent. `depends_on` lists op ids (or create ids) of this
   batch; if one of them was not applied, this op is `DEPENDENCY_REJECTED`.
 * **Limits.** At most `sync.batch_max_ops` (100) ops and `sync.batch_max_bytes` (1 MB) per request,

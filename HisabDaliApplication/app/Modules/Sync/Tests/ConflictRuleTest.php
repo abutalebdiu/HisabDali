@@ -99,6 +99,31 @@ class ConflictRuleTest extends TestCase
         $this->assertContains('village', array_column($answer['conflicts'], 'field'));
     }
 
+    public function test_roles_sent_by_their_keys_are_merged_one_by_one(): void
+    {
+        // FR-M25.04-18: the form sends ['customer', …]; the server compares them on role_key.
+        $server = $this->server(['roles' => [['role_key' => 'customer'], ['role_key' => 'lender']]]);
+
+        $added = ConflictRule::resolve('party', $server, [
+            'data' => ['roles' => ['customer', 'supplier']], 'base_version' => 4, 'base_values' => ['roles' => ['customer']],
+        ]);
+        $this->assertSame('merge', $added['action']);
+        $this->assertSame(['customer', 'lender', 'supplier'], array_column($added['data']['roles'], 'role_key'));
+
+        // They closed a role the phone did not touch: it stays closed, and it is no conflict.
+        $closed = ConflictRule::resolve('party', $server, [
+            'data' => ['roles' => ['customer', 'worker', 'supplier']], 'base_version' => 4, 'base_values' => ['roles' => ['customer', 'worker']],
+        ]);
+        $this->assertSame('merge', $closed['action']);
+        $this->assertSame(['customer', 'lender', 'supplier'], array_column($closed['data']['roles'], 'role_key'));
+
+        // The phone closed one the server still has.
+        $removed = ConflictRule::resolve('party', $server, [
+            'data' => ['roles' => ['lender']], 'base_version' => 4, 'base_values' => ['roles' => ['customer', 'lender']],
+        ]);
+        $this->assertSame(['lender'], array_column($removed['data']['roles'], 'role_key'));
+    }
+
     public function test_posted_entries_are_never_merged(): void
     {
         $answer = ConflictRule::resolve('voucher', ['id' => 'x', 'version' => 2, 'total_paisa' => 50000], ['data' => ['note' => 'নতুন'], 'base_version' => 1]);

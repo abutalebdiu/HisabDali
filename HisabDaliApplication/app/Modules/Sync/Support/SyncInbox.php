@@ -36,12 +36,12 @@ use Throwable;
  *     (FR-M25.04-01). An entry without 'actions' may give 'module' and
  *     'permissions' => [op => key] instead.
  *  2. 'writer' is, in this order:
- *     a. Agent C's Writers\SyncWriter: $writer($b, $u, $change) returning
- *        ['server_id', 'version', 'record', 'flags', 'noop'], throwing only
- *        SyncWriteException; find(), current() (ConflictRule's $server) and
- *        describe() are used too. SyncInbox passes the change with 'op',
- *        'client_uuid', 'data' (for an update: the merged data) and
- *        'record_id' (the locked record's id) filled in;
+ *     a. Agent C's Writers\SyncWriter: $writer($op, $b, $u, $data, $clientUuid,
+ *        $record) returning the saved Model (null after a delete); $data is the
+ *        merged data for an update, $record the locked record. find(), current()
+ *        (ConflictRule's $server) and describe() are used too. Corrected
+ *        22 Dec 2026: it was called with ($b, $u, $change), so no party, item,
+ *        voucher or other built-in entity could be saved;
  *     b. the brief's assumed object:
  *            create(Business $b, User $u, array $data, string $clientUuid): Model
  *            update(Model $record, array $data): Model
@@ -88,8 +88,8 @@ use Throwable;
  * Result: ['client_uuid', 'status' => applied|duplicate|conflict|rejected,
  * 'server_id', 'version', 'error', 'conflict'] plus 'error_code', 'flags',
  * 'merged_fields', 'noop', 'replayed', 'errors' (per field), 'current'
- * (INVALID_TRANSITION), 'support_code' (SERVER_ERROR) and 'record' (the
- * writer's phone-shape record, mobiles masked).
+ * (INVALID_TRANSITION) and 'support_code' (SERVER_ERROR). The saved record
+ * itself comes back with the next pull.
  */
 final class SyncInbox
 {
@@ -304,8 +304,8 @@ final class SyncInbox
             throw new \UnexpectedValueException("The {$entity} writer returned no record.");
         }
 
-        if (($done['out']['noop'] ?? false) === true) {
-            return self::result($uuid, 'duplicate', $record, self::fromWriter($done['out']) + ['replayed' => true]);
+        if ($done['noop']) {
+            return self::result($uuid, 'duplicate', $record, ['noop' => true, 'replayed' => true]);
         }
 
         $flags = [];
@@ -317,10 +317,7 @@ final class SyncInbox
             Log::warning('Look-alike check failed', ['entity' => $entity, 'id' => $record->getKey(), 'error' => $e->getMessage()]);
         }
 
-        $extra = self::fromWriter($done['out']);
-        $extra['flags'] = array_values(array_unique([...($extra['flags'] ?? []), ...LookAlike::flags($record), ...$flags]));
-
-        return self::result($uuid, 'applied', $record, $extra);
+        return self::result($uuid, 'applied', $record, ['flags' => array_values(array_unique([...LookAlike::flags($record), ...$flags]))]);
     }
 
     /** @return array<string, mixed> */
@@ -377,7 +374,7 @@ final class SyncInbox
                             business: $b, actor: $u);
                     }
 
-                    return self::result($uuid, 'applied', $saved, self::fromWriter($done['out']) + ($merging ? ['merged_fields' => $rule['merged_fields']] : []));
+                    return self::result($uuid, 'applied', $saved, $merging ? ['merged_fields' => $rule['merged_fields']] : []);
             }
         });
     }
@@ -400,10 +397,10 @@ final class SyncInbox
                 return self::result($uuid, 'applied', $record, ['noop' => true]);
             }
 
-            $done = DB::transaction(fn () => self::write('delete', $entry, $b, $u, $change, $data, $uuid, $record));
+            DB::transaction(fn () => self::write('delete', $entry, $b, $u, $change, $data, $uuid, $record));
             $fresh = $record->exists ? $record->newQueryWithoutScopes()->whereKey($record->getKey())->first() : null;
 
-            return self::result($uuid, 'applied', $fresh, self::fromWriter($done['out']) + ['server_id' => (string) $record->getKey()]);
+            return self::result($uuid, 'applied', $fresh, ['server_id' => (string) $record->getKey()]);
         });
     }
 
@@ -439,7 +436,7 @@ final class SyncInbox
 
             $done = DB::transaction(fn () => self::write($op, $entry, $b, $u, $change, $data, $uuid, $record));
 
-            return self::result($uuid, 'applied', $done['record'] ?? $record->refresh(), self::fromWriter($done['out']));
+            return self::result($uuid, 'applied', $done['record'] ?? $record->refresh());
         });
     }
 
@@ -518,32 +515,24 @@ final class SyncInbox
     }
 
     /**
-     * Call the writer of an entity. Agent C's SyncWriter is invoked with the
-     * contract change ($writer($b, $u, $change) → ['server_id', 'version',
-     * 'record', 'flags', 'noop']); the assumed create/update/delete object and
-     * the callable (assumption 2 above) still work.
+     * Call the writer of an entity: a SyncWriter through its __invoke
+     * (op, business, user, data, client id, record), an object with
+     * create/update/delete methods (PosBillWriter) or a callable.
+     * 'noop' is true for a create whose record was already there.
      *
-     * @return array{record: ?Model, out: array<string, mixed>}
+     * @return array{record: ?Model, noop: bool}
      */
     private static function write(string $op, array $entry, Business $b, User $u, array $change, array $data, string $uuid, ?Model $record): array
     {
         $writer = self::writerOf($entry);
 
         if ($writer instanceof SyncWriter) {
-            $out = (array) $writer($b, $u, [
-                'op' => $op,
-                'client_uuid' => $uuid,
-                'data' => $data,
-                'record_id' => $record ? (string) $record->getKey() : ($change['record_id'] ?? null),
-            ] + $change);
+            // The writer answers a record it already has as it is (FR-ID-03): nothing is written then.
+            $known = $op === 'create' && $writer->find($b, $uuid) !== null;
+            $saved = $writer($op, $b, $u, $data, $uuid, $record);
 
-            $found = null;
-            if ($op !== 'delete' && is_string($out['server_id'] ?? null) && $out['server_id'] !== '') {
-                $found = $writer->find($b, $out['server_id'])
-                    ?? ((string) $entry['model'])::withoutGlobalScopes()->where('business_id', $b->getKey())->whereKey($out['server_id'])->first();
-            }
-
-            return ['record' => $found, 'out' => $out];
+            // Read again, so version, flags and defaults set by the database are in the answer.
+            return ['record' => $saved?->newQueryWithoutScopes()->whereKey($saved->getKey())->first() ?? $saved, 'noop' => $known];
         }
 
         if (is_object($writer) && ! $writer instanceof \Closure && method_exists($writer, $op)) {
@@ -553,36 +542,16 @@ final class SyncInbox
                 default => $writer->{$op}($record, $data),
             };
 
-            return ['record' => $saved instanceof Model ? $saved : null, 'out' => []];
+            return ['record' => $saved instanceof Model ? $saved : null, 'noop' => false];
         }
 
         if (is_callable($writer)) {
             $saved = $writer($op, $b, $u, $data, $uuid, $record);
 
-            return ['record' => $saved instanceof Model ? $saved : null, 'out' => []];
+            return ['record' => $saved instanceof Model ? $saved : null, 'noop' => false];
         }
 
         throw new SyncWriteException('UNSUPPORTED_ACTION', __('sync_conflicts.errors.bad_change'));
-    }
-
-    /** Result keys taken from a SyncWriter answer (its phone-shape record, flags, noop). @return array<string, mixed> */
-    private static function fromWriter(array $out): array
-    {
-        $extra = [];
-        if (array_key_exists('record', $out)) {
-            $extra['record'] = is_array($out['record']) ? self::mask($out['record']) : $out['record'];
-        }
-        if (isset($out['flags']) && is_array($out['flags'])) {
-            $extra['flags'] = array_values(array_map('strval', $out['flags']));
-        }
-        if (array_key_exists('version', $out) && $out['version'] !== null) {
-            $extra['version'] = (int) $out['version'];
-        }
-        if (! empty($out['noop'])) {
-            $extra['noop'] = true;
-        }
-
-        return $extra;
     }
 
     /** The record an update or delete names, in this business (archived ones too, soft-deleted ones not). */

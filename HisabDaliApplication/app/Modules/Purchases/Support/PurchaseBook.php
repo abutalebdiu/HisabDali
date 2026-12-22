@@ -216,15 +216,18 @@ final class PurchaseBook
         return ['header' => $header, 'lines' => $lines, 'total' => $total, 'warnings' => $warnings];
     }
 
-    /** Save a purchase: quick-added supplier, the voucher, the supplier role, in one transaction. */
-    public static function purchase(Business $business, array $data, ?string $userId = null, array $extraMeta = []): Voucher
+    /**
+     * Save a purchase: quick-added supplier, the voucher, the supplier role, in one transaction.
+     * $origin and $channel are for the sync push (App\Modules\Sync VoucherWriter), added 22 Dec 2026.
+     */
+    public static function purchase(Business $business, array $data, ?string $userId = null, array $extraMeta = [], string $origin = 'web', ?string $channel = null): Voucher
     {
-        return DB::transaction(function () use ($business, $data, $userId, $extraMeta) {
+        return DB::transaction(function () use ($business, $data, $userId, $extraMeta, $origin, $channel) {
             $party = self::partyFor($business, $data);
             $built = self::build($business, $data, $party?->id);
             $built['header']['meta'] += $extraMeta;
 
-            $voucher = Vouchers::create($business, 'purchase', $built['header'], $built['lines'], $userId);
+            $voucher = Vouchers::create($business, 'purchase', $built['header'], $built['lines'], $userId, $origin, $channel);
 
             if ($party) {
                 Suppliers::ensureRole($party, $voucher);
@@ -392,9 +395,9 @@ final class PurchaseBook
      * Save a supplier payment (M11.02). $data: party_id, voucher_date,
      * payments [[account_id, amount]], setoff_amount, purchase_ids (the
      * purchases to note the money against, oldest first; empty = all open),
-     * notes.
+     * notes. $origin and $channel are for the sync push, as in purchase().
      */
-    public static function payment(Business $business, array $data, ?string $userId = null): Voucher
+    public static function payment(Business $business, array $data, ?string $userId = null, string $origin = 'web', ?string $channel = null): Voucher
     {
         $party = Party::query()->findOrFail($data['party_id']);
         $lines = [];
@@ -428,7 +431,7 @@ final class PurchaseBook
             'description' => mb_substr(__('supplier_payments.memo.line', ['party' => $party->name], 'bn'), 0, 200),
         ]);
 
-        return DB::transaction(function () use ($business, $party, $data, $lines, $total, $setOff, $userId) {
+        return DB::transaction(function () use ($business, $party, $data, $lines, $total, $setOff, $userId, $origin, $channel) {
             // The balance is read inside the transaction, after the party row is locked (concurrency, M11.02 edge cases).
             DB::table('parties')->where('id', $party->id)->lockForUpdate()->first();
 
@@ -451,7 +454,7 @@ final class PurchaseBook
                     'advance_paisa' => max(0, $total - max(0, $owedBefore)) ?: null,
                     'setoff_paisa' => $setOff ?: null,
                 ], fn ($v) => $v !== null),
-            ], $lines, $userId);
+            ], $lines, $userId, $origin, $channel);
 
             Suppliers::ensureRole($party, $voucher);
 

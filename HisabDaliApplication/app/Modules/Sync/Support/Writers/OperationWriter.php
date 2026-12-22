@@ -79,6 +79,8 @@ class OperationWriter extends BaseWriter
         }
 
         $values = array_intersect_key($this->formValues($record), array_flip(self::FORM));
+        // The landlord's share is kept in the attributes: an update that does not send it must not clear it.
+        $values += ['share_pct' => $record->field('share_pct'), 'share_applies_to' => $record->field('share_applies_to')];
         $request = FormRunner::run(CropCycleRequest::class, array_replace($values, $data), 'PUT', ['cycle' => $record], $u);
 
         return CropCycleService::save($b, $request->cycleData(), $record, (string) $u->getKey());

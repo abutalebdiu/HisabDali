@@ -36,6 +36,13 @@ class PartyWriter extends BaseWriter
         return Party::class;
     }
 
+    /** With the open roles, which are kept in party_roles, as ConflictRule's merge set (FR-M25.04-18). */
+    public function current(Model $record): array
+    {
+        /** @var Party $record */
+        return ['roles' => array_map(fn (string $r) => ['role_key' => $r], $record->roleKeys())] + parent::current($record);
+    }
+
     protected function createRecord(Business $b, User $u, array $data, string $clientUuid): Model
     {
         $valid = FormRunner::run(PartyRequest::class, $data, 'POST', [], $u)->validated();
@@ -66,6 +73,11 @@ class PartyWriter extends BaseWriter
         $values['roles'] = $record->roleKeys();
         if ($record->credit_limit_paisa !== null) {
             $values['credit_limit'] = Money::toTaka((int) $record->credit_limit_paisa);
+        }
+
+        if (is_array($data['roles'] ?? null)) {
+            // A merged list comes as [['role_key' => 'customer'], …] (ConflictRule), the form's as ['customer', …].
+            $data['roles'] = array_values(array_map(fn ($r) => is_array($r) ? ($r['role_key'] ?? null) : $r, $data['roles']));
         }
 
         $valid = FormRunner::run(PartyRequest::class, array_replace($values, $data), 'PUT', ['party' => $record], $u)->validated();

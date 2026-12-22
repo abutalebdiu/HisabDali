@@ -239,15 +239,22 @@ abstract class BaseWriter implements SyncWriter
     /**
      * The record as the online form would show it: raw column values, JSON
      * decoded, money also in taka under the name without _paisa (an update
-     * may send only the fields it changes; these fill in the rest).
+     * may send only the fields it changes; these fill in the rest). A decimal
+     * column loses its closing zeros ("20.0000" → "20"), as the form's rules
+     * allow fewer decimals than the column holds.
      *
      * @return array<string, mixed>
      */
     protected function formValues(Model $record): array
     {
         $out = [];
+        $casts = $record->getCasts();
 
         foreach ($record->getAttributes() as $key => $value) {
+            if (is_string($value) && str_contains($value, '.') && str_starts_with((string) ($casts[$key] ?? ''), 'decimal')) {
+                $value = rtrim(rtrim($value, '0'), '.');
+            }
+
             if (is_string($value) && $value !== '' && ($value[0] === '{' || $value[0] === '[')) {
                 $decoded = json_decode($value, true);
                 $value = json_last_error() === JSON_ERROR_NONE ? $decoded : $value;
@@ -281,11 +288,17 @@ abstract class BaseWriter implements SyncWriter
         return $reflection->invoke($reflection->isStatic() ? null : (is_object($target) ? $target : app($target)), ...$args);
     }
 
-    /** Set the phone's id on a record made by a service that does not take one. */
+    /**
+     * Set the phone's id on a record just made by a service that does not
+     * take one. HasClientId has already given such a record an id of its
+     * own, which nobody knows yet, so it is replaced: without the phone's id
+     * a later reverse or update from the phone would not find the record.
+     * Saved without events: it is still the same first save (no new version).
+     */
     protected function keepClientId(Model $record, string $clientUuid): Model
     {
-        if (in_array(HasClientId::class, class_uses_recursive($record), true) && empty($record->getAttribute('client_uuid'))) {
-            $record->forceFill(['client_uuid' => $clientUuid])->save();
+        if (in_array(HasClientId::class, class_uses_recursive($record), true) && $record->getAttribute('client_uuid') !== $clientUuid) {
+            $record->forceFill(['client_uuid' => $clientUuid])->saveQuietly();
         }
 
         return $record;

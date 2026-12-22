@@ -7,6 +7,8 @@ use App\Modules\Harvests\Support\HarvestException;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\Meters\Support\MeterException;
 use App\Modules\Operations\Support\OperationException;
+use App\Modules\Parties\Support\PartyRoleException;
+use App\Modules\Sales\Support\SalesException;
 use App\Modules\Stock\Support\StockException;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Support\Sync\ClientIdConflict;
@@ -97,6 +99,11 @@ class SyncWriteException extends RuntimeException
             $e instanceof VoucherException => new self(
                 $e->codeKey === 'already_reversed' ? SyncErrors::INVALID_TRANSITION : SyncErrors::VALIDATION_FAILED,
                 $e->getMessage(), $e->field() ? [$e->field() => $e->getMessage()] : [], $e),
+            $e instanceof SalesException => new self(
+                $e->reason === 'already_reversed' ? SyncErrors::INVALID_TRANSITION : SyncErrors::VALIDATION_FAILED,
+                $e->userMessage(), [$e->field => $e->userMessage()], $e),
+            // A role that cannot be closed now: last role, open balance, still in use (MSG-M10.04-03, -04, -07).
+            $e instanceof PartyRoleException => new self(SyncErrors::VALIDATION_FAILED, $e->getMessage(), ['roles' => $e->getMessage()], $e),
             $e instanceof HarvestException => new self(
                 $e->reason === HarvestException::ALREADY_REVERSED ? SyncErrors::INVALID_TRANSITION : SyncErrors::VALIDATION_FAILED,
                 $e->userMessage(), [$e->field() => $e->userMessage()], $e),
