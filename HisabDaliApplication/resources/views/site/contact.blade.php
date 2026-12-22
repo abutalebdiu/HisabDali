@@ -35,7 +35,7 @@
         @if (session('sent'))
         <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center shadow-sm lg:flex-1" role="status">
             <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-600 text-white">@include('site.partials.icon', ['name' => 'check', 'class' => 'h-7 w-7'])</span>
-            <p class="mt-4 text-lg font-semibold text-emerald-900">{{ __('account.notice.contact_sent') }}</p>
+            <p class="mt-4 text-lg font-semibold text-emerald-900">{{ __('site_messages.contact_sent', ['number' => \App\Support\Display::digits((string) session('sent'))]) }}</p>
             <div class="mt-5 flex flex-wrap justify-center gap-3">
                 <a href="{{ route('site.help') }}" class="btn-secondary h-11 justify-center px-5">{{ __('site.nav.help') }}</a>
                 <a href="{{ route('home') }}" class="btn-primary h-11 justify-center px-5">{{ __('site.nav.home') }}</a>
@@ -49,8 +49,8 @@
                 <h2 class="text-xl font-bold text-gray-900">{{ __('site.contact.form_title') }}</h2>
             </div>
             <div class="mt-6 grid gap-5 sm:grid-cols-2">
-                <x-auth.input name="name" icon="user" :label="__('site.contact.name')" maxlength="100" required autocomplete="name" :help="__('site.auth.name_help')" />
-                <x-auth.input name="mobile" icon="phone" type="tel" :label="__('site.contact.mobile')" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="০১৭১২-৩৪৫৬৭৮" :help="__('site.contact.help_mobile')" />
+                <x-auth.input name="name" icon="user" :label="__('site.contact.name')" maxlength="100" required autocomplete="name" :value="auth()->user()?->name" :help="__('site.auth.name_help')" />
+                <x-auth.input name="mobile" icon="phone" type="tel" :label="__('site.contact.mobile')" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="০১৭১২-৩৪৫৬৭৮" :value="auth()->user()?->localMobile()" :help="__('site.contact.help_mobile')" />
                 <div class="sm:col-span-2">
                     <x-auth.input name="subject" icon="doc" :label="__('site.contact.subject')" maxlength="150" required />
                 </div>

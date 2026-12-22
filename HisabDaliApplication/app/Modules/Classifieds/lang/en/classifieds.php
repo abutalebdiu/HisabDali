@@ -69,7 +69,7 @@ return [
         'left' => ':group: you can post :count more for free (in :days days).',
         'none_left' => ':group: your free ads of these :days days are used up. Close an earlier one to send this; until then it stays a draft.',
         'review_note' => 'We look at every ad first, then it goes live. It stays live for :days days.',
-        'not_open_yet' => 'To be plain: the pages where everybody sees the ads are not open yet, so nobody will see this right after you send it. Ads we have checked will show there once they open.',
+        'review_time' => 'We usually look within :hours hours, and tell you.', 'at_once' => 'Your earlier ads were good, so this one goes live at once unless we find something to look at.',
         'number_hidden' => 'Number hidden, chat only',
     ],
 
@@ -92,13 +92,14 @@ return [
 
     'done' => [
         'saved' => 'The draft is kept.', 'photos' => 'The photos are kept.', 'sent' => 'Ad :number was sent. We will look at it; until then nobody else sees it.',
-        'changing' => 'The ad is a draft now. Change it and send it again.', 'closed' => 'The ad is closed.', 'deleted' => 'The draft and its photos are deleted.',
+        'sent_live' => 'Ad :number is live. Everybody can see it now.', 'changing' => 'The ad is a draft now. Change it and send it again.', 'closed' => 'The ad is closed.', 'deleted' => 'The draft and its photos are deleted.',
         'code_sent' => 'The code was sent. Type it below when the SMS comes.', 'proved' => 'The number is proved.', 'taken_down' => 'Ad :number was taken down and the poster was told why.', 'settings' => 'The rules of ads are saved.',
     ],
 
     'errors' => [
         'closed' => 'No new ads are taken in right now. Please try again later.',
         'minor' => 'You must be 18 or older to post an ad.',
+        'banned' => 'You cannot post ads now because the rules were not kept. The reason and how long are on the page "My ads".',
         'drafts' => 'You have :max drafts already. Finish or delete one before you begin another.',
         'unfinished' => 'The ad is not finished yet. Please fix what is marked in red.',
         'limit' => ':group: :count free ads in :days days, and yours are used up. This one stays a draft. Close an earlier one and send it again.',
@@ -150,20 +151,19 @@ return [
     ],
 
     'nothing_yet' => [
-        'title' => 'The list of ads is not open yet',
-        'text' => 'Ads are being taken in now. Once we have looked at them they will show here. You can write yours already.',
+        'title' => 'There are no ads yet',
+        'text' => 'We look at every ad that is sent, then it comes here. The first one can be yours.',
     ],
 
     'notice' => [
         'taken_down' => ['title' => 'Your ad was taken down', 'body' => 'Ad :number was taken down. Reason: :reason'],
     ],
 
-    'nav' => ['label' => 'Pages of ads', 'ads' => 'Ads', 'categories' => 'Categories', 'fields' => 'Fields', 'conditions' => 'Conditions', 'brands' => 'Brands', 'models' => 'Models', 'settings' => 'Rules and limits'],
+    'nav' => ['label' => 'Pages of ads', 'ads' => 'Ads', 'reports' => 'Reports', 'people' => 'People', 'reasons' => 'Reasons', 'categories' => 'Categories', 'fields' => 'Fields', 'conditions' => 'Conditions', 'brands' => 'Brands', 'models' => 'Models', 'orders' => 'Money', 'prices' => 'Prices', 'settings' => 'Rules and limits'],
 
     'admin' => [
         'title' => 'Personal ads',
         'intro' => 'Every ad that was sent. Drafts are not here; only their owners see them.',
-        'no_approval_yet' => 'The page to approve ads and make them live is not built yet (M80.07, the next batch). For now you can look at them and take one down with a reason. Nobody else sees the ads that were sent.',
         'tabs' => ['review' => 'Being checked', 'marked' => 'Look first', 'live' => 'Live', 'over' => 'Over', 'rejected' => 'Taken down', 'all' => 'All'],
         'search' => 'Number, title or name', 'all_categories' => 'All categories', 'empty' => 'No ads here.',
         'number' => 'Number', 'poster' => 'Posted by', 'state' => 'State', 'sent' => 'Sent', 'marks' => 'What to look at',
@@ -177,19 +177,50 @@ return [
 
     'settings' => [
         'title' => 'Rules and limits of ads',
-        'intro' => 'Nothing here costs money. Fees for more ads, TOP and boosts come later (M80.10, M80.11) and start switched off.',
-        'start' => 'Starts at :value', 'only' => 'Only a super admin can change these.',
+        'intro' => 'All rules, limits, days and switches of personal ads. Each part is saved on its own. Whatever costs somebody money starts switched off.',
+        'start' => 'Starts at :value.', 'only' => 'Only a super admin can change these.',
+        'reset' => 'Back to the starting values', 'reset_sure' => 'Everything in ":group" goes back to where it started, and what is set now is lost. Do it?', 'reset_yes' => 'Yes, go back', 'was_reset' => '":group" is back at its starting values.',
+        'sms_cost' => 'HisabDali pays for these SMS, not the poster. :count went out today. The notice in the app goes even while a switch is off.',
+        'no_price' => 'To sell ":what", first set a price for every category and every district.', 'price_none' => 'There is no price for everybody yet, so it cannot be switched on.', 'price_more' => ':count more exact prices', 'price_link' => 'See prices',
+        'groups' => [
+            'taking' => ['title' => 'Taking ads', 'text' => 'New ads, drafts, words that are not allowed, and the rules people agree to.'],
+            'looking' => ['title' => 'Checking, and usual prices', 'text' => 'How fast ads are looked at, what gets marked, and whose ads may go live by themselves.'],
+            'reports' => ['title' => 'Reports and steps', 'text' => 'How many reports hide an ad, and what happens step by step when somebody posts the same ad again and again. A step only begins when an admin picks that reason.'],
+            'contact' => ['title' => 'Getting in touch', 'text' => 'How buyers reach the poster, and how often in a day.'],
+            'days' => ['title' => 'Days and renewing', 'text' => 'Where a category has its own days, those count.'],
+            'free' => ['title' => 'Free ads', 'text' => 'How many free ads one person can post in each group. When they are used up, a new one stays a draft.'],
+            'photos' => ['title' => 'Photos', 'text' => 'How many photos are needed at least is set in each category.'],
+            'sms' => ['title' => 'SMS to the poster', 'text' => 'All off at the start. Switch on what you need.'],
+            'sell' => ['title' => 'What can be bought', 'text' => 'To switch one on it needs at least one price for everybody. While it is off its button shows nowhere.'],
+        ],
         'fields' => [
             'open' => 'New ads are taken in', 'limits_on' => 'Free ads are counted', 'limit_days' => 'Counted over how many days', 'free_mobile' => 'Mobiles: free ads', 'free_electronics' => 'Electronics: free ads',
             'free_vehicles' => 'Vehicles: free ads', 'free_property' => 'Homes and land: free ads', 'free_services' => 'Services: free ads', 'free_other' => 'Everything else: free ads', 'life_days' => 'Days an ad stays live',
             'max_photos' => 'Most photos in one ad', 'max_drafts' => 'Most drafts of one person', 'draft_days' => 'Days until an untouched draft is deleted',
             'banned_words' => 'Words no ad may hold', 'check_words' => 'Words to look at first', 'rules_bn' => 'Rules for ads (Bangla)', 'rules_en' => 'Rules for ads (English)',
+            'review_hours' => 'Look at an ad within so many hours', 'auto_on' => 'Ads of known people go live by themselves', 'auto_after' => 'Known: after so many approved ads', 'auto_clean_days' => 'Known: nothing refused or punished for so many days', 'same_days' => 'The same ad again: within so many days',
+            'price_low' => 'Mark a price below so many percent of the usual one', 'price_high' => 'Mark a price above so many percent of the usual one', 'market_on' => 'Show usual prices beside an ad', 'market_least' => 'Usual prices: from at least so many ads', 'market_days' => 'Usual prices: from the last so many days',
+            'report_hide' => 'An ad hides after reports of so many people', 'report_hours' => 'Look at reports within so many hours', 'reports_per_day' => 'Reports one person can make in a day',
+            'low_hours' => 'Step 1: hours at the end of the list', 'low_days' => 'Step 2: days at the end of the list', 'hide_days' => 'Step 3: days all ads are hidden', 'ban_days' => 'Step 4: days shut out of ads', 'ladder_months' => 'Months until a step is forgotten',
+            'chat_on' => 'Chat is on', 'offers_on' => 'Price offers are on', 'calls_on' => 'Asking for a call back is on', 'numbers_per_day' => 'Numbers one person can see in a day', 'chats_per_day' => 'New chats one person can begin in a day', 'chat_months' => 'Months after the last message until a chat is deleted',
+            'renew_on' => 'Free renewing is on', 'renew_days' => 'Renew once in so many days', 'warn_days' => 'Tell the poster so many days before the end',
+            'sms_live' => 'SMS when an ad goes live', 'sms_fix' => 'SMS when an ad is sent back or refused', 'sms_expiring' => 'SMS before an ad ends', 'sms_receipt' => 'SMS receipt when money came in', 'sms_daily_max' => 'Most SMS in a day',
+            'extra_on' => 'Sell one more ad', 'bump_on' => 'Sell lifting to the top once', 'top_on' => 'Sell TOP', 'urgent_on' => 'Sell the urgent mark', 'highlight_on' => 'Sell highlight', 'spotlight_on' => 'Sell a place on the front page',
+            'spotlight_slots' => 'Ads on the front page at once', 'order_days' => 'Days until an unpaid order is cancelled',
         ],
         'help' => [
             'banned_words' => 'Separate with commas. The blocked products of the shop count here as well, so they need not be written again.',
             'check_words' => 'Separate with commas. Things or work that need a licence. The ad is not stopped, it is only marked in your list.',
             'rules_bn' => 'One rule on each line. Empty: the starting rules. A change gets a new number and date by itself.',
             'rules_en' => 'One rule on each line. Empty: the starting rules.',
+            'open' => 'Off: no new ads are taken in. Ads that are live go on.',
+            'auto_on' => 'Only in categories that are ticked for it, and only when nothing is marked. Which categories: on the page of each category.',
+            'market_on' => 'Shows only where there are enough ads of the same thing.',
+            'life_days' => 'Counts for ads that go live from now on. The last day of others does not move.',
+            'renew_on' => 'Renewing puts the ad on top of the list. The last day stays the same.',
+            'chat_on' => 'Off: earlier talks can be read, nothing new can be written.',
+            'spotlight_slots' => 'While all are taken nobody can buy one.',
+            'sms_daily_max' => 'Above this no more SMS go out that day.',
         ],
     ],
 

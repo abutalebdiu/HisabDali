@@ -31,7 +31,7 @@ class PostAdTest extends TestCase
         $this->assertSame([1800000, 'total', 'good', true], [$ad->price_paisa, $ad->price_type, $ad->condition, $ad->negotiable]);
         $this->assertEquals(['litres' => '252', 'warranty' => 'none', 'used_for' => '২ বছর'], $ad->details);
 
-        $this->get(route('ads.look', $ad))->assertOk()->assertSee('৳১৮,০০০')->assertSee('২৫২ লিটার')->assertSee(__('classifieds.look.not_open_yet'))->assertSee(__('classifieds.rules.start')[0]);
+        $this->get(route('ads.look', $ad))->assertOk()->assertSee('৳১৮,০০০')->assertSee('২৫২ লিটার')->assertSee(__('classifieds.look.review_time', ['hours' => '২']))->assertSee(__('classifieds.rules.start')[0]);
         $this->sendIt($ad)->assertSessionHasNoErrors()->assertRedirect(route('account.ads'));
         $ad->refresh();
         $this->assertSame([Ad::REVIEW, 'other', 1], [$ad->state, $ad->counted_group, $ad->rules_version]);
@@ -295,9 +295,10 @@ class PostAdTest extends TestCase
         $number = $ad->number;
         $this->write($ad, ['price' => '1'])->assertStatus(409);
         $this->get(route('ads.edit', $ad))->assertRedirect(route('account.ads'));
-        $ad->forceFill(['state' => Ad::LIVE, 'live_at' => now(), 'expires_at' => now()->addDays(60)])->save();
+        $ad->forceFill(['listed_at' => now(), 'state' => Ad::LIVE, 'live_at' => now(), 'expires_at' => now()->addDays(60)])->save();
         $this->post(route('account.ads.change', $ad))->assertRedirect(route('ads.edit', $ad));
-        $this->assertSame([Ad::DRAFT, null], [$ad->refresh()->state, $ad->expires_at]);
+        // Since batch 20 it keeps its last day: changing one is no way to new days.
+        $this->assertSame([Ad::DRAFT, null, 60], [$ad->refresh()->state, $ad->live_at, (int) round(now()->diffInDays($ad->expires_at))]);
         $this->write($ad, ['price' => '১৭৫০০'])->assertSessionHasNoErrors();
         $this->sendIt($ad)->assertSessionHasNoErrors();
         $this->assertSame([Ad::REVIEW, $number, 1750000], [$ad->refresh()->state, $ad->number, $ad->price_paisa]);

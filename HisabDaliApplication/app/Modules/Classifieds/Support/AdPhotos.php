@@ -115,7 +115,8 @@ final class AdPhotos
     public static function show(string $photoId, string $size, ?string $userId): Response
     {
         $photo = AdPhoto::query()->with('ad')->find($photoId);
-        $live = $photo?->ad?->isLive() ?? false;
+        // Everybody sees it (batch 20: also not hidden, held or of somebody shut out).
+        $live = $photo?->ad?->isShown() ?? false;
         abort_if($photo?->ad === null || (! $live && ($userId === null || (string) $photo->ad->user_id !== $userId)), 404);
 
         return self::send($photo, $size, $live);

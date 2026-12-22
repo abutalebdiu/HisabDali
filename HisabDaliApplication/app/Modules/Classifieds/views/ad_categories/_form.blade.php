@@ -16,4 +16,6 @@
     <x-form.select name="product_category_id" :label="__('ad_categories.fields.product_category_id')" :value="$adCategory?->product_category_id" :help="__('ad_categories.help.product_category_id')" :options="\App\Models\ProductCategory::options() + ($adCategory?->productCategory ? [$adCategory->product_category_id => $adCategory->productCategory->label()] : [])" />
     <x-form.number name="sort" :label="__('ad_categories.fields.sort')" :value="$adCategory?->sort" required :decimals="0" />
     <x-form.checkbox name="is_active" :label="__('ad_categories.fields.is_active')" :checked="(bool) $adCategory?->is_active" :help="__('ad_categories.help.is_active')" />
+    <x-form.number name="life_days" :label="__('ad_categories.fields.life_days')" :value="$adCategory?->life_days" :help="__('ad_categories.help.life_days')" :decimals="0" />
+    <x-form.checkbox name="auto_live" :label="__('ad_categories.fields.auto_live')" :checked="(bool) $adCategory?->auto_live" :help="__('ad_categories.help.auto_live')" />
 </div>

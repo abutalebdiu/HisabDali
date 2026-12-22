@@ -16,7 +16,7 @@ return [
     'sections_help' => 'Untick a part to leave it out. The smaller number shows first.',
     'at' => 'Order of :section',
     'sections' => [
-        'site' => ['services' => 'Services', 'types' => 'For which businesses', 'steps' => 'Start in three steps', 'features' => 'What you get', 'faq' => 'Questions and answers', 'pricing' => 'About prices', 'app' => 'Mobile app'],
+        'site' => ['services' => 'Services', 'spotlight' => 'Picked ads (paid places)', 'types' => 'For which businesses', 'steps' => 'Start in three steps', 'features' => 'What you get', 'faq' => 'Questions and answers', 'pricing' => 'About prices', 'app' => 'Mobile app'],
         'shop' => [
             'perks' => 'Good to know for buyers', 'categories' => 'Categories', 'picked' => 'Picked products', 'new' => 'New products', 'deals' => 'Cheaper now', 'popular' => 'Popular products',
             'rows' => 'Products by category', 'vehicles' => 'Vehicles and big machines', 'sellers' => 'Sellers', 'faq' => 'Questions and answers', 'sell' => 'Start selling',

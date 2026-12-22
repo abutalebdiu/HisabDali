@@ -11,10 +11,11 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * M80.02, M80.03 (and the start of M80.10, M80.14) The rules of personal ads,
- * set by the admin at /admin/ads/settings and kept as the settings row
- * "ads.settings" over the starting values of config('hisabdali.ads'). Every
- * fee of ads comes with M80.10 and M80.11; nothing here costs money. When the
+ * M80.02 to M80.11, M80.14 The rules of personal ads, set by the admin at
+ * /admin/settings/ads and kept as the settings row
+ * "ads.settings" over the starting values of config('hisabdali.ads'). What
+ * costs a poster money (SELLING) and what costs HisabDali money (sms_*) starts
+ * off; the prices themselves stand in ad_prices (App\Modules\AdBoosts). When the
  * words of the ad rules change, their version and date move on by themselves.
  * Added by hand (batch 19).
  */
@@ -53,15 +54,81 @@ final class AdSettings
         'rules_en' => '',
         'rules_version' => 1,
         'rules_on' => '2026-12-22',
+
+        // ---- M80.07 looking at ads (batch 20): the promise in hours; ads of known people live at once where the category says so.
+        'review_hours' => 2,
+        'auto_on' => 0,
+        // Known: so many approved ads, and nothing refused or punished for so many days.
+        'auto_after' => 3,
+        'auto_clean_days' => 90,
+        // The same title or picture of one person within so many days is marked as the same ad again.
+        'same_days' => 30,
+        // A price below or above so many percent of the middle price of its kind is marked.
+        'price_low' => 30,
+        'price_high' => 300,
+
+        // ---- M80.08 reports and the ladder for giving the same ad again and again.
+        'report_hide' => 3,
+        'report_hours' => 4,
+        'reports_per_day' => 10,
+        'low_hours' => 24,
+        'low_days' => 7,
+        'hide_days' => 7,
+        'ban_days' => 365,
+        // A step is forgotten after so many months.
+        'ladder_months' => 12,
+
+        // ---- M80.04 the range of prices beside an ad: from so many ads of the last so many days.
+        'market_on' => 1,
+        'market_least' => 5,
+        'market_days' => 180,
+
+        // ---- M80.05, M80.06 getting in touch: of one person in a day.
+        'chat_on' => 1,
+        'offers_on' => 1,
+        'calls_on' => 1,
+        'numbers_per_day' => 20,
+        'chats_per_day' => 20,
+        // Messages are deleted so many months after the last one.
+        'chat_months' => 12,
+
+        // ---- M80.09 renewing for nothing, and the warning before the last day.
+        'renew_on' => 1,
+        'renew_days' => 7,
+        'warn_days' => 3,
+        // SMS to the poster, paid by HisabDali: all off at the start.
+        'sms_live' => 0,
+        'sms_fix' => 0,
+        'sms_expiring' => 0,
+        'sms_receipt' => 0,
+        'sms_daily_max' => 200,
+
+        // ---- M80.10, M80.11 what a poster can buy: all off, and none can be on without a price.
+        'extra_on' => 0,
+        'bump_on' => 0,
+        'top_on' => 0,
+        'urgent_on' => 0,
+        'highlight_on' => 0,
+        'spotlight_on' => 0,
+        'spotlight_slots' => 6,
+        // An unpaid order is called off after so many days.
+        'order_days' => 3,
     ];
+
+    /** What can be bought: the switch is <key>_on, the price in ad_prices. */
+    public const SELLING = ['extra', 'bump', 'top', 'urgent', 'highlight', 'spotlight'];
 
     /** [least, most] of the numbers on the form. */
     public const RANGES = [
         'limit_days' => [1, 365], 'free_mobile' => [0, 1000], 'free_electronics' => [0, 1000], 'free_vehicles' => [0, 1000], 'free_property' => [0, 1000], 'free_services' => [0, 1000], 'free_other' => [0, 1000],
         'life_days' => [1, 365], 'max_photos' => [1, 20], 'max_drafts' => [1, 50], 'draft_days' => [7, 365],
+        'review_hours' => [1, 168], 'auto_after' => [1, 100], 'auto_clean_days' => [1, 730], 'same_days' => [1, 365], 'price_low' => [1, 99], 'price_high' => [101, 10000],
+        'report_hide' => [1, 100], 'report_hours' => [1, 168], 'reports_per_day' => [1, 100], 'low_hours' => [1, 720], 'low_days' => [1, 90], 'hide_days' => [1, 365], 'ban_days' => [1, 3650], 'ladder_months' => [1, 60],
+        'market_least' => [3, 100], 'market_days' => [7, 730], 'numbers_per_day' => [1, 500], 'chats_per_day' => [1, 500], 'chat_months' => [1, 60],
+        'renew_days' => [1, 90], 'warn_days' => [1, 30], 'sms_daily_max' => [0, 100000], 'spotlight_slots' => [1, 24], 'order_days' => [1, 30],
     ];
 
-    public const SWITCHES = ['open', 'limits_on'];
+    public const SWITCHES = ['open', 'limits_on', 'auto_on', 'market_on', 'chat_on', 'offers_on', 'calls_on', 'renew_on', 'sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'extra_on', 'bump_on', 'top_on', 'urgent_on', 'highlight_on', 'spotlight_on'];
 
     public const WORDS = ['banned_words', 'check_words', 'rules_bn', 'rules_en'];
 

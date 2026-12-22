@@ -39,6 +39,9 @@ return [
         'product_category_id' => ['type' => 'relation', 'model' => 'ProductCategory', 'table' => 'product_categories', 'help' => true, 'list' => false],
         'sort' => ['type' => 'integer', 'min' => 0, 'max' => 9999, 'required' => true, 'default' => 100],
         'is_active' => ['type' => 'boolean', 'default' => true, 'help' => true],
+        // Batch 20 (migration 2026_12_25_100100): M80.10 and M80.07.
+        'life_days' => ['type' => 'integer', 'min' => 1, 'max' => 365, 'help' => true, 'list' => false],
+        'auto_live' => ['type' => 'boolean', 'default' => false, 'help' => true, 'list' => false],
     ],
 
     'labels' => [
@@ -49,7 +52,7 @@ return [
                 'key' => 'কোড', 'name_bn' => 'নাম (বাংলা)', 'name_en' => 'নাম (ইংরেজি)', 'parent_id' => 'উপরের ক্যাটাগরি', 'icon' => 'ছোট ছবি (ইমোজি)',
                 'kind' => 'জিনিস না সেবা', 'limit_group' => 'ফ্রি সীমার দল', 'min_photos' => 'কমপক্ষে কয়টা ছবি', 'condition_set_id' => 'অবস্থার তালিকা', 'price_types' => 'কোন কোন দাম চলবে',
                 'words' => 'শিরোনামের কোন শব্দে এই ক্যাটাগরি', 'note_bn' => 'ফর্মে একটা কথা (বাংলা)', 'note_en' => 'ফর্মে একটা কথা (ইংরেজি)',
-                'product_category_id' => 'দোকানের কোন ক্যাটাগরি', 'sort' => 'ক্রম', 'is_active' => 'চালু',
+                'product_category_id' => 'দোকানের কোন ক্যাটাগরি', 'sort' => 'ক্রম', 'is_active' => 'চালু', 'life_days' => 'বিজ্ঞাপন কত দিন চালু থাকবে', 'auto_live' => 'পুরোনো ভালো বিক্রেতার বিজ্ঞাপন সাথে সাথে চালু',
             ],
             'options' => [
                 'kind' => ['goods' => 'জিনিস বা সম্পত্তি', 'service' => 'কাজ ও সেবা'],
@@ -69,6 +72,8 @@ return [
                 'note_bn' => 'যেমন: লাইসেন্স ছাড়া বীজ, সার বা কীটনাশক দেওয়া যাবে না।',
                 'product_category_id' => 'দোকানেও থাকলে বাছুন। ওই ক্যাটাগরি থেকে "বিজ্ঞাপন" তুলে নিলে বা আর্কাইভ করলে এখানেও নতুন বিজ্ঞাপন বন্ধ হয়।',
                 'is_active' => 'টিক তুলে দিলে নতুন বিজ্ঞাপন দেওয়া যাবে না। আগের বিজ্ঞাপন যেমন ছিল থাকবে।',
+                'life_days' => 'খালি রাখলে উপরের ক্যাটাগরির মতো; সেখানেও খালি হলে সাধারণ নিয়মের দিন।',
+                'auto_live' => '"বিজ্ঞাপনের সেটিং" পাতায় এই সুবিধা চালু থাকলেই কাজ করে। কোনো সন্দেহ থাকলে বিজ্ঞাপন আগের মতোই যাচাইয়ে আসে। উপরের ক্যাটাগরিতে টিক থাকলে নিচেরগুলোতেও খাটে।',
             ],
         ],
         'en' => [
@@ -78,7 +83,7 @@ return [
                 'key' => 'Code', 'name_bn' => 'Name (Bangla)', 'name_en' => 'Name (English)', 'parent_id' => 'Category above', 'icon' => 'Small picture (emoji)',
                 'kind' => 'Goods or service', 'limit_group' => 'Group for free ads', 'min_photos' => 'Fewest photos', 'condition_set_id' => 'List of conditions', 'price_types' => 'Which prices are allowed',
                 'words' => 'Words in a title that mean this category', 'note_bn' => 'A line on the form (Bangla)', 'note_en' => 'A line on the form (English)',
-                'product_category_id' => 'Category of the shop', 'sort' => 'Order', 'is_active' => 'On',
+                'product_category_id' => 'Category of the shop', 'sort' => 'Order', 'is_active' => 'On', 'life_days' => 'Days an ad stays live', 'auto_live' => 'Ads of known good sellers go live at once',
             ],
             'options' => [
                 'kind' => ['goods' => 'Goods or property', 'service' => 'Work and services'],
@@ -98,6 +103,8 @@ return [
                 'note_bn' => 'For example: no seeds, fertiliser or pesticide without a licence.',
                 'product_category_id' => 'Pick one if the shop has it too. When "Ads" is taken away there or it is archived, new ads stop here as well.',
                 'is_active' => 'Off: no new ads. Ads already posted stay as they are.',
+                'life_days' => 'Empty: like the category above; if that is empty too, the general rule.',
+                'auto_live' => 'Works only while this is switched on in the settings of ads. Anything doubtful still waits for a look. A tick on the category above holds here too.',
             ],
         ],
     ],

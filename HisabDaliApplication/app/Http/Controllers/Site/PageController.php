@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\ContactRequest;
 use App\Modules\HomeContent\Support\HomeContent;
+use App\Modules\SiteMessages\Models\SiteMessage;
+use App\Modules\SiteMessages\Support\SiteMessageException;
+use App\Modules\SiteMessages\Support\SiteMessages;
 use App\Support\Site\BusinessGuide;
 use App\Support\Site\SiteContent;
 use Illuminate\Http\RedirectResponse;
@@ -13,8 +16,7 @@ use Illuminate\View\View;
 
 /**
  * Public website pages (MS1a part 1, SRS Part 1 §4.3 PG-P01–P10). The contact
- * form is checked and shows a thank-you note, but nothing is sent until the
- * module behind it is approved.
+ * form reaches the admins since batch 20 (App\Modules\SiteMessages).
  */
 class PageController extends Controller
 {
@@ -75,10 +77,21 @@ class PageController extends Controller
         return view('site.contact');
     }
 
-    /** Sample: the message is checked and not sent (PG-P10). */
+    /** PG-P10: saved for the admins (/admin/site_messages) before the page says that it was sent. */
     public function contactStore(ContactRequest $request): RedirectResponse
     {
-        return redirect()->route('site.contact')->with('sent', true);
+        $data = $request->validated();
+
+        try {
+            // The page sends no kind; a visit to a seller is asked for elsewhere (PG-P18).
+            $message = SiteMessages::send(SiteMessage::CONTACT, [
+                'name' => $data['name'], 'mobile' => $data['mobile'], 'subject' => filled($data['subject'] ?? null) ? $data['subject'] : (string) __('site_messages.kinds.contact'), 'body' => $data['message'] ?? null,
+            ], $request->user());
+        } catch (SiteMessageException $e) {
+            return redirect()->route('site.contact')->withInput()->withErrors(['message' => $e->userMessage()]);
+        }
+
+        return redirect()->route('site.contact')->with('sent', $message->number);
     }
 
     /** Help centre with a simple search over topic and article titles. */

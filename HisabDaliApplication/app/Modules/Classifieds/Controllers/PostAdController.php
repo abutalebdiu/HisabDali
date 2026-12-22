@@ -5,6 +5,7 @@ namespace App\Modules\Classifieds\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\AccountSecurity\Support\Otp;
+use App\Modules\AdBoosts\Support\AdBoosts;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Requests\AdDraftRequest;
 use App\Modules\Classifieds\Requests\AdStartRequest;
@@ -134,8 +135,8 @@ class PostAdController extends Controller
         }
 
         $group = AdTree::group($row->category);
-        // One that was sent before and is only changed keeps its place.
-        $kept = $row->counted_group === $group && $row->counted_at !== null && $row->counted_at->gt(now()->subDays((int) AdSettings::get('limit_days')));
+        // One that was sent before and is only changed keeps its place; so does one with a place that was paid for (M80.10).
+        $kept = ($row->counted_group === $group && $row->counted_at !== null && $row->counted_at->gt(now()->subDays((int) AdSettings::get('limit_days')))) || AdBoosts::hasExtra($row);
 
         return $this->own(view('classifieds::site.look', ['ad' => $row, 'photos' => $row->photos()->get(), 'group' => $group, 'left' => $kept ? null : Ads::left($user, $group, $row)]));
     }
@@ -153,14 +154,15 @@ class PostAdController extends Controller
             $row = Ads::send($row, $user);
         } catch (AdException $e) {
             // Sent twice by a double press: it is in already, and nothing is wrong.
-            if ($e->reason === 'not_draft' && $row->refresh()->state === Ad::REVIEW) {
-                return redirect()->route('account.ads')->with('status', __('classifieds.done.sent', ['number' => $row->number]));
+            if ($e->reason === 'not_draft' && in_array($row->refresh()->state, [Ad::REVIEW, Ad::LIVE], true)) {
+                return redirect()->route('account.ads')->with('status', __('classifieds.done.'.($row->isLive() ? 'sent_live' : 'sent'), ['number' => $row->number]));
             }
 
             return redirect()->route($e->reason === 'limit' ? 'ads.look' : 'account.ads', $e->reason === 'limit' ? [$row] : [])->withErrors(['ad' => $e->userMessage()]);
         }
 
-        return redirect()->route('account.ads')->with('status', __('classifieds.done.sent', ['number' => $row->number]));
+        // One of a known person may be live already (M80.07).
+        return redirect()->route('account.ads')->with('status', __('classifieds.done.'.($row->isLive() ? 'sent_live' : 'sent'), ['number' => $row->number]));
     }
 
     /** One picture: the poster's own, or of a live ad (AdPhotos::show). */

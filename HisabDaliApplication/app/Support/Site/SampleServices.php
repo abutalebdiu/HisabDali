@@ -2,11 +2,14 @@
 
 namespace App\Support\Site;
 
+use App\Modules\Storefront\Support\StorefrontSettings;
 use App\Support\Display;
 
 /**
- * Sample service booking data (M81) for the MS1a screens. Nothing is saved
- * or sent; booking makes a sample number only. Service booking opens in R3
+ * Sample service booking data (M81) for the MS1a screens. None of it is shown
+ * where the samples of the shop are off, so that a live site never shows
+ * invented providers as real (batch 20); a request sent from these pages is
+ * real and reaches the admins (App\Modules\SiteMessages). Service booking opens in R3
  * (MS10) for the whole country, all categories at once (owner, 13 December
  * 2026).
  *
@@ -37,6 +40,10 @@ class SampleServices
     /** @return array<string, array> slug => service */
     public static function services(): array
     {
+        if (! StorefrontSettings::samples()) {
+            return [];
+        }
+
         // slug, category, icon, name bn, name en, price type, minutes, warranty days,
         // options [[key, bn, en]], includes bn|en, excludes bn|en
         $rows = [
@@ -108,6 +115,10 @@ class SampleServices
     /** @return array<string, array> slug => provider */
     public static function providers(): array
     {
+        if (! StorefrontSettings::samples()) {
+            return [];
+        }
+
         // slug, icon, name bn, name en, kind (solo/shop), district, areas bn, areas en, rating, reviews, jobs,
         // verified, police clearance, since, about bn, about en, visit charge, prices [service => [option => price]], next free slot
         $rows = [
@@ -218,29 +229,5 @@ class SampleServices
         $price = $option !== null ? ($provider['prices'][$service['slug']][$option] ?? null) : self::lowest($provider, $service['slug']);
 
         return $option !== null ? '৳'.Display::number(number_format((int) $price)) : __('market.ads.price_from', ['amount' => '৳'.Display::number(number_format((int) $price))]);
-    }
-
-    /** A sample booking, as the status page would show it after the provider confirmed. */
-    public static function sampleBooking(string $number = 'SB-261213-0472', array $input = []): array
-    {
-        $service = self::find($input['service'] ?? 'ac-basic-service');
-        $provider = self::provider($input['provider'] ?? 'cool-care');
-        $option = $input['option'] ?? $service['options'][0]['key'];
-        $qty = (int) ($input['quantity'] ?? 2);
-        $unit = $provider['prices'][$service['slug']][$option] ?? 0;
-
-        return [
-            'number' => $number, 'service' => $service, 'provider' => $provider, 'option' => $option, 'quantity' => $qty,
-            'unit_price' => $unit, 'estimate' => $unit * $qty, 'visit_charge' => $service['price_type'] === 'visit_quote' ? $provider['visit_charge'] : 0,
-            'date' => $input['date'] ?? '2026-12-15', 'slot' => $input['slot'] ?? '11-13',
-            'district' => $input['district'] ?? 'dhaka', 'area' => $input['area'] ?? 'মিরপুর ১০',
-            'step' => $input['step'] ?? 'confirmed',
-        ];
-    }
-
-    /** Sample booking numbers look like SB-YYMMDD-NNNN. */
-    public static function makeNumber(): string
-    {
-        return 'SB-'.date('ymd').'-'.str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\OnlinePayments\Purposes;
 
+use App\Modules\AdBoosts\Purposes\AdPurpose;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
 use App\Modules\PlatformPay\Purposes\AiCreditPurpose;
 use App\Modules\PlatformPay\Purposes\InvoicePurpose;
@@ -14,10 +15,10 @@ final class Purposes
     public const ORDER = 'order';
 
     /** @var array<string, class-string<Purpose>> */
-    public const ALL = [self::ORDER => OrderPurpose::class, 'invoice' => InvoicePurpose::class, 'sms' => SmsPurpose::class, 'ai_credit' => AiCreditPurpose::class];
+    public const ALL = [self::ORDER => OrderPurpose::class, 'invoice' => InvoicePurpose::class, 'sms' => SmsPurpose::class, 'ai_credit' => AiCreditPurpose::class, 'ad' => AdPurpose::class];
 
     /** HisabDali's own income: no seller gets any of it. */
-    public const OWN = ['invoice', 'sms', 'ai_credit'];
+    public const OWN = ['invoice', 'sms', 'ai_credit', 'ad'];
 
     public static function of(OnlinePayment $payment): Purpose
     {

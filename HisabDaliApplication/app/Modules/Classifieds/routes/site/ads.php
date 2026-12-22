@@ -25,6 +25,11 @@ Route::prefix('account/ads/{ad}')->name('account.ads.')->controller(MyAdControll
     Route::middleware($send)->group(function () {
         Route::post('/change', 'change')->name('change');
         Route::post('/close', 'close')->name('close');
+        // Batch 20 (M80.09).
+        Route::post('/sold', 'sold')->name('sold');
+        Route::post('/renew', 'renew')->name('renew');
+        Route::post('/again', 'again')->name('again')->middleware('mobile.proved');
+        Route::post('/income', 'income')->name('income');
         Route::delete('/', 'destroy')->name('destroy');
     });
 });

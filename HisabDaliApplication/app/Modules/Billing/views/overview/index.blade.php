@@ -41,6 +41,9 @@
         @endforeach
     </dl>
 
+    {{-- M80.11 (batch 20): money of ads, apart from the fees of businesses. --}}
+    @include('ad_boosts::partials.overview', ['ads' => $ads])
+
     <div class="grid gap-4 lg:grid-cols-3">
         <section class="card h-fit">
             <h2 class="font-semibold mb-2">{{ __('billing.overview.by_status') }}</h2>

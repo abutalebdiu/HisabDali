@@ -27,6 +27,11 @@ class BigListing extends Model
 
     public const CONDITIONS = ['new', 'recondition', 'used'];
 
+    /** The same codes as the vehicle fields of personal ads (M80.16, batch 20). */
+    public const GEARS = ['manual', 'auto'];
+
+    public const PASTS = ['first_owner', 'second_owner', 'needs_repair', 'accident'];
+
     /** Papers: there, not there, or this thing has no such paper. */
     public const PAPER = ['yes', 'no', 'none'];
 
@@ -40,7 +45,7 @@ class BigListing extends Model
 
     protected $table = 'big_listings';
 
-    protected $fillable = ['big_kind_id', 'big_brand_id', 'brand_text', 'model', 'made_year', 'km', 'fuel', 'condition', 'registration', 'fitness', 'fitness_until',
+    protected $fillable = ['big_kind_id', 'big_brand_id', 'brand_text', 'model', 'made_year', 'km', 'fuel', 'gear', 'cc', 'past', 'condition', 'registration', 'fitness', 'fitness_until',
         'tax_token', 'tax_until', 'price_kind', 'price_paisa', 'item_id', 'call_mobile', 'view_days', 'view_from', 'view_to', 'view_place'];
 
     /** Not in the audit log, in JSON or in an export. */
@@ -51,7 +56,7 @@ class BigListing extends Model
     protected function casts(): array
     {
         return [
-            'registration_no' => 'encrypted', 'made_year' => 'integer', 'km' => 'integer', 'price_paisa' => 'integer', 'paid_days' => 'integer', 'calls' => 'integer',
+            'registration_no' => 'encrypted', 'made_year' => 'integer', 'km' => 'integer', 'cc' => 'integer', 'price_paisa' => 'integer', 'paid_days' => 'integer', 'calls' => 'integer',
             'fitness_until' => 'date:Y-m-d', 'tax_until' => 'date:Y-m-d', 'view_days' => 'array',
             'on_since' => 'datetime', 'shown_until' => 'datetime', 'end_told_at' => 'datetime', 'sold_at' => 'datetime',
         ];
@@ -107,6 +112,12 @@ class BigListing extends Model
     public function fuelLabel(?string $locale = null): ?string
     {
         return $this->fuel === null ? null : (string) __('big_listings.options.fuel.'.$this->fuel, [], $locale);
+    }
+
+    /** @param string $field gear or past */
+    public function pickLabel(string $field, ?string $locale = null): ?string
+    {
+        return $this->{$field} === null ? null : (string) __('big_listings.options.'.$field.'.'.$this->{$field}, [], $locale);
     }
 
     public function conditionLabel(?string $locale = null): ?string

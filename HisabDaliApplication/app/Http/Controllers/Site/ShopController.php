@@ -171,12 +171,12 @@ class ShopController extends Controller
         ]);
     }
 
-    /** Sample: the request is checked, not sent. */
+    /** Only for a sample vehicle: checked, sent nowhere, and the page says so (batch 20). */
     public function contactSellerStore(ContactRequest $request, string $slug): RedirectResponse
     {
         $product = ShopCatalog::find($slug);
         abort_if($product === null || $product['kind'] !== 'vehicle' || $product['live'], 404);
 
-        return redirect()->route('shop.contact', $slug)->with('sent', $request->input('kind', 'message'));
+        return redirect()->route('shop.contact', $slug)->with('sample', true);
     }
 }

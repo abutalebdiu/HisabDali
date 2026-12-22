@@ -14,6 +14,7 @@ use App\Modules\PaymentSecurity\Support\Checks;
 use App\Modules\PaymentSecurity\Support\PaymentSecurity;
 use App\Modules\PaymentSecurity\Support\Report;
 use App\Modules\Policies\Support\PolicyPages;
+use App\Modules\SiteMessages\Support\SiteMessages;
 use App\Modules\Storefront\Support\StorefrontSettings;
 use App\Modules\SystemHealth\Models\SystemAlert;
 use App\Support\Display;
@@ -72,9 +73,6 @@ final class LaunchChecks
      * batch 19; what is left is asked at the server: codes_by_sms while no real gateway with its key is there (CodeSms::mode).
      */
     private const STAND_INS = [];
-
-    /** Pages of the website that only show how it will be: what is typed there reaches nobody. */
-    private const SAMPLE_PAGES = ['contact', 'ads', 'services'];
 
     /** @var array<string, list<string>> in tests only: what stands in place of the two lists above */
     private static array $fakes = [];
@@ -205,7 +203,8 @@ final class LaunchChecks
 
     private static function checkSamplePages(): array
     {
-        return self::named(self::$fakes['sample_pages'] ?? self::SAMPLE_PAGES);
+        // The contact page and the ads are real since batch 20, and a request for a service reaches the admins; with the samples on, invented ads and providers stand beside them.
+        return self::named(self::$fakes['sample_pages'] ?? (StorefrontSettings::samples() ? ['ads', 'services'] : []));
     }
 
     private static function checkCsrf(): array
@@ -343,7 +342,9 @@ final class LaunchChecks
 
     private static function checkReports(): array
     {
-        $n = DB::table('shop_chat_reports')->where('state', 'open')->where('created_at', '<', now()->subHours((int) LaunchSettings::get('report_hours')))->count();
+        // Reported talks of the shop and of ads, reported ads (M20.04, M80.06, M80.08), and what people wrote from the website.
+        $n = collect(['shop_chat_reports', 'ad_chat_reports', 'ad_reports'])->sum(fn (string $table) => DB::table($table)->where('state', 'open')->where('created_at', '<', now()->subHours((int) LaunchSettings::get('report_hours')))->count())
+            + SiteMessages::late();
 
         return [$n === 0, ['count' => $n, 'need' => (int) LaunchSettings::get('report_hours')]];
     }

@@ -4,7 +4,8 @@
     mobile and how to pay after the work. The price shown here is locked; the
     provider confirms within 30 minutes or the buyer picks someone else and
     cancelling is free. Field rules: App\Http\Requests\Site\BookingRequest
-    and SRS Part 8 §8.4. MS1a sample: checked, not saved or sent.
+    and SRS Part 8 §8.4. The providers are samples; the request itself is real
+    and reaches HisabDali's admins (App\Modules\SiteMessages, batch 20).
 --}}
 @php
     use App\Support\Display; use App\Support\Site\SampleCatalog as C; use App\Support\Site\SampleServices as S; use App\Http\Requests\Site\BookingRequest as R;
@@ -18,8 +19,9 @@
         <nav class="text-sm text-gray-500" aria-label="{{ __('market.breadcrumb') }}"><a href="{{ route('services.index') }}" class="hover:text-teal-700">{{ __('market.tabs.services') }}</a> › <a href="{{ route('services.show', $service['slug']) }}" class="hover:text-teal-700">{{ C::t($service['name']) }}</a></nav>
         <h1 class="mt-2 flex items-center gap-2 text-2xl font-bold text-gray-900 sm:text-3xl"><span aria-hidden="true">{{ $service['icon'] }}</span> {{ __('market.book.heading', ['service' => C::t($service['name'])]) }}</h1>
 
+        <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ __('site_messages.book_note') }}</p>
         @if ($errors->any())
-            <p class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ __('market.post.fix_errors') }}</p>
+            <p class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ $errors->first('ask') ?: __('market.post.fix_errors') }}</p>
         @endif
 
         <form method="POST" action="{{ route('services.book.store', $service['slug']) }}" class="mt-5 space-y-5" novalidate>
@@ -104,8 +106,8 @@
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h2 class="flex items-center gap-2 font-semibold text-gray-900">{!! $step(5, __('market.book.step_you')) !!}</h2>
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
-                    <x-form.text name="name" :label="__('market.book.fields.name')" required maxlength="100" value="আবু তালেব" />
-                    <x-form.mobile name="mobile" :label="__('market.book.fields.mobile')" required value="০১৭১২৩৪৫৬৭৮" />
+                    <x-form.text name="name" :label="__('market.book.fields.name')" required maxlength="100" :value="auth()->user()?->name" />
+                    <x-form.mobile name="mobile" :label="__('market.book.fields.mobile')" required :value="auth()->user()?->localMobile()" />
                 </div>
                 <fieldset class="mt-4">
                     <legend class="label">{{ __('market.book.fields.payment') }}</legend>

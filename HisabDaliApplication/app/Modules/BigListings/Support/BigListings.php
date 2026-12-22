@@ -36,7 +36,7 @@ use Illuminate\Support\Facades\DB;
 final class BigListings
 {
     /** What buyers read: a change is looked at again like other words. */
-    private const WORDS = ['big_kind_id', 'big_brand_id', 'brand_text', 'model', 'made_year', 'km', 'condition', 'registration_shown'];
+    private const WORDS = ['big_kind_id', 'big_brand_id', 'brand_text', 'model', 'made_year', 'km', 'condition', 'past', 'registration_shown'];
 
     public static function of(OnlineListing $listing): BigListing
     {

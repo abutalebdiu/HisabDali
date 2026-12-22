@@ -1,4 +1,4 @@
-{{-- M22.04 What a buyer wants to hear about their orders (/account/messages). Needs $optional, $must, $stopped. Added by hand (batch 15). --}}
+{{-- M22.04 What a buyer wants to hear about their orders (/account/order_messages). Needs $optional, $must, $stopped. Added by hand (batch 15). --}}
 @php use App\Modules\OrderMessages\Support\OrderEvents; @endphp
 <x-layouts.site :title="__('order_messages.mine.title')">
     @include('site.partials.page-head', ['heading' => __('order_messages.mine.title'), 'intro' => __('order_messages.mine.intro'), 'parent' => [__('addresses.back'), route('account.home')]])

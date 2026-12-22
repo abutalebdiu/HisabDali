@@ -22,7 +22,7 @@ class AdminAdsTest extends TestCase
         $photo = $draft->photos()->sole();
         $this->signInAdmin();
 
-        $this->get(route('admin.ads.index'))->assertOk()->assertSee($sent->number)->assertSee(__('classifieds.admin.no_approval_yet'))->assertDontSee($draft->title);
+        $this->get(route('admin.ads.index'))->assertOk()->assertSee($sent->number)->assertSee(__('ad_review.admin.waits'))->assertDontSee($draft->title);
         $this->get(route('admin.ads.index', ['status' => 'all']))->assertOk()->assertSee($sent->number)->assertDontSee($draft->title);
         $this->get(route('admin.ads.index', ['q' => 'গোপন', 'status' => 'all']))->assertOk()->assertDontSee($draft->title);
         $this->get(route('admin.ads.index', ['category' => $this->kind('vehicles')->getKey()]))->assertOk()->assertDontSee($sent->number);

@@ -21,6 +21,9 @@
         __('site.shop.spec_year') => $big->made_year === null ? null : Display::digits((string) $big->made_year),
         __('site.shop.spec_km') => $big->km === null ? null : __('site.shop.km', ['km' => Display::number(number_format($big->km))]),
         __('site.shop.spec_fuel') => $big->fuelLabel(),
+        __('big_listings.fields.gear') => $big->pickLabel('gear'),
+        __('big_listings.fields.cc') => $big->cc === null ? null : __('big_listings.site.cc', ['cc' => Display::number($big->cc)]),
+        __('big_listings.fields.past') => $big->pickLabel('past'),
         __('site.shop.spec_condition') => $big->conditionLabel(),
     ], fn ($v) => filled($v));
     $papers = array_filter(['registration' => $big->paperText('registration'), 'fitness' => $big->paperText('fitness'), 'tax_token' => $big->paperText('tax_token')]);

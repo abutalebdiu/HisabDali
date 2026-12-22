@@ -3,7 +3,7 @@
     rules, and the button that sends it. Needs $ad, $photos, $group, $left
     (free places, null when not counted). Added by hand (batch 19).
 --}}
-@php use App\Modules\AccountSecurity\Support\Mobile; use App\Modules\Classifieds\Support\AdSettings; use App\Support\Display;
+@php use App\Modules\AccountSecurity\Support\Mobile; use App\Modules\AdReview\Support\AdReviews; use App\Modules\Classifieds\Support\AdSettings; use App\Modules\Classifieds\Support\AdTree; use App\Support\Display;
     $url = fn ($photo, $size) => route('ads.photo', [$photo, $size]);
     $say = ['group' => __('ad_categories.options.limit_group.'.$group), 'count' => Display::number((int) $left), 'days' => Display::number((int) AdSettings::get('limit_days'))];
 @endphp
@@ -30,9 +30,10 @@
             @include('classifieds::partials.rules')
             <x-form.checkbox name="rules" :label="__('classifieds.fields.rules')" />
             <div class="mt-4 space-y-2 text-sm">
-                <p class="rounded-lg bg-sky-50 px-3 py-2 text-sky-900">{{ __('classifieds.look.review_note', ['days' => Display::number((int) AdSettings::get('life_days'))]) }}</p>
-                <p class="rounded-lg bg-amber-50 px-3 py-2 text-amber-900">{{ __('classifieds.look.not_open_yet') }}</p>
+                {{-- M80.07 (batch 20): looked at first, or at once for a known person where the category allows it; then the days of the category. --}}
+                <p class="rounded-lg bg-sky-50 px-3 py-2 text-sky-900">{{ __('classifieds.look.review_note', ['days' => Display::number(AdTree::lifeDays($ad->category))]) }} {{ AdReviews::livesAtOnce(auth()->user(), $ad->category) ? __('classifieds.look.at_once') : __('classifieds.look.review_time', ['hours' => Display::number((int) AdSettings::get('review_hours'))]) }}</p>
                 @if ($left !== null)<p @class(['rounded-lg px-3 py-2', 'bg-gray-50 text-gray-700' => $left > 0, 'bg-red-50 text-red-800' => $left === 0])>{{ __('classifieds.look.'.($left > 0 ? 'left' : 'none_left'), $say) }}</p>@endif
+                @if ($left === 0)@include('ad_boosts::partials.extra')@endif
             </div>
             <div class="mt-4 flex flex-col gap-3 sm:flex-row">
                 <button type="submit" class="btn-primary h-12 justify-center px-10 text-base">{{ __('classifieds.look.send') }}</button>

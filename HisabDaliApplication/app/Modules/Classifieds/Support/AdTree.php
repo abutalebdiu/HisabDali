@@ -50,9 +50,17 @@ final class AdTree
             return null;
         }
 
-        $id = self::OLD[$id] ?? $id;
+        // A code of today wins over an old word that sounds the same (batch 20: "books").
+        $all = self::open()->flatMap(fn (AdCategory $m) => [$m, ...$m->children]);
+        $find = fn (?string $word) => $word === null ? null : $all->first(fn (AdCategory $c) => $c->getKey() === $word || $c->key === $word);
 
-        return self::open()->flatMap(fn (AdCategory $m) => [$m, ...$m->children])->first(fn (AdCategory $c) => $c->getKey() === $id || $c->key === $id);
+        return $find($id) ?? $find(self::OLD[$id] ?? null);
+    }
+
+    /** The code that stands now for a word of the first sample pages ("household" is "home"), or null (batch 20). */
+    public static function old(string $word): ?string
+    {
+        return self::OLD[$word] ?? null;
     }
 
     /** @return array<string, array<string, string>> for the drop-down: the main name => [id => name], the sub-categories first */
@@ -82,6 +90,18 @@ final class AdTree
     public static function minPhotos(AdCategory $c): int
     {
         return min((int) ($c->min_photos ?: ($c->parent?->min_photos ?: 1)), (int) AdSettings::get('max_photos'));
+    }
+
+    /** Days an ad stays live once approved: of the category, the one above, or the general rule (M80.10, batch 20). */
+    public static function lifeDays(AdCategory $c): int
+    {
+        return (int) ($c->life_days ?: ($c->parent?->life_days ?: AdSettings::get('life_days')));
+    }
+
+    /** May ads of known people go live here by themselves (M80.07, batch 20)? A sub-category follows the one above unless it is ticked itself. */
+    public static function autoLive(AdCategory $c): bool
+    {
+        return (bool) ($c->auto_live || $c->parent?->auto_live);
     }
 
     /** @return array<string, array{bn: string, en: string}> empty when no condition is asked for */

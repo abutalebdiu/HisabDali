@@ -22,6 +22,8 @@ return [
         'product_category_id' => 'Category of the shop',
         'sort' => 'Order',
         'is_active' => 'On',
+        'life_days' => 'Days an ad stays live',
+        'auto_live' => 'Ads of known good sellers go live at once',
     ],
     'options' => [
         'kind' => [
@@ -55,5 +57,7 @@ return [
         'note_bn' => 'For example: no seeds, fertiliser or pesticide without a licence.',
         'product_category_id' => 'Pick one if the shop has it too. When "Ads" is taken away there or it is archived, new ads stop here as well.',
         'is_active' => 'Off: no new ads. Ads already posted stay as they are.',
+        'life_days' => 'Empty: like the category above; if that is empty too, the general rule.',
+        'auto_live' => 'Works only while this is switched on in the settings of ads. Anything doubtful still waits for a look. A tick on the category above holds here too.',
     ],
 ];

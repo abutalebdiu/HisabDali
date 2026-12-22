@@ -30,7 +30,6 @@ return [
         'shop_ready' => 'Your account is ready. You can start shopping.',
         'invite_sent' => 'Invite code received. The business shows in your account once its owner agrees.',
         'business_ready' => ':name is set up. Your 30-day free trial has started.',
-        'contact_sent' => 'We got your message and will reply on a working day.',
     ],
 
     'register' => [

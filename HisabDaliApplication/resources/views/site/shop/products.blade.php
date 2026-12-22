@@ -24,6 +24,7 @@
         </aside>
 
         <div class="min-w-0 lg:col-span-3">
+            @if ($filters->onBig)@include('classifieds::partials.from_people')@endif
             @include('site.partials.shop-sorts', ['route' => 'shop.products', 'extra' => []])
             @include('featured::site.list')
 

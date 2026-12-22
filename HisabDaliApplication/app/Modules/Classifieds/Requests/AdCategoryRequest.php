@@ -31,7 +31,7 @@ class AdCategoryRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['min_photos', 'sort'];
+        return ['min_photos', 'sort', 'life_days'];
     }
 
     protected function mobileFields(): array
@@ -49,7 +49,7 @@ class AdCategoryRequest extends FormRequest
         parent::prepareForValidation();
 
         // An unticked box sends nothing; read it as false.
-        $this->merge(['is_active' => $this->boolean('is_active')]);
+        $this->merge(['is_active' => $this->boolean('is_active'), 'auto_live' => $this->boolean('auto_live')]);
 
         // Added by hand (batch 19): a sub-category is of the kind of the one above it; no price kind ticked = like above.
         $parent = is_string($this->input('parent_id')) ? AdCategory::query()->whereNull('parent_id')->get(['id', 'kind'])->firstWhere('id', $this->input('parent_id')) : null;
@@ -86,6 +86,8 @@ class AdCategoryRequest extends FormRequest
             'product_category_id' => ['nullable', Rule::in([...array_map('strval', array_keys(ProductCategory::options())), (string) $this->route('adCategory')?->product_category_id])],
             'sort' => ['required', ...FieldRules::count(0, 9999)],
             'is_active' => ['required', 'boolean'],
+            'life_days' => ['nullable', ...FieldRules::count(1, 365)],
+            'auto_live' => ['required', 'boolean'],
         ];
     }
 
@@ -108,6 +110,8 @@ class AdCategoryRequest extends FormRequest
             'product_category_id' => __('ad_categories.fields.product_category_id'),
             'sort' => __('ad_categories.fields.sort'),
             'is_active' => __('ad_categories.fields.is_active'),
+            'life_days' => __('ad_categories.fields.life_days'),
+            'auto_live' => __('ad_categories.fields.auto_live'),
         ];
     }
 }

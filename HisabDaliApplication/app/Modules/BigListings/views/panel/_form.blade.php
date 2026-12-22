@@ -27,6 +27,9 @@
             <x-form.select name="condition" :label="$f('condition')" :value="$big->condition" :options="__('big_listings.options.condition')" required />
             <x-form.number name="km" :label="$f('km')" :value="$big->km" :decimals="0" />
             <x-form.select name="fuel" :label="$f('fuel')" :value="$big->fuel" :options="__('big_listings.options.fuel')" />
+            <x-form.select name="gear" :label="$f('gear')" :value="$big->gear" :options="__('big_listings.options.gear')" />
+            <x-form.number name="cc" :label="$f('cc')" :value="$big->cc" :decimals="0" />
+            <x-form.select name="past" :label="$f('past')" :value="$big->past" :options="__('big_listings.options.past')" />
             <x-form.select name="item_id" :label="$f('item_id')" :value="$big->item_id" :options="$items" :help="$h('item_id')" />
             <div class="sm:col-span-2"><x-form.textarea name="description" :label="$f('description')" :value="$listing->description" :help="$h('description')" maxlength="5000" rows="5" /></div>
         </div>

@@ -7,12 +7,18 @@ use App\Models\Business;
 use App\Models\Membership;
 use App\Models\PlatformAdmin;
 use App\Models\User;
+use App\Modules\AdReview\Models\AdReport;
+use App\Modules\Classifieds\Models\Ad;
+use App\Modules\Listings\Models\OnlineListing;
+use App\Modules\SiteMessages\Models\SiteMessage;
+use App\Modules\Villages\Models\VillageProposal;
+use App\Support\Access\Access;
 use Illuminate\View\View;
 
 /**
  * Admin dashboard (W-ADMIN home). Counts of people, businesses and admins
- * are real. No business's books are shown (FR-M24.02-09); the income figures are HisabDali's own fees. SMS balance and the
- * review queues are samples until those modules are built.
+ * are real. No business's books are shown (FR-M24.02-09); the income figures are HisabDali's own fees. SMS balance,
+ * income and sign-ups by month are still samples.
  */
 class DashboardController extends Controller
 {
@@ -31,13 +37,28 @@ class DashboardController extends Controller
                 'supers' => PlatformAdmin::activeSupers(),
             ],
             'types' => Business::query()->selectRaw('type, count(*) as total')->groupBy('type')->orderByDesc('total')->limit(5)->pluck('total', 'type'),
+            'queues' => self::queues(),
             'sample' => self::sample(),
         ]);
     }
 
+    /** What waits for an admin right now, only what this one may open (real since batch 20). @return list<array{key: string, count: int, icon: string, url: string}> */
+    private static function queues(): array
+    {
+        $rows = [
+            ['ads', 'admin.ad.view', 'tag', 'admin.ads.index', fn () => Ad::query()->where('state', Ad::REVIEW)->count()],
+            ['reports', 'admin.ad.review', 'shield', 'admin.ad_reports.index', fn () => AdReport::query()->where('state', AdReport::OPEN)->distinct()->count('ad_id')],
+            ['messages', 'admin.site_message.view', 'mail', 'admin.site_messages.index', fn () => SiteMessage::query()->open()->count()],
+            ['listings', 'admin.listing.view', 'bag', 'admin.listing_review.index', fn () => OnlineListing::query()->withoutGlobalScopes()->where('status', OnlineListing::IN_REVIEW)->count()],
+            ['villages', 'admin.village.approve', 'pin', 'admin.villages.index', fn () => VillageProposal::query()->withoutGlobalScopes()->where('status', VillageProposal::PENDING)->count()],
+        ];
+
+        return array_values(array_map(fn (array $r) => ['key' => $r[0], 'count' => $r[4](), 'icon' => $r[2], 'url' => route($r[3])], array_filter($rows, fn (array $r) => Access::allows($r[1]))));
+    }
+
     /**
-     * Figures that are samples until billing, signup tracking, SMS and the
-     * review queues are built; the page marks each one "নমুনা".
+     * Figures that are samples until billing, signup tracking and SMS
+     * are read here; the page marks each one "নমুনা".
      * Amounts are HisabDali's own subscription income, never a business's books (OI-17).
      */
     private static function sample(): array
@@ -57,12 +78,6 @@ class DashboardController extends Controller
                 ['key' => 'basic', 'count' => 168, 'color' => '#818cf8'],
                 ['key' => 'standard', 'count' => 112, 'color' => '#4f46e5'],
                 ['key' => 'pro', 'count' => 36, 'color' => '#1e1b4b'],
-            ],
-            'queues' => [
-                ['key' => 'listings', 'count' => 12, 'icon' => 'bag'],
-                ['key' => 'ads', 'count' => 7, 'icon' => 'tag'],
-                ['key' => 'villages', 'count' => 3, 'icon' => 'pin'],
-                ['key' => 'reports', 'count' => 2, 'icon' => 'shield'],
             ],
             'recent' => [
                 ['name' => 'মায়ের দোয়া ফার্মেসি', 'type' => 'pharmacy', 'district' => 'চট্টগ্রাম', 'plan' => 'standard', 'status' => 'paid', 'ago' => 12],

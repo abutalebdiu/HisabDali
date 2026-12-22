@@ -4,17 +4,23 @@ namespace App\Modules\Classifieds\Support;
 
 use App\Models\User;
 use App\Modules\AccountSecurity\Support\Mobile;
+use App\Modules\AdBoosts\Support\AdBoosts;
 use App\Modules\Addresses\Support\Addresses;
+use App\Modules\AdReview\Support\AdReports;
+use App\Modules\AdReview\Support\AdReviews;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdCategory;
 use App\Modules\Classifieds\Models\AdModel;
+use App\Modules\Classifieds\Models\AdSanction;
 use App\Support\Audit\Audit;
+use App\Support\BanglaInput;
 use App\Support\Display;
 use App\Support\Site\Upazilas;
 use Closure;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -27,8 +33,8 @@ use Throwable;
  * send() asks AdCheck for everything again and looks whether a free place is
  * left (Plan 07 §8); without one the ad stays a draft. What was sent is
  * changed by change(): it is a draft again, off the public pages, keeps its
- * place, and goes to review anew. The admin can take one down with a reason;
- * approving comes with M80.07. Added by hand (batch 19).
+ * place, and goes to review anew. What an admin decides, and taking one down,
+ * is App\Modules\AdReview\Support\AdReviews (M80.07). Added by hand (batch 19).
  */
 final class Ads
 {
@@ -50,6 +56,7 @@ final class Ads
             ! AdSettings::get('open') => 'closed',
             // The account keeps no birth date, only whether somebody is under 18 (M26.04).
             (bool) $user->is_minor => 'minor',
+            AdSanction::banOf((string) $user->getKey()) !== null => 'banned',
             default => null,
         };
     }
@@ -145,32 +152,38 @@ final class Ads
             $group = AdTree::group($row->category);
             $days = (int) AdSettings::get('limit_days');
             $hasPlace = $row->counted_at !== null && $row->counted_group === $group && $row->counted_at->gt(now()->subDays($days));
+            // One more ad was paid for (M80.10): that place belongs to this ad.
+            $extra = AdBoosts::hasExtra($row);
 
-            if (! $hasPlace && self::left($user, $group, $row) === 0) {
+            if (! $hasPlace && ! $extra && self::left($user, $group, $row) === 0) {
                 throw new AdException('limit', ['count' => Display::number((int) AdSettings::free($group)), 'days' => Display::number($days), 'group' => (string) __('ad_categories.options.limit_group.'.$group)]);
             }
 
             $again = $row->submitted_at !== null;
+            $row->number ??= self::nextNumber();
             $row->forceFill([
-                'number' => $row->number ?? self::nextNumber(), 'state' => Ad::REVIEW, 'submitted_at' => now(), 'counted_at' => $hasPlace ? $row->counted_at : now(), 'counted_group' => $group,
+                'slug' => $row->slug ?? self::slug($row), 'state' => Ad::REVIEW, 'reviewed_at' => null, 'reason_key' => null, 'submitted_at' => now(), 'counted_at' => $hasPlace ? $row->counted_at : now(), 'counted_group' => $group,
                 'rules_version' => (int) AdSettings::get('rules_version'), 'rules_agreed_at' => now(), 'closed_at' => null,
                 'check_word' => ($word = AdText::toCheck(AdCheck::words($row))) === null ? null : mb_substr($word, 0, 100),
             ]);
             self::touch($row);
             AdPhotos::match($row);
+            $extra && AdBoosts::useExtra($row);
             self::audit($row, $again ? 'sent_again' : 'sent');
+            // What the server finds in it; one of a known person may be live at once (M80.07).
+            AdReviews::sent($row);
 
             return $row->refresh();
         });
     }
 
-    /** What was sent becomes a draft again; it keeps its free place unless it was closed. */
+    /** What was sent becomes a draft again; it keeps its free place unless it was closed, and its days and place in the list: changing one is no way to the top (batch 20). */
     public static function change(Ad $ad): Ad
     {
         return self::move($ad, self::CHANGEABLE, function (Ad $row) {
             // One that was closed gave its place away.
             $gone = $row->state === Ad::CLOSED ? ['counted_at' => null, 'counted_group' => null, 'closed_at' => null] : [];
-            $row->forceFill($gone + ['state' => Ad::DRAFT, 'live_at' => null, 'expires_at' => null]);
+            $row->forceFill($gone + ['state' => Ad::DRAFT, 'live_at' => null, 'sold_at' => null, 'sold_paisa' => null]);
             self::touch($row);
             self::audit($row, 'changing');
         });
@@ -195,26 +208,6 @@ final class Ads
         });
     }
 
-    /** An admin takes it off with a reason the poster reads. */
-    public static function takeDown(string $id, string $reason, string $adminId): Ad
-    {
-        return DB::transaction(function () use ($id, $reason, $adminId) {
-            $row = Ad::query()->sent()->whereKey($id)->lockForUpdate()->firstOrFail();
-
-            if ($row->state === Ad::REJECTED) {
-                throw new AdException('down_already');
-            }
-
-            $before = $row->state;
-            $row->forceFill(['state' => Ad::REJECTED, 'closed_at' => now(), 'admin_reason' => $reason, 'admin_id' => $adminId])->save();
-            Audit::record('platform.ad.taken_down', $row, summary: __('classifieds.audit.taken_down', ['number' => $row->number], 'bn'),
-                changes: ['state' => [$before, Ad::REJECTED]], meta: ['reason' => $reason], business: false);
-            DB::afterCommit(fn () => AdNotices::takenDown($row));
-
-            return $row;
-        });
-    }
-
     /** Free places this person has left in a group; null while they are not counted. @param Ad|null $but not counted itself */
     public static function left(User $user, string $group, ?Ad $but = null): ?int
     {
@@ -226,7 +219,9 @@ final class Ads
 
         // Closing or selling one gives its place back (Plan 07 §8); one taken down by an admin does not.
         $used = Ad::query()->where('user_id', $user->getKey())->where('counted_group', $group)->where('counted_at', '>', now()->subDays((int) AdSettings::get('limit_days')))
-            ->whereNotIn('state', [Ad::CLOSED, Ad::SOLD])->when($but !== null, fn ($q) => $q->whereKeyNot($but->getKey()))->count();
+            ->whereNotIn('state', [Ad::CLOSED, Ad::SOLD])
+            // Nor one with a place that was paid for.
+            ->whereNotExists(AdBoosts::withoutExtra())->when($but !== null, fn ($q) => $q->whereKeyNot($but->getKey()))->count();
 
         return max(0, $free - $used);
     }
@@ -236,6 +231,8 @@ final class Ads
     {
         $ids = Ad::query()->where('user_id', $userId)->pluck('id')->map(strval(...))->all();
         AdPhotos::forget($ids);
+        // M80.08: what they reported, what was reported about them, penalties.
+        AdReports::forget($userId);
         Ad::query()->whereIn('id', $ids)->delete();
     }
 
@@ -386,6 +383,12 @@ final class Ads
     private static function audit(Ad $row, string $what): void
     {
         Audit::record('market.ad.'.$what, $row, summary: __('classifieds.audit.'.$what, ['number' => $row->number], 'bn'), meta: ['state' => $row->state], business: false);
+    }
+
+    /** "walton-252-ad-26-000001": the English letters and numbers of the title, then the number of the ad; it never changes. */
+    private static function slug(Ad $row): string
+    {
+        return ltrim(rtrim(mb_substr(Str::slug((string) preg_replace('/[^\x20-\x7E]+/', ' ', (string) BanglaInput::digits((string) $row->title))), 0, 60), '-').'-'.mb_strtolower((string) $row->number), '-');
     }
 
     /** AD-26-000001. */

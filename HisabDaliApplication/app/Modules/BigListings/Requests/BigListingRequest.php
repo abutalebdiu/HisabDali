@@ -32,7 +32,7 @@ class BigListingRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['made_year', 'km', 'price', 'view_from', 'view_to', 'fitness_until', 'tax_until'];
+        return ['made_year', 'km', 'cc', 'price', 'view_from', 'view_to', 'fitness_until', 'tax_until'];
     }
 
     protected function mobileFields(): array
@@ -70,6 +70,9 @@ class BigListingRequest extends FormRequest
             'made_year' => ['nullable', ...FieldRules::count((int) BigSettings::get('year_from'), (int) now('Asia/Dhaka')->format('Y') + 1)],
             'km' => ['nullable', ...FieldRules::count(0, 5000000)],
             'fuel' => ['nullable', ...FieldRules::oneOf(BigListing::FUELS)],
+            'gear' => ['nullable', ...FieldRules::oneOf(BigListing::GEARS)],
+            'cc' => ['nullable', ...FieldRules::count(1, 100000)],
+            'past' => ['nullable', ...FieldRules::oneOf(BigListing::PASTS)],
             'condition' => ['required', ...FieldRules::oneOf(BigListing::CONDITIONS)],
             'registration' => $paper,
             'registration_no' => ['nullable', 'min:4', ...FieldRules::shortText(40)],

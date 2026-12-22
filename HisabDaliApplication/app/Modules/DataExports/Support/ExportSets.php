@@ -272,10 +272,35 @@ final class ExportSets
             'query' => DB::table('dispute_messages')->where('user_id', $id)->where('side', 'buyer')->orderBy('created_at')->orderBy('id')]);
         // M80 (batch 19): my ads and drafts, and which pictures they have; the files themselves are on the page of the ad.
         $add(['key' => 'ads', 'bn' => 'আমার বিজ্ঞাপন', 'en' => 'My ads', 'table' => 'ads',
-            'columns' => ['number', 'state', 'title', 'description', 'condition', 'price_paisa', 'price_type', 'negotiable', 'exchange', 'brand_name', 'model_name', 'details', 'district', 'upazila', 'area', 'contact_name', 'contact_mobile', 'contact_mode', 'whatsapp', 'rules_version', 'rules_agreed_at', 'submitted_at', 'closed_at', 'admin_reason', 'created_at'],
-            'money' => ['price_paisa'], 'query' => DB::table('ads')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+            'columns' => ['number', 'state', 'title', 'description', 'condition', 'price_paisa', 'price_type', 'negotiable', 'exchange', 'brand_name', 'model_name', 'details', 'district', 'upazila', 'area', 'contact_name', 'contact_mobile', 'contact_mode', 'whatsapp', 'rules_version', 'rules_agreed_at', 'submitted_at', 'closed_at', 'sold_at', 'sold_paisa', 'admin_reason', 'created_at'],
+            'money' => ['price_paisa', 'sold_paisa'], 'query' => DB::table('ads')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'ad_photos', 'bn' => 'আমার বিজ্ঞাপনের ছবি', 'en' => 'Pictures of my ads', 'table' => 'ad_photos', 'columns' => ['ad_id', 'sort', 'width', 'height', 'created_at'],
             'query' => DB::table('ad_photos')->whereIn('ad_id', DB::table('ads')->where('user_id', $id)->select('id'))->orderBy('ad_id')->orderBy('sort')->orderBy('id')]);
+        // Batch 20: what I wrote from the contact page and the service pages while signed in.
+        $add(['key' => 'site_messages', 'bn' => 'ওয়েবসাইট থেকে আমার মেসেজ', 'en' => 'What I sent from the website', 'table' => 'site_messages', 'columns' => ['number', 'kind', 'state', 'name', 'mobile', 'subject', 'body', 'details', 'created_at', 'closed_at'],
+            'query' => DB::table('site_messages')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        // M80.08 (batch 20): what I told about ads of others, and what held for my own; never who reported me.
+        $add(['key' => 'ad_reports', 'bn' => 'বিজ্ঞাপন নিয়ে আমার রিপোর্ট', 'en' => 'My reports about ads', 'table' => 'ad_reports', 'columns' => ['ad_number', 'reason', 'note', 'state', 'created_at', 'closed_at'],
+            'query' => DB::table('ad_reports')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'ad_sanctions', 'bn' => 'আমার বিজ্ঞাপনের বাধা', 'en' => 'Penalties on my ads', 'table' => 'ad_sanctions', 'columns' => ['kind', 'step', 'reason', 'from_at', 'until_at', 'lifted_at', 'lift_reason'],
+            'query' => DB::table('ad_sanctions')->where('user_id', $id)->orderBy('from_at')->orderBy('id')]);
+        // M80.11 (batch 20): what I bought for them.
+        $add(['key' => 'ad_orders', 'bn' => 'বিজ্ঞাপনের জন্য যা কিনেছি', 'en' => 'What I bought for my ads', 'table' => 'ad_orders', 'money' => ['total_paisa', 'back_paisa'],
+            'columns' => ['number', 'ad_number', 'ad_title', 'feature', 'days', 'total_paisa', 'state', 'paid_at', 'starts_at', 'ends_at', 'back_state', 'back_paisa', 'back_note', 'created_at'],
+            'query' => DB::table('ad_orders')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        // M80.05, M80.06 (batch 20): what I wrote, offered, asked and kept about ads; never the other one's words or who they are.
+        $add(['key' => 'ad_chats', 'bn' => 'বিজ্ঞাপন নিয়ে আমার কথা', 'en' => 'My talks about ads', 'table' => 'ad_chats', 'columns' => ['subject', 'last_no', 'last_at', 'created_at'],
+            'query' => DB::table('ad_chats')->where(fn ($q) => $q->where('buyer_id', $id)->orWhere('poster_id', $id))->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'ad_chat_messages', 'bn' => 'বিজ্ঞাপন নিয়ে যা লিখেছি', 'en' => 'What I wrote about ads', 'table' => 'ad_chat_messages', 'columns' => ['ad_chat_id', 'message_no', 'side', 'what', 'body', 'paisa', 'created_at'], 'money' => ['paisa'],
+            'query' => DB::table('ad_chat_messages')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'ad_offers', 'bn' => 'বিজ্ঞাপনে আমার দেওয়া দাম', 'en' => 'Prices I offered for ads', 'table' => 'ad_offers', 'columns' => ['ad_chat_id', 'price_paisa', 'state', 'created_at', 'answered_at'], 'money' => ['price_paisa'],
+            'query' => DB::table('ad_offers')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'ad_calls', 'bn' => 'বিজ্ঞাপন দেখে কল চেয়েছি', 'en' => 'Calls I asked for', 'table' => 'ad_calls', 'columns' => ['ad_id', 'time_of_day', 'created_at', 'done_at'],
+            'query' => DB::table('ad_calls')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'ad_looks', 'bn' => 'যে বিজ্ঞাপনের নম্বর দেখেছি', 'en' => 'Ads whose number I saw', 'table' => 'ad_looks', 'columns' => ['ad_id', 'kind', 'created_at'],
+            'query' => DB::table('ad_looks')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'ad_saves', 'bn' => 'আমার সংরক্ষণ করা বিজ্ঞাপন', 'en' => 'My saved ads', 'table' => 'ad_saves', 'columns' => ['title', 'price_paisa', 'created_at'], 'money' => ['price_paisa'],
+            'query' => DB::table('ad_saves')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'shop_chats', 'bn' => 'দোকানের সাথে আমার মেসেজ', 'en' => 'My talks with shops', 'table' => 'shop_chats', 'drop' => ['seller_unread', 'delete_after'],
             'query' => DB::table('shop_chats')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'shop_chat_messages', 'bn' => 'দোকানকে যা লিখেছি', 'en' => 'What I wrote to shops', 'table' => 'shop_chat_messages',

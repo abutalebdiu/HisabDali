@@ -9,14 +9,19 @@
 <x-layouts.market :title="__('market.services.title')" active="services">
     <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-teal-600 to-cyan-700 px-6 py-8 text-white sm:px-10 sm:py-10">
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ __('market.services.hero_title') }}</h1>
-        <p class="mt-3 max-w-2xl text-base text-teal-50 sm:text-lg">{{ __('market.services.hero_text') }}</p>
+        <p class="mt-3 max-w-2xl text-base text-teal-50 sm:text-lg">{{ $samples ? __('market.services.hero_text') : __('site_messages.ask.intro') }}</p>
+        @if ($samples)
         <form method="GET" action="{{ route('search') }}" class="mt-5 flex max-w-xl gap-2" role="search">
             <input type="hidden" name="tab" value="services">
             <label for="service_q" class="sr-only">{{ __('market.search.label') }}</label>
             <input id="service_q" type="search" name="q" placeholder="{{ __('market.services.search_placeholder') }}" class="h-12 min-w-0 flex-1 rounded-xl border-0 px-4 text-gray-900">
             <button type="submit" class="h-12 whitespace-nowrap rounded-xl bg-white px-5 font-semibold text-teal-700 hover:bg-teal-50">{{ __('market.search.button') }}</button>
         </form>
+        @endif
     </section>
+
+    @include('site_messages::site.ask')
+    @if ($samples)
 
     <section class="mt-8">
         <h2 class="text-xl font-bold text-gray-900">{{ __('market.services.categories') }}</h2>
@@ -46,6 +51,7 @@
         </ol>
     </section>
 
+    @endif
     <section class="mt-6 flex flex-col items-start gap-3 rounded-2xl bg-teal-50 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h2 class="font-bold text-gray-900">{{ __('market.services.join_title') }}</h2>

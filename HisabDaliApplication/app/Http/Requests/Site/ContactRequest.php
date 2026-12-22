@@ -6,8 +6,8 @@ use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
 
 /**
- * A message to HisabDali (PG-P10) or to a vehicle seller (PG-P18): sample in
- * MS1a, checked and not sent. For a seller, "kind" says whether it is a
+ * A message to HisabDali (PG-P10, kept by App\Modules\SiteMessages since batch
+ * 20) or to the seller of a sample vehicle (PG-P18, sent nowhere). For a seller, "kind" says whether it is a
  * message or a viewing request; a viewing needs a date and a time of day.
  */
 class ContactRequest extends FormRequest

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Billing\Support;
 
+use App\Modules\AdBoosts\Support\AdOrders;
 use App\Modules\Billing\Models\BusinessSubscription;
 use App\Modules\Billing\Models\InvoicePayment;
 use App\Modules\Billing\Models\PlatformInvoice;
@@ -38,6 +39,8 @@ final class BillingOverview
             'trials_ending' => BusinessSubscription::query()->where('status', BusinessSubscription::TRIAL)
                 ->whereBetween('trial_ends_on', [$today->toDateString(), $today->addDays((int) BillingSettings::get('warn_days'))->toDateString()])->count(),
             'owing' => self::owing(),
+            // M80.11 (batch 20): what people paid for lifting their ads, this month.
+            'ads' => AdOrders::overview($today->startOfMonth()->utc()),
         ];
     }
 

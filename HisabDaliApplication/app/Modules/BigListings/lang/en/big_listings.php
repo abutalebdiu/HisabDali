@@ -16,7 +16,7 @@ return [
 
     'fields' => [
         'name' => 'Name (Bangla)', 'name_en' => 'Name (English)', 'category_id' => 'Category', 'description' => 'Description',
-        'big_kind_id' => 'Kind', 'big_brand_id' => 'Brand', 'brand_text' => 'Another brand', 'model' => 'Model', 'made_year' => 'Year made', 'km' => 'Km driven', 'fuel' => 'Fuel', 'condition' => 'New or used',
+        'big_kind_id' => 'Kind', 'big_brand_id' => 'Brand', 'brand_text' => 'Another brand', 'model' => 'Model', 'made_year' => 'Year made', 'km' => 'Km driven', 'fuel' => 'Fuel', 'gear' => 'Gear', 'cc' => 'Engine (cc)', 'past' => 'Its past', 'condition' => 'New or used',
         'registration' => 'Registration', 'registration_no' => 'Registration number', 'fitness' => 'Fitness', 'fitness_until' => 'Last day of fitness', 'tax_token' => 'Tax token', 'tax_until' => 'Last day of the tax token',
         'price_kind' => 'How it is priced', 'price' => 'Price (taka)', 'item_id' => 'Product in your books', 'call_mobile' => 'Number to call',
         'view_days' => 'Days it can be seen', 'view_from' => 'From', 'view_to' => 'Until', 'view_place' => 'Where it can be seen',
@@ -38,6 +38,8 @@ return [
     ],
     'options' => [
         'fuel' => ['petrol' => 'Petrol', 'octane' => 'Octane', 'diesel' => 'Diesel', 'cng' => 'CNG', 'lpg' => 'LPG', 'battery' => 'Battery', 'hybrid' => 'Hybrid', 'none' => 'None'],
+        'gear' => ['manual' => 'Manual', 'auto' => 'Automatic'],
+        'past' => ['first_owner' => 'First owner', 'second_owner' => 'Second owner or later', 'needs_repair' => 'Needs repair', 'accident' => 'Repaired after an accident'],
         'condition' => ['new' => 'New', 'recondition' => 'Reconditioned', 'used' => 'Used'],
         'paper' => ['yes' => 'Yes', 'no' => 'No', 'none' => 'Not needed'],
         'price_kind' => ['fixed' => 'Fixed price', 'talk' => 'A price that can be talked about', 'ask' => 'Settled in a talk (no price shown)'],
@@ -110,6 +112,7 @@ return [
     ],
 
     'site' => [
+        'cc' => ':cc cc',
         'price_ask' => 'Price in a talk',
         'specs' => 'Details',
         'papers' => 'Papers',

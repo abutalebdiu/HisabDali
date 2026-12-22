@@ -105,6 +105,14 @@ class PlatformRoles
             // Personal ads (M80, batch 19): what was sent, taking one down; categories, fields, brands and models.
             'admin.ad.view' => ['ব্যক্তিগত বিজ্ঞাপন দেখা', 'View personal ads', ['super', 'operations', 'support', 'content', 'verification']],
             'admin.ad.update' => ['ব্যক্তিগত বিজ্ঞাপন কারণ লিখে নামানো', 'Take personal ads down with a reason', ['super', 'operations', 'verification']],
+            // Batch 20 (M80.07, M80.08, M80.10, M80.11): deciding on ads and reports, hiding or shutting out a person, money of ads.
+            'admin.ad.review' => ['ব্যক্তিগত বিজ্ঞাপন যাচাই করে চালু, ফেরত বা বাতিল; রিপোর্ট দেখা', 'Approve, send back or refuse personal ads; settle reports', ['super', 'operations', 'verification']],
+            'admin.ad.sanction' => ['বিজ্ঞাপনদাতার বিজ্ঞাপন লুকানো বা তাঁকে বন্ধ করা, তুলে নেওয়া', 'Hide the ads of a person or shut them out of ads, and lift it', ['super', 'operations']],
+            'admin.ad_order.view' => ['বিজ্ঞাপনের টাকার অর্ডার দেখা', 'View paid orders of ads', ['super', 'operations', 'finance']],
+            'admin.ad_order.update' => ['বিজ্ঞাপনের টাকা মিলিয়ে অনুমোদন বা বাতিল', 'Approve or refuse payments of ads', ['super', 'finance']],
+            // What people write from the contact page and the service pages (batch 20).
+            'admin.site_message.view' => ['ওয়েবসাইট থেকে আসা মেসেজ ও সেবার অনুরোধ দেখা', 'View messages and service requests from the website', ['super', 'operations', 'support']],
+            'admin.site_message.update' => ['ওয়েবসাইটের মেসেজ ও সেবার অনুরোধের অবস্থা বদল', 'Work on messages and service requests from the website', ['super', 'operations', 'support']],
             'admin.ad_setup.view' => ['বিজ্ঞাপনের ক্যাটাগরি, ঘর, ব্র্যান্ড ও মডেল দেখা', 'View categories, fields, brands and models of ads', ['super', 'operations', 'support', 'content', 'verification']],
             'admin.ad_setup.create' => ['বিজ্ঞাপনের ক্যাটাগরি, ঘর, ব্র্যান্ড ও মডেল যোগ', 'Add categories, fields, brands and models of ads', ['super', 'operations', 'content']],
             'admin.ad_setup.update' => ['বিজ্ঞাপনের ক্যাটাগরি, ঘর, ব্র্যান্ড ও মডেল বদল', 'Change categories, fields, brands and models of ads', ['super', 'operations', 'content']],

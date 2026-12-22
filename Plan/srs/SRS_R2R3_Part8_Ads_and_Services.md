@@ -10,7 +10,7 @@
 | Why this part exists | Module plan v4.4 (Plan/01, Plan/07, Plan/08, Dec 13) added M80 personal ads (R2, MS9) and M81 service booking (R3, MS10). The MS1a website now has sample pages for both. This part lists those pages, gives the two forms (post an ad, book a service) their fields and validation in the same form as Part 7, and records what the sample pages leave for later. |
 | Sub-modules covered | M80.01 to M80.05, M80.07, M80.09, M80.10 (pages and the ad form); M81.01, M81.03 to M81.06, M81.08, M81.10, M81.12 (pages and the booking form) |
 | Pages | PG-P24 to PG-P35 (§8.1), added to Part 1 §4.3 |
-| Code | posting an ad and "my ads" since batch 19: module `App\Modules\Classifieds` (it replaced `AdPostRequest` and the sample pages); `App\Http\Requests\Site\BookingRequest`, `App\Support\Site\MarketCategories`, `SampleAds`, `SampleServices`, controllers `AdController`, `ServiceController`, `SearchController`, views `resources/views/site/ads`, `site/services`, `site/search.blade.php`, texts `lang/*/market.php` |
+| Code | personal ads since batches 19 and 20: modules `App\Modules\Classifieds` (posting, lists, pages), `AdReview`, `AdChats`, `AdBoosts` (they replaced `AdPostRequest` and the sample pages); what the service form sends: module `App\Modules\SiteMessages` (a request HisabDali calls back about, until M81); `App\Http\Requests\Site\BookingRequest`, `App\Support\Site\MarketCategories`, `SampleAds`, `SampleServices`, controllers `AdController`, `ServiceController`, `SearchController`, views `resources/views/site/ads`, `site/services`, `site/search.blade.php`, texts `lang/*/market.php` |
 | Status | Every rule here is [PROPOSED] until OI-02 approves it, like the rest of this SRS. The owner's decisions of 13 December 2026 (Plan/07 and Plan/08) are marked "(owner)". New questions OI-184 to OI-186 are in §8.7. |
 | Common rules | Part 1 §3.0.7 to §3.0.9 apply: Bangla and English digits are both accepted in every number, date and mobile field and stored as ASCII (BR-TXT-03); mobiles by BR-TXT-04 and stored as +8801XXXXXXXXX; text by BR-TXT-01 (trimmed, invisible characters removed); files by §3.0.16. |
 
@@ -28,16 +28,16 @@
 
 | ID | Page (BN / EN) and what it holds | Sub-modules | Release (MS1a state) | Route |
 |---|---|---|---|---|
-| PG-P24 | বিজ্ঞাপন / Ads home: hero with "post an ad", goods and property categories, work and service ad categories (with a link to Services), TOP ads, newest ads, safety tips | M80.04 | R2 (MS1a sample) | `GET /ads` `ads.index` |
-| PG-P25 | বিজ্ঞাপনের category / Ads in a category: count, "post an ad here", filters (district, condition, min and max price in Bangla or English digits, sort: newest, lowest, highest), TOP first, other categories | M80.04 | R2 (MS1a sample) | `GET /ads/c/{category}` `ads.category` |
-| PG-P26 | একটা বিজ্ঞাপন / One ad: photos, TOP and urgent marks, price with "negotiable", place and age, condition, category details, description, seller card (personal or business, member since, verified mobile), show number (signed-in only), chat, make an offer, save, report, safety box, similar ads | M80.05 | R2 (MS1a sample; the buttons go to log-in) | `GET /ads/{slug}` `ads.show` |
-| PG-P27 | বিজ্ঞাপন দিন / Post an ad: five steps (what, details and price, photos, where, contact), rules box, review note (§8.3). Signed-out visitors go to log-in first | M80.02, M80.03, M80.07 | R2 (MS1a sample; checked, not saved) | `GET/POST /ads/post` `ads.create`, `ads.store` |
-| PG-P28 | আমার বিজ্ঞাপন / My ads: each ad with its state (live, being checked, sold, expired), views, chats, days left; edit, mark as sold, renew; notice after posting | M80.09, M80.10 | R2 (MS1a sample) | `GET /account/ads` `account.ads` |
+| PG-P24 | বিজ্ঞাপন / Ads home: hero with "post an ad", goods and property categories, work and service ad categories (with a link to Services), TOP ads, newest ads, safety tips | M80.04 | R2 (built in batch 20) | `GET /ads` `ads.index` |
+| PG-P25 | বিজ্ঞাপনের category / Ads in a category: count, "post an ad here", filters (district, condition, min and max price in Bangla or English digits, sort: newest, lowest, highest), TOP first, other categories | M80.04 | R2 (built in batch 20) | `GET /ads/c/{category}` `ads.category` |
+| PG-P26 | একটা বিজ্ঞাপন / One ad: photos, TOP and urgent marks, price with "negotiable", place and age, condition, category details, description, seller card (personal or business, member since, verified mobile), show number (signed-in only), chat, make an offer, save, report, safety box, similar ads | M80.05 | R2 (built in batch 20) | `GET /ads/{slug}` `ads.show` |
+| PG-P27 | বিজ্ঞাপন দিন / Post an ad: five steps (what, details and price, photos, where, contact), rules box, review note (§8.3). Signed-out visitors go to log-in first | M80.02, M80.03, M80.07 | R2 (built in batch 19) | `GET/POST /ads/post` `ads.create`, `ads.store` |
+| PG-P28 | আমার বিজ্ঞাপন / My ads: each ad with its state (live, being checked, sold, expired), views, chats, days left; edit, mark as sold, renew; notice after posting | M80.09, M80.10 | R2 (built in batches 19 and 20) | `GET /account/ads` `account.ads` |
 | PG-P29 | সেবা / Services home: hero with a service search, kinds of service with counts, popular services with "from" prices, how it works in four steps, join as a provider | M81.01, M81.05 | R3 (MS1a sample) | `GET /services` `services.index` |
 | PG-P30 | সেবার category / Services in one kind, then the other kinds | M81.01 | R3 (MS1a sample) | `GET /services/c/{category}` `services.category` |
 | PG-P31 | সেবা ও সেবাদাতা / One service and its providers: options, included and not included, time, warranty, quote note for visit-then-quote services; district filter (default: the buyer's saved district) and sort (rating, price, jobs); each provider with own price per option, rating, reviews, jobs, verified, police clearance, next free slot and a Book button | M81.01, M81.03, M81.05 | R3 (MS1a sample) | `GET /services/{slug}` `services.show` |
 | PG-P32 | সেবাদাতার প্রোফাইল / Provider profile: kind (solo or shop), areas, since, badges, about, visit charge, next free time, confirm time, own price for each service with Book, reviews | M81.10, M81.12 | R3 (MS1a sample) | `GET /services/providers/{slug}` `services.provider` |
-| PG-P33 | বুকিং / Book a service: five steps (what, where, when, provider, you and payment), promises box (§8.4) | M81.04, M81.05 | R3 (MS1a sample; checked, not sent) | `GET/POST /services/{slug}/book` `services.book`, `services.book.store` |
+| PG-P33 | বুকিং / Book a service: five steps (what, where, when, provider, you and payment), promises box (§8.4) | M81.04, M81.05 | R3 (since batch 20 the request reaches the admins; the booking itself is M81) | `GET/POST /services/{slug}/book` `services.book`, `services.book.store` |
 | PG-P34 | বুকিংয়ের অবস্থা / Booking status: number SB-YYMMDD-NNNN, five steps, what happens now, provider, date and slot, locked price and estimate, change provider, cancel | M81.06, M81.08 | R3 (MS1a sample) | `GET /services/bookings/{number}` `services.booking` |
 | PG-P35 | খোঁজ / One search: one box for shop, ads and services (owner); three tabs with counts; opens on the first tab with results; product, ad and service cards look different | M04.02, M80.04, M81.01 | R2 (shop, ads), R3 (services) | `GET /search?q=&tab=` `search` |
 
@@ -90,7 +90,7 @@ As a person moving house, I want to sell my used fridge from my phone in a few m
 - BR-M80.02-02. Price type must fit the category: "per month" for flats, land and property to rent and for tuition; "from" for work and service ads. Others use "total".
 - BR-M80.02-03. No contact details in the title. The check is done after digit conversion, so `০১৭১২৩৪৫৬৭৮` is caught too. Model numbers such as "A54 128GB" pass.
 - BR-M80.03-01. Photo count depends on the category (vehicles, property: 3 or more). Photos with phone numbers, logos or screenshots are rejected at review (M80.07), not by the form.
-- BR-M80.07-01. Every new or edited ad goes to review. It is live only after an admin approves it. Rejection gives one of the fixed reasons.
+- BR-M80.07-01. Every new or edited ad goes to review. It is live only after an admin approves it, or by itself for known sellers in a category where the admin allows it (off at the start). Rejection gives one of the fixed reasons.
 - BR-M80.10-01. An ad lives 60 days, then expires; the owner can renew it (free once every 7 days, M80.09). Free-ad limits per 30 days (M80.10) are checked before saving; over the limit the ad is kept as a draft.
 - BR-M80.11-01. TOP, urgent and highlight are paid features, all off at the start (owner); the form shows none of them until the admin turns one on.
 
@@ -201,13 +201,13 @@ As a flat owner in Mirpur, I want to compare three AC technicians' prices and ra
 
 | Item | Where it belongs |
 |---|---|
-| Admin screen to set where each category runs, ad fees and limits, service settings | M80.14 `/admin/settings/ads`, M81.14 `/admin/settings/services` |
-| Chat, show number, offer, save and report buttons (go to log-in) | M80.05, M80.06, M80.08 (R2) |
-| Area as division → district → upazila → area, "exchange possible", brand and model lists | M80.01, M80.02 (R2) |
+| Admin screen to set where each category runs, ad fees and limits, service settings | M80.14 `/admin/settings/ads` (built in batch 20), M81.14 `/admin/settings/services` |
+| Chat, show number, offer, save and report buttons (go to log-in) | M80.05, M80.06, M80.08 (R2), built in batch 20 |
+| Area as division → district → upazila → area, "exchange possible", brand and model lists | M80.01, M80.02 (R2), built in batch 19 |
 | Distance sort for providers (needs the buyer's location) | M81.05 (R3) |
 | Quote approval and OTP at start and end of a job | M81.06, M81.07 (R3) |
 | Provider sign-up and the provider panel | M81.10, M81.11 (R3) |
-| Ad safety page, provider terms page, boost (TOP) payment page | M80.08, M81.10, M80.11 |
+| Ad safety page, provider terms page, boost (TOP) payment page | M80.08 and M80.11 (built in batch 20), M81.10 |
 
 ## 8.7 Open questions
 

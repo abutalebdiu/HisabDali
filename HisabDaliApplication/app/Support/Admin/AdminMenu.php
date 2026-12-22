@@ -74,6 +74,8 @@ class AdminMenu
                 ['featured', 'admin.featured.index', 'admin.featured.view', 'sparkle'],
                 // Batch 19: personal ads; categories, fields, brands, models and rules are tabs there (M80).
                 ['ads', 'admin.ads.index', 'admin.ad.view', 'tag'],
+                // Batch 20: money of ads and what it costs, also for the finance admin, who has no right to the ads (M80.10, M80.11).
+                ['ad_orders', 'admin.ad_orders.index', 'admin.ad_order.view', 'cash'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).
@@ -84,6 +86,8 @@ class AdminMenu
                 ['reviews', 'admin.reviews.index', 'admin.review.view', 'chat'],
                 // Batch 17: reported messages of buyers and sellers (M20.04).
                 ['shop_chats', 'admin.shop_chats.index', 'admin.shop_chat.view', 'chat'],
+                // Batch 20: reported messages about personal ads (M80.06).
+                ['ad_chats', 'admin.ad_chats.index', 'admin.shop_chat.view', 'chat'],
                 // Batch 17: the rules of price offers (M16.05).
                 ['price_offers', 'admin.price_offers.settings', 'admin.shop_order.view', 'tag'],
                 // Batch 14: delivery by kind of goods (M19.01), orders finished without the buyer's code (M19.02).
@@ -124,6 +128,8 @@ class AdminMenu
                 ['policies', 'admin.policies.index', 'admin.content.update', 'doc'],
                 ['app_help', 'admin.app_help.index', 'admin.content.update', 'doc'],
                 ['feedback', 'admin.feedback.index', 'admin.user.view', 'chat'],
+                // Batch 20: the contact page and requests for a service.
+                ['site_messages', 'admin.site_messages.index', 'admin.site_message.view', 'mail'],
             ]],
             ['monitoring', [
                 ['sms', 'admin.sms_packs.index', 'admin.sms.view', 'chat'],

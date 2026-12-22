@@ -92,6 +92,14 @@ Schedule::call(fn () => \App\Modules\BigListings\Support\BigTerms::run())->hourl
 Schedule::call(fn () => \App\Modules\BigListings\Support\Viewings::run())->everyThirtyMinutes()->name('listing-viewings')->withoutOverlapping();
 // Batch 19 (M80.02): drafts of ads nobody touched for a long time go with their pictures.
 Schedule::call(fn () => \App\Modules\Classifieds\Support\Ads::run())->dailyAt((string) \App\Modules\Classifieds\Support\AdSettings::get('job_time'))->timezone('Asia/Dhaka')->name('ad-drafts-purge')->withoutOverlapping();
+// Batch 20 (M80.09, M80.11): ads whose days are over or nearly over, and what was paid to lift them.
+Schedule::call(fn () => \App\Modules\AdBoosts\Support\AdLife::run())->everyTenMinutes()->name('ad-life')->withoutOverlapping();
+// Batch 20 (M80): SMS about ads, each a switch of the admin and off at the start.
+Schedule::call(fn () => \App\Modules\Classifieds\Support\AdSmsSender::run())->everyMinute()->name('ad-sms')->withoutOverlapping();
+// Batch 20 (M80.05, M80.06): old talks about ads with their pictures, old looks at numbers, wishes for a call nobody answered.
+Schedule::call(fn () => \App\Modules\AdChats\Support\AdChats::run())->dailyAt((string) \App\Modules\AdChats\Support\AdChatRules::get('job_time'))->timezone('Asia/Dhaka')->name('ad-chats-purge')->withoutOverlapping();
+// Batch 20: messages from the website that were closed long ago.
+Schedule::call(fn () => \App\Modules\SiteMessages\Support\SiteMessages::run())->dailyAt((string) \App\Modules\SiteMessages\Support\SiteMessages::setting('job_time'))->timezone('Asia/Dhaka')->name('site-messages-purge')->withoutOverlapping();
 // Batch 18 (M21.03): products in front whose days are over, or that may not be shown any more.
 Schedule::call(fn () => \App\Modules\Featured\Support\FeaturedListings::run())->hourly()->name('featured-listings')->withoutOverlapping();
 // Batch 13 (M17.07): orders not answered, not sent or not delivered in time.

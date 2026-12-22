@@ -24,7 +24,7 @@ return [
 
     'sample_note' => [
         'shop' => 'Sample page: products and prices are examples.',
-        'ads' => 'Sample page: the ads here are examples. You can send your own ad already; the real list opens once ads are checked.',
+        'ads' => 'Those marked "Sample" are examples. All other ads are real.',
         'services' => 'Sample page: services and providers are examples. Service booking opens in R3, across the country.',
     ],
 

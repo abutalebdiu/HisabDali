@@ -1,8 +1,8 @@
 {{--
     Admin dashboard (W-ADMIN home). User, business, staff and admin counts
-    and the business types are real. Income, signups, plans, SMS, queues,
+    and the business types are real. The queues are real since batch 20. Income, signups, plans, SMS,
     recent signups, system status and tickets are samples (marked "নমুনা")
-    until billing, SMS and the review queues are built. Income is HisabDali's
+    until billing and SMS are read here. Income is HisabDali's
     own fees; no business's books are shown (FR-M24.02-09, OI-17).
 --}}
 @php
@@ -31,7 +31,7 @@
 
     $signups = $sample['signups'];
     $revenue = $sample['revenue'];
-    $queueTotal = array_sum(array_column($sample['queues'], 'count'));
+    $queueTotal = array_sum(array_column($queues, 'count'));
 
     $kpis = [
         ['label' => __('admin.dashboard.k_users'), 'value' => $n($counts['users']), 'note' => __('admin.dashboard.users_today', ['count' => Display::number($counts['users_today'])]), 'icon' => 'users', 'tone' => 'indigo', 'trend' => null, 'spark' => null, 'sample' => false],
@@ -255,15 +255,14 @@
                 <span class="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-xs font-semibold">{{ $n($queueTotal) }}</span>
             </div>
             <ul class="mt-3 space-y-2">
-                @foreach ($sample['queues'] as $queue)
+                @foreach ($queues as $queue)
                     <li class="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2.5">
                         <span class="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 grid place-items-center shrink-0">@include('site.partials.icon', ['name' => $queue['icon'], 'class' => 'h-4 w-4'])</span>
-                        <span class="flex-1 text-sm">{{ __('admin.dashboard.queue.'.$queue['key']) }}</span>
+                        <a href="{{ $queue['url'] }}" class="flex-1 text-sm hover:underline">{{ __('admin.dashboard.queue.'.$queue['key']) }}</a>
                         <span class="text-sm font-semibold">{{ $n($queue['count']) }}</span>
                     </li>
                 @endforeach
             </ul>
-            <p class="mt-3 text-[11px] text-slate-400">{{ __('admin.dashboard.sample') }}</p>
         </section>
     </div>
 

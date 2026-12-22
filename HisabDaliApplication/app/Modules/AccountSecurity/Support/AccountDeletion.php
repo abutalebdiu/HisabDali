@@ -305,9 +305,24 @@ class AccountDeletion
                 DB::table('listing_viewings')->where('user_id', $user->getKey())->delete();
             }
 
+            // M80.11 (batch 20): what they paid for ads stays as a paper of money, without the words of the ad.
+            if (Schema::hasTable('ad_orders')) {
+                \App\Modules\AdBoosts\Support\AdOrders::forget((string) $user->getKey());
+            }
+
             // M80.02 (batch 19): their ads, drafts and pictures go.
             if (Schema::hasTable('ads')) {
                 \App\Modules\Classifieds\Support\Ads::forget((string) $user->getKey());
+            }
+
+            // M80.05, M80.06 (batch 20): their talks about ads, prices, calls, saved ads and looks go; what a report still keeps as soon as that is over.
+            if (Schema::hasTable('ad_chats')) {
+                \App\Modules\AdChats\Support\AdChats::forget((string) $user->getKey());
+            }
+
+            // Batch 20: what they sent from the website.
+            if (Schema::hasTable('site_messages')) {
+                \App\Modules\SiteMessages\Support\SiteMessages::forget((string) $user->getKey());
             }
 
             // M20.01 (batch 15): what was complained stays for the seller and the law, without the person.

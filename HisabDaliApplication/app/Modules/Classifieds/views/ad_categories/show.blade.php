@@ -46,6 +46,10 @@
         <dd>{{ \App\Support\Display::number($adCategory->sort) }}</dd>
         <dt class="font-medium text-gray-600">{{ __('ad_categories.fields.is_active') }}</dt>
         <dd>{{ $adCategory->is_active ? __('ui.yes') : __('ui.no') }}</dd>
+        <dt class="font-medium text-gray-600">{{ __('ad_categories.fields.life_days') }}</dt>
+        <dd>{{ $adCategory->life_days ? '' : __('classifieds.setup.follows').': ' }}{{ \App\Support\Display::number(AdTree::lifeDays($adCategory)) }}</dd>
+        <dt class="font-medium text-gray-600">{{ __('ad_categories.fields.auto_live') }}</dt>
+        <dd>{{ AdTree::autoLive($adCategory) ? __('ui.yes') : __('ui.no') }}</dd>
     </dl>
 
     <section class="card mt-4">

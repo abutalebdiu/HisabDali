@@ -26,6 +26,8 @@
     <div id="top" class="mx-auto max-w-3xl scroll-mt-40">
         <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">{{ __('classifieds.post.title') }}</h1>
         <p class="mt-1 text-sm text-gray-600">{{ __('classifieds.post.kept_days', ['days' => Display::number((int) AdSettings::get('draft_days'))]) }}</p>
+        {{-- M80.07 (batch 20): sent back by an admin: what to change. --}}
+        @if ($ad->reason_key !== null && $ad->admin_reason)<div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><p class="font-medium">{{ __('classifieds.mine.reason', ['reason' => $ad->admin_reason]) }}</p>@include('ad_review::partials.mine_ad')</div>@endif
         @if ($errors->any())<p class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ __('classifieds.post.fix_errors') }}</p>@endif
 
         <form id="ad_form" method="POST" action="{{ route('ads.save', $ad) }}" enctype="multipart/form-data" class="mt-5 space-y-5" novalidate>
@@ -144,6 +146,8 @@
                         <x-form.checkbox name="exchange" :label="__('classifieds.fields.exchange')" :checked="$ad->exchange" />
                     </div>
                 </div>
+                {{-- M80.04: what others ask for the same, once category, brand and model are kept (batch 20). --}}
+                @if ($category)<div class="mt-3">@include('classifieds::partials.market')</div>@endif
                 <div class="mt-4">
                     <x-form.textarea name="description" :label="__('classifieds.fields.description')" :value="$ad->description" required maxlength="4000" rows="6" :help="__('classifieds.help.description')" />
                 </div>

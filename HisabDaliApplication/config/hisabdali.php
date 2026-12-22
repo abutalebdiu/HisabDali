@@ -2010,6 +2010,12 @@ return [
             'complaint.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 19 (M80.02): an admin took a personal ad down.
             'ad.for_poster' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 20: somebody who asked about an ad (M80.05, M80.06).
+            'ad.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 20 (M80.08): reports have hidden an ad; for the admins who decide.
+            'ad.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 20: somebody wrote from the contact page or asked for a service; for the admins.
+            'site_message.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 17 (M15.14): the days and the fee of a vehicle in the shop; who comes to see it, for the seller and the buyer.
             'big_listing.days' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.listing.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 18 (M21.03): a product in front was approved, refused, stopped, ended or may not be shown.
@@ -3321,6 +3327,12 @@ return [
         // The date of the first version of the rules; a change by the admin moves both on.
         'rules_version' => 1,
         'rules_on' => '2026-12-22',
+        // Batch 20 (M80.04 to M80.11, M80.14): the other starting values are in AdSettings::EDITABLE; those an owner asks about first stand here too.
+        'review_hours' => 2,
+        'report_hide' => 3,
+        'report_hours' => 4,
+        'renew_days' => 7,
+        'warn_days' => 3,
         // One photo: kilobytes, and the longest side kept of the big and the small one. The server's own limits (upload_max_filesize,
         // post_max_size, max_file_uploads) must let a few of them through at once.
         'photo_kb' => 5120,
@@ -3343,6 +3355,32 @@ return [
         // One buyer: running at a time, new ones a day.
         'max_open' => 10,
         'per_day' => 20,
+    ],
+
+    // What people send from the contact page and the service pages (batch 20), worked on at /admin/site_messages. Read by App\Modules\SiteMessages\Support\SiteMessages.
+    'site_messages' => [
+        // The page promises an answer within so many hours; later ones are marked.
+        'answer_hours' => 24,
+        // From one mobile number in a day.
+        'per_day' => 5,
+        // Months after it was closed, then a message is deleted, each night at job_time (Asia/Dhaka).
+        'keep_months' => 12,
+        'job_time' => '04:10',
+    ],
+
+    // Getting in touch about personal ads (M80.05, M80.06, batch 20). Switches, how many a day and months kept are the admin's
+    // (AdSettings); the size of a message and messages a minute are those of shop_chats below. Read by App\Modules\AdChats\Support\AdChatRules.
+    'ad_chats' => [
+        // Days after an ad is over in which the two can still write in their talk.
+        'after_days' => 30,
+        // Prices one person may name for one ad in a day.
+        'offers_per_day' => 5,
+        // Days after which a wish to be called ends by itself and the number is not shown any more.
+        'call_days' => 14,
+        // Ads one person may keep.
+        'saves_max' => 200,
+        // The nightly deletion of old talks (Asia/Dhaka).
+        'job_time' => '03:50',
     ],
 
     // Messages of buyers and shops (M20.04, batch 17). These are only where the admin's own settings start

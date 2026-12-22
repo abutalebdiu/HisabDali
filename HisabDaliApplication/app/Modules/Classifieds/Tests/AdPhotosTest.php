@@ -131,7 +131,7 @@ class AdPhotosTest extends TestCase
         $this->assertStringContainsString('no-store', (string) $see()->assertOk()->headers->get('Cache-Control'));
         $this->actingAs($this->newPerson(), 'web');
         $see()->assertNotFound();
-        $ad->forceFill(['state' => Ad::LIVE, 'live_at' => now(), 'expires_at' => now()->addDay()])->save();
+        $ad->forceFill(['listed_at' => now(), 'state' => Ad::LIVE, 'live_at' => now(), 'expires_at' => now()->addDay()])->save();
         $see()->assertOk();
         $this->signedOut();
         $see()->assertOk();

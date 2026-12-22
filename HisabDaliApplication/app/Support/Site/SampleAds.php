@@ -3,9 +3,9 @@
 namespace App\Support\Site;
 
 /**
- * Sample personal ads (M80) for the public pages until the real list opens
- * (M80.04). Nothing here is real. Posting an ad, "my ads" and their admin
- * page are real since batch 19 (App\Modules\Classifieds).
+ * Sample personal ads (M80). Nothing here is real. Since batch 20 the public
+ * pages show real ads (App\Modules\Classifieds\Support\AdCatalog); these
+ * stand after them, marked as samples, only while the shop's samples are on.
  *
  * Owner's decisions (13 December 2026): anyone with an account can post, no
  * business needed; a business may post items it does not stock; number and

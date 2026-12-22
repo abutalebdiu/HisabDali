@@ -2,11 +2,10 @@
     PG-P22 বিক্রেতার সাথে যোগাযোগ / Contact a vehicle seller (M15.14). The
     vehicle page's call, message and viewing buttons open this page: book a
     day and time to see it, send a question, or see the seller's number
-    (shown only to logged-in buyers). Sample in MS1a: checked, not sent.
+    (shown only to logged-in buyers). Only for sample vehicles: nothing is sent.
 --}}
 @php
     use App\Support\Display; use App\Support\Site\SampleCatalog as C; use App\Http\Requests\Site\ContactRequest;
-    $sent = session('sent');
     $kind = old('kind', 'viewing');
 @endphp
 
@@ -25,8 +24,8 @@
         </div>
     </div>
 
-    @if ($sent)
-        <p class="mt-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">@include('site.partials.icon', ['name' => 'check', 'class' => 'h-5 w-5 shrink-0']) <span class="min-w-0 flex-1">{{ __('account.seller_contact.sent_'.$sent) }}</span></p>
+    @if (session('sample'))
+        <p class="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">{{ __('site_messages.sample_vehicle') }}</p>
     @endif
 
     <p class="mt-5 text-sm text-gray-600">{{ __('account.seller_contact.intro') }}</p>

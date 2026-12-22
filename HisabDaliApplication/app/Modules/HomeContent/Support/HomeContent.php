@@ -33,7 +33,8 @@ final class HomeContent
 
     /** The parts of each page in the order they were made. */
     public const SECTIONS = [
-        'site' => ['services', 'types', 'steps', 'features', 'faq', 'pricing', 'app'],
+        // 'spotlight' (batch 20, M80.11): personal ads that paid for a place; nothing at all while there is none.
+        'site' => ['services', 'spotlight', 'types', 'steps', 'features', 'faq', 'pricing', 'app'],
         'shop' => ['perks', 'categories', 'picked', 'new', 'deals', 'popular', 'rows', 'vehicles', 'sellers', 'faq', 'sell'],
     ];
 

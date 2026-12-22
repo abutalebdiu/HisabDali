@@ -10,9 +10,8 @@ use App\Http\Controllers\Site\ShopController;
 use App\Support\Modules\Modules;
 use Illuminate\Support\Facades\Route;
 
-// Public website (MS1a part 1, SRS Part 1 §4.3). UI only for now: forms check
-// their fields and move to the next screen so every journey can be walked,
-// but nothing is saved or sent, and the shop uses sample products.
+// Public website (SRS Part 1 §4.3). Where the samples of the shop are on, invented products, ads and providers stand beside the real
+// ones and are marked; everything a visitor sends reaches somebody (batch 20).
 
 Route::controller(PageController::class)->group(function () {
     Route::get('/', 'home')->name('home');
@@ -72,13 +71,15 @@ Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(f
 
 // One market, three parts (owner, 13 December 2026): the shop above, personal
 // ads (M80, R2) and service booking (M81, R3) below, with one search and one
-// category list. The list of ads and the services are still sample data (M80.04, M81); posting an ad is real (batch 19).
+// category list. Ads are real since batch 20 (M80.04); the providers of services are still samples (M81), but a request sent there reaches the admins.
 
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
 Route::controller(AdController::class)->prefix('ads')->name('ads.')->group(function () {
     Route::get('/', 'index')->name('index');
-    Route::get('/c/{category}', 'category')->name('category')->where('category', '[a-z-]+');
+    Route::get('/c/{category}', 'category')->name('category')->where('category', '[a-z0-9_-]+');
+    Route::get('/u/{user}', 'person')->name('person')->whereUuid('user');
+    Route::get('/safety', 'safety')->name('safety');
     // Batch 19 (M80.02): posting is real; the rest of it stands in app/Modules/Classifieds/routes/site/ads.php.
     Route::get('/rules', [\App\Modules\Classifieds\Controllers\PostAdController::class, 'rules'])->name('rules');
     Route::get('/post', [\App\Modules\Classifieds\Controllers\PostAdController::class, 'create'])->middleware('mobile.proved')->name('create');

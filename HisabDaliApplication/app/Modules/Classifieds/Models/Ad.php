@@ -5,6 +5,7 @@ namespace App\Modules\Classifieds\Models;
 use App\Models\Business;
 use App\Models\User;
 use App\Modules\AccountSecurity\Support\Mobile;
+use App\Modules\AdBoosts\Support\AdBoosts;
 use App\Modules\Classifieds\Support\AdTree;
 use App\Modules\Classifieds\Support\OptionLines;
 use App\Support\Audit\Mask;
@@ -59,7 +60,7 @@ class Ad extends Model
 
     protected $attributes = [
         'state' => self::DRAFT, 'title' => '', 'price_type' => 'total', 'negotiable' => false, 'exchange' => false,
-        'details' => '{}', 'contact_mode' => 'phone_chat', 'whatsapp' => false,
+        'details' => '{}', 'contact_mode' => 'phone_chat', 'whatsapp' => false, 'flags' => '[]',
     ];
 
     /** Numbers never travel with the ad by accident. */
@@ -71,7 +72,16 @@ class Ad extends Model
             'price_paisa' => 'integer', 'negotiable' => 'boolean', 'exchange' => 'boolean', 'whatsapp' => 'boolean', 'details' => JsonObject::class,
             'rules_version' => 'integer', 'rules_agreed_at' => 'datetime', 'submitted_at' => 'datetime', 'counted_at' => 'datetime', 'live_at' => 'datetime',
             'expires_at' => 'datetime', 'closed_at' => 'datetime', 'touched_at' => 'datetime',
+            // Batch 20.
+            'flags' => 'array', 'reviewed_at' => 'datetime', 'listed_at' => 'datetime', 'renewed_at' => 'datetime', 'warned_at' => 'datetime', 'low_until' => 'datetime', 'held_at' => 'datetime',
+            'top_until' => 'datetime', 'urgent_until' => 'datetime', 'highlight_until' => 'datetime', 'spotlight_until' => 'datetime', 'sold_at' => 'datetime', 'sold_paisa' => 'integer',
         ];
+    }
+
+    /** M80.11: what was paid for the ad starts when it goes live, and its money goes back when we end it. Whoever moves the state holds the row. */
+    protected static function booted(): void
+    {
+        static::updated(fn (Ad $ad) => $ad->wasChanged('state') && AdBoosts::stateChanged($ad));
     }
 
     public function user(): BelongsTo
@@ -109,7 +119,7 @@ class Ad extends Model
         return $this->state === self::DRAFT;
     }
 
-    /** Seen by everybody right now. */
+    /** Approved and its days are not over; isShown() says whether everybody really sees it. */
     public function isLive(): bool
     {
         return $this->state === self::LIVE && ($this->expires_at === null || $this->expires_at->isFuture());
@@ -117,7 +127,31 @@ class Ad extends Model
 
     public function scopeLive(Builder $query): Builder
     {
-        return $query->where('state', self::LIVE)->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+        return $query->where('ads.state', self::LIVE)->where(fn (Builder $q) => $q->whereNull('ads.expires_at')->orWhere('ads.expires_at', '>', now()));
+    }
+
+    /**
+     * What everybody sees: live, not held for an admin's look, and the poster
+     * is there and neither hidden nor shut out. The one question of every
+     * public page, list and search (batch 20).
+     */
+    public function scopeShown(Builder $query): Builder
+    {
+        return $query->live()->whereNull('ads.held_at')
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('users')->whereColumn('users.id', 'ads.user_id')->where('users.status', 'active'))
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('ad_sanctions')->whereColumn('ad_sanctions.user_id', 'ads.user_id')->whereIn('ad_sanctions.kind', [AdSanction::HIDDEN, AdSanction::BANNED])
+                ->whereNull('ad_sanctions.lifted_at')->where('ad_sanctions.from_at', '<=', now())->where(fn ($w) => $w->whereNull('ad_sanctions.until_at')->orWhere('ad_sanctions.until_at', '>', now())));
+    }
+
+    public function isShown(): bool
+    {
+        return $this->exists && $this->isLive() && $this->held_at === null && static::query()->shown()->whereKey($this->getKey())->exists();
+    }
+
+    /** One of top, urgent, highlight, spotlight runs now (M80.11). */
+    public function has(string $mark): bool
+    {
+        return $this->{$mark.'_until'}?->isFuture() ?? false;
     }
 
     /** What an admin may see: never a draft, also not one that was taken back to be changed. */

@@ -52,8 +52,8 @@ final class ChatNotices
             : self::send($chat, null, [(string) $chat->user_id], 'chat.for_buyer', $key, $subject, route('account.chats.show', $chat, absolute: false));
     }
 
-    /** @return list<string> */
-    private static function admins(): array
+    /** Who settles reported talks, also those about personal ads (AdChats, batch 20). @return list<string> */
+    public static function admins(): array
     {
         $roles = PlatformRoles::rolesFor('admin.shop_chat.decide');
 

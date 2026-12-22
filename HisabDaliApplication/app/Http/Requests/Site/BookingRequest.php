@@ -14,7 +14,7 @@ use Illuminate\Validation\Validator;
  * Book a service (PG-P33, M81.04, M81.05; field rules in SRS Part 8 §8.4).
  * The buyer picks the provider; the price shown now is the price kept.
  * Bangla and English digits are both accepted in the quantity and the
- * mobile number. MS1a sample: checked, not saved or sent.
+ * mobile number. Kept for the admins by App\Modules\SiteMessages (batch 20).
  */
 class BookingRequest extends FormRequest
 {

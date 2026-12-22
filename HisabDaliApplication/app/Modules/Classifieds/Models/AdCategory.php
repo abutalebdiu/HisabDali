@@ -21,7 +21,7 @@ class AdCategory extends Model
 
     protected $table = 'ad_categories';
 
-    protected $fillable = ['key', 'name_bn', 'name_en', 'parent_id', 'icon', 'kind', 'limit_group', 'min_photos', 'condition_set_id', 'price_types', 'words', 'note_bn', 'note_en', 'product_category_id', 'sort', 'is_active'];
+    protected $fillable = ['key', 'name_bn', 'name_en', 'parent_id', 'icon', 'kind', 'limit_group', 'min_photos', 'condition_set_id', 'price_types', 'words', 'note_bn', 'note_en', 'product_category_id', 'sort', 'is_active', 'life_days', 'auto_live'];
 
     /** Values a new record starts with. */
     protected $attributes = [
@@ -37,6 +37,8 @@ class AdCategory extends Model
             'price_types' => 'array',
             'sort' => 'integer',
             'is_active' => 'boolean',
+            'life_days' => 'integer',
+            'auto_live' => 'boolean',
         ];
     }
 
