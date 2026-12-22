@@ -1989,6 +1989,11 @@ return [
             // M15.08 online orders (batch 12): the people who see orders, at once.
             'order.new' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => true, 'push' => true, 'push_template' => null],
             'order.buyer_cancelled' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => true, 'push' => true, 'push_template' => null],
+            'order.buyer_got' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'order.late' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'order.timed_out' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'order.return_asked' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'order.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // M32.03 fee invoices, M32.01 plan prices (batch 10): the owner.
             'billing.invoice_issued' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             'billing.invoice_paid' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2875,8 +2880,12 @@ return [
         'home_sellers' => 6,
         'home_vehicles' => 4,
         'related' => 4,
-        // Seconds the counts beside the categories and the sellers' districts are kept.
+        // Seconds the counts beside the categories and what lists need to know of the sellers are kept.
         'counts_cache_seconds' => 60,
+        // M16.02: how many words of one search are looked at.
+        'search_words' => 8,
+        // M16.03: "only 5 kg left" when this many units of the row or fewer can be bought; 0 = never said.
+        'few_left' => 10,
         // Banners: how big a picture may be, the longest side kept (pixels), and how many run together.
         'banner_max_kb' => 4096,
         'banner_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
@@ -2886,6 +2895,45 @@ return [
         'banners_per_page' => 20,
         // Pictures one visitor may ask for in a minute (a list page has many).
         'picture_rate_per_minute' => 600,
+    ],
+
+    // Saved addresses of a person (M03.10, batch 13); read by App\Modules\Addresses\Support\AddressSettings.
+    'addresses' => [
+        // Addresses one person may keep.
+        'max' => 10,
+        // Names offered; any other name may be typed.
+        'labels' => [
+            ['bn' => 'বাসা', 'en' => 'Home'],
+            ['bn' => 'দোকান', 'en' => 'Shop'],
+            ['bn' => 'অফিস', 'en' => 'Office'],
+        ],
+        'label_max' => 30,
+        // Shortest and longest address line (at most 300).
+        'line' => [5, 300],
+    ],
+
+    // An online order in the buyer's own books (M17.06, batch 13); read by App\Modules\BuyerEntries\Support\BuyerEntrySettings.
+    'buyer_entries' => [
+        // Heading of an expense: the first of these codes the buyer's business has (5290 Other expenses).
+        'expense_accounts' => ['5290'],
+        // Heading of money that comes back for one (4090 Other income).
+        'refund_accounts' => ['4090'],
+        // Category of a new product when the seller's category is not used any more.
+        'new_item_category' => 'other',
+    ],
+
+    // The bag and the checkout (M17.01, M17.02); read by App\Modules\ShopOrders. Added by hand (batch 13).
+    'shop_orders' => [
+        // HD-261222-0001, the buyer's whole order; the number starts again every day.
+        'number_prefix' => 'HD',
+        'number_pad' => 4,
+        // Different products one bag can hold.
+        'cart_lines' => 50,
+        // Orders on one page of "My orders" and of the admin's list.
+        'per_page' => 15,
+        // Orders sent a minute from one address, and new looks at the charge while the form is filled in.
+        'place_per_minute' => 10,
+        'quote_per_minute' => 60,
     ],
 
     // Seller's online orders, delivery and pickup page (M15.06, M15.08); read by App\Modules\SellerOrders\Support\SellerOrderSettings.
@@ -2898,12 +2946,14 @@ return [
         'max_lines' => 50,
         // How an order may be paid; the online ways come with M18.
         'payment_methods' => ['cod'],
-        // The seller should answer a new order within this many hours; later it is marked late.
-        'answer_hours' => 24,
+        // Heading of the delivery charge in the seller's books by chart template: a shop has its own, the others use other income.
+        'delivery_income_accounts' => ['shop' => '4030', 'other' => '4090'],
         // Shortest and longest reason for refusing or cancelling (at most 300).
         'reason' => [3, 300],
         // The longest time a seller may need to get goods ready, hours.
         'ready_hours_max' => 336,
+        // Orders one run of the time-limit job looks at.
+        'deadline_batch' => 500,
         // The public status page: tries a minute from one address.
         'status_per_minute' => 10,
     ],
@@ -2926,6 +2976,22 @@ return [
         'vehicle_days' => 30,
         // M15.12: the first this many online products of a new seller are looked at by the admin before buyers see them.
         'review_first' => 5,
+        // M17.07 (batch 13) time limits of an order. Hours a seller has to answer before it is marked late; hours after
+        // which an unanswered order is called off by itself (0 = never).
+        'answer_hours' => 24,
+        'cancel_hours' => 48,
+        // Days to reach the buyer: in the seller's own district, and further away. Not sent by then: called off by itself
+        // while cancel_unsent is on; on the way: marked late and shown to the admin.
+        'near_days' => 5,
+        'far_days' => 10,
+        'cancel_unsent' => true,
+        // Days goods packed for pickup wait for the buyer.
+        'pickup_days' => 5,
+        // M17.04: days in which wrong or damaged goods can be sent back, whatever the product's own rule says.
+        'wrong_days' => 3,
+        // Orders without signing in, and how many open orders one mobile number may have (0 = no limit).
+        'guest_orders' => true,
+        'max_open_orders' => 5,
     ],
 
 ];

@@ -45,6 +45,7 @@ return [
         'seller_licences' => 'Licences to check',
         'moderation_rules' => 'Blocked products',
         'listing_review' => 'Online products to check',
+        'shop_orders' => 'Online orders',
         'shop_banners' => 'Shop banners',
         'business_subscriptions' => 'Business trials and fees',
         'app_help' => 'In-app help',

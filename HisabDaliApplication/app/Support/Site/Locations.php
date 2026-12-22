@@ -34,6 +34,13 @@ class Locations
     /** @return array<string, array{bn: string, en: string, division: string}> */
     public static function districts(): array
     {
+        // The list never changes while the page is made, and the shop asks it once per seller.
+        static $districts = [];
+
+        if ($districts !== []) {
+            return $districts;
+        }
+
         $rows = [
             'dhaka' => [
                 'dhaka' => ['ঢাকা', 'Dhaka'], 'faridpur' => ['ফরিদপুর', 'Faridpur'], 'gazipur' => ['গাজীপুর', 'Gazipur'],
@@ -78,7 +85,6 @@ class Locations
             ],
         ];
 
-        $districts = [];
         foreach ($rows as $division => $list) {
             foreach ($list as $key => [$bn, $en]) {
                 $districts[$key] = ['bn' => $bn, 'en' => $en, 'division' => $division];

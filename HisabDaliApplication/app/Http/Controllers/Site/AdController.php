@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\AdPostRequest;
+use App\Modules\Storefront\Support\BuyerArea;
 use App\Support\BanglaInput;
 use App\Support\Site\Locations;
 use App\Support\Site\MarketCategories;
@@ -93,7 +94,7 @@ class AdController extends Controller
     {
         $num = fn ($v) => is_numeric($n = BanglaInput::number($v)) ? (int) $n : null;
         // With no district in the address, start from the person's own district (M03.10); "All districts" sends an empty one.
-        $district = $request->has('district') ? $request->query('district') : $request->session()->get('shop.location');
+        $district = $request->has('district') ? $request->query('district') : BuyerArea::district();
         $condition = $request->query('condition');
         $sort = $request->query('sort');
 

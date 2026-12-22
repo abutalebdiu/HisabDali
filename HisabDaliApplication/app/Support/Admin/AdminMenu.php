@@ -65,6 +65,8 @@ class AdminMenu
                 ['moderation_rules', 'admin.moderation_rules.index', 'admin.moderation.view', 'shield'],
                 // Batch 12: online products to check (M15.12), banners of the shop (M16.01).
                 ['listing_review', 'admin.listing_review.index', 'admin.listing.view', 'box'],
+                // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
+                ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 ['shop_banners', 'admin.shop_banners.index', 'admin.shop_front.view', 'sparkle'],
             ]],
             ['content', [

@@ -1,13 +1,12 @@
 {{--
     M15.08 Where is my order (/shop/order-status). Shows the steps, the goods
-    and the total; never the address or the whole mobile. Needs: $order (null
-    before asking or when nothing fits), $asked; with an answer also $number
-    and $seller. Added by hand (batch 12).
+    and the total; never the address or the whole mobile. Needs: $orders
+    (empty before asking or when nothing fits; every seller's part when the
+    number is that of the whole order), $asked; with an answer also $number
+    and $sellers (order id => name). Added by hand (batch 12).
 --}}
 @php
     use App\Modules\Ledger\Support\Money;
-    use App\Support\Display;
-    $time = fn ($at) => $at ? Display::digits($at->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')) : '—';
 @endphp
 <x-layouts.shop :title="__('seller_order.public.title')">
     <div class="mx-auto max-w-2xl space-y-4">
@@ -22,29 +21,20 @@
             </form>
         </section>
 
-        @if ($asked && $order === null)
+        @if ($asked && $orders->isEmpty())
             <p class="card text-sm text-rose-800" role="status">{{ __('seller_order.public.not_found') }}</p>
-        @elseif ($order !== null)
+        @endif
+        @foreach ($orders as $order)
             <section class="card" role="status">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-mono font-semibold">{{ $order->number }}</h2>
                     @include('seller_orders::seller_orders.badge', ['order' => $order])
                 </div>
-                <p class="mt-2">{{ __('seller_order.public.state.'.($order->state === 'packed' && $order->isPickup() ? 'packed_pickup' : $order->state)) }}</p>
-                @if ($order->close_reason)<p class="text-sm text-gray-600">{{ __('seller_order.public.reason', ['reason' => $order->close_reason]) }}</p>@endif
-                @if ($order->state === 'accepted' && $order->ready_by)<p class="text-sm text-gray-600">{{ __('seller_order.public.ready', ['time' => $time($order->ready_by)]) }}</p>@endif
-                @if ($order->isPickup() && $order->isOpen())<p class="text-sm text-gray-600">{{ __('seller_order.public.pickup') }}: {{ $order->pickup_info['place'] ?? '—' }}</p>@endif
-                @if ($order->tracking_no)<p class="text-sm text-gray-600">{{ $order->carrier_name }} · {{ __('seller_order.carrier.tracking_no') }}: <span class="font-mono">{{ $order->tracking_no }}</span></p>@endif
-
-                <ol class="mt-4 space-y-2 border-l-2 border-emerald-600 pl-4 text-sm">
-                    @foreach ($order->steps->where('action', '!=', 'kept_again') as $step)
-                        <li><span class="font-medium">{{ __('seller_order.action.'.$step->action) }}</span> <span class="block text-xs text-gray-500">{{ $time($step->created_at) }}</span></li>
-                    @endforeach
-                </ol>
+                @include('shop_orders::partials.part-state', ['part' => $order])
             </section>
 
             <section class="card text-sm">
-                <p class="text-gray-600">{{ __('seller_order.public.seller') }}: <span class="font-medium text-gray-900">{{ $seller['name'] ?? '' }}</span></p>
+                <p class="text-gray-600">{{ __('seller_order.public.seller') }}: <span class="font-medium text-gray-900">{{ $sellers[(string) $order->id] ?? '' }}</span></p>
                 <ul class="mt-2 divide-y divide-gray-100">
                     @foreach ($order->lines as $line)
                         <li class="flex justify-between gap-3 py-2"><span>{{ $line->title() }}, {{ $line->qtyText() }}</span><span class="shrink-0">{{ Money::show($line->amount_paisa) }}</span></li>
@@ -53,6 +43,6 @@
                     <li class="flex justify-between py-2 font-semibold"><span>{{ __('seller_order.total') }}</span><span>{{ Money::show($order->total_paisa) }}</span></li>
                 </ul>
             </section>
-        @endif
+        @endforeach
     </div>
 </x-layouts.shop>

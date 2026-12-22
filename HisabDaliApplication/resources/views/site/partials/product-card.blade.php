@@ -2,12 +2,12 @@
     use App\Support\Display; use App\Support\Site\SampleCatalog as C; use App\Support\Site\ShopCatalog;
     $off = C::discount($product);
     $vehicle = $product['kind'] === 'vehicle';
-    $reaches = ShopCatalog::canReach($product, session('shop.location'));
+    $reaches = ShopCatalog::canReach($product, App\Modules\Storefront\Support\BuyerArea::district());
 @endphp
 {{--
     One listing: picture, name, price (old price and % off), rating, seller,
     sale-area badge (M15.13) and the bag button. A listing that can't reach
-    the buyer's district is greyed with no button (M16.06); a vehicle shows
+    the buyer's area is greyed with no button (M16.06); a vehicle shows
     its year and distance and opens its page instead (M15.14). A seller's own
     product (batch 12) has its photo, and with several sizes its button
     opens the page to choose one.
@@ -16,7 +16,7 @@
     <a href="{{ route('shop.show', $product['slug']) }}" @class(['relative grid h-32 place-items-center text-5xl sm:h-36', 'bg-gradient-to-br from-emerald-50 to-teal-50' => $reaches && ! $vehicle, 'bg-gradient-to-br from-amber-50 to-orange-50' => $reaches && $vehicle, 'bg-gray-100 grayscale' => ! $reaches]) aria-hidden="true" tabindex="-1">
         @if ($product['photo'])<img src="{{ $product['photo'] }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">@else{{ $product['icon'] }}@endif
         @if ($off && $reaches)<span class="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{{ __('site.shop.off', ['percent' => Display::number($off)]) }}</span>@endif
-        @if (! $reaches)<span class="absolute left-2 top-2 rounded-full bg-gray-700 px-2 py-0.5 text-xs font-semibold text-white">{{ __('site.shop.not_reach_badge') }}</span>@endif
+        @if (! $reaches)<span class="absolute left-2 top-2 rounded-full bg-gray-700 px-2 py-0.5 text-xs font-semibold text-white">{{ __('storefront.area.not_here') }}</span>@endif
     </a>
     <div class="flex flex-1 flex-col p-3 sm:p-4">
         <a href="{{ route('shop.show', $product['slug']) }}" class="font-medium leading-snug text-gray-900 group-hover:text-emerald-700">{{ C::t($product['name']) }}</a>
@@ -42,7 +42,7 @@
                     <button type="submit" class="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-600 text-sm font-medium text-emerald-700 hover:bg-emerald-600 hover:text-white">@include('site.partials.icon', ['name' => 'bag', 'class' => 'h-4 w-4']) {{ __('site.shop.add_to_cart') }}</button>
                 </form>
             @else
-                <span class="flex h-9 w-full items-center justify-center rounded-lg bg-gray-100 text-sm font-medium text-gray-500">{{ __('site.shop.not_reach_badge') }}</span>
+                <span class="flex h-9 w-full items-center justify-center rounded-lg bg-gray-100 text-sm font-medium text-gray-500">{{ __('storefront.area.not_here') }}</span>
             @endif
         </div>
     </div>

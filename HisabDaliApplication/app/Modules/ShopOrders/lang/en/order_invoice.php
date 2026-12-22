@@ -1,0 +1,35 @@
+<?php
+
+// M17.05 Invoice of an online order: words in English. Added by hand (batch 13).
+
+return [
+    'title' => 'Invoice',
+    'slip' => 'Order slip',
+    'open' => 'See the invoice',
+    'open_slip' => 'See the order slip',
+    'not_paid_invoice' => 'This is not a paid invoice. You get the invoice once you have the goods.',
+    'reversed' => 'Reversed',
+    'buyer' => 'Buyer',
+    'pickup' => 'Picks it up from the shop',
+    'part_number' => 'Part of the order',
+    'order_number' => 'Order number',
+    'ordered_on' => 'Ordered on',
+    'delivered_on' => 'Received on',
+    'picked_up_on' => 'Picked up on',
+    'no' => 'No.',
+    'item' => 'Item',
+    'qty' => 'Quantity',
+    'rate' => 'Rate',
+    'amount' => 'Amount',
+    'items_total' => 'Price of the goods',
+    'vat' => 'VAT',
+    'delivery' => 'Delivery charge',
+    'free' => 'Free',
+    'total' => 'Total',
+    'paid' => 'Paid',
+    'pay_on_delivery' => 'To pay when you get the goods',
+    'pay_on_pickup' => 'To pay when you pick it up',
+    'returned' => 'Given back',
+    'vat_inside' => 'The price of the goods includes :amount VAT.',
+    'not_tax_invoice' => 'This is not a VAT invoice (Mushak 6.3). Ask the seller for one if you need it.',
+];

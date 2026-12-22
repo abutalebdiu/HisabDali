@@ -20,6 +20,8 @@ return [
             'accepted' => 'Accepted',
             'packed' => 'Packed',
             'handed_over' => 'Sent',
+            'delivered' => 'Delivered',
+            'came_back' => 'Came back',
             'picked_up' => 'Picked up',
             'refused' => 'Refused',
             'cancelled' => 'Cancelled',

@@ -12,9 +12,9 @@ use Throwable;
 
 /**
  * M15.08 Tells the seller's people about an order (types order.new and
- * order.buyer_cancelled in config hisabdali.notifications.types). The buyer
- * is told by M22 once buyers have accounts for orders (M17). A notice that
- * fails never undoes the order. Added by hand (batch 12).
+ * order.* in config hisabdali.notifications.types) and the buyer about what
+ * the seller did (order.for_buyer, batch 13). A notice that fails never
+ * undoes the order. Added by hand (batch 12).
  */
 final class OrderNotices
 {
@@ -28,7 +28,61 @@ final class OrderNotices
         self::send($order, 'order.buyer_cancelled', 'buyer_cancelled');
     }
 
-    private static function send(SellerOrder $order, string $type, string $key): void
+    public static function buyerGot(SellerOrder $order): void
+    {
+        self::send($order, 'order.buyer_got', 'buyer_got');
+    }
+
+    /** Called off because its time was over (M17.07): both sides hear of it. */
+    public static function cancelledBySystem(SellerOrder $order): void
+    {
+        self::send($order, 'order.timed_out', 'timed_out');
+        self::toBuyer($order, 'cancelled');
+    }
+
+    /** Not answered, not ready or not delivered in time; once for each state it is late in (M17.07). */
+    public static function late(SellerOrder $order): void
+    {
+        self::send($order, 'order.late', 'late.'.$order->state, $order->state);
+    }
+
+    /** A buyer asked to send something back, or took that back (M17.04). */
+    public static function returnAsked(SellerOrder $order, string $returnId, bool $takenBack = false): void
+    {
+        self::send($order, 'order.return_asked', $takenBack ? 'return_withdrawn' : 'return_asked', $returnId.($takenBack ? '-x' : ''));
+    }
+
+    /**
+     * The buyer, when they have an account: in the app only; SMS and the
+     * rest come with M22.04. A visitor looks with the number and the mobile.
+     *
+     * @param  string  $key  lang seller_order.buyer_notice.<key>
+     */
+    public static function toBuyer(SellerOrder $order, string $key, string $subject = '', array $values = []): void
+    {
+        $order->loadMissing(['shopOrder', 'business']);
+
+        if ($order->buyer_user_id === null || $order->shopOrder === null) {
+            return;
+        }
+
+        $texts = [];
+        foreach (['bn', 'en'] as $locale) {
+            $fill = ['number' => $order->number, 'seller' => (string) $order->business?->name, 'reason' => (string) $order->close_reason] + $values;
+            foreach (['title', 'body'] as $part) {
+                $texts[$part][$locale] = strtr((string) __('seller_order.buyer_notice.'.$key.'.'.$part, $fill, $locale), '{}', '()');
+            }
+        }
+
+        try {
+            Notify::send(null, [(string) $order->buyer_user_id], 'order.for_buyer',
+                $texts + ['_dedupe' => 'order.for_buyer:'.$order->getKey().':'.$key.$subject], route('shop.order', $order->shopOrder->number, absolute: false));
+        } catch (Throwable $e) {
+            Log::warning('seller_orders.notice failed', ['type' => 'order.for_buyer', 'business_id' => $order->business_id, 'error' => $e->getMessage()]);
+        }
+    }
+
+    private static function send(SellerOrder $order, string $type, string $key, string $subject = ''): void
     {
         $business = Business::query()->find($order->business_id);
 
@@ -53,7 +107,7 @@ final class OrderNotices
 
         try {
             Notify::send($business, null, $type,
-                ['title' => $title, 'body' => $body, '_dedupe' => $type.':'.$order->getKey()],
+                ['title' => $title, 'body' => $body, '_dedupe' => mb_substr($type.':'.$order->getKey().$subject, 0, 80)],
                 route('panel.seller_orders.show', $order, absolute: false));
         } catch (Throwable $e) {
             Log::warning('seller_orders.notice failed', ['type' => $type, 'business_id' => $order->business_id, 'error' => $e->getMessage()]);

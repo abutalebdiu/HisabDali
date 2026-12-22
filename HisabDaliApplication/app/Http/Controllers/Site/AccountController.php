@@ -4,7 +4,8 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Membership;
-use App\Support\Site\SampleAccount;
+use App\Modules\Addresses\Support\Addresses;
+use App\Modules\ShopOrders\Models\ShopOrder;
 use App\Support\Site\SampleAds;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,9 +14,8 @@ use Illuminate\View\View;
 /**
  * "আমার অ্যাকাউন্ট" on the website (PG-P20, PG-P21): one place after log-in
  * for a person who buys, owns a business or both. Shows their businesses
- * (open the panel), staff invites waiting for them, their orders and saved
- * addresses. Businesses and invites are real; orders and addresses are
- * samples in MS1a. Signed out, it sends the person to log in first.
+ * (open the panel), staff invites waiting for them, their orders (M17.03)
+ * and saved addresses (M03.10). Signed out, it sends the person to log in first.
  */
 class AccountController extends Controller
 {
@@ -34,8 +34,8 @@ class AccountController extends Controller
             'person' => $this->person($request),
             'businesses' => $this->businesses($request),
             'invites' => $this->invites($request)->get(),
-            'orders' => array_slice(SampleAccount::orders($request->session()->get('shop.last_order')), 0, 3),
-            'addresses' => SampleAccount::addresses(),
+            'orders' => ShopOrder::ofBuyer($request->user())->limit(3)->get(),
+            'addresses' => Addresses::of($request->user()),
             'saved' => count($request->session()->get(ShopController::WISHLIST, [])),
         ]);
     }
@@ -46,13 +46,13 @@ class AccountController extends Controller
             return $this->toLogin($request);
         }
 
-        $status = in_array($request->query('status'), SampleAccount::ORDER_STATUSES, true) ? $request->query('status') : null;
-        $orders = SampleAccount::orders($request->session()->get('shop.last_order'));
+        $status = in_array($request->query('status'), ShopOrder::STATUSES, true) ? (string) $request->query('status') : null;
+        $mine = fn (?string $which) => ShopOrder::ofBuyer($request->user())->when($which !== null, fn ($q) => $q->withStatus($which));
 
         return view('site.account.orders', [
             'status' => $status,
-            'all' => $orders,
-            'orders' => $status ? array_values(array_filter($orders, fn (array $o) => $o['status'] === $status)) : $orders,
+            'counts' => ['all' => $mine(null)->count()] + collect(ShopOrder::STATUSES)->mapWithKeys(fn (string $s) => [$s => $mine($s)->count()])->all(),
+            'orders' => $mine($status)->paginate((int) config('hisabdali.shop_orders.per_page'))->withQueryString(),
         ]);
     }
 

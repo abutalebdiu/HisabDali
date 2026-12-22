@@ -12,7 +12,7 @@
         <p class="mt-3 max-w-2xl leading-relaxed text-emerald-50">{{ __('site.shop.hero_text') }}</p>
         <div class="mt-6 grid gap-3 sm:flex">
             <a href="{{ route('shop.products') }}" class="flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-5 font-semibold text-emerald-700 hover:bg-emerald-50">{{ __('site.shop.hero_button') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
-            <a href="{{ route('shop.track') }}" class="flex h-11 items-center justify-center whitespace-nowrap rounded-lg border border-white/60 px-5 font-medium text-white hover:bg-white/10">{{ __('site.shop.hero_track') }}</a>
+            <a href="{{ route('shop.order_status') }}" class="flex h-11 items-center justify-center whitespace-nowrap rounded-lg border border-white/60 px-5 font-medium text-white hover:bg-white/10">{{ __('site.shop.hero_track') }}</a>
         </div>
     </section>
     @endif
@@ -43,7 +43,7 @@
     </section>
 
     @if ($new === [] && $popular === [] && $rows === [] && $vehicles === [])
-        @php $far = array_sum($counts) > 0 ? App\Support\Site\Locations::district(session('shop.location')) : null; @endphp
+        @php $far = $elsewhere ? App\Support\Site\Locations::district(App\Modules\Storefront\Support\BuyerArea::district()) : null; @endphp
         <section class="mt-10 flex flex-col items-center gap-3 rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
             @include('site.partials.icon-tile', ['icon' => 'shop'])
             <h2 class="text-lg font-semibold text-gray-900">{{ $far ? __('storefront.home.far_title', ['district' => C::t($far)]) : __('storefront.home.empty_title') }}</h2>

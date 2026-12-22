@@ -32,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
 
         // M15.12: online products follow their product, stock and price lists (batch 12).
         \App\Modules\Listings\Support\ListingWatch::register();
+        // M16.06 (batch 13): the shop's lists follow a seller's place and delivery rules at once.
+        \App\Modules\Storefront\Support\ShopSellers::register();
 
         // @allowed('core.business.member.create') ... @endallowed: show a button
         // only to people who may use it. The route check is the protection;

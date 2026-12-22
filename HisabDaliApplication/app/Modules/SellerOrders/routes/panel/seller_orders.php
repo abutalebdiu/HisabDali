@@ -21,6 +21,10 @@ Route::prefix('seller_orders')->name('seller_orders.')->middleware('module:M15')
             Route::post('/{sellerOrder}/pack', 'pack')->name('pack');
             Route::post('/{sellerOrder}/hand-over', 'handOver')->name('hand_over');
             Route::post('/{sellerOrder}/picked-up', 'pickedUp')->name('picked_up');
+            // The result at the door, and money that comes after the goods (M17.03, batch 13).
+            Route::post('/{sellerOrder}/delivered', 'delivered')->name('delivered');
+            Route::post('/{sellerOrder}/came-back', 'cameBack')->name('came_back');
+            Route::post('/{sellerOrder}/paid', 'paid')->name('paid');
             Route::post('/{sellerOrder}/keep-again', 'keepAgain')->name('keep_again');
         });
 

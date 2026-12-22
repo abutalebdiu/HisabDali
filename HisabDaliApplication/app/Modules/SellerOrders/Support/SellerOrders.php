@@ -2,23 +2,30 @@
 
 namespace App\Modules\SellerOrders\Support;
 
+use App\Models\Account;
 use App\Models\Business;
 use App\Models\Voucher;
+use App\Modules\BuyerEntries\Support\BuyerEntries;
+use App\Modules\IncomeExpense\Support\CategoryVouchers;
+use App\Modules\Ledger\Support\ChartTemplates;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\Listings\Support\ListingPrices;
 use App\Modules\Listings\Support\ListingStock;
 use App\Modules\Listings\Support\PublicListings;
+use App\Modules\OnlineStock\Models\StockOnWay;
 use App\Modules\OnlineStock\Models\StockReservation;
 use App\Modules\OnlineStock\Support\OnlineStockException;
 use App\Modules\OnlineStock\Support\OnTheWay;
 use App\Modules\OnlineStock\Support\Reservations;
+use App\Modules\Parties\Models\Party;
 use App\Modules\Sales\Support\SaleBuilder;
 use App\Modules\Sales\Support\SalesService;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Models\SellerOrderLine;
 use App\Modules\SellerOrders\Models\SellerOrderStep;
+use App\Modules\Settings\ShopRules;
 use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Vat\Support\VatBook;
@@ -86,8 +93,9 @@ final class SellerOrders
      * $data: client_key (the checkout's own key, 8 to 80 characters; the same
      * key gives the same order back), method (delivery, pickup), lines (as in
      * quote()), buyer (name, mobile, district, upazila, address, note,
-     * user_id), and if wanted payment_method and expected_total_paisa (what
-     * the buyer saw: another total refuses the order).
+     * user_id), and if wanted payment_method, expected_total_paisa (what the
+     * buyer saw: another total refuses the order) and shop_order_id (the
+     * buyer's whole order, M17.01).
      *
      * @param  array<string, mixed>  $data
      *
@@ -125,6 +133,7 @@ final class SellerOrders
                 $order->id = (string) Str::uuid7();
                 $order->forceFill([
                     'business_id' => $business->getKey(),
+                    'shop_order_id' => ($data['shop_order_id'] ?? null) ?: null,
                     'number' => self::nextNumber(),
                     'client_key' => $key,
                     'buyer_user_id' => $buyer['user_id'],
@@ -146,6 +155,9 @@ final class SellerOrders
                     'ready_hours' => $way['ready_hours'],
                     'hold_key' => 'so-'.$order->id.'-1',
                     'placed_at' => now(),
+                    'answer_by' => ($hours = (int) ShopRules::get('cancel_hours')) > 0 ? now()->addHours($hours) : null,
+                    // At the door in the seller's own district sooner than far away (M17.07); a pickup gets its real limit when it is packed.
+                    'deliver_by' => now()->addDays((int) ShopRules::get(in_array($way['tier'] ?? 'district', ['upazila', 'district'], true) ? 'near_days' : 'far_days')),
                 ])->save();
 
                 foreach ($quote['lines'] as $i => $row) {
@@ -166,6 +178,7 @@ final class SellerOrders
                         'qty_base' => Num::format($row['qty_base'], 3),
                         'rate_paisa' => $row['rate_paisa'],
                         'amount_paisa' => $row['amount_paisa'],
+                        'return_rule' => $row['listing']->return_rule,
                     ])->save();
                 }
 
@@ -184,20 +197,24 @@ final class SellerOrders
     }
 
     /**
-     * The order a buyer asks about on the public page: only with its number
-     * and the mobile it was made with, or null.
+     * What a buyer asks about on the public page: one seller's order by its
+     * own number, or every part of the whole order (HD-…, M17.02); only
+     * with the mobile it was made with, else empty.
+     *
+     * @return Collection<int, SellerOrder>
      */
-    public static function track(string $number, string $mobile): ?SellerOrder
+    public static function track(string $number, string $mobile): Collection
     {
         $number = mb_strtoupper(preg_replace('/\s+/', '', (string) BanglaInput::digits($number)));
         $mobile = (string) BanglaInput::mobile($mobile);
 
         if ($number === '' || $mobile === '') {
-            return null;
+            return collect();
         }
 
-        return SellerOrder::query()->withoutGlobalScope('business')->where('number', $number)->where('buyer_mobile', $mobile)
-            ->with(['lines.unit', 'steps', 'business'])->first();
+        return SellerOrder::query()->withoutGlobalScope('business')->where('buyer_mobile', $mobile)
+            ->where(fn ($q) => $q->where('number', $number)->orWhereHas('shopOrder', fn ($o) => $o->where('number', $number)))
+            ->with(['lines.unit', 'steps', 'business'])->orderBy('number')->get();
     }
 
     // ----------------------------------------------------- the seller's steps
@@ -209,6 +226,7 @@ final class SellerOrders
             self::mustBeKept($business, $row);
             $row->forceFill(['state' => SellerOrder::ACCEPTED, 'accepted_at' => now(), 'ready_by' => now()->addHours((int) $row->ready_hours)])->save();
             self::done($business, $row, 'accepted', SellerOrder::NEW, 'seller', $userId);
+            DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'accepted'));
         });
     }
 
@@ -217,16 +235,20 @@ final class SellerOrders
     {
         return self::move($business, $order, [SellerOrder::ACCEPTED], function (SellerOrder $row) use ($business, $userId) {
             self::mustBeKept($business, $row);
-            $row->forceFill(['state' => SellerOrder::PACKED, 'packed_at' => now()])->save();
+            $row->forceFill(['state' => SellerOrder::PACKED, 'packed_at' => now()]
+                + ($row->isPickup() ? ['deliver_by' => now()->addDays((int) ShopRules::get('pickup_days')), 'late_told_at' => null] : []))->save();
             self::done($business, $row, 'packed', SellerOrder::ACCEPTED, 'seller', $userId);
+
+            if ($row->isPickup()) {
+                DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'ready'));
+            }
         });
     }
 
     /**
      * With the seller's own man, a courier or somebody else: the goods move
-     * to "on the way" (OnTheWay::send), still the seller's and not sold.
-     * What happens at the door (OTP, delivered, not taken) is M19.02: it
-     * calls OnTheWay::deliver() or bringBack() with $order->stockSource().
+     * to "on the way" (OnTheWay::send), still the seller's and not sold
+     * until delivered() or cameBack().
      *
      * @param  array{carrier_kind: string, carrier_name?: ?string, carrier_mobile?: ?string, tracking_no?: ?string}  $carrier
      */
@@ -245,8 +267,8 @@ final class SellerOrders
                 'carrier_mobile' => ($carrier['carrier_mobile'] ?? null) ?: null,
                 'tracking_no' => ($carrier['tracking_no'] ?? null) ?: null,
             ])->save();
-            self::countSold($row);
             self::done($business, $row, 'handed_over', SellerOrder::PACKED, 'seller', $userId);
+            DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'handed_over'));
         });
     }
 
@@ -267,9 +289,129 @@ final class SellerOrders
             /** @var Voucher $voucher */
             $voucher = Reservations::handOver($business, $row->stockSource(), fn () => SalesService::createSale($business, $sale, $userId)[0], $userId);
 
-            $row->forceFill(['state' => SellerOrder::PICKED_UP, 'left_at' => now(), 'closed_at' => now(), 'sale_voucher_id' => $voucher->getKey()])->save();
+            $row->forceFill([
+                'state' => SellerOrder::PICKED_UP, 'left_at' => now(), 'delivered_at' => now(), 'closed_at' => now(), 'sale_voucher_id' => $voucher->getKey(),
+                'payment_state' => SellerOrder::PAID, 'paid_at' => now(),
+            ])->save();
             self::countSold($row);
             self::done($business, $row, 'picked_up', SellerOrder::PACKED, 'seller', $userId);
+            DB::afterCommit(fn () => BuyerEntries::arrived($row));
+        });
+    }
+
+    /**
+     * The buyer has the goods (M17.03): now they are sold, out of the
+     * transit store and with the order's own prices (M17.06). With an
+     * account the money came at once; without one it is still with the
+     * courier or the buyer and the sale is written on the buyer's name,
+     * until paid(). The delivery charge is income of its own.
+     *
+     * The proof at the door (OTP) and part of the goods taken come with
+     * M19.02 and M17.08, which call this.
+     *
+     * @param  string|null  $accountId  the cash or bank account the whole total went into, or null
+     */
+    public static function delivered(Business $business, SellerOrder $order, ?string $accountId, ?string $userId): SellerOrder
+    {
+        return self::move($business, $order, [SellerOrder::HANDED_OVER], function (SellerOrder $row) use ($business, $accountId, $userId) {
+            $goods = (int) $row->total_paisa - (int) $row->delivery_paisa;
+
+            $sale = OnTheWay::deliver($business, $row->stockSource(), function ($ways, $transit) use ($business, $row, $accountId, $userId, $goods) {
+                $input = self::saleInput($business, $row, (string) $transit->getKey());
+
+                if ($accountId !== null) {
+                    $input['payments'] = [['account_id' => $accountId, 'amount' => Money::toTaka($goods)]];
+                } else {
+                    $input += self::buyerParty($business, $row);
+                }
+
+                return SalesService::createSale($business, $input, $userId)[0];
+            }, [], $userId);
+
+            $row->forceFill([
+                'state' => SellerOrder::DELIVERED, 'delivered_at' => now(), 'closed_at' => now(), 'sale_voucher_id' => $sale->getKey(),
+                'delivery_voucher_id' => self::deliveryIncome($business, $row, $sale, $accountId, $userId)?->getKey(),
+            ] + ($accountId === null ? [] : ['payment_state' => SellerOrder::PAID, 'paid_at' => now()]))->save();
+            self::countSold($row);
+            self::done($business, $row, 'delivered', SellerOrder::HANDED_OVER, 'seller', $userId);
+            DB::afterCommit(function () use ($row) {
+                OrderNotices::toBuyer($row, 'delivered');
+                BuyerEntries::arrived($row);
+            });
+        });
+    }
+
+    /** The money of goods already delivered came in: a collection against the sale (M17.03, the payment apart from the delivery). */
+    public static function paid(Business $business, SellerOrder $order, string $accountId, ?string $userId): SellerOrder
+    {
+        return self::move($business, $order, [SellerOrder::DELIVERED], function (SellerOrder $row) use ($business, $accountId, $userId) {
+            $left = self::leftToPay($business, $row);
+
+            if ($row->isPaid() || $left < 1) {
+                throw new SellerOrderException('paid_already', ['number' => $row->number]);
+            }
+
+            $sale = $row->sale;
+            $voucher = SalesService::createCollection($business, [
+                'party_id' => (string) $sale->party_id,
+                'voucher_date' => Carbon::now('Asia/Dhaka')->toDateString(),
+                'payments' => [['account_id' => $accountId, 'amount' => Money::toTaka($left)]],
+                // This order's sale only, never the buyer's older dues; what is over it is the delivery charge.
+                'allocations' => [(string) $sale->getKey() => Money::toTaka(max(0, min($left, $left - (int) $row->delivery_paisa)))],
+                'notes' => __('seller_order.payment_note', ['number' => $row->number], 'bn'),
+            ], $userId);
+            $row->forceFill(['payment_state' => SellerOrder::PAID, 'paid_at' => now(), 'payment_voucher_id' => $voucher->getKey()])->save();
+            self::done($business, $row, 'paid', $row->state, 'seller', $userId);
+        });
+    }
+
+    /** What the buyer still owes for a delivered order: its total less what was taken back meanwhile (M17.04). */
+    public static function leftToPay(Business $business, SellerOrder $order): int
+    {
+        return $order->isPaid() ? 0 : max(0, (int) $order->total_paisa - (int) Voucher::withoutGlobalScope('business')->where('business_id', $business->getKey())
+            ->where('voucher_type', 'sale_return')->where('ref_voucher_id', $order->sale_voucher_id)->where('status', 'posted')->sum('total_paisa'));
+    }
+
+    /**
+     * The buyer was not there or did not take it: the goods come back to
+     * the store they left, nothing was sold.
+     *
+     * @param  array<string, int>  $spoiled  order line id => spoiled quantity, thousandths of the line's unit
+     */
+    public static function cameBack(Business $business, SellerOrder $order, string $reason, array $spoiled, ?string $userId): SellerOrder
+    {
+        return self::move($business, $order, [SellerOrder::HANDED_OVER], function (SellerOrder $row) use ($business, $reason, $spoiled, $userId) {
+            $reason = mb_substr(trim($reason), 0, 300);
+            $lines = $row->lines()->get()->keyBy('line_no');
+            $bad = [];
+
+            foreach (StockOnWay::withoutGlobalScope('business')->with('reservation')->where('source_type', $row->stockSource()['type'])->where('source_id', $row->getKey())->get() as $way) {
+                $line = $lines->get($way->reservation?->line_no);
+                $qty = $line === null ? 0 : min(Num::parse((string) $line->qty, Num::QTY), max(0, $spoiled[(string) $line->getKey()] ?? 0));
+
+                if ($qty > 0) {
+                    $bad[(string) $way->getKey()] = Num::toBase($qty, Num::parse((string) $line->factor, Num::FACTOR));
+                }
+            }
+
+            OnTheWay::bringBack($business, $row->stockSource(), $reason, $bad, $userId);
+            $row->forceFill(['state' => SellerOrder::CAME_BACK, 'closed_at' => now(), 'close_reason' => $reason, 'closed_by' => 'seller'])->save();
+            self::done($business, $row, 'came_back', SellerOrder::HANDED_OVER, 'seller', $userId, $reason);
+            DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'came_back'));
+        });
+    }
+
+    /** The buyer says they have it; the seller is told and still closes the order with its money. Twice is the same as once. */
+    public static function buyerGot(Business $business, SellerOrder $order, ?string $userId): SellerOrder
+    {
+        return self::move($business, $order, [SellerOrder::HANDED_OVER], function (SellerOrder $row) use ($business, $userId) {
+            if ($row->buyer_got_at !== null) {
+                return;
+            }
+
+            $row->forceFill(['buyer_got_at' => now()])->save();
+            self::done($business, $row, 'buyer_got', $row->state, 'buyer', $userId);
+            DB::afterCommit(fn () => OrderNotices::buyerGot($row));
         });
     }
 
@@ -361,9 +503,11 @@ final class SellerOrders
             $row->forceFill(['state' => $to, 'closed_at' => now(), 'close_reason' => $reason, 'closed_by' => $side])->save();
             self::done($business, $row, $to, $was, $side, $userId, $reason);
 
-            if ($side === 'buyer') {
-                DB::afterCommit(fn () => OrderNotices::cancelledByBuyer($row));
-            }
+            DB::afterCommit(fn () => match ($side) {
+                'buyer' => OrderNotices::cancelledByBuyer($row),
+                'system' => OrderNotices::cancelledBySystem($row),
+                default => OrderNotices::toBuyer($row, $to),
+            });
         });
     }
 
@@ -425,15 +569,51 @@ final class SellerOrders
         }
     }
 
-    /** One more buyer for each product, counted when the goods leave the shop. */
+    /** Who owes the money of goods not paid yet: the customer with this mobile, or a new one. @return array<string, string> */
+    private static function buyerParty(Business $business, SellerOrder $order): array
+    {
+        $party = Party::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('status', 'active')->where('mobile', $order->buyer_mobile)->first();
+
+        return $party !== null ? ['party_id' => (string) $party->getKey()]
+            : ['new_party_name' => (string) $order->buyer_name, 'new_party_mobile' => (string) $order->buyer_mobile];
+    }
+
+    /** The delivery charge the buyer pays, as income beside the sale: under its own heading where the chart has one. */
+    private static function deliveryIncome(Business $business, SellerOrder $order, Voucher $sale, ?string $accountId, ?string $userId): ?Voucher
+    {
+        if ((int) $order->delivery_paisa < 1) {
+            return null;
+        }
+
+        $codes = (array) SellerOrderSettings::get('delivery_income_accounts');
+        $wanted = array_values(array_unique([$codes[ChartTemplates::templateFor($business->type)] ?? $codes['other'], $codes['other']]));
+        $accounts = Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->whereIn('code', $wanted)->where('account_type', 'income')
+            ->where('status', Account::ACTIVE)->get()->keyBy('code');
+        $heading = $accounts->get($wanted[0]) ?? $accounts->first() ?? throw new SellerOrderException('no_delivery_account', ['code' => $codes['other']]);
+
+        return CategoryVouchers::record($business, 'income', [
+            'voucher_date' => Carbon::now('Asia/Dhaka')->toDateString(),
+            'party_id' => $accountId === null ? (string) $sale->party_id : null,
+            'notes' => __('seller_order.delivery_note', ['number' => $order->number], 'bn'),
+            'lines' => [['account_id' => (string) $heading->getKey(), 'amount_paisa' => (int) $order->delivery_paisa]],
+            'payments' => $accountId === null ? [] : [['account_id' => $accountId, 'amount_paisa' => (int) $order->delivery_paisa]],
+        ], $userId);
+    }
+
+    /** One more buyer for each product, counted when the buyer has the goods. */
     private static function countSold(SellerOrder $order): void
     {
         OnlineListing::query()->withoutGlobalScope('business')->whereKey($order->lines()->pluck('online_listing_id')->unique()->values()->all())
             ->toBase()->increment('sold_count');
     }
 
-    /** @return array<string, mixed> SalesService::createSale input without the money */
-    private static function saleInput(Business $business, SellerOrder $order): array
+    /**
+     * SalesService::createSale input without the money.
+     *
+     * @param  string|null  $storeId  sell out of this store (the transit store) instead of the lines' own
+     * @return array<string, mixed>
+     */
+    private static function saleInput(Business $business, SellerOrder $order, ?string $storeId = null): array
     {
         $today = Carbon::now('Asia/Dhaka')->toDateString();
         $items = [];
@@ -445,7 +625,7 @@ final class SellerOrders
 
             $items[] = [
                 'item_id' => (string) $line->item_id,
-                'stock_location_id' => (string) $line->stock_location_id,
+                'stock_location_id' => $storeId ?? (string) $line->stock_location_id,
                 'unit_id' => (string) $line->unit_id,
                 'qty' => (string) $line->qty,
                 'rate' => Money::toTaka((int) $line->rate_paisa),
@@ -462,8 +642,10 @@ final class SellerOrders
         // The buyer pays what the order said: a VAT setting changed since then must not change the bill.
         $total = (int) SaleBuilder::build($business, [...$input, 'party_id' => self::PREVIEW_PARTY])['totals']['total'];
 
-        if ($total !== (int) $order->total_paisa) {
-            throw new SellerOrderException('sale_differs', ['order' => Money::show((int) $order->total_paisa), 'sale' => Money::show($total)]);
+        $goods = (int) $order->total_paisa - (int) $order->delivery_paisa;
+
+        if ($total !== $goods) {
+            throw new SellerOrderException('sale_differs', ['order' => Money::show($goods), 'sale' => Money::show($total)]);
         }
 
         return $input;

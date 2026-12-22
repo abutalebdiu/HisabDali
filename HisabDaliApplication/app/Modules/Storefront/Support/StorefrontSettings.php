@@ -26,6 +26,10 @@ final class StorefrontSettings
         'related' => 4,
         // Seconds the counts beside the categories and the sellers' districts are kept.
         'counts_cache_seconds' => 60,
+        // M16.02: how many words of one search are looked at.
+        'search_words' => 8,
+        // M16.03: "only 5 kg left" when this many units of the row or fewer can be bought; 0 = never said.
+        'few_left' => 10,
         // Banner pictures: how big a file may be, and the longest side kept, pixels.
         'banner_max_kb' => 4096,
         'banner_mimes' => ['jpg', 'jpeg', 'png', 'webp'],

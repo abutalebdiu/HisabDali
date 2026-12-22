@@ -33,7 +33,7 @@ class SiteTest extends TestCase
             'shop' => ['shop.index', 'মিনিকেট চাল', 'Miniket rice'],
             'products' => ['shop.products', 'কাঁচা মরিচ', 'Green chillies'],
             'types' => ['site.types', 'সাধারণ দোকান', 'Retail shop'],
-            'track' => ['shop.track', 'অর্ডার কোথায় আছে', 'Track your order'],
+            'track' => ['shop.order_status', 'আমার অর্ডার কোথায়', 'Where is my order'],
         ];
     }
 
@@ -184,24 +184,16 @@ class SiteTest extends TestCase
         $this->post(route('shop.cart.add'), ['slug' => 'no-such-product'])->assertNotFound();
     }
 
-    public function test_checkout_needs_a_bag_checks_fields_and_shows_the_order(): void
+    public function test_samples_can_be_put_in_the_bag_but_not_ordered(): void
     {
         $this->get(route('shop.checkout'))->assertRedirect(route('shop.cart'));
 
-        $this->withSession(['shop.cart' => ['miniket-rice' => 1]])
-            ->post(route('shop.checkout.store'), [])
-            ->assertSessionHasErrors(['name', 'mobile', 'district', 'thana', 'address', 'payment']);
+        $this->withSession(['shop.cart' => ['miniket-rice' => 1]])->get(route('shop.checkout'))
+            ->assertRedirect(route('shop.cart'))
+            ->assertSessionHasErrors('slug');
 
-        $response = $this->withSession(['shop.cart' => ['miniket-rice' => 1], 'locale' => 'en'])
-            ->post(route('shop.checkout.store'), [
-                'name' => 'Abu Taleb', 'mobile' => '০১৭১২৩৪৫৬৭৮',
-                'district' => 'dhaka', 'thana' => 'সাভার', 'address' => 'House 12, Road 4', 'payment' => 'cod',
-            ]);
-        $response->assertSessionHasNoErrors()->assertSessionMissing('shop.cart');
-
-        $this->followRedirects($response)->assertOk()->assertSee('Thank you, your order is in')->assertSee('৳218');
-
-        $this->get(route('shop.order', 'HD-000000-0000'))->assertNotFound();
+        $this->get(route('shop.cart'))->assertOk()->assertSee(__('shop_order.errors.samples', ['count' => '১']));
+        $this->get(route('shop.track', ['number' => 'HD-261222-0001']))->assertRedirect(route('shop.order_status', ['number' => 'HD-261222-0001']));
     }
 
     public function test_buyer_district_sets_charge_and_blocks_far_or_vehicle_items(): void

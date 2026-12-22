@@ -67,6 +67,8 @@ class PlatformRoles
             'admin.listing.approve' => ['অনলাইনের পণ্য যাচাই, বন্ধ ও চালু', 'Check, stop and restore online products', ['super', 'verification']],
             'admin.shop_front.view' => ['দোকানের ব্যানার দেখা', 'View shop banners', ['super', 'operations', 'content']],
             'admin.shop_front.update' => ['দোকানের ব্যানার বদল', 'Change shop banners', ['super', 'content']],
+            // Every shop's online orders, late ones first (M17.07, batch 13). Only to look at.
+            'admin.shop_order.view' => ['অনলাইন অর্ডার দেখা', 'View online orders', ['super', 'operations']],
             // Money and monitoring.
             'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
             'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],

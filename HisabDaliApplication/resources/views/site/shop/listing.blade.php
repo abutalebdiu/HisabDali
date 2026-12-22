@@ -1,19 +1,16 @@
 {{--
-    PG-P08 Page of a seller's own product (M16.01, batch 12): photos, the
-    sizes or colours with price, minimum order and wholesale steps, bag, sale
-    area and delivery charge for the buyer's district, seller, returns and
-    facts. Prices and stock are asked now (App\Support\Site\ShopBag::quote).
-    Harvest day, expiry and reviews come with their own modules (M16.03, M16.05).
+    PG-P08 Page of a seller's own product (M16.01, M16.03): photos, the sizes
+    or colours with price, minimum order, wholesale steps, harvest day, last
+    day and stock ($facts: ProductFacts), bag, the ways to get it with the
+    charge for the buyer's place, seller, returns and facts. Prices and stock
+    are asked now (App\Support\Site\ShopBag::quote). Reviews: M16.05.
 --}}
 @php
     use App\Modules\Listings\Support\ListingPhotos;
-    use App\Modules\Settings\ShopRules;
     use App\Support\Display;
-    use App\Support\Site\Locations;
     use App\Support\Site\SampleCatalog as C;
     use App\Support\Site\ShopCatalog;
 
-    $buyer = Locations::district($district);
     $pickup = $product['scope'] === 'pickup';
     $many = $rows->count() > 1;
     $plain = fn ($qty) => rtrim(rtrim(number_format((float) $qty, 3, '.', ''), '0'), '.');
@@ -80,13 +77,15 @@
                                                 <span class="font-medium text-red-700">{{ $quote['error'] }}</span>
                                             @else
                                                 {{ collect([
-                                                    __('site.shop.in_stock'),
+                                                    $facts[(string) $row->id]['left'] === null ? __('site.shop.in_stock') : null,
                                                     (float) $row->min_order > 1 ? __('storefront.listing.min', ['qty' => $row->qtyText($row->min_order)]) : null,
                                                     (float) $row->order_step !== 1.0 ? __('storefront.listing.step', ['qty' => $row->qtyText($row->order_step)]) : null,
                                                     $row->max_order !== null ? __('storefront.listing.max', ['qty' => $row->qtyText($row->max_order)]) : null,
                                                 ])->filter()->join(' · ') }}
                                             @endif
                                         </span>
+                                        @if ($free && $facts[(string) $row->id]['left'] !== null)<span class="mt-0.5 block text-xs font-medium text-amber-700">{{ __('storefront.facts.left', ['qty' => $facts[(string) $row->id]['left']]) }}</span>@endif
+                                        @if ($free && $facts[(string) $row->id]['lines'] !== [])<span class="mt-0.5 block text-xs font-medium text-emerald-800">{{ implode(' · ', $facts[(string) $row->id]['lines']) }}</span>@endif
                                         @if ($row->tiers->isNotEmpty() && $quote['base_paisa'] !== null)
                                             <span class="mt-2 block rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
                                                 <span class="font-medium">{{ __('storefront.listing.wholesale') }}</span>
@@ -106,8 +105,8 @@
 
                 @if (! $reaches)
                     <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
-                        <p class="font-semibold text-red-800">{{ __('site.shop.not_your_area') }}</p>
-                        <p class="mt-1 text-sm text-red-700">{{ __('site.shop.not_your_area_text', ['area' => ShopCatalog::scopeLabel($product)]) }}</p>
+                        <p class="font-semibold text-red-800">{{ __('storefront.area.not_reaching') }}</p>
+                        <p class="mt-1 text-sm text-red-700">{{ $whyNoDelivery !== null ? __('seller_order.no_delivery.'.$whyNoDelivery).' ' : '' }}{{ __('storefront.area.try_other') }}</p>
                         @if ($category)<a href="{{ route('shop.products', ['category' => $category['slug']]) }}" class="btn-secondary mt-3 h-10 justify-center px-4">{{ C::t($category) }} →</a>@endif
                     </div>
                 @elseif ($chosen === null)
@@ -125,30 +124,7 @@
             </form>
             @include('site.partials.wishlist-button', ['slug' => $product['slug']])
 
-            <div class="mt-6 rounded-xl bg-gray-50 p-4">
-                @if ($pickup)
-                    <p class="text-sm text-gray-700">{{ __('storefront.listing.pickup') }}</p>
-                @else
-                    <p class="text-sm font-semibold text-gray-900">{{ __('site.shop.charge_table') }}</p>
-                    <ul @class(['mt-3 grid gap-2 text-center text-sm', 'grid-cols-3' => count(ShopRules::charges()) === 3, 'grid-cols-4' => count(ShopRules::charges()) === 4])>
-                        @foreach (ShopRules::charges() as $key => $amount)
-                            @php $allowed = array_search($key === 'upazila' ? 'district' : $key, Locations::SCOPES, true) <= array_search($product['scope'], Locations::SCOPES, true); @endphp
-                            <li @class(['rounded-lg border px-2 py-2', 'border-emerald-600 bg-white ring-2 ring-emerald-600/20' => $tier === $key && $reaches, 'border-gray-200 bg-white' => $tier !== $key && $allowed, 'border-dashed border-gray-200 text-gray-400 line-through' => ! $allowed])>
-                                <span class="block text-xs text-gray-500">{{ __('site.shop.tiers.'.$key) }}</span>
-                                <span class="block font-semibold text-gray-900">৳{{ Display::number($amount) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                    <p class="mt-3 text-sm text-gray-700">
-                        @if ($buyer && $reaches)
-                            {{ __('site.shop.your_charge', ['district' => C::t($buyer)]) }}: <span class="font-semibold text-emerald-700">৳{{ Display::number(ShopRules::charge($tier)) }}</span> ({{ __('site.shop.tiers.'.$tier) }})
-                        @elseif (! $buyer)
-                            {{ __('site.shop.pick_for_charge') }}
-                        @endif
-                    </p>
-                    @include('site.partials.charge-rules')
-                @endif
-            </div>
+            @if ($reaches)@include('site.partials.delivery-ways')@endif
 
             @php $tag = $product['seller_url'] ? 'a' : 'div'; @endphp
             <{{ $tag }} @if ($product['seller_url']) href="{{ $product['seller_url'] }}" @endif class="mt-4 flex items-center gap-3 rounded-xl border border-gray-200 p-4 hover:border-emerald-400">

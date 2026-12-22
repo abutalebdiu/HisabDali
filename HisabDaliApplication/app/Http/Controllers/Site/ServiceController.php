@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\BookingRequest;
+use App\Modules\Addresses\Support\Addresses;
+use App\Modules\Storefront\Support\BuyerArea;
 use App\Support\Site\Locations;
 use App\Support\Site\MarketCategories;
-use App\Support\Site\SampleAccount;
 use App\Support\Site\SampleServices;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,10 +77,10 @@ class ServiceController extends Controller
         $service = SampleServices::find($slug);
         abort_unless($service !== null, 404);
         // Where the work is fills in from the person's address or a saved address (M03.10).
-        $addresses = auth()->check() ? SampleAccount::addresses() : [];
+        $addresses = Addresses::of($request->user());
         $default = collect($addresses)->firstWhere('default', true);
         $district = $this->district($request) ?? $default['district'] ?? 'dhaka';
-        $upazila = old('area', $request->session()->get('shop.upazila') ?? ($default && $default['district'] === $district ? $default['upazila'] : null));
+        $upazila = old('area', BuyerArea::upazila() ?? ($default && $default['district'] === $district ? $default['upazila'] : null));
         $saved = collect($addresses)->first(fn ($a) => $a['district'] === $district && $a['upazila'] === $upazila);
 
         return view('site.services.book', [
@@ -114,7 +115,7 @@ class ServiceController extends Controller
 
     private function district(Request $request): ?string
     {
-        $district = $request->query('district', $request->session()->get('shop.location'));
+        $district = $request->query('district', BuyerArea::district());
 
         return is_string($district) && Locations::district($district) ? $district : null;
     }

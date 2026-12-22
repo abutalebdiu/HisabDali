@@ -59,6 +59,7 @@ return [
     'no_photo' => 'এখনো ছবি নেই',
     'change_mobile' => 'নম্বর বদল',
     'links' => [
+        'addresses' => 'ঠিকানা',
         'profile' => 'প্রোফাইল',
         'businesses' => 'আমার ব্যবসা',
         'summary' => 'সব ব্যবসা মিলিয়ে',

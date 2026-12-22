@@ -114,6 +114,23 @@
             <p class="help">{{ __('settings.shop.review_help') }}</p>
         </section>
 
+        {{-- M17.02, M17.04, M17.07 Added by hand (batch 13). --}}
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('settings.shop.orders_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('settings.shop.orders_text') }}</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach (['answer_hours', 'cancel_hours', 'near_days', 'far_days', 'pickup_days', 'wrong_days', 'max_open_orders'] as $limit)
+                    <x-form.number :name="$limit" :label="__('settings.shop.fields.'.$limit)" :value="$rules[$limit]" :decimals="0" :help="__('settings.shop.order_help.'.$limit)" />
+                @endforeach
+            </div>
+            @foreach (['cancel_unsent', 'guest_orders'] as $box)
+                <label class="mt-4 flex items-start">
+                    <input type="checkbox" name="{{ $box }}" value="1" @checked($on($box)) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600">
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('settings.shop.'.$box.'_on') }}</span><span class="help block">{{ __('settings.shop.'.$box.'_help') }}</span></span>
+                </label>
+            @endforeach
+        </section>
+
         <section class="card">
             <h2 class="font-semibold text-gray-900">{{ __('settings.shop.vehicle_title') }}</h2>
             <label class="mt-4 flex items-start">

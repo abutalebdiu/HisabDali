@@ -125,9 +125,10 @@ final class PurchaseBook
         // M13.18 VAT (batch 9, added by hand): with VAT on and purchase VAT kept (VatBook::onPurchases),
         // each item line gets its input VAT after its discount share (meta.vat) and VAT-exclusive VAT is
         // one account line on 1150, so the total owed to the supplier includes it. Fixed-asset lines take
-        // no VAT [to confirm]. With VAT off nothing here changes the purchase.
+        // no VAT [to confirm]. With VAT off nothing here changes the purchase. own_vat false (batch 13, M17.06): the total
+        // was fixed elsewhere (an online order already paid), so the business's own VAT settings do not touch it.
         $vat = ['vat' => 0, 'exclusive' => 0, 'carrier' => null];
-        if (\App\Modules\Vat\Support\VatBook::onPurchases($business)) {
+        if (($data['own_vat'] ?? true) && \App\Modules\Vat\Support\VatBook::onPurchases($business)) {
             $vat = \App\Modules\Vat\Support\VatLines::apply($business, $lines, 'input');
             $lines = $vat['lines'];
             if ($vat['carrier']) {

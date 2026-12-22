@@ -92,7 +92,7 @@ class SellerOrdersTest extends TestCase
         $this->freshAccess();
 
         $order = $this->order(2);
-        $this->assertSame($order->id, SellerOrders::track($order->number, '+8801712345678')?->id);
+        $this->assertSame($order->id, SellerOrders::track($order->number, '+8801712345678')->first()?->id);
     }
 
     public function test_the_same_checkout_sent_twice_is_one_order(): void
@@ -166,7 +166,8 @@ class SellerOrdersTest extends TestCase
         $this->assertSame([95, 0], $this->stock());
         $this->assertSame(1, StockOnWay::query()->where('source_id', $order->id)->where('status', StockOnWay::ON_WAY)->count());
         $this->assertSame(0, Voucher::query()->where('voucher_type', 'sale')->count());
-        $this->assertSame(1, $this->listing->refresh()->sold_count);
+        // Sold only once the buyer has it (batch 13).
+        $this->assertSame(0, $this->listing->refresh()->sold_count);
         $this->assertSame(['placed', 'accepted', 'packed', 'handed_over'], $order->steps->pluck('action')->all());
         $this->get(route('panel.seller_orders.show', $order))->assertOk()->assertSee('SB-99');
     }

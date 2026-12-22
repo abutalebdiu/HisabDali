@@ -35,6 +35,7 @@
         <div class="px-4 pb-3 sm:hidden">
             @include('site.partials.market-search', ['id' => 'market_q_m', 'class' => '', 'query' => $query, 'in' => $active])
         </div>
+        @if ($active === 'shop')@include('site.partials.area-bar')@endif
         @include('site.partials.market-tabs', ['active' => $active])
     </header>
 
@@ -45,7 +46,9 @@
                 <span class="min-w-0 flex-1">{{ session('status') }}</span>
             </div>
         @endif
-        <p class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{{ __('market.sample_note.'.$active) }}</p>
+        @if ($active !== 'shop' || App\Modules\Storefront\Support\StorefrontSettings::samples())
+            <p class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{{ __('market.sample_note.'.$active) }}</p>
+        @endif
         {{ $slot }}
     </main>
 

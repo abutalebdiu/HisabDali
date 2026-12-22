@@ -59,6 +59,7 @@ return [
     'no_photo' => 'No photo yet',
     'change_mobile' => 'Change number',
     'links' => [
+        'addresses' => 'Addresses',
         'profile' => 'Profile',
         'businesses' => 'My businesses',
         'summary' => 'All businesses together',

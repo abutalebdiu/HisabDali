@@ -5,8 +5,11 @@ namespace App\Modules\SellerOrders\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\Listings\Support\PublicListings;
+use App\Modules\OrderReturns\Support\OrderReturns;
 use App\Modules\Sales\Support\SalesException;
 use App\Modules\SellerOrders\Models\SellerOrder;
+use App\Modules\SellerOrders\Requests\OrderCameBackRequest;
+use App\Modules\SellerOrders\Requests\OrderDeliveredRequest;
 use App\Modules\SellerOrders\Requests\OrderHandOverRequest;
 use App\Modules\SellerOrders\Requests\OrderPickupRequest;
 use App\Modules\SellerOrders\Requests\OrderReasonRequest;
@@ -35,8 +38,9 @@ class SellerOrderController extends Controller
         'to_pack' => [SellerOrder::ACCEPTED],
         'to_hand' => [SellerOrder::PACKED],
         'sent' => [SellerOrder::HANDED_OVER],
-        'picked_up' => [SellerOrder::PICKED_UP],
-        'over' => [SellerOrder::REFUSED, SellerOrder::CANCELLED],
+        'unpaid' => [SellerOrder::DELIVERED],
+        'done' => SellerOrder::SOLD,
+        'over' => SellerOrder::LOST,
         'all' => SellerOrder::STATES,
     ];
 
@@ -44,6 +48,8 @@ class SellerOrderController extends Controller
     {
         $counts = SellerOrder::query()->toBase()->selectRaw('state, count(*) as n')->groupBy('state')->pluck('n', 'state');
         $counts = array_map(fn (array $states) => (int) collect($states)->sum(fn ($s) => $counts[$s] ?? 0), self::TABS);
+        // Delivered, but its money is not in yet (batch 13).
+        $counts['unpaid'] = SellerOrder::query()->where('state', SellerOrder::DELIVERED)->where('payment_state', SellerOrder::DUE)->count();
         $search = trim((string) $request->query('q', ''));
         // Opens on what waits: the first tab with an order in it. A search looks everywhere.
         $first = $search !== '' ? 'all' : (collect(['new', 'to_pack', 'to_hand'])->first(fn ($t) => $counts[$t] > 0) ?? 'new');
@@ -51,7 +57,8 @@ class SellerOrderController extends Controller
         $tab = isset(self::TABS[$tab]) ? $tab : $first;
 
         return view('seller_orders::seller_orders.index', [
-            'orders' => SellerOrder::query()->search($search)->whereIn('state', self::TABS[$tab])->with(['lines.unit'])
+            'orders' => SellerOrder::query()->search($search)->whereIn('state', self::TABS[$tab])
+                ->when($tab === 'unpaid', fn ($q) => $q->where('payment_state', SellerOrder::DUE))->with(['lines.unit'])
                 // Work to do: the oldest first. The rest: the newest first.
                 ->orderBy('placed_at', in_array($tab, ['new', 'to_pack', 'to_hand'], true) ? 'asc' : 'desc')->orderBy('id')
                 ->paginate((int) SellerOrderSettings::get('per_page'))->withQueryString(),
@@ -64,7 +71,7 @@ class SellerOrderController extends Controller
     public function show(SellerOrder $sellerOrder): View
     {
         $business = CurrentBusiness::get();
-        $sellerOrder->load(['lines.unit', 'lines.store', 'steps.user', 'sale']);
+        $sellerOrder->load(['lines.unit', 'lines.store', 'steps.user', 'sale', 'deliverySale', 'payment', 'shopOrder']);
         $kept = $sellerOrder->isOpen() ? SellerOrders::kept($business, $sellerOrder) : collect();
 
         return view('seller_orders::seller_orders.show', [
@@ -72,7 +79,10 @@ class SellerOrderController extends Controller
             'order' => $sellerOrder,
             'letGo' => $sellerOrder->isOpen() ? SellerOrders::letGo($business, $sellerOrder, $kept) : collect(),
             'short' => $kept->filter(fn ($r) => $r->isShort()),
-            'accounts' => $sellerOrder->state === SellerOrder::PACKED && $sellerOrder->isPickup() ? MoneyAccounts::options() : [],
+            'accounts' => ($sellerOrder->state === SellerOrder::PACKED && $sellerOrder->isPickup()) || $sellerOrder->state === SellerOrder::HANDED_OVER
+                || ($sellerOrder->state === SellerOrder::DELIVERED && ! $sellerOrder->isPaid()) ? MoneyAccounts::options() : [],
+            'left' => $sellerOrder->state === SellerOrder::DELIVERED ? SellerOrders::leftToPay($business, $sellerOrder) : 0,
+            'returns' => $sellerOrder->isSold() ? OrderReturns::of($sellerOrder) : collect(),
             'reasonRange' => SellerOrderSettings::reason(),
             'canMove' => Access::allows('commerce.seller.order.update'),
             'canStop' => Access::allows('commerce.seller.order.cancel'),
@@ -82,7 +92,7 @@ class SellerOrderController extends Controller
     /** The slip that goes into the packet: what is inside, where it goes and what the buyer pays. */
     public function slip(SellerOrder $sellerOrder): View
     {
-        abort_if(in_array($sellerOrder->state, [SellerOrder::NEW, SellerOrder::REFUSED, SellerOrder::CANCELLED], true), 404);
+        abort_if($sellerOrder->state === SellerOrder::NEW || $sellerOrder->isLost(), 404);
 
         return view('seller_orders::seller_orders.slip', [
             'order' => $sellerOrder->load(['lines.unit']),
@@ -108,6 +118,22 @@ class SellerOrderController extends Controller
     public function pickedUp(OrderPickupRequest $request, SellerOrder $sellerOrder): RedirectResponse
     {
         return $this->act($sellerOrder, 'picked_up', fn ($business) => SellerOrders::pickedUp($business, $sellerOrder, (string) $request->validated('account_id'), (string) $request->user()->getKey()));
+    }
+
+    public function delivered(OrderDeliveredRequest $request, SellerOrder $sellerOrder): RedirectResponse
+    {
+        return $this->act($sellerOrder, $request->accountId() === null ? 'delivered_due' : 'delivered', fn ($business) => SellerOrders::delivered($business, $sellerOrder, $request->accountId(), (string) $request->user()->getKey()));
+    }
+
+    public function cameBack(OrderCameBackRequest $request, SellerOrder $sellerOrder): RedirectResponse
+    {
+        return $this->act($sellerOrder, 'came_back', fn ($business) => SellerOrders::cameBack($business, $sellerOrder, (string) $request->validated('reason'), $request->spoiled(), (string) $request->user()->getKey()));
+    }
+
+    /** The money of an order delivered before it was paid. */
+    public function paid(OrderPickupRequest $request, SellerOrder $sellerOrder): RedirectResponse
+    {
+        return $this->act($sellerOrder, 'paid', fn ($business) => SellerOrders::paid($business, $sellerOrder, (string) $request->validated('account_id'), (string) $request->user()->getKey()));
     }
 
     public function refuse(OrderReasonRequest $request, SellerOrder $sellerOrder): RedirectResponse

@@ -91,10 +91,7 @@ return [
         'title' => 'My orders',
         'intro' => 'Every order you placed, newest first.',
         'all' => 'All',
-        'statuses' => ['taken' => 'Order taken', 'packed' => 'Being packed', 'on_the_way' => 'On the way', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'],
         'items' => ':count items',
-        'track' => 'Track',
-        'reorder' => 'Buy again',
         'empty' => 'No orders with this status.',
         'empty_all' => 'You have not placed an order yet.',
         'start' => 'Start shopping',
@@ -133,10 +130,6 @@ return [
         'sent_message' => 'Your message went to the seller. You will get the reply by SMS.',
         'safety' => 'See the vehicle yourself and check the papers before paying. Do not send any advance before seeing it.',
         'back' => 'Back to the vehicle',
-    ],
-
-    'track' => [
-        'not_found' => 'No order found for ":number". The number looks like HD-261213-1234 and is in your order SMS.',
     ],
 
     'order_account' => 'Open an account to see all your orders in one place',

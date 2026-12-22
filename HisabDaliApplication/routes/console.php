@@ -82,6 +82,8 @@ Schedule::call(fn () => \App\Modules\Documents\Support\ExpiryReminders::run())->
 Schedule::call(fn () => \App\Modules\OnlineStock\Support\Reservations::expireDue())->everyFiveMinutes()->name('online-stock-expire')->withoutOverlapping();
 // Batch 12 (M15.12): every live listing against its price lists, licences and the admin's rules; stock and price changes are followed at once.
 Schedule::call(fn () => \App\Modules\Listings\Support\ListingRefresh::run())->dailyAt(\App\Modules\Listings\Support\ListingSettings::get('refresh_time'))->timezone('Asia/Dhaka')->name('listings-refresh')->withoutOverlapping();
+// Batch 13 (M17.07): orders not answered, not sent or not delivered in time.
+Schedule::call(fn () => \App\Modules\SellerOrders\Support\OrderDeadlines::run())->everyThirtyMinutes()->name('shop-order-deadlines')->withoutOverlapping();
 // Batch 11 (M32.07): AI credit orders nobody paid.
 Schedule::call(fn () => \App\Modules\AiCredits\Support\AiCreditOrders::cancelStale())->dailyAt('03:05')->timezone('Asia/Dhaka')->name('ai-credit-orders-cancel-stale')->withoutOverlapping();
 

@@ -1,10 +1,11 @@
 {{--
     M01.03 / M01.04 Links between the person's profile pages on the website. Added by hand.
-    $active: profile, businesses or summary.
+    $active: profile, addresses (M03.10, batch 13), businesses or summary.
 --}}
 @php
     $links = [
         'profile' => 'account.profile.edit',
+        'addresses' => 'account.addresses.index',
         'businesses' => 'account.businesses.index',
         'summary' => 'account.businesses.summary',
     ];

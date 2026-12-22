@@ -82,13 +82,16 @@
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 <h2 class="font-bold text-gray-900">{{ __('account.home.addresses') }}</h2>
                 <ul class="mt-3 space-y-3 text-sm">
-                    @foreach ($addresses as $a)
+                    @forelse (array_slice($addresses, 0, 3) as $a)
                         <li class="rounded-xl bg-gray-50 p-3">
                             <p class="font-medium text-gray-900">{{ C::t($a['label']) }} @if ($a['default'])<span class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">{{ __('account.home.default') }}</span>@endif</p>
                             <p class="mt-0.5 text-gray-600">{{ Display::digits($a['line']) }}, {{ App\Support\Site\Upazilas::label($a['district'], $a['upazila']) }}, {{ C::t(Locations::district($a['district'])) }}</p>
                         </li>
-                    @endforeach
+                    @empty
+                        <li class="rounded-xl border border-dashed border-gray-300 p-3 text-gray-600">{{ __('addresses.empty') }}</li>
+                    @endforelse
                 </ul>
+                <a href="{{ route($addresses === [] ? 'account.addresses.create' : 'account.addresses.index') }}" class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline">{{ __($addresses === [] ? 'addresses.add' : 'addresses.manage') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
             </section>
 
             <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -96,7 +99,7 @@
                 <ul class="mt-3 divide-y divide-gray-100 text-sm">
                     <li><a href="{{ route('shop.wishlist') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'heart', 'class' => 'h-5 w-5 text-rose-500']) <span class="flex-1">{{ __('account.home.saved') }}</span><span class="text-gray-500">{{ __('account.home.saved_count', ['count' => Display::number($saved)]) }}</span></a></li>
                     <li><a href="{{ route('account.ads') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'tag', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('market.mine.title') }}</span></a></li>
-                    <li><a href="{{ route('shop.track') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'truck', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.track') }}</span></a></li>
+                    <li><a href="{{ route('shop.order_status') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'truck', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.track') }}</span></a></li>
                     <li><a href="{{ route('shop.index') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'bag', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('site.nav.shop') }}</span></a></li>
                     <li><a href="{{ route('site.help') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'chat', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.help') }}</span></a></li>
                 </ul>

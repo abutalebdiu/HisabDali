@@ -96,6 +96,7 @@ class PanelMenu
             $groups[] = ['key' => 'seller', 'label' => __('sellers.center.title'), 'items' => [
                 // Batch 12: orders (M15.08), online products (M15.11), delivery rules (M15.06).
                 self::item('seller_orders', __('panel.menu.seller_orders'), 'bag', 'commerce.seller.order.view', route: 'panel.seller_orders.index'),
+                self::item('order_returns', __('panel.menu.order_returns'), 'check', 'commerce.seller.order.view', route: 'panel.order_returns.index'),
                 self::item('online_listings', __('panel.menu.online_listings'), 'box', 'commerce.seller.listing.view', route: 'panel.online_listings.index'),
                 self::item('seller_delivery', __('panel.menu.seller_delivery'), 'truck', 'commerce.seller.delivery.view', route: 'panel.seller_delivery.edit'),
                 self::item('seller', __('panel.menu.seller'), 'shield', 'commerce.seller.profile.view', route: 'panel.seller.show'),

@@ -52,6 +52,7 @@ return [
         'sms_purchases' => 'SMS কিনুন',
         'seller' => 'বিক্রেতা যাচাই',
         'seller_orders' => 'অনলাইন অর্ডার',
+        'order_returns' => 'অনলাইনের ফেরত',
         'online_listings' => 'অনলাইনের পণ্য',
         'seller_delivery' => 'Delivery ও pickup',
         'audit' => 'অডিট লগ',

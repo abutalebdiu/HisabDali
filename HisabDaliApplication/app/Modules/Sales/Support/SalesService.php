@@ -217,84 +217,7 @@ final class SalesService
                 throw new SalesException('before_sale', ['date' => self::dateOf($sale)], 'voucher_date', 'sale_returns');
             }
 
-            $saleLines = SalesBook::lines($sale, 'item');
-            $before = SalesBook::returned($saleLines->pluck('id')->map(fn ($id) => (string) $id)->all());
-            $typed = (array) ($input['lines'] ?? []);
-            $lines = [];
-            $total = 0;
-            // M13.18 (batch 9, added by hand): VAT already taken back on each sale line.
-            $vatBefore = \App\Modules\Vat\Support\VatLines::returnedVat($saleLines->pluck('id')->map(fn ($id) => (string) $id)->all(), 'sale_return');
-            $vatBack = 0;
-
-            foreach ($saleLines as $saleLine) {
-                $row = $typed[(string) $saleLine->id] ?? null;
-                $q = $row ? Num::parse((string) ($row['qty'] ?? '0'), Num::QTY) : 0;
-
-                if ($q <= 0) {
-                    continue;
-                }
-
-                $done = $before[(string) $saleLine->id] ?? ['qty' => 0, 'amount' => 0];
-                $left = Num::parse((string) $saleLine->qty, Num::QTY) - $done['qty'];
-
-                if ($q > $left) {
-                    throw new SalesException('over_returnable', [
-                        'item' => $saleLine->description,
-                        'qty' => \App\Support\Display::quantity(Num::format(max(0, $left), 3)),
-                        'sold' => \App\Support\Display::quantity((string) $saleLine->qty),
-                        'returned' => \App\Support\Display::quantity(Num::format($done['qty'], 3)),
-                    ], 'lines.'.$saleLine->id.'.qty', 'sale_returns');
-                }
-
-                $store = null;
-                if ($saleLine->stock_location_id) {
-                    $store = StockLocation::withoutGlobalScope('business')->where('business_id', $business->getKey())
-                        ->where('status', StockLocation::ACTIVE)->find($row['stock_location_id'] ?? $saleLine->stock_location_id);
-                    if (! $store) {
-                        throw new SalesException('store_required', [], 'lines.'.$saleLine->id.'.stock_location_id', 'sale_returns');
-                    }
-                }
-
-                $factor = Num::parse((string) $saleLine->factor, Num::FACTOR);
-                $amount = SaleReturnType::amountFor($saleLine, $q, $done);
-                $total += $amount;
-
-                $lines[] = [
-                    'line_kind' => 'item',
-                    'ref_line_id' => (string) $saleLine->id,
-                    'item_id' => (string) $saleLine->item_id,
-                    'stock_location_id' => $store?->id,
-                    'description' => $saleLine->description,
-                    'qty' => Num::format($q, 3),
-                    'unit_id' => (string) $saleLine->unit_id,
-                    'factor' => Num::format($factor, 6),
-                    'qty_base' => Num::format(Num::toBase($q, $factor), 3),
-                    'rate_paisa' => (int) $saleLine->rate_paisa,
-                    'amount_paisa' => $amount,
-                    'discount_paisa' => 0,
-                    'operation_id' => $saleLine->operation_id,
-                    'asset_id' => $saleLine->asset_id,
-                ];
-
-                // M13.18 (batch 9, added by hand): the sale line's VAT comes back in proportion to the
-                // value returned; the return that closes the line takes the rest.
-                $vatShare = \App\Modules\Vat\Support\VatLines::returnShare($saleLine, $amount, $saleLine->netPaisa(),
-                    $done['qty'] + $q >= Num::parse((string) $saleLine->qty, Num::QTY), (int) ($vatBefore[(string) $saleLine->id] ?? 0));
-                if ($vatShare !== null) {
-                    $lines[array_key_last($lines)]['meta'] = ['vat' => $vatShare];
-                    $vatBack += $vatShare['inclusive'] ? 0 : $vatShare['vat_paisa'];
-                }
-            }
-
-            if ($lines === []) {
-                throw new SalesException('nothing_entered', [], 'lines', 'sale_returns');
-            }
-
-            // M13.18 (batch 9, added by hand): VAT-exclusive VAT goes back with the goods (one line on 2050).
-            if ($vatBack > 0) {
-                $lines[] = \App\Modules\Vat\Support\VatLines::carrier($business, 'output', $vatBack, 'debit');
-                $total += $vatBack;
-            }
+            [$lines, $total] = self::returnLines($business, $sale, (array) ($input['lines'] ?? []));
 
             $refunds = SaleBuilder::moneyLines($business, (array) ($input['refunds'] ?? []), 'refunds');
             $refund = array_sum(array_column($refunds, 'amount_paisa'));
@@ -319,6 +242,105 @@ final class SalesService
 
             return $voucher;
         });
+    }
+
+    /**
+     * What a return of these lines is worth, VAT on top included: the most that can be given back. Added by hand
+     * (batch 13) for a return whose whole value goes back at once (M17.04).
+     *
+     * @param  array<string, array{qty: string, stock_location_id?: ?string}>  $typed  as createReturn()'s lines
+     */
+    public static function returnTotal(Business $business, Voucher $sale, array $typed): int
+    {
+        return self::returnLines($business, $sale, $typed)[1];
+    }
+
+    /**
+     * The voucher lines of a return and their total; taken out of createReturn() in batch 13, unchanged.
+     *
+     * @return array{0: list<array<string, mixed>>, 1: int}
+     */
+    private static function returnLines(Business $business, Voucher $sale, array $typed): array
+    {
+        $saleLines = SalesBook::lines($sale, 'item');
+        $before = SalesBook::returned($saleLines->pluck('id')->map(fn ($id) => (string) $id)->all());
+        $lines = [];
+        $total = 0;
+        // M13.18 (batch 9, added by hand): VAT already taken back on each sale line.
+        $vatBefore = \App\Modules\Vat\Support\VatLines::returnedVat($saleLines->pluck('id')->map(fn ($id) => (string) $id)->all(), 'sale_return');
+        $vatBack = 0;
+
+        foreach ($saleLines as $saleLine) {
+            $row = $typed[(string) $saleLine->id] ?? null;
+            $q = $row ? Num::parse((string) ($row['qty'] ?? '0'), Num::QTY) : 0;
+
+            if ($q <= 0) {
+                continue;
+            }
+
+            $done = $before[(string) $saleLine->id] ?? ['qty' => 0, 'amount' => 0];
+            $left = Num::parse((string) $saleLine->qty, Num::QTY) - $done['qty'];
+
+            if ($q > $left) {
+                throw new SalesException('over_returnable', [
+                    'item' => $saleLine->description,
+                    'qty' => \App\Support\Display::quantity(Num::format(max(0, $left), 3)),
+                    'sold' => \App\Support\Display::quantity((string) $saleLine->qty),
+                    'returned' => \App\Support\Display::quantity(Num::format($done['qty'], 3)),
+                ], 'lines.'.$saleLine->id.'.qty', 'sale_returns');
+            }
+
+            $store = null;
+            if ($saleLine->stock_location_id) {
+                $store = StockLocation::withoutGlobalScope('business')->where('business_id', $business->getKey())
+                    ->where('status', StockLocation::ACTIVE)->find($row['stock_location_id'] ?? $saleLine->stock_location_id);
+                if (! $store) {
+                    throw new SalesException('store_required', [], 'lines.'.$saleLine->id.'.stock_location_id', 'sale_returns');
+                }
+            }
+
+            $factor = Num::parse((string) $saleLine->factor, Num::FACTOR);
+            $amount = SaleReturnType::amountFor($saleLine, $q, $done);
+            $total += $amount;
+
+            $lines[] = [
+                'line_kind' => 'item',
+                'ref_line_id' => (string) $saleLine->id,
+                'item_id' => (string) $saleLine->item_id,
+                'stock_location_id' => $store?->id,
+                'description' => $saleLine->description,
+                'qty' => Num::format($q, 3),
+                'unit_id' => (string) $saleLine->unit_id,
+                'factor' => Num::format($factor, 6),
+                'qty_base' => Num::format(Num::toBase($q, $factor), 3),
+                'rate_paisa' => (int) $saleLine->rate_paisa,
+                'amount_paisa' => $amount,
+                'discount_paisa' => 0,
+                'operation_id' => $saleLine->operation_id,
+                'asset_id' => $saleLine->asset_id,
+            ];
+
+            // M13.18 (batch 9, added by hand): the sale line's VAT comes back in proportion to the
+            // value returned; the return that closes the line takes the rest.
+            $vatShare = \App\Modules\Vat\Support\VatLines::returnShare($saleLine, $amount, $saleLine->netPaisa(),
+                $done['qty'] + $q >= Num::parse((string) $saleLine->qty, Num::QTY), (int) ($vatBefore[(string) $saleLine->id] ?? 0));
+            if ($vatShare !== null) {
+                $lines[array_key_last($lines)]['meta'] = ['vat' => $vatShare];
+                $vatBack += $vatShare['inclusive'] ? 0 : $vatShare['vat_paisa'];
+            }
+        }
+
+        if ($lines === []) {
+            throw new SalesException('nothing_entered', [], 'lines', 'sale_returns');
+        }
+
+        // M13.18 (batch 9, added by hand): VAT-exclusive VAT goes back with the goods (one line on 2050).
+        if ($vatBack > 0) {
+            $lines[] = \App\Modules\Vat\Support\VatLines::carrier($business, 'output', $vatBack, 'debit');
+            $total += $vatBack;
+        }
+
+        return [$lines, $total];
     }
 
     /** Reverse a return (FR-M12.03-09); the goods leave stock again. */

@@ -9,8 +9,11 @@ use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\Listings\Support\ListingPhotos;
 use App\Modules\Listings\Support\ListingRefresh;
 use App\Modules\Listings\Support\PublicListings;
+use App\Modules\Sellers\Models\SellerProfile;
 use App\Modules\Sellers\Models\SellerStore;
 use App\Modules\Stock\Support\Num;
+use App\Modules\Storefront\Support\ShopSellers;
+use App\Modules\Storefront\Support\ShopWords;
 use App\Modules\Storefront\Support\StorefrontSettings;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,14 +41,17 @@ use Throwable;
  *     seller_url    the seller's page, or null
  *     variant_id    the row a card's button takes; rows = how many there are
  *     min_order     "১০ কেজি" when a buyer must take more than one, else null
+ *     scope         how far it goes: its own sale area, not wider than its seller sends
+ *     sending       the seller's row of ShopSellers, null for a sample; canReach() asks it
  *
  * Names keep both languages; ::t() of SampleCatalog picks one. Added by hand
- * (batch 12).
+ * (batch 12); batch 13: search words, more filters, nearest first, and the
+ * sellers' own delivery rules in what reaches a buyer (M16.02, M16.06).
  */
 final class ShopCatalog
 {
     /** Orders of the product list. */
-    public const SORTS = ['popular', 'new', 'price_low', 'price_high', 'rating'];
+    public const SORTS = ['popular', 'near', 'new', 'price_low', 'price_high', 'rating'];
 
     private const VEHICLES = 'vehicles';
 
@@ -75,7 +81,11 @@ final class ShopCatalog
      * One page of products: the real ones in the chosen order, then the
      * samples.
      *
-     * @param  array{sort?: string, min?: ?int, max?: ?int, areas?: list<string>, reach?: ?string}  $filters  prices in taka; reach = the buyer's district
+     * Prices are in taka; areas (English names) and upazila ("bogura:শেরপুর")
+     * say where the seller is; reach is the buyer's district; near is the
+     * buyer's district and upazila, for the order "near".
+     *
+     * @param  array{sort?: string, min?: ?int, max?: ?int, areas?: list<string>, upazila?: ?string, kinds?: list<string>, reach?: ?string, near?: array{0: string, 1: ?string}|null}  $filters
      */
     public static function search(?string $category = null, ?string $query = null, array $filters = [], ?int $page = null, ?int $perPage = null): LengthAwarePaginator
     {
@@ -86,7 +96,7 @@ final class ShopCatalog
         $samples = self::samples($category, $query, $filters);
         $from = ($page - 1) * $perPage;
 
-        $products = $real === null || $from >= $count ? [] : self::products(self::sorted($real, $filters['sort'] ?? 'popular')->offset($from)->limit($perPage)->get());
+        $products = $real === null || $from >= $count ? [] : self::products(self::sorted($real, $filters['sort'] ?? 'popular', $filters['near'] ?? null, $query)->offset($from)->limit($perPage)->get());
 
         if (count($products) < $perPage) {
             array_push($products, ...array_slice($samples, max(0, $from - $count), $perPage - count($products)));
@@ -143,7 +153,7 @@ final class ShopCatalog
     {
         $limit = fn (string $key) => max(0, (int) StorefrontSettings::get($key));
         $reach = ['reach' => $district];
-        $counts = self::counts();
+        $counts = self::counts($district);
         $bag = fn (array $p) => SampleCatalog::inBag($p);
 
         $new = self::ready() ? self::products(self::sorted(self::query(null, null, $reach), 'new')->limit($limit('home_new'))->get()) : [];
@@ -168,7 +178,7 @@ final class ShopCatalog
             'popular' => array_slice([...$sold, ...$samples], 0, $limit('home_popular')),
             'deals' => array_slice(array_values(array_filter($samples, fn (array $p) => SampleCatalog::discount($p) >= 10)), 0, $limit('home_deals')),
             'rows' => $rows,
-            'vehicles' => self::some($limit('home_vehicles'), self::VEHICLES),
+            'vehicles' => self::some($limit('home_vehicles'), self::VEHICLES, $reach),
             'sellers' => self::sellers($limit('home_sellers')),
         ];
     }
@@ -207,14 +217,21 @@ final class ShopCatalog
         return ShopCategories::find($slug) ?? SampleCatalog::category($slug);
     }
 
-    /** Products on sale in each category, those of its sub-categories included; kept for a minute. @return array<string, int> */
-    public static function counts(): array
+    /**
+     * Products on sale in each category, those of its sub-categories
+     * included; only those that reach a district when one is given. Kept for
+     * a minute.
+     *
+     * @return array<string, int>
+     */
+    public static function counts(?string $reach = null): array
     {
-        $counts = self::kept('storefront.counts', function () {
+        $reach = Locations::district($reach) === null ? null : $reach;
+        $counts = self::kept('storefront.counts'.($reach === null ? '' : '.'.$reach), function () use ($reach) {
             $counts = array_fill_keys(array_column(ShopCategories::all(), 'slug'), 0);
 
             if (self::ready()) {
-                $by = PublicListings::query()->setEagerLoads([])->groupBy('category_id')->selectRaw('category_id, count(*) as total')->pluck('total', 'category_id');
+                $by = self::reaching(PublicListings::query(), $reach)->setEagerLoads([])->groupBy('category_id')->selectRaw('category_id, count(*) as total')->pluck('total', 'category_id');
 
                 foreach (ProductCategory::query()->with('parent')->whereKey($by->keys()->all())->get() as $c) {
                     $slug = ShopCategories::slug($c->parent ?? $c);
@@ -228,8 +245,8 @@ final class ShopCatalog
         });
 
         if (StorefrontSettings::samples()) {
-            foreach (SampleCatalog::products() as $p) {
-                $slug = self::sampleCategory($p['category']);
+            foreach (self::samples(null, null, ['reach' => $reach]) as $p) {
+                $slug = $p['category'];
                 $counts[$slug] = ($counts[$slug] ?? 0) + 1;
             }
         }
@@ -242,7 +259,7 @@ final class ShopCatalog
     {
         $areas = StorefrontSettings::samples() ? SampleCatalog::areas() : [];
 
-        foreach (array_unique(array_filter(self::districts())) as $key) {
+        foreach (array_unique(array_filter(array_column(self::sending(), 'district'))) as $key) {
             if (($d = Locations::district($key)) !== null) {
                 $areas[$d['en']] = ['bn' => $d['bn'], 'en' => $d['en']];
             }
@@ -252,19 +269,66 @@ final class ShopCatalog
         return $areas;
     }
 
-    /** @return list<string> the orders a buyer may choose; ratings are there only with the samples (reviews: M16.05) */
-    public static function sorts(): array
+    /**
+     * Upazilas products are sent from, for the filter: of the chosen
+     * districts, or of all.
+     *
+     * @param  list<string>  $areas  English names of districts
+     * @return array<string, array<string, string>> district's name => ["bogura:শেরপুর" => name in the page language]
+     */
+    public static function upazilas(array $areas = []): array
     {
-        return array_values(array_filter(self::SORTS, fn (string $s) => $s !== 'rating' || StorefrontSettings::samples()));
+        $places = array_map(fn (array $s) => [$s['district'], $s['upazila']], array_values(self::sending()));
+
+        if (StorefrontSettings::samples()) {
+            array_push($places, ...array_map(fn (array $s) => [$s['district'], $s['upazila']['bn'] ?? null], array_values(SampleCatalog::sellers())));
+        }
+
+        $out = [];
+        foreach ($places as [$key, $name]) {
+            $district = Locations::district($key);
+            if ($district !== null && Upazilas::valid($key, $name) && ($areas === [] || in_array($district['en'], $areas, true))) {
+                $out[SampleCatalog::t($district)][$key.':'.$name] = Upazilas::label($key, $name);
+            }
+        }
+        ksort($out);
+        array_walk($out, fn (array &$names) => asort($names));
+
+        return $out;
+    }
+
+    /** Kinds of the sellers with something on sale, for the filter. @return list<string> */
+    public static function kinds(): array
+    {
+        return array_values(array_intersect(SellerProfile::KINDS, array_column(self::sending(), 'kind')));
+    }
+
+    /** @return list<string> the orders a buyer may choose: "near" when we know where they are, ratings only with the samples (reviews: M16.05) */
+    public static function sorts(?string $district = null): array
+    {
+        return array_values(array_filter(self::SORTS, fn (string $s) => match ($s) {
+            'near' => $district !== null,
+            'rating' => StorefrontSettings::samples(),
+            default => true,
+        }));
     }
 
     // ------------------------------------------------------------ one thing
 
-    /** Whether it can be sent to (or, for pickup, fetched from) the buyer's district; true while the district is not known. */
+    /**
+     * Whether a buyer of this district can get it: the seller sends it there
+     * (its sale area and the seller's own delivery rules), or it can be
+     * picked up in the seller's district, which is theirs too. True while
+     * the district is not known.
+     */
     public static function canReach(array $product, ?string $buyer): bool
     {
-        if ($product['kind'] === 'vehicle' || $buyer === null) {
+        if ($product['kind'] === 'vehicle' || Locations::district($buyer) === null) {
             return true;
+        }
+
+        if ($product['live']) {
+            return ShopSellers::reaches($product['sending'], $product['scope'], $buyer);
         }
 
         return $product['scope'] === 'pickup' ? $product['district'] === $buyer
@@ -296,21 +360,25 @@ final class ShopCatalog
     private static function products(iterable $listings): array
     {
         $sellers = [];
+        $sending = null;
         $out = [];
 
         foreach ($listings as $listing) {
+            $id = (string) $listing->business_id;
+            $sending ??= self::sending();
             // A page often has many products of one seller.
-            $seller = $sellers[(string) $listing->business_id] ??= self::seller(PublicListings::seller($listing->business));
-            $out[] = self::product($listing, $seller);
+            $sellers[$id] ??= self::seller(PublicListings::seller($listing->business)) + ['sending' => $sending[$id] ?? ShopSellers::one($id)];
+            $out[] = self::product($listing, $sellers[$id]);
         }
 
         return $out;
     }
 
-    /** @param  array<string, mixed>|null  $seller  self::seller() when it is at hand */
+    /** @param  array<string, mixed>|null  $seller  self::seller() when it is at hand, with its row of ShopSellers in "sending" */
     public static function product(OnlineListing $listing, ?array $seller = null): array
     {
         $seller ??= self::seller(PublicListings::seller($listing->business));
+        $sending = $seller['sending'] ?? ShopSellers::one((string) $listing->business_id);
         $row = self::firstRow($listing);
         $top = $listing->category?->parent ?? $listing->category;
         $photo = $listing->photos->first();
@@ -324,7 +392,9 @@ final class ShopCatalog
             'category' => $top === null ? null : ShopCategories::slug($top),
             'icon' => (string) ($listing->category?->icon ?: $top?->icon ?: '🛍️'),
             'kind' => 'item',
-            'scope' => (string) $listing->sale_scope,
+            // A seller who sends nothing sells at the shop only.
+            'scope' => $sending['sends'] ? SampleCatalog::narrowest((string) $listing->sale_scope, $sending['widest']) : 'pickup',
+            'sending' => $sending,
             'name' => self::both($listing->name, $listing->name_en),
             'description' => self::both($listing->description, null),
             'price_paisa' => $paisa,
@@ -380,7 +450,7 @@ final class ShopCatalog
     public static function sample(array $p): array
     {
         return array_replace($p, [
-            'live' => false, 'id' => null, 'category' => self::sampleCategory($p['category']),
+            'live' => false, 'id' => null, 'sending' => null, 'category' => self::sampleCategory($p['category']),
             'price_paisa' => $p['price'] * 100, 'price_from' => false, 'variant_id' => null, 'rows' => 1, 'min_order' => null, 'photo' => null,
             'seller_key' => $p['seller_slug'], 'seller_url' => route('shop.seller', $p['seller_slug']), 'sold' => 0,
         ]);
@@ -398,11 +468,33 @@ final class ShopCatalog
             return [];
         }
 
-        $found = SampleCatalog::search(null, $query, array_diff_key($filters, ['reach' => 1]));
-        $reach = $filters['reach'] ?? null;
+        // What kind of seller a sample has is not known, so that filter leaves them out.
+        if (($filters['kinds'] ?? []) !== []) {
+            return [];
+        }
 
-        return array_values(array_filter(array_map(self::sample(...), $found),
-            fn (array $p) => ($category === null || $p['category'] === $category) && self::canReach($p, $reach)));
+        $found = SampleCatalog::search(null, null, array_diff_key($filters, ['reach' => 1]));
+        $reach = $filters['reach'] ?? null;
+        $sellers = SampleCatalog::sellers();
+        [$district, $upazila] = self::place($filters['upazila'] ?? null);
+
+        $found = array_values(array_filter(array_map(self::sample(...), $found),
+            fn (array $p) => ($category === null || $p['category'] === $category) && self::canReach($p, $reach)
+                && ($upazila === null || ($p['district'] === $district && ($sellers[$p['seller_slug']]['upazila']['bn'] ?? null) === $upazila))
+                && ShopWords::inSample($p, $query)));
+
+        if (($filters['sort'] ?? null) === 'near' && ($near = $filters['near'] ?? null) !== null) {
+            $far = fn (array $p) => ShopSellers::distance($p['district'], $sellers[$p['seller_slug']]['upazila'] ?? null, $near[0], $near[1]);
+            usort($found, fn (array $a, array $b) => $far($a) <=> $far($b));
+        }
+
+        return $found;
+    }
+
+    /** "bogura:শেরপুর" => its two parts. @return array{0: ?string, 1: ?string} */
+    private static function place(?string $key): array
+    {
+        return $key === null ? [null, null] : array_pad(explode(':', $key, 2), 2, null);
     }
 
     /** The platform's category a sample belongs to; its own while there is none. */
@@ -420,7 +512,7 @@ final class ShopCatalog
             return null;
         }
 
-        $query = PublicListings::query()->search($words);
+        $query = ShopWords::filter(PublicListings::query(), $words);
 
         if ($category !== null) {
             $id = ShopCategories::find($category)['id'] ?? null;
@@ -439,52 +531,70 @@ final class ShopCatalog
         }
 
         if (($filters['areas'] ?? []) !== []) {
-            $query->whereIn('online_listings.business_id', self::sellersIn(fn (array $d) => in_array($d['en'], $filters['areas'], true)));
+            $query->whereIn('online_listings.business_id', ShopSellers::where(fn (array $s) => in_array(Locations::district($s['district'])['en'] ?? null, $filters['areas'], true)));
         }
 
-        $buyer = Locations::district($filters['reach'] ?? null);
-
-        if ($buyer !== null) {
-            $near = self::sellersIn(fn (array $d, string $key) => $key === $filters['reach']);
-            $division = self::sellersIn(fn (array $d) => $d['division'] === $buyer['division']);
-            $query->where(fn (Builder $q) => $q->where('online_listings.sale_scope', 'country')
-                ->orWhere(fn (Builder $w) => $w->where('online_listings.sale_scope', 'division')->whereIn('online_listings.business_id', $division))
-                ->orWhere(fn (Builder $w) => $w->whereIn('online_listings.sale_scope', ['district', 'pickup'])->whereIn('online_listings.business_id', $near)));
+        if (($filters['upazila'] ?? null) !== null) {
+            $query->whereIn('online_listings.business_id', ShopSellers::where(fn (array $s) => [$s['district'], $s['upazila']] === self::place($filters['upazila'])));
         }
 
-        return $query;
+        if (($filters['kinds'] ?? []) !== []) {
+            $query->whereIn('online_listings.business_id', ShopSellers::where(fn (array $s) => in_array($s['kind'], $filters['kinds'], true)));
+        }
+
+        return self::reaching($query, $filters['reach'] ?? null);
     }
 
-    private static function sorted(Builder $query, string $sort): Builder
+    /** Only what a buyer of this district can get, the same answer as canReach(). */
+    private static function reaching(Builder $query, ?string $buyer): Builder
     {
+        if (Locations::district($buyer) === null) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($buyer) {
+            foreach (ShopSellers::byScope($buyer) as $scope => ['in' => $in, 'out' => $out]) {
+                $q->orWhere(fn (Builder $w) => $w->where('online_listings.sale_scope', $scope)
+                    // The shorter list of the two: most sellers send everywhere.
+                    ->when(count($out) < count($in), fn (Builder $x) => $x->whereNotIn('online_listings.business_id', $out), fn (Builder $x) => $x->whereIn('online_listings.business_id', $in)));
+            }
+        });
+    }
+
+    /** @param  array{0: string, 1: ?string}|null  $near  the buyer's district and upazila */
+    private static function sorted(Builder $query, string $sort, ?array $near = null, ?string $words = null): Builder
+    {
+        if ($sort === 'near' && $near !== null) {
+            $query = self::nearest($query, $near[0], $near[1]);
+        }
+
         return (match ($sort) {
             'price_low' => $query->orderBy('online_listings.price_paisa'),
             'price_high' => $query->orderByDesc('online_listings.price_paisa'),
             'new' => $query,
-            default => $query->orderByDesc('online_listings.sold_count'),
+            // Found by its own name before found by its category or seller.
+            default => ShopWords::bestFirst($query, $words)->orderByDesc('online_listings.sold_count'),
         })->orderByRaw('online_listings.live_at DESC NULLS LAST')->orderBy('online_listings.id');
     }
 
-    /** Sellers whose district passes a test. @return list<string> */
-    private static function sellersIn(callable $test): array
+    /** The buyer's own upazila first, then the district, the division and the rest (M16.02). */
+    private static function nearest(Builder $query, string $district, ?string $upazila): Builder
     {
-        return array_map(strval(...), array_keys(array_filter(self::districts(),
-            fn (?string $key) => ($d = Locations::district($key)) !== null && $test($d, (string) $key))));
-    }
+        $when = '';
+        $values = [];
 
-    /** Where each seller sends from: the store page's district, else the business's. @return array<string, ?string> business id => district key */
-    private static function districts(): array
-    {
-        if (! self::ready() || ($ids = PublicListings::sellerIds()) === []) {
-            return [];
+        foreach (ShopSellers::byDistance($district, $upazila) as $far => $ids) {
+            $when .= ' when online_listings.business_id in ('.implode(', ', array_fill(0, count($ids), '?')).') then '.$far;
+            array_push($values, ...$ids);
         }
 
-        return self::kept('storefront.districts.'.md5(implode(',', $ids)), function () use ($ids) {
-            $own = Business::query()->whereKey($ids)->pluck('district', 'id')->all();
-            $store = SellerStore::query()->whereIn('business_id', $ids)->pluck('district', 'business_id')->filter()->all();
+        return $when === '' ? $query : $query->orderByRaw('case'.$when.' else 3 end', $values);
+    }
 
-            return array_replace($own, $store);
-        });
+    /** What the lists need of every seller with something on sale. @return array<string, array<string, mixed>> */
+    private static function sending(): array
+    {
+        return self::ready() ? ShopSellers::all() : [];
     }
 
     private static function kept(string $key, callable $make): array

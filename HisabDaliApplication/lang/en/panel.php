@@ -39,6 +39,7 @@ return [
         'sms_purchases' => 'Buy SMS',
         'seller' => 'Seller verification',
         'seller_orders' => 'Online orders',
+        'order_returns' => 'Online returns',
         'online_listings' => 'Online products',
         'seller_delivery' => 'Delivery and pickup',
         'audit' => 'Audit log',

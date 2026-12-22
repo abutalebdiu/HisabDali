@@ -28,7 +28,7 @@ final class Banners
     /** Page of the banner form => route of the website. Nothing else can be linked, so a banner never leads outside. */
     public const PAGES = [
         'products' => 'shop.products', 'sell' => 'site.sell', 'ads' => 'ads.index', 'services' => 'services.index',
-        'track' => 'shop.track', 'pricing' => 'site.pricing', 'help' => 'site.help',
+        'track' => 'shop.order_status', 'pricing' => 'site.pricing', 'help' => 'site.help',
     ];
 
     /** @param  array<string, mixed>  $data  validated fields of the row */

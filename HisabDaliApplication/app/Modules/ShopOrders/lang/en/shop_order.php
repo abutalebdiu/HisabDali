@@ -1,0 +1,60 @@
+<?php
+
+// M17.01 to M17.07 The bag, the checkout and the buyer's order: words in English. Added by hand (batch 13).
+
+return [
+    'statuses' => ['waiting' => 'Waiting for the seller', 'preparing' => 'Being prepared', 'on_the_way' => 'On the way', 'done' => 'Received', 'cancelled' => 'Cancelled'],
+    'how' => 'How you get the goods',
+    'methods' => ['delivery' => 'Delivered to you', 'pickup' => 'I pick it up'],
+    'pickup_too' => 'You can also pick it up yourself. Choose that when you order.',
+    'vat' => 'VAT',
+    'sample' => 'Sample',
+    'book' => 'My books',
+    'cart_full' => 'A bag holds at most :max different products.',
+    'guest' => 'You can order without an account.',
+    'guest_login' => 'Have an account? Log in',
+    'no_address' => 'You pick everything up yourself, so an address is not needed.',
+    'save_address' => 'Keep this address for next time',
+    'keep_number' => 'Keep this number: :number. With it and your mobile you can look up the order later.',
+    'answer_by' => 'Without an answer by :time the order is cancelled by itself.',
+    'deliver_by' => 'Should arrive by :time.',
+    'fetch_by' => 'Pick it up by :time.',
+    'got' => 'I have the goods',
+    'got_noted' => 'You said that the goods arrived. The seller will close the order.',
+    'cancel_title' => 'Cancel this order?',
+    'cancel_reason' => 'Why you cancel',
+    'cancel_reasons' => ['mind' => 'No longer needed', 'mistake' => 'Wrong product or quantity', 'late' => 'It takes too long', 'elsewhere' => 'Bought somewhere else', 'other' => 'Another reason'],
+    'cancel' => 'Cancel the order',
+    'steps' => [
+        'placed' => 'Order placed', 'accepted' => 'The seller accepted the order', 'packed' => 'Packed', 'handed_over' => 'Sent',
+        'buyer_got' => 'The buyer says it arrived', 'delivered' => 'Delivered', 'picked_up' => 'Picked up by the buyer', 'came_back' => 'Went back to the seller',
+        'refused' => 'The seller could not take it', 'cancelled' => 'Cancelled',
+    ],
+    'return_state' => ['asked' => 'Waiting for the seller', 'agreed' => 'The seller takes it back', 'done' => 'Return finished', 'refused' => 'The seller did not take it back', 'withdrawn' => 'You withdrew it'],
+    'done' => [
+        'cancelled' => ':number is cancelled.',
+        'got' => 'Thank you. The seller was told.',
+        'return_asked' => 'The seller was told. The answer will show here.',
+        'return_withdrawn' => 'The return is withdrawn.',
+    ],
+    'errors' => [
+        'empty' => 'The bag is empty.',
+        'blocked' => ':count products do not go to your district. Take them out, then order.',
+        'problems' => 'First put right the products marked red in the bag.',
+        'samples' => ':count products are only samples and cannot be ordered. Take them out, then order.',
+        'sign_in' => 'Log in first to order.',
+        'total' => 'A price or charge changed and the total is now :total. Look at it and press "Place order" again.',
+        'too_many' => 'This mobile number has :max orders under way. When one is finished you can place another.',
+        'page_old' => 'This page is too old. Start again from the bag.',
+    ],
+    'audit' => ['placed' => 'The buyer placed order :number'],
+    // The admin's list (M17.07, M24.07): orders that are late.
+    'admin' => [
+        'title' => 'Online orders',
+        'intro' => 'Look first at orders that were not answered, prepared or delivered in time. Nothing can be changed here; talk to the seller.',
+        'tabs' => ['overdue' => 'Delivery overdue', 'late' => 'Late answer or packing', 'returns' => 'Return not answered', 'all' => 'All'],
+        'search' => 'Order number or name of the shop',
+        'empty' => 'No orders here.',
+        'columns' => ['number' => 'Number', 'seller' => 'Seller', 'buyer' => 'Buyer', 'state' => 'State', 'since' => 'Since', 'due' => 'Due', 'total' => 'Total'],
+    ],
+];

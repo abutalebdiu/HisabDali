@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Modules\Storefront\Support;
+
+use App\Modules\Sellers\Models\SellerProfile;
+use App\Support\BanglaInput;
+use App\Support\Site\Locations;
+use App\Support\Site\ShopCatalog;
+use App\Support\Site\Upazilas;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+/**
+ * M16.02 The filters of the shop's list, read from the address: the
+ * category, the words, the price, where the seller is, what kind of seller,
+ * and the order. The product list and the shop part of the one search read
+ * them here, so both work the same. Anything that is not on a list is left
+ * out, never an error. Added by hand (batch 13).
+ */
+final class ShopFilters
+{
+    /**
+     * @param  list<string>  $areas  English names of the sellers' districts
+     * @param  string|null  $upazila  "bogura:শেরপুর"
+     * @param  list<string>  $kinds  SellerProfile::KINDS
+     * @param  bool  $all  also products that do not reach the buyer
+     */
+    private function __construct(
+        public readonly ?string $category,
+        public readonly string $words,
+        public readonly string $sort,
+        public readonly ?int $min,
+        public readonly ?int $max,
+        public readonly array $areas,
+        public readonly ?string $upazila,
+        public readonly array $kinds,
+        public readonly bool $all,
+        public readonly ?string $district,
+        public readonly ?string $buyerUpazila,
+    ) {}
+
+    public static function read(Request $request): self
+    {
+        $text = fn (string $key) => is_string($v = $request->query($key)) ? trim($v) : '';
+        $list = fn (string $key) => array_filter((array) $request->query($key, []), is_string(...));
+        $taka = function (string $key) use ($text): ?int {
+            $value = BanglaInput::number($text($key));
+
+            return is_numeric($value) ? (int) min(9999999, max(0, (int) $value)) : null;
+        };
+        $district = BuyerArea::district();
+        $areas = array_values(array_intersect(array_unique($list('area')), array_keys(ShopCatalog::areas())));
+
+        return new self(
+            // An old address ("books") opens the category that stands for it now.
+            category: ShopCatalog::category($text('category'))['slug'] ?? null,
+            words: mb_substr($text('q'), 0, 100),
+            sort: in_array($text('sort'), ShopCatalog::sorts($district), true) ? $text('sort') : 'popular',
+            min: $taka('min'),
+            max: $taka('max'),
+            areas: $areas,
+            upazila: self::upazilaKey($text('upazila'), $areas),
+            kinds: array_values(array_intersect(SellerProfile::KINDS, $list('kind'))),
+            all: $request->boolean('all'),
+            district: $district,
+            buyerUpazila: BuyerArea::upazila(),
+        );
+    }
+
+    /** One page of what they find. */
+    public function products(): LengthAwarePaginator
+    {
+        return ShopCatalog::search($this->category, $this->words, $this->forCatalog($this->all ? null : $this->district));
+    }
+
+    /** How many of the found products do not reach the buyer: left out, or greyed while all are shown. */
+    public function notReaching(int $shown): int
+    {
+        return match (true) {
+            $this->district === null => 0,
+            $this->all => $shown - ShopCatalog::total($this->category, $this->words, $this->forCatalog($this->district)),
+            default => ShopCatalog::total($this->category, $this->words, $this->forCatalog(null)) - $shown,
+        };
+    }
+
+    /** Nothing chosen but the category and the words. */
+    public function isPlain(): bool
+    {
+        return $this->min === null && $this->max === null && $this->areas === [] && $this->upazila === null && $this->kinds === [];
+    }
+
+    /**
+     * What stands in the address, for a link that changes one of them.
+     *
+     * @param  array<string, mixed>  $change  null takes one out
+     * @return array<string, mixed>
+     */
+    public function query(array $change = []): array
+    {
+        return array_filter(array_replace([
+            'category' => $this->category, 'q' => $this->words, 'min' => $this->min, 'max' => $this->max,
+            'area' => $this->areas, 'upazila' => $this->upazila, 'kind' => $this->kinds,
+            'sort' => $this->sort === 'popular' ? null : $this->sort, 'all' => $this->all ? 1 : null,
+        ], $change), fn ($v) => $v !== null && $v !== '' && $v !== []);
+    }
+
+    /** @return array<string, mixed> as ShopCatalog::search() takes them */
+    private function forCatalog(?string $reach): array
+    {
+        return [
+            'sort' => $this->sort, 'min' => $this->min, 'max' => $this->max, 'areas' => $this->areas, 'upazila' => $this->upazila,
+            'kinds' => $this->kinds, 'reach' => $reach, 'near' => $this->district === null ? null : [$this->district, $this->buyerUpazila],
+        ];
+    }
+
+    /** An upazila on its district's list; one outside the ticked districts would find nothing, so it is left out. */
+    private static function upazilaKey(string $typed, array $areas): ?string
+    {
+        [$key, $name] = array_pad(explode(':', $typed, 2), 2, '');
+        $district = Locations::district($key);
+
+        return $district !== null && Upazilas::valid($key, $name) && ($areas === [] || in_array($district['en'], $areas, true)) ? $key.':'.$name : null;
+    }
+}

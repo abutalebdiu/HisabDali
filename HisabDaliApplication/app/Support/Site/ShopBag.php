@@ -2,21 +2,27 @@
 
 namespace App\Support\Site;
 
+use App\Models\Business;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Models\OnlineListingVariant;
 use App\Modules\Listings\Support\ListingPrices;
 use App\Modules\Listings\Support\ListingStock;
+use App\Modules\SellerOrders\Models\SellerOrder;
+use App\Modules\SellerOrders\Support\SellerOrderException;
+use App\Modules\SellerOrders\Support\SellerOrders;
 use App\Modules\Settings\ShopRules;
 use App\Modules\Stock\Support\Num;
 use App\Support\Display;
 
 /**
- * M16.01 The buyer's bag, kept in the session as key => quantity until
- * orders come (M17). A sample's key is its slug and its quantity a whole
- * number; a seller's own product is "slug~row" with a quantity in the row's
- * unit, up to 3 decimals. Nothing about price or stock is kept: every look
- * at the bag asks ListingPrices and ListingStock again, so a changed price,
- * a wholesale step or an empty shelf shows at once. Added by hand (batch 12).
+ * M16.01, M17.01 What is in the buyer's bag, worked out from key =>
+ * quantity (kept by App\Modules\ShopOrders\Support\Cart). A sample's key is
+ * its slug and its quantity a whole number; a seller's own product is
+ * "slug~row" with a quantity in the row's unit, up to 3 decimals. Nothing
+ * about price or stock is kept: every look at the bag asks ListingPrices,
+ * ListingStock and DeliveryOptions again, so a changed price, a wholesale
+ * step, an empty shelf or a new charge shows at once. Added by hand (batch
+ * 12), one order per seller with delivery or pickup in batch 13.
  */
 final class ShopBag
 {
@@ -71,20 +77,20 @@ final class ShopBag
     }
 
     /**
-     * The whole bag, one sub-order per seller (M19.08). Each one's charge
-     * follows the admin's shop rules (M19.09): the tier from the seller to
-     * the buyer, once per sub-order or once per product line, free from the
-     * free-delivery amount, and none for goods the buyer fetches. Lines that
-     * cannot reach the buyer's district, or have an error, are marked and
-     * left out of the money; without a district the charge is left open.
+     * The whole bag, one sub-order per seller (M19.08), each with the ways
+     * its goods can reach the buyer (M15.06) and the one that is chosen.
+     * Lines that cannot reach the buyer's district, or have an error, are
+     * marked and left out of the money; without a district the charge of a
+     * delivery is left open.
      *
      * Money is in paisa in the *_paisa keys; the same in whole taka without
      * the ending is exact for sample products only.
      *
      * @param  array<string, int|string>  $items
-     * @return array<string, mixed> with "gone": keys of products that are no longer sold
+     * @param  array<string, string>  $methods  seller_key => "delivery" or "pickup", as the buyer chose
+     * @return array<string, mixed> with "gone": keys of products that are no longer sold; "samples": lines that can be looked at but not ordered
      */
-    public static function make(array $items, ?string $district = null, ?string $upazila = null): array
+    public static function make(array $items, ?string $district = null, ?string $upazila = null, array $methods = []): array
     {
         $district = Locations::district($district) !== null ? $district : null;
         $lines = [];
@@ -100,33 +106,32 @@ final class ShopBag
             $groups[$line['product']['seller_key']]['lines'][] = $line;
         }
 
-        $sum = ['subtotal_paisa' => 0, 'delivery' => 0];
-        foreach ($groups as &$group) {
-            $group = self::group($group['lines'], $district, $upazila);
-            $sum['subtotal_paisa'] += $group['subtotal_paisa'];
-            $sum['delivery'] += (int) $group['delivery'];
+        $sum = ['subtotal_paisa' => 0, 'vat_paisa' => 0, 'delivery_paisa' => 0];
+        $open = $lines === [];
+        foreach ($groups as $key => &$group) {
+            $group = $group['lines'][0]['product']['live'] ? self::liveGroup($group['lines'], $district, $upazila, $methods[$key] ?? null)
+                : self::group($group['lines'], $district, $upazila);
+            $open = $open || $group['delivery_paisa'] === null;
+            foreach (array_keys($sum) as $part) {
+                $sum[$part] += (int) $group[$part];
+            }
         }
         unset($group);
 
-        $total = $sum['subtotal_paisa'] + $sum['delivery'] * 100;
+        $total = array_sum($sum);
 
         return [
             'lines' => $lines, 'groups' => $groups, 'district' => $district, 'gone' => $gone,
             'count' => (int) array_sum(array_map(fn (array $l) => $l['product']['live'] ? 1 : $l['qty'], array_filter($lines, fn (array $l) => $l['ok']))),
-            'subtotal_paisa' => $sum['subtotal_paisa'], 'subtotal' => intdiv($sum['subtotal_paisa'], 100),
-            'delivery' => $district !== null && $lines !== [] ? $sum['delivery'] : null,
+            'subtotal_paisa' => $sum['subtotal_paisa'], 'subtotal' => intdiv($sum['subtotal_paisa'], 100), 'vat_paisa' => $sum['vat_paisa'],
+            'delivery_paisa' => $open ? null : $sum['delivery_paisa'], 'delivery' => $open ? null : intdiv($sum['delivery_paisa'], 100),
+            // At least one seller sends goods, so an address is needed.
+            'sends' => collect($groups)->contains(fn (array $g) => $g['method'] === SellerOrder::DELIVERY),
             'blocked' => count(array_filter($lines, fn (array $l) => ! $l['reaches'])),
-            'problems' => count(array_filter($lines, fn (array $l) => $l['reaches'] && $l['error'] !== null)),
-            // Products of sellers cannot be ordered here before M17; the page says how to buy them.
-            'live' => count(array_filter($lines, fn (array $l) => $l['product']['live'])),
+            'problems' => count(array_filter($lines, fn (array $l) => $l['reaches'] && $l['error'] !== null)) + count(array_filter($groups, fn (array $g) => $g['error'] !== null)),
+            'samples' => count(array_filter($lines, fn (array $l) => ! $l['product']['live'])),
             'total_paisa' => $total, 'total' => intdiv($total, 100),
         ];
-    }
-
-    /** How many lines the bag has, for the number on its button. */
-    public static function count(): int
-    {
-        return count((array) session('shop.cart', []));
     }
 
     /** One line, or null when the product is not sold any more. */
@@ -151,7 +156,7 @@ final class ShopBag
             $reaches = ShopCatalog::canReach($product, $district);
 
             return [
-                'key' => $key, 'product' => $product, 'row' => $product['rows'] > 1 ? $row->title() : null,
+                'key' => $key, 'product' => $product, 'business' => $listing->business, 'row' => $product['rows'] > 1 ? $row->title() : null,
                 'qty' => Num::format($milli, 3), 'qty_text' => $row->qtyText(Num::format($milli, 3)), 'wholesale' => $quote['tier'] !== null,
                 'total_paisa' => (int) $quote['amount_paisa'], 'total' => intdiv((int) $quote['amount_paisa'], 100),
                 'reaches' => $reaches, 'error' => $quote['error'], 'ok' => $reaches && $quote['error'] === null,
@@ -174,36 +179,78 @@ final class ShopBag
         ];
     }
 
-    /** One seller's part of the bag. */
-    private static function group(array $lines, ?string $district, ?string $upazila): array
+    /**
+     * One real seller's part: checked, priced and charged by the same
+     * service that makes the order (SellerOrders::quote), so what the buyer
+     * sees is what they are asked to pay.
+     */
+    private static function liveGroup(array $lines, ?string $district, ?string $upazila, ?string $wanted): array
     {
         $first = $lines[0]['product'];
-        $seller = $first['live'] ? [
-            'name' => $first['seller'], 'area' => $first['area'], 'icon' => '🏪', 'district' => $first['district'], 'url' => $first['seller_url'],
-            'upazila' => $first['seller_upazila'],
-        ] : ShopCatalog::sampleSeller(SampleCatalog::seller($first['seller_slug']));
+        /** @var Business $business */
+        $business = $lines[0]['business'];
+        $ok = array_values(array_filter($lines, fn (array $l) => $l['ok']));
+        $out = [
+            'lines' => $lines, 'live' => true, 'business' => $business,
+            'seller' => ['name' => $first['seller'], 'area' => $first['area'], 'icon' => '🏪', 'district' => $first['district'], 'url' => $first['seller_url'], 'upazila' => $first['seller_upazila']],
+            'subtotal_paisa' => 0, 'subtotal' => 0, 'vat_paisa' => 0, 'methods' => [], 'method' => null, 'tier' => null, 'free' => false,
+            'delivery_paisa' => $district === null ? null : 0, 'delivery' => $district === null ? null : 0, 'total_paisa' => null, 'error' => null,
+        ];
+
+        if ($ok === []) {
+            return $out;
+        }
+
+        try {
+            $quote = SellerOrders::quote($business, array_map(fn (array $l) => ['variant_id' => self::split($l['key'])[1], 'qty' => Num::parse((string) $l['qty'], Num::QTY)], $ok), ['district' => $district, 'upazila' => $upazila]);
+        } catch (SellerOrderException $e) {
+            return ['error' => $e->userMessage()] + $out;
+        }
+
+        $out = ['subtotal_paisa' => $quote['items_paisa'], 'subtotal' => intdiv($quote['items_paisa'], 100), 'vat_paisa' => $quote['vat_paisa'], 'methods' => $quote['methods']] + $out;
+
+        if ($quote['methods'] === []) {
+            return ['error' => (string) __('storefront.bag.no_way')] + $out;
+        }
+
+        $method = $wanted !== null && isset($quote['methods'][$wanted]) ? $wanted : (string) array_key_first($quote['methods']);
+        $way = $quote['methods'][$method];
+        $charge = $way['charge_paisa'];
+
+        return [
+            'method' => $method, 'tier' => $method === SellerOrder::PICKUP ? SellerOrder::PICKUP : $way['tier'], 'free' => $charge === 0,
+            'delivery_paisa' => $charge, 'delivery' => $charge === null ? null : intdiv($charge, 100), 'total_paisa' => $way['total_paisa'],
+        ] + $out;
+    }
+
+    /** One sample seller's part, with the admin's charges only. */
+    private static function group(array $lines, ?string $district, ?string $upazila): array
+    {
+        $seller = ShopCatalog::sampleSeller(SampleCatalog::seller($lines[0]['product']['seller_slug']));
         $ok = array_filter($lines, fn (array $l) => $l['ok']);
         // Goods the buyer fetches from the seller cost no delivery.
         $sent = array_filter($ok, fn (array $l) => $l['product']['scope'] !== 'pickup');
         $subtotal = (int) array_sum(array_column($ok, 'total_paisa'));
-        $out = ['lines' => $lines, 'seller' => $seller, 'live' => $first['live'], 'subtotal_paisa' => $subtotal, 'subtotal' => intdiv($subtotal, 100), 'tier' => null, 'free' => false, 'delivery' => null];
+        $out = [
+            'lines' => $lines, 'seller' => $seller, 'live' => false, 'subtotal_paisa' => $subtotal, 'subtotal' => intdiv($subtotal, 100), 'vat_paisa' => 0,
+            'methods' => [], 'method' => null, 'tier' => null, 'free' => false, 'delivery' => null, 'delivery_paisa' => null, 'total_paisa' => null, 'error' => null,
+        ];
 
         if ($district === null) {
             return $out;
         }
 
         $out['tier'] = $ok !== [] && $sent === [] ? 'pickup' : Locations::tier((string) $seller['district'], $district, $seller['upazila'], $upazila);
+        $charge = 0;
 
         if ($out['tier'] === 'pickup') {
-            return ['delivery' => 0, 'free' => true] + $out;
-        }
-
-        if ($sent !== []) {
+            $out['free'] = true;
+        } elseif ($sent !== []) {
             $from = ShopRules::freeFrom();
             $out['free'] = $from !== null && $subtotal >= $from * 100;
-            $out['delivery'] = $out['free'] ? 0 : ShopRules::charge($out['tier']) * (ShopRules::get('basis') === 'item' ? count($sent) : 1);
+            $charge = $out['free'] ? 0 : ShopRules::charge($out['tier']) * (ShopRules::get('basis') === 'item' ? count($sent) : 1);
         }
 
-        return $out;
+        return ['delivery' => $charge, 'delivery_paisa' => $charge * 100, 'total_paisa' => $subtotal + $charge * 100] + $out;
     }
 }

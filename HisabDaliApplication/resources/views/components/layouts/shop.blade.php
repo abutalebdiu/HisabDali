@@ -4,7 +4,7 @@
     website (rounded cards, emerald buttons, line icons).
 --}}
 @props(['title' => null, 'query' => '', 'current' => null])
-@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = App\Support\Site\ShopBag::count(); $savedCount = count(session('shop.wishlist', [])); $signedIn = auth()->check(); $buyerDistrict = App\Support\Site\Locations::district(session('shop.location')); @endphp
+@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = App\Modules\ShopOrders\Support\Cart::count(); $savedCount = count(session('shop.wishlist', [])); $signedIn = auth()->check(); @endphp
 
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -41,15 +41,7 @@
         <div class="px-4 pb-3 sm:hidden">
             @include('site.partials.shop-search', ['id' => 'shop_q_m', 'class' => '', 'query' => $query])
         </div>
-        <div class="border-t border-emerald-100 bg-emerald-50">
-            <form method="POST" action="{{ route('shop.location') }}" class="mx-auto max-w-6xl px-4 py-2 flex flex-wrap items-center text-sm">
-                @csrf
-                <label for="buyer_district" class="mr-2 flex items-center font-medium text-emerald-800">@include('site.partials.icon', ['name' => 'pin', 'class' => 'mr-1 h-4 w-4']){{ __('site.shop.location_label') }}:</label>
-                @include('site.partials.location-select', ['id' => 'buyer_district', 'selected' => session('shop.location'), 'class' => 'mr-2 h-8 w-44 rounded-lg border border-emerald-200 bg-white px-2 text-sm text-gray-900'])
-                <button type="submit" class="h-8 w-auto shrink-0 whitespace-nowrap rounded-lg bg-emerald-600 px-3 text-sm font-medium text-white hover:bg-emerald-700">{{ __('site.shop.location_save') }}</button>
-                <span class="ml-3 hidden min-w-0 flex-1 truncate text-xs text-emerald-800 lg:block">{{ $buyerDistrict ? __('site.shop.location_set', ['district' => C::t($buyerDistrict)]) : __('site.shop.location_hint') }}</span>
-            </form>
-        </div>
+        @include('site.partials.area-bar')
         @include('site.partials.market-tabs', ['active' => 'shop'])
         <nav aria-label="{{ __('site.shop.categories') }}" class="border-t border-gray-100">
             <div class="mx-auto max-w-6xl px-4 py-2 flex gap-2 overflow-x-auto text-sm">
@@ -86,7 +78,7 @@
             <span>{{ __('site.footer.rights', ['year' => Display::digits(date('Y'))]) }}</span>
             <div class="flex flex-wrap gap-x-5 gap-y-2 whitespace-nowrap">
                 <a class="hover:text-emerald-700" href="{{ route('home') }}">{{ __('site.nav.home') }}</a>
-                <a class="hover:text-emerald-700" href="{{ route('shop.track') }}">{{ __('site.shop.hero_track') }}</a>
+                <a class="hover:text-emerald-700" href="{{ route('shop.order_status') }}">{{ __('site.shop.hero_track') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('account.orders') }}">{{ __('account.orders.title') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.help') }}">{{ __('site.nav.help') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.terms') }}">{{ __('site.footer.terms') }}</a>

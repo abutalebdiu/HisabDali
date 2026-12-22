@@ -139,6 +139,8 @@ final class ExportSets
             ['seller_orders', 'অনলাইন অর্ডার', 'Online orders', 'commerce.seller'],
             ['seller_order_lines', 'অনলাইন অর্ডারের পণ্য', 'Online order lines', 'commerce.seller'],
             ['seller_order_steps', 'অনলাইন অর্ডারের ধাপ', 'Online order steps', 'commerce.seller'],
+            ['order_returns', 'অনলাইনের ফেরত', 'Online returns', 'commerce.seller'],
+            ['order_return_lines', 'অনলাইনের ফেরতের পণ্য', 'Online return lines', 'commerce.seller'],
             ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
             ['business_modules', 'মডিউল', 'Modules', null],
         ] as [$table, $bn, $en, $module]) {
@@ -178,6 +180,10 @@ final class ExportSets
         $add(['key' => 'profile', 'bn' => 'প্রোফাইল', 'en' => 'Profile', 'table' => 'users',
             'drop' => ['added_by', 'ui_theme', 'ui_color', 'must_change_password'],
             'query' => DB::table('users')->where('id', $id)->orderBy('id')]);
+        $add(['key' => 'addresses', 'bn' => 'সেভ করা ঠিকানা', 'en' => 'Saved addresses', 'table' => 'user_addresses',
+            'query' => DB::table('user_addresses')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'shop_orders', 'bn' => 'আমার অনলাইন অর্ডার', 'en' => 'My online orders', 'table' => 'shop_orders', 'drop' => ['client_key'],
+            'query' => DB::table('shop_orders')->where('buyer_user_id', $id)->orderBy('placed_at')->orderBy('id')]);
         $add(['key' => 'consents', 'bn' => 'সম্মতি', 'en' => 'Consents', 'table' => 'consents',
             'query' => DB::table('consents')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'devices', 'bn' => 'ডিভাইস', 'en' => 'Devices', 'table' => 'user_devices',

@@ -20,6 +20,8 @@ return [
             'accepted' => 'নেওয়া হয়েছে',
             'packed' => 'প্যাক করা',
             'handed_over' => 'পাঠানো হয়েছে',
+            'delivered' => 'ক্রেতা পেয়েছেন',
+            'came_back' => 'ফেরত এসেছে',
             'picked_up' => 'ক্রেতা নিয়ে গেছেন',
             'refused' => 'নেওয়া হয়নি',
             'cancelled' => 'বাতিল',

@@ -1,25 +1,17 @@
-{{-- One past order on My account and My orders: number, date, seller, items, total, status and the next step. --}}
+{{-- One order on My account and My orders (M17.03): number, date, sellers, goods, total and state. Needs $order (ShopOrder with parts.lines and parts.business). --}}
 @php
-    use App\Support\Display; use App\Support\Site\SampleCatalog as C;
-    $tone = ['taken' => 'bg-sky-50 text-sky-700', 'packed' => 'bg-amber-50 text-amber-700', 'on_the_way' => 'bg-indigo-50 text-indigo-700', 'delivered' => 'bg-emerald-50 text-emerald-700', 'cancelled' => 'bg-gray-100 text-gray-600'][$order['status']];
-    $count = array_sum(array_column($order['items'], 2));
+    use App\Modules\Ledger\Support\Money; use App\Support\Display;
+    $lines = $order->parts->flatMap->lines;
+    $sellers = $order->parts->map(fn ($p) => $p->business?->name)->filter()->unique();
 @endphp
-<li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
-    <span class="flex shrink-0 -space-x-2" aria-hidden="true">
-        @foreach (array_slice($order['items'], 0, 3) as $item)
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-2xl ring-2 ring-white">{{ $item[0] }}</span>
-        @endforeach
-    </span>
-    <div class="min-w-0 flex-1">
-        <p class="font-semibold text-gray-900">{{ $order['number'] }} <span class="ml-1 rounded-full px-2 py-0.5 text-xs font-medium {{ $tone }}">{{ __('account.orders.statuses.'.$order['status']) }}</span></p>
-        <p class="mt-0.5 truncate text-sm text-gray-600">{{ C::t($order['seller']) }} · {{ C::t($order['items'][0][1]) }}@if (count($order['items']) > 1) +{{ Display::number(count($order['items']) - 1) }}@endif</p>
-        <p class="text-xs text-gray-500">{{ Display::date(new DateTimeImmutable($order['date'])) }} · {{ __('account.orders.items', ['count' => Display::number($count)]) }} · <span class="font-medium text-gray-900">৳{{ Display::number(number_format($order['total'])) }}</span></p>
-    </div>
-    <div class="flex shrink-0 gap-2">
-        @if (in_array($order['status'], ['taken', 'packed', 'on_the_way'], true))
-            <a href="{{ route('shop.track', ['number' => $order['number']]) }}" class="btn-primary h-9 justify-center px-4 text-sm">{{ __('account.orders.track') }}</a>
-        @else
-            <a href="{{ route('shop.products') }}" class="btn-secondary h-9 justify-center px-4 text-sm">{{ __('account.orders.reorder') }}</a>
-        @endif
-    </div>
+<li>
+    <a href="{{ route('shop.order', $order->number) }}" class="-mx-2 flex items-center gap-3 rounded-xl px-2 py-4 hover:bg-gray-50">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700">@include('site.partials.icon', ['name' => 'box', 'class' => 'h-6 w-6'])</span>
+        <span class="min-w-0 flex-1">
+            <span class="flex flex-wrap items-center gap-2 font-semibold text-gray-900"><span class="font-mono">{{ $order->number }}</span> @include('shop_orders::partials.status', ['status' => $order->status()])</span>
+            <span class="mt-0.5 block truncate text-sm text-gray-600">{{ $sellers->first() }}@if ($sellers->count() > 1) +{{ Display::number($sellers->count() - 1) }}@endif · {{ $lines->first()?->title() }}@if ($lines->count() > 1) +{{ Display::number($lines->count() - 1) }}@endif</span>
+            <span class="block text-xs text-gray-500">{{ Display::date($order->placed_at->copy()->timezone('Asia/Dhaka')) }} · {{ __('account.orders.items', ['count' => Display::number($lines->count())]) }} · <span class="font-medium text-gray-900">{{ Money::show($order->total_paisa) }}</span></span>
+        </span>
+        <span class="shrink-0 text-gray-400">@include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</span>
+    </a>
 </li>

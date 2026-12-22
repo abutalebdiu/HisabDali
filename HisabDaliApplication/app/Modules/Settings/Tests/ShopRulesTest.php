@@ -103,4 +103,16 @@ class ShopRulesTest extends TestCase
         ShopRules::fake(null);
         $this->assertSame(ShopRules::defaults(), ShopRules::all());
     }
+
+    /** M17.02, M17.04, M17.07 Added by hand (batch 13). */
+    public function test_the_time_limits_of_orders_are_saved_and_must_make_sense(): void
+    {
+        $this->get(route('admin.settings.shop'))->assertOk()->assertSee('name="cancel_hours"', false)->assertSee('name="guest_orders"', false);
+        $this->put(route('admin.settings.shop.update'), $this->form(['answer_hours' => '২৪', 'cancel_hours' => '১২']))->assertSessionHasErrors('cancel_hours');
+        $this->put(route('admin.settings.shop.update'), $this->form(['near_days' => '৯', 'far_days' => '৩']))->assertSessionHasErrors('far_days');
+
+        $this->put(route('admin.settings.shop.update'), $this->form(['answer_hours' => '১২', 'cancel_hours' => '০', 'near_days' => '৩', 'max_open_orders' => '২', 'guest_orders' => '1']))->assertSessionHasNoErrors();
+        ShopRules::fake(null);
+        $this->assertSame([12, 0, 3, 10, 2, true, false], array_map(ShopRules::get(...), ['answer_hours', 'cancel_hours', 'near_days', 'far_days', 'max_open_orders', 'guest_orders', 'cancel_unsent']));
+    }
 }

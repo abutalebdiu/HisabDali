@@ -14,10 +14,12 @@ use App\Modules\Listings\Support\ListingPhotos;
 use App\Modules\Listings\Support\ListingRefresh;
 use App\Modules\Listings\Support\Listings;
 use App\Modules\Listings\Support\PublicListings;
+use App\Modules\SellerOrders\Support\DeliveryRules;
 use App\Modules\Sellers\Support\SellerStores;
 use App\Modules\Sellers\Tests\SellerTestSetup;
 use App\Modules\Stock\Support\OpeningStock;
 use App\Modules\Stock\Support\Stores;
+use App\Modules\Storefront\Support\ShopSellers;
 use App\Modules\UnitConversions\Database\Seeders\UnitConversionSeeder;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -26,7 +28,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
-/** A verified seller with a store page and products on sale, looked at by a visitor who is not signed in. Added by hand (batch 12). */
+/** A verified seller with a store page and products on sale, looked at by a visitor who is not signed in. Added by hand (batch 12, 13). */
 trait ShopTestSetup
 {
     use SellerTestSetup;
@@ -115,6 +117,13 @@ trait ShopTestSetup
         return $listing->refresh();
     }
 
+    /** The seller's delivery page (M15.06); what is not given has the usual value. @param array<string, mixed> $rules */
+    private function deliveryRules(array $rules, ?array $owner = null): void
+    {
+        $owner ??= $this->owner;
+        DeliveryRules::save($owner['business'], $rules + ['sends' => true, 'widest_scope' => 'country', 'not_served' => [], 'ready_hours' => 24, 'pickup' => true], (string) $owner['user']->id);
+    }
+
     /** Nobody is signed in and no business is open, as for a buyer. */
     private function visitor(): void
     {
@@ -124,6 +133,7 @@ trait ShopTestSetup
         CurrentBusiness::clear();
         Access::flush();
         PublicListings::forget();
-        Cache::forget('storefront.counts');
+        ShopSellers::forget();
+        Cache::flush();
     }
 }

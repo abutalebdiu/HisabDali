@@ -64,13 +64,6 @@ Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(f
     Route::get('/products/{slug}/contact', 'contactSeller')->name('contact')->where('slug', '[a-z0-9-]+');
     Route::post('/products/{slug}/contact', 'contactSellerStore')->name('contact.store')->where('slug', '[a-z0-9-]+');
     Route::get('/sellers/{slug}', 'seller')->name('seller')->where('slug', '[a-z0-9-]+');
-    Route::get('/cart', 'cart')->name('cart');
-    Route::post('/cart', 'add')->name('cart.add');
-    Route::post('/cart/update', 'update')->name('cart.update');
-    Route::get('/checkout', 'checkout')->name('checkout');
-    Route::post('/checkout', 'placeOrder')->name('checkout.store');
-    Route::get('/orders/{number}', 'order')->name('order')->where('number', 'HD-[0-9]{6}-[0-9]{4}');
-    Route::get('/track', 'track')->name('track');
     Route::get('/wishlist', 'wishlist')->name('wishlist');
     Route::post('/wishlist', 'wishlistToggle')->name('wishlist.toggle');
     Route::post('/location', 'location')->name('location');

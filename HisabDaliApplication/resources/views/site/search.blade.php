@@ -1,7 +1,9 @@
 {{--
     PG-P35 খোঁজ / One search (owner, 13 December 2026): one box searches shop
     products, personal ads and services together; results sit in three tabs
-    with counts, and a product, an ad and a service always look different.
+    with counts, and a product, an ad and a service always look different. The
+    shop's part has the filters of the product list and shows what reaches the
+    buyer's area (M16.02, M16.06).
 --}}
 @php use App\Support\Display; @endphp
 
@@ -16,8 +18,29 @@
         @endforeach
     </nav>
 
+    @if ($tab === 'shop' && $query !== '')@include('site.partials.area-note', ['route' => 'search', 'extra' => ['tab' => 'shop']])@endif
+
     @if ($query === '')
         <p class="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">{{ __('market.search.empty_query') }}</p>
+    @elseif ($tab === 'shop')
+        <div class="mt-5 grid gap-6 lg:grid-cols-4">
+            <aside class="lg:col-span-1">
+                @include('site.partials.shop-filters', ['route' => 'search', 'extra' => ['tab' => 'shop'], 'counts' => null])
+            </aside>
+            <div class="min-w-0 lg:col-span-3">
+                @include('site.partials.shop-sorts', ['route' => 'search', 'extra' => ['tab' => 'shop']])
+                @if ($counts['shop'] === 0)
+                    <p class="mt-5 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">{{ $filters->isPlain() && $filters->category === null ? __('market.search.none', ['query' => $query]) : __('site.shop.none').' '.__('site.shop.none_hint') }}</p>
+                @else
+                    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                        @foreach ($results['shop'] as $item)
+                            @include('site.partials.product-card', ['product' => $item])
+                        @endforeach
+                    </div>
+                    @if ($results['shop']->hasPages())<div class="mt-6">{{ $results['shop']->links() }}</div>@endif
+                @endif
+            </div>
+        </div>
     @elseif ($counts[$tab] === 0)
         <div class="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center">
             <p class="text-gray-600">{{ __('market.search.none', ['query' => $query]) }}</p>
@@ -26,15 +49,8 @@
     @else
         <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             @foreach ($results[$tab] as $item)
-                @if ($tab === 'shop')
-                    @include('site.partials.product-card', ['product' => $item])
-                @elseif ($tab === 'ads')
-                    @include('site.partials.ad-card', ['ad' => $item])
-                @else
-                    @include('site.partials.service-card', ['service' => $item])
-                @endif
+                @include($tab === 'ads' ? 'site.partials.ad-card' : 'site.partials.service-card', [$tab === 'ads' ? 'ad' : 'service' => $item])
             @endforeach
         </div>
-        @if ($tab === 'shop' && $results['shop']->hasPages())<div class="mt-6">{{ $results['shop']->links() }}</div>@endif
     @endif
 </x-layouts.market>

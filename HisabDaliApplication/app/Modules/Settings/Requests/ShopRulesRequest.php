@@ -15,6 +15,9 @@ use Illuminate\Validation\Validator;
  */
 class ShopRulesRequest extends FormRequest
 {
+    /** Time limits of an order and how many one mobile may have open (M17.07, M17.04, M17.02; batch 13). */
+    private const ORDER_LIMITS = ['answer_hours', 'cancel_hours', 'near_days', 'far_days', 'pickup_days', 'wrong_days', 'max_open_orders'];
+
     public function authorize(): bool
     {
         // Who may open this form is checked on the route (permission middleware).
@@ -23,7 +26,7 @@ class ShopRulesRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'free_min', 'vehicle_fee', 'vehicle_days', 'review_first'];
+        return ['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'free_min', 'vehicle_fee', 'vehicle_days', 'review_first', ...self::ORDER_LIMITS];
     }
 
     protected function prepareForValidation(): void
@@ -36,6 +39,8 @@ class ShopRulesRequest extends FormRequest
             'free_enabled' => $this->boolean('free_enabled'),
             'seller_may_narrow' => $this->boolean('seller_may_narrow'),
             'vehicle_fee_enabled' => $this->boolean('vehicle_fee_enabled'),
+            'cancel_unsent' => $this->boolean('cancel_unsent'),
+            'guest_orders' => $this->boolean('guest_orders'),
         ]);
     }
 
@@ -64,6 +69,15 @@ class ShopRulesRequest extends FormRequest
             'vehicle_days' => ['required', ...FieldRules::count(1, 365)],
             // M15.12 The first products of a new seller the admin looks at (batch 12); 0 = none.
             'review_first' => ['nullable', ...FieldRules::count(0, 100)],
+            'answer_hours' => ['nullable', ...FieldRules::count(1, 720)],
+            'cancel_hours' => ['nullable', ...FieldRules::count(0, 720)],
+            'near_days' => ['nullable', ...FieldRules::count(1, 60)],
+            'far_days' => ['nullable', ...FieldRules::count(1, 60)],
+            'pickup_days' => ['nullable', ...FieldRules::count(1, 60)],
+            'wrong_days' => ['nullable', ...FieldRules::count(0, 60)],
+            'max_open_orders' => ['nullable', ...FieldRules::count(0, 100)],
+            'cancel_unsent' => ['required', 'boolean'],
+            'guest_orders' => ['required', 'boolean'],
         ];
 
         foreach (self::editableCategories() as $category) {
@@ -98,6 +112,15 @@ class ShopRulesRequest extends FormRequest
                 if ($this->boolean('vehicle_fee_enabled') && (int) $this->input('vehicle_fee') === 0) {
                     $validator->errors()->add('vehicle_fee', __('settings.shop.errors.fee_zero'));
                 }
+
+                $limit = fn (string $key) => filled($this->input($key)) ? (int) $this->input($key) : (int) ShopRules::get($key);
+
+                if ($limit('cancel_hours') > 0 && $limit('cancel_hours') < $limit('answer_hours')) {
+                    $validator->errors()->add('cancel_hours', __('settings.shop.errors.cancel_before_late'));
+                }
+                if ($limit('far_days') < $limit('near_days')) {
+                    $validator->errors()->add('far_days', __('settings.shop.errors.far_before_near'));
+                }
             },
         ];
     }
@@ -127,13 +150,15 @@ class ShopRulesRequest extends FormRequest
             'vehicle_fee' => (int) $this->input('vehicle_fee'),
             'vehicle_days' => (int) $this->input('vehicle_days'),
             'review_first' => filled($this->input('review_first')) ? (int) $this->input('review_first') : (int) ShopRules::get('review_first'),
-        ];
+            'cancel_unsent' => $this->boolean('cancel_unsent'),
+            'guest_orders' => $this->boolean('guest_orders'),
+        ] + collect(self::ORDER_LIMITS)->mapWithKeys(fn (string $k) => [$k => filled($this->input($k)) ? (int) $this->input($k) : (int) ShopRules::get($k)])->all();
     }
 
     public function attributes(): array
     {
         $attributes = [];
-        foreach (['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'basis', 'free_min', 'vehicle_fee', 'vehicle_days', 'review_first'] as $field) {
+        foreach (['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'basis', 'free_min', 'vehicle_fee', 'vehicle_days', 'review_first', ...self::ORDER_LIMITS] as $field) {
             $attributes[$field] = __('settings.shop.fields.'.$field);
         }
         foreach (self::editableCategories() as $category) {

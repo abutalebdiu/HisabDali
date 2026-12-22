@@ -18,12 +18,14 @@ final class SellerOrderSettings
         'max_lines' => 50,
         // How an order may be paid; the online ways come with M18.
         'payment_methods' => ['cod'],
-        // The seller should answer a new order within this many hours; later it is marked late (taken back by itself: M17.07).
-        'answer_hours' => 24,
+        // Heading of the delivery charge by chart template (ChartTemplates::templateFor): the shop's own one, else other income.
+        'delivery_income_accounts' => ['shop' => '4030', 'other' => '4090'],
         // Shortest and longest reason for refusing or cancelling.
         'reason' => [3, 300],
         // The longest time a seller may need to get goods ready, hours (14 days).
         'ready_hours_max' => 336,
+        // Orders one run of the time-limit job looks at.
+        'deadline_batch' => 500,
         // The public status page: tries a minute from one address.
         'status_per_minute' => 10,
     ];

@@ -45,6 +45,7 @@ return [
         'seller_licences' => 'লাইসেন্স যাচাই',
         'moderation_rules' => 'নিষিদ্ধ পণ্য',
         'listing_review' => 'অনলাইনের পণ্য যাচাই',
+        'shop_orders' => 'অনলাইন অর্ডার',
         'shop_banners' => 'দোকানের ব্যানার',
         'business_subscriptions' => 'ব্যবসার ট্রায়াল ও ফি',
         'app_help' => 'অ্যাপের সাহায্য',

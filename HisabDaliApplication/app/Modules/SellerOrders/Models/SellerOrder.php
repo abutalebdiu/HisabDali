@@ -5,7 +5,8 @@ namespace App\Modules\SellerOrders\Models;
 use App\Models\Concerns\BelongsToBusiness;
 use App\Models\User;
 use App\Models\Voucher;
-use App\Modules\SellerOrders\Support\SellerOrderSettings;
+use App\Modules\Settings\ShopRules;
+use App\Modules\ShopOrders\Models\ShopOrder;
 use App\Support\Audit\Mask;
 use App\Support\BanglaInput;
 use App\Support\Casts\JsonObject;
@@ -24,8 +25,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Added by hand (batch 12): made and moved only by SellerOrders; nothing is
  * fillable.
  *
- *     new ──accept──▶ accepted ──pack──▶ packed ──▶ handed_over (delivery) or picked_up
- *      └──refuse──▶ refused     └──cancel──┴──▶ cancelled
+ *     new ──accept──▶ accepted ──pack──▶ packed ──▶ handed_over ──▶ delivered or came_back (delivery)
+ *      └──refuse──▶ refused     └──cancel──┴──▶ cancelled  └──▶ picked_up (pickup)
+ *
+ * The money is kept apart from the state (payment_state: due or paid),
+ * because goods may arrive before their money does (batch 13, M17.03).
  */
 class SellerOrder extends Model
 {
@@ -38,16 +42,32 @@ class SellerOrder extends Model
 
     public const PACKED = 'packed';
 
-    /** With the carrier; delivered or came back is M19.02. */
+    /** With the carrier. */
     public const HANDED_OVER = 'handed_over';
 
+    /** The buyer has it (batch 13; the OTP proof comes with M19.02). */
+    public const DELIVERED = 'delivered';
+
     public const PICKED_UP = 'picked_up';
+
+    /** The buyer did not take it: the goods are back in the store (batch 13). */
+    public const CAME_BACK = 'came_back';
 
     public const REFUSED = 'refused';
 
     public const CANCELLED = 'cancelled';
 
-    public const STATES = [self::NEW, self::ACCEPTED, self::PACKED, self::HANDED_OVER, self::PICKED_UP, self::REFUSED, self::CANCELLED];
+    public const STATES = [self::NEW, self::ACCEPTED, self::PACKED, self::HANDED_OVER, self::DELIVERED, self::PICKED_UP, self::CAME_BACK, self::REFUSED, self::CANCELLED];
+
+    /** Sold: the buyer has the goods and the sale is in the seller's books. */
+    public const SOLD = [self::DELIVERED, self::PICKED_UP];
+
+    /** Over without a sale. */
+    public const LOST = [self::CAME_BACK, self::REFUSED, self::CANCELLED];
+
+    public const DUE = 'due';
+
+    public const PAID = 'paid';
 
     /** Its goods are still in the store and kept for it. */
     public const OPEN = [self::NEW, self::ACCEPTED, self::PACKED];
@@ -71,6 +91,7 @@ class SellerOrder extends Model
         'payment_method' => 'cod',
         'vat_paisa' => 0,
         'delivery_paisa' => 0,
+        'payment_state' => self::DUE,
     ];
 
     protected function casts(): array
@@ -88,6 +109,13 @@ class SellerOrder extends Model
             'packed_at' => 'datetime',
             'left_at' => 'datetime',
             'closed_at' => 'datetime',
+            'paid_at' => 'datetime',
+            'delivered_at' => 'datetime',
+            'buyer_got_at' => 'datetime',
+            'answer_by' => 'datetime',
+            'deliver_by' => 'datetime',
+            'late_told_at' => 'datetime',
+            'overdue_at' => 'datetime',
         ];
     }
 
@@ -130,6 +158,22 @@ class SellerOrder extends Model
         return $this->belongsTo(User::class, 'buyer_user_id');
     }
 
+    /** The buyer's whole order it is a part of; null for one placed without a checkout. */
+    public function shopOrder(): BelongsTo
+    {
+        return $this->belongsTo(ShopOrder::class, 'shop_order_id');
+    }
+
+    public function deliverySale(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class, 'delivery_voucher_id')->withoutGlobalScope('business');
+    }
+
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class, 'payment_voucher_id')->withoutGlobalScope('business');
+    }
+
     public function sale(): BelongsTo
     {
         return $this->belongsTo(Voucher::class, 'sale_voucher_id')->withoutGlobalScope('business');
@@ -138,6 +182,23 @@ class SellerOrder extends Model
     public function isOpen(): bool
     {
         return in_array($this->state, self::OPEN, true);
+    }
+
+    /** The buyer has the goods. */
+    public function isSold(): bool
+    {
+        return in_array($this->state, self::SOLD, true);
+    }
+
+    /** Over without a sale. */
+    public function isLost(): bool
+    {
+        return in_array($this->state, self::LOST, true);
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_state === self::PAID;
     }
 
     public function isPickup(): bool
@@ -150,12 +211,15 @@ class SellerOrder extends Model
         return (string) __('seller_orders.options.state.'.$this->state, [], $locale);
     }
 
-    /** The seller did not answer in time, or it is not ready by the promised time. */
+    /** The seller did not answer in time, it is not ready by the promised time, or it should have reached the buyer by now. */
     public function isLate(): bool
     {
         return match ($this->state) {
-            self::NEW => $this->placed_at !== null && $this->placed_at->copy()->addHours((int) SellerOrderSettings::get('answer_hours'))->isPast(),
-            self::ACCEPTED, self::PACKED => $this->ready_by !== null && $this->ready_by->isPast(),
+            self::NEW => $this->placed_at !== null && $this->placed_at->copy()->addHours((int) ShopRules::get('answer_hours'))->isPast(),
+            self::ACCEPTED => $this->ready_by !== null && $this->ready_by->isPast(),
+            // Packed for pickup, the seller did their part: only the buyer is late then.
+            self::PACKED => ($this->isPickup() ? $this->deliver_by : $this->ready_by)?->isPast() ?? false,
+            self::HANDED_OVER => $this->deliver_by !== null && $this->deliver_by->isPast(),
             default => false,
         };
     }

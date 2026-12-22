@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
  *  2. the person's memberships elsewhere removed; their name and number on
  *     membership rows replaced (the business keeps the row, not the person);
  *  3. the person: name "মুছে ফেলা ব্যবহারকারী", number, e-mail, password,
- *     district and upazila erased, mobile_last4 kept, status deleted,
+ *     district and upazila erased, saved addresses (M03.10) deleted, mobile_last4 kept, status deleted,
  *     deleted_at and anonymized_at set;
  *  4. every device signed out, every session and token deleted;
  *  5. parties.linked_user_id set to NULL (once that column exists);
@@ -216,6 +216,19 @@ class AccountDeletion
             // 5. Links from parties in other businesses.
             if (Schema::hasColumn('parties', 'linked_user_id')) {
                 DB::table('parties')->where('linked_user_id', $user->getKey())->update(['linked_user_id' => null]);
+            }
+
+            // M03.10 (batch 13): saved addresses go; an order keeps its own copy for the seller's books.
+            if (Schema::hasTable('user_addresses')) {
+                DB::table('user_addresses')->where('user_id', $user->getKey())->delete();
+            }
+
+            // M17 (batch 13): the bag goes, the buyer's own copy of an order loses the person; the seller's copy stays in their books.
+            if (Schema::hasTable('shop_orders')) {
+                DB::table('cart_lines')->where('user_id', $user->getKey())->delete();
+                DB::table('shop_orders')->where('buyer_user_id', $user->getKey())->update([
+                    'buyer_name' => $erased, 'buyer_mobile' => '', 'buyer_address' => null, 'buyer_note' => null,
+                ]);
             }
 
             // 3. The person.

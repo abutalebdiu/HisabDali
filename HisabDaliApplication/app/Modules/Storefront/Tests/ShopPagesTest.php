@@ -190,17 +190,6 @@ class ShopPagesTest extends TestCase
         $this->withSession(['shop.cart' => [$key => '9.000'], 'shop.location' => 'dhaka'])->get(route('shop.cart'))->assertOk()->assertSee(__('storefront.bag.problems', ['count' => '১']));
     }
 
-    public function test_a_sellers_product_is_never_ordered_without_the_seller(): void
-    {
-        $listing = $this->onSale('কালিজিরা চাল');
-        $this->post(route('shop.cart.add'), ['slug' => $listing->slug, 'buy' => 1])->assertRedirect(route('shop.checkout'));
-
-        $this->withSession(['shop.location' => 'dhaka'])->get(route('shop.checkout'))->assertRedirect(route('shop.cart'))->assertSessionHasErrors('slug');
-        $this->post(route('shop.checkout.store'), ['name' => 'আবু তালেব', 'mobile' => '01712345678', 'district' => 'dhaka', 'thana' => 'সাভার', 'address' => 'বাড়ি ১২', 'payment' => 'cod'])
-            ->assertRedirect(route('shop.cart'))->assertSessionMissing('shop.last_order');
-        $this->get(route('shop.cart'))->assertSee(__('storefront.bag.ask_seller'))->assertSee(route('shop.store', 'rahim-farm'));
-    }
-
     public function test_a_product_in_several_sizes_must_be_chosen(): void
     {
         $this->backAs($this->owner);
