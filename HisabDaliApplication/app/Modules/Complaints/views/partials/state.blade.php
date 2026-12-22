@@ -1,0 +1,2 @@
+{{-- M20.01 The state of a complaint as a small label. Needs $complaint. Added by hand (batch 15). --}}
+<span @class(['whitespace-nowrap rounded-full px-2 py-0.5 text-xs', 'bg-sky-50 text-sky-800' => $complaint->isOpen(), 'bg-emerald-50 text-emerald-700' => ! $complaint->isOpen()])>{{ $complaint->stateLabel() }}</span>@if ($complaint->isLate()) <span class="whitespace-nowrap rounded-full bg-rose-100 px-2 py-0.5 text-xs text-rose-800">{{ __('complaint.late') }}</span>@endif

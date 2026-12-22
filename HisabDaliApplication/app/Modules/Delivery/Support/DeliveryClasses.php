@@ -9,8 +9,8 @@ use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Support\PublicListings;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Models\SellerOrderLine;
+use App\Modules\SellerOrders\Support\ParcelWeight;
 use App\Modules\SellerOrders\Support\SellerOrderException;
-use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
 use App\Support\Audit\Audit;
 use App\Support\Display;
@@ -289,16 +289,7 @@ final class DeliveryClasses
         $sum = 0;
 
         foreach ($order->takenLines() as $line) {
-            $item = $line->item;
-            $base = Num::parse((string) $line->qty_base, Num::QTY);
-
-            if ($item?->baseUnit?->dimension !== 'mass') {
-                continue;
-            }
-
-            // How many of the base unit one kg is, millionths.
-            $factor = $item->baseUnit->key === 'kg' ? 1000000 : (int) (collect(ItemUnits::options($item, $order->business))->firstWhere('key', 'kg')['factor'] ?? 0);
-            $sum += $factor > 0 ? Num::mulDiv($base, 1000000, $factor) : 0;
+            $sum += ParcelWeight::ofItem($order->business, $line->item, Num::parse((string) $line->qty_base, Num::QTY));
         }
 
         return $sum;

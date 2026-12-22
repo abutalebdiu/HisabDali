@@ -23,9 +23,10 @@ class ShopOrder extends Model
     use HasUuids;
 
     /** What a buyer sees of the whole, in this order of importance. */
-    public const STATUSES = ['waiting', 'preparing', 'on_the_way', 'done', 'cancelled'];
+    public const STATUSES = ['unpaid', 'waiting', 'preparing', 'on_the_way', 'done', 'cancelled'];
 
     private const OF = [
+        SellerOrder::UNPAID => 'unpaid',
         SellerOrder::NEW => 'waiting', SellerOrder::ACCEPTED => 'preparing', SellerOrder::PACKED => 'preparing', SellerOrder::HANDED_OVER => 'on_the_way',
         SellerOrder::DELIVERED => 'done', SellerOrder::PICKED_UP => 'done',
         SellerOrder::CAME_BACK => 'cancelled', SellerOrder::REFUSED => 'cancelled', SellerOrder::CANCELLED => 'cancelled',

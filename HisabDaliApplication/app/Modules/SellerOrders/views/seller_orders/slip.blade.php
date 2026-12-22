@@ -64,7 +64,8 @@
             <tfoot>
                 @if ($order->vat_paisa > 0)<tr><td colspan="2" class="py-1">{{ __('seller_order.vat') }}</td><td class="py-1 text-right">{{ Money::show($order->vat_paisa) }}</td></tr>@endif
                 @if (! $order->isPickup())<tr><td colspan="2" class="py-1">{{ __('seller_order.delivery') }}</td><td class="py-1 text-right">{{ $order->delivery_paisa === 0 ? __('seller_order.free') : Money::show($order->delivery_paisa) }}</td></tr>@endif
-                <tr class="text-lg font-semibold"><td colspan="2" class="py-1">{{ __($order->payment_method === 'cod' ? 'seller_order.slip.collect' : 'seller_order.total') }}</td><td class="py-1 text-right">{{ Money::show($order->total_paisa) }}</td></tr>
+                <tr class="text-lg font-semibold"><td colspan="2" class="py-1">{{ __($order->isOnline() ? 'seller_order.total' : 'seller_order.slip.collect') }}</td><td class="py-1 text-right">{{ Money::show($order->total_paisa) }}</td></tr>
+                @if ($order->isOnline())<tr class="text-lg font-semibold"><td colspan="3" class="py-1">{{ __('seller_order.pay.'.$order->payment_method) }}. {{ __('seller_order.slip.nothing') }}</td></tr>@endif
             </tfoot>
         </table>
 

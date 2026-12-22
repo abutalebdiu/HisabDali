@@ -4,6 +4,7 @@ namespace App\Modules\OrderReturns\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Cashbook\Support\MoneyAccounts;
+use App\Modules\OnlinePayments\Support\Holds;
 use App\Modules\OrderReturns\Models\OrderReturn;
 use App\Modules\OrderReturns\Requests\ReturnAgreeRequest;
 use App\Modules\OrderReturns\Requests\ReturnReceiveRequest;
@@ -53,7 +54,8 @@ class OrderReturnController extends Controller
         return view('order_returns::order_returns.show', [
             'return' => $orderReturn,
             'order' => $orderReturn->order,
-            'accounts' => $orderReturn->isOpen() && $orderReturn->order->isPaid() ? MoneyAccounts::options() : [],
+            'fromHold' => $fromHold = Holds::pays($orderReturn->order),
+            'accounts' => $orderReturn->isOpen() && $orderReturn->order->isPaid() && ! $fromHold ? MoneyAccounts::options() : [],
             'reasonRange' => SellerOrderSettings::reason(),
             'canAgree' => Access::allows('commerce.seller.order.update'),
             'canClose' => Access::allows('commerce.seller.order.cancel'),

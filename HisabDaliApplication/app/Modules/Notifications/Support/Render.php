@@ -32,7 +32,7 @@ final class Render
      * as reminder.payment_due does) and the fallback text when there is no
      * template.
      */
-    public const RESERVED = ['title_key', 'body_key', '_dedupe', '_push_dedupe', '_subject_type', '_subject_id'];
+    public const RESERVED = ['title_key', 'body_key', '_dedupe', '_push_dedupe', '_no_push', '_subject_type', '_subject_id'];
 
     private const BN = ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯'];
 

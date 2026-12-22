@@ -65,11 +65,11 @@
             @elseif ($order->state === SellerOrder::PACKED && $canMove && $ready && ! $change && $order->isPickup())
                 <section class="card">
                     <h2 class="font-semibold">{{ __('seller_order.picked_up_title') }}</h2>
-                    <p class="text-sm text-gray-600">{{ __('seller_order.picked_up_help', ['total' => Money::show($order->total_paisa)]) }} @if ($order->deliver_by && \App\Modules\Settings\ShopRules::get('cancel_unsent')){{ __('seller_order.fetch_by', ['time' => $time($order->deliver_by)]) }}@endif</p>
+                    <p class="text-sm text-gray-600">{{ $order->isOnline() ? __('online_payment.seller.delivered') : __('seller_order.picked_up_help', ['total' => Money::show($order->total_paisa)]) }} @if ($order->deliver_by && \App\Modules\Settings\ShopRules::get('cancel_unsent')){{ __('seller_order.fetch_by', ['time' => $time($order->deliver_by)]) }}@endif</p>
                     <form method="POST" action="{{ route('panel.seller_orders.picked_up', $order) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
                         @csrf
                         @include('delivery::partials.proof', ['order' => $order])
-                        <x-form.select name="account_id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts" required />
+                        @unless ($order->isOnline())<x-form.select name="account_id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts" required />@endunless
                         @include('seller_orders::seller_orders.real', ['order' => $order, 'spoiled' => false])
                         <div class="sm:col-span-2"><button type="submit" class="btn-primary">{{ __('seller_order.picked_up') }}</button></div>
                     </form>
@@ -99,11 +99,11 @@
                 @if ($canMove)
                     <section class="card">
                         <h2 class="font-semibold">{{ __('seller_order.delivered_title') }}</h2>
-                        <p class="text-sm text-gray-600">{{ __('seller_order.delivered_help', ['total' => Money::show($order->total_paisa)]) }}</p>
+                        <p class="text-sm text-gray-600">{{ $order->isOnline() ? __('online_payment.seller.delivered') : __('seller_order.delivered_help', ['total' => Money::show($order->total_paisa)]) }}</p>
                         <form method="POST" action="{{ route('panel.seller_orders.delivered', $order) }}" class="mt-3 grid gap-3 sm:grid-cols-2" novalidate>
                             @csrf
                             @include('delivery::partials.proof', ['order' => $order])
-                            <x-form.select name="account_id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts + ['later' => __('seller_order.later'), 'owes' => __('seller_order.owes')]" required />
+                            @unless ($order->isOnline())<x-form.select name="account_id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts + ['later' => __('seller_order.later'), 'owes' => __('seller_order.owes')]" required />@endunless
                             @include('seller_orders::seller_orders.real', ['order' => $order, 'spoiled' => true])
                             <div class="sm:col-span-2"><button type="submit" class="btn-primary">{{ __('seller_order.delivered_do') }}</button></div>
                         </form>
@@ -154,6 +154,7 @@
                 <p class="card text-sm">{{ __('seller_order.closed_reason', ['reason' => $order->close_reason]) }} ({{ __('seller_order.side.'.$order->closed_by) }})</p>
             @endif
 
+            @include('complaints::partials.seller', ['order' => $order])
             @include('delivery::partials.seller', ['order' => $order])
             @if ($cod)@include('cod::partials.record', ['record' => $cod])@endif
 
@@ -173,10 +174,11 @@
                 <dl class="mt-2 space-y-1 border-t border-gray-200 pt-2 text-sm">
                     <div class="flex justify-between"><dt>{{ __('seller_order.items_total') }}</dt><dd>{{ Money::show($order->items_paisa) }}</dd></div>
                     @if ($order->vat_paisa > 0)<div class="flex justify-between"><dt>{{ __('seller_order.vat') }}</dt><dd>{{ Money::show($order->vat_paisa) }}</dd></div>@endif
-                    @if (! $order->isPickup())<div class="flex justify-between"><dt>{{ __('seller_order.delivery') }}</dt><dd>{{ $order->delivery_paisa === 0 ? __('seller_order.free') : Money::show($order->delivery_paisa) }}</dd></div>@endif
+                    @if (! $order->isPickup())<div class="flex justify-between"><dt>{{ __('seller_order.delivery') }}@if ($order->heavy_paisa > 0)<span class="block text-xs text-gray-500">{{ __('seller_order.heavy_included', ['amount' => Money::show($order->heavy_paisa)]) }}</span>@endif</dt><dd>{{ $order->delivery_paisa === 0 ? __('seller_order.free') : Money::show($order->delivery_paisa) }}</dd></div>@endif
                     <div class="flex justify-between text-base font-semibold"><dt>{{ __('seller_order.total') }}</dt><dd>{{ Money::show($order->total_paisa) }}</dd></div>
                 </dl>
-                @if (! $over && ! $order->isSold())<p class="mt-2 text-xs text-gray-600">{{ __('seller_order.pay.'.$order->payment_method) }} · {{ __('seller_order.cod_note') }}</p>@endif
+                @if (! $over && ! $order->isSold())<p class="mt-2 text-xs text-gray-600">{{ __('seller_order.pay.'.$order->payment_method) }}@unless ($order->isOnline()) · {{ __('seller_order.cod_note') }}@endunless</p>@endif
+                @include('online_payments::partials.part', ['part' => $order, 'side' => 'seller'])
             </section>
 
             @if ($mayChange && $canMove && ! $change)@include('order_changes::partials.form', ['order' => $order])@endif

@@ -65,8 +65,8 @@ class PlatformRoles
             // Online products waiting for the admin (M15.12) and the shop's front page (M16.01, M24.06), batch 12.
             'admin.listing.view' => ['অনলাইনের পণ্য দেখা', 'View online products', ['super', 'operations', 'verification', 'content']],
             'admin.listing.approve' => ['অনলাইনের পণ্য যাচাই, বন্ধ ও চালু', 'Check, stop and restore online products', ['super', 'verification']],
-            'admin.shop_front.view' => ['দোকানের ব্যানার দেখা', 'View shop banners', ['super', 'operations', 'content']],
-            'admin.shop_front.update' => ['দোকানের ব্যানার বদল', 'Change shop banners', ['super', 'content']],
+            'admin.shop_front.view' => ['দোকানের ব্যানার ও হোম পাতা দেখা', 'View shop banners and front pages', ['super', 'operations', 'content']],
+            'admin.shop_front.update' => ['দোকানের ব্যানার ও হোম পাতা বদল', 'Change shop banners and front pages', ['super', 'content']],
             // Which goods go which way, and orders finished without the buyer's code (M19.01, M19.02, batch 14).
             'admin.delivery.view' => ['Delivery-র নিয়ম আর কোড ছাড়া অর্ডার দেখা', 'View delivery rules and orders without a code', ['super', 'operations', 'verification']],
             'admin.delivery.update' => ['পণ্যের ধরন অনুযায়ী delivery-র নিয়ম বদল', 'Change delivery rules by kind of goods', ['super', 'operations']],
@@ -79,6 +79,17 @@ class PlatformRoles
             'admin.commission.collect' => ['Commission-এর টাকা যাচাই, হিসাব ঠিক করা ও ইনভয়েস করা', 'Check commission payments, put accounts right, make invoices', ['super', 'finance']],
             // Every shop's online orders, late ones first (M17.07, batch 13). Only to look at.
             'admin.shop_order.view' => ['অনলাইন অর্ডার দেখা', 'View online orders', ['super', 'operations']],
+            // What is told about online orders and in which words (M22.04, batch 15).
+            'admin.order_message.view' => ['অর্ডারের বার্তা দেখা', 'View order messages', ['super', 'operations', 'content']],
+            'admin.order_message.update' => ['অর্ডারের বার্তা ও SMS চালু, বন্ধ বা বদল', 'Switch and change order messages and SMS', ['super', 'operations']],
+            // Calling off an order that was not sent yet (M24.07), complaints (M20.01), batch 15.
+            'admin.shop_order.cancel' => ['না পাঠানো অনলাইন অর্ডার বাতিল', 'Call off online orders not sent yet', ['super', 'operations']],
+            'admin.complaint.view' => ['অভিযোগ দেখা', 'View complaints', ['super', 'operations', 'support']],
+            'admin.complaint.answer' => ['অভিযোগের উত্তর ও সিদ্ধান্ত', 'Answer and decide complaints', ['super', 'operations', 'support']],
+            // Money paid online and the gateways (M18.03, M18.04, batch 15).
+            'admin.online_payment.view' => ['অনলাইন পেমেন্ট দেখা', 'View online payments', ['super', 'operations', 'finance']],
+            'admin.online_payment.settle' => ['অনলাইনের টাকা বিক্রেতাকে পাঠানো ও ক্রেতাকে ফেরত লেখা', 'Settle online money: to sellers and back to buyers', ['super', 'finance']],
+            'admin.payment_gateway.update' => ['পেমেন্ট গেটওয়ের key ও চালু-বন্ধ', 'Payment gateway keys and switches', ['super']],
             // Money and monitoring.
             'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
             'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],

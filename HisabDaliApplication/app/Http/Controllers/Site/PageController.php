@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\ContactRequest;
+use App\Modules\HomeContent\Support\HomeContent;
 use App\Support\Site\BusinessGuide;
 use App\Support\Site\SiteContent;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,8 @@ class PageController extends Controller
 {
     public function home(): View
     {
-        return view('site.home', ['types' => SiteContent::businessTypes()]);
+        // What stands there and in what order is the admin's (M24.06, batch 15).
+        return view('site.home', ['types' => SiteContent::businessTypes(), 'content' => HomeContent::page('site')]);
     }
 
     public function features(): View

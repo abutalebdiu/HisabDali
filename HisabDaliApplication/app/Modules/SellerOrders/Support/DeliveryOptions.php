@@ -37,18 +37,19 @@ final class DeliveryOptions
      * @param  OnlineListing|iterable<OnlineListing>  $listings  what is in the bag from this seller, one entry per line
      * @param  string|null  $district  the buyer's district key; null = not known yet: delivery comes with needs_place and no charge
      * @param  int  $subtotalPaisa  price of those goods
-     * @return array<string, array<string, mixed>> "delivery" => method, tier, charge_paisa, full_paisa, free_by (shop, seller, null),
+     * @param  int  $milliKg  what they weigh, thousandths of a kg, 0 = not known (M19.08, ParcelWeight)
+     * @return array<string, array<string, mixed>> "delivery" => method, tier, charge_paisa, heavy_paisa (extra for heavy goods, part of the charge), full_paisa, free_by (shop, seller, null),
      *                                             free_from_paisa, ready_hours, needs_place; "pickup" => method, charge_paisa, place,
      *                                             days, opens, closes, note, ready_hours. Empty when nothing works.
      */
-    public static function for(Business $business, OnlineListing|iterable $listings, ?string $district, ?string $upazila = null, int $subtotalPaisa = 0): array
+    public static function for(Business $business, OnlineListing|iterable $listings, ?string $district, ?string $upazila = null, int $subtotalPaisa = 0, int $milliKg = 0): array
     {
         $listings = $listings instanceof OnlineListing ? [$listings] : [...$listings];
         $rule = DeliveryRules::for($business);
         $out = [];
 
         if ($listings !== [] && self::whyNoDelivery($business, $listings, $district, $rule) === null) {
-            $out['delivery'] = self::delivery($business, $rule, count($listings), $district, $upazila, $subtotalPaisa);
+            $out['delivery'] = self::delivery($business, $rule, count($listings), $district, $upazila, $subtotalPaisa, $milliKg);
         }
 
         if ($listings !== [] && $rule->pickup && DeliveryClasses::mayFetch($listings)) {
@@ -118,7 +119,7 @@ final class DeliveryOptions
     }
 
     /** @return array<string, mixed> */
-    private static function delivery(Business $business, SellerDeliveryRule $rule, int $lines, ?string $district, ?string $upazila, int $subtotalPaisa): array
+    private static function delivery(Business $business, SellerDeliveryRule $rule, int $lines, ?string $district, ?string $upazila, int $subtotalPaisa, int $milliKg): array
     {
         $shopFree = ShopRules::freeFrom();
         $froms = array_filter([$shopFree, $rule->free_from], fn ($v) => $v !== null);
@@ -127,6 +128,7 @@ final class DeliveryOptions
             'needs_place' => $district === null,
             'tier' => null,
             'charge_paisa' => null,
+            'heavy_paisa' => 0,
             'full_paisa' => null,
             'free_by' => null,
             'free_from_paisa' => $froms === [] ? null : min($froms) * 100,
@@ -146,7 +148,13 @@ final class DeliveryOptions
             default => null,
         };
 
-        return array_replace($base, ['tier' => $tier, 'charge_paisa' => $freeBy !== null ? 0 : $full, 'full_paisa' => $full, 'free_by' => $freeBy]);
+        // M19.08 (batch 15): heavy goods cost more, unless the seller leaves it; a free delivery covers it when the admin or the seller says so.
+        $heavy = $rule->no_heavy ? 0 : ParcelWeight::extraPaisa($milliKg, $tier);
+        $pays = $freeBy === null || ($freeBy === 'shop' && ShopRules::get('heavy_when_free')) ? $heavy : 0;
+
+        return array_replace($base, [
+            'tier' => $tier, 'charge_paisa' => ($freeBy !== null ? 0 : $full) + $pays, 'heavy_paisa' => $pays, 'full_paisa' => $full + $heavy, 'free_by' => $freeBy,
+        ]);
     }
 
     /** Both names of the seller's upazila, as Locations::tier compares them. @return list<string>|null */

@@ -3,6 +3,7 @@
 namespace App\Modules\ShopOrders\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrderSettings;
 use App\Modules\ShopOrders\Support\Cart;
@@ -62,7 +63,7 @@ class CheckoutRequest extends FormRequest
             'thana' => [$need, 'string', Upazilas::rule($this->input('district'))],
             'address' => [$need, ...FieldRules::longText(300)],
             'note' => ['nullable', ...FieldRules::longText(300)],
-            'payment' => ['required', ...FieldRules::oneOf((array) SellerOrderSettings::get('payment_methods'))],
+            'payment' => ['required', ...FieldRules::oneOf([...(array) SellerOrderSettings::get('payment_methods'), ...Gateways::forOrder()])],
             'method' => ['nullable', 'array', 'max:'.(int) config('hisabdali.shop_orders.cart_lines')],
             'method.*' => FieldRules::oneOf(SellerOrder::METHODS),
             'save_address' => ['nullable', 'boolean'],

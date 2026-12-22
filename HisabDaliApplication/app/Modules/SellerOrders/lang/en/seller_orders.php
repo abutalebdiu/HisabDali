@@ -16,6 +16,7 @@ return [
     ],
     'options' => [
         'state' => [
+            'unpaid' => 'Waiting for payment',
             'new' => 'New',
             'accepted' => 'Accepted',
             'packed' => 'Packed',

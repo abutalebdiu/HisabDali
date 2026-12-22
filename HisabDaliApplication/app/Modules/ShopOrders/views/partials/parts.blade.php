@@ -42,6 +42,8 @@
                                 @if ($method === SellerOrder::PICKUP)
                                     @if ($way['place'])<span class="block break-words text-gray-600">{{ $way['place'] }}</span>@endif
                                     @if ($way['opens'] && $way['closes'])<span class="block text-xs text-gray-500">{{ Display::digits($way['opens'].' – '.$way['closes']) }}</span>@endif
+                                @elseif (($way['heavy_paisa'] ?? 0) > 0)
+                                    <span class="block text-xs text-gray-600">{{ __('seller_order.heavy_included', ['amount' => ShopCatalog::taka($way['heavy_paisa'])]) }}</span>
                                 @elseif (($way['free_from_paisa'] ?? null) !== null && $way['charge_paisa'] !== 0)
                                     <span class="block text-xs text-emerald-800">{{ __('storefront.ways.free_from', ['amount' => ShopCatalog::taka($way['free_from_paisa'])]) }}</span>
                                 @endif

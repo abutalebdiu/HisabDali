@@ -489,6 +489,7 @@ return [
             'cod' => ['title' => 'Cash on delivery', 'text' => 'Check the goods, then pay the courier'],
             'bkash' => ['title' => 'bKash', 'text' => 'Pay by bKash after you order'],
             'nagad' => ['title' => 'Nagad', 'text' => 'Pay by Nagad after you order'],
+            'test' => ['title' => 'Test payment', 'text' => 'Not real, only to look at'],
             'card' => ['title' => 'Card', 'text' => 'Visa, Mastercard'],
         ],
         'fields' => [

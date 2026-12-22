@@ -51,7 +51,7 @@ class SellerOrderController extends Controller
 
     public function index(Request $request): View
     {
-        $counts = SellerOrder::query()->toBase()->selectRaw('state, count(*) as n')->groupBy('state')->pluck('n', 'state');
+        $counts = SellerOrder::query()->forSeller()->toBase()->selectRaw('state, count(*) as n')->groupBy('state')->pluck('n', 'state');
         $counts = array_map(fn (array $states) => (int) collect($states)->sum(fn ($s) => $counts[$s] ?? 0), self::TABS);
         // Delivered, but its money is not in yet (batch 13).
         $counts['unpaid'] = SellerOrder::query()->where('state', SellerOrder::DELIVERED)->where('payment_state', SellerOrder::DUE)->count();
@@ -62,7 +62,7 @@ class SellerOrderController extends Controller
         $tab = isset(self::TABS[$tab]) ? $tab : $first;
 
         return view('seller_orders::seller_orders.index', [
-            'orders' => SellerOrder::query()->search($search)->whereIn('state', self::TABS[$tab])
+            'orders' => SellerOrder::query()->forSeller()->search($search)->whereIn('state', self::TABS[$tab])
                 ->when($tab === 'unpaid', fn ($q) => $q->where('payment_state', SellerOrder::DUE))->with(['lines.unit'])
                 // Work to do: the oldest first. The rest: the newest first.
                 ->orderBy('placed_at', in_array($tab, ['new', 'to_pack', 'to_hand'], true) ? 'asc' : 'desc')->orderBy('id')
@@ -75,6 +75,8 @@ class SellerOrderController extends Controller
 
     public function show(SellerOrder $sellerOrder): View
     {
+        // Not the seller's yet (M18.03).
+        abort_if($sellerOrder->isOnline() && $sellerOrder->paid_at === null, 404);
         $business = CurrentBusiness::get();
         $sellerOrder->load(['lines.unit', 'lines.store', 'steps.user', 'sale', 'deliverySale', 'payment', 'shopOrder']);
         $kept = $sellerOrder->isOpen() ? SellerOrders::kept($business, $sellerOrder) : collect();
@@ -102,7 +104,7 @@ class SellerOrderController extends Controller
     /** The slip that goes into the packet: what is inside, where it goes and what the buyer pays. */
     public function slip(SellerOrder $sellerOrder): View
     {
-        abort_if($sellerOrder->state === SellerOrder::NEW || $sellerOrder->isLost(), 404);
+        abort_if(in_array($sellerOrder->state, [SellerOrder::UNPAID, SellerOrder::NEW], true) || $sellerOrder->isLost(), 404);
 
         return view('seller_orders::seller_orders.slip', [
             'order' => $sellerOrder->load(['lines.unit']),
@@ -127,12 +129,12 @@ class SellerOrderController extends Controller
 
     public function pickedUp(OrderPickupRequest $request, SellerOrder $sellerOrder): RedirectResponse
     {
-        return $this->act($sellerOrder, 'picked_up', fn ($business) => SellerOrders::pickedUp($business, $sellerOrder, (string) $request->validated('account_id'), (string) $request->user()->getKey(), $request->door()));
+        return $this->act($sellerOrder, 'picked_up', fn ($business) => SellerOrders::pickedUp($business, $sellerOrder, $request->validated('account_id') ?: null, (string) $request->user()->getKey(), $request->door()));
     }
 
     public function delivered(OrderDeliveredRequest $request, SellerOrder $sellerOrder): RedirectResponse
     {
-        return $this->act($sellerOrder, $request->accountId() === null ? 'delivered_due' : 'delivered', fn ($business) => SellerOrders::delivered($business, $sellerOrder, $request->accountId(), (string) $request->user()->getKey(), $request->door()));
+        return $this->act($sellerOrder, $request->accountId() === null && ! $sellerOrder->isOnline() ? 'delivered_due' : 'delivered', fn ($business) => SellerOrders::delivered($business, $sellerOrder, $request->accountId(), (string) $request->user()->getKey(), $request->door()));
     }
 
     public function cameBack(OrderCameBackRequest $request, SellerOrder $sellerOrder): RedirectResponse

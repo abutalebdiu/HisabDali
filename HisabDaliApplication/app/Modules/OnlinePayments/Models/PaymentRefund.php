@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Modules\OnlinePayments\Models;
+
+use App\Modules\SellerOrders\Models\SellerOrder;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** M18.04 Money of an online payment that goes back to the buyer: due until an admin wrote down that the provider sent it. Written only by Refunds. Added by hand (batch 15). */
+class PaymentRefund extends Model
+{
+    use HasUuids;
+
+    public const DUE = 'due';
+
+    public const DONE = 'done';
+
+    protected $table = 'payment_refunds';
+
+    protected $guarded = ['*'];
+
+    protected $attributes = ['state' => self::DUE];
+
+    protected function casts(): array
+    {
+        return ['amount_paisa' => 'integer', 'due_by' => 'datetime', 'done_at' => 'datetime', 'sent_on' => 'date:Y-m-d'];
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(SellerOrder::class, 'seller_order_id')->withoutGlobalScope('business');
+    }
+
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(OnlinePayment::class, 'online_payment_id');
+    }
+
+    public function isLate(): bool
+    {
+        return $this->state === self::DUE && $this->due_by->isPast();
+    }
+
+    public function auditType(): string
+    {
+        return 'payment_refund';
+    }
+
+    public function auditLabel(): string
+    {
+        return (string) ($this->order?->number ?? $this->payment?->number);
+    }
+}

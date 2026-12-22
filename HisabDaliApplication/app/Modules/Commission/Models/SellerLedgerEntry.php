@@ -36,6 +36,12 @@ class SellerLedgerEntry extends Model
 
     public const ADJUSTMENT = 'adjustment';
 
+    /** Kept out of money the buyer paid online (M18.04, batch 15); like a payment. */
+    public const WITHHELD = 'withheld';
+
+    /** Money that came to HisabDali: never a part of a commission invoice. */
+    public const PAYMENTS = [self::PAYMENT, self::WITHHELD];
+
     protected $table = 'seller_ledger_entries';
 
     protected $guarded = ['*'];

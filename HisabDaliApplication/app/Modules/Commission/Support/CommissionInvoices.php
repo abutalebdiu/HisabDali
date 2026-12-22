@@ -49,7 +49,7 @@ final class CommissionInvoices
     {
         $period = self::today()->startOfMonth()->subMonth();
         $made = 0;
-        $ids = Entry::query()->where('kind', '!=', Entry::PAYMENT)->where('entry_on', '<=', $period->endOfMonth()->toDateString())
+        $ids = Entry::query()->whereNotIn('kind', Entry::PAYMENTS)->where('entry_on', '<=', $period->endOfMonth()->toDateString())
             ->whereNotExists(fn ($q) => $q->from('commission_invoice_lines as l')->whereColumn('l.seller_ledger_entry_id', 'seller_ledger_entries.id'))
             ->when($only, fn ($q) => $q->where('business_id', $only->getKey()))->distinct()->pluck('business_id');
 
@@ -77,7 +77,7 @@ final class CommissionInvoices
             return;
         }
 
-        $open = (int) Entry::query()->where('business_id', $account->business_id)->where('kind', '!=', Entry::PAYMENT)
+        $open = (int) Entry::query()->where('business_id', $account->business_id)->whereNotIn('kind', Entry::PAYMENTS)
             ->whereNotExists(fn ($q) => $q->from('commission_invoice_lines as l')->whereColumn('l.seller_ledger_entry_id', 'seller_ledger_entries.id'))->sum('amount_paisa');
         $left = max(0, min((int) $account->balance_paisa, (int) $account->balance_paisa - $open));
 
@@ -95,7 +95,7 @@ final class CommissionInvoices
     {
         return DB::transaction(function () use ($businessId, $period, $adminId) {
             $account = SellerLedger::locked($businessId);
-            $entries = Entry::query()->where('business_id', $businessId)->where('kind', '!=', Entry::PAYMENT)->where('entry_on', '<=', $period->endOfMonth()->toDateString())
+            $entries = Entry::query()->where('business_id', $businessId)->whereNotIn('kind', Entry::PAYMENTS)->where('entry_on', '<=', $period->endOfMonth()->toDateString())
                 ->whereNotExists(fn ($q) => $q->from('commission_invoice_lines as l')->whereColumn('l.seller_ledger_entry_id', 'seller_ledger_entries.id'))->orderBy('entry_no')->get();
             $business = Business::query()->find($businessId);
 

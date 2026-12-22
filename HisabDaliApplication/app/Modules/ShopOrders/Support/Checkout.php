@@ -8,6 +8,7 @@ use App\Modules\BuyerEntries\Support\BuyerEntries;
 use App\Modules\BuyerEntries\Support\BuyerEntryException;
 use App\Modules\Cod\Support\CodRisk;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrderException;
 use App\Modules\SellerOrders\Support\SellerOrders;
@@ -64,7 +65,12 @@ final class Checkout
             $order = DB::transaction(function () use ($form, $cart, $user, $mobile) {
                 self::notTooMany($mobile);
                 // M18.10 (batch 14): only what is sent and paid at the door.
-                CodRisk::check($mobile, $user, (int) collect($cart['groups'])->where('method', SellerOrder::DELIVERY)->sum('total_paisa'));
+                if ($form['payment'] === Gateways::COD) {
+                    CodRisk::check($mobile, $user, (int) collect($cart['groups'])->where('method', SellerOrder::DELIVERY)->sum('total_paisa'));
+                } elseif (! in_array($form['payment'], Gateways::forOrder((int) $cart['total_paisa']), true)) {
+                    // M18.03 (batch 15): switched off meanwhile, or the sum is outside its limits.
+                    throw new CheckoutException('pay_way', field: 'payment');
+                }
 
                 return self::make($form, $cart, $user, $mobile);
             });
@@ -180,7 +186,7 @@ final class Checkout
         DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['shop_orders.mobile.'.$mobile]);
 
         $open = SellerOrder::query()->withoutGlobalScope('business')->where('buyer_mobile', $mobile)
-            ->whereIn('state', [...SellerOrder::OPEN, SellerOrder::HANDED_OVER])->whereNotNull('shop_order_id')->distinct()->count('shop_order_id');
+            ->whereIn('state', [SellerOrder::UNPAID, ...SellerOrder::OPEN, SellerOrder::HANDED_OVER])->whereNotNull('shop_order_id')->distinct()->count('shop_order_id');
 
         if ($open >= $max) {
             throw new CheckoutException('too_many', ['max' => Display::number($max)], 'mobile');

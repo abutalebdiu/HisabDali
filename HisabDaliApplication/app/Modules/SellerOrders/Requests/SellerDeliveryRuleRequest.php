@@ -48,6 +48,7 @@ class SellerDeliveryRuleRequest extends FormRequest
             // An unticked box sends nothing; read it as false.
             'sends' => $this->boolean('sends'),
             'pickup' => $this->boolean('pickup'),
+            'no_heavy' => $this->boolean('no_heavy'),
             'not_served' => array_values(array_unique(array_filter((array) $this->input('not_served', []), is_string(...)))),
             'pickup_days' => array_values((array) $this->input('pickup_days', [])),
             'pickup_opens' => BanglaInput::digits((string) $this->input('pickup_opens')) ?: null,
@@ -65,6 +66,7 @@ class SellerDeliveryRuleRequest extends FormRequest
             'free_from' => ['nullable', ...FieldRules::count(1, 10000000)],
             'ready_hours' => ['required', ...FieldRules::count(1, (int) SellerOrderSettings::get('ready_hours_max'))],
             'pickup' => ['required', 'boolean'],
+            'no_heavy' => ['required', 'boolean'],
             'pickup_place' => ['nullable', 'required_if:pickup,true', ...FieldRules::shortText(200)],
             'pickup_days' => ['array'],
             'pickup_days.*' => ['string', Rule::in(SellerStore::DAYS)],

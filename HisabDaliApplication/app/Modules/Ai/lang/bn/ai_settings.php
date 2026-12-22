@@ -46,6 +46,7 @@ return [
     'audit' => 'AI সেটিংস বদলেছে (:countটি মান)',
     'features' => [
         'entry_draft' => 'বলে বা লিখে এন্ট্রি (AI খসড়া)',
+        'dues_reminder' => 'বাকি আদায়ের বার্তা (AI খসড়া)',
         'photo_draft' => 'ছবি থেকে এন্ট্রি (রসিদ, মেমো, চালান)',
     ],
     'fields' => [

@@ -132,16 +132,17 @@
         </section>
 
         {{-- M17.08, M18.10, M19.02, M19.03 Added by hand (batch 14). --}}
-        @foreach (['door' => ['door_code_tries', 'delivery_tries', 'pickup_more_days'], 'cod' => ['cod_max', 'cod_guest_max', 'cod_refused', 'cod_refused_days'], 'weight' => ['weight_less', 'change_hours']] as $group => $limits)
+        @foreach (['door' => ['door_code_tries', 'delivery_tries', 'pickup_more_days'], 'cod' => ['cod_max', 'cod_guest_max', 'cod_refused', 'cod_refused_days'], 'weight' => ['weight_less', 'change_hours'],
+            'heavy' => ['heavy_from_kg', 'heavy_district', 'heavy_division', 'heavy_country'], 'online' => ['unpaid_minutes', 'release_days', 'refund_hours']] as $group => $limits)
             <section class="card">
                 <h2 class="font-semibold text-gray-900">{{ __('settings.shop.'.$group.'_title') }}</h2>
                 <p class="mt-1 text-sm text-gray-500">{{ __('settings.shop.'.$group.'_text') }}</p>
-                @if ($group === 'door')
+                @foreach (['door' => ['door_code'], 'heavy' => ['heavy_enabled', 'heavy_when_free']][$group] ?? [] as $box)
                     <label class="mt-4 flex items-start">
-                        <input type="checkbox" name="door_code" value="1" @checked($on('door_code')) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600">
-                        <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('settings.shop.door_code_on') }}</span><span class="help block">{{ __('settings.shop.door_code_help') }}</span></span>
+                        <input type="checkbox" name="{{ $box }}" value="1" @checked($on($box)) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600">
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('settings.shop.'.$box.'_on') }}</span><span class="help block">{{ __('settings.shop.'.$box.'_help') }}</span></span>
                     </label>
-                @endif
+                @endforeach
                 <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($limits as $limit)
                         <x-form.number :name="$limit" :label="__('settings.shop.fields.'.$limit)" :value="$rules[$limit]" :decimals="0" :help="__('settings.shop.order_help.'.$limit)" />

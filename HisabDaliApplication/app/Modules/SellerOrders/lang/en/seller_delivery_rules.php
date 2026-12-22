@@ -6,6 +6,7 @@ return [
     'title' => 'Delivery and pickup',
     'singular' => 'Delivery rules',
     'fields' => [
+        'no_heavy' => 'I take no extra for heavy goods',
         'not_served' => 'Districts you do not send to',
         'pickup_days' => 'Which days',
         'pickup_opens' => 'From',
@@ -30,6 +31,7 @@ return [
         ],
     ],
     'help' => [
+        'no_heavy' => 'When ticked, your buyers do not pay the HisabDali extra for heavy goods.',
         'sends' => 'When off, buyers can only come and take the goods.',
         'widest_scope' => 'A product with a smaller sale area of its own keeps that one.',
         'free_from' => 'Leave empty to use only the free delivery rule of HisabDali.',

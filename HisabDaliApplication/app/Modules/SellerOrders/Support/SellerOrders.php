@@ -24,6 +24,8 @@ use App\Modules\OnlineStock\Models\StockReservation;
 use App\Modules\OnlineStock\Support\OnlineStockException;
 use App\Modules\OnlineStock\Support\OnTheWay;
 use App\Modules\OnlineStock\Support\Reservations;
+use App\Modules\OnlinePayments\Support\Gateways;
+use App\Modules\OnlinePayments\Support\Holds;
 use App\Modules\OrderChanges\Support\OrderChanges;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Sales\Support\SaleBuilder;
@@ -85,7 +87,7 @@ final class SellerOrders
         $vat = self::vatOnTop($business, array_map(fn ($r) => [
             (string) $r['variant']->item_id, (string) $r['listing']->stock_location_id, (string) $r['variant']->unit_id, $r['qty'], $r['rate_paisa'],
         ], $rows), $items);
-        $methods = DeliveryOptions::for($business, array_column($rows, 'listing'), ($place['district'] ?? null) ?: null, ($place['upazila'] ?? null) ?: null, $items);
+        $methods = DeliveryOptions::for($business, array_column($rows, 'listing'), ($place['district'] ?? null) ?: null, ($place['upazila'] ?? null) ?: null, $items, array_sum(array_column($rows, 'milli_kg')));
 
         foreach ($methods as &$method) {
             $method['total_paisa'] = $method['charge_paisa'] === null ? null : $items + $vat + $method['charge_paisa'];
@@ -139,6 +141,7 @@ final class SellerOrders
             return DB::transaction(function () use ($business, $data, $userId, $key, $buyer, $method, $quote, $way) {
                 $order = new SellerOrder;
                 $order->id = (string) Str::uuid7();
+                $online = self::paymentMethod($data) !== Gateways::COD;
                 $order->forceFill([
                     'business_id' => $business->getKey(),
                     'shop_order_id' => ($data['shop_order_id'] ?? null) ?: null,
@@ -157,16 +160,14 @@ final class SellerOrders
                     'items_paisa' => $quote['items_paisa'],
                     'vat_paisa' => $quote['vat_paisa'],
                     'delivery_paisa' => $way['charge_paisa'],
+                    'heavy_paisa' => $way['heavy_paisa'] ?? 0,
                     'total_paisa' => $way['total_paisa'],
                     'free_by' => $way['free_by'] ?? null,
                     'pickup_info' => $method === SellerOrder::PICKUP ? array_intersect_key($way, array_flip(['place', 'days', 'opens', 'closes', 'note'])) : null,
                     'ready_hours' => $way['ready_hours'],
                     'hold_key' => 'so-'.$order->id.'-1',
                     'placed_at' => now(),
-                    'answer_by' => ($hours = (int) ShopRules::get('cancel_hours')) > 0 ? now()->addHours($hours) : null,
-                    // At the door in the seller's own district sooner than far away (M17.07); a pickup gets its real limit when it is packed.
-                    'deliver_by' => now()->addDays((int) ShopRules::get(in_array($way['tier'] ?? 'district', ['upazila', 'district'], true) ? 'near_days' : 'far_days')),
-                ])->save();
+                ] + ($online ? ['state' => SellerOrder::UNPAID, 'pay_by' => now()->addMinutes((int) ShopRules::get('unpaid_minutes'))] : self::limits($way['tier'] ?? null)))->save();
 
                 foreach ($quote['lines'] as $i => $row) {
                     (new SellerOrderLine)->forceFill([
@@ -198,7 +199,11 @@ final class SellerOrders
                 self::step($order, 'placed', null, 'buyer', $userId);
                 Audit::record('commerce.seller.order.placed', $order,
                     summary: __('seller_order.audit.placed', ['number' => $order->number], 'bn'), business: $business);
-                DB::afterCommit(fn () => OrderNotices::placed($order));
+
+                // One to be paid online is the seller's only when its money is there (M18.03).
+                if (! $online) {
+                    DB::afterCommit(fn () => OrderNotices::placed($order));
+                }
 
                 return $order;
             });
@@ -227,6 +232,36 @@ final class SellerOrders
         return SellerOrder::query()->withoutGlobalScope('business')->where('buyer_mobile', $mobile)
             ->where(fn ($q) => $q->where('number', $number)->orWhereHas('shopOrder', fn ($o) => $o->where('number', $number)))
             ->with(['lines.unit', 'steps', 'business'])->orderBy('number')->get();
+    }
+
+    // --------------------------------------------------- paid online (M18.03)
+
+    /**
+     * The payment provider has the money: now the seller sees the order and
+     * its time starts.
+     *
+     * @internal only OnlinePayments, inside its transaction and after Holds::make()
+     */
+    public static function paidOnline(Business $business, SellerOrder $order): SellerOrder
+    {
+        return self::move($business, $order, [SellerOrder::UNPAID], function (SellerOrder $row) use ($business) {
+            $row->forceFill(['state' => SellerOrder::NEW, 'payment_state' => SellerOrder::PAID, 'paid_at' => now(), 'pay_by' => null] + self::limits($row->tier))->save();
+            self::done($business, $row, 'paid_online', SellerOrder::UNPAID, 'buyer', $row->buyer_user_id);
+            DB::afterCommit(function () use ($row) {
+                OrderNotices::placed($row);
+                OrderNotices::toBuyer($row, 'paid_online');
+            });
+        });
+    }
+
+    /** The seller's answer and the delivery are counted from now (M17.07); a pickup gets its real limit when it is packed. @return array<string, mixed> */
+    private static function limits(?string $tier): array
+    {
+        return [
+            'answer_by' => ($hours = (int) ShopRules::get('cancel_hours')) > 0 ? now()->addHours($hours) : null,
+            // At the door in the seller's own district sooner than far away.
+            'deliver_by' => now()->addDays((int) ShopRules::get(in_array($tier ?? 'district', ['upazila', 'district'], true) ? 'near_days' : 'far_days')),
+        ];
     }
 
     // ----------------------------------------------------- the seller's steps
@@ -284,7 +319,7 @@ final class SellerOrders
                 'tracking_no' => ($carrier['tracking_no'] ?? null) ?: null,
             ])->save();
             self::done($business, $row, 'handed_over', SellerOrder::PACKED, 'seller', $userId);
-            CodRecords::sent($row, $userId);
+            $row->isOnline() || CodRecords::sent($row, $userId);
             DoorCodes::make($row);
             DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'handed_over'));
         });
@@ -294,10 +329,10 @@ final class SellerOrders
      * The buyer came, paid and took it: an ordinary sale out of the stores
      * the goods were kept in, with the order's own prices.
      *
-     * @param  string  $accountId  the cash or bank account the money went into
+     * @param  string|null  $accountId  the cash or bank account the money went into; for an order paid online it does not matter
      * @param  array{took?: array<string, int>, rates?: array<string, int>, proof?: array{code?: ?string, why?: ?string}}  $door  as for delivered()
      */
-    public static function pickedUp(Business $business, SellerOrder $order, string $accountId, ?string $userId, array $door = []): SellerOrder
+    public static function pickedUp(Business $business, SellerOrder $order, ?string $accountId, ?string $userId, array $door = []): SellerOrder
     {
         DoorCodes::check($order, $door['proof'] ?? null, $userId);
 
@@ -311,6 +346,7 @@ final class SellerOrders
                 self::change($business, $row, $real, $userId);
             }
 
+            $accountId = self::account($business, $row, $accountId) ?? throw new SellerOrderException('no_account', field: 'account_id');
             $sale = self::saleInput($business, $row);
             $sale['payments'] = [['account_id' => $accountId, 'amount' => Money::toTaka((int) $row->total_paisa)]];
 
@@ -319,11 +355,11 @@ final class SellerOrders
 
             $row->forceFill([
                 'state' => SellerOrder::PICKED_UP, 'left_at' => now(), 'delivered_at' => now(), 'closed_at' => now(), 'sale_voucher_id' => $voucher->getKey(),
-                'payment_state' => SellerOrder::PAID, 'paid_at' => now(),
+                'payment_state' => SellerOrder::PAID, 'paid_at' => $row->paid_at ?? now(),
             ])->save();
             self::countSold($row);
             self::done($business, $row, 'picked_up', SellerOrder::PACKED, 'seller', $userId);
-            CodRecords::received($row, $accountId, $userId);
+            $row->isOnline() ? Holds::delivered($row) : CodRecords::received($row, $accountId, $userId);
             SellerLedger::sold($row);
             DB::afterCommit(fn () => BuyerEntries::arrived($row));
         });
@@ -363,6 +399,7 @@ final class SellerOrders
                 self::step($row, 'changed', $row->state, 'seller', $userId);
             }
 
+            $accountId = self::account($business, $row, $accountId);
             $goods = (int) $row->total_paisa - (int) $row->delivery_paisa;
             [$took, $bad] = self::waysOf($row, $door['spoiled'] ?? []);
 
@@ -381,10 +418,14 @@ final class SellerOrders
             $row->forceFill([
                 'state' => SellerOrder::DELIVERED, 'delivered_at' => now(), 'closed_at' => now(), 'sale_voucher_id' => $sale->getKey(),
                 'delivery_voucher_id' => self::deliveryIncome($business, $row, $sale, $accountId, $userId)?->getKey(),
-            ] + ($accountId === null ? [] : ['payment_state' => SellerOrder::PAID, 'paid_at' => now()]))->save();
+            ] + ($accountId === null ? [] : ['payment_state' => SellerOrder::PAID, 'paid_at' => $row->paid_at ?? now()]))->save();
             self::countSold($row);
             self::done($business, $row, 'delivered', SellerOrder::HANDED_OVER, 'seller', $userId);
-            $accountId === null ? CodRecords::collected($row, $door['holder'] ?? null, $userId) : CodRecords::received($row, $accountId, $userId);
+            match (true) {
+                $row->isOnline() => Holds::delivered($row),
+                $accountId === null => CodRecords::collected($row, $door['holder'] ?? null, $userId),
+                default => CodRecords::received($row, $accountId, $userId),
+            };
             SellerLedger::sold($row);
             DB::afterCommit(function () use ($row) {
                 OrderNotices::toBuyer($row, 'delivered');
@@ -440,7 +481,7 @@ final class SellerOrders
             OnTheWay::bringBack($business, $row->stockSource(), $reason, $bad, $userId);
             $row->forceFill(['state' => SellerOrder::CAME_BACK, 'came_back_kind' => $kind, 'closed_at' => now(), 'close_reason' => $reason, 'closed_by' => 'seller'])->save();
             self::done($business, $row, 'came_back', SellerOrder::HANDED_OVER, 'seller', $userId, $reason);
-            CodRecords::nothing($row, $userId);
+            $row->isOnline() ? Holds::backToBuyer($row, 'came_back') : CodRecords::nothing($row, $userId);
             DB::afterCommit(fn () => OrderNotices::toBuyer($row, 'came_back'));
         });
     }
@@ -474,7 +515,7 @@ final class SellerOrders
      */
     public static function cancel(Business $business, SellerOrder $order, string $reason, ?string $userId, string $side = 'seller'): SellerOrder
     {
-        $from = $side === 'seller' ? [SellerOrder::ACCEPTED, SellerOrder::PACKED] : SellerOrder::OPEN;
+        $from = $side === 'seller' ? [SellerOrder::ACCEPTED, SellerOrder::PACKED] : [SellerOrder::UNPAID, ...SellerOrder::OPEN];
 
         return self::close($business, $order, $from, SellerOrder::CANCELLED, $reason, $side, $userId);
     }
@@ -560,6 +601,12 @@ final class SellerOrders
         }
 
         $vat = self::vatOnTop($business, $rows, $items);
+        $most = Holds::most($row);
+
+        // More than the buyer paid online cannot be asked for any more (M18.04).
+        if ($most !== null && $items + $vat + (int) $row->delivery_paisa > $most) {
+            throw new SellerOrderException('online_more', ['paid' => Money::show($most)]);
+        }
 
         return ['lines' => $lines, 'items_paisa' => $items, 'vat_paisa' => $vat, 'total_paisa' => $items + $vat + (int) $row->delivery_paisa];
     }
@@ -692,10 +739,13 @@ final class SellerOrders
             Reservations::release($business, $row->stockSource(), $reason, $userId);
             $row->forceFill(['state' => $to, 'closed_at' => now(), 'close_reason' => $reason, 'closed_by' => $side])->save();
             OrderChanges::drop($row);
+            Holds::backToBuyer($row, 'called_off');
             self::done($business, $row, $to, $was, $side, $userId, $reason);
 
-            DB::afterCommit(fn () => match ($side) {
-                'buyer' => OrderNotices::cancelledByBuyer($row),
+            // The seller never saw one that was not paid (M18.03).
+            DB::afterCommit(fn () => match ($was === SellerOrder::UNPAID && $side !== 'buyer' ? 'nobody' : $side) {
+                'nobody' => OrderNotices::toBuyer($row, 'cancelled'),
+                'buyer' => $was === SellerOrder::UNPAID ? null : OrderNotices::cancelledByBuyer($row),
                 'system' => OrderNotices::cancelledBySystem($row),
                 default => OrderNotices::toBuyer($row, $to),
             });
@@ -909,6 +959,7 @@ final class SellerOrders
                 'rate_paisa' => $quote['rate_paisa'],
                 'amount_paisa' => $quote['amount_paisa'],
                 'tier' => $quote['tier'],
+                'milli_kg' => ParcelWeight::ofLine($business, $listing, $variant->item, $quote['qty'], ListingStock::toBase($business, $variant, $quote['qty'])),
             ];
         }
 
@@ -968,11 +1019,18 @@ final class SellerOrders
         return $buyer;
     }
 
+    /** Where the money of a sale goes in the books: for an order paid online the account for money at the payment provider, whatever was picked. */
+    private static function account(Business $business, SellerOrder $order, ?string $accountId): ?string
+    {
+        return $order->isOnline() ? Holds::accountId($business) : $accountId;
+    }
+
     private static function paymentMethod(array $data): string
     {
         $method = (string) ($data['payment_method'] ?? 'cod');
 
-        if (! in_array($method, (array) SellerOrderSettings::get('payment_methods'), true)) {
+        // The limits of a gateway are for the buyer's whole order: Checkout looks at them.
+        if (! in_array($method, [...(array) SellerOrderSettings::get('payment_methods'), ...Gateways::forOrder()], true)) {
             throw new SellerOrderException('payment_method', field: 'payment_method');
         }
 

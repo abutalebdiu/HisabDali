@@ -80,6 +80,7 @@
                 <a class="hover:text-emerald-700" href="{{ route('home') }}">{{ __('site.nav.home') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('shop.order_status') }}">{{ __('site.shop.hero_track') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('account.orders') }}">{{ __('account.orders.title') }}</a>
+                <a class="hover:text-emerald-700" href="{{ route('complaints.index') }}">{{ __('complaint.mine') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.help') }}">{{ __('site.nav.help') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.terms') }}">{{ __('site.footer.terms') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.privacy') }}">{{ __('site.footer.privacy') }}</a>

@@ -19,7 +19,7 @@ return [
 
     'fields' => [
         'number' => ['type' => 'text', 'max' => 20, 'required' => true, 'unique' => true, 'searchable' => true],
-        'state' => ['type' => 'select', 'options' => ['new', 'accepted', 'packed', 'handed_over', 'delivered', 'picked_up', 'came_back', 'refused', 'cancelled'], 'required' => true, 'default' => 'new', 'form' => false],
+        'state' => ['type' => 'select', 'options' => ['unpaid', 'new', 'accepted', 'packed', 'handed_over', 'delivered', 'picked_up', 'came_back', 'refused', 'cancelled'], 'required' => true, 'default' => 'new', 'form' => false],
         'method' => ['type' => 'select', 'options' => ['delivery', 'pickup'], 'required' => true, 'default' => 'delivery'],
         'buyer_name' => ['type' => 'text', 'max' => 100, 'required' => true, 'searchable' => true],
         'buyer_mobile' => ['type' => 'mobile', 'required' => true, 'searchable' => true],
@@ -33,7 +33,7 @@ return [
             'singular' => 'অর্ডার',
             'fields' => ['number' => 'অর্ডার নম্বর', 'state' => 'অবস্থা', 'method' => 'কীভাবে নেবেন', 'buyer_name' => 'ক্রেতার নাম', 'buyer_mobile' => 'মোবাইল', 'buyer_address' => 'ঠিকানা', 'buyer_note' => 'ক্রেতার কথা'],
             'options' => [
-                'state' => ['new' => 'নতুন', 'accepted' => 'নেওয়া হয়েছে', 'packed' => 'প্যাক করা', 'handed_over' => 'পাঠানো হয়েছে', 'delivered' => 'ক্রেতা পেয়েছেন', 'came_back' => 'ফেরত এসেছে', 'picked_up' => 'ক্রেতা নিয়ে গেছেন', 'refused' => 'নেওয়া হয়নি', 'cancelled' => 'বাতিল'],
+                'state' => ['unpaid' => 'টাকার অপেক্ষা', 'new' => 'নতুন', 'accepted' => 'নেওয়া হয়েছে', 'packed' => 'প্যাক করা', 'handed_over' => 'পাঠানো হয়েছে', 'delivered' => 'ক্রেতা পেয়েছেন', 'came_back' => 'ফেরত এসেছে', 'picked_up' => 'ক্রেতা নিয়ে গেছেন', 'refused' => 'নেওয়া হয়নি', 'cancelled' => 'বাতিল'],
                 'method' => ['delivery' => 'Delivery', 'pickup' => 'দোকান থেকে নেবেন'],
             ],
         ],
@@ -42,7 +42,7 @@ return [
             'singular' => 'Order',
             'fields' => ['number' => 'Order number', 'state' => 'State', 'method' => 'How they get it', 'buyer_name' => 'Buyer', 'buyer_mobile' => 'Mobile', 'buyer_address' => 'Address', 'buyer_note' => 'Note from the buyer'],
             'options' => [
-                'state' => ['new' => 'New', 'accepted' => 'Accepted', 'packed' => 'Packed', 'handed_over' => 'Sent', 'delivered' => 'Delivered', 'came_back' => 'Came back', 'picked_up' => 'Picked up', 'refused' => 'Refused', 'cancelled' => 'Cancelled'],
+                'state' => ['unpaid' => 'Waiting for payment', 'new' => 'New', 'accepted' => 'Accepted', 'packed' => 'Packed', 'handed_over' => 'Sent', 'delivered' => 'Delivered', 'came_back' => 'Came back', 'picked_up' => 'Picked up', 'refused' => 'Refused', 'cancelled' => 'Cancelled'],
                 'method' => ['delivery' => 'Delivery', 'pickup' => 'Pickup from the shop'],
             ],
         ],

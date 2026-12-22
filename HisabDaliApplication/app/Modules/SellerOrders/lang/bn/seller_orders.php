@@ -16,6 +16,7 @@ return [
     ],
     'options' => [
         'state' => [
+            'unpaid' => 'টাকার অপেক্ষা',
             'new' => 'নতুন',
             'accepted' => 'নেওয়া হয়েছে',
             'packed' => 'প্যাক করা',

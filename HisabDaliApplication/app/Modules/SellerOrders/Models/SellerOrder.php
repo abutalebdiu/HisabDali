@@ -26,6 +26,7 @@ use Illuminate\Support\Collection;
  * Added by hand (batch 12): made and moved only by SellerOrders; nothing is
  * fillable.
  *
+ *     unpaid ──its online payment (M18.03)──▶ new
  *     new ──accept──▶ accepted ──pack──▶ packed ──▶ handed_over ──▶ delivered or came_back (delivery)
  *      └──refuse──▶ refused     └──cancel──┴──▶ cancelled  └──▶ picked_up (pickup)
  *
@@ -36,6 +37,9 @@ class SellerOrder extends Model
 {
     use BelongsToBusiness;
     use HasUuids;
+
+    /** Ordered, to be paid online first (M18.03, batch 15): the seller does not see it yet, its goods are kept until pay_by. */
+    public const UNPAID = 'unpaid';
 
     public const NEW = 'new';
 
@@ -92,6 +96,7 @@ class SellerOrder extends Model
         'payment_method' => 'cod',
         'vat_paisa' => 0,
         'delivery_paisa' => 0,
+        'heavy_paisa' => 0,
         'payment_state' => self::DUE,
     ];
 
@@ -101,6 +106,7 @@ class SellerOrder extends Model
             'items_paisa' => 'integer',
             'vat_paisa' => 'integer',
             'delivery_paisa' => 'integer',
+            'heavy_paisa' => 'integer',
             'total_paisa' => 'integer',
             'pickup_info' => JsonObject::class,
             'ready_hours' => 'integer',
@@ -116,8 +122,15 @@ class SellerOrder extends Model
             'answer_by' => 'datetime',
             'deliver_by' => 'datetime',
             'late_told_at' => 'datetime',
+            'pay_by' => 'datetime',
             'overdue_at' => 'datetime',
         ];
+    }
+
+    /** What a seller may see: an online order only once its money was paid, whatever became of it (M18.03, batch 15). */
+    public function scopeForSeller(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->where('payment_method', 'cod')->orWhereNotNull('paid_at'));
     }
 
     /** Text search over number, buyer_name, the mobile and the goods. Bangla and English text both match. */
@@ -206,6 +219,12 @@ class SellerOrder extends Model
     public function isPaid(): bool
     {
         return $this->payment_state === self::PAID;
+    }
+
+    /** Paid online before it goes to the seller (M18.03, batch 15); the money is at the payment provider, not at the door. */
+    public function isOnline(): bool
+    {
+        return $this->payment_method !== 'cod';
     }
 
     public function isPickup(): bool

@@ -34,6 +34,8 @@
             </dl>
         </section>
 
+        @include('online_payments::partials.pay', ['order' => $order])
+
         @error('order')<p class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ $message }}</p>@enderror
 
         @foreach ($parts as ['part' => $part, 'seller' => $seller, 'returns' => $returns, 'canReturn' => $canReturn])
@@ -52,9 +54,11 @@
                         <li class="flex justify-between gap-3 py-2"><span class="min-w-0 flex-1">{{ $line->title() }}, {{ $line->qtyText() }}@if ($line->isChanged())<span class="block text-xs text-amber-800">{{ __('seller_order.real.ordered', ['qty' => $line->qtyText($line->ordered_qty), 'rate' => Money::show($line->ordered_rate_paisa)]) }}</span>@endif</span><span class="shrink-0">{{ Money::show($line->amount_paisa) }}</span></li>
                     @endforeach
                     @if ($part->vat_paisa > 0)<li class="flex justify-between py-2 text-gray-600"><span>{{ __('shop_order.vat') }}</span><span>{{ Money::show($part->vat_paisa) }}</span></li>@endif
-                    <li class="flex justify-between py-2 text-gray-600"><span>{{ __('shop_order.methods.'.$part->method) }}</span><span>{{ $part->delivery_paisa === 0 ? __('site.shop.free') : Money::show($part->delivery_paisa) }}</span></li>
+                    <li class="flex justify-between py-2 text-gray-600"><span>{{ __('shop_order.methods.'.$part->method) }}@if ($part->heavy_paisa > 0)<span class="block text-xs">{{ __('seller_order.heavy_included', ['amount' => Money::show($part->heavy_paisa)]) }}</span>@endif</span><span>{{ $part->delivery_paisa === 0 ? __('site.shop.free') : Money::show($part->delivery_paisa) }}</span></li>
                     <li class="flex justify-between py-2 font-semibold"><span>{{ __('site.shop.total') }}</span><span>{{ Money::show($part->total_paisa) }}</span></li>
                 </ul>
+
+                @include('online_payments::partials.part', ['part' => $part, 'side' => 'buyer'])
 
                 @foreach ($returns as $return)
                     <div class="mt-3 rounded-xl bg-gray-50 px-4 py-3 text-sm">
@@ -73,7 +77,7 @@
                     @if (OrderInvoice::exists($part))<a href="{{ route('shop.order.invoice', [$order->number, $part->number]) }}" target="_blank" class="btn-secondary h-10">{{ __('order_invoice.'.($part->isSold() ? 'open' : 'open_slip')) }}</a>@endif
                 </div>
 
-                @if ($part->isOpen())
+                @if ($part->isOpen() || $part->state === SellerOrder::UNPAID)
                     <details class="mt-3" @if ($mine && $errors->has('reason')) open @endif>
                         <summary class="cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900">{{ __('shop_order.cancel_title') }}</summary>
                         <form method="POST" action="{{ route('shop.order.cancel', [$order->number, $part->number]) }}" class="mt-3 max-w-md space-y-3">
@@ -102,9 +106,12 @@
                     </details>
                 @endif
 
+                @include('complaints::partials.buyer', ['order' => $order, 'part' => $part])
                 @include('buyer_entries::partials.part', ['part' => $part])
             </section>
         @endforeach
+
+        @include('order_messages::partials.order', ['order' => $order])
 
         <div class="grid gap-3 sm:grid-cols-2">
             @auth('web')<a href="{{ route('account.orders') }}" class="btn-secondary h-12 justify-center">{{ __('account.orders.title') }}</a>@endauth

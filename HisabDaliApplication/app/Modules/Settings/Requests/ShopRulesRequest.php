@@ -18,7 +18,9 @@ class ShopRulesRequest extends FormRequest
     /** Time limits of an order and how many one mobile may have open (M17.07, M17.04, M17.02; batch 13). */
     private const ORDER_LIMITS = ['answer_hours', 'cancel_hours', 'near_days', 'far_days', 'pickup_days', 'wrong_days', 'max_open_orders',
         // Batch 14: real weight (M17.08), paid at the door (M18.10), the code and coming again (M19.02, M19.03).
-        'weight_less', 'change_hours', 'cod_max', 'cod_guest_max', 'cod_refused', 'cod_refused_days', 'door_code_tries', 'delivery_tries', 'pickup_more_days'];
+        'weight_less', 'change_hours', 'cod_max', 'cod_guest_max', 'cod_refused', 'cod_refused_days', 'door_code_tries', 'delivery_tries', 'pickup_more_days',
+        // Batch 15: heavy goods (M19.08), paid online (M18.03, M18.04).
+        'heavy_from_kg', 'heavy_district', 'heavy_division', 'heavy_country', 'unpaid_minutes', 'release_days', 'refund_hours'];
 
     public function authorize(): bool
     {
@@ -44,6 +46,8 @@ class ShopRulesRequest extends FormRequest
             'cancel_unsent' => $this->boolean('cancel_unsent'),
             'guest_orders' => $this->boolean('guest_orders'),
             'door_code' => $this->boolean('door_code'),
+            'heavy_enabled' => $this->boolean('heavy_enabled'),
+            'heavy_when_free' => $this->boolean('heavy_when_free'),
         ]);
     }
 
@@ -88,6 +92,15 @@ class ShopRulesRequest extends FormRequest
             'door_code_tries' => ['nullable', ...FieldRules::count(3, 20)],
             'delivery_tries' => ['nullable', ...FieldRules::count(1, 10)],
             'pickup_more_days' => ['nullable', ...FieldRules::count(0, 30)],
+            'heavy_from_kg' => ['nullable', ...FieldRules::count(0, 10000)],
+            'heavy_district' => ['nullable', ...FieldRules::count(0, 1000)],
+            'heavy_division' => ['nullable', ...FieldRules::count(0, 1000)],
+            'heavy_country' => ['nullable', ...FieldRules::count(0, 1000)],
+            'heavy_enabled' => ['required', 'boolean'],
+            'heavy_when_free' => ['required', 'boolean'],
+            'unpaid_minutes' => ['nullable', ...FieldRules::count(10, 1440)],
+            'release_days' => ['nullable', ...FieldRules::count(0, 30)],
+            'refund_hours' => ['nullable', ...FieldRules::count(1, 240)],
             'door_code' => ['required', 'boolean'],
             'cancel_unsent' => ['required', 'boolean'],
             'guest_orders' => ['required', 'boolean'],
@@ -134,6 +147,15 @@ class ShopRulesRequest extends FormRequest
                 if ($limit('cod_max') > 0 && $limit('cod_guest_max') > $limit('cod_max')) {
                     $validator->errors()->add('cod_guest_max', __('settings.shop.errors.guest_over_max'));
                 }
+                if ($limit('heavy_division') < $limit('heavy_district')) {
+                    $validator->errors()->add('heavy_division', __('settings.shop.errors.heavy_order'));
+                }
+                if ($limit('heavy_country') < $limit('heavy_division')) {
+                    $validator->errors()->add('heavy_country', __('settings.shop.errors.heavy_order'));
+                }
+                if ($this->boolean('heavy_enabled') && $limit('heavy_country') === 0) {
+                    $validator->errors()->add('heavy_country', __('settings.shop.errors.fee_zero'));
+                }
                 if ($limit('far_days') < $limit('near_days')) {
                     $validator->errors()->add('far_days', __('settings.shop.errors.far_before_near'));
                 }
@@ -169,6 +191,8 @@ class ShopRulesRequest extends FormRequest
             'cancel_unsent' => $this->boolean('cancel_unsent'),
             'guest_orders' => $this->boolean('guest_orders'),
             'door_code' => $this->boolean('door_code'),
+            'heavy_enabled' => $this->boolean('heavy_enabled'),
+            'heavy_when_free' => $this->boolean('heavy_when_free'),
         ] + collect(self::ORDER_LIMITS)->mapWithKeys(fn (string $k) => [$k => filled($this->input($k)) ? (int) $this->input($k) : (int) ShopRules::get($k)])->all();
     }
 

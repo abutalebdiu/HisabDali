@@ -68,6 +68,11 @@
                 @endforeach
                 <x-form.number name="free_from" :label="__('seller_delivery_rules.fields.free_from')" :value="$rule->free_from" :decimals="0" :help="__('seller_delivery_rules.help.free_from')" />
             </div>
+            @if (App\Modules\Settings\ShopRules::get('heavy_enabled'))
+                <x-form.checkbox name="no_heavy" :label="__('seller_delivery_rules.fields.no_heavy')" :checked="$rule->no_heavy" :help="__('seller_delivery_rules.help.no_heavy')" />
+            @elseif ($rule->no_heavy)
+                <input type="hidden" name="no_heavy" value="1">
+            @endif
             @if ($freeFrom !== null)<p class="help mt-2">{{ __('seller_delivery_rules.shop_free', ['amount' => Display::number($freeFrom)]) }}</p>@endif
         </section>
 

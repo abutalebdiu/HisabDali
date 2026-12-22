@@ -46,6 +46,7 @@ return [
     'audit' => 'AI settings changed (:count values)',
     'features' => [
         'entry_draft' => 'Entry by speaking or typing (AI draft)',
+        'dues_reminder' => 'Message about dues (AI draft)',
         'photo_draft' => 'Entry from a photo (receipt, memo, challan)',
     ],
     'fields' => [

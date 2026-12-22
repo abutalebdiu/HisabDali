@@ -37,7 +37,7 @@ final class ReportPeriod
 
     public static function fromRequest(Request $r, ?string $default = 'this_month'): self
     {
-        return self::make((string) $r->query('period', ''), self::str($r->query('from')), self::str($r->query('to')), $default);
+        return self::make(self::str($r->query('period')) ?? '', self::str($r->query('from')), self::str($r->query('to')), $default);
     }
 
     /** The same rules without a request (cards, tests, the dashboard). */

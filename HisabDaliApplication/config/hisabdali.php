@@ -1258,7 +1258,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         'sender_id' => NULL,
         'bulksmsbd' => [
@@ -1995,6 +1995,13 @@ return [
             'order.return_asked' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 14 (M18.09): near or over the limit, products off and back, invoices, payments checked.
             'commission.dues' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.dues.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 15 (M20.01): complaints; the seller, the one who complained, HisabDali's admins.
+            'complaint.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'complaint.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'complaint.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 15 (M18.03, M18.04): a payment a person must look at; money paid online that was sent to the seller.
+            'payment.for_finance' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'order.money_sent' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.dues.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'order.change_answered' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'order.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // M32.03 fee invoices, M32.01 plan prices (batch 10): the owner.
@@ -2291,6 +2298,7 @@ return [
         'features' => [
             'entry_draft' => true,
             'photo_draft' => true,   // M36.03
+            'dues_reminder' => true, // M36.05
         ],
         'default_monthly_requests' => 300,
         'max_requests_per_user_day' => 50,
@@ -2375,7 +2383,7 @@ return [
             'notes_max' => 500,
             'reason' => [10, 250],
         ],
-        'prompt_keys' => ['entry_draft', 'photo_draft'],
+        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder'],
         'override' => [
             'max' => 100000,
             'months_ahead' => 12,
@@ -2980,6 +2988,46 @@ return [
         'courier_kg_max' => 10000,
     ],
 
+    // Paying online (M18.03, M18.04, batch 15); the gateways, their keys, limits and switches are the admin's (/admin/payment_gateways),
+    // all off at the start. The other keys have their defaults in OnlinePayments\Support\OnlinePaymentSettings.
+    'online_payments' => [
+        // The pretend gateway, to look at the whole way on your own computer; it never works in production.
+        'test_gateway' => env('HISAB_TEST_GATEWAY', false),
+        // Seconds to wait for a gateway's answer; new tries to pay a minute from one address.
+        'timeout' => 30,
+        'tries_per_minute' => 10,
+        // The job asks about a payment nobody came back from after so many minutes, for so many hours.
+        'check_after' => 3,
+        'check_hours' => 24,
+    ],
+
+    // Bank reconciliation (M13.16, batch 15); the other keys have their defaults in BankRecon\Support\ReconSettings.
+    'bank_recon' => [
+        // A line of the bank and an entry may be so many days apart; with the same cheque or transaction number so many.
+        'match_days' => 5,
+        'match_days_ref' => 60,
+        // Entries so many days older than the statement are still looked at.
+        'look_back_days' => 90,
+        'max_kb' => 5120,
+        'max_rows' => 3000,
+        'max_days' => 366,
+        'per_page' => 20,
+        // Headings offered first for a charge and for interest.
+        'charge_account' => '5220',
+        'interest_account' => '4090',
+    ],
+
+    // Whom to remind first (M36.05, batch 15); more in DuesAssist\Support\DuesAssistSettings.
+    'dues_assist' => [
+        // Points for the order: the most for the largest due, for a due of full_days; and for a promise not kept, later than the
+        // days given, over the credit limit.
+        'points' => ['amount' => 40, 'age' => 30, 'broken' => 20, 'late' => 10, 'over' => 10],
+        'full_days' => 90,
+        // Reminded within so many days: wait.
+        'wait_days' => 7,
+        'tone_days' => ['firm' => 90, 'plain' => 30],
+    ],
+
     // Shop delivery and listing rules (M19.08, M19.09, M15.13, M15.14).
     // Starting values only: the admin changes them at /admin/settings/shop.
     'shop' => [
@@ -3030,6 +3078,73 @@ return [
         'door_code_tries' => 5,
         'delivery_tries' => 3,
         'pickup_more_days' => 3,
+        // Batch 15. M19.08: heavy goods cost more to send: above so many kg of one seller's parcel, taka for every started kg,
+        // by how far it goes. Off until the admin switches it on; heavy_when_free = it is paid also when delivery is free.
+        'heavy_enabled' => false,
+        'heavy_from_kg' => 10,
+        'heavy_district' => 2,
+        'heavy_division' => 5,
+        'heavy_country' => 8,
+        'heavy_when_free' => true,
+        // M18.03, M18.04: minutes an order waits for its online payment; days after the buyer has the goods before the money goes to
+        // the seller; hours within which money goes back to the buyer.
+        'unpaid_minutes' => 30,
+        'release_days' => 3,
+        'refund_hours' => 72,
+    ],
+
+    // What is told about an online order (M22.04, batch 15). The first two are only where the admin's own settings start
+    // (/admin/order_messages), where every SMS starts off.
+    'order_messages' => [
+        // SMS about one seller's order at most, whoever pays, and SMS HisabDali pays in one day (0 = no limit).
+        'max_per_order' => 5,
+        'daily_max' => 500,
+        // SMS one run of the job sends, and minutes after which one that was being sent counts as failed.
+        'batch' => 100,
+        'stuck_minutes' => 10,
+        'per_page' => 25,
+        // Letters of a title, of the words in the app and of an SMS; an admin's reason (least, most).
+        'title_max' => 100,
+        'body_max' => 400,
+        'sms_max' => 300,
+        'reason' => [3, 200],
+    ],
+
+    // The seller's dashboard (M15.07, batch 15).
+    'seller_dashboard' => [
+        // Up to so many days it is drawn by day, up to so many by week, else by month.
+        'by_day' => 31,
+        'by_week' => 120,
+        // Best products shown.
+        'products' => 5,
+    ],
+
+    // The front pages (M24.06, batch 15): the most products and sellers the admin can pick. What is set there is the settings row
+    // "home.content" (/admin/home_content); without it both pages are as they were made.
+    'home_content' => ['products' => 8, 'sellers' => 6],
+
+    // Complaints (M20.01, batch 15). The first six are only where the admin's own settings start (/admin/complaints/settings);
+    // read by App\Modules\Complaints\Support\ComplaintSettings.
+    'complaints' => [
+        // Hours in which one must be settled (Digital Commerce Guidelines 2021), and in which the seller must answer first.
+        'due_hours' => 72,
+        'seller_hours' => 24,
+        // Days without the buyer's answer before it closes, to open it again, and after an order is over to complain about it.
+        'silent_days' => 7,
+        'reopen_days' => 7,
+        'after_days' => 30,
+        'max_open' => 5,
+        'number_prefix' => 'CT',
+        'number_pad' => 6,
+        'per_page' => 25,
+        // Letters of a message and of a decision; pictures: how many, how big, the longest side kept.
+        'body' => [5, 2000],
+        'note' => [3, 500],
+        'photos' => 3,
+        'photo_kb' => 6144,
+        'photo_side' => 1600,
+        'photo_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        'send_per_minute' => 10,
     ],
 
     // Commission on online sales (M18, batch 14). The first seven are only where the admin's own settings start

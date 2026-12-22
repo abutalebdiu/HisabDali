@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
  *  - returned(): the same shares of what came back, to the paisa: after a
  *    full return nothing of the order is left;
  *  - paid(): an approved payment (SellerPayments);
+ *  - withheld(): commission kept out of money paid online (Holds, M18.04);
  *  - adjust(): the admin, with a reason; also the way to put a mistake right.
  *
  * Entries are only added, under the lock of the seller's account; the limit
@@ -86,6 +87,12 @@ final class SellerLedger
     public static function paid(SellerPayment $payment, ?string $adminId): void
     {
         self::write((string) $payment->business_id, [['kind' => Entry::PAYMENT, 'amount_paisa' => -(int) $payment->amount_received_paisa, 'seller_payment_id' => $payment->getKey()]], $adminId);
+    }
+
+    /** What was kept out of an order's online money when it went to the seller, inside that transaction (M18.04, batch 15). */
+    public static function withheld(SellerOrder $order, int $paisa, ?string $adminId): void
+    {
+        self::write((string) $order->business_id, [['kind' => Entry::WITHHELD, 'amount_paisa' => -$paisa, 'seller_order_id' => $order->getKey()]], $adminId);
     }
 
     /** The admin puts something right: plus = the seller owes more. */

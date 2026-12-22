@@ -67,13 +67,21 @@ class AdminMenu
                 ['listing_review', 'admin.listing_review.index', 'admin.listing.view', 'box'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
+                // Batch 15: complaints (M20.01).
+                ['complaints', 'admin.complaints.index', 'admin.complaint.view', 'chat'],
                 // Batch 14: delivery by kind of goods (M19.01), orders finished without the buyer's code (M19.02).
                 ['delivery_classes', 'admin.delivery_classes.index', 'admin.delivery.view', 'truck'],
                 ['deliveries_no_code', 'admin.deliveries_no_code.index', 'admin.delivery.view', 'shield'],
                 ['cod_blocks', 'admin.cod_blocks.index', 'admin.cod_block.view', 'shield'],
                 // Batch 14: what sellers owe HisabDali; payments, invoices, rules and settings are tabs there (M18).
                 ['seller_dues', 'admin.seller_dues.index', 'admin.commission.view', 'cash'],
+                // Batch 15: money paid online; gateways, sellers' money and refunds are tabs there (M18.03, M18.04).
+                ['online_payments', 'admin.online_payments.index', 'admin.online_payment.view', 'cash'],
+                // Batch 15: what is told about an order, how and in which words (M22.04).
+                ['order_messages', 'admin.order_messages.index', 'admin.order_message.view', 'chat'],
                 ['shop_banners', 'admin.shop_banners.index', 'admin.shop_front.view', 'sparkle'],
+                // Batch 15: the words, sections, picks and questions of the front pages (M24.06).
+                ['home_content', 'admin.home_content.index', 'admin.shop_front.view', 'home'],
             ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],

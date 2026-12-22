@@ -216,6 +216,11 @@ class Permissions
                 'core.ledger.cheque.create' => [['চেক লেখা (পাওয়া বা দেওয়া)', 'Record cheques (received or issued)'], false],
                 'core.ledger.cheque.update' => [['চেক বদল, জমা দেওয়া, ফেরত বা বাতিল', 'Edit, deposit, return or cancel cheques'], false],
                 'core.ledger.cheque.clear' => [['চেক ক্লিয়ার বা বাউন্স (ব্যাংকে টাকা ওঠে)', 'Clear or bounce cheques (posts to the bank)'], false],
+                // Batch 15: M13.16 bank reconciliation. Writing charges and interest in the books, and finishing, have keys of their own.
+                'core.ledger.bank_recon.view' => [['ব্যাংক মেলানো দেখা', 'View bank reconciliation'], false],
+                'core.ledger.bank_recon.create' => [['স্টেটমেন্ট আনা ও খাতার সাথে মেলানো', 'Bring in statements and match them'], false],
+                'core.ledger.bank_recon.post' => [['স্টেটমেন্ট থেকে চার্জ ও সুদ খাতায় লেখা', 'Write charges and interest from a statement'], false],
+                'core.ledger.bank_recon.finish' => [['ব্যাংক মেলানো শেষ করা ও আবার খোলা', 'Finish and reopen a reconciliation'], false],
                 'core.ledger.vat.view' => [['ভ্যাট হার, হিসাব পুস্তক ও মাসিক সারাংশ দেখা', 'View VAT rates, registers and the monthly summary'], false],
                 'core.ledger.vat.create' => [['ভ্যাট হার যোগ করা', 'Add VAT rates'], false],
                 'core.ledger.vat.update' => [['ভ্যাট হার, পণ্যের হার ও বিআইএন বদল', 'Change VAT rates, item rates and BINs'], false],
@@ -403,6 +408,7 @@ class Permissions
                 'core.sales.challan.view', 'core.sales.challan.create', 'core.sales.challan.update',
                 'commerce.pos.sale.create', 'commerce.pos.sale.view', 'commerce.pos.label.print', 'commerce.pos.outlet.view',
                 'core.ledger.cheque.view', 'core.ledger.cheque.create',
+                'core.ledger.bank_recon.view', 'core.ledger.bank_recon.create',
                 'core.ledger.vat.view',
                 // Batch 10: the cashier opens and closes the drawer; reopening and stock conflicts stay with the manager.
                 'commerce.pos.shift.view', 'commerce.pos.shift.open', 'commerce.pos.shift.close',

@@ -79,6 +79,8 @@ class ShopSearchTest extends TestCase
 
     public function test_nearest_first_goes_by_upazila_district_division_and_the_rest(): void
     {
+        // In the buyer's district, but in another upazila (a shop without one of its own has that of its business).
+        SellerStore::query()->where('business_id', $this->owner['business']->id)->firstOrFail()->forceFill(['upazila' => 'ধামরাই'])->save();
         $this->onSale('ঢাকার চাল');
         $places = ['চট্টগ্রামের চাল' => ['chattogram', null], 'গাজীপুরের চাল' => ['gazipur', null], 'সাভারের চাল' => ['dhaka', 'সাভার']];
         foreach ($places as $name => [$district, $upazila]) {

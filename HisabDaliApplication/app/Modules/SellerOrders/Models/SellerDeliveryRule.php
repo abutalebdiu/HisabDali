@@ -23,7 +23,7 @@ class SellerDeliveryRule extends Model
 
     protected $table = 'seller_delivery_rules';
 
-    protected $fillable = ['sends', 'widest_scope', 'not_served', 'charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'free_from', 'ready_hours', 'pickup', 'pickup_place', 'pickup_days', 'pickup_opens', 'pickup_closes', 'pickup_note'];
+    protected $fillable = ['sends', 'widest_scope', 'not_served', 'charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'free_from', 'ready_hours', 'pickup', 'pickup_place', 'pickup_days', 'pickup_opens', 'pickup_closes', 'pickup_note', 'no_heavy'];
 
     /** Values a new record starts with. */
     protected $attributes = [
@@ -31,6 +31,7 @@ class SellerDeliveryRule extends Model
         'widest_scope' => 'country',
         'ready_hours' => 24,
         'pickup' => false,
+        'no_heavy' => false,
     ];
 
     protected function casts(): array
@@ -45,6 +46,7 @@ class SellerDeliveryRule extends Model
             'free_from' => 'integer',
             'ready_hours' => 'integer',
             'pickup' => 'boolean',
+            'no_heavy' => 'boolean',
             'pickup_days' => 'array',
         ];
     }

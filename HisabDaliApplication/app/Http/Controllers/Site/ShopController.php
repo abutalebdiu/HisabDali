@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\ContactRequest;
+use App\Modules\HomeContent\Support\HomeContent;
+use App\Modules\Listings\Support\ListingStock;
 use App\Modules\SellerOrders\Support\DeliveryOptions;
+use App\Modules\SellerOrders\Support\ParcelWeight;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Storefront\Support\Banners;
 use App\Modules\Storefront\Support\BuyerArea;
@@ -57,6 +60,9 @@ class ShopController extends Controller
     {
         return view('site.shop.index', [
             'banners' => Banners::running(),
+            // M24.06 (batch 15): parts, words, picks and questions the admin set.
+            'content' => HomeContent::page('shop'),
+            'picked' => HomeContent::picked(),
             'categories' => ShopCatalog::categories(),
             'counts' => ShopCatalog::counts($district = BuyerArea::district()),
             // Nothing reaches the buyer, but there are products elsewhere.
@@ -102,7 +108,8 @@ class ShopController extends Controller
                 'district' => $district,
                 'reaches' => ShopCatalog::canReach($product, $district),
                 // The ways to get it, with the charge of the smallest order (M15.06).
-                'ways' => DeliveryOptions::for($listing->business, $listing, $district, BuyerArea::upazila(), (int) ($chosen['quote']['amount_paisa'] ?? 0)),
+                'ways' => DeliveryOptions::for($listing->business, $listing, $district, BuyerArea::upazila(), (int) ($chosen['quote']['amount_paisa'] ?? 0),
+                    $chosen === null ? 0 : ParcelWeight::ofLine($listing->business, $listing, $chosen['row']->item, $chosen['quote']['qty'], ListingStock::toBase($listing->business, $chosen['row'], $chosen['quote']['qty']))),
                 'whyNoDelivery' => DeliveryOptions::whyNoDelivery($listing->business, [$listing], $district),
                 'category' => ShopCatalog::category($product['category']),
                 'related' => $this->related($product, $district),

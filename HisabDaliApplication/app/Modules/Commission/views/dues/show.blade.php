@@ -11,6 +11,8 @@
     <a href="{{ route('admin.seller_dues.index') }}" class="text-sm text-indigo-700 hover:underline">← {{ __('seller_dues.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-2 mb-4 flex flex-wrap items-center gap-2">{{ $business->name }} <span class="font-mono text-sm font-normal text-gray-500">{{ $profile->application_no }}</span> @include('commission::partials.standing')</h1>
 
+    @allowed('admin.shop_order.view')<p class="mb-4 text-sm"><a href="{{ route('admin.shop_orders.index', ['status' => 'all', 'seller' => $business->id]) }}" class="text-indigo-700 hover:underline">{{ __('shop_order.admin.seller_orders') }}</a></p>@endallowed
+
     <section class="card mb-4">
         <p class="text-sm text-gray-500">{{ __($account->balance_paisa < 0 ? 'seller_dues.credit' : 'seller_dues.balance') }}</p>
         <p class="text-2xl font-bold">{{ Money::show(abs($account->balance_paisa)) }}</p>
@@ -25,7 +27,7 @@
             <section class="card">
                 <h2 class="font-semibold">{{ __('seller_dues.ledger.title') }}</h2>
                 <p class="help mb-3">{{ __('seller_dues.ledger.help') }}</p>
-                @include('commission::partials.entries')
+                @include('commission::partials.entries', ['orderLinks' => App\Support\Access\Access::allows('admin.shop_order.view')])
             </section>
             @if ($invoices->isNotEmpty())
                 <section class="card">

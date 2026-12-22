@@ -22,6 +22,8 @@ return [
             'receipt' => 'Receipt',
             'manual' => 'Sent by hand',
             'document_expiry' => 'Paper expiry',
+            'order_update' => 'Online order news',
+            'door_code' => 'Code for the goods',
         ],
         'status' => [
             'queued' => 'Sending',

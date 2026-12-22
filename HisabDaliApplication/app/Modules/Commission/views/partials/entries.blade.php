@@ -1,4 +1,4 @@
-{{-- M18.05 The lines of a seller's account, newest first, for both sides. Added by hand (batch 14). --}}
+{{-- M18.05 The lines of a seller's account, newest first, for both sides; $orderLinks (admin only, batch 15) links the order. Added by hand (batch 14). --}}
 @php
     use App\Modules\Ledger\Support\Money;
     use App\Support\Display;
@@ -20,7 +20,7 @@
                 @foreach ($entries as $entry)
                     <tr>
                         <td class="whitespace-nowrap">{{ Display::date($entry->entry_on) }}</td>
-                        <td>{{ $entry->kindLabel() }}<span class="block text-xs text-gray-500">{{ $entry->about() }}</span></td>
+                        <td>{{ $entry->kindLabel() }}<span class="block text-xs text-gray-500">@if (($orderLinks ?? false) && $entry->order)<a href="{{ route('admin.shop_orders.show', $entry->order->number) }}" class="text-indigo-700 hover:underline">{{ $entry->about() }}</a>@else{{ $entry->about() }}@endif</span></td>
                         <td @class(['text-right whitespace-nowrap', 'text-emerald-700' => $entry->amount_paisa < 0])>{{ $entry->amount_paisa > 0 ? '+' : '−' }} {{ Money::show(abs($entry->amount_paisa)) }}</td>
                         <td class="text-right whitespace-nowrap">{{ $entry->balance_after_paisa < 0 ? '− ' : '' }}{{ Money::show(abs($entry->balance_after_paisa)) }}</td>
                     </tr>

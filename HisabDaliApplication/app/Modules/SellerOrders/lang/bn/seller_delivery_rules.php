@@ -6,6 +6,7 @@ return [
     'title' => 'Delivery ও pickup',
     'singular' => 'Delivery-র নিয়ম',
     'fields' => [
+        'no_heavy' => 'ভারী পণ্যে বাড়তি নেব না',
         'not_served' => 'যেসব জেলায় পাঠান না',
         'pickup_days' => 'কোন কোন দিন',
         'pickup_opens' => 'কখন থেকে',
@@ -30,6 +31,7 @@ return [
         ],
     ],
     'help' => [
+        'no_heavy' => 'টিক দিলে HisabDali-র ঠিক করা ভারী পণ্যের বাড়তি চার্জ আপনার ক্রেতাদের লাগবে না।',
         'sends' => 'বন্ধ রাখলে ক্রেতা শুধু এসে নিতে পারবেন।',
         'widest_scope' => 'কোনো পণ্যের নিজের বিক্রির এলাকা আরও ছোট হলে সেটাই চলবে।',
         'free_from' => 'খালি রাখলে শুধু HisabDali-র ফ্রি delivery-র নিয়ম চলবে।',

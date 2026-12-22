@@ -84,10 +84,16 @@ Schedule::call(fn () => \App\Modules\OnlineStock\Support\Reservations::expireDue
 Schedule::call(fn () => \App\Modules\Listings\Support\ListingRefresh::run())->dailyAt(\App\Modules\Listings\Support\ListingSettings::get('refresh_time'))->timezone('Asia/Dhaka')->name('listings-refresh')->withoutOverlapping();
 // Batch 13 (M17.07): orders not answered, not sent or not delivered in time.
 Schedule::call(fn () => \App\Modules\SellerOrders\Support\OrderDeadlines::run())->everyThirtyMinutes()->name('shop-order-deadlines')->withoutOverlapping();
+// Batch 15 (M20.01): complaints the seller did not answer, past their time, or without the buyer's answer.
+Schedule::call(fn () => \App\Modules\Complaints\Support\Complaints::run())->everyFifteenMinutes()->name('complaints')->withoutOverlapping();
+// Batch 15 (M18.03): payments nobody came back from, and orders not paid in time.
+Schedule::call(fn () => \App\Modules\OnlinePayments\Support\OnlinePayments::run())->everyFiveMinutes()->name('online-payments')->withoutOverlapping();
 // Batch 14 (M19.03): the buyer hears it a day before goods packed for pickup go back on sale.
 Schedule::call(fn () => \App\Modules\Delivery\Support\PickupPlans::remind())->hourly()->name('pickup-reminders')->withoutOverlapping();
 // Batch 14 (M18.12, M18.09): commission invoices of last month, a reminder before the last day, and sellers who owe too much.
 Schedule::call(fn () => \App\Modules\Commission\Support\CommissionInvoices::run())->dailyAt(\App\Modules\Commission\Support\CommissionSettings::get('job_time'))->timezone('Asia/Dhaka')->name('commission-daily')->withoutOverlapping();
+// Batch 15 (M22.04): SMS to buyers about their orders, written down when something happens; none at night.
+Schedule::call(fn () => \App\Modules\OrderMessages\Support\OrderSmsSender::run())->everyMinute()->name('order-sms')->withoutOverlapping();
 // Batch 11 (M32.07): AI credit orders nobody paid.
 Schedule::call(fn () => \App\Modules\AiCredits\Support\AiCreditOrders::cancelStale())->dailyAt('03:05')->timezone('Asia/Dhaka')->name('ai-credit-orders-cancel-stale')->withoutOverlapping();
 

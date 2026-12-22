@@ -49,6 +49,41 @@ final class SheetReader
     }
 
     /**
+     * Every row that is not empty, cleaned and with its row number, without looking for a header: a bank statement has
+     * lines of its own above the table (M13.16, batch 15).
+     *
+     * @return array<int, list<string>>
+     */
+    public static function raw(string $path, string $extension, int $maxRows): array
+    {
+        $extension = strtolower($extension);
+        self::$kind = null;
+        $out = [];
+
+        $raw = match ($extension) {
+            'csv', 'txt' => self::csvRows($path),
+            'xlsx' => self::xlsxRows($path),
+            default => throw new ImportException('bad_type', __('imports.errors.bad_type')),
+        };
+
+        foreach ($raw as $rowNo => $cells) {
+            $cells = array_slice(array_map(fn ($c) => self::clean($c), $cells), 0, (int) ImportSettings::get('max_columns'));
+
+            if (self::blank($cells)) {
+                continue;
+            }
+
+            if (count($out) >= $maxRows) {
+                throw new ImportException('too_many_rows', __('validation.max.numeric', ['attribute' => __('imports.rows_word'), 'max' => $maxRows]));
+            }
+
+            $out[(int) $rowNo] = array_values($cells);
+        }
+
+        return $out === [] ? throw new ImportException('no_rows', __('imports.errors.no_rows')) : $out;
+    }
+
+    /**
      * Header and data rows from raw rows (row number => cells).
      *
      * @param  iterable<int, list<string>>  $raw

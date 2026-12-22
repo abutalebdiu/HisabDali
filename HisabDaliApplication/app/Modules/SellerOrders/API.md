@@ -1,7 +1,7 @@
 # Seller's orders and delivery, for the cart, payment and delivery (M15.06, M15.08)
 
 Written by hand in batch 12; the checkout (M17, `App\Modules\ShopOrders`) calls it since batch 13. Commission,
-the buyer's code and who has the money (M18, M19) came with batch 14; online payment and couriers are later. Nothing else may write `seller_orders`, `seller_order_lines`, `seller_order_steps` or
+the buyer's code and who has the money (M18, M19) came with batch 14, online payment and the charge for heavy goods with batch 15; couriers are later. Nothing else may write `seller_orders`, `seller_order_lines`, `seller_order_steps` or
 `seller_delivery_rules`. One order is one seller's part of a checkout: a bag with goods of three sellers makes
 three orders.
 
@@ -39,8 +39,13 @@ prices are without VAT; show it before the buyer orders.
 
 - **Several sellers in one checkout:** wrap the calls in one `DB::transaction` when all orders must stand or
   fall together; notices wait for the commit.
-- **Prepaid (M18):** add the method to `hisabdali.seller_orders.payment_methods`. Goods of an unpaid order
-  should not be kept for ever: that step needs `Reservations::hold` without `confirm` until the money is there.
+- **Paid online (M18.03, M18.04, batch 15):** with a method the admin has switched on (`Gateways::forOrder()`) the
+  order starts as `unpaid`: the goods are kept, the seller neither sees nor hears of it (`SellerOrder::query()->forSeller()`),
+  and `OnlinePayments::run()` calls it off after `unpaid_minutes`. Only `OnlinePayments` may call `paidOnline()`; then it
+  is `new` and paid. The money stays at the provider (`Holds`): every step here tells it (`backToBuyer()`, `delivered()`,
+  `returned()`), and `delivered()` and `pickedUp()` need no account. A change may not cost more than was paid (`online_more`).
+- **Heavy goods (M19.08, batch 15):** `DeliveryOptions::for(..., $milliKg)` adds the admin's extra per started kg over
+  `heavy_from_kg` and gives it as `heavy_paisa` (inside `charge_paisa`); the weight comes from `ParcelWeight`.
 - **Time limits (M17.07):** `OrderDeadlines::run()` every half hour (routes/console.php, `shop-order-deadlines`).
   The limits are the admin's (`ShopRules`): `answer_hours` marks late and tells the seller, `cancel_hours` calls an
   unanswered order off, `near_days` / `far_days` / `pickup_days` set `deliver_by`. `answer_by` and `deliver_by` are
@@ -53,6 +58,8 @@ prices are without VAT; show it before the buyer orders.
   `ordered_qty` and `ordered_rate_paisa` are what was ordered.
 
 ## Steps
+
+    unpaid ─paidOnline─▶ new        (paid online; not paid in time or called off ─▶ cancelled)
 
     new ─accept─▶ accepted ─pack─▶ packed ─handOver─▶ handed_over      (delivery)
      └─refuse─▶ refused   └─cancel─┴─▶ cancelled   └─pickedUp─▶ picked_up  (pickup, sale written)

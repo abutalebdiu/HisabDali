@@ -223,12 +223,22 @@ class AccountDeletion
                 DB::table('user_addresses')->where('user_id', $user->getKey())->delete();
             }
 
+            // M22.04 (batch 15): what they did not want to hear.
+            if (Schema::hasTable('order_message_stops')) {
+                DB::table('order_message_stops')->where('user_id', $user->getKey())->delete();
+            }
+
             // M17 (batch 13): the bag goes, the buyer's own copy of an order loses the person; the seller's copy stays in their books.
             if (Schema::hasTable('shop_orders')) {
                 DB::table('cart_lines')->where('user_id', $user->getKey())->delete();
                 DB::table('shop_orders')->where('buyer_user_id', $user->getKey())->update([
                     'buyer_name' => $erased, 'buyer_mobile' => '', 'buyer_address' => null, 'buyer_note' => null,
                 ]);
+            }
+
+            // M20.01 (batch 15): what was complained stays for the seller and the law, without the person.
+            if (Schema::hasTable('complaints')) {
+                DB::table('complaints')->where('user_id', $user->getKey())->update(['person_name' => $erased, 'person_mobile' => '']);
             }
 
             // 3. The person.

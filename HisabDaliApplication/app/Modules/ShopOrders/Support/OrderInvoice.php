@@ -33,7 +33,7 @@ final class OrderInvoice
 {
     public static function exists(SellerOrder $part): bool
     {
-        return ! $part->isLost();
+        return ! $part->isLost() && $part->state !== SellerOrder::UNPAID;
     }
 
     /**

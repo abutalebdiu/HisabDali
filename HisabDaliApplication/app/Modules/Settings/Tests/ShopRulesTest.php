@@ -75,6 +75,19 @@ class ShopRulesTest extends TestCase
         $this->assertSame('upazila', $cart['groups']['ma-store']['tier']);
     }
 
+    /** M19.08, M18.03, M18.04 (batch 15). */
+    public function test_heavy_goods_and_online_payment_rules(): void
+    {
+        $this->get(route('admin.settings.shop'))->assertOk()->assertSee('name="heavy_from_kg"', false)->assertSee('name="release_days"', false);
+        $this->assertSame([false, 10, 30, 3, 72], array_map(ShopRules::get(...), ['heavy_enabled', 'heavy_from_kg', 'unpaid_minutes', 'release_days', 'refund_hours']));
+        $heavy = ['heavy_enabled' => '1', 'heavy_when_free' => '1', 'heavy_from_kg' => '২০', 'heavy_district' => '৩', 'heavy_division' => '৬', 'heavy_country' => '৯'];
+        $this->put(route('admin.settings.shop.update'), $this->form($heavy + ['unpaid_minutes' => '৪৫', 'release_days' => '৭', 'refund_hours' => '৪৮']))->assertSessionHasNoErrors();
+        ShopRules::fake(null);
+        $this->assertEquals([true, 20, 3, 6, 9, 45, 7, 48], array_map(ShopRules::get(...), ['heavy_enabled', 'heavy_from_kg', 'heavy_district', 'heavy_division', 'heavy_country', 'unpaid_minutes', 'release_days', 'refund_hours']));
+        $this->put(route('admin.settings.shop.update'), $this->form(['heavy_division' => '১'] + $heavy))->assertSessionHasErrors('heavy_division');
+        $this->put(route('admin.settings.shop.update'), $this->form(['unpaid_minutes' => '5', 'refund_hours' => '0']))->assertSessionHasErrors(['unpaid_minutes', 'refund_hours']);
+    }
+
     public function test_a_wider_area_cannot_cost_less(): void
     {
         $this->put(route('admin.settings.shop.update'), $this->form(['charge_division' => '40']))

@@ -11,6 +11,7 @@
 @endphp
 <div class="mt-2 space-y-1 text-sm text-gray-600">
     <p class="text-base text-gray-900">{{ __('seller_order.public.state.'.($pack ? 'packed_pickup' : $part->state)) }}</p>
+    @if ($part->state === SellerOrder::UNPAID && $part->pay_by)<p>{{ __('shop_order.pay_by', ['time' => $time($part->pay_by)]) }}</p>@endif
     @if ($part->close_reason)<p>{{ __('seller_order.public.reason', ['reason' => $part->close_reason]) }}</p>@endif
     @if ($part->state === SellerOrder::NEW && $part->answer_by)<p>{{ __('shop_order.answer_by', ['time' => $time($part->answer_by)]) }}</p>@endif
     @if ($part->state === SellerOrder::ACCEPTED && $part->ready_by)<p>{{ __('seller_order.public.ready', ['time' => $time($part->ready_by)]) }}</p>@endif

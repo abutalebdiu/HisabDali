@@ -27,6 +27,7 @@
                     </p>
                 @endif
                 @if ($send !== null)
+                    @if ($send['heavy_paisa'] > 0)<p class="mt-0.5 text-xs text-gray-500">{{ __('seller_order.heavy_included', ['amount' => ShopCatalog::taka($send['heavy_paisa'])]) }}</p>@endif
                     @if (($send['charge_paisa'] ?? 1) > 0 && $send['free_from_paisa'] !== null)
                         <p class="mt-0.5 font-medium text-emerald-800">{{ __('storefront.ways.free_from', ['amount' => ShopCatalog::taka($send['free_from_paisa'])]) }}</p>
                     @endif

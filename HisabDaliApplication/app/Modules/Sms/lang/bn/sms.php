@@ -22,6 +22,8 @@ return [
             'receipt' => 'রসিদ',
             'manual' => 'নিজে পাঠানো',
             'document_expiry' => 'কাগজের মেয়াদ',
+            'order_update' => 'অনলাইন অর্ডারের খবর',
+            'door_code' => 'পণ্য নেওয়ার কোড',
         ],
         'status' => [
             'queued' => 'পাঠানো হচ্ছে',

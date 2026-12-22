@@ -54,6 +54,7 @@ return [
         'empty' => 'এখনো কোনো লেনদেন নেই।',
     ],
     'kinds' => [
+        'withheld' => 'অনলাইন পেমেন্ট থেকে কেটে রাখা',
         'commission' => 'Commission',
         'vat' => 'Commission-এর VAT',
         'tax' => 'উৎসে কর',

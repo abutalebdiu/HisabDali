@@ -33,7 +33,7 @@ final class AiSettings
         // Emergency switch for every AI call (FR-M36.01-20); not the G7/G2 rollout gate.
         'enabled' => true,
         // Per-feature switches (ai.feature.<feature>.enabled).
-        'features' => ['entry_draft' => true, 'photo_draft' => true],
+        'features' => ['entry_draft' => true, 'photo_draft' => true, 'dues_reminder' => true],
         // M36.07 limits (OI-148 proposals).
         'default_monthly_requests' => 300,
         'max_requests_per_user_day' => 50,
@@ -85,7 +85,7 @@ final class AiSettings
         // Prompt versions (ai_prompts).
         'prompt' => ['key_max' => 40, 'body_min' => 20, 'body_max' => 20000, 'notes_max' => 500, 'reason' => [10, 250]],
         // Prompt keys known to the admin page (feature => prompt key).
-        'prompt_keys' => ['entry_draft', 'photo_draft'],
+        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder'],
         // Limit overrides (M36.07 BR-M36.07-06).
         'override' => ['max' => 100000, 'months_ahead' => 12, 'reason' => [10, 250]],
         'settings_reason' => [10, 250],

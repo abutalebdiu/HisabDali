@@ -3,24 +3,30 @@
 namespace App\Modules\SellerOrders\Support;
 
 use App\Models\Business;
-use App\Modules\Ledger\Support\Money;
 use App\Modules\Notifications\Support\Notify;
+use App\Modules\OrderMessages\Support\BuyerChoices;
+use App\Modules\OrderMessages\Support\OrderEvents;
+use App\Modules\OrderMessages\Support\OrderMessageSettings;
+use App\Modules\OrderMessages\Support\OrderSmsSender;
+use App\Modules\OrderMessages\Support\OrderTexts;
 use App\Modules\SellerOrders\Models\SellerOrder;
-use App\Support\BanglaInput;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
  * M15.08 Tells the seller's people about an order (types order.new and
  * order.* in config hisabdali.notifications.types) and the buyer about what
- * the seller did (order.for_buyer, batch 13). A notice that fails never
- * undoes the order. Added by hand (batch 12).
+ * the seller did (order.for_buyer, batch 13). What is told how, and the
+ * words, are the admin's (App\Modules\OrderMessages, M22.04, batch 15). A
+ * notice that fails never undoes the order. Added by hand (batch 12).
  */
 final class OrderNotices
 {
     public static function placed(SellerOrder $order): void
     {
         self::send($order, 'order.new', 'new');
+        // M22.04 (batch 15): the buyer too, by SMS where it is on.
+        self::toBuyer($order, 'placed');
     }
 
     public static function cancelledByBuyer(SellerOrder $order): void
@@ -52,6 +58,12 @@ final class OrderNotices
         self::send($order, 'order.return_asked', $takenBack ? 'return_withdrawn' : 'return_asked', $returnId.($takenBack ? '-x' : ''));
     }
 
+    /** The payment provider sent the seller the money of an order paid online (M18.04). */
+    public static function moneySent(SellerOrder $order): void
+    {
+        self::send($order, 'order.money_sent', 'money_sent');
+    }
+
     /** The buyer's answer to another weight or price (M17.08); null = none in time. */
     public static function changeAnswered(SellerOrder $order, string $changeId, ?bool $yes): void
     {
@@ -61,32 +73,62 @@ final class OrderNotices
     }
 
     /**
-     * The buyer, when they have an account: in the app only; SMS and the
-     * rest come with M22.04. A visitor looks with the number and the mobile.
+     * The buyer: in the app and by push when they have an account, by SMS
+     * where HisabDali or the seller switched it on (M22.04, OrderEvents says
+     * which event a key belongs to). A visitor hears by SMS only, else looks
+     * with the number and the mobile.
      *
      * @param  string  $key  lang seller_order.buyer_notice.<key>
+     * @param  string  $subject  what makes it another notice of the same kind
+     * @param  array<string, mixed>  $values
      */
     public static function toBuyer(SellerOrder $order, string $key, string $subject = '', array $values = []): void
     {
-        $order->loadMissing(['shopOrder', 'business']);
+        // A copy, so that the caller's order is left as it was.
+        $order = $order->withoutRelations()->load(['shopOrder', 'business', 'buyer']);
+        $event = OrderEvents::eventOf(OrderEvents::BUYER, $key);
 
-        if ($order->buyer_user_id === null || $order->shopOrder === null) {
+        try {
+            self::inApp($order, $event, $key, $subject, $values);
+        } catch (Throwable $e) {
+            Log::warning('seller_orders.notice failed', ['type' => 'order.for_buyer', 'business_id' => $order->business_id, 'error' => $e->getMessage()]);
+        }
+
+        self::sms($order, $key, $subject, $values);
+    }
+
+    /** Only the SMS of a notice, for a module that tells it in the app itself (complaints, M20.01). @param array<string, mixed> $values */
+    public static function sms(SellerOrder $order, string $key, string $subject = '', array $values = []): void
+    {
+        $event = OrderEvents::eventOf(OrderEvents::BUYER, $key);
+
+        if ($event === null) {
             return;
         }
 
-        $texts = [];
-        foreach (['bn', 'en'] as $locale) {
-            $fill = ['number' => $order->number, 'seller' => (string) $order->business?->name, 'reason' => (string) $order->close_reason] + $values;
-            foreach (['title', 'body'] as $part) {
-                $texts[$part][$locale] = strtr((string) __('seller_order.buyer_notice.'.$key.'.'.$part, $fill, $locale), '{}', '()');
-            }
+        try {
+            $order->loadMissing(['business', 'buyer']);
+            $locale = $order->buyer?->locale === 'en' ? 'en' : 'bn';
+            OrderSmsSender::queue($order, $event, $key, $subject, $values + OrderTexts::values($order, $locale), $locale);
+        } catch (Throwable $e) {
+            Log::warning('seller_orders.sms failed', ['notice' => $key, 'business_id' => $order->business_id, 'error' => $e->getMessage()]);
+        }
+    }
+
+    private static function inApp(SellerOrder $order, ?string $event, string $key, string $subject, array $values): void
+    {
+        if ($order->buyer_user_id === null || $order->shopOrder === null
+            || ($event !== null && (! OrderMessageSettings::on(OrderEvents::BUYER, $event, 'app') || ! BuyerChoices::mayTell($order, $event, bySms: false)))) {
+            return;
         }
 
-        try {
-            Notify::send(null, [(string) $order->buyer_user_id], 'order.for_buyer',
-                $texts + ['_dedupe' => 'order.for_buyer:'.$order->getKey().':'.$key.$subject], route('shop.order', $order->shopOrder->number, absolute: false));
-        } catch (Throwable $e) {
-            Log::warning('seller_orders.notice failed', ['type' => 'order.for_buyer', 'business_id' => $order->business_id, 'error' => $e->getMessage()]);
+        $texts = self::texts(OrderEvents::BUYER, $order, $key, $values);
+
+        if ($texts !== null) {
+            Notify::send(null, [(string) $order->buyer_user_id], 'order.for_buyer', $texts + [
+                '_dedupe' => 'order.for_buyer:'.$order->getKey().':'.$key.$subject,
+                '_no_push' => $event !== null && ! OrderMessageSettings::on(OrderEvents::BUYER, $event, 'push'),
+            ], route('shop.order', $order->shopOrder->number, absolute: false));
         }
     }
 
@@ -98,27 +140,41 @@ final class OrderNotices
             return;
         }
 
-        $title = [];
-        $body = [];
-
-        foreach (['bn', 'en'] as $locale) {
-            $total = '৳'.Money::toTaka((int) $order->total_paisa);
-            $values = [
-                'number' => $order->number,
-                'buyer' => $order->buyer_name,
-                'total' => $locale === 'bn' ? strtr($total, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']) : (string) BanglaInput::digits($total),
-            ];
-            // Render::fill reads {word} as a placeholder; typed braces must not become one.
-            $title[$locale] = strtr((string) __('seller_order.notice.'.$key.'.title', $values, $locale), '{}', '()');
-            $body[$locale] = strtr((string) __('seller_order.notice.'.$key.'.body', $values, $locale), '{}', '()');
-        }
-
         try {
-            Notify::send($business, null, $type,
-                ['title' => $title, 'body' => $body, '_dedupe' => mb_substr($type.':'.$order->getKey().$subject, 0, 80)],
-                route('panel.seller_orders.show', $order, absolute: false));
+            $texts = self::texts(OrderEvents::SELLER, $order, $key);
+            $event = OrderEvents::eventOf(OrderEvents::SELLER, $key);
+
+            if ($texts !== null) {
+                Notify::send($business, null, $type, $texts + [
+                    '_dedupe' => mb_substr($type.':'.$order->getKey().$subject, 0, 80),
+                    '_no_push' => $event !== null && ! OrderMessageSettings::on(OrderEvents::SELLER, $event, 'push'),
+                ], route('panel.seller_orders.show', $order, absolute: false));
+            }
         } catch (Throwable $e) {
             Log::warning('seller_orders.notice failed', ['type' => $type, 'business_id' => $order->business_id, 'error' => $e->getMessage()]);
         }
+    }
+
+    /** Title and words in both languages; null when nothing is written for this notice. @return array<string, array<string, string>>|null */
+    private static function texts(string $side, SellerOrder $order, string $key, array $values = []): ?array
+    {
+        $texts = [];
+
+        foreach (['bn', 'en'] as $locale) {
+            $fill = $values + OrderTexts::values($order, $locale);
+
+            foreach (['title', 'body'] as $part) {
+                $text = OrderTexts::make($side, $key, $part, $locale, $fill);
+
+                if ($text === null) {
+                    return null;
+                }
+
+                // Render::fill reads {word} as a place to fill; typed braces must not become one.
+                $texts[$part][$locale] = strtr($text, '{}', '()');
+            }
+        }
+
+        return $texts;
     }
 }

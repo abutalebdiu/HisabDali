@@ -43,7 +43,7 @@ class OrderPickupRequest extends FormRequest
         $qty = ['nullable', 'numeric', 'decimal:0,3', 'min:0', 'max:99999999'];
 
         return [
-            'account_id' => ['required', ...FieldRules::oneOf($this->accounts())],
+            'account_id' => [$this->order()->isOnline() ? 'nullable' : 'required', ...FieldRules::oneOf($this->accounts())],
             'took' => ['nullable', 'array', 'max:50'],
             'took.*' => $qty,
             'rates' => ['nullable', 'array', 'max:50'],

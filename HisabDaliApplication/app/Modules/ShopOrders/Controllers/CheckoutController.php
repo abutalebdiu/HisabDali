@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Addresses\Support\Addresses;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
+use App\Modules\OnlinePayments\Controllers\PayController;
+use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\SellerOrders\Support\SellerOrderSettings;
 use App\Modules\Settings\ShopRules;
 use App\Modules\ShopOrders\Requests\CheckoutRequest;
@@ -56,7 +58,7 @@ class CheckoutController extends Controller
             'addresses' => $addresses,
             'thana' => $thana,
             'line' => collect($addresses)->first(fn ($a) => $a['district'] === $district && $a['upazila'] === $thana)['line'] ?? null,
-            'payments' => array_intersect_key((array) __('site.checkout.payments'), array_flip((array) SellerOrderSettings::get('payment_methods'))),
+            'payments' => array_intersect_key((array) __('site.checkout.payments'), array_flip([...(array) SellerOrderSettings::get('payment_methods'), ...Gateways::forOrder($cart['total_paisa'])])),
             'books' => BuyerEntries::choices($user),
             'key' => old('key', (string) Str::uuid()),
         ]);
@@ -81,6 +83,11 @@ class CheckoutController extends Controller
         // Asked once (owner's rule): a visitor whose place was not known yet need not pick it again.
         if (BuyerArea::district() === null && $request->filled('district')) {
             BuyerArea::pick($request->validated('district'), $request->validated('thana'));
+        }
+
+        if ($order->payment_method !== Gateways::COD) {
+            // M18.03 (batch 15): straight on to the payment; the order page has the button too.
+            return PayController::go($order);
         }
 
         return redirect()->route('shop.order', $order->number)->with('placed', true);

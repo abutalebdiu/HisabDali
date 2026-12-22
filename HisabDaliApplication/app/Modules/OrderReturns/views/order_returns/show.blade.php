@@ -46,7 +46,7 @@
                     <p class="text-sm text-gray-600">{{ __($order->isPaid() ? 'order_return.receive_help_paid' : 'order_return.receive_help_due') }}</p>
                     <form method="POST" action="{{ route('panel.order_returns.receive', $return) }}" class="mt-3 grid gap-3 sm:grid-cols-2" novalidate>
                         @csrf
-                        @if ($order->isPaid())<div class="sm:col-span-2"><x-form.select name="account_id" :label="__('order_return.account')" :value="array_key_first($accounts)" :options="$accounts" required /></div>@endif
+                        @if ($fromHold)<p class="text-sm text-gray-600 sm:col-span-2">{{ __('online_payment.seller.return') }}</p>@elseif ($order->isPaid())<div class="sm:col-span-2"><x-form.select name="account_id" :label="__('order_return.account')" :value="array_key_first($accounts)" :options="$accounts" required /></div>@endif
                         @foreach ($return->lines as $line)
                             <x-form.number :name="'spoiled['.$line->seller_order_line_id.']'" :label="$line->line?->title().' ('.$line->line?->unit_label.'): '.__('seller_order.spoiled')" :decimals="3" />
                         @endforeach

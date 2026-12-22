@@ -38,7 +38,7 @@ use Illuminate\Support\Str;
  *     as $data['_dedupe'] (≤ 80 characters, for example the occurrence ID),
  *     and a different push subject as $data['_push_dedupe'] (for example
  *     "{business}-{date}" for one reminder push per day); without it every
- *     call is a new event;
+ *     call is a new event; $data['_no_push'] leaves this one out of the push (M22.04);
  *  5. pushes due now go out after the surrounding transaction commits
  *     (FR-M22.02-02): a rolled-back entry rolls back its rows too and sends
  *     nothing. The rest go with dispatchDue() (every minute, routes/console.php).
@@ -108,7 +108,7 @@ final class Notify
                     'status' => Notification::SENT, 'sent_at' => $now, 'dedupe_key' => self::key($ntf, $subject, $userId, Notification::IN_APP),
                 ]);
 
-                if (! $entry['push'] || ! Preferences::pushOn($userId, $rowBusiness, $entry['group'])) {
+                if (! $entry['push'] || ($data['_no_push'] ?? false) || ! Preferences::pushOn($userId, $rowBusiness, $entry['group'])) {
                     continue;
                 }
 

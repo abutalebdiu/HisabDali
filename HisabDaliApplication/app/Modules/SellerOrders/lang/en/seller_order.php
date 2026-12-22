@@ -24,11 +24,13 @@ return [
     'delivery' => 'Delivery',
     'free' => 'Free',
     'total' => 'Total',
-    'pay' => ['cod' => 'Pays when the goods arrive'],
+    'heavy_included' => 'Includes :amount extra for heavy goods',
+    'pay' => ['cod' => 'Pays when the goods arrive', 'bkash' => 'Paid online already', 'nagad' => 'Paid online already', 'card' => 'Paid online already', 'test' => 'Paid online already'],
     'cod_note' => 'Not paid yet. Take the money when you hand over the goods.',
     'history' => 'What happened',
     'side' => ['seller' => 'Seller', 'buyer' => 'Buyer', 'system' => 'HisabDali'],
     'action' => [
+        'paid_online' => 'Paid online',
         'changed' => 'Weight or price changed',
         'delivered' => 'The buyer has it', 'came_back' => 'The goods came back', 'paid' => 'Money received', 'buyer_got' => 'The buyer says they have it',
         'placed' => 'Order came in', 'accepted' => 'Order accepted', 'packed' => 'Packed', 'handed_over' => 'Sent',
@@ -78,6 +80,9 @@ return [
     ],
     'not_taken' => 'Not taken',
     'errors' => [
+        'online_more' => 'The buyer paid :paid online. A change that costs more is not possible.',
+        'no_online_account' => 'The account for online money cannot be made. Remove an unused mobile wallet account first.',
+        'no_account' => 'Choose the account the money went into.',
         'change_waits' => ':number: the buyer has not answered the change yet. Wait for the answer or take the change back.',
         'change_over' => ':number: this change is over. Look at the page again.',
         'nothing_changed' => 'Nothing changed. Type the real quantity or a lower price.',
@@ -132,6 +137,7 @@ return [
         'not_served' => 'the seller does not send to this district.',
     ],
     'audit' => [
+        'paid_online' => 'The money of order :number came online',
         'changed' => 'Weight or price of online order :number changed',
         'delivered' => 'Online order :number reached the buyer', 'came_back' => 'Online order :number came back', 'paid' => 'Money of online order :number received', 'buyer_got' => 'Online order :number: the buyer says they have it',
         'placed' => 'Online order :number came in', 'accepted' => 'Online order :number accepted', 'packed' => 'Online order :number packed',
@@ -139,6 +145,7 @@ return [
         'cancelled' => 'Online order :number cancelled', 'kept_again' => 'Goods of online order :number kept again',
     ],
     'notice' => [
+        'money_sent' => ['title' => 'The money of order :number was sent', 'body' => 'What the buyer paid online was sent to you, less the commission. See "Money paid online".'],
         'change_yes' => ['title' => 'Order :number: the buyer agrees', 'body' => ':buyer agreed to the change. The total is now :total. You can pack it.'],
         'change_no' => ['title' => 'Order :number: the buyer does not agree', 'body' => ':buyer wants it as ordered. Send that, or cancel the order if you cannot.'],
         'change_silent' => ['title' => 'Order :number: no answer', 'body' => ':buyer did not answer in time, so the order is as it was.'],
@@ -187,6 +194,7 @@ return [
     'delivery_note' => 'Delivery charge of online order :number',
     'payment_note' => 'Money of online order :number',
     'system' => [
+        'not_paid' => 'It was not paid in time',
         'unanswered' => 'The seller did not answer in time.',
         'unsent' => 'The seller could not send the goods in time.',
         'not_fetched' => 'The goods were not picked up in time.',
@@ -211,6 +219,7 @@ return [
         'return_done' => ['title' => 'Return :return is done', 'body' => ':seller has the goods back and the money is settled.'],
     ],
     'slip' => [
+        'nothing' => 'Do not take money from the buyer',
         'title' => 'Packing slip', 'print' => 'Print', 'from' => 'From', 'to' => 'To', 'item' => 'Product', 'qty' => 'Quantity', 'amount' => 'Price',
         'collect' => 'Take from the buyer', 'check' => 'Check the goods. If something is missing or wrong, say so at once.',
     ],
@@ -226,6 +235,7 @@ return [
         'pickup' => 'Pick it up at',
         'ready' => 'Ready by :time',
         'state' => [
+            'unpaid' => 'The order goes to the seller when it is paid.',
             'delivered' => 'You have the goods. Thank you.',
             'came_back' => 'The goods could not be handed to you and went back to the seller.',
             'new' => 'The seller has your order and will answer.',

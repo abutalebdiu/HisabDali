@@ -20,7 +20,7 @@ class OrderDeliveredRequest extends OrderPickupRequest
 
     public function accountId(): ?string
     {
-        return in_array($this->validated('account_id'), [self::LATER, self::OWES], true) ? null : (string) $this->validated('account_id');
+        return in_array($this->validated('account_id'), [null, self::LATER, self::OWES], true) ? null : (string) $this->validated('account_id');
     }
 
     public function door(): array

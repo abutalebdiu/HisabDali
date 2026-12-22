@@ -28,13 +28,13 @@
                 <p class="mt-1 text-sm text-gray-600">{{ $order->takenLines()->map(fn ($l) => $l->title().', '.$l->qtyText())->implode(' · ') }}</p>
                 @if ($order->buyer_note)<p class="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-sm">{{ $order->buyer_note }}</p>@endif
                 @if ($last->has($order->id))<div class="mt-2 text-sm text-amber-900">@include('delivery::partials.tries', ['tries' => [$last->get($order->id)]])</div>@endif
-                <p class="mt-3 text-2xl font-bold">{{ __('delivery.round.take', ['total' => Money::show($order->total_paisa)]) }}</p>
+                <p class="mt-3 text-2xl font-bold">{{ $order->isOnline() ? __('online_payment.seller.delivered') : __('delivery.round.take', ['total' => Money::show($order->total_paisa)]) }}</p>
 
                 @if ($canMove)
                     <form method="POST" action="{{ route('panel.seller_orders.delivered', $order) }}" class="mt-3 grid gap-3 sm:grid-cols-2" novalidate>
                         @csrf
                         @include('delivery::partials.proof', ['order' => $order])
-                        <x-form.select name="account_id" :id="'account_'.$order->id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts + ['later' => __('seller_order.later')]" required />
+                        @unless ($order->isOnline())<x-form.select name="account_id" :id="'account_'.$order->id" :label="__('seller_order.account')" :value="array_key_first($accounts)" :options="$accounts + ['later' => __('seller_order.later')]" required />@endunless
                         <div class="sm:col-span-2"><button type="submit" class="btn-primary h-12 w-full justify-center text-base">{{ __('seller_order.delivered_do') }}</button></div>
                     </form>
                     <p class="mt-2 text-xs text-gray-500">{{ __('delivery.round.part_help') }} <a href="{{ route('panel.seller_orders.show', $order) }}" class="underline">{{ __('delivery.round.open') }}</a></p>

@@ -94,13 +94,18 @@ class PanelMenu
         // Batch 10: selling online (M15), when the business has M15 on.
         if (in_array('M15', CustomFields::modulesOn($business), true)) {
             $groups[] = ['key' => 'seller', 'label' => __('sellers.center.title'), 'items' => [
+                // Batch 15: what to do now and what was earned (M15.07).
+                self::item('seller_dashboard', __('panel.menu.seller_dashboard'), 'chart', 'commerce.seller.order.view', route: 'panel.seller_dashboard.index'),
                 // Batch 12: orders (M15.08), online products (M15.11), delivery rules (M15.06).
                 self::item('seller_orders', __('panel.menu.seller_orders'), 'bag', 'commerce.seller.order.view', route: 'panel.seller_orders.index'),
                 self::item('seller_round', __('panel.menu.seller_round'), 'truck', 'commerce.seller.order.view', route: 'panel.seller_round.index'),
                 self::item('order_returns', __('panel.menu.order_returns'), 'check', 'commerce.seller.order.view', route: 'panel.order_returns.index'),
+                self::item('complaints', __('panel.menu.complaints'), 'chat', 'commerce.seller.order.view', route: 'panel.complaints.index'),
                 self::item('online_listings', __('panel.menu.online_listings'), 'box', 'commerce.seller.listing.view', route: 'panel.online_listings.index'),
                 self::item('seller_delivery', __('panel.menu.seller_delivery'), 'truck', 'commerce.seller.delivery.view', route: 'panel.seller_delivery.edit'),
+                self::item('seller_messages', __('order_messages.panel.title'), 'chat', 'commerce.seller.order.view', route: 'panel.seller_messages.edit'),
                 self::item('cod_records', __('panel.menu.cod_records'), 'cash', 'commerce.seller.order.view', route: 'panel.cod_records.index'),
+                self::item('online_money', __('online_payment.seller.title'), 'cash', 'commerce.seller.dues.view', route: 'panel.online_money.index'),
                 self::item('seller_dues', __('panel.menu.seller_dues'), 'cash', 'commerce.seller.dues.view', route: 'panel.seller_dues.index'),
                 self::item('seller', __('panel.menu.seller'), 'shield', 'commerce.seller.profile.view', route: 'panel.seller.show'),
                 self::item('seller_licences', __('seller_licences.title'), 'doc', 'commerce.seller.licence.view', route: 'panel.seller_licences.index'),
@@ -112,6 +117,8 @@ class PanelMenu
             self::item('parties', __('panel.menu.parties'), 'users', 'core.party.party.view', route: 'panel.parties.index'),
             self::item('dues', __('panel.menu.dues'), 'users', 'core.ledger.dues.view', route: 'panel.dues.index'),
             self::item('dues_age', __('panel.menu.dues_age'), 'clock', 'core.party.ledger.view', route: 'panel.parties.dues_age'),
+            // Batch 15: whom to remind first, with a drafted message (M36.05).
+            self::item('dues_first', __('dues_assist.menu'), 'sparkle', 'core.party.reminder.create', route: 'panel.dues_first.index'),
             self::item('dues_sms', __('panel.menu.dues_sms'), 'chat', 'core.party.reminder.create', route: 'panel.parties.reminders'),
             self::item('money_accounts', __('panel.menu.cash'), 'cash', 'core.ledger.ledger.view', route: 'panel.money_accounts.index'),
             self::item('cashbook', __('panel.menu.cashbook'), 'doc', 'core.ledger.ledger.view', route: 'panel.cashbook.index'),
@@ -121,6 +128,8 @@ class PanelMenu
             // Batch 9: cheque register and post-dated cheques (M13.15).
             self::item('cheques', __('cheques.menu'), 'doc', 'core.ledger.cheque.view', route: 'panel.cheques.index'),
             self::item('cheques_pdc', __('cheques.pdc.menu'), 'calendar', 'core.ledger.cheque.view', route: 'panel.cheques.pdc'),
+            // Batch 15: bank reconciliation (M13.16).
+            self::item('bank_recon', __('bank_recons.menu'), 'check', 'core.ledger.bank_recon.view', route: 'panel.bank_recon.index'),
             self::item('recurring_bills', __('recurring_bills.menu'), 'calendar', 'core.ledger.bill.view', route: 'panel.recurring_bills.index'),
             self::item('petty_cash', __('petty_cash.menu'), 'cash', 'core.ledger.petty.view', route: 'panel.petty_cash.index'),
             self::item('staff_cash', __('petty_cash.staff.menu'), 'users', 'core.ledger.staff.view', route: 'panel.staff_cash.index'),

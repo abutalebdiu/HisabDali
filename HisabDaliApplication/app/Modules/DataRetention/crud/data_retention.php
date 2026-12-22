@@ -33,7 +33,7 @@ return [
         // Part 1 §5.9 classes.
         'sensitivity' => ['type' => 'select', 'required' => true, 'options' => ['public', 'business_confidential', 'personal', 'sensitive_personal', 'secret', 'log'], 'default' => 'personal', 'help' => true],
         // Which tables hold it, as text: "otp_requests, sync_batches".
-        'tables' => ['type' => 'text', 'max' => 300, 'searchable' => true, 'list' => false, 'help' => true],
+        'tables' => ['type' => 'text', 'max' => 1000, 'searchable' => true, 'list' => false, 'help' => true],
         'hosting_location' => ['type' => 'text', 'max' => 150, 'required' => true, 'help' => true],
         // Empty: kept while the account or business exists.
         'retention_months' => ['type' => 'integer', 'min' => 1, 'max' => 1200, 'help' => true],

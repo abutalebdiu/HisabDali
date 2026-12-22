@@ -5,6 +5,7 @@ namespace App\Modules\Commission\Support;
 use App\Models\Business;
 use App\Modules\Commission\Models\CommissionInvoice;
 use App\Modules\Commission\Models\SellerAccount;
+use App\Modules\OnlinePayments\Support\Holds;
 use App\Modules\Listings\Support\PublicListings;
 use App\Support\Audit\Audit;
 use Illuminate\Support\Carbon;
@@ -33,8 +34,10 @@ final class SellerStanding
         $today = Carbon::now('Asia/Dhaka')->toDateString();
         $limit = $account->limit();
         $balance = (int) $account->balance_paisa;
-        $over = $limit > 0 && $balance > $limit;
-        $near = $limit > 0 && $balance > 0 && $balance * 100 >= $limit * (int) CommissionSettings::get('warn_percent');
+        // Commission that will be kept out of money still at the payment provider is nobody's debt (M18.04, batch 15).
+        $owes = $balance - Holds::covers((string) $account->business_id);
+        $over = $limit > 0 && $owes > $limit;
+        $near = $limit > 0 && $owes > 0 && $owes * 100 >= $limit * (int) CommissionSettings::get('warn_percent');
         $since = $over ? ($account->over_since ?? now()) : null;
         $overdue = CommissionInvoice::query()->where('business_id', $account->business_id)->where('unpaid_paisa', '>', 0)->where('due_on', '<', $today)->exists();
         $excused = $account->extra_until !== null && $account->extra_until->toDateString() >= $today;

@@ -10,6 +10,7 @@ use App\Modules\OrderReturns\Models\OrderReturn;
 use App\Modules\OrderReturns\Models\OrderReturnLine;
 use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Sales\Support\SalesService;
+use App\Modules\OnlinePayments\Support\Holds;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Models\SellerOrderLine;
 use App\Modules\SellerOrders\Support\OrderNotices;
@@ -195,6 +196,9 @@ final class OrderReturns
             }
 
             $refund = $order->isPaid() ? SalesService::returnTotal($business, $sale, $input) : 0;
+            // M18.04 (batch 15): while the online money is still at the provider, the buyer gets it from there.
+            $fromHold = $refund > 0 && Holds::pays($order);
+            $accountId = $fromHold ? Holds::accountId($business) : $accountId;
 
             if ($refund > 0 && $accountId === null) {
                 throw new OrderReturnException('account', [], 'account_id');
@@ -236,6 +240,11 @@ final class OrderReturns
             self::audit($row, 'done', $order);
             // M18.05 (batch 14): the commission of what came back is given back as well.
             SellerLedger::returned($order, $row);
+
+            if ($fromHold) {
+                Holds::returned($order, $refund);
+            }
+
             DB::afterCommit(function () use ($order, $row, $gone) {
                 self::tellBuyer($order, $row);
                 BuyerEntries::cameBack($order, $gone);
