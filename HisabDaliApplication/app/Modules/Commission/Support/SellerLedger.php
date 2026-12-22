@@ -25,8 +25,11 @@ use Illuminate\Support\Facades\DB;
  *    adds), VAT on that commission, and tax at source on the goods;
  *  - returned(): the same shares of what came back, to the paisa: after a
  *    full return nothing of the order is left;
+ *  - disputed(): a share of them for money HisabDali gave back to the buyer
+ *    in a dispute (M20.02);
  *  - paid(): an approved payment (SellerPayments);
  *  - withheld(): commission kept out of money paid online (Holds, M18.04);
+ *  - offset(): other dues kept out of a payout (Payouts, M18.11);
  *  - adjust(): the admin, with a reason; also the way to put a mistake right.
  *
  * Entries are only added, under the lock of the seller's account; the limit
@@ -35,6 +38,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class SellerLedger
 {
+    private const BACK = [Entry::COMMISSION => Entry::COMMISSION_BACK, Entry::VAT => Entry::VAT_BACK, Entry::TAX => Entry::TAX_BACK];
+
     /** Inside the order's transaction, once its figures are final. */
     public static function sold(SellerOrder $order): void
     {
@@ -73,14 +78,38 @@ final class SellerLedger
         $after = self::left($order, $was, $back);
         $entries = [];
 
-        foreach ([Entry::COMMISSION => Entry::COMMISSION_BACK, Entry::VAT => Entry::VAT_BACK, Entry::TAX => Entry::TAX_BACK] as $kind => $kindBack) {
+        foreach (self::BACK as $kind => $kindBack) {
             $entries[] = [
-                'kind' => $kindBack, 'amount_paisa' => $after[$kind] - $before[$kind], 'base_paisa' => (int) $back->where('order_return_id', $return->getKey())->sum('amount_paisa'),
+                // A dispute may have taken some off before (M20.02): never more back than is still there.
+                'kind' => $kindBack, 'amount_paisa' => max($after[$kind] - $before[$kind], -self::remaining($order, $kind)), 'base_paisa' => (int) $back->where('order_return_id', $return->getKey())->sum('amount_paisa'),
                 'rate_bp' => $was->get($kind)?->rate_bp, 'seller_order_id' => $order->getKey(), 'order_return_id' => $return->getKey(),
             ];
         }
 
         self::write((string) $order->business_id, $entries);
+    }
+
+    /**
+     * M20.02 (batch 16): HisabDali decided that the buyer gets so much of the price back and keeps the goods. The same share
+     * of what is left of the order's commission, VAT and tax is taken off, once for each dispute.
+     */
+    public static function disputed(SellerOrder $order, string $disputeId, string $number, int $paisa): void
+    {
+        $back = OrderReturnLine::query()->withoutGlobalScope('business')->whereIn('order_return_id', OrderReturn::query()->withoutGlobalScope('business')->select('id')
+            ->where('seller_order_id', $order->getKey())->where('state', OrderReturn::DONE))->sum('amount_paisa');
+        $earlier = Entry::query()->where('seller_order_id', $order->getKey())->whereNotNull('dispute_id')->get(['dispute_id', 'base_paisa']);
+        $goods = (int) $order->takenLines()->sum('amount_paisa') - (int) $back - (int) $earlier->unique('dispute_id')->sum('base_paisa');
+        // What is over the price of the goods is the delivery charge: there is no commission on it.
+        $base = min($paisa, $goods);
+
+        if ($base < 1 || $earlier->contains('dispute_id', $disputeId)) {
+            return;
+        }
+
+        self::write((string) $order->business_id, array_map(fn (string $kind, string $kindBack) => [
+            'kind' => $kindBack, 'amount_paisa' => -Num::mulDiv(self::remaining($order, $kind), $base, $goods), 'base_paisa' => $base,
+            'seller_order_id' => $order->getKey(), 'dispute_id' => $disputeId, 'note' => $number,
+        ], array_keys(self::BACK), array_values(self::BACK)));
     }
 
     /** An approved payment, inside its transaction. */
@@ -93,6 +122,12 @@ final class SellerLedger
     public static function withheld(SellerOrder $order, int $paisa, ?string $adminId): void
     {
         self::write((string) $order->business_id, [['kind' => Entry::WITHHELD, 'amount_paisa' => -$paisa, 'seller_order_id' => $order->getKey()]], $adminId);
+    }
+
+    /** Other dues of the seller kept out of a payout, inside its transaction (M18.11, batch 16). */
+    public static function offset(string $businessId, int $paisa, string $payoutNumber, ?string $adminId): void
+    {
+        self::write($businessId, [['kind' => Entry::OFFSET, 'amount_paisa' => -$paisa, 'note' => $payoutNumber]], $adminId);
     }
 
     /** The admin puts something right: plus = the seller owes more. */
@@ -148,6 +183,12 @@ final class SellerLedger
 
             return $account;
         });
+    }
+
+    /** What of an order's commission, VAT or tax was not taken off yet. */
+    private static function remaining(SellerOrder $order, string $kind): int
+    {
+        return max(0, (int) Entry::query()->where('seller_order_id', $order->getKey())->whereIn('kind', [$kind, self::BACK[$kind]])->sum('amount_paisa'));
     }
 
     /**

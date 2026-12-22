@@ -16,13 +16,15 @@ class PaymentGateway extends Model
 
     protected $hidden = ['credentials'];
 
-    protected $attributes = ['enabled' => false, 'sandbox' => true, 'holds_money' => false, 'min_paisa' => 1000, 'max_paisa' => 0, 'fee_bp' => 0, 'seller_pays_fee' => false];
+    protected $attributes = ['enabled' => false, 'sandbox' => true, 'holds_money' => false, 'min_paisa' => 1000, 'max_paisa' => 0, 'fee_bp' => 0, 'seller_pays_fee' => false,
+        'fees_enabled' => false, 'refunds_by_api' => false, 'refunds_auto' => false, 'settle_mode' => 'provider'];
 
     protected function casts(): array
     {
         return [
             'enabled' => 'boolean', 'sandbox' => 'boolean', 'credentials' => 'encrypted:array', 'agreement_on' => 'date:Y-m-d', 'holds_money' => 'boolean',
             'min_paisa' => 'integer', 'max_paisa' => 'integer', 'fee_bp' => 'integer', 'seller_pays_fee' => 'boolean',
+            'fees_enabled' => 'boolean', 'refunds_by_api' => 'boolean', 'refunds_auto' => 'boolean', 'legal_on' => 'date:Y-m-d',
         ];
     }
 

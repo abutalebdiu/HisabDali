@@ -14,7 +14,15 @@ class PaymentRefund extends Model
 
     public const DUE = 'due';
 
+    /** Asked for at the gateway's server, not answered yet (M18.06, batch 16). */
+    public const SENT = 'sent';
+
     public const DONE = 'done';
+
+    /** The buyer does not have it yet. */
+    public const OPEN = [self::DUE, self::SENT];
+
+    public const REASONS = ['called_off', 'came_back', 'less', 'returned', 'late', 'double', 'refused', 'dispute'];
 
     protected $table = 'payment_refunds';
 
@@ -24,7 +32,7 @@ class PaymentRefund extends Model
 
     protected function casts(): array
     {
-        return ['amount_paisa' => 'integer', 'due_by' => 'datetime', 'done_at' => 'datetime', 'sent_on' => 'date:Y-m-d'];
+        return ['amount_paisa' => 'integer', 'due_by' => 'datetime', 'done_at' => 'datetime', 'sent_on' => 'date:Y-m-d', 'asked_at' => 'datetime', 'checked_at' => 'datetime', 'tries' => 'integer'];
     }
 
     public function order(): BelongsTo
@@ -39,7 +47,7 @@ class PaymentRefund extends Model
 
     public function isLate(): bool
     {
-        return $this->state === self::DUE && $this->due_by->isPast();
+        return $this->state !== self::DONE && $this->due_by->isPast();
     }
 
     public function auditType(): string

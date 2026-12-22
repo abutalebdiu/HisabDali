@@ -54,6 +54,7 @@ return [
         'empty' => 'Nothing here yet.',
     ],
     'kinds' => [
+        'offset' => 'Dues kept out of a payout',
         'withheld' => 'Kept back from online money',
         'commission' => 'Commission',
         'vat' => 'VAT on the commission',

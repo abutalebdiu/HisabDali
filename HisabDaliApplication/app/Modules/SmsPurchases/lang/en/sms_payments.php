@@ -21,6 +21,9 @@ return [
             'bkash' => 'bKash',
             'nagad' => 'Nagad',
             'bank' => 'Bank',
+            // Only from an online payment (M32.05).
+            'card' => 'Card',
+            'test' => 'Test gateway',
         ],
         'status' => [
             'pending' => 'Waiting for check',

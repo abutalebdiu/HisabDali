@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\OnlinePayments\Gateways\Outcome;
 use App\Modules\OnlinePayments\Gateways\TestGateway;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\OnlinePayments\Purposes\Purposes;
 use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\OnlinePayments\Support\OnlinePaymentException;
 use App\Modules\OnlinePayments\Support\OnlinePayments;
@@ -54,13 +55,14 @@ class PayController extends Controller
             Log::info('online_payments.back without an answer', ['payment' => $row->number, 'reason' => $e->reason]);
         }
 
-        return redirect()->route('shop.order', $row->shopOrder->number, 303);
+        return redirect()->to(Purposes::of($row)->backUrl($row), 303);
     }
 
     /** The company's own server tells us (card company). What it says is only a reason to ask. */
     public function notify(Request $request, string $gateway): Response
     {
-        $row = $gateway === 'card' ? OnlinePayment::query()->where('gateway', $gateway)->where('number', (string) $request->string('tran_id'))->first() : null;
+        $number = $request->input('tran_id');
+        $row = $gateway === 'card' && is_string($number) ? OnlinePayment::query()->where('gateway', $gateway)->where('number', $number)->first() : null;
 
         if ($row !== null) {
             try {
@@ -91,7 +93,7 @@ class PayController extends Controller
 
     private function testing(string $payment): OnlinePayment
     {
-        abort_unless(Gateways::usable(Gateways::TEST), 404);
+        abort_unless(Gateways::usable(Gateways::TEST) || in_array(Gateways::TEST, Gateways::forFees(), true), 404);
 
         return OnlinePayment::query()->where('gateway', Gateways::TEST)->with('shopOrder')->findOrFail($payment);
     }

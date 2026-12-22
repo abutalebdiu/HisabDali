@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  *     asked ──agree──▶ agreed ──receive──▶ done
  *       └──refuse──▶ refused  (withdrawn: the buyer took it back)
+ *
+ * A refused one becomes agreed when HisabDali decided so (M20.02, batch 16:
+ * dispute_id, way_back_by, send_by).
  */
 class OrderReturn extends Model
 {
@@ -51,7 +54,7 @@ class OrderReturn extends Model
 
     protected function casts(): array
     {
-        return ['refund_paisa' => 'integer', 'asked_at' => 'datetime', 'answered_at' => 'datetime', 'closed_at' => 'datetime'];
+        return ['refund_paisa' => 'integer', 'asked_at' => 'datetime', 'answered_at' => 'datetime', 'closed_at' => 'datetime', 'send_by' => 'datetime'];
     }
 
     /** Text search over its number and the order's number, buyer and goods. Bangla and English text both match. */

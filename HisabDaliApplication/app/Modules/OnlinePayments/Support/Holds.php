@@ -92,6 +92,18 @@ final class Holds
         self::giveBack($hold, $order, $paisa, 'returned');
     }
 
+    /** M20.02 (batch 16): HisabDali decided that the buyer gets so much back and keeps the goods. The order's row is locked by the caller. @throws OnlinePaymentException hold_gone */
+    public static function dispute(SellerOrder $order, int $paisa): void
+    {
+        $hold = self::locked($order);
+
+        if ($hold === null || $hold->state !== PaymentHold::HELD || $paisa < 1 || $hold->left() < $paisa) {
+            throw new OnlinePaymentException('hold_gone');
+        }
+
+        self::giveBack($hold, $order, $paisa, 'dispute');
+    }
+
     /** Does money for this order still come from the provider when goods are returned? */
     public static function pays(SellerOrder $order): bool
     {
@@ -149,7 +161,7 @@ final class Holds
     /** Those whose days are over; a return or a complaint may still stop one. */
     public static function ready(): Builder
     {
-        return PaymentHold::query()->withoutGlobalScope('business')->where('state', PaymentHold::HELD)->where('release_from', '<=', now());
+        return PaymentHold::query()->withoutGlobalScope('business')->where('payment_holds.state', PaymentHold::HELD)->where('payment_holds.release_from', '<=', now());
     }
 
     /**
@@ -167,13 +179,16 @@ final class Holds
     }
 
     /**
-     * An admin had the provider send it, and writes the provider's reference.
+     * It was sent to the seller; the provider's or the bank's reference is written.
      *
-     * @throws OnlinePaymentException not_yet
+     * @param  int  $offset  of it kept for other dues of the seller (SellerPayouts)
+     * @param  string|null  $payoutId  the payout it went with (M18.11); one alone has none
+     *
+     * @throws OnlinePaymentException not_yet, in_payout
      */
-    public static function release(PaymentHold $hold, string $reference, string $sentOn, ?string $adminId): PaymentHold
+    public static function release(PaymentHold $hold, string $reference, string $sentOn, ?string $adminId, int $offset = 0, ?string $payoutId = null): PaymentHold
     {
-        return DB::transaction(function () use ($hold, $reference, $sentOn, $adminId) {
+        return DB::transaction(function () use ($hold, $reference, $sentOn, $adminId, $offset, $payoutId) {
             $order = SellerOrder::query()->withoutGlobalScope('business')->whereKey($hold->seller_order_id)->lockForUpdate()->firstOrFail();
             $row = self::locked($order);
 
@@ -181,15 +196,23 @@ final class Holds
                 throw new OnlinePaymentException('not_yet', ['why' => __('online_payment.not_yet.'.$why)]);
             }
 
+            if ($row->payout_id !== $payoutId) {
+                throw new OnlinePaymentException('in_payout');
+            }
+
             $f = self::figures($row);
             $row->forceFill([
-                'state' => PaymentHold::RELEASED, 'withheld_paisa' => $f['withheld'], 'fee_paisa' => $f['fee'], 'released_paisa' => $f['net'],
+                'state' => PaymentHold::RELEASED, 'withheld_paisa' => $f['withheld'], 'fee_paisa' => $f['fee'], 'offset_paisa' => $offset, 'released_paisa' => $f['net'] - $offset,
                 'released_at' => now(), 'sent_on' => $sentOn, 'reference' => $reference, 'released_by' => $adminId,
             ])->save();
             SellerLedger::withheld($order, $f['withheld'], $adminId);
             Audit::record('platform.online_payment.released', $row, summary: __('online_payment.audit.released', ['number' => $order->number], 'bn'),
-                meta: ['reference' => $reference, 'net_paisa' => $f['net'], 'withheld_paisa' => $f['withheld']], business: (string) $row->business_id);
-            DB::afterCommit(fn () => OrderNotices::moneySent($order));
+                meta: ['reference' => $reference, 'net_paisa' => $f['net'] - $offset, 'withheld_paisa' => $f['withheld'], 'offset_paisa' => $offset], business: (string) $row->business_id);
+
+            if ($payoutId === null) {
+                // Of a payout with many orders the seller hears once (Payouts).
+                DB::afterCommit(fn () => OrderNotices::moneySent($order));
+            }
 
             return $row;
         });
@@ -207,7 +230,7 @@ final class Holds
     {
         return DB::transaction(function () use ($business, $hold, $accountId, $categoryId, $userId) {
             $row = PaymentHold::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereKey($hold->getKey())->lockForUpdate()->firstOrFail();
-            $kept = $row->withheld_paisa + $row->fee_paisa;
+            $kept = $row->kept();
 
             if ($row->state !== PaymentHold::RELEASED || self::written($row)) {
                 throw new OnlinePaymentException('written');

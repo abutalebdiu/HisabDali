@@ -3,6 +3,8 @@
 namespace App\Modules\OnlinePayments\Gateways;
 
 use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\OnlinePayments\Models\PaymentRefund;
+use App\Modules\OnlinePayments\Support\OnlinePaymentException;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -11,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
  * without an agreement; it can never be used in production. Added by hand
  * (batch 15).
  */
-final class TestGateway implements Gateway
+final class TestGateway implements Gateway, PaysBack
 {
     public static function fields(): array
     {
@@ -38,6 +40,31 @@ final class TestGateway implements Gateway
     public static function say(OnlinePayment $payment, string $state, ?int $paisa = null, ?string $txn = null): void
     {
         Cache::put(self::key($payment), ['state' => $state, 'paisa' => $paisa ?? $payment->amount_paisa, 'txn' => $txn ?? 'T'.mb_strtoupper(substr(sha1((string) $payment->getKey()), 0, 9))], now()->addDays(2));
+    }
+
+    /** M18.06 Done at once, unless sayBack() told something else. */
+    public function payBack(OnlinePayment $payment, PaymentRefund $refund): PaidBack
+    {
+        return $this->back($refund);
+    }
+
+    public function askPaidBack(OnlinePayment $payment, PaymentRefund $refund): PaidBack
+    {
+        return $this->back($refund);
+    }
+
+    /** What the pretend company answers to the next questions about refunds: done, waiting, refused, or down (no answer). */
+    public static function sayBack(string $state): void
+    {
+        Cache::put('online_payments.test.back', $state, now()->addDays(2));
+    }
+
+    private function back(PaymentRefund $refund): PaidBack
+    {
+        $state = (string) Cache::get('online_payments.test.back', PaidBack::DONE);
+
+        return $state === 'down' ? throw new OnlinePaymentException('gateway_down')
+            : new PaidBack($state, 'TR'.mb_strtoupper(substr(sha1((string) $refund->getKey()), 0, 9)), $state === PaidBack::REFUSED ? 'test' : null);
     }
 
     private static function key(OnlinePayment $payment): string

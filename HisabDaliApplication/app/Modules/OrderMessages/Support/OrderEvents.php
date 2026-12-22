@@ -37,7 +37,7 @@ final class OrderEvents
         'refund_due' => ['keys' => ['refund_due'], 'must' => true, 'app' => true],
         'refunded' => ['keys' => ['refunded'], 'must' => true, 'app' => true],
         // In the app the Complaints module tells it itself, with its own words.
-        'complaint' => ['keys' => ['complaint_answered'], 'must' => true, 'app' => false, 'sms_only' => true],
+        'complaint' => ['keys' => ['complaint_answered', 'dispute_news'], 'must' => true, 'app' => false, 'sms_only' => true],
     ];
 
     public const OF_SELLER = [

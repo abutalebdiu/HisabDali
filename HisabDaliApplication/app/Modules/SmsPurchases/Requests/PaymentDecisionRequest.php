@@ -7,6 +7,7 @@ use App\Modules\Ledger\Support\Money;
 use App\Modules\SmsPurchases\Models\PaymentClaim;
 use App\Modules\SmsPurchases\Support\SmsOrders;
 use App\Modules\SmsPurchases\Support\SmsPurchaseSettings as S;
+use App\Modules\PlatformPay\Support\Txns;
 use App\Support\FieldRules;
 use Illuminate\Validation\Validator;
 
@@ -99,6 +100,9 @@ class PaymentDecisionRequest extends FormRequest
                 $corrected = (string) $this->input('txn_id_corrected', '');
                 if ($corrected !== '' && $corrected !== $claim->txn_id && SmsOrders::txnUsed($claim->method, $corrected, $claim->getKey())) {
                     $validator->errors()->add('txn_id_corrected', __('sms_payments.msg.txn_used'));
+                } elseif ($online = Txns::online($corrected !== '' ? $corrected : (string) $claim->txn_id)) {
+                    // M32.05: that money came through a payment company for something else.
+                    $validator->errors()->add('txn_id_corrected', __('platform_pay.errors.txn_online', ['number' => $online->number]));
                 }
             },
         ];

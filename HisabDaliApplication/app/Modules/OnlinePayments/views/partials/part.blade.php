@@ -23,12 +23,12 @@
                 @else
                     <p>{{ __('online_payment.hold_states.'.$hold->state) }}@if ($hold->state === PaymentHold::HELD && ($why = Holds::whyNot($hold)) !== null): {{ __('online_payment.not_yet.'.$why) }}@if ($why === 'days') ({{ $day($hold->release_from) }})@endif @endif</p>
                     @if ($figures)<p>{{ __('online_payment.part.will_get', ['net' => Money::show($figures['net']), 'kept' => Money::show($figures['withheld'] + $figures['fee'])]) }}</p>@endif
-                    @if ($hold->state === PaymentHold::RELEASED)<p>{{ __('online_payment.part.got', ['net' => Money::show($hold->released_paisa), 'kept' => Money::show($hold->withheld_paisa + $hold->fee_paisa), 'ref' => $hold->reference]) }}</p>@endif
+                    @if ($hold->state === PaymentHold::RELEASED)<p>{{ __('online_payment.part.got', ['net' => Money::show($hold->released_paisa), 'kept' => Money::show($hold->kept()), 'ref' => $hold->reference]) }}</p>@endif
                     @if ($side === 'admin')<p><a href="{{ route('admin.online_payments.show', $hold->payment->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $hold->payment->number }}</a></p>@endif
                 @endif
             @endif
             @foreach ($refunds as $refund)
-                <p @class(['text-emerald-800' => $refund->state === PaymentRefund::DONE, 'text-amber-900' => $refund->state !== PaymentRefund::DONE])>{{ __('online_payment.part.refund_'.$refund->state, ['amount' => Money::show($refund->amount_paisa), 'why' => __('online_payment.reasons.'.$refund->reason), 'time' => $day($refund->state === PaymentRefund::DONE ? $refund->done_at : $refund->due_by), 'ref' => $refund->reference]) }}</p>
+                <p @class(['text-emerald-800' => $refund->state === PaymentRefund::DONE, 'text-amber-900' => $refund->state !== PaymentRefund::DONE])>{{ __('online_payment.part.refund_'.($refund->state === PaymentRefund::DONE ? 'done' : 'due'), ['amount' => Money::show($refund->amount_paisa), 'why' => __('online_payment.reasons.'.$refund->reason), 'time' => $day($refund->state === PaymentRefund::DONE ? $refund->done_at : $refund->due_by), 'ref' => $refund->reference]) }}</p>
             @endforeach
         </div>
     @endif

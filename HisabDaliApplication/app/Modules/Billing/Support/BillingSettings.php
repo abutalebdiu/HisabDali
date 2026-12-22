@@ -128,7 +128,7 @@ final class BillingSettings
         // What still works while a business is limited (M32.06): paying, SMS and AI credit, switching business,
         // notices, one's own data copy, the phone's own sync answers and locking a lost phone.
         'limited_routes' => [
-            'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel',
+            'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel', 'panel.ai_credits.online',
             'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*',
             'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit',
         ],

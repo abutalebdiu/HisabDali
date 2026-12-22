@@ -134,6 +134,12 @@ class Permissions
                 // Batch 14: what the seller owes HisabDali (M18.05, .09, .12).
                 'commerce.seller.dues.view' => [['HisabDali-র পাওনা ও ইনভয়েস দেখা', 'View what is due to HisabDali and invoices'], false],
                 'commerce.seller.dues.pay' => [['HisabDali-কে টাকা দেওয়ার তথ্য পাঠানো', 'Send payment details to HisabDali'], false],
+                // Batch 16: money couriers and delivery people hand over (M18.07).
+                // Batch 16 (M18.11): where the seller's online money goes; the owner's, unless they give it to a role.
+                'commerce.seller.payout.update' => [['অনলাইন টাকা কোন অ্যাকাউন্টে আসবে তা বদল', 'Change the account online money goes to'], true],
+                'commerce.seller.remit.view' => [['কুরিয়ারের টাকার হিসাব দেখা', 'View money from couriers'], false],
+                'commerce.seller.remit.create' => [['কুরিয়ারের টাকা মেলানোর খসড়া করা', 'Draft what couriers hand over'], false],
+                'commerce.seller.remit.confirm' => [['কুরিয়ারের টাকা খাতায় লেখা ও তুলে নেওয়া', 'Write money from couriers in the books, or take it back'], false],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
@@ -261,6 +267,7 @@ class Permissions
             'ai.assistant' => [['AI সহকারী', 'AI assistant'], 'M36', [
                 'ai.assistant.entry.create' => [['বলে বা লিখে AI-খসড়া বানানো', 'Make AI entry drafts'], false],
                 'ai.assistant.entry.view' => [['নিজের AI-খসড়ার তালিকা দেখা', 'See own AI drafts'], false],
+                'ai.assistant.question.create' => [['হিসাব নিয়ে প্রশ্ন করা (উত্তরে শুধু যা দেখার অনুমতি আছে)', 'Ask questions about the books (answers only with what they may see)'], false],
                 'ai.assistant.usage.view' => [['AI-এর ব্যবহার দেখা', 'View AI usage'], false],
                 'ai.assistant.usage.view_members' => [['সদস্যদের AI ব্যবহার দেখা', 'View AI usage by member'], false],
             ]],
@@ -399,7 +406,7 @@ class Permissions
                 'agri.harvest.harvest.view', 'agri.harvest.harvest.create',
                 'agri.harvest.other_use.view', 'agri.harvest.other_use.create',
                 'core.inventory.lot.view',
-                'ai.assistant.entry.create', 'ai.assistant.entry.view', 'ai.assistant.usage.view',
+                'ai.assistant.entry.create', 'ai.assistant.entry.view', 'ai.assistant.question.create', 'ai.assistant.usage.view',
                 'core.sales.sale.confirm_ai', 'core.sales.collection.confirm_ai', 'core.purchase.purchase.confirm_ai',
                 'core.purchase.supplier_payment.confirm_ai', 'core.ledger.expense.confirm_ai', 'core.ledger.income.confirm_ai',
                 // Batch 9: price lists, quotations, challans, POS counter, cheques, VAT.
@@ -415,6 +422,8 @@ class Permissions
                 // Batch 12: puts products online and packs orders; refusing an order stays with the manager.
                 'commerce.seller.listing.view', 'commerce.seller.listing.create', 'commerce.seller.listing.update',
                 'commerce.seller.delivery.view', 'commerce.seller.order.view', 'commerce.seller.order.update',
+                // Batch 16: drafts what a courier handed over; the manager writes it in the books.
+                'commerce.seller.remit.view', 'commerce.seller.remit.create',
             ],
             'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];

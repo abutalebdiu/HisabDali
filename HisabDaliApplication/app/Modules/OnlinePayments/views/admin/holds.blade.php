@@ -27,7 +27,7 @@
                     @foreach ($holds as $hold)
                         @php
                             $done = $hold->state === PaymentHold::RELEASED;
-                            $f = $done ? ['left' => $hold->left(), 'withheld' => $hold->withheld_paisa, 'fee' => $hold->fee_paisa, 'net' => $hold->released_paisa] : Holds::figures($hold);
+                            $f = $done ? ['left' => $hold->left(), 'withheld' => $hold->withheld_paisa, 'fee' => $hold->fee_paisa + $hold->offset_paisa, 'net' => $hold->released_paisa] : Holds::figures($hold);
                             $why = $done ? null : Holds::whyNot($hold);
                         @endphp
                         <tr>
@@ -37,13 +37,16 @@
                             <td class="whitespace-nowrap text-right">{{ Money::show($f['withheld'] + $f['fee']) }}</td>
                             <td class="whitespace-nowrap text-right font-semibold">{{ Money::show($f['net']) }}</td>
                             <td>
+                                @if ($hold->payout)<a href="{{ route('admin.seller_payouts.show', $hold->payout->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $hold->payout->number }}</a> @endif
                                 @if ($done){{ $day($hold->sent_on) }} · <span class="font-mono">{{ $hold->reference }}</span>
                                 @elseif ($why !== null){{ __('online_payment.not_yet.'.$why) }}@if ($why === 'days') ({{ $day($hold->release_from) }})@endif
                                 @else
                                     {{ __('online_payment.since', ['day' => $day($hold->release_from)]) }}
+                                    @if ($single && $hold->payout_id === null)
                                     @allowed('admin.online_payment.settle')
                                     @include('online_payments::partials.sent', ['action' => route('admin.online_payments.release', $hold->id), 'button' => __('online_payment.release'), 'id' => $hold->id, 'confirm' => __('online_payment.release_help', ['net' => Money::show($f['net'])])])
                                     @endallowed
+                                    @endif
                                 @endif
                             </td>
                         </tr>

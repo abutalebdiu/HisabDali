@@ -32,6 +32,9 @@ return [
         'withdrawn' => 'The return is withdrawn.',
     ],
     'errors' => [
+        'dispute' => 'HisabDali is deciding about this order. Goods cannot be sent back before that.',
+        'decided' => 'HisabDali decided that these goods come back. You cannot say no before :day.',
+        'over_paid' => 'The buyer can get at most :most back for this order. Lower the quantity, or make a complaint.',
         'nothing' => 'Write how much you want to send back.',
         'too_late' => 'The time to send this back is over.',
         'too_many' => 'At most :qty of :item can be sent back.',
@@ -44,6 +47,7 @@ return [
     'sale_note' => 'Return :number of online order :order',
     'damage_note' => 'Online return :number: spoiled goods',
     'audit' => [
+        'decided' => 'Order :order: HisabDali decided that return :number is taken back',
         'asked' => 'Order :order: the buyer asked for return :number',
         'withdrawn' => 'Order :order: the buyer withdrew return :number',
         'agreed' => 'Order :order: return :number will be taken',

@@ -1,0 +1,2 @@
+{{-- M20.02 The state of a dispute as a small label. Needs $dispute. Added by hand (batch 16). --}}
+<span @class(['whitespace-nowrap rounded-full px-2 py-0.5 text-xs', 'bg-sky-50 text-sky-800' => ! $dispute->isOver(), 'bg-emerald-50 text-emerald-700' => $dispute->isOver()])>{{ $dispute->stateLabel() }}</span>@if ($dispute->isLate()) <span class="whitespace-nowrap rounded-full bg-rose-100 px-2 py-0.5 text-xs text-rose-800">{{ __('dispute.late') }}</span>@endif

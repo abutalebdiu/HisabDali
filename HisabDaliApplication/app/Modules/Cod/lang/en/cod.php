@@ -20,7 +20,7 @@ return [
         'received' => 'You have :total.',
         'nothing' => 'The goods came back, there is no money to take.',
     ],
-    'move' => ['waiting' => 'Goods sent', 'carried' => 'Taken by the one who gave the goods', 'owed' => 'The buyer pays later', 'received' => 'In your account', 'nothing' => 'Goods came back'],
+    'move' => ['part' => 'A part of it came in', 'taken_back' => 'Taken back, it was written by mistake', 'waiting' => 'Goods sent', 'carried' => 'Taken by the one who gave the goods', 'owed' => 'The buyer pays later', 'received' => 'In your account', 'nothing' => 'Goods came back'],
     'history' => [
         'good' => 'In the last :days days this number took :taken orders and none came back.',
         'mixed' => 'In the last :days days this number took :taken, refused :refused and was not there for :away. Call before you send.',

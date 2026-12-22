@@ -4,6 +4,7 @@ namespace App\Modules\OnlinePayments\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
 use App\Modules\SellerOrders\Models\SellerOrder;
+use App\Modules\SellerPayouts\Models\SellerPayout;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,12 +26,12 @@ class PaymentHold extends Model
 
     protected $guarded = ['*'];
 
-    protected $attributes = ['state' => self::HELD, 'refund_paisa' => 0, 'fee_paisa' => 0, 'withheld_paisa' => 0, 'released_paisa' => 0];
+    protected $attributes = ['state' => self::HELD, 'refund_paisa' => 0, 'fee_paisa' => 0, 'withheld_paisa' => 0, 'offset_paisa' => 0, 'released_paisa' => 0];
 
     protected function casts(): array
     {
         return [
-            'amount_paisa' => 'integer', 'refund_paisa' => 'integer', 'fee_paisa' => 'integer', 'withheld_paisa' => 'integer', 'released_paisa' => 'integer',
+            'amount_paisa' => 'integer', 'refund_paisa' => 'integer', 'fee_paisa' => 'integer', 'withheld_paisa' => 'integer', 'offset_paisa' => 'integer', 'released_paisa' => 'integer',
             'release_from' => 'datetime', 'released_at' => 'datetime', 'sent_on' => 'date:Y-m-d',
         ];
     }
@@ -49,6 +50,17 @@ class PaymentHold extends Model
     public function left(): int
     {
         return $this->amount_paisa - $this->refund_paisa;
+    }
+
+    /** What the seller did not get of it once it was sent: commission, the gateway's fee, other dues. */
+    public function kept(): int
+    {
+        return $this->withheld_paisa + $this->fee_paisa + $this->offset_paisa;
+    }
+
+    public function payout(): BelongsTo
+    {
+        return $this->belongsTo(SellerPayout::class, 'payout_id');
     }
 
     public function auditType(): string

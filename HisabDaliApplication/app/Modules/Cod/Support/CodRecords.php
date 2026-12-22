@@ -18,6 +18,9 @@ use Illuminate\Support\Collection;
  *                    │               └▶ owed    ─paid─▶ received   (the buyer pays later)
  *                    └─cameBack─▶ nothing
  *
+ * A courier may hand over a part of it (CodRemits, M18.07, batch 16): the
+ * record stays carried and received_paisa counts what came.
+ *
  * It follows the books, it is not one: the sale, the dues and the cash
  * account are written by the sale itself. The platform holds no money.
  * Added by hand (batch 14).
@@ -40,6 +43,30 @@ final class CodRecords
     public static function received(SellerOrder $order, string $accountId, ?string $userId, ?int $paisa = null): void
     {
         self::to($order, CodRecord::RECEIVED, $userId, $accountId, $paisa ?? (int) $order->total_paisa);
+    }
+
+    /** A part of what the carrier has came into an account; the rest is still with them. The order's row is locked by the caller (M18.07). */
+    public static function part(SellerOrder $order, int $paisa, string $accountId, ?string $userId): void
+    {
+        $record = CodRecord::query()->withoutGlobalScope('business')->where('seller_order_id', $order->getKey())->lockForUpdate()->firstOrFail();
+        $record->forceFill(['received_paisa' => $record->received_paisa + $paisa])->save();
+        self::note($record, $record->state, $paisa, $accountId, $userId);
+    }
+
+    /** Money written down by mistake is with the carrier again, since the day they first had it (M18.07). */
+    public static function takenBack(SellerOrder $order, int $paisa, ?string $userId): void
+    {
+        $record = CodRecord::query()->withoutGlobalScope('business')->where('seller_order_id', $order->getKey())->lockForUpdate()->firstOrFail();
+        $from = $record->state;
+        $since = $record->moves()->where('to_state', CodRecord::CARRIED)->min('created_at');
+        $record->forceFill(['state' => CodRecord::CARRIED, 'received_paisa' => max(0, $record->received_paisa - $paisa), 'since' => $since ?? $record->since])->save();
+        self::note($record, $from, -$paisa, null, $userId);
+    }
+
+    /** What of an order came in while the rest did not. */
+    public static function partOf(SellerOrder $order): int
+    {
+        return (int) CodRecord::query()->withoutGlobalScope('business')->where('seller_order_id', $order->getKey())->whereIn('state', [CodRecord::CARRIED, CodRecord::OWED])->value('received_paisa');
     }
 
     /** The goods came back unsold. */
@@ -88,13 +115,18 @@ final class CodRecords
             'holder_name' => $order->carrier_name,
             'holder_mobile' => $order->carrier_mobile,
             'amount_paisa' => (int) $order->total_paisa,
-            'received_paisa' => $received ?? 0,
+            // The last part comes on top of the earlier ones (M18.07).
+            'received_paisa' => $received === null ? 0 : $received + (in_array($from, [CodRecord::CARRIED, CodRecord::OWED], true) ? $record->received_paisa : 0),
             'since' => now(),
         ])->save();
 
+        self::note($record, $from, $received ?? (int) $order->total_paisa, $accountId, $userId);
+    }
+
+    private static function note(CodRecord $record, ?string $from, int $paisa, ?string $accountId, ?string $userId): void
+    {
         (new CodMove)->forceFill([
-            'cod_record_id' => $record->getKey(), 'from_state' => $from, 'to_state' => $state, 'amount_paisa' => $received ?? (int) $order->total_paisa,
-            'account_id' => $accountId, 'user_id' => $userId, 'created_at' => now(),
+            'cod_record_id' => $record->getKey(), 'from_state' => $from, 'to_state' => $record->state, 'amount_paisa' => $paisa, 'account_id' => $accountId, 'user_id' => $userId, 'created_at' => now(),
         ])->save();
     }
 }

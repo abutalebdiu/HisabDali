@@ -157,6 +157,8 @@
         </div>
     </section>
 
+    @include('ai_questions::partials.quality', ['from' => $from, 'to' => $to])
+
     <div class="grid gap-4 lg:grid-cols-2">
         <section class="card">
             <h2 class="font-semibold text-gray-900 mb-2">{{ __('ai_quality.retention_title') }}</h2>

@@ -51,7 +51,7 @@
             <dd>{{ __('ai_credits.receipt_line', ['pack' => $order->packLabel(), 'qty' => Display::number($order->quantity), 'credits' => Display::quantity($order->credits_total)]) }}</dd>
             <dt class="text-gray-500">{{ __('sms_purchases.receipt.amount') }}</dt><dd class="text-lg font-semibold">{{ \App\Modules\Ledger\Support\Money::show($amount) }}</dd>
             @if ($payment)
-                <dt class="text-gray-500">{{ __('sms_purchases.receipt.method') }}</dt><dd>{{ __('sms_payments.options.method.'.$payment->method) }} · {{ $payment->maskedAccount() }}</dd>
+                <dt class="text-gray-500">{{ __('sms_purchases.receipt.method') }}</dt><dd>{{ $payment->methodText() }}@unless ($payment->isOnline()) · {{ $payment->maskedAccount() }}@endunless</dd>
                 <dt class="text-gray-500">{{ __('sms_purchases.receipt.txn') }}</dt><dd class="font-mono">{{ $payment->txn_id }}</dd>
                 <dt class="text-gray-500">{{ __('sms_purchases.receipt.date') }}</dt><dd>{{ Display::date($payment->paid_on) }}</dd>
             @endif

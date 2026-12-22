@@ -57,6 +57,7 @@
                 </section>
             @endif
 
+            @include('disputes::partials.admin_order', ['order' => $order])
             @if ($order->isOpen())
                 @allowed('admin.shop_order.cancel')
                 <details class="card" @if ($errors->has('reason')) open @endif>

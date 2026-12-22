@@ -9,6 +9,9 @@
 <x-layouts.panel :title="__('cod.title')">
     <h1 class="text-xl font-semibold">{{ __('cod.title') }}</h1>
     <p class="mt-1 mb-4 max-w-2xl text-sm text-gray-600">{{ __('cod.intro') }}</p>
+    @allowed('commerce.seller.remit.view')
+    <p class="mb-4"><a href="{{ route('panel.cod_remits.index') }}" class="btn-secondary">{{ __('cod_remit.title') }}</a></p>
+    @endallowed
 
     <dl class="mb-4 grid gap-3 sm:grid-cols-3">
         @foreach (['carried' => $summary['carried']->sum('paisa'), 'owed' => $summary['owed']['paisa'], 'waiting' => $summary['waiting']['paisa']] as $key => $paisa)

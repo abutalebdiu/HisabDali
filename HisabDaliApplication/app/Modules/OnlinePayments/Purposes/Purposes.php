@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Modules\OnlinePayments\Purposes;
+
+use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\PlatformPay\Purposes\AiCreditPurpose;
+use App\Modules\PlatformPay\Purposes\InvoicePurpose;
+use App\Modules\PlatformPay\Purposes\SmsPurpose;
+use RuntimeException;
+
+/** What an online payment can be for. Added by hand (batch 16). */
+final class Purposes
+{
+    public const ORDER = 'order';
+
+    /** @var array<string, class-string<Purpose>> */
+    public const ALL = [self::ORDER => OrderPurpose::class, 'invoice' => InvoicePurpose::class, 'sms' => SmsPurpose::class, 'ai_credit' => AiCreditPurpose::class];
+
+    /** HisabDali's own income: no seller gets any of it. */
+    public const OWN = ['invoice', 'sms', 'ai_credit'];
+
+    public static function of(OnlinePayment $payment): Purpose
+    {
+        $class = self::ALL[$payment->purpose] ?? throw new RuntimeException('No such purpose of a payment: '.$payment->purpose);
+
+        return new $class;
+    }
+}

@@ -155,6 +155,7 @@
             @endif
 
             @include('complaints::partials.seller', ['order' => $order])
+            @include('disputes::partials.seller', ['order' => $order])
             @include('delivery::partials.seller', ['order' => $order])
             @if ($cod)@include('cod::partials.record', ['record' => $cod])@endif
 

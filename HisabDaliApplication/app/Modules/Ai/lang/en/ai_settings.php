@@ -47,6 +47,7 @@ return [
     'features' => [
         'entry_draft' => 'Entry by speaking or typing (AI draft)',
         'dues_reminder' => 'Message about dues (AI draft)',
+        'question' => 'Questions about the books (reads only)',
         'photo_draft' => 'Entry from a photo (receipt, memo, challan)',
     ],
     'fields' => [

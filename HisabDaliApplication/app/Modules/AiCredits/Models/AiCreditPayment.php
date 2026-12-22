@@ -5,6 +5,7 @@ namespace App\Modules\AiCredits\Models;
 use App\Models\Business;
 use App\Models\User;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\PlatformPay\Support\PaidOnline;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AiCreditPayment extends Model
 {
     use HasUuids;
+    use PaidOnline;
 
     public const PENDING = 'pending';
 
@@ -98,10 +100,10 @@ class AiCreditPayment extends Model
         return $this->status === self::PENDING;
     }
 
-    /** "••••5678". */
+    /** "••••5678", or a dash when it was paid online. */
     public function maskedAccount(): string
     {
-        return '••••'.($this->sender_last4 ?? '');
+        return $this->sender_last4 ? '••••'.$this->sender_last4 : '—';
     }
 
     public function amountPaidText(): string

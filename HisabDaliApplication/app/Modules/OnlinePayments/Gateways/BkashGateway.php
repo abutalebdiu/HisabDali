@@ -4,6 +4,7 @@ namespace App\Modules\OnlinePayments\Gateways;
 
 use App\Modules\Ledger\Support\Money;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\OnlinePayments\Models\PaymentRefund;
 use App\Modules\OnlinePayments\Support\OnlinePaymentException;
 use Illuminate\Support\Facades\Cache;
 
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
  * bKash's published API; to be tried with the real merchant account before
  * it is switched on. Added by hand (batch 15).
  */
-final class BkashGateway implements Gateway
+final class BkashGateway implements Gateway, PaysBack
 {
     use CallsGateway;
 
@@ -61,6 +62,35 @@ final class BkashGateway implements Gateway
         }
 
         return $this->outcome($payment, $this->call('status', '/tokenized/checkout/payment/status', $id), $back);
+    }
+
+    /** M18.06 */
+    public function payBack(OnlinePayment $payment, PaymentRefund $refund): PaidBack
+    {
+        $said = $this->call('refund', '/tokenized/checkout/payment/refund', [
+            'paymentID' => (string) $payment->gateway_ref, 'trxID' => (string) $payment->txn_id, 'amount' => Money::toTaka($refund->amount_paisa),
+            'sku' => $payment->number, 'reason' => $refund->reason,
+        ]);
+
+        if (($said['statusCode'] ?? null) === self::OK && ($said['transactionStatus'] ?? null) === 'Completed' && filled($said['refundTrxID'] ?? null)) {
+            return new PaidBack(PaidBack::DONE, self::text($said['refundTrxID'], 100));
+        }
+
+        // Only a clear "no" with a number of its own is a no; anything else is asked about again.
+        return filled($said['statusCode'] ?? $said['errorCode'] ?? null) && ($said['statusCode'] ?? null) !== self::OK
+            ? new PaidBack(PaidBack::REFUSED, null, self::text($said['statusMessage'] ?? $said['errorMessage'] ?? null))
+            : new PaidBack(PaidBack::WAITING);
+    }
+
+    /** The same address without an amount tells of the last refund of the payment, which may be another one of ours. */
+    public function askPaidBack(OnlinePayment $payment, PaymentRefund $refund): PaidBack
+    {
+        $said = $this->call('refund status', '/tokenized/checkout/payment/refund', ['paymentID' => (string) $payment->gateway_ref, 'trxID' => (string) $payment->txn_id]);
+        $ref = self::text($said['refundTrxID'] ?? null, 100);
+        $mine = $ref !== null && self::paisa($said['amount'] ?? null) === $refund->amount_paisa
+            && PaymentRefund::query()->where('online_payment_id', $payment->getKey())->whereKeyNot($refund->getKey())->where('reference', $ref)->doesntExist();
+
+        return $mine && ($said['transactionStatus'] ?? null) === 'Completed' ? new PaidBack(PaidBack::DONE, $ref) : new PaidBack(PaidBack::WAITING);
     }
 
     private function outcome(OnlinePayment $payment, array $said, array $back): Outcome

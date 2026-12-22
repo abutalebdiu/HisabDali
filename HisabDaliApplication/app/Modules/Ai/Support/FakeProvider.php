@@ -31,6 +31,7 @@ use Throwable;
  * For "photo_draft" (M36.03) it does not look at the picture: it gives a fixed paper
  * (photoDraft()) that fits vars.paper and vars.allowed_kinds, so the page can be tried.
  * For "dues_reminder" (M36.05) it gives one fixed message for each tone.
+ * For "question" (M36.04) it picks the work by words (AiQuestions\Support\QuestionRules).
  * Any other prompt key gets a short fixed text (or {"result": "ok"} as JSON).
  *
  * Tests: FakeProvider::$calls holds every request (to check that only masked
@@ -86,6 +87,8 @@ final class FakeProvider implements PictureProvider
             $text = json_encode(self::photoDraft((array) ($opts['vars'] ?? [])), JSON_UNESCAPED_UNICODE);
         } elseif ($prompt === 'dues_reminder') {
             $text = json_encode(['message' => self::duesReminder((string) (($opts['vars'] ?? [])['tone'] ?? 'plain'))], JSON_UNESCAPED_UNICODE);
+        } elseif ($prompt === 'question') {
+            $text = json_encode(\App\Modules\AiQuestions\Support\QuestionRules::pick($input), JSON_UNESCAPED_UNICODE);
         } elseif (! empty($opts['json'])) {
             $text = json_encode(['result' => 'ok', 'echo' => $input], JSON_UNESCAPED_UNICODE);
         } else {

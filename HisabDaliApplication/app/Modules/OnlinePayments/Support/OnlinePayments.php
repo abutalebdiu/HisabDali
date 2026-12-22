@@ -5,6 +5,8 @@ namespace App\Modules\OnlinePayments\Support;
 use App\Modules\OnlinePayments\Gateways\Outcome;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
 use App\Modules\OnlinePayments\Models\OnlinePaymentEvent;
+use App\Modules\OnlinePayments\Purposes\Purposes;
+use App\Modules\PlatformPay\Support\TxnUsed;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrders;
 use App\Modules\ShopOrders\Models\ShopOrder;
@@ -13,6 +15,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -57,6 +60,44 @@ final class OnlinePayments
         });
         $payment->setRelation('shopOrder', $order);
 
+        return self::start($payment);
+    }
+
+    /**
+     * HisabDali's own income (M32.05, batch 16): the caller has made sure that this may be paid now.
+     *
+     * @param  string  $purpose  Purposes::OWN
+     * @return array{0: OnlinePayment, 1: string} the payment and the gateway's page
+     *
+     * @throws OnlinePaymentException gateway_off, limits_now, gateway_down, gateway_refused
+     */
+    public static function beginOwn(string $purpose, string $aboutId, int $paisa, string $gateway, ?string $businessId, ?string $userId): array
+    {
+        if (! in_array($purpose, Purposes::OWN, true) || $paisa < 1) {
+            throw new InvalidArgumentException('Not a payment to HisabDali: '.$purpose);
+        }
+
+        if (! in_array($gateway, Gateways::forFees($paisa), true)) {
+            throw new OnlinePaymentException('gateway_off');
+        }
+
+        $payment = DB::transaction(function () use ($purpose, $aboutId, $paisa, $gateway, $businessId, $userId) {
+            $row = Gateways::row($gateway);
+            $payment = new OnlinePayment;
+            $payment->forceFill([
+                'number' => self::nextNumber(), 'purpose' => $purpose, 'about_id' => $aboutId, 'business_id' => $businessId, 'user_id' => $userId,
+                'gateway' => $row->key, 'sandbox' => $row->sandbox, 'amount_paisa' => $paisa, 'parts' => [],
+            ])->save();
+
+            return $payment;
+        });
+
+        return self::start($payment);
+    }
+
+    /** @return array{0: OnlinePayment, 1: string} */
+    private static function start(OnlinePayment $payment): array
+    {
         try {
             $go = Gateways::driver($payment->gateway)->start($payment, route('shop.pay.back', $payment->getKey()), route('shop.pay.notify', $payment->gateway));
         } catch (OnlinePaymentException $e) {
@@ -92,8 +133,8 @@ final class OnlinePayments
 
         try {
             return self::follow($payment, $said, $source);
-        } catch (UniqueConstraintViolationException) {
-            // The transaction ID is another payment's.
+        } catch (UniqueConstraintViolationException|TxnUsed) {
+            // The transaction ID is another payment's, or was used by hand (M32.05).
             return self::follow($payment, new Outcome(Outcome::RISKY, null, $said->paisa, ['problem' => 'txn_used', 'txn' => $said->txnId] + $said->said), $source);
         }
     }
@@ -102,6 +143,7 @@ final class OnlinePayments
     public static function decide(OnlinePayment $payment, bool $paid, string $note, ?string $adminId): OnlinePayment
     {
         return DB::transaction(function () use ($payment, $paid, $note, $adminId) {
+            Purposes::of($payment)->lock($payment);
             $row = OnlinePayment::query()->lockForUpdate()->findOrFail($payment->getKey());
 
             if ($row->state !== OnlinePayment::REVIEW) {
@@ -140,7 +182,10 @@ final class OnlinePayments
     {
         $done = ['asked' => 0, 'paid' => 0, 'called_off' => 0];
         $old = now()->subHours((int) OnlinePaymentSettings::get('check_hours'));
-        $ids = OnlinePayment::query()->whereIn('state', [OnlinePayment::WAITING, OnlinePayment::STARTED])->where('created_at', '<=', now()->subMinutes((int) OnlinePaymentSettings::get('check_after')))
+        // Those the browser called failed or cancelled are asked about once more half an hour later: that word came from outside (M26.09).
+        $ids = OnlinePayment::query()->where(fn ($q) => $q->whereIn('state', [OnlinePayment::WAITING, OnlinePayment::STARTED])
+            ->orWhere(fn ($w) => $w->whereIn('state', [OnlinePayment::FAILED, OnlinePayment::CANCELLED])->whereNull('decided_by')->whereNotNull('gateway_ref')->where('closed_at', '<=', now()->subMinutes(30))->whereRaw("checked_at < closed_at + interval '20 minutes'")))
+            ->where('created_at', '<=', now()->subMinutes((int) OnlinePaymentSettings::get('check_after')))
             ->orderByRaw('checked_at NULLS FIRST')->limit((int) OnlinePaymentSettings::get('batch'))->pluck('id');
 
         foreach ($ids as $id) {
@@ -198,8 +243,8 @@ final class OnlinePayments
     private static function follow(OnlinePayment $payment, Outcome $said, string $source): OnlinePayment
     {
         return DB::transaction(function () use ($payment, $said, $source) {
-            // The whole order first, so that two payments of one order wait for each other.
-            ShopOrder::query()->whereKey($payment->shop_order_id)->lockForUpdate()->first();
+            // What is paid for first, so that two payments of the same wait for each other.
+            Purposes::of($payment)->lock($payment);
             $row = OnlinePayment::query()->lockForUpdate()->findOrFail($payment->getKey());
 
             if (in_array($row->state, OnlinePayment::SETTLED, true)) {
@@ -237,23 +282,11 @@ final class OnlinePayments
         });
     }
 
-    /** The money is at the provider: each part that waited for it goes to its seller, what is for a part no longer there goes back. */
+    /** The money is at the provider: what waited for it goes on, what has no use any more goes back (Purposes). */
     private static function paid(OnlinePayment $payment): void
     {
         $payment->forceFill(['state' => OnlinePayment::PAID, 'paid_at' => now(), 'closed_at' => now()])->save();
-        $lost = 0;
-
-        foreach (collect($payment->parts)->sortKeys() as $id => $paisa) {
-            $part = SellerOrder::query()->withoutGlobalScope('business')->with('business')->whereKey($id)->lockForUpdate()->first();
-
-            if ($part !== null && $part->business !== null && $part->state === SellerOrder::UNPAID && (int) $part->total_paisa === (int) $paisa) {
-                Holds::make($part, $payment);
-                SellerOrders::paidOnline($part->business, $part);
-            } else {
-                $lost += (int) $paisa;
-                Refunds::owe($payment, $part, (int) $paisa, $part?->paid_at !== null ? 'double' : 'late');
-            }
-        }
+        $lost = Purposes::of($payment)->received($payment);
 
         Audit::record('commerce.shop.payment.received', $payment, summary: __('online_payment.audit.paid', ['number' => $payment->number], 'bn'),
             meta: array_filter(['gateway' => $payment->gateway, 'txn_id' => $payment->txn_id, 'amount_paisa' => $payment->amount_paisa, 'back_paisa' => $lost]), business: false);

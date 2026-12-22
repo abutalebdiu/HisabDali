@@ -13,6 +13,8 @@ use App\Modules\OnlinePayments\Support\OnlinePaymentException;
 use App\Modules\OnlinePayments\Support\OnlinePayments;
 use App\Modules\OnlinePayments\Support\OnlinePaymentSettings;
 use App\Modules\OnlinePayments\Support\Refunds;
+use App\Modules\SellerPayouts\Requests\PayoutNoteRequest;
+use App\Modules\SellerPayouts\Support\PayoutSettings;
 use App\Support\BanglaInput;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,9 +85,10 @@ class OnlinePaymentController extends Controller
         return view('online_payments::admin.holds', [
             'holds' => $query->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereHas('order', fn ($o) => $o->whereRaw('lower(number) like ?', [$like]))
                 ->orWhereRaw('lower(reference) like ?', [$like])->orWhereExists(fn ($b) => $b->from('businesses')->whereColumn('businesses.id', 'payment_holds.business_id')->whereRaw('lower(businesses.name) like ?', ['%'.addcslashes(mb_strtolower($search), '%_\\').'%']))))
-                ->with(['order.business', 'payment'])->orderBy('id')->paginate((int) OnlinePaymentSettings::get('per_page'))->withQueryString(),
+                ->with(['order.business', 'payment', 'payout'])->orderBy('payment_holds.id')->paginate((int) OnlinePaymentSettings::get('per_page'))->withQueryString(),
             'due' => (int) Holds::ready()->sum(\Illuminate\Support\Facades\DB::raw('amount_paisa - refund_paisa')),
-            'tab' => $tab, 'search' => $search,
+            // With two people for a payout, one order alone cannot go past them (M18.11).
+            'tab' => $tab, 'search' => $search, 'single' => ! PayoutSettings::get('two_people'),
         ]);
     }
 
@@ -93,17 +96,22 @@ class OnlinePaymentController extends Controller
     {
         $row = PaymentHold::query()->withoutGlobalScope('business')->findOrFail($hold);
 
+        if (PayoutSettings::get('two_people')) {
+            return redirect()->route('admin.online_payments.holds')->with('error', __('online_payment.errors.by_payout'));
+        }
+
         return $this->act(route('admin.online_payments.holds'), 'released', fn () => Holds::release($row, (string) $request->validated('reference'), (string) $request->validated('sent_on'), $request->user('admin')?->getKey()));
     }
 
     public function refunds(Request $request): View
     {
         $tab = $request->query('show') === 'done' ? 'done' : 'due';
+        $states = $tab === 'done' ? [PaymentRefund::DONE] : PaymentRefund::OPEN;
 
         return view('online_payments::admin.refunds', [
-            'refunds' => PaymentRefund::query()->where('state', $tab)->with(['payment.shopOrder', 'order.business'])->orderBy($tab === 'due' ? 'due_by' : 'done_at', $tab === 'due' ? 'asc' : 'desc')->orderBy('id')
+            'refunds' => PaymentRefund::query()->whereIn('state', $states)->with(['payment.shopOrder', 'order.business'])->orderBy($tab === 'due' ? 'due_by' : 'done_at', $tab === 'due' ? 'asc' : 'desc')->orderBy('id')
                 ->paginate((int) OnlinePaymentSettings::get('per_page'))->withQueryString(),
-            'due' => (int) PaymentRefund::query()->where('state', PaymentRefund::DUE)->sum('amount_paisa'),
+            'due' => (int) PaymentRefund::query()->whereIn('state', PaymentRefund::OPEN)->sum('amount_paisa'),
             'tab' => $tab,
         ]);
     }
@@ -113,6 +121,35 @@ class OnlinePaymentController extends Controller
         $row = PaymentRefund::query()->findOrFail($refund);
 
         return $this->act(route('admin.online_payments.refunds'), 'refunded', fn () => Refunds::done($row, (string) $request->validated('reference'), (string) $request->validated('sent_on'), $request->user('admin')?->getKey()));
+    }
+
+    /** M18.06 The company's server is asked to send it. */
+    public function refundSend(Request $request, string $refund): RedirectResponse
+    {
+        return $this->heard(fn () => Refunds::send(PaymentRefund::query()->findOrFail($refund), $request->user('admin')?->getKey()));
+    }
+
+    /** Asks how it stands. */
+    public function refundAsk(Request $request, string $refund): RedirectResponse
+    {
+        return $this->heard(fn () => Refunds::check(PaymentRefund::query()->findOrFail($refund), $request->user('admin')?->getKey()));
+    }
+
+    /** The admin saw on the company's page that it did not go. */
+    public function refundNotSent(PayoutNoteRequest $request, string $refund): RedirectResponse
+    {
+        return $this->act(route('admin.online_payments.refunds'), 'refund_not_sent', fn () => Refunds::notSent(PaymentRefund::query()->findOrFail($refund), (string) $request->validated('note'), $request->user('admin')?->getKey()));
+    }
+
+    private function heard(Closure $step): RedirectResponse
+    {
+        try {
+            $row = $step();
+        } catch (OnlinePaymentException $e) {
+            return redirect()->route('admin.online_payments.refunds')->with('error', $e->userMessage());
+        }
+
+        return redirect()->route('admin.online_payments.refunds')->with($row->state === PaymentRefund::DONE ? 'success' : 'info', __('online_payment.done.refund_'.$row->state));
     }
 
     private function search(Request $request): string

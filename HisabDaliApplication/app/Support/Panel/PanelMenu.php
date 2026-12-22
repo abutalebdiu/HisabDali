@@ -30,6 +30,8 @@ class PanelMenu
             self::item('ai_drafts', __('ai_drafts.title'), 'sparkle', 'ai.assistant.entry.create', route: 'panel.ai_drafts.create'),
             // Batch 11: entry from a photo of a paper (M36.03).
             self::item('ai_photos', __('ai_photos.title'), 'sparkle', 'ai.assistant.entry.create', route: 'panel.ai_photos.create'),
+            // Batch 16: questions about the books (M36.04).
+            self::item('ai_questions', __('ai_questions.menu'), 'sparkle', 'ai.assistant.question.create', route: 'panel.ai_questions.index'),
             self::item('notifications', __('notifications.title'), 'bell', null, route: 'panel.notifications.index'),
         ]];
 
@@ -101,11 +103,14 @@ class PanelMenu
                 self::item('seller_round', __('panel.menu.seller_round'), 'truck', 'commerce.seller.order.view', route: 'panel.seller_round.index'),
                 self::item('order_returns', __('panel.menu.order_returns'), 'check', 'commerce.seller.order.view', route: 'panel.order_returns.index'),
                 self::item('complaints', __('panel.menu.complaints'), 'chat', 'commerce.seller.order.view', route: 'panel.complaints.index'),
+                self::item('disputes', __('dispute.menu'), 'shield', 'commerce.seller.order.view', route: 'panel.disputes.index'),
                 self::item('online_listings', __('panel.menu.online_listings'), 'box', 'commerce.seller.listing.view', route: 'panel.online_listings.index'),
                 self::item('seller_delivery', __('panel.menu.seller_delivery'), 'truck', 'commerce.seller.delivery.view', route: 'panel.seller_delivery.edit'),
                 self::item('seller_messages', __('order_messages.panel.title'), 'chat', 'commerce.seller.order.view', route: 'panel.seller_messages.edit'),
                 self::item('cod_records', __('panel.menu.cod_records'), 'cash', 'commerce.seller.order.view', route: 'panel.cod_records.index'),
+                self::item('cod_remits', __('cod_remit.title'), 'truck', 'commerce.seller.remit.view', route: 'panel.cod_remits.index'),
                 self::item('online_money', __('online_payment.seller.title'), 'cash', 'commerce.seller.dues.view', route: 'panel.online_money.index'),
+                self::item('seller_payouts', __('seller_payout.panel.title'), 'cash', 'commerce.seller.dues.view', route: 'panel.seller_payouts.index'),
                 self::item('seller_dues', __('panel.menu.seller_dues'), 'cash', 'commerce.seller.dues.view', route: 'panel.seller_dues.index'),
                 self::item('seller', __('panel.menu.seller'), 'shield', 'commerce.seller.profile.view', route: 'panel.seller.show'),
                 self::item('seller_licences', __('seller_licences.title'), 'doc', 'commerce.seller.licence.view', route: 'panel.seller_licences.index'),

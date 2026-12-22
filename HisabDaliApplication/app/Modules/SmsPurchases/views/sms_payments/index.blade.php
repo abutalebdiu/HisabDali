@@ -36,7 +36,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900 truncate">{{ $claim->business?->name }}</p>
-                            <p class="text-xs text-gray-500">{{ $claim->order?->number }} · {{ __('sms_payments.options.method.'.$claim->method) }} · <span class="font-mono">{{ $claim->txn_id }}</span></p>
+                            <p class="text-xs text-gray-500">{{ $claim->order?->number }} · {{ $claim->methodText() }} · <span class="font-mono">{{ $claim->txn_id }}</span></p>
                             <p class="text-xs text-gray-500">{{ Display::date($claim->created_at) }}</p>
                         </div>
                         <div class="text-right shrink-0">
@@ -69,7 +69,7 @@
                             <td class="whitespace-nowrap">{{ Display::date($claim->created_at) }}</td>
                             <td>{{ $claim->business?->name }}</td>
                             <td class="font-mono whitespace-nowrap">{{ $claim->order?->number }}</td>
-                            <td>{{ __('sms_payments.options.method.'.$claim->method) }}</td>
+                            <td>{{ $claim->methodText() }}</td>
                             <td class="font-mono">{{ $claim->txn_id }}</td>
                             <td @class(['text-right whitespace-nowrap', 'text-rose-700 font-medium' => $claim->order && (int) $claim->amount_paid_paisa !== (int) $claim->order->total_paisa])>{{ $claim->amountPaidText() }}</td>
                             <td class="text-right whitespace-nowrap">{{ $claim->order?->totalText() }}</td>

@@ -61,6 +61,8 @@
         </section>
 
         <div class="lg:col-span-2 space-y-4">
+            {{-- M32.05 (batch 16): paying online, beside sending the money by hand. --}}
+            @include('platform_pay::partials.pay', ['purpose' => 'sms', 'bill' => $order, 'action' => route('panel.sms_purchases.online', $order), 'may' => $order->canClaim(), 'permission' => 'core.billing.sms.create'])
             @if ($order->isAwaiting())
                 <section class="card">
                     <h2 class="font-semibold mb-1">{{ __('sms_purchases.how_to_pay') }}</h2>
@@ -78,7 +80,7 @@
 
                 @if ($order->pendingClaim())
                     <p class="card text-sm text-gray-700">{{ __('sms_purchases.claim_waiting') }}</p>
-                @else
+                @elseif (! \App\Modules\PlatformPay\Support\OwnPayments::inReview('sms', (string) $order->getKey()))
                     @allowed('core.billing.sms.create')
                     <form method="POST" action="{{ route('panel.sms_purchases.claim', $order) }}" enctype="multipart/form-data" class="card" novalidate>
                         @csrf
@@ -109,7 +111,7 @@
                         @foreach ($order->claims as $claim)
                             <li class="py-2">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span>{{ __('sms_payments.options.method.'.$claim->method) }} · <span class="font-mono">{{ $claim->txn_id }}</span> · {{ $claim->amountPaidText() }}</span>
+                                    <span>{{ $claim->methodText() }} · <span class="font-mono">{{ $claim->txn_id }}</span> · {{ $claim->amountPaidText() }}</span>
                                     @include('sms_purchases::sms_payments._status', ['status' => $claim->status])
                                 </div>
                                 <p class="text-xs text-gray-500">{{ Display::date($claim->paid_on) }} · {{ $claim->maskedAccount() }}</p>

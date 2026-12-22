@@ -52,7 +52,7 @@
             <dd>{{ __('sms_purchases.receipt.for_line', ['pack' => $order->packLabel(), 'qty' => Display::number($order->quantity), 'sms' => Display::quantity($order->sms_total)]) }}</dd>
             <dt class="text-gray-500">{{ __('sms_purchases.receipt.amount') }}</dt><dd class="text-lg font-semibold">{{ \App\Modules\Ledger\Support\Money::show((int) $received) }}</dd>
             @if ($claim)
-                <dt class="text-gray-500">{{ __('sms_purchases.receipt.method') }}</dt><dd>{{ __('sms_payments.options.method.'.$claim->method) }} · {{ $claim->maskedAccount() }}</dd>
+                <dt class="text-gray-500">{{ __('sms_purchases.receipt.method') }}</dt><dd>{{ $claim->methodText() }}@unless ($claim->isOnline()) · {{ $claim->maskedAccount() }}@endunless</dd>
                 <dt class="text-gray-500">{{ __('sms_purchases.receipt.txn') }}</dt><dd class="font-mono">{{ $claim->txn_id }}</dd>
                 <dt class="text-gray-500">{{ __('sms_purchases.receipt.date') }}</dt><dd>{{ Display::date($claim->paid_on) }}</dd>
             @endif

@@ -4,6 +4,9 @@ namespace App\Modules\SmsPurchases\Support;
 
 use App\Models\Business;
 use App\Modules\Billing\Support\InvoicePayments;
+use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\PlatformPay\Support\OwnPayments;
+use App\Modules\PlatformPay\Support\Txns;
 use App\Modules\Sms\Support\SmsWallet;
 use App\Modules\SmsPacks\Models\SmsPack;
 use App\Modules\SmsPurchases\Models\PaymentClaim;
@@ -35,7 +38,8 @@ use Illuminate\Support\Str;
  *               days with no waiting claim (BR-M32.08-01).
  *
  * No real money is handled here and no payment API is called: the admin
- * checks the bKash, Nagad or bank statement by hand.
+ * checks the bKash, Nagad or bank statement by hand; paying online is
+ * PlatformPay (M32.05), which makes its row with online().
  */
 final class SmsOrders
 {
@@ -112,7 +116,8 @@ final class SmsOrders
             return DB::transaction(function () use ($order, $data, $path, $userId) {
                 $row = SmsOrder::query()->withoutGlobalScope('business')->lockForUpdate()->find($order->getKey());
 
-                if (! $row || ! $row->isAwaiting() || PaymentClaim::query()->where('order_id', $row->id)->where('status', PaymentClaim::PENDING)->exists()) {
+                if (! $row || ! $row->isAwaiting() || PaymentClaim::query()->where('order_id', $row->id)->where('status', PaymentClaim::PENDING)->exists()
+                    || OwnPayments::inReview('sms', (string) $row->id)) {
                     return null;
                 }
 
@@ -163,6 +168,11 @@ final class SmsOrders
                 return false;
             }
 
+            // M32.05: money that came through a payment company pays for one thing.
+            if (Txns::online((string) ($txnCorrected ?: $row->txn_id), $row->online_payment_id) !== null) {
+                return false;
+            }
+
             $txnCorrected = $txnCorrected !== null && $txnCorrected !== '' && $txnCorrected !== $row->txn_id ? $txnCorrected : null;
 
             if ($txnCorrected !== null && self::txnUsed($row->method, $txnCorrected, $row->getKey())) {
@@ -207,6 +217,21 @@ final class SmsOrders
         });
     }
 
+    /**
+     * M32.05 (batch 16): the row of a payment that came through a payment company, for approve() right after. Only
+     * PlatformPay\Purposes\SmsPurpose calls it, with the order locked and awaiting payment.
+     */
+    public static function online(SmsOrder $order, OnlinePayment $online, string $txn): PaymentClaim
+    {
+        $claim = new PaymentClaim;
+        $claim->forceFill([
+            'business_id' => $order->business_id, 'order_id' => $order->getKey(), 'method' => $online->gateway, 'txn_id' => $txn, 'amount_paid_paisa' => (int) $online->amount_paisa,
+            'paid_on' => now('Asia/Dhaka')->toDateString(), 'status' => PaymentClaim::PENDING, 'online_payment_id' => $online->getKey(), 'created_by' => $online->user_id,
+        ])->save();
+
+        return $claim;
+    }
+
     /** The admin rejects a waiting claim with a reason (MSG-M32.04-02 shows it to the business). */
     public static function reject(PaymentClaim $claim, string $reason, ?string $adminId): bool
     {
@@ -241,7 +266,7 @@ final class SmsOrders
         return DB::transaction(function () use ($order, $userId) {
             $row = SmsOrder::query()->withoutGlobalScope('business')->lockForUpdate()->find($order->getKey());
 
-            if (! $row || ! $row->isAwaiting() || PaymentClaim::query()->where('order_id', $row->id)->where('status', PaymentClaim::PENDING)->exists()) {
+            if (! $row || ! $row->isAwaiting() || PaymentClaim::query()->where('order_id', $row->id)->where('status', PaymentClaim::PENDING)->exists() || OwnPayments::inReview('sms', (string) $row->id)) {
                 return false;
             }
 
@@ -271,6 +296,8 @@ final class SmsOrders
             ->when($businessId, fn ($q) => $q->where('business_id', $businessId))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('payment_claims')
                 ->whereColumn('payment_claims.order_id', 'sms_orders.id')->where('payment_claims.status', PaymentClaim::PENDING))
+            // M32.05: nor while somebody may be paying online.
+            ->whereNotExists(OwnPayments::openQuery('sms', 'sms_orders'))
             ->pluck('id');
 
         $count = 0;
@@ -278,7 +305,7 @@ final class SmsOrders
             $count += (int) DB::transaction(function () use ($id) {
                 $row = SmsOrder::query()->withoutGlobalScope('business')->lockForUpdate()->find($id);
 
-                if (! $row || ! $row->isAwaiting() || PaymentClaim::query()->where('order_id', $id)->where('status', PaymentClaim::PENDING)->exists()) {
+                if (! $row || ! $row->isAwaiting() || PaymentClaim::query()->where('order_id', $id)->where('status', PaymentClaim::PENDING)->exists() || OwnPayments::isOpen('sms', (string) $id)) {
                     return false;
                 }
 
@@ -297,17 +324,25 @@ final class SmsOrders
     /** True when this transaction ID is already on another claim of this method (BR-M32.04-01). */
     public static function txnUsed(string $method, string $txnId, ?string $exceptClaimId = null): bool
     {
-        return PaymentClaim::query()
-            ->where('method', $method)
-            ->where(fn ($q) => $q->where('txn_id', $txnId)->orWhere('txn_id_claimed', $txnId))
-            ->when($exceptClaimId, fn ($q) => $q->whereKeyNot($exceptClaimId))
-            ->exists()
+        return self::usedHere($method, $txnId, $exceptClaimId)
             // Batch 10 (M32.03): nor on a payment of the monthly fee.
             || InvoicePayments::usedHere($method, $txnId)
             // Batch 11 (M32.07): nor on a payment for AI credit.
             || \App\Modules\AiCredits\Support\AiCreditOrders::usedHere($method, $txnId)
             // Batch 14 (M18.09): nor on a payment of commission.
-            || \App\Modules\Commission\Support\SellerPayments::usedHere($method, $txnId);
+            || \App\Modules\Commission\Support\SellerPayments::usedHere($method, $txnId)
+            // Batch 16 (M32.05): nor the ID of a payment that came through a payment company.
+            || Txns::online($txnId) !== null;
+    }
+
+    /** The SMS side of txnUsed. */
+    public static function usedHere(string $method, string $txnId, ?string $exceptClaimId = null): bool
+    {
+        return PaymentClaim::query()
+            ->where('method', $method)
+            ->where(fn ($q) => $q->where('txn_id', $txnId)->orWhere('txn_id_claimed', $txnId))
+            ->when($exceptClaimId, fn ($q) => $q->whereKeyNot($exceptClaimId))
+            ->exists();
     }
 
     /** "bk 7a2c 9x1q" → "BK7A2C9X1Q": Bangla digits to English, spaces out, capitals. */

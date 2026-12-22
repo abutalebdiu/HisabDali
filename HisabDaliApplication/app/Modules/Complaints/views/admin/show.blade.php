@@ -6,6 +6,7 @@
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="min-w-0 space-y-4 lg:col-span-2">
             <section class="card">@include('complaints::partials.thread', ['viewer' => 'support', 'photoRoute' => 'admin.complaints.photo'])</section>
+            @if ($complaint->order)@include('disputes::partials.admin_open', ['complaint' => $complaint])@endif
             @if ($complaint->result_note)<section class="card text-sm"><h2 class="font-semibold">{{ __('complaint.results.'.$complaint->result) }}</h2><p class="mt-1 break-words">{{ $complaint->result_note }}</p></section>@endif
 
             @allowed('admin.complaint.answer')
@@ -22,7 +23,7 @@
                     @csrf
                     <h2 class="font-semibold">{{ __('complaint.admin.decide') }}</h2>
                     <p class="help">{{ __('complaint.admin.decide_help') }}</p>
-                    <x-form.select name="result" :label="__('complaint.fields.result')" :options="__('complaint.results')" required />
+                    <x-form.select name="result" :label="__('complaint.fields.result')" :options="collect(__('complaint.results'))->except('dispute')->all()" required />
                     <x-form.textarea name="note" :label="__('complaint.fields.note')" :minlength="$least" :maxlength="$most" required />
                     <button type="submit" class="btn-primary {{ $button }}">{{ __('complaint.admin.decide_do') }}</button>
                 </form>

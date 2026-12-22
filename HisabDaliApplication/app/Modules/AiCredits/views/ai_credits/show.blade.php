@@ -68,6 +68,8 @@
         </section>
 
         <div class="lg:col-span-2 space-y-4">
+            {{-- M32.05 (batch 16): paying online, beside sending the money by hand. --}}
+            @include('platform_pay::partials.pay', ['purpose' => 'ai_credit', 'bill' => $order, 'action' => route('panel.ai_credits.online', $order), 'may' => $order->canPay(), 'permission' => 'core.billing.ai_credit.create'])
             @if ($order->isAwaiting())
                 <section class="card">
                     <h2 class="font-semibold mb-1">{{ __('ai_credits.how_to_pay') }}</h2>
@@ -85,7 +87,7 @@
 
                 @if ($order->pendingPayment())
                     <p class="card text-sm text-gray-700">{{ __('ai_credits.payment_waiting') }}</p>
-                @else
+                @elseif (! \App\Modules\PlatformPay\Support\OwnPayments::inReview('ai_credit', (string) $order->getKey()))
                     @allowed('core.billing.ai_credit.create')
                     <form method="POST" action="{{ route('panel.ai_credits.pay', $order) }}" enctype="multipart/form-data" class="card" novalidate>
                         @csrf
@@ -133,7 +135,7 @@
                         @foreach ($order->payments as $payment)
                             <li class="py-2">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span>{{ __('ai_credit_payments.options.method.'.$payment->method) }} · <span class="font-mono">{{ $payment->txn_id }}</span> · {{ $payment->amountPaidText() }}</span>
+                                    <span>{{ $payment->methodText() }} · <span class="font-mono">{{ $payment->txn_id }}</span> · {{ $payment->amountPaidText() }}</span>
                                     @include('ai_credits::ai_credit_payments._status', ['status' => $payment->status])
                                 </div>
                                 <p class="text-xs text-gray-500">{{ Display::date($payment->paid_on) }} · {{ $payment->maskedAccount() }}</p>

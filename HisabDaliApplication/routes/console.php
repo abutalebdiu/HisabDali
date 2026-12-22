@@ -60,6 +60,8 @@ Schedule::call(fn () => \App\Modules\Ai\Support\AiLog::purgeText())->dailyAt('03
 Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::closeStale())->hourly()->name('ai-draft-close')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::quality())->dailyAt('02:30')->timezone('Asia/Dhaka')->name('ai-quality-daily')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\AiDrafts\Support\DraftJobs::retention())->dailyAt('03:00')->timezone('Asia/Dhaka')->name('ai-draft-retention')->withoutOverlapping();
+// Batch 16: old questions about the books go (M36.04).
+Schedule::call(fn () => \App\Modules\AiQuestions\Support\Questions::purge())->dailyAt('03:20')->timezone('Asia/Dhaka')->name('ai-questions-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\AiDrafts\Support\ReviewSampler::run())->weeklyOn(1, '04:00')->timezone('Asia/Dhaka')->name('ai-review-sample')->withoutOverlapping();
 
 // Batch 8: profile photos, offline sync housekeeping, party link expiry.
@@ -86,8 +88,16 @@ Schedule::call(fn () => \App\Modules\Listings\Support\ListingRefresh::run())->da
 Schedule::call(fn () => \App\Modules\SellerOrders\Support\OrderDeadlines::run())->everyThirtyMinutes()->name('shop-order-deadlines')->withoutOverlapping();
 // Batch 15 (M20.01): complaints the seller did not answer, past their time, or without the buyer's answer.
 Schedule::call(fn () => \App\Modules\Complaints\Support\Complaints::run())->everyFifteenMinutes()->name('complaints')->withoutOverlapping();
+// Batch 16 (M20.02): disputes nobody answered, decisions nobody appealed against, money sellers did not give back in time.
+Schedule::call(fn () => \App\Modules\Disputes\Support\Disputes::run())->everyFifteenMinutes()->name('disputes')->withoutOverlapping();
 // Batch 15 (M18.03): payments nobody came back from, and orders not paid in time.
 Schedule::call(fn () => \App\Modules\OnlinePayments\Support\OnlinePayments::run())->everyFiveMinutes()->name('online-payments')->withoutOverlapping();
+// Batch 16 (M26.09): the super admins hear that the payment security test soon ends; without it nobody can pay online.
+Schedule::call(fn () => \App\Modules\PaymentSecurity\Support\PaymentSecurity::remind())->dailyAt(\App\Modules\PaymentSecurity\Support\SecuritySettings::get('job_time'))->timezone('Asia/Dhaka')->name('payment-security-remind')->withoutOverlapping();
+// Batch 16 (M18.06): refunds asked for at a gateway, and those due where the admin lets them go by themselves.
+Schedule::call(fn () => \App\Modules\OnlinePayments\Support\Refunds::run())->everyTenMinutes()->name('online-refunds')->withoutOverlapping();
+// Batch 16 (M18.11): drafts of payouts to sellers; they move no money.
+Schedule::call(fn () => \App\Modules\SellerPayouts\Support\Payouts::run())->dailyAt(\App\Modules\SellerPayouts\Support\PayoutSettings::get('job_time'))->timezone('Asia/Dhaka')->name('seller-payouts')->withoutOverlapping();
 // Batch 14 (M19.03): the buyer hears it a day before goods packed for pickup go back on sale.
 Schedule::call(fn () => \App\Modules\Delivery\Support\PickupPlans::remind())->hourly()->name('pickup-reminders')->withoutOverlapping();
 // Batch 14 (M18.12, M18.09): commission invoices of last month, a reminder before the last day, and sellers who owe too much.
@@ -96,6 +106,21 @@ Schedule::call(fn () => \App\Modules\Commission\Support\CommissionInvoices::run(
 Schedule::call(fn () => \App\Modules\OrderMessages\Support\OrderSmsSender::run())->everyMinute()->name('order-sms')->withoutOverlapping();
 // Batch 11 (M32.07): AI credit orders nobody paid.
 Schedule::call(fn () => \App\Modules\AiCredits\Support\AiCreditOrders::cancelStale())->dailyAt('03:05')->timezone('Asia/Dhaka')->name('ai-credit-orders-cancel-stale')->withoutOverlapping();
+
+// M26.09 (batch 16): the security test before real money; exit code 1 while a "must" is not right.
+Artisan::command('hisab:payment-check {--lang= : bn or en}', function () {
+    if (in_array($this->option('lang'), ['bn', 'en'], true)) {
+        app()->setLocale($this->option('lang'));
+    }
+
+    $run = \App\Modules\PaymentSecurity\Support\PaymentSecurity::run('command', null);
+
+    foreach (\App\Modules\PaymentSecurity\Support\Report::lines($run) as $line) {
+        $this->line($line);
+    }
+
+    return $run->passed ? 0 : 1;
+})->purpose('Run the security test before taking real money online');
 
 // M26.02: run the configured backup command once (off until hisabdali.system_health.backup_command is set),
 // or record a backup that the hosting made.

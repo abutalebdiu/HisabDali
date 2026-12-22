@@ -7,7 +7,7 @@
     $back = $last?->refunds->whereNull('seller_order_id')->first();
 @endphp
 @if ($back)
-    <p class="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ __('online_payment.part.refund_'.$back->state, ['amount' => Money::show($back->amount_paisa), 'why' => __('online_payment.reasons.'.$back->reason), 'time' => Display::digits(($back->done_at ?? $back->due_by)->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')), 'ref' => $back->reference]) }}</p>
+    <p class="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ __('online_payment.part.refund_'.($back->state === 'done' ? 'done' : 'due'), ['amount' => Money::show($back->amount_paisa), 'why' => __('online_payment.reasons.'.$back->reason), 'time' => Display::digits(($back->done_at ?? $back->due_by)->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')), 'ref' => $back->reference]) }}</p>
 @endif
 @if ($last?->state === OnlinePayment::REVIEW)
     <section class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900" role="status">{{ __('online_payment.buyer.review') }}</section>

@@ -4,6 +4,7 @@ namespace App\Modules\Sellers\Support;
 
 use App\Models\Business;
 use App\Modules\Commission\Support\SellerStanding;
+use App\Modules\Disputes\Support\Disputes;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\Sellers\Models\SellerLicence;
 use App\Modules\Sellers\Models\SellerPaper;
@@ -96,6 +97,11 @@ final class Sellers
         // Batch 14 (M18.09): too much owed to HisabDali, or an invoice past its last day.
         if (SellerStanding::stopped($business)) {
             return 'dues';
+        }
+
+        // Batch 16 (M20.02): money a buyer should have back by now, by HisabDali's decision.
+        if (Disputes::stops($business)) {
+            return 'dispute';
         }
 
         return null;

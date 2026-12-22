@@ -2,7 +2,9 @@
 
 namespace App\Modules\OnlinePayments\Models;
 
+use App\Models\Business;
 use App\Models\User;
+use App\Modules\OnlinePayments\Purposes\Purposes;
 use App\Modules\ShopOrders\Models\ShopOrder;
 use App\Support\BanglaInput;
 use App\Support\Casts\JsonObject;
@@ -11,6 +13,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * M18.03 One try of a buyer to pay an order online. Made and moved only by
@@ -48,7 +51,7 @@ class OnlinePayment extends Model
 
     protected $guarded = ['*'];
 
-    protected $attributes = ['state' => self::STARTED, 'sandbox' => false];
+    protected $attributes = ['state' => self::STARTED, 'sandbox' => false, 'purpose' => Purposes::ORDER];
 
     protected function casts(): array
     {
@@ -61,6 +64,28 @@ class OnlinePayment extends Model
     public function shopOrder(): BelongsTo
     {
         return $this->belongsTo(ShopOrder::class);
+    }
+
+    /** The business HisabDali's own fee, SMS or credit is for (M32.05); none for an order. */
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function isForOrder(): bool
+    {
+        return $this->purpose === Purposes::ORDER;
+    }
+
+    /** The number of what is paid for. */
+    public function about(): string
+    {
+        return Purposes::of($this)->about($this);
+    }
+
+    public function purposeLabel(): string
+    {
+        return (string) __('online_payment.purposes.'.$this->purpose);
     }
 
     public function user(): BelongsTo
@@ -95,7 +120,10 @@ class OnlinePayment extends Model
         $like = '%'.addcslashes($term, '%_\\').'%';
 
         return $query->where(fn (Builder $q) => $q->whereRaw('lower(online_payments.number) like ?', [$like])->orWhereRaw('lower(txn_id) like ?', [$like])
-            ->orWhereHas('shopOrder', fn (Builder $o) => $o->whereRaw('lower(shop_orders.number) like ?', [$like])));
+            ->orWhereHas('shopOrder', fn (Builder $o) => $o->whereRaw('lower(shop_orders.number) like ?', [$like]))
+            // HisabDali's own bills (M32.05).
+            ->orWhereIn('about_id', DB::table('platform_invoices')->select('id')->whereRaw('lower(number) like ?', [$like])
+                ->unionAll(DB::table('sms_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))->unionAll(DB::table('ai_credit_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))));
     }
 
     public function isPaid(): bool

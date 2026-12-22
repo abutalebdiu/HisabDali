@@ -4,6 +4,8 @@ namespace App\Modules\OnlinePayments\Gateways;
 
 use App\Modules\Ledger\Support\Money;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\OnlinePayments\Models\PaymentRefund;
+use App\Modules\OnlinePayments\Purposes\Purposes;
 use App\Modules\OnlinePayments\Support\OnlinePaymentException;
 use App\Modules\OnlinePayments\Support\OnlinePaymentSettings;
 
@@ -14,7 +16,7 @@ use App\Modules\OnlinePayments\Support\OnlinePaymentSettings;
  * its own. To be tried with the real store account before it is switched on.
  * Added by hand (batch 15).
  */
-final class CardGateway implements Gateway
+final class CardGateway implements Gateway, PaysBack
 {
     use CallsGateway;
 
@@ -25,7 +27,7 @@ final class CardGateway implements Gateway
 
     public function start(OnlinePayment $payment, string $backUrl, string $notifyUrl): array
     {
-        $order = $payment->shopOrder;
+        $about = $payment->about();
         $said = $this->ask('session', fn () => $this->http()->asForm()->post($this->base().'/gwprocess/v4/api.php', [
             ...$this->keys(),
             'total_amount' => Money::toTaka($payment->amount_paisa),
@@ -36,16 +38,16 @@ final class CardGateway implements Gateway
             'cancel_url' => $backUrl.'?left=1',
             'ipn_url' => $notifyUrl,
             // The company asks for a buyer; it gets the order number and our own address, not the buyer's.
-            'cus_name' => $order->number,
+            'cus_name' => $about,
             'cus_email' => (string) OnlinePaymentSettings::get('card_email'),
             'cus_add1' => 'HisabDali',
             'cus_city' => 'Dhaka',
             'cus_postcode' => '1000',
             'cus_country' => 'Bangladesh',
-            'cus_phone' => (string) preg_replace('/^\+88/', '', (string) $order->buyer_mobile),
+            'cus_phone' => Purposes::of($payment)->mobile($payment),
             'shipping_method' => 'NO',
-            'product_name' => $order->number,
-            'product_category' => 'order',
+            'product_name' => $about,
+            'product_category' => $payment->purpose,
             'product_profile' => 'general',
         ]));
 
@@ -80,6 +82,35 @@ final class CardGateway implements Gateway
             in_array($back['status'] ?? null, ['FAILED', 'EXPIRED', 'UNATTEMPTED'], true) => Outcome::FAILED,
             default => Outcome::WAITING,
         }, said: self::only($said, ['APIConnect', 'no_of_trans_found']));
+    }
+
+    /** M18.06 The company starts it at once; the bank needs some days, so it is asked about later. */
+    public function payBack(OnlinePayment $payment, PaymentRefund $refund): PaidBack
+    {
+        $said = $this->ask('refund', fn () => $this->http()->get($this->base().'/validator/api/merchantTransIDvalidationAPI.php', $this->keys() + [
+            'bank_tran_id' => (string) $payment->txn_id, 'refund_trans_id' => (string) $refund->getKey(), 'refund_amount' => Money::toTaka($refund->amount_paisa), 'refund_remarks' => $refund->reason, 'format' => 'json',
+        ]));
+
+        return $this->back($said);
+    }
+
+    public function askPaidBack(OnlinePayment $payment, PaymentRefund $refund): PaidBack
+    {
+        // Without the company's number there is nothing to ask with: an admin looks at the company's page.
+        return $refund->gateway_ref === null ? new PaidBack(PaidBack::WAITING)
+            : $this->back($this->ask('refund status', fn () => $this->http()->get($this->base().'/validator/api/merchantTransIDvalidationAPI.php', $this->keys() + ['refund_ref_id' => $refund->gateway_ref, 'format' => 'json'])));
+    }
+
+    private function back(array $said): PaidBack
+    {
+        $ref = self::text($said['refund_ref_id'] ?? null, 100);
+
+        return match (true) {
+            ($said['APIConnect'] ?? null) !== 'DONE' => new PaidBack(filled($said['APIConnect'] ?? null) ? PaidBack::REFUSED : PaidBack::WAITING, $ref, self::text($said['errorReason'] ?? $said['APIConnect'] ?? null)),
+            ($said['status'] ?? null) === 'refunded' => new PaidBack(PaidBack::DONE, $ref),
+            in_array($said['status'] ?? null, ['failed', 'cancelled'], true) => new PaidBack(PaidBack::REFUSED, $ref, self::text($said['errorReason'] ?? $said['status'])),
+            default => new PaidBack(PaidBack::WAITING, $ref),
+        };
     }
 
     private function paid(OnlinePayment $payment, array $said): ?Outcome

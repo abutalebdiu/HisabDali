@@ -107,6 +107,7 @@
                 @endif
 
                 @include('complaints::partials.buyer', ['order' => $order, 'part' => $part])
+                @include('disputes::partials.buyer', ['order' => $order, 'part' => $part])
                 @include('buyer_entries::partials.part', ['part' => $part])
             </section>
         @endforeach

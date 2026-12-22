@@ -17,6 +17,8 @@ final class OnlinePaymentSettings
         'check_after' => 3,
         'check_hours' => 24,
         'batch' => 200,
+        // A refund asked for at the gateway is asked about again after so many minutes (M18.06).
+        'refund_check_after' => 30,
         // New tries to pay a minute from one address.
         'tries_per_minute' => 10,
         // The address card companies want for the buyer; ours, not theirs.

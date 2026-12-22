@@ -11,6 +11,8 @@ use Illuminate\Validation\Validator;
 /** M18.03 One gateway's keys, agreement, limits and switch. A key field left empty keeps the saved one. Added by hand (batch 15). */
 class GatewayRequest extends FormRequest
 {
+    public const SWITCHES = ['enabled', 'fees_enabled', 'sandbox', 'holds_money', 'seller_pays_fee', 'refunds_by_api', 'refunds_auto'];
+
     public function authorize(): bool
     {
         abort_unless(in_array($this->route('gateway'), Gateways::keys(), true), 404);
@@ -25,22 +27,23 @@ class GatewayRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['agreement_no', 'change_reason'];
+        return ['agreement_no', 'legal_no', 'change_reason'];
     }
 
     protected function prepareForValidation(): void
     {
         parent::prepareForValidation();
-        $this->merge(array_map(fn (string $k) => $this->boolean($k), ['enabled' => 'enabled', 'sandbox' => 'sandbox', 'holds_money' => 'holds_money', 'seller_pays_fee' => 'seller_pays_fee']));
+        $this->merge(array_map(fn (string $k) => $this->boolean($k), array_combine(self::SWITCHES, self::SWITCHES)));
     }
 
     public function rules(): array
     {
         $rules = [
-            'enabled' => ['required', 'boolean'],
-            'sandbox' => ['required', 'boolean'],
-            'holds_money' => ['required', 'boolean'],
-            'seller_pays_fee' => ['required', 'boolean'],
+            ...array_fill_keys(self::SWITCHES, ['required', 'boolean']),
+            // Older forms do not send it: then it stays as it is.
+            'settle_mode' => ['nullable', ...FieldRules::oneOf([Gateways::PROVIDER, Gateways::PLATFORM])],
+            'legal_no' => ['nullable', ...FieldRules::shortText(100)],
+            'legal_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'agreement_no' => ['nullable', ...FieldRules::shortText(100)],
             'agreement_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()],
             'min_taka' => ['required', ...FieldRules::count(0, 1000000)],
@@ -70,7 +73,11 @@ class GatewayRequest extends FormRequest
     public function columns(): array
     {
         return [
-            'enabled' => $this->boolean('enabled'), 'sandbox' => $this->boolean('sandbox'), 'holds_money' => $this->boolean('holds_money'), 'seller_pays_fee' => $this->boolean('seller_pays_fee'),
+            ...array_combine(self::SWITCHES, array_map(fn (string $k) => $this->boolean($k), self::SWITCHES)),
+            // By itself only where it may be asked at all.
+            'refunds_auto' => $this->boolean('refunds_auto') && $this->boolean('refunds_by_api'),
+            ...($this->validated('settle_mode') ? ['settle_mode' => $this->validated('settle_mode')] : []),
+            'legal_no' => $this->validated('legal_no') ?: null, 'legal_on' => $this->validated('legal_on') ?: null,
             'agreement_no' => $this->validated('agreement_no') ?: null, 'agreement_on' => $this->validated('agreement_on') ?: null,
             'min_paisa' => (int) $this->validated('min_taka') * 100, 'max_paisa' => (int) $this->validated('max_taka') * 100,
             // "1.85" percent is 185 hundredths.

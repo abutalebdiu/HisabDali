@@ -29,10 +29,13 @@ return [
     'results' => [
         'settled' => 'Both sides settled it', 'seller_puts_right' => 'The seller will put it right', 'by_return' => 'It will be settled by a return', 'not_shown' => 'There is no proof for the complaint',
         'no_fault' => 'The seller is not at fault', 'other' => 'Another decision',
+        'dispute' => 'HisabDali looks at it as a dispute',
     ],
+    'to_dispute' => 'From now on it is dispute :number.',
     'sides' => ['buyer' => 'Buyer', 'seller' => 'Seller', 'support' => 'HisabDali', 'system' => 'By itself'],
     'you' => 'You',
     'actions' => [
+        'to_dispute' => 'is looked at as a dispute from now on',
         'opened' => 'complained', 'wrote' => 'wrote', 'asked_help' => 'asked HisabDali to look at it', 'taken' => 'took it on', 'note' => 'own note', 'decided' => 'decided',
         'solved' => 'said it is settled', 'reopened' => 'opened it again', 'late' => 'past its time', 'passed_on' => 'the seller did not answer in time, so HisabDali looks at it',
         'fell_silent' => 'closed, because the buyer did not answer',
@@ -108,6 +111,7 @@ return [
         'reopened' => 'The complaint is open again.', 'taken' => 'The complaint is with you now.', 'noted' => 'The note is saved.', 'decided' => 'The decision has been told.',
     ],
     'errors' => [
+        'dispute' => 'There is an open dispute about this order. Please write there.',
         'not_paid' => 'This order was not paid, so the seller never got it. For anything else write on the page "My complaints".',
         'one_at_a_time' => 'There is already an open complaint about this order.',
         'too_late' => 'One can only complain within :days days after an order is over.',
@@ -141,6 +145,7 @@ return [
         ],
     ],
     'audit' => [
+        'to_dispute' => 'Complaint :number became a dispute',
         'opened' => 'Complaint :number was made', 'taken' => 'An admin took complaint :number', 'decided' => 'Complaint :number was decided', 'solved' => 'The buyer said complaint :number is settled',
         'reopened' => 'Complaint :number was opened again', 'fell_silent' => 'Complaint :number closed without an answer', 'settings' => 'Time limits of complaints changed, :count',
     ],

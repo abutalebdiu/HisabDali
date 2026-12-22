@@ -86,10 +86,24 @@ class PlatformRoles
             'admin.shop_order.cancel' => ['না পাঠানো অনলাইন অর্ডার বাতিল', 'Call off online orders not sent yet', ['super', 'operations']],
             'admin.complaint.view' => ['অভিযোগ দেখা', 'View complaints', ['super', 'operations', 'support']],
             'admin.complaint.answer' => ['অভিযোগের উত্তর ও সিদ্ধান্ত', 'Answer and decide complaints', ['super', 'operations', 'support']],
+            // Disputes (M20.02, batch 16): goods back or nothing, and money back, are two rights.
+            'admin.dispute.view' => ['বিরোধ দেখা', 'View disputes', ['super', 'operations', 'support', 'finance']],
+            'admin.dispute.decide' => ['বিরোধ শুরু করা, পণ্য ফেরতের সিদ্ধান্ত', 'Start disputes, decide that goods go back or nothing does', ['super', 'operations', 'support']],
+            'admin.dispute.money' => ['বিরোধে টাকা ফেরতের সিদ্ধান্ত', 'Decide in disputes that money goes back', ['super', 'operations', 'finance']],
+            // Couriers who keep sellers' money too long (M18.07, batch 16).
+            'admin.cod_remit.view' => ['কুরিয়ারের কাছে বিক্রেতাদের টাকা দেখা', 'View sellers\' money with couriers', ['super', 'operations', 'finance']],
             // Money paid online and the gateways (M18.03, M18.04, batch 15).
             'admin.online_payment.view' => ['অনলাইন পেমেন্ট দেখা', 'View online payments', ['super', 'operations', 'finance']],
             'admin.online_payment.settle' => ['অনলাইনের টাকা বিক্রেতাকে পাঠানো ও ক্রেতাকে ফেরত লেখা', 'Settle online money: to sellers and back to buyers', ['super', 'finance']],
+            // Sending sellers their money (M18.08, M18.11) and the gateway's statements (M18.06), batch 16.
+            'admin.seller_payout.view' => ['বিক্রেতাকে টাকা পাঠানো দেখা', 'View payouts to sellers', ['super', 'operations', 'finance']],
+            'admin.seller_payout.settle' => ['বিক্রেতাকে টাকা পাঠানোর অনুমোদন, লেখা ও অ্যাকাউন্ট যাচাই', 'Approve and write payouts, check sellers\' accounts', ['super', 'finance']],
+            'admin.seller_payout.update' => ['টাকা পাঠানোর নিয়ম বদল', 'Change the payout rules', ['super']],
+            'admin.gateway_statement.settle' => ['গেটওয়ের হিসাবের সাথে মেলানো', 'Check against the gateway\'s statements', ['super', 'finance']],
             'admin.payment_gateway.update' => ['পেমেন্ট গেটওয়ের key ও চালু-বন্ধ', 'Payment gateway keys and switches', ['super']],
+            // The security test before real money (M26.09, batch 16).
+            'admin.payment_security.view' => ['পেমেন্টের নিরাপত্তা পরীক্ষা দেখা', 'View the payment security test', ['super', 'finance']],
+            'admin.payment_security.update' => ['পেমেন্টের নিরাপত্তা পরীক্ষা চালানো ও সই', 'Run and sign the payment security test', ['super']],
             // Money and monitoring.
             'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
             'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],

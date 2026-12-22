@@ -28,9 +28,11 @@
     @endif
 
     <div class="grid gap-4 lg:grid-cols-3">
+        {{-- M32.05 (batch 16): paying online, beside sending the money by hand. --}}
+        @include('platform_pay::partials.pay', ['purpose' => 'invoice', 'bill' => $invoice, 'action' => route('panel.subscription.invoices.online', $invoice), 'may' => $invoice->canPay(), 'permission' => 'core.billing.subscription.update', 'class' => 'lg:col-span-3 h-fit'])
         @if ($invoice->pendingPayment())
             <p class="card text-sm text-gray-700 lg:col-span-2">{{ __('invoice_payments.waiting') }}</p>
-        @elseif ($invoice->isOpen())
+        @elseif ($invoice->isOpen() && ! \App\Modules\PlatformPay\Support\OwnPayments::inReview('invoice', (string) $invoice->getKey()))
             <section class="card h-fit">
                 <h2 class="font-semibold mb-1">{{ __('sms_purchases.how_to_pay') }}</h2>
                 <p class="text-sm text-gray-600 mb-3">{{ __('invoice_payments.pay_steps') }}</p>

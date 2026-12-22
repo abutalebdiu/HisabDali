@@ -107,6 +107,7 @@ return [
         'not_verified' => 'Finish your verification first, then the page can go live.',
         'licence' => 'A needed licence is not checked yet or has expired. The page shows again once the licence is in order.',
         'dues' => 'What you owe HisabDali is over the limit or overdue, so your products are not shown now. Pay from the "Due to HisabDali" page.',
+        'dispute' => 'You did not give a buyer their money back in time, so your products are not shown now. Pay it and write it on the page "Disputes and decisions".',
     ],
     'review' => [
         'title' => 'Decision',

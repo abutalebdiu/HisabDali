@@ -40,6 +40,8 @@
             </section>
         @endif
 
+        @if ($order?->shopOrder)@include('disputes::partials.buyer', ['order' => $order->shopOrder, 'part' => $order])@endif
+
         <div class="grid gap-3 sm:grid-cols-2">
             @if ($order?->shopOrder)<a href="{{ route('shop.order', $order->shopOrder->number) }}#{{ $order->number }}" class="btn-secondary h-12 justify-center">{{ __('complaint.buyer.back_order') }}</a>@endif
             @auth('web')<a href="{{ route('complaints.index') }}" class="btn-secondary h-12 justify-center">{{ __('complaint.mine') }}</a>@endauth

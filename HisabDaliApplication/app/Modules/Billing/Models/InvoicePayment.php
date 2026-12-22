@@ -4,6 +4,7 @@ namespace App\Modules\Billing\Models;
 
 use App\Models\User;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\PlatformPay\Support\PaidOnline;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class InvoicePayment extends Model
 {
     use HasUuids;
+    use PaidOnline;
 
     public const PENDING = 'pending';
 
@@ -99,7 +101,7 @@ class InvoicePayment extends Model
 
     public function methodLabel(): string
     {
-        return __('invoice_payments.options.method.'.$this->method);
+        return $this->methodText();
     }
 
     public function amountPaidText(): string

@@ -20,12 +20,12 @@
     @else
         <div class="card overflow-x-auto p-0">
             <table class="table">
-                <thead><tr><th>{{ __('online_payment.fields.number') }}</th><th>{{ __('online_payment.fields.order') }}</th><th>{{ __('online_payment.fields.way') }}</th><th class="text-right">{{ __('online_payment.fields.amount') }}</th><th>{{ __('online_payment.fields.state') }}</th><th>{{ __('online_payment.fields.txn_id') }}</th></tr></thead>
+                <thead><tr><th>{{ __('online_payment.fields.number') }}</th><th>{{ __('online_payment.fields.about') }}</th><th>{{ __('online_payment.fields.way') }}</th><th class="text-right">{{ __('online_payment.fields.amount') }}</th><th>{{ __('online_payment.fields.state') }}</th><th>{{ __('online_payment.fields.txn_id') }}</th></tr></thead>
                 <tbody>
                     @foreach ($payments as $payment)
                         <tr>
                             <td class="whitespace-nowrap"><a href="{{ route('admin.online_payments.show', $payment->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $payment->number }}</a><span class="block text-xs text-gray-500">{{ Display::digits($payment->created_at->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')) }}</span></td>
-                            <td class="whitespace-nowrap font-mono">{{ $payment->shopOrder?->number }}</td>
+                            <td class="whitespace-nowrap font-mono">{{ $payment->about() }}@if (! $payment->isForOrder())<span class="block font-sans text-xs text-gray-500">{{ $payment->purposeLabel() }}</span>@endif</td>
                             <td>{{ $payment->gatewayLabel() }}@if ($payment->sandbox)<span class="block text-xs text-amber-800">{{ __('online_payment.sandbox') }}</span>@endif</td>
                             <td class="whitespace-nowrap text-right">{{ Money::show($payment->amount_paisa) }}</td>
                             <td>{{ $payment->stateLabel() }}</td>

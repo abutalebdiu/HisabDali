@@ -40,6 +40,11 @@
                 @endif
             </section>
 
+            @include('disputes::partials.seller', ['order' => $order])
+            @if ($return->dispute_id)
+                <p class="card text-sm">{{ __('dispute.way_back.'.$return->way_back_by) }} @if ($return->isOpen()){{ __('order_return.errors.decided', ['day' => Display::date($return->send_by->copy()->timezone('Asia/Dhaka'))]) }}@endif</p>
+            @endif
+
             @if ($return->isOpen() && $canClose)
                 <section class="card">
                     <h2 class="font-semibold">{{ __('order_return.receive_title') }}</h2>
@@ -66,7 +71,7 @@
                 </section>
             @endif
 
-            @if ($return->isOpen() && $canClose)
+            @if ($return->isOpen() && $canClose && ! \App\Modules\OrderReturns\Support\OrderReturns::isDecided($return))
                 <details class="card" @error('reason') open @enderror>
                     <summary class="btn-link !px-0 cursor-pointer text-sm">{{ __('order_return.refuse_title') }}</summary>
                     <form method="POST" action="{{ route('panel.order_returns.refuse', $return) }}" class="mt-2 max-w-xl space-y-2" novalidate>

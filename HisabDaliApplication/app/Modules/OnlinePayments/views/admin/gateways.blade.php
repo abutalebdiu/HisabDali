@@ -14,6 +14,7 @@
                 </div>
                 <p class="mt-1 text-gray-600">{{ __('online_payment.gateways.about.'.$gateway->key) }}</p>
                 @if ($gateway->sandbox && $gateway->key !== Gateways::TEST)<p class="mt-1 text-amber-800">{{ __('online_payment.sandbox') }}</p>@endif
+                <p class="mt-1 text-gray-600">{{ __('online_payment.gateways.fees_'.($gateway->fees_enabled && Gateways::missing($gateway, 'fee') === [] ? 'on' : 'off')) }}</p>
                 @if ($missing !== [])<ul class="mt-2 list-disc pl-5 text-amber-900">@foreach ($missing as $what)<li>{{ __('online_payment.missing.'.$what) }}</li>@endforeach</ul>@endif
                 @allowed('admin.payment_gateway.update')
                 <a href="{{ route('admin.payment_gateways.edit', $gateway->key) }}" class="btn-secondary mt-3">{{ __('ui.edit') }}</a>

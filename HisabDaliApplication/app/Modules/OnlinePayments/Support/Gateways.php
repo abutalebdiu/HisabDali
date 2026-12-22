@@ -8,6 +8,7 @@ use App\Modules\OnlinePayments\Gateways\Gateway;
 use App\Modules\OnlinePayments\Gateways\NagadGateway;
 use App\Modules\OnlinePayments\Gateways\TestGateway;
 use App\Modules\OnlinePayments\Models\PaymentGateway;
+use App\Modules\PaymentSecurity\Support\PaymentSecurity;
 use App\Support\Audit\Audit;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -46,8 +47,18 @@ final class Gateways
         return $class === TestGateway::class ? new TestGateway : new $class(self::row($key));
     }
 
-    /** What stands between this one and being switched on (lang online_payment.missing.*). @return list<string> */
-    public static function missing(PaymentGateway $gateway): array
+    /** The provider keeps the money and sends it to the sellers, or HisabDali does with a written legal answer (M18.08). */
+    public const PROVIDER = 'provider';
+
+    public const PLATFORM = 'platform';
+
+    /**
+     * What stands between this one and being switched on (lang online_payment.missing.*).
+     *
+     * @param  string  $for  order: money of buyers for sellers; fee: HisabDali's own income (M32.05), which nobody has to keep
+     * @return list<string>
+     */
+    public static function missing(PaymentGateway $gateway, string $for = 'order'): array
     {
         if ($gateway->key === self::TEST) {
             return self::mayTest() ? [] : ['test'];
@@ -66,12 +77,21 @@ final class Gateways
             $out[] = 'agreement';
         }
 
-        if (! $gateway->holds_money) {
-            $out[] = 'holds';
+        if ($for === 'order') {
+            if ($gateway->settle_mode === self::PLATFORM && (blank($gateway->legal_no) || $gateway->legal_on === null)) {
+                $out[] = 'legal';
+            } elseif ($gateway->settle_mode !== self::PLATFORM && ! $gateway->holds_money) {
+                $out[] = 'holds';
+            }
         }
 
-        if ($gateway->sandbox && app()->isProduction()) {
-            $out[] = 'sandbox';
+        if (app()->isProduction()) {
+            if ($gateway->sandbox) {
+                $out[] = 'sandbox';
+            } elseif (! PaymentSecurity::liveAllowed((string) $gateway->key)) {
+                // M26.09 (batch 16): no real money before the security test.
+                $out[] = 'security';
+            }
         }
 
         return $out;
@@ -102,6 +122,20 @@ final class Gateways
             && ($paisa === null || ($paisa >= $rows[$k]->min_paisa && ($rows[$k]->max_paisa === 0 || $paisa <= $rows[$k]->max_paisa)))));
     }
 
+    /** Ways to pay HisabDali itself (M32.05). @param int|null $paisa null = whatever it costs @return list<string> */
+    public static function forFees(?int $paisa = null): array
+    {
+        try {
+            $rows = PaymentGateway::query()->where('fees_enabled', true)->get()->keyBy('key');
+        } catch (Throwable) {
+            return [];
+        }
+
+        // The limits of the row are those of the company, for any payment.
+        return array_values(array_filter(array_keys(self::DRIVERS), fn (string $k) => $rows->has($k) && self::missing($rows[$k], 'fee') === []
+            && ($paisa === null || ($paisa >= $rows[$k]->min_paisa && ($rows[$k]->max_paisa === 0 || $paisa <= $rows[$k]->max_paisa)))));
+    }
+
     /**
      * The admin's form. A key left empty stays as it was.
      *
@@ -121,8 +155,10 @@ final class Gateways
                 $row->credentials = array_replace((array) $row->credentials, $typed);
             }
 
-            if ($row->enabled && ($missing = self::missing($row)) !== []) {
-                throw new OnlinePaymentException('not_ready', ['missing' => implode(' ', array_map(fn ($m) => __('online_payment.missing.'.$m), $missing))], 'enabled');
+            foreach (['enabled' => 'order', 'fees_enabled' => 'fee'] as $switch => $for) {
+                if ($row->{$switch} && ($missing = self::missing($row, $for)) !== []) {
+                    throw new OnlinePaymentException('not_ready', ['missing' => implode(' ', array_map(fn ($m) => __('online_payment.missing.'.$m), $missing))], $switch);
+                }
             }
 
             $row->save();

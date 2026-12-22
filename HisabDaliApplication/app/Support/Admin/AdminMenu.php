@@ -69,14 +69,24 @@ class AdminMenu
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).
                 ['complaints', 'admin.complaints.index', 'admin.complaint.view', 'chat'],
+                // Batch 16: disputes (M20.02).
+                ['disputes', 'admin.disputes.index', 'admin.dispute.view', 'shield'],
                 // Batch 14: delivery by kind of goods (M19.01), orders finished without the buyer's code (M19.02).
                 ['delivery_classes', 'admin.delivery_classes.index', 'admin.delivery.view', 'truck'],
                 ['deliveries_no_code', 'admin.deliveries_no_code.index', 'admin.delivery.view', 'shield'],
                 ['cod_blocks', 'admin.cod_blocks.index', 'admin.cod_block.view', 'shield'],
+                // Batch 16: couriers who keep sellers' money too long (M18.07).
+                ['cod_remits', 'admin.cod_remits.index', 'admin.cod_remit.view', 'truck'],
                 // Batch 14: what sellers owe HisabDali; payments, invoices, rules and settings are tabs there (M18).
                 ['seller_dues', 'admin.seller_dues.index', 'admin.commission.view', 'cash'],
+                // Batch 16: reports of all online selling (M23.05).
+                ['commerce_report', 'admin.commerce_report.index', 'admin.commission.view', 'chart'],
                 // Batch 15: money paid online; gateways, sellers' money and refunds are tabs there (M18.03, M18.04).
+                // Batch 16: all money of payments at a glance (M24.08).
+                ['payment_desk', 'admin.payment_desk.index', 'admin.online_payment.view', 'chart'],
                 ['online_payments', 'admin.online_payments.index', 'admin.online_payment.view', 'cash'],
+                // Batch 16: the security test before real money (M26.09).
+                ['payment_security', 'admin.payment_security.index', 'admin.payment_security.view', 'shield'],
                 // Batch 15: what is told about an order, how and in which words (M22.04).
                 ['order_messages', 'admin.order_messages.index', 'admin.order_message.view', 'chat'],
                 ['shop_banners', 'admin.shop_banners.index', 'admin.shop_front.view', 'sparkle'],

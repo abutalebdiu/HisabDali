@@ -11,6 +11,7 @@ use App\Modules\OnlinePayments\Models\PaymentHold;
 use App\Modules\OnlinePayments\Support\Holds;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrders;
+use App\Modules\SellerPayouts\Support\PayoutSettings;
 use Illuminate\Support\Facades\Http;
 
 /** The seller of CommissionTestSetup, the pretend gateway switched on, and short ways to an order paid online. No real company is ever called. Added by hand (batch 15). */
@@ -27,11 +28,14 @@ trait OnlinePaymentTestSetup
         Http::preventStrayRequests();
         config(['hisabdali.online_payments.test_gateway' => true]);
         $this->gateway('test');
+        // One order alone can be written down as sent only while payouts do not need two people (M18.11); see SellerPayouts for those.
+        PayoutSettings::fake(['two_people' => false]);
     }
 
     protected function tearDown(): void
     {
         $this->travelBack();
+        PayoutSettings::fake(null);
         $this->tearDownCommission();
     }
 

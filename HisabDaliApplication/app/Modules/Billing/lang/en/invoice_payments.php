@@ -21,6 +21,9 @@ return [
             'nagad' => 'Nagad',
             'bank' => 'Bank',
             'cash' => 'Cash',
+            // Only from an online payment (M32.05).
+            'card' => 'Card',
+            'test' => 'Test gateway',
         ],
         'status' => [
             'pending' => 'Waiting',

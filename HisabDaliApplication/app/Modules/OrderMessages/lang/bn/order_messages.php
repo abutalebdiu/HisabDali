@@ -39,7 +39,7 @@ return [
             'handed_over' => 'পাঠানোর পরে', 'delivered' => 'পৌঁছানোর পরে', 'not_given' => 'গিয়ে ক্রেতাকে না পেলে', 'not_given_last' => 'শেষবারও না পেলে', 'came_back' => 'পণ্য ফেরত গেলে',
             'refused' => 'বিক্রেতা না নিলে', 'cancelled' => 'বাতিল হলে', 'change_asked' => 'বদলে ক্রেতার মত লাগলে', 'change_withdrawn' => 'বদল তুলে নিলে', 'changed' => 'মোট কমলে',
             'return_agreed' => 'ফেরত নিতে রাজি হলে', 'return_refused' => 'ফেরত না নিলে', 'return_done' => 'ফেরত শেষ হলে',
-            'paid_online' => 'টাকা এলে', 'refund_due' => 'ফেরত দেওয়ার কথা হলে', 'refunded' => 'ফেরত দেওয়ার পরে', 'complaint_answered' => 'উত্তর এলে',
+            'paid_online' => 'টাকা এলে', 'refund_due' => 'ফেরত দেওয়ার কথা হলে', 'refunded' => 'ফেরত দেওয়ার পরে', 'complaint_answered' => 'উত্তর এলে', 'dispute_news' => 'সিদ্ধান্তের খবর হলে',
         ],
         'seller' => [
             'new' => 'নতুন অর্ডার এলে', 'buyer_cancelled' => 'ক্রেতা বাতিল করলে', 'buyer_got' => 'ক্রেতা পেয়েছেন জানালে', 'timed_out' => 'নিজে থেকে বাতিল হলে',
@@ -158,5 +158,6 @@ return [
         'refund_due' => 'অর্ডার :number-এর টাকা ফেরত দেওয়া হবে।',
         'refunded' => 'অর্ডার :number-এর টাকা ফেরত দেওয়া হয়েছে।',
         'complaint_answered' => 'অর্ডার :number-এর অভিযোগে উত্তর এসেছে। অর্ডারের পাতায় দেখুন।',
+        'dispute_news' => 'অর্ডার :number-এর বিরোধে নতুন খবর আছে। অর্ডারের পাতায় দেখুন।',
     ],
 ];

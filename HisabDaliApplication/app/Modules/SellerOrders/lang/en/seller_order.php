@@ -32,7 +32,7 @@ return [
     'action' => [
         'paid_online' => 'Paid online',
         'changed' => 'Weight or price changed',
-        'delivered' => 'The buyer has it', 'came_back' => 'The goods came back', 'paid' => 'Money received', 'buyer_got' => 'The buyer says they have it',
+        'delivered' => 'The buyer has it', 'came_back' => 'The goods came back', 'paid' => 'Money received', 'unpaid' => 'The money was written by mistake and taken back', 'buyer_got' => 'The buyer says they have it',
         'placed' => 'Order came in', 'accepted' => 'Order accepted', 'packed' => 'Packed', 'handed_over' => 'Sent',
         'picked_up' => 'Picked up by the buyer', 'refused' => 'Order refused', 'cancelled' => 'Cancelled', 'kept_again' => 'Goods kept again',
     ],
@@ -139,7 +139,7 @@ return [
     'audit' => [
         'paid_online' => 'The money of order :number came online',
         'changed' => 'Weight or price of online order :number changed',
-        'delivered' => 'Online order :number reached the buyer', 'came_back' => 'Online order :number came back', 'paid' => 'Money of online order :number received', 'buyer_got' => 'Online order :number: the buyer says they have it',
+        'delivered' => 'Online order :number reached the buyer', 'came_back' => 'Online order :number came back', 'paid' => 'Money of online order :number received', 'unpaid' => 'The money written for online order :number was taken back', 'buyer_got' => 'Online order :number: the buyer says they have it',
         'placed' => 'Online order :number came in', 'accepted' => 'Online order :number accepted', 'packed' => 'Online order :number packed',
         'handed_over' => 'Online order :number sent', 'picked_up' => 'Online order :number picked up', 'refused' => 'Online order :number refused',
         'cancelled' => 'Online order :number cancelled', 'kept_again' => 'Goods of online order :number kept again',

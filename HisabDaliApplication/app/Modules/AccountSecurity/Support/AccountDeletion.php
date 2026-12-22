@@ -228,6 +228,11 @@ class AccountDeletion
                 DB::table('order_message_stops')->where('user_id', $user->getKey())->delete();
             }
 
+            // M36.04 (batch 16): what they asked about the books.
+            if (Schema::hasTable('ai_questions')) {
+                DB::table('ai_questions')->where('user_id', $user->getKey())->delete();
+            }
+
             // M17 (batch 13): the bag goes, the buyer's own copy of an order loses the person; the seller's copy stays in their books.
             if (Schema::hasTable('shop_orders')) {
                 DB::table('cart_lines')->where('user_id', $user->getKey())->delete();

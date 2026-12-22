@@ -14,7 +14,8 @@
                 <div><dt class="text-gray-500">{{ __('online_payment.fields.way') }}</dt><dd>{{ $payment->gatewayLabel() }}@if ($payment->sandbox) ({{ __('online_payment.sandbox') }})@endif</dd></div>
                 <div><dt class="text-gray-500">{{ __('online_payment.fields.received') }}</dt><dd>{{ $payment->received_paisa === null ? '—' : Money::show($payment->received_paisa) }}</dd></div>
                 <div><dt class="text-gray-500">{{ __('online_payment.fields.txn_id') }}</dt><dd class="break-all font-mono">{{ $payment->txn_id ?? '—' }}</dd></div>
-                <div><dt class="text-gray-500">{{ __('online_payment.fields.order') }}</dt><dd class="font-mono">{{ $payment->shopOrder?->number }}</dd></div>
+                @php $aboutUrl = \App\Modules\OnlinePayments\Purposes\Purposes::of($payment)->adminUrl($payment); @endphp
+                <div><dt class="text-gray-500">{{ $payment->purposeLabel() }}</dt><dd class="font-mono">@if ($aboutUrl)<a href="{{ $aboutUrl }}" class="btn-link !px-0 !text-indigo-700">{{ $payment->about() }}</a>@else{{ $payment->about() }}@endif</dd></div>
                 @if ($payment->decision_note)<div class="sm:col-span-2"><dt class="text-gray-500">{{ __('online_payment.fields.note') }}</dt><dd>{{ $payment->decision_note }}</dd></div>@endif
             </dl>
         </section>

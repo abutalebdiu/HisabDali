@@ -1717,7 +1717,7 @@ return [
         // What still works while a business is limited (M32.06): paying, SMS and AI credit, switching business,
         // notices, one's own data copy, the phone's own sync answers and locking a lost phone.
         'limited_routes' => [
-            'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel',
+            'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel', 'panel.ai_credits.online',
             'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*',
             'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit',
         ],
@@ -1999,6 +1999,10 @@ return [
             'complaint.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'complaint.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'complaint.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 16 (M20.02): disputes; the seller, the buyer, the admins who may decide.
+            'dispute.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => true, 'push' => true, 'push_template' => null],
+            'dispute.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'dispute.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 15 (M18.03, M18.04): a payment a person must look at; money paid online that was sent to the seller.
             'payment.for_finance' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'order.money_sent' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.dues.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2299,6 +2303,7 @@ return [
             'entry_draft' => true,
             'photo_draft' => true,   // M36.03
             'dues_reminder' => true, // M36.05
+            'question' => true,      // M36.04
         ],
         'default_monthly_requests' => 300,
         'max_requests_per_user_day' => 50,
@@ -2383,7 +2388,7 @@ return [
             'notes_max' => 500,
             'reason' => [10, 250],
         ],
-        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder'],
+        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder', 'question'],
         'override' => [
             'max' => 100000,
             'months_ahead' => 12,
@@ -2404,6 +2409,26 @@ return [
         'usage_months' => 24,
         'per_page' => 25,
         'timezone' => 'Asia/Dhaka',
+    ],
+
+    // Questions about the books (M36.04, batch 16); read by App\Modules\AiQuestions\Support\AiQuestionSettings.
+    'ai_questions' => [
+        // Days a question stays in the asker's own list; the daily job deletes older ones.
+        'history_days' => 90,
+        'per_page' => 15,
+        // Letters of a question and of what was not right.
+        'max_chars' => 300,
+        'note_max' => 300,
+        // Rows of an answer's table, and names to pick from when several fit.
+        'rows' => 5,
+        'choices' => 8,
+        // "Due soon" looks so many days ahead.
+        'soon_days' => 7,
+        // The time an answer is about when the question names none.
+        'default_period' => 'this_month',
+        // Example questions shown.
+        'examples' => 6,
+        'send_per_minute' => 20,
     ],
 
     'ai_drafts' => [
@@ -2988,6 +3013,16 @@ return [
         'courier_kg_max' => 10000,
     ],
 
+    // The security test before real money (M26.09, batch 16); the starting values of the days, the admin changes them at /admin/payment_security.
+    // The other keys have their defaults in PaymentSecurity\Support\SecuritySettings.
+    'payment_security' => [
+        'valid_days' => 180,
+        'sign_days' => 365,
+        // The super admins hear so many days before the test ends; admins who can let money go must be so many.
+        'remind_days' => [14, 3, 1],
+        'min_admins' => 2,
+    ],
+
     // Paying online (M18.03, M18.04, batch 15); the gateways, their keys, limits and switches are the admin's (/admin/payment_gateways),
     // all off at the start. The other keys have their defaults in OnlinePayments\Support\OnlinePaymentSettings.
     'online_payments' => [
@@ -2999,6 +3034,16 @@ return [
         // The job asks about a payment nobody came back from after so many minutes, for so many hours.
         'check_after' => 3,
         'check_hours' => 24,
+    ],
+
+    // Payouts to sellers (M18.08, M18.11, batch 16): starting values, the admin changes them at /admin/seller_payouts/settings.
+    'payouts' => [
+        'two_people' => true,
+        'auto_make' => true,
+        'min_taka' => 100,
+        'offset_dues' => false,
+        'wait_hours' => 48,
+        'job_time' => '08:00',
     ],
 
     // Bank reconciliation (M13.16, batch 15); the other keys have their defaults in BankRecon\Support\ReconSettings.
@@ -3144,6 +3189,47 @@ return [
         'photo_kb' => 6144,
         'photo_side' => 1600,
         'photo_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        'send_per_minute' => 10,
+    ],
+
+    // Money handed over by couriers and delivery people (M18.07, batch 16): days after which it is late, by kind of carrier, are only
+    // where the admin's own settings start (/admin/cod_remits/settings). Headings of couriers' files and the other keys have their
+    // defaults in App\Modules\CodRemits\Support\CodRemitSettings.
+    'cod_remits' => [
+        'late_courier' => 7,
+        'late_own' => 1,
+        'late_agent' => 3,
+        'late_other' => 3,
+        'number_prefix' => 'CR',
+        'number_pad' => 6,
+        'per_page' => 25,
+        // Orders of one remit, and a courier's file.
+        'max_lines' => 300,
+        'max_kb' => 5120,
+        'max_rows' => 2000,
+    ],
+
+    // Disputes (M20.02, batch 16). The first nine are only where the admin's own settings start (/admin/disputes/settings); read by
+    // App\Modules\Disputes\Support\DisputeSettings. Pictures follow 'complaints' above.
+    'disputes' => [
+        // Hours the seller has to answer and HisabDali to decide; days to appeal (0 = none), to give money back, and to say it did not come.
+        'answer_hours' => 48,
+        'decide_hours' => 72,
+        'appeal_days' => 3,
+        'pay_days' => 3,
+        'confirm_days' => 7,
+        // Days after a refused return or a closed complaint in which one can start; when a return is late (hours to answer, days to finish);
+        // days the buyer has to send goods back after a decision.
+        'ask_days' => 7,
+        'return_answer_hours' => 48,
+        'return_finish_days' => 7,
+        'send_days' => 7,
+        'number_prefix' => 'DS',
+        'number_pad' => 6,
+        'per_page' => 25,
+        // Letters of a message and of a decision (least, most).
+        'body' => [5, 2000],
+        'note' => [5, 1000],
         'send_per_minute' => 10,
     ],
 

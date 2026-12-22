@@ -23,6 +23,7 @@
         <section class="card h-fit">
             <dl class="grid gap-x-4 gap-y-2 grid-cols-[7rem_1fr] text-sm">
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.method') }}</dt><dd>{{ $payment->methodLabel() }}</dd>
+                @include('platform_pay::partials.admin_line', ['row' => $payment])
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.sender_account') }}</dt><dd class="font-mono">{{ $may && $payment->sender_account ? Display::digits((string) $payment->sender_account) : $payment->maskedAccount() }}</dd>
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.txn_id') }}</dt><dd class="font-mono font-medium">{{ $payment->txn_id }}</dd>
                 @if ($payment->txn_id_claimed)
@@ -40,7 +41,7 @@
                         @if ($payment->amountReceivedText())<span class="block">{{ __('sms_payments.amount_received') }}: {{ $payment->amountReceivedText() }}</span>@endif
                         @if ($payment->mismatch_note)<span class="block text-amber-800">{{ $payment->mismatch_note }}</span>@endif
                         @if ($payment->reject_reason)<span class="block text-rose-700">{{ $payment->reject_reason }}</span>@endif
-                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name, 'date' => Display::date($payment->decided_at)]) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name ?? ($payment->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::date($payment->decided_at)]) }}</span>
                     </dd>
                 @endunless
             </dl>

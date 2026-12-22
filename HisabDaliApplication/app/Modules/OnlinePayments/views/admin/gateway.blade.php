@@ -1,6 +1,6 @@
 {{-- M18.03 One gateway's keys, agreement, limits and switch (admin). Needs $gateway, $fields, $missing. A saved key is never shown. Added by hand (batch 15). --}}
 @php
-    use App\Modules\Stock\Support\Num;
+    use App\Modules\OnlinePayments\Gateways\PaysBack; use App\Modules\OnlinePayments\Support\Gateways; use App\Modules\Stock\Support\Num;
     $on = fn (string $key) => old('change_reason') === null ? (bool) $gateway->{$key} : (bool) old($key);
 @endphp
 <x-layouts.admin :title="$gateway->label()">
@@ -37,6 +37,22 @@
             </section>
         @endif
         <section class="card">
+            <h2 class="font-semibold">{{ __('online_payment.gateways.settle_title') }}</h2>
+            <p class="help">{{ __('online_payment.gateways.settle_help') }}</p>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2"><x-form.select name="settle_mode" :label="__('online_payment.gateways.fields.settle_mode')" :value="$gateway->settle_mode" :options="__('online_payment.gateways.modes')" required /></div>
+                <x-form.text name="legal_no" :label="__('online_payment.gateways.fields.legal_no')" :value="$gateway->legal_no" :help="__('online_payment.gateways.help.legal_no')" maxlength="100" />
+                <x-form.date name="legal_on" :label="__('online_payment.gateways.fields.legal_on')" :value="$gateway->legal_on?->toDateString()" />
+            </div>
+        </section>
+        @if (is_a(Gateways::DRIVERS[$gateway->key], PaysBack::class, true))
+            <section class="card">
+                <h2 class="font-semibold">{{ __('online_payment.gateways.refunds_title') }}</h2>
+                <x-form.checkbox name="refunds_by_api" :label="__('online_payment.gateways.fields.refunds_by_api')" :checked="$on('refunds_by_api')" :help="__('online_payment.gateways.help.refunds_by_api')" />
+                <x-form.checkbox name="refunds_auto" :label="__('online_payment.gateways.fields.refunds_auto')" :checked="$on('refunds_auto')" :help="__('online_payment.gateways.help.refunds_auto')" />
+            </section>
+        @endif
+        <section class="card">
             <h2 class="font-semibold">{{ __('online_payment.gateways.limits_title') }}</h2>
             <div class="mt-3 grid gap-4 sm:grid-cols-3">
                 <x-form.number name="min_taka" :label="__('online_payment.gateways.fields.min_taka')" :value="intdiv($gateway->min_paisa, 100)" :decimals="0" required />
@@ -46,6 +62,7 @@
             <x-form.checkbox name="seller_pays_fee" :label="__('online_payment.gateways.fields.seller_pays_fee')" :checked="$on('seller_pays_fee')" :help="__('online_payment.gateways.help.seller_pays_fee')" />
         </section>
         <section class="card">
+            <x-form.checkbox name="fees_enabled" :label="__('online_payment.gateways.fields.fees_enabled')" :checked="$on('fees_enabled')" :help="__('online_payment.gateways.help.fees_enabled')" />
             <x-form.checkbox name="enabled" :label="__('online_payment.gateways.fields.enabled')" :checked="$on('enabled')" :help="__('online_payment.gateways.help.enabled')" />
             <div class="mt-4"><x-form.textarea name="change_reason" :label="__('online_payment.gateways.fields.change_reason')" maxlength="200" rows="2" required /></div>
         </section>

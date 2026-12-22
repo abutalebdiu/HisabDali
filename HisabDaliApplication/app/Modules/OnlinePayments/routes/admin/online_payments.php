@@ -19,6 +19,10 @@ Route::prefix('online_payments')->name('online_payments.')->controller(OnlinePay
         Route::post('/{number}/ask', 'ask')->where('number', 'HP-[0-9]{6}-[0-9]{4,8}')->name('ask');
         Route::post('/holds/{hold}/release', 'release')->whereUuid('hold')->name('release');
         Route::post('/refunds/{refund}/done', 'refunded')->whereUuid('refund')->name('refunded');
+        // M18.06 Through the company's server.
+        Route::post('/refunds/{refund}/send', 'refundSend')->whereUuid('refund')->name('refund_send');
+        Route::post('/refunds/{refund}/ask', 'refundAsk')->whereUuid('refund')->name('refund_ask');
+        Route::post('/refunds/{refund}/not_sent', 'refundNotSent')->whereUuid('refund')->name('refund_not_sent');
     });
 });
 

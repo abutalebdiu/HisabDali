@@ -113,7 +113,7 @@ final class CommissionInvoices
             ];
             // An order with a tax entry and no commission counts too; its goods are the same in both.
             $sold = $entries->whereIn('kind', [Entry::COMMISSION, Entry::TAX])->unique('seller_order_id');
-            $back = $entries->whereIn('kind', [Entry::COMMISSION_BACK, Entry::TAX_BACK])->unique('order_return_id');
+            $back = $entries->whereIn('kind', [Entry::COMMISSION_BACK, Entry::TAX_BACK])->unique(fn (Entry $e) => $e->order_return_id ?? $e->dispute_id);
             $public = PublicListings::seller($business);
 
             $invoice = new CommissionInvoice;

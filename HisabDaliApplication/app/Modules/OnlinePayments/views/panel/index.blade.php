@@ -5,7 +5,7 @@
 @endphp
 <x-layouts.panel :title="__('online_payment.seller.title')">
     <h1 class="text-xl font-semibold">{{ __('online_payment.seller.title') }}</h1>
-    <p class="mb-4 mt-1 max-w-2xl text-sm text-gray-600">{{ __('online_payment.seller.intro') }}</p>
+    <p class="mb-4 mt-1 max-w-2xl text-sm text-gray-600">{{ __('online_payment.seller.intro') }} <a href="{{ route('panel.seller_payouts.index') }}" class="underline">{{ __('seller_payout.panel.title') }}</a></p>
     <dl class="mb-4 grid gap-3 sm:grid-cols-3">
         @foreach ($summary as $key => $row)
             <div class="card"><dt class="text-sm text-gray-600">{{ __('online_payment.seller.sums.'.$key) }}</dt><dd class="text-xl font-semibold">{{ Money::show($row['paisa']) }}</dd><dd class="text-xs text-gray-500">{{ __('cod.orders', ['count' => Display::number($row['n'])]) }}</dd></div>
@@ -25,7 +25,7 @@
                         @php $why = Holds::whyNot($hold); $f = Holds::figures($hold); @endphp
                         <p class="mt-1 text-gray-600">{{ $why === null ? __('online_payment.seller.soon') : __('online_payment.not_yet.'.$why) }}@if ($why === 'days') ({{ $day($hold->release_from) }})@endif @if ($hold->release_from){{ __('online_payment.part.will_get', ['net' => Money::show($f['net']), 'kept' => Money::show($f['withheld'] + $f['fee'])]) }}@endif</p>
                     @elseif ($hold->state === PaymentHold::RELEASED)
-                        <p class="mt-1 text-gray-600">{{ $day($hold->sent_on) }} · {{ __('online_payment.part.got', ['net' => Money::show($hold->released_paisa), 'kept' => Money::show($hold->withheld_paisa + $hold->fee_paisa), 'ref' => $hold->reference]) }}</p>
+                        <p class="mt-1 text-gray-600">{{ $day($hold->sent_on) }} · {{ __('online_payment.part.got', ['net' => Money::show($hold->released_paisa), 'kept' => Money::show($hold->kept()), 'ref' => $hold->reference]) }}</p>
                         @if (Holds::written($hold))<p class="mt-1 text-emerald-800">{{ __('online_payment.books.written') }}</p>
                         @elseif ($canWrite)
                             <details class="mt-2">
@@ -34,7 +34,7 @@
                                 <form method="POST" action="{{ route('panel.online_money.write', $hold->id) }}" class="mt-2 grid gap-3 sm:grid-cols-2" novalidate>
                                     @csrf
                                     <x-form.select name="account_id" :id="'account_'.$loop->index" :label="__('online_payment.books.account')" :options="$accounts" required />
-                                    @if ($hold->withheld_paisa + $hold->fee_paisa > 0)<x-form.select name="category_id" :id="'category_'.$loop->index" :label="__('online_payment.books.category')" :options="$categories" required />@endif
+                                    @if ($hold->kept() > 0)<x-form.select name="category_id" :id="'category_'.$loop->index" :label="__('online_payment.books.category')" :options="$categories" required />@endif
                                     <div class="sm:col-span-2"><button type="submit" class="btn-primary">{{ __('online_payment.books.button') }}</button></div>
                                 </form>
                             </details>

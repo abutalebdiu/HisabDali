@@ -5,6 +5,8 @@ namespace App\Modules\OrderReturns\Support;
 use App\Models\Business;
 use App\Modules\BuyerEntries\Support\BuyerEntries;
 use App\Modules\Commission\Support\SellerLedger;
+use App\Modules\Disputes\Support\Disputes;
+use App\Modules\Disputes\Support\DisputeSettings;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\OrderReturns\Models\OrderReturn;
 use App\Modules\OrderReturns\Models\OrderReturnLine;
@@ -35,6 +37,11 @@ use Illuminate\Support\Facades\DB;
  * written (M12.03: stock, income and VAT back), what is spoiled leaves as
  * damage, and the price goes back to the buyer from the chosen account, or
  * is taken off what they still owe. The delivery charge is not given back.
+ *
+ * When HisabDali decided that goods go back (M20.02, batch 16) the return is
+ * made or opened again by byDispute(), and the seller cannot refuse it while
+ * the buyer has days to send it. No return gives more back than the buyer
+ * paid and did not get back yet (Disputes::most).
  *
  * The order's row is locked first, then the return, then the stock, as in
  * SellerOrders. Added by hand (batch 13).
@@ -78,6 +85,24 @@ final class OrderReturns
         return self::of($order)->first(fn (OrderReturn $r) => $r->isOpen());
     }
 
+    /** What is still with the buyer, whatever the day: order line id => thousandths of its unit (M20.02). @return array<string, int> */
+    public static function left(SellerOrder $order): array
+    {
+        $gone = self::returned($order);
+
+        return array_filter($order->takenLines()->mapWithKeys(fn (SellerOrderLine $l) => [(string) $l->getKey() => Num::parse((string) $l->qty, Num::QTY) - ($gone[(string) $l->getKey()] ?? 0)])->all(), fn (int $qty) => $qty > 0);
+    }
+
+    /** The seller did not answer it, or did not finish it, in the time HisabDali gives (M20.02, disputes.settings). */
+    public static function isLate(OrderReturn $return): bool
+    {
+        return match ($return->state) {
+            OrderReturn::ASKED => $return->asked_at->copy()->addHours((int) DisputeSettings::get('return_answer_hours'))->isPast(),
+            OrderReturn::AGREED => ($return->send_by ?? $return->answered_at->copy()->addDays((int) DisputeSettings::get('return_finish_days')))->isPast(),
+            default => false,
+        };
+    }
+
     /** Every return of an order, the newest first. */
     public static function of(SellerOrder $order): Collection
     {
@@ -102,6 +127,11 @@ final class OrderReturns
                 $row = SellerOrder::query()->withoutGlobalScope('business')->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
                 $can = self::open($row);
 
+                // While HisabDali has something about this order to decide, goods do not go back beside it.
+                if (Disputes::waits($row)) {
+                    throw new OrderReturnException('dispute');
+                }
+
                 foreach ($wanted as $id => $qty) {
                     $line = $can[$id] ?? throw new OrderReturnException('too_late');
 
@@ -114,6 +144,7 @@ final class OrderReturns
                     }
                 }
 
+                self::mustFit($row, $wanted);
                 $return = new OrderReturn;
                 $return->forceFill([
                     'business_id' => $row->business_id,
@@ -147,6 +178,7 @@ final class OrderReturns
         return self::move($return, OrderReturn::OPEN, function (OrderReturn $row, SellerOrder $order) use ($userId) {
             $row->forceFill(['state' => OrderReturn::WITHDRAWN, 'closed_at' => now(), 'closed_by' => $userId])->save();
             self::audit($row, 'withdrawn', $order);
+            Disputes::followReturn($order, $row);
             DB::afterCommit(fn () => OrderNotices::returnAsked($order, (string) $row->getKey(), true));
         });
     }
@@ -165,6 +197,10 @@ final class OrderReturns
     public static function refuse(OrderReturn $return, string $reason, ?string $userId): OrderReturn
     {
         return self::move($return, OrderReturn::OPEN, function (OrderReturn $row, SellerOrder $order) use ($reason, $userId) {
+            if (self::isDecided($row)) {
+                throw new OrderReturnException('decided', ['day' => Display::date($row->send_by->copy()->timezone('Asia/Dhaka'))]);
+            }
+
             $row->forceFill([
                 'state' => OrderReturn::REFUSED, 'answered_at' => $row->answered_at ?? now(), 'answer_note' => mb_substr(trim($reason), 0, 300), 'closed_at' => now(), 'closed_by' => $userId,
             ])->save();
@@ -183,19 +219,16 @@ final class OrderReturns
     {
         return self::move($return, OrderReturn::OPEN, function (OrderReturn $row, SellerOrder $order) use ($business, $accountId, $spoiled, $userId) {
             $sale = $order->sale ?? throw new OrderReturnException('no_sale');
-            // The sale was written from the order's lines in the same order, without those of nothing (SellerOrders::saleInput).
-            $saleLines = SalesBook::lines($sale, 'item')->values();
-            $orderLines = $order->takenLines();
-            $input = [];
-            $back = [];
-
-            foreach ($row->lines()->get() as $line) {
-                $i = $orderLines->search(fn (SellerOrderLine $l) => (string) $l->getKey() === (string) $line->seller_order_line_id);
-                $input[(string) $saleLines[$i]->getKey()] = ['qty' => (string) $line->qty, 'stock_location_id' => (string) $orderLines[$i]->stock_location_id];
-                $back[] = [$line, $orderLines[$i], (string) $saleLines[$i]->getKey()];
-            }
+            $lines = $row->lines()->get();
+            [$input, $of] = self::saleInput($order, $lines->mapWithKeys(fn (OrderReturnLine $l) => [(string) $l->seller_order_line_id => Num::parse((string) $l->qty, Num::QTY)])->all());
+            $back = $lines->map(fn (OrderReturnLine $l) => [$l, ...$of[(string) $l->seller_order_line_id]])->all();
 
             $refund = $order->isPaid() ? SalesService::returnTotal($business, $sale, $input) : 0;
+
+            if ($refund > 0 && $refund > ($most = Disputes::most($order))) {
+                throw new OrderReturnException('over_paid', ['most' => Money::show($most)]);
+            }
+
             // M18.04 (batch 15): while the online money is still at the provider, the buyer gets it from there.
             $fromHold = $refund > 0 && Holds::pays($order);
             $accountId = $fromHold ? Holds::accountId($business) : $accountId;
@@ -238,6 +271,7 @@ final class OrderReturns
                 'return_voucher_id' => $voucher->getKey(), 'refund_paisa' => $refund,
             ])->save();
             self::audit($row, 'done', $order);
+            Disputes::followReturn($order, $row);
             // M18.05 (batch 14): the commission of what came back is given back as well.
             SellerLedger::returned($order, $row);
 
@@ -252,7 +286,101 @@ final class OrderReturns
         });
     }
 
+    // ------------------------------------------------ HisabDali decided (M20.02)
+
+    /** HisabDali said that it goes back, and the buyer still has days to send it: the seller cannot refuse it. */
+    public static function isDecided(OrderReturn $return): bool
+    {
+        return $return->dispute_id !== null && $return->send_by !== null && $return->send_by->isFuture();
+    }
+
+    /**
+     * Goods a decision may send back, looked at under the order's lock: those of the return itself, else the ones named,
+     * else all that is left.
+     *
+     * @param  array<string, int>  $lines  order line id => thousandths of its unit
+     * @return array<string, int>
+     *
+     * @throws OrderReturnException nothing, too_many, over_paid
+     */
+    public static function checkLines(SellerOrder $order, array $lines, ?OrderReturn $return = null): array
+    {
+        $left = self::left($order);
+
+        if ($return !== null) {
+            $lines = $return->lines()->get()->mapWithKeys(fn (OrderReturnLine $l) => [(string) $l->seller_order_line_id => Num::parse((string) $l->qty, Num::QTY)])->all();
+
+            // An open one is counted as gone already.
+            foreach ($return->isOpen() ? $lines : [] as $id => $qty) {
+                $left[$id] = ($left[$id] ?? 0) + $qty;
+            }
+        }
+
+        $lines = array_filter(array_map(intval(...), $lines), fn (int $qty) => $qty > 0) ?: $left;
+
+        if ($lines === []) {
+            throw new OrderReturnException('nothing');
+        }
+
+        foreach ($lines as $id => $qty) {
+            if ($qty > ($left[$id] ?? 0)) {
+                $line = $order->lines->first(fn (SellerOrderLine $l) => (string) $l->getKey() === (string) $id);
+                throw new OrderReturnException($line === null ? 'nothing' : 'too_many', $line === null ? [] : ['item' => $line->title(), 'qty' => self::text($line, $left[$id] ?? 0)], 'lines.'.$id);
+            }
+        }
+
+        self::mustFit($order, $lines);
+
+        return $lines;
+    }
+
+    /**
+     * Inside Disputes' own step: the refused or waiting return becomes agreed, or a new one is made.
+     *
+     * @param  array<string, int>  $lines  for a new one
+     * @param  string  $wayBackBy  who pays for sending it back: buyer or seller
+     */
+    public static function byDispute(SellerOrder $order, ?OrderReturn $return, array $lines, string $reason, string $disputeId, string $wayBackBy, Carbon $sendBy, string $note): OrderReturn
+    {
+        $lines = self::checkLines($order, $lines, $return);
+        $row = $return === null ? null : OrderReturn::query()->withoutGlobalScope('business')->whereKey($return->getKey())->lockForUpdate()->firstOrFail();
+
+        if ($row === null) {
+            $row = new OrderReturn;
+            $row->forceFill([
+                'business_id' => $order->business_id, 'seller_order_id' => $order->getKey(), 'number' => self::nextNumber(), 'reason' => $reason, 'asked_at' => now(), 'asked_by' => $order->buyer_user_id,
+            ])->save();
+
+            foreach ($lines as $id => $qty) {
+                (new OrderReturnLine)->forceFill(['business_id' => $order->business_id, 'order_return_id' => $row->getKey(), 'seller_order_line_id' => $id, 'qty' => Num::format($qty, 3)])->save();
+            }
+        }
+
+        $row->forceFill([
+            'state' => OrderReturn::AGREED, 'answered_at' => now(), 'answer_note' => mb_substr($note, 0, 300), 'closed_at' => null, 'closed_by' => null,
+            'dispute_id' => $disputeId, 'way_back_by' => $wayBackBy, 'send_by' => $sendBy,
+        ])->save();
+        self::audit($row, 'decided', $order);
+
+        return $row;
+    }
+
     // -------------------------------------------------------------- inside
+
+    /** What goes back costs no more than the buyer paid and did not get back yet; nothing to check while they still owe it. @param array<string, int> $lines */
+    private static function mustFit(SellerOrder $order, array $lines): void
+    {
+        if (! $order->isPaid() && ! Disputes::isPaidAtDoor($order)) {
+            return;
+        }
+
+        [$input] = self::saleInput($order, $lines);
+        $most = Disputes::most($order);
+
+        if (SalesService::returnTotal($order->business, $order->sale, $input) > $most) {
+            throw new OrderReturnException('over_paid', ['most' => Money::show($most)]);
+        }
+    }
 
     /** Already taken back, or on its way, by order line. @return array<string, int> thousandths */
     private static function returned(SellerOrder $order): array
@@ -267,6 +395,31 @@ final class OrderReturns
         }
 
         return $out;
+    }
+
+    /**
+     * The same goods as lines of the sale. It was written from the order's lines in the same order, without those of nothing
+     * (SellerOrders::saleInput).
+     *
+     * @param  array<string, int>  $lines  order line id => thousandths
+     * @return array{0: array<string, array{qty: string, stock_location_id: string}>, 1: array<string, array{0: SellerOrderLine, 1: string}>}
+     */
+    private static function saleInput(SellerOrder $order, array $lines): array
+    {
+        $saleLines = SalesBook::lines($order->sale ?? throw new OrderReturnException('no_sale'), 'item')->values();
+        $input = [];
+        $of = [];
+
+        foreach ($order->takenLines() as $i => $line) {
+            $id = (string) $line->getKey();
+
+            if (isset($lines[$id])) {
+                $input[(string) $saleLines[$i]->getKey()] = ['qty' => Num::format($lines[$id], 3), 'stock_location_id' => (string) $line->stock_location_id];
+                $of[$id] = [$line, (string) $saleLines[$i]->getKey()];
+            }
+        }
+
+        return [$input, $of];
     }
 
     /** @param list<string> $from */

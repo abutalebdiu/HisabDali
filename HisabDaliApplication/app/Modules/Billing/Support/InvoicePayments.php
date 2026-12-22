@@ -8,6 +8,9 @@ use App\Modules\Billing\Models\InvoicePayment;
 use App\Modules\Billing\Models\PlatformInvoice;
 use App\Modules\Billing\Models\PlatformInvoiceLine;
 use App\Modules\Notifications\Support\Notify;
+use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\PlatformPay\Support\OwnPayments;
+use App\Modules\PlatformPay\Support\Txns;
 use App\Modules\SmsPurchases\Support\SmsOrders;
 use App\Modules\SmsPurchases\Support\SmsPurchaseSettings;
 use App\Support\Audit\Audit;
@@ -32,8 +35,8 @@ use Illuminate\Support\Str;
  *               business works again at once (M32.06);
  *  - reject():  with a reason the owner sees; the invoice waits for another.
  *
- * No payment API is called and no money moves here; automatic bKash payment
- * is M32.05.
+ * No payment API is called and no money moves here; paying online is
+ * PlatformPay (M32.05), which makes its row with online().
  */
 final class InvoicePayments
 {
@@ -85,6 +88,11 @@ final class InvoicePayments
                 return false;
             }
 
+            // M32.05: money that came through a payment company pays for one thing.
+            if (Txns::online((string) ($txnCorrected ?: $row->txn_id), $row->online_payment_id) !== null) {
+                return false;
+            }
+
             $txnCorrected = $txnCorrected !== null && $txnCorrected !== '' && $txnCorrected !== $row->txn_id ? $txnCorrected : null;
 
             if ($txnCorrected !== null && self::txnUsed($row->method, $txnCorrected, $row->getKey())) {
@@ -119,6 +127,21 @@ final class InvoicePayments
 
             return true;
         });
+    }
+
+    /**
+     * M32.05 (batch 16): the row of a payment that came through a payment company, for approve() right after. Only
+     * PlatformPay\Purposes\InvoicePurpose calls it, with the invoice locked and open.
+     */
+    public static function online(PlatformInvoice $invoice, OnlinePayment $online, string $txn): InvoicePayment
+    {
+        $payment = new InvoicePayment;
+        $payment->forceFill([
+            'invoice_id' => $invoice->getKey(), 'method' => $online->gateway, 'txn_id' => $txn, 'amount_paid_paisa' => (int) $online->amount_paisa,
+            'paid_on' => now('Asia/Dhaka')->toDateString(), 'status' => InvoicePayment::PENDING, 'source' => 'online', 'online_payment_id' => $online->getKey(), 'created_by' => $online->user_id,
+        ])->save();
+
+        return $payment;
     }
 
     public static function reject(InvoicePayment $payment, string $reason, ?string $adminId): bool
@@ -170,7 +193,8 @@ final class InvoicePayments
     {
         $row = PlatformInvoice::query()->lockForUpdate()->find($invoice->getKey());
 
-        if (! $row || ! $row->isOpen() || InvoicePayment::query()->where('invoice_id', $row->id)->where('status', InvoicePayment::PENDING)->exists()) {
+        if (! $row || ! $row->isOpen() || InvoicePayment::query()->where('invoice_id', $row->id)->where('status', InvoicePayment::PENDING)->exists()
+            || OwnPayments::inReview('invoice', (string) $row->id)) {
             return null;
         }
 

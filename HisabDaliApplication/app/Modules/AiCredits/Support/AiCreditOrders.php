@@ -8,6 +8,9 @@ use App\Modules\AiCredits\Models\AiCreditOrder;
 use App\Modules\AiCredits\Models\AiCreditPack;
 use App\Modules\AiCredits\Models\AiCreditPayment;
 use App\Modules\Notifications\Support\Notify;
+use App\Modules\OnlinePayments\Models\OnlinePayment;
+use App\Modules\PlatformPay\Support\OwnPayments;
+use App\Modules\PlatformPay\Support\Txns;
 use App\Modules\SmsPurchases\Support\SmsOrders;
 use App\Support\Audit\Audit;
 use App\Support\Display;
@@ -121,7 +124,8 @@ final class AiCreditOrders
             return DB::transaction(function () use ($order, $data, $path, $userId) {
                 $row = AiCreditOrder::query()->withoutGlobalScope('business')->lockForUpdate()->find($order->getKey());
 
-                if (! $row || ! $row->isAwaiting() || AiCreditPayment::query()->where('order_id', $row->id)->where('status', AiCreditPayment::PENDING)->exists()) {
+                if (! $row || ! $row->isAwaiting() || AiCreditPayment::query()->where('order_id', $row->id)->where('status', AiCreditPayment::PENDING)->exists()
+                    || OwnPayments::inReview('ai_credit', (string) $row->id)) {
                     return null;
                 }
 
@@ -172,6 +176,11 @@ final class AiCreditOrders
                 return false;
             }
 
+            // M32.05: money that came through a payment company pays for one thing.
+            if (Txns::online((string) ($txnCorrected ?: $row->txn_id), $row->online_payment_id) !== null) {
+                return false;
+            }
+
             $txnCorrected = $txnCorrected !== null && $txnCorrected !== '' && $txnCorrected !== $row->txn_id ? $txnCorrected : null;
 
             if ($txnCorrected !== null && self::txnUsed($row->method, $txnCorrected, $row->getKey())) {
@@ -216,6 +225,21 @@ final class AiCreditOrders
 
             return true;
         });
+    }
+
+    /**
+     * M32.05 (batch 16): the row of a payment that came through a payment company, for approve() right after. Only
+     * PlatformPay\Purposes\AiCreditPurpose calls it, with the order locked and awaiting payment.
+     */
+    public static function online(AiCreditOrder $order, OnlinePayment $online, string $txn): AiCreditPayment
+    {
+        $payment = new AiCreditPayment;
+        $payment->forceFill([
+            'business_id' => $order->business_id, 'order_id' => $order->getKey(), 'method' => $online->gateway, 'txn_id' => $txn, 'amount_paid_paisa' => (int) $online->amount_paisa,
+            'paid_on' => now('Asia/Dhaka')->toDateString(), 'status' => AiCreditPayment::PENDING, 'online_payment_id' => $online->getKey(), 'created_by' => $online->user_id,
+        ])->save();
+
+        return $payment;
     }
 
     /** The admin rejects a waiting payment with a reason the business sees. */
@@ -293,7 +317,7 @@ final class AiCreditOrders
         return DB::transaction(function () use ($order, $userId) {
             $row = AiCreditOrder::query()->withoutGlobalScope('business')->lockForUpdate()->find($order->getKey());
 
-            if (! $row || ! $row->isAwaiting() || AiCreditPayment::query()->where('order_id', $row->id)->where('status', AiCreditPayment::PENDING)->exists()) {
+            if (! $row || ! $row->isAwaiting() || AiCreditPayment::query()->where('order_id', $row->id)->where('status', AiCreditPayment::PENDING)->exists() || OwnPayments::inReview('ai_credit', (string) $row->id)) {
                 return false;
             }
 
@@ -323,6 +347,8 @@ final class AiCreditOrders
             ->when($businessId, fn ($q) => $q->where('business_id', $businessId))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('ai_credit_payments')
                 ->whereColumn('ai_credit_payments.order_id', 'ai_credit_orders.id')->where('ai_credit_payments.status', AiCreditPayment::PENDING))
+            // M32.05: nor while somebody may be paying online.
+            ->whereNotExists(OwnPayments::openQuery('ai_credit', 'ai_credit_orders'))
             ->pluck('id');
 
         $count = 0;
@@ -330,7 +356,7 @@ final class AiCreditOrders
             $count += (int) DB::transaction(function () use ($id) {
                 $row = AiCreditOrder::query()->withoutGlobalScope('business')->lockForUpdate()->find($id);
 
-                if (! $row || ! $row->isAwaiting() || AiCreditPayment::query()->where('order_id', $id)->where('status', AiCreditPayment::PENDING)->exists()) {
+                if (! $row || ! $row->isAwaiting() || AiCreditPayment::query()->where('order_id', $id)->where('status', AiCreditPayment::PENDING)->exists() || OwnPayments::isOpen('ai_credit', (string) $id)) {
                     return false;
                 }
 

@@ -435,9 +435,9 @@ final class SellerOrders
     }
 
     /** The money of goods already delivered came in: a collection against the sale (M17.03, the payment apart from the delivery). */
-    public static function paid(Business $business, SellerOrder $order, string $accountId, ?string $userId): SellerOrder
+    public static function paid(Business $business, SellerOrder $order, string $accountId, ?string $userId, ?string $day = null): SellerOrder
     {
-        return self::move($business, $order, [SellerOrder::DELIVERED], function (SellerOrder $row) use ($business, $accountId, $userId) {
+        return self::move($business, $order, [SellerOrder::DELIVERED], function (SellerOrder $row) use ($business, $accountId, $userId, $day) {
             $left = self::leftToPay($business, $row);
 
             if ($row->isPaid() || $left < 1) {
@@ -447,7 +447,7 @@ final class SellerOrders
             $sale = $row->sale;
             $voucher = SalesService::createCollection($business, [
                 'party_id' => (string) $sale->party_id,
-                'voucher_date' => Carbon::now('Asia/Dhaka')->toDateString(),
+                'voucher_date' => $day ?? Carbon::now('Asia/Dhaka')->toDateString(),
                 'payments' => [['account_id' => $accountId, 'amount' => Money::toTaka($left)]],
                 // This order's sale only, never the buyer's older dues; what is over it is the delivery charge.
                 'allocations' => [(string) $sale->getKey() => Money::toTaka(max(0, min($left, $left - (int) $row->delivery_paisa)))],
@@ -459,11 +459,23 @@ final class SellerOrders
         });
     }
 
-    /** What the buyer still owes for a delivered order: its total less what was taken back meanwhile (M17.04). */
+    /** The money of paid() was written by mistake (M18.07, batch 16): its voucher is reversed and the carrier has the money again. */
+    public static function unpaid(Business $business, SellerOrder $order, string $reason, ?string $userId): SellerOrder
+    {
+        return self::move($business, $order, [SellerOrder::DELIVERED], function (SellerOrder $row) use ($business, $reason, $userId) {
+            $voucher = $row->payment ?? throw new SellerOrderException(SellerOrderException::STATE, ['number' => $row->number, 'state' => $row->stateLabel()]);
+            $voucher->isReversed() || SalesService::reverseCollection($voucher, $reason, $userId);
+            $row->forceFill(['payment_state' => SellerOrder::DUE, 'paid_at' => null, 'payment_voucher_id' => null])->save();
+            self::done($business, $row, 'unpaid', $row->state, 'seller', $userId, $reason);
+            CodRecords::takenBack($row, (int) $voucher->total_paisa, $userId);
+        });
+    }
+
+    /** What the buyer still owes for a delivered order: its total less what was taken back meanwhile (M17.04) and what a courier handed over in parts (M18.07). */
     public static function leftToPay(Business $business, SellerOrder $order): int
     {
         return $order->isPaid() ? 0 : max(0, (int) $order->total_paisa - (int) Voucher::withoutGlobalScope('business')->where('business_id', $business->getKey())
-            ->where('voucher_type', 'sale_return')->where('ref_voucher_id', $order->sale_voucher_id)->where('status', 'posted')->sum('total_paisa'));
+            ->where('voucher_type', 'sale_return')->where('ref_voucher_id', $order->sale_voucher_id)->where('status', 'posted')->sum('total_paisa') - CodRecords::partOf($order));
     }
 
     /**

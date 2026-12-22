@@ -36,7 +36,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900 truncate">{{ $payment->business?->name }}</p>
-                            <p class="text-xs text-gray-500">{{ $payment->order?->number }} · {{ __('ai_credit_payments.options.method.'.$payment->method) }} · <span class="font-mono">{{ $payment->txn_id }}</span></p>
+                            <p class="text-xs text-gray-500">{{ $payment->order?->number }} · {{ $payment->methodText() }} · <span class="font-mono">{{ $payment->txn_id }}</span></p>
                             <p class="text-xs text-gray-500">{{ Display::date($payment->created_at) }}</p>
                         </div>
                         <div class="text-right shrink-0">
@@ -69,7 +69,7 @@
                             <td class="whitespace-nowrap">{{ Display::date($payment->created_at) }}</td>
                             <td>{{ $payment->business?->name }}</td>
                             <td class="font-mono whitespace-nowrap">{{ $payment->order?->number }}</td>
-                            <td>{{ __('ai_credit_payments.options.method.'.$payment->method) }}</td>
+                            <td>{{ $payment->methodText() }}</td>
                             <td class="font-mono">{{ $payment->txn_id }}</td>
                             <td @class(['text-right whitespace-nowrap', 'text-rose-700 font-medium' => $payment->order && (int) $payment->amount_paid_paisa !== (int) $payment->order->total_paisa])>{{ $payment->amountPaidText() }}</td>
                             <td class="text-right whitespace-nowrap">{{ $payment->order?->totalText() }}</td>

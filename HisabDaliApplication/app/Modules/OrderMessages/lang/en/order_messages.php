@@ -39,7 +39,7 @@ return [
             'handed_over' => 'After sending', 'delivered' => 'After it arrived', 'not_given' => 'When the buyer was not there', 'not_given_last' => 'When the last try failed', 'came_back' => 'When it went back',
             'refused' => 'When the seller refuses', 'cancelled' => 'When it is cancelled', 'change_asked' => 'When the buyer must agree', 'change_withdrawn' => 'When a change is taken back', 'changed' => 'When the total went down',
             'return_agreed' => 'When a return is agreed', 'return_refused' => 'When a return is refused', 'return_done' => 'When a return is done',
-            'paid_online' => 'When the money came', 'refund_due' => 'When money is to be given back', 'refunded' => 'After it was given back', 'complaint_answered' => 'When an answer came',
+            'paid_online' => 'When the money came', 'refund_due' => 'When money is to be given back', 'refunded' => 'After it was given back', 'complaint_answered' => 'When an answer came', 'dispute_news' => 'When there is news of a dispute',
         ],
         'seller' => [
             'new' => 'When an order comes', 'buyer_cancelled' => 'When the buyer cancels', 'buyer_got' => 'When the buyer says it arrived', 'timed_out' => 'When it is cancelled by itself',
@@ -158,5 +158,6 @@ return [
         'refund_due' => 'The money for order :number will be given back.',
         'refunded' => 'The money for order :number was given back.',
         'complaint_answered' => 'There is an answer to your complaint about order :number. See the order page.',
+        'dispute_news' => 'There is news about the dispute over order :number. See the order page.',
     ],
 ];

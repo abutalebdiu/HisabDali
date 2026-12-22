@@ -21,6 +21,9 @@ return [
             'bkash' => 'বিকাশ',
             'nagad' => 'নগদ',
             'bank' => 'ব্যাংক',
+            // Only from an online payment (M32.05).
+            'card' => 'কার্ড',
+            'test' => 'পরীক্ষার গেটওয়ে',
         ],
         'status' => [
             'pending' => 'যাচাইয়ের অপেক্ষায়',

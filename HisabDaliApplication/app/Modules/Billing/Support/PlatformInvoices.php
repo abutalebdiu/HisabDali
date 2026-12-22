@@ -172,7 +172,7 @@ final class PlatformInvoices
         $old = $row->next_plan ?? $row->plan;
         $open = self::openFor($business);
 
-        if ($open?->pendingPayment()) {
+        if ($open?->pendingPayment() || ($open !== null && \App\Modules\PlatformPay\Support\OwnPayments::inReview('invoice', (string) $open->getKey()))) {
             throw new BillingException('payment_waiting');
         }
 
@@ -208,7 +208,9 @@ final class PlatformInvoices
         return DB::transaction(function () use ($invoice, $reason, $adminId, $actorType) {
             $row = PlatformInvoice::query()->lockForUpdate()->find($invoice->getKey());
 
-            if (! $row || ! $row->isOpen() || InvoicePayment::query()->where('invoice_id', $row->id)->where('status', InvoicePayment::PENDING)->exists()) {
+            if (! $row || ! $row->isOpen() || InvoicePayment::query()->where('invoice_id', $row->id)->where('status', InvoicePayment::PENDING)->exists()
+                // M32.05: money that came online and is being looked at.
+                || \App\Modules\PlatformPay\Support\OwnPayments::inReview('invoice', (string) $row->id)) {
                 return false;
             }
 

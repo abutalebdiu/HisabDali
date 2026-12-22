@@ -5,6 +5,7 @@ namespace App\Modules\Complaints\Support;
 use App\Models\User;
 use App\Modules\Complaints\Models\Complaint;
 use App\Modules\Complaints\Models\ComplaintMessage;
+use App\Modules\Disputes\Support\Disputes;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Support\Audit\Audit;
 use App\Support\Display;
@@ -32,13 +33,20 @@ use Throwable;
  *    reopen_days, an admin always.
  *
  * It moves no goods and no money: a return is OrderReturns, and what is to
- * be paid back is M20.02's work. While one is open, holds() keeps the money
- * paid online for that order where it is (M18.04). Added by hand (batch 15).
+ * be paid back is decided in a dispute (Disputes, M20.02), which closes the
+ * complaint it came from. While one of the two is open, holds() keeps the
+ * money paid online for that order where it is (M18.04). Added by hand
+ * (batch 15).
  */
 final class Complaints
 {
-    /** Is a complaint about this order still open? Money held for it waits until then (M18.04). */
+    /** Is a complaint about this order still open, or a dispute undecided (M20.02)? Money held for it waits until then (M18.04). */
     public static function holds(SellerOrder $order): bool
+    {
+        return self::isOpenFor($order) || Disputes::waits($order);
+    }
+
+    private static function isOpenFor(SellerOrder $order): bool
     {
         return Complaint::query()->where('seller_order_id', $order->getKey())->where('state', Complaint::OPEN)->exists();
     }
@@ -55,7 +63,8 @@ final class Complaints
         return match (true) {
             // Not paid online yet, or never: the seller was not told of it (SellerOrder::scopeForSeller), so nothing was sold.
             $order->payment_method !== 'cod' && $order->paid_at === null => 'not_paid',
-            self::holds($order) => 'one_at_a_time',
+            self::isOpenFor($order) => 'one_at_a_time',
+            Disputes::waits($order) => 'dispute',
             $order->closed_at !== null && $order->closed_at->copy()->addDays((int) ComplaintSettings::get('after_days'))->isPast() => 'too_late',
             default => null,
         };
@@ -169,6 +178,17 @@ final class Complaints
         });
     }
 
+    /** Inside Disputes' own step, with the order's row locked: from now on it is looked at as that dispute (M20.02, batch 16). */
+    public static function toDispute(Complaint $complaint, string $disputeNumber, string $side, ?string $userId): Complaint
+    {
+        return self::move($complaint, function (Complaint $row) use ($disputeNumber, $side, $userId) {
+            $row->support_since ??= now();
+            self::close($row, Complaint::DECIDED, Complaint::SUPPORT, 'dispute', (string) __('complaint.to_dispute', ['number' => $disputeNumber], 'bn'));
+            self::say($row, $side, 'to_dispute', $disputeNumber, $userId);
+            self::audit($row, 'to_dispute', ['dispute' => $disputeNumber]);
+        });
+    }
+
     /** The buyer says it is settled. */
     public static function solve(Complaint $complaint, ?string $userId): Complaint
     {
@@ -182,7 +202,7 @@ final class Complaints
 
     public static function mayReopen(Complaint $complaint): bool
     {
-        return ! $complaint->isOpen() && $complaint->closed_at->copy()->addDays((int) ComplaintSettings::get('reopen_days'))->isFuture();
+        return ! $complaint->isOpen() && ($complaint->result !== 'dispute' || $complaint->order === null || ! Disputes::waits($complaint->order)) && $complaint->closed_at->copy()->addDays((int) ComplaintSettings::get('reopen_days'))->isFuture();
     }
 
     /** Not settled after all: it goes to HisabDali and gets a new time limit. @param string $side buyer or support */
@@ -194,6 +214,10 @@ final class Complaints
 
                 if ($row->isOpen()) {
                     throw new ComplaintException('open_already', ['number' => $row->number]);
+                }
+
+                if ($row->order !== null && Disputes::waits($row->order)) {
+                    throw new ComplaintException('dispute');
                 }
 
                 if ($side === Complaint::BUYER && ! self::mayReopen($row)) {

@@ -40,9 +40,10 @@
 
             <section class="card">
                 <dl class="grid gap-x-4 gap-y-2 grid-cols-[7rem_1fr] text-sm">
-                    <dt class="text-gray-500">{{ __('sms_payments.fields.method') }}</dt><dd>{{ __('sms_payments.options.method.'.$claim->method) }}</dd>
+                    <dt class="text-gray-500">{{ __('sms_payments.fields.method') }}</dt><dd>{{ $claim->methodText() }}</dd>
+                    @include('platform_pay::partials.admin_line', ['row' => $claim])
                     <dt class="text-gray-500">{{ __('sms_payments.fields.sender_account') }}</dt>
-                    <dd class="font-mono">{{ $fullAccount ? Display::digits((string) $claim->sender_account) : $claim->maskedAccount() }}</dd>
+                    <dd class="font-mono">{{ $fullAccount && $claim->sender_account ? Display::digits((string) $claim->sender_account) : $claim->maskedAccount() }}</dd>
                     <dt class="text-gray-500">{{ __('sms_payments.fields.txn_id') }}</dt><dd class="font-mono font-medium">{{ $claim->txn_id }}</dd>
                     @if ($claim->txn_id_claimed)
                         <dt class="text-gray-500">{{ __('sms_payments.txn_id_claimed') }}</dt><dd class="font-mono text-gray-600">{{ $claim->txn_id_claimed }}</dd>
@@ -65,7 +66,7 @@
                             @if ($claim->amountReceivedText())<span class="block">{{ __('sms_payments.amount_received') }}: {{ $claim->amountReceivedText() }}</span>@endif
                             @if ($claim->mismatch_note)<span class="block text-amber-800">{{ $claim->mismatch_note }}</span>@endif
                             @if ($claim->reject_reason)<span class="block text-rose-700">{{ $claim->reject_reason }}</span>@endif
-                            <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $claim->decider?->name, 'date' => Display::date($claim->decided_at)]) }}</span>
+                            <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $claim->decider?->name ?? ($claim->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::date($claim->decided_at)]) }}</span>
                         </dd>
                     @endunless
                 </dl>
