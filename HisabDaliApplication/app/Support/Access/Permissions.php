@@ -121,6 +121,16 @@ class Permissions
                 'commerce.seller.licence.delete' => [['লাইসেন্স মুছে ফেলা', 'Delete licences'], true],
                 'commerce.seller.store.view' => [['দোকানের পাতার সেটিংস দেখা', 'View store page settings'], false],
                 'commerce.seller.store.update' => [['দোকানের পাতা বদল ও চালু করা', 'Edit and publish the store page'], false],
+                // Batch 12: online products (M15.04, .05, .09 to .13), delivery rules (M15.06) and orders (M15.08).
+                'commerce.seller.listing.view' => [['অনলাইনের পণ্য দেখা', 'View online products'], false],
+                'commerce.seller.listing.create' => [['পণ্য অনলাইনে দেওয়া', 'Put products online'], false],
+                'commerce.seller.listing.update' => [['অনলাইনের পণ্য, দাম ও অবস্থা বদল', 'Edit online products, prices and state'], false],
+                'commerce.seller.listing.delete' => [['অনলাইনের পণ্যের খসড়া মুছে ফেলা', 'Delete drafts of online products'], false],
+                'commerce.seller.delivery.view' => [['Delivery ও pickup-এর নিয়ম দেখা', 'View delivery and pickup rules'], false],
+                'commerce.seller.delivery.update' => [['Delivery ও pickup-এর নিয়ম বদল', 'Change delivery and pickup rules'], false],
+                'commerce.seller.order.view' => [['অনলাইন অর্ডার দেখা', 'View online orders'], false],
+                'commerce.seller.order.update' => [['অর্ডার নেওয়া, প্যাক করা ও হাতে দেওয়া', 'Accept, pack and hand over orders'], false],
+                'commerce.seller.order.cancel' => [['অর্ডার ফিরিয়ে দেওয়া ও বাতিল', 'Refuse and cancel orders'], false],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
@@ -393,6 +403,9 @@ class Permissions
                 'core.ledger.vat.view',
                 // Batch 10: the cashier opens and closes the drawer; reopening and stock conflicts stay with the manager.
                 'commerce.pos.shift.view', 'commerce.pos.shift.open', 'commerce.pos.shift.close',
+                // Batch 12: puts products online and packs orders; refusing an order stays with the manager.
+                'commerce.seller.listing.view', 'commerce.seller.listing.create', 'commerce.seller.listing.update',
+                'commerce.seller.delivery.view', 'commerce.seller.order.view', 'commerce.seller.order.update',
             ],
             'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];

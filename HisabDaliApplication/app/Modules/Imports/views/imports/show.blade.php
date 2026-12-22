@@ -23,7 +23,7 @@
     <h1 class="text-xl font-semibold mt-1 mb-1">{{ __('imports.options.kind.'.$import->kind) }}</h1>
     <p class="text-sm text-gray-600 mb-4">
         <span class="break-all">{{ $import->original_name }}</span>
-        · {{ __('imports.fields.opening_date') }}: {{ Display::date($import->opening_date) }}
+        @if ($handler->usesDate()) · {{ __('imports.fields.opening_date') }}: {{ Display::date($import->opening_date) }} @endif
         @if ($import->store) · {{ __('imports.fields.store_id') }}: {{ $import->store->label() }} @endif
         · {{ __('imports.options.status.'.$import->status) }}
     </p>
@@ -76,8 +76,12 @@
         <section class="card mb-4">
             <h2 class="font-semibold mb-2">{{ __('imports.result_title') }}</h2>
             <ul class="text-sm text-gray-700 space-y-1">
+                @if ($import->kind === 'listings')
+                <li>{{ __('imports.made.listings', ['n' => Display::number(count($created['listings'] ?? []))]) }}@allowed('commerce.seller.listing.view') · <a href="{{ route('panel.online_listings.index') }}" class="btn-link !px-0">{{ __('online_listings.title') }}</a>@endallowed</li>
+                @else
                 <li>{{ __('imports.made.items', ['n' => Display::number(count($created['items'] ?? []))]) }}</li>
                 <li>{{ __('imports.made.parties', ['n' => Display::number(count($created['parties'] ?? []))]) }}</li>
+                @endif
                 @foreach ($vouchers as $voucher)
                     <li>{{ __('imports.made.voucher') }}: <a href="{{ route('panel.vouchers.show', $voucher) }}" class="btn-link !px-0 font-mono">{{ $voucher->number }}</a>@if ($voucher->isReversed()) ({{ __('vouchers.options.status.reversed') }})@endif</li>
                 @endforeach
@@ -96,7 +100,7 @@
                     <form method="POST" action="{{ route('panel.imports.undo', $import) }}" class="card mb-4 max-w-2xl" novalidate>
                         @csrf
                         <h2 class="font-semibold mb-1">{{ __('imports.undo_title') }}</h2>
-                        <p class="text-sm text-gray-600 mb-3">{{ __('imports.undo_text', ['date' => Display::date($import->undoUntil())]) }}</p>
+                        <p class="text-sm text-gray-600 mb-3">{{ __($import->kind === 'listings' ? 'imports.undo_text_listings' : 'imports.undo_text', ['date' => Display::date($import->undoUntil())]) }}</p>
                         <x-form.textarea name="reason" :label="__('imports.fields.reason')" minlength="{{ $reasonMin }}" maxlength="{{ $reasonMax }}" required />
                         <button type="submit" class="btn-danger mt-3">{{ __('imports.undo') }}</button>
                     </form>
@@ -106,7 +110,7 @@
             @endif
         @endallowed
     @elseif ($import->status === Import::UNDONE)
-        <p class="card mb-4 text-sm text-gray-700">{{ __('imports.undone_text', ['date' => Display::date($import->undone_at), 'reason' => $import->undo_reason]) }}</p>
+        <p class="card mb-4 text-sm text-gray-700">{{ __('imports.undone_text', ['date' => Display::date($import->undone_at), 'reason' => $import->undo_reason]) }}@if (! empty($created['kept_listings'])) {{ __('imports.kept_listings', ['n' => Display::number(count($created['kept_listings']))]) }}@endif</p>
     @endif
 
     <section>

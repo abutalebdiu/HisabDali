@@ -11,14 +11,14 @@
     <nav class="mt-4 flex gap-2 overflow-x-auto text-sm" aria-label="{{ __('market.tabs.label') }}">
         @foreach (['shop' => 'shop', 'ads' => 'tag', 'services' => 'sparkle'] as $t => $icon)
             <a href="{{ route('search', ['q' => $query, 'tab' => $t]) }}" @class(['inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 font-medium', 'bg-emerald-600 text-white' => $tab === $t, 'bg-gray-100 text-gray-700 hover:bg-gray-200' => $tab !== $t]) @if ($tab === $t) aria-current="page" @endif>
-                @include('site.partials.icon', ['name' => $icon, 'class' => 'h-4 w-4']) {{ __('market.tabs.'.$t) }} ({{ Display::number(count($results[$t])) }})
+                @include('site.partials.icon', ['name' => $icon, 'class' => 'h-4 w-4']) {{ __('market.tabs.'.$t) }} ({{ Display::number($counts[$t]) }})
             </a>
         @endforeach
     </nav>
 
     @if ($query === '')
         <p class="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">{{ __('market.search.empty_query') }}</p>
-    @elseif ($results[$tab] === [])
+    @elseif ($counts[$tab] === 0)
         <div class="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center">
             <p class="text-gray-600">{{ __('market.search.none', ['query' => $query]) }}</p>
             @if ($tab === 'ads')<a href="{{ route('ads.create') }}" class="btn-primary mt-4 h-11 justify-center px-5">{{ __('market.ads.post') }}</a>@endif
@@ -35,5 +35,6 @@
                 @endif
             @endforeach
         </div>
+        @if ($tab === 'shop' && $results['shop']->hasPages())<div class="mt-6">{{ $results['shop']->links() }}</div>@endif
     @endif
 </x-layouts.market>

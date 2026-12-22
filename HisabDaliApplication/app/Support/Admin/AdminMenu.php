@@ -63,6 +63,9 @@ class AdminMenu
                 ['sellers', 'admin.sellers.index', 'admin.seller.view', 'users'],
                 ['seller_licences', 'admin.seller_licences.index', 'admin.seller.view', 'doc'],
                 ['moderation_rules', 'admin.moderation_rules.index', 'admin.moderation.view', 'shield'],
+                // Batch 12: online products to check (M15.12), banners of the shop (M16.01).
+                ['listing_review', 'admin.listing_review.index', 'admin.listing.view', 'box'],
+                ['shop_banners', 'admin.shop_banners.index', 'admin.shop_front.view', 'sparkle'],
             ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],

@@ -135,6 +135,8 @@ final class PriceLists
             }
 
             $list->touch();
+            // Online products that take their price from the list (M15.05, batch 12).
+            \App\Modules\Listings\Support\ListingRefresh::touched($business);
 
             Audit::record('core.sales.price_list.rates_saved', $list,
                 summary: __('price_lists.audit.rates_saved', ['name' => $list->name, 'count' => count($clean)], 'bn'),

@@ -1,19 +1,20 @@
-{{-- PG-P07 Product list: category, price and area filters, sort and search (sample content). Only listings that reach the buyer's district unless they ask for all (M16.06). --}}
+{{-- PG-P07 Product list: category, price and area filters, sort and search (ShopCatalog: the sellers' own, then the samples). Only listings that reach the buyer's district unless they ask for all (M16.06). --}}
 @php
-    use App\Support\Display; use App\Support\Site\SampleCatalog as C;
+    use App\Support\Display; use App\Support\Site\SampleCatalog as C; use App\Support\Site\ShopCatalog;
+    $here = $current ? ShopCatalog::category($current) : null;
     $keep = array_filter(['category' => $current, 'q' => $query, 'min' => $filters['min'], 'max' => $filters['max'], 'area' => $filters['areas'] ?: null, 'all' => $filters['all'] ? 1 : null], fn ($v) => $v !== null && $v !== '');
 @endphp
 
-<x-layouts.shop :title="$current ? C::t(C::category($current)) : __('site.shop.products')" :query="$query" :current="$current">
+<x-layouts.shop :title="$here ? C::t($here) : __('site.shop.products')" :query="$query" :current="$current">
     <nav aria-label="{{ __('site.common.breadcrumb') }}" class="flex flex-wrap items-center gap-2 text-sm text-gray-500">
         <a class="hover:text-emerald-700" href="{{ route('shop.index') }}">{{ __('site.shop.title') }}</a>
         <span aria-hidden="true">/</span>
-        <span class="text-gray-700">{{ $current ? C::t(C::category($current)) : __('site.shop.all_categories') }}</span>
+        <span class="text-gray-700">{{ $here ? C::t($here) : __('site.shop.all_categories') }}</span>
     </nav>
 
     <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold text-gray-900">{{ $current ? C::category($current)['icon'].' '.C::t(C::category($current)) : __('site.shop.products') }}</h1>
-        <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200">{{ __('site.shop.count', ['count' => Display::number(count($products))]) }}</span>
+        <h1 class="text-2xl font-bold text-gray-900">{{ $here ? $here['icon'].' '.C::t($here) : __('site.shop.products') }}</h1>
+        <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200">{{ __('site.shop.count', ['count' => Display::number($products->total())]) }}</span>
     </div>
 
     @if ($district === null)
@@ -41,7 +42,7 @@
                         <div class="mt-3 space-y-2 text-sm">
                             <label class="flex items-center gap-2"><input type="radio" name="category" value="" class="h-4 w-4 accent-emerald-600" @checked($current === null)> <span class="min-w-0 flex-1">{{ __('site.shop.all_categories') }}</span></label>
                             @foreach ($categories as $category)
-                                <label class="flex items-center gap-2"><input type="radio" name="category" value="{{ $category['slug'] }}" class="h-4 w-4 accent-emerald-600" @checked($current === $category['slug'])> <span class="min-w-0 flex-1">{{ C::t($category) }}</span><span class="text-xs text-gray-400">{{ Display::number($counts[$category['slug']]) }}</span></label>
+                                <label class="flex items-center gap-2"><input type="radio" name="category" value="{{ $category['slug'] }}" class="h-4 w-4 accent-emerald-600" @checked($current === $category['slug'])> <span class="min-w-0 flex-1">{{ C::t($category) }}</span><span class="text-xs text-gray-400">{{ Display::number($counts[$category['slug']] ?? 0) }}</span></label>
                             @endforeach
                         </div>
                     </fieldset>
@@ -74,15 +75,15 @@
         <div class="lg:col-span-3">
             <div class="flex flex-wrap items-center gap-2 text-sm">
                 <span class="text-gray-500">{{ __('site.shop.sort') }}:</span>
-                @foreach (__('site.shop.sorts') as $key => $label)
-                    <a href="{{ route('shop.products', $keep + ['sort' => $key]) }}" @class(['whitespace-nowrap rounded-full px-3 py-1', 'bg-gray-900 text-white' => $filters['sort'] === $key, 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100' => $filters['sort'] !== $key])>{{ $label }}</a>
+                @foreach ($sorts as $key)
+                    <a href="{{ route('shop.products', $keep + ['sort' => $key]) }}" @class(['whitespace-nowrap rounded-full px-3 py-1', 'bg-gray-900 text-white' => $filters['sort'] === $key, 'bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-100' => $filters['sort'] !== $key])>{{ __('site.shop.sorts.'.$key) }}</a>
                 @endforeach
             </div>
 
-            @if ($products === [])
+            @if ($products->isEmpty())
                 <div class="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
                     @include('site.partials.icon-tile', ['icon' => 'search'])
-                    <p class="font-medium text-gray-900">{{ __('site.shop.none') }}</p>
+                    <p class="font-medium text-gray-900">{{ $current && $query === '' && $filters['min'] === null && $filters['max'] === null && $filters['areas'] === [] ? __('storefront.none_in_category') : __('site.shop.none') }}</p>
                     <p class="text-sm text-gray-600">{{ __('site.shop.none_hint') }}</p>
                     <a href="{{ route('shop.products') }}" class="btn-secondary h-10 justify-center px-4">{{ __('site.shop.clear') }}</a>
                 </div>
@@ -92,6 +93,7 @@
                         @include('site.partials.product-card', ['product' => $product])
                     @endforeach
                 </div>
+                @if ($products->hasPages())<div class="mt-6">{{ $products->links() }}</div>@endif
             @endif
         </div>
     </div>

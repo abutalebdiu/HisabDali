@@ -53,12 +53,13 @@ class ImportController extends Controller
     public function create(Request $request): View
     {
         $business = CurrentBusiness::get();
-        $kind = array_key_exists((string) $request->query('kind'), Importer::KINDS) ? (string) $request->query('kind') : 'items_opening_stock';
+        $kinds = Importer::kindsFor($business);
+        $kind = in_array($request->query('kind'), $kinds, true) ? (string) $request->query('kind') : 'items_opening_stock';
 
         return view('imports::imports.create', [
             'kind' => $kind,
-            'kinds' => array_keys(Importer::KINDS),
-            'columns' => array_map(fn (string $k) => Importer::kind($k)->columns(), array_combine(array_keys(Importer::KINDS), array_keys(Importer::KINDS))),
+            'kinds' => $kinds,
+            'handlers' => array_map(Importer::kind(...), array_combine($kinds, $kinds)),
             'stores' => Stores::options($business),
             'defaultStore' => Stores::ensureDefault($business)->getKey(),
             'today' => Carbon::now('Asia/Dhaka')->toDateString(),
@@ -75,7 +76,7 @@ class ImportController extends Controller
 
         try {
             $import = Importer::upload(CurrentBusiness::get(), $data['kind'], (string) $file->getRealPath(), (string) $file->getClientOriginalName(),
-                ['opening_date' => $data['opening_date'], 'store_id' => $data['store_id'] ?? null], $request->user()->getKey(),
+                ['opening_date' => $data['opening_date'] ?? null, 'store_id' => $data['store_id'] ?? null], $request->user()->getKey(),
                 strtolower((string) $file->getClientOriginalExtension()));
         } catch (ImportException $e) {
             return back()->withInput()->withErrors(['file' => $e->getMessage()]);
@@ -88,6 +89,8 @@ class ImportController extends Controller
     /** Column matching (§7.10 column_map), with the first rows of the file. */
     public function columns(Import $import): View|RedirectResponse
     {
+        $this->guard($import);
+
         if (! in_array($import->status, [Import::UPLOADED, Import::PREVIEWED], true)) {
             return redirect()->route('panel.imports.show', $import);
         }
@@ -101,6 +104,8 @@ class ImportController extends Controller
 
     public function match(ImportColumnsRequest $request, Import $import): RedirectResponse
     {
+        $this->guard($import);
+
         try {
             Importer::match($import, (array) $request->validated('map'));
         } catch (ImportException $e) {
@@ -113,6 +118,8 @@ class ImportController extends Controller
     /** Check the rows again with the same matching (a new token, e.g. after it expired). */
     public function recheck(Import $import): RedirectResponse
     {
+        $this->guard($import);
+
         try {
             Importer::preview($import);
         } catch (ImportException $e) {
@@ -155,6 +162,8 @@ class ImportController extends Controller
 
     public function confirm(ImportConfirmRequest $request, Import $import): RedirectResponse
     {
+        $this->guard($import);
+
         try {
             $import = Importer::confirm($import, (string) $request->validated('preview_token'), $request->user()->getKey());
         } catch (\Throwable $e) {
@@ -173,6 +182,13 @@ class ImportController extends Controller
         }
 
         $created = (array) $import->created_records;
+
+        if ($import->kind === 'listings') {
+            return redirect()->route('panel.imports.show', $import)->with('success', __('imports.done_listings', [
+                'n' => Display::number($import->row_count),
+                'listings' => Display::number(count($created['listings'] ?? [])),
+            ]));
+        }
 
         return redirect()->route('panel.imports.show', $import)->with('success', __('imports.done', [
             'n' => Display::number($import->row_count),
@@ -198,10 +214,16 @@ class ImportController extends Controller
         return redirect()->route('panel.imports.show', $import)->with('success', __('imports.undone'));
     }
 
+    /** A kind of a module that was switched off, or that this person may not make, goes no further (batch 12). */
+    private function guard(Import $import): void
+    {
+        abort_unless(Importer::kind($import->kind)->allowed(CurrentBusiness::get()), 403);
+    }
+
     /** Template to fill in: CSV (UTF-8 with BOM) or .xlsx, Bangla headers. */
     public function template(string $kind, string $format): Response|BinaryFileResponse
     {
-        abort_unless(array_key_exists($kind, Importer::KINDS) && in_array($format, ['csv', 'xlsx'], true), 404);
+        abort_unless(in_array($kind, Importer::kindsFor(CurrentBusiness::get()), true) && in_array($format, ['csv', 'xlsx'], true), 404);
         $handler = Importer::kind($kind);
         $name = Templates::fileName($handler, $format);
 

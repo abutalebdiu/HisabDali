@@ -1,9 +1,13 @@
-{{-- PG-P14 Bag: one box per seller (sub-order) with its delivery tier and charge (M19.08), lines with quantity and remove, coupon, summary, go to checkout (sample, kept in the session). Lines that can't reach the buyer's district must be removed first (M16.06). --}}
-@php use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; @endphp
+{{-- PG-P14 Bag: one box per seller (sub-order) with its delivery tier and charge (M19.08), lines with quantity and remove, coupon, summary, go to checkout (kept in the session, App\Support\Site\ShopBag). Lines that can't reach the buyer's district must be removed first (M16.06), and those with too little stock or a wrong quantity corrected (batch 12). A seller's own product is bought from the seller until orders come with M17. --}}
+@php use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; use App\Support\Site\ShopCatalog; @endphp
 
 <x-layouts.shop :title="__('site.shop.cart_title')">
     @include('site.partials.checkout-steps', ['step' => 0])
     <h1 class="mt-6 text-2xl font-bold text-gray-900">{{ __('site.shop.cart_title') }}</h1>
+
+    @if ($gone > 0)
+        <p class="mt-4 flex items-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="status">@include('site.partials.icon', ['name' => 'bag', 'class' => 'mr-2 h-5 w-5 shrink-0']){{ __('storefront.bag.gone', ['count' => Display::number($gone)]) }}</p>
+    @endif
 
     @if ($cart['lines'] === [])
         <div class="mt-5 flex flex-col items-center gap-3 rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
@@ -27,11 +31,14 @@
                 @elseif ($cart['blocked'] > 0)
                     <p class="flex items-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">@include('site.partials.icon', ['name' => 'pin', 'class' => 'mr-2 h-5 w-5 shrink-0']){{ __('site.shop.cart_blocked', ['count' => Display::number($cart['blocked'])]) }}</p>
                 @endif
+                @if ($cart['problems'] > 0)
+                    <p class="flex items-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">@include('site.partials.icon', ['name' => 'bag', 'class' => 'mr-2 h-5 w-5 shrink-0']){{ __('storefront.bag.problems', ['count' => Display::number($cart['problems'])]) }}</p>
+                @endif
 
                 @foreach ($cart['groups'] as $group)
                     <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                         <header class="flex flex-wrap items-center justify-between border-b border-gray-100 bg-gray-50 px-4 py-3 text-sm">
-                            <span class="mr-3 flex min-w-0 flex-1 items-center font-medium text-gray-900"><span class="mr-2 text-lg" aria-hidden="true">{{ $group['seller']['icon'] }}</span>{{ __('site.shop.from_seller', ['seller' => C::t($group['seller']['name']), 'district' => C::t($group['seller']['area'])]) }}</span>
+                            <span class="mr-3 flex min-w-0 flex-1 items-center font-medium text-gray-900"><span class="mr-2 text-lg" aria-hidden="true">{{ $group['seller']['icon'] }}</span>{{ C::t($group['seller']['area']) === '' ? C::t($group['seller']['name']) : __('site.shop.from_seller', ['seller' => C::t($group['seller']['name']), 'district' => C::t($group['seller']['area'])]) }}</span>
                             @if ($group['delivery'] !== null)
                                 <span class="flex items-center whitespace-nowrap text-gray-700">@include('site.partials.icon', ['name' => 'truck', 'class' => 'mr-1 h-4 w-4 text-emerald-700']){{ __('site.shop.tiers.'.$group['tier']) }}: <span @class(['ml-1 font-semibold', 'text-emerald-700' => $group['free'], 'text-gray-900' => ! $group['free']])>{{ $group['free'] ? __('site.shop.free') : '৳'.Display::number($group['delivery']) }}</span></span>
                             @endif
@@ -39,34 +46,44 @@
                         <ul class="divide-y divide-gray-100">
                             @foreach ($group['lines'] as $line)
                                 @php $p = $line['product']; @endphp
-                                <li @class(['flex gap-4 p-4', 'bg-red-50/40' => ! $line['reaches']])>
-                                    <a href="{{ route('shop.show', $p['slug']) }}" @class(['grid h-20 w-20 shrink-0 place-items-center rounded-xl text-4xl', 'bg-gradient-to-br from-emerald-50 to-teal-50' => $line['reaches'], 'bg-gray-100 grayscale' => ! $line['reaches']]) aria-hidden="true" tabindex="-1">{{ $p['icon'] }}</a>
+                                <li @class(['flex gap-4 p-4', 'bg-red-50/40' => ! $line['ok']])>
+                                    <a href="{{ route('shop.show', $p['slug']) }}" @class(['relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl text-4xl', 'bg-gradient-to-br from-emerald-50 to-teal-50' => $line['reaches'], 'bg-gray-100 grayscale' => ! $line['reaches']]) aria-hidden="true" tabindex="-1">@if ($p['photo'])<img src="{{ $p['photo'] }}" alt="" class="absolute inset-0 h-full w-full object-cover">@else{{ $p['icon'] }}@endif</a>
                                     <div class="min-w-0 flex-1">
                                         <a href="{{ route('shop.show', $p['slug']) }}" class="font-medium text-gray-900 hover:text-emerald-700">{{ C::t($p['name']) }}</a>
-                                        <p class="mt-0.5 text-xs text-gray-500">৳{{ Display::number(number_format($p['price'])) }} / {{ C::t($p['unit']) }} · {{ C::scopeLabel($p) }}</p>
+                                        @if ($line['row'])<p class="text-sm text-gray-600">{{ $line['row'] }}</p>@endif
+                                        <p class="mt-0.5 text-xs text-gray-500">{{ ShopCatalog::taka($p['price_paisa']) }} / {{ C::t($p['unit']) }}@if ($line['wholesale']) <span class="font-medium text-emerald-700">({{ __('storefront.bag.wholesale') }})</span>@endif · {{ ShopCatalog::scopeLabel($p) }}</p>
                                         @if (! $line['reaches'])
                                             <p class="mt-1 text-xs font-medium text-red-700">{{ __('site.shop.not_your_area') }}</p>
+                                        @elseif ($line['error'])
+                                            <p class="mt-1 text-xs font-medium text-red-700">{{ $line['error'] }}</p>
                                         @endif
                                         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
                                             <form method="POST" action="{{ route('shop.cart.update') }}" class="flex items-center gap-2">
                                                 @csrf
-                                                <input type="hidden" name="slug" value="{{ $p['slug'] }}">
-                                                <label class="sr-only" for="qty_{{ $p['slug'] }}">{{ __('site.shop.qty') }}</label>
-                                                <input id="qty_{{ $p['slug'] }}" type="text" inputmode="numeric" name="qty" value="{{ Display::number($line['qty']) }}" maxlength="2" class="input h-9 w-20 text-center">
+                                                <input type="hidden" name="slug" value="{{ $line['key'] }}">
+                                                <label class="sr-only" for="qty_{{ $loop->parent->index }}_{{ $loop->index }}">{{ __('site.shop.qty') }}</label>
+                                                <input id="qty_{{ $loop->parent->index }}_{{ $loop->index }}" type="text" inputmode="{{ $p['live'] ? 'decimal' : 'numeric' }}" name="qty" value="{{ $p['live'] ? Display::digits(rtrim(rtrim($line['qty'], '0'), '.')) : Display::number($line['qty']) }}" maxlength="{{ $p['live'] ? 12 : 2 }}" class="input h-9 w-20 text-center">
                                                 <button type="submit" class="ml-2 whitespace-nowrap text-sm font-medium text-emerald-700 hover:underline">{{ __('site.shop.update') }}</button>
                                             </form>
-                                            <p @class(['font-semibold', 'text-gray-900' => $line['reaches'], 'text-gray-400 line-through' => ! $line['reaches']])>৳{{ Display::number(number_format($line['total'])) }}</p>
+                                            <p @class(['font-semibold', 'text-gray-900' => $line['ok'], 'text-gray-400 line-through' => ! $line['ok']])>{{ ShopCatalog::taka($line['total_paisa']) }}</p>
                                         </div>
                                     </div>
                                     <form method="POST" action="{{ route('shop.cart.update') }}" class="shrink-0">
                                         @csrf
-                                        <input type="hidden" name="slug" value="{{ $p['slug'] }}">
+                                        <input type="hidden" name="slug" value="{{ $line['key'] }}">
                                         <input type="hidden" name="qty" value="0">
                                         <button type="submit" class="grid h-9 w-9 place-items-center rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="{{ __('site.shop.remove') }}">@include('site.partials.icon', ['name' => 'trash', 'class' => 'h-5 w-5'])</button>
                                     </form>
                                 </li>
                             @endforeach
                         </ul>
+                        @if ($group['live'])
+                            <div class="border-t border-gray-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                                <p class="font-medium">{{ __('storefront.bag.ask_seller_title') }}</p>
+                                <p class="mt-0.5">{{ __('storefront.bag.ask_seller') }}</p>
+                                @if ($group['seller']['url'])<a href="{{ $group['seller']['url'] }}" class="mt-1 inline-block font-medium text-emerald-700 hover:underline">{{ __('storefront.bag.open_seller') }} →</a>@endif
+                            </div>
+                        @endif
                     </section>
                 @endforeach
                 <a href="{{ route('shop.products') }}" class="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline">← {{ __('site.shop.keep_shopping') }}</a>
@@ -81,7 +98,7 @@
                     <div class="col-span-2"><input id="coupon" type="text" maxlength="20" placeholder="{{ __('site.shop.coupon') }}" class="input h-10"></div>
                     <div><button type="button" class="btn-secondary h-10 w-full justify-center">{{ __('site.shop.coupon_apply') }}</button></div>
                 </div>
-                @if ($cart['blocked'] > 0)
+                @if ($cart['blocked'] > 0 || $cart['problems'] > 0 || $cart['live'] > 0)
                     <span class="mt-5 flex h-12 w-full items-center justify-center rounded-lg bg-gray-100 text-base font-medium text-gray-400">{{ __('site.shop.to_checkout') }}</span>
                 @else
                     <a href="{{ route('shop.checkout') }}" class="btn-primary mt-5 h-12 w-full justify-center text-base">{{ __('site.shop.to_checkout') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>

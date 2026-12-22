@@ -1,4 +1,4 @@
-{{-- PG-P08 Product page (sample content): pictures, price, quantity, add to bag or buy now, sale area and delivery charge for the buyer's district (M15.13, M19.08), seller, facts, reviews, related. --}}
+{{-- PG-P08 Page of a sample product (a seller's own product: site.shop.listing): pictures, price, quantity, add to bag or buy now, sale area and delivery charge for the buyer's district (M15.13, M19.08), seller, facts, reviews, related. --}}
 @php use App\Support\Display; use App\Modules\Settings\ShopRules; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; $off = C::discount($product); $buyer = Locations::district($district); @endphp
 
 <x-layouts.shop :title="C::t($product['name'])" :current="$product['category']">

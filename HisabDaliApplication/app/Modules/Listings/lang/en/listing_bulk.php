@@ -1,0 +1,85 @@
+<?php
+
+// M15.09 One click online, M15.10 many online products at once. Added by hand (batch 12).
+
+return [
+    'item' => [
+        'put' => 'Put online',
+        'put_name' => 'Put :name online',
+        'state' => 'Online: :state',
+    ],
+    'quick' => [
+        'made' => 'The draft of ":name" was made.',
+        'there' => '":name" is online already (:state).',
+        'missing' => 'Still needed before it goes live: :list.',
+        'ready' => 'Everything is there; you can put it online now.',
+    ],
+    'links' => [
+        'add' => 'Put many products online',
+        'prices' => 'Prices and quantities',
+        'import' => 'Import from Excel',
+    ],
+    'tick_all' => 'All on this page',
+    'ticked' => ':n ticked',
+    'add' => [
+        'title' => 'Put many products online',
+        'intro' => 'The products that are not online yet. Tick them and make all drafts in one go; name, price and stock come along by themselves.',
+        'make' => 'Make drafts',
+        'help' => 'At most :max at a time. Buyers do not see a draft; they see it once you add photos and a description and put it live.',
+        'none' => 'No more products to put online: every product that keeps stock is there already.',
+        'no_price' => 'No price',
+    ],
+    'state' => [
+        'live' => 'Put live',
+        'pause' => 'Pause',
+    ],
+    'result' => [
+        'add' => [
+            'made' => ':n drafts made.',
+            'there' => ':n were there already.',
+            'refused' => ':n could not be added.',
+        ],
+        'state' => [
+            'live' => ':n went live.',
+            'in_review' => ':n went to review.',
+            'paused' => ':n paused.',
+            'same' => ':n were in that state already.',
+            'refused' => ':n could not be done.',
+        ],
+        'why_title' => 'Which ones, and why',
+        'more' => ':n more could not be done.',
+    ],
+    'prices' => [
+        'title' => 'Prices and online quantities',
+        'intro' => 'An empty price means the product\'s own price (shown lightly inside the box). Bangla and English digits both work.',
+        'search' => 'Product name or code',
+        'any_status' => 'Any state',
+        'none' => 'No product is online yet.',
+        'price' => 'online price',
+        'price_label' => 'Online price (taka)',
+        'mode' => 'How much online',
+        'online_qty' => 'online quantity',
+        'safety' => 'kept for the shop',
+        'qty_label' => 'Set apart for online (:unit)',
+        'safety_label' => 'Keep back for the shop (:unit)',
+        'per' => 'per :unit',
+        'free' => ':qty in hand',
+        'online_now' => 'Online now: :qty',
+        'percent_title' => 'Raise or lower all prices',
+        'percent' => 'By how much (%)',
+        'raise' => 'Raise',
+        'lower' => 'Lower',
+        'whole' => 'Whole taka',
+        'percent_help' => 'Fills every price box on this page with the new price. Nothing changes until you look it over and press Save.',
+        'save_help' => 'Only what you changed is saved. If one box has an error, nothing is saved.',
+        'saved' => 'Price or quantity of :n products changed.',
+    ],
+    'errors' => [
+        'none_ticked' => 'Tick at least one product first.',
+        'too_many' => 'At most :max products at a time.',
+        'none_changed' => 'Nothing was changed.',
+        'item_gone' => 'A product could not be found any more.',
+        'listing_gone' => 'An online product could not be found any more.',
+        'same_item' => 'This product is also sold in another unit, and both share one online quantity. Change it in one row only.',
+    ],
+];

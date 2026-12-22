@@ -133,6 +133,12 @@ final class ExportSets
             ['online_allotments', 'অনলাইনের মজুদ', 'Online stock', 'core.inventory'],
             ['stock_reservations', 'অর্ডারের জন্য রাখা মজুদ', 'Reserved stock', 'core.inventory'],
             ['stock_on_way', 'পথে থাকা পণ্য', 'Goods on the way', 'core.inventory'],
+            ['online_listings', 'অনলাইনের পণ্য', 'Online products', 'commerce.seller'],
+            ['online_listing_variants', 'অনলাইনের পণ্যের মাপ ও দাম', 'Online product sizes and prices', 'commerce.seller'],
+            ['seller_delivery_rules', 'Delivery ও pickup', 'Delivery and pickup', 'commerce.seller'],
+            ['seller_orders', 'অনলাইন অর্ডার', 'Online orders', 'commerce.seller'],
+            ['seller_order_lines', 'অনলাইন অর্ডারের পণ্য', 'Online order lines', 'commerce.seller'],
+            ['seller_order_steps', 'অনলাইন অর্ডারের ধাপ', 'Online order steps', 'commerce.seller'],
             ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
             ['business_modules', 'মডিউল', 'Modules', null],
         ] as [$table, $bn, $en, $module]) {

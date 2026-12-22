@@ -1,7 +1,7 @@
 {{--
     M15.03 The public store page (/shop/stores/{slug}). Added by hand (batch
     10): verified badge, area, hours, checked licences without their full
-    numbers, and the place where the seller's listings will be (MS6).
+    numbers, and the seller's products on sale (batch 12).
 --}}
 @php
     use App\Modules\Sellers\Models\SellerStore;
@@ -42,9 +42,17 @@
                 </section>
             @endif
             <section class="card">
-                <h2 class="font-semibold">{{ __('seller_store.public.products') }}</h2>
-                {{-- Listings of M15.11 come here in MS6. --}}
-                <p class="mt-2 text-sm text-gray-600">{{ __('seller_store.public.products_soon') }}</p>
+                <h2 class="font-semibold">{{ __('seller_store.public.products') }}@if ($products->total() > 0) <span class="ml-1 text-sm font-normal text-gray-500">{{ __('site.shop.count', ['count' => Display::number($products->total())]) }}</span>@endif</h2>
+                @if ($products->isEmpty())
+                    <p class="mt-2 text-sm text-gray-600">{{ __('seller_store.public.no_products') }}</p>
+                @else
+                    <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                        @foreach ($products as $product)
+                            @include('site.partials.product-card', ['product' => $product])
+                        @endforeach
+                    </div>
+                    @if ($products->hasPages())<div class="mt-4">{{ $products->links() }}</div>@endif
+                @endif
             </section>
         </div>
 

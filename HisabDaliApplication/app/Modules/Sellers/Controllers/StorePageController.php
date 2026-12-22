@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Modules\Sellers\Models\SellerStore;
 use App\Modules\Sellers\Support\Licences;
 use App\Modules\Sellers\Support\SellerStores;
+use App\Support\Site\ShopCatalog;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * M15.03 The public store page, /shop/stores/{slug}. A page that is off,
- * or whose seller is not verified (or suspended), is a plain 404. Products
- * come with the listings of MS6 (M15.11). Added by hand (batch 10).
+ * or whose seller is not verified (or suspended), is a plain 404. Added by
+ * hand (batch 10); batch 12 added the seller's products on sale (M15.11).
  */
 class StorePageController extends Controller
 {
@@ -22,6 +23,7 @@ class StorePageController extends Controller
 
         return view('sellers::store.public', [
             'store' => $store,
+            'products' => ShopCatalog::ofSeller($store->business),
             // Type, shop and last day only; numbers stay masked (M15.03).
             'licences' => Licences::query($store->business)->with('outlet')->valid()->orderBy('licence_type')->get(),
         ]);

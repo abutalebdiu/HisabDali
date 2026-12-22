@@ -33,6 +33,8 @@ return [
         'is_restricted' => ['type' => 'boolean', 'help' => true, 'list' => false],
         // Fertiliser, seed, pesticide, medicine: the product form asks for a registration number.
         'requires_registration' => ['type' => 'boolean', 'help' => true, 'list' => false],
+        // The small picture (one emoji) beside the name on the shop pages (M16.01, batch 12).
+        'icon' => ['type' => 'text', 'max' => 16, 'help' => true, 'list' => false],
         'sort' => ['type' => 'integer', 'min' => 0, 'max' => 32767, 'required' => true, 'default' => 0],
         'status' => ['type' => 'select', 'options' => ['active', 'archived'], 'form' => false, 'default' => 'active'],
     ],
@@ -50,6 +52,7 @@ return [
                 'sections' => 'কোথায় দেখাবে',
                 'is_restricted' => 'নিয়ন্ত্রিত পণ্য',
                 'requires_registration' => 'নিবন্ধন নম্বর লাগে',
+                'icon' => 'ছোট ছবি (ইমোজি)',
                 'sort' => 'ক্রম',
                 'status' => 'অবস্থা',
             ],
@@ -64,6 +67,7 @@ return [
                 'sections' => 'পণ্যের হিসাবে সব ক্যাটাগরি থাকে। এখানে ঠিক করুন অনলাইনে কোন অংশে দেখাবে।',
                 'is_restricted' => 'যেমন কীটনাশক: লাইসেন্স ছাড়া অনলাইনে বিক্রি করা যাবে না। পণ্যে নিজে থেকে বসে।',
                 'requires_registration' => 'যেমন সার, বীজ, ওষুধ: পণ্য যোগের সময় নিবন্ধন নম্বর চাওয়া হবে।',
+                'icon' => 'দোকানের পাতায় ক্যাটাগরির নামের পাশে দেখাবে। একটা ইমোজি দিন, যেমন 🥬।',
             ],
         ],
         'en' => [
@@ -78,6 +82,7 @@ return [
                 'sections' => 'Where it shows',
                 'is_restricted' => 'Restricted product',
                 'requires_registration' => 'Needs registration no.',
+                'icon' => 'Small picture (emoji)',
                 'sort' => 'Sort order',
                 'status' => 'Status',
             ],
@@ -92,13 +97,14 @@ return [
                 'sections' => 'Every category is available for products. Choose where it shows online.',
                 'is_restricted' => 'For example pesticide: cannot be sold online without a licence. Copied to the product.',
                 'requires_registration' => 'For example fertiliser, seed, medicine: the product form asks for a registration number.',
+                'icon' => 'Shows beside the category name on the shop pages. Give one emoji, for example 🥬.',
             ],
         ],
     ],
 
     // Two valid records for the generated test.
     'examples' => [
-        ['key' => 'fertilizer', 'name_bn' => 'সার', 'name_en' => 'Fertiliser', 'vertical_key' => 'agri', 'sections' => ['shop'], 'is_restricted' => false, 'requires_registration' => true, 'sort' => 100],
-        ['key' => 'pesticide', 'name_bn' => 'কীটনাশক', 'name_en' => 'Pesticide', 'vertical_key' => 'agri', 'sections' => ['shop'], 'is_restricted' => true, 'requires_registration' => true, 'sort' => 120],
+        ['key' => 'fertilizer', 'name_bn' => 'সার', 'name_en' => 'Fertiliser', 'vertical_key' => 'agri', 'sections' => ['shop'], 'is_restricted' => false, 'requires_registration' => true, 'icon' => '🧪', 'sort' => 100],
+        ['key' => 'pesticide', 'name_bn' => 'কীটনাশক', 'name_en' => 'Pesticide', 'vertical_key' => 'agri', 'sections' => ['shop'], 'is_restricted' => true, 'requires_registration' => true, 'icon' => '🧴', 'sort' => 120],
     ],
 ];

@@ -43,6 +43,11 @@ class ItemsKind extends ImportKind
         return 'items_opening_stock';
     }
 
+    public function usesStore(): bool
+    {
+        return true;
+    }
+
     public function columns(): array
     {
         return ['name' => true, 'unit' => true, 'qty' => true, 'rate' => true, 'sell_price' => false];

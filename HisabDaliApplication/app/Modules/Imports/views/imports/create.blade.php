@@ -6,7 +6,7 @@
     columns are matched there.
 --}}
 @php
-    use App\Modules\Imports\Support\Importer;
+    use App\Modules\Imports\Support\ImportSettings;
     use App\Support\Display;
 @endphp
 
@@ -15,13 +15,13 @@
     <h1 class="text-xl font-semibold mt-1 mb-1">{{ __('imports.new') }}</h1>
     <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('imports.upload_intro') }}</p>
 
-    <section class="mb-4 grid gap-3 sm:grid-cols-3">
+    <section @class(['mb-4 grid gap-3', 'sm:grid-cols-2 lg:grid-cols-4' => count($kinds) > 3, 'sm:grid-cols-3' => count($kinds) <= 3])>
         @foreach ($kinds as $k)
             <div class="card !p-4">
                 <p class="font-medium text-gray-900">{{ __('imports.options.kind.'.$k) }}</p>
-                <p class="text-xs text-gray-600 mt-1">{{ __('imports.kind_help.'.$k) }}</p>
+                <p class="text-xs text-gray-600 mt-1">{{ __('imports.kind_help.'.$k, ['max' => Display::number(ImportSettings::limit('max_rows', $k))]) }}</p>
                 <p class="text-xs text-gray-500 mt-2">{{ __('imports.columns_word') }}:
-                    @foreach ($columns[$k] as $column => $required)
+                    @foreach ($handlers[$k]->columns() as $column => $required)
                         {{ __('imports.columns.'.$k.'.'.$column) }}{{ $required ? '*' : '' }}{{ $loop->last ? '' : ', ' }}
                     @endforeach
                 </p>
@@ -36,7 +36,7 @@
     <form method="POST" action="{{ route('panel.imports.store') }}" enctype="multipart/form-data" class="card max-w-2xl" novalidate>
         @csrf
         <div class="grid gap-4">
-            <x-form.select name="kind" :label="__('imports.fields.kind')" :value="$kind" :options="__('imports.options.kind')" required />
+            <x-form.select name="kind" :label="__('imports.fields.kind')" :value="$kind" :options="array_intersect_key(__('imports.options.kind'), $handlers)" required />
 
             <div>
                 <label for="file" class="label">{{ __('imports.fields.file') }} <span class="text-red-600" title="{{ __('ui.required_mark') }}">*</span></label>
@@ -46,9 +46,13 @@
                 @error('file')<p id="file_error" class="error">{{ $message }}</p>@enderror
             </div>
 
-            <x-form.text type="date" name="opening_date" :label="__('imports.fields.opening_date')" :value="$today" max="{{ $today }}" :help="__('imports.help.opening_date')" required />
+            <div data-import-date @class(['hidden' => ! ($handlers[old('kind', $kind)] ?? null)?->usesDate()])>
+                <x-form.text type="date" name="opening_date" :label="__('imports.fields.opening_date')" :value="$today" max="{{ $today }}" :help="__('imports.help.opening_date')" required />
+            </div>
 
-            <x-form.select name="store_id" :label="__('imports.fields.store_id')" :value="$defaultStore" :options="$stores" :help="__('imports.help.store_id')" />
+            <div data-import-store @class(['hidden' => ! ($handlers[old('kind', $kind)] ?? null)?->usesStore()])>
+                <x-form.select name="store_id" :label="__('imports.fields.store_id')" :value="$defaultStore" :options="$stores" :help="__('imports.help.store_id')" />
+            </div>
         </div>
 
         <div class="flex gap-2 mt-6">
@@ -56,4 +60,14 @@
             <a href="{{ route('panel.imports.index') }}" class="btn-secondary">{{ __('ui.cancel') }}</a>
         </div>
     </form>
+
+    {{-- Batch 12: only the fields the chosen kind uses. --}}
+    <script>
+        (() => {
+            const uses = @json(array_map(fn ($h) => ['date' => $h->usesDate(), 'store' => $h->usesStore()], $handlers));
+            const kind = document.getElementById('kind');
+            const show = () => ['date', 'store'].forEach((part) => document.querySelector('[data-import-' + part + ']').classList.toggle('hidden', ! (uses[kind.value]?.[part] ?? true)));
+            kind.addEventListener('change', show);
+        })();
+    </script>
 </x-layouts.panel>

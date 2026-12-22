@@ -30,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
         // M25.05: note hard deletes of synced records so phones remove them too.
         \App\Modules\Sync\Support\Tombstones::observe();
 
+        // M15.12: online products follow their product, stock and price lists (batch 12).
+        \App\Modules\Listings\Support\ListingWatch::register();
+
         // @allowed('core.business.member.create') ... @endallowed: show a button
         // only to people who may use it. The route check is the protection;
         // this only keeps the page tidy (FR-M02.03-R07).

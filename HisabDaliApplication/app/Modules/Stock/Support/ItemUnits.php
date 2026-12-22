@@ -79,6 +79,15 @@ final class ItemUnits
             return null;
         }
 
+        // Its own two units need no look-up (batch 12: online products ask this for every row of a list).
+        if ($unitId === (string) $item->base_unit_id) {
+            return 1000000;
+        }
+
+        if ($unitId === (string) $item->pack_unit_id && $item->pack_factor) {
+            return Num::parse((string) $item->pack_factor, Num::FACTOR);
+        }
+
         return self::options($item, $business, $date)[$unitId]['factor'] ?? null;
     }
 

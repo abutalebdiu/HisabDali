@@ -30,6 +30,11 @@
                             @if ($item->is_restricted)<span class="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-xs">{{ __('items.restricted') }}</span>@endif
                             @if ($item->isArchived())<span class="rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('items.filters.archived') }}</span>@endif
                         </div>
+                        {{-- Added by hand (batch 12, M15.09): the online state, or the button that puts it online. --}}
+                        @php $online = \App\Modules\Listings\Support\ItemListings::for([$item]); @endphp
+                        @if ($online->has($item))
+                            <div class="mt-2">@include('listings::bulk._item', ['online' => $online, 'item' => $item])</div>
+                        @endif
                     </div>
                 </div>
 

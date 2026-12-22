@@ -33,6 +33,8 @@ return [
         'vehicle_title' => 'Vehicle listing fee',
         'vehicle_on' => 'Charge a fee for vehicle listings',
         'vehicle_help' => 'The seller pays this to list a truck, pickup, car, auto-rickshaw or rickshaw. Buyers pay nothing.',
+        'review_title' => 'Products of new sellers',
+        'review_help' => 'You look at this many first products of a seller before they go online. 0 means none; categories with limits are still looked at.',
         'fields' => [
             'charge_upazila' => 'Same upazila (৳)',
             'charge_district' => 'Own district (৳)',
@@ -42,6 +44,7 @@ return [
             'free_min' => 'Free from (৳)',
             'vehicle_fee' => 'Fee per listing (৳)',
             'vehicle_days' => 'Days it stays up',
+            'review_first' => 'How many first products',
         ],
         'default' => 'Starting value: :value',
         'save' => 'Save',

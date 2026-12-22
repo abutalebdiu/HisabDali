@@ -10,7 +10,7 @@ use App\Support\BanglaInput;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * M26.10 One kind of import (items, parties, accounts): its columns, the
+ * M26.10 One kind of import (items, parties, accounts, listings): its columns, the
  * row check (the same rules as the form it replaces, §7.10 table) and the
  * posting. Added by hand.
  *
@@ -43,6 +43,35 @@ abstract class ImportKind
      * @return array{created: array<string, list<string>>, records: array<int, array{0: string, 1: string}>}
      */
     abstract public function post(Business $business, Import $import, array $rows, ?string $userId): array;
+
+    /** May this business bring in this kind now, by the person signed in (batch 12)? The page itself needs core.security.import.create. */
+    public function allowed(Business $business): bool
+    {
+        return true;
+    }
+
+    /** Is the rows' stock put in, or taken from, a store chosen on the upload form (batch 12)? */
+    public function usesStore(): bool
+    {
+        return false;
+    }
+
+    /** Do the rows need the day of the opening balances (batch 12)? */
+    public function usesDate(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Take back what post() made that Importer::undo does not know of
+     * (batch 12). Runs inside its transaction.
+     *
+     * @return array<string, list<string>> to keep in imports.created_records
+     */
+    public function undo(Business $business, Import $import, ?string $userId): array
+    {
+        return [];
+    }
 
     /** Label of a column in the page language. */
     public function label(string $column, ?string $locale = null): string

@@ -21,6 +21,9 @@ class SellerDecision extends Model
 
     public const LICENCE = 'licence';
 
+    /** An online listing (M15.12, batch 12). */
+    public const LISTING = 'listing';
+
     /** Only created_at: a row never changes. */
     public const UPDATED_AT = null;
 

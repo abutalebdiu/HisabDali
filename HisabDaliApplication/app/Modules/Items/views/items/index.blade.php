@@ -94,11 +94,13 @@
             @endif
         </div>
     @else
+        {{-- Added by hand (batch 12, M15.09): the online state of each product, or the button that puts it online. --}}
+        @php $online = \App\Modules\Listings\Support\ItemListings::for($items); @endphp
         <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             @foreach ($items as $item)
                 @php $state = $item->stockState(); @endphp
-                <li class="min-w-0">
-                    <a href="{{ route('panel.items.show', $item) }}" class="card !p-4 flex items-start gap-3 overflow-hidden hover:border-emerald-300 transition">
+                <li class="card !p-0 min-w-0 flex flex-col overflow-hidden hover:border-emerald-300 transition">
+                    <a href="{{ route('panel.items.show', $item) }}" class="p-4 flex flex-1 items-start gap-3">
                         <span @class(['h-11 w-11 shrink-0 rounded-xl grid place-items-center', 'bg-sky-50 text-sky-700' => $item->item_type === 'goods', 'bg-lime-50 text-lime-700' => $item->item_type === 'input', 'bg-violet-50 text-violet-700' => $item->item_type === 'service'])>
                             @include('site.partials.icon', ['name' => $item->item_type === 'service' ? 'sparkle' : ($item->item_type === 'input' ? 'bag' : 'box'), 'class' => 'h-5 w-5'])
                         </span>
@@ -129,6 +131,9 @@
                             </span>
                         </span>
                     </a>
+                    @if ($online->has($item))
+                        <div class="border-t border-gray-100 px-4 py-2">@include('listings::bulk._item', ['online' => $online, 'item' => $item])</div>
+                    @endif
                 </li>
             @endforeach
         </ul>

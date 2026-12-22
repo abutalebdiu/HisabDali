@@ -1,5 +1,5 @@
 {{-- PG-P16 Order placed (sample): thank you, order number, where it goes, what was ordered. --}}
-@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; @endphp
+@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; use App\Support\Site\ShopCatalog; @endphp
 
 <x-layouts.shop :title="__('site.checkout.thanks_title')">
     @include('site.partials.checkout-steps', ['step' => 2])
@@ -22,7 +22,7 @@
                     <li class="flex items-center gap-3 text-sm">
                         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-emerald-50 text-xl" aria-hidden="true">{{ $line['product']['icon'] }}</span>
                         <span class="min-w-0 flex-1 text-gray-700">{{ C::t($line['product']['name']) }} × {{ Display::number($line['qty']) }}</span>
-                        <span class="shrink-0 font-medium text-gray-900">৳{{ Display::number(number_format($line['total'])) }}</span>
+                        <span class="shrink-0 font-medium text-gray-900">{{ ShopCatalog::taka($line['total_paisa'] ?? $line['total'] * 100) }}</span>
                     </li>
                 @endforeach
             </ul>

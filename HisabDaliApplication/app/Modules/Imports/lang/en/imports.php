@@ -8,7 +8,7 @@ return [
     'singular' => 'Import',
     'menu' => 'Import from Excel',
     'new' => 'Import a file',
-    'intro' => 'If your old books are in Excel, bring in items and stock, parties and dues, or opening money in one go. A file goes in only when every row is right, and it can be undone within 7 days.',
+    'intro' => 'If your old books are in Excel, bring in items and stock, parties and dues, opening money, or online products in one go. A file goes in only when every row is right, and it can be undone within 7 days.',
     'search_placeholder' => 'File name',
     'none_yet' => 'No file imported yet. Press "Import a file".',
     'fields' => [
@@ -27,6 +27,7 @@ return [
             'items_opening_stock' => 'Items and opening stock',
             'parties_opening_dues' => 'Parties and old dues',
             'account_opening_balances' => 'Account opening balances',
+            'listings' => 'Online products',
         ],
         'status' => [
             'uploaded' => 'Columns to match',
@@ -45,14 +46,15 @@ return [
         'items_opening_stock' => 'Item name, unit, quantity and buying price. New items are made; stock is added to items you already have.',
         'parties_opening_dues' => 'Customers, suppliers, workers ... and what you get from or owe them from before.',
         'account_opening_balances' => 'How much cash, bank and bKash really held on the opening day.',
+        'listings' => 'Makes drafts for the online shop from your stock products. The product name or code is enough. At most :max rows at a time.',
     ],
     'columns_word' => 'Columns',
     'template_xlsx' => 'Excel template',
     'template_csv' => 'CSV template',
     'help' => [
         'file' => '.xlsx or .csv (CSV in UTF-8). At most :mb MB and :rows rows. Only the first sheet of an Excel file is read.',
-        'opening_date' => 'The day whose closing figures you give. Not after today.',
-        'store_id' => 'Needed only for items and stock: the stock goes into this store.',
+        'opening_date' => 'The day whose closing figures you give. Not after today. Not needed for online products.',
+        'store_id' => 'For items and stock: the stock goes into this store. For online products: the goods leave from this store.',
     ],
     'upload' => 'Upload',
     'uploaded' => ':n rows found. Now match the columns.',
@@ -79,6 +81,18 @@ return [
             'amount' => 'Amount',
             'side' => 'Held or owed',
         ],
+        'listings' => [
+            'product' => 'Product code or name',
+            'name' => 'Online name',
+            'name_en' => 'English name',
+            'category' => 'Shop category',
+            'description' => 'Description',
+            'price' => 'Online price',
+            'min_order' => 'Minimum order',
+            'online_qty' => 'Online quantity',
+            'sale_scope' => 'Where you sell',
+            'return_rule' => 'Return rule',
+        ],
     ],
     'column_help' => [
         'items_opening_stock' => [
@@ -100,6 +114,18 @@ return [
             'account' => 'A code like 1010, or a name like "Cash".',
             'amount' => 'What it really held that day.',
             'side' => 'Empty means held. Only a bank can be owed (overdraft).',
+        ],
+        'listings' => [
+            'product' => 'Exactly the code or name in your product list.',
+            'name' => 'Empty means the product\'s own name.',
+            'name_en' => 'Optional.',
+            'category' => 'Empty means the product\'s own category.',
+            'description' => 'Not needed for a draft, but needed before it goes live.',
+            'price' => 'Price of the product\'s base unit. Empty means the product\'s own price.',
+            'min_order' => 'Empty means 1.',
+            'online_qty' => 'How much to set apart for online sale. Empty leaves it as it is now.',
+            'sale_scope' => 'Whole country, own division, own district or pickup only.',
+            'return_rule' => '7 days, 3 days, on delivery, or no return.',
         ],
     ],
 
@@ -135,14 +161,17 @@ return [
         'items_opening_stock' => ':n rows will be imported (:create new items). The stock goes in as opening stock on :date.',
         'parties_opening_dues' => ':n new parties will be made, with their old dues as opening balances on :date.',
         'account_opening_balances' => 'The real money of :n accounts on :date is set; only the difference from the books is posted.',
+        'listings' => 'Of :n rows, :create new drafts will be made. Products that are online already are not changed.',
     ],
     'confirm_help' => 'All rows go in together, or none. Press within :minutes minutes of the check. If it was wrong, you can undo it within :days days.',
     'confirm' => 'Import all',
     'preview_old' => 'The check is too old, or something new was entered. Check the rows again before importing.',
     'check_again' => 'Check again',
     'done' => ':n rows imported. New items :items, new parties :parties.',
+    'done_listings' => ':n rows read, :listings new drafts made. Add photos and put them online.',
     'result_title' => 'What was imported',
     'made' => [
+        'listings' => 'New drafts of online products: :n',
         'items' => 'New items: :n',
         'parties' => 'New parties: :n',
         'voucher' => 'Opening balance voucher',
@@ -151,10 +180,13 @@ return [
     'confirmed_by' => 'Imported on :date by :name.',
     'undo_title' => 'Undo the whole import',
     'undo_text' => 'Can be undone until :date. The opening balances and stock are reversed, and the items and parties this file made are closed.',
+    'undo_text_listings' => 'Can be undone until :date. Only those that are still drafts are deleted, and the online quantity set apart for them goes back to the shop.',
     'undo' => 'Undo',
     'undo_closed' => 'More than :days days have passed, so it can no longer be undone in one go. Reverse each voucher on its own if needed.',
     'undone' => 'The import was undone.',
     'undone_text' => 'Undone on :date. Reason: :reason',
+
+    'kept_listings' => ':n products are no longer drafts (live, in review or paused), so they stayed.',
 
     // MSG-M26.10-01..03 (core.security.import.*).
     'row_error' => 'Row :row: :field — :message',
@@ -188,12 +220,22 @@ return [
         'side_unknown' => 'Write "get" or "pay" (পাবো or দেবো).',
         'no_account' => 'The chart of accounts has no account :code.',
         'account_unknown' => 'There is no active account with the name or code ":account".',
+        'product_unknown' => 'There is no active product with the code or name ":name".',
+        'product_many' => 'More than one product is called ":name". Give the product code.',
+        'category_unknown' => 'The shop has no category called ":name".',
+        'category_none' => 'The shop does not have this product\'s category, so write one.',
+        'sale_scope_unknown' => '":word" was not recognised. Write: :choices.',
+        'return_rule_unknown' => '":word" was not recognised. Write: :choices.',
+        'scope_wide' => 'The widest area this category may be sold in: :widest.',
+        'online_not_allowed' => 'You may not change the online quantity. Leave this cell empty.',
     ],
     'notes' => [
         'zero_rate' => 'Zero price: no cost is counted for this stock.',
         'due' => ':side :amount',
         'matches_books' => 'The books already hold :amount; nothing is posted.',
         'will_post' => 'The books hold :book; :diff will be posted.',
+        'already_online' => 'Already online (:name), so it is skipped. To change its price or quantity, use the page "Prices and quantities".',
+        'no_price' => 'No price: give one before it goes live.',
     ],
 
     // Texts saved on the vouchers and papers the import makes (always Bangla).
@@ -204,6 +246,7 @@ return [
     'audit' => [
         'uploaded' => ':file uploaded (:kind, :n rows).',
         'created' => ':n rows imported from :file: items :items, parties :parties, vouchers and papers :vouchers.',
+        'created_listings' => ':n rows imported from :file: drafts of online products :listings.',
         'reversed' => 'Import from :file undone. Reason: :reason',
     ],
 
@@ -220,6 +263,10 @@ return [
         'account_opening_balances' => [
             ['1010', '10000', 'held'],
             ['bKash', '2500', 'held'],
+        ],
+        'listings' => [
+            ['Lentils', 'Local lentils', 'Lentils', '', 'Local lentils, cleaned.', '120', '1', '50', 'Whole country', '3 days'],
+            ['CH-1001', '', '', '', '', '', '', '', '', ''],
         ],
     ],
 ];

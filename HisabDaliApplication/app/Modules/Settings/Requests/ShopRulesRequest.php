@@ -6,6 +6,7 @@ use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
 use App\Modules\Settings\ShopRules;
 use App\Support\Site\SampleCatalog;
+use App\Support\Site\ShopCategories;
 use Illuminate\Validation\Validator;
 
 /**
@@ -22,7 +23,7 @@ class ShopRulesRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'free_min', 'vehicle_fee', 'vehicle_days'];
+        return ['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'free_min', 'vehicle_fee', 'vehicle_days', 'review_first'];
     }
 
     protected function prepareForValidation(): void
@@ -41,7 +42,8 @@ class ShopRulesRequest extends FormRequest
     /** Categories whose sale area the admin sets; vehicles are always pickup only. */
     public static function editableCategories(): array
     {
-        return array_values(array_filter(SampleCatalog::categories(), fn (array $c) => $c['slug'] !== 'vehicles'));
+        // The shop's own list (M04.02); the sample one while there is none (batch 12).
+        return array_values(array_filter(ShopCategories::all(), fn (array $c) => $c['slug'] !== 'vehicles'));
     }
 
     public function rules(): array
@@ -60,6 +62,8 @@ class ShopRulesRequest extends FormRequest
             'vehicle_fee_enabled' => ['required', 'boolean'],
             'vehicle_fee' => ['required', ...FieldRules::count(0, 1000000)],
             'vehicle_days' => ['required', ...FieldRules::count(1, 365)],
+            // M15.12 The first products of a new seller the admin looks at (batch 12); 0 = none.
+            'review_first' => ['nullable', ...FieldRules::count(0, 100)],
         ];
 
         foreach (self::editableCategories() as $category) {
@@ -122,13 +126,14 @@ class ShopRulesRequest extends FormRequest
             'vehicle_fee_enabled' => $this->boolean('vehicle_fee_enabled'),
             'vehicle_fee' => (int) $this->input('vehicle_fee'),
             'vehicle_days' => (int) $this->input('vehicle_days'),
+            'review_first' => filled($this->input('review_first')) ? (int) $this->input('review_first') : (int) ShopRules::get('review_first'),
         ];
     }
 
     public function attributes(): array
     {
         $attributes = [];
-        foreach (['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'basis', 'free_min', 'vehicle_fee', 'vehicle_days'] as $field) {
+        foreach (['charge_upazila', 'charge_district', 'charge_division', 'charge_country', 'basis', 'free_min', 'vehicle_fee', 'vehicle_days', 'review_first'] as $field) {
             $attributes[$field] = __('settings.shop.fields.'.$field);
         }
         foreach (self::editableCategories() as $category) {

@@ -14,6 +14,7 @@ return [
         'sections' => 'Where it shows',
         'is_restricted' => 'Restricted product',
         'requires_registration' => 'Needs registration no.',
+        'icon' => 'Small picture (emoji)',
         'sort' => 'Sort order',
         'status' => 'Status',
     ],
@@ -38,6 +39,7 @@ return [
         'sections' => 'Every category is available for products. Choose where it shows online.',
         'is_restricted' => 'For example pesticide: cannot be sold online without a licence. Copied to the product.',
         'requires_registration' => 'For example fertiliser, seed, medicine: the product form asks for a registration number.',
+        'icon' => 'Shows beside the category name on the shop pages. Give one emoji, for example 🥬.',
     ],
 
     // Added by hand (kept when the definition is regenerated).

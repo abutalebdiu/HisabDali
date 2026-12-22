@@ -57,7 +57,7 @@ class SellerStoreTest extends TestCase
         $this->get(route('shop.store', 'rahim-farm'))->assertOk()
             ->assertSee('রহিমের খামার')
             ->assertSee(__('seller_store.public.verified'))
-            ->assertSee(__('seller_store.public.products_soon'))
+            ->assertSee(__('seller_store.public.no_products'))
             ->assertSee('সাভার')
             // Never the licence's full number, the NID or the owner's mobile.
             ->assertDontSee('TRAD-998877')->assertDontSee('TRAD-৯৯৮৮৭৭')

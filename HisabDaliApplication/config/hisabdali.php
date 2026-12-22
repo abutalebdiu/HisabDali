@@ -1984,6 +1984,11 @@ return [
             'seller.licence_decision' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             'seller.licence_expiring' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.seller.licence.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             'seller.licence_expired' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.seller.licence.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M15.12 (batch 12): the admin approved, refused, stopped or gave back an online product.
+            'listing.decision' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.listing.update', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M15.08 online orders (batch 12): the people who see orders, at once.
+            'order.new' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => true, 'push' => true, 'push_template' => null],
+            'order.buyer_cancelled' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => true, 'push' => true, 'push_template' => null],
             // M32.03 fee invoices, M32.01 plan prices (batch 10): the owner.
             'billing.invoice_issued' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             'billing.invoice_paid' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2824,6 +2829,85 @@ return [
         'max_hours' => 12,
     ],
 
+    // Batch 12: online products (M15.04, M15.05, M15.09 to M15.13). How many first products of a seller the admin
+    // looks at is 'shop.review_first' below, changed at /admin/settings/shop.
+    'listings' => [
+        'per_page' => 20,
+        'max_variants' => 30,
+        'max_tiers' => 5,
+        'max_specs' => 20,
+        'spec_label_max' => 60,
+        'spec_value_max' => 200,
+        // Photos: how many, how big, and the longest side kept, pixels.
+        'min_photos' => 1,
+        'max_photos' => 10,
+        'photo_max_kb' => 5120,
+        'photo_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        'photo_max_side' => 8000,
+        'photo_side' => 1200,
+        'thumb_side' => 400,
+        // Before it goes live: a description of at least this many characters.
+        'min_description' => 10,
+        // The area a new listing starts with, by category slug (Plan M15.13); any other category: the whole country.
+        'start_scope' => [
+            'vegetables' => 'district', 'fruits' => 'district', 'fish-meat' => 'district', 'dairy-eggs' => 'district', 'snacks' => 'division',
+        ],
+        'review_reason' => [5, 500],
+        // Minutes the list of sellers that may sell is kept.
+        'sellers_cache_seconds' => 60,
+        // Bulk pages (M15.10).
+        'bulk_max' => 200,
+        'web_rate_per_minute' => 120,
+        'refresh_time' => '00:20',
+    ],
+
+    // Batch 12: the shop's pages for visitors (M16.01), App\Modules\Storefront\Support\StorefrontSettings.
+    'storefront' => [
+        // The sample products of the website's first pages. Not given: shown everywhere but in production.
+        'sample_products' => env('HISAB_SHOP_SAMPLES'),
+        'per_page' => 48,
+        // How many the front page shows of each block, and how many category rows it has.
+        'home_new' => 8,
+        'home_popular' => 8,
+        'home_deals' => 4,
+        'home_rows' => 4,
+        'home_row_products' => 4,
+        'home_sellers' => 6,
+        'home_vehicles' => 4,
+        'related' => 4,
+        // Seconds the counts beside the categories and the sellers' districts are kept.
+        'counts_cache_seconds' => 60,
+        // Banners: how big a picture may be, the longest side kept (pixels), and how many run together.
+        'banner_max_kb' => 4096,
+        'banner_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        'banner_max_side' => 8000,
+        'banner_side' => 1600,
+        'home_banners' => 5,
+        'banners_per_page' => 20,
+        // Pictures one visitor may ask for in a minute (a list page has many).
+        'picture_rate_per_minute' => 600,
+    ],
+
+    // Seller's online orders, delivery and pickup page (M15.06, M15.08); read by App\Modules\SellerOrders\Support\SellerOrderSettings.
+    'seller_orders' => [
+        // SO-26-000001, one series for all of HisabDali.
+        'number_prefix' => 'SO',
+        'number_pad' => 6,
+        'per_page' => 20,
+        // Lines in one order.
+        'max_lines' => 50,
+        // How an order may be paid; the online ways come with M18.
+        'payment_methods' => ['cod'],
+        // The seller should answer a new order within this many hours; later it is marked late.
+        'answer_hours' => 24,
+        // Shortest and longest reason for refusing or cancelling (at most 300).
+        'reason' => [3, 300],
+        // The longest time a seller may need to get goods ready, hours.
+        'ready_hours_max' => 336,
+        // The public status page: tries a minute from one address.
+        'status_per_minute' => 10,
+    ],
+
     // Shop delivery and listing rules (M19.08, M19.09, M15.13, M15.14).
     // Starting values only: the admin changes them at /admin/settings/shop.
     'shop' => [
@@ -2840,6 +2924,8 @@ return [
         'vehicle_fee_enabled' => false,
         'vehicle_fee' => 500,
         'vehicle_days' => 30,
+        // M15.12: the first this many online products of a new seller are looked at by the admin before buyers see them.
+        'review_first' => 5,
     ],
 
 ];

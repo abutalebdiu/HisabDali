@@ -67,7 +67,7 @@ return [
         'verified' => 'Verified seller',
         'about' => 'About the store',
         'products' => 'Products',
-        'products_soon' => 'Products are coming soon.',
+        'no_products' => 'This seller has no products on sale now.',
         'visit' => 'Address and hours',
         'every_day' => 'Every day',
         'pickup_yes' => 'You can pick up from the store.',

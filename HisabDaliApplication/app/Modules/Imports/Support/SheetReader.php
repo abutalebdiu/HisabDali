@@ -27,12 +27,17 @@ use ZipArchive;
  */
 final class SheetReader
 {
+    /** The kind of the file being read; null = the common limits. */
+    private static ?string $kind = null;
+
     /**
+     * @param  ?string  $kind  the import's kind, for its own limits (imports.kinds.<kind>.max_rows, max_cell_chars; batch 12)
      * @return array{headers: list<string>, rows: list<array{row_no: int, cells: list<string>}>}
      */
-    public static function read(string $path, string $extension): array
+    public static function read(string $path, string $extension, ?string $kind = null): array
     {
         $extension = strtolower($extension);
+        self::$kind = $kind;
 
         $raw = match ($extension) {
             'csv', 'txt' => self::csvRows($path),
@@ -51,7 +56,7 @@ final class SheetReader
      */
     private static function shape(iterable $raw): array
     {
-        $maxRows = (int) ImportSettings::get('max_rows');
+        $maxRows = ImportSettings::limit('max_rows', self::$kind);
         $maxCols = (int) ImportSettings::get('max_columns');
         $headers = null;
         $rows = [];
@@ -173,7 +178,7 @@ final class SheetReader
 
             $rows = [];
             $maxCols = (int) ImportSettings::get('max_columns');
-            $limit = (int) ImportSettings::get('max_rows') + 50;
+            $limit = ImportSettings::limit('max_rows', self::$kind) + 50;
             $count = 0;
 
             foreach ($sheet->xpath('//m:sheetData/m:row') ?: [] as $row) {
@@ -384,7 +389,7 @@ final class SheetReader
         $value = str_replace(["\r\n", "\r", "\n"], ' ', (string) $value);
         $value = (string) BanglaInput::text($value);
 
-        return mb_substr($value, 0, (int) ImportSettings::get('max_cell_chars'));
+        return mb_substr($value, 0, ImportSettings::limit('max_cell_chars', self::$kind));
     }
 
     /** @param  list<string>  $cells */

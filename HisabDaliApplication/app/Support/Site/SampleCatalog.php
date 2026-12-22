@@ -6,9 +6,10 @@ use App\Modules\Settings\ShopRules;
 use Illuminate\Support\Arr;
 
 /**
- * Sample shop data for the storefront UI (PG-W30–W36, R2). Nothing here is
- * real: products come from sellers' online listings (M15.11) once Seller
- * Center opens, and the cart and checkout are wired to M17 and M18 then.
+ * Sample shop data for the storefront UI (PG-W30–W36). Nothing here is
+ * real: the sellers' own products (M15.11) come first, and these stand after
+ * them only while storefront.sample_products is on (batch 12). The shop's
+ * pages ask ShopCatalog, which joins the two.
  * Prices are in taka with English digits; views show them with Display.
  * Products that need a licence (seed, fertiliser, pesticide, medicine) are
  * left out on purpose (Plan v4, 13 December 2026).
@@ -305,60 +306,12 @@ class SampleCatalog
     }
 
     /**
-     * The bag from slug => quantity, split into one sub-order per seller
-     * (M19.08). Each sub-order's charge follows the admin's shop rules
-     * (M19.09): the tier from the seller to the buyer (same upazila when that
-     * rate is on, own district, same division, rest of the country), once per
-     * sub-order or once per product line, and free when the sub-order reaches
-     * the free-delivery amount. Lines that cannot reach the buyer's district
-     * are marked and left out of the money; without a district the charge is
-     * left open. Unknown products and vehicles are dropped.
+     * The bag from slug => quantity: ShopBag::make(), which the shop's pages
+     * use, kept here for the callers that have sample products only.
      */
     public static function cart(array $items, ?string $buyerDistrict = null, ?string $buyerUpazila = null): array
     {
-        $buyerDistrict = Locations::district($buyerDistrict) ? $buyerDistrict : null;
-        $groups = [];
-        $lines = [];
-        foreach ($items as $slug => $qty) {
-            $product = self::find((string) $slug);
-            if ($product === null || ! self::inBag($product) || $qty < 1) {
-                continue;
-            }
-            $line = ['product' => $product, 'qty' => (int) $qty, 'total' => $product['price'] * $qty, 'reaches' => self::canReach($product, $buyerDistrict)];
-            $lines[] = $line;
-            $groups[$product['seller_slug']]['lines'][] = $line;
-        }
-
-        $freeFrom = ShopRules::freeFrom();
-        $perItem = ShopRules::get('basis') === 'item';
-        $subtotal = 0;
-        $delivery = 0;
-        $blocked = 0;
-        foreach ($groups as $sellerSlug => &$group) {
-            $seller = self::seller($sellerSlug);
-            $group['seller'] = $seller;
-            $reaching = array_filter($group['lines'], fn (array $l) => $l['reaches']);
-            $group['subtotal'] = array_sum(array_column($reaching, 'total'));
-            $group['tier'] = $buyerDistrict ? Locations::tier($seller['district'], $buyerDistrict, $seller['upazila'], $buyerUpazila) : null;
-            $group['free'] = false;
-            $group['delivery'] = null;
-            if ($group['tier'] && $reaching !== []) {
-                $group['free'] = $freeFrom !== null && $group['subtotal'] >= $freeFrom;
-                $group['delivery'] = $group['free'] ? 0 : ShopRules::charge($group['tier']) * ($perItem ? count($reaching) : 1);
-            }
-            $subtotal += $group['subtotal'];
-            $delivery += (int) $group['delivery'];
-            $blocked += count(array_filter($group['lines'], fn (array $l) => ! $l['reaches']));
-        }
-        unset($group);
-
-        return [
-            'lines' => $lines, 'groups' => $groups, 'district' => $buyerDistrict,
-            'count' => array_sum(array_column(array_filter($lines, fn (array $l) => $l['reaches']), 'qty')), 'subtotal' => $subtotal,
-            'delivery' => $buyerDistrict && $lines !== [] ? $delivery : null,
-            'blocked' => $blocked,
-            'total' => $subtotal + $delivery,
-        ];
+        return ShopBag::make($items, $buyerDistrict, $buyerUpazila);
     }
 
     /** Sale-area badge text, such as "শুধু বগুড়া জেলায়" (M15.13). */

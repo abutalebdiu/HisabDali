@@ -3,6 +3,7 @@
 namespace App\Modules\Categories\Tests;
 
 use App\Models\ProductCategory;
+use App\Modules\Categories\Database\Seeders\ProductCategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,6 +26,7 @@ class ProductCategoryCrudTest extends TestCase
         ],
         'is_restricted' => false,
         'requires_registration' => true,
+        'icon' => '🧪',
         'sort' => 100,
     ];
 
@@ -38,6 +40,7 @@ class ProductCategoryCrudTest extends TestCase
         ],
         'is_restricted' => true,
         'requires_registration' => true,
+        'icon' => '🧴',
         'sort' => 120,
     ];
 
@@ -202,6 +205,30 @@ class ProductCategoryCrudTest extends TestCase
         $productCategory->forceFill(['status' => ProductCategory::ARCHIVED])->save();
 
         $this->assertFalse(ProductCategory::query()->active()->whereKey($productCategory->id)->exists());
+    }
+
+    /** Added by hand (batch 12): the small picture is an emoji, not words. */
+    public function test_the_small_picture_is_an_emoji(): void
+    {
+        $this->post(route('admin.categories.store'), array_replace(self::FIRST, ['icon' => 'চাল']))->assertSessionHasErrors('icon');
+        $this->post(route('admin.categories.store'), array_replace(self::FIRST, ['icon' => '<b>']))->assertSessionHasErrors('icon');
+        $this->post(route('admin.categories.store'), array_replace(self::FIRST, ['icon' => '']))->assertSessionHasNoErrors();
+        $this->assertNull(ProductCategory::query()->where('key', self::FIRST['key'])->firstOrFail()->icon);
+    }
+
+    /** Added by hand (batch 12): the seeder only adds what is missing. */
+    public function test_the_seeder_adds_the_market_categories_and_keeps_the_admins_changes(): void
+    {
+        ProductCategory::create(array_replace(self::FIRST, ['key' => 'grocery', 'name_bn' => 'মুদি', 'sort' => 7]));
+
+        $this->seed(ProductCategorySeeder::class);
+        $count = ProductCategory::query()->count();
+        $this->seed(ProductCategorySeeder::class);
+
+        $this->assertSame($count, ProductCategory::query()->count());
+        $this->assertSame(['মুদি', 7], [ProductCategory::query()->firstWhere('key', 'grocery')->name_bn, ProductCategory::query()->firstWhere('key', 'grocery')->sort]);
+        $this->assertSame(['shop', 'ads'], ProductCategory::query()->firstWhere('key', 'household')->sections);
+        $this->assertSame('🥬', ProductCategory::query()->firstWhere('key', 'vegetables')->icon);
     }
 
     public function test_labels_follow_the_chosen_language(): void

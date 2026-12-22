@@ -151,6 +151,11 @@ return [
             'restore' => 'Back on',
             'expired' => 'Expired',
             'revoke' => 'Cancelled',
+            // Online products (batch 12).
+            'live' => 'Put online',
+            'paused' => 'Taken offline',
+            'withdrawn' => 'Taken back from review',
+            'stop' => 'Stopped by HisabDali',
         ],
     ],
     'listing' => [

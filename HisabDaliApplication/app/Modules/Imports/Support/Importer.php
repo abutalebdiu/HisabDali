@@ -9,8 +9,10 @@ use App\Modules\Imports\Models\ImportRow;
 use App\Modules\Imports\Support\Kinds\AccountsKind;
 use App\Modules\Imports\Support\Kinds\ImportKind;
 use App\Modules\Imports\Support\Kinds\ItemsKind;
+use App\Modules\Imports\Support\Kinds\ListingsKind;
 use App\Modules\Imports\Support\Kinds\PartiesKind;
 use App\Modules\Items\Models\Item;
+use App\Modules\Listings\Support\ListingException;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Support\Adjustments;
@@ -55,7 +57,15 @@ final class Importer
         'items_opening_stock' => ItemsKind::class,
         'parties_opening_dues' => PartiesKind::class,
         'account_opening_balances' => AccountsKind::class,
+        // Batch 12 (M15.10): drafts of online products.
+        'listings' => ListingsKind::class,
     ];
+
+    /** Kinds the person signed in may bring in here: a switched-off module's kind is not offered (batch 12). @return list<string> */
+    public static function kindsFor(Business $business): array
+    {
+        return array_values(array_filter(array_keys(self::KINDS), fn (string $k) => self::kind($k)->allowed($business)));
+    }
 
     public static function kind(string $key): ImportKind
     {
@@ -76,7 +86,7 @@ final class Importer
     /**
      * Read and keep an uploaded file.
      *
-     * @param  array{opening_date: string, store_id?: ?string}  $options
+     * @param  array{opening_date?: ?string, store_id?: ?string}  $options
      */
     public static function upload(Business $business, string $kind, string $path, string $originalName, array $options, ?string $userId = null, ?string $extension = null): Import
     {
@@ -93,7 +103,7 @@ final class Importer
             throw new ImportException('too_large', __('imports.errors.too_large', ['max' => (int) ImportSettings::get('max_kb')]));
         }
 
-        $sheet = SheetReader::read($path, $extension);
+        $sheet = SheetReader::read($path, $extension, $kind);
         $id = (string) Str::uuid7();
         $stored = 'businesses/'.$business->getKey().'/'.ImportSettings::get('folder').'/'.now('Asia/Dhaka')->format('Y/m').'/'.$id.'.'.$extension;
         $stream = fopen($path, 'rb');
@@ -123,8 +133,8 @@ final class Importer
                     'sha256' => hash_file('sha256', $path) ?: null,
                     'headers' => $sheet['headers'],
                     'column_map' => self::autoMatch($handler, $sheet['headers']),
-                    'opening_date' => $options['opening_date'],
-                    'store_id' => $kind === 'items_opening_stock' ? ($options['store_id'] ?? null) : null,
+                    'opening_date' => $options['opening_date'] ?? now('Asia/Dhaka')->toDateString(),
+                    'store_id' => $handler->usesStore() ? ($options['store_id'] ?? null) : null,
                     'row_count' => count($sheet['rows']),
                     'created_by' => $userId,
                 ])->save();
@@ -338,6 +348,7 @@ final class Importer
             }
 
             $created = array_merge(['items' => [], 'parties' => [], 'vouchers' => [], 'stock_entries' => []], $done['created']);
+            $said = $import->kind === 'listings' ? 'created_listings' : 'created';
 
             $import->forceFill([
                 'status' => Import::DONE,
@@ -348,9 +359,10 @@ final class Importer
             ])->save();
 
             Audit::record('core.security.import.created', $import,
-                summary: __('imports.audit.created', [
+                summary: __('imports.audit.'.$said, [
                     'file' => $import->original_name, 'n' => $import->row_count,
                     'items' => count($created['items']), 'parties' => count($created['parties']), 'vouchers' => count($created['vouchers']) + count($created['stock_entries']),
+                    'listings' => count($created['listings'] ?? []),
                 ], 'bn'),
                 meta: ['kind' => $import->kind, 'rows' => $import->row_count, 'created' => array_map('count', $created)],
                 business: $business);
@@ -462,7 +474,11 @@ final class Importer
             Party::withoutGlobalScope('business')->whereIn('id', $import->createdIds('parties'))->where('status', Party::ACTIVE)
                 ->update(['status' => Party::ARCHIVED, 'archived_at' => $now, 'updated_at' => $now]);
 
+            // Batch 12: what only the kind knows of (the drafts of online products).
+            $more = self::kind($import->kind)->undo($business, $import, $userId);
+
             $import->forceFill([
+                'created_records' => array_merge((array) $import->created_records, $more),
                 'status' => Import::UNDONE,
                 'undone_at' => $now,
                 'undone_by' => $userId,
@@ -500,7 +516,11 @@ final class Importer
     public static function message(\Throwable $e): ?string
     {
         // Vouchers::message covers VoucherException, PostingException and StockException.
-        return $e instanceof ImportException ? $e->getMessage() : Vouchers::message($e);
+        return match (true) {
+            $e instanceof ImportException => $e->getMessage(),
+            $e instanceof ListingException => $e->userMessage(),
+            default => Vouchers::message($e),
+        };
     }
 
     /**

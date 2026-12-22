@@ -572,6 +572,13 @@ final class StockService
             $online::settle($business, array_map(fn ($b) => $b['qty'], array_filter($state['balances'], fn ($b) => $b['dirty'])));
         }
 
+        // Online products follow the stock (M15.12, batch 12): off at zero, on again when goods come in.
+        $listings = \App\Modules\Listings\Support\ListingRefresh::class;
+
+        if (class_exists($listings)) {
+            $listings::touched($business, array_values(array_unique(array_map(fn ($k) => explode('|', $k)[0], array_keys(array_filter($state['balances'], fn ($b) => $b['dirty']))))));
+        }
+
         $low = \App\Modules\Lots\Support\LowStock::class;
 
         if (self::lots() !== null && class_exists($low)) {

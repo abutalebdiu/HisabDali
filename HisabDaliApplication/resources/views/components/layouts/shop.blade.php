@@ -4,7 +4,7 @@
     website (rounded cards, emerald buttons, line icons).
 --}}
 @props(['title' => null, 'query' => '', 'current' => null])
-@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = array_sum(session('shop.cart', [])); $savedCount = count(session('shop.wishlist', [])); $signedIn = auth()->check(); $buyerDistrict = App\Support\Site\Locations::district(session('shop.location')); @endphp
+@php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $bagCount = App\Support\Site\ShopBag::count(); $savedCount = count(session('shop.wishlist', [])); $signedIn = auth()->check(); $buyerDistrict = App\Support\Site\Locations::district(session('shop.location')); @endphp
 
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -54,7 +54,7 @@
         <nav aria-label="{{ __('site.shop.categories') }}" class="border-t border-gray-100">
             <div class="mx-auto max-w-6xl px-4 py-2 flex gap-2 overflow-x-auto text-sm">
                 <a href="{{ route('shop.products') }}" @class(['whitespace-nowrap rounded-full px-3 py-1', 'bg-emerald-600 text-white' => $current === null, 'bg-gray-100 text-gray-700 hover:bg-gray-200' => $current !== null])>{{ __('site.shop.all') }}</a>
-                @foreach (C::categories() as $category)
+                @foreach (App\Support\Site\ShopCatalog::categories() as $category)
                     <a href="{{ route('shop.products', ['category' => $category['slug']]) }}"
                        @class(['whitespace-nowrap rounded-full px-3 py-1', 'bg-emerald-600 text-white' => $current === $category['slug'], 'bg-gray-100 text-gray-700 hover:bg-gray-200' => $current !== $category['slug']])>{{ $category['icon'] }} {{ C::t($category) }}</a>
                 @endforeach

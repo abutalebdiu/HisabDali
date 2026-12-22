@@ -105,6 +105,15 @@
             </label>
         </section>
 
+        {{-- M15.12 Added by hand (batch 12). --}}
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('settings.shop.review_title') }}</h2>
+            <div class="mt-3 sm:w-1/3">
+                <x-form.number name="review_first" :label="__('settings.shop.fields.review_first')" :value="$rules['review_first']" :decimals="0" />
+            </div>
+            <p class="help">{{ __('settings.shop.review_help') }}</p>
+        </section>
+
         <section class="card">
             <h2 class="font-semibold text-gray-900">{{ __('settings.shop.vehicle_title') }}</h2>
             <label class="mt-4 flex items-start">

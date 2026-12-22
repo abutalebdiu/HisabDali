@@ -61,6 +61,23 @@ final class ImportSettings
             'lender' => ['পাওনাদার'],
             'borrower' => ['দেনাদার'],
         ],
+        // Kinds with limits of their own (batch 12). Online products: each row makes a whole listing, and a description may be long.
+        'kinds' => [
+            'listings' => ['max_rows' => 200, 'max_cell_chars' => 5001],
+        ],
+        // Online products (batch 12): words read as a sale area and a return rule besides their labels in both languages.
+        'scope_words' => [
+            'pickup' => ['দোকান', 'দোকান থেকে', 'pickup only', 'shop'],
+            'district' => ['জেলা', 'আমার জেলা', 'own district'],
+            'division' => ['বিভাগ', 'আমার বিভাগ', 'own division'],
+            'country' => ['দেশ', 'সারাদেশ', 'সব জায়গা', 'all', 'bangladesh', 'whole country'],
+        ],
+        'return_words' => [
+            'none' => ['না', 'নেই', 'ফেরত নেই', 'no', 'no return'],
+            'on_delivery' => ['হাতে পেয়ে', 'হাতে পাওয়ার সময়', 'on delivery'],
+            'days_3' => ['৩', '৩ দিন', '3 days'],
+            'days_7' => ['৭', '৭ দিন', '7 days'],
+        ],
         // Extra header names matched to a column (besides the column labels in both languages and the key).
         'header_aliases' => [
             'items_opening_stock' => [
@@ -83,12 +100,30 @@ final class ImportSettings
                 'amount' => ['টাকা', 'পরিমাণ', 'ব্যালেন্স', 'amount', 'balance'],
                 'side' => ['পাবো না দেবো', 'আছে না দেবো', 'side', 'dr/cr'],
             ],
+            'listings' => [
+                'product' => ['পণ্য', 'পণ্যের নাম', 'কোড', 'পণ্যের কোড', 'বারকোড', 'item', 'product', 'code', 'sku', 'barcode'],
+                'name' => ['অনলাইন নাম', 'title', 'online title'],
+                'name_en' => ['ইংরেজি নাম', 'নাম ইংরেজি', 'name en', 'english title'],
+                'category' => ['ক্যাটাগরি', 'ধরন', 'category'],
+                'description' => ['বিবরণ', 'বর্ণনা', 'details'],
+                'price' => ['দাম', 'বিক্রির দাম', 'মূল্য', 'price', 'sell price'],
+                'min_order' => ['সর্বনিম্ন অর্ডার', 'কমপক্ষে', 'min order', 'moq'],
+                'online_qty' => ['পরিমাণ', 'মজুদ', 'স্টক', 'quantity', 'qty', 'stock'],
+                'sale_scope' => ['এলাকা', 'বিক্রির এলাকা', 'area', 'sale area'],
+                'return_rule' => ['ফেরত', 'return', 'return policy'],
+            ],
         ],
     ];
 
     public static function get(string $key): mixed
     {
         return config('hisabdali.imports.'.$key) ?? data_get(self::DEFAULTS, $key);
+    }
+
+    /** max_rows or max_cell_chars of a kind: its own when it has one (kinds.<kind>), else the common one (batch 12). */
+    public static function limit(string $key, ?string $kind = null): int
+    {
+        return (int) (($kind === null ? null : self::get('kinds.'.$kind.'.'.$key)) ?? self::get($key));
     }
 
     /** @return array{0: int, 1: int} */

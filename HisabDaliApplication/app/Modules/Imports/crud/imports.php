@@ -23,7 +23,7 @@ return [
     'order_by' => ['created_at' => 'desc'],
 
     'fields' => [
-        'kind' => ['type' => 'select', 'required' => true, 'options' => ['items_opening_stock', 'parties_opening_dues', 'account_opening_balances']],
+        'kind' => ['type' => 'select', 'required' => true, 'options' => ['items_opening_stock', 'parties_opening_dues', 'account_opening_balances', 'listings']],
         'original_name' => ['type' => 'text', 'max' => 200, 'form' => false, 'searchable' => true],
         'opening_date' => ['type' => 'date', 'required' => true],
         'status' => ['type' => 'select', 'options' => ['uploaded', 'previewed', 'done', 'undone'], 'form' => false],
@@ -36,7 +36,7 @@ return [
             'singular' => 'আনা',
             'fields' => ['kind' => 'কী আনবেন', 'original_name' => 'ফাইল', 'opening_date' => 'শুরুর হিসাবের তারিখ', 'status' => 'অবস্থা', 'row_count' => 'সারি'],
             'options' => [
-                'kind' => ['items_opening_stock' => 'পণ্য ও শুরুর মজুদ', 'parties_opening_dues' => 'পার্টি ও পুরনো বাকি', 'account_opening_balances' => 'হিসাবের শুরুর ব্যালেন্স'],
+                'kind' => ['items_opening_stock' => 'পণ্য ও শুরুর মজুদ', 'parties_opening_dues' => 'পার্টি ও পুরনো বাকি', 'account_opening_balances' => 'হিসাবের শুরুর ব্যালেন্স', 'listings' => 'অনলাইনের পণ্য'],
                 'status' => ['uploaded' => 'কলাম মেলানো বাকি', 'previewed' => 'দেখে নেওয়া হয়েছে', 'done' => 'আনা হয়েছে', 'undone' => 'ফেরত নেওয়া হয়েছে'],
             ],
         ],
@@ -45,7 +45,7 @@ return [
             'singular' => 'Import',
             'fields' => ['kind' => 'What to import', 'original_name' => 'File', 'opening_date' => 'Opening date', 'status' => 'Status', 'row_count' => 'Rows'],
             'options' => [
-                'kind' => ['items_opening_stock' => 'Items and opening stock', 'parties_opening_dues' => 'Parties and old dues', 'account_opening_balances' => 'Account opening balances'],
+                'kind' => ['items_opening_stock' => 'Items and opening stock', 'parties_opening_dues' => 'Parties and old dues', 'account_opening_balances' => 'Account opening balances', 'listings' => 'Online products'],
                 'status' => ['uploaded' => 'Columns to match', 'previewed' => 'Previewed', 'done' => 'Imported', 'undone' => 'Undone'],
             ],
         ],

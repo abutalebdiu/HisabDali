@@ -56,6 +56,8 @@
                 <dd>{{ $yesNo($productCategory->requires_registration) }}</dd>
                 <dt class="text-gray-500">{{ __('categories.fields.is_restricted') }}</dt>
                 <dd>{{ $yesNo($productCategory->is_restricted) }}</dd>
+                <dt class="text-gray-500">{{ __('categories.fields.icon') }}</dt>
+                <dd>{{ $productCategory->icon ?: '—' }}</dd>
                 <dt class="text-gray-500">{{ __('categories.fields.sort') }}</dt>
                 <dd>{{ Display::number($productCategory->sort) }}</dd>
             </dl>

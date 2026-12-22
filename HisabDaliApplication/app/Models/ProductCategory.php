@@ -30,7 +30,7 @@ class ProductCategory extends Model
 
     protected $table = 'product_categories';
 
-    protected $fillable = ['key', 'name_bn', 'name_en', 'parent_id', 'vertical_key', 'sections', 'is_restricted', 'requires_registration', 'sort'];
+    protected $fillable = ['key', 'name_bn', 'name_en', 'parent_id', 'vertical_key', 'sections', 'is_restricted', 'requires_registration', 'icon', 'sort'];
 
     /** Values a new record starts with. */
     protected $attributes = [

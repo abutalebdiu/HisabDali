@@ -42,7 +42,7 @@ class ProductCategoryRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['key', 'name_bn', 'name_en'];
+        return ['key', 'name_bn', 'name_en', 'icon'];
     }
 
     protected function prepareForValidation(): void
@@ -65,6 +65,8 @@ class ProductCategoryRequest extends FormRequest
             'sections.*' => ['string', ...FieldRules::oneOf(['shop', 'ads', 'services'])],
             'is_restricted' => ['required', 'boolean'],
             'requires_registration' => ['required', 'boolean'],
+            // Added by hand (batch 12): one emoji, never typed letters or marks that mean something in a page.
+            'icon' => ['nullable', ...FieldRules::shortText(16), 'not_regex:/[\\p{L}<>&"\'\\\\]/u'],
             'sort' => ['required', ...FieldRules::count(0, 32767)],
         ];
     }
@@ -94,6 +96,7 @@ class ProductCategoryRequest extends FormRequest
             'sections' => __('categories.fields.sections'),
             'is_restricted' => __('categories.fields.is_restricted'),
             'requires_registration' => __('categories.fields.requires_registration'),
+            'icon' => __('categories.fields.icon'),
             'sort' => __('categories.fields.sort'),
         ];
     }

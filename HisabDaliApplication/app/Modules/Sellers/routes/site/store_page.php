@@ -2,7 +2,7 @@
 
 // M15.03 Public store page. Added by hand (batch 10). Loaded by routes/site.php (Modules::routeFiles('site')):
 // URL /shop/stores/{slug}, route names shop.store and shop.store_image. The sample sellers of the shop's
-// sample catalogue stay at /shop/sellers/{slug} until listings come (MS6).
+// sample catalogue have theirs at /shop/sellers/{slug}, while the samples are on (storefront.sample_products).
 
 use App\Modules\Sellers\Controllers\StorePageController;
 use App\Modules\Sellers\Support\SellerSettings;

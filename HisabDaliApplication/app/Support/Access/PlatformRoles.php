@@ -62,6 +62,11 @@ class PlatformRoles
             'admin.seller.approve' => ['বিক্রেতা ও লাইসেন্স যাচাই', 'Verify sellers and licences', ['super', 'verification']],
             'admin.moderation.view' => ['নিষিদ্ধ পণ্যের তালিকা দেখা', 'View blocked products', ['super', 'content', 'verification']],
             'admin.moderation.update' => ['নিষিদ্ধ পণ্যের তালিকা বদল', 'Edit blocked products', ['super', 'content', 'verification']],
+            // Online products waiting for the admin (M15.12) and the shop's front page (M16.01, M24.06), batch 12.
+            'admin.listing.view' => ['অনলাইনের পণ্য দেখা', 'View online products', ['super', 'operations', 'verification', 'content']],
+            'admin.listing.approve' => ['অনলাইনের পণ্য যাচাই, বন্ধ ও চালু', 'Check, stop and restore online products', ['super', 'verification']],
+            'admin.shop_front.view' => ['দোকানের ব্যানার দেখা', 'View shop banners', ['super', 'operations', 'content']],
+            'admin.shop_front.update' => ['দোকানের ব্যানার বদল', 'Change shop banners', ['super', 'content']],
             // Money and monitoring.
             'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
             'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],

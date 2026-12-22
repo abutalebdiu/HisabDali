@@ -39,10 +39,12 @@ class ImportRequest extends FormRequest
 
     public function rules(): array
     {
+        $kinds = Importer::kindsFor(CurrentBusiness::get());
+
         return [
-            'kind' => ['required', ...FieldRules::oneOf(array_keys(Importer::KINDS))],
+            'kind' => ['required', ...FieldRules::oneOf($kinds)],
             'file' => ['required', 'file', 'extensions:'.implode(',', (array) ImportSettings::get('extensions')), 'max:'.(int) ImportSettings::get('max_kb')],
-            'opening_date' => ['required', ...FieldRules::businessDate()],
+            'opening_date' => ['nullable', Rule::requiredIf(fn () => in_array($this->input('kind'), $kinds, true) && Importer::kind((string) $this->input('kind'))->usesDate()), ...FieldRules::businessDate()],
             'store_id' => ['nullable', 'required_if:kind,items_opening_stock', 'uuid',
                 Rule::exists('stock_locations', 'id')->where('business_id', CurrentBusiness::id())->where('status', StockLocation::ACTIVE)],
         ];
