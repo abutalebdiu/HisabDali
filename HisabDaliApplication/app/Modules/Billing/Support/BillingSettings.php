@@ -70,6 +70,38 @@ final class BillingSettings
         'per_page' => 25,
         // Daily status job (BR-M32.10-02), Asia/Dhaka.
         'job_time' => '00:30',
+
+        // ---- Batch 10 (M32.01 to M32.03, M24.11).
+        // Starting values the admin changes at /admin/billing/settings: VAT on the fee (0 until the tax
+        // adviser confirms the rate, Plan/02 G6) and who the invoice is from.
+        'vat_percent' => 0,
+        'issuer_name' => 'হিসাবডালি (HisabDali)',
+        'issuer_address' => '',
+        'issuer_bin' => '',
+        // Limits and switches (config only).
+        'bin_pattern' => '/^\d{9}(-?\d{4})?$/',
+        'issuer_name_max' => 100,
+        'issuer_address_max' => 200,
+        // Every module is open during the trial, whatever plan was chosen.
+        'trial_all_modules' => true,
+        // Seeing and taking out one's own data is never blocked by a plan (Plan/01 M32: data is never held back).
+        'always_allowed_actions' => ['view', 'export', 'print', 'view_members'],
+        // Invoice number HI-<YY>-<SEQ>.
+        'invoice_prefix' => 'HI',
+        'invoice_pad' => 5,
+        // The first invoice comes this many days before the trial ends; the monthly one on the 1st.
+        'trial_invoice_days_before' => 7,
+        // A first period with this many days or fewer left in the month takes the next month with it.
+        'short_first_days' => 10,
+        // A fee is rounded to this many paisa (100 = whole taka).
+        'round_fee_to' => 100,
+        // Invoice payments: ways the owner may pay, and what the admin may record himself.
+        'admin_methods' => ['bkash', 'nagad', 'bank', 'cash'],
+        // Daily jobs, Asia/Dhaka.
+        'count_time' => '23:45',
+        'invoice_time' => '00:50',
+        // Overdue owners shown on the overview page.
+        'overview_rows' => 10,
     ];
 
     public static function get(string $key, mixed $default = null): mixed

@@ -1,6 +1,6 @@
 <?php
 
-// M14.01–M14.03 POS counter, receipt and barcode labels: texts in English. Written by hand (batch 9).
+// M14.01–M14.03 POS counter, receipt and barcode labels: texts in English. Written by hand (batch 9; batch 10: M14.05, M14.06).
 
 return [
     'title' => 'POS counter',
@@ -57,6 +57,8 @@ return [
         'too_many_lines' => 'A bill can have at most :max lines.',
         'not_your_outlet' => 'You may not sell at ":name".',
         'outlet_closed' => '":name" is closed.',
+        'shift_needed' => 'No shift is open at ":name". Open a shift first, then make the bill.',
+        'no_outlet' => 'The shop was not found.',
     ],
     'receipt' => [
         'title' => 'Receipt',
@@ -81,6 +83,89 @@ return [
         'due' => 'Due',
         'cashier' => 'Cashier',
         'thanks' => 'Thank you, come again.',
+        'slip_no' => 'Slip number',
+    ],
+
+    'outlet' => 'Shop / branch',
+
+    // M14.06 Selling without internet (batch 10).
+    'offline' => [
+        'list_link' => 'Offline bills',
+        'list_title' => 'Bills made without internet',
+        'list_intro' => 'Bills made while the internet was down. A bill that does not fit the stock, the price or the credit limit has a mark.',
+        'list_empty' => 'No bill was made without internet.',
+        'mark' => 'Mark',
+        'all_marks' => 'All bills',
+        'made' => 'Made :time',
+        'arrived' => 'In the books :time',
+        'price_line' => ':item: :sold on the bill, :now in the price list now.',
+        'total_line' => 'The counter showed a total of :device.',
+        'device_time' => 'Time of the bill',
+        'slip_no' => 'Slip number',
+        'no_page' => 'There is no internet, and this counter was not opened in this browser before. Open it again when the internet is back.',
+        'queue_title' => 'Bills waiting to be sent',
+        'queue_help' => 'These bills are kept in this browser. They go into the books by themselves when the internet is back. Do not clear the browser\'s data before that.',
+        'send_now' => 'Send now',
+        'flags' => [
+            'pos_stock_short' => 'Stock was short',
+            'pos_price_differs' => 'Price changed',
+            'pos_total_differs' => 'Total differs',
+            'over_credit_limit' => 'Over the credit limit',
+            'pos_shift_closed' => 'Came after the shift closed',
+            'pos_no_shift' => 'No shift was open',
+            'pos_outlet_closed' => 'Shop was closed',
+            'pos_clock_wrong' => 'Device clock was wrong',
+            'posted_late' => 'Bill of a closed month',
+            'possible_duplicate' => 'Another bill looks the same',
+        ],
+        // Shown by the counter page's script.
+        'js' => [
+            'online' => 'Internet is on',
+            'offline' => 'No internet, keep selling',
+            'waiting' => ':count bills waiting',
+            'failed' => ':count need a look',
+            'others' => 'This browser holds :count bills of another person. They go when that person signs in here.',
+            'slip' => 'Print slip',
+            'retry' => 'Send again',
+            'back' => 'Bring to the counter',
+            'backConfirm' => 'There is a bill on the counter and it will be cleared. Go on?',
+            'discard' => 'Delete',
+            'discardConfirm' => 'Bill :no will not go into the books. Delete it?',
+            'badQty' => 'Give every item a quantity above zero.',
+            'walkIn' => 'A walk-in customer must pay the whole bill.',
+            'overLimit' => 'The discount is above your limit.',
+            'full' => 'This browser holds too many bills. Send them first when the internet is back.',
+            'offlineOff' => 'There is no internet, and selling without internet is switched off. The bill is not saved.',
+            'notKept' => 'The browser could not keep the bill. Write it on paper and save it again when the internet is back.',
+            'kept' => 'Bill :no is kept, total :total. It goes into the books when the internet is back.',
+            'giveBack' => 'Give back :change.',
+            'slipTitle' => 'Temporary slip',
+            'slipFoot' => 'Thank you, come again.',
+            'sumDiscount' => 'Discount',
+            'sumVat' => 'VAT',
+            'sumTotal' => 'Total',
+            'sumChange' => 'Change',
+            'sumDue' => 'Due',
+            'signIn' => 'You are signed out. Sign in in another tab and try again. The bills stay here.',
+            'otherBusiness' => 'Another business is open in this browser. Open this one and send again.',
+            'noRight' => 'You may not sell at this shop now. Ask the owner.',
+            'serverTrouble' => 'It could not be saved now. Try again in a moment.',
+        ],
+    ],
+
+    // The owner's POS settings (batch 10).
+    'settings' => [
+        'title' => 'POS settings',
+        'saved' => 'POS settings saved.',
+        'audit' => 'POS settings changed',
+        'shift_required' => 'No bill without an open shift',
+        'shift_required_help' => 'When off, bills can be made without a shift, but they are in no shift\'s figures.',
+        'shift_tolerance' => 'Difference that needs no reason',
+        'shift_tolerance_help' => 'When the counted cash is short or over by more than this, a reason must be written.',
+        'auto_print' => 'Print the receipt by itself after a bill',
+        'auto_print_help' => 'When off, the receipt opens and you press print.',
+        'offline_enabled' => 'Keep selling without internet',
+        'offline_enabled_help' => 'Bills are kept in the browser and go into the books when the internet is back. The counter\'s prices and customer list are kept in this browser.',
     ],
     'labels' => [
         'title' => 'Barcode labels',

@@ -102,6 +102,25 @@ class Permissions
                 'commerce.pos.outlet.create' => [['দোকান ও শাখা যোগ করা', 'Add shops and branches'], false],
                 'commerce.pos.outlet.update' => [['দোকান ও শাখা বদল, কে বিক্রি করবে', 'Edit shops and branches, who sells there'], false],
                 'commerce.pos.outlet.delete' => [['দোকান ও শাখা মুছে ফেলা', 'Delete shops and branches'], true],
+                // Batch 10: M14.05 daily closing, M14.06 stock conflicts of offline bills.
+                'commerce.pos.shift.view' => [['শিফট ও ক্যাশ মেলানো দেখা', 'View shifts and daily closing'], false],
+                'commerce.pos.shift.open' => [['শিফট খোলা', 'Open a shift'], false],
+                'commerce.pos.shift.close' => [['শিফট বন্ধ করা, ক্যাশ মেলানো', 'Close a shift and count the cash'], false],
+                'commerce.pos.shift.reopen' => [['বন্ধ শিফট আবার খোলা, সব দোকানের শিফট দেখা', 'Reopen a closed shift, see the shifts of every shop'], false],
+                'commerce.pos.stock_conflict.view' => [['অফলাইন বিলের মজুদের গরমিল দেখা', 'View stock conflicts of offline bills'], false],
+                'commerce.pos.stock_conflict.update' => [['মজুদের গরমিল মেটানো', 'Settle stock conflicts'], false],
+            ]],
+            // Batch 10: seller verification, licences and the store page (M15.01 to M15.03).
+            'commerce.seller' => [['অনলাইনে বিক্রি', 'Sell online'], 'M15', [
+                'commerce.seller.profile.view' => [['বিক্রেতা যাচাইয়ের অবস্থা দেখা', 'View seller verification'], false],
+                'commerce.seller.profile.update' => [['বিক্রেতার তথ্য ও এনআইডি দেওয়া', 'Give seller details and NID'], true],
+                'commerce.seller.profile.submit' => [['যাচাইয়ের জন্য পাঠানো', 'Send for verification'], true],
+                'commerce.seller.licence.view' => [['লাইসেন্স দেখা', 'View licences'], false],
+                'commerce.seller.licence.create' => [['লাইসেন্স যোগ ও নবায়ন', 'Add and renew licences'], false],
+                'commerce.seller.licence.update' => [['লাইসেন্স বদল', 'Edit licences'], false],
+                'commerce.seller.licence.delete' => [['লাইসেন্স মুছে ফেলা', 'Delete licences'], true],
+                'commerce.seller.store.view' => [['দোকানের পাতার সেটিংস দেখা', 'View store page settings'], false],
+                'commerce.seller.store.update' => [['দোকানের পাতা বদল ও চালু করা', 'Edit and publish the store page'], false],
             ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
@@ -193,6 +212,7 @@ class Permissions
             ]],
             'core.billing' => [['SMS কেনা, ট্রায়াল ও ফি', 'Buying SMS, trial and fees'], 'M32', [
                 'core.billing.subscription.view' => [['ট্রায়াল ও ফি দেখা', 'View trial and fee'], true],
+                'core.billing.subscription.update' => [['প্ল্যান বাছাই ও ফি দেওয়া', 'Choose the plan and pay the fee'], true],
                 'core.billing.sms.view' => [['SMS কেনা ও রসিদ দেখা', 'View SMS orders and receipts'], false],
                 'core.billing.sms.create' => [['SMS কেনা, টাকার তথ্য দেওয়া, Sender ID আবেদন', 'Buy SMS, send payment details, apply for a sender ID'], true],
             ]],
@@ -364,6 +384,8 @@ class Permissions
                 'commerce.pos.sale.create', 'commerce.pos.sale.view', 'commerce.pos.label.print', 'commerce.pos.outlet.view',
                 'core.ledger.cheque.view', 'core.ledger.cheque.create',
                 'core.ledger.vat.view',
+                // Batch 10: the cashier opens and closes the drawer; reopening and stock conflicts stay with the manager.
+                'commerce.pos.shift.view', 'commerce.pos.shift.open', 'commerce.pos.shift.close',
             ],
             'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view'])),
         ];

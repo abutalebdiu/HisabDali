@@ -8,6 +8,7 @@ use App\Models\Membership;
 use App\Models\Voucher;
 use App\Modules\Pos\Models\Outlet;
 use App\Modules\Pos\Models\OutletStaff;
+use App\Modules\Pos\Models\PosShift;
 use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Stock\Support\Stores;
 use App\Support\Audit\Audit;
@@ -126,7 +127,17 @@ final class PosOutlets
     /** May this person sell at this outlet (M14.04)? A closed outlet sells nothing. */
     public static function maySell(Business $business, Outlet $outlet, ?string $userId): bool
     {
-        if (! $outlet->isActive() || (string) $outlet->business_id !== (string) $business->getKey()) {
+        return $outlet->isActive() && self::mayWorkAt($business, $outlet, $userId);
+    }
+
+    /**
+     * maySell() without the open / closed question (Added by hand, batch 10):
+     * who may close the shift of an outlet closed meanwhile (M14.05), and
+     * whose bills made offline before it closed are still taken (M14.06).
+     */
+    public static function mayWorkAt(Business $business, Outlet $outlet, ?string $userId): bool
+    {
+        if ((string) $outlet->business_id !== (string) $business->getKey()) {
             return false;
         }
 
@@ -251,6 +262,11 @@ final class PosOutlets
     /** Does the outlet have POS bills (sale vouchers with its outlet_id)? */
     public static function hasBills(Outlet $outlet): bool
     {
+        // Added by hand (batch 10): a shift (M14.05) is part of the outlet's history too.
+        if (PosShift::withoutGlobalScope('business')->where('pos_outlet_id', $outlet->getKey())->exists()) {
+            return true;
+        }
+
         return Voucher::withoutGlobalScope('business')->where('business_id', $outlet->business_id)
             ->where('voucher_type', 'sale')->where('meta->outlet_id', (string) $outlet->getKey())->exists();
     }

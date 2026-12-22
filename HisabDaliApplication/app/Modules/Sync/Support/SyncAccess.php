@@ -5,6 +5,7 @@ namespace App\Modules\Sync\Support;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
+use App\Modules\Billing\Support\Entitlements;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 
@@ -39,7 +40,8 @@ final class SyncAccess
             self::$cache[$cacheKey] = $membership?->role ? $membership->role->permissionKeys() : null;
         }
 
-        return in_array($key, self::$cache[$cacheKey] ?? [], true);
+        // Batch 10 (M32.01): what this business's plan opens counts here too.
+        return in_array($key, self::$cache[$cacheKey] ?? [], true) && Entitlements::permits($b, $key);
     }
 
     /** Is this person the Owner of this business? */

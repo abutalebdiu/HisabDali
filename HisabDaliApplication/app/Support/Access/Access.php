@@ -3,6 +3,7 @@
 namespace App\Support\Access;
 
 use App\Models\User;
+use App\Modules\Billing\Support\Entitlements;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -84,6 +85,17 @@ class Access
         $cacheKey = 'member:'.$membership->getKey();
         self::$cache[$cacheKey] ??= $membership->role->permissionKeys();
 
-        return in_array($key, self::$cache[$cacheKey], true);
+        // Batch 10 (M32.01): the role first, then what the business's plan opens. Always true while the fee system is off.
+        return in_array($key, self::$cache[$cacheKey], true)
+            && Entitlements::permits(CurrentBusiness::get(), $key);
+    }
+
+    /** The person's role allows it but the business's plan does not (for the message on the refused page). */
+    public static function blockedByPlan(string $key): bool
+    {
+        return ! str_starts_with($key, 'admin.')
+            && ! self::businessAllows($key)
+            && ! Entitlements::permits(CurrentBusiness::get(), $key)
+            && in_array($key, CurrentBusiness::membership()?->role?->permissionKeys() ?? [], true);
     }
 }

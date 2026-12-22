@@ -5,6 +5,7 @@ namespace App\Modules\Sync\Support;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
+use App\Modules\Billing\Support\Entitlements;
 use App\Modules\Billing\Support\Subscriptions;
 use App\Modules\ModuleRegistry\Support\ModuleCatalog;
 use App\Modules\Reports\Support\ModuleSwitch;
@@ -84,7 +85,7 @@ final class SyncGate
         $open = CurrentBusiness::id() === $b->getKey() && (string) auth()->id() === (string) $u->getKey();
 
         foreach ((array) $permission as $key) {
-            if ($open ? Access::allows((string) $key) : in_array((string) $key, $keys, true)) {
+            if ($open ? Access::allows((string) $key) : (in_array((string) $key, $keys, true) && Entitlements::permits($b, (string) $key))) {
                 return true;
             }
         }

@@ -27,7 +27,7 @@ class PosSaleRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['items.*.qty', 'items.*.rate', 'items.*.discount_value', 'bill_discount_value', 'payments.*.amount'];
+        return ['items.*.qty', 'items.*.rate', 'items.*.list_rate', 'items.*.discount_value', 'bill_discount_value', 'payments.*.amount'];
     }
 
     protected function textFields(): array
@@ -45,6 +45,7 @@ class PosSaleRequest extends FormRequest
             'items' => $keep('items', fn ($r) => filled($r['item_id'] ?? null)),
             'payments' => $keep('payments', fn ($r) => filled($r['amount'] ?? null)),
             'auto_pay' => $this->boolean('auto_pay'),
+            'client_uuid' => filled($this->input('client_uuid')) ? $this->input('client_uuid') : null,
         ]);
     }
 
@@ -74,6 +75,11 @@ class PosSaleRequest extends FormRequest
             'payments.*.amount' => ['required', ...FieldRules::money()],
             // The page filled the one money line with the total itself (PosSale then uses the server's total).
             'auto_pay' => ['boolean'],
+
+            // Added by hand (batch 10, M14.06): the bill's own id, made on the device, and the list price the
+            // device had when the line was added (a bill made without internet shows whether the price changed).
+            'client_uuid' => ['nullable', 'uuid'],
+            'items.*.list_rate' => ['nullable', ...FieldRules::moneyOrZero()],
         ];
     }
 
@@ -124,6 +130,7 @@ class PosSaleRequest extends FormRequest
             'bill_discount_value' => $v['bill_discount_value'] ?? null,
             'payments' => $v['payments'] ?? [],
             'auto_pay' => (bool) ($v['auto_pay'] ?? false),
+            'client_uuid' => $v['client_uuid'] ?? null,
         ];
     }
 }

@@ -15,7 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Added by hand: nothing is mass assignable (rows are made and changed
  * only by App\Modules\Billing\Support\Subscriptions, BR-M32.10-03); status
  * constants; trial_used_at and status_changed_at; search by business name
- * or plan; filter scopes.
+ * or plan; filter scopes; next_plan (batch 10, M32.01): the plan the owner
+ * chose, used by the next invoice.
  */
 class BusinessSubscription extends Model
 {
@@ -50,6 +51,7 @@ class BusinessSubscription extends Model
             'trial_used_at' => 'datetime',
             'paid_until' => 'date:Y-m-d',
             'grace_ends_on' => 'date:Y-m-d',
+            'paid_plan_from' => 'date:Y-m-d',
             'status_changed_at' => 'datetime',
         ];
     }

@@ -126,12 +126,12 @@ class BusinessSubscriptionPagesTest extends TestCase
         $this->assertSame(0, AuditLog::query()->where('event', 'platform.billing.trial.extended')->count());
     }
 
-    public function test_finance_may_look_but_only_super_may_extend_until_the_billing_keys_exist(): void
+    public function test_operations_may_look_but_only_super_and_finance_may_extend(): void
     {
         $today = BillingSettings::today();
         $row = $this->row('রহিম ট্রেডার্স', ['status' => 'trial', 'trial_ends_on' => $today->addDays(5)->toDateString()]);
 
-        $this->signInAdmin(['finance']);
+        $this->signInAdmin(['operations']);
         $this->get(route('admin.business_subscriptions.index'))->assertOk();
         $this->get(route('admin.business_subscriptions.show', $row))->assertOk()->assertDontSee('name="new_trial_ends_on"', false);
         $this->patch(route('admin.business_subscriptions.extend', $row), ['new_trial_ends_on' => $today->addDays(40)->toDateString(), 'reason' => 'আরও সময়'])

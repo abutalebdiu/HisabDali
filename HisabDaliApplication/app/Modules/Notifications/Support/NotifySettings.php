@@ -83,6 +83,19 @@ final class NotifySettings
             // M32 billing (Templates seed: billing.trial_ending in-app and push).
             'billing.trial_ending' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => 'billing.trial_ending'],
             'billing.payment_received' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 10: M14.05 a drawer short or over by more than the tolerance; M14.06 an offline bill sold more than the stock.
+            'pos.shift_difference' => ['ntf' => 'NTF-38', 'group' => 'system', 'permission' => 'commerce.pos.shift.reopen', 'module' => 'commerce.pos', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'pos.stock_conflict' => ['ntf' => 'NTF-39', 'group' => 'stock', 'permission' => 'commerce.pos.stock_conflict.view', 'module' => 'commerce.pos', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M15.01, M15.02 seller verification and licences (batch 10). Decisions always arrive; permission null = owner only.
+            'seller.decision' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'seller.licence_decision' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'seller.licence_expiring' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.seller.licence.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'seller.licence_expired' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.seller.licence.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M32.03 fee invoices, M32.01 plan prices (batch 10): the owner.
+            'billing.invoice_issued' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.invoice_paid' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.payment_rejected' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.price_changed' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             // NTF-28 feedback answered, NTF-32 data export ready: to the named person.
             'feedback.replied' => ['ntf' => 'NTF-28', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'sync.conflict_waiting' => ['ntf' => 'NTF-16', 'group' => 'system', 'permission' => null, 'module' => 'core.business', 'urgent' => false, 'push' => true, 'push_template' => null],

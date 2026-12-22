@@ -16,6 +16,7 @@
 @endphp
 
 <x-layouts.admin :title="__('business_subscriptions.title')">
+    @include('billing::partials.nav', ['active' => 'subscriptions'])
     <div class="flex flex-wrap items-start justify-between gap-3 mb-1">
         <h1 class="text-xl sm:text-2xl font-semibold">{{ __('business_subscriptions.title') }}</h1>
         <a href="{{ route('admin.billing_settings.edit') }}" class="btn-secondary">{{ __('billing_settings.menu') }}</a>

@@ -43,6 +43,11 @@ class OpenBusiness
         if (! $request->isMethodSafe()
             && \App\Modules\Billing\Support\Subscriptions::limited($membership->business)
             && ! $request->routeIs('panel.subscription.*', 'panel.sms_purchases.*', 'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*', 'panel.api_sync_*', 'panel.staff_devices.*')) {
+            // The POS counter saves with fetch and cannot follow a redirect.
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('billing.notice.blocked')], 403);
+            }
+
             return back()->with('error', __('billing.notice.blocked'));
         }
 

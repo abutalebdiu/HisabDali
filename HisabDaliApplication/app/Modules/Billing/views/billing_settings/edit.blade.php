@@ -2,23 +2,26 @@
     M32.09 Fee system settings (platform admin), /admin/billing/settings.
     Added by hand (a settings page like admin.settings.shop, not a generated
     CRUD): what runs now, the on/off switch with the confirm words, trial and
-    grace days, invoice mode, always-free modules, plan names and monthly
-    prices, the multi-business discount, and the reason for the change.
+    grace days, invoice mode, always-free modules, the multi-business
+    discount, and the reason for the change. Batch 10: plan names and prices
+    moved to the plans page (M32.01); VAT and the invoice's sender are here.
 --}}
 @php
     use App\Modules\Billing\Support\BillingAdminKeys;
+    use App\Modules\Billing\Support\BillingSettings;
     use App\Modules\Billing\Support\FeeSettings;
-    use App\Modules\Ledger\Support\Money;
     use App\Support\Display;
 
     $taka = fn (int $paisa) => Display::money($paisa / 100);
     $enabled = (bool) old('enabled', $settings['enabled']);
     $discountOn = (bool) old('multi_discount_enabled', $settings['multi_discount_enabled']);
     $mode = old('invoice_mode', $settings['invoice_mode']);
-    $example = collect($settings['plans'])->firstWhere('price_paisa', '>', 0) ?? $settings['plans'][0];
+    $plans = FeeSettings::plans();
+    $example = collect($plans)->firstWhere('price_paisa', '>', 0) ?? $plans[0];
 @endphp
 
 <x-layouts.admin :title="__('billing_settings.title')">
+    @include('billing::partials.nav', ['active' => 'settings'])
     <div class="mb-6">
         <p class="text-sm font-medium text-indigo-700">{{ __('billing_settings.kicker') }}</p>
         <h1 class="mt-1 text-xl sm:text-2xl font-semibold text-gray-900">{{ __('billing_settings.title') }}</h1>
@@ -100,20 +103,22 @@
         <section class="card">
             <h2 class="font-semibold text-gray-900">{{ __('billing_settings.plans_title') }}</h2>
             <p class="mt-1 text-sm text-gray-500">{{ __('billing_settings.plans_help') }}</p>
-
-            <div class="mt-4 space-y-4">
-                @foreach ($settings['plans'] as $plan)
-                    @php $start = collect($defaults['plans'])->firstWhere('key', $plan['key']); @endphp
-                    <fieldset class="rounded-lg border border-gray-200 p-4">
-                        <legend class="px-1 text-sm font-medium text-gray-900">{{ __('billing_settings.plan_key') }}: <code class="text-xs text-gray-500">{{ $plan['key'] }}</code></legend>
-                        <div class="grid gap-4 sm:grid-cols-3">
-                            <x-form.text :name="'plans['.$plan['key'].'][name_bn]'" :label="__('billing_settings.fields.plan_name_bn')" :value="$plan['name_bn']" maxlength="30" required />
-                            <x-form.text :name="'plans['.$plan['key'].'][name_en]'" :label="__('billing_settings.fields.plan_name_en')" :value="$plan['name_en']" maxlength="30" required />
-                            <x-form.number :name="'plans['.$plan['key'].'][price]'" :label="__('billing_settings.fields.plan_price')" :value="Money::toTaka($plan['price_paisa'])" :decimals="2" required
-                                           :help="$start ? __('billing_settings.default', ['value' => $taka((int) $start['price_paisa'])]) : null" />
-                        </div>
-                    </fieldset>
+            <ul class="mt-3 flex flex-wrap gap-2 text-sm">
+                @foreach ($plans as $plan)
+                    <li class="rounded-lg bg-gray-50 px-3 py-1.5">{{ FeeSettings::planName($plan['key']) }}: <span class="font-medium">{{ $taka((int) $plan['price_paisa']) }}</span></li>
                 @endforeach
+            </ul>
+            <a href="{{ route('admin.billing_plans.index') }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('billing_settings.plans_link') }} →</a>
+        </section>
+
+        <section class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('billing_settings.issuer_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('billing_settings.issuer_help') }}</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <x-form.text name="issuer_name" :label="__('billing_settings.fields.issuer_name')" :value="$settings['issuer_name']" required :maxlength="BillingSettings::get('issuer_name_max')" />
+                <x-form.text name="issuer_address" :label="__('billing_settings.fields.issuer_address')" :value="$settings['issuer_address']" :maxlength="BillingSettings::get('issuer_address_max')" />
+                <x-form.number name="vat_percent" :label="__('billing_settings.fields.vat_percent')" :value="$settings['vat_percent']" :decimals="2" required />
+                <x-form.text name="issuer_bin" :label="__('billing_settings.fields.issuer_bin')" :value="$settings['issuer_bin']" :help="__('billing_settings.help.issuer_bin')" maxlength="20" inputmode="numeric" />
             </div>
         </section>
 

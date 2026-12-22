@@ -40,6 +40,7 @@ return [
         'grace_ends_on' => 'Grace ends',
         'new_trial_ends_on' => 'New trial end',
         'reason' => 'Reason',
+        'next_plan' => 'Next plan',
     ],
     'help' => [
         'reason' => '3 to 200 characters, for example "New at the fair, one more month".',
@@ -55,6 +56,7 @@ return [
     ],
     'msg' => [
         'extended' => 'Trial extended to :date.',
+        'plan_set' => ':plan plan from the next invoice.',
     ],
     'errors' => [
         'not_extendable' => 'This business is now ":status", so its trial cannot be extended.',
@@ -67,5 +69,11 @@ return [
         'moved' => ':business: :from to :to',
         'activated' => ':business is active, paid until :date',
         'extended' => 'Trial of :business extended to :date',
+        'activated_free' => ':business is active on a free plan',
     ],
+    'plan_title' => 'Plan and invoices',
+    'plan_help' => 'A new plan counts from the next invoice. An unpaid invoice is made again with the new plan.',
+    'plan_button' => 'Set plan',
+    'invoice_now' => 'Make the invoice now',
+    'see_invoices' => 'The owner\'s invoices',
 ];

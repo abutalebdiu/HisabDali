@@ -81,6 +81,19 @@ class PanelMenu
                 self::item('pos', __('pos.menu'), 'cash', 'commerce.pos.sale.create', route: 'panel.pos.index'),
                 self::item('outlets', __('outlets.title'), 'shop', 'commerce.pos.outlet.view', route: 'panel.outlets.index'),
                 self::item('pos_labels', __('pos.labels.menu'), 'tag', 'commerce.pos.label.print', route: 'panel.pos.labels'),
+                // Batch 10: daily closing (M14.05) and offline bills (M14.06).
+                self::item('pos_shifts', __('pos_shifts.menu'), 'check', 'commerce.pos.shift.view', route: 'panel.pos_shifts.index'),
+                self::item('pos_offline', __('pos.offline.list_title'), 'cash', 'commerce.pos.sale.view', route: 'panel.pos.offline'),
+                self::item('pos_stock_conflicts', __('pos_stock_conflicts.menu'), 'box', 'commerce.pos.stock_conflict.view', route: 'panel.pos_stock_conflicts.index'),
+            ]];
+        }
+
+        // Batch 10: selling online (M15), when the business has M15 on.
+        if (in_array('M15', CustomFields::modulesOn($business), true)) {
+            $groups[] = ['key' => 'seller', 'label' => __('sellers.center.title'), 'items' => [
+                self::item('seller', __('panel.menu.seller'), 'shield', 'commerce.seller.profile.view', route: 'panel.seller.show'),
+                self::item('seller_licences', __('seller_licences.title'), 'doc', 'commerce.seller.licence.view', route: 'panel.seller_licences.index'),
+                self::item('seller_store', __('seller_store.title'), 'shop', 'commerce.seller.store.view', route: 'panel.seller_store.edit'),
             ]];
         }
 

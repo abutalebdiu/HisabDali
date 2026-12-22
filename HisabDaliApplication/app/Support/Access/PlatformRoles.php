@@ -53,6 +53,15 @@ class PlatformRoles
             'admin.module.update' => ['মডিউল ও রোলআউট বদল', 'Change modules and rollout', ['super', 'rollout']],
             // Content (M22.03, M24.04, M01.07).
             'admin.content.update' => ['নোটিফিকেশন, নীতিমালা ও সাহায্য লেখা', 'Edit notifications, policies and help', ['super', 'content']],
+            // Fees: plans, add-ons, invoices and payments (M32.01 to M32.03, M32.09, M32.10, M24.11, batch 10).
+            'admin.billing.view' => ['ফি, প্ল্যান ও ইনভয়েস দেখা', 'View fees, plans and invoices', ['super', 'operations', 'rollout', 'finance']],
+            'admin.billing.update' => ['ফি-র সেটিং, প্ল্যান ও ট্রায়াল বদল', 'Change fee settings, plans and trials', ['super', 'finance']],
+            'admin.billing.invoice' => ['ইনভয়েস করা, বাতিল করা ও টাকা যাচাই', 'Make and cancel invoices, check payments', ['super', 'finance']],
+            // Seller verification, licences and product rules (M24.05, batch 10).
+            'admin.seller.view' => ['বিক্রেতা ও লাইসেন্স দেখা', 'View sellers and licences', ['super', 'operations', 'verification']],
+            'admin.seller.approve' => ['বিক্রেতা ও লাইসেন্স যাচাই', 'Verify sellers and licences', ['super', 'verification']],
+            'admin.moderation.view' => ['নিষিদ্ধ পণ্যের তালিকা দেখা', 'View blocked products', ['super', 'content', 'verification']],
+            'admin.moderation.update' => ['নিষিদ্ধ পণ্যের তালিকা বদল', 'Edit blocked products', ['super', 'content', 'verification']],
             // Money and monitoring.
             'admin.sms.view' => ['SMS খরচ দেখা', 'View SMS use and cost', ['super', 'operations', 'finance']],
             'admin.audit.view' => ['অডিট লগ দেখা', 'View the audit log', ['super', 'operations']],

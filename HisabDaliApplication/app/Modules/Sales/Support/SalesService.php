@@ -30,13 +30,19 @@ final class SalesService
      * Record a sale (M12.01). Returns the voucher and whether the buyer got
      * the customer role now.
      *
+     * Added by hand (batch 10, M14.06): $channel Posting::SYNC for a bill
+     * already made without internet: a due over the credit limit and a
+     * shortage of stock are flagged instead of refused. Services may also
+     * give client_uuid (the id the bill got on the device) and extra_flags
+     * in $input; SaleRequest never passes them on.
+     *
      * @return array{0: Voucher, 1: bool}
      *
      * @throws SalesException
      */
-    public static function createSale(Business $business, array $input, ?string $userId = null, string $origin = 'web'): array
+    public static function createSale(Business $business, array $input, ?string $userId = null, string $origin = 'web', ?string $channel = null): array
     {
-        return DB::transaction(function () use ($business, $input, $userId, $origin) {
+        return DB::transaction(function () use ($business, $input, $userId, $origin, $channel) {
             [$partyId, $roleAdded] = self::buyer($business, $input);
             $input['party_id'] = $partyId;
 
@@ -65,17 +71,25 @@ final class SalesService
             if (! empty($input['extra_meta']) && is_array($input['extra_meta'])) {
                 $header['meta'] = [...(array) ($header['meta'] ?? []), ...$input['extra_meta']];
             }
+            // Added by hand (batch 10, M14.06): the device's id of a POS bill, so the same bill is never saved twice.
+            // Only for origin "pos": the phone's sale (origin "app") hands its data on as it came.
+            if ($origin === 'pos' && ! empty($input['client_uuid'])) {
+                $header['client_uuid'] = (string) $input['client_uuid'];
+            }
+            if ($origin === 'pos' && ! empty($input['extra_flags']) && is_array($input['extra_flags'])) {
+                $header['flags'] = [...(array) ($header['flags'] ?? []), ...array_values($input['extra_flags'])];
+            }
 
             // M10.06 credit limit (Parties module): on the web form a due over the limit is
             // refused or needs the override key and a reason; other channels only get the flag.
             // Added by hand (batch 9): the POS counter (origin "pos") is a web page too, so it is strict as well.
-            $credit = CreditLimit::check($business, $partyId, CreditLimit::dueOfLines($lines), $userId, $input['override_reason'] ?? null, in_array($origin, ['web', 'pos'], true));
+            $credit = CreditLimit::check($business, $partyId, CreditLimit::dueOfLines($lines), $userId, $input['override_reason'] ?? null, in_array($origin, ['web', 'pos'], true) && $channel !== \App\Modules\Ledger\Support\Posting::SYNC);
             if ($credit !== null) {
                 $header['flags'] = [...($header['flags'] ?? []), CreditLimit::FLAG];
                 $header['meta'][CreditLimit::FLAG] = $credit;
             }
 
-            $voucher = Vouchers::create($business, 'sale', $header, $lines, $userId, $origin);
+            $voucher = Vouchers::create($business, 'sale', $header, $lines, $userId, $origin, $channel);
             // M12.05 discount type and value columns (Discounts module, batch 6).
             \App\Modules\Discounts\Support\DiscountColumns::store($voucher);
             // M10.05 statement SMS to the buyer, after the commit (Parties module).

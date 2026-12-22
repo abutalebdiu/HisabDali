@@ -30,6 +30,7 @@ use Throwable;
  *    when the business is closed. Nothing moves while the fee system is off;
  *  - activate(): a payment (M32.04 / M32.05 in R2) makes the row active up
  *    to paid_until, from trial, grace or limited;
+ *  - activateFree(): the plan costs nothing (batch 10, M32.01);
  *  - close(): the business was closed;
  *  - extendTrial(): the admin's extension (only in trial or grace, new end
  *    after the current end, at most today + extend_max_days), audited.
@@ -181,7 +182,16 @@ final class Subscriptions
             ->whereHas('business', fn ($q) => $q->where('status', 'closed'))
             ->lazyById(200)->each(function (BusinessSubscription $row) use (&$counts) {
                 self::move($row, BusinessSubscription::CLOSED, [], 'closed');
+                self::dropClosedFromInvoice($row);
                 $counts['closed']++;
+            });
+
+        // Batch 10 (M32.01): a plan paid ahead starts today.
+        BusinessSubscription::query()->where('status', '!=', BusinessSubscription::CLOSED)
+            ->whereNotNull('paid_plan')->where('paid_plan_from', '<=', $today)
+            ->lazyById(200)->each(function (BusinessSubscription $row) {
+                $row->forceFill(['plan' => $row->paid_plan, 'paid_plan' => null, 'paid_plan_from' => null])->save();
+                unset(self::$cache[(string) $row->business_id]);
             });
 
         // Trial over → grace, starting the day after the trial's last day.
@@ -220,9 +230,9 @@ final class Subscriptions
      * limited; an active row gets the later date). Makes the row when the
      * business has none. A closed business cannot be activated.
      */
-    public static function activate(Business $business, CarbonInterface $paidUntil, ?string $plan = null, array $meta = []): BusinessSubscription
+    public static function activate(Business $business, CarbonInterface $paidUntil, ?string $plan = null, array $meta = [], ?CarbonInterface $from = null): BusinessSubscription
     {
-        return DB::transaction(function () use ($business, $paidUntil, $plan, $meta) {
+        return DB::transaction(function () use ($business, $paidUntil, $plan, $meta, $from) {
             $row = BusinessSubscription::query()->where('business_id', $business->getKey())->lockForUpdate()->first();
 
             if ($row === null) {
@@ -241,19 +251,64 @@ final class Subscriptions
 
             $old = $row->exists ? $row->status : null;
             $oldPaid = $row->paid_until?->toDateString();
+            $plan ??= $row->plan;
+            // Paid ahead for another plan: the old one stays open until the new period starts (advance() switches it).
+            $later = $old === BusinessSubscription::ACTIVE && $row->plan !== null && $row->plan !== $plan
+                && $from !== null && $from->toDateString() > BillingSettings::today()->toDateString();
             $row->forceFill([
                 'status' => BusinessSubscription::ACTIVE,
                 'paid_until' => $until,
                 'grace_ends_on' => null,
-                'plan' => $plan ?? $row->plan,
+                // Batch 10 (M32.01): the chosen plan is paid for.
+                'plan' => $later ? $row->plan : $plan,
+                'paid_plan' => $later ? $plan : null,
+                'paid_plan_from' => $later ? $from->toDateString() : null,
+                'next_plan' => $row->next_plan === $plan ? null : $row->next_plan,
                 'status_changed_at' => now(),
             ])->save();
 
             Audit::record('platform.billing.subscription.activated', $row,
                 summary: __('business_subscriptions.audit.activated', ['business' => $business->name, 'date' => $until]),
                 changes: ['status' => [$old, BusinessSubscription::ACTIVE], 'paid_until' => [$oldPaid, $until]],
-                meta: $meta + ['plan' => $row->plan],
+                meta: $meta + ['plan' => $plan],
                 business: $business);
+
+            return self::$cache[(string) $business->getKey()] = $row;
+        });
+    }
+
+    /**
+     * Batch 10 (M32.01): a business on a plan that costs nothing. Active with
+     * no paid-until date, so the daily job leaves it alone.
+     */
+    public static function activateFree(Business $business, string $plan): ?BusinessSubscription
+    {
+        return DB::transaction(function () use ($business, $plan) {
+            $row = BusinessSubscription::query()->where('business_id', $business->getKey())->lockForUpdate()->first();
+
+            if ($row === null || $row->status === BusinessSubscription::CLOSED || $business->status === 'closed') {
+                return null;
+            }
+
+            $old = $row->status;
+            $oldPlan = $row->plan;
+            $row->forceFill([
+                'status' => BusinessSubscription::ACTIVE,
+                'paid_until' => null,
+                'grace_ends_on' => null,
+                'plan' => $plan,
+                'next_plan' => null,
+                'paid_plan' => null,
+                'paid_plan_from' => null,
+                'status_changed_at' => $old !== BusinessSubscription::ACTIVE ? now() : $row->status_changed_at,
+            ])->save();
+
+            if ($old !== BusinessSubscription::ACTIVE || $oldPlan !== $plan) {
+                Audit::record('platform.billing.subscription.activated', $row,
+                    summary: __('business_subscriptions.audit.activated_free', ['business' => $business->name]),
+                    changes: ['status' => [$old, BusinessSubscription::ACTIVE], 'plan' => [$oldPlan, $plan]],
+                    business: $business);
+            }
 
             return self::$cache[(string) $business->getKey()] = $row;
         });
@@ -266,6 +321,17 @@ final class Subscriptions
 
         if ($row && $row->status !== BusinessSubscription::CLOSED) {
             self::move($row, BusinessSubscription::CLOSED, [], 'closed');
+            self::dropClosedFromInvoice($row);
+        }
+    }
+
+    /** Batch 10 (M32.03): an unpaid invoice is made again without a business that was closed. */
+    private static function dropClosedFromInvoice(BusinessSubscription $row): void
+    {
+        $open = $row->business && $row->business->status === 'closed' ? PlatformInvoices::openFor($row->business) : null;
+
+        if ($open && ! $open->pendingPayment()) {
+            PlatformInvoices::remake($open, __('platform_invoices.business_closed', [], 'bn'));
         }
     }
 
@@ -299,6 +365,13 @@ final class Subscriptions
                 throw new DomainException('not_extendable');
             }
 
+            // Batch 10: decide the waiting payment first, or its approval would cut the longer trial short.
+            $open = $row->business ? PlatformInvoices::openFor($row->business) : null;
+
+            if ($open?->pendingPayment()) {
+                throw new BillingException('payment_waiting');
+            }
+
             $old = ['status' => $row->status, 'trial_ends_on' => $row->trial_ends_on?->toDateString(), 'grace_ends_on' => $row->grace_ends_on?->toDateString()];
             $end = $newEnd->toDateString();
 
@@ -319,6 +392,11 @@ final class Subscriptions
                 business: $row->business ?? false);
 
             self::$cache[(string) $row->business_id] = $row;
+
+            // Batch 10 (M32.03): an unpaid invoice for days that are now in the trial is made again without them.
+            if ($open) {
+                PlatformInvoices::remake($open, __('platform_invoices.trial_extended', [], 'bn'));
+            }
 
             return $row;
         });

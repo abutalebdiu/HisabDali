@@ -8,7 +8,8 @@
     another paper or start the next bill. Text is in the layout's language.
     Written by hand (batch 9).
     Needs: $layout, $title, $docNumber, $docDate, $memo, $voucher, $outlet,
-    $tendered, $change, $papers, $paper, $autoPrint, $reversed.
+    $tendered, $change, $papers, $paper, $autoPrint, $reversed, $slipNo (batch
+    10: the slip of a bill made without internet, M14.06).
 --}}
 @extends('print_templates::layouts.sheet')
 
@@ -64,6 +65,10 @@
     </p>
     @if ($outlet)
         <p class="muted" style="margin:2px 0">{{ $r('outlet') }}: {{ $outlet->name }}</p>
+    @endif
+
+    @if ($slipNo !== '')
+        <p class="muted" style="margin:2px 0">{{ $r('slip_no') }}: {{ $slipNo }}</p>
     @endif
 
     <table class="pos-lines">

@@ -3,6 +3,7 @@
 namespace App\Modules\Billing\Support;
 
 use App\Models\Setting;
+use App\Modules\Billing\Models\BillingPlan;
 use App\Support\Access\Permissions;
 use App\Support\Audit\Audit;
 use App\Support\Display;
@@ -32,6 +33,8 @@ final class FeeSettings
     public const EDITABLE = [
         'enabled', 'trial_days', 'grace_days', 'invoice_mode', 'free_module_keys',
         'plans', 'multi_discount_enabled', 'second_business_discount', 'third_business_discount',
+        // Batch 10 (M32.03): VAT on the fee and who the invoice is from.
+        'vat_percent', 'issuer_name', 'issuer_address', 'issuer_bin',
     ];
 
     private static ?array $current = null;
@@ -95,21 +98,40 @@ final class FeeSettings
         return (int) self::get('grace_days');
     }
 
-    /** @return list<array{key: string, name_bn: string, name_en: string, price_paisa: int}> */
+    /**
+     * The active plans. Batch 10 (M32.01): they live in billing_plans, read
+     * through Plans; the list in the settings is only the fallback while
+     * that table does not exist.
+     *
+     * @return list<array{key: string, name_bn: string, name_en: string, price_paisa: int}>
+     */
     public static function plans(): array
     {
-        return array_values((array) self::get('plans'));
+        $plans = Plans::active();
+
+        return $plans->isEmpty() ? array_values((array) self::get('plans')) : $plans->map(fn ($p) => self::planRow($p))->values()->all();
     }
 
+    /** One plan by key, archived ones too (a business may still be on it). */
     public static function plan(?string $key): ?array
     {
-        foreach (self::plans() as $plan) {
+        if ($plan = Plans::find($key)) {
+            return self::planRow($plan);
+        }
+
+        foreach ((array) self::get('plans') as $plan) {
             if ($plan['key'] === $key) {
                 return $plan;
             }
         }
 
         return null;
+    }
+
+    /** @return array{key: string, name_bn: string, name_en: string, price_paisa: int} */
+    private static function planRow(BillingPlan $plan): array
+    {
+        return ['key' => (string) $plan->key, 'name_bn' => (string) $plan->name_bn, 'name_en' => (string) $plan->name_en, 'price_paisa' => (int) $plan->price_paisa];
     }
 
     /** Plan name in the page language, or the key when unknown. */
@@ -254,6 +276,10 @@ final class FeeSettings
             $out[$key] = (int) $out[$key];
         }
         $out['invoice_mode'] = (string) $out['invoice_mode'];
+        $out['vat_percent'] = round((float) $out['vat_percent'], 2);
+        foreach (['issuer_name', 'issuer_address', 'issuer_bin'] as $key) {
+            $out[$key] = trim((string) $out[$key]);
+        }
         $out['free_module_keys'] = array_values(array_unique(array_map('strval', (array) $out['free_module_keys'])));
 
         // Plans keep the starting list of keys and order; saved names and prices replace the starting ones.

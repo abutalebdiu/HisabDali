@@ -5,7 +5,6 @@ namespace App\Modules\Billing\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\Billing\Support\BillingSettings as S;
 use App\Modules\Billing\Support\FeeSettings;
-use App\Modules\Ledger\Support\Money;
 use App\Support\FieldRules;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -18,8 +17,10 @@ use Illuminate\Validation\Validator;
  *    "turn on" (switching off needs nothing);
  *  - trial_days 0 to 365, grace_days 0 to 60, invoice_mode, free_module_keys
  *    from the module list (core modules are always free and not offered);
- *  - plan names (bn, en) and monthly price in taka, Bangla digits accepted;
- *    the 2nd and 3rd+ business discount in percent;
+ *  - the 2nd and 3rd+ business discount in percent;
+ *  - batch 10: VAT percent, and the name, address and BIN on the invoices
+ *    (VAT above 0 needs the BIN). Plan names and prices moved to the plans
+ *    page (M32.01, /admin/billing/plans);
  *  - change_reason 3 to 200 characters, kept in the audit log;
  *  - a save that changes nothing is refused.
  */
@@ -33,12 +34,12 @@ class FeeSettingsRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['trial_days', 'grace_days', 'second_business_discount', 'third_business_discount', 'plans.*.price'];
+        return ['trial_days', 'grace_days', 'second_business_discount', 'third_business_discount', 'vat_percent', 'issuer_bin'];
     }
 
     protected function textFields(): array
     {
-        return ['change_reason', 'confirm_text', 'plans.*.name_bn', 'plans.*.name_en'];
+        return ['change_reason', 'confirm_text', 'issuer_name', 'issuer_address'];
     }
 
     protected function prepareForValidation(): void
@@ -59,9 +60,8 @@ class FeeSettingsRequest extends FormRequest
         [$gMin, $gMax] = S::range('grace_days_range');
         [$dMin, $dMax] = S::range('discount_range');
         [$rMin, $rMax] = S::range('reason');
-        $nameMax = (int) S::get('plan_name_max');
 
-        $rules = [
+        return [
             'enabled' => ['required', 'boolean'],
             'confirm_text' => ['nullable', ...FieldRules::shortText(30)],
             'trial_days' => ['required', ...FieldRules::count($tMin, $tMax)],
@@ -69,21 +69,16 @@ class FeeSettingsRequest extends FormRequest
             'invoice_mode' => ['required', ...FieldRules::oneOf((array) S::get('invoice_modes'))],
             'free_module_keys' => ['array'],
             'free_module_keys.*' => ['string', Rule::in(array_keys(FeeSettings::freeModuleOptions()))],
-            'plans' => ['required', 'array'],
             'multi_discount_enabled' => ['required', 'boolean'],
             'second_business_discount' => ['required', ...FieldRules::count($dMin, $dMax)],
             'third_business_discount' => ['required', ...FieldRules::count($dMin, $dMax)],
+            // Batch 10 (M32.03): VAT on the fee needs HisabDali's own BIN on the invoice.
+            'vat_percent' => ['required', ...FieldRules::percent()],
+            'issuer_name' => ['required', ...FieldRules::shortText((int) S::get('issuer_name_max'))],
+            'issuer_address' => ['nullable', ...FieldRules::shortText((int) S::get('issuer_address_max'))],
+            'issuer_bin' => ['nullable', 'string', 'regex:'.S::get('bin_pattern')],
             'change_reason' => ['required', ...FieldRules::shortText($rMax), 'min:'.$rMin],
         ];
-
-        foreach (FeeSettings::plans() as $plan) {
-            $k = $plan['key'];
-            $rules["plans.$k.name_bn"] = ['required', ...FieldRules::shortText($nameMax)];
-            $rules["plans.$k.name_en"] = ['required', ...FieldRules::shortText($nameMax)];
-            $rules["plans.$k.price"] = ['required', ...FieldRules::moneyOrZero(), 'max:'.(int) S::get('plan_price_max')];
-        }
-
-        return $rules;
     }
 
     public function after(): array
@@ -97,6 +92,10 @@ class FeeSettingsRequest extends FormRequest
                 // Switching the fee system on needs the confirm words (M32.09 confirm_text).
                 if (! FeeSettings::enabled() && $this->boolean('enabled') && ! $this->confirmed()) {
                     $validator->errors()->add('confirm_text', __('billing_settings.errors.confirm'));
+                }
+
+                if ((float) $this->input('vat_percent') > 0 && ! $this->filled('issuer_bin')) {
+                    $validator->errors()->add('issuer_bin', __('billing_settings.errors.bin'));
                 }
 
                 if (FeeSettings::changes(FeeSettings::all(), $this->valuesToSave()) === []) {
@@ -123,17 +122,6 @@ class FeeSettingsRequest extends FormRequest
     /** The values in the shape FeeSettings keeps them (prices in paisa). */
     public function valuesToSave(): array
     {
-        $plans = [];
-        foreach (FeeSettings::plans() as $plan) {
-            $k = $plan['key'];
-            $plans[] = [
-                'key' => $k,
-                'name_bn' => (string) $this->input("plans.$k.name_bn"),
-                'name_en' => (string) $this->input("plans.$k.name_en"),
-                'price_paisa' => Money::toPaisa((string) $this->input("plans.$k.price")),
-            ];
-        }
-
         $free = array_values(array_unique(array_map('strval', (array) $this->input('free_module_keys', []))));
         sort($free);
 
@@ -143,26 +131,25 @@ class FeeSettingsRequest extends FormRequest
             'grace_days' => (int) $this->input('grace_days'),
             'invoice_mode' => (string) $this->input('invoice_mode'),
             'free_module_keys' => $free,
-            'plans' => $plans,
+            // Plan names and prices live in billing_plans (M32.01); the old list stays as it was.
+            'plans' => FeeSettings::all()['plans'],
             'multi_discount_enabled' => $this->boolean('multi_discount_enabled'),
             'second_business_discount' => (int) $this->input('second_business_discount'),
             'third_business_discount' => (int) $this->input('third_business_discount'),
+            'vat_percent' => round((float) $this->input('vat_percent'), 2),
+            'issuer_name' => (string) $this->input('issuer_name'),
+            'issuer_address' => (string) $this->input('issuer_address'),
+            'issuer_bin' => (string) $this->input('issuer_bin'),
         ];
     }
 
     public function attributes(): array
     {
         $attributes = [];
-        foreach (['enabled', 'confirm_text', 'trial_days', 'grace_days', 'invoice_mode', 'free_module_keys', 'multi_discount_enabled', 'second_business_discount', 'third_business_discount', 'change_reason'] as $field) {
+        foreach (['enabled', 'confirm_text', 'trial_days', 'grace_days', 'invoice_mode', 'free_module_keys', 'multi_discount_enabled', 'second_business_discount', 'third_business_discount', 'vat_percent', 'issuer_name', 'issuer_address', 'issuer_bin', 'change_reason'] as $field) {
             $attributes[$field] = __('billing_settings.fields.'.$field);
         }
         $attributes['free_module_keys.*'] = __('billing_settings.fields.free_module_keys');
-        foreach (FeeSettings::plans() as $plan) {
-            $name = FeeSettings::planName($plan['key']);
-            foreach (['name_bn', 'name_en', 'price'] as $field) {
-                $attributes['plans.'.$plan['key'].'.'.$field] = $name.': '.__('billing_settings.fields.plan_'.$field);
-            }
-        }
 
         return $attributes;
     }

@@ -3,27 +3,26 @@
 namespace App\Modules\Billing\Support;
 
 /**
- * Admin permission keys of the fee pages (M32.09, M32.10), in one place.
- * Added by hand.
+ * Admin permission keys of the fee pages (M32.01 to M32.03, M32.09, M32.10,
+ * M24.11), in one place. Added by hand; routes and views read them from
+ * here. Until batch 10 the admin.settings.* keys stood in for them.
  *
- * The SRS key is platform.billing.settings.update (Super, Finance). The
- * admin.billing.* keys are not in App\Support\Access\PlatformRoles yet, so
- * the nearest existing keys stand in:
- *
- *  - looking: admin.settings.view (Super, Operations, Rollout, Finance);
- *  - changing settings and extending a trial: admin.settings.update (Super only).
- *
- * When the lead adds the new keys (see the batch report), only the
- * constants below change; routes and views read them from here.
+ *  - looking: Super, Operations, Rollout, Finance;
+ *  - changing settings, plans, add-ons and trials: Super, Finance (SRS
+ *    platform.billing.settings.update);
+ *  - making and cancelling invoices, checking and recording payments: Super,
+ *    Finance.
  */
 final class BillingAdminKeys
 {
-    /** Stand-in for admin.billing.view. */
-    public const VIEW = 'admin.settings.view';
+    public const VIEW = 'admin.billing.view';
 
-    /** Stand-in for admin.billing.settings.update (SRS platform.billing.settings.update, Super and Finance). */
-    public const SETTINGS_UPDATE = 'admin.settings.update';
+    public const SETTINGS_UPDATE = 'admin.billing.update';
 
-    /** Stand-in for admin.billing.trial.extend (Super and Finance). */
-    public const TRIAL_EXTEND = 'admin.settings.update';
+    public const TRIAL_EXTEND = 'admin.billing.update';
+
+    /** Plans and add-ons, and which plan a business is on. */
+    public const PLAN_UPDATE = 'admin.billing.update';
+
+    public const INVOICE = 'admin.billing.invoice';
 }

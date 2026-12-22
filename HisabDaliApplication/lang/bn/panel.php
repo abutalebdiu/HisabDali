@@ -49,6 +49,7 @@ return [
         'dues_age' => 'বাকির বয়স',
         'dues_sms' => 'বাকির SMS',
         'sms_purchases' => 'SMS কিনুন',
+        'seller' => 'বিক্রেতা যাচাই',
         'audit' => 'অডিট লগ',
         'open' => 'মেনু খুলুন',
         'close' => 'মেনু বন্ধ',

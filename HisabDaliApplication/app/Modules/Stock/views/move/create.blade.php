@@ -86,7 +86,7 @@
         (() => {
             const items = @json($items);
             const onHand = @json($onHand);
-            const words = @json(['now' => __('stock.movement.available', ['qty' => '__Q__']), 'preview' => __('stock.movement.count_preview', ['book' => '__B__', 'counted' => '__C__', 'difference' => '__D__'])]);
+            const words = @js(['now' => __('stock.movement.available', ['qty' => '__Q__']), 'preview' => __('stock.movement.count_preview', ['book' => '__B__', 'counted' => '__C__', 'difference' => '__D__'])]);
             const form = document.getElementById('move-form');
             const item = form.querySelector('[data-item]');
             const unit = form.querySelector('[data-unit]');

@@ -3,6 +3,7 @@
 namespace App\Modules\SmsPurchases\Support;
 
 use App\Models\Business;
+use App\Modules\Billing\Support\InvoicePayments;
 use App\Modules\Sms\Support\SmsWallet;
 use App\Modules\SmsPacks\Models\SmsPack;
 use App\Modules\SmsPurchases\Models\PaymentClaim;
@@ -300,7 +301,9 @@ final class SmsOrders
             ->where('method', $method)
             ->where(fn ($q) => $q->where('txn_id', $txnId)->orWhere('txn_id_claimed', $txnId))
             ->when($exceptClaimId, fn ($q) => $q->whereKeyNot($exceptClaimId))
-            ->exists();
+            ->exists()
+            // Batch 10 (M32.03): nor on a payment of the monthly fee.
+            || InvoicePayments::usedHere($method, $txnId);
     }
 
     /** "bk 7a2c 9x1q" → "BK7A2C9X1Q": Bangla digits to English, spaces out, capitals. */

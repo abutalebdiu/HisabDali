@@ -8,6 +8,7 @@
 
 use App\Modules\Pos\Controllers\LabelController;
 use App\Modules\Pos\Controllers\PosController;
+use App\Modules\Pos\Controllers\PosSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('pos')->name('pos.')->middleware('module:M14')->group(function () {
@@ -17,6 +18,13 @@ Route::prefix('pos')->name('pos.')->middleware('module:M14')->group(function () 
     Route::get('/labels', [LabelController::class, 'create'])->name('labels')->middleware('permission:commerce.pos.label.print');
     Route::get('/labels/print', [LabelController::class, 'print'])->name('labels_print')->middleware('permission:commerce.pos.label.print');
     Route::get('/receipt/{voucher}', [PosController::class, 'receipt'])->name('receipt')->whereUuid('voucher')->middleware('permission:commerce.pos.sale.view');
+
+    // Added by hand (batch 10): M14.06 selling without internet, and the owner's POS settings (M14.05, M14.06).
+    Route::get('/sw.js', [PosController::class, 'worker'])->name('worker')->middleware('permission:commerce.pos.sale.create');
+    Route::get('/offline', [PosController::class, 'offline'])->name('offline')->middleware('permission:commerce.pos.sale.view');
+    Route::get('/settings', [PosSettingsController::class, 'edit'])->name('settings')->middleware('permission:core.business.settings.update');
+    Route::put('/settings', [PosSettingsController::class, 'update'])->name('settings_update')->middleware('permission:core.business.settings.update');
+    Route::get('/{outlet}/catalogue', [PosController::class, 'catalogue'])->name('catalogue')->whereUuid('outlet')->middleware('permission:commerce.pos.sale.create');
 
     Route::get('/{outlet}', [PosController::class, 'screen'])->name('screen')->whereUuid('outlet')->middleware('permission:commerce.pos.sale.create');
     Route::get('/{outlet}/rate', [PosController::class, 'rate'])->name('rate')->whereUuid('outlet')->middleware('permission:commerce.pos.sale.create');

@@ -3,6 +3,8 @@
     business_subscriptions", then hand-edited: read only (no free-text
     status edit, BR-M32.10-03); the trial extension form, only in trial or
     grace (new end after the current end, at most today + 365 days, reason).
+    Batch 10: another plan from the next invoice, the next invoice now, and
+    the owner's invoices.
 --}}
 @php
     use App\Modules\Billing\Support\BillingAdminKeys;
@@ -14,6 +16,7 @@
 @endphp
 
 <x-layouts.admin :title="__('business_subscriptions.singular')">
+    @include('billing::partials.nav', ['active' => 'subscriptions'])
     <a href="{{ route('admin.business_subscriptions.index') }}" class="text-sm text-indigo-700 hover:underline">← {{ __('business_subscriptions.back') }}</a>
     <div class="mt-2 mb-4 flex flex-wrap items-center gap-3">
         <h1 class="text-xl sm:text-2xl font-semibold">{{ $business?->name }}</h1>
@@ -49,6 +52,9 @@
                 <dt class="text-gray-500">{{ __('business_subscriptions.fields.grace_ends_on') }}</dt><dd>{{ Display::date($row->grace_ends_on) ?: '—' }}</dd>
                 <dt class="text-gray-500">{{ __('business_subscriptions.fields.paid_until') }}</dt><dd>{{ Display::date($row->paid_until) ?: '—' }}</dd>
                 <dt class="text-gray-500">{{ __('business_subscriptions.fields.plan') }}</dt><dd>{{ $row->plan ? FeeSettings::planName($row->plan) : __('business_subscriptions.no_plan') }}</dd>
+                @if ($row->next_plan && $row->next_plan !== $row->plan)
+                    <dt class="text-gray-500">{{ __('business_subscriptions.fields.next_plan') }}</dt><dd>{{ FeeSettings::planName($row->next_plan) }}</dd>
+                @endif
                 <dt class="text-gray-500">{{ __('business_subscriptions.status_changed_at') }}</dt><dd>{{ Display::date($row->status_changed_at) ?: '—' }}</dd>
             </dl>
         </div>
@@ -73,5 +79,29 @@
             @endif
         </div>
         @endallowed
+
+        <div class="card">
+            <h2 class="font-semibold text-gray-900">{{ __('business_subscriptions.plan_title') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('business_subscriptions.plan_help') }}</p>
+            @allowed(BillingAdminKeys::INVOICE)
+            <form method="POST" action="{{ route('admin.business_subscriptions.plan', $row) }}" class="mt-4 flex flex-wrap items-end gap-3" novalidate>
+                @csrf
+                @method('PATCH')
+                <div class="min-w-48 flex-1">
+                    <x-form.select name="plan" :label="__('business_subscriptions.fields.plan')" :value="$row->next_plan ?? $row->plan" required :options="$plans" />
+                </div>
+                <button type="submit" class="btn-secondary">{{ __('business_subscriptions.plan_button') }}</button>
+            </form>
+            @if ($enabled)
+                <form method="POST" action="{{ route('admin.business_subscriptions.invoice', $row) }}" class="mt-3">
+                    @csrf
+                    <button type="submit" class="btn-secondary">{{ __('business_subscriptions.invoice_now') }}</button>
+                </form>
+            @endif
+            @endallowed
+            @if ($business?->owner_id)
+                <a href="{{ route('admin.platform_invoices.index', ['owner' => $business->owner_id]) }}" class="mt-3 inline-block text-sm text-indigo-700 hover:underline">{{ __('business_subscriptions.see_invoices') }} →</a>
+            @endif
+        </div>
     </div>
 </x-layouts.admin>

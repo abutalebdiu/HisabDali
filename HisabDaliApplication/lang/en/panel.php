@@ -37,6 +37,7 @@ return [
         'dues_age' => 'Dues age',
         'dues_sms' => 'Dues SMS',
         'sms_purchases' => 'Buy SMS',
+        'seller' => 'Seller verification',
         'audit' => 'Audit log',
         'modules' => 'Modules',
         'farm_work' => 'Farm work',

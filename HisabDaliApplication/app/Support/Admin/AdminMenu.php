@@ -46,8 +46,18 @@ class AdminMenu
                 ['app_versions', 'admin.app_versions.index', 'admin.settings.view', 'grid'],
             ]],
             ['billing', [
-                ['billing_settings', 'admin.billing_settings.edit', 'admin.settings.view', 'cog'],
-                ['business_subscriptions', 'admin.business_subscriptions.index', 'admin.settings.view', 'calendar'],
+                ['billing_overview', 'admin.billing_overview.index', 'admin.billing.view', 'chart'],
+                ['platform_invoices', 'admin.platform_invoices.index', 'admin.billing.view', 'doc'],
+                ['invoice_payments', 'admin.invoice_payments.index', 'admin.billing.view', 'cash'],
+                ['business_subscriptions', 'admin.business_subscriptions.index', 'admin.billing.view', 'calendar'],
+                ['billing_plans', 'admin.billing_plans.index', 'admin.billing.view', 'tag'],
+                ['billing_meters', 'admin.billing_meters.index', 'admin.billing.view', 'plus'],
+                ['billing_settings', 'admin.billing_settings.edit', 'admin.billing.view', 'cog'],
+            ]],
+            ['market', [
+                ['sellers', 'admin.sellers.index', 'admin.seller.view', 'users'],
+                ['seller_licences', 'admin.seller_licences.index', 'admin.seller.view', 'doc'],
+                ['moderation_rules', 'admin.moderation_rules.index', 'admin.moderation.view', 'shield'],
             ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],

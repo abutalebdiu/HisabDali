@@ -6,6 +6,7 @@ use App\Http\Requests\FormRequest;
 use App\Modules\Pos\Models\Outlet;
 use App\Modules\Pos\Support\PosOutlets;
 use App\Modules\Pos\Support\PosSettings;
+use App\Modules\Pos\Support\PosShifts;
 use App\Modules\PriceLists\Models\PriceList;
 use App\Modules\Stock\Models\StockLocation;
 use App\Support\Access\CurrentBusiness;
@@ -84,6 +85,16 @@ class OutletRequest extends FormRequest
 
             if ($this->filled('price_list_id') && ! PriceList::query()->where('active', true)->whereKey($this->input('price_list_id'))->exists()) {
                 $v->errors()->add('price_list_id', __('outlets.errors.price_list'));
+            }
+
+            // M14.05 (Added by hand, batch 10): an open shift counts the cash of this account at this outlet.
+            if ($current instanceof Outlet && ($shift = PosShifts::openAt($current)) !== null) {
+                if ((string) $this->input('payment_account_id') !== (string) $shift->payment_account_id) {
+                    $v->errors()->add('payment_account_id', __('pos_shifts.errors.outlet_account', ['number' => $shift->number]));
+                }
+                if ($this->input('status') !== Outlet::ACTIVE) {
+                    $v->errors()->add('status', __('pos_shifts.errors.outlet_close', ['number' => $shift->number]));
+                }
             }
 
             $name = mb_strtolower(preg_replace('/\s+/u', ' ', trim((string) $this->input('name'))));

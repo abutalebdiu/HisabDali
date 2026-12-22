@@ -8,6 +8,7 @@ use App\Modules\Ledger\Support\Money;
 use App\Modules\Pos\Models\Outlet;
 use App\Modules\Sales\Support\SaleBuilder;
 use App\Modules\Sales\Support\SalesService;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * M14.01 Save a POS bill (batch 9 contract 4). Written by hand.
@@ -33,6 +34,12 @@ use App\Modules\Sales\Support\SalesService;
  * posts); a walk-in buyer's preview uses a stand-in party id only so a
  * due does not stop the preview — the real save has no party, so a
  * walk-in bill must be paid in full (MSG-M12.01-02).
+ *
+ * Added by hand (batch 10): a bill made while a shift is open is marked
+ * with it (meta pos.shift_id, M14.05), and refused with none open when the
+ * owner asks for a shift; the page gives every bill its own id
+ * (client_uuid), so a bill sent again after a lost answer is not saved
+ * twice (M14.06). Bills made without internet go through PosOfflineBill.
  */
 final class PosSale
 {
@@ -41,7 +48,7 @@ final class PosSale
 
     /**
      * @param  array<string, mixed>  $data  PosSaleRequest::serviceData()
-     * @return array{voucher: Voucher, tendered_paisa: int, change_paisa: int}
+     * @return array{voucher: Voucher, tendered_paisa: int, change_paisa: int, repeat: bool}
      *
      * @throws PosException|\App\Modules\Sales\Support\SalesException|\Throwable
      */
@@ -49,6 +56,18 @@ final class PosSale
     {
         if (! PosOutlets::maySell($business, $outlet, $userId)) {
             throw new PosException($outlet->isActive() ? 'not_your_outlet' : 'outlet_closed', ['name' => $outlet->name], 'items');
+        }
+
+        // Added by hand (batch 10, M14.06): the same bill sent again (its answer was lost on the way).
+        $clientId = filled($data['client_uuid'] ?? null) ? strtolower((string) $data['client_uuid']) : null;
+        if (($saved = self::saved($business, $clientId)) !== null) {
+            return self::again($saved);
+        }
+
+        // Added by hand (batch 10, M14.05): the open shift of the outlet.
+        $shift = PosShifts::openAt($outlet);
+        if ($shift === null && PosShifts::required($business)) {
+            throw new PosException('shift_needed', ['name' => $outlet->name], 'items');
         }
 
         $kind = self::kind($outlet, $data);
@@ -72,14 +91,43 @@ final class PosSale
                 'kind' => $kind,
                 'tendered_paisa' => $tendered,
                 'change_paisa' => $change,
+                ...($shift ? ['shift_id' => (string) $shift->getKey()] : []),
             ],
         ];
+        $input['client_uuid'] = $clientId;
 
-        [$voucher] = SalesService::createSale($business, $input, $userId, 'pos');
+        try {
+            [$voucher] = SalesService::createSale($business, $input, $userId, 'pos');
+        } catch (UniqueConstraintViolationException $e) {
+            // Two copies of one bill arrived at the same moment: the first one is the bill.
+            if (($saved = self::saved($business, $clientId)) !== null) {
+                return self::again($saved);
+            }
+
+            throw $e;
+        }
 
         PosOutlets::remember($business, $userId, $outlet, $kind);
 
-        return ['voucher' => $voucher, 'tendered_paisa' => $tendered, 'change_paisa' => $change];
+        return ['voucher' => $voucher, 'tendered_paisa' => $tendered, 'change_paisa' => $change, 'repeat' => false];
+    }
+
+    /** The voucher already saved for this client id, or null (Added by hand, batch 10). */
+    public static function saved(Business $business, ?string $clientId): ?Voucher
+    {
+        return $clientId === null ? null : Voucher::withoutGlobalScope('business')
+            ->where('business_id', $business->getKey())->where('client_uuid', $clientId)->first();
+    }
+
+    /** @return array{voucher: Voucher, tendered_paisa: int, change_paisa: int, repeat: bool} */
+    private static function again(Voucher $voucher): array
+    {
+        return [
+            'voucher' => $voucher,
+            'tendered_paisa' => (int) data_get($voucher->meta, 'pos.tendered_paisa', 0),
+            'change_paisa' => (int) data_get($voucher->meta, 'pos.change_paisa', 0),
+            'repeat' => true,
+        ];
     }
 
     /**
@@ -99,16 +147,16 @@ final class PosSale
     }
 
     /** The price kind of the bill: the one sent, else the outlet's. */
-    private static function kind(Outlet $outlet, array $data): string
+    public static function kind(Outlet $outlet, array $data): string
     {
         return in_array($data['kind'] ?? null, PosSettings::kinds(), true) ? (string) $data['kind'] : (string) $outlet->price_kind;
     }
 
-    /** The sale input (SalesService::createSale) of a POS bill, without money lines. */
-    private static function input(Outlet $outlet, array $data): array
+    /** The sale input (SalesService::createSale) of a POS bill, without money lines; dated today unless a day is given (M14.06). */
+    public static function input(Outlet $outlet, array $data, ?string $date = null): array
     {
         return [
-            'voucher_date' => PosSettings::today(),
+            'voucher_date' => $date ?? PosSettings::today(),
             'party_id' => filled($data['party_id'] ?? null) ? (string) $data['party_id'] : null,
             'items' => array_map(fn (array $row) => [
                 'item_id' => (string) $row['item_id'],
@@ -129,7 +177,7 @@ final class PosSale
     }
 
     /** The bill total in paisa (SaleBuilder; a walk-in previews with a stand-in party id). */
-    private static function total(Business $business, array $input): int
+    public static function total(Business $business, array $input): int
     {
         $preview = SaleBuilder::build($business, [...$input, 'party_id' => $input['party_id'] ?? self::PREVIEW_PARTY]);
 

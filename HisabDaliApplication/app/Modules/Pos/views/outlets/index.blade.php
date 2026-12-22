@@ -13,6 +13,9 @@
             @allowed('commerce.pos.sale.create')
             <a href="{{ route('panel.pos.index') }}" class="btn-secondary">{{ __('outlets.open_pos') }}</a>
             @endallowed
+            @allowed('core.business.settings.update')
+            <a href="{{ route('panel.pos.settings') }}" class="btn-secondary">{{ __('pos.settings.title') }}</a>
+            @endallowed
             @allowed('commerce.pos.outlet.create')
             <a href="{{ route('panel.outlets.create') }}" class="btn-primary">+ {{ __('outlets.new') }}</a>
             @endallowed

@@ -52,6 +52,55 @@ final class PosSettings
         ],
         // Outlets per page.
         'per_page' => 25,
+
+        // M14.05 shift / daily closing (batch 10). The owner's own choice of 'required', 'tolerance_paisa'
+        // is kept in businesses.settings (pos_shift_required, pos_shift_tolerance_paisa).
+        'shift_required' => false,         // a bill needs an open shift [default to confirm]
+        'shift_tolerance_paisa' => 1000,   // a difference above ৳10.00 needs a written reason [default to confirm]
+        'shift' => [
+            // The highest tolerance the owner may set.
+            'tolerance_max_paisa' => 1000000,
+            // Post the difference through a cash count (M13.02); false = only write it on the shift.
+            'post_difference' => true,
+            // Tell the people who may reopen a shift when a difference is above the tolerance.
+            'notify_difference' => true,
+            // The reason of a difference and of reopening (the voucher engine takes 10 to 250).
+            'reason' => [10, 250],
+            'note_max' => 250,
+            // Number of a shift: prefix-year-running number of the business.
+            'number_prefix' => 'SH',
+            'number_digits' => 5,
+            'per_page' => 25,
+        ],
+
+        // M14.06 selling while the internet is down (batch 10). The owner's own switch: pos_offline_enabled.
+        'offline_enabled' => true,
+        'offline' => [
+            // Bills the browser sends in one go, and seconds between tries while bills wait.
+            'batch' => 20,
+            'retry_seconds' => 30,
+            // Bills one browser keeps waiting at most; then it asks for the internet.
+            'queue_max' => 500,
+            // The counter page and the catalogue open without internet for this long after the last online use.
+            'cache_hours' => 72,
+            // Minutes between two readings of the catalogue (prices, stock, customers) while the page stays open.
+            'catalogue_minutes' => 10,
+            // Seconds the counter waits for an answer before it keeps the bill in the browser.
+            'timeout_seconds' => 15,
+            // A bill dated older than this, or later than now plus the minutes, gets today's date and the flag
+            // clock_wrong (the device's clock is not right) [default to confirm].
+            'max_age_days' => 30,
+            'clock_ahead_minutes' => 10,
+            // Items and price rows sent to the browser or the phone at most.
+            'catalogue_max' => 5000,
+            'per_page' => 25,
+        ],
+
+        // M14.06 stock shortfalls of offline bills.
+        'stock_conflict' => [
+            'note' => [3, 250],
+            'per_page' => 25,
+        ],
     ];
 
     public static function get(string $key, mixed $default = null): mixed

@@ -69,6 +69,12 @@ Schedule::call(fn () => \App\Modules\Sync\Support\SyncHousekeeping::run())->dail
 Schedule::call(fn () => \App\Modules\Sync\Support\SyncConflicts::remind())->hourly()->name('sync-conflict-reminders')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Parties\Support\PartyLinks::expireDue())->dailyAt('01:00')->timezone('Asia/Dhaka')->name('party-links-expire')->withoutOverlapping();
 
+// Batch 10: licences past their last day end, and reminders 30, 7 and 1 days before (M15.02, sellers.licence_remind_days).
+Schedule::call(fn () => \App\Modules\Sellers\Support\Licences::run())->dailyAt(\App\Modules\Sellers\Support\SellerSettings::get('job_time'))->timezone('Asia/Dhaka')->name('seller-licences')->withoutOverlapping();
+// Batch 10: add-on use counted each night, and the fee invoices (M32.02, M32.03; both do nothing while the fee system is off).
+Schedule::call(fn () => \App\Modules\Billing\Support\Meters::snapshot())->dailyAt(\App\Modules\Billing\Support\BillingSettings::get('count_time'))->timezone('Asia/Dhaka')->name('billing-meters-count')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Billing\Support\PlatformInvoices::run())->dailyAt(\App\Modules\Billing\Support\BillingSettings::get('invoice_time'))->timezone('Asia/Dhaka')->name('billing-invoices')->withoutOverlapping();
+
 // M26.02: run the configured backup command once (off until hisabdali.system_health.backup_command is set),
 // or record a backup that the hosting made.
 Artisan::command('hisab:backup-run', fn () => $this->line(json_encode(\App\Modules\SystemHealth\Support\BackupRuns::runCommand())))->purpose('Run the configured backup command once (off by default)');

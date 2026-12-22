@@ -747,6 +747,96 @@ return [
         ],
         // Outlets per page.
         'per_page' => 25,
+        // M14.05 shift / daily closing (batch 10). The owner's own choices are in businesses.settings
+        // (pos_shift_required, pos_shift_tolerance_paisa, pos_auto_print, pos_offline_enabled).
+        'shift_required' => false,         // a bill needs an open shift [default to confirm]
+        'shift_tolerance_paisa' => 1000,   // a difference above ৳10.00 needs a written reason [default to confirm]
+        'shift' => [
+            'tolerance_max_paisa' => 1000000, // the highest tolerance the owner may set
+            'post_difference' => true,        // through a cash count (M13.02); false = only written on the shift
+            'notify_difference' => true,      // to the people who may reopen a shift
+            'reason' => [10, 250],
+            'note_max' => 250,
+            'number_prefix' => 'SH',
+            'number_digits' => 5,
+            'per_page' => 25,
+        ],
+        // M14.06 selling while the internet is down (batch 10).
+        'offline_enabled' => true,
+        'offline' => [
+            'batch' => 20,                 // bills sent in one go
+            'retry_seconds' => 30,
+            'queue_max' => 500,            // bills one browser keeps waiting at most
+            'cache_hours' => 72,           // how long the counter page opens without internet
+            'catalogue_minutes' => 10,     // prices, stock and customers are read again this often
+            'timeout_seconds' => 15,       // wait this long for an answer, then keep the bill in the browser
+            'max_age_days' => 30,          // an older device date counts as a wrong clock [default to confirm]
+            'clock_ahead_minutes' => 10,
+            'catalogue_max' => 5000,       // items sent to the browser or phone
+            'per_page' => 25,
+        ],
+        'stock_conflict' => [
+            'note' => [3, 250],
+            'per_page' => 25,
+        ],
+    ],
+
+    // Batch 10: seller verification, licences, store page (M15.01-03) and product moderation (M24.05).
+    'sellers' => [
+        // The module switch every seller page needs (M31.03).
+        'module' => 'M15',
+        // What each kind of seller must give: private papers (sellers.papers.*) and licence types (M15.02).
+        // A farmer or a person takes the short step: photo and NID only.
+        'kinds' => [
+            'farmer' => ['papers' => ['photo', 'nid_front', 'nid_back'], 'licences' => []],
+            'person' => ['papers' => ['photo', 'nid_front', 'nid_back'], 'licences' => []],
+            'shop' => ['papers' => ['photo', 'nid_front', 'nid_back'], 'licences' => ['trade']],
+            'supplier' => ['papers' => ['photo', 'nid_front', 'nid_back', 'tin'], 'licences' => ['trade']],
+            'factory' => ['papers' => ['photo', 'nid_front', 'nid_back', 'tin'], 'licences' => ['trade']],
+        ],
+        // Starting kind by business type; any other type starts as "shop".
+        'kind_by_type' => ['supplier' => 'supplier', 'farm' => 'farmer', 'poultry' => 'farmer', 'dairy' => 'farmer', 'cattle' => 'farmer', 'fish' => 'farmer', 'factory' => 'factory'],
+        'number_prefix' => 'SL',
+        'number_pad' => 5,
+        // Bangladesh NID numbers have 10 (smart card), 13 or 17 digits.
+        'nid_lengths' => [10, 13, 17],
+        // The consent text the seller ticks; a new version asks again at the next submit.
+        'consent_version' => '2026-12',
+        // Private papers: encrypted on this disk; a replaced file is deleted after paper_keep_days.
+        'paper_disk' => 'local',
+        'paper_max_kb' => 5120,
+        'paper_mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
+        'photo_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        'paper_keep_days' => 90,
+        // Admin reasons, characters.
+        'reason' => [5, 500],
+        // Full NID and mobile on the admin page only after a fresh authenticator code.
+        'reveal_needs_code' => true,
+
+        // M15.02: remind this many days before a licence ends, and the longest licence we accept, years.
+        'licence_remind_days' => [30, 7, 1],
+        'licence_max_years' => 10,
+        // M34 document type of a licence paper; any other type is kept as "other" with its name as title.
+        'document_kinds' => ['trade' => 'trade_license'],
+        // Buying wholesale in this licence type needs the buyer's own licence of this scale (M17 asks Licences::mayBuyWholesale).
+        'wholesale_buyer_scale' => ['pesticide' => 'retail'],
+        'job_time' => '07:20',
+
+        // M24.05: closed online until an active "needs a licence" rule for the category has legal permission (G3).
+        // Categories the admin marks "restricted" (M04.02) are closed the same way.
+        'closed_categories' => ['pesticide', 'seed', 'fertilizer', 'medicine'],
+
+        // M15.03 store page.
+        'about_max' => 1000,
+        'reserved_slugs' => ['admin', 'api', 'panel', 'shop', 'store', 'stores', 'hisabdali', 'help', 'support', 'login', 'new', 'edit'],
+        'image_max_kb' => 3072,
+        'image_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        'image_max_side' => 6000,
+        // Longest side after we shrink it, pixels.
+        'logo_side' => 400,
+        'cover_side' => 1600,
+        'web_rate_per_minute' => 60,
+        'per_page' => 20,
     ],
 
     // M12.08 Print templates and letterhead (batch 9). App\Modules\PrintTemplates\Support\PrintTemplateSettings.
@@ -1534,6 +1624,28 @@ return [
         'ending_within' => [7, 15, 30],
         'per_page' => 25,
         'job_time' => '00:30',
+        // Batch 10 (M32.01 to M32.03, M24.11). Starting values the admin changes: VAT on the fee (0 until the
+        // tax adviser confirms the rate) and who the invoice is from.
+        'vat_percent' => 0,
+        'issuer_name' => 'হিসাবডালি (HisabDali)',
+        'issuer_address' => '',
+        'issuer_bin' => '',
+        // Limits and switches.
+        'bin_pattern' => '/^\d{9}(-?\d{4})?$/',
+        'issuer_name_max' => 100,
+        'issuer_address_max' => 200,
+        'trial_all_modules' => true,      // everything is open during the trial
+        // Seeing and taking out one's own data is never blocked by a plan.
+        'always_allowed_actions' => ['view', 'export', 'print', 'view_members'],
+        'invoice_prefix' => 'HI',
+        'invoice_pad' => 5,
+        'trial_invoice_days_before' => 7, // the first invoice; the monthly one comes on the 1st [default to confirm]
+        'short_first_days' => 10,         // so few days left in the month: the next month is on the same invoice
+        'round_fee_to' => 100,            // paisa: whole taka
+        'admin_methods' => ['bkash', 'nagad', 'bank', 'cash'],
+        'count_time' => '23:45',
+        'invoice_time' => '00:50',
+        'overview_rows' => 10,
     ],
 
     'help' => [
@@ -1772,6 +1884,19 @@ return [
             // M13.15 cheque reminders (batch 9): N days before the cheque date, and on the date.
             'cheques.due_soon' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.cheque.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
             'cheques.due_today' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.cheque.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 10: M14.05 a drawer short or over by more than the tolerance; M14.06 an offline bill sold more than the stock.
+            'pos.shift_difference' => ['ntf' => 'NTF-38', 'group' => 'system', 'permission' => 'commerce.pos.shift.reopen', 'module' => 'commerce.pos', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'pos.stock_conflict' => ['ntf' => 'NTF-39', 'group' => 'stock', 'permission' => 'commerce.pos.stock_conflict.view', 'module' => 'commerce.pos', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M15.01, M15.02 seller verification and licences (batch 10). Decisions always arrive; permission null = owner only.
+            'seller.decision' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'seller.licence_decision' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'seller.licence_expiring' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.seller.licence.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'seller.licence_expired' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.seller.licence.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // M32.03 fee invoices, M32.01 plan prices (batch 10): the owner.
+            'billing.invoice_issued' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.invoice_paid' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.payment_rejected' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'billing.price_changed' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.billing', 'urgent' => false, 'push' => true, 'push_template' => null],
             'recurring_bills.due_soon' => [
                 'ntf' => 'NTF-18',
                 'group' => 'reminders',
@@ -2530,6 +2655,12 @@ return [
             'memberships' => ['mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
             'platform_admins' => ['mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
             'accounts' => ['account_ref' => ['kind' => 'bank_account', 'hash' => false, 'last4' => true, 'export' => 'mask']],
+            'seller_profiles' => [
+                'full_name' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
+                'mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask'],
+                'address' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+            ],
             'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
             'employees' => ['nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop']],

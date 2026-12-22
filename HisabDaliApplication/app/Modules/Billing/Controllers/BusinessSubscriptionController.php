@@ -5,8 +5,10 @@ namespace App\Modules\Billing\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Models\BusinessSubscription;
 use App\Modules\Billing\Requests\TrialExtensionRequest;
+use App\Modules\Billing\Support\BillingException;
 use App\Modules\Billing\Support\BillingSettings;
 use App\Modules\Billing\Support\FeeSettings;
+use App\Modules\Billing\Support\Plans;
 use App\Modules\Billing\Support\Subscriptions;
 use App\Support\Display;
 use DomainException;
@@ -67,6 +69,7 @@ class BusinessSubscriptionController extends Controller
             'canExtend' => Subscriptions::canExtend($businessSubscription),
             'minDate' => Subscriptions::minExtendDate($businessSubscription),
             'maxDate' => Subscriptions::maxExtendDate(),
+            'plans' => Plans::forType($businessSubscription->business?->type)->mapWithKeys(fn ($plan) => [$plan->key => $plan->label().' ('.$plan->priceText().')'])->all(),
             'enabled' => FeeSettings::enabled(),
         ]);
     }
@@ -75,6 +78,8 @@ class BusinessSubscriptionController extends Controller
     {
         try {
             $row = Subscriptions::extendTrial($businessSubscription, $request->newEnd(), (string) $request->input('reason'));
+        } catch (BillingException $e) {
+            return back()->withErrors(['new_trial_ends_on' => $e->text()]);
         } catch (DomainException) {
             return back()->withErrors(['new_trial_ends_on' => __('business_subscriptions.errors.not_extendable', ['status' => $businessSubscription->statusLabel()])]);
         }

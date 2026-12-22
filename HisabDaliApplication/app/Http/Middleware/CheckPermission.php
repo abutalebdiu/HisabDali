@@ -15,6 +15,8 @@ class CheckPermission
 {
     public function handle(Request $request, Closure $next, string $key): Response
     {
+        // M32.01: say it plainly when only the plan is in the way.
+        abort_if(Access::blockedByPlan($key), 403, __('billing.not_in_plan'));
         abort_unless(Access::allows($key), 403);
 
         return $next($request);
