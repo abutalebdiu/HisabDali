@@ -54,7 +54,7 @@ class RestoreTest extends Model
             'finished_at' => 'datetime',
             'signed_off_at' => 'datetime',
             'destroyed_at' => 'datetime',
-            'checks' => 'array',
+            'checks' => \App\Support\Casts\JsonObject::class,
             'wal_age_at_point_s' => 'integer',
         ];
     }

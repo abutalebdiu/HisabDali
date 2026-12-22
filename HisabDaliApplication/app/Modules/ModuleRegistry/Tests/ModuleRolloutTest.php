@@ -53,8 +53,10 @@ class ModuleRolloutTest extends TestCase
         $this->assertTrue($this->module('M10')->always_on);
         $this->assertSame(PlatformModule::ROLLOUT_ALL, $this->module('M10')->rollout);
         $this->assertSame(PlatformModule::BUILT, $this->module('M09')->status);
-        $this->assertSame(PlatformModule::COMING, $this->module('M05')->status);
-        $this->assertSame(PlatformModule::ROLLOUT_OFF, $this->module('M05')->rollout);
+        $this->assertSame(PlatformModule::BUILT, $this->module('M05')->status);
+        $this->assertSame(PlatformModule::ROLLOUT_ALL, $this->module('M05')->rollout);
+        $this->assertSame(PlatformModule::COMING, $this->module('M16')->status);
+        $this->assertSame(PlatformModule::ROLLOUT_OFF, $this->module('M16')->rollout);
         $this->assertSame(['M02', 'M03', 'M04', 'M33'], $this->module('M05')->depends_on);
 
         $this->set('M09', ['rollout' => PlatformModule::ROLLOUT_PILOT, 'pilot_districts' => ['dhaka']]);
@@ -97,15 +99,16 @@ class ModuleRolloutTest extends TestCase
 
     public function test_pilot_in_districts_is_saved_with_history(): void
     {
-        $this->get(route('admin.modules.rollout.edit', 'M09'))->assertOk()->assertSee('ঢাকা')->assertSee('গাজীপুর');
+        // M15 (Seller Center): built, and no built module needs it.
+        $this->get(route('admin.modules.rollout.edit', 'M15'))->assertOk()->assertSee('ঢাকা')->assertSee('গাজীপুর');
 
-        $this->put(route('admin.modules.rollout.update', 'M09'), [
+        $this->put(route('admin.modules.rollout.update', 'M15'), [
             'rollout' => 'pilot',
             'districts' => ['gazipur', 'dhaka'],
             'reason' => self::REASON,
-        ])->assertRedirect(route('admin.modules.show', 'M09'))->assertSessionHas('success');
+        ])->assertRedirect(route('admin.modules.show', 'M15'))->assertSessionHas('success');
 
-        $module = $this->module('M09');
+        $module = $this->module('M15');
         $this->assertSame('pilot', $module->rollout);
         $this->assertSame(['dhaka', 'gazipur'], $module->pilot_districts);
         $this->assertNotNull($module->rollout_changed_at);
@@ -115,11 +118,11 @@ class ModuleRolloutTest extends TestCase
         $this->assertSame('pilot', $change->to_rollout);
         $this->assertSame(self::REASON, $change->reason);
 
-        $this->assertTrue(ModuleCatalog::reaches('M09', 'dhaka'));
-        $this->assertFalse(ModuleCatalog::reaches('M09', 'sylhet'));
+        $this->assertTrue(ModuleCatalog::reaches('M15', 'dhaka'));
+        $this->assertFalse(ModuleCatalog::reaches('M15', 'sylhet'));
         $this->assertTrue(ModuleCatalog::reaches('M10', 'sylhet'));
 
-        $this->get(route('admin.modules.show', 'M09'))->assertOk()->assertSee(self::REASON)->assertSee('গাজীপুর');
+        $this->get(route('admin.modules.show', 'M15'))->assertOk()->assertSee(self::REASON)->assertSee('গাজীপুর');
     }
 
     public function test_pilot_needs_districts_known_districts_and_a_reason(): void
@@ -141,7 +144,7 @@ class ModuleRolloutTest extends TestCase
         $this->put(route('admin.modules.rollout.update', 'M10'), ['rollout' => 'off', 'reason' => self::REASON])
             ->assertSessionHasErrors(['rollout' => __('modules.always_on_locked')]);
 
-        $this->put(route('admin.modules.rollout.update', 'M05'), ['rollout' => 'pilot', 'districts' => ['dhaka'], 'reason' => self::REASON])
+        $this->put(route('admin.modules.rollout.update', 'M16'), ['rollout' => 'pilot', 'districts' => ['dhaka'], 'reason' => self::REASON])
             ->assertSessionHasErrors(['rollout' => __('modules.not_built')]);
 
         $this->put(route('admin.modules.rollout.update', 'M09'), ['rollout' => 'all', 'reason' => self::REASON])
@@ -152,8 +155,8 @@ class ModuleRolloutTest extends TestCase
 
     public function test_dependencies_must_reach_the_same_places(): void
     {
-        // M11 (purchase) needs M09, M10, M13. Make it built, and M09 a pilot in Dhaka.
-        $this->set('M11', ['status' => PlatformModule::BUILT]);
+        // M11 (purchase) needs M09, M10, M13. Make it built but off, and M09 a pilot in Dhaka.
+        $this->set('M11', ['status' => PlatformModule::BUILT, 'rollout' => PlatformModule::ROLLOUT_OFF]);
         $this->set('M09', ['rollout' => PlatformModule::ROLLOUT_PILOT, 'pilot_districts' => ['dhaka']]);
 
         $url = route('admin.modules.rollout.update', 'M11');
@@ -172,6 +175,10 @@ class ModuleRolloutTest extends TestCase
 
     public function test_a_module_cannot_be_narrowed_while_modules_that_need_it_are_on(): void
     {
+        // Only M11 needs M09 here: the other modules that need it are off.
+        foreach (['M06', 'M08', 'M12', 'M14', 'M15'] as $code) {
+            $this->set($code, ['rollout' => PlatformModule::ROLLOUT_OFF]);
+        }
         $this->set('M11', ['status' => PlatformModule::BUILT, 'rollout' => PlatformModule::ROLLOUT_PILOT, 'pilot_districts' => ['dhaka', 'gazipur']]);
 
         $url = route('admin.modules.rollout.update', 'M09');

@@ -158,13 +158,13 @@ class RecurringBillTest extends TestCase
         $this->assertSame(RecurringBillRun::DUE, $run->fresh()->status);
 
         try {
-            Bills::pay($run, ['amount_paisa' => 600000, 'paid_on' => '2027-01-08', 'payment_account_id' => $this->account('1010')]);
+            Bills::pay($run, ['amount_paisa' => 600000, 'paid_on' => '2027-01-08', 'payment_account_id' => $this->account('1010')], $this->owner['user']->id);
             $this->fail('more than the due was accepted');
         } catch (BillException $e) {
             $this->assertSame('recurring_bills.errors.above_due', $e->key);
         }
 
-        Bills::pay($run, ['amount_paisa' => 500000, 'paid_on' => '2027-01-08', 'payment_account_id' => $this->account('1010')]);
+        Bills::pay($run, ['amount_paisa' => 500000, 'paid_on' => '2027-01-08', 'payment_account_id' => $this->account('1010')], $this->owner['user']->id);
         $this->assertSame(RecurringBillRun::PAID, $run->fresh()->status);
         $this->assertSame(0, $this->balance('2010', $rafiq->id));
         $this->assertSame(-1500000, $this->balance('1010'));
@@ -184,7 +184,7 @@ class RecurringBillTest extends TestCase
         $this->assertNull($run->amount_paisa, 'a variable bill waits for its amount');
         $this->assertSame(0, Voucher::withoutGlobalScope('business')->count(), 'a draft posts nothing (BR-M13.13-02)');
 
-        $voucher = Bills::pay($run, ['amount_paisa' => 231000, 'paid_on' => '2027-01-10', 'payment_account_id' => $this->account('1010')]);
+        $voucher = Bills::pay($run, ['amount_paisa' => 231000, 'paid_on' => '2027-01-10', 'payment_account_id' => $this->account('1010')], $this->owner['user']->id);
 
         $this->assertSame('expense', $voucher->voucher_type);
         $this->assertSame(231000, (int) $voucher->paid_paisa);
@@ -193,7 +193,7 @@ class RecurringBillTest extends TestCase
         $this->assertSame((string) $run->id, $voucher->fresh()->metaValue('recurring_bill_run_id'));
 
         $this->expectException(BillException::class);
-        Bills::pay($run->fresh(), ['amount_paisa' => 231000, 'paid_on' => '2027-01-10', 'payment_account_id' => $this->account('1010')]);
+        Bills::pay($run->fresh(), ['amount_paisa' => 231000, 'paid_on' => '2027-01-10', 'payment_account_id' => $this->account('1010')], $this->owner['user']->id);
     }
 
     public function test_a_template_change_reaches_future_runs_only(): void

@@ -188,9 +188,7 @@ class UserController extends Controller
             meta: ['reason' => $request->validated('reason'), 'mobile' => $user->mobile],
             business: false);
 
-        return view('admin_users::users.show', $this->showData($user) + [
-            'revealed' => $user->localMobile(),
-        ]);
+        return view('admin_users::users.show', ['revealed' => $user->localMobile()] + $this->showData($user));
     }
 
     /**

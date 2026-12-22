@@ -110,7 +110,7 @@ class ChallansTest extends TestCase
         $first = Challan::withoutGlobalScope('business')->firstOrFail();
         $this->assertSame(Challan::PREPARED, $first->status);
         $this->assertStringStartsWith('DC-', $first->number);
-        $this->assertSame('01711000000', $first->delivered_to_mobile);
+        $this->assertSame('+8801711000000', $first->delivered_to_mobile);
 
         $this->challan('sale', $sale->id, [$line->id => '31'])->assertSessionHasErrors('lines.'.$line->id);
         $this->challan('sale', $sale->id, [$line->id => '30'])->assertSessionHasNoErrors();

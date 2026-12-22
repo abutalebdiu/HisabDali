@@ -41,7 +41,8 @@ use Tests\TestCase;
  * in Permissions and the role templates, and the Reports module (M23.06).
  *
  * Storyline (shop chart, today): 100 kg opening stock at ৳80.
- *  - sale 1: cash buyer, 10 kg at ৳110, ৳50 off the bill, ৳500 received;
+ *  - sale 1: cash buyer, 10 kg at ৳110, ৳50 off the bill, all ৳1,050 received
+ *    (a buyer with no name cannot leave a due);
  *  - sale 2: a party on credit, 5 kg at ৳110, nothing received;
  *  - sale 3: 2 kg at ৳110 cash, then reversed;
  *  - expenses: ৳3,000 shop rent (5100) and ৳1,200 electricity (5110) in cash.
@@ -131,7 +132,7 @@ class CoreReportsTest extends TestCase
             'confirm_below_cost' => '1',
         ])->assertSessionHasNoErrors()->assertRedirect();
 
-        return Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->latest('created_at')->firstOrFail();
+        return Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->latest('created_at')->latest('id')->firstOrFail();
     }
 
     private function spend(string $code, int $paisa): void
@@ -143,7 +144,7 @@ class CoreReportsTest extends TestCase
     /** The storyline above. */
     private function storyline(): void
     {
-        $this->sell('10', null, '500', '50');
+        $this->sell('10', null, '1050', '50');
         $this->sell('5', $this->party->id, '');
         $third = $this->sell('2', null, '220');
         Vouchers::reverse($third, 'ভুল করে বিক্রি লেখা হয়েছিল', $this->owner['user']->id);
@@ -182,7 +183,7 @@ class CoreReportsTest extends TestCase
         $this->assertSame(0, $ledger['other']);
         // Every taka of a sale is received, set off or still due.
         $this->assertSame((int) $raw['net'], (int) $raw['received'] + (int) $raw['set_off'] + (int) $raw['due_at_sale']);
-        $this->assertSame(50000, (int) $raw['received']);
+        $this->assertSame(105000, (int) $raw['received']);
         $this->assertSame((int) $raw['net'] - (int) $raw['cogs'], (int) $raw['margin']);
     }
 

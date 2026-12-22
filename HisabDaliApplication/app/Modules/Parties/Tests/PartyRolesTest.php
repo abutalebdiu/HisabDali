@@ -56,7 +56,7 @@ class PartyRolesTest extends TestCase
         return Carbon::now('Asia/Dhaka')->subDays($ago)->toDateString();
     }
 
-    private function post(string $date, string $debit, string $credit, int $paisa, Party $party): void
+    private function postEntry(string $date, string $debit, string $credit, int $paisa, Party $party): void
     {
         Posting::post($this->business, $date, [
             ['account' => $debit, 'debit' => $paisa, 'party_id' => (string) $party->getKey()],
@@ -94,14 +94,14 @@ class PartyRolesTest extends TestCase
     public function test_closing_a_role_with_a_due_is_refused_naming_the_amount(): void
     {
         $karim = $this->party('করিম মিয়া', ['landlord', 'customer']);
-        $this->post($this->day(4), '1100', '4090', 200000, $karim);
+        $this->postEntry($this->day(4), '1100', '4090', 200000, $karim);
 
         $this->post(route('panel.parties.role_close', [$karim, 'customer']))
             ->assertSessionHas('error', fn ($m) => str_contains($m, '৳২,০০০.০০') && str_contains($m, 'ক্রেতা'));
         $this->assertSame(['customer', 'landlord'], $karim->fresh()->roleKeys());
 
         // Paid in full: now it closes (MSG-M10.04-01), the landlord role stays.
-        $this->post($this->day(1), '1010', '1100', 200000, $karim);
+        $this->postEntry($this->day(1), '1010', '1100', 200000, $karim);
         $this->post(route('panel.parties.role_close', [$karim, 'customer']))->assertSessionHas('success');
         $this->assertSame(['landlord'], $karim->fresh()->roleKeys());
     }
@@ -117,7 +117,7 @@ class PartyRolesTest extends TestCase
     public function test_unticking_a_role_on_the_form_closes_it_unless_it_has_a_due(): void
     {
         $jamal = $this->party('জামাল হক', ['customer', 'supplier'], '+8801811000104');
-        $this->post($this->day(3), '4090', '2010', 50000, $jamal);
+        $this->postEntry($this->day(3), '4090', '2010', 50000, $jamal);
 
         $this->put(route('panel.parties.update', $jamal), ['name' => 'জামাল হক', 'mobile' => '01811000104', 'roles' => ['customer']])
             ->assertSessionHasErrors('roles');
@@ -162,7 +162,7 @@ class PartyRolesTest extends TestCase
             ->assertSessionHasErrors('credit_days');
 
         // AC-M10.06-01 figures: owes ৳9,000, a sale with ৳2,000 due → ৳11,000 over ৳10,000.
-        $this->post($this->day(10), '1100', '4090', 900000, $karim);
+        $this->postEntry($this->day(10), '1100', '4090', 900000, $karim);
         $this->assertNull(CreditLimit::check($this->business, $karim->id, 100000, null, null, true));
 
         try {
@@ -196,9 +196,9 @@ class PartyRolesTest extends TestCase
     {
         $karim = $this->party('করিম মিয়া');
         $karim->forceFill(['credit_days' => 30])->save();
-        $this->post($this->day(95), '1100', '4090', 50000, $karim);
-        $this->post($this->day(45), '1100', '4090', 30000, $karim);
-        $this->post($this->day(5), '1100', '4090', 20000, $karim);
+        $this->postEntry($this->day(95), '1100', '4090', 50000, $karim);
+        $this->postEntry($this->day(45), '1100', '4090', 30000, $karim);
+        $this->postEntry($this->day(5), '1100', '4090', 20000, $karim);
 
         $list = DuesAge::list((string) $this->business->id, $this->day(0));
         $row = $list['rows'][0];

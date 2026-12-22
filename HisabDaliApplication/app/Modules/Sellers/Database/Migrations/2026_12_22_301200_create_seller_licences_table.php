@@ -18,7 +18,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('seller_licences', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->uuid('id');
+            // Before the self foreign key: PostgreSQL needs the primary key first.
+            $table->primary('id');
             // The business this record belongs to (SRS M02.04: one business never sees another's data).
             $table->foreignUuid('business_id')->constrained()->cascadeOnDelete();
             $table->string('licence_type', 20)->default('trade');

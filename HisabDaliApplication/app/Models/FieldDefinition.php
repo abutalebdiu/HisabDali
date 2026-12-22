@@ -50,7 +50,7 @@ class FieldDefinition extends Model
     protected function casts(): array
     {
         return [
-            'rules' => 'array',
+            'rules' => \App\Support\Casts\JsonObject::class,
             'business_types' => 'array',
             'sort' => 'integer',
             'version' => 'integer',

@@ -89,11 +89,11 @@ class DocumentTest extends TestCase
         $this->upload();
         $document = $this->only();
 
-        $this->get(route('panel.documents.file', $document))->assertOk()
-            ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Content-Disposition', fn ($v) => str_starts_with((string) $v, 'inline'));
-        $this->get(route('panel.documents.file', [$document, 'download' => 1]))->assertOk()
-            ->assertHeader('Content-Disposition', fn ($v) => str_starts_with((string) $v, 'attachment'));
+        $inline = $this->get(route('panel.documents.file', $document))->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringStartsWith('inline', (string) $inline->headers->get('Content-Disposition'));
+        $download = $this->get(route('panel.documents.file', [$document, 'download' => 1]))->assertOk();
+        $this->assertStringStartsWith('attachment', (string) $download->headers->get('Content-Disposition'));
     }
 
     public function test_wrong_type_and_too_large_files_are_refused(): void

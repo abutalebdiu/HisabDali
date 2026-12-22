@@ -8,6 +8,7 @@ use App\Models\Operation;
 use App\Models\Unit;
 use App\Modules\Categories\Database\Seeders\ProductCategorySeeder;
 use App\Modules\Crops\Database\Seeders\CropSeeder;
+use App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder;
 use App\Modules\Harvests\Models\Harvest;
 use App\Modules\Harvests\Support\HarvestException;
 use App\Modules\Harvests\Support\HarvestService;
@@ -40,7 +41,7 @@ class HarvestTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->seed([UnitSeeder::class, UnitConversionSeeder::class, ProductCategorySeeder::class, CropSeeder::class]);
+        $this->seed([UnitSeeder::class, UnitConversionSeeder::class, ProductCategorySeeder::class, CropSeeder::class, EntityTypeSeeder::class]);
         $this->owner = $this->signInOwner('farm');
         $this->business = $this->owner['business'];
         BusinessBooks::setUp($this->business);

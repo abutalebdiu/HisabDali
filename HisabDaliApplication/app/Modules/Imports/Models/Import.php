@@ -119,7 +119,7 @@ class Import extends Model
     }
 
     /** @return list<string> ids of one kind of record the import made (items, parties, vouchers, stock_entries) */
-    public function created(string $kind): array
+    public function createdIds(string $kind): array
     {
         return array_values((array) (($this->created_records ?? [])[$kind] ?? []));
     }

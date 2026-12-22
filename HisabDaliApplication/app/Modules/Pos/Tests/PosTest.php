@@ -109,6 +109,8 @@ class PosTest extends TestCase
 
     public function test_the_counter_needs_module_m14(): void
     {
+        BusinessModule::updateOrCreate(['business_id' => $this->business->getKey(), 'module' => 'M14'], ['enabled' => false]);
+
         $this->get(route('panel.pos.index'))->assertRedirect(route('panel.home'));
         $this->get(route('panel.outlets.index'))->assertRedirect(route('panel.home'));
     }

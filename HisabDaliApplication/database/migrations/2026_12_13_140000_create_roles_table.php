@@ -24,12 +24,10 @@ return new class extends Migration
             $table->unique(['business_id', 'name_bn']);
             $table->timestamps();
         });
-
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('role_permissions');
         Schema::dropIfExists('roles');
     }
 };

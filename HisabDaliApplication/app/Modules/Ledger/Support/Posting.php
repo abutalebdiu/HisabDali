@@ -256,7 +256,7 @@ final class Posting
         if (! in_array($channel, [self::ONLINE, self::SYNC, self::SYSTEM], true)) {
             throw new PostingException(PostingException::BAD_SOURCE, [], "unknown channel {$channel}");
         }
-        if (! preg_match('/^[a-z_]+\.v[0-9]+$/', $rule) || strlen($rule) > 40) {
+        if (! preg_match('/^[a-z_]+(\.[a-z_]+)*\.v[0-9]+$/', $rule) || strlen($rule) > 40) {
             throw new PostingException(PostingException::BAD_SOURCE, [], "bad posting rule {$rule}");
         }
         if (! preg_match('/^[a-z][a-z0-9_]{0,39}$/', $event)) {

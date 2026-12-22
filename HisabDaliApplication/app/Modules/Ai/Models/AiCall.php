@@ -49,7 +49,7 @@ class AiCall extends Model
             'cost_paisa' => 'integer',
             'latency_ms' => 'integer',
             'refunded' => 'boolean',
-            'masked_counts' => 'array',
+            'masked_counts' => \App\Support\Casts\JsonObject::class,
             'month' => 'date',
             'text_purged_at' => 'datetime',
         ];

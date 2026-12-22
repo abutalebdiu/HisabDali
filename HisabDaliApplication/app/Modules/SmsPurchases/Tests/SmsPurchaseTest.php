@@ -49,7 +49,7 @@ class SmsPurchaseTest extends TestCase
 
     private function order(int $quantity = 2): SmsOrder
     {
-        return SmsOrders::place($this->business, $this->pack(), $quantity, $this->userId);
+        return SmsOrders::place($this->business, SmsPack::query()->where('status', SmsPack::ACTIVE)->first() ?? $this->pack(), $quantity, $this->userId);
     }
 
     private function claimData(array $over = []): array

@@ -65,7 +65,7 @@ class DuesController extends Controller
             'reminder' => $owed > 0 ? __('dues.reminder_text', [
                 'party' => $party->name,
                 'business' => $business->name,
-                'date' => \App\Support\Display::date($asOf),
+                'date' => \App\Support\Display::date(\Illuminate\Support\Carbon::parse($asOf)),
                 'amount' => \App\Modules\Ledger\Support\Money::show($owed),
             ]) : null,
         ]);

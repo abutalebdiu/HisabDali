@@ -23,6 +23,7 @@ trait SellerTestSetup
         BusinessModule::updateOrCreate(['business_id' => $owner['business']->getKey(), 'module' => 'M15'], ['enabled' => true]);
         ModuleSwitch::flush();
         $this->freshAccess();
+        $this->openBusinessAs($owner['user'], $owner['business']);
 
         return $owner;
     }
@@ -32,6 +33,7 @@ trait SellerTestSetup
     {
         $this->actingAs($owner['user'], 'web')->withSession([CurrentBusiness::SESSION_KEY => $owner['business']->getKey()]);
         $this->freshAccess();
+        $this->openBusinessAs($owner['user'], $owner['business']);
     }
 
     /** Different bytes for every paper, or the "same file" checks would find them. */

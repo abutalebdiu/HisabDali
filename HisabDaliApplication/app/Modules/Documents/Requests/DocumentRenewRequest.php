@@ -20,7 +20,7 @@ class DocumentRenewRequest extends DocumentRequest
     {
         parent::prepareForValidation();
 
-        $old = $this->old();
+        $old = $this->oldDocument();
         $this->merge(['owner' => $old->documentable_type.':'.$old->documentable_id, 'kind' => (string) $old->kind]);
     }
 
@@ -30,7 +30,7 @@ class DocumentRenewRequest extends DocumentRequest
         // An archived type may still be renewed, and nothing here is chosen by the user.
         $rules['kind'] = ['required', 'string', 'max:40'];
 
-        if (DocumentTypes::find((string) $this->old()->kind)?->has_expiry) {
+        if (DocumentTypes::find((string) $this->oldDocument()->kind)?->has_expiry) {
             $rules['expires_on'] = ['required', ...array_filter($rules['expires_on'], fn ($rule) => $rule !== 'nullable')];
         }
 
@@ -42,7 +42,7 @@ class DocumentRenewRequest extends DocumentRequest
         return [
             ...parent::after(),
             function (Validator $validator): void {
-                $old = $this->old();
+                $old = $this->oldDocument();
 
                 if (! Renewals::canRenew($old)) {
                     $validator->errors()->add('files', __('documents.expiry.errors.cannot_renew'));
@@ -56,7 +56,7 @@ class DocumentRenewRequest extends DocumentRequest
         ];
     }
 
-    private function old(): Document
+    private function oldDocument(): Document
     {
         /** @var Document $document found in the open business by the route (BelongsToBusiness) */
         $document = $this->route('document');

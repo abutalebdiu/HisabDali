@@ -11,7 +11,6 @@ use App\Modules\Ledger\Support\Posting;
 use App\Modules\Operations\Support\OperationSettings;
 use App\Modules\Operations\Support\StatusFlow;
 use App\Modules\Stock\Models\StockLocation;
-use App\Modules\Stock\Support\CostMath;
 use App\Modules\Stock\Support\Costing;
 use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
@@ -108,11 +107,6 @@ final class HarvestService
             $amount = 0;
             if ($role === Harvest::MAIN && ! in_array('after_completion', $flags, true)) {
                 [$amount, $estimate] = Costing::estimate($business, $cycle, $qtyBase, $corrects?->id);
-                if ($corrects && $corrects->isMain() && ! $corrects->isReversed()) {
-                    // Valued as if the corrected row were already reversed: its value is not "moved" any more.
-                    $estimate['M'] -= $corrects->amount_paisa;
-                    $amount = CostMath::harvestEstimate($estimate['C'], $estimate['M'], $qtyBase, $estimate['P'], $estimate['H']);
-                }
                 if ($amount === 0) {
                     $flags[] = 'no_cost_yet';
                 }

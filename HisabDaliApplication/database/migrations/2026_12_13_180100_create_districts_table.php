@@ -21,7 +21,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('districts', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->uuid('id');
+            // Before the self foreign key: PostgreSQL needs the primary key first.
+            $table->primary('id');
             $table->foreignUuid('division_id')->constrained('divisions')->restrictOnDelete();
             // Short English key that App\Support\Site\Locations and older rows use ("dhaka").
             $table->string('key', 30)->nullable()->unique();

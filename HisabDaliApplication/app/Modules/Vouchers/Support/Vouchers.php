@@ -401,7 +401,8 @@ final class Vouchers
                 throw new VoucherException('bad_amount', __('vouchers.errors.amount_required'));
             }
 
-            if (in_array($kind, [VoucherLine::ACCOUNT, VoucherLine::PAYMENT, VoucherLine::CHARGE], true) && empty($raw['account_id'])) {
+            if (in_array($kind, [VoucherLine::ACCOUNT, VoucherLine::PAYMENT, VoucherLine::CHARGE], true) && empty($raw['account_id'])
+                && ! ($kind === VoucherLine::CHARGE && ! empty($raw['add_to_cost']))) {
                 throw new VoucherException('account_required', __('vouchers.errors.account_required'));
             }
 

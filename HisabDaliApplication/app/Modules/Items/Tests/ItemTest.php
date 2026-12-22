@@ -77,7 +77,8 @@ class ItemTest extends TestCase
         $this->get(route('panel.items.index'))->assertOk()
             ->assertViewHas('totals', fn ($t) => $t['count'] === 4 && $t['low'] === 1 && $t['out'] === 1 && $t['value'] == 31000 + 80 * 62);
         $this->get(route('panel.items.index', ['filter' => 'low']))->assertSee('মসুর ডাল')->assertDontSee('মিনিকেট চাল');
-        $this->get(route('panel.items.index', ['filter' => 'out']))->assertSee('চিনি')->assertDontSee('মসুর ডাল');
+        $this->get(route('panel.items.index', ['filter' => 'out']))->assertSee('চিনি')
+            ->assertViewHas('items', fn ($items) => $items->pluck('name')->all() === ['চিনি']);
         $this->get(route('panel.items.index', ['type' => 'service']))->assertSee('হোম ডেলিভারি')->assertDontSee('চিনি');
         $this->get(route('panel.items.index', ['q' => 'chl-০০১']))->assertSee('মিনিকেট চাল')->assertDontSee('চিনি');
     }
@@ -141,7 +142,7 @@ class ItemTest extends TestCase
 
         $this->post(route('panel.items.archive', $item))->assertSessionHas('success');
         $this->assertTrue($item->fresh()->isArchived());
-        $this->get(route('panel.items.index'))->assertDontSee('মিনিকেট চাল');
+        $this->get(route('panel.items.index'))->assertViewHas('items', fn ($items) => ! $items->contains($item));
 
         $this->add()->assertSessionHasNoErrors(); // the name is free again while the old one is archived
         $this->post(route('panel.items.restore', $item))->assertSessionHas('error');

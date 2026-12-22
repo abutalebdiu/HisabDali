@@ -409,7 +409,8 @@ class CustomFields
                     ->orderBy('sort')
                     ->orderBy('field_key')
                     ->get()
-                    ->keyBy('field_key');
+                    ->keyBy('field_key')
+                    ->toBase();
             } catch (QueryException) {
                 // Table not migrated yet: no extra fields.
                 return collect();

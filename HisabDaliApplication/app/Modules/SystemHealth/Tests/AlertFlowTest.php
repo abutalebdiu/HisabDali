@@ -52,7 +52,8 @@ class AlertFlowTest extends TestCase
         $this->assertSame('340', SystemAlert::number((string) $alert->value));
         $this->assertSame('"default" কিউতে কাজ ৩৪০ সেকেন্ড ধরে অপেক্ষায়', $alert->title('bn'));
         $this->assertSame('Jobs in queue "default" have waited 340 seconds', $alert->title('en'));
-        $this->assertSame(1, AuditLog::query()->where('event', 'core.security.alert.raised')->count());
+        // One event per row: the second breach of the same scope adds none.
+        $this->assertSame(2, AuditLog::query()->where('event', 'core.security.alert.raised')->count());
         $this->assertSame([], AlertNotifier::$sent, 'A warning sends no SMS.');
     }
 

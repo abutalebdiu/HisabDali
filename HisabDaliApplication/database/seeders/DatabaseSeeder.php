@@ -11,12 +11,11 @@ use App\Modules\Policies\Database\Seeders\PolicyDocumentSeeder;
 use App\Modules\Templates\Database\Seeders\NotificationTemplateSeeder;
 use App\Modules\Categories\Database\Seeders\ProductCategorySeeder;
 use App\Modules\UnitConversions\Database\Seeders\UnitConversionSeeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    // Model events stay on: many models fill their search key and business in "saving" and "creating".
 
     /**
      * Seed the application's database.

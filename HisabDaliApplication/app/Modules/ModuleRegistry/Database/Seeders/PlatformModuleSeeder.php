@@ -24,7 +24,7 @@ class PlatformModuleSeeder extends Seeder
     public const ALWAYS_ON = ['M01', 'M02', 'M03', 'M04', 'M10', 'M13', 'M22', 'M23', 'M24', 'M25', 'M26', 'M31', 'M32'];
 
     /** Modules with pages in this code base today (batch 1, 13 December 2026). Update as modules are built. */
-    public const BUILT = ['M01', 'M02', 'M03', 'M04', 'M09', 'M10', 'M24', 'M31'];
+    public const BUILT = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M14', 'M15', 'M24', 'M31', 'M33', 'M34', 'M36', 'M41'];
 
     /**
      * code => [name bn, name en, layer, first release, depends on, optional (ঐচ্ছিক)]

@@ -118,7 +118,7 @@ class AuditLogTest extends TestCase
 
         $this->get(route('admin.audit_log.index', ['who' => 'admin']))->assertOk()
             ->assertSee('নাসির অ্যাডমিন')
-            ->assertDontSee(__('audit_log.events.core.party.party.created'));
+            ->assertViewHas('logs', fn ($logs) => $logs->pluck('event')->unique()->all() === ['admin.business.suspended']);
 
         $this->get(route('admin.audit_log.index', ['from' => '2020-01-01', 'to' => '2026-12-31']))->assertOk()
             ->assertSee(__('audit_log.range_too_long'));
@@ -158,12 +158,13 @@ class AuditLogTest extends TestCase
             ->assertSee(__('audit_log.events.core.business.role.updated'))
             ->assertSee(__('audit_log.actor.team'))
             ->assertDontSee('গোপন অ্যাডমিন')
-            ->assertDontSee(__('audit_log.events.admin.user.locked'));
+            ->assertDontSee('ব্যবহারকারী-স্তরের ঘটনা')
+            ->assertViewHas('logs', fn ($logs) => ! $logs->contains('event', 'admin.user.locked') && $logs->every(fn ($log) => $log->business_id === $business->getKey()));
 
         $foreign = AuditLog::query()->where('business_id', $other->getKey())->firstOrFail();
         $this->get(route('panel.audit_log.show', $foreign))->assertNotFound();
 
-        $mine = AuditLog::query()->where('business_id', $business->getKey())->where('actor_type', 'user')->firstOrFail();
+        $mine = AuditLog::query()->where('business_id', $business->getKey())->where('event', 'core.business.role.updated')->firstOrFail();
         $this->get(route('panel.audit_log.show', $mine))->assertOk()->assertSee('আমার ভূমিকা বদল');
     }
 
@@ -182,6 +183,7 @@ class AuditLogTest extends TestCase
     {
         $this->signInOwner();
 
-        $this->get(route('panel.audit_log.index'))->assertOk()->assertSee(__('audit_log.empty'));
+        // Opening the business is itself in the log (its chart of accounts), so ask for days before it.
+        $this->get(route('panel.audit_log.index', ['from' => '2020-01-01', 'to' => '2020-01-02']))->assertOk()->assertSee(__('audit_log.empty'));
     }
 }

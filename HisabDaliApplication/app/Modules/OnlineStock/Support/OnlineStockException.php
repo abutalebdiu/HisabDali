@@ -37,11 +37,11 @@ class OnlineStockException extends StockException
     public const NOT_ON_WAY = 'not_on_way';
 
     /** The line of the caller's list it is about, when there is one. */
-    public ?string $line = null;
+    public ?string $rowKey = null;
 
     public function at(string|int $line): static
     {
-        $this->line = (string) $line;
+        $this->rowKey = (string) $line;
 
         return $this;
     }

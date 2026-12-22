@@ -66,14 +66,14 @@ class PortalAccessTest extends TestCase
 
         $this->withSession(['locale' => 'bn'])->get(route('panel.home'))
             ->assertOk()
-            ->assertSee(route('panel.staff.index'), false)
+            ->assertSee('href="'.route('panel.staff.index').'"', false)
             ->assertSee(route('panel.roles.index'), false)
             ->assertSee('ব্যবসার তথ্য');
 
         // A viewer sees no staff or roles in the menu, and can't open them.
         $this->signInStaff($business, 'viewer');
 
-        $this->get(route('panel.home'))->assertOk()->assertDontSee(route('panel.staff.index'), false);
+        $this->get(route('panel.home'))->assertOk()->assertDontSee('href="'.route('panel.staff.index').'"', false);
         $this->get(route('panel.staff.index'))->assertForbidden();
         $this->get(route('panel.roles.index'))->assertForbidden();
     }

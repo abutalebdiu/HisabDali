@@ -69,7 +69,7 @@ class Feedback extends Model
             'app_build' => 'integer',
             'helpful' => 'boolean',
             'callback_requested' => 'boolean',
-            'diagnostics' => 'array',
+            'diagnostics' => \App\Support\Casts\JsonObject::class,
             'device_time' => 'datetime',
             'replied_at' => 'datetime',
             'version' => 'integer',

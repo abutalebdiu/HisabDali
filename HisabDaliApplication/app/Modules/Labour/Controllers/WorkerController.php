@@ -216,7 +216,7 @@ class WorkerController extends Controller
             ->whereIn('party_id', $partyIds)
             ->where('worked_on', '>=', Carbon::now('Asia/Dhaka')->startOfMonth()->toDateString())
             ->groupBy('party_id')
-            ->pluck(DB::raw('COALESCE(SUM(qty), 0)'), 'party_id')
+            ->pluck(DB::raw('COALESCE(SUM(qty), 0) as total'), 'party_id')
             ->map(fn ($v) => (float) $v)->all();
     }
 

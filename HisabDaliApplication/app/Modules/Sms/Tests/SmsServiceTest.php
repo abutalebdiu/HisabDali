@@ -204,7 +204,8 @@ class SmsServiceTest extends TestCase
         ]);
 
         $this->assertSame(['count' => 2, 'segments' => 3, 'balance' => 3, 'enough' => true], $preview);
-        $this->assertFalse(BusinessSms::preview($this->business, [['01712345678', str_repeat('ক', 135)]])['enough']);
+        // 67 Bangla letters a part: 202 letters are 4 parts, one more than the balance.
+        $this->assertFalse(BusinessSms::preview($this->business, [['01712345678', str_repeat('ক', 202)]])['enough']);
     }
 
     /** BR-M22.07-03: one alert when crossing the limit, one at 0, none again until a purchase lifts it. */

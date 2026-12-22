@@ -17,13 +17,13 @@ less what stays for the shop).
 |---|---|
 | May still be ordered (listing page, cart) | `OnlineStock::free($business, $itemId, $storeId)` |
 | Every figure of many items | `OnlineStock::numbers($business, $itemIds, $storeId)`: `on_hand, reserved, online, open, short, mode, given, safety, on_way` by `"item\|store"` |
-| Give items to online (one-click and bulk listing) | `Allotments::save($business, $rows, $userId)`; `OnlineStockException::TOO_MUCH` with `->line` = the row's key |
+| Give items to online (one-click and bulk listing) | `Allotments::save($business, $rows, $userId)`; `OnlineStockException::TOO_MUCH` with `->rowKey` = the row's key |
 
 ## An order, step by step
 
 | Step | Call | What happens |
 |---|---|---|
-| Checkout starts | `Reservations::hold($business, $lines, $source, $key, $minutes = null, $userId)` | All lines or none; refused with `NOT_ENOUGH` (`->line` = index). Kept 30 minutes unless paid. The same `$key` gives the same rows back, also when they were let go since: check `status` |
+| Checkout starts | `Reservations::hold($business, $lines, $source, $key, $minutes = null, $userId)` | All lines or none; refused with `NOT_ENOUGH` (`->rowKey` = index). Kept 30 minutes unless paid. The same `$key` gives the same rows back, also when they were let go since: check `status` |
 | Paid, or COD accepted | `Reservations::confirm($business, $key, $until = null)` | No time limit any more, or until `$until`. `CLOSED` = the time was up: hold again with a **new** key or cancel the order |
 | Real weight at packing | `Reservations::resize($business, $reservation, $qty)` | More only when the store has it |
 | Cancelled, refused | `Reservations::release($business, $source, $reason, $userId)` | Goods can be sold again |

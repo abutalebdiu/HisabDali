@@ -23,7 +23,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('stock_movements', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->uuid('id');
+            // Before the self foreign key: PostgreSQL needs the primary key first.
+            $table->primary('id');
             $table->foreignUuid('business_id')->constrained()->restrictOnDelete();
             $table->foreignUuid('item_id')->constrained('items')->restrictOnDelete();
             $table->foreignUuid('stock_location_id')->constrained('stock_locations')->restrictOnDelete();

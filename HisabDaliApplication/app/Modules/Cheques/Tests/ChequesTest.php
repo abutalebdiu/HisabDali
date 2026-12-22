@@ -87,7 +87,7 @@ class ChequesTest extends TestCase
     {
         $this->post(route('panel.cheques.store'), $this->form($over))->assertSessionHasNoErrors()->assertRedirect();
 
-        return Cheque::query()->latest('created_at')->firstOrFail();
+        return Cheque::query()->latest('created_at')->latest('id')->firstOrFail();
     }
 
     /** Debit − credit on one account. */

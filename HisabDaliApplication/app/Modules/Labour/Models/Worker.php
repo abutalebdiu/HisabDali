@@ -98,4 +98,9 @@ class Worker extends Model
     {
         return (string) $this->party?->name;
     }
+
+    public function auditLabel(): string
+    {
+        return $this->name();
+    }
 }

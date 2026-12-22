@@ -122,7 +122,7 @@
                         </span>
                         <span class="block text-xs text-gray-500 mt-0.5">
                             {{ __('dues.groups.'.$row['group']) }}@if ($row['account_label']) ({{ $row['account_label'] }})@endif
-                            · {{ __('dues.oldest') }} {{ Display::date($row['oldest']) }}
+                            · {{ __('dues.oldest') }} {{ Display::date($row['oldest'] ? \Illuminate\Support\Carbon::parse($row['oldest']) : null) }}
                         </span>
                         <span class="block text-xs text-gray-600 mt-1">
                             @foreach ($row['buckets'] as $b => $amount)
@@ -164,7 +164,7 @@
                             @foreach ($row['buckets'] as $amount)
                                 <td class="text-right whitespace-nowrap text-sm">{{ $amount > 0 ? Money::show($amount) : '' }}</td>
                             @endforeach
-                            <td class="whitespace-nowrap text-sm">{{ Display::date($row['oldest']) }}</td>
+                            <td class="whitespace-nowrap text-sm">{{ Display::date($row['oldest'] ? \Illuminate\Support\Carbon::parse($row['oldest']) : null) }}</td>
                             <td class="text-right whitespace-nowrap">@include('receivables::dues._actions')</td>
                         </tr>
                     @endforeach

@@ -75,7 +75,7 @@ class CropCycleTest extends TestCase
 
     private function cycle(): Operation
     {
-        return Operation::withoutGlobalScope('business')->where('operation_type', 'crop_cycle')->latest('created_at')->firstOrFail();
+        return Operation::withoutGlobalScope('business')->where('operation_type', 'crop_cycle')->latest('created_at')->latest('id')->firstOrFail();
     }
 
     private function recordSowing(Operation $cycle, string $on): Activity
@@ -249,7 +249,7 @@ class CropCycleTest extends TestCase
         $this->delete(route('panel.crop_cycles.destroy', $cycle))->assertSessionHas('error');
         $this->assertNotSoftDeleted($cycle);
 
-        $this->store(['planned_start_on' => '2027-03-20', 'season_key' => 'kharif1', 'area_value' => '১০'])->assertSessionHasNoErrors();
+        $this->store(['planned_start_on' => '2027-03-20', 'planned_end_on' => '2027-06-20', 'season_key' => 'kharif1', 'area_value' => '১০'])->assertSessionHasNoErrors();
         $second = $this->cycle();
         $this->delete(route('panel.crop_cycles.destroy', $second))->assertRedirect(route('panel.crop_cycles.index'));
         $this->assertSoftDeleted($second);

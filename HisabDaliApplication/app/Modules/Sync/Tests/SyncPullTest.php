@@ -117,7 +117,8 @@ class SyncPullTest extends TestCase
 
         $this->pull(['since' => $cursor])
             ->assertOk()
-            ->assertJsonPath('config.purge_entities', ['ledger_entry'])
+            // Cash counts are read with the same key as the ledger, so they go too.
+            ->assertJsonPath('config.purge_entities', ['ledger_entry', 'cash_count'])
             ->assertJsonPath('config.messages', fn ($m) => isset($m['core.sync.purged_no_access']));
     }
 

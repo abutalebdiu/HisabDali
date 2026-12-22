@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Modules\Billing\Models\BillingPriceRule;
 use App\Modules\Billing\Support\FeeSettings;
 use App\Modules\Billing\Support\Prices;
+use App\Modules\BusinessTypes\Database\Seeders\BusinessTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -24,6 +25,7 @@ class BillingPriceRuleCrudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seed(BusinessTypeSeeder::class);
 
         $this->withoutVite();
         Carbon::setTestNow(Carbon::parse('2027-01-10 09:00', 'Asia/Dhaka'));

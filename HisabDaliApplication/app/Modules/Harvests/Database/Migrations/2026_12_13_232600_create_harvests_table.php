@@ -22,7 +22,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('harvests', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->uuid('id');
+            // Before the self foreign key: PostgreSQL needs the primary key first.
+            $table->primary('id');
             $table->foreignUuid('business_id')->constrained()->cascadeOnDelete();
             // HV-26-SRV0-0012 (stand-in for M13.12 voucher numbers).
             $table->string('number', 30);

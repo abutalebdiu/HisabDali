@@ -195,7 +195,7 @@ class SyncPushTest extends TestCase
     {
         $this->signInOwner('retail');
         AppVersion::query()->forceCreate([
-            'platform' => 'android', 'min_push_build' => 100, 'min_supported_build' => 90, 'latest_build' => 120,
+            'platform' => 'android', 'min_push_build' => 100, 'min_supported_build' => 110, 'latest_build' => 120,
             'message_bn' => 'অ্যাপ আপডেট করুন', 'message_en' => 'Please update the app',
         ]);
 

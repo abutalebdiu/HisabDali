@@ -70,7 +70,7 @@ class MachineBook
             ->where('asset_id', $assetId)
             ->whereBetween('spent_on', [$from, $to])
             ->groupBy('cost_kind')
-            ->pluck(DB::raw('COALESCE(SUM(amount_paisa), 0)'), 'cost_kind')
+            ->pluck(DB::raw('COALESCE(SUM(amount_paisa), 0) as total'), 'cost_kind')
             ->map(fn ($v) => (int) $v)
             ->all();
     }

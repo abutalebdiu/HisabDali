@@ -73,7 +73,7 @@ class CropUseRequest extends FormRequest
     }
 
     /** The form as CropUses::record takes it; empty rows dropped, the expired-lot tick on every row. */
-    public function data(): array
+    public function useData(): array
     {
         $v = $this->validated();
         $confirm = (bool) $this->boolean('confirm_expired');

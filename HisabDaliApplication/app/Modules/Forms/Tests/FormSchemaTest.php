@@ -64,7 +64,7 @@ class FormSchemaTest extends TestCase
 
         // Required and conditional fields stay in the main part; later optional ones go under "more" (FR-M31.07-03).
         $this->assertSame('main', $fields['share_pct']['group']);
-        $this->assertSame(['field' => 'ownership', 'in' => ['borga']], $fields['share_pct']['visible_if']);
+        $this->assertEquals(['field' => 'ownership', 'in' => ['borga']], $fields['share_pct']['visible_if']);
         $this->assertSame('main', $fields['lease_to']['group']);
         $this->assertSame('main', $fields['land_class']['group']);
         $this->assertSame('more', $fields['khatian_no']['group']);

@@ -50,7 +50,7 @@ class AssetTypes
         return self::$types;
     }
 
-    /** Type keys a business may use: the module of the type is on (FR-M31.03), M33's own types always. @return list<string> */
+    /** Type keys a business may use: the module of the type is on (FR-M31.03), M33's own types always, with their names. @return array<string, string> key => name */
     public static function forBusiness(?Business $business): array
     {
         $on = $business ? CustomFields::modulesOn($business) : [];
@@ -60,7 +60,7 @@ class AssetTypes
             $module = $type?->module_key;
 
             if ($business === null || $module === null || $module === 'M33' || in_array($module, $on, true)) {
-                $keys[] = (string) $key;
+                $keys[(string) $key] = self::label((string) $key);
             }
         }
 

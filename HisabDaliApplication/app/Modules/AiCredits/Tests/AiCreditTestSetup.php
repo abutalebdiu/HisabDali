@@ -24,7 +24,7 @@ trait AiCreditTestSetup
 
     protected function order(Business $business, User $user, ?AiCreditPack $pack = null, int $quantity = 1): AiCreditOrder
     {
-        return AiCreditOrders::place($business, $pack ?? $this->pack(), $quantity, (string) $user->getKey());
+        return AiCreditOrders::place($business, $pack ?? AiCreditPack::query()->where('status', AiCreditPack::ACTIVE)->first() ?? $this->pack(), $quantity, (string) $user->getKey());
     }
 
     protected function payment(AiCreditOrder $order, User $user, string $txn = 'BK9ABC1234'): AiCreditPayment

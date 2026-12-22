@@ -91,6 +91,8 @@ abstract class CoreReportController extends Controller
             'paginator' => $paginator,
             'totals' => $totals,
             'money' => $money,
+            // The money columns are already gone here, so the page is told that there were some (MSG-M23.06-08).
+            'hadMoney' => count($visible) < count($columns),
             'filterWords' => $filterWords,
             'query' => $this->query($request),
         ]);

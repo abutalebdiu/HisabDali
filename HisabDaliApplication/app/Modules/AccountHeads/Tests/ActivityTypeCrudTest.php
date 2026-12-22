@@ -40,7 +40,8 @@ class ActivityTypeCrudTest extends TestCase
         $this->assertDatabaseHas('activity_types', ['key' => 'irrigation', 'module' => 'M06', 'sort' => 50, 'plannable' => true, 'status' => 'active']);
 
         $this->get(route('admin.activity_types.index'))->assertOk()->assertSee('সেচ');
-        $this->get(route('admin.activity_types.index', ['q' => 'zzz']))->assertOk()->assertDontSee('সেচ');
+        $this->get(route('admin.activity_types.index', ['q' => 'zzz']))->assertOk()
+            ->assertViewHas('activityTypes', fn ($types) => $types->total() === 0);
     }
 
     public function test_key_is_unique_and_module_is_a_plan_code(): void

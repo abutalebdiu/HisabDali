@@ -141,6 +141,8 @@ class VoucherPagesTest extends TestCase
             'amount' => '500', 'token' => (string) Str::uuid(),
         ])->assertRedirect();
         $number = Voucher::query()->ofType('owner_money')->value('number');
+        // The owner sees it; this page also uses up the "saved" message, which names the voucher.
+        $this->get(route('panel.vouchers.index', ['date_from' => '2000-01-01']))->assertOk()->assertSee($number);
 
         $this->signInStaff($this->business, 'manager');
 

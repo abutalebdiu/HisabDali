@@ -39,7 +39,7 @@ class MemoController extends Controller
     {
         abort_unless(in_array($voucher->voucher_type, MemoData::TYPES, true), 404);
 
-        return $this->render($voucher, (string) $request->query('size', 'receipt'), shared: false);
+        return $this->render($voucher, (string) $request->query('size', ''), shared: false);
     }
 
     /** Make a share link (FR-M12.04-05); it opens the memo without signing in until it expires. */

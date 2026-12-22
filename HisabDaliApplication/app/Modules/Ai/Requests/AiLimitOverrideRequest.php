@@ -82,14 +82,14 @@ class AiLimitOverrideRequest extends FormRequest
                 }
 
                 $now = AiSettings::now()->startOfMonth();
-                $from = CarbonImmutable::parse($this->input('valid_from').'-01');
+                $from = CarbonImmutable::parse($this->input('valid_from').'-01', $now->getTimezone());
                 $ahead = $now->addMonthsNoOverflow((int) AiSettings::get('override.months_ahead'));
 
                 if ($from->lt($now) || $from->gt($ahead)) {
                     $errors->add('valid_from', __('ai_limits.from_range', ['months' => Display::number((string) AiSettings::get('override.months_ahead'))]));
                 }
 
-                if ($this->filled('valid_until') && CarbonImmutable::parse($this->input('valid_until').'-01')->lt($from)) {
+                if ($this->filled('valid_until') && CarbonImmutable::parse($this->input('valid_until').'-01', $now->getTimezone())->lt($from)) {
                     $errors->add('valid_until', __('ai_limits.until_before_from'));
                 }
 

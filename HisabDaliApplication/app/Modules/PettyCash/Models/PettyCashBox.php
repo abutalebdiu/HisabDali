@@ -85,4 +85,9 @@ class PettyCashBox extends Model
     {
         return 'petty_cash_box';
     }
+
+    public function auditLabel(): string
+    {
+        return $this->name();
+    }
 }

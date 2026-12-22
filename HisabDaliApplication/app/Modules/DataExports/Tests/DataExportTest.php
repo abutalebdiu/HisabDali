@@ -235,10 +235,14 @@ class DataExportTest extends TestCase
     {
         $rahim = User::factory()->create();
         [$export] = DataExports::request($rahim, 'personal', null);
+        $path = $export->fresh()->partList()[0]['path'];
 
         $this->actingAs($rahim)->delete(route('account.data_exports.cancel', $export))->assertSessionHas('status');
         $this->assertSame('user_cancelled', $export->fresh()->expired_reason);
-        $this->assertSame([], $export->fresh()->partList());
+        // The row keeps what the file was (name, size, hash); the file itself and its path are gone.
+        $this->assertNotNull($path);
+        Storage::disk((string) ExportSettings::get('disk'))->assertMissing($path);
+        $this->assertSame([null], array_column($export->fresh()->partList(), 'path'));
     }
 
     public function test_admin_lists_but_cannot_download_and_cancels_with_a_reason(): void

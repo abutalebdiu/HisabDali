@@ -68,7 +68,7 @@ class FeeRulesTest extends TestCase
         $business = BusinessSetup::create($owner ?? User::factory()->create(), ['name' => 'রহিম ট্রেডার্স', 'type' => $type, 'district' => 'dhaka', 'upazila' => 'সাভার']);
         FeeSettings::fake(['enabled' => true]);
         CurrentBusiness::clear();
-        $row = BusinessSubscription::query()->firstOrNew(['business_id' => $business->getKey()]);
+        $row = BusinessSubscription::query()->where('business_id', $business->getKey())->first() ?? new BusinessSubscription;
         $row->forceFill($fill + ['business_id' => $business->getKey(), 'trial_used_at' => now()])->save();
         $this->forget();
 
@@ -164,7 +164,7 @@ class FeeRulesTest extends TestCase
     {
         ['business' => $shop] = $this->signInOwner();
         $row = Subscriptions::for($shop) ?? Subscriptions::createFor($shop);
-        $row->forceFill(['status' => 'limited', 'plan' => 'basic', 'trial_ends_on' => '2026-12-26', 'grace_ends_on' => '2027-01-02'])->save();
+        $row->forceFill(['status' => 'limited', 'plan' => 'basic', 'trial_starts_on' => '2026-11-26', 'trial_ends_on' => '2026-12-26', 'grace_ends_on' => '2027-01-02'])->save();
         $this->forget();
 
         $this->get(route('panel.expenses.index'))->assertOk();

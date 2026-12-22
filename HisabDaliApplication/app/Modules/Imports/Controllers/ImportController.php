@@ -147,8 +147,8 @@ class ImportController extends Controller
             'rows' => $rows,
             'only' => $only,
             'errorRows' => $errorRows,
-            'vouchers' => Voucher::query()->whereIn('id', $import->created('vouchers'))->orderBy('number')->get(),
-            'papers' => StockEntry::query()->whereIn('id', $import->created('stock_entries'))->orderBy('number')->get(),
+            'vouchers' => Voucher::query()->whereIn('id', $import->createdIds('vouchers'))->orderBy('number')->get(),
+            'papers' => StockEntry::query()->whereIn('id', $import->createdIds('stock_entries'))->orderBy('number')->get(),
             'blockers' => $import->isDone() ? Importer::blockers($import) : [],
         ]);
     }

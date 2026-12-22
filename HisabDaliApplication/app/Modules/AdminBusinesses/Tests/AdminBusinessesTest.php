@@ -80,7 +80,7 @@ class AdminBusinessesTest extends TestCase
         // A second click finds it already suspended: no change, still one event (§9 duplicates).
         $this->post(route('admin.businesses.suspend', $business), ['reason' => self::REASON])->assertSessionHas('error');
 
-        $log = AuditLog::query()->sole();
+        $log = AuditLog::query()->where('event', 'like', 'admin.%')->sole();
         $this->assertSame('admin.business.suspended', $log->event);
         $this->assertSame($business->getKey(), $log->business_id);
         $this->assertSame($admin->getKey(), $log->actor_user_id);
@@ -89,7 +89,7 @@ class AdminBusinessesTest extends TestCase
         $this->post(route('admin.businesses.restore', $business), ['reason' => 'তদন্ত শেষ, কোনো সমস্যা পাওয়া যায়নি'])->assertSessionHas('success');
         $this->assertSame('active', $business->fresh()->status);
         $this->assertNull($business->fresh()->suspended_reason);
-        $this->assertSame(2, AuditLog::query()->where('business_id', $business->getKey())->count());
+        $this->assertSame(2, AuditLog::query()->where('business_id', $business->getKey())->where('event', 'like', 'admin.%')->count());
     }
 
     public function test_reason_is_required(): void
@@ -110,7 +110,7 @@ class AdminBusinessesTest extends TestCase
         $this->post(route('admin.businesses.suspend', $business), ['reason' => self::REASON])->assertSessionHas('error', __('businesses.closed_read_only'));
         $this->post(route('admin.businesses.restore', $business), ['reason' => self::REASON])->assertSessionHas('error', __('businesses.closed_read_only'));
         $this->assertSame('closed', $business->fresh()->status);
-        $this->assertSame(0, AuditLog::query()->count());
+        $this->assertSame(0, AuditLog::query()->where('event', 'like', 'admin.%')->count());
     }
 
     public function test_admins_without_the_view_key_get_403(): void

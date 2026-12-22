@@ -64,7 +64,8 @@ final class CashCounts
                 'difference_paisa' => $difference,
                 'breakdown' => array_values($breakdown),
                 'post_difference' => $difference !== 0 && $post,
-                'status' => $status,
+                // 'posted' needs its voucher (cash_counts_voucher_check), so that comes with the voucher below.
+                'status' => $status === CashCount::POSTED ? CashCount::RECORDED : $status,
                 'created_by' => $userId,
             ])->save();
 
@@ -92,7 +93,7 @@ final class CashCounts
                     ],
                 ], $userId);
 
-                $count->forceFill(['voucher_id' => $voucher->getKey()])->save();
+                $count->forceFill(['voucher_id' => $voucher->getKey(), 'status' => CashCount::POSTED])->save();
                 $count->setRelation('voucher', $voucher);
             }
 

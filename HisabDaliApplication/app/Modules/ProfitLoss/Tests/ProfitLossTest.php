@@ -63,7 +63,7 @@ class ProfitLossTest extends TestCase
         return now('Asia/Dhaka')->subDays($daysAgo)->toDateString();
     }
 
-    private function post(string $date, string $dr, string $cr, int $paisa, array $dims = []): void
+    private function postEntry(string $date, string $dr, string $cr, int $paisa, array $dims = []): void
     {
         Posting::post($this->business, $date, [$dr => ['debit' => $paisa], $cr => ['credit' => $paisa]],
             ['type' => 'test', 'id' => (string) Str::uuid()], dimensions: $dims);
@@ -78,14 +78,14 @@ class ProfitLossTest extends TestCase
         $a = $this->cycle($pl1, 'CC-A');
         $b = $this->cycle($pl2, 'CC-B');
 
-        $this->post($this->day(20), '1010', '4010', 3000000, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
-        $this->post($this->day(20), '5010', '1210', 1504800, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
-        $this->post($this->day(40), '5110', '1010', 3810000, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
-        $this->post($this->day(25), '1210', '5900', 3790800, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
-        $this->post($this->day(15), '5160', '1010', 320000, ['operation_id' => $b->id, 'asset_id' => $pl2->id]);
-        $this->post($this->day(14), '5140', '1010', 300000, ['operation_id' => $b->id, 'asset_id' => $pl2->id]);
-        $this->post($this->day(13), '5180', '1010', 30000, ['operation_id' => $b->id, 'asset_id' => $mc->id]);
-        $this->post($this->day(5), '1010', '4030', 150000, ['asset_id' => $mc->id]);
+        $this->postEntry($this->day(20), '1010', '4010', 3000000, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
+        $this->postEntry($this->day(20), '5010', '1210', 1504800, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
+        $this->postEntry($this->day(40), '5110', '1010', 3810000, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
+        $this->postEntry($this->day(25), '1210', '5900', 3790800, ['operation_id' => $a->id, 'asset_id' => $pl1->id]);
+        $this->postEntry($this->day(15), '5160', '1010', 320000, ['operation_id' => $b->id, 'asset_id' => $pl2->id]);
+        $this->postEntry($this->day(14), '5140', '1010', 300000, ['operation_id' => $b->id, 'asset_id' => $pl2->id]);
+        $this->postEntry($this->day(13), '5180', '1010', 30000, ['operation_id' => $b->id, 'asset_id' => $mc->id]);
+        $this->postEntry($this->day(5), '1010', '4030', 150000, ['asset_id' => $mc->id]);
 
         return compact('pl1', 'pl2', 'mc', 'a', 'b');
     }
@@ -139,7 +139,7 @@ class ProfitLossTest extends TestCase
     {
         $loanOp = new Operation;
         $loanOp->forceFill(['business_id' => $this->business->id, 'operation_type' => 'borrowing', 'code' => 'LN-1', 'title' => 'ঋণ', 'status' => 'active', 'starts_on' => $this->day(10)])->save();
-        $this->post($this->day(3), '5210', '1010', 50000, ['operation_id' => $loanOp->id]);
+        $this->postEntry($this->day(3), '5210', '1010', 50000, ['operation_id' => $loanOp->id]);
 
         $rows = ProfitService::split($this->business->id, $this->day(30), $this->day(0), 'operation');
         $this->assertCount(1, $rows);

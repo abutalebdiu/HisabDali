@@ -30,7 +30,7 @@ final class Allotments
      * @param  array<string|int, array{item_id: string, store_id: string, mode: string, qty: int, safety: int}>  $rows  qty and safety in thousandths
      * @return int how many changed
      *
-     * @throws OnlineStockException with ->line = the key of the row
+     * @throws OnlineStockException with ->rowKey = the key of the row
      */
     public static function save(Business $business, array $rows, ?string $userId): int
     {

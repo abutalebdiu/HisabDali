@@ -41,7 +41,7 @@ class EntityType extends Model
     protected function casts(): array
     {
         return [
-            'rules' => 'array',
+            'rules' => \App\Support\Casts\JsonObject::class,
             'sort' => 'integer',
             'retired_at' => 'datetime',
         ];

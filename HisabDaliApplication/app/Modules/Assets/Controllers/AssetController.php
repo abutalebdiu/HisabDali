@@ -47,7 +47,7 @@ class AssetController extends Controller
             ->orderBy('asset_type')->orderBy('code');
 
         $counts = Asset::query()->where('status', Asset::ACTIVE)->whereIn('asset_type', array_keys($types))
-            ->groupBy('asset_type')->pluck(DB::raw('count(*)'), 'asset_type');
+            ->groupBy('asset_type')->pluck(DB::raw('count(*) as n'), 'asset_type');
 
         return view('assets::assets.index', [
             'assets' => $query->paginate((int) config('hisabdali.assets.per_page', config('hisabdali.lists.per_page')))->withQueryString(),

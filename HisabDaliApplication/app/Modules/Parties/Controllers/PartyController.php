@@ -73,7 +73,7 @@ class PartyController extends Controller
             'roleCounts' => DB::table('party_roles')->join('parties', 'parties.id', '=', 'party_roles.party_id')
                 ->where('parties.business_id', CurrentBusiness::id())->where('parties.status', Party::ACTIVE)
                 ->whereNull('party_roles.archived_at')
-                ->groupBy('role_key')->pluck(DB::raw('count(*)'), 'role_key'),
+                ->groupBy('role_key')->pluck(DB::raw('count(*) as n'), 'role_key'),
             'offered' => Party::offeredRoles(CurrentBusiness::get()),
             // BR-M10.05-01: "SMS balance নেই, N জনকে reminder যায়নি".
             'missed' => \App\Support\Access\Access::allows('core.party.reminder.create')

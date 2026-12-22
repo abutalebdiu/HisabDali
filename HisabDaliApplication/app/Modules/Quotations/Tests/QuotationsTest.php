@@ -117,7 +117,7 @@ class QuotationsTest extends TestCase
 
     private function last(): Quotation
     {
-        return Quotation::withoutGlobalScope('business')->latest('created_at')->firstOrFail();
+        return Quotation::withoutGlobalScope('business')->latest('created_at')->latest('id')->firstOrFail();
     }
 
     private function order(array $over = []): Quotation
@@ -151,7 +151,7 @@ class QuotationsTest extends TestCase
         $this->assertSame(110000, (int) $quotation->subtotal_paisa);
         $this->assertSame(5000, (int) $quotation->discount_paisa);
         $this->assertSame(105000, (int) $quotation->total_paisa);
-        $this->assertSame('01811000000', $quotation->prospect_mobile);
+        $this->assertSame('+8801811000000', $quotation->prospect_mobile);
 
         // Nothing moves in the books or the stock for a quotation.
         $this->assertFalse(Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->exists());
@@ -174,7 +174,7 @@ class QuotationsTest extends TestCase
 
         // 4 of 10 kg: ৳440 less 4/10 of the ৳50 discount = ৳420.
         $this->invoice($order, '৪')->assertSessionHasNoErrors();
-        $sale = Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->latest('created_at')->firstOrFail();
+        $sale = Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->latest('created_at')->latest('id')->firstOrFail();
         $this->assertSame(42000, (int) $sale->total_paisa);
         $this->assertSame((string) $order->party_id, (string) $sale->party_id);
         $this->assertSame(Quotation::PART_INVOICED, $order->fresh()->status);
@@ -185,7 +185,7 @@ class QuotationsTest extends TestCase
 
         // The rest takes the rest of the discount: ৳660 − ৳30 = ৳630.
         $this->invoice($order, '6')->assertSessionHasNoErrors();
-        $last = Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->latest('created_at')->firstOrFail();
+        $last = Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->latest('created_at')->latest('id')->firstOrFail();
         $this->assertSame(63000, (int) $last->total_paisa);
         $this->assertSame(Quotation::INVOICED, $order->fresh()->status);
     }

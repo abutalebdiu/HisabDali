@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Site;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Public website pages (MS1a part 1): every page opens in Bangla and English, all services shown, no "coming soon". */
@@ -36,7 +37,7 @@ class SiteTest extends TestCase
         ];
     }
 
-    /** @dataProvider pages */
+    #[DataProvider('pages')]
     public function test_each_page_opens_in_bangla_and_english(string $route, string $bn, string $en): void
     {
         $this->withSession(['locale' => 'bn'])->get(route($route))
@@ -194,7 +195,7 @@ class SiteTest extends TestCase
         $response = $this->withSession(['shop.cart' => ['miniket-rice' => 1], 'locale' => 'en'])
             ->post(route('shop.checkout.store'), [
                 'name' => 'Abu Taleb', 'mobile' => '০১৭১২৩৪৫৬৭৮',
-                'district' => 'dhaka', 'thana' => 'Mirpur', 'address' => 'House 12, Road 4', 'payment' => 'cod',
+                'district' => 'dhaka', 'thana' => 'সাভার', 'address' => 'House 12, Road 4', 'payment' => 'cod',
             ]);
         $response->assertSessionHasNoErrors()->assertSessionMissing('shop.cart');
 

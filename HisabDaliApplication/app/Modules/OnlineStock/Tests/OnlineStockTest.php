@@ -142,7 +142,7 @@ class OnlineStockTest extends TestCase
             $this->fail('The last goods were taken twice.');
         } catch (OnlineStockException $e) {
             $this->assertSame(OnlineStockException::NOT_ENOUGH, $e->reason);
-            $this->assertSame('0', $e->line);
+            $this->assertSame('0', $e->rowKey);
         }
 
         $this->assertSame([100, 30, 10, 60], $this->now());

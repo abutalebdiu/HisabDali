@@ -177,7 +177,8 @@ class PhotoDraftsTest extends TestCase
 
     public function test_the_same_photo_and_a_bill_like_it_are_noticed(): void
     {
-        $bytes = (string) file_get_contents(UploadedFile::fake()->image('a.jpg', 800, 600)->getRealPath());
+        $image = UploadedFile::fake()->image('a.jpg', 800, 600); // held here: its temporary file goes away with it
+        $bytes = (string) file_get_contents($image->getRealPath());
         $file = fn () => UploadedFile::fake()->createWithContent('a.jpg', $bytes);
 
         $this->send([], $file())->assertRedirect();

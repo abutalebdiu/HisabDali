@@ -79,7 +79,7 @@ final class Render
                     return null;
                 }
 
-                return self::cut(NotificationTemplate::fill($template->bodyFor($locale), $values), $max);
+                return self::cut(NotificationTemplate::fillText($template->bodyFor($locale), $values), $max);
             }
         }
 
@@ -165,7 +165,7 @@ final class Render
         return null;
     }
 
-    /** {placeholder} → value; an unknown one is left empty (as NotificationTemplate::fill). */
+    /** {placeholder} → value; an unknown one is left empty (as NotificationTemplate::fillText). */
     public static function fill(string $text, array $values): string
     {
         return (string) preg_replace_callback('/\{([a-z][a-z0-9_]*)\}/', fn (array $m) => (string) ($values[$m[1]] ?? ''), $text);

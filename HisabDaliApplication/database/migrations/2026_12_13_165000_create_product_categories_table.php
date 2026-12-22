@@ -18,7 +18,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('product_categories', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->uuid('id');
+            // Before the self foreign key: PostgreSQL needs the primary key first.
+            $table->primary('id');
             $table->string('key', 40)->unique();
             $table->string('name_bn', 80);
             $table->string('name_en', 80);

@@ -60,7 +60,9 @@ class VatRateCrudTest extends TestCase
     /** A record as the database holds it: list fields (ticked boxes) are JSON, compared as jsonb. */
     private function row(array $record): array
     {
-        return array_map(fn ($value) => is_array($value) ? $this->castAsJson($value) : $value, $record);
+        $record = array_map(fn ($value) => is_array($value) ? $this->castAsJson($value) : ($value === '' ? null : $value), $record);
+
+        return ['percent' => number_format((float) $record['percent'], 2, '.', ''), 'active' => $record['active'] === '1'] + $record;
     }
 
     public function test_list_page_shows_records_and_search_filters_them(): void

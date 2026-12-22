@@ -62,7 +62,7 @@ class EntityTypeAdminTest extends TestCase
         $this->get(route('admin.entity_types.index', ['entity' => 'asset']))
             ->assertOk()->assertSee('জমি')->assertSee('পুকুর')->assertDontSee('খতিয়ান');
 
-        $this->get(route('admin.entity_types.index', ['entity' => 'document', 'search' => 'খতিয়ান']))
+        $this->get(route('admin.entity_types.index', ['entity' => 'document', 'q' => 'খতিয়ান']))
             ->assertOk()->assertSee('খতিয়ান')->assertDontSee('ট্রেড লাইসেন্স');
     }
 

@@ -21,7 +21,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('villages', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->uuid('id');
+            // Before the self foreign key: PostgreSQL needs the primary key first.
+            $table->primary('id');
             $table->foreignUuid('union_id')->constrained('unions')->restrictOnDelete();
             $table->string('type', 20)->default('village');
             $table->string('name_bn', 100);

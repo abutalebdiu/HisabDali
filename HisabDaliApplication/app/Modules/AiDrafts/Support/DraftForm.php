@@ -82,7 +82,7 @@ final class DraftForm
         $lock = $r->business->lock_date ?? null;
         if ($d === null) {
             $errors['voucher_date'] = 'date_required';
-        } elseif ($d->greaterThan($today)) {
+        } elseif ($d->toDateString() > $today->toDateString()) {
             $errors['voucher_date'] = 'date_future';
         } elseif ($lock !== null && $d->lessThanOrEqualTo(CarbonImmutable::parse($lock)->startOfDay())) {
             $errors['voucher_date'] = 'date_locked';

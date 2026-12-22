@@ -119,6 +119,7 @@ class CustomFieldsTest extends TestCase
 
     public function test_the_blade_component_draws_the_fields(): void
     {
+        $this->withViewErrors([]); // a page has $errors from the web middleware
         $html = Blade::render(
             '<x-entity_types::custom-fields :definitions="$defs" :values="$values" />',
             ['defs' => CustomFields::forType('asset/machine', 'farm'), 'values' => ['horsepower' => 45]],

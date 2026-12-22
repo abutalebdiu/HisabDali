@@ -40,7 +40,7 @@ class WageRegisterController extends Controller
             ->get()->keyBy('party_id');
 
         $paid = WagePayment::query()->posted()->whereBetween('paid_on', $range)
-            ->groupBy('party_id')->pluck(DB::raw('COALESCE(SUM(amount_paisa), 0)'), 'party_id');
+            ->groupBy('party_id')->pluck(DB::raw('COALESCE(SUM(amount_paisa), 0) as total'), 'party_id');
 
         // Active workers, and anyone who left but has a row or a payment in the period.
         $partyIds = $bills->keys()->merge($paid->keys())->map(fn ($id) => (string) $id)->unique()->all();

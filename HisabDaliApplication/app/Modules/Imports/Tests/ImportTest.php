@@ -110,8 +110,8 @@ class ImportTest extends TestCase
         $done = Importer::confirm($import, $import->preview_token, $this->owner->getKey());
 
         $this->assertSame(Import::DONE, $done->status);
-        $this->assertCount(2, $done->created('items'));
-        $this->assertNotEmpty($done->created('stock_entries'));
+        $this->assertCount(2, $done->createdIds('items'));
+        $this->assertNotEmpty($done->createdIds('stock_entries'));
 
         $lentil = Item::withoutGlobalScope('business')->where('business_id', $this->business->getKey())->where('name', 'মসুর ডাল')->firstOrFail();
         $this->assertSame(Unit::where('key', 'kg')->value('id'), $lentil->base_unit_id);
@@ -144,9 +144,9 @@ class ImportTest extends TestCase
 
         $done = Importer::confirm($import, $import->preview_token, $this->owner->getKey());
 
-        $this->assertCount(2, $done->created('parties'));
-        $this->assertCount(1, $done->created('vouchers'));
-        $voucher = Voucher::withoutGlobalScope('business')->findOrFail($done->created('vouchers')[0]);
+        $this->assertCount(2, $done->createdIds('parties'));
+        $this->assertCount(1, $done->createdIds('vouchers'));
+        $voucher = Voucher::withoutGlobalScope('business')->findOrFail($done->createdIds('vouchers')[0]);
         $this->assertSame('opening_balance', $voucher->voucher_type);
         $this->assertStringStartsWith('OB-', $voucher->number);
 
@@ -263,7 +263,7 @@ class ImportTest extends TestCase
         $this->assertSame(Import::UNDONE, $undone->status);
         $this->assertSame(0, $this->balance('1100'));
         $this->assertSame(0, $this->balance('2010'));
-        $this->assertSame(0, Party::withoutGlobalScope('business')->whereIn('id', $done->created('parties'))->where('status', Party::ACTIVE)->count());
+        $this->assertSame(0, Party::withoutGlobalScope('business')->whereIn('id', $done->createdIds('parties'))->where('status', Party::ACTIVE)->count());
     }
 
     public function test_undo_reverses_opening_stock_and_archives_the_new_items(): void
@@ -273,12 +273,12 @@ class ImportTest extends TestCase
 
         Importer::undo($done, 'একক ভুল দেওয়া হয়েছিল', $this->owner->getKey());
 
-        foreach ($done->created('items') as $id) {
+        foreach ($done->createdIds('items') as $id) {
             $this->assertSame(0, StockService::onHand($id, $this->store->getKey()));
             $this->assertSame(Item::ARCHIVED, Item::withoutGlobalScope('business')->findOrFail($id)->status);
         }
 
-        foreach ($done->created('stock_entries') as $id) {
+        foreach ($done->createdIds('stock_entries') as $id) {
             $this->assertTrue(StockEntry::withoutGlobalScope('business')->findOrFail($id)->isReversed());
         }
 
@@ -289,7 +289,7 @@ class ImportTest extends TestCase
     {
         $import = $this->previewed('parties_opening_dues', 'parties.csv');
         $done = Importer::confirm($import, $import->preview_token, $this->owner->getKey());
-        $party = Party::withoutGlobalScope('business')->whereIn('id', $done->created('parties'))->where('name', 'রহিম মিয়া')->firstOrFail();
+        $party = Party::withoutGlobalScope('business')->whereIn('id', $done->createdIds('parties'))->where('name', 'রহিম মিয়া')->firstOrFail();
 
         Posting::post($this->business, $this->today(), ['1100' => ['debit' => 50000, 'party_id' => $party->getKey()], '4010' => ['credit' => 50000]], ['type' => 'test', 'id' => 'sale'], memo: 'বাকিতে বিক্রি');
 

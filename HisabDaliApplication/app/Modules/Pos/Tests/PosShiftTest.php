@@ -6,11 +6,13 @@ use App\Models\Account;
 use App\Models\Voucher;
 use App\Modules\Cashbook\Models\CashCount;
 use App\Modules\Cashbook\Support\CashCounts;
+use App\Modules\Ledger\Support\Posting;
 use App\Modules\Pos\Models\Outlet;
 use App\Modules\Pos\Models\PosShift;
 use App\Modules\Pos\Support\PosException;
 use App\Modules\Pos\Support\PosOutlets;
 use App\Modules\Pos\Support\PosShifts;
+use Illuminate\Support\Str;
 
 /**
  * M14.05 Shifts / daily closing: expected cash from the books against the
@@ -117,6 +119,9 @@ class PosShiftTest extends PosTestCase
 
     public function test_reopening_reverses_the_difference_and_only_the_last_shift_reopens(): void
     {
+        // The opening ৳1,000 is in the cash book too, so the shortage can be posted there.
+        Posting::post($this->business, now('Asia/Dhaka')->toDateString(), ['1010' => ['debit' => 100000], '3010' => ['credit' => 100000]],
+            ['type' => 'test', 'id' => (string) Str::uuid()]);
         $first = $this->opened();
         PosShifts::close($this->business, $first, ['counted_paisa' => 90000, 'expected_seen_paisa' => 100000, 'reason' => 'ভুল করে কম গোনা হয়েছে'], $this->ownerId);
         $countId = $first->refresh()->cash_count_id;

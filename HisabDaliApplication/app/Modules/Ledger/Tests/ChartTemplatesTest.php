@@ -64,6 +64,8 @@ class ChartTemplatesTest extends TestCase
     {
         $business = $this->signInOwner('farm')['business'];
 
+        // Opening the business wrote the chart already; start again from no books.
+        Account::query()->delete();
         $count = BusinessBooks::setUp($business);
 
         $this->assertSame(46, $count);

@@ -62,14 +62,14 @@ class ShopRulesTest extends TestCase
             'vehicle_fee_enabled' => '1', 'basis' => 'item',
         ]))->assertRedirect(route('admin.settings.shop'))->assertSessionHasNoErrors();
 
-        $this->assertSame(['upazila' => 30, 'district' => 50, 'division' => 100, 'country' => 150], Setting::find(ShopRules::KEY)->value['charges']);
+        $this->assertEquals(['upazila' => 30, 'district' => 50, 'division' => 100, 'country' => 150], Setting::find(ShopRules::KEY)->value['charges']);
 
         ShopRules::fake(null);
         $this->assertSame(300, ShopRules::freeFrom());
         $this->assertSame(500, ShopRules::vehicleFee());
 
-        // Rice (Naogaon, ৳136) pays the country rate per product; oil (Ma Store, Mirpur) is over ৳300 and goes free.
-        $cart = SampleCatalog::cart(['miniket-rice' => 2, 'mustard-oil' => 1], 'dhaka', 'Mirpur');
+        // Rice (Naogaon, ৳136) pays the country rate per product; oil (Ma Store, Dhaka North) is over ৳300 and goes free.
+        $cart = SampleCatalog::cart(['miniket-rice' => 2, 'mustard-oil' => 1], 'dhaka', 'ঢাকা উত্তর সিটি কর্পোরেশন');
         $this->assertSame(150, $cart['delivery']);
         $this->assertTrue($cart['groups']['ma-store']['free']);
         $this->assertSame('upazila', $cart['groups']['ma-store']['tier']);

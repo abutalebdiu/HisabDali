@@ -22,7 +22,7 @@
                 <p class="text-xs text-gray-600 mt-1">{{ __('imports.kind_help.'.$k) }}</p>
                 <p class="text-xs text-gray-500 mt-2">{{ __('imports.columns_word') }}:
                     @foreach ($columns[$k] as $column => $required)
-                        {{ __('imports.columns.'.$k.'.'.$column) }}@if ($required)*@endif@if (! $loop->last), @endif
+                        {{ __('imports.columns.'.$k.'.'.$column) }}{{ $required ? '*' : '' }}{{ $loop->last ? '' : ', ' }}
                     @endforeach
                 </p>
                 <p class="text-sm mt-2 flex gap-3">

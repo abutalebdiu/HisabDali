@@ -3,6 +3,8 @@
 namespace App\Modules\Sync\Support;
 
 use App\Models\Business;
+use App\Modules\ModuleRegistry\Support\ModuleCatalog;
+use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\SystemHealth\Support\JobRunLog;
 use Illuminate\Support\Facades\Log;
 
@@ -52,6 +54,10 @@ final class JobGuard
         if (! $runWhenLimited && SyncGate::limited($b)) {
             return 'business_limited';
         }
+
+        // A queue worker lives longer than one request: read the switches as they are now.
+        ModuleSwitch::flush();
+        ModuleCatalog::flush();
 
         if (! SyncGate::moduleOn($b, $moduleKey)) {
             return 'module_off';

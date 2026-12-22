@@ -72,7 +72,8 @@ class CropCrudTest extends TestCase
 
         $this->get(route('admin.crops.index'))->assertOk()->assertSee('ধান');
         $this->get(route('admin.crops.index', ['q' => 'rice']))->assertOk()->assertSee('ধান');
-        $this->get(route('admin.crops.index', ['q' => 'zzz-not-there']))->assertOk()->assertDontSee('ধান');
+        $this->get(route('admin.crops.index', ['q' => 'zzz-not-there']))->assertOk()
+            ->assertViewHas('crops', fn ($crops) => $crops->total() === 0);
     }
 
     public function test_group_filter_shows_only_that_group(): void
@@ -80,7 +81,8 @@ class CropCrudTest extends TestCase
         $this->makeCrop();
         $this->makeCrop(self::SECOND);
 
-        $this->get(route('admin.crops.index', ['group' => 'fibre']))->assertOk()->assertSee('পাট')->assertDontSee('ধান');
+        $this->get(route('admin.crops.index', ['group' => 'fibre']))->assertOk()->assertSee('পাট')
+            ->assertViewHas('crops', fn ($crops) => $crops->pluck('crop_group')->unique()->all() === ['fibre']);
     }
 
     public function test_add_form_opens_with_kg(): void
@@ -151,8 +153,9 @@ class CropCrudTest extends TestCase
 
         $this->patch(route('admin.crops.archive', $crop))->assertRedirect(route('admin.crops.show', $crop));
         $this->assertSame(Crop::ARCHIVED, $crop->fresh()->status);
-        $this->get(route('admin.crops.index'))->assertDontSee('ধান');
-        $this->get(route('admin.crops.index', ['show' => 'archived']))->assertSee('ধান');
+        $this->get(route('admin.crops.index'))->assertViewHas('crops', fn ($crops) => ! $crops->contains($crop));
+        $this->get(route('admin.crops.index', ['show' => 'archived']))->assertSee('ধান')
+            ->assertViewHas('crops', fn ($crops) => $crops->contains($crop));
         $this->assertArrayNotHasKey($crop->id, Crop::options());
 
         $this->patch(route('admin.crops.restore', $crop))->assertRedirect(route('admin.crops.show', $crop));

@@ -57,7 +57,7 @@ class AiReviewItemController extends Controller
     public function update(AiReviewItemRequest $request, AiReviewItem $aiReviewItem): RedirectResponse
     {
         /** @var PlatformAdmin $admin */
-        $admin = $request->user('admin');
+        $admin = PlatformAdmin::query()->where('user_id', $request->user('admin')->getKey())->firstOrFail();
         $data = $request->validated();
 
         try {

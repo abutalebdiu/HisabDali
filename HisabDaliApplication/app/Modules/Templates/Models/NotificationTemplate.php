@@ -120,7 +120,7 @@ class NotificationTemplate extends Model
     }
 
     /** Fill the {placeholders}; a missing value leaves the placeholder empty. */
-    public static function fill(?string $text, array $values): string
+    public static function fillText(?string $text, array $values): string
     {
         return (string) preg_replace_callback(self::PLACEHOLDER, fn (array $m) => (string) ($values[$m[1]] ?? ''), (string) $text);
     }
@@ -179,8 +179,8 @@ class NotificationTemplate extends Model
         $title = $template->titleFor($locale);
 
         return [
-            'title' => $title !== null ? self::fill($title, $values) : null,
-            'body' => self::fill($template->bodyFor($locale), $values),
+            'title' => $title !== null ? self::fillText($title, $values) : null,
+            'body' => self::fillText($template->bodyFor($locale), $values),
             'paid_by' => $template->paid_by,
             'version' => $template->version,
         ];

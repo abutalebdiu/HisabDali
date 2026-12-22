@@ -6,13 +6,14 @@
     money columns are left out and MSG-M23.06-08 shows once above the table.
     Phone: one card per row (first column as the title); wider screens: a table.
     Optional: 'empty' => text when there is no row (default reports.no_rows),
-    'links' => [row index => url] to make the first cell a link.
+    'links' => [row index => url] to make the first cell a link,
+    'hadMoney' => true when the caller has already taken the money columns out.
 --}}
 @php
     use App\Support\Display;
 
     $money = $money ?? true;
-    $hadMoney = collect($columns)->contains(fn ($c) => $c['money'] ?? false);
+    $hadMoney = $hadMoney ?? collect($columns)->contains(fn ($c) => $c['money'] ?? false);
     $cols = array_values(array_filter($columns, fn ($c) => $money || ! ($c['money'] ?? false)));
     $rows = is_array($rows) ? $rows : iterator_to_array($rows, false);
     $first = $cols[0]['key'] ?? null;

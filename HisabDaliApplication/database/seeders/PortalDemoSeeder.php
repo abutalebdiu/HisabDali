@@ -38,6 +38,13 @@ class PortalDemoSeeder extends Seeder
     {
         $owner = $this->person('01711000001', 'রহিম উদ্দিন');
 
+        // Seeding again must not make a second shop, its parties and its products.
+        if (Membership::withoutGlobalScope('business')->where('user_id', $owner->getKey())->exists()) {
+            $this->command?->warn('PortalDemoSeeder: the sample shop is there already; nothing added.');
+
+            return;
+        }
+
         $business = BusinessSetup::create($owner, [
             'name' => 'রহিম ট্রেডার্স',
             'type' => 'retail',

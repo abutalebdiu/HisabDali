@@ -31,7 +31,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('ai_drafts', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->uuid('id');
+            // Before the self foreign key: PostgreSQL needs the primary key first.
+            $table->primary('id');
             $table->foreignUuid('business_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignUuid('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignUuid('ai_call_id')->nullable()->constrained('ai_calls')->nullOnDelete();

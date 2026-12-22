@@ -70,7 +70,7 @@ class OnlineAllotmentController extends Controller
         try {
             $changed = Allotments::save(CurrentBusiness::get(), $request->changedRows(), (string) $request->user()->getKey());
         } catch (OnlineStockException $e) {
-            return back()->withInput()->withErrors($e->line !== null ? ["rows.{$e->line}.qty" => $e->userMessage()] : [])->with('error', $e->userMessage());
+            return back()->withInput()->withErrors($e->rowKey !== null ? ["rows.{$e->rowKey}.qty" => $e->userMessage()] : [])->with('error', $e->userMessage());
         }
 
         return redirect()->back()->with('success', $changed === 0

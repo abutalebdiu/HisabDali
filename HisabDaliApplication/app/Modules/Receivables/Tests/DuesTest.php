@@ -47,7 +47,7 @@ class DuesTest extends TestCase
     }
 
     /** Post a two-line entry; the party goes on the receivable or payable line. */
-    private function post(string $date, string $debit, string $credit, int $paisa, Party $party)
+    private function postEntry(string $date, string $debit, string $credit, int $paisa, Party $party)
     {
         return Posting::post($this->business, $date, [
             ['account' => $debit, 'debit' => $paisa, 'party_id' => (string) $party->getKey()],
@@ -63,9 +63,9 @@ class DuesTest extends TestCase
     public function test_a_part_payment_settles_the_oldest_item_first(): void
     {
         $matin = $this->party('মতিন');
-        $this->post($this->day(16), '1100', '4090', 50000, $matin);
-        $this->post($this->day(7), '1100', '4090', 40000, $matin);
-        $this->post($this->day(6), '1010', '1100', 50000, $matin);
+        $this->postEntry($this->day(16), '1100', '4090', 50000, $matin);
+        $this->postEntry($this->day(7), '1100', '4090', 40000, $matin);
+        $this->postEntry($this->day(6), '1010', '1100', 50000, $matin);
 
         $rows = $this->rows();
         $this->assertCount(1, $rows);
@@ -79,8 +79,8 @@ class DuesTest extends TestCase
     public function test_more_paid_than_owed_becomes_an_advance_on_the_other_side(): void
     {
         $karim = $this->party('করিম মিয়া');
-        $this->post($this->day(10), '1100', '4090', 50000, $karim);
-        $this->post($this->day(1), '1010', '1100', 100000, $karim);
+        $this->postEntry($this->day(10), '1100', '4090', 50000, $karim);
+        $this->postEntry($this->day(1), '1010', '1100', 100000, $karim);
 
         $row = $this->rows()[0];
         $this->assertSame(DuesBook::PAY, $row['side']);
@@ -92,8 +92,8 @@ class DuesTest extends TestCase
     public function test_a_reversed_entry_and_its_reversal_are_both_left_out(): void
     {
         $babul = $this->party('বাবুল');
-        $first = $this->post($this->day(40), '5130', '2010', 220000, $babul);
-        $this->post($this->day(31), '5130', '2010', 220000, $babul);
+        $first = $this->postEntry($this->day(40), '5130', '2010', 220000, $babul);
+        $this->postEntry($this->day(31), '5130', '2010', 220000, $babul);
         Posting::reverse($first, 'ভুল করে লেখা হয়েছিল');
 
         $row = $this->rows()[0];
@@ -114,8 +114,8 @@ class DuesTest extends TestCase
     public function test_wages_and_advance_are_netted_into_one_row(): void
     {
         $kalam = $this->party('কালাম');
-        $this->post($this->day(5), '1110', '1010', 100000, $kalam);
-        $this->post($this->day(2), '5140', '2020', 60000, $kalam);
+        $this->postEntry($this->day(5), '1110', '1010', 100000, $kalam);
+        $this->postEntry($this->day(2), '5140', '2020', 60000, $kalam);
 
         $rows = $this->rows();
         $this->assertCount(1, $rows);
@@ -127,8 +127,8 @@ class DuesTest extends TestCase
     public function test_a_party_in_two_groups_has_two_rows_and_counts_once_in_the_totals(): void
     {
         $matin = $this->party('মতিন');
-        $this->post($this->day(3), '1100', '4090', 40000, $matin);
-        $this->post($this->day(2), '1120', '1010', 800000, $matin);
+        $this->postEntry($this->day(3), '1100', '4090', 40000, $matin);
+        $this->postEntry($this->day(2), '1120', '1010', 800000, $matin);
 
         $result = DuesBook::filter($this->rows(), ['group' => 'all', 'sort' => 'amount_desc']);
         $this->assertCount(2, $result['rows']);
@@ -140,8 +140,8 @@ class DuesTest extends TestCase
     public function test_an_earlier_as_of_date_leaves_later_lines_out(): void
     {
         $matin = $this->party('মতিন');
-        $this->post($this->day(10), '1100', '4090', 40000, $matin);
-        $this->post($this->day(2), '1010', '1100', 40000, $matin);
+        $this->postEntry($this->day(10), '1100', '4090', 40000, $matin);
+        $this->postEntry($this->day(2), '1010', '1100', 40000, $matin);
 
         $this->assertSame([], $this->rows());
         $this->assertSame(40000, $this->rows($this->day(5))[0]['amount']);
@@ -151,8 +151,8 @@ class DuesTest extends TestCase
     {
         $karim = $this->party('করিম মিয়া');
         $harun = $this->party('হারুন');
-        $this->post($this->day(9), '1100', '4090', 50000, $karim);
-        $this->post($this->day(4), '5130', '2010', 120000, $harun);
+        $this->postEntry($this->day(9), '1100', '4090', 50000, $karim);
+        $this->postEntry($this->day(4), '5130', '2010', 120000, $harun);
 
         $this->get(route('panel.dues.index'))->assertOk()->assertSee('করিম মিয়া')->assertSee('হারুন');
         $this->get(route('panel.dues.index', ['side' => 'pay']))->assertOk()->assertSee('হারুন')->assertDontSee('করিম মিয়া');

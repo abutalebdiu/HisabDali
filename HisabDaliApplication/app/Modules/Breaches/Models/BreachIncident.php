@@ -41,6 +41,9 @@ class BreachIncident extends Model
 
     protected $table = 'breach_incidents';
 
+    /** The first version, as the database default, so a new incident can be updated without reading it again. */
+    protected $attributes = ['version' => 1];
+
     protected $fillable = ['summary', 'detection_source', 'severity', 'exposure', 'estimated_subjects'];
 
     protected function casts(): array

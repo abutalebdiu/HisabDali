@@ -151,6 +151,8 @@ class VillageProposalTest extends TestCase
         ['business' => $first] = $this->signInOwner();
         $this->post(route('panel.village_proposals.store'), $this->payload())->assertSessionHasNoErrors();
 
+        $this->get(route('panel.village_proposals.index'))->assertSee('কাঠগড়া'); // also uses up the "saved" message
+
         $this->signInOwner();
         $this->get(route('panel.village_proposals.index'))->assertOk()->assertDontSee('কাঠগড়া');
 

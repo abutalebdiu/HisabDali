@@ -25,7 +25,7 @@
     <div class="flex flex-wrap items-start justify-between gap-3 mt-1 mb-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-semibold">{{ $party->name }}</h1>
-            <p class="text-sm text-gray-600">{{ __('dues.as_of') }} {{ Display::date($asOf) }}</p>
+            <p class="text-sm text-gray-600">{{ __('dues.as_of') }} {{ Display::date(\Illuminate\Support\Carbon::parse($asOf)) }}</p>
         </div>
         @if (Route::has('panel.parties.show'))
             @allowed('core.party.party.view')
@@ -53,7 +53,7 @@
                     @php $url = $voucherLink($item); @endphp
                     <li class="py-2 flex justify-between gap-3 text-sm">
                         <span>
-                            {{ Display::date($item['date']) }}
+                            {{ Display::date($item['date'] ? \Illuminate\Support\Carbon::parse($item['date']) : null) }}
                             @if ($item['number'])
                                 · @if ($url)<a href="{{ $url }}" class="font-mono text-emerald-700 hover:underline">{{ $item['number'] }}</a>@else<span class="font-mono">{{ $item['number'] }}</span>@endif
                             @elseif ($item['description'])

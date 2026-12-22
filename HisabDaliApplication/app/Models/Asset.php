@@ -81,7 +81,7 @@ class Asset extends Model
             'lng' => 'decimal:6',
             'purchase_date' => 'date:Y-m-d',
             'purchase_cost_paisa' => 'integer',
-            'attributes' => 'array',
+            'attributes' => \App\Support\Casts\JsonObject::class,
             'status_on' => 'date:Y-m-d',
             'archived_at' => 'datetime',
         ];

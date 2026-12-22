@@ -122,7 +122,7 @@ class CropUseController extends Controller
     public function store(CropUseRequest $request): RedirectResponse
     {
         $business = CurrentBusiness::get();
-        $data = $request->data();
+        $data = $request->useData();
 
         if (! $request->boolean('confirm') && ($warnings = CropUses::warnings($business, $data)) !== []) {
             return back()->withInput()->with('confirm_warnings', $warnings);
@@ -191,7 +191,7 @@ class CropUseController extends Controller
     {
         $this->own($voucher);
         $business = CurrentBusiness::get();
-        $data = $request->data();
+        $data = $request->useData();
 
         if (! $request->boolean('confirm') && ($warnings = CropUses::warnings($business, $data)) !== []) {
             return back()->withInput()->with('confirm_warnings', $warnings);

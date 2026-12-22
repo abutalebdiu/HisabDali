@@ -394,7 +394,7 @@ class Permissions
                 // Batch 10: the cashier opens and closes the drawer; reopening and stock conflicts stay with the manager.
                 'commerce.pos.shift.view', 'commerce.pos.shift.open', 'commerce.pos.shift.close',
             ],
-            'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view'])),
+            'viewer' => array_values(array_diff($views, ['core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

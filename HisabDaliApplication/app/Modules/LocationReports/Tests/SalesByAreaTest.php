@@ -112,7 +112,7 @@ class SalesByAreaTest extends TestCase
         $this->sell(null, '5', '500');                                          // cash buyer ৳500.00
     }
 
-    private function from(): string
+    private function firstDay(): string
     {
         return now()->startOfMonth()->toDateString();
     }
@@ -121,7 +121,7 @@ class SalesByAreaTest extends TestCase
     {
         $this->storyline();
 
-        $data = SalesByArea::build($this->business, $this->from(), now()->toDateString(), 'village');
+        $data = SalesByArea::build($this->business, $this->firstDay(), now()->toDateString(), 'village');
         $rows = collect($data['rows'])->keyBy('label');
 
         $this->assertSame(600000, $rows['জামগড়া']['net']);
@@ -137,7 +137,7 @@ class SalesByAreaTest extends TestCase
     {
         $this->storyline();
 
-        $data = SalesByArea::build($this->business, $this->from(), now()->toDateString(), 'union');
+        $data = SalesByArea::build($this->business, $this->firstDay(), now()->toDateString(), 'union');
         $rows = collect($data['rows'])->keyBy('label');
 
         // জামগড়া and বাইপাইল are both in আশুলিয়া.

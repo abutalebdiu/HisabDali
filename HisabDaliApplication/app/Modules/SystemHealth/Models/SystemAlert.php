@@ -50,7 +50,7 @@ class SystemAlert extends Model
         return [
             'value' => 'decimal:4',
             'threshold' => 'decimal:4',
-            'context' => 'array',
+            'context' => \App\Support\Casts\JsonObject::class,
             'first_seen_at' => 'datetime',
             'last_seen_at' => 'datetime',
             'last_notified_at' => 'datetime',

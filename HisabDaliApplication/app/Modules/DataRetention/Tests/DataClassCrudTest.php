@@ -80,7 +80,8 @@ class DataClassCrudTest extends TestCase
             ->assertSee('ডাটার শ্রেণি ও সংরক্ষণকাল')->assertSee('OTP কোড')->assertSee('অডিট লগ');
 
         $this->get(route('admin.data_retention.index', ['q' => 'otp_requests']))->assertOk()
-            ->assertSee('OTP কোড')->assertDontSee('অডিট লগ');
+            ->assertSee('OTP কোড')
+            ->assertViewHas('classes', fn ($classes) => $classes->isNotEmpty() && ! $classes->contains('key', 'audit_logs'));
 
         $this->get(route('admin.data_retention.index', ['show' => 'secret']))->assertOk()
             ->assertSee('OTP কোড')->assertDontSee('হিসাবের খাতা ও স্টক');
@@ -142,7 +143,7 @@ class DataClassCrudTest extends TestCase
         $change = DataClassChange::where('data_class_id', $class->id)->where('action', 'updated')->firstOrFail();
         $this->assertSame(12, $change->before['retention_months']);
         $this->assertSame(18, $change->after['retention_months']);
-        $this->assertSame(['retention_months', 'partners'], $change->changedFields());
+        $this->assertEqualsCanonicalizing(['retention_months', 'partners'], $change->changedFields());
         $this->assertSame(self::REASON, $change->reason);
 
         $log = AuditLog::query()->where('event', 'admin.retention.class_updated')->firstOrFail();

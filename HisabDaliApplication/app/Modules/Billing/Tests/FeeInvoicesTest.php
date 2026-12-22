@@ -68,7 +68,7 @@ class FeeInvoicesTest extends TestCase
         FeeSettings::fake(['enabled' => true]);
         CurrentBusiness::clear();
 
-        $row = BusinessSubscription::query()->firstOrNew(['business_id' => $business->getKey()]);
+        $row = BusinessSubscription::query()->where('business_id', $business->getKey())->first() ?? new BusinessSubscription;
         $row->forceFill($fill + ['business_id' => $business->getKey(), 'trial_used_at' => now()])->save();
         $this->forget();
 

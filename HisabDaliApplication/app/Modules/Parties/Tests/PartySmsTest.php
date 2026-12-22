@@ -150,7 +150,7 @@ class PartySmsTest extends TestCase
 
         $prepared = ManualReminder::prepare($this->business, [$karim->id, $noPhone->id], 'dues_reminder');
         $this->assertCount(1, $prepared['ready']);
-        $this->assertSame('no_mobile', $prepared['skipped'][0]['reason']);
+        $this->assertSame(__('parties.reminder.skip.no_mobile', ['name' => 'ফোন নেই']), $prepared['skipped'][0]['reason']);
         $segments = $prepared['preview']['segments'];
 
         $this->post(route('panel.parties.reminder_preview'), ['party_ids' => [$karim->id, $noPhone->id], 'template_key' => 'dues_reminder'])
@@ -169,10 +169,10 @@ class PartySmsTest extends TestCase
 
     public function test_reminder_settings_are_checked_and_saved(): void
     {
-        $this->put(route('panel.parties.reminder_settings_update'), ['enabled' => '1', 'mode' => 'monthly', 'day_of_month' => 31, 'min_age_days' => 30, 'min_amount' => 100, 'repeat_days' => 15])
+        $this->put(route('panel.parties.reminder_settings_update'), ['enabled' => '1', 'mode' => 'day_of_month', 'day_of_month' => 31, 'min_age_days' => 30, 'min_amount' => 100, 'repeat_days' => 15])
             ->assertSessionHasErrors('day_of_month');
 
-        $this->put(route('panel.parties.reminder_settings_update'), ['enabled' => '1', 'mode' => 'monthly', 'day_of_month' => 5, 'min_age_days' => 30, 'min_amount' => 100, 'repeat_days' => 15])
+        $this->put(route('panel.parties.reminder_settings_update'), ['enabled' => '1', 'mode' => 'day_of_month', 'day_of_month' => 5, 'min_age_days' => 30, 'min_amount' => 100, 'repeat_days' => 15])
             ->assertSessionHasNoErrors();
         $this->assertSame(5, $this->business->fresh()->settings['dues_reminder']['day_of_month']);
     }

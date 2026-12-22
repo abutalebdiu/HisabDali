@@ -367,10 +367,10 @@ final class Importer
      */
     public static function blockers(Import $import): array
     {
-        $vouchers = $import->created('vouchers');
-        $entries = $import->created('stock_entries');
-        $items = $import->created('items');
-        $parties = $import->created('parties');
+        $vouchers = $import->createdIds('vouchers');
+        $entries = $import->createdIds('stock_entries');
+        $items = $import->createdIds('items');
+        $parties = $import->createdIds('parties');
         $names = [];
 
         if ($items !== []) {
@@ -444,22 +444,22 @@ final class Importer
                 throw new ImportException('not_done', __('imports.errors.not_done'));
             }
 
-            foreach (Voucher::withoutGlobalScope('business')->whereIn('id', $import->created('vouchers'))->orderByDesc('number')->get() as $voucher) {
+            foreach (Voucher::withoutGlobalScope('business')->whereIn('id', $import->createdIds('vouchers'))->orderByDesc('number')->get() as $voucher) {
                 if ($voucher->isPosted()) {
                     Vouchers::reverse($voucher, $reason, $userId);
                 }
             }
 
-            foreach (StockEntry::withoutGlobalScope('business')->whereIn('id', $import->created('stock_entries'))->get() as $entry) {
+            foreach (StockEntry::withoutGlobalScope('business')->whereIn('id', $import->createdIds('stock_entries'))->get() as $entry) {
                 if (! $entry->isReversed()) {
                     Adjustments::reverse($entry, $reason, userId: $userId);
                 }
             }
 
             $now = now();
-            Item::withoutGlobalScope('business')->whereIn('id', $import->created('items'))->where('status', Item::ACTIVE)
+            Item::withoutGlobalScope('business')->whereIn('id', $import->createdIds('items'))->where('status', Item::ACTIVE)
                 ->update(['status' => Item::ARCHIVED, 'archived_at' => $now, 'updated_at' => $now]);
-            Party::withoutGlobalScope('business')->whereIn('id', $import->created('parties'))->where('status', Party::ACTIVE)
+            Party::withoutGlobalScope('business')->whereIn('id', $import->createdIds('parties'))->where('status', Party::ACTIVE)
                 ->update(['status' => Party::ARCHIVED, 'archived_at' => $now, 'updated_at' => $now]);
 
             $import->forceFill([

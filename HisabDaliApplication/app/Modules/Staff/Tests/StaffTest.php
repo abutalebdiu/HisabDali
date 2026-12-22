@@ -63,8 +63,9 @@ class StaffTest extends TestCase
 
     public function test_ten_invites_a_day_at_most(): void
     {
-        for ($i = 10; $i < 20; $i++) {
-            $this->invite(['mobile' => '018110000'.$i, 'name' => 'কর্মী '.$i])->assertSessionHasNoErrors();
+        // A name takes no digits, so each person has a real one.
+        foreach (['করিম', 'রহিম', 'সেলিম', 'জাহিদ', 'হাসান', 'রুবেল', 'সুমন', 'মিলন', 'শফিক', 'নাসির'] as $i => $name) {
+            $this->invite(['mobile' => '018110000'.($i + 10), 'name' => $name])->assertSessionHasNoErrors();
         }
 
         $this->invite(['mobile' => '01811000099'])->assertSessionHasErrors('mobile');

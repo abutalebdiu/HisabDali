@@ -8,6 +8,8 @@ use App\Models\Membership;
 use App\Models\PlatformAdmin;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
+use App\Modules\ModuleRegistry\Support\ModuleCatalog;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
@@ -15,6 +17,15 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** These lists live as long as one page; in a whole run in one process the next test must read its own. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        BusinessTypeCatalog::flush();
+        ModuleCatalog::flush();
+    }
+
     /**
      * Sign in for a generated module's tests: "panel" signs in a business
      * owner, "admin" a super admin who has passed the authenticator step.
@@ -42,8 +53,15 @@ abstract class TestCase extends BaseTestCase
 
         $this->actingAs($user)->withSession([CurrentBusiness::SESSION_KEY => $business->getKey()]);
         $this->freshAccess();
+        $this->openBusinessAs($user, $business);
 
         return ['user' => $user, 'business' => $business];
+    }
+
+    /** Open this business for code the test calls itself, the way the panel does for a page. */
+    protected function openBusinessAs(User $user, Business $business): void
+    {
+        CurrentBusiness::set($business, Membership::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('user_id', $user->getKey())->firstOrFail());
     }
 
     /** Another person, active in $business with the role that has this key (manager, data_entry, viewer). */

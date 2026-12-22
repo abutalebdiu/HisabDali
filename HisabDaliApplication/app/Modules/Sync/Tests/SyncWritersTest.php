@@ -97,7 +97,7 @@ class SyncWritersTest extends TestCase
         return $saved[0];
     }
 
-    private function count(string $type): int
+    private function countVouchers(string $type): int
     {
         return Voucher::withoutGlobalScopes()->where('business_id', $this->business->getKey())->where('voucher_type', $type)->count();
     }
@@ -303,7 +303,7 @@ class SyncWritersTest extends TestCase
         )->assertJsonPath('results.0.error_code', 'VALIDATION_FAILED')
             ->assertJsonPath('results.1.error_code', 'VALIDATION_FAILED')
             ->assertJsonPath('results.2.error_code', 'UNSUPPORTED_ACTION');
-        $this->assertSame(0, $this->count('sale') + $this->count('expense'));
+        $this->assertSame(0, $this->countVouchers('sale') + $this->countVouchers('expense'));
         $this->assertSame(0, SyncFailure::withoutGlobalScopes()->count());
 
         // Keys only services may give are dropped.
@@ -319,6 +319,6 @@ class SyncWritersTest extends TestCase
         $this->signInStaff($this->business, 'viewer');
         $this->push($this->change('voucher', ['voucher_type' => 'sale', 'voucher_date' => $this->today(), 'items' => $this->saleLines($item)]))
             ->assertJsonPath('results.0.error_code', 'FORBIDDEN');
-        $this->assertSame(1, $this->count('sale'));
+        $this->assertSame(1, $this->countVouchers('sale'));
     }
 }

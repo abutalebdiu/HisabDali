@@ -45,7 +45,7 @@ final class Reservations
      * @param  int|null  $minutes  how long an unpaid order keeps it (settings: hold_minutes)
      * @return Collection<int, StockReservation>
      *
-     * @throws OnlineStockException not_enough, not_online or key_used, with ->line = the index of the line
+     * @throws OnlineStockException not_enough, not_online or key_used, with ->rowKey = the index of the line
      */
     public static function hold(Business $business, array $lines, array $source, string $key, ?int $minutes = null, ?string $userId = null): Collection
     {

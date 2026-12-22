@@ -70,7 +70,7 @@ class ReportsTest extends TestCase
         ModuleSwitch::flush();
     }
 
-    private function post(string $date, string $dr, string $cr, int $paisa): void
+    private function postEntry(string $date, string $dr, string $cr, int $paisa): void
     {
         Posting::post($this->business, $date, [$dr => ['debit' => $paisa], $cr => ['credit' => $paisa]], ['type' => 'test', 'id' => (string) Str::uuid()]);
     }
@@ -268,8 +268,8 @@ class ReportsTest extends TestCase
     {
         $this->dashboardReady();
         $today = now('Asia/Dhaka')->toDateString();
-        $this->post($today, '1010', '4090', 500000);   // ৳5,000 income into cash
-        $this->post($today, '5290', '1010', 120000);   // ৳1,200 expense from cash
+        $this->postEntry($today, '1010', '4090', 500000);   // ৳5,000 income into cash
+        $this->postEntry($today, '5290', '1010', 120000);   // ৳1,200 expense from cash
 
         $this->get(route('panel.home'))
             ->assertOk()
@@ -287,7 +287,7 @@ class ReportsTest extends TestCase
     {
         $this->dashboardReady();
         $old = now('Asia/Dhaka')->subMonthsNoOverflow(2)->startOfMonth()->toDateString();
-        $this->post($old, '3020', '4090', 700000);   // income with no cash: only the period card shows it
+        $this->postEntry($old, '3020', '4090', 700000);   // income with no cash: only the period card shows it
 
         $this->get(route('panel.home', ['period' => 'today']))->assertOk()->assertDontSee('৳৭,০০০.০০');
         $this->get(route('panel.home', ['period' => 'custom', 'from' => $old, 'to' => $old]))->assertOk()->assertSee('৳৭,০০০.০০');
@@ -296,7 +296,7 @@ class ReportsTest extends TestCase
     public function test_a_loss_reads_loss(): void
     {
         $this->dashboardReady();
-        $this->post(now('Asia/Dhaka')->toDateString(), '5290', '1010', 30000);
+        $this->postEntry(now('Asia/Dhaka')->toDateString(), '5290', '1010', 30000);
 
         $this->get(route('panel.home', ['period' => 'today']))->assertSee('ক্ষতি');
     }
@@ -304,7 +304,7 @@ class ReportsTest extends TestCase
     public function test_data_entry_dashboard_has_no_money_cards(): void
     {
         $this->dashboardReady();
-        $this->post(now('Asia/Dhaka')->toDateString(), '1010', '4090', 500000);
+        $this->postEntry(now('Asia/Dhaka')->toDateString(), '1010', '4090', 500000);
         $this->signInStaff($this->business, 'data_entry');
 
         $this->get(route('panel.home'))

@@ -33,7 +33,7 @@ class AiUsageTest extends TestCase
         parent::tearDown();
     }
 
-    private function call(array $owner): void
+    private function askAi(array $owner): void
     {
         AiGateway::complete($owner['business'], $owner['user'], 'entry_draft', 'entry_draft', ['text' => 'সার কিনলাম ২ বস্তা ১৫০০ টাকা করে'], ['json' => true]);
     }
@@ -52,8 +52,8 @@ class AiUsageTest extends TestCase
         AiSettings::fake(['default_monthly_requests' => 10]);
         $this->travelTo(now()->setTimezone('Asia/Dhaka')->setDate(2027, 1, 15)->setTime(10, 0));
 
-        $this->call($owner);
-        $this->call($owner);
+        $this->askAi($owner);
+        $this->askAi($owner);
 
         $t = AiUsage::monthTotals($owner['business']);
         $this->assertSame('2027-01', $t['month']);
@@ -101,18 +101,18 @@ class AiUsageTest extends TestCase
         AiSettings::fake(['default_monthly_requests' => 5, 'warn_percent' => 80]);
 
         for ($i = 0; $i < 3; $i++) {
-            $this->call($owner);
+            $this->askAi($owner);
         }
         $row = AiUsage::row($owner['business']);
         $this->assertNull($row->warned_80_at);
 
-        $this->call($owner); // 4 of 5 = 80%
+        $this->askAi($owner); // 4 of 5 = 80%
         $row = AiUsage::row($owner['business']);
         $this->assertNotNull($row->warned_80_at);
         $this->assertNull($row->warned_100_at);
         $first = $row->warned_80_at;
 
-        $this->call($owner); // 5 of 5
+        $this->askAi($owner); // 5 of 5
         $row = AiUsage::row($owner['business']);
         $this->assertEquals($first, $row->warned_80_at, 'the 80% notice is not sent again');
         $this->assertNotNull($row->warned_100_at);
@@ -126,9 +126,9 @@ class AiUsageTest extends TestCase
         \App\Modules\Ai\Support\FakeProvider::failNext();
         \App\Modules\Ai\Support\FakeProvider::failNext();
 
-        $this->call($owner);
-        $this->call($owner);
-        $this->call($owner);
+        $this->askAi($owner);
+        $this->askAi($owner);
+        $this->askAi($owner);
 
         $t = AiUsage::monthTotals($owner['business']);
         $this->assertSame(1, $t['used']);
@@ -139,7 +139,7 @@ class AiUsageTest extends TestCase
     {
         $owner = $this->aiOwner();
         AiSettings::fake(['default_monthly_requests' => 10]);
-        $this->call($owner);
+        $this->askAi($owner);
 
         $this->get(route('panel.ai_usage.show'))
             ->assertOk()

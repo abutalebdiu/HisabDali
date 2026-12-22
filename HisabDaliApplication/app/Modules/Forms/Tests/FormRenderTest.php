@@ -34,6 +34,8 @@ class FormRenderTest extends TestCase
 
     private function render(string $type, array $values = [], string $businessType = 'farm'): string
     {
+        $this->withViewErrors([]); // a page has $errors from the web middleware
+
         return Blade::render('<form><x-form.custom-fields :definitions="$defs" :values="$values" /></form>', [
             'defs' => CustomFields::forType($type, $businessType),
             'values' => $values,
@@ -59,10 +61,10 @@ class FormRenderTest extends TestCase
         $this->assertStringNotContainsString('name="attributes[area_dec]"', $html);
         $this->assertStringContainsString('শতাংশে', $html);
         $this->assertStringContainsString('data-compare', $html);
-        $this->assertStringNotContainsString('<details class="sm:col-span-2 rounded-lg border border-gray-200" open', $html);
+        $this->assertMatchesRegularExpression('/<details class="sm:col-span-2 [^"]*"\s*>/', $html);
 
         $open = $this->render('asset/land', ['khatian_no' => '৪৫']);
-        $this->assertStringContainsString('<details class="sm:col-span-2 rounded-lg border border-gray-200" open', $open);
+        $this->assertMatchesRegularExpression('/<details class="sm:col-span-2 [^"]*"\s+open\s*>/', $open);
     }
 
     public function test_a_retired_option_shows_only_for_a_record_that_holds_it(): void
@@ -109,7 +111,7 @@ class FormRenderTest extends TestCase
         $this->get(route('admin.forms.preview', ['entity' => 'asset', 'type' => 'land']))
             ->assertOk()
             ->assertSee('name="preview[area_value]"', false)
-            ->assertSee('"type_key": "land"', false);
+            ->assertSee('"type_key": "land"');
 
         $this->get(route('admin.forms.preview', ['entity' => 'asset', 'type' => 'spaceship']))
             ->assertOk()

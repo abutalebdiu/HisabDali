@@ -128,12 +128,14 @@ class InputUseTest extends TestCase
         $item = $this->urea();
         $activity = $this->activity($cycle);
 
+        $stock = $this->balance('1200'); // the opening stock is in the books already
+
         $voucher = InputUses::save($activity, [$this->row($item, '10')], $this->owner['user']->id);
 
         $this->assertStringStartsWith('IU-', $voucher->number);
         $this->assertSame(90000, StockService::onHand($item->id));
         $this->assertSame(30000, $this->balance('5110', $cycle->id));
-        $this->assertSame(-30000, $this->balance('1200'));
+        $this->assertSame(-30000, $this->balance('1200') - $stock);
         $this->assertSame($voucher->id, $activity->fresh()->input_voucher_id);
         $this->assertSame((string) $activity->id, (string) $voucher->metaValue('activity_id'));
     }

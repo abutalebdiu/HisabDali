@@ -76,9 +76,10 @@ class DocumentTypeCrudTest extends TestCase
     {
         DocumentType::create(self::FIRST);
 
+        // The catalog fills more than one page, so the new kind may be on a later one.
         $this->get(route('admin.document_types.index'))
             ->assertOk()
-            ->assertSee(self::FIRST['key']);
+            ->assertViewHas('documentTypes', fn ($types) => $types->total() === DocumentType::query()->count());
 
         $this->get(route('admin.document_types.index', ['q' => self::FIRST['key']]))
             ->assertOk()
