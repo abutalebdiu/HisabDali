@@ -4,6 +4,7 @@ namespace App\Modules\ConLabour\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\ConLabour\Support\Wages;
+use App\Modules\ConLabour\Support\WorkerAdvances;
 use App\Modules\ConProjects\Support\Projects;
 use App\Modules\Labour\Support\WageBook;
 use App\Modules\Ledger\Support\Money;
@@ -35,10 +36,15 @@ class LabourReportController extends Controller
         $period = ReportPeriod::fromRequest($request);
         $found = Wages::report($business, $this->operations($project), $period->from->toDateString(), $period->to->toDateString(), $by);
         $owed = $by === 'person' ? WageBook::shown((string) $business->getKey(), array_column($found, 'key')) : [];
-        $money = ['day_paisa', 'overtime_paisa', 'job_paisa', 'total', ...($by === 'person' ? ['owed'] : [])];
+        $advance = match ($by) {
+            'person' => WorkerAdvances::left((string) $business->getKey(), array_column($found, 'key')),
+            'project' => $this->siteAdvances($business, array_column($found, 'key')),
+            default => [],
+        };
+        $money = ['day_paisa', 'overtime_paisa', 'job_paisa', 'total', ...($by === 'person' ? ['owed'] : []), ...($by !== 'month' ? ['advance'] : [])];
         $columns = array_map(fn (string $k) => ['key' => $k, 'label' => (string) __('con_labour.columns.'.($k === 'label' ? $by : $k)), 'money' => in_array($k, $money, true), 'numeric' => $k !== 'label'], ['label', 'days', 'hours', ...$money]);
         $text = fn (array $r) => ['label' => $r['label'], 'days' => Display::quantity($r['days']), 'hours' => Display::quantity($r['hours'])] + array_map(Money::show(...), array_intersect_key($r, array_flip($money)));
-        $found = array_map(fn (array $r) => $r + ['owed' => max(0, $owed[$r['key']] ?? 0)], $found);
+        $found = array_map(fn (array $r) => $r + ['owed' => max(0, $owed[$r['key']] ?? 0), 'advance' => $advance[$r['key']] ?? 0], $found);
         $rows = array_map($text, $found);
         $totals = $found === [] ? null : $text(['label' => (string) __('reports.total')] + collect(['days', 'hours', ...$money])->mapWithKeys(fn (string $k) => [$k => array_sum(array_column($found, $k))])->all());
         $entry = ReportRegistry::find(self::KEY);
@@ -49,6 +55,15 @@ class LabourReportController extends Controller
         }
 
         return view('con_labour::report', ['entry' => $entry, 'columns' => $columns, 'rows' => $rows, 'totals' => $totals, 'by' => $by, 'period' => $period, 'project' => $project, 'projects' => Projects::seen($business)->with('party')->get()->mapWithKeys(fn ($p) => [(string) $p->getKey() => $p->label()])->all(), 'formats' => ReportAccess::exportFormats($business, $request->user(), $entry)]);
+    }
+
+    /** Left of the advances given for these sites. @param list<string> $operationIds @return array<string, int> by operation id */
+    private function siteAdvances(\App\Models\Business $business, array $operationIds): array
+    {
+        $sites = \App\Modules\ConProjects\Models\ConProject::query()->whereIn('operation_id', $operationIds)->pluck('id', 'operation_id')->map(strval(...));
+        $left = WorkerAdvances::bySite((string) $business->getKey(), $sites->values()->all());
+
+        return $sites->map(fn (string $id) => $left[$id])->all();
     }
 
     /** One line for each person with the days of the week, the wage and a place to sign. */
@@ -68,6 +83,6 @@ class LabourReportController extends Controller
         }
 
         return view('con_labour::print.sheet', ['layout' => ['show_signature' => false] + $layout, 'paper' => 'a4', 'title' => __('con_labour.paper.title', [], $layout['language']), 'docNumber' => '', 'docDate' => Carbon::parse($from)->format('d/m/Y').' - '.Carbon::parse($to)->format('d/m/Y'),
-            'project' => $project, 'lines' => $lines, 'owed' => WageBook::shown((string) $business->getKey(), array_column($lines, 'party_id')), 'days' => count($days) > 7 ? [] : $days, 'from' => $from, 'to' => $to]);
+            'project' => $project, 'lines' => $lines, 'owed' => WageBook::shown((string) $business->getKey(), array_column($lines, 'party_id')), 'advance' => WorkerAdvances::left((string) $business->getKey(), array_column($lines, 'party_id')), 'days' => count($days) > 7 ? [] : $days, 'from' => $from, 'to' => $to]);
     }
 }

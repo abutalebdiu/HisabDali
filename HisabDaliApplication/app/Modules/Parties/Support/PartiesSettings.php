@@ -19,9 +19,9 @@ final class PartiesSettings
     public const DEFAULTS = [
         // M10.04 role catalogue, in list order (BR-M10.04-01, plus driver and
         // guarantor from module plan v4.3: "customer, supplier, শ্রমিক, driver, জামিনদার").
-        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'],
+        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor'],
         // A role offered only while one of these modules is on (FR-M10.04-02).
-        'role_modules' => ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45'], 'landlord' => ['M05']],
+        'role_modules' => ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48'], 'donor' => ['M48'], 'landlord' => ['M05']],
         // Roles not offered for new use at all. The SRS hides driver and
         // guarantor until R3; the module plan has them in R1, so they are
         // offered here. Put ['driver', 'guarantor'] to hide them again.

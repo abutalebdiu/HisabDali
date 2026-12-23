@@ -80,6 +80,10 @@ final class Workers
                 throw new LabourException('has_balance', ['name' => $worker->name(), 'sum' => Money::show(abs($shown))]);
             }
 
+            if ($away && ($out = WorkerAdvances::left((string) $row->business_id, [(string) $row->party_id])[(string) $row->party_id] ?? 0) > 0) {
+                throw new LabourException('has_advance', ['name' => $worker->name(), 'sum' => Money::show($out)]);
+            }
+
             $row->forceFill(['archived_at' => $away ? now() : null])->save();
             Audit::record('service.contractor.labour.worker_'.($away ? 'archived' : 'restored'), $row, summary: __('con_labour.audit.'.($away ? 'archived' : 'restored'), ['name' => $worker->name()], 'bn'), business: (string) $row->business_id);
         });

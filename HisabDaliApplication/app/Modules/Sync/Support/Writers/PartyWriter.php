@@ -61,7 +61,7 @@ class PartyWriter extends BaseWriter
         }
 
         $party->save();
-        $party->roles()->createMany(array_map(fn ($r) => ['role_key' => $r], array_values(array_unique($valid['roles']))));
+        $party->roles()->createMany(array_map(fn ($r) => ['role_key' => $r], array_values(array_unique(PartyRoles::wanted($valid['roles'], null)))));
 
         return $party;
     }
@@ -84,7 +84,7 @@ class PartyWriter extends BaseWriter
         $before = $record->only(['credit_limit_paisa', 'credit_days']);
 
         $record->fill($valid)->forceFill($this->call(PartyController::class, 'creditAndSms', $valid, $record))->save();
-        PartyRoles::sync($record, $valid['roles']);
+        PartyRoles::sync($record, PartyRoles::wanted($valid['roles'], $record));
 
         if ($before !== $record->only(array_keys($before))) {
             Audit::record('core.party.credit_limit.updated', $record,

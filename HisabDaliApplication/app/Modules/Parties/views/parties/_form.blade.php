@@ -9,7 +9,7 @@
 @php
     use App\Modules\Ledger\Support\Money;
     $chosen = \App\Support\TickBox::picked('roles', (array) $selected);
-    $closed = $party->exists ? $party->closedRoleKeys() : [];
+    $closed = $party->exists ? array_diff($party->closedRoleKeys(), \App\Modules\Parties\Models\Party::hiddenRoles()) : [];
     $roleList = array_values(array_unique([...$offered, ...$closed]));
     $limitValue = $party->credit_limit_paisa === null ? null : Money::toTaka((int) $party->credit_limit_paisa);
 @endphp

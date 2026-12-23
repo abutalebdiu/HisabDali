@@ -8,11 +8,13 @@ use App\Models\User;
 use App\Modules\LaundryPrices\Support\LaundryWords;
 use App\Modules\Parties\Models\Party;
 use App\Modules\PressEstimates\Models\PressEstimate;
+use App\Modules\PressSteps\Models\PressJobStep;
 use App\Modules\Quotations\Models\Quotation;
 use App\Support\Display;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * M46.01 A job of a printing press; its operation (JB-…) has the same key.
@@ -45,7 +47,7 @@ class PressJob extends Model
 
     protected function casts(): array
     {
-        return ['serial' => 'integer', 'quantity' => 'integer', 'due_on' => 'date:Y-m-d', 'urgent' => 'boolean', 'proof_on' => 'date:Y-m-d', 'price_paisa' => 'integer', 'estimate_option' => 'integer', 'quotation_line' => 'integer',
+        return ['serial' => 'integer', 'quantity' => 'integer', 'due_on' => 'date:Y-m-d', 'urgent' => 'boolean', 'proof_on' => 'date:Y-m-d', 'price_paisa' => 'integer', 'advance_paisa' => 'integer', 'estimate_option' => 'integer', 'quotation_line' => 'integer',
             'started_on' => 'date:Y-m-d', 'ready_on' => 'date:Y-m-d', 'delivered_on' => 'date:Y-m-d', 'cancelled_on' => 'date:Y-m-d'];
     }
 
@@ -67,6 +69,18 @@ class PressJob extends Model
     public function quotation(): BelongsTo
     {
         return $this->belongsTo(Quotation::class)->withoutGlobalScope('business');
+    }
+
+    /** M46.03 (batch 29) The steps of the work, in their order; none for a job that goes without. */
+    public function steps(): HasMany
+    {
+        return $this->hasMany(PressJobStep::class, 'job_id')->withoutGlobalScope('business')->orderBy('sort');
+    }
+
+    /** M46.03 Has the customer agreed to the proof (or was it written so by hand)? */
+    public function consented(): bool
+    {
+        return $this->proof_on !== null || $this->proof_by !== null;
     }
 
     public function creator(): BelongsTo

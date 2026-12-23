@@ -30,6 +30,7 @@ return [
         'customer' => 'Customer', 'supplier' => 'Supplier', 'worker' => 'Worker',
         'landlord' => 'Landowner', 'lender' => 'Lender', 'borrower' => 'Borrower',
         'driver' => 'Driver', 'guarantor' => 'Guarantor',
+        'member' => 'Member', 'donor' => 'Donor',
     ],
     'role_help' => [
         'customer' => 'Buys from you',
@@ -40,6 +41,8 @@ return [
         'borrower' => 'You lent them money',
         'driver' => 'Drives your vehicle or machine',
         'guarantor' => 'Stands guarantee for someone else\'s loan or due',
+        'member' => 'Member of the mosque or association',
+        'donor' => 'Gives donations or subscriptions',
     ],
     'side_help' => [
         'receive' => 'The party will pay you',

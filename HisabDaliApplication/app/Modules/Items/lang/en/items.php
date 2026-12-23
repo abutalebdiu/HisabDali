@@ -148,6 +148,7 @@ return [
     'name_exists' => 'A product with this name already exists',
     'code_taken' => 'This code is already on ":name"',
     'code_format' => 'A code may have only English letters, digits and - _ . /',
+    'pack_same' => 'The larger unit must be another one than the base unit.',
     'pack_dimension' => 'The larger unit must measure the same thing as :base, or be a bag or packet',
     'pack_range' => '1 :unit is usually :min to :max :base. Check the value.',
     'zero_price' => 'With a zero price, later sales will show too much profit. An approximate market price is better.',

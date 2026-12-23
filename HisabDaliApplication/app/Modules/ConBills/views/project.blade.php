@@ -31,7 +31,16 @@
         <h2 class="mb-2 font-semibold">{{ __('con_bills.security.given_title') }}</h2>
         <ul class="card mb-4 divide-y divide-gray-100 !p-0">@foreach ($securities as $security)@include('con_bills::securities.row', ['held' => $held[(string) $security->getKey()], 'state' => Securities::state($security, $held[(string) $security->getKey()]), 'withProject' => false])@endforeach</ul>
     @endif
+    @if ($money['advance_left'] > 0)@allowed('service.contractor.money.manage')
+        <details id="give_back" class="card mt-4" @if ($errors->hasAny(['amount', 'account_id']) && old('way') === 'give_back') open @endif><summary class="cursor-pointer text-sm font-medium">{{ __('con_bills.give_back.title') }}</summary>
+            <form method="POST" action="{{ route('panel.con_bills.give_back', $project) }}" class="mt-3 grid max-w-lg gap-3" novalidate>@csrf
+                <input type="hidden" name="form_key" value="{{ old('way') === 'give_back' ? old('form_key') : (string) Str::uuid() }}"><input type="hidden" name="way" value="give_back">
+                <p class="text-sm text-gray-600">{{ __('con_bills.give_back.help', ['amount' => Money::show($money['advance_left'])]) }}</p>
+                <x-form.number name="amount" id="back_amount" :label="__('con_bills.fields.amount')" required /><x-form.select name="account_id" id="back_account" :label="__('con_bills.give_back.account')" :options="$accounts" :value="$cash" required /><x-form.date name="day" id="back_day" :label="__('con_bills.fields.day')" :value="\App\Modules\ConBills\Support\BillSettings::today()" required /><x-form.text name="words" id="back_words" :label="__('con_bills.fields.note')" maxlength="150" />
+                <div><button type="submit" class="btn-primary">{{ __('con_bills.give_back.save') }}</button></div>
+            </form></details>
+    @endallowed @endif
     @if ($money['retention'] > 0)@allowed('service.contractor.money.manage')
-        <details class="card mt-4" @if ($errors->hasAny(['amount', 'why'])) open @endif><summary class="cursor-pointer text-sm text-red-700">{{ __('con_bills.kinds.retention_lost') }}</summary>@include('con_bills::securities.lose', ['project' => $project, 'kind' => 'retention', 'security' => null, 'held' => $money['retention'], 'today' => \App\Modules\ConBills\Support\BillSettings::today()])</details>
+        <details class="card mt-4" @if ($errors->hasAny(['amount', 'why']) && old('way') === null) open @endif><summary class="cursor-pointer text-sm text-red-700">{{ __('con_bills.kinds.retention_lost') }}</summary>@include('con_bills::securities.lose', ['project' => $project, 'kind' => 'retention', 'security' => null, 'held' => $money['retention'], 'today' => \App\Modules\ConBills\Support\BillSettings::today()])</details>
     @endallowed @endif
 </x-layouts.panel>

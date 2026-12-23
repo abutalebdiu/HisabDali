@@ -170,7 +170,8 @@ class MaterialTest extends TestCase
 
     public function test_counting_makes_use_or_loss_of_what_is_missing(): void
     {
-        $sent = $this->send([[$this->cement, '40'], [$this->rod, '100']]);
+        // Before the day of the count (batch 29: a count of an earlier day than the goods is refused, see the next test).
+        $sent = $this->send([[$this->cement, '40'], [$this->rod, '100']], ['day' => '2026-12-21']);
         $this->refused('loss_reason', fn () => Materials::count($this->school, $this->goods([[$this->cement, '37', 'loss']]), $this->conUserId));
         $this->refused('more_than_books', fn () => Materials::count($this->school, $this->goods([[$this->cement, '41']]), $this->conUserId));
         $this->refused('same_item', fn () => Materials::count($this->school, $this->goods([[$this->cement, '40'], [$this->cement, '39']]), $this->conUserId));
@@ -195,6 +196,19 @@ class MaterialTest extends TestCase
         // Nothing is left.
         Materials::count($this->school, $this->goods([[$this->cement, '0', 'use']]), $this->conUserId);
         $this->assertSame(0, $this->held($this->cement, $this->school));
+    }
+
+    /** Batch 29: goods that came after the day of the count were taken for used. */
+    public function test_a_count_of_an_earlier_day_is_refused_when_goods_moved_since(): void
+    {
+        $this->send([[$this->cement, '40']], ['day' => '2026-12-20']);
+        $late = $this->send([[$this->cement, '60']]);
+        $this->refused('moved_since', fn () => Materials::count($this->school, $this->goods([[$this->cement, '40']], ['day' => '2026-12-22']), $this->conUserId));
+        $this->assertSame([100000, 0], [$this->held($this->cement, $this->school), $this->contractorBalance('5992')]);
+        // Taken back, nothing moved since after all.
+        Materials::reverse($late, 'ভুলে লেখা হয়েছে', $this->conUserId);
+        Materials::count($this->school, $this->goods([[$this->cement, '30']], ['day' => '2026-12-22']), $this->conUserId);
+        $this->assertSame(500000, $this->contractorBalance('5992', $this->school));
     }
 
     public function test_a_voucher_reversed_on_the_general_page_takes_its_paper_along(): void

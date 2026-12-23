@@ -596,6 +596,44 @@ class Permissions
                 'service.press.estimate.create' => [['দামের হিসাব করা ও কোটেশন বানানো', 'Make estimates and quotations'], false],
                 'service.press.estimate.cost' => [['খরচ ও লাভের অংশ দেখা', 'See the cost and the profit in an estimate'], false],
                 'service.press.rate.manage' => [['কাগজ, প্লেট, কালি ও মজুরির দর ঠিক করা', 'Set rates of paper, plates, ink and labour'], false],
+                // Batch 29 (M46.03 to M46.05).
+                'service.press.step.manage' => [['ছাপার ধাপ এগিয়ে নেওয়া', 'Move jobs through the steps of the work'], false],
+                'service.press.proof.manage' => [['প্রুফ দেওয়া ও গ্রাহকের সম্মতি লেখা', 'Record proofs and what the customer said'], false],
+                'service.press.delivery.create' => [['ডেলিভারি লেখা ও চালান', 'Record deliveries and print slips'], false],
+                'service.press.delivery.manage' => [['ডেলিভারি বাতিল', 'Take back deliveries'], false],
+                'service.press.stock.view' => [['কাগজ ও কালির স্টক দেখা', 'View stock of paper and ink'], false],
+                'service.press.stock.record' => [['কাজে লাগা কাগজ ও কালি লেখা', 'Record paper and ink used'], false],
+                'service.press.stock.manage' => [['কাগজ-কালির লেখা বাতিল', 'Take back records of paper and ink'], false],
+                'service.press.outside.view' => [['বাইরে দেওয়া কাজ দেখা', 'View work given outside'], false],
+                'service.press.outside.create' => [['বাইরে কাজ দেওয়া ও ফেরত নেওয়া লেখা', 'Record work given outside and taken back'], false],
+                'service.press.outside.bill' => [['বাইরের কাজের দাম, বিল ও দেনা', 'Prices, bills and dues of work done outside'], false],
+            ]],
+            // Batch 29 (M47): a freelancer or an IT agency.
+            'service.freelance' => [['ফ্রিল্যান্স ও আইটি এজেন্সি', 'Freelance and IT agency'], 'M47', [
+                'service.freelance.project.view' => [['ক্লায়েন্ট ও প্রকল্প দেখা', 'View clients and projects'], false],
+                'service.freelance.project.manage' => [['প্রকল্প, দাম ও অবস্থা ঠিক করা', 'Record and change projects, prices and states'], false],
+                'service.freelance.time.record' => [['নিজের কাজের সময় লেখা', 'Record own hours'], false],
+                'service.freelance.time.manage' => [['সবার কাজের সময় দেখা, বদল ও অনুমোদন', 'See, change and approve the hours of all'], false],
+                'service.freelance.invoice.view' => [['ইনভয়েস ও পাওনা দেখা', 'View invoices and dues'], false],
+                'service.freelance.invoice.create' => [['ইনভয়েস বানানো ও পাঠানো', 'Make and send invoices'], false],
+                'service.freelance.money.receive' => [['ক্লায়েন্টের টাকা ও ডলার নেওয়া লেখা', 'Record money of clients'], false],
+                'service.freelance.money.manage' => [['ইনভয়েস ও টাকা বাতিল, ওয়ালেট, দর ও টাকা তোলা', 'Take back invoices and money; wallets, rates and withdrawals'], false],
+                'service.freelance.wallet.view' => [['মার্কেটপ্লেস, ওয়ালেট ও ফি দেখা', 'View marketplaces, wallets and fees'], false],
+                'service.freelance.team.view' => [['টিমের পারিশ্রমিক দেখা', 'View what the team earned'], false],
+                'service.freelance.team.manage' => [['টিমের কাজ ও পারিশ্রমিক লেখা, বদল ও বাতিল', 'Record, change and take back work and pay of the team'], false],
+                'service.freelance.team.pay' => [['টিমকে টাকা দেওয়া', 'Pay the team'], false],
+                'service.freelance.renewal.view' => [['ডোমেইন ও হোস্টিং রিনিউ দেখা', 'View renewals of domains and hosting'], false],
+                'service.freelance.renewal.manage' => [['ডোমেইন ও হোস্টিং লেখা ও রিনিউ করা', 'Record and renew domains and hosting'], false],
+                'service.freelance.profit.view' => [['প্রকল্পের লাভ ও বিদেশি আয়ের তালিকা দেখা', 'View profit of projects and the list of foreign earnings'], false],
+            ]],
+            // Batch 29 (M48): a mosque.
+            'community.mosque' => [['মসজিদ', 'Mosque'], 'M48', [
+                'community.mosque.committee.view' => [['কমিটি দেখা', 'View the committee'], false],
+                'community.mosque.committee.manage' => [['কমিটি ও পদ ঠিক করা', 'Set the committee and its posts'], false],
+                'community.mosque.member.view' => [['সদস্যের তালিকা দেখা', 'View members'], false],
+                'community.mosque.member.manage' => [['সদস্য লেখা ও বদল', 'Record and change members'], false],
+                'community.mosque.donor.view' => [['দাতার তালিকা দেখা', 'View donors'], false],
+                'community.mosque.donor.manage' => [['দাতা লেখা, বদল ও নাম দেখানোর সম্মতি', 'Record and change donors and their consent to be named'], false],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -740,10 +778,14 @@ class Permissions
                 // Batch 28: the day's work on a site and at a press; bills, wages paid, taking back, costs of packages and profit stay with the manager.
                 'service.contractor.project.view', 'service.contractor.cost.view', 'service.contractor.cost.create', 'service.contractor.material.view', 'service.contractor.material.record', 'service.contractor.labour.view', 'service.contractor.labour.record',
                 'service.press.job.view', 'service.press.job.create', 'service.press.estimate.view', 'service.press.estimate.create',
+                // Batch 29: the workshop of a press, own hours of a freelance team, lists of a mosque; prices, bills, wallets, pay, taking back and profit stay with the manager.
+                'service.press.step.manage', 'service.press.proof.manage', 'service.press.delivery.create', 'service.press.stock.view', 'service.press.stock.record', 'service.press.outside.view', 'service.press.outside.create',
+                'service.freelance.project.view', 'service.freelance.time.record', 'service.freelance.renewal.view',
+                'community.mosque.committee.view', 'community.mosque.member.view', 'community.mosque.member.manage', 'community.mosque.donor.view', 'community.mosque.donor.manage',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

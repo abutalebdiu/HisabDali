@@ -3,6 +3,7 @@
 namespace App\Modules\Stock\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\ConProjects\Support\OwnSites;
 use App\Modules\Items\Models\Item;
 use App\Modules\Stock\Models\StockLocation;
 use App\Modules\Stock\Support\ItemUnits;
@@ -58,7 +59,7 @@ class OpeningStockRequest extends FormRequest
             'notes' => ['nullable', ...FieldRules::longText(500)],
             'lines' => ['required', 'array', 'min:1', 'max:'.StockSettings::get('max_opening_lines')],
             'lines.*.item_id' => ['required', 'uuid', Rule::exists('items', 'id')->where('business_id', $business)->where('track_stock', true)->where('status', Item::ACTIVE)->whereNot('item_type', 'service')],
-            'lines.*.store_id' => ['required', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE)],
+            'lines.*.store_id' => ['required', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE), OwnSites::storeRule()],
             'lines.*.qty' => ['required', ...FieldRules::quantity()],
             'lines.*.unit_id' => ['required', 'uuid'],
             'lines.*.rate' => ['required', ...FieldRules::rate()],

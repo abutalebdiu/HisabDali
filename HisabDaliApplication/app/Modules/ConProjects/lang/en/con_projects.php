@@ -56,7 +56,7 @@ return [
         ],
         'still' => 'Still open:', 'sure' => 'Yes, go on and leave these open',
     ],
-    'still' => ['due' => 'Bills the client still owes', 'retention' => 'Retention held by the client', 'security' => 'Security money given', 'advance' => 'Advance of the client not taken off the bills yet', 'stock' => 'Materials lying on the site', 'wages' => 'Wages owed to workers'],
+    'still' => ['due' => 'Bills the client still owes', 'retention' => 'Retention held by the client', 'security' => 'Security money given', 'advance' => 'Advance of the client not taken off the bills yet', 'stock' => 'Materials lying on the site', 'wages' => 'Wages owed to workers', 'labour_advance' => 'Advances of workers not taken off yet'],
 
     'extra' => [
         'title' => 'Extra work, or less', 'help' => 'When the work grows or shrinks after the contract, write it here. The contract sum follows.', 'add' => 'Write it', 'none' => 'Nothing written yet.', 'more' => 'More work', 'less' => 'Less work', 'take_back' => 'Take back', 'taken_back' => 'Taken back: :reason',

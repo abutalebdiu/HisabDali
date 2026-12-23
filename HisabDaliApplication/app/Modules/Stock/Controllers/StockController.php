@@ -3,6 +3,7 @@
 namespace App\Modules\Stock\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\ConProjects\Support\OwnSites;
 use App\Modules\Items\Models\Item;
 use App\Modules\Stock\Models\StockBalance;
 use App\Modules\Stock\Models\StockLocation;
@@ -30,12 +31,13 @@ class StockController extends Controller
         $search = trim((string) $request->query('q', ''));
         $shortOnly = $request->boolean('short');
 
-        $stores = StockLocation::query()->active()->pickerOrder()->get();
-        $store = $storeId !== '' ? StockLocation::query()->find($storeId) : null;
+        $stores = OwnSites::stores(StockLocation::query()->active(), (string) $business->id)->pickerOrder()->get();
+        $store = $storeId !== '' ? OwnSites::stores(StockLocation::query(), (string) $business->id)->find($storeId) : null;
 
         $balances = StockBalance::query()
             ->where('qty_base', '!=', 0)
             ->when($store, fn ($q) => $q->where('stock_location_id', $store->id))
+            ->tap($this->ownSites($business))
             ->when($shortOnly, fn ($q) => $q->where('qty_base', '<', 0))
             ->when($search !== '', function ($q) use ($search) {
                 $like = '%'.addcslashes(mb_strtolower($search), '%_\\').'%';
@@ -64,20 +66,21 @@ class StockController extends Controller
     {
         $business = CurrentBusiness::get();
         $storeId = (string) $request->query('store', '');
-        $store = $storeId !== '' ? StockLocation::query()->find($storeId) : null;
+        $store = $storeId !== '' ? OwnSites::stores(StockLocation::query(), (string) $business->id)->find($storeId) : null;
 
         $movements = StockMovement::query()
             ->where('item_id', $item->id)
             ->when($store, fn ($q) => $q->where('stock_location_id', $store->id))
+            ->tap($this->ownSites($business))
             ->with(['store', 'unit'])
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate((int) \App\Modules\Stock\Support\StockSettings::get('card_per_page'))
             ->withQueryString();
 
-        $balances = StockBalance::query()->where('item_id', $item->id)->where('qty_base', '!=', 0)->with('store')->get();
+        $balances = StockBalance::query()->where('item_id', $item->id)->where('qty_base', '!=', 0)->tap($this->ownSites($business))->with('store')->get();
         $byStore = StockView::rows($business, $balances->each(fn ($b) => $b->setRelation('item', $item)));
         $cost = DB::table('item_costs')->where('item_id', $item->id)->first();
-        $stores = StockLocation::query()->pickerOrder()->get();
+        $stores = OwnSites::stores(StockLocation::query(), (string) $business->id)->pickerOrder()->get();
 
         return view('stock::stock.card', [
             'item' => $item,
@@ -89,6 +92,12 @@ class StockController extends Controller
             'onHandText' => StockQty::text($item, $cost?->qty_on_hand ?? '0', $business),
             'papers' => $this->papers($movements->getCollection()),
         ]);
+    }
+
+    /** Batch 29 (M45.01): who sees only the own sites of a contractor does not see what lies on the others. */
+    private function ownSites(\App\Models\Business $business): \Closure
+    {
+        return fn ($q) => $q->when(OwnSites::only((string) $business->id), fn ($q) => $q->whereIn('stock_location_id', OwnSites::stores(StockLocation::query(), (string) $business->id)->select('id')));
     }
 
     /** Link targets for the movements' sources: [source_type|source_id => [label, url]]. */

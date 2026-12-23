@@ -73,6 +73,31 @@ final class Rates
         });
     }
 
+    /** M46.04 (batch 29): the item of the stock a paper stands for. */
+    public static function link(Business $business, PressPaper $paper, Item $item): void
+    {
+        self::one($business, $paper, ['item_id' => (string) $item->getKey()]);
+    }
+
+    /** M46.04 (batch 29): the price somebody took over from the last purchase. Estimates keep the rates they were made with. */
+    public static function price(Business $business, PressPaper $paper, int $paisa): void
+    {
+        self::one($business, $paper, ['price_paisa' => $paisa]);
+    }
+
+    /** One column of a row that is there. @param array<string, mixed> $values */
+    private static function one(Business $business, Model $given, array $values): void
+    {
+        DB::transaction(function () use ($business, $given, $values) {
+            self::lock($business);
+            $row = self::own($business, $given);
+            $before = $row->only(array_keys($values));
+            $row->forceFill($values)->save();
+            $changes = Audit::compare($before, $row->refresh()->only(array_keys($values)));
+            $changes !== [] && Audit::record('service.press.rate.updated', $row, summary: __('press_rates.audit.updated', ['name' => $row->name], 'bn'), changes: $changes, business: $business);
+        });
+    }
+
     /** Take out of use, or into use again. @throws PressException name_used */
     public static function setActive(Model $given, bool $on): void
     {

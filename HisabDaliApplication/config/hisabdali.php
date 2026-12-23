@@ -68,6 +68,9 @@ return [
         'pack_range' => ['maund' => [30, 50]],
         // Any other larger unit.
         'pack_default_range' => [0.001, 1000],
+        // Units that are no base unit of their kind but can be the unit a product is kept in (batch 29): sand and stone by the
+        // cubic foot, paper by the sheet. Nothing is worked out into kilos by itself.
+        'more_bases' => ['cft', 'sheet'],
     ],
 
     // Unit conversions (M04.03): 1 মণ = ? কেজি, 1 বিঘা = ? শতাংশ ...
@@ -357,6 +360,8 @@ return [
             // Batch 28.
             'contract_project' => 'PJ',
             'press_job' => 'JB',
+            // Batch 29.
+            'freelance_project' => 'FP',
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -411,6 +416,7 @@ return [
             'travel_booking' => 'service.travel.booking',
             'contract_project' => 'service.contractor.project',
             'press_job' => 'service.press.job',
+            'freelance_project' => 'service.freelance.project',
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -581,6 +587,18 @@ return [
             'con_receipt' => 'App\\Modules\\ConBills\\Support\\Types\\ConReceiptType',
             'con_security' => 'App\\Modules\\ConBills\\Support\\Types\\ConSecurityType',
             'con_settle' => 'App\\Modules\\ConBills\\Support\\Types\\ConSettleType',
+            // Batch 29 (M46.04, M46.05): paper and ink used on a printing job; bills of printing work done outside.
+            'press_use' => 'App\\Modules\\PressStock\\Support\\Types\\PressUseType',
+            'press_outside' => 'App\\Modules\\PressOutside\\Support\\Types\\PressOutsideType',
+            // Batch 29 (M47.04): work of the team of a freelancer, and money given for it.
+            'free_team' => 'App\\Modules\\FreeTeam\\Support\\Types\\FreeTeamType',
+            'free_team_pay' => 'App\\Modules\\FreeTeam\\Support\\Types\\FreeTeamPayType',
+            // Batch 29 (M47.02): invoices of a freelancer and the money of the clients.
+            'free_invoice' => 'App\\Modules\\FreeInvoices\\Support\\Types\\FreeInvoiceType',
+            'free_receipt' => 'App\\Modules\\FreeInvoices\\Support\\Types\\FreeReceiptType',
+            // Batch 29 (M47.03): money out of a wallet of a freelancer, its fees and corrections.
+            'free_withdraw' => 'App\\Modules\\FreeMoney\\Support\\Types\\FreeWithdrawType',
+            'free_wallet' => 'App\\Modules\\FreeMoney\\Support\\Types\\FreeWalletType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
@@ -669,6 +687,10 @@ return [
             'air_ticket' => 'TT',
             'air_ticket_refund' => 'TU',
             'con_bill' => 'WB', 'con_receipt' => 'WR', 'con_security' => 'WS', 'con_settle' => 'WT',
+            'press_use' => 'WU', 'press_outside' => 'WO', // batch 29 (M46.04, M46.05)
+            'free_team' => 'FT', 'free_team_pay' => 'FE',
+            'free_invoice' => 'FV', 'free_receipt' => 'FR',
+            'free_withdraw' => 'FW', 'free_wallet' => 'FX',
             'livestock_use' => 'LU',
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
@@ -734,6 +756,10 @@ return [
             'air_ticket' => 'service.travel.ticket.cost',
             'air_ticket_refund' => 'service.travel.ticket.cost',
             'con_bill' => 'service.contractor.bill.view', 'con_receipt' => 'service.contractor.bill.view', 'con_security' => 'service.contractor.bill.view', 'con_settle' => 'service.contractor.bill.view',
+            'press_use' => 'service.press.estimate.cost', 'press_outside' => 'service.press.outside.bill', // batch 29 (M46.04, M46.05)
+            'free_team' => 'service.freelance.team.view', 'free_team_pay' => 'service.freelance.team.view',
+            'free_invoice' => 'service.freelance.invoice.view', 'free_receipt' => 'service.freelance.invoice.view',
+            'free_withdraw' => 'service.freelance.wallet.view', 'free_wallet' => 'service.freelance.wallet.view',
             'daily_waiver' => 'transport.collection.deposit.view',
             'daily_write_off' => 'transport.collection.deposit.view',
             'incident_cost' => 'transport.vehicle.incident.view',
@@ -1363,9 +1389,9 @@ return [
 
     // Batch 5 (MS3): party roles, credit and dues SMS, recurring bills, petty cash, business SMS, SMS packs and purchases, imports.
     'parties' => [
-        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'],
+        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor'],
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48'], 'donor' => ['M48'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1767,6 +1793,8 @@ return [
             'service.travel' => 'M44',
             'service.contractor' => 'M45',
             'service.press' => 'M46',
+            'service.freelance' => 'M47',
+            'community.mosque' => 'M48',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -2311,6 +2339,10 @@ return [
             'zakat.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 28 (M46.01): in the morning, how many jobs of a press are to be handed over today and how many are late.
             'press.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.press.job.manage', 'module' => 'service.press', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 29 (M48.01): the planned end of a committee comes near; nobody's name is in it.
+            'community.committee_end' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'community.mosque.committee.view', 'module' => 'community.mosque', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 29 (M47.01): the own clock runs since more than 12 hours; for that person only.
+            'freelance.clock_open' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.freelance.time.record', 'module' => 'service.freelance', 'urgent' => false, 'push' => true, 'push_template' => null],
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
             // Batch 28 (M44.06): groups that leave soon and how many papers are not in order; no SMS left for the reminders to customers.
@@ -2320,6 +2352,10 @@ return [
             // Batch 28 (M45.05): a bank guarantee that ends soon; once a month how many retentions and securities are late.
             'con.guarantee_end' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.contractor.bill.view', 'module' => 'service.contractor', 'urgent' => false, 'push' => true, 'push_template' => null],
             'con.retention_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.contractor.bill.view', 'module' => 'service.contractor', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 29 (M47.05): a domain or hosting of a client ends soon; no client and no price in it.
+            'freelance.renewal' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.freelance.renewal.view', 'module' => 'service.freelance', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 29 (M47.02): an invoice of a freelancer that was due the day before; no client and no sum in it.
+            'freelance.invoice_late' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.freelance.invoice.view', 'module' => 'service.freelance', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 25 (M28.02): work of the crop calendar and dangers of the weather, one notice an evening; the SMS of the business are used up.
             'crop.alert' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.weather.forecast.view', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
             'crop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'agri.weather.alert.manage', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -4953,6 +4989,61 @@ return [
         'per_page' => 20,
     ],
 
+    // Batch 29 (M47.04): the team of a freelancer (FreeTeam\Support\TeamSettings). No rate is proposed. The most of an hour and of a sum are in taka.
+    'free_team' => ['per_page' => 30, 'pay_max' => 100, 'rows_on_page' => 30, 'max_hour' => 100000, 'max_sum' => 100000000],
+    // Batch 29 (M47.05): renewals of clients (FreeRenewals\Support\RenewalSettings). Words of the kinds: lang free_renewals.kinds. The days of the reminder are a setting of the business (freelance.defaults).
+    'free_renewals' => [
+        'kinds' => ['domain', 'hosting', 'ssl', 'email', 'maintenance', 'software', 'other'],
+        // The first view: over, or over within so many days.
+        'soon_days' => 60,
+        'per_page' => 30,
+        'max_months' => 120,
+        'max_days' => 365,
+        'max_steps' => 6,
+        // Something that ended longer ago gets no notice.
+        'ended_catch_up_days' => 30,
+        'notice_time' => '08:35',
+    ],
+
+    // A freelancer or an IT agency (M47, batch 29). "defaults" are the starting values a business may change (businesses.settings
+    // "freelance", FreeProjects\Support\FreeSettings); the rest are fixed limits. Each part of M47 adds its own keys.
+    'freelance' => [
+        'defaults' => [
+            // M47.01 (FreeProjects, FreeTime): a member sees only his or her own projects; hours are approved before they come on an invoice; round_minutes: none (0), 5, 15 or 30, up, on the invoice only.
+            'own_projects' => false,
+            'approve_first' => false,
+            'round_minutes' => 0,
+            // M47.06: what the tax adviser said, in words; nothing follows from it.
+            'adviser_words' => null,
+            'adviser_name' => null,
+            'adviser_on' => null,
+            // M47.02 (FreeInvoices): days until an invoice is due; how to pay, in the business's own words, on papers in Bangla and in English; one notice in the app the day after it was due.
+            'invoice_due_days' => 15,
+            'invoice_pay_bn' => null,
+            'invoice_pay_en' => null,
+            'invoice_late_notice' => true,
+            // M47.05 (FreeRenewals): told in the app so many days before the last day of a domain or hosting, and when it is over.
+            'renewal_notice' => true,
+            'renewal_days' => [30, 7, 1],
+        ],
+        // M47.02: when the notice of late invoices goes, and how many days back a missed one is still told.
+        'late_time' => '09:10',
+        'late_back_days' => 7,
+        // Code => sign; all with 2 places.
+        'currencies' => ['BDT' => '৳', 'USD' => '$', 'EUR' => '€', 'GBP' => '£', 'AUD' => 'A$', 'CAD' => 'C$'],
+        // M47.03 (FreeMoney): names of wallets to choose from; another name may be typed. No key and no link to them.
+        'wallet_names' => ['Upwork', 'Fiverr', 'Freelancer.com', 'Payoneer', 'Wise'],
+        // Where a project came from. Names in lang free_projects.sources.
+        'sources' => ['direct', 'upwork', 'fiverr', 'other'],
+        'round_minutes' => [0, 5, 15, 30],
+        // A clock that runs longer is asked about and never counted by itself.
+        'clock_hours' => 12,
+        // How far back a member may write hours.
+        'time_back_days' => 60,
+        'milestones_max' => 60, 'people_max' => 30,
+        'per_page' => 20,
+    ],
+
     // Batch 28 (M45): a contractor. "defaults" are the starting values of what a contractor sets for itself (businesses.settings
     // "contractor", ConProjects\Support\ProjectSettings); the rest are fixed limits. Each part of M45 adds its own keys.
     // Running bills of a contractor (M45.05, batch 28): pieces of work on one bill, rows on a page, when the notices go, and the second time a guarantee is told, in days before its end.
@@ -4987,8 +5078,41 @@ return [
     // App\Modules\PressRates\Support\PressSettings): what it earns and pays is empty until the press writes it. The gap
     // between two pieces and the rounding are only starting values. "samples" are names and sizes, never a price.
     'press' => [
-        'defaults' => ['profit_bp' => null, 'round_paisa' => 100, 'labour_job_paisa' => null, 'labour_hour_paisa' => null, 'gap' => '0.125', 'full_thousand' => false, 'day_notice' => true, 'item_id' => null],
+        'defaults' => ['profit_bp' => null, 'round_paisa' => 100, 'labour_job_paisa' => null, 'labour_hour_paisa' => null, 'gap' => '0.125', 'full_thousand' => false, 'day_notice' => true, 'item_id' => null,
+            // Batch 29 (M46.03): consent to a proof, advance and delivery. No percent of advance is proposed.
+            'proof_check' => 'ask', 'proof_late_days' => 2, 'delivery_late_days' => 1, 'advance_bp' => null, 'advance_warn' => false, 'ask_due' => true],
+        // Batch 29 (M46.03): the usual steps a press can take over with one press. 'proof' = the customer has to agree first.
+        'steps_max' => 30, 'job_steps_max' => 20, 'delivery_back_days' => 60, 'delivery_days' => 7,
+        'steps' => [
+            ['bn' => 'ডিজাইন', 'en' => 'Design'],
+            ['bn' => 'প্রুফ', 'en' => 'Proof'],
+            ['bn' => 'প্লেট', 'en' => 'Plates', 'proof' => true],
+            ['bn' => 'ছাপা', 'en' => 'Printing', 'proof' => true],
+            ['bn' => 'ল্যামিনেশন বা বাঁধাই', 'en' => 'Lamination or binding'],
+            ['bn' => 'কাটিং', 'en' => 'Cutting'],
+            ['bn' => 'প্যাকিং', 'en' => 'Packing'],
+        ],
         'papers_max' => 200, 'machines_max' => 30, 'finishes_max' => 60,
+        // M46.04 (batch 29): units of ink, plates and chemicals, and names to choose from (no price, no amount).
+        'goods_units' => ['kg', 'litre', 'piece'],
+        'goods_samples' => [
+            'ink' => ['unit' => 'kg', 'bn' => ['কালো কালি', 'সায়ান কালি', 'ম্যাজেন্টা কালি', 'হলুদ কালি', 'লাল কালি', 'সবুজ কালি'], 'en' => ['Black ink', 'Cyan ink', 'Magenta ink', 'Yellow ink', 'Red ink', 'Green ink']],
+            'plate' => ['unit' => 'piece', 'bn' => ['পিএস প্লেট', 'সিটিপি প্লেট'], 'en' => ['PS plate', 'CTP plate']],
+            'chemical' => ['unit' => 'litre', 'bn' => ['ফাউন্টেন সলিউশন', 'প্লেট ডেভেলপার', 'রোলার ওয়াশ', 'আঠা'], 'en' => ['Fountain solution', 'Plate developer', 'Roller wash', 'Glue']],
+        ],
+        // Goods with a box of their own on the form of what was used; the others stand behind one more press.
+        'use_rows' => 12, 'use_rows_max' => 200,
+        // M46.05 (batch 29): work given outside, beside the works of the press's own price list; rows of one paper.
+        'outside_kinds' => [
+            'lamination' => ['bn' => 'ল্যামিনেশন', 'en' => 'Lamination'],
+            'binding' => ['bn' => 'বাঁধাই', 'en' => 'Binding'],
+            'plate' => ['bn' => 'প্লেট বানানো', 'en' => 'Making plates'],
+            'die' => ['bn' => 'ডাই কাটিং', 'en' => 'Die cutting'],
+            'screen' => ['bn' => 'স্ক্রিন প্রিন্ট', 'en' => 'Screen printing'],
+            'number' => ['bn' => 'নম্বরিং', 'en' => 'Numbering'],
+            'print' => ['bn' => 'ছাপা', 'en' => 'Printing'],
+        ],
+        'outside_rows' => 6,
         'ream' => 500,
         'side_max' => 120,
         'gap_max' => 2,
@@ -5040,6 +5164,24 @@ return [
                 'perforate' => ['bn' => 'ছেঁড়ার দাগ (পারফোরেশন)', 'en' => 'Perforation', 'basis' => 'thousand'],
             ],
         ],
+    ],
+
+    // A mosque (M48, batch 29), later also an association, a building or a club. "defaults" is where its own settings start
+    // (businesses.settings "community", App\Modules\CommunityPeople\Support\CommunitySettings). Names of the posts: lang committees.posts.
+    'community' => [
+        'defaults' => ['end_notice' => true, 'end_days' => 30],
+        'per_page' => 50,
+        'bulk_max' => 200,
+        'number_max' => 999999,
+        'end_days_max' => 180,
+        'seats_max' => 100,
+        'pick_max' => 200,
+        'news_hours' => [7, 12],
+        'posts' => ['president', 'vice_president', 'secretary', 'joint_secretary', 'treasurer', 'member'],
+        // A second person in one of these is a question.
+        'single_posts' => ['president', 'secretary', 'treasurer'],
+        // A hint on the page of a managing committee, never a check: BSS of 21 January 2026 on the policy of 2025 (gazette 19 January 2026); the text itself was not seen, to be confirmed. null = no hint.
+        'usual_people' => 15,
     ],
 
     // Batch 28 (M45.03): labour of a contractor (ConLabour\Support\ConLabourSettings). No wage and no hour is proposed. The words of the trades: lang con_labour.trades.

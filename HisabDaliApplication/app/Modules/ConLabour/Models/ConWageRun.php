@@ -30,6 +30,12 @@ class ConWageRun extends Model
         return $this->hasMany(ConWageRunRow::class, 'run_id')->withoutGlobalScope('business');
     }
 
+    /** What was taken off advances at this time (batch 29). */
+    public function advances(): HasMany
+    {
+        return $this->hasMany(ConLabourAdvance::class, 'run_id')->withoutGlobalScope('business');
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(ConProject::class, 'project_id')->withoutGlobalScope('business');

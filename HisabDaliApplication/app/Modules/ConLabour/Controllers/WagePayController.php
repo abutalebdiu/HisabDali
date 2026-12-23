@@ -7,6 +7,7 @@ use App\Modules\ConLabour\Models\ConWageRun;
 use App\Modules\ConLabour\Requests\LabourRequest;
 use App\Modules\ConLabour\Support\ConLabourSettings;
 use App\Modules\ConLabour\Support\WageRuns;
+use App\Modules\ConLabour\Support\WorkerAdvances;
 use App\Modules\ConProjects\Models\ConProject;
 use App\Modules\ConProjects\Support\Projects;
 use App\Modules\Labour\Models\Attendance;
@@ -22,7 +23,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -34,7 +34,7 @@ class WagePayController extends Controller
     /** Times of paying, newest first. */
     public function index(): View
     {
-        $runs = $this->runs()->with(['project', 'account', 'rows.payment.party'])->orderByDesc('paid_on')->orderByDesc('created_at')->paginate((int) ConLabourSettings::get('per_page'));
+        $runs = $this->runs()->with(['project', 'account', 'rows.payment.party', 'advances.party'])->orderByDesc('paid_on')->orderByDesc('created_at')->paginate((int) ConLabourSettings::get('per_page'));
 
         return view('con_labour::payments', ['runs' => $runs]);
     }
@@ -51,12 +51,15 @@ class WagePayController extends Controller
         $owed = array_filter(WageBook::shown((string) $business->getKey(), $ids), fn (int $v) => $v > 0);
         // What was earned after that day waits for the next time.
         $later = $until === $today ? [] : Attendance::query()->done()->whereIn('party_id', array_keys($owed))->where('worked_on', '>', $until)->groupBy('party_id')->selectRaw('party_id, sum(amount_paisa) as n')->pluck('n', 'party_id')->all();
+        $sums = collect($owed)->map(fn (int $v, string $id) => max(0, $v - (int) ($later[$id] ?? 0)));
+        // As much of an advance as the wages allow is proposed to be taken off; it can be changed.
+        $advance = WorkerAdvances::left((string) $business->getKey(), array_keys($owed));
+        $off = $sums->map(fn (int $v, string $id) => min($v, $advance[$id] ?? 0))->all();
         $accounts = WageBook::paymentAccounts();
 
         return view('con_labour::pay', [
-            'people' => $people->intersectByKeys($owed)->values(), 'owed' => $owed, 'sums' => collect($owed)->map(fn (int $v, string $id) => max(0, $v - (int) ($later[$id] ?? 0)))->all(),
+            'people' => $people->intersectByKeys($owed)->values(), 'owed' => $owed, 'sums' => $sums->all(), 'advance' => $advance, 'off' => $off,
             'project' => $project, 'projects' => Projects::options($business, $project === null ? null : (string) $project->getKey()), 'until' => $until, 'today' => $today, 'accounts' => $accounts, 'account' => WageBook::defaultPaymentAccount($accounts), 'formKey' => (string) Str::uuid(),
-            'loans' => Access::allows('core.ledger.loan.create') && Route::has('panel.loans.create') ? route('panel.loans.create') : null,
         ]);
     }
 
@@ -64,24 +67,26 @@ class WagePayController extends Controller
     {
         $project = filled($request->validated('project_id')) ? $this->project($request->validated('project_id')) : null;
         $sums = $request->sums();
+        $off = $request->offs();
         // Only people whose work the member may see.
-        abort_if(array_diff(array_keys($sums), $this->people(null, null)->keys()->all()) !== [], 404);
+        abort_if(array_diff(array_keys($sums + $off), $this->people(null, null)->keys()->all()) !== [], 404);
 
-        return $this->doing(function () use ($request, $project, $sums) {
+        return $this->doing(function () use ($request, $project, $sums, $off) {
             $v = $request->validated();
-            $run = WageRuns::pay(self::business(), $sums, ['account_id' => (string) $v['account_id'], 'day' => $v['day'], 'key' => $request->key(), 'note' => $v['note'] ?? null, 'project_id' => $project === null ? null : (string) $project->getKey()], (string) $request->user()->getKey());
+            $run = WageRuns::pay(self::business(), $sums, ['account_id' => (string) $v['account_id'], 'day' => $v['day'], 'key' => $request->key(), 'note' => $v['note'] ?? null, 'project_id' => $project === null ? null : (string) $project->getKey()], (string) $request->user()->getKey(), $off);
+            $words = __('con_labour.done.paid', ['count' => Display::number(count($sums + $off)), 'sum' => Money::show(array_sum($sums))]);
 
-            return redirect()->route('panel.con_labour.payment', $run)->with('success', __('con_labour.done.paid', ['count' => Display::number($run->rows()->count()), 'sum' => Money::show(array_sum($sums))]));
+            return redirect()->route('panel.con_labour.payment', $run)->with('success', $off === [] ? $words : $words.' '.__('con_labour.done.paid_off', ['sum' => Money::show(array_sum($off))]));
         }, route('panel.con_labour.pay', array_filter(['project' => $project?->getKey()])));
     }
 
     public function show(ConWageRun $run): View
     {
         $this->runs()->findOrFail($run->getKey());
-        $run->load(['project', 'account', 'rows.payment.party']);
-        $ids = $run->rows->map(fn ($r) => (string) $r->payment->party_id)->all();
+        $run->load(['project', 'account', 'rows.payment.party', 'advances.party']);
+        $ids = $run->rows->toBase()->map(fn ($r) => (string) $r->payment->party_id)->merge($run->advances->map(fn ($a) => (string) $a->party_id))->unique()->values()->all();
 
-        return view('con_labour::payment', ['run' => $run, 'payments' => $run->rows->pluck('payment')->sortBy(fn (WagePayment $p) => $p->party?->name)->values(), 'workers' => Worker::query()->whereIn('party_id', $ids)->pluck('id', 'party_id'), 'owed' => WageBook::shown((string) $run->business_id, $ids),
+        return view('con_labour::payment', ['run' => $run, 'payments' => $run->rows->pluck('payment')->sortBy(fn (WagePayment $p) => $p->party?->name)->values(), 'offs' => $run->advances->sortBy(fn ($a) => $a->party?->name)->values(), 'workers' => Worker::query()->whereIn('party_id', $ids)->pluck('id', 'party_id'), 'owed' => WageBook::shown((string) $run->business_id, $ids),
             'mayUndo' => Access::allows('service.contractor.labour.manage') && (VoucherAccess::isOwner() || ! VoucherAccess::ownerOnlyReverse())]);
     }
 
@@ -103,7 +108,7 @@ class WagePayController extends Controller
 
         return $this->doing(function () use ($request, $run) {
             VoucherAccess::assertMayTakeBack();
-            WageRuns::undoAll($run, (string) $request->validated('reason'));
+            WageRuns::undoAll($run, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
             return redirect()->route('panel.con_labour.payment', $run)->with('success', __('con_labour.done.payment_undone'));
         }, route('panel.con_labour.payment', $run));
@@ -112,12 +117,10 @@ class WagePayController extends Controller
     /** Payments the member may see: all, or with only the own sites those with somebody of these sites in them. */
     private function runs(): Builder
     {
-        return ConWageRun::query()->when(! $this->everySite(), fn ($q) => $q->whereHas('rows.payment', fn ($p) => $p->whereIn('party_id', Attendance::query()->done()->whereIn('operation_id', $this->operations())->select('party_id'))));
-    }
-
-    private function everySite(): bool
-    {
-        return Projects::seen(self::business())->count() === ConProject::query()->count();
+        return ConWageRun::query()->when(! $this->everySite(), function ($q) {
+            $mine = fn ($p) => $p->whereIn('party_id', Attendance::query()->done()->whereIn('operation_id', $this->operations())->select('party_id'));
+            $q->where(fn ($q) => $q->whereHas('rows.payment', $mine)->orWhereHas('advances', $mine));
+        });
     }
 
     /** Workers of the sites the member may see, or of one of them; everybody when all sites may be seen. @return Collection<string, Worker> by party id, by name */

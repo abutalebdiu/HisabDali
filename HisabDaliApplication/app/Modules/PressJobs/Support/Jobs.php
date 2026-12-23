@@ -9,9 +9,11 @@ use App\Modules\Operations\Support\StatusFlow;
 use App\Modules\PressEstimates\Models\PressEstimate;
 use App\Modules\PressEstimates\Support\Estimates;
 use App\Modules\PressJobs\Models\PressJob;
+use App\Modules\PressProofs\Models\PressProof;
 use App\Modules\PressRates\Support\PressCustomers;
 use App\Modules\PressRates\Support\PressException;
 use App\Modules\PressRates\Support\PressSettings;
+use App\Modules\PressSteps\Support\JobSteps;
 use App\Modules\Quotations\Models\Quotation;
 use App\Modules\Quotations\Models\QuotationLine;
 use App\Modules\Quotations\Support\Quotations;
@@ -93,6 +95,11 @@ final class Jobs
                 unset($values['price_paisa']);
             }
 
+            // Once a proof was shown, what the customer said is written there (M46.03).
+            if (PressProof::query()->withoutGlobalScope('business')->where('job_id', $row->getKey())->exists()) {
+                unset($values['proof_on'], $values['proof_by']);
+            }
+
             self::adopt($row);
             $row->forceFill($values + self::due($data, $row))->save();
             $row->operation->forceFill(['title' => self::title($row), 'party_id' => $row->party_id, 'planned_end_on' => $row->due_on->toDateString()])->save();
@@ -104,7 +111,8 @@ final class Jobs
     }
 
     /**
-     * One step on or back, with the day of today. The steps between "being worked on" and "ready" are M46.03.
+     * One step on or back, with the day of today. The steps between "being worked on" and "ready" are M46.03:
+     * JobSteps::follow keeps them in line with the state. What has to be asked first is asked by the pages (JobSteps::gate).
      *
      * @throws PressException state, reason, billed
      */
@@ -120,6 +128,7 @@ final class Jobs
                 throw new PressException('state', ['state' => $row->stateLabel()]);
             }
 
+            $from = $row->state;
             $today = PressSettings::today();
             $reason = trim((string) $reason) === '' ? null : mb_substr(trim((string) $reason), 0, 200);
 
@@ -146,6 +155,7 @@ final class Jobs
             self::adopt($row);
             Operations::transition($row->operation, $to, max($today, $row->operation->starts_on?->toDateString() ?? $today), $reason, true);
             $row->save();
+            JobSteps::follow($row, $from, $to);
 
             return $given->setRawAttributes($row->getAttributes(), true)->setRelation('operation', $row->operation);
         });
@@ -179,6 +189,38 @@ final class Jobs
 
             return $quotation;
         });
+    }
+
+    /** M46.03 (batch 29) What the proofs of a job come to, called by Proofs with the job locked. */
+    public static function consent(PressJob $row, ?string $day, ?string $by): void
+    {
+        $row->forceFill(['proof_on' => $day, 'proof_by' => $by])->save();
+    }
+
+    /** M46.03 An advance agreed for this job; null = as the settings say. */
+    public static function agreeAdvance(PressJob $given, ?int $paisa): PressJob
+    {
+        return DB::transaction(function () use ($given, $paisa) {
+            $row = self::lock($given);
+            $row->state === PressJob::CANCELLED && throw new PressException('state', ['state' => $row->stateLabel()]);
+            $paisa !== null && $row->price_paisa !== null && $paisa > $row->price_paisa && $row->liveQuotation() === null && throw new PressException('advance_more', [], 'advance');
+
+            if ($row->advance_paisa !== $paisa) {
+                $changes = ['advance_paisa' => [$row->advance_paisa, $paisa]];
+                $row->forceFill(['advance_paisa' => $paisa])->save();
+                Audit::record('service.press.job.updated', $row->operation, summary: __('press_jobs.audit.updated', ['code' => $row->code()], 'bn'), changes: $changes, business: Business::query()->findOrFail($row->business_id));
+            }
+
+            return $given->setRawAttributes($row->getAttributes(), true);
+        });
+    }
+
+    /** M46.03 All of it is out, on that day: the state goes on to delivered. Called by Deliveries with the job locked. */
+    public static function handedOver(PressJob $row, string $day): void
+    {
+        in_array($row->state, PressJob::TO_DO, true) && self::move($row, PressJob::READY);
+        self::move($row, PressJob::DELIVERED);
+        $row->forceFill(['delivered_on' => $day, 'ready_on' => min($day, $row->ready_on->toDateString())])->save();
     }
 
     /** The job as it is now, for nobody else until the transaction ends. */

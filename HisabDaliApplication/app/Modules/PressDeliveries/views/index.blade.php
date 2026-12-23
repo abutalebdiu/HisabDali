@@ -1,0 +1,15 @@
+{{-- M46.03 What has to go out and what went out (/panel/press_deliveries?q=…). No price. Needs $words, $parts, $given (figures by job), $out, $days. Added by hand (batch 29). --}}
+@php use App\Support\Access\Access; use App\Support\Display; $may = Access::allows('service.press.delivery.create'); $none = collect($parts)->every->isEmpty(); @endphp
+<x-layouts.panel :title="__('press_deliveries.title')">
+    <h1 class="mb-3 text-xl font-semibold sm:text-2xl">{{ __('press_deliveries.title') }}</h1>
+    @include('press_rates::partials.nav', ['at' => 'deliveries'])
+    <form method="GET" action="{{ route('panel.press_deliveries.index') }}" class="mb-4 flex max-w-2xl flex-wrap gap-2" role="search"><input type="search" name="q" value="{{ $words }}" maxlength="60" class="input sm:!w-80" placeholder="{{ __('press_deliveries.search') }}" aria-label="{{ __('press_deliveries.search') }}"><button type="submit" class="btn-secondary">{{ __('ui.search') }}</button>@if ($words !== '')<a href="{{ route('panel.press_deliveries.index') }}" class="btn-link">{{ __('ui.clear') }}</a>@endif</form>
+    @foreach ($parts as $part => $jobs)@if ($jobs->isNotEmpty())
+        <section class="mb-5 max-w-3xl" aria-labelledby="part-{{ $part }}"><h2 id="part-{{ $part }}" @class(['mb-2 font-semibold', 'text-red-700' => $part === 'late'])>{{ __('press_deliveries.parts.'.$part) }} ({{ Display::number($jobs->count()) }})</h2>
+            <ul class="card divide-y divide-gray-100 !p-0">@foreach ($jobs as $job)@php $sum = $given[(string) $job->getKey()]; @endphp<li class="flex flex-wrap items-start justify-between gap-3 px-4 py-3"><a href="{{ route('panel.press_jobs.show', $job) }}" class="min-w-0"><span class="block font-medium text-emerald-800">{{ $job->name }} @if ($job->urgent)<span class="rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-800">{{ __('press_jobs.urgent') }}</span>@endif</span>
+                <span class="block text-sm text-gray-600">{{ $job->number() }} · {{ $job->customer_name }} · {{ $job->stateLabel() }}</span><span class="block text-sm text-gray-600">{{ $job->dueText() }} · {{ $sum['count'] > 0 ? __('press_deliveries.sum', ['given' => Display::number($sum['given']), 'all' => Display::number($job->quantity)]) : __('press_estimates.pieces', ['n' => Display::number($job->quantity)]) }}</span></a>
+                @if ($may && $job->isOpen())<a href="{{ route('panel.press_jobs.show', $job) }}#delivery" class="{{ $job->state === 'ready' ? 'btn-primary' : 'btn-secondary' }}">{{ __('press_deliveries.add') }}</a>@endif</li>@endforeach</ul></section>
+    @endif @endforeach
+    @if ($none)<p class="card mb-5 max-w-3xl text-gray-600">{{ __($words === '' ? 'press_deliveries.none' : 'press_jobs.none') }}</p>@endif
+    @if ($out->isNotEmpty())<section class="max-w-3xl" aria-labelledby="part-out"><h2 id="part-out" class="mb-2 font-semibold">{{ $words === '' ? __('press_deliveries.out', ['n' => Display::number($days)]) : __('press_deliveries.title') }}</h2><ul class="card divide-y divide-gray-100 !p-0">@foreach ($out as $one)@include('press_deliveries::partials.row')@endforeach</ul></section>@endif
+</x-layouts.panel>

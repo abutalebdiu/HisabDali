@@ -231,13 +231,22 @@ final class CategoryVouchers
         // A closed cycle stays in the list only when asked for, so the type can say why it is refused.
         $keepOperation = is_string($keepOperation) && \Illuminate\Support\Str::isUuid($keepOperation) ? $keepOperation : null;
 
+        // It comes from a form or an address: a site or project the member may not see is not kept (batch 29).
+        if ($keepOperation !== null && ! Operation::query()->whereKey($keepOperation)->tap(fn ($q) => \App\Modules\ConProjects\Support\OwnSites::operations($q, (string) \App\Support\Access\CurrentBusiness::id()))->tap(fn ($q) => \App\Modules\FreeProjects\Support\Projects::operations($q))->exists()) {
+            $keepOperation = null;
+        }
+
         return [
             'categories' => self::categoryOptions($type),
             'payments' => \App\Modules\Cashbook\Support\MoneyAccounts::options(),
             'parties' => Party::query()->where('status', Party::ACTIVE)->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => $n])->all(),
             // Batch 25 (M30.02): wages, electricity and the like of a flock or a pond too.
             // Batch 28 (M45.02): the projects of a contractor (the page of costs of sites uses the same writer).
-            'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation) + \App\Modules\LivestockBooks\Support\Books::operationOptions() + Operation::options(Operation::PROJECT, $keepOperation),
+            'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation) + \App\Modules\LivestockBooks\Support\Books::operationOptions() + Operation::options(Operation::PROJECT, $keepOperation)
+                // Batch 29 (M47): the projects of a freelancer.
+                + Operation::options(Operation::FREELANCE, $keepOperation)
+                // Batch 29 (M46.05): what else a printing job cost.
+                + Operation::options(Operation::PRESS_JOB, $keepOperation),
             'assets' => Asset::options(),
             'activities' => self::activityOptions(),
         ];

@@ -316,6 +316,16 @@ class AccountDeletion
                 \App\Modules\SalonReminders\Support\Reminders::forget((string) $user->getKey());
             }
 
+            // M48.01 (batch 29): who belonged to a mosque of this owner or gave to it, that is closed now, goes with every note.
+            if (Schema::hasTable('community_people')) {
+                \App\Modules\CommunityPeople\Support\People::forget((string) $user->getKey());
+            }
+
+            // M47.01 (batch 29): addresses, e-mails and phones of the clients of this owner's closed agencies, and what was written about hours of work.
+            if (Schema::hasTable('free_clients')) {
+                \App\Modules\FreeProjects\Support\Clients::forget((string) $user->getKey());
+            }
+
             // M44.02 (batch 27): passports, visas and pictures of the travellers of this owner's closed agencies go.
             if (Schema::hasTable('travellers')) {
                 \App\Modules\Travellers\Support\TravellerPapers::forget((string) $user->getKey());
@@ -329,6 +339,12 @@ class AccountDeletion
             // M44.05 (batch 28): words and notes on the costs of groups go too.
             if (Schema::hasTable('travel_costs')) {
                 \App\Modules\TravelCosts\Support\Costs::forget((string) $user->getKey());
+            }
+
+            // M46.04 and M46.05 (batch 29): words and notes on paper that was used and on work done outside go too.
+            if (Schema::hasTable('press_outside_bills')) {
+                \App\Modules\PressStock\Support\PaperUse::forget((string) $user->getKey());
+                \App\Modules\PressOutside\Support\Outside::forget((string) $user->getKey());
             }
 
             // M44.06 (batch 28): who was told what about a journey, and who agreed to SMS.

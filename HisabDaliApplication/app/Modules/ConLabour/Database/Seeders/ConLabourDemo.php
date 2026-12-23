@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Modules\ConLabour\Support\GangJobs;
 use App\Modules\ConLabour\Support\Sheets;
 use App\Modules\ConLabour\Support\WageRuns;
+use App\Modules\ConLabour\Support\WorkerAdvances;
 use App\Modules\ConLabour\Support\Workers;
 use App\Modules\ConProjects\Database\Seeders\ContractorDemoSeeder;
 use App\Modules\Labour\Models\Worker;
@@ -41,5 +42,7 @@ final class ConLabourDemo
 
         $account = WageBook::defaultPaymentAccount(WageBook::paymentAccounts());
         $account === null || WageRuns::pay($business, [$karim => 90000, $salam => 95000, $rafiq => 60000, $sardar => 1000000], ['account_id' => $account, 'day' => $day(1), 'key' => (string) Str::uuid(), 'note' => 'নমুনা', 'project_id' => (string) $school->getKey()], $by);
+        // Batch 29: money before the work, not taken off yet.
+        $account === null || WorkerAdvances::give(Worker::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('party_id', $sardar)->firstOrFail(), ['amount' => 500000, 'account_id' => $account, 'day' => $day(1), 'key' => (string) Str::uuid(), 'project' => $school, 'note' => 'নমুনা'], $by);
     }
 }

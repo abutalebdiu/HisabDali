@@ -24,6 +24,8 @@ use App\Support\Display;
  *     retention  what was kept back comes
  *     security   security money comes back
  *
+ *     advance_back  of an advance, what was not worked off goes back to the client (batch 29)
+ *
  * and what does not come back (retention_lost, security_lost: con_settle).
  * Also after a project is over: money comes late. Nothing is counted here;
  * what is owed and held is asked under the lock of the project. Added by
@@ -84,6 +86,31 @@ final class ClientMoney
                         'paper_got_at' => ($paper['got'] ?? false) ? now() : null, 'paper_got_by' => ($paper['got'] ?? false) ? $userId : null])->save();
                 }
             }
+
+            return $entry->setRelation('voucher', $voucher)->setRelation('project', $row);
+        });
+    }
+
+    /**
+     * The client gets back what is left of the advance, or some of it: Dr
+     * 2190 / Cr money. Batch 29.
+     *
+     * @param  array{amount: int, day: string, account_id: string, form_key: string, note?: ?string}  $data
+     *
+     * @throws BillException amount, account, more_than_advance
+     */
+    public static function giveBack(ConProject $project, array $data, string $userId): ConMoneyEntry
+    {
+        return ConBooks::once($project, ConMoneyEntry::class, $data['form_key'], function (ConProject $row, Business $business) use ($data, $userId) {
+            $data['amount'] > 0 || throw new BillException('amount', [], 'amount');
+            // Also on that day: nothing goes back before it came.
+            $left = min(-ConBooks::balance($row, ConBooks::ADVANCE), -ConBooks::balance($row, ConBooks::ADVANCE, $data['day']));
+            $data['amount'] <= $left || throw new BillException('more_than_advance', ['amount' => Money::show(max(0, $left)), 'day' => Display::date(\Illuminate\Support\Carbon::parse($data['day']))], 'amount');
+
+            $entry = self::row($row, ConMoneyEntry::ADVANCE_BACK, $data, $data['amount'], $userId)->forceFill(['cash_paisa' => $data['amount']]);
+            $voucher = ConBooks::write($business, 'con_receipt', $row, $data['day'], [ConBooks::money($data['account_id'], $data['amount']), ConBooks::line($business, ConBooks::ADVANCE, 'debit', $data['amount'])],
+                $userId, $data['note'] ?? null, ['con_entry_id' => (string) $entry->getKey(), 'for' => $entry->kind], ConBooks::key($data['form_key']));
+            $entry->forceFill(['voucher_id' => $voucher->getKey()])->save();
 
             return $entry->setRelation('voucher', $voucher)->setRelation('project', $row);
         });

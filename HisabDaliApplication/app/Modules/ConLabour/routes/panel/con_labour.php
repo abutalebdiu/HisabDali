@@ -31,6 +31,9 @@ Route::prefix('con_labour')->name('con_labour.')->middleware(['module:M45', 'per
     Route::middleware('permission:service.contractor.labour.pay')->group(function () {
         Route::get('/pay', [WagePayController::class, 'create'])->name('pay');
         Route::post('/pay', [WagePayController::class, 'store'])->name('pay.store');
+        // Batch 29: money before the work.
+        Route::post('/workers/{worker}/advance', [LabourWorkerController::class, 'advance'])->name('worker.advance')->whereUuid('worker');
+        Route::post('/workers/{worker}/advance_back', [LabourWorkerController::class, 'advanceBack'])->name('worker.advance_back')->whereUuid('worker');
     });
 
     Route::middleware('permission:service.contractor.labour.manage')->group(function () {
@@ -45,6 +48,7 @@ Route::prefix('con_labour')->name('con_labour.')->middleware(['module:M45', 'per
         Route::post('/jobs', [GangJobController::class, 'store'])->name('job.store');
         Route::post('/jobs/{job}/state', [GangJobController::class, 'state'])->name('job.state')->whereUuid('job');
         Route::post('/payments/{run}/undo', [WagePayController::class, 'undoAll'])->name('payment.undo')->whereUuid('run');
+        Route::post('/advances/{advance}/undo', [LabourWorkerController::class, 'advanceUndo'])->name('advance.undo')->whereUuid('advance');
         Route::post('/wages/{payment}/undo', [WagePayController::class, 'undo'])->name('wage.undo')->whereUuid('payment');
     });
 });

@@ -163,7 +163,7 @@ class PurchaseController extends Controller
             return redirect()->route('panel.purchases.show', $purchase)->with('error', $e->getMessage());
         }
 
-        return view('purchases::purchases.correct', $this->formData(CurrentBusiness::get(), PurchaseForm::valuesOf($purchase), $purchase->party_id, AssetAccounts::ofVoucher((string) $purchase->id)) + ['purchase' => $purchase]);
+        return view('purchases::purchases.correct', $this->formData(CurrentBusiness::get(), $values = PurchaseForm::valuesOf($purchase), $purchase->party_id, AssetAccounts::ofVoucher((string) $purchase->id), [$values['store_id'] ?? null, ...array_column($values['lines'] ?? [], 'store_id')]) + ['purchase' => $purchase]);
     }
 
     public function correctStore(PurchaseRequest $request, Voucher $purchase): RedirectResponse
@@ -217,14 +217,14 @@ class PurchaseController extends Controller
     }
 
     /** Choices for the form (create and correct). */
-    private function formData(Business $business, array $old, ?string $keepParty, array $keepAccounts = []): array
+    private function formData(Business $business, array $old, ?string $keepParty, array $keepAccounts = [], array $keepStores = []): array
     {
         $parties = Suppliers::options($keepParty);
 
         return [
             'values' => $old,
             'items' => PurchaseForm::items($business),
-            'stores' => PurchaseForm::stores($business),
+            'stores' => PurchaseForm::stores($business, $keepStores),
             'defaultStore' => PurchaseForm::defaultStore($business),
             'paymentAccounts' => PurchaseForm::paymentAccounts($business),
             'cashAccount' => Suppliers::accountId($business, PurchaseSettings::account('cash')),

@@ -62,6 +62,12 @@ trait LabourPages
         return Projects::seen(self::business())->with(['party', 'operation'])->where('con_projects.operation_id', $row->operation_id)->firstOrFail();
     }
 
+    /** Does the member see all sites, or with the setting only his own? */
+    private function everySite(): bool
+    {
+        return Projects::seen(self::business())->count() === ConProject::query()->count();
+    }
+
     /** Operation ids of the sites the member may see, or of the one chosen. @return list<string> */
     private function operations(?ConProject $project = null): array
     {

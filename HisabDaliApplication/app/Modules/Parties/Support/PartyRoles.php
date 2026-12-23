@@ -152,6 +152,14 @@ final class PartyRoles
         $party->unsetRelation('roles')->unsetRelation('allRoles');
     }
 
+    /** Roles from a form or a phone, without the private ones the person may not see; those the party has stay as they are (batch 29, M48.01). @param list<string> $wanted @return list<string> */
+    public static function wanted(array $wanted, ?Party $party): array
+    {
+        $hidden = Party::hiddenRoles();
+
+        return [...array_diff($wanted, $hidden), ...($party === null ? [] : array_intersect($party->roles()->pluck('role_key')->all(), $hidden))];
+    }
+
     /**
      * Open uses of a role that block closing it (BR-M10.04-03), as short
      * names for MSG-M10.04-04. Tables of modules that are not installed

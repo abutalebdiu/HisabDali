@@ -1,0 +1,5 @@
+{{-- M47.01 One entry of hours. Needs $time, $day (show the day too). Added by hand (batch 29). --}}
+@php use App\Modules\FreeTime\Support\Minutes; use App\Support\Display; @endphp
+<li class="flex items-start justify-between gap-3 py-2 text-sm"><span class="min-w-0"><span class="block font-medium">{{ $time->project->label() }}</span>@if ($time->words)<span class="block text-gray-700">{{ $time->words }}</span>@endif
+    <span class="block text-xs text-gray-600">{{ collect([$day ? Display::date($time->on_day) : null, $time->isBilled() ? __('free_time.marks.billed') : null, $time->isApproved() ? __('free_time.marks.approved') : null, $time->billable ? null : __('free_time.marks.free')])->filter()->implode(' · ') }}</span></span>
+    <span class="shrink-0 text-right"><span class="block font-semibold tabular-nums">{{ Minutes::short($time->minutes) }}</span>@if ($time->isFree())<a href="{{ route('panel.free_time.edit', $time) }}" class="btn-link !px-0 text-xs">{{ __('free_time.edit') }}</a>@endif</span></li>

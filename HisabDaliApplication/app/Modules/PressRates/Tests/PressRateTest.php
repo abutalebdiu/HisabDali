@@ -82,7 +82,9 @@ class PressRateTest extends TestCase
     {
         $this->get(route('panel.press_rates.settings'))->assertOk();
         $this->put(route('panel.press_rates.settings.save'), ['profit' => '২৫.৫', 'labour_job' => '৩০০', 'labour_hour' => '', 'gap' => '০.২৫', 'round_paisa' => '1000', 'full_thousand' => '1'])->assertSessionHasNoErrors();
-        $this->assertSame(['profit_bp' => 2550, 'round_paisa' => 1000, 'labour_job_paisa' => 30000, 'labour_hour_paisa' => null, 'gap' => '0.25', 'full_thousand' => true, 'day_notice' => false, 'item_id' => null], PressSettings::of($this->press->fresh()));
+        $this->assertSame(['profit_bp' => 2550, 'round_paisa' => 1000, 'labour_job_paisa' => 30000, 'labour_hour_paisa' => null, 'gap' => '0.25', 'full_thousand' => true, 'day_notice' => false,
+            // Batch 29 (M46.03): on a page of their own, untouched here.
+            'proof_check' => 'ask', 'proof_late_days' => 2, 'delivery_late_days' => 1, 'advance_bp' => null, 'advance_warn' => false, 'ask_due' => true, 'item_id' => null], PressSettings::of($this->press->fresh()));
         $this->put(route('panel.press_rates.settings.save'), ['profit' => '-1', 'gap' => '3', 'round_paisa' => '7'])->assertSessionHasErrors(['profit', 'gap', 'round_paisa']);
     }
 

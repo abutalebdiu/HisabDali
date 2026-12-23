@@ -200,7 +200,7 @@ class ItemController extends Controller
             'item' => $item,
             'categories' => $this->categories(),
             'requiresRegistration' => ProductCategory::where('requires_registration', true)->pluck('id')->all(),
-            'baseUnits' => $units->where('is_base', true)->mapWithKeys(fn (Unit $u) => [$u->id => $this->unitLabel($u)])->all(),
+            'baseUnits' => $units->filter->isItemBase()->mapWithKeys(fn (Unit $u) => [$u->id => $this->unitLabel($u)])->all(),
             'packUnits' => $units->where('is_base', false)->mapWithKeys(fn (Unit $u) => [$u->id => $this->unitLabel($u)])->all(),
             // Added by hand (batch 3, Stock): locked too once the item has stock movements (MSG-M09.01-08).
             'stockLocked' => $item->exists && ((float) $item->opening_qty > 0 || DB::table('stock_movements')->where('item_id', $item->id)->exists()),

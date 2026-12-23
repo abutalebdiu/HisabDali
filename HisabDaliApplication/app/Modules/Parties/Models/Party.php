@@ -36,10 +36,10 @@ class Party extends Model
      * The role catalogue (M10.04, BR-M10.04-01 and module plan v4.3), in list
      * order. config('hisabdali.parties.roles') may narrow it (PartiesSettings).
      */
-    public const ROLES = ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'];
+    public const ROLES = ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor'];
 
     /** Roles that follow a module: worker with labour (M07), HR (M79) or a salon (M42), landlord with farm and land (M05). */
-    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45'], 'landlord' => ['M05']];
+    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48'], 'donor' => ['M48'], 'landlord' => ['M05']];
 
     protected $fillable = ['name', 'mobile', 'village', 'address', 'notes', 'trade_name'];
 
@@ -118,6 +118,24 @@ class Party extends Model
             return ! in_array($role, $hidden, true)
                 && (! isset($modules[$role]) || array_intersect((array) $modules[$role], $on) !== []);
         }));
+    }
+
+    /** Roles that tell something private of a person (belongs to a mosque, gives to it): only for whoever may see that list (batch 29, M48.01). */
+    public const PRIVATE_ROLES = ['member' => 'community.mosque.member.view', 'donor' => 'community.mosque.donor.view'];
+
+    /** Private roles the person who is signed in, or who holds these keys, may not see. @param list<string>|null $keys @return list<string> */
+    public static function hiddenRoles(?array $keys = null): array
+    {
+        return array_keys(array_filter(self::PRIVATE_ROLES, fn (string $key) => $keys === null ? ! \App\Support\Access\Access::allows($key) : ! in_array($key, $keys, true)));
+    }
+
+    /** Leaves out the giver without a name (M48.01), and whoever is here only for a role the reader may not see. */
+    public function scopeShown(Builder $query, ?array $keys = null): Builder
+    {
+        $hidden = self::hiddenRoles($keys);
+
+        return $query->whereNotIn('parties.id', fn ($q) => $q->select('party_id')->from('community_people')->where('nameless', true))
+            ->when($hidden !== [], fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereDoesntHave('allRoles')->orWhereHas('allRoles', fn ($r) => $r->whereNotIn('role_key', $hidden))));
     }
 
     /** The credit limit in paisa, or null for no limit (M10.06). */

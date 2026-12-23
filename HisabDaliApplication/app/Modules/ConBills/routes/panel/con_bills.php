@@ -18,6 +18,7 @@ Route::prefix('con_bills')->name('con_bills.')->middleware(['module:M45', 'permi
     Route::get('/securities', [ConSecurityController::class, 'index'])->name('securities');
     Route::get('/securities/{security}', [ConSecurityController::class, 'show'])->name('securities.show')->whereUuid('security');
     Route::get('/money/{entry}', [ConMoneyController::class, 'show'])->name('money.show')->whereUuid('entry');
+    Route::get('/money/{entry}/print', [ConMoneyController::class, 'print'])->name('money.print')->whereUuid('entry');
     Route::get('/{bill}', [ConBillController::class, 'show'])->name('show')->whereUuid('bill');
     Route::get('/{bill}/print', [ConBillController::class, 'print'])->name('print')->whereUuid('bill');
 
@@ -43,6 +44,7 @@ Route::prefix('con_bills')->name('con_bills.')->middleware(['module:M45', 'permi
         Route::post('/{bill}/reverse', [ConBillController::class, 'reverse'])->name('reverse')->whereUuid('bill');
         Route::post('/money/{entry}/reverse', [ConMoneyController::class, 'reverse'])->name('money.reverse')->whereUuid('entry');
         Route::post('/project/{project}/lose', [ConMoneyController::class, 'lose'])->name('lose')->whereUuid('project');
+        Route::post('/project/{project}/give_back', [ConMoneyController::class, 'giveBack'])->name('give_back')->whereUuid('project');
         Route::get('/securities/create', [ConSecurityController::class, 'create'])->name('securities.create');
         Route::post('/securities', [ConSecurityController::class, 'store'])->name('securities.store');
         Route::put('/securities/{security}', [ConSecurityController::class, 'update'])->name('securities.update')->whereUuid('security');

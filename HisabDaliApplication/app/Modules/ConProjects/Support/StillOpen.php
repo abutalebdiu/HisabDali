@@ -8,7 +8,8 @@ use App\Modules\Ledger\Support\Money;
 /**
  * M45.01 What is not settled yet in a project, asked before it is closed or
  * cancelled: money the client still owes, retention and security not back,
- * an advance not worked off, goods on the site, wages owed. The other parts
+ * an advance not worked off, goods on the site, wages owed, advances of
+ * workers not worked off. The other parts
  * of M45 count it themselves. Added by hand (batch 28).
  */
 final class StillOpen
@@ -19,10 +20,11 @@ final class StillOpen
         $bills = self::figures('ConBills\\Support\\Bills', $project);
         $materials = self::figures('ConMaterials\\Support\\Materials', $project);
         $wages = self::figures('ConLabour\\Support\\Wages', $project);
+        $advances = self::figures('ConLabour\\Support\\WorkerAdvances', $project);
 
         return array_filter([
             'due' => (int) ($bills['due'] ?? 0), 'retention' => (int) ($bills['retention'] ?? 0), 'security' => (int) ($bills['security'] ?? 0), 'advance' => (int) ($bills['advance_left'] ?? 0),
-            'stock' => (int) ($materials['on_site'] ?? 0), 'wages' => (int) ($wages['owed'] ?? 0),
+            'stock' => (int) ($materials['on_site'] ?? 0), 'wages' => (int) ($wages['owed'] ?? 0), 'labour_advance' => (int) ($advances['advance'] ?? 0),
         ]);
     }
 

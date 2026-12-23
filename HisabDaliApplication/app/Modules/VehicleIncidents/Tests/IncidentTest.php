@@ -58,6 +58,8 @@ class IncidentTest extends TestCase
 
         // The change log says who and what, never the case, the place or a name.
         $log = AuditLog::query()->where('event', 'like', 'transport.incident.%')->get()->toJson(JSON_UNESCAPED_UNICODE);
+        // The ids are made at random and may hold any three digits.
+        $log = (string) preg_replace('/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/', '', $log);
         $this->assertStringContainsString('transport.incident.created', $log);
         foreach (['৪৫৬', '456', 'মিরপুর', 'পিকআপ', 'রহিম'] as $secret) {
             $this->assertStringNotContainsString($secret, $log);
@@ -134,7 +136,7 @@ class IncidentTest extends TestCase
     {
         Storage::fake((string) config('hisabdali.documents.disk'));
         [$user, $business, , $duty] = $this->ready();
-        $row = $this->incident($business, $duty, ['police_no' => 'মামলা ৭৮৯']);
+        $row = $this->incident($business, $duty, ['police_no' => 'মামলা ৭৮৯০১২৩৪৫']);
         $this->post(route('panel.vehicle_incidents.photos', $row), ['photo_kind' => 'scene', 'photos' => [$this->picture()]])->assertSessionHasNoErrors();
         $this->post(route('panel.vehicle_incidents.photos', $row), ['photo_kind' => 'paper', 'photos' => [$this->picture('slip.jpg', 1000)]])->assertSessionHasNoErrors();
         [$scene, $paper] = [VehicleIncidentPhoto::query()->where('kind', 'scene')->sole(), VehicleIncidentPhoto::query()->where('kind', 'paper')->sole()];
@@ -145,7 +147,7 @@ class IncidentTest extends TestCase
         // Who may only look: no number of the case, no papers, no forms.
         $this->memberWith($business, ['transport.vehicle.incident.view']);
         $this->get(route('panel.vehicle_incidents.index'))->assertOk()->assertDontSee(route('panel.vehicle_incidents.create'), false);
-        $page = $this->get(route('panel.vehicle_incidents.show', $row))->assertOk()->assertDontSee('৭৮৯')->assertDontSee($paper->id)->assertSee($scene->id)->assertDontSee('id="cost"', false)->assertDontSee('id="share"', false);
+        $page = $this->get(route('panel.vehicle_incidents.show', $row))->assertOk()->assertDontSee('৭৮৯০১২৩৪৫')->assertDontSee($paper->id)->assertSee($scene->id)->assertDontSee('id="cost"', false)->assertDontSee('id="share"', false);
         $this->assertDoesNotMatchRegularExpression('/01[3-9]\d{8}/', $page->getContent());
         $this->get(route('panel.vehicle_incidents.index', ['q' => '৭৮৯']))->assertOk()->assertDontSee(route('panel.vehicle_incidents.show', $row), false);
         $this->get(route('panel.vehicle_incidents.photo', [$row, $scene]))->assertOk();

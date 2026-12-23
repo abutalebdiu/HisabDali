@@ -37,8 +37,10 @@ return [
         'title' => 'Money', 'agreed' => 'Agreed in all', 'billed' => 'Billed', 'paid' => 'Received (with advances)', 'due' => 'Still due on the bills', 'to_bill' => 'Not billed yet',
         'from' => 'Taken from :number.', 'shared' => 'All of :number. Other jobs in it: :n.', 'advance' => 'Take an advance', 'invoice' => 'Make the bill', 'none' => 'This job has no quotation, so there is no advance or bill.', 'no_price' => 'Write the price of the job first, then the page for the bill can be made here.', 'make' => 'Make an order for advance and bill',
     ],
+    // M46.03 (batch 29).
+    'advance' => ['title' => 'Advance', 'agreed' => 'Agreed', 'came' => 'Received', 'missing' => 'Still to come', 'shared' => 'Together with other jobs of the same quotation: :n.', 'none' => 'No advance is agreed.', 'papers' => 'Receipts', 'makes' => 'The quotation and the order of this job are made at the same time.', 'orders' => ':number becomes an order at the same time.', 'amount' => 'Money received', 'change' => 'Set the advance for this job', 'sum' => 'Advance (taka)', 'sum_help' => 'Left empty, the percent of the rules page counts. Write 0 for no advance.'],
     'card' => ['title' => 'Job card', 'open' => 'Print the job card', 'proof_open' => 'open: ..............................', 'sheets' => 'Paper and plates'],
-    'done' => ['created' => ':n is written down.', 'updated' => ':n is changed.', 'moved' => ':n is now: :state', 'quoted' => ':number is made. Now an advance can be taken and a bill made.'],
-    'news' => ['title' => 'Printing jobs today', 'today' => 'To hand over today: :today.', 'late' => 'Past their day: :late.', 'both' => 'To hand over today: :today. Past their day: :late.'],
+    'done' => ['created' => ':n is written down.', 'updated' => ':n is changed.', 'moved' => ':n is now: :state', 'quoted' => ':number is made. Now an advance can be taken and a bill made.', 'advance' => 'Advance of :amount received (:number).'],
+    'news' => ['title' => 'Printing jobs today', 'today' => 'To hand over today: :today.', 'late' => 'Past their day: :late.', 'both' => 'To hand over today: :today. Past their day: :late.', 'proofs' => 'Proofs without an answer: :n.', 'shelf' => 'Finished jobs nobody has taken yet: :n.'],
     'audit' => ['created' => 'Printing job :code: :name', 'updated' => 'Printing job :code changed', 'quoted' => 'Quotation :number of printing job :code', 'party' => 'Customer added: :name'],
 ];

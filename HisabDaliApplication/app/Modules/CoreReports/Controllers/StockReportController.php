@@ -61,7 +61,7 @@ class StockReportController extends CoreReportController
             StockReport::filterWords($business, $f, $to),
             'core_reports::reports.stock',
             $data + [
-                'stores' => StockLocation::withoutGlobalScope('business')->where('business_id', $bid)->orderBy('name')->pluck('name', 'id')->all(),
+                'stores' => \App\Modules\ConProjects\Support\OwnSites::stores(StockLocation::withoutGlobalScope('business')->where('business_id', $bid), (string) $bid)->orderBy('name')->pluck('name', 'id')->all(),
                 'items' => Item::withoutGlobalScope('business')->where('business_id', $bid)->where('track_stock', true)->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
             ]);
     }

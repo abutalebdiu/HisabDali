@@ -17,6 +17,7 @@ use App\Modules\ConProjects\Models\ConProject;
 use App\Modules\ConProjects\Support\Projects;
 use App\Modules\ConProjects\Support\ProjectSettings;
 use App\Modules\PrintTemplates\Support\PrintLayout;
+use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Vat\Support\VatSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,7 +48,7 @@ class ConBillController extends Controller
         $securities = ConSecurity::query()->where('project_id', $project->getKey())->with('voucher')->orderByDesc('given_on')->get();
 
         return view('con_bills::project', ['project' => $project, 'money' => Bills::figures($project), 'bills' => $bills, 'worths' => Bills::worths([(string) $project->getKey()]), 'dues' => Bills::dues($bills),
-            'entries' => ConMoneyEntry::query()->where('project_id', $project->getKey())->with(['voucher', 'deductions'])->orderByDesc('day')->orderByDesc('created_at')->limit(100)->get(), 'securities' => $securities, 'held' => Securities::heldMany($securities)]);
+            'entries' => ConMoneyEntry::query()->where('project_id', $project->getKey())->with(['voucher', 'deductions'])->orderByDesc('day')->orderByDesc('created_at')->limit(100)->get(), 'securities' => $securities, 'held' => Securities::heldMany($securities), 'accounts' => SalesBook::paymentAccounts(self::business()), 'cash' => SalesBook::cashAccountId(self::business())]);
     }
 
     public function create(Request $request): View|RedirectResponse

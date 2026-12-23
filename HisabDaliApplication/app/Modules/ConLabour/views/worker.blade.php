@@ -19,6 +19,7 @@
     <dl class="mb-4 grid max-w-3xl grid-cols-2 gap-2 text-sm">
         <div class="card !p-3"><dt class="text-gray-600">{{ __($owed < 0 ? 'con_labour.over_paid' : 'con_labour.owed') }}</dt><dd class="text-lg font-semibold tabular-nums">{{ Money::show(abs($owed)) }}</dd></div>
         <div class="card !p-3"><dt class="text-gray-600">{{ __('con_labour.workers.month') }}</dt><dd class="text-lg font-semibold tabular-nums">{{ Money::show($month['wage']) }}</dd><dd class="text-gray-600">{{ __('con_labour.days_n', ['n' => Display::quantity($month['days'])]) }}</dd></div>
+        @if (! $employee && ($advance > 0 || $advances->isNotEmpty()))<div class="card !p-3"><dt class="text-gray-600">{{ __('con_labour.advance.left') }}</dt><dd class="text-lg font-semibold tabular-nums">{{ Money::show($advance) }}</dd></div>@endif
     </dl>
 
     @if ($jobs->isNotEmpty())
@@ -39,6 +40,8 @@
                 @if ($mayUndo && ! $p->isReversed() && ! $p->isLinked())<details class="mt-1"><summary class="cursor-pointer text-xs text-red-700">{{ __('con_labour.buttons.undo') }}</summary><form method="POST" action="{{ route('panel.con_labour.wage.undo', $p) }}" class="mt-2 flex flex-wrap items-end gap-2" novalidate>@csrf<div class="min-w-0 flex-1"><label class="label" for="undo_{{ $p->getKey() }}">{{ __('con_labour.fields.reason') }}</label><input id="undo_{{ $p->getKey() }}" name="reason" class="input" maxlength="250" required></div><button type="submit" class="btn-danger">{{ __('con_labour.buttons.undo') }}</button></form></details>@endif</li>
         @endforeach</ul>@error('reason')<p class="error" role="alert">{{ $message }}</p>@enderror @endif
     </section>
+
+    @include('con_labour::partials.advances')
 
     @if ($manage)
         <details id="rates" class="card mb-4 max-w-3xl" @if ($gang && array_diff_key($rates, [Rates::OVERTIME => 1]) === [] || $errors->has('kind')) open @endif><summary class="cursor-pointer font-semibold">{{ __('con_labour.workers.rates') }}</summary>

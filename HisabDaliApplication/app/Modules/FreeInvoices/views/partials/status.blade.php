@@ -1,0 +1,2 @@
+{{-- M47.02 How an invoice stands, as a small mark. Needs $status (of Invoices::status()). Added by hand (batch 29). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs', 'bg-emerald-50 text-emerald-800' => $status === 'paid', 'bg-sky-50 text-sky-800' => in_array($status, ['open', 'part'], true), 'bg-amber-50 text-amber-900' => $status === 'late', 'bg-gray-100 text-gray-700' => in_array($status, ['draft', 'cancelled'], true)])>{{ __('free_invoices.status.'.$status) }}</span>

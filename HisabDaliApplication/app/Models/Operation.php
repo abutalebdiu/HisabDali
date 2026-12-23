@@ -66,6 +66,9 @@ class Operation extends Model
 
     public const PRESS_JOB = 'press_job';
 
+    /** Batch 29: a project of a freelancer or an IT agency (M47.01). */
+    public const FREELANCE = 'freelance_project';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 
@@ -207,6 +210,10 @@ class Operation extends Model
             // A visit to a salon (batch 26), an order of a laundry and a booking (batch 27) are nothing a field work or a cost is written on.
             ->when($type, fn (Builder $q) => $q->where('operation_type', $type), fn (Builder $q) => $q->whereNotIn('operation_type', [self::APPOINTMENT, self::LAUNDRY, self::TRAVEL_BOOKING]))
             ->where(fn (Builder $q) => $q->whereNotIn('status', $final)->when($keep, fn (Builder $k) => $k->orWhere('id', $keep)))
+            // Batch 29 (M45.01): who sees only the own sites does not meet the others.
+            ->tap(fn (Builder $q) => \App\Modules\ConProjects\Support\OwnSites::operations($q, (string) \App\Support\Access\CurrentBusiness::id(), $keep))
+            // The same for the own projects of an agency (M47.01).
+            ->tap(fn (Builder $q) => \App\Modules\FreeProjects\Support\Projects::operations($q, $keep))
             ->orderByDesc('starts_on')
             ->get()
             ->mapWithKeys(fn (self $op) => [$op->getKey() => $op->optionLabel()])

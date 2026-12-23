@@ -64,10 +64,10 @@ final class PurchaseForm
         return $out;
     }
 
-    /** Stores for a picker, main store first. */
-    public static function stores(Business $business): array
+    /** Stores for a picker, main store first; those of a purchase that is there already stay. @param array<int, mixed> $keep ids */
+    public static function stores(Business $business, array $keep = []): array
     {
-        return Stores::options($business);
+        return Stores::options($business, keep: array_values(array_unique(array_filter($keep, fn ($id) => is_string($id) && \Illuminate\Support\Str::isUuid($id)))));
     }
 
     public static function defaultStore(Business $business): string

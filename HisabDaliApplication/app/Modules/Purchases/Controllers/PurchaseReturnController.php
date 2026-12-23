@@ -78,7 +78,7 @@ class PurchaseReturnController extends Controller
         return view('purchases::purchase_returns.create', [
             'purchase' => $purchase,
             'rows' => $rows,
-            'stores' => PurchaseForm::stores($business),
+            'stores' => PurchaseForm::stores($business, $rows->map(fn ($r) => $r['line']->stock_location_id)->all()),
             'paymentAccounts' => PurchaseForm::paymentAccounts($business),
             'cashAccount' => Suppliers::accountId($business, PurchaseSettings::account('cash')),
             'owed' => $purchase->party_id ? Suppliers::owed($business, $purchase->party_id) : 0,

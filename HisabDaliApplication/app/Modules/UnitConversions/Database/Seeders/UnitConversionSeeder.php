@@ -24,6 +24,9 @@ class UnitConversionSeeder extends Seeder
         'sqft' => '0.002296',
         'hali' => '4',
         'dozen' => '12',
+        // Batch 29 (M46.04).
+        'sheet' => '1',
+        'ream' => '500',
         'ml' => '0.001',
         'half_day' => '0.5',
     ];

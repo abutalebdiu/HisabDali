@@ -115,7 +115,7 @@
                                 @endif
                             </span>
                             <span class="mt-1 flex flex-wrap gap-1">
-                                @foreach ($party->roleKeys() as $key)
+                                @foreach (array_diff($party->roleKeys(), $hidden) as $key)
                                     <span class="rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5 text-xs">{{ __('parties.roles.'.$key) }}</span>
                                 @endforeach
                             </span>

@@ -4,6 +4,7 @@
 // inside its group. Only while M46 is on for the business.
 
 use App\Modules\PressJobs\Controllers\PressJobController;
+use App\Modules\Sync\Middleware\IdempotentRequest;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('press_jobs')->name('press_jobs.')->middleware(['module:M46', 'permission:service.press.job.view'])->whereUuid('pressJob')->controller(PressJobController::class)->group(function () {
@@ -21,6 +22,10 @@ Route::prefix('press_jobs')->name('press_jobs.')->middleware(['module:M46', 'per
         Route::put('/{pressJob}', 'update')->name('update');
         Route::post('/{pressJob}/move', 'move')->name('move');
     });
+
+    // M46.03 (batch 29): the advance, here on the page of the job; a form that is sent twice counts once.
+    Route::post('/{pressJob}/advance', 'advance')->name('advance')->middleware(['permission:core.sales.collection.create', 'permission:service.press.estimate.view', IdempotentRequest::class]);
+    Route::put('/{pressJob}/advance', 'agreeAdvance')->name('advance.agree')->middleware(['permission:service.press.job.manage', 'permission:service.press.estimate.view']);
 
     // Its money is with the quotation (M12.07).
     Route::post('/{pressJob}/quotation', 'quote')->name('quote')->middleware('permission:service.press.estimate.create');

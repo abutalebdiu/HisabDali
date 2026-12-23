@@ -17,6 +17,7 @@ use App\Modules\Ledger\Support\Posting;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Stock\Models\StockLocation;
+use App\Modules\Stock\Models\StockMovement;
 use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockException;
@@ -117,8 +118,15 @@ final class Materials
             $rows = self::rows($business, $data['rows'] ?? [], true);
             $books = StockService::lockBalances($business, array_map(fn (array $r) => [(string) $r['item']->getKey(), (string) $store->getKey()], $rows));
             $lost = false;
+            // Batch 29: what is in the books is of now; a count of an earlier day holds only when nothing came or went since.
+            $since = StockMovement::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('stock_location_id', $store->getKey())->where('occurred_on', '>', (string) $data['day'])
+                ->whereIn('item_id', array_map(fn (array $r) => (string) $r['item']->getKey(), $rows))->groupBy('item_id')->havingRaw('sum(qty_base) <> 0')->pluck('item_id')->map(strval(...))->flip();
 
             foreach ($rows as $i => $r) {
+                if (isset($since[(string) $r['item']->getKey()])) {
+                    throw new MaterialException('moved_since', ['item' => $r['item']->name, 'day' => Display::date(\Illuminate\Support\Carbon::parse((string) $data['day']))], 'day');
+                }
+
                 if (isset($seen[(string) $r['item']->getKey()])) {
                     throw new MaterialException('same_item', ['item' => $r['item']->name], 'rows.'.$i.'.qty');
                 }

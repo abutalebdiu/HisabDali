@@ -15,6 +15,7 @@ use App\Modules\ConBills\Support\BillSettings;
 use App\Modules\ConBills\Support\ClientMoney;
 use App\Modules\ConBills\Support\Deductions;
 use App\Modules\ConBills\Support\Securities;
+use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Modules\Sales\Support\SalesBook;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,9 @@ use Illuminate\View\View;
 class ConMoneyController extends Controller
 {
     use ForContractor;
+
+    /** Sizes a receipt can be printed on. */
+    private const PAPERS = ['a4', 'a5', 'thermal80'];
 
     public function create(Request $request): View
     {
@@ -64,6 +68,32 @@ class ConMoneyController extends Controller
         $entry->load(['project.party', 'security', 'voucher', 'creator:id,name', 'payments.bill', 'deductions']);
 
         return view('con_bills::money.show', ['entry' => $entry, 'settled' => str_ends_with($entry->kind, '_settled') ? ConDeduction::query()->where('settled_entry_id', $entry->getKey())->with(['project', 'entry'])->get() : collect()]);
+    }
+
+    /** What is left of the client's advance, or some of it, goes back to him. */
+    public function giveBack(StepRequest $request, string $project): RedirectResponse
+    {
+        $project = self::seenProject($project);
+
+        return $this->trying(function () use ($request, $project) {
+            $entry = ClientMoney::giveBack($project, ['amount' => (int) $request->sum('amount'), 'day' => $request->validated('day'), 'account_id' => $request->validated('account_id'), 'note' => $request->validated('words'), 'form_key' => $request->validated('form_key')], (string) $request->user()->getKey());
+
+            return redirect()->route('panel.con_bills.money.show', $entry)->with('success', __('con_bills.done.given_back'));
+        });
+    }
+
+    /** A receipt for the client's money (?paper=a4|a5|thermal80), or a paper for the advance he got back. */
+    public function print(Request $request, string $entry): View
+    {
+        $entry = $this->entry($entry);
+        abort_unless($entry->hasReceipt(), 404);
+        $entry->load(['project.party', 'project.operation', 'voucher', 'deductions', 'payments.bill']);
+        $paper = in_array($request->query('paper'), self::PAPERS, true) ? (string) $request->query('paper') : null;
+        $layout = PrintLayout::for(self::business(), 'receipt', null, $paper);
+        $back = $entry->kind === ConMoneyEntry::ADVANCE_BACK;
+
+        return view('con_bills::money.print', ['layout' => $layout, 'title' => __('con_bills.receipt.'.($back ? 'title_back' : 'title'), [], $layout['language']), 'docNumber' => PrintLayout::num($layout, $entry->voucher->number), 'docDate' => PrintLayout::date($layout, $entry->day),
+            'entry' => $entry, 'back' => $back, 'papers' => self::PAPERS]);
     }
 
     /** Retention or security money that will not come back. */

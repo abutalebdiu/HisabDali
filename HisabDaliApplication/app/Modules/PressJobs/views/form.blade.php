@@ -1,4 +1,4 @@
-{{-- M46.01 Write down or change a job. Needs $job (null = new), $start, $fixed (customer and price are those of a quotation), $prices (may see them), $key, $customers. Added by hand (batch 28). --}}
+{{-- M46.01 Write down or change a job. Needs $job (null = new), $start, $fixed (customer and price are those of a quotation), $prices (may see them), $proofs (a proof was shown), $key, $customers. Added by hand (batch 28). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\PressRates\Support\PressWords;
     $new = $job === null; $title = $new ? __('press_jobs.new') : __('press_jobs.edit_title', ['n' => $job->number()]); $v = fn (string $k) => $start[$k] ?? null; $f = fn (string $k) => __('press_jobs.fields.'.$k); $h = fn (string $k) => __('press_jobs.help.'.$k);
@@ -31,9 +31,10 @@
             <div class="sm:col-span-2"><x-form.text name="file_place" :label="$f('file_place')" :value="$v('file_place')" maxlength="200" :help="$h('file_place')" /></div>
             <div class="sm:col-span-2"><x-form.textarea name="notes" rows="3" :label="$f('notes')" :value="$v('notes')" maxlength="1000" /></div>
         </section>
-        <section class="card grid gap-4 sm:grid-cols-2"><h2 class="font-semibold sm:col-span-2">{{ __('press_jobs.proof') }}</h2>
+        {{-- Once a proof was shown (M46.03), the answer is written there. --}}
+        @unless ($proofs)<section class="card grid gap-4 sm:grid-cols-2"><h2 class="font-semibold sm:col-span-2">{{ __('press_jobs.proof') }}</h2>
             <x-form.date name="proof_on" :label="$f('proof_on')" :value="$v('proof_on')" /><x-form.text name="proof_by" :label="$f('proof_by')" :value="$v('proof_by')" maxlength="100" />
-        </section>
+        </section>@endunless
         <button type="submit" class="btn-primary !py-3 text-base">{{ __($new ? 'press_jobs.save' : 'ui.save') }}</button>
     </form>
 </x-layouts.panel>

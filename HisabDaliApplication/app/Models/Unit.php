@@ -31,6 +31,17 @@ class Unit extends Model
         ];
     }
 
+    /** Units a product can be kept in: the base units, and those config hisabdali.items.more_bases names. Added by hand (batch 29). */
+    public function scopeItemBase(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->where('is_base', true)->orWhereIn('key', (array) config('hisabdali.items.more_bases', [])));
+    }
+
+    public function isItemBase(): bool
+    {
+        return $this->is_base || in_array($this->key, (array) config('hisabdali.items.more_bases', []), true);
+    }
+
     /** Text search over key, name_bn, name_en. Bangla and English text both match. */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {

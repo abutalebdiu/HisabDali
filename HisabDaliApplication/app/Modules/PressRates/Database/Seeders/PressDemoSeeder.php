@@ -6,13 +6,20 @@ use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
 use App\Modules\Operations\Support\StatusFlow;
+use App\Modules\PressDeliveries\Support\Deliveries;
 use App\Modules\PressEstimates\Models\PressEstimate;
 use App\Modules\PressEstimates\Support\Estimates;
 use App\Modules\PressJobs\Models\PressJob;
 use App\Modules\PressJobs\Support\Jobs;
+use App\Modules\PressOutside\Database\Seeders\PressOutsideDemo;
+use App\Modules\PressProofs\Models\PressProof;
+use App\Modules\PressProofs\Support\Proofs;
 use App\Modules\PressRates\Models\PressPaper;
 use App\Modules\PressRates\Support\PressSettings;
 use App\Modules\PressRates\Support\Rates;
+use App\Modules\PressSteps\Support\JobSteps;
+use App\Modules\PressSteps\Support\Steps;
+use App\Modules\PressStock\Database\Seeders\PressStockDemo;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
 use Carbon\CarbonImmutable;
@@ -47,6 +54,9 @@ class PressDemoSeeder extends Seeder
         try {
             PressPaper::query()->exists() || $this->rates($business);
             PressEstimate::query()->exists() || PressJob::query()->exists() || $this->work($business->fresh(), (string) $owner->getKey());
+            // Batch 29: paper and ink (M46.04), work done outside (M46.05).
+            PressStockDemo::fill($business->fresh());
+            PressOutsideDemo::fill($business->fresh());
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();
@@ -88,5 +98,30 @@ class PressDemoSeeder extends Seeder
         Jobs::move($make(['urgent' => true, 'due_time' => '18:00', 'proof_on' => $day(0), 'proof_by' => 'কামরুল হাসান'] + $from($card, 0) + ['due_on' => $day(0)]), PressJob::ACTIVE);
         $memo = $make(['customer_name' => 'নমুনা: মায়ের দোয়া স্টোর', 'mobile' => '+8801911000743', 'name' => 'নমুনা: ক্যাশ মেমো', 'kind' => 'memo', 'quantity' => 50, 'size' => '৫.৫ × ৮.৫ ইঞ্চি', 'paper' => 'অফসেট ৮০ জিএসএম', 'colours' => '১+০', 'finishing' => 'নম্বর বসানো, বাঁধাই', 'price_paisa' => 450000, 'due_on' => $day(1)]);
         Jobs::move($memo, PressJob::READY);
+        $this->flow($business, $by);
+    }
+
+    /** Batch 29 (M46.03): the usual steps, a job in the middle of them, a proof that waits and a part that went out. */
+    private function flow(Business $business, string $by): void
+    {
+        Steps::takeUsual($business);
+        $day = fn (int $n) => CarbonImmutable::parse(PressSettings::today())->addDays($n)->toDateString();
+        $job = fn (array $data) => Jobs::create($business, $data + ['form_key' => (string) Str::uuid(), 'notes' => 'নমুনা তথ্য', 'customer_name' => 'নমুনা: আল আমিন ট্রেডার্স', 'size' => '৮.৫ × ১১ ইঞ্চি', 'paper' => 'অফসেট ৮০ জিএসএম'], $by);
+        $proof = fn (PressJob $of) => Proofs::give($of, ['form_key' => (string) Str::uuid(), 'shown_on' => $day(0), 'way' => 'whatsapp', 'what' => 'নমুনা: ১ম সংস্করণ'], $by);
+
+        $pad = $job(['name' => 'নমুনা: প্যাড', 'kind' => 'memo', 'quantity' => 20, 'due_on' => $day(4)]);
+        JobSteps::begin($pad);
+        JobSteps::done($pad, (string) JobSteps::current(JobSteps::of($pad))->getKey(), $by);
+        $proof($pad);
+
+        $poster = $job(['name' => 'নমুনা: পোস্টার', 'kind' => 'poster', 'quantity' => 2000, 'due_on' => $day(3)]);
+        Proofs::answer($proof($poster), PressProof::AGREED, ['answered_on' => $day(0), 'answer_by' => 'নমুনা: আল আমিন'], $by);
+        JobSteps::begin($poster);
+
+        for ($i = 0; $i < 3; $i++) {
+            JobSteps::done($poster, (string) JobSteps::current(JobSteps::of($poster))->getKey(), $by);
+        }
+
+        Deliveries::make($business, $poster, ['form_key' => (string) Str::uuid(), 'given_on' => $day(0), 'pieces' => 500, 'packets' => 1, 'way' => 'customer', 'taken_by' => 'নমুনা: আল আমিন', 'note' => 'নমুনা তথ্য'], $by, false);
     }
 }

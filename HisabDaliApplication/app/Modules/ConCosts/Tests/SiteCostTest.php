@@ -172,4 +172,26 @@ class SiteCostTest extends TestCase
         Costs::reverse($own = $this->cost(['amount_paisa' => 900]), 'ভুলে লেখা হয়েছে', $this->conUserId);
         $this->assertSame(['reversed', 5000], [$own->refresh()->status, Costs::figures($this->school)['other']]);
     }
+
+    /** Batch 29: wages of the attendance have no voucher, so nobody's name stood beside them. */
+    public function test_wages_of_the_attendance_say_whose_they_are(): void
+    {
+        $karim = \App\Modules\ConLabour\Support\Workers::add($this->contractor, ['name' => 'করিম মিয়া', 'trade' => 'mason', 'rate' => 90000], $this->conUserId);
+        \App\Modules\ConLabour\Support\Sheets::save($this->school, '2026-12-23', [(string) $karim->party_id => ['mark' => 'full']], [], ['key' => (string) Str::uuid()], $this->conUserId);
+        $line = CostBook::all($this->school, self::ALL, 50)->sole();
+        $this->assertSame(['wages', 90000, 'করিম মিয়া', null], [$line['kind'], $line['paisa'], $line['party'], $line['url']]);
+        $this->assertStringContainsString('করিম মিয়া', $line['said']);
+        $this->assertSame([['key' => (string) $karim->party_id, 'name' => 'করিম মিয়া', 'paisa' => 90000]], CostBook::by($this->school, 'party', self::ALL));
+        $this->assertSame([(string) $karim->party_id => 'করিম মিয়া'], CostBook::parties($this->school));
+        $this->assertCount(1, CostBook::all($this->school, ['party' => (string) $karim->party_id] + self::ALL, 50));
+
+        // Who may not see the labour of the sites sees the sum alone.
+        \DB::table('role_permissions')->where('permission', 'service.contractor.labour.view')->delete();
+        $this->asSiteStaff();
+        $line = CostBook::all($this->school, self::ALL, 50)->sole();
+        $this->assertSame([90000, '', ''], [$line['paisa'], $line['party'], $line['said']]);
+        $this->assertSame([], CostBook::parties($this->school));
+        $this->assertSame([''], array_column(CostBook::by($this->school, 'party', self::ALL), 'key'));
+        $this->assertCount(0, CostBook::all($this->school, ['party' => (string) $karim->party_id] + self::ALL, 50));
+    }
 }

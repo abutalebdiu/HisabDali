@@ -55,7 +55,7 @@ final class Bills
 
         $books = ConBooks::balances((string) $projects->first()->business_id, $projects->map(fn (ConProject $p) => (string) $p->operation_id)->unique()->values()->all());
         $ids = $projects->map(fn (ConProject $p) => (string) $p->getKey())->all();
-        $received = ConMoneyEntry::query()->withoutGlobalScope('business')->standing()->whereIn('project_id', $ids)->whereIn('kind', ['bill', 'advance', 'retention'])->groupBy('project_id')->selectRaw('project_id, SUM(cash_paisa) AS n')->pluck('n', 'project_id');
+        $received = ConMoneyEntry::query()->withoutGlobalScope('business')->standing()->whereIn('project_id', $ids)->whereIn('kind', ['bill', 'advance', 'retention', ConMoneyEntry::ADVANCE_BACK])->groupBy('project_id')->selectRaw("project_id, SUM(CASE WHEN kind = 'advance_back' THEN -cash_paisa ELSE cash_paisa END) AS n")->pluck('n', 'project_id');
         $taken = ConDeduction::query()->withoutGlobalScope('business')->standing()->whereIn('project_id', $ids)->groupBy('project_id', 'kind')->selectRaw('project_id, kind, SUM(amount_paisa) AS n')->get();
         $out = [];
 
@@ -223,6 +223,8 @@ final class Bills
 
             $worth = self::worths([(string) $project->getKey()])[(string) $row->getKey()];
             $gross = ($data['upto'] ?? null) === null && ($data['this'] ?? null) === null ? $worth['this'] : self::thisOf($worth['before'], $data['upto'] ?? null, $data['this'] ?? null);
+            // Typed as "all work so far" and now not more than what was passed before it.
+            $gross > 0 || throw new BillException('below_before', ['amount' => Money::show($worth['before'])], 'upto');
             self::within($project, $worth['before'] + $gross, (bool) ($data['over_ok'] ?? false));
             $retention = $data['retention'] ?? self::retentionOf($project, $gross);
             $words = trim((string) ($data['other_words'] ?? ''));

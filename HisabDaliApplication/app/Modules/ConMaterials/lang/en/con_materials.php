@@ -52,6 +52,6 @@ return [
         'over' => 'The project ":project" is :state, so this entry is not possible. Open the project again first.', 'project_needed' => 'The project of the materials is needed', 'bad_line' => 'The site and the quantity of the materials are needed', 'undone' => ':paper was taken back already',
         'more_than_books' => 'The books have :book of :item, and you counted more. See whether an earlier use was written too high, take it back, then count again.', 'loss_reason' => 'Write why the materials cannot be found',
         'gone_on' => 'This cannot be taken back: :need of :item is needed, ":store" has :have. These materials were used or moved later; take that entry back first.', 'counted_since' => 'The materials were counted after this (:paper), so it cannot be taken back. Take that count back first.',
-        'before_count' => 'The materials were counted on :day (:paper). What was used before that day is in it already; writing it again would count it twice.',
+        'moved_since' => '":item" came or went after :day, so a count of that day does not fit the books of now. Count again and write it with today\'s date.', 'before_count' => 'The materials were counted on :day (:paper). What was used before that day is in it already; writing it again would count it twice.',
     ],
 ];

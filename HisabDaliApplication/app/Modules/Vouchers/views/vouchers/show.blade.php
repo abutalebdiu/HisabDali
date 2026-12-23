@@ -52,6 +52,11 @@
     @includeWhen(str_starts_with($voucher->voucher_type, 'travel_cost'), 'travel_costs::partials.voucher_mark')
     {{-- Batch 28 (M45.05): the bill, payment or security of a contractor. --}}
     @includeWhen(in_array($voucher->voucher_type, ['con_bill', 'con_receipt', 'con_security', 'con_settle'], true), 'con_bills::partials.voucher_mark')
+    {{-- Batch 29 (M47.04): work of the team of a freelancer, or money given for it. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['free_team', 'free_team_pay'], true), 'free_team::partials.voucher_mark')
+    {{-- Batch 29 (M47.03): the wallet of a freelancer it moved. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['free_withdraw', 'free_wallet'], true), 'free_money::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['free_invoice', 'free_receipt'], true), 'free_invoices::partials.voucher_mark')
     {{-- Batch 25 (M40.02): the fuel of a vehicle it belongs to. --}}
     @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_fuel', 'staff_settlement', 'bus_day'], true), 'fuel_logs::partials.voucher_mark')
     {{-- Batch 26 (M40.04): the night or month of the charging garage it was made for. --}}
@@ -62,6 +67,9 @@
     @includeWhen($voucher->voucher_type === 'sale' || str_starts_with($voucher->voucher_type, 'salon_package') || str_starts_with($voucher->voucher_type, 'salon_card'), 'salon_bills::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['salon_commission', 'salon_commission_paid'], true), 'salon_commission::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'salon_use', 'salon_supplies::partials.voucher_mark')
+    {{-- Batch 29 (M46.04, M46.05): paper and ink of a printing job, the bill of work done outside. --}}
+    @includeWhen($voucher->voucher_type === 'press_use', 'press_stock::partials.voucher_mark')
+    @includeWhen($voucher->voucher_type === 'press_outside', 'press_outside::partials.voucher_mark')
     {{-- Batch 28 (M45.04): the paper of materials of a site. --}}
     @includeWhen($voucher->voucher_type === 'con_material', 'con_materials::partials.voucher_mark')
     {{-- Batch 27 (M44.04): the air tickets it stands for. --}}

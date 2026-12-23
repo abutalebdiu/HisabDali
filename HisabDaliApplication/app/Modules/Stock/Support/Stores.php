@@ -89,14 +89,15 @@ final class Stores
         return StockBalance::withoutGlobalScope('business')->where('stock_location_id', $store->getKey())->where('qty_base', '!=', 0)->count();
     }
 
-    /** Active stores for a picker, main store first: id => label. Without the field: no sites of a contractor either (batch 28), as in the forms of sales. */
-    public static function options(Business|string $business, bool $withField = true): array
+    /** Active stores for a picker, main store first: id => label. Without the field: no sites of a contractor either (batch 28), as in the forms of sales. Who sees only the own sites does not meet the others, but for $keep (batch 29). @param list<string> $keep */
+    public static function options(Business|string $business, bool $withField = true, array $keep = []): array
     {
         $businessId = $business instanceof Business ? $business->getKey() : $business;
         self::ensureDefault($businessId);
 
         return StockLocation::withoutGlobalScope('business')->where('business_id', $businessId)->active()
             ->when(! $withField, fn ($q) => $q->whereNotIn('kind', ['field', StockLocation::SITE]))
+            ->tap(fn ($q) => \App\Modules\ConProjects\Support\OwnSites::stores($q, (string) $businessId, $keep))
             ->pickerOrder()->get()
             ->mapWithKeys(fn (StockLocation $s) => [(string) $s->id => $s->label()])
             ->all();

@@ -34,6 +34,16 @@ final class PressSettings
         'full_thousand' => false,
         // One line in the morning: jobs to hand over today and late ones.
         'day_notice' => true,
+        // M46.03 (batch 29): a step that needs the customer's yes to the proof is about to start without it: ask (a reason), refuse, off.
+        'proof_check' => 'ask',
+        // After so many days without an answer a proof is late, after so many days on the shelf a finished job.
+        'proof_late_days' => 2,
+        'delivery_late_days' => 1,
+        // The usual advance, in 1/100 of a percent of the price; null = none agreed. Ask when work starts without it.
+        'advance_bp' => null,
+        'advance_warn' => false,
+        // Ask for a yes when something goes out while money is still owed.
+        'ask_due' => true,
         // The row of the product list the quotations use (PressItems).
         'item_id' => null,
     ];
@@ -44,6 +54,13 @@ final class PressSettings
         'finishes_max' => 60,
         // Sheets in a ream.
         'ream' => 500,
+        // M46.04 and M46.05 (batch 29): units and names of ink and plates, rows of a form, work that is given outside.
+        'goods_units' => ['kg', 'litre', 'piece'],
+        'goods_samples' => [],
+        'use_rows' => 12,
+        'use_rows_max' => 200,
+        'outside_kinds' => [],
+        'outside_rows' => 6,
         // Largest side of a sheet or a piece, in inches.
         'side_max' => 120,
         'gap_max' => 2,
@@ -62,6 +79,12 @@ final class PressSettings
         'per_page' => 30,
         // From and before which hour of the morning the notice goes.
         'news_hours' => [7, 12],
+        // M46.03: steps in the list and of one job, days a delivery is written back, days of deliveries on the page.
+        'steps_max' => 30,
+        'job_steps_max' => 20,
+        'delivery_back_days' => 60,
+        'delivery_days' => 7,
+        'steps' => [],
         'presets' => [],
         'samples' => ['papers' => [], 'machines' => [], 'finishes' => []],
     ];

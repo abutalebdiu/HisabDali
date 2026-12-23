@@ -74,7 +74,7 @@ class ItemRequest extends FormRequest
             'category_id' => ['required', 'uuid', Rule::exists('product_categories', 'id')->where('status', 'active')],
             'code' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-_.\/]+$/'],
             // BR-M04.02-02: the base unit cannot change once the item has stock.
-            'base_unit_id' => $locked ? ['exclude'] : ['required', 'uuid', Rule::exists('units', 'id')->where('is_base', true)],
+            'base_unit_id' => $locked ? ['exclude'] : ['required', 'uuid', Rule::in(Unit::query()->itemBase()->pluck('id')->map(strval(...))->all())],
             'pack_unit_id' => ['nullable', 'uuid', Rule::exists('units', 'id')->where('is_base', false), 'required_with:pack_factor'],
             'pack_factor' => ['nullable', 'required_with:pack_unit_id', 'numeric', 'decimal:0,6', 'min:0.001', 'max:1000'],
             'buy_price' => ['nullable', ...FieldRules::moneyOrZero()],
@@ -163,6 +163,12 @@ class ItemRequest extends FormRequest
                 $base = Unit::find($this->stockLocked() ? $item->base_unit_id : $this->input('base_unit_id'));
                 $pack = Unit::find($this->input('pack_unit_id'));
                 if (! $base || ! $pack) {
+                    return;
+                }
+                // Batch 29: sand is kept by the cubic foot; a larger unit is another one.
+                if ($pack->is($base)) {
+                    $validator->errors()->add('pack_unit_id', __('items.pack_same'));
+
                     return;
                 }
                 if ($pack->dimension !== 'package' && $pack->dimension !== $base->dimension) {

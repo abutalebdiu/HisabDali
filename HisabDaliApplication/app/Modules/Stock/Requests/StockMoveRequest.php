@@ -3,6 +3,7 @@
 namespace App\Modules\Stock\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\ConProjects\Support\OwnSites;
 use App\Modules\Items\Models\Item;
 use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Models\StockLocation;
@@ -47,8 +48,8 @@ class StockMoveRequest extends FormRequest
             'kind' => ['required', ...FieldRules::oneOf(StockEntry::KINDS)],
             'entry_date' => ['required', ...FieldRules::businessDate()],
             'item_id' => ['required', 'uuid', Rule::exists('items', 'id')->where('business_id', $business)->where('track_stock', true)->whereNot('item_type', 'service')],
-            'store_id' => ['required', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)],
-            'to_store_id' => $kind === 'transfer' ? ['required', 'uuid', $activeStore, 'different:store_id'] : ['nullable'],
+            'store_id' => ['required', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business), OwnSites::storeRule()],
+            'to_store_id' => $kind === 'transfer' ? ['required', 'uuid', $activeStore, 'different:store_id', OwnSites::storeRule()] : ['nullable'],
             'qty' => $kind === 'count'
                 ? ['required', 'numeric', 'decimal:0,3', 'min:0', 'max:99999999999.999']
                 : ['required', ...FieldRules::quantity()],

@@ -119,11 +119,13 @@ class ItemsKind extends ImportKind
                 }
             } elseif ($unit) {
                 $base = $unit->is_base ? $unit : Unit::query()->where('dimension', $unit->dimension)->where('is_base', true)->orderBy('sort')->first();
+                // Batch 29: a cubic foot has no base unit; the product is kept by it.
+                $base ??= $unit->isItemBase() ? $unit : null;
                 $values['item_id'] = null;
                 $values['unit_id'] = $unit->getKey();
                 $values['base_unit_id'] = $base?->getKey();
 
-                if ($base === null || (! $unit->is_base && ! $this->hasValue($unit, $business, $date))) {
+                if ($base === null || (! $base->is($unit) && ! $this->hasValue($unit, $business, $date))) {
                     $errors[$rowNo][] = $this->error('unit', __('imports.errors.unit_no_value', ['unit' => $data['unit']]));
                 }
             }
@@ -169,7 +171,7 @@ class ItemsKind extends ImportKind
                     'category_id' => $category?->getKey(),
                     'base_unit_id' => $v['base_unit_id'],
                     // The buying price is per base unit: taken from the rate only when the rate is per base unit.
-                    'buy_price' => $unit && $unit->is_base ? Num::format(Num::parse($v['rate'], 2), 2) : null,
+                    'buy_price' => $unit && (string) $unit->getKey() === (string) $v['base_unit_id'] ? Num::format(Num::parse($v['rate'], 2), 2) : null,
                     'sell_price' => isset($v['sell_price']) && $v['sell_price'] !== null && $v['sell_price'] !== '' ? $v['sell_price'] : null,
                     'track_stock' => true,
                     'is_restricted' => (bool) $category?->is_restricted,

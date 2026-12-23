@@ -5,6 +5,7 @@ namespace App\Modules\Purchases\Requests;
 use App\Http\Requests\FormRequest;
 use App\Models\Account;
 use App\Models\Voucher;
+use App\Modules\ConProjects\Support\OwnSites;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\AssetAccounts;
 use App\Modules\Purchases\Support\PurchaseSettings;
@@ -88,13 +89,16 @@ class PurchaseRequest extends FormRequest
         [$reasonMin, $reasonMax] = PurchaseSettings::range('reverse_reason');
         // The purchase that is corrected keeps the accounts it already stands on.
         $old = $this->route('purchase');
+        // Batch 29 (M45.01): with "own sites only" no other site, but for those the purchase stands on.
+        $was = $old instanceof Voucher ? $old->lines()->get(['stock_location_id', 'operation_id']) : collect();
+        [$ownStore, $ownSite] = [OwnSites::storeRule($was->pluck('stock_location_id')), OwnSites::operationRule($was->pluck('operation_id'))];
 
         $rules = [
             'voucher_date' => ['required', ...FieldRules::businessDate()],
             'party_id' => ['nullable', 'uuid', Rule::exists('parties', 'id')->where('business_id', $business)->where('status', 'active')],
             'new_party_name' => ['nullable', ...FieldRules::personName()],
             'new_party_mobile' => ['nullable', ...FieldRules::mobile()],
-            'store_id' => ['nullable', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE)],
+            'store_id' => ['nullable', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE), $ownStore],
             'supplier_memo_no' => ['nullable', ...FieldRules::shortText((int) PurchaseSettings::get('memo_no_max'))],
             'discount' => ['nullable', ...FieldRules::moneyOrZero()],
             'notes' => ['nullable', ...FieldRules::longText((int) PurchaseSettings::get('notes_max'))],
@@ -104,10 +108,10 @@ class PurchaseRequest extends FormRequest
             'lines.*.qty' => ['required', ...FieldRules::quantity()],
             'lines.*.unit_id' => ['required', 'uuid'],
             'lines.*.rate' => ['required', ...FieldRules::rate()],
-            'lines.*.store_id' => ['nullable', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE)],
+            'lines.*.store_id' => ['nullable', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE), $ownStore],
             'lines.*.batch_no' => ['nullable', 'string', 'max:'.PurchaseSettings::get('batch_max'), 'regex:/^[A-Z0-9\/\-]+$/'],
             'lines.*.expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:voucher_date'],
-            'lines.*.operation_id' => ['nullable', 'uuid', Rule::exists('operations', 'id')->where('business_id', $business)],
+            'lines.*.operation_id' => ['nullable', 'uuid', Rule::exists('operations', 'id')->where('business_id', $business), $ownSite],
             'lines.*.asset_id' => ['nullable', 'uuid', Rule::exists('assets', 'id')->where('business_id', $business)],
 
             'assets' => ['array'],

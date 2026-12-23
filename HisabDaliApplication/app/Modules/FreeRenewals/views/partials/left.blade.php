@@ -1,0 +1,3 @@
+{{-- M47.05 How many days are left, as a badge. Needs $r (FreeRenewal). Added by hand (batch 29). --}}
+@php use App\Support\Display; $left = $r->daysLeft(); @endphp
+<span @class(['inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium', 'bg-gray-100 text-gray-700' => ! $r->isActive() || $left > 30, 'bg-red-100 text-red-800' => $r->isActive() && $left < 0, 'bg-amber-100 text-amber-900' => $r->isActive() && $left >= 0 && $left <= 30])>{{ ! $r->isActive() ? __('free_renewals.states.ended') : ($left < 0 ? __('free_renewals.left.over', ['n' => Display::number(-$left)]) : ($left === 0 ? __('free_renewals.left.today') : __('free_renewals.left.days', ['n' => Display::number($left)]))) }}</span>

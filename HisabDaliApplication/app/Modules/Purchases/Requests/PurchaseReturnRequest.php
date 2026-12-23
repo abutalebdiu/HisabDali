@@ -4,6 +4,7 @@ namespace App\Modules\Purchases\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Models\Account;
+use App\Modules\ConProjects\Support\OwnSites;
 use App\Modules\Purchases\Support\PurchaseSettings;
 use App\Modules\Stock\Models\StockLocation;
 use App\Support\Access\CurrentBusiness;
@@ -54,7 +55,7 @@ class PurchaseReturnRequest extends FormRequest
             'voucher_date' => ['required', ...FieldRules::businessDate()],
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.qty' => ['required', ...FieldRules::quantity()],
-            'lines.*.store_id' => ['nullable', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE)],
+            'lines.*.store_id' => ['nullable', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE), OwnSites::storeRule($this->route('purchase')->lines()->pluck('stock_location_id'))],
             'settle_due' => ['nullable', ...FieldRules::moneyOrZero()],
             'refund_account_id' => ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('is_payment_account', true)->where('status', Account::ACTIVE)],
             'reason' => ['required', 'string', "min:{$min}", "max:{$max}"],

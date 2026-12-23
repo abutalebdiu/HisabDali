@@ -43,7 +43,8 @@ class PartyController extends Controller
         $sort = in_array($request->query('sort'), self::SORTS, true) ? $request->query('sort') : 'name';
         $search = trim((string) $request->query('q', ''));
 
-        $query = Party::query()->with('roles')->search($search)
+        $role = in_array($role, Party::hiddenRoles(), true) ? null : $role;
+        $query = Party::query()->shown()->with('roles')->search($search)
             ->where('status', $filter === 'archived' ? Party::ARCHIVED : Party::ACTIVE);
 
         // roles() are the open roles only, so a closed role leaves this filter (FR-M10.04-05).
@@ -61,7 +62,7 @@ class PartyController extends Controller
         };
 
         // Totals are for all active parties, not only the page (PG-A36 header).
-        $active = Party::query()->where('status', Party::ACTIVE);
+        $active = Party::query()->shown()->where('status', Party::ACTIVE);
 
         return view('parties::parties.index', [
             'parties' => $query->paginate(config('hisabdali.lists.per_page'))->withQueryString(),
@@ -74,10 +75,11 @@ class PartyController extends Controller
                 ->where('parties.business_id', CurrentBusiness::id())->where('parties.status', Party::ACTIVE)
                 ->whereNull('party_roles.archived_at')
                 ->groupBy('role_key')->pluck(DB::raw('count(*) as n'), 'role_key'),
-            'offered' => Party::offeredRoles(CurrentBusiness::get()),
+            'offered' => array_values(array_diff(Party::offeredRoles(CurrentBusiness::get()), Party::hiddenRoles())),
             // BR-M10.05-01: "SMS balance নেই, N জনকে reminder যায়নি".
             'missed' => \App\Support\Access\Access::allows('core.party.reminder.create')
                 ? \App\Modules\Parties\Support\DuesReminder::missed(CurrentBusiness::get())->count() : 0,
+            'hidden' => Party::hiddenRoles(),
             'role' => $role,
             'filter' => $filter,
             'sort' => $sort,
@@ -93,7 +95,7 @@ class PartyController extends Controller
         return view('parties::parties.create', [
             'party' => $party,
             'selected' => $want,
-            'offered' => Party::offeredRoles(CurrentBusiness::get()),
+            'offered' => array_values(array_diff(Party::offeredRoles(CurrentBusiness::get()), Party::hiddenRoles())),
         ]);
     }
 
@@ -114,7 +116,7 @@ class PartyController extends Controller
                 ]);
             }
             $party->save();
-            $party->roles()->createMany(array_map(fn ($r) => ['role_key' => $r], array_values(array_unique($data['roles']))));
+            $party->roles()->createMany(array_map(fn ($r) => ['role_key' => $r], array_values(array_unique(PartyRoles::wanted($data['roles'], null)))));
 
             return $party;
         });
@@ -124,13 +126,15 @@ class PartyController extends Controller
 
     public function show(Party $party): View
     {
+        abort_unless(Party::query()->shown()->whereKey($party->getKey())->exists(), 404);
         $party->load(['roles', 'allRoles']);
         $business = CurrentBusiness::get();
 
         return view('parties::parties.show', [
             'party' => $party,
-            'offered' => Party::offeredRoles($business),
-            'moduleOff' => PartyRoles::moduleOff($party, $business),
+            'offered' => array_values(array_diff(Party::offeredRoles($business), Party::hiddenRoles())),
+            'hidden' => Party::hiddenRoles(),
+            'moduleOff' => array_values(array_diff(PartyRoles::moduleOff($party, $business), Party::hiddenRoles())),
             'credit' => CreditLimit::summary($party),
             'lastSms' => PartyReminderLog::query()->where('party_id', $party->id)->latest()->first(),
         ]);
@@ -138,12 +142,13 @@ class PartyController extends Controller
 
     public function edit(Party $party): View
     {
+        abort_unless(Party::query()->shown()->whereKey($party->getKey())->exists(), 404);
         $party->load(['roles', 'allRoles']);
 
         return view('parties::parties.edit', [
             'party' => $party,
             'selected' => $party->roleKeys(),
-            'offered' => array_values(array_unique([...Party::offeredRoles(CurrentBusiness::get()), ...$party->roleKeys()])),
+            'offered' => array_values(array_diff(array_unique([...Party::offeredRoles(CurrentBusiness::get()), ...$party->roleKeys()]), Party::hiddenRoles())),
         ]);
     }
 
@@ -159,7 +164,7 @@ class PartyController extends Controller
         try {
             DB::transaction(function () use ($party, $data) {
                 $party->fill($data)->forceFill(self::creditAndSms($data, $party))->save();
-                PartyRoles::sync($party, $data['roles']);
+                PartyRoles::sync($party, PartyRoles::wanted($data['roles'], $party));
             });
         } catch (PartyRoleException $e) {
             return back()->withInput()->withErrors(['roles' => $e->getMessage()]);
@@ -185,7 +190,7 @@ class PartyController extends Controller
     /** "এই ভূমিকা বন্ধ" (FR-M10.04-04): MSG-M10.04-01, or why not. */
     public function closeRole(Party $party, string $role): RedirectResponse
     {
-        abort_unless(in_array($role, Party::catalogue(), true), 404);
+        abort_unless(in_array($role, Party::catalogue(), true) && ! in_array($role, Party::hiddenRoles(), true), 404);
 
         try {
             PartyRoles::close($party, $role);
@@ -199,7 +204,7 @@ class PartyController extends Controller
     /** "আবার চালু" (MSG-M10.04-02); also adds a role the party never had. */
     public function openRole(Party $party, string $role): RedirectResponse
     {
-        abort_unless(in_array($role, Party::catalogue(), true), 404);
+        abort_unless(in_array($role, Party::catalogue(), true) && ! in_array($role, Party::hiddenRoles(), true), 404);
         $offered = Party::offeredRoles(CurrentBusiness::get());
         $had = $party->allRoles()->where('role_key', $role)->exists();
 

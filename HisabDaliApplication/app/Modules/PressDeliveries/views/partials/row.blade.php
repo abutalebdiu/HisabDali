@@ -1,0 +1,5 @@
+{{-- M46.03 A delivery in a list. Needs $one with its job. Added by hand (batch 29). --}}
+@php use App\Support\Display; @endphp
+<li class="flex flex-wrap items-start justify-between gap-3 px-4 py-3"><a href="{{ route('panel.press_jobs.show', $one->job_id) }}#delivery" class="min-w-0"><span @class(['block font-medium text-emerald-800', 'line-through' => $one->cancelled_at])>{{ $one->job->name }}</span>
+    <span class="block text-sm text-gray-600">{{ $one->label() }} · {{ $one->job->number() }} · {{ $one->job->customer_name }}</span><span class="block text-sm text-gray-600">{{ implode(' · ', array_filter([Display::date($one->given_on), __('press_estimates.pieces', ['n' => Display::number($one->pieces)]), __('press_deliveries.ways.'.$one->way), $one->taken_by, $one->courier_no])) }}</span></a>
+    @unless ($one->cancelled_at)<a href="{{ route('panel.press_deliveries.slip', $one) }}" class="btn-secondary" target="_blank" rel="noopener">{{ __('press_deliveries.slip.open') }}</a>@endunless</li>

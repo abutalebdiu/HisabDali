@@ -13,6 +13,8 @@ return [
         'closed' => 'Closed',
         // Batch 28 (M45.01).
         'contract_project' => ['planned' => 'Not started', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Handed over', 'closed' => 'Finished', 'cancelled' => 'Cancelled'],
+        // Batch 29 (M47.01).
+        'freelance_project' => ['planned' => 'Being agreed', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Handed over', 'cancelled' => 'Cancelled'],
         'crop_cycle' => [
             'planned' => 'Planned',
             'active' => 'Active',

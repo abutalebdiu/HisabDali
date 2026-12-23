@@ -88,6 +88,20 @@ class PanelMenu
                 $items[] = self::item('press_rates', __('panel.menu.press_rates'), 'tag', 'service.press.rate.manage', route: 'panel.press_rates.index');
             }
 
+            // Batch 29: work a press gives outside (M46.05), hours and profit of a freelancer (M47.01, M47.06), members of a mosque (M48.01).
+            if (in_array('M46', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('press_outside', __('panel.menu.press_outside'), 'arrow', 'service.press.outside.view', route: 'panel.press_outside.index');
+            }
+            if (in_array('M47', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('free_time', __('panel.menu.free_time'), 'clock', 'service.freelance.time.record', route: 'panel.free_time.index');
+                $items[] = self::item('free_profit', __('panel.menu.free_profit'), 'chart', 'service.freelance.profit.view', route: 'panel.free_profit.index');
+                // The own pay of a member of the team with a login (M47.04).
+                \App\Modules\FreeTeam\Support\People::behind(\App\Support\Access\CurrentBusiness::membership()) && $items[] = self::item('my_team_pay', __('free_team.mine.title'), 'cash', null, route: 'panel.free_team.mine');
+            }
+            if (in_array('M48', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('mosque_members', __('panel.menu.mosque_members'), 'users', 'community.mosque.member.view', route: 'panel.mosque_members.index');
+            }
+
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
 
@@ -352,7 +366,7 @@ class PanelMenu
         'travel:Passenger documents' => ['travellers', 'users', 'service.travel.traveller.view', 'panel.travellers.index'],
         'travel:Instalments' => ['travel_payments', 'cash', 'service.travel.booking.view', 'panel.travel_payments.index'],
         'travel:Air tickets' => ['air_tickets', 'doc', 'service.travel.ticket.view', 'panel.air_tickets.index'],
-        // Batch 28: profit of packages (M44.05), a contractor (M45), a printing press (M46; its steps and delivery are M46.03 and M46.05, still to come).
+        // Batch 28: profit of packages (M44.05), a contractor (M45), a printing press (M46).
         'travel:Package profit' => ['travel_costs', 'chart', 'service.travel.cost.view', 'panel.travel_costs.index'],
         'construction:Projects' => ['con_projects', 'pin', 'service.contractor.project.view', 'panel.con_projects.index'],
         'construction:Material usage' => ['con_materials', 'box', 'service.contractor.material.view', 'panel.con_materials.index'],
@@ -361,6 +375,18 @@ class PanelMenu
         'construction:Contractor bills' => ['con_bills', 'cash', 'service.contractor.bill.view', 'panel.con_bills.index'],
         'printing:Print quotations' => ['press_estimates', 'doc', 'service.press.estimate.view', 'panel.press_estimates.index'],
         'printing:Job orders' => ['press_jobs', 'bag', 'service.press.job.view', 'panel.press_jobs.index'],
+        // Batch 29: steps, stock and delivery of a press (M46.03, M46.04), a freelancer (M47), a mosque (M48; donations and accounts are still to come).
+        'printing:Production stages' => ['press_steps', 'check', 'service.press.job.view', 'panel.press_steps.index'],
+        'printing:Paper and ink stock' => ['press_stock', 'box', 'service.press.stock.view', 'panel.press_stock.index'],
+        'printing:Delivery' => ['press_deliveries', 'truck', 'service.press.job.view', 'panel.press_deliveries.index'],
+        'freelancer:Clients' => ['free_clients', 'users', 'service.freelance.project.view', 'panel.free_clients.index'],
+        'freelancer:Projects' => ['free_projects', 'bag', 'service.freelance.project.view', 'panel.free_projects.index'],
+        'freelancer:Invoices' => ['free_invoices', 'doc', 'service.freelance.invoice.view', 'panel.free_invoices.index'],
+        'freelancer:Marketplace fees' => ['free_wallets', 'cash', 'service.freelance.wallet.view', 'panel.free_wallets.index'],
+        'freelancer:Team payments' => ['free_team', 'users', 'service.freelance.team.view', 'panel.free_team.index'],
+        'freelancer:Domain and hosting renewals' => ['free_renewals', 'calendar', 'service.freelance.renewal.view', 'panel.free_renewals.index'],
+        'mosque:Donors' => ['mosque_donors', 'heart', 'community.mosque.donor.view', 'panel.mosque_donors.index'],
+        'mosque:Committee' => ['committees', 'shield', 'community.mosque.committee.view', 'panel.committees.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

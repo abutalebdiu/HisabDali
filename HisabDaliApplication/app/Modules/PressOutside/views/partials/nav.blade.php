@@ -1,0 +1,4 @@
+{{-- M46.05 Links between the pages of work done outside. Needs $at (list, suppliers, report). Added by hand (batch 29). --}}
+@php use App\Modules\PressOutside\Support\Outside; $links = ['list' => 'panel.press_outside.index'] + (Outside::seesMoney() ? ['suppliers' => 'panel.press_outside.suppliers'] : []) + ['report' => 'panel.press_outside.report']; @endphp
+@include('press_rates::partials.nav', ['at' => 'outside'])
+<nav class="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm print:hidden" aria-label="{{ __('press_outside.title') }}">@foreach ($links as $key => $route)<a href="{{ route($route) }}" @if ($key === $at) aria-current="page" @endif @class(['py-1', 'border-b-2 border-emerald-600 font-medium text-emerald-800' => $key === $at, 'text-gray-600 hover:underline' => $key !== $at])>{{ __('press_outside.nav.'.$key) }}</a>@endforeach</nav>

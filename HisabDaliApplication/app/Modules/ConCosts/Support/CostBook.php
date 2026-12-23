@@ -27,6 +27,9 @@ final class CostBook
 {
     public const WAGES = '5140';
 
+    /** Wages of the attendance (M07) have no voucher: whose they are stands on the line (batch 29). */
+    private const PARTY = 'coalesce(v.party_id, ll.party_id)';
+
     /** @param list<string> $operationIds @return array<string, array<string, int>> operation id => kind => paisa, with "cost" the sum */
     public static function sums(string $businessId, array $operationIds, ?string $from = null, ?string $to = null): array
     {
@@ -75,7 +78,7 @@ final class CostBook
             'party' => [self::partySql(), 'max(case when '.self::partySql().' is null then null else p.name end)', []],
             default => ['a.code', 'max('.($en ? 'a.name_en' : 'a.name_bn').')', []],
         };
-        $rows = $query->leftJoin('parties as p', 'p.id', '=', 'v.party_id')->groupByRaw('1')->selectRaw($key.' as k, '.$name.' as name, sum(ll.debit) - sum(ll.credit) as net', $bind)->havingRaw('sum(ll.debit) - sum(ll.credit) <> 0')
+        $rows = $query->leftJoin('parties as p', fn ($j) => $j->whereRaw('p.id = '.self::PARTY))->groupByRaw('1')->selectRaw($key.' as k, '.$name.' as name, sum(ll.debit) - sum(ll.credit) as net', $bind)->havingRaw('sum(ll.debit) - sum(ll.credit) <> 0')
             ->orderByRaw($by === 'month' ? '1 desc' : '3 desc')->get();
 
         return $rows->map(fn (object $r) => ['key' => (string) $r->k, 'name' => match ($by) {
@@ -86,7 +89,7 @@ final class CostBook
     /** People and firms with a cost on this project, for the filter. @return array<string, string> */
     public static function parties(ConProject $project): array
     {
-        return self::base((string) $project->business_id, [(string) $project->operation_id])->join('parties as p', 'p.id', '=', 'v.party_id')->when(! self::seesPeople(), fn (Builder $q) => $q->where('a.code', '!=', self::WAGES))
+        return self::base((string) $project->business_id, [(string) $project->operation_id])->join('parties as p', fn ($j) => $j->whereRaw('p.id = '.self::PARTY))->when(! self::seesPeople(), fn (Builder $q) => $q->where('a.code', '!=', self::WAGES))
             ->distinct()->orderBy('p.name')->pluck('p.name', 'p.id')->mapWithKeys(fn ($n, $id) => [(string) $id => (string) $n])->all();
     }
 
@@ -132,7 +135,7 @@ final class CostBook
         }
 
         // A filter by person must not say what the list keeps quiet about.
-        return $query->when($filter['party'] ?? null, fn (Builder $q, $id) => $q->where('v.party_id', $id)->when(! self::seesPeople(), fn (Builder $w) => $w->where('a.code', '!=', self::WAGES)));
+        return $query->when($filter['party'] ?? null, fn (Builder $q, $id) => $q->whereRaw(self::PARTY.' = ?::uuid', [$id])->when(! self::seesPeople(), fn (Builder $w) => $w->where('a.code', '!=', self::WAGES)));
     }
 
     /** @param array{from: ?string, to: ?string, kind: ?string, party: ?string} $filter */
@@ -140,10 +143,10 @@ final class CostBook
     {
         [$from, $to] = [$filter['from'] ?? '0001-01-01', $filter['to'] ?? '9999-12-31'];
 
-        return self::filtered($project, $filter)->leftJoin('parties as p', 'p.id', '=', 'v.party_id')
+        return self::filtered($project, $filter)->leftJoin('parties as p', fn ($j) => $j->whereRaw('p.id = '.self::PARTY))
             ->whereNotExists(fn (Builder $q) => $q->selectRaw('1')->from('ledger_entries as o')->whereColumn('o.business_id', 'e.business_id')->whereBetween('o.entry_date', [$from, $to])->where(fn (Builder $w) => $w->whereColumn('o.reverses_entry_id', 'e.id')->orWhereColumn('o.id', 'e.reverses_entry_id')))
-            ->groupByRaw('1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13')
-            ->selectRaw("ll.entry_date as day, e.id as entry_id, e.posted_at, e.reverses_entry_id is not null as back, v.id as voucher_id, v.voucher_type, v.number, v.notes, v.meta->>'con_material_paper_id' as paper, p.name as party, a.code, a.name_bn, a.name_en, sum(ll.debit) - sum(ll.credit) as net, max(ll.account_id::text) as account_id")
+            ->groupByRaw('1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14')
+            ->selectRaw("ll.entry_date as day, e.id as entry_id, e.posted_at, e.reverses_entry_id is not null as back, v.id as voucher_id, v.voucher_type, v.number, v.notes, v.meta->>'con_material_paper_id' as paper, p.name as party, a.code, a.name_bn, a.name_en, case when e.voucher_id is null then e.description end as memo, sum(ll.debit) - sum(ll.credit) as net, max(ll.account_id::text) as account_id")
             ->orderByDesc('ll.entry_date')->orderByDesc('e.posted_at')->orderBy('a.code');
     }
 
@@ -163,7 +166,7 @@ final class CostBook
             return [
                 'day' => substr((string) $r->day, 0, 10), 'back' => (bool) $r->back, 'paisa' => (int) $r->net, 'kind' => self::kind((string) $r->code), 'heading' => (string) (app()->getLocale() === 'en' ? $r->name_en : $r->name_bn),
                 'what' => $r->voucher_type === null ? '' : Vouchers::label((string) $r->voucher_type), 'number' => $quiet ? '' : (string) $r->number, 'party' => $quiet ? '' : (string) $r->party,
-                'said' => $quiet ? '' : (string) ($words[$r->voucher_id.'|'.$r->account_id] ?? $r->notes ?? ''), 'time' => $quiet ? null : ($hires[(string) $r->voucher_id] ?? null)?->timeText(),
+                'said' => $quiet ? '' : (string) ($words[$r->voucher_id.'|'.$r->account_id] ?? $r->notes ?? $r->memo ?? ''), 'time' => $quiet ? null : ($hires[(string) $r->voucher_id] ?? null)?->timeText(),
                 'url' => $quiet || $r->voucher_id === null ? null : match (true) {
                     $r->paper !== null => $goods ? route('panel.con_materials.papers.show', $r->paper) : null,
                     $r->voucher_type === 'expense' => route('panel.con_costs.show', $r->voucher_id),
@@ -176,7 +179,7 @@ final class CostBook
     /** The person of a line, empty for wages when the member may not see whose. */
     private static function partySql(): string
     {
-        return self::seesPeople() ? 'v.party_id::text' : "case when a.code = '".self::WAGES."' then null else v.party_id::text end";
+        return self::seesPeople() ? self::PARTY.'::text' : "case when a.code = '".self::WAGES."' then null else ".self::PARTY.'::text end';
     }
 
     /** The project of an expense voucher that this member may see. */

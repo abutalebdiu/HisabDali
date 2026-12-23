@@ -18,7 +18,7 @@ return [
     'states' => ['draft' => 'Draft', 'sent' => 'Given to the client', 'certified' => 'Passed', 'cancelled' => 'Cancelled'],
     'kinds' => [
         'bill' => 'Money for bills', 'advance' => 'Advance for the work', 'retention' => 'Retention given back', 'security' => 'Security given back',
-        'retention_lost' => 'Retention that will not come back', 'security_lost' => 'Security that will not come back', 'vat_settled' => 'VAT taken off, settled', 'tax_settled' => 'Income tax taken off, settled',
+        'advance_back' => 'Advance given back to the client', 'retention_lost' => 'Retention that will not come back', 'security_lost' => 'Security that will not come back', 'vat_settled' => 'VAT taken off, settled', 'tax_settled' => 'Income tax taken off, settled',
     ],
     'reversed' => 'Taken back',
     'figures' => [
@@ -92,17 +92,19 @@ return [
         'bill_vat_as' => 'VAT taken off', 'bill_tax_as' => 'Income tax taken off', 'ways' => ['none' => 'Not decided yet', 'apart' => 'Keep apart (settle later)', 'cost' => 'Take as a cost of the project'], 'security_notice' => 'Remind in the app of the last day of guarantees and of securities that should come back', 'guarantee_days' => 'Days before a guarantee ends', 'notice_help' => 'In the app only, no SMS. It is told once more 7 days before.',
     ],
 
+    'give_back' => ['title' => 'Give the unused advance back to the client', 'help' => 'Advance not taken off the bills: :amount. More cannot be given back.', 'account' => 'Paid from', 'save' => 'It is given back, write it', 'cash' => 'Money given'],
+    'receipt' => ['title' => 'Money receipt', 'title_back' => 'Receipt for an advance given back', 'print' => 'Print a receipt', 'from' => 'Received from', 'to' => 'Paid to', 'work' => 'Work', 'for' => 'What for', 'note' => 'Note', 'whole' => 'Whole sum', 'vat' => 'VAT taken off', 'tax' => 'Income tax taken off', 'retention' => 'Kept back', 'other' => 'Other deduction', 'received' => 'Money received', 'given' => 'Money given back', 'in_words' => 'In words', 'whole_in_words' => 'Whole sum in words', 'reversed' => 'Cancelled', 'to_entry' => 'Back', 'papers' => ['a4' => 'A4', 'a5' => 'A5', 'thermal80' => '80 mm']],
     'paper' => ['title' => 'Running bill', 'client' => 'To', 'work' => 'Work', 'site' => 'Site', 'work_order' => 'Work order number', 'tender' => 'Tender number', 'contract' => 'Contract', 'period' => 'Period', 'ref' => 'Reference', 'no' => 'No.', 'upto' => 'All work so far', 'before' => 'Bills before', 'this' => 'Work of this bill', 'retention' => 'Retention', 'advance' => 'Taken off for the advance', 'other' => 'Other deduction', 'payable' => 'Payable', 'in_words' => 'In words', 'draft' => 'Draft', 'cancelled' => 'Cancelled', 'to_bill' => 'Back to the bill', 'after_tax' => 'The client takes off VAT and income tax as the rules say.'],
 
     'columns' => ['day' => 'Day', 'project' => 'Project', 'client' => 'Client', 'bill' => 'Bill', 'gross' => 'Bill passed', 'retention' => 'Kept back', 'advance' => 'For the advance', 'other' => 'Other deduction', 'payable' => 'To come', 'due' => 'Due', 'days' => 'Days', 'what' => 'What', 'ends_on' => 'Due back or last day', 'state' => 'State', 'held' => 'Held', 'guarantee' => 'Bank guarantee', 'paper_no' => 'Number of the paper', 'paper_on' => 'Day of the paper', 'paper' => 'Paper', 'where' => 'In the books', 'vat' => 'VAT', 'tax' => 'Income tax'],
 
     'done' => [
-        'saved' => 'The bill is saved.', 'sent' => 'The day is written down.', 'certified' => 'The bill is passed and in the books.', 'cancelled' => 'The bill is cancelled.', 'uncertified' => 'The passing is taken back. The bill waits for the client again.', 'money' => 'The money is written down.', 'lost' => 'Written as a cost.', 'reversed' => 'The entry is taken back.',
+        'given_back' => 'The money given back is written.', 'saved' => 'The bill is saved.', 'sent' => 'The day is written down.', 'certified' => 'The bill is passed and in the books.', 'cancelled' => 'The bill is cancelled.', 'uncertified' => 'The passing is taken back. The bill waits for the client again.', 'money' => 'The money is written down.', 'lost' => 'Written as a cost.', 'reversed' => 'The entry is taken back.',
         'paper' => 'The paper is written down.', 'security' => 'The security is written down.', 'security_changed' => 'Changed.', 'closed' => 'The guarantee is over.', 'settled' => 'The picked rows are settled.', 'settings' => 'Saved. It is for new entries.',
     ],
 
     'errors' => [
-        'form' => 'This form is out of date. Open the page again.', 'account' => 'Pick the account of the money.', 'amount' => 'Write the sum.', 'reason' => 'Write a reason.',
+        'more_than_advance' => 'On :day the advance that can go back is :amount. More cannot be written.', 'form' => 'This form is out of date. Open the page again.', 'account' => 'Pick the account of the money.', 'amount' => 'Write the sum.', 'reason' => 'Write a reason.',
         'closed' => 'The project is ":state" now. Nothing new can be written.', 'state' => 'The bill is ":state" now. This cannot be done.', 'after_final' => 'The final bill of this project is written already.', 'final_not_last' => 'There are bills after this one, so it cannot be the final bill.',
         'sum' => 'Write what the work of this bill is worth.', 'below_before' => ':amount is billed already. All work so far has to be more than that.', 'differ' => 'The two boxes do not agree. By all work so far this bill is :this. Leave one box empty.', 'lines_differ' => 'The list of work adds up to :lines, but the bill is :bill. Leave the sum empty to take the total of the list.', 'later_below' => 'With this sum the next bill would be less than what is before it. Change the next bill first.',
         'over_contract' => 'All bills would be :upto, the contract is :contract. Write extra work on the project first, or tick the box below.', 'period' => 'The end cannot be before the start.', 'sent_before' => 'The bill is of :day. It cannot be given before that.', 'day_before' => 'The bill is of :day. It cannot be passed before that.',

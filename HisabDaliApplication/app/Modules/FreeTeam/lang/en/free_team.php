@@ -1,0 +1,57 @@
+<?php
+
+// M47.04 The team and the subcontractors of a freelancer or an IT agency. Added by hand (batch 29).
+return [
+    'title' => 'Pay of the team',
+    'intro' => 'Who did what on which project, what they are to get and what was paid. Every sum is in taka; when a rate was agreed in foreign money, work it out and write it in taka.',
+    'nav' => ['index' => 'People', 'pay' => 'Pay', 'payments' => 'Money paid', 'report' => 'Report'],
+    'kinds' => ['member' => 'Team member', 'subcontractor' => 'Subcontractor'],
+    'bases' => ['hours' => 'By the hour', 'piece' => 'For a piece of work', 'percent' => 'Percent of the project\'s money'],
+    'work_states' => ['open' => 'Running', 'done' => 'Done', 'cancelled' => 'Cancelled'],
+    'owed' => 'To get', 'nothing_owed' => 'Nothing owed', 'this_month' => 'Earned this month', 'people_n' => ':n people', 'per_hour' => ':sum an hour', 'percent_n' => ':n%', 'undone' => 'Taken back',
+    'time' => ['hours' => ':n hours', 'minutes' => ':n minutes'],
+    'employee' => 'This person is an employee with a salary too. Pay the salary from the pages of salaries; write only work outside the salary here, and never the same work twice.',
+    'books_more' => 'The books owe this person :sum more, written on other pages (a salary, wages or a bill). Pay that from there.',
+    'books_less' => 'This person was also paid from another page, so less is owed.',
+    'waiting' => 'Approved hours with no pay written yet',
+    'people' => [
+        'kind_help' => 'What a member is owed stands with wages, what a subcontractor is owed stands with suppliers.', 'hour_help' => 'In taka. It is only proposed on the forms.', 'no_login' => 'No login', 'login_help' => 'With a login linked, this person sees only the own figures, and the hours of the clock count here.', 'login' => 'Login: :name',
+        'same' => 'Yes, this is the same person', 'search' => 'Name or skill', 'all' => 'Everybody', 'owed' => 'Who is owed', 'left' => 'No longer here', 'gone' => 'No longer here', 'none' => 'Nobody is in the team yet.', 'not_found' => 'Nobody found.', 'change' => 'Change details',
+    ],
+    'project' => ['title' => 'Pay of the team', 'earned' => 'Earned', 'paid' => 'Paid', 'owed' => 'To get', 'write' => 'Write somebody\'s work'],
+    'works' => ['title' => 'Agreed work', 'none' => 'No work is agreed.', 'written' => 'Written so far :sum', 'due' => 'due on :date', 'total_help' => 'The whole sum, for a piece of work.', 'percent_help' => 'Write it for percent; of the money that comes in on the project.', 'to' => ['open' => 'Open again', 'done' => 'Finished', 'cancelled' => 'Cancel']],
+    'earned' => ['title' => 'Work and pay', 'none' => 'Nothing is written yet.', 'hours' => ':time at :rate an hour', 'percent' => ':n% of :sum', 'over' => 'Why more was written'],
+    'earn' => [
+        'title' => 'Write work and pay', 'help' => 'Choose the project first. What you write is then owed; paying is a page of its own.', 'pick' => 'Choose a project', 'until' => 'Up to this day', 'no_project' => 'No project is open.',
+        'hours' => ':time approved up to :date, not written yet.', 'no_hours' => 'No new approved hours up to :date. Approve them on the page of hours first.', 'rate_help' => 'Write the rate in taka. The same time is never counted twice.',
+        'base_help' => ':sum came in on the project so far (before fees, in taka). The percent is reckoned from it, less what was written before.', 'yes' => 'Yes, write it all the same', 'finished' => 'This work is finished', 'free' => 'Other work, one sum',
+    ],
+    'pay' => ['title' => 'Pay the team', 'help' => 'Keep the tick for whom you paid, check the sums, then write it.', 'none' => 'Nobody is owed anything.', 'everybody' => 'Show everybody', 'total' => 'Total', 'pick' => 'Paid :name',
+        'advance' => 'More than is owed cannot be written here. For money before the work, write "money lent" on the page of loans; when the work is done, write the whole pay here and the money back there.'],
+    'payments' => ['title' => 'Money paid to the team', 'one' => 'Paid at one time', 'none' => 'Nothing was paid yet.', 'more' => 'and :n more', 'undo_help' => 'If it was a mistake, take it back: the money is in the account again and is owed again.'],
+    'slip' => ['title' => 'Payment slip', 'to' => 'Paid to', 'way' => 'From', 'reference' => 'Reference', 'note' => 'Note', 'sum' => 'Sum', 'got' => 'Received by', 'gave' => 'Paid by', 'undone' => 'CANCELLED', 'copy' => 'Copy these words for a message (the software sends nothing)',
+        'text' => ':name, :business paid you :sum for your work on :date, :way.', 'text_ref' => 'Reference :ref.', 'text_number' => 'Slip :number.'],
+    'report' => ['by' => ['person' => 'By person', 'project' => 'By project', 'month' => 'By month'], 'note' => 'What was taken back is not in it. "To get now" is as of today, not of the chosen time.'],
+    'columns' => ['person' => 'Person', 'project' => 'Project', 'month' => 'Month', 'minutes' => 'Time', 'hours' => 'For hours', 'piece' => 'For work', 'percent' => 'By percent', 'total' => 'Earned', 'paid' => 'Paid', 'owed' => 'To get now'],
+    'mine' => ['title' => 'My pay', 'help' => 'Only your own figures.', 'waiting' => ':time approved, pay not written yet.'],
+    'fields' => [
+        'name' => 'Name', 'mobile' => 'Mobile', 'kind' => 'Kind', 'skill' => 'What they do', 'usual_hour' => 'Usual rate of an hour (taka)', 'usual_percent' => 'Usual percent', 'membership_id' => 'Login in the software', 'note' => 'Note', 'project_id' => 'Project', 'person_id' => 'Person', 'work_id' => 'Work',
+        'what' => 'What work', 'what_free' => 'What work (if you like)', 'basis' => 'How it is reckoned', 'total' => 'Whole sum', 'percent' => 'Percent', 'agreed_on' => 'Agreed on', 'due' => 'To be handed over on', 'hour' => 'Rate of an hour (taka)', 'amount' => 'Sum in taka', 'base' => 'Reckoned from (taka)', 'day' => 'Date',
+        'over' => 'Reason', 'reason' => 'Reason', 'account_id' => 'From which account', 'paid_on' => 'Paid on', 'reference' => 'Reference number', 'same' => 'Same person', 'form_key' => 'Form', 'pay' => 'People', 'to' => 'State', 'away' => 'List',
+    ],
+    'buttons' => ['add_person' => 'New person', 'add' => 'Add', 'keep' => 'Save', 'pay' => 'Pay', 'pay_now' => 'I paid', 'earn' => 'Write work', 'write' => 'Write pay', 'agree' => 'Agree on work', 'show' => 'Show', 'undo' => 'Take back', 'undo_all' => 'Take back for everybody', 'slip' => 'Slip', 'archive' => 'No longer works here', 'restore' => 'Back on the list', 'loan' => 'Write money before the work'],
+    'done' => ['person' => ':name was added.', 'saved' => 'Saved.', 'archived' => ':name is off the list.', 'restored' => ':name is back on the list.', 'work' => 'The work was written.', 'earned' => ':sum was written for :name.', 'earning_undone' => 'The pay was taken back.', 'paid' => ':sum paid to :count people was written.', 'payment_undone' => 'The payment was taken back.'],
+    'voucher_words' => ['hours' => ':time of work', 'piece' => ':what', 'percent' => ':what'],
+    'audit' => [
+        'person_added' => ':name was added to the team (:kind)', 'person_changed' => 'Details of :name were changed', 'rate_changed' => 'The rate of :name was changed', 'archived' => ':name is off the list of the team', 'restored' => ':name is back on the list of the team', 'work' => 'Work agreed with :name: :what', 'work_state' => 'Work of the team ":what": :state',
+        'earned' => 'Pay of :name written, project :project', 'earning_undone' => 'Pay of :name taken back', 'paid' => ':count people of the team were paid, :date', 'payment_undone' => 'A payment to :name was taken back',
+    ],
+    'errors' => [
+        'already_here' => ':name is on the list of the team already.', 'mobile_taken' => 'This mobile belongs to :name already. Tick the box if it is the same person.', 'mobile_taken_other' => 'This mobile belongs to somebody else: :name.', 'login_used' => 'This login is linked to somebody else of the team.', 'not_member' => 'This login was not found.',
+        'kind_fixed' => 'Work is written for :name, so the kind cannot be changed any more.', 'login_fixed' => 'Pay is written for the clock hours of :name, so the login cannot be changed any more.', 'has_balance' => ':name is still owed :sum. Settle that first.', 'person' => 'This person was not found in the team.', 'project_closed' => ':name is cancelled, nothing new can be written.',
+        'work' => 'This work does not belong to this person or project.', 'work_closed' => 'This work is not running any more. Open it again first.', 'work_step' => 'The state of the work has changed meanwhile. Look at the page again.', 'work_earned' => 'Pay is written for this work, so it cannot be cancelled.', 'sum_missing' => 'Write how much.', 'percent_missing' => 'Write how many percent.', 'rate_missing' => 'Write the rate of an hour.',
+        'what_missing' => 'Write what work it was.', 'no_hours' => ':name has no new approved hours up to :date.', 'percent_work' => 'Agree on the work with its percent first.', 'nothing_more' => 'What comes of :sum is written already.',
+        'over_agreed' => 'This is :sum more than was agreed. If it is right, tick the box and write why.', 'over_received' => ':sum came in on the project so far and you took more. If it is right, tick the box and write why.', 'undone' => 'This was taken back already.',
+        'nobody_paid' => 'Tick whom you paid, and write the sum.', 'more_than_owed' => ':name is owed :owed; more cannot be written.', 'paid_first' => ':name was paid for this work already. Take the payment back first.', 'voucher_parts' => 'The parts of the voucher of the team do not fit.',
+    ],
+];

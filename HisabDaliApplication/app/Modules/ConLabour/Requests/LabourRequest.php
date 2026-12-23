@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 class LabourRequest extends FormRequest
 {
     /** Numbers and days, sums among them. */
-    private const NUMBERS = ['rate', 'overtime', 'overtime_rate', 'headcount', 'quantity', 'total', 'amount', 'day', 'pay.*.amount'];
+    private const NUMBERS = ['rate', 'overtime', 'overtime_rate', 'headcount', 'quantity', 'total', 'amount', 'day', 'pay.*.amount', 'pay.*.off'];
 
     public function authorize(): bool
     {
@@ -59,8 +59,10 @@ class LabourRequest extends FormRequest
                 'rate' => ['nullable', ...$sum], 'total' => ['nullable', ...$sum], 'day' => $day, 'note' => ['nullable', ...FieldRules::shortText(250)], 'form_key' => ['required', 'uuid']],
             'job.work' => ['day' => $day, 'quantity' => ['nullable', ...FieldRules::quantity()], 'amount' => ['nullable', ...$sum], 'yes' => ['nullable', 'boolean'], 'over' => ['nullable', ...FieldRules::shortText(250)], 'form_key' => ['required', 'uuid']],
             'job.state' => ['to' => ['required', Rule::in(['open', 'done', 'cancelled'])], 'reason' => ['nullable', ...FieldRules::shortText(250)]],
-            'pay.store' => ['pay' => ['required', 'array', 'max:'.ConLabourSettings::get('pay_max')], 'pay.*.on' => ['nullable', 'boolean'], 'pay.*.amount' => ['nullable', ...FieldRules::moneyOrZero()], 'project_id' => ['nullable', 'uuid'],
+            'pay.store' => ['pay' => ['required', 'array', 'max:'.ConLabourSettings::get('pay_max')], 'pay.*.on' => ['nullable', 'boolean'], 'pay.*.amount' => ['nullable', ...FieldRules::moneyOrZero()], 'pay.*.off' => ['nullable', ...FieldRules::moneyOrZero()], 'project_id' => ['nullable', 'uuid'],
                 'account_id' => ['required', 'uuid', Rule::in(array_map(strval(...), array_keys(WageBook::paymentAccounts())))], 'day' => $day, 'note' => ['nullable', ...FieldRules::shortText(120)], 'form_key' => ['required', 'uuid']],
+            'worker.advance', 'worker.advance_back' => ['amount' => ['required', ...FieldRules::money(), 'max:'.LabourSettings::get('max_contract_amount')], 'account_id' => ['required', 'uuid', Rule::in(array_map(strval(...), array_keys(WageBook::paymentAccounts())))], 'day' => $day,
+                'project_id' => ['nullable', 'uuid'], 'note' => ['nullable', ...FieldRules::shortText(120)], 'form_key' => ['required', 'uuid']],
             default => ['reason' => $reason],
         };
     }
@@ -73,7 +75,7 @@ class LabourRequest extends FormRequest
 
     public function attributes(): array
     {
-        return (array) __('con_labour.fields') + ['pay.*.amount' => __('con_labour.fields.amount')];
+        return (array) __('con_labour.fields') + ['pay.*.amount' => __('con_labour.fields.amount'), 'pay.*.off' => __('con_labour.fields.off')];
     }
 
     /** A sum of the form in paisa; null when it is empty. */
@@ -87,10 +89,28 @@ class LabourRequest extends FormRequest
         return strtolower((string) $this->validated('form_key'));
     }
 
+    /** The form of an advance. @return array{amount: int, account_id: string, day: string, key: string, note: ?string} */
+    public function money(): array
+    {
+        return ['amount' => (int) $this->paisa('amount'), 'account_id' => (string) $this->validated('account_id'), 'day' => (string) $this->validated('day'), 'key' => $this->key(), 'note' => $this->validated('note')];
+    }
+
+    /** Ticked people with something taken off their advance. @return array<string, int> party id => paisa */
+    public function offs(): array
+    {
+        return $this->ticked('off');
+    }
+
     /** Ticked people with a sum. @return array<string, int> party id => paisa */
     public function sums(): array
     {
-        return collect((array) $this->validated('pay', []))->filter(fn ($p, $id) => \Illuminate\Support\Str::isUuid((string) $id) && ! empty($p['on']) && filled($p['amount'] ?? null))
-            ->mapWithKeys(fn (array $p, string $id) => [strtolower($id) => Money::toPaisa((string) $p['amount'])])->all();
+        return $this->ticked('amount');
+    }
+
+    /** @return array<string, int> */
+    private function ticked(string $field): array
+    {
+        return collect((array) $this->validated('pay', []))->filter(fn ($p, $id) => \Illuminate\Support\Str::isUuid((string) $id) && ! empty($p['on']) && filled($p[$field] ?? null))
+            ->mapWithKeys(fn (array $p, string $id) => [strtolower($id) => Money::toPaisa((string) $p[$field])])->all();
     }
 }

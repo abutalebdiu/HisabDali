@@ -23,7 +23,8 @@ class PressDemoTest extends TestCase
         $this->seed(PressDemoSeeder::class);
         $this->seed(PressDemoSeeder::class);
         $this->assertSame(2, PressEstimate::query()->withoutGlobalScopes()->count());
-        $this->assertSame(['active', 'planned', 'ready'], PressJob::query()->withoutGlobalScopes()->orderBy('state')->pluck('state')->all());
+        // Two more jobs since batch 29, with steps, proofs and a delivery (M46.03).
+        $this->assertSame(['active', 'active', 'active', 'planned', 'ready'], PressJob::query()->withoutGlobalScopes()->orderBy('state')->pluck('state')->all());
         $this->assertNotNull(PressDemoSeeder::business());
     }
 }

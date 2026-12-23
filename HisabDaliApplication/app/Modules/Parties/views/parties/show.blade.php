@@ -25,7 +25,7 @@
                         <h1 class="text-xl sm:text-2xl font-semibold">{{ $party->name }}</h1>
                         @if ($party->trade_name)<p class="text-sm text-gray-600">{{ $party->trade_name }}</p>@endif
                         <div class="mt-1.5 flex flex-wrap gap-1">
-                            @foreach ($party->roleKeys() as $key)
+                            @foreach (array_diff($party->roleKeys(), $hidden) as $key)
                                 @php $off = in_array($key, $moduleOff, true); @endphp
                                 <span @class(['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs', 'bg-indigo-50 text-indigo-700' => ! $off, 'bg-gray-100 text-gray-500' => $off])
                                       @if ($off) title="{{ __('parties.role.module_off', ['role' => __('parties.roles.'.$key)]) }}" @endif>
@@ -40,7 +40,7 @@
                                     @endallowed
                                 </span>
                             @endforeach
-                            @foreach ($party->closedRoleKeys() as $key)
+                            @foreach (array_diff($party->closedRoleKeys(), $hidden) as $key)
                                 <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 text-gray-400 px-2 py-0.5 text-xs" title="{{ __('parties.role.closed') }}">
                                     <span class="line-through">{{ __('parties.roles.'.$key) }}</span>
                                     @allowed('core.party.party.update')

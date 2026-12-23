@@ -32,6 +32,8 @@ class StockLocationController extends Controller
         $stores = StockLocation::query()
             ->search($search)
             ->when(! $archived, fn ($q) => $q->active())
+            // Batch 29 (M45.01): who sees only the own sites does not meet the others.
+            ->tap(fn ($q) => \App\Modules\ConProjects\Support\OwnSites::stores($q, (string) $business->id))
             ->withCount(['balances as items_held' => fn ($q) => $q->where('qty_base', '!=', 0)])
             ->pickerOrder()
             ->paginate(config('hisabdali.lists.per_page'))

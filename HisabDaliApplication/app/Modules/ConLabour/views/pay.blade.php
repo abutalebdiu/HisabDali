@@ -20,7 +20,8 @@
                     <li class="flex flex-wrap items-center gap-3 px-4 py-3" data-pay>
                         <label class="flex min-w-0 flex-1 items-center gap-3"><input type="checkbox" name="pay[{{ $id }}][on]" value="1" class="h-6 w-6 shrink-0 rounded border-gray-300 text-emerald-600" aria-label="{{ __('con_labour.pay.pick', ['name' => $w->name()]) }}" @checked($on)>
                             <span class="min-w-0"><span class="block font-medium">{{ $w->name() }}</span><span class="text-xs text-gray-600">{{ ConLabourSettings::tradeLabel($w->skill) }} · {{ __('con_labour.owed') }} {{ Money::show($owed[$id]) }}</span></span></label>
-                        <div class="w-32"><x-form.number :name="'pay['.$id.'][amount]'" :value="($sums[$id] ?? 0) > 0 ? Money::toTaka($sums[$id]) : null" :aria-label="__('con_labour.fields.amount').': '.$w->name()" /></div>
+                        <div class="w-32"><x-form.number :name="'pay['.$id.'][amount]'" :value="($sums[$id] ?? 0) - ($off[$id] ?? 0) > 0 ? Money::toTaka($sums[$id] - ($off[$id] ?? 0)) : null" :aria-label="__('con_labour.fields.amount').': '.$w->name()" /></div>
+                        @if (isset($advance[$id]))<div class="flex w-full items-center gap-3 pl-9"><label for="off_{{ $id }}" class="min-w-0 flex-1 text-sm text-amber-800">{{ __('con_labour.pay.off', ['sum' => Money::show($advance[$id])]) }}</label><div class="w-32"><x-form.number :name="'pay['.$id.'][off]'" id="off_{{ $id }}" :value="($off[$id] ?? 0) > 0 ? Money::toTaka($off[$id]) : null" /></div></div>@endif
                         @error("pay.$id")<p class="error w-full" role="alert">{{ $message }}</p>@enderror
                     </li>
                 @endforeach
@@ -46,5 +47,5 @@
             })();
         </script>
     @endif
-    <p class="mt-4 max-w-3xl text-sm text-gray-600">{{ __('con_labour.pay.advance') }} @if ($loans)<a href="{{ $loans }}" class="btn-link">{{ __('con_labour.buttons.loan') }}</a>@endif</p>
+    <p class="mt-4 max-w-3xl text-sm text-gray-600">{{ __('con_labour.pay.advance') }} <a href="{{ route('panel.con_labour.workers') }}" class="btn-link">{{ __('con_labour.nav.workers') }}</a></p>
 </x-layouts.panel>

@@ -158,6 +158,15 @@ final class SyncEntities
         'con_receipt' => ['service.contractor', 'service.contractor.bill.view', null, null],
         'con_security' => ['service.contractor', 'service.contractor.bill.view', null, null],
         'con_settle' => ['service.contractor', 'service.contractor.bill.view', null, null],
+        // Batch 29 (M46.04, M46.05; M47.02 to M47.04): written on the web only.
+        'press_use' => ['service.press', 'service.press.estimate.cost', null, null],
+        'press_outside' => ['service.press', 'service.press.outside.bill', null, null],
+        'free_invoice' => ['service.freelance', 'service.freelance.invoice.view', null, null],
+        'free_receipt' => ['service.freelance', 'service.freelance.invoice.view', null, null],
+        'free_withdraw' => ['service.freelance', 'service.freelance.wallet.view', null, null],
+        'free_wallet' => ['service.freelance', 'service.freelance.wallet.view', null, null],
+        'free_team' => ['service.freelance', 'service.freelance.team.view', null, null],
+        'free_team_pay' => ['service.freelance', 'service.freelance.team.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
@@ -349,6 +358,8 @@ final class SyncEntities
             'party' => [
                 'model' => Party::class, 'module_key' => 'core.party', 'view' => 'core.party.party.view', 'tier' => 1,
                 'with' => ['allRoles'], 'writer' => PartyWriter::class,
+                // Batch 29 (M48.01): that somebody belongs to a mosque or gives to it goes only to the phone of whoever may see that list.
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->shown($keys)->afterQuery(fn ($rows) => $rows->each(fn ($p) => $p instanceof Party && $p->relationLoaded('allRoles') && $p->setRelation('allRoles', $p->allRoles->whereNotIn('role_key', Party::hiddenRoles($keys))->values()))),
                 'actions' => ['create' => 'core.party.party.create', 'update' => 'core.party.party.update', 'archive' => 'core.party.party.update'],
             ],
             'item' => [

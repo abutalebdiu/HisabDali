@@ -21,6 +21,9 @@ class ConMoneyEntry extends Model
     /** What the client pays or gives back: vouchers con_receipt. */
     public const RECEIPTS = ['bill', 'advance', 'retention', 'security'];
 
+    /** An advance the client gets back, not all worked off: the money goes out, also a con_receipt (batch 29). */
+    public const ADVANCE_BACK = 'advance_back';
+
     /** Written off or used: vouchers con_settle. */
     public const SETTLES = ['retention_lost', 'security_lost', 'vat_settled', 'tax_settled'];
 
@@ -72,6 +75,12 @@ class ConMoneyEntry extends Model
     public function stands(): bool
     {
         return (bool) $this->voucher?->isPosted();
+    }
+
+    /** Is there a paper for the client: money that came from him, or went back to him? */
+    public function hasReceipt(): bool
+    {
+        return $this->project_id !== null && in_array($this->kind, [...self::RECEIPTS, self::ADVANCE_BACK], true);
     }
 
     public function kindLabel(?string $locale = null): string

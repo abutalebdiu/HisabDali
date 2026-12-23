@@ -38,6 +38,9 @@ class UnitSeeder extends Seeder
             ['bag', 'বস্তা', 'bag', 'বস্তা', 'bag', 'package', false],
             ['packet', 'প্যাকেট', 'packet', 'প্যাকেট', 'pkt', 'package', false],
             // Batch 28 (M45.04): sand, stone and earth of a contractor. Beside the bag: an item kept by the kilo says how many kilos a cubic foot is.
+            // Batch 29 (M46.04): paper by the sheet and the ream; an item with reams of another size says so itself.
+            ['sheet', 'শিট (তা)', 'sheet', 'শিট', 'sheet', 'count', false],
+            ['ream', 'রিম', 'ream', 'রিম', 'ream', 'count', false],
             ['cft', 'ঘনফুট (CFT)', 'cubic foot (CFT)', 'ঘনফুট', 'cft', 'package', false],
         ];
 

@@ -55,7 +55,7 @@ final class ConBooks
      * @param  list<string>  $operationIds
      * @return array<string, array<string, int>>
      */
-    public static function balances(string $businessId, array $operationIds): array
+    public static function balances(string $businessId, array $operationIds, ?string $asOf = null): array
     {
         if ($operationIds === []) {
             return [];
@@ -63,7 +63,7 @@ final class ConBooks
 
         $out = [];
 
-        foreach (DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $businessId)->whereIn('l.operation_id', $operationIds)
+        foreach (DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $businessId)->whereIn('l.operation_id', $operationIds)->when($asOf, fn ($q) => $q->where('l.entry_date', '<=', $asOf))
             ->whereIn('a.code', [self::DUE, self::RETENTION, self::SECURITY, self::ADVANCE, self::BILLED, ...array_values(self::APART)])
             ->groupBy('l.operation_id', 'a.code')->selectRaw('l.operation_id, a.code, COALESCE(SUM(l.debit), 0) - COALESCE(SUM(l.credit), 0) AS net')->get() as $row) {
             $out[(string) $row->operation_id][(string) $row->code] = (int) $row->net;
@@ -73,9 +73,9 @@ final class ConBooks
     }
 
     /** What stands on one account for one project, debit less credit. */
-    public static function balance(ConProject $project, string $code): int
+    public static function balance(ConProject $project, string $code, ?string $asOf = null): int
     {
-        return self::balances((string) $project->business_id, [(string) $project->operation_id])[(string) $project->operation_id][$code] ?? 0;
+        return self::balances((string) $project->business_id, [(string) $project->operation_id], $asOf)[(string) $project->operation_id][$code] ?? 0;
     }
 
     /**

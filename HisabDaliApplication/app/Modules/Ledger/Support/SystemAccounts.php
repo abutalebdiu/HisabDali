@@ -49,6 +49,13 @@ use Illuminate\Support\Facades\DB;
  *   4961 ঠিকাদারি কাজের বিল      running bills (M45.05), by project
  *   5992 সাইটের মালামাল, 5993 সাইটের যন্ত্র ও গাড়ি ভাড়া, 5994 সাইটের অন্যান্য খরচ   (M45.02, M45.04), by project; headings of the expense form too. Wages of a site stay on 5140.
  *   5995 ফেরত না পাওয়া জামানত, 5996 বিল থেকে কাটা VAT ও কর   (M45.05), by project
+ *   1190 মার্কেটপ্লেস ও অনলাইন ওয়ালেটের টাকা   money standing at Upwork, Fiverr, Payoneer and the like, in taka at the rate it was booked with (M47.02, M47.03, batch 29); no payment account: what each wallet holds in its own money is kept by App\Modules\FreeMoney
+ *   4962 প্রকল্প ও ফ্রিল্যান্স কাজের আয়   invoices of a freelancer or an IT agency (M47.02), by project
+ *   4963, 5997                  gained and lost on the rate of foreign money (M47.02)
+ *   4964 রপ্তানি আয়ের প্রণোদনা     cash incentive on foreign earnings, a heading of the income form (M47.02)
+ *   5998 মার্কেটপ্লেসের ফি, 5999 টাকা তোলার ও পাঠানোর ফি   apart from each other (M47.03), by project where there is one
+ *   5976 টিম ও সাব-কন্ট্রাক্টরের পারিশ্রমিক   (M47.04), by project; 5977 ডোমেইন, হোস্টিং ও সফটওয়্যার   a heading of the expense form too (M47.05)
+ *   5965 বাইরে করানো ছাপার কাজ (M46.05), 5966 ছাপায় লাগা কাগজ ও কালি (M46.04)   by job
  *   5980 পশু ও মাছ কেনা, 5981 পশু ও মাছের খাবার, 5982 পশু ও মাছের চিকিৎসা   their costs (M30.02); headings of the expense form too
  *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
@@ -72,6 +79,7 @@ final class SystemAccounts
         '1175' => ['টেন্ডার ও কাজের জামানত (ফেরত পাব)', 'Security money given', 'asset', 'advance', true, '1170'],
         '1180' => ['বিল থেকে কাটা VAT', 'VAT taken off bills', 'asset', 'advance', false, '1175'],
         '1185' => ['বিল থেকে কাটা আয়কর (AIT)', 'Income tax taken off bills (AIT)', 'asset', 'advance', false, '1180'],
+        '1190' => ['মার্কেটপ্লেস ও অনলাইন ওয়ালেটের টাকা', 'Money at marketplaces and online wallets', 'asset', 'advance', false, '1185'],
         '2190' => ['কাজের আগাম (ক্লায়েন্টের টাকা)', 'Advances of clients for work', 'liability', 'payable', true, '2180'],
         '1490' => ['জমা অবচয়', 'Accumulated depreciation', 'asset', 'fixed_asset', false, '1400'],
         '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
@@ -85,6 +93,9 @@ final class SystemAccounts
         '4956' => ['এয়ার টিকিট থেকে আয়', 'Earned on air tickets', 'income', 'income', false, '4955'],
         '4959' => ['বুকিং ও টিকিট বাতিলের চার্জ', 'Charges for cancelled bookings and tickets', 'income', 'income', false, '4956'],
         '4961' => ['ঠিকাদারি কাজের বিল', 'Contract work', 'income', 'income', false, '4090'],
+        '4962' => ['প্রকল্প ও ফ্রিল্যান্স কাজের আয়', 'Projects and freelance work', 'income', 'income', false, '4090'],
+        '4963' => ['ডলারের দরে লাভ', 'Gained on exchange rates', 'income', 'income', false, '4962'],
+        '4964' => ['বিদেশি আয়ের প্রণোদনা', 'Cash incentive on foreign earnings', 'income', 'income', false, '4963', true],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
         '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '4980' => ['সম্পদ বিক্রির লাভ', 'Gain on sale of assets', 'income', 'income', false, '4090'],
@@ -114,6 +125,13 @@ final class SystemAccounts
         '5994' => ['সাইটের অন্যান্য খরচ', 'Other costs of sites', 'expense', 'expense', false, '5993', true],
         '5995' => ['ফেরত না পাওয়া জামানত', 'Security money not returned', 'expense', 'expense', false, '5290'],
         '5996' => ['বিল থেকে কাটা VAT ও কর', 'VAT and tax taken off bills', 'expense', 'expense', false, '5995'],
+        '5997' => ['ডলারের দরে ক্ষতি', 'Lost on exchange rates', 'expense', 'expense', false, '5996'],
+        '5998' => ['মার্কেটপ্লেসের ফি', 'Marketplace fees', 'expense', 'expense', false, '5997'],
+        '5999' => ['টাকা তোলা ও পাঠানোর ফি', 'Withdrawal and transfer fees', 'expense', 'expense', false, '5998'],
+        '5976' => ['টিম ও সাব-কন্ট্রাক্টরের পারিশ্রমিক', 'Paid to team and subcontractors', 'expense', 'expense', false, '5140'],
+        '5977' => ['ডোমেইন, হোস্টিং ও সফটওয়্যার', 'Domains, hosting and software', 'expense', 'expense', false, '5976', true],
+        '5965' => ['বাইরে করানো ছাপার কাজ', 'Printing work done outside', 'expense', 'expense', false, '5130'],
+        '5966' => ['ছাপায় লাগা কাগজ ও কালি', 'Paper and ink used in printing', 'expense', 'expense', false, '5965'],
     ];
 
     public static function ensure(Business|string $business, string $code): Account
