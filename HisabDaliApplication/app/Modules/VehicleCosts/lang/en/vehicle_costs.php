@@ -28,7 +28,7 @@ return [
     'item_held' => ':item (:qty there)',
     'kinds' => [
         'repair' => 'Repairs and parts', 'fuel' => 'Fuel', 'papers' => 'Papers', 'accident' => 'Accidents and fines', 'other' => 'Other', 'depreciation' => 'Loss in value (depreciation)',
-        'deposit' => 'Daily deposits', 'rent' => 'Rent', 'trip' => 'Trips', 'other_income' => 'Other income',
+        'deposit' => 'Daily deposits', 'rent' => 'Rent', 'trip' => 'Trips', 'ticket' => 'Bus tickets', 'other_income' => 'Other income',
     ],
     'columns' => [
         'vehicle' => 'Vehicle', 'repair' => 'Repairs and parts', 'fuel' => 'Fuel', 'papers' => 'Papers', 'accident' => 'Accidents and fines', 'other' => 'Other', 'depreciation' => 'Loss in value (depreciation)', 'cost' => 'Total cost', 'income' => 'Income', 'left' => 'Left',

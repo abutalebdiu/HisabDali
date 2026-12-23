@@ -43,7 +43,7 @@ use Illuminate\Support\Facades\DB;
 final class PayRuns
 {
     /** Warnings that have to be ticked as seen before an approval. */
-    public const LOOK = ['no_structure', 'part_without', 'not_marked', 'no_times', 'no_pieces', 'no_commission', 'commission_no_login', 'cut_short', 'on_leave'];
+    public const LOOK = ['no_structure', 'part_without', 'not_marked', 'no_times', 'no_pieces', 'no_commission', 'commission_no_login', 'salon_open', 'salon_none', 'salon_here', 'cut_short', 'on_leave', 'tax_no_year', 'kept_short'];
 
     // ------------------------------------------------------------------ for StaffMoney (M79.06, M79.09)
 
@@ -57,7 +57,8 @@ final class PayRuns
     /** "Salary 12-2026", or the name of the bonus. */
     public static function label(string $runId): string
     {
-        return (string) PayRun::query()->withoutGlobalScope('business')->with('bonus')->find($runId)?->title();
+        // Batch 26 (M79.11): a final settlement takes back advances the same way.
+        return (string) (PayRun::query()->withoutGlobalScope('business')->with('bonus')->find($runId)?->title() ?? \App\Modules\StaffLeaving\Support\Settlements::label($runId));
     }
 
     /**
@@ -141,7 +142,9 @@ final class PayRuns
         return self::open($run, function (PayRun $row, Business $business) use ($line, $pieces, $commission, $reason, $userId) {
             $mine = self::lineOf($row, $line);
             Structures::notOwn($mine->employee()->firstOrFail(), $userId);
-            $old = (array) $mine->inputs;
+            // The tax of the month changed by hand (batch 26) stays; it is no piece count.
+            $tax = array_intersect_key((array) $mine->inputs, ['tax_paisa' => 1, 'tax_why' => 1]);
+            $old = array_diff_key((array) $mine->inputs, $tax);
             $new = array_filter(['pieces' => array_filter($pieces) ?: null, 'commission_paisa' => $commission], fn ($v) => $v !== null);
 
             if (PayMath::plain($old) === PayMath::plain($new)) {
@@ -152,10 +155,28 @@ final class PayRuns
                 throw new PayrollException('reason_needed', [], 'reason');
             }
 
-            $mine->forceFill(['inputs' => $new])->save();
+            $mine->forceFill(['inputs' => $new + $tax])->save();
             self::toDraft($row);
             self::keep($business, $row, PayWork::lines($business, $row, (string) $mine->employee_id), (string) $mine->employee_id);
             Audit::record('hr.payroll.typed', $mine, summary: __('payroll.audit.typed', ['name' => $mine->auditLabel(), 'title' => $row->title('bn')], 'bn'), meta: array_filter(['reason' => $reason, 'run' => (string) $row->getKey()]), business: $business);
+        });
+    }
+
+    /**
+     * M79.10 (batch 26): the tax of the month another than worked out, with why; null = as worked out again.
+     *
+     * @throws PayrollException state, own
+     */
+    public static function tax(PayRun $run, PayLine $line, ?int $amount, ?string $reason, string $userId): PayRun
+    {
+        return self::open($run, function (PayRun $row, Business $business) use ($line, $amount, $reason, $userId) {
+            $mine = self::lineOf($row, $line);
+            Structures::notOwn($mine->employee()->firstOrFail(), $userId);
+            $rest = array_diff_key((array) $mine->inputs, ['tax_paisa' => 1, 'tax_why' => 1]);
+            $mine->forceFill(['inputs' => $rest + ($amount === null ? [] : ['tax_paisa' => $amount, 'tax_why' => $reason])])->save();
+            self::toDraft($row);
+            self::keep($business, $row, PayWork::lines($business, $row, (string) $mine->employee_id), (string) $mine->employee_id);
+            Audit::record('hr.payroll.tax', $mine, summary: __('payroll.audit.tax'.($amount === null ? '_back' : ''), ['name' => $mine->auditLabel(), 'title' => $row->title('bn')], 'bn'), meta: array_filter(['reason' => $reason, 'run' => (string) $row->getKey()]), business: $business);
         });
     }
 
@@ -283,6 +304,7 @@ final class PayRuns
 
             $day = $row->kind === 'salary' ? AttendanceBook::span((string) $row->month)[1] : Employees::today();
             $entries = PayPosting::post($business, $row, $lines->values(), $day, $userId);
+            \App\Modules\StaffFunds\Support\SalaryKept::approved($business, $row, $lines, $day, $userId);
             $taken = $lines->map(fn (PayLine $l) => array_map(fn ($i) => ['advance_id' => (string) $i['ref'], 'amount_paisa' => (int) $i['amount']], $l->side('advance')))->filter()->all();
             $taken === [] || Advances::recovered($business, (string) $row->getKey(), (string) $row->month, $taken);
             $row->forceFill(['state' => PayRun::APPROVED, 'approved_by' => $userId, 'approved_at' => now(), 'entry_date' => $day, 'entries' => $entries])->save();
@@ -297,7 +319,7 @@ final class PayRuns
      * Only while nobody of it was paid: neither by the payments of this run,
      * nor so that less is owed to somebody than this run gave them.
      *
-     * @throws PayrollException state, paid
+     * @throws PayrollException state, paid, tax_deposited, fund_moved
      * @throws \App\Modules\Ledger\Support\PostingException
      */
     public static function reverse(PayRun $run, string $reason, string $userId): PayRun
@@ -321,6 +343,7 @@ final class PayRuns
                 throw new PayrollException('paid', ['names' => $stopped->take(5)->pluck('name')->join(', '), 'count' => Display::number($stopped->count())]);
             }
 
+            \App\Modules\StaffFunds\Support\SalaryKept::reversed($business, $row);
             PayPosting::reverse($business, $row, $reason, $userId);
             Advances::unrecovered($business, (string) $row->getKey());
             $row->forceFill(['state' => PayRun::REVERSED, 'reversed_by' => $userId, 'reversed_at' => now(), 'reverse_reason' => $reason])->save();
@@ -424,8 +447,8 @@ final class PayRuns
         // Somebody who does not belong to the month any more (a corrected day of leaving).
         $only === null && PayLine::query()->withoutGlobalScope('business')->where('pay_run_id', $row->getKey())->whereNotIn('employee_id', array_keys($worked))->delete();
         $sum = PayLine::query()->withoutGlobalScope('business')->where('pay_run_id', $row->getKey())->toBase()
-            ->selectRaw('count(*) as people, coalesce(sum(gross_paisa), 0) as gross, coalesce(sum(cut_paisa), 0) as cut, coalesce(sum(advance_paisa), 0) as advance, coalesce(sum(net_paisa), 0) as net')->first();
-        $row->forceFill(['people' => (int) $sum->people, 'gross_paisa' => (int) $sum->gross, 'cut_paisa' => (int) $sum->cut, 'advance_paisa' => (int) $sum->advance, 'net_paisa' => (int) $sum->net, 'worked_at' => now()])->save();
+            ->selectRaw('count(*) as people, coalesce(sum(gross_paisa), 0) as gross, coalesce(sum(cut_paisa), 0) as cut, coalesce(sum(advance_paisa), 0) as advance, coalesce(sum(kept_paisa), 0) as kept, coalesce(sum(net_paisa), 0) as net')->first();
+        $row->forceFill(['people' => (int) $sum->people, 'gross_paisa' => (int) $sum->gross, 'cut_paisa' => (int) $sum->cut, 'advance_paisa' => (int) $sum->advance, 'kept_paisa' => (int) $sum->kept, 'net_paisa' => (int) $sum->net, 'worked_at' => now()])->save();
     }
 
     /** @param array<string, mixed> $one @return array<string, mixed> */
@@ -433,7 +456,7 @@ final class PayRuns
     {
         $line = $one['line'];
 
-        return ['pay_kind' => $one['pay_kind'], 'facts' => $line['facts'], 'items' => $line['items'], 'warnings' => $line['warnings'], 'gross_paisa' => $line['gross'], 'cut_paisa' => $line['cut'], 'advance_paisa' => $line['advance'], 'net_paisa' => $line['net']];
+        return ['pay_kind' => $one['pay_kind'], 'facts' => $line['facts'], 'items' => $line['items'], 'warnings' => $line['warnings'], 'gross_paisa' => $line['gross'], 'cut_paisa' => $line['cut'], 'advance_paisa' => $line['advance'], 'kept_paisa' => $line['kept'], 'net_paisa' => $line['net']];
     }
 
     /** Are the kept lines what would be worked out now? @param \Illuminate\Support\Collection<string, PayLine> $lines @param array<string, array<string, mixed>> $worked */

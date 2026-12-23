@@ -57,7 +57,7 @@ class PayStructureRequest extends FormRequest
             'over_way' => ['required', ...FieldRules::oneOf(PayStructure::OVER_WAYS)],
             'over_times' => ['exclude_unless:over_way,times', 'required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:5'],
             'over_taka' => ['exclude_unless:over_way,fixed', 'required', ...FieldRules::money(), $most],
-            'commission_from' => ['exclude_unless:kind,commission', 'required', ...FieldRules::oneOf(['sales', 'hand'])],
+            'commission_from' => ['exclude_unless:kind,commission', 'required', ...FieldRules::oneOf(['sales', 'hand', 'salon'])],
             'commission_percent' => ['exclude_unless:kind,commission', 'exclude_unless:commission_from,sales', 'required', ...FieldRules::percent(), 'min:0.01'],
             'absence_by' => ['nullable', ...FieldRules::oneOf(PayrollSettings::ABSENCE_BY)],
             'note' => ['nullable', ...FieldRules::shortText(200)],

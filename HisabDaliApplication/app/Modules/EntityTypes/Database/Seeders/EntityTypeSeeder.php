@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42',
     ];
 
     private int $added = 0;
@@ -163,6 +163,13 @@ class EntityTypeSeeder extends Seeder
             ['operation', 'fish_cycle', 'মাছ চাষের চক্র', 'Fish cycle', 'agri.livestock', [
                 'statuses' => ['active', 'completed', 'cancelled'],
                 'transitions' => [['active', 'completed'], ['active', 'cancelled'], ['completed', 'active']],
+                'system_only' => true,
+            ]],
+            // Batch 26 (M42.02): a visit to a salon, booked before or walked in: planned (booked), waiting (came), active (in the chair).
+            ['operation', 'appointment', 'সেলুনের অ্যাপয়েন্টমেন্ট', 'Salon appointment', 'service.salon', [
+                'statuses' => ['planned', 'waiting', 'active', 'completed', 'no_show', 'cancelled'],
+                'transitions' => [['planned', 'waiting'], ['planned', 'active'], ['waiting', 'active'], ['active', 'completed'], ['planned', 'no_show'], ['planned', 'cancelled'], ['waiting', 'cancelled'], ['active', 'waiting'], ['no_show', 'waiting'], ['waiting', 'planned'], ['completed', 'active']],
+                'final' => ['completed', 'no_show', 'cancelled'],
                 'system_only' => true,
             ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],

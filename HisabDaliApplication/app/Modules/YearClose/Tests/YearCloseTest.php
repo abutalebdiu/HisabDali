@@ -239,7 +239,8 @@ class YearCloseTest extends TestCase
     {
         $this->book('2025-06-30', '1010', '3030', 500000);
         $this->book('2025-08-01', '1010', '4010', 100000);
-        $this->assertSame(['running', 'next', 'empty'], Years::list($this->business)->pluck('state')->all());
+        // Money alone does not hold up the next year; both can be closed (batch 26: the older one was called empty before).
+        $this->assertSame(['running', 'next', 'next'], Years::list($this->business)->pluck('state')->all());
 
         $old = $this->book('2025-06-29', '5160', '1010', 5000);
         $this->assertSame(['running', 'open', 'next'], Years::list($this->business)->pluck('state')->all());
@@ -250,6 +251,43 @@ class YearCloseTest extends TestCase
         $this->assertSame(['running', 'closed', 'closed'], Years::list($this->business->refresh())->pluck('state')->all());
         $this->assertSame(95000, $this->balance('3010'));
         $this->assertNotNull($old);
+    }
+
+    public function test_a_year_with_money_only_is_closed_with_a_result_of_zero_and_without_an_entry(): void
+    {
+        $this->book('2024-07-10', '1010', '3030', 500000);
+        $this->book('2025-09-01', '1010', '3030', 200000);
+        $this->book('2026-07-05', '1010', '4010', 100000);
+        $entries = JournalEntry::query()->withoutGlobalScope('business')->where('business_id', $this->business->id)->count();
+        $this->assertSame(['running', 'next', 'next'], Years::list($this->business)->pluck('state')->all());
+
+        $this->get(route('panel.year_close.show', self::Y))->assertOk()->assertSee(__('year_close.capital_box.zero'))->assertDontSee(__('year_close.result.empty'))->assertSee('name="sure"', false);
+        $this->close(['profit' => '0'])->assertSessionHasNoErrors();
+
+        $row = YearClose::query()->withoutGlobalScope('business')->where('business_id', $this->business->id)->sole();
+        $this->assertSame([0, 0, 0, null], [$row->income_paisa, $row->expense_paisa, $row->profit_paisa, $row->entry_id]);
+        $this->assertSame($entries, JournalEntry::query()->withoutGlobalScope('business')->where('business_id', $this->business->id)->count());
+        $this->assertSame('2026-06-30', substr((string) $this->business->refresh()->lock_date, 0, 10));
+        $this->assertSame(['running', 'closed', 'empty'], Years::list($this->business)->pluck('state')->all());
+        $this->get(route('panel.year_close.show', self::Y))->assertOk();
+        $this->get(route('panel.year_close.show', '2024-07-01'))->assertOk()->assertSee(__('year_close.result.empty'))->assertDontSee('name="sure"', false);
+        $this->close(['profit' => '0'], '2024-07-01')->assertSessionHasErrors('year');
+
+        // Opened again: no entry to take back, and it can be closed once more.
+        $this->post(route('panel.year_close.reopen', self::Y), ['reason' => 'একটি খরচ লেখা বাকি ছিল'])->assertSessionHasNoErrors();
+        $this->assertNull($this->business->refresh()->lock_date);
+        $this->book('2026-01-05', '5160', '1010', 5000);
+        $this->close(['profit' => '-5000'])->assertSessionHasNoErrors();
+        $this->assertSame(-5000, $this->balance('3010'));
+    }
+
+    public function test_a_year_without_a_single_entry_has_nothing_to_close(): void
+    {
+        $this->book('2024-07-10', '1010', '3030', 500000);
+        $this->assertSame(['running', 'empty', 'next'], Years::list($this->business)->pluck('state')->all());
+        $this->get(route('panel.year_close.show', self::Y))->assertOk()->assertSee(__('year_close.result.empty'))->assertDontSee('name="sure"', false);
+        $this->close(['profit' => '0'])->assertSessionHasErrors(['year' => __('year_close.errors.nothing')]);
+        $this->assertSame(0, YearClose::query()->withoutGlobalScope('business')->where('business_id', $this->business->id)->count());
     }
 
     // ---------------------------------------------------------------- the closed year

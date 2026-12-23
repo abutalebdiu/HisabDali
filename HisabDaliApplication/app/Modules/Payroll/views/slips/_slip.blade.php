@@ -16,3 +16,4 @@
     </tbody>
 </table>
 @if ($slip['days'] !== [])<p class="days muted mt-2 text-sm text-gray-600">{{ $s('days') }}: {{ collect($slip['days'])->map(fn ($d) => $d['name'].' '.$d['value'])->join(' · ') }}</p>@endif
+@if ($slip['fund'] ?? null)<p class="days muted mt-2 text-sm text-gray-600">{{ $slip['fund'] }}</p>@endif

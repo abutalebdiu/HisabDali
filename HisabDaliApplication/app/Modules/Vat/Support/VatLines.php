@@ -139,7 +139,7 @@ final class VatLines
             }
 
             $net = (int) ($line['amount_paisa'] ?? 0) - (int) ($line['discount_paisa'] ?? 0);
-            $vat = VatBook::lineVatWith($rates[(string) $line['item_id']] ?? null, $net, $inclusive);
+            $vat = VatBook::lineVatWith($rates[(string) $line['item_id']] ?? null, $net, $inclusive || ! empty($line['meta']['vat_inside'])); // batch 26: a line whose own price holds the VAT
             $lines[$key]['meta'] = array_merge((array) ($line['meta'] ?? []), ['vat' => $vat]);
             $vatTotal += $vat['vat_paisa'];
 

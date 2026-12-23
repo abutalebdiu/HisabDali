@@ -1,5 +1,5 @@
 {{-- M22.04 SMS to buyers at the seller's cost. Needs $rows, $chosen, $balance, $month, $canSave, $last. Added by hand (batch 15). --}}
-@php use App\Modules\OrderMessages\Support\OrderEvents; use App\Support\Display; @endphp
+@php use App\Modules\OrderMessages\Support\OrderEvents; use App\Support\Display; $chosen = \App\Support\TickBox::picked('events', $chosen); @endphp
 <x-layouts.panel :title="__('order_messages.panel.title')">
     <h1 class="text-xl font-semibold">{{ __('order_messages.panel.title') }}</h1>
     <p class="mt-1 mb-4 max-w-2xl text-sm text-gray-600">{{ __('order_messages.panel.intro') }}</p>
@@ -14,6 +14,7 @@
     <form method="POST" action="{{ route('panel.seller_messages.update') }}" class="card">
         @csrf
         @method('PUT')
+        {{ \App\Support\TickBox::mark('events') }}
         <ul class="divide-y divide-gray-100">
             @foreach ($rows as $event => $row)
                 <li class="py-3">

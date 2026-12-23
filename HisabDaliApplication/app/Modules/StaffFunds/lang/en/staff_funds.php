@@ -1,0 +1,73 @@
+<?php
+
+// M79.10 Provident fund, gratuity and the settings of all three funds: words in English. The tax: salary_tax.php. Added by hand (batch 26).
+
+return [
+    'title' => 'Tax, provident fund and gratuity',
+    'intro' => 'Tax kept back from salaries, the provident fund of employees and gratuity. They are three separate things: switch on only what you need.',
+    'parts' => ['tax' => 'Tax on salary', 'pf' => 'Provident fund', 'gratuity' => 'Gratuity'],
+    'nav' => ['home' => 'Start', 'tax' => 'Tax on salary', 'deposits' => 'Tax deposits', 'pf' => 'Provident fund', 'gratuity' => 'Gratuity', 'settings' => 'Rules'],
+    'on' => 'On', 'off' => 'Off',
+    'off_help' => 'This is off, so nothing of it is counted in a new salary. Look at the rules and switch it on.',
+    'open' => 'Open', 'to_settings' => 'See the rules',
+    'law_open' => 'No accountant or lawyer has confirmed these rates and rules yet. We read the law and put in values to start with; have them checked before you use them.',
+    'law_checked' => 'Your rules were checked by :name on :day.',
+    'source' => 'Where from: :source. We read it on :day.',
+    'home' => ['tax_left' => 'Still to deposit', 'held' => 'Held by you', 'fund' => 'In the bank of the fund', 'due' => 'Would be due if everybody left today', 'aside' => 'Set aside'],
+    'fields' => [
+        'confirmed_by' => 'Who checked it (name)', 'confirmed_on' => 'Checked on', 'on' => 'Keep it on', 'reason' => 'Reason', 'day' => 'Date', 'note' => 'Note', 'amount' => 'Amount', 'account_id' => 'From which account', 'people' => 'Who',
+        'pf_own' => 'The employee\'s part (% of the basic pay)', 'pf_business' => 'The business\'s part (% of the basic pay)', 'pf_min_months' => 'Starts after so many months in the job', 'vest_years' => 'Years in the job', 'vest_percent' => '% of the business\'s part they get',
+        'gratuity_days' => 'Days of pay for each year', 'gratuity_long_days' => 'Days of pay for long service', 'gratuity_long_after' => 'Long service is over so many years', 'gratuity_from_years' => 'Given after at least so many years', 'gratuity_round' => 'More than six months count as a year', 'gratuity_allowances' => 'Allowances that count like the basic pay',
+        'own' => 'Own part', 'business' => 'The business\'s part', 'place' => 'Where the money is', 'from_on' => 'From', 'until_on' => 'Last day',
+    ],
+    'help' => [
+        'confirm' => 'To switch it on, write who checked the rules and when: your accountant, tax adviser or lawyer.',
+        'tax' => 'The tax rates are kept by the admins of HisabDali on a page of their own. Tax is kept only from the salary of people whose tax card you have switched on. We deposit and file nothing with anybody.',
+        'pf' => 'By the Labour Act (section 264) the employee and the business each pay 7 to 8% of the basic pay, after one year in the job. You may set other rates.',
+        'pf_odd' => 'Your rate is outside the 7 to 8% named in the law. That is fine if you mean it; otherwise change it.',
+        'vesting' => 'Whoever leaves gets all of their own part. Write here how much of the business\'s part they get after how many years. All empty: 100% from the first day.',
+        'gratuity' => 'By the Labour Act (section 2(10)) at least 30 days\' pay for each year, 45 days\' when service is over ten years. You may give more than that.',
+        'gratuity_low' => 'Your days are fewer than those named in the law. Ask a lawyer.',
+        'gratuity_allowances' => 'Tick dearness, ad hoc or interim allowances. House rent and medical allowance usually do not count.',
+        'place' => ['books' => 'With your business', 'fund' => 'In the bank of the fund'],
+        'opening' => 'What was in the fund before this software. What your business holds is written in the books as money you owe (against the opening balance).',
+        'interest' => 'Write the whole sum; it is shared by what each had on that day. Profit of the fund\'s own bank is not in your books; what the business gives itself is a cost.',
+        'move' => 'Write it here when everybody\'s money that you hold up to that day goes to the bank account of the fund. It is not a payment to a person.',
+        'paid' => 'Write it here when the bank of the fund pays an employee directly. The cash of your business does not change.',
+        'stop' => 'Nothing more is kept from the next month on. What is there stays.',
+        'aside' => 'No money moves; it is only written as a cost and as something you owe, so that no big cost comes at once. Do it every month or once a year if you like. Only what is missing beside the earlier entries is written.',
+        'daily' => 'For pay by the day 30 days\' pay count, for pay by the hour the hours of 30 days. Piece work and commission are not in it.',
+    ],
+    'pf' => [
+        'title' => 'Provident fund', 'none' => 'Nobody is in the fund yet.', 'held' => 'With you', 'fund' => 'In the fund\'s bank', 'total' => 'Total', 'since' => 'Member since :day', 'not_member' => 'Not a member now', 'join' => 'Take into the fund', 'join_many' => 'New members',
+        'join_help' => 'Taking part is the employee\'s choice; ask, then tick. Nothing is kept before :months months in the job.', 'months' => ':count months in the job', 'stop' => 'Stop taking part', 'opening' => 'Earlier balance', 'interest' => 'Share out interest or profit', 'move' => 'Send to the bank of the fund',
+        'paid' => 'Paid by the fund', 'statement' => 'Statement of the fund', 'after' => 'In all', 'last' => 'Last entries', 'print' => 'Print', 'nothing' => 'Nothing there yet.', 'leave_now' => 'Would get when leaving today', 'moved_note' => ':amount went to the bank of the fund',
+        'differs' => 'The register of the fund (:register) and account 2175 in the books (:ledger) are not the same. Somebody may have written in the books directly; compare them.', 'vested' => 'At this length of service :percent% of the business\'s part is theirs.', 'sign' => 'For the business',
+    ],
+    'kinds' => ['salary' => 'From the salary', 'opening' => 'Earlier balance', 'interest' => 'Interest or profit', 'moved' => 'Sent to the bank of the fund', 'paid' => 'Paid to the employee'],
+    'columns' => ['date' => 'Date', 'what' => 'What', 'name' => 'Name', 'people' => 'People', 'state' => 'State', 'undone' => 'Taken back'],
+    'gratuity' => [
+        'title' => 'Gratuity', 'as_of' => 'As of', 'show' => 'Show', 'years' => 'Years', 'days' => 'Days', 'wage' => 'Pay of 30 days', 'due' => 'Would be due', 'aside' => 'Set aside', 'missing' => 'Still to set aside', 'none' => 'Nobody on this day.', 'set' => 'Set aside what is missing', 'set_title' => 'Set aside for gratuity',
+        'nothing' => 'There is nothing left to set aside.', 'last' => 'Earlier entries', 'left' => 'Not in the job', 'no_pay' => 'No pay is written', 'intro' => 'What each would get by the rules if the job ended on that day. It is only a sum; pay it out through "Final settlements".',
+    ],
+    'mine' => ['title' => 'My provident fund and tax', 'intro' => 'What stands in your name, and the tax kept from your salary.', 'tax' => 'Tax kept from the salary', 'no_tax' => 'No tax was kept from your salary.', 'wrong' => 'If something looks wrong, tell the person who looks after salaries.', 'member' => 'You are a member since :day. :own% of the basic pay is kept, the business adds :business%.', 'link' => 'See my provident fund and tax'],
+    'settings' => ['title' => 'Rules for tax, fund and gratuity', 'save' => 'Save', 'vesting' => 'The business\'s part when somebody leaves', 'tax_year' => 'The tax year now'],
+    'undo' => 'Take back',
+    'leave_why' => ':years years in the job, so :percent% of the business\'s part.',
+    'leave_fund' => 'Another :amount stands in the fund\'s own bank and is paid from there.',
+    'memo' => ['opening' => 'Earlier balance of the provident fund'],
+    'done' => [
+        'settings' => ':part: the rules are saved.', 'undone' => ':number was taken back.', 'joined' => ':name is now a member of the fund.', 'joined_many' => ':count people were taken into the fund.', 'left_out' => 'Not possible for: :names.', 'stopped' => ':name no longer pays into the fund.', 'opening' => 'The earlier balance is written.',
+        'interest' => 'Shared among :count people.', 'moved' => ':amount to the bank of the fund is written.', 'paid' => 'The payment by the fund is written.', 'rows_undone' => 'The entry was taken back.', 'set_aside' => 'What was missing for gratuity is set aside.',
+    ],
+    'errors' => [
+        'year_there' => 'This income year is there already. Open it and change it.', 'year_old' => 'This is an old version. Change the present one.', 'year_used' => 'Tax was kept from salaries by this year, so it cannot be deleted.', 'part_off' => 'This is not switched on yet. Switch it on at the rules first.',
+        'member_already' => ':name is a member already.', 'member_until' => ':name was a member until :day. Give a later date.', 'before_joined' => 'The job began on :day. Give a later date.', 'left' => ':name is not in the job now.', 'not_member' => ':name is not a member now.', 'before_from' => 'A member since :day. Give a later date.',
+        'amount' => 'Write an amount in at least one field.', 'nothing_there' => 'Nobody has anything there on that day.', 'account' => 'Choose a cash, bank or mobile banking account.', 'more_than_there' => 'There is not that much. There is :left.', 'more_than_left' => 'Not that much tax of this month is left to deposit. Left: :left.',
+        'gone' => 'This is gone or was taken back already.', 'fund_moved' => 'Money was moved or paid after this, so taking it back would leave these people under zero: :names. Take that back first.', 'nothing_missing' => 'There is nothing left to set aside.', 'vesting' => 'Fill in both fields of a row; years and percents must rise from row to row.',
+    ],
+    'audit' => [
+        'settings' => 'Rules of :part changed (:count)', 'pf_joined' => 'Taken into the provident fund: :name', 'pf_stopped' => 'Stopped in the provident fund: :name', 'pf_opening' => 'Earlier balance of the fund: :name', 'pf_interest' => 'Interest of the fund shared (:count people)', 'pf_paid' => 'Paid by the fund: :name', 'pf_undone' => 'An entry of the fund taken back',
+        'tax_card' => 'Tax card changed: :name', 'tax_certificate' => 'Certificate of kept tax looked at: :name',
+    ],
+];

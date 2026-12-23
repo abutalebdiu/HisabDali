@@ -52,7 +52,7 @@
         @if ($sees)
             <section class="card" aria-labelledby="income-sum">
                 <h2 id="income-sum" class="flex justify-between gap-3 font-semibold"><span>{{ __('vehicle_costs.columns.income') }}</span><span>{{ Money::signed($money['income']) }}</span></h2>
-                <dl class="mt-2 space-y-1.5 text-sm">@foreach (VehicleCostSettings::INCOMES as $kind)@if ($kinds[$kind] !== 0)<div class="flex justify-between gap-3"><dt>{{ __('vehicle_costs.kinds.'.$kind) }}</dt><dd class="font-medium">{{ Money::signed($kinds[$kind]) }}</dd></div>@endif @endforeach</dl>
+                <dl class="mt-2 space-y-1.5 text-sm">@foreach ([VehicleCostSettings::TICKET, ...VehicleCostSettings::INCOMES] as $kind)@if (($kinds[$kind] ?? 0) !== 0)<div class="flex justify-between gap-3"><dt>{{ __('vehicle_costs.kinds.'.$kind) }}</dt><dd class="font-medium">{{ Money::signed($kinds[$kind]) }}</dd></div>@endif @endforeach</dl>
                 <p @class(['mt-3 flex justify-between gap-3 border-t border-gray-100 pt-2 font-semibold', 'text-red-700' => $left < 0, 'text-emerald-700' => $left >= 0])><span>{{ __($left < 0 ? 'vehicle_costs.short_by' : 'vehicle_costs.columns.left') }}</span><span>{{ Money::show($left) }}</span></p>
                 <p class="mt-1 text-xs text-gray-500">{{ __('vehicle_costs.income_note') }}</p>
             </section>

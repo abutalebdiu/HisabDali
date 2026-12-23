@@ -20,7 +20,7 @@ return [
     'photo_remove' => 'ছবি মুছে ফেলুন',
     'same_person' => 'হ্যাঁ, একই মানুষ। তাঁকেই কর্মচারী করুন',
     'steps_title' => 'কবে কী হয়েছে',
-    'nav' => ['salaries' => 'বেতন ঠিক করা', 'payroll' => 'বেতনের হিসাব', 'pay_bonuses' => 'বোনাস', 'payroll_settings' => 'বেতনের নিয়ম', 'employees' => 'কর্মচারী', 'sheet' => 'দিনের হাজিরা', 'month' => 'মাসের হিসাব', 'leave' => 'ছুটি', 'staff_book' => 'বেতনের খাতা', 'staff_advances' => 'অগ্রিম', 'shifts' => 'কাজের সময়', 'holidays' => 'ছুটির দিন', 'posts' => 'পদ ও বিভাগ', 'settings' => 'নিয়ম'],
+    'nav' => ['salaries' => 'বেতন ঠিক করা', 'payroll' => 'বেতনের হিসাব', 'pay_bonuses' => 'বোনাস', 'payroll_settings' => 'বেতনের নিয়ম', 'employees' => 'কর্মচারী', 'sheet' => 'দিনের হাজিরা', 'month' => 'মাসের হিসাব', 'leave' => 'ছুটি', 'staff_book' => 'বেতনের খাতা', 'staff_leaving' => 'চাকরি শেষ ও সনদ', 'staff_advances' => 'অগ্রিম', 'shifts' => 'কাজের সময়', 'holidays' => 'ছুটির দিন', 'posts' => 'পদ ও বিভাগ', 'settings' => 'নিয়ম'],
     'states' => ['working' => 'কাজ করছেন', 'on_leave' => 'লম্বা ছুটিতে', 'left' => 'কাজ ছেড়েছেন'],
     'steps' => ['joined' => 'যোগ দিয়েছেন', 'taken_over' => 'শ্রমিকের তালিকা থেকে কর্মচারী', 'leave' => 'ছুটিতে গেছেন', 'back' => 'ছুটি থেকে ফিরেছেন', 'left' => 'কাজ ছেড়েছেন', 'again' => 'আবার কাজে এসেছেন'],
     'pay_kinds' => ['monthly' => 'মাসিক বেতন', 'daily' => 'দিন হিসেবে', 'hourly' => 'ঘণ্টা হিসেবে', 'piece' => 'কাজ হিসেবে (পিস)', 'commission' => 'কমিশন'],

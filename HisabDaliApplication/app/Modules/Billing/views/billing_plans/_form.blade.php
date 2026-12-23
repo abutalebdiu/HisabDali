@@ -12,7 +12,7 @@
     $modules = Entitlements::moduleOptions();
     $parts = Entitlements::partOptions();
     $meters = BillingMeter::query()->orderBy('sort')->get();
-    $blocked = array_map('strval', (array) old('blocked_parts', $billingPlan?->blocked_parts ?? []));
+    $blocked = \App\Support\TickBox::picked('blocked_parts', $billingPlan?->blocked_parts ?? []);
     $mode = old('module_mode', $billingPlan?->module_mode ?? 'all');
 @endphp
 
@@ -42,6 +42,7 @@
     <details class="mt-4" @if ($blocked !== []) open @endif>
         <summary class="cursor-pointer text-sm font-medium text-indigo-700">{{ __('billing_plans.fields.blocked_parts') }}</summary>
         <p class="text-sm text-gray-500 mt-1 mb-3">{{ __('billing_plans.help.blocked_parts') }}</p>
+        {{ \App\Support\TickBox::mark('blocked_parts') }}
         <div class="space-y-3">
             @foreach ($parts as $module => $options)
                 <fieldset>

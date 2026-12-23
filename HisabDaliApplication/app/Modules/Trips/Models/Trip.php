@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** M39.04 One trip of a truck or bus; its operation (TR-…) has the same key. Written only by App\Modules\Trips\Support. Added by hand (batch 24). */
+/** M39.04 One trip of a truck or bus; its operation (TP-…, before batch 26 TR-…) has the same key. Written only by App\Modules\Trips\Support. Added by hand (batch 24). */
 class Trip extends Model
 {
     use BelongsToBusiness;

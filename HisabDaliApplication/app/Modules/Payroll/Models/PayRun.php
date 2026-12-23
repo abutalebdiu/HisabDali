@@ -43,7 +43,7 @@ class PayRun extends Model
     protected function casts(): array
     {
         return [
-            'version' => 'integer', 'people' => 'integer', 'gross_paisa' => 'integer', 'cut_paisa' => 'integer', 'advance_paisa' => 'integer', 'net_paisa' => 'integer', 'entries' => 'integer',
+            'version' => 'integer', 'people' => 'integer', 'gross_paisa' => 'integer', 'cut_paisa' => 'integer', 'kept_paisa' => 'integer', 'advance_paisa' => 'integer', 'net_paisa' => 'integer', 'entries' => 'integer',
             'entry_date' => 'date:Y-m-d', 'worked_at' => 'datetime', 'checked_at' => 'datetime', 'approved_at' => 'datetime', 'reversed_at' => 'datetime',
         ];
     }

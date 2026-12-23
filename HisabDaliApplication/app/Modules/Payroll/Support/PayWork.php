@@ -42,12 +42,26 @@ final class PayWork
         return $run->kind === 'bonus' ? self::bonusLines($business, $run, $inputs, $changes, $only) : self::salaryLines($business, $run, $inputs, $changes, $only);
     }
 
+    /**
+     * Batch 26 (M79.11): one person's salary of a month as it would be, for the final settlement of somebody who leaves; no
+     * sheet is needed, and the month may still be open. The employee is taken as given (a last day that is only planned counts).
+     *
+     * @return array<string, mixed> as PayMath::line()
+     */
+    public static function ofOne(Business $business, Employee $employee, string $month): array
+    {
+        $run = (new PayRun)->forceFill(['business_id' => $business->getKey(), 'kind' => 'salary', 'month' => $month]);
+
+        return self::salaryLines($business, $run, [], [], null, new \Illuminate\Database\Eloquent\Collection([$employee->loadMissing(['party', 'post'])]))[(string) $employee->getKey()]['line'];
+    }
+
     /** @param array<string, array<string, mixed>> $inputs @param array<string, list<array<string, mixed>>> $changes @return array<string, array<string, mixed>> */
-    private static function salaryLines(Business $business, PayRun $run, array $inputs, array $changes, ?string $only): array
+    private static function salaryLines(Business $business, PayRun $run, array $inputs, array $changes, ?string $only, ?\Illuminate\Database\Eloquent\Collection $people = null): array
     {
         $month = (string) $run->month;
         [$from, $to] = AttendanceBook::span($month);
-        $people = MonthClose::people($business, $month)->when($only, fn ($all) => $all->where('id', $only)->values());
+        // Batch 26 (M79.11): whose days of this month a final settlement has paid is not on the sheet again.
+        $people ??= MonthClose::people($business, $month)->when($only, fn ($all) => $all->where('id', $only)->values())->whereNotIn('id', \App\Modules\StaffLeaving\Support\Settlements::paidHere($business, $month))->values();
         $ids = array_map('strval', $people->modelKeys());
         $rules = PayrollSettings::of($business);
         $calendar = array_map(fn ($d) => $d->toDateString(), CarbonPeriod::create($from, $to)->toArray());
@@ -58,6 +72,8 @@ final class PayWork
         $bonuses = Bonuses::withSalary($business, $people, $month);
         $advances = Advances::due($business, $ids, $month);
         $logins = Membership::query()->withoutGlobalScope('business')->whereKey($people->pluck('membership_id')->filter()->values()->all())->pluck('user_id', 'id');
+        // Batch 26 (M79.10): tax and the provident fund, where the business has them on.
+        $kept = \App\Modules\StaffFunds\Support\SalaryKept::ways($business, $run, $people, $inputs);
         $out = [];
 
         foreach ($people as $employee) {
@@ -68,18 +84,22 @@ final class PayWork
             foreach ($parts as $i => $part) {
                 $parts[$i]['sales'] = match (true) {
                     $part['terms']['kind'] !== 'commission' => 0,
+                    // Batch 26: nothing sold with their login counts while the salon's services do (M42.04).
+                    $part['terms']['commission_from'] === 'salon' => 0,
                     $part['terms']['commission_from'] === 'sales' && $userId !== null => self::ownSales($business, (string) $userId, $part['from'], $part['to']),
                     default => null,
                 };
             }
 
+            $parts = \App\Modules\SalonCommission\Support\PaySalon::into($parts, $id);
             $line = PayMath::line([
                 'month_days' => count($calendar), 'working_days' => count(array_filter($calendar, fn ($d) => ! ($days[$id][$d]['off'] ?? array_key_exists($d, $off)))), 'no_structure_days' => $without,
                 'parts' => $parts, 'leave' => $leave[$id] ?? ['paid_halves' => 0, 'unpaid_halves' => 0, 'unnamed_halves' => 0], 'rules' => $rules, 'inputs' => $inputs[$id] ?? [],
-                'changes' => $changes[$id] ?? [], 'bonuses' => $bonuses[$id]['give'] ?? [], 'advances' => array_map(self::numbered(...), $advances[$id] ?? []),
+                'changes' => $changes[$id] ?? [], 'bonuses' => $bonuses[$id]['give'] ?? [], 'advances' => array_map(self::numbered(...), $advances[$id] ?? []), 'kept' => $kept[$id] ?? null,
             ]);
             $employee->state === Employee::ON_LEAVE && $line['warnings'][] = ['key' => 'on_leave'];
             array_push($line['warnings'], ...($bonuses[$id]['warnings'] ?? []));
+            array_push($line['warnings'], ...\App\Modules\SalonCommission\Support\PaySalon::warnings($parts, $id, $month));
             $line['facts']['parts'] = array_map(fn ($p) => ['from' => $p['from'], 'to' => $p['to'], 'structure' => (string) $p['terms']['id'], 'kind' => $p['terms']['kind'], 'basic_paisa' => (int) $p['terms']['basic_paisa']], $parts);
             $out[$id] = ['employee' => $employee, 'line' => $line, 'inputs' => $inputs[$id] ?? [], 'pay_kind' => $parts === [] ? null : $parts[array_key_last($parts)]['terms']['kind']];
         }

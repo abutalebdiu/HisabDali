@@ -8,7 +8,8 @@
     use App\Modules\Ledger\Support\Money;
     use App\Modules\Parties\Support\ManualReminder;
     use App\Support\Display;
-    $old = (array) old('party_ids', $picked);
+    $sent = \App\Support\TickBox::sent('party_ids');
+    $old = \App\Support\TickBox::picked('party_ids', $picked);
 @endphp
 
 <x-layouts.panel :title="__('parties.reminder.send_now')">
@@ -34,13 +35,14 @@
             @if ($rows === [] && $extra->isEmpty())
                 <p class="text-sm text-gray-500 mt-2">{{ __('parties.dues_age.none') }}</p>
             @else
+                {{ \App\Support\TickBox::mark('party_ids') }}
                 <ul class="mt-3 divide-y divide-gray-100">
                     @foreach ($rows as $r)
                         @php $p = $parties->get($r['party_id']); $can = $p && $p->canGetSms(); @endphp
                         <li class="py-2">
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <input type="checkbox" name="party_ids[]" value="{{ $r['party_id'] }}" class="mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600" data-party
-                                       @checked($old === [] ? $can : in_array($r['party_id'], $old, true))>
+                                       @checked(! $sent && $old === [] ? $can : in_array($r['party_id'], $old, true))>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex justify-between gap-2"><span class="font-medium">{{ $r['party_name'] }}</span><span class="font-semibold text-emerald-700">{{ Money::show($r['due']) }}</span></span>
                                     <span class="block text-xs text-gray-500">
@@ -54,7 +56,7 @@
                     @foreach ($extra as $p)
                         <li class="py-2">
                             <label class="flex items-start gap-3 cursor-pointer">
-                                <input type="checkbox" name="party_ids[]" value="{{ $p->id }}" class="mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600" data-party checked>
+                                <input type="checkbox" name="party_ids[]" value="{{ $p->id }}" class="mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600" data-party @checked(! $sent || in_array((string) $p->id, $old, true))>
                                 <span class="font-medium">{{ $p->name }}</span>
                             </label>
                         </li>

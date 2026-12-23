@@ -57,6 +57,7 @@
                 <div class="flex justify-between gap-3 py-1"><dt>{{ __('year_close.capital_box.'.($profit < 0 ? 'loss' : 'profit')) }}</dt><dd class="whitespace-nowrap">{{ Money::signed($profit) }}</dd></div>
                 <div class="flex justify-between gap-3 border-t border-gray-200 py-1 font-semibold"><dt>{{ __('year_close.capital_box.after') }}</dt><dd class="whitespace-nowrap">{{ Money::signed($capital['after']) }}</dd></div>
             </dl>
+            @if (! $close && $result['lines'] === [])<p class="mt-1 text-sm text-gray-600">{{ __('year_close.capital_box.zero') }}</p>@endif
             <p class="mt-1 text-sm text-gray-600">{{ __('year_close.capital_box.drawings', ['amount' => Money::signed($capital['drawings'])]) }}</p>
             <p class="mt-1 flex flex-wrap gap-x-4 text-sm">
                 <a class="btn-link !px-0" href="{{ route('panel.year_close.opening', $year['starts_on']) }}">{{ __('year_close.opening.link') }}</a>

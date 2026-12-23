@@ -102,15 +102,16 @@
                     <button type="submit" class="btn-secondary">{{ __('service_providers.area.open') }}</button>
                 </form>
                 @if ($district !== null)
-                    @php $now = $chosen[$district] ?? []; @endphp
+                    @php $now = $chosen[$district] ?? []; $boxes = \App\Support\TickBox::picked('upazilas', array_filter($now)); @endphp
                     <form method="POST" action="{{ route('panel.service_provider.areas') }}" class="mt-4 rounded-xl border border-gray-200 p-4">
                         @csrf @method('PUT')
                         <input type="hidden" name="area_district" value="{{ $district }}">
-                        <label class="flex items-center gap-2 font-medium"><input type="checkbox" name="whole" value="1" @checked($now === [] || in_array(null, $now, true)) class="size-4 rounded border-gray-300 text-emerald-600">{{ __('service_providers.whole_district', ['district' => Provider::districtLabel($district)]) }}</label>
+                        <label class="flex items-center gap-2 font-medium">{{ \App\Support\TickBox::mark('whole') }}<input type="checkbox" name="whole" value="1" @checked(\App\Support\TickBox::on('whole', $now === [] || in_array(null, $now, true))) class="size-4 rounded border-gray-300 text-emerald-600">{{ __('service_providers.whole_district', ['district' => Provider::districtLabel($district)]) }}</label>
                         <p class="mt-3 mb-2 text-sm text-gray-600">{{ __('service_providers.area.or') }}</p>
+                        {{ \App\Support\TickBox::mark('upazilas') }}
                         <div class="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2 sm:grid-cols-3">
                             @foreach (Upazilas::names($district) as $name)
-                                <label class="flex items-start gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm"><input type="checkbox" name="upazilas[]" value="{{ $name }}" @checked(in_array($name, $now, true)) class="mt-0.5 size-4 rounded border-gray-300 text-emerald-600"><span>{{ Upazilas::label($district, $name) }}</span></label>
+                                <label class="flex items-start gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm"><input type="checkbox" name="upazilas[]" value="{{ $name }}" @checked(in_array($name, $boxes, true)) class="mt-0.5 size-4 rounded border-gray-300 text-emerald-600"><span>{{ Upazilas::label($district, $name) }}</span></label>
                             @endforeach
                         </div>
                         <button type="submit" class="btn-primary mt-4">{{ __('service_providers.area.save', ['district' => Provider::districtLabel($district)]) }}</button>

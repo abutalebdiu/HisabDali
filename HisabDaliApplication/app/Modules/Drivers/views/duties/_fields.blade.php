@@ -1,5 +1,5 @@
 {{-- M37.03 Vehicle, driver, shift, hours and days, for giving and changing. Needs $duty, $vehicles, $drivers, $settings, $from (value of the first day), $fromLabel. Added by hand (batch 21). --}}
-@php use App\Modules\Drivers\Models\VehicleDuty; use App\Support\Display; $f = fn (string $k) => __('vehicle_duties.fields.'.$k); $ticked = array_map('strval', (array) (old('_token') !== null ? old('weekdays', []) : ($duty->weekdays ?? []))); @endphp
+@php use App\Modules\Drivers\Models\VehicleDuty; use App\Support\Display; $f = fn (string $k) => __('vehicle_duties.fields.'.$k); $ticked = \App\Support\TickBox::picked('weekdays', $duty->weekdays ?? []); @endphp
 <div class="grid gap-4 sm:grid-cols-2">
     <x-form.select name="asset_id" :label="$f('asset_id')" :options="$vehicles" :value="$duty->asset_id" required />
     <x-form.select name="driver_id" :label="$f('driver_id')" :options="$drivers" :value="$duty->driver_id" required />
@@ -15,6 +15,7 @@
 </div>
 <fieldset class="mt-4">
     <legend class="label">{{ $f('weekdays') }}</legend>
+    {{ \App\Support\TickBox::mark('weekdays') }}
     <div class="grid grid-cols-3 gap-2 text-sm sm:grid-cols-7">
         @foreach ([6, 0, 1, 2, 3, 4, 5] as $day)<label class="flex items-center gap-2 rounded-lg border border-gray-200 px-2 py-2"><input type="checkbox" name="weekdays[]" value="{{ $day }}" @checked(in_array((string) $day, $ticked, true)) class="h-4 w-4 rounded border-gray-300 text-emerald-600"> {{ __('vehicle_duties.days.'.$day) }}</label>@endforeach
     </div>

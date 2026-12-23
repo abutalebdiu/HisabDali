@@ -22,7 +22,9 @@
     <section class="card text-sm" aria-labelledby="party-link-title">
         <div class="flex items-center justify-between gap-2">
             <h2 id="party-link-title" class="font-semibold">{{ __('party_links.section') }}</h2>
-            @if ($pl['state'] === 'linked')
+            @if ($pl['state'] === 'linked' && $pl['paused'])
+                <span class="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">{{ __('party_links.paused') }}</span>
+            @elseif ($pl['state'] === 'linked')
                 <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">{{ __('party_links.verified') }}</span>
             @endif
         </div>
@@ -50,6 +52,18 @@
             @endallowed
         @elseif ($pl['state'] === 'linked')
             <p class="mt-3">{{ __('party_links.linked_as', ['name' => $pl['user_name'], 'date' => Display::date($plLink->linked_at?->timezone('Asia/Dhaka'))]) }}</p>
+            @if ($pl['paused'])
+                <div class="mt-3 rounded-lg bg-amber-50 px-3 py-3 text-amber-900" role="status">
+                    <p>{{ __('party_links.msg.number_changed', ['party_name' => $party->name]) }}</p>
+                    @allowed('core.party.party.link')
+                        <form method="POST" action="{{ route('panel.party_links.same', $party) }}" class="mt-2">
+                            @csrf
+                            <input type="hidden" name="link_id" value="{{ $plLink->id }}">
+                            <button type="submit" class="btn-primary">{{ __('party_links.same_person') }}</button>
+                        </form>
+                    @endallowed
+                </div>
+            @endif
             @if ($plLink->statement_viewed_at)
                 <p class="help">{{ __('party_links.viewed_on', ['date' => Display::date($plLink->statement_viewed_at->timezone('Asia/Dhaka'))]) }}</p>
             @endif

@@ -19,7 +19,7 @@ use App\Support\Access\CurrentBusiness;
 final class SalaryVeil
 {
     /** Posting rules of salaries, bonuses, their payment and advances to employees (Payroll, StaffMoney). */
-    public const RULES = ['payroll.v1', 'bonus.v1', 'staff_payment.v1', 'staff_advance.v1', 'staff_advance_back.v1'];
+    public const RULES = ['payroll.v1', 'bonus.v1', 'staff_payment.v1', 'staff_advance.v1', 'staff_advance_back.v1', 'salon_commission.v1', 'salon_commission_paid.v1', 'staff_fund_in.v1', 'staff_fund_out.v1', 'gratuity_set.v1', 'staff_leaving.v1'];
 
     /** Is somebody reading the open business who may not see salaries? Jobs and the owner's list of businesses are not asked. */
     public static function isOn(): bool

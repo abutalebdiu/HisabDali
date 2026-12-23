@@ -13,7 +13,7 @@
 
 @php
     $id = str_replace(['.', '[', ']'], '_', $name);
-    $checked = array_map('strval', (array) old($name, $value ?? []));
+    $checked = \App\Support\TickBox::picked($name, (array) ($value ?? []));
     $hasError = $errors->has($name) || $errors->has($name.'.*');
 @endphp
 
@@ -22,6 +22,7 @@
         <legend class="label">{{ $label }}@if ($attributes->has('required')) <span class="text-red-600" title="{{ __('ui.required_mark') }}">*</span>@endif</legend>
     @endif
 
+    {{ \App\Support\TickBox::mark($name) }}
     <div class="grid gap-2 sm:grid-cols-2">
         @foreach ((array) $options as $key => $text)
             <label class="flex items-start gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm hover:bg-gray-50">

@@ -45,11 +45,13 @@ final class OperationSettings
         'code_device' => 'SRV0',
         'prefixes' => [
             'crop_cycle' => 'CC',
-            'trip' => 'TR',
+            'trip' => 'TP',
             'rental_booking' => 'RB',
             'job_card' => 'JC',
             'instalment_purchase' => 'KS',
         ],
+        // Batch 26: prefixes a type had before; those numbers stay valid and the counter goes on after them.
+        'old_prefixes' => ['trip' => ['TR']],
         // Used only when the type has no entity_types row (yet)
         'fallback_flow' => [
             'statuses' => ['planned', 'active', 'completed', 'cancelled'],

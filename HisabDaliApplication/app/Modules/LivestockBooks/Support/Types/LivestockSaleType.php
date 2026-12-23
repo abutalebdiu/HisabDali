@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\LivestockBooks\Support\LivestockBooksSettings;
+use App\Modules\LivestockBooks\Support\Shares;
 use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
 
@@ -35,7 +36,7 @@ final class LivestockSaleType extends LivestockType
 
     public function check(Voucher $voucher, Collection $lines): void
     {
-        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, 60], VoucherLine::PAYMENT => [0, 2], VoucherLine::CHARGE => [0, 1]]);
+        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, Shares::MOST], VoucherLine::PAYMENT => [0, 2], VoucherLine::CHARGE => [0, 1]]);
         $this->common($voucher, $lines);
 
         foreach ($this->ofKind($lines, VoucherLine::PAYMENT) as $line) {

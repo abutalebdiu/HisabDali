@@ -43,7 +43,7 @@
             <div>
                 <x-form.number name="km" :label="__('rental_handovers.fields.km')" :value="$before?->km" :decimals="1" required
                     :help="$out?->km !== null ? __('rental_handovers.help.km_out', ['km' => Display::quantity($out->km)]) : ($meter ? __('rental_handovers.help.km', ['km' => Display::quantity($meter['value']), 'day' => Display::date(\Illuminate\Support\Carbon::parse($meter['on']))]) : null)" />
-                <label class="mt-2 inline-flex items-center gap-2 text-sm"><input type="checkbox" name="no_meter" value="1" @checked(old('no_meter', $before !== null && $before->km === null)) class="h-4 w-4 rounded border-gray-300 text-emerald-600">{{ __('rental_handovers.fields.no_meter') }}</label>
+                <label class="mt-2 inline-flex items-center gap-2 text-sm">{{ \App\Support\TickBox::mark('no_meter') }}<input type="checkbox" name="no_meter" value="1" @checked(\App\Support\TickBox::on('no_meter', $before !== null && $before->km === null)) class="h-4 w-4 rounded border-gray-300 text-emerald-600">{{ __('rental_handovers.fields.no_meter') }}</label>
             </div>
         </section>
 

@@ -21,7 +21,7 @@ final class PartiesSettings
         // guarantor from module plan v4.3: "customer, supplier, শ্রমিক, driver, জামিনদার").
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'],
         // A role offered only while one of these modules is on (FR-M10.04-02).
-        'role_modules' => ['worker' => ['M07', 'M79'], 'landlord' => ['M05']],
+        'role_modules' => ['worker' => ['M07', 'M79', 'M42'], 'landlord' => ['M05']],
         // Roles not offered for new use at all. The SRS hides driver and
         // guarantor until R3; the module plan has them in R1, so they are
         // offered here. Put ['driver', 'guarantor'] to hide them again.

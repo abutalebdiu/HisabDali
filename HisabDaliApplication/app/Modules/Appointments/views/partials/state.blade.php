@@ -1,0 +1,3 @@
+{{-- M42.02 The state of a visit in one word. Needs $visit, $grace. Added by hand (batch 26). --}}
+@php $late = $visit->isLate($grace); @endphp
+<span @class(['shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-rose-100 text-rose-800' => $late, 'bg-sky-100 text-sky-800' => ! $late && $visit->state === 'planned', 'bg-amber-100 text-amber-900' => $visit->state === 'waiting', 'bg-violet-100 text-violet-800' => $visit->state === 'active', 'bg-emerald-100 text-emerald-800' => $visit->state === 'completed', 'bg-gray-100 text-gray-600' => in_array($visit->state, ['no_show', 'cancelled'], true)])>{{ $late ? __('appointments.late') : __('appointments.states.'.$visit->state) }}</span>

@@ -109,6 +109,8 @@ final class SyncEntities
         // Batch 22 (M38.04): a driver let off, or his dues given up.
         'daily_waiver' => ['transport.collection', 'transport.collection.deposit.view', null, null],
         'daily_write_off' => ['transport.collection', 'transport.collection.deposit.view', null, null],
+        // Batch 26 (M13.19): zakat, written on the web only.
+        'zakat_paid' => ['core.ledger', 'core.ledger.zakat.view', null, null],
         // Batch 24 (M37.06): accidents and fines, written on the web only.
         'incident_cost' => ['transport.vehicle', 'transport.vehicle.incident.view', null, null],
         'incident_share' => ['transport.vehicle', 'transport.vehicle.incident.view', null, null],
@@ -117,7 +119,13 @@ final class SyncEntities
         'vehicle_parts' => ['transport.vehicle', 'transport.vehicle.cost.view', null, null],
         // Batch 25 (M40.02): fuel out of the stock into a vehicle.
         'vehicle_fuel' => ['transport.fleet', 'transport.fleet.fuel.view', null, null],
+        // Batch 26 (M40.04): bills of the charging garage, written on the web only.
+        'charge_bill' => ['transport.charging', 'transport.charging.log.view', null, null],
         // Batch 25 (M30.02): feed and medicine out of the stock for animals, written on the web only.
+        // Batch 26 (M42.04, M42.05): written on the web only.
+        'salon_commission' => ['service.salon', 'service.salon.commission.view', null, null],
+        'salon_commission_paid' => ['service.salon', 'service.salon.commission.view', null, null],
+        'salon_use' => ['service.salon', 'service.salon.supply.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
@@ -126,12 +134,23 @@ final class SyncEntities
         'service_fee' => ['commerce.service', 'commerce.service.money.view', null, null],
         'service_let_off' => ['commerce.service', 'commerce.service.money.view', null, null],
         'service_fee_paid' => ['commerce.service', 'commerce.service.money.view', null, null],
+        // Batch 26 (M42.03): packages and cards of a salon, written on the web only.
+        'salon_package' => ['service.salon', 'service.salon.package.view', null, null],
+        'salon_package_use' => ['service.salon', 'service.salon.package.view', null, null],
+        'salon_package_end' => ['service.salon', 'service.salon.package.view', null, null],
+        'salon_package_back' => ['service.salon', 'service.salon.package.view', null, null],
+        'salon_card' => ['service.salon', 'service.salon.package.view', null, null],
+        'salon_card_back' => ['service.salon', 'service.salon.package.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_invoice' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit_back' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_refund' => ['transport.rental', 'transport.rental.booking.view', null, null],
+        // Batch 26 (M40.03): the day of a city bus and its owners, written on the web only.
+        'bus_day' => ['transport.city_bus', 'transport.city_bus.sheet.view', null, null],
+        'bus_share' => ['transport.city_bus', 'transport.city_bus.share.view', null, null],
+        'bus_owner_pay' => ['transport.city_bus', 'transport.city_bus.share.view', null, null],
         // Batch 24 (M39.04): the money of trips, written on the web only.
         'trip_freight' => ['transport.trip', 'transport.trip.trip.view', null, null],
         'trip_receipt' => ['transport.trip', 'transport.trip.trip.view', null, null],

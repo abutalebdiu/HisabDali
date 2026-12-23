@@ -1,0 +1,3 @@
+{{-- M79.11 The state of a settlement. Needs $leaving, $paid and $toPay in paisa. Added by hand (batch 26). --}}
+@php $word = ! $leaving->isApproved() ? $leaving->state : ($toPay === 0 ? 'nothing' : ($paid >= $toPay ? 'paid' : ($paid > 0 ? 'part' : 'approved'))); @endphp
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs font-medium', 'bg-gray-100 text-gray-700' => in_array($word, ['draft', 'reversed', 'dropped', 'nothing'], true), 'bg-sky-100 text-sky-800' => $word === 'checked', 'bg-amber-100 text-amber-900' => in_array($word, ['approved', 'part'], true), 'bg-emerald-100 text-emerald-800' => $word === 'paid'])>{{ __('staff_leaving.states.'.$word) }}</span>

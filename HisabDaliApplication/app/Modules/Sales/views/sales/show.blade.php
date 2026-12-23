@@ -38,6 +38,8 @@
                 @if ($sale->metaValue('customer_role_added'))
                     <p class="mt-3 text-sm text-emerald-800 bg-emerald-50 rounded-xl px-3 py-2">{{ __('sales.customer_role_added', ['name' => $sale->party?->name]) }}</p>
                 @endif
+                {{-- Batch 26 (M42.03): the bill of a salon it belongs to. --}}
+                @include('salon_bills::partials.voucher_mark', ['voucher' => $sale])
             </section>
 
             {{-- Lines: cards on phones, a table on wider screens --}}

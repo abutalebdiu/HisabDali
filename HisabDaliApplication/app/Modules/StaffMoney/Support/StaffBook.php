@@ -84,6 +84,9 @@ final class StaffBook
                 coalesce(sum(l.credit) filter (where l.account_id = ?), 0) as earned, coalesce(sum(l.debit) filter (where l.account_id = ?), 0) as paid,
                 coalesce(sum(l.debit) filter (where l.account_id = ?), 0) as given, coalesce(sum(l.credit) filter (where l.account_id = ?), 0) as back', [$owedAccount, $owedAccount, $advanceAccount, $advanceAccount])->get();
 
+        // Batch 26 (M79.10): what of a salary went to tax and the provident fund is not in "earned" here; the line says so.
+        $kept = DB::table('pay_lines')->where('employee_id', $employee->getKey())->where('kept_paisa', '>', 0)->whereIn('pay_run_id', $entries->where('posting_rule', 'payroll.v1')->pluck('source_id')->all())->pluck('kept_paisa', 'pay_run_id');
+
         foreach ($entries as $e) {
             $row = ['earned' => (int) $e->earned, 'paid' => (int) $e->paid, 'given' => (int) $e->given, 'back' => (int) $e->back];
             $undo = $e->entry_kind === JournalEntry::REVERSAL;
@@ -100,7 +103,7 @@ final class StaffBook
                 $sums[$key] += $paisa;
             }
 
-            $rows[] = ['date' => \Illuminate\Support\Carbon::parse($e->entry_date), 'what' => self::what((string) $e->posting_rule, (string) $e->description, (string) $e->source_id), 'undo' => $undo] + $row
+            $rows[] = ['date' => \Illuminate\Support\Carbon::parse($e->entry_date), 'what' => self::what((string) $e->posting_rule, (string) $e->description, (string) $e->source_id).(isset($kept[$e->source_id]) ? ' '.__('staff_money.kept', ['amount' => \App\Modules\Ledger\Support\Money::show((int) $kept[$e->source_id])]) : ''), 'undo' => $undo] + $row
                 + ['owed' => $owed, 'out' => $out, 'source_type' => (string) $e->source_type, 'source_id' => (string) $e->source_id];
         }
 
@@ -116,7 +119,7 @@ final class StaffBook
         }
 
         $key = 'staff_money.rules.'.str_replace('.', '_', $rule);
-        $number = preg_match('/\b(S[AP]-\d+)\b/', $memo, $m) ? ' '.\App\Support\Display::digits($m[1]) : '';
+        $number = preg_match('/\b((?:S[AP]|FS)-\d+)\b/', $memo, $m) ? ' '.\App\Support\Display::digits($m[1]) : '';
 
         return \Illuminate\Support\Facades\Lang::has($key) ? __($key).$number : $memo;
     }

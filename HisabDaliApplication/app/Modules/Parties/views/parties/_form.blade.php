@@ -8,7 +8,7 @@
 --}}
 @php
     use App\Modules\Ledger\Support\Money;
-    $chosen = old('roles', $selected);
+    $chosen = \App\Support\TickBox::picked('roles', (array) $selected);
     $closed = $party->exists ? $party->closedRoleKeys() : [];
     $roleList = array_values(array_unique([...$offered, ...$closed]));
     $limitValue = $party->credit_limit_paisa === null ? null : Money::toTaka((int) $party->credit_limit_paisa);
@@ -34,10 +34,11 @@
     <section class="card" aria-labelledby="role-title">
         <h2 id="role-title" class="font-semibold">{{ __('parties.fields.roles') }} <span class="text-red-600">*</span></h2>
         <p class="help !mt-0 mb-3">{{ __('parties.help.roles') }}</p>
+        {{ \App\Support\TickBox::mark('roles') }}
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             @foreach ($roleList as $key)
                 <label class="cursor-pointer">
-                    <input type="checkbox" name="roles[]" value="{{ $key }}" class="peer sr-only" @checked(in_array($key, (array) $chosen, true))>
+                    <input type="checkbox" name="roles[]" value="{{ $key }}" class="peer sr-only" @checked(in_array($key, $chosen, true))>
                     <span class="flex items-start gap-2 rounded-xl border-2 border-gray-200 p-3 text-sm peer-checked:border-emerald-600 peer-checked:bg-emerald-50 h-full">
                         <span class="font-medium">{{ __('parties.roles.'.$key) }}<span class="block text-xs font-normal text-gray-500">{{ in_array($key, $closed, true) ? __('parties.role.closed_tick') : __('parties.role_help.'.$key) }}</span></span>
                     </span>

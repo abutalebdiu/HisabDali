@@ -45,10 +45,18 @@
     @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_parts'], true), 'vehicle_costs::partials.voucher_mark')
     {{-- Batch 25 (M33.05): the asset or the period it is about. --}}
     @includeWhen(in_array($voucher->voucher_type, ['asset_cost', 'depreciation', 'asset_disposal'], true), 'depreciation::partials.voucher_mark')
+    {{-- Batch 26 (M40.03): the day of a bus, a sharing or an owner it belongs to. --}}
+    @includeWhen(str_starts_with($voucher->voucher_type, 'bus_'), 'city_bus::partials.voucher_mark')
     {{-- Batch 25 (M40.02): the fuel of a vehicle it belongs to. --}}
-    @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_fuel', 'staff_settlement'], true), 'fuel_logs::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_fuel', 'staff_settlement', 'bus_day'], true), 'fuel_logs::partials.voucher_mark')
+    {{-- Batch 26 (M40.04): the night or month of the charging garage it was made for. --}}
+    @includeWhen($voucher->voucher_type === 'charge_bill', 'charging_garage::partials.voucher_mark')
     {{-- Batch 25 (M30.02): the feed or treatment of an animal it belongs to. --}}
     @includeWhen(in_array($voucher->voucher_type, ['expense', 'livestock_use'], true), 'livestock::partials.voucher_mark')
+    {{-- Batch 26 (M42.03): the bill, package or card of a salon. --}}
+    @includeWhen($voucher->voucher_type === 'sale' || str_starts_with($voucher->voucher_type, 'salon_package') || str_starts_with($voucher->voucher_type, 'salon_card'), 'salon_bills::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['salon_commission', 'salon_commission_paid'], true), 'salon_commission::partials.voucher_mark')
+    @includeWhen($voucher->voucher_type === 'salon_use', 'salon_supplies::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['livestock_purchase', 'livestock_sale', 'livestock_home_use'], true), 'livestock_books::partials.voucher_mark')
 
     <dl class="card grid gap-3 grid-cols-2 sm:grid-cols-4 text-sm mb-4">

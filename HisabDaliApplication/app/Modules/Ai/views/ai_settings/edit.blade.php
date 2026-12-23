@@ -13,7 +13,7 @@
     use App\Support\Display;
 
     $default = fn (string $key) => __('ai_settings.default', ['value' => $defaults[$key] === null ? __('ai_settings.not_set') : Display::number((string) $defaults[$key])]);
-    $enabled = (bool) old('enabled', $settings['enabled']);
+    $enabled = \App\Support\TickBox::on('enabled', $settings['enabled']);
 @endphp
 
 <x-layouts.admin :title="__('ai_settings.title')">
@@ -60,12 +60,12 @@
         <section class="card">
             <h2 class="font-semibold text-gray-900">{{ __('ai_settings.switch_title') }}</h2>
             <label class="mt-4 flex items-start">
-                <input type="checkbox" name="enabled" value="1" @checked($enabled) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                {{ \App\Support\TickBox::mark('enabled') }}<input type="checkbox" name="enabled" value="1" @checked($enabled) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
                 <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('ai_settings.fields.enabled') }}</span><span class="help block">{{ __('ai_settings.help.enabled') }}</span></span>
             </label>
             @foreach ((array) $settings['features'] as $feature => $on)
                 <label class="mt-3 flex items-start">
-                    <input type="checkbox" name="features[{{ $feature }}]" value="1" @checked((bool) old('features.'.$feature, $on)) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                    {{ \App\Support\TickBox::mark('features.'.$feature) }}<input type="checkbox" name="features[{{ $feature }}]" value="1" @checked(\App\Support\TickBox::on('features.'.$feature, $on)) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
                     <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('ai_settings.features.'.$feature) }}</span><span class="help block">{{ __('ai_settings.help.feature') }}</span></span>
                 </label>
             @endforeach

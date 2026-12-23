@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  */
 final class WrittenCosts
 {
-    private const TYPES = ['expense', 'staff_settlement'];
+    private const TYPES = ['expense', 'staff_settlement', 'bus_day'];
 
     /**
      * Lines with something left that no fill names yet, those nearest to the day first.
@@ -55,7 +55,9 @@ final class WrittenCosts
         $head = (string) (TripSettings::heads($business)['fuel'] ?? null)?->getKey();
         $template = ChartTemplates::templateFor($business->type);
         // Costs of the road that say themselves they are something else (toll, ferry …).
-        $others = collect(TripSettings::COSTS)->reject(fn (string $c) => in_array($c, ['fuel', 'other'], true))->map(fn (string $c) => (string) __('trips.costs.'.$c, [], 'bn'))->all();
+        $others = collect(TripSettings::COSTS)->reject(fn (string $c) => in_array($c, ['fuel', 'other'], true))->map(fn (string $c) => (string) __('trips.costs.'.$c, [], 'bn'))
+            // Batch 26 (M40.03): and those out of the day's money of a bus.
+            ->merge(\App\Modules\CityBus\Support\BusCosts::notFuel())->all();
 
         return $rows->filter(fn (object $r) => self::isFuel($r, $head, $template, $others) && (int) $r->amount > (int) $r->used)->map(fn (object $r) => (object) [
             'id' => (string) $r->id, 'voucher_id' => (string) $r->voucher_id, 'number' => (string) $r->number, 'type' => (string) $r->type, 'day' => substr((string) $r->day, 0, 10),

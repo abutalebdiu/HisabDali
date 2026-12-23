@@ -28,9 +28,10 @@ return [
     'loose_less' => 'মূল খাতায় অগ্রিম এখানকার চেয়ে :amount কম। অন্য জায়গা থেকে কিছু বদলানো হয়েছে, দেখে নিন।',
     'sign' => 'কর্মচারীর সই',
     'columns' => ['date' => 'তারিখ', 'what' => 'কী', 'earned' => 'বেতন', 'paid' => 'দেওয়া', 'owed' => 'বেতন বাকি', 'given' => 'অগ্রিম দেওয়া', 'back' => 'অগ্রিম শোধ', 'out' => 'অগ্রিম আছে'],
-    'pages' => ['staff_book' => 'বেতনের খাতা', 'staff_payments' => 'বেতন দেওয়া', 'staff_advances' => 'অগ্রিম'],
+    'kept' => '(কর ও ভবিষ্য তহবিলে রাখা :amount বাদে)',
+    'pages' => ['staff_funds' => 'কর, তহবিল ও গ্র্যাচুইটি', 'staff_book' => 'বেতনের খাতা', 'staff_payments' => 'বেতন দেওয়া', 'staff_advances' => 'অগ্রিম'],
     'rules' => [
-        'staff_payment_v1' => 'বেতন দেওয়া', 'staff_advance_v1' => 'অগ্রিম দেওয়া', 'staff_advance_back_v1' => 'অগ্রিম ফেরত', 'wage_bill_v1' => 'খামারের মজুরি', 'wage_payment_v1' => 'মজুরি দেওয়া',
+        'staff_payment_v1' => 'বেতন দেওয়া', 'staff_advance_v1' => 'অগ্রিম দেওয়া', 'staff_leaving_v1' => 'চাকরি শেষের হিসাব', 'staff_advance_back_v1' => 'অগ্রিম ফেরত', 'wage_bill_v1' => 'খামারের মজুরি', 'wage_payment_v1' => 'মজুরি দেওয়া',
     ],
     'mine' => [
         'title' => 'আমার বেতন ও অগ্রিম', 'intro' => 'আমার কত পাওনা, কত অগ্রিম আছে আর কবে কত পেয়েছি।', 'owed' => 'আমার পাওনা', 'overpaid' => 'বেশি পেয়েছি', 'out' => 'আমার অগ্রিম', 'advances' => 'আমার অগ্রিমের তালিকা', 'none' => 'কোনো অগ্রিম নেই।',

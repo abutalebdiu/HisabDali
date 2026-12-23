@@ -51,6 +51,9 @@ class Operation extends Model
 
     public const FISH_CYCLE = 'fish_cycle';
 
+    /** Batch 26 (M42.02): a visit to a salon. */
+    public const APPOINTMENT = 'appointment';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 
@@ -189,7 +192,8 @@ class Operation extends Model
         $final = \App\Modules\Operations\Support\OperationSettings::finalStatuses();
 
         return static::query()
-            ->when($type, fn (Builder $q) => $q->where('operation_type', $type))
+            // A visit to a salon (batch 26) is nothing a field work or a cost is written on.
+            ->when($type, fn (Builder $q) => $q->where('operation_type', $type), fn (Builder $q) => $q->where('operation_type', '!=', self::APPOINTMENT))
             ->where(fn (Builder $q) => $q->whereNotIn('status', $final)->when($keep, fn (Builder $k) => $k->orWhere('id', $keep)))
             ->orderByDesc('starts_on')
             ->get()

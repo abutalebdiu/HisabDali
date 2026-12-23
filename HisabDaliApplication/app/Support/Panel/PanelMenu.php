@@ -59,6 +59,15 @@ class PanelMenu
                 $items[] = self::item('type-'.$i, $en ? $menu['en'] : $menu['bn'], 'grid', null);
             }
 
+            // Batch 26: packages and cards (M42.03), cosmetics used (M42.05), reminders (M42.06) of a salon.
+            if (in_array('M42', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('salon_packages', __('panel.menu.salon_packages'), 'tag', 'service.salon.package.view', route: 'panel.salon_packages.index');
+                $items[] = self::item('salon_supplies', __('panel.menu.salon_supplies'), 'box', 'service.salon.supply.view', route: 'panel.salon_supplies.index');
+                $items[] = self::item('salon_reminders', __('panel.menu.salon_reminders'), 'chat', 'service.salon.reminder.manage', route: 'panel.salon_reminders.index');
+                // The own commission of a staff member with a login (M42.04).
+                \App\Modules\SalonServices\Support\Staff::behind(\App\Support\Access\CurrentBusiness::membership()) && $items[] = self::item('my_commission', __('salon_commission.mine.title'), 'cash', null, route: 'panel.my_commission.index');
+            }
+
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
 
@@ -218,6 +227,8 @@ class PanelMenu
             ...(in_array('M35', CustomFields::modulesOn($business), true) ? [self::item('qr_codes', __('qr_codes.menu'), 'grid', 'core.qr.code.view', route: 'panel.qr_codes.index'),
                 // Batch 23: what people write from the page behind a code (M35.04).
                 self::item('qr_messages', __('panel.menu.qr_messages'), 'mail', 'core.qr.message.view', route: 'panel.qr_messages.index')] : []),
+            // Batch 26: zakat once a year (M13.19).
+            self::item('zakat', __('panel.menu.zakat'), 'heart', 'core.ledger.zakat.view', route: 'panel.zakat.index'),
             // Batch 23: the monthly budget (M23.07).
             self::item('budgets', __('panel.menu.budgets'), 'check', 'core.report.budget.view', route: 'panel.budgets.index'),
             // Batch 24: what looks unusual in the books (M36.06).
@@ -235,6 +246,9 @@ class PanelMenu
                 // Batch 19: leave (M79.03), what employees are owed (M79.09).
                 self::item('hr_leave', __('hr_leave.title'), 'calendar', 'hr.leave.view', route: 'panel.hr_leave.index'),
                 self::item('staff_book', __('staff_money.title'), 'cash', 'hr.salary.view', route: 'panel.staff_book.index'),
+                // Batch 26: tax, provident fund and gratuity (M79.10); final settlements and certificates (M79.11).
+                self::item('staff_funds', __('panel.menu.staff_funds'), 'shield', 'hr.fund.view', route: 'panel.staff_funds.index'),
+                self::item('staff_leaving', __('panel.menu.staff_leaving'), 'doc', 'hr.leaving.view', route: 'panel.staff_leaving.index'),
                 ...(\App\Modules\Hr\Support\Employees::behind(\App\Support\Access\CurrentBusiness::membership()) ? [self::item('my_attendance', __('hr_attendance.mine.title'), 'clock', null, route: 'panel.my_attendance.index'),
                     self::item('my_leave', __('hr_leave.mine.title'), 'calendar', null, route: 'panel.my_leave.index'), self::item('my_salary', __('staff_money.mine.title'), 'cash', null, route: 'panel.my_salary.index'),
                     self::item('my_payslips', __('payroll.slip.mine'), 'doc', null, route: 'panel.my_payslips.index')] : []),
@@ -301,6 +315,12 @@ class PanelMenu
         // Batch 22: repair and home service (M81).
         'Service bookings' => ['service_bookings', 'calendar', 'commerce.service.booking.view', 'panel.service_bookings.index'],
         'My prices' => ['service_prices', 'tag', 'commerce.service.profile.view', 'panel.service_prices.index'],
+        // Batch 26: a salon or parlour (M42).
+        'Services' => ['salon_services', 'tag', 'service.salon.service.view', 'panel.salon_services.index'],
+        'Appointments' => ['appointments', 'calendar', 'service.salon.appointment.view', 'panel.appointments.index'],
+        'Service billing' => ['salon_bills', 'cash', 'service.salon.bill.view', 'panel.salon_bills.index'],
+        'Staff commission' => ['salon_commission', 'users', 'service.salon.commission.view', 'panel.salon_commission.index'],
+        'Customer history' => ['salon_customers', 'heart', 'service.salon.customer.view', 'panel.salon_customers.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 
@@ -345,6 +365,9 @@ class PanelMenu
         }
         // Batch 25: fuel and mileage (M40.02).
         if (in_array('M40', $on, true)) {
+            // Batch 26: a city bus and its owners (M40.03), a garage that charges batteries (M40.04).
+            $items[] = self::item('bus_sheets', __('panel.menu.bus_sheets'), 'truck', 'transport.city_bus.sheet.view', route: 'panel.bus_sheets.index');
+            $items[] = self::item('charging', __('panel.menu.charging'), 'cash', 'transport.charging.log.view', route: 'panel.charging.index');
             $items[] = self::item('fuel_logs', __('panel.menu.fuel_logs'), 'cash', 'transport.fleet.fuel.view', route: 'panel.fuel_logs.index');
         }
 

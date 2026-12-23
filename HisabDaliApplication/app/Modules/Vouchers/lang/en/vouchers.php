@@ -86,6 +86,13 @@ return [
         'daily_due' => 'Daily deposit due from a driver',
         'daily_deposit' => 'Deposit of a driver',
         'daily_waiver' => 'Driver let off',
+        // Batch 26 (M79.10).
+        'staff_tax_deposit' => 'Salary tax deposited',
+        'staff_fund_in' => 'Added to the provident fund',
+        'staff_fund_out' => 'Provident fund moved to its own bank',
+        'gratuity_set' => 'Gratuity set aside',
+        // Batch 26 (M13.19).
+        'zakat_paid' => 'Zakat given',
         // Batch 25 (M33.05).
         'asset_cost' => 'Cost of an asset put in the books',
         'depreciation' => 'Depreciation',
@@ -97,6 +104,10 @@ return [
         // Batch 24 (M37.05).
         'vehicle_parts' => 'Parts from stock put into a vehicle',
         'vehicle_fuel' => 'Fuel from stock put into a vehicle',
+        'charge_bill' => 'Bill for charging a battery',
+        'salon_commission' => 'Salon commission',
+        'salon_commission_paid' => 'Commission paid',
+        'salon_use' => 'Cosmetics from stock used on customers',
         'livestock_use' => 'Feed or medicine from stock for animals and fish',
         'livestock_purchase' => 'Animals, chicks or fry bought',
         'livestock_sale' => 'Animals, fish, milk or eggs sold',
@@ -109,7 +120,14 @@ return [
         'rental_invoice' => 'Bill of a rented vehicle',
         'rental_deposit_back' => 'Security deposit given back',
         'rental_refund' => 'Rent given back',
+        'salon_package' => 'Package sold (paid in advance)',
+        'salon_package_use' => 'Service out of a package',
+        'salon_package_end' => 'Unused package taken as income',
+        'salon_package_back' => 'Money of a package given back',
+        'salon_card' => 'Membership card fee',
+        'salon_card_back' => 'Card fee given back',
         'service_fee_paid' => 'Buyers\' fee handed on to HisabDali',
+        'bus_day' => 'Day of a city bus', 'bus_share' => 'Bus income shared among owners', 'bus_owner_pay' => 'Money given to a bus owner',
         'trip_freight' => 'Freight of a trip',
         'trip_receipt' => 'Money for the freight of a trip',
         'trip_reduction' => 'Freight of a trip reduced',
@@ -216,6 +234,7 @@ return [
     ],
     'audit' => [
         'created' => ':type :number entered, total :total',
+        'created_quiet' => ':type :number entered',
         'reversed' => ':number reversed: :reason',
         'corrected' => ':number corrected as :new',
     ],

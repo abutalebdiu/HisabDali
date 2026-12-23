@@ -126,12 +126,14 @@ final class VehicleMoney
         return [(string) $business->getKey(), (string) $business->getKey()];
     }
 
-    /** repair, fuel, papers, accident, other, depreciation; deposit, rent, trip, other_income. */
+    /** repair, fuel, papers, accident, other, depreciation; deposit, rent, trip, ticket, other_income. */
     public static function kind(string $side, string $code, string $name, string $source, bool $repair, string $template, bool $fuel = false): string
     {
         if ($side === 'income') {
             return match (true) {
                 $code === '4951', $code === '4960' && $source === 'rental' => 'rent',
+                // Batch 26 (M40.03): tickets of a bus, less what was let off.
+                $code === '4953', $code === '4960' && $source === 'bus' => VehicleCostSettings::TICKET,
                 $code === '4952', $code === '4960' && $source === 'trip' => 'trip',
                 $code === '4950', $code === '4960' => 'deposit',
                 default => 'other_income',

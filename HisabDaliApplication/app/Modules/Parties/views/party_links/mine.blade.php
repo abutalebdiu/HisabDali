@@ -55,9 +55,9 @@
             <h2 class="text-lg font-semibold text-gray-900">{{ __('party_links.mine.linked') }}</h2>
             @forelse ($lists['linked'] as $link)
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 p-3 text-sm">
-                    <span class="font-medium">{{ $link->business?->name }}</span>
+                    <span class="font-medium">{{ $link->business?->name }}@if (PartyLinks::paused($link, $user))<span class="mt-1 block font-normal text-amber-900">{{ __('party_links.mine.paused') }}</span>@endif</span>
                     <span class="flex gap-2">
-                        @if ($link->allow_statement)
+                        @if ($link->allow_statement && ! PartyLinks::paused($link, $user))
                             <a href="{{ route('account.party_links.statement', $link->id) }}" class="btn-secondary">{{ __('party_links.mine.view_account') }}</a>
                         @endif
                         <form method="POST" action="{{ route('account.party_links.end', $link->id) }}" onsubmit="return confirm(@js(__('party_links.mine.end_confirm', ['business' => $link->business?->name])))">

@@ -6,10 +6,12 @@ use App\Models\Business;
 use App\Models\User;
 use App\Modules\Ledger\Support\BusinessBooks;
 use App\Modules\Ledger\Support\Posting;
+use App\Modules\NumberChange\Support\MobileChange;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Models\PartyLink;
 use App\Modules\Parties\Support\PartyLinkException;
 use App\Modules\Parties\Support\PartyLinks;
+use App\Support\Access\CurrentBusiness;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -186,5 +188,99 @@ class PartyLinkTest extends TestCase
         $this->actingAs($karim)->get(route('account.party_links.index'))->assertOk()->assertSee('করিম মিয়া');
         $this->actingAs($karim)->post(route('account.party_links.accept', $link->id))->assertRedirect(route('account.party_links.index'));
         $this->assertSame(PartyLink::ACCEPTED, $link->fresh()->status);
+    }
+
+    // ------------------------------------------------------------------ the account gets another number (batch 26)
+
+    /** @return array{0: Party, 1: User, 2: PartyLink} */
+    private function linked(): array
+    {
+        $party = $this->party();
+        $karim = $this->karim();
+        $link = PartyLinks::request($party, true, $this->owner['user']->id);
+        PartyLinks::accept($link, $karim);
+
+        return [$party, $karim, PartyLinks::confirm($link, $this->owner['user']->id)];
+    }
+
+    private function told(): int
+    {
+        return DB::table('notifications')->where('type', 'party.link_number')->where('channel', 'in_app')->count();
+    }
+
+    public function test_a_new_number_of_the_account_pauses_the_link_until_the_business_has_looked(): void
+    {
+        [$party, $karim, $link] = $this->linked();
+        $this->assertFalse(PartyLinks::state($party)['paused']);
+        $this->assertSame(0, PartyLinks::statement($link, $karim)['net']);
+
+        $this->assertNull(MobileChange::changeNow($karim, '+8801812000001'));
+
+        // Paused at once: nothing is shown, the business is told once, without a number.
+        $karim->refresh();
+        $this->actingAs($karim)->get(route('account.party_links.statement', $link->id))->assertRedirect(route('account.party_links.index'))->assertSessionHas('error');
+        $this->get(route('account.party_links.index'))->assertOk()->assertSee(__('party_links.mine.paused'))->assertDontSee(route('account.party_links.statement', $link->id));
+        $this->assertSame(1, $this->told());
+        $this->assertStringNotContainsString('1812000001', json_encode(DB::table('notifications')->where('type', 'party.link_number')->get()));
+        $this->assertSame(['expired' => 0, 'ended' => 0], PartyLinks::expireDue());
+        $this->assertSame(1, $this->told());
+        $this->assertSame(PartyLink::LINKED, $link->fresh()->status);
+
+        // The business: the page says it, without the new number.
+        $this->actingAs($this->owner['user'])->withSession([CurrentBusiness::SESSION_KEY => $this->business->getKey()]);
+        $this->freshAccess();
+        $this->get(route('panel.parties.show', $party))->assertOk()->assertSee(__('party_links.same_person'))->assertDontSee('1812000001')->assertDontSee('১৮১২০০০০০১');
+        $this->post(route('panel.party_links.same', $party), ['link_id' => $link->id])->assertSessionHas('success');
+        $this->get(route('panel.parties.show', $party))->assertOk()->assertDontSee(__('party_links.same_person'));
+        $this->assertFalse(PartyLinks::state($party)['paused']);
+        $this->assertSame(0, PartyLinks::statement($link->fresh(), $karim)['net']);
+
+        // The next new number asks again.
+        $karim->forceFill(['mobile' => '+8801812000002'])->save();
+        $this->assertTrue(PartyLinks::paused($link->fresh()));
+        PartyLinks::expireDue();
+        $this->assertSame(2, $this->told());
+    }
+
+    public function test_the_new_holder_of_the_old_number_sees_nothing_of_the_link(): void
+    {
+        [, $karim, $link] = $this->linked();
+        $this->assertNull(MobileChange::changeNow($karim, '+8801812000001'));
+        $new = $this->karim();
+
+        $this->assertCount(0, PartyLinks::forUser($new)['linked']);
+        $this->actingAs($new)->get(route('account.party_links.statement', $link->id))->assertRedirect(route('account.party_links.index'))->assertSessionHas('error');
+        $this->expectException(PartyLinkException::class);
+        PartyLinks::statement($link->fresh(), $new);
+    }
+
+    public function test_the_new_number_written_on_the_party_makes_the_two_one_again(): void
+    {
+        [$party, $karim, $link] = $this->linked();
+        $this->assertNull(MobileChange::changeNow($karim, '+8801812000001'));
+        $party->forceFill(['mobile' => '+8801812000001'])->save();
+
+        $state = PartyLinks::state($party->fresh());
+        $this->assertSame(['linked', false], [$state['state'], $state['paused']]);
+        $this->assertSame(0, PartyLinks::statement($link->fresh(), $karim->fresh())['net']);
+
+        // Any other number of the party ends it, as before.
+        $party->forceFill(['mobile' => '+8801712999999'])->save();
+        $this->assertSame('none', PartyLinks::state($party->fresh())['state']);
+        $this->assertSame('number_changed', $link->fresh()->end_reason);
+    }
+
+    public function test_only_those_who_may_link_answer_and_only_for_a_proved_number(): void
+    {
+        [$party, $karim, $link] = $this->linked();
+        $karim->forceFill(['mobile' => '+8801812000001', 'mobile_verified_at' => null])->save();
+        $this->assertTrue(PartyLinks::paused($link->fresh()));
+        $this->post(route('panel.party_links.same', $party), ['link_id' => $link->id])->assertSessionHas('error', __('party_links.msg.number_unproved', ['party_name' => $party->name]));
+
+        $this->signInStaff($this->business, 'viewer');
+        $this->post(route('panel.party_links.same', $party), ['link_id' => $link->id])->assertForbidden();
+        $this->signInOwner('retail');
+        $this->post(route('panel.party_links.same', $party), ['link_id' => $link->id])->assertNotFound();
+        $this->assertTrue(PartyLinks::paused($link->fresh()));
     }
 }

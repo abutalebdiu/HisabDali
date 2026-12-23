@@ -13,6 +13,8 @@
         'leave' => Access::allows('hr.leave.view') ? 'panel.hr_leave.index' : null,
         'staff_book' => Access::allows('hr.salary.view') ? 'panel.staff_book.index' : null,
         'staff_advances' => Access::allows('hr.salary.view') ? 'panel.staff_advances.index' : null,
+        // Batch 26: leaving a job (M79.11).
+        'staff_leaving' => Access::allows('hr.leaving.view') ? 'panel.staff_leaving.index' : null,
         'shifts' => Access::allows('hr.attendance.view') ? 'panel.hr_shifts.index' : null,
         'holidays' => Access::allows('hr.attendance.view') ? 'panel.hr_holidays.index' : null,
         'posts' => Access::allows('hr.employee.view') ? 'panel.hr_posts.index' : null,

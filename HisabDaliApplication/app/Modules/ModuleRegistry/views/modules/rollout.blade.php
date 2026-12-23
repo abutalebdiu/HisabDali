@@ -5,7 +5,7 @@
     not built yet) are in ModuleRolloutRequest.
 --}}
 @php
-    $chosen = array_map('strval', (array) old('districts', $module->pilot_districts ?? []));
+    $chosen = \App\Support\TickBox::picked('districts', $module->pilot_districts ?? []);
     $current = old('rollout', $module->rollout);
 @endphp
 
@@ -46,6 +46,7 @@
                 @if ($errors->has('districts') || $errors->has('districts.*'))
                     <p id="districts_error" class="error mb-2">{{ $errors->first('districts') ?: $errors->first('districts.*') }}</p>
                 @endif
+                {{ \App\Support\TickBox::mark('districts') }}
                 <div class="space-y-3">
                     @foreach ($districts as $division => $list)
                         <details class="rounded-lg border border-gray-200" @if (array_intersect(array_keys($list), $chosen)) open @endif>

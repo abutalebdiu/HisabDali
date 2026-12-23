@@ -7,6 +7,8 @@ return [
     'section' => 'Linked in the app',
     'section_help' => 'If this person uses HisabDali, they can be linked to their account once they agree.',
     'verified' => 'Verified',
+    'paused' => 'Not shown now',
+    'same_person' => 'Yes, the same person',
     'link' => 'Link in the app',
     'send_again' => 'Send again',
     'allow_statement' => 'Let them see their account',
@@ -29,6 +31,10 @@ return [
         'ended' => 'Ended',
     ],
     'msg' => [
+        'number_changed' => 'The mobile number of this account has changed, so the account book is not shown for now. Ask ":party_name" whether they are still the one using it. If it is the same person press the button below, if not end the link.',
+        'number_seen' => 'Done. ":party_name" can see their account again.',
+        'number_unproved' => 'The account of ":party_name" has no proved number now. Try again when they have proved one.',
+        'number_paused' => 'Your mobile number has changed. You can see the account when ":business" has confirmed you again.',
         'request_sent' => 'Request sent. You will be told when :name agrees in the app.',
         'needs_mobile' => 'Add :name\'s mobile number before linking',
         'request_received' => '":business" (:district) wants to link you to their record ":party_name"',
@@ -50,12 +56,15 @@ return [
         'ended_by_you' => 'The link with the business has ended',
     ],
     'ntf' => [
+        'number_title' => 'A linked person has a new mobile number',
+        'number_body' => 'The number of ":party_name" in the app has changed. See whether it is the same person; until then they cannot see their account.',
         'request_title' => 'Request to link your account',
         'request_body' => '":business" (:district) wants to link you to their record ":party_name"',
         'accepted_title' => 'Agreed to be linked',
         'accepted_body' => '":party_name" has agreed in the app; please confirm',
     ],
     'audit' => [
+        'number_seen' => '":name" has a new number in the app, the same person',
         'requested' => 'Link request for ":name"',
         'accepted' => '":name" agreed to the request',
         'confirmed' => '":name" linked in the app',
@@ -67,6 +76,7 @@ return [
         'reversal' => ':type reversed',
     ],
     'mine' => [
+        'paused' => 'Your mobile number has changed. You can see the account when the business has confirmed you again.',
         'title' => 'Linked businesses',
         'intro' => 'Businesses that want to link you to their records, and those you are linked with.',
         'back' => 'My account',

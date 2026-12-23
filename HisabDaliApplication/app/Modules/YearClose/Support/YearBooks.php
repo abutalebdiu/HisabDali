@@ -131,6 +131,12 @@ final class YearBooks
         return $day ? substr((string) $day, 0, 10) : null;
     }
 
+    /** Was anything written in the books on a day of the year: money, a loan or an opening balance count too (batch 26). */
+    public static function used(string $businessId, string $from, string $to): bool
+    {
+        return DB::table('ledger_entries')->where('business_id', $businessId)->whereBetween('entry_date', [$from, $to])->exists();
+    }
+
     /** Is there income or expense before the day that no closing has brought to zero? */
     public static function openBefore(string $businessId, string $day): bool
     {

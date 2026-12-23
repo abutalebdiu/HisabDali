@@ -146,6 +146,8 @@ final class SaleBuilder
                     // M09.03 (batch 7, added by hand): a lot the form or the app named; empty = the pick order.
                     'lot_id' => $stocked && filled($row['lot_id'] ?? null) ? (string) $row['lot_id'] : null,
                     'confirm_expired' => $stocked && ! empty($row['confirm_expired']) ? true : null,
+                    // Batch 26 (M42.03): the VAT is inside this one price; no request passes it on.
+                    'vat_inside' => ! empty($row['vat_inside']) ? true : null,
                 ], fn ($v) => $v !== null),
             ];
 

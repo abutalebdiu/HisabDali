@@ -15,6 +15,7 @@ use App\Modules\Instalments\Support\InstalmentBook;
 use App\Modules\Instalments\Support\InstalmentMoney;
 use App\Modules\Instalments\Support\Instalments;
 use App\Modules\Instalments\Support\InstalmentSettings;
+use App\Modules\Ledger\Support\AssetAccounts;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Loans\Requests\LoanRequest;
 use App\Modules\Loans\Support\Loans;
@@ -121,7 +122,7 @@ class InstalmentController extends Controller
             'partyId' => (string) $request->query('party', ''),
             'accounts' => LoanRequest::paymentAccounts(),
             'defaultAccount' => $this->defaultAccount(),
-            'assetAccounts' => Account::query()->where('status', 'active')->where('subtype', 'fixed_asset')->where('code', '!=', '1490')->orderBy('code')->get()->mapWithKeys(fn (Account $a) => [(string) $a->id => $a->optionLabel()])->all(),
+            'assetAccounts' => AssetAccounts::query((string) CurrentBusiness::id())->get()->mapWithKeys(fn (Account $a) => [(string) $a->id => $a->optionLabel()])->all(),
             'today' => InstalmentSettings::today(),
             'mayOpen' => InstalmentSettings::get('opening_enabled') && Access::allows('core.ledger.opening.create'),
         ]);

@@ -68,11 +68,12 @@
 
                 @case('multi_select')
                     @php
-                        $checked = array_map('strval', (array) old($errorKey, (array) $value));
+                        $checked = \App\Support\TickBox::picked($errorKey, (array) $value);
                         $hasError = $errors->has($errorKey) || $errors->has($errorKey.'.*');
                     @endphp
                     <fieldset @if ($hasError) aria-invalid="true" aria-describedby="{{ $id }}_error" @endif>
                         <legend class="label">{{ $field->label() }}@if ($field->isRequired()) <span class="text-red-600" title="{{ __('ui.required_mark') }}">*</span>@endif</legend>
+                        {{ \App\Support\TickBox::mark($errorKey) }}
                         <div class="grid gap-2 sm:grid-cols-2">
                             @foreach ($field->options($checked) as $optKey => $optLabel)
                                 <label class="flex items-start gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm hover:bg-gray-50">

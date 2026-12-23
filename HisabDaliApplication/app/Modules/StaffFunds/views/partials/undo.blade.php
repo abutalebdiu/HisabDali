@@ -1,0 +1,3 @@
+{{-- M79.10 Taking something back with a reason. Needs $action. Added by hand (batch 26). --}}
+<details class="inline-block text-left"><summary class="btn-link cursor-pointer text-red-700">{{ __('staff_funds.undo') }}</summary>
+    <form method="POST" action="{{ $action }}" class="mt-2 flex flex-wrap items-end gap-2" novalidate>@csrf<input type="text" name="reason" maxlength="200" required class="input w-56" aria-label="{{ __('staff_funds.fields.reason') }}" placeholder="{{ __('staff_funds.fields.reason') }}"><button type="submit" class="btn-danger">{{ __('staff_funds.undo') }}</button></form></details>

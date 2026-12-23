@@ -27,15 +27,19 @@ final class OperationCodes
         $businessId = $business instanceof Business ? $business->getKey() : $business;
         $prefix = (string) (OperationSettings::get('prefixes.'.$type) ?: strtoupper(substr($type, 0, 2)));
         $device = strtoupper((string) ($device ?: OperationSettings::get('code_device')));
-        $stem = $prefix.'-'.self::year($startsOn).'-'.$device.'-';
+        $tail = '-'.self::year($startsOn).'-'.$device.'-';
+        $stem = $prefix.$tail;
+        // A type whose prefix changed counts on after its old numbers, so that "trip 7" is one trip only (batch 26).
+        $old = (array) OperationSettings::get('old_prefixes', []);
+        $stems = [$stem, ...array_map(fn ($was) => $was.$tail, (array) ($old[$type] ?? []))];
 
-        return DB::transaction(function () use ($businessId, $stem) {
+        return DB::transaction(function () use ($businessId, $stem, $stems) {
             DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
 
             $max = 0;
 
             foreach (Operation::withoutGlobalScopes()->withTrashed()->where('business_id', $businessId)
-                ->where('code', 'like', $stem.'%')->pluck('code') as $code) {
+                ->where(fn ($q) => collect($stems)->each(fn ($s) => $q->orWhere('code', 'like', $s.'%')))->pluck('code') as $code) {
                 if (preg_match('/-(\d+)$/', (string) $code, $m)) {
                     $max = max($max, (int) $m[1]);
                 }

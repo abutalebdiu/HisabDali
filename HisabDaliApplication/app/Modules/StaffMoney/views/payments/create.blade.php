@@ -6,7 +6,7 @@
 --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Support\Display;
-    $ticked = old('people', $one || $runId ? $rows->map(fn ($r) => (string) $r['employee']->id)->all() : []);
+    $ticked = \App\Support\TickBox::picked('people', $one || $runId ? $rows->map(fn ($r) => (string) $r['employee']->id)->all() : []);
     $title = $one ? __('staff_payments.new_one', ['name' => $rows[0]['employee']->displayName()]) : ($runId ? __('staff_payments.new_run', ['run' => $runLabel]) : __('staff_payments.new'));
 @endphp
 <x-layouts.panel :title="$title">
@@ -20,6 +20,7 @@
         <form method="POST" action="{{ route('panel.staff_payments.store') }}" class="mt-4 max-w-4xl space-y-4" novalidate>
             @csrf
             <input type="hidden" name="key" value="{{ old('key', $key) }}">
+            @unless ($one){{ \App\Support\TickBox::mark('people') }}@endunless
             @if ($runId)<input type="hidden" name="run_id" value="{{ $runId }}">@endif
             <div class="card overflow-x-auto p-0"><table class="table">
                 <thead><tr>@unless ($one)<th class="w-10"><input type="checkbox" class="h-5 w-5 rounded border-gray-300" aria-label="{{ __('staff_payments.tick_all') }}" onclick="document.querySelectorAll('[data-person]').forEach((b) => { b.checked = this.checked })" @checked(count($ticked) === $rows->count())></th>@endunless<th>{{ __('staff_payments.fields.employee') }}</th><th class="text-right">{{ __('staff_money.owed') }}</th><th class="w-48">{{ __('staff_payments.fields.amount') }}</th></tr></thead>

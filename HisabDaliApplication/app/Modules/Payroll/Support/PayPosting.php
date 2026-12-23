@@ -16,6 +16,8 @@ use Illuminate\Support\Collection;
  *     payroll.v1 / bonus.v1   Dr 5140 Salaries and wages    what the business really pays: gross less all that was taken off
  *                             Cr 1110 Advance to staff      the instalment kept back
  *                             Cr 2020 Wages payable         the net, owed until it is paid (StaffMoney)
+ *                             Cr 2170, 2175                 tax and the employee's part of the provident fund, kept back (M79.10, batch 26)
+ *                             Dr 5986 / Cr 2175             the business's own part of the fund, on top
  *
  * So a day away, a fine or money taken off makes the cost smaller; it is
  * not income. The source is the run; many people take more than one entry
@@ -28,12 +30,13 @@ final class PayPosting
     {
         $accounts = (array) PayrollSettings::get('accounts');
         $n = 0;
+        $funds = \App\Modules\StaffFunds\Support\KeptPosting::of($business, $lines);
 
-        foreach ($lines->filter(fn (PayLine $l) => $l->net_paisa + $l->advance_paisa > 0)->sortBy('party_id')->chunk((int) PayrollSettings::get('entry_people')) as $some) {
-            $rows = [];
+        foreach ($lines->filter(fn (PayLine $l) => $l->net_paisa + $l->advance_paisa + $l->kept_paisa > 0)->sortBy('party_id')->chunk($funds?->people() ?? (int) PayrollSettings::get('entry_people')) as $some) {
+            $rows = $funds?->rows($some) ?? [];
 
             foreach ($some as $line) {
-                $rows[] = ['account' => $accounts['wages'], 'debit' => $line->net_paisa + $line->advance_paisa, 'party_id' => (string) $line->party_id];
+                $rows[] = ['account' => $accounts['wages'], 'debit' => $line->net_paisa + $line->advance_paisa + $line->kept_paisa, 'party_id' => (string) $line->party_id];
                 $rows[] = ['account' => $accounts['payable'], 'credit' => $line->net_paisa, 'party_id' => (string) $line->party_id];
                 $rows[] = ['account' => $accounts['advance'], 'credit' => $line->advance_paisa, 'party_id' => (string) $line->party_id];
             }

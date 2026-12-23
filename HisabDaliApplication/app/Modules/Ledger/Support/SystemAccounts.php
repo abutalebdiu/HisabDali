@@ -32,6 +32,13 @@ use Illuminate\Support\Facades\DB;
  *   5970 অবচয়                 the loss in value of a period (M33.05), by asset
  *   4980, 5975 সম্পদ বিক্রির লাভ, ক্ষতি   the price against the value left in the books (M33.05), by asset
  *   4985 পশু ও মাছ বিক্রি, 4986 দুধ, ডিম ও অন্যান্য উৎপাদন   income of animals and fish (M30.02), by animal or pond and batch
+ *   2150 অন্য মালিকের আয়ের ভাগ   what the other owners of a bus are owed of its income (M40.03, batch 26), by party; 5985 is that share as a cost of the business
+ *   2160 আগাম নেওয়া টাকা        packages paid before the service was given (M42.03), by party; not income yet
+ *   2170 বেতন থেকে কাটা কর, 2175 ভবিষ্য তহবিল, 2180 গ্র্যাচুইটি   kept back or set aside for employees (M79.10); the last two by party
+ *   5986, 5987, 5988            the business's part of the provident fund, gratuity, and what is paid when somebody leaves (M79.10, M79.11)
+ *   4953 বাসের টিকিট বিক্রি, 4954 ব্যাটারি চার্জের আয়   (M40.03, M40.04)
+ *   4957 প্যাকেজের মেয়াদ শেষের আয়, 4958 মেম্বারশিপ কার্ডের ফি   (M42.03)
+ *   5989 সেবায় ব্যবহার করা মাল   cosmetics out of the stock used on customers (M42.05)
  *   5980 পশু ও মাছ কেনা, 5981 পশু ও মাছের খাবার, 5982 পশু ও মাছের চিকিৎসা   their costs (M30.02); headings of the expense form too
  *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
@@ -45,10 +52,19 @@ final class SystemAccounts
         '2120' => ['কিস্তির দেনা', 'Instalments payable', 'liability', 'loan', true, '2100'],
         '2130' => ['HisabDali-র পাওনা (ক্রেতার সার্ভিস ফি)', 'Owed to HisabDali (fee of service buyers)', 'liability', 'payable', false, '2120'],
         '2140' => ['জামানত (ফেরত দিতে হবে)', 'Security deposits held', 'liability', 'payable', true, '2130'],
+        '2150' => ['অন্য মালিকের আয়ের ভাগ (দিতে হবে)', 'Owed to other owners of vehicles', 'liability', 'payable', true, '2140'],
+        '2160' => ['প্যাকেজের আগাম নেওয়া টাকা', 'Packages paid in advance', 'liability', 'payable', true, '2150'],
+        '2170' => ['বেতন থেকে কাটা কর (জমা দিতে হবে)', 'Salary tax to be deposited', 'liability', 'payable', false, '2160'],
+        '2175' => ['ভবিষ্য তহবিল (কর্মীদের পাওনা)', 'Provident fund of employees', 'liability', 'payable', true, '2170'],
+        '2180' => ['গ্র্যাচুইটির জন্য রাখা', 'Gratuity set aside', 'liability', 'payable', true, '2175'],
         '1490' => ['জমা অবচয়', 'Accumulated depreciation', 'asset', 'fixed_asset', false, '1400'],
         '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
         '4951' => ['গাড়ি ভাড়ার আয়', 'Vehicle rent', 'income', 'income', false, '4950'],
         '4952' => ['ট্রিপের ভাড়া', 'Freight and fares of trips', 'income', 'income', false, '4951'],
+        '4953' => ['বাসের টিকিট বিক্রি', 'Bus tickets', 'income', 'income', false, '4952'],
+        '4954' => ['ব্যাটারি চার্জের আয়', 'Battery charging', 'income', 'income', false, '4953'],
+        '4957' => ['মেয়াদ শেষ প্যাকেজের আয়', 'Packages not used in time', 'income', 'income', false, '4090'],
+        '4958' => ['মেম্বারশিপ কার্ডের ফি', 'Membership card fees', 'income', 'income', false, '4957'],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
         '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '4980' => ['সম্পদ বিক্রির লাভ', 'Gain on sale of assets', 'income', 'income', false, '4090'],
@@ -62,6 +78,11 @@ final class SystemAccounts
         '5980' => ['পশু, বাচ্চা ও পোনা কেনা', 'Animals, chicks and fry bought', 'expense', 'expense', false, '5100', true],
         '5981' => ['পশু ও মাছের খাবার', 'Feed of animals and fish', 'expense', 'expense', false, '5100', true],
         '5982' => ['পশু ও মাছের চিকিৎসা', 'Medicine and treatment of animals and fish', 'expense', 'expense', false, '5100', true],
+        '5985' => ['অন্য মালিকের আয়ের ভাগ', 'Income shared with other owners', 'expense', 'expense', false, '5290'],
+        '5986' => ['ভবিষ্য তহবিলে মালিকের ভাগ', 'Provident fund, the business\'s part', 'expense', 'expense', false, '5140'],
+        '5987' => ['গ্র্যাচুইটি', 'Gratuity', 'expense', 'expense', false, '5986'],
+        '5988' => ['চাকরি শেষের পাওনা', 'Dues at the end of a job', 'expense', 'expense', false, '5987'],
+        '5989' => ['সেবায় ব্যবহার করা মাল', 'Supplies used on customers', 'expense', 'expense', false, '5130'],
     ];
 
     public static function ensure(Business|string $business, string $code): Account

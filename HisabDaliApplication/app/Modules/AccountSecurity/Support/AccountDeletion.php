@@ -300,9 +300,20 @@ class AccountDeletion
                 \App\Modules\Hr\Support\Employees::forget((string) $user->getKey());
             }
 
+            // M42.01 (batch 26): so does the staff list of a salon.
+            if (Schema::hasTable('salon_staff')) {
+                \App\Modules\SalonServices\Support\Staff::forget((string) $user->getKey());
+            }
+
             // M28.02 (batch 25): no crop alerts by SMS to this person any more, nor from the closed businesses.
             if (Schema::hasTable('crop_alert_people')) {
                 \App\Modules\CropAlerts\Support\Alerts::forget((string) $user->getKey());
+            }
+
+            // M42.06 (batch 26): notes about the customers of this owner's closed salons, and who was reminded.
+            if (Schema::hasTable('salon_customers')) {
+                \App\Modules\SalonCustomers\Support\Customers::forget((string) $user->getKey());
+                \App\Modules\SalonReminders\Support\Reminders::forget((string) $user->getKey());
             }
 
             // M37.02 (batch 21): the business of this owner is closed now; NID, licences and pictures of its drivers go.
@@ -364,6 +375,11 @@ class AccountDeletion
             // M80.12 (batch 22): open orders of packages end, and the pages of their shops go.
             if (Schema::hasTable('ad_package_orders')) {
                 \App\Modules\AdPackages\Support\AdPackageOrders::forget((string) $user->getKey());
+            }
+
+            // M13.19 (batch 26): their own sheets of zakat go; those of the closed businesses lose to whom something was given.
+            if (Schema::hasTable('zakat_sheets')) {
+                \App\Modules\Zakat\Support\Sheets::forget((string) $user->getKey());
             }
 
             // M29.02 (batch 25): the prices they follow.

@@ -215,7 +215,51 @@ final class ExportSets
             ['staff_advance_entries', 'অগ্রিম শোধ', 'Advances paid back', 'hr'],
             ['staff_advance_changes', 'কিস্তির বদল', 'Changes of instalments', 'hr'],
             ['staff_payments', 'কর্মচারীকে দেওয়া টাকা', 'Payments to employees', 'hr'],
+            // Batch 26 (M79.10): never the group somebody belongs to for their tax, nor the TIN.
+            ['staff_tax_cards', 'কর্মচারীর করের কার্ড', 'Tax cards of employees', 'hr'],
+            ['staff_tax_rows', 'বেতন থেকে কাটা কর', 'Tax kept from salaries', 'hr'],
+            ['staff_tax_deposits', 'কাটা কর জমা', 'Salary tax deposited', 'hr'],
+            ['staff_pf_members', 'ভবিষ্য তহবিলের সদস্য', 'Members of the provident fund', 'hr'],
+            ['staff_pf_rows', 'ভবিষ্য তহবিলের খাতা', 'Register of the provident fund', 'hr'],
             ['staff_payment_runs', 'কোন বেতনের জন্য দেওয়া', 'What payments were for', 'hr'],
+            // Batch 26 (M42.01).
+            ['salon_services', 'সেলুনের সেবা', 'Services of the salon', 'service.salon'],
+            ['salon_service_parts', 'প্যাকেজে কোন সেবা আছে', 'Services in a package', 'service.salon'],
+            ['salon_staff', 'সেলুনের কর্মী', 'Staff of the salon', 'service.salon'],
+            ['salon_staff_services', 'কে কোন সেবা দেন', 'Who does which service', 'service.salon'],
+            ['salon_staff_offs', 'সেলুনের কর্মীর ছুটি', 'Days off of staff of the salon', 'service.salon'],
+            ['appointments', 'সেলুনের অ্যাপয়েন্টমেন্ট ও সিরিয়াল', 'Appointments and queue of the salon', 'service.salon'],
+            ['appointment_lines', 'অ্যাপয়েন্টমেন্টের সেবা', 'Services of appointments', 'service.salon'],
+            // Batch 26 (M42.03).
+            ['salon_bills', 'সেলুনের বিল', 'Bills of the salon', 'service.salon'],
+            ['salon_bill_lines', 'সেলুনের বিলের সেবা ও পণ্য', 'Services and goods of salon bills', 'service.salon'],
+            ['salon_plans', 'প্যাকেজ ও কার্ডের তালিকা', 'Packages and cards on offer', 'service.salon'],
+            ['salon_plan_services', 'তালিকার প্যাকেজে কোন সেবা কতবার', 'Services in packages on offer', 'service.salon'],
+            ['salon_packages', 'বিক্রি হওয়া প্যাকেজ', 'Packages sold', 'service.salon'],
+            ['salon_package_lines', 'প্যাকেজে কোন সেবা কত বাকি', 'What is left in packages', 'service.salon'],
+            ['salon_package_uses', 'প্যাকেজ থেকে নেওয়া সেবা', 'Uses of packages', 'service.salon'],
+            ['salon_cards', 'মেম্বারশিপ কার্ড', 'Membership cards', 'service.salon'],
+            ['salon_card_terms', 'কার্ডের মেয়াদ ও ফি', 'Times and fees of cards', 'service.salon'],
+            ['salon_plan_events', 'প্যাকেজ ও কার্ডের মেয়াদ বাড়ানো, ফেরত ও বাতিল', 'Packages and cards made longer, given back or cancelled', 'service.salon'],
+            // M42.04, M42.05.
+            ['salon_commission_rules', 'কমিশনের নিয়ম', 'Rules of commission', 'service.salon'],
+            ['salon_commission_months', 'কমিশনের বন্ধ মাস', 'Closed months of commission', 'service.salon'],
+            ['salon_commission_sheets', 'কর্মী অনুযায়ী কমিশন', 'Commission by staff member', 'service.salon'],
+            ['salon_commission_lines', 'কোন কাজে কত কমিশন', 'Commission job by job', 'service.salon'],
+            ['salon_commission_changes', 'কমিশনে হাতে যোগ বা বাদ', 'Commission changed by hand', 'service.salon'],
+            ['salon_commission_payments', 'দেওয়া কমিশন', 'Commission paid', 'service.salon'],
+            ['salon_service_supplies', 'কোন সেবায় কত কসমেটিক্স লাগে', 'Cosmetics a service takes', 'service.salon'],
+            ['salon_uses', 'কসমেটিক্সের ব্যবহার', 'Cosmetics used', 'service.salon'],
+            ['salon_use_lines', 'ব্যবহার করা কসমেটিক্সের তালিকা', 'Items of cosmetics used', 'service.salon'],
+            // M42.06: never what to take care of (health data).
+            ['salon_customers', 'গ্রাহকের পছন্দ', 'Preferences of customers', 'service.salon'],
+            ['salon_customer_notes', 'গ্রাহকের নোট', 'Notes about customers', 'service.salon'],
+            ['salon_reminder_rules', 'গ্রাহককে মনে করানোর নিয়ম', 'Rules of reminders to customers', 'service.salon'],
+            ['salon_reminders', 'গ্রাহককে মনে করানো', 'Reminders to customers', 'service.salon'],
+            // Batch 26 (M79.11): never the note about somebody leaving.
+            ['staff_leavings', 'চাকরি শেষের হিসাব', 'Final settlements', 'hr'],
+            ['staff_leaving_lines', 'চাকরি শেষের হিসাবের লাইন', 'Lines of final settlements', 'hr'],
+            ['staff_certificates', 'কর্মচারীর সনদ', 'Certificates of employees', 'hr'],
             // Batch 21 (M13.10).
             ['instalment_plans', 'কিস্তিতে কেনা', 'Bought in instalments', null],
             ['instalment_rows', 'কিস্তির তালিকা', 'Instalments', null],
@@ -253,7 +297,23 @@ final class ExportSets
             ['vehicle_job_lines', 'মেরামতে যা লেগেছে', 'What repairs took', 'transport.vehicle'],
             // Batch 25 (M40.02).
             ['fuel_fills', 'গাড়িতে তেল ভরা', 'Fuel of vehicles', 'transport.fleet'],
+            // Batch 26 (M40.03).
+            ['bus_routes', 'বাসের রুট', 'Bus routes', 'transport.city_bus'],
+            ['bus_sheets', 'বাসের দিনের হিসাব', 'Daily sheets of buses', 'transport.city_bus'],
+            ['bus_rounds', 'বাসের ট্রিপ', 'Rounds of buses', 'transport.city_bus'],
+            ['bus_tickets', 'বাসের টিকিট বিক্রি', 'Tickets of buses', 'transport.city_bus'],
+            ['bus_costs', 'বাসের দিনের খরচ', 'Costs of the day of buses', 'transport.city_bus'],
+            ['bus_terms', 'বাসের মালিকানা', 'Ownership of buses', 'transport.city_bus'],
+            ['bus_owners', 'বাসের মালিকদের ভাগ', 'Shares of bus owners', 'transport.city_bus'],
+            ['bus_shares', 'বাসের আয় ভাগ', 'Shared income of buses', 'transport.city_bus'],
+            ['bus_share_parts', 'মালিকদের পাওয়া ভাগ', 'What each owner got', 'transport.city_bus'],
             ['fuel_tanks', 'গাড়ির ট্যাংক ও মাইলেজ', 'Tanks and mileage of vehicles', 'transport.fleet'],
+            // Batch 26 (M40.04).
+            ['charging_vehicles', 'চার্জিং গ্যারেজের গাড়ি', 'Vehicles of the charging garage', 'transport.charging'],
+            ['charging_rates', 'চার্জের দর', 'Prices of charging', 'transport.charging'],
+            ['charging_logs', 'চার্জের খাতা', 'Charge book', 'transport.charging'],
+            ['charging_bills', 'চার্জের মাসিক বিল', 'Monthly bills of charging', 'transport.charging'],
+            ['charging_power_bills', 'গ্যারেজের বিদ্যুতের বিল', 'Electricity bills of the garage', 'transport.charging'],
             ['drivers', 'চালক', 'Drivers', 'transport.vehicle'],
             ['driver_guarantors', 'চালকের জামিনদার', 'Guarantors of drivers', 'transport.vehicle'],
             ['driver_papers', 'চালকের কোন কাগজ রাখা আছে', 'Which papers of drivers are kept', 'transport.vehicle'],
@@ -284,11 +344,23 @@ final class ExportSets
                     'complaints' => DB::table($table)->where('business_id', $id)->whereNull('service_booking_id')->orderBy('opened_at')->orderBy('id'),
                     // Its key is the one of its operation (M39.01).
                     'rentals' => DB::table($table)->where('business_id', $id)->orderBy('from_at')->orderBy('operation_id'),
+                    // Batch 26 (M42.01): a list of pairs without an id of its own.
+                    'salon_staff_services' => DB::table($table)->whereIn('staff_id', DB::table('salon_staff')->where('business_id', $id)->select('id'))->orderBy('staff_id')->orderBy('service_id'),
+                    // M42.03: lines and uses go with their package or plan.
+                    'salon_plan_services' => DB::table($table)->whereIn('plan_id', DB::table('salon_plans')->where('business_id', $id)->select('id'))->orderBy('plan_id')->orderBy('sort'),
+                    'salon_package_lines', 'salon_package_uses' => DB::table($table)->whereIn('package_id', DB::table('salon_packages')->where('business_id', $id)->select('id'))->orderBy('package_id')->orderBy('id'),
                     default => null,
                 },
-                'drop' => ['fuel_fills' => ['form_key'], 'employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'livestock_trades' => ['form_key'], 'livestock_units' => ['form_key', 'photo_path'], 'livestock_batches' => ['form_key', 'running_pond_id'], 'livestock_records' => ['form_key'], 'rentals' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'asset_books' => ['form_key'], 'asset_depreciation_runs' => ['form_key'], 'asset_disposals' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['charging_logs' => ['form_key'], 'fuel_fills' => ['form_key'], 'bus_sheets' => ['form_key'], 'bus_rounds' => ['form_key'], 'bus_tickets' => ['form_key'], 'bus_shares' => ['form_key'], 'employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'livestock_trades' => ['form_key'], 'livestock_units' => ['form_key', 'photo_path'], 'livestock_batches' => ['form_key', 'running_pond_id'], 'livestock_records' => ['form_key'], 'rentals' => ['form_key'], 'appointments' => ['form_key'], 'salon_bills' => ['form_key'], 'salon_packages' => ['form_key'], 'salon_card_terms' => ['form_key'], 'salon_plan_events' => ['form_key'], 'salon_commission_changes' => ['form_key'], 'salon_commission_payments' => ['form_key'], 'salon_uses' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'staff_leavings' => ['form_key'], 'staff_tax_deposits' => ['form_key'], 'staff_pf_rows' => ['batch'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'asset_books' => ['form_key'], 'asset_depreciation_runs' => ['form_key'], 'asset_disposals' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
+
+        // M13.19 (batch 26): the sheets of the business only; a person's own sheet is in that person's own copy and nowhere else.
+        $zakat = fn () => DB::table('zakat_sheets')->where('kind', 'business')->where('business_id', $id);
+        $add(['key' => 'zakat_sheets', 'bn' => 'যাকাতের হিসাব', 'en' => 'Sheets of zakat', 'table' => 'zakat_sheets', 'module' => null, 'columns' => ['on_day', 'version_no', 'state', 'data_enc', 'finished_at', 'created_at'],
+            'query' => $zakat()->orderBy('on_day')->orderBy('version_no')->orderBy('id')->select(['on_day', 'version_no', 'state', 'data_enc', 'finished_at', 'created_at', 'id'])]);
+        $add(['key' => 'zakat_payments', 'bn' => 'যাকাত যা দেওয়া হয়েছে', 'en' => 'Zakat given', 'table' => 'zakat_payments', 'module' => null, 'columns' => ['paid_on', 'voucher_id', 'data_enc', 'undone_at', 'created_at'],
+            'query' => DB::table('zakat_payments')->whereIn('series_id', $zakat()->select('series_id'))->orderBy('paid_on')->orderBy('id')->select(['paid_on', 'voucher_id', 'data_enc', 'undone_at', 'created_at', 'id'])]);
 
         // M20.03 (batch 17): what everybody reads; a hidden one without its words, and never whose account it is.
         $add(['key' => 'shop_reviews', 'bn' => 'ক্রেতাদের রিভিউ', 'en' => 'Reviews by buyers', 'table' => 'shop_reviews', 'module' => 'commerce.seller',
@@ -577,6 +649,25 @@ final class ExportSets
         $add(['key' => 'hr_leaves', 'bn' => 'আমার ছুটি', 'en' => 'My leave', 'table' => 'hr_leaves', 'columns' => ['number', 'state', 'from_day', 'to_day', 'half_part', 'halves', 'decision_note', 'cancel_reason', 'created_at'], 'query' => $mine('hr_leaves')]);
         $add(['key' => 'staff_advances', 'bn' => 'আমার অগ্রিম', 'en' => 'My advances', 'table' => 'staff_advances', 'columns' => ['number', 'state', 'amount_paisa', 'instalment_paisa', 'first_month', 'given_on', 'decision_note', 'cancel_reason', 'created_at'], 'money' => ['amount_paisa', 'instalment_paisa'], 'query' => $mine('staff_advances')]);
         $add(['key' => 'staff_payments', 'bn' => 'আমাকে দেওয়া বেতন', 'en' => 'Pay given to me', 'table' => 'staff_payments', 'columns' => ['number', 'state', 'amount_paisa', 'paid_on', 'reference', 'note', 'created_at'], 'money' => ['amount_paisa'], 'query' => $mine('staff_payments')]);
+        // M79.10 (batch 26): tax kept from my salary, and my provident fund.
+        $add(['key' => 'staff_tax_rows', 'bn' => 'আমার বেতন থেকে কাটা কর', 'en' => 'Tax kept from my salary', 'table' => 'staff_tax_rows', 'columns' => ['income_year', 'month', 'pay_paisa', 'tax_paisa'], 'money' => ['pay_paisa', 'tax_paisa'], 'query' => $mine('staff_tax_rows')->whereNull('undone_at')]);
+        $add(['key' => 'staff_pf_rows', 'bn' => 'আমার ভবিষ্য তহবিল', 'en' => 'My provident fund', 'table' => 'staff_pf_rows', 'columns' => ['day', 'kind', 'place', 'own_paisa', 'business_paisa'], 'money' => ['own_paisa', 'business_paisa'], 'query' => $mine('staff_pf_rows')->whereNull('undone_at')]);
+        // M13.19 (batch 26): my own sheets of zakat and what I gave.
+        $add(['key' => 'zakat_sheets', 'bn' => 'আমার যাকাতের হিসাব', 'en' => 'My sheets of zakat', 'table' => 'zakat_sheets', 'columns' => ['on_day', 'version_no', 'state', 'data_enc', 'finished_at', 'created_at'],
+            'query' => DB::table('zakat_sheets')->where('kind', 'personal')->where('user_id', $id)->orderBy('on_day')->orderBy('version_no')->orderBy('id')->select(['on_day', 'version_no', 'state', 'data_enc', 'finished_at', 'created_at', 'id'])]);
+        $add(['key' => 'zakat_payments', 'bn' => 'আমার দেওয়া যাকাত', 'en' => 'Zakat I gave', 'table' => 'zakat_payments', 'columns' => ['paid_on', 'data_enc', 'undone_at', 'created_at'],
+            'query' => DB::table('zakat_payments')->whereIn('series_id', DB::table('zakat_sheets')->where('kind', 'personal')->where('user_id', $id)->select('series_id'))->orderBy('paid_on')->orderBy('id')->select(['paid_on', 'data_enc', 'undone_at', 'created_at', 'id'])]);
+        // M42.01 (batch 26): my hours in a salon.
+        $add(['key' => 'salon_staff', 'bn' => 'সেলুনে আমার কাজের সময়', 'en' => 'My hours in a salon', 'table' => 'salon_staff', 'columns' => ['active', 'all_services', 'hours', 'created_at'],
+            'query' => DB::table('salon_staff')->where(fn ($q) => $q->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))
+                ->orWhereIn('employee_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id')))->orderBy('created_at')->orderBy('id')]);
+        // M42.04 (batch 26): my commission of closed months in a salon.
+        $add(['key' => 'salon_commission_sheets', 'bn' => 'সেলুনে আমার কমিশন', 'en' => 'My commission in a salon', 'table' => 'salon_commission_sheets', 'columns' => ['month', 'services_paisa', 'goods_paisa', 'back_paisa', 'changes_paisa', 'carried_paisa', 'total_paisa'], 'money' => ['services_paisa', 'goods_paisa', 'back_paisa', 'changes_paisa', 'carried_paisa', 'total_paisa'],
+            'query' => DB::table('salon_commission_sheets')->whereIn('staff_id', DB::table('salon_staff')->where(fn ($q) => $q->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))
+                ->orWhereIn('employee_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id')))->select('id'))->orderBy('month')->orderBy('id')]);
+        // M79.11 (batch 26): my final settlement once it is approved, and papers given to me.
+        $add(['key' => 'staff_leavings', 'bn' => 'আমার চাকরি শেষের হিসাব', 'en' => 'My final settlement', 'table' => 'staff_leavings', 'columns' => ['number', 'why', 'service_from', 'last_day', 'notice_on', 'earn_paisa', 'cut_paisa', 'advance_paisa', 'net_paisa', 'short_paisa', 'entry_date'], 'money' => ['earn_paisa', 'cut_paisa', 'advance_paisa', 'net_paisa', 'short_paisa'], 'query' => $mine('staff_leavings')->where('state', 'approved')]);
+        $add(['key' => 'staff_certificates', 'bn' => 'আমাকে দেওয়া সনদ', 'en' => 'Certificates given to me', 'table' => 'staff_certificates', 'columns' => ['number', 'kind', 'language', 'state', 'name', 'post', 'from_day', 'to_day', 'work', 'texts', 'given_on'], 'query' => $mine('staff_certificates')->where('state', '<>', 'draft')]);
         // M33.04 (batch 21): what I had in my care, by my login or as an employee.
         $add(['key' => 'asset_assignments', 'bn' => 'আমার কাছে যা ছিল', 'en' => 'Things I had in my care', 'table' => 'asset_assignments', 'columns' => ['asset', 'from_at', 'to_at', 'state_given', 'state_back'],
             'query' => DB::table('asset_assignments')->join('assets', 'assets.id', '=', 'asset_assignments.asset_id')->where(fn ($q) => $q->whereIn('asset_assignments.membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))

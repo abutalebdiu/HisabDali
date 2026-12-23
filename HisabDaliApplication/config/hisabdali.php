@@ -340,13 +340,17 @@ return [
         'code_device' => 'SRV0',
         'prefixes' => [
             'crop_cycle' => 'CC',
-            'trip' => 'TR',
+            // TP since batch 26: TR is the prefix of account transfers.
+            'trip' => 'TP',
             'rental_booking' => 'RB',
             'job_card' => 'JC',
             'instalment_purchase' => 'KS',
             'flock' => 'FB',
             'fish_cycle' => 'FC',
+            'appointment' => 'AT',
         ],
+        // Prefixes a type had before: those numbers stay, and the counter goes on after them.
+        'old_prefixes' => ['trip' => ['TR']],
         'fallback_flow' => [
             'statuses' => ['planned', 'active', 'completed', 'cancelled'],
             'transitions' => [
@@ -373,7 +377,7 @@ return [
             ],
             'final' => ['completed', 'cancelled'],
         ],
-        'final_statuses' => ['completed', 'abandoned', 'cancelled', 'closed'],
+        'final_statuses' => ['completed', 'abandoned', 'cancelled', 'closed', 'no_show'],
         'close_schedule_status' => [
             'completed' => 'completed',
             'abandoned' => 'cancelled',
@@ -392,6 +396,7 @@ return [
             'rental_booking' => 'transport.rental.booking',
             'flock' => 'agri.livestock.unit',
             'fish_cycle' => 'agri.livestock.unit',
+            'appointment' => 'service.salon.appointment',
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -531,8 +536,21 @@ return [
             'rental_refund' => 'App\\Modules\\Rentals\\Support\\Types\\RentalRefundType',
             // Batch 24 (M37.05): parts out of the own stock put into a vehicle.
             'vehicle_parts' => 'App\\Modules\\VehicleCosts\\Support\\VehiclePartsType',
+            // Batch 26 (M40.03): the day of a city bus, its income shared among the owners, and money given to one of them.
+            'bus_day' => 'App\\Modules\\CityBus\\Support\\Types\\BusDayType',
+            'bus_share' => 'App\\Modules\\CityBus\\Support\\Types\\BusShareType',
+            'bus_owner_pay' => 'App\\Modules\\CityBus\\Support\\Types\\BusOwnerPayType',
             // Batch 25 (M40.02): fuel out of the own stock into a vehicle.
             'vehicle_fuel' => 'App\\Modules\\FuelLogs\\Support\\Types\\VehicleFuelType',
+            // Batch 26 (M40.04): a night's charging of one vehicle, or its bill of a month.
+            'charge_bill' => 'App\\Modules\\ChargingGarage\\Support\\Types\\ChargeBillType',
+            // Batch 26 (M42.03): packages and membership cards of a salon.
+            'salon_package' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageType',
+            'salon_package_use' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageUseType',
+            'salon_package_end' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageEndType',
+            'salon_package_back' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageBackType',
+            'salon_card' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardType',
+            'salon_card_back' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardBackType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
@@ -542,8 +560,19 @@ return [
             'asset_cost' => 'App\\Modules\\Depreciation\\Support\\Types\\AssetCostType',
             'depreciation' => 'App\\Modules\\Depreciation\\Support\\Types\\DepreciationType',
             'asset_disposal' => 'App\\Modules\\Depreciation\\Support\\Types\\AssetDisposalType',
+            // Batch 26 (M42.04, M42.05): commission of a salon's staff, money given of it, and cosmetics used on customers.
+            'salon_commission' => 'App\\Modules\\SalonCommission\\Support\\Types\\SalonCommissionType',
+            'salon_commission_paid' => 'App\\Modules\\SalonCommission\\Support\\Types\\SalonCommissionPaidType',
+            'salon_use' => 'App\\Modules\\SalonSupplies\\Support\\SalonUseType',
             'input_use' => 'App\\Modules\\InputUse\\Support\\InputUseType',
             'crop_other_use' => 'App\\Modules\\CropUses\\Support\\CropUseType',
+            // Batch 26 (M79.10): tax kept from salaries and deposited, money into and out of the provident fund, gratuity set aside.
+            'staff_tax_deposit' => 'App\\Modules\\StaffFunds\\Support\\Types\\StaffTaxDepositType',
+            'staff_fund_in' => 'App\\Modules\\StaffFunds\\Support\\Types\\StaffFundInType',
+            'staff_fund_out' => 'App\\Modules\\StaffFunds\\Support\\Types\\StaffFundOutType',
+            'gratuity_set' => 'App\\Modules\\StaffFunds\\Support\\Types\\GratuitySetType',
+            // Batch 26 (M13.19): zakat given out of the money of the business.
+            'zakat_paid' => 'App\\Modules\\Zakat\\Support\\Types\\ZakatPaidType',
         ],
         'prefixes' => [
             'opening_balance' => 'OB',
@@ -590,12 +619,30 @@ return [
             'depreciation' => 'DN',
             'asset_disposal' => 'AD',
             'vehicle_fuel' => 'VF',
+            'bus_day' => 'BD',
+            'bus_share' => 'BO',
+            'bus_owner_pay' => 'BY',
+            'charge_bill' => 'BC',
+            'salon_package' => 'PK',
+            'salon_package_use' => 'PV',
+            'salon_package_end' => 'PE',
+            'salon_package_back' => 'PB',
+            'salon_card' => 'MF',
+            'salon_card_back' => 'MB',
             'livestock_use' => 'LU',
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
+            'salon_commission' => 'CO',
+            'salon_commission_paid' => 'CP',
+            'salon_use' => 'SU',
             'input_use' => 'IU',
             'crop_other_use' => 'OU',
+            'staff_tax_deposit' => 'TX',
+            'staff_fund_in' => 'FI',
+            'staff_fund_out' => 'FO',
+            'gratuity_set' => 'GR',
+            'zakat_paid' => 'ZK',
         ],
         'owner_money_prefixes' => [
             'in' => 'OC',
@@ -634,6 +681,12 @@ return [
             'asset_instalment' => 'core.ledger.instalment.view',
             'daily_due' => 'transport.collection.deposit.view',
             'daily_deposit' => 'transport.collection.deposit.view',
+            'salon_package' => 'service.salon.package.view',
+            'salon_package_use' => 'service.salon.package.view',
+            'salon_package_end' => 'service.salon.package.view',
+            'salon_package_back' => 'service.salon.package.view',
+            'salon_card' => 'service.salon.package.view',
+            'salon_card_back' => 'service.salon.package.view',
             'daily_waiver' => 'transport.collection.deposit.view',
             'daily_write_off' => 'transport.collection.deposit.view',
             'incident_cost' => 'transport.vehicle.incident.view',
@@ -655,12 +708,24 @@ return [
             'depreciation' => 'core.asset.depreciation.view',
             'asset_disposal' => 'core.asset.depreciation.view',
             'vehicle_fuel' => 'transport.fleet.fuel.view',
+            'bus_day' => 'transport.city_bus.sheet.view',
+            'bus_share' => 'transport.city_bus.share.view',
+            'bus_owner_pay' => 'transport.city_bus.share.view',
+            'charge_bill' => 'transport.charging.log.view',
             'livestock_use' => 'agri.livestock.unit.view',
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
+            'salon_commission' => 'service.salon.commission.view',
+            'salon_commission_paid' => 'service.salon.commission.view',
+            'salon_use' => 'service.salon.supply.view',
             'input_use' => 'agri.crop_cycle.activity.view',
             'crop_other_use' => 'agri.harvest.other_use.view',
+            'staff_tax_deposit' => 'hr.fund.view',
+            'staff_fund_in' => 'hr.fund.view',
+            'staff_fund_out' => 'hr.fund.view',
+            'gratuity_set' => 'hr.fund.view',
+            'zakat_paid' => 'core.ledger.zakat.view',
         ],
         'owner_types' => [
             'owner_money' => 'core.ledger.owner_money.reverse',
@@ -1248,7 +1313,7 @@ return [
     'parties' => [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'],
         'role_modules' => [
-            'worker' => ['M07', 'M79'],
+            'worker' => ['M07', 'M79', 'M42'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1378,7 +1443,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1643,6 +1708,9 @@ return [
             'agri.market' => 'M29',
             'agri.livestock' => 'M30',
             'transport.fleet' => 'M40',
+            'transport.city_bus' => 'M40',
+            'transport.charging' => 'M40',
+            'service.salon' => 'M42',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -2150,6 +2218,8 @@ return [
             // Batch 22 (M38.03): in the evening, who handed in nothing or less and what is owed in all.
             // Batch 24 (M39.01): vehicles that go out tomorrow, and those that are not back in time.
             'rental.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.rental.booking.view', 'module' => 'transport.rental', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 26 (M42.02): in the morning, how many are booked today with you or in the salon.
+            'salon.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.salon.appointment.view', 'module' => 'service.salon', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2166,14 +2236,22 @@ return [
             // Batch 23: a category goes over the month's budget (M23.07); somebody wrote from the page behind a QR code (M35.04).
             // Batch 25 (M33.05): a period is over and its depreciation is not written.
             'asset.depreciation' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.asset.depreciation.post', 'module' => 'core.asset', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 26 (M13.19): the day a person chose for zakat has come; for that person only, without a figure.
+            'zakat.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 25 (M28.02): work of the crop calendar and dangers of the weather, one notice an evening; the SMS of the business are used up.
             'crop.alert' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.weather.forecast.view', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
             'crop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'agri.weather.alert.manage', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 26 (M42.06): the SMS of a salon are used up, so its reminders stand still.
+            'salon.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.salon.reminder.manage', 'module' => 'service.salon', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 25 (M28.01): the weather service refuses, does not answer or has had its calls of the day; for the admins who may change it.
             'weather.trouble' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 25 (M40.02): fuel of vehicles that is worth comparing once more; one a day at most.
+            // Batch 26 (M40.03): a running bus has no sheet for yesterday.
+            'bus.sheet_missing' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.city_bus.sheet.create', 'module' => 'transport.city_bus', 'urgent' => false, 'push' => true, 'push_template' => null],
             'fuel.unusual' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.fleet.fuel.view', 'module' => 'transport.fleet', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 26 (M40.04): customers of the charging garage who pay by the month have no bill yet; once a month.
+            'charging.unbilled' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.charging.log.create', 'module' => 'transport.charging', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M36.06): new things in the books to look at again; one a day at most, each person only what the person may see.
             // Batch 25 (M27.04): an expert wrote about a question of the farm; for the experts: a new question, a reply, one that waits too long.
             'farm_case.answer' => ['ntf' => null, 'group' => 'system', 'permission' => 'agri.advice.case.view', 'module' => 'agri.advice', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2228,6 +2306,10 @@ return [
             'leave.for_office' => ['ntf' => null, 'group' => 'team', 'permission' => 'hr.leave.manage', 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
             'leave.for_employee' => ['ntf' => null, 'group' => 'team', 'permission' => null, 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
             'staff_money.for_office' => ['ntf' => null, 'group' => 'team', 'permission' => 'hr.salary.pay', 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 26 (M79.11): the last day to pay a final settlement comes near or is over; never whose or how much.
+            'staff_leaving.pay_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'hr.leaving.view', 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 26 (M79.10): the last day to deposit tax kept from salaries comes near or is over; never how much.
+            'staff_fund.tax_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'hr.fund.pay', 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
             'staff_money.for_employee' => ['ntf' => null, 'group' => 'team', 'permission' => null, 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M80.15): new ads for a search somebody keeps.
             'ad.search' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
@@ -2355,6 +2437,7 @@ return [
                 'push_template' => null,
                 'allow_non_member' => true,
             ],
+            'party.link_number' => ['ntf' => null, 'group' => 'team', 'permission' => 'core.party.party.link', 'module' => 'core.party', 'urgent' => false, 'push' => true, 'push_template' => null],
             'party.link_accepted' => [
                 'ntf' => 'NTF-23',
                 'group' => 'team',
@@ -2494,8 +2577,8 @@ return [
             'recurring_bills' => 'core.ledger',
         ],
         'reveal' => [
-            'personal' => ['users.mobile'],
-            'business' => ['parties.mobile', 'accounts.account_ref'],
+            'personal' => ['users.mobile', 'zakat_sheets.data', 'zakat_payments.data'],
+            'business' => ['parties.mobile', 'accounts.account_ref', 'zakat_sheets.data', 'zakat_payments.data'],
         ],
         'never_columns' => [
             'password',
@@ -3100,6 +3183,15 @@ return [
             // Batch 19: why somebody was away, and why they needed money.
             'hr_leaves' => ['reason' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'staff_advances' => ['reason' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 26 (M79.10): what an employee told for their tax, and the sum of a month's tax, which shows it.
+            'staff_tax_cards' => [
+                'category' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'dependants' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'tin' => ['kind' => 'text', 'hash' => false, 'last4' => true, 'export' => 'drop'],
+            ],
+            'staff_tax_rows' => ['sums' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 26 (M79.11): what is noted about somebody leaving a job.
+            'staff_leavings' => ['note' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'employees' => [
                 'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
                 'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
@@ -3113,6 +3205,11 @@ return [
                 'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
             ],
             'driver_guarantors' => ['nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop']],
+            // Batch 26 (M13.19): every figure of a sheet of zakat, and what was given to whom.
+            'zakat_sheets' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'zakat_payments' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 26 (M42.06): what a salon has to take care of with a customer (health data).
+            'salon_customers' => ['care' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 23 (M35.04): the number somebody gave for a call back.
             'qr_messages' => ['mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask']],
         ],
@@ -3861,6 +3958,19 @@ return [
         'close_minutes' => 60,
     ],
 
+    // M40.04 The charging garage (batch 26): where a business's own rules start (/panel/charging/settings); read by
+    // App\Modules\ChargingGarage\Support\ChargingSettings, which has the defaults of the other keys. Prices have no start.
+    'charging' => [
+        // A night so many days ago can still be written; until this hour of the day the sheet of the evening before opens.
+        'back_days' => 7,
+        'turn_hour' => 12,
+        // One notice in the app when monthly bills are missing, from this day of the next month on.
+        'notice' => 1,
+        'notice_day' => 5,
+        // Most units of one vehicle in one night.
+        'units_max' => 200,
+    ],
+
     // M30.02 Animals, groups and ponds (batch 25). The rest and what the keys mean: App\Modules\Livestock\Support\LivestockSettings.
     'livestock' => [
         // Headings of the books by kind of record.
@@ -4145,6 +4255,18 @@ return [
         'job_time' => '07:10',
     ],
 
+    // Zakat (M13.19, batch 26), read by App\Modules\Zakat\Support\ZakatSettings, which has the defaults of the other keys. Source: Prothom Alo,
+    // 15 March 2024, Shaykh Muhammad Usman Gani; muslimbangla.com article 1136 (both looked up on 23 December 2026). To be confirmed by a scholar
+    // (Plan G10): until the admin writes the name and the day at /admin/zakat/settings every sheet says that nobody has. No price of gold or silver here.
+    'zakat' => [
+        // Hundredths of a bhori: 7.5 bhori (87.48 g) of gold, 52.5 bhori (612.36 g) of silver.
+        'nisab' => ['gold' => 750, 'silver' => 5250],
+        // Hundredths of a percent: when a lunar year is over, and by a solar year.
+        'rates' => ['lunar' => 250, 'solar' => 258],
+        // Days until the reminder of the next year.
+        'year_days' => 354,
+    ],
+
     // Questions to a farm expert and pictures of crops (M27.01, M27.04, batch 25): starting values of /admin/farm_cases/settings, read by
     // App\Modules\FarmCases\Support\CaseSettings. New questions are taken only when "open" is on and somebody holds the role of the farm expert.
     'farm_cases' => [
@@ -4184,6 +4306,20 @@ return [
             'seedbed_cold' => ['when' => 'seedbed', 'crops' => ['rice'], 'seasons' => ['rabi'], 'warnings' => ['cold'], 'ahead' => 2, 'again_days' => 3],
             'heat_flower' => ['when' => 'flowering', 'crops' => ['rice'], 'warnings' => ['heat'], 'ahead' => 2, 'again_days' => 3],
         ],
+    ],
+
+    // Reminders to the customers of a salon (M42.06, batch 26), read by App\Modules\SalonReminders\Support\ReminderSettings, which has the
+    // defaults of every key. The first three are where a business starts (/panel/salon_reminders/rules): SMS off, so many messages a day and a month.
+    'salon_reminders' => [
+        'sms' => 0,
+        'sms_day' => 30,
+        'sms_month' => 500,
+        // Hours in which an SMS may go, and one message a customer in so many days besides those about a booking.
+        'sms_from' => 9,
+        'sms_until' => 21,
+        'gap_days' => 7,
+        // "Came back": so many days after a message.
+        'back_days' => 14,
     ],
 
     // Depreciation of assets (M33.05, batch 25); read by App\Modules\Depreciation\Support\DepreciationSettings, which has the same values and a few more.
@@ -4403,6 +4539,48 @@ return [
         'per_page' => 25,
     ],
 
+    // Tax on salary, provident fund and gratuity (M79.10, batch 26), read by App\Modules\StaffFunds\Support\FundSettings, which has the
+    // starting values of the other keys. Read on 23 December 2026: Labour Act 2006 with Act 43 of 2026 on bdlaws.minlaw.gov.bd (s. 2(10),
+    // s. 14(3), s. 264); days to deposit the tax: mihcm.com. NO LAWYER OR ACCOUNTANT HAS LOOKED AT THEM. The tax rates themselves are no
+    // config: they are years at /admin/salary_tax_years.
+    'staff_funds' => [
+        // Hundredths of a percent of the basic pay that s. 264 names; other values warn.
+        'pf_law_bp' => [700, 800],
+        'gratuity_law' => ['days' => 30, 'long_days' => 45, 'long_after' => 10],
+        // Kept tax is deposited so many days after the month; of June: kept by the 20th within 7 days, later the next day.
+        'deposit_days' => 14,
+        'june_until' => 20,
+        'june_days' => 7,
+        'june_late_days' => 1,
+        'news_days' => 3,
+        'news_time' => '10:10',
+    ],
+
+    // Leaving a job: final settlement and certificates (M79.11, batch 26). "rules" are read of the Bangladesh Labour Act 2006 with the
+    // amendment Act 43 of 2026 on bdlaws.minlaw.gov.bd (acts 952 and 1672) on 23 Dec 2026; NO LAWYER HAS LOOKED AT THEM (state to_confirm).
+    // Each business may write its own days beside them (/panel/staff_leaving/settings). notice = days; years = from so many full years on,
+    // days of pay for each full year; null = we do not know the figure: nothing is proposed, a person types the sum.
+    // Read by App\Modules\StaffLeaving\Support\{LeavingSettings,LeavingRules}, which have the defaults of the other keys.
+    'staff_leaving' => [
+        'rules_state' => 'to_confirm',
+        'rules_source' => 'bdlaws.minlaw.gov.bd, act 952 and act 1672',
+        'rules_read_on' => '2026-12-23',
+        'rules' => [
+            'resigned' => ['section' => '27', 'notice_from' => 'worker', 'notice' => ['permanent_monthly' => 60, 'permanent_other' => 60, 'temporary_monthly' => 30, 'temporary_other' => 14], 'years' => [0 => 7, 3 => 15, 10 => 30], 'permanent_only' => true, 'gratuity' => true],
+            'terminated' => ['section' => '26', 'notice_from' => 'business', 'notice' => ['permanent_monthly' => 120, 'permanent_other' => 60], 'years' => [0 => 30], 'permanent_only' => true, 'gratuity' => true],
+            'no_work' => ['section' => '20', 'notice_from' => 'business', 'notice' => ['permanent_monthly' => 30, 'permanent_other' => 30], 'years' => [0 => 30], 'permanent_only' => false, 'gratuity' => true],
+            'health' => ['section' => '22', 'notice_from' => null, 'notice' => [], 'years' => [0 => 30], 'permanent_only' => false, 'gratuity' => true],
+            'misconduct' => ['section' => '23(3)', 'notice_from' => null, 'notice' => [], 'years' => [0 => 15], 'permanent_only' => false, 'gratuity' => false],
+            'died' => ['section' => '19', 'notice_from' => null, 'notice' => [], 'years' => [0 => null], 'permanent_only' => false, 'gratuity' => true],
+            'retired' => ['section' => '2(10)', 'notice_from' => null, 'notice' => [], 'years' => [], 'permanent_only' => false, 'gratuity' => true],
+            'contract_over' => ['section' => '2(10)', 'notice_from' => null, 'notice' => [], 'years' => [], 'permanent_only' => false, 'gratuity' => true],
+            'agreed' => ['section' => '2(10)', 'notice_from' => null, 'notice' => [], 'years' => [], 'permanent_only' => false, 'gratuity' => true],
+        ],
+        // Working days after the last day in which everything is to be paid (section 30).
+        'pay_within_days' => 30,
+        'job_time' => '08:40',
+    ],
+
     // Advances and pay of employees (M79.06, M79.09, batch 19). The first three are only where a business's own rules start
     // (/panel/staff_advances/settings); read by App\Modules\StaffMoney\Support\StaffMoneySettings, which has the defaults of the other keys.
     'staff_money' => [
@@ -4476,5 +4654,49 @@ return [
 
     // Market prices (M29.01, batch 25): the class of a service that gives prices (Support\Sources\PriceSource); none is built in.
     'market_prices' => ['source' => null],
+
+    // A salon or parlour (M42, batch 26). "defaults" is where a salon's own settings start (businesses.settings "salon",
+    // App\Modules\SalonServices\Support\SalonSettings); the hours of the week start at 10:00 to 20:00 every day. The rest is fixed.
+    'salon' => [
+        'defaults' => [
+            // Minutes between two starting times, days one can book ahead, minutes late before a visit counts as "did not come",
+            // chairs in use at one time (0 = not limited).
+            'slot_minutes' => 15,
+            'ahead_days' => 30,
+            'grace_minutes' => 15,
+            'chairs' => 0,
+            // M42.05: cosmetics a service uses up, when a bill is written: ask, auto (by itself) or off.
+            'supplies' => 'ask',
+        ],
+        'kinds' => ['hair', 'beard', 'face', 'skin', 'nails', 'makeup', 'bridal', 'massage', 'henna', 'other'],
+        'for_whom' => ['women', 'men', 'children', 'all'],
+        // Minutes a service can take, services in one package (least, most).
+        'minutes' => [5, 720],
+        'package_parts' => [2, 20],
+        'slot_choices' => [5, 10, 15, 20, 30, 60],
+        'per_page' => 50,
+        // The list to start from ("নমুনা তালিকা থেকে নিন"): names and usual minutes, never a price.
+        'samples' => [
+            'haircut_men' => ['bn' => 'চুল কাটা (পুরুষ)', 'en' => 'Hair cut (men)', 'kind' => 'hair', 'for' => 'men', 'minutes' => 30],
+            'haircut_women' => ['bn' => 'চুল কাটা (নারী)', 'en' => 'Hair cut (women)', 'kind' => 'hair', 'for' => 'women', 'minutes' => 40],
+            'haircut_child' => ['bn' => 'বাচ্চার চুল কাটা', 'en' => 'Hair cut (children)', 'kind' => 'hair', 'for' => 'children', 'minutes' => 25],
+            'hair_colour' => ['bn' => 'চুল রং করা', 'en' => 'Hair colour', 'kind' => 'hair', 'for' => 'all', 'minutes' => 90],
+            'hair_wash' => ['bn' => 'চুল ধোয়া ও শুকানো', 'en' => 'Hair wash and dry', 'kind' => 'hair', 'for' => 'all', 'minutes' => 20],
+            'hair_spa' => ['bn' => 'হেয়ার স্পা', 'en' => 'Hair spa', 'kind' => 'hair', 'for' => 'all', 'minutes' => 60],
+            'hair_rebond' => ['bn' => 'চুল রিবন্ডিং', 'en' => 'Hair rebonding', 'kind' => 'hair', 'for' => 'women', 'minutes' => 240],
+            'shave' => ['bn' => 'শেভ', 'en' => 'Shave', 'kind' => 'beard', 'for' => 'men', 'minutes' => 15],
+            'beard_trim' => ['bn' => 'দাড়ি ছাঁটা', 'en' => 'Beard trim', 'kind' => 'beard', 'for' => 'men', 'minutes' => 15],
+            'facial' => ['bn' => 'ফেসিয়াল', 'en' => 'Facial', 'kind' => 'face', 'for' => 'all', 'minutes' => 60],
+            'face_clean' => ['bn' => 'মুখ পরিষ্কার', 'en' => 'Face clean-up', 'kind' => 'face', 'for' => 'all', 'minutes' => 30],
+            'eyebrow' => ['bn' => 'ভ্রু প্লাক', 'en' => 'Eyebrow threading', 'kind' => 'face', 'for' => 'women', 'minutes' => 10],
+            'waxing' => ['bn' => 'ওয়াক্সিং', 'en' => 'Waxing', 'kind' => 'skin', 'for' => 'women', 'minutes' => 45],
+            'manicure' => ['bn' => 'ম্যানিকিউর', 'en' => 'Manicure', 'kind' => 'nails', 'for' => 'women', 'minutes' => 40],
+            'pedicure' => ['bn' => 'পেডিকিউর', 'en' => 'Pedicure', 'kind' => 'nails', 'for' => 'women', 'minutes' => 45],
+            'party_makeup' => ['bn' => 'পার্টি মেকআপ', 'en' => 'Party make-up', 'kind' => 'makeup', 'for' => 'women', 'minutes' => 60],
+            'saree' => ['bn' => 'শাড়ি পরানো', 'en' => 'Draping a saree', 'kind' => 'makeup', 'for' => 'women', 'minutes' => 20],
+            'head_massage' => ['bn' => 'মাথা মালিশ', 'en' => 'Head massage', 'kind' => 'massage', 'for' => 'all', 'minutes' => 20],
+            'mehedi' => ['bn' => 'হাতে মেহেদি', 'en' => 'Henna on hands', 'kind' => 'henna', 'for' => 'women', 'minutes' => 60],
+        ],
+    ],
 
 ];

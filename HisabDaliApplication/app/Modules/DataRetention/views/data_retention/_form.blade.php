@@ -7,7 +7,7 @@
     <x-form.select name="sensitivity" :label="__('data_retention.fields.sensitivity')" :value="$dataClass?->sensitivity" required :help="__('data_retention.help.sensitivity')" :options="__('data_retention.options.sensitivity')" />
     <x-form.text name="name_bn" :label="__('data_retention.fields.name_bn')" :value="$dataClass?->name_bn" required maxlength="80" />
     <x-form.text name="name_en" :label="__('data_retention.fields.name_en')" :value="$dataClass?->name_en" required maxlength="80" />
-    <x-form.text name="tables" :label="__('data_retention.fields.tables')" :value="$dataClass?->tables" :help="__('data_retention.help.tables')" maxlength="2000" />
+    <x-form.text name="tables" :label="__('data_retention.fields.tables')" :value="$dataClass?->tables" :help="__('data_retention.help.tables')" maxlength="4000" />
     <x-form.text name="hosting_location" :label="__('data_retention.fields.hosting_location')" :value="$dataClass?->hosting_location" required :help="__('data_retention.help.hosting_location')" maxlength="150" />
     <x-form.number name="retention_months" :label="__('data_retention.fields.retention_months')" :value="$dataClass?->retention_months" :help="__('data_retention.help.retention_months')" :decimals="0" />
     <x-form.select name="end_action" :label="__('data_retention.fields.end_action')" :value="$dataClass?->end_action" required :help="__('data_retention.help.end_action')" :options="__('data_retention.options.end_action')" />

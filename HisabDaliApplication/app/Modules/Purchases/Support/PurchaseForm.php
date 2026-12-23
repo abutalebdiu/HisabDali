@@ -75,9 +75,10 @@ final class PurchaseForm
         return (string) Stores::ensureDefault($business)->id;
     }
 
-    public static function fixedAssetAccounts(Business $business): array
+    /** $keep: account ids the purchase that is corrected already stands on. */
+    public static function fixedAssetAccounts(Business $business, array $keep = []): array
     {
-        return PurchaseType::fixedAssetAccounts($business->getKey());
+        return PurchaseType::fixedAssetAccounts($business->getKey(), $keep);
     }
 
     /** Own machines and buildings (M33.01) a fixed-asset line may name. */

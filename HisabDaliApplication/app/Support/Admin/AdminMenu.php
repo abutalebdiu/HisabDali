@@ -41,6 +41,8 @@ class AdminMenu
             ]],
             ['config', [
                 ['shop_rules', 'admin.settings.shop', 'admin.settings.view', 'truck'],
+                // Batch 26: who confirmed the method of zakat (M13.19).
+                ['zakat', 'admin.zakat.settings', 'admin.settings.view', 'cog'],
                 ['business_types', 'admin.business_types.index', 'admin.business_type.update', 'grid'],
                 ['modules', 'admin.modules.index', 'admin.module.update', 'grid'],
                 ['entity_types', 'admin.entity_types.index', 'admin.master_data.view', 'tag'],
@@ -60,6 +62,8 @@ class AdminMenu
                 ['billing_meters', 'admin.billing_meters.index', 'admin.billing.view', 'plus'],
                 ['ai_credits', 'admin.ai_credit_packs.index', 'admin.billing.view', 'sparkle'],
                 ['billing_settings', 'admin.billing_settings.edit', 'admin.billing.view', 'cog'],
+                // Batch 26: the rules of tax on salaries, for the payroll of businesses (M79.10).
+                ['salary_tax_years', 'admin.salary_tax_years.index', 'admin.settings.view', 'doc'],
             ]],
             ['market', [
                 ['sellers', 'admin.sellers.index', 'admin.seller.view', 'users'],

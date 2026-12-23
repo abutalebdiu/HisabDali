@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
  *
  *   POST   /panel/parties/{party}/link           request   (MSG-M10.03-01, -02, -10)
  *   POST   /panel/parties/{party}/link/confirm   "হ্যাঁ, ইনিই" (MSG-M10.03-06, -11) or "না"
+ *   POST   /panel/parties/{party}/link/same      the account has a new number, still the same person (batch 26)
  *   PATCH  /panel/parties/{party}/link           the switch "হিসাব দেখতে দিন"
  *   DELETE /panel/parties/{party}/link           withdraw a request or end the link (MSG-M10.03-08)
  */
@@ -87,6 +88,20 @@ class PartyLinkController extends Controller
         }
 
         return $this->back($party)->with('success', __('party_links.msg.cancelled'));
+    }
+
+    /** "The same person": the account has a new number, and the business has asked. */
+    public function same(Request $request, Party $party): RedirectResponse
+    {
+        $data = $request->validate(['link_id' => ['required', 'uuid']]);
+
+        try {
+            PartyLinks::sameUser($this->link($party, $data['link_id']), (string) $request->user()->getKey());
+        } catch (PartyLinkException $e) {
+            return $this->back($party)->with('error', $e->userMessage());
+        }
+
+        return $this->back($party)->with('success', __('party_links.msg.number_seen', ['party_name' => $party->name]));
     }
 
     private function link(Party $party, string $id): PartyLink

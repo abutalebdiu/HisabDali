@@ -7,6 +7,7 @@ use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\AssetAccounts;
 use App\Modules\Purchases\Support\PurchaseMath;
 use App\Modules\Purchases\Support\PurchaseSettings;
 use App\Modules\Purchases\Support\PurchaseText;
@@ -288,12 +289,10 @@ class PurchaseType extends BaseVoucherType
             && isset($items[$line->item_id]) && $this->stocked($items[$line->item_id]))->all();
     }
 
-    /** Fixed-asset accounts of the business (subtype fixed_asset), for the form. */
-    public static function fixedAssetAccounts(string $businessId): array
+    /** Fixed-asset accounts of the business for the form; $keep: ids an old purchase already stands on. */
+    public static function fixedAssetAccounts(string $businessId, array $keep = []): array
     {
-        return Account::withoutGlobalScope('business')->where('business_id', $businessId)->pickable()
-            // 1490 (M33.05, batch 25) holds what assets have lost: nothing is bought on it.
-            ->where('subtype', PurchaseSettings::get('fixed_asset_subtype'))->where('code', '!=', '1490')->orderBy('code')->get()
+        return AssetAccounts::query($businessId, $keep)->where(fn ($q) => $q->where('is_hidden', false)->orWhereIn('id', $keep))->get()
             ->mapWithKeys(fn (Account $a) => [$a->id => $a->optionLabel()])->all();
     }
 }

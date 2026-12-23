@@ -13,10 +13,11 @@
 @php
     $id = $attributes->get('id', str_replace(['.', '[', ']'], '_', $name));
     $errorKey = str_replace(['[', ']'], ['.', ''], $name);
-    $isChecked = (bool) old($errorKey, $checked);
+    $isChecked = \App\Support\TickBox::on($errorKey, $checked);
 @endphp
 
 <div class="flex items-start gap-2 pt-6">
+    @unless ($attributes->get('disabled')){{ \App\Support\TickBox::mark($errorKey) }}@endunless
     <input type="checkbox" id="{{ $id }}" name="{{ $name }}" value="1" @checked($isChecked)
            @error($errorKey) aria-invalid="true" aria-describedby="{{ $id }}_error" @enderror
            {{ $attributes->except('id')->class(['mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600']) }}>

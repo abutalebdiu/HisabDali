@@ -13,7 +13,7 @@
     use App\Support\Display;
 
     $taka = fn (int $paisa) => Display::money($paisa / 100);
-    $enabled = (bool) old('enabled', $settings['enabled']);
+    $enabled = \App\Support\TickBox::on('enabled', $settings['enabled']);
     $days = fn (array $list) => Display::digits(implode(', ', $list));
     $mode = old('invoice_mode', $settings['invoice_mode']);
     $plans = FeeSettings::plans();
@@ -59,7 +59,7 @@
         <section class="card">
             <h2 class="font-semibold text-gray-900">{{ __('billing_settings.switch_title') }}</h2>
             <label class="mt-4 flex items-start">
-                <input type="checkbox" name="enabled" value="1" @checked($enabled) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                {{ \App\Support\TickBox::mark('enabled') }}<input type="checkbox" name="enabled" value="1" @checked($enabled) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
                 <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_settings.switch_on') }}</span><span class="help block">{{ __('billing_settings.switch_help') }}</span></span>
             </label>
             @if (! $settings['enabled'])
@@ -129,7 +129,7 @@
                 <x-form.text name="grace_remind_days" :label="__('billing_settings.fields.grace_remind_days')" :value="$days($settings['grace_remind_days'])" :help="__('billing_settings.help.grace_remind_days')" maxlength="30" inputmode="numeric" />
             </div>
             <label class="mt-4 flex items-start">
-                <input type="checkbox" name="remind_sms" value="1" @checked(old('remind_sms', $settings['remind_sms'])) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                {{ \App\Support\TickBox::mark('remind_sms') }}<input type="checkbox" name="remind_sms" value="1" @checked(\App\Support\TickBox::on('remind_sms', $settings['remind_sms'])) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
                 <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_settings.fields.remind_sms') }}</span><span class="help block">{{ __('billing_settings.help.remind_sms') }}</span></span>
             </label>
         </section>

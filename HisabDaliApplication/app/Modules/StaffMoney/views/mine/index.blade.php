@@ -5,6 +5,8 @@
     <p class="mb-4 mt-1 text-sm text-gray-600">{{ $me->displayName() }} · {{ Display::digits($me->number) }}. {{ __('staff_money.mine.intro') }}</p>
     @error('money')<p class="card error mb-3 !mt-0" role="alert">{{ $message }}</p>@enderror
     @include('staff_money::partials.figures', ['mine' => true])
+    {{-- Batch 26 (M79.10): the provident fund and the tax kept, where the business has them. --}}
+    @if (\App\Modules\StaffFunds\Support\FundSettings::isOn($me->business, 'pf') || \App\Modules\StaffFunds\Support\FundSettings::isOn($me->business, 'tax'))<p class="mb-4"><a href="{{ route('panel.my_fund.index') }}" class="btn-secondary">{{ __('staff_funds.mine.link') }}</a></p>@endif
 
     <section class="card mb-4 max-w-3xl text-sm" aria-labelledby="adv-title"><h2 id="adv-title" class="mb-2 font-semibold">{{ __('staff_money.mine.advances') }}</h2>
         @forelse ($advances as $advance)

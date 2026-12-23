@@ -1,5 +1,5 @@
 {{-- M18.07 A new handing over by one carrier: tick the orders, or give the courier's own file. Needs $kind, $name, $orders, $accounts, $reasons, $max. Added by hand (batch 16). --}}
-@php use App\Modules\Ledger\Support\Money; use App\Support\Display; $ticked = old('orders'); $some = $orders->take($max); @endphp
+@php use App\Modules\Ledger\Support\Money; use App\Support\Display; $ticked = \App\Support\TickBox::sent('orders') ? \App\Support\TickBox::picked('orders') : null; $some = $orders->take($max); @endphp
 <x-layouts.panel :title="__('cod_remit.new')">
     <a href="{{ route('panel.cod_remits.index') }}" class="btn-link !px-0">← {{ __('cod_remit.title') }}</a>
     <h1 class="mt-2 text-xl font-semibold sm:text-2xl">{{ $name ?: __('cod_remit.kinds.'.$kind) }}</h1>
@@ -22,13 +22,13 @@
         <section class="card overflow-x-auto p-0">
             <h2 class="px-4 pt-4 font-semibold">{{ __('cod_remit.tick') }}</h2>
             <p class="px-4 text-sm text-gray-600">{{ __('cod_remit.tick_help') }}</p>
-            @error('orders')<p class="error px-4">{{ $message }}</p>@enderror
+            {{ \App\Support\TickBox::mark('orders') }}@error('orders')<p class="error px-4">{{ $message }}</p>@enderror
             <table class="table mt-2">
                 <thead><tr><th><span class="sr-only">{{ __('cod_remit.tick') }}</span></th><th>{{ __('cod_remit.order') }}</th><th>{{ __('cod_remit.buyer') }}</th><th>{{ __('cod_remit.since') }}</th><th class="text-right">{{ __('cod_remit.sums.expected') }}</th></tr></thead>
                 <tbody>
                     @foreach ($some as $o)
                         <tr>
-                            <td><input type="checkbox" name="orders[]" id="o_{{ $o->order_id }}" value="{{ $o->order_id }}" class="h-5 w-5" @checked($ticked === null || in_array($o->order_id, (array) $ticked, true))></td>
+                            <td><input type="checkbox" name="orders[]" id="o_{{ $o->order_id }}" value="{{ $o->order_id }}" class="h-5 w-5" @checked($ticked === null || in_array((string) $o->order_id, $ticked, true))></td>
                             <td class="whitespace-nowrap font-mono"><label for="o_{{ $o->order_id }}">{{ $o->number }}</label>@if ($o->tracking_no)<span class="block text-xs text-gray-500">{{ $o->tracking_no }}</span>@endif</td>
                             <td>{{ $o->buyer_name }}@if (isset($reasons[$o->order_id]))<span class="block text-xs text-rose-700">{{ __('cod_remit.before', ['why' => __('cod_remit.reasons.'.$reasons[$o->order_id])]) }}</span>@endif</td>
                             <td @class(['whitespace-nowrap', 'text-rose-700' => $o->late])>{{ Display::digits($o->since->timezone('Asia/Dhaka')->format('d-m-Y')) }}</td>

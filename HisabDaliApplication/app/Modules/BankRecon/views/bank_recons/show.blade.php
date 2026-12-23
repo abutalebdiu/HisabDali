@@ -124,11 +124,14 @@
             <p class="text-sm text-gray-600 mb-2">{{ __('bank_recons.suggest.help', ['sure' => Display::number($sure)]) }}</p>
             <form method="POST" action="{{ route('panel.bank_recon.match', $recon) }}">
                 @csrf
+                {{ \App\Support\TickBox::mark('pairs') }}
+                @php $pairsSent = \App\Support\TickBox::sent('pairs'); $pairs = \App\Support\TickBox::picked('pairs'); @endphp
                 <ul class="divide-y divide-gray-100 text-sm">
                     @foreach ($suggestions as $s)
+                        @php $pair = implode(',', $s['bank']).'|'.implode(',', $s['books']); @endphp
                         <li class="py-2">
                             <label class="flex items-start gap-3">
-                                @if ($mayWork)<input type="checkbox" name="pairs[]" value="{{ implode(',', $s['bank']) }}|{{ implode(',', $s['books']) }}" class="mt-1" @checked($s['sure'])>@endif
+                                @if ($mayWork)<input type="checkbox" name="pairs[]" value="{{ $pair }}" class="mt-1" @checked($pairsSent ? in_array($pair, $pairs, true) : $s['sure'])>@endif
                                 <span class="grid grow gap-1 sm:grid-cols-2">
                                     <span>@foreach ($s['bank'] as $id)<span class="block">{{ $day($byLine[$id]->happened_on) }} · {{ $byLine[$id]->text() }} · <b class="whitespace-nowrap">{{ Money::signed($byLine[$id]->amount_paisa) }}</b></span>@endforeach</span>
                                     <span class="text-gray-700">@foreach ($s['books'] as $id)<span class="block">{{ $day($byEntry[$id]['date']) }} · {{ $byEntry[$id]['number'] }} {{ $byEntry[$id]['party'] }} {{ $byEntry[$id]['text'] }} · <b class="whitespace-nowrap">{{ Money::signed($byEntry[$id]['amount']) }}</b></span>@endforeach</span>

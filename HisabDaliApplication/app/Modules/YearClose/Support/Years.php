@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Modules\ProfitLoss\Support\ProfitService;
 use App\Modules\YearClose\Models\YearClose;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /** M13.20 The years of a business: from the first entry in its books up to today. Reads only. Added by hand (batch 21). */
@@ -47,8 +48,11 @@ final class Years
     }
 
     /**
-     * Newest first. state: running (not over), open (over, not closed), next
-     * (the one to close now), empty (over, nothing to close), closed.
+     * Newest first. state: running (not over), open (over, not closed, an
+     * earlier one goes first), next (over, can be closed now), empty (over,
+     * nothing to close), closed. A year with entries but no income or expense
+     * is closed like any other, with a profit of 0; it does not hold up the
+     * year after it (batch 26).
      *
      * @return Collection<int, array{name: string, starts_on: string, ends_on: string, state: string, close: ?YearClose, profit: ?int}>
      */
@@ -68,16 +72,31 @@ final class Years
             $state = match (true) {
                 $close !== null => YearClose::CLOSED,
                 $year['ends_on'] >= $today => 'running',
-                // Older than a closed year, or never any income or expense: nothing left to close.
-                ($lastEnd !== null && $year['ends_on'] <= $lastEnd) || ($totals['income'] === 0 && $totals['expense'] === 0) => 'empty',
+                self::nothing($id, $year, $lastEnd) => 'empty',
                 default => 'open',
             };
-            $out->push($year + ['state' => $state, 'close' => $close, 'profit' => $close ? $close->profit_paisa : $totals['profit']]);
+            $out->push($year + ['state' => $state, 'close' => $close, 'profit' => $close ? $close->profit_paisa : $totals['profit'], 'income' => $totals['income'] ?? 0, 'expense' => $totals['expense'] ?? 0]);
         }
 
-        // The oldest open one goes first.
-        $next = $out->where('state', 'open')->keys()->last();
+        // The oldest goes first: one with income or expense that is not closed holds up all the later ones.
+        $free = true;
 
-        return $out->map(fn (array $y, int $i) => $i === $next ? ['state' => 'next'] + $y : $y);
+        foreach ($out->where('state', 'open')->reverse() as $i => $y) {
+            $moved = $y['income'] !== 0 || $y['expense'] !== 0;
+            $out[$i] = $free ? ['state' => 'next'] + $y : $y;
+            $free = $free && ! $moved;
+        }
+
+        return $out->map(fn (array $y) => Arr::except($y, ['income', 'expense']));
+    }
+
+    /**
+     * Nothing to close: older than a closed year, or not one entry in the books.
+     *
+     * @param  array{starts_on: string, ends_on: string}  $year
+     */
+    public static function nothing(string $businessId, array $year, ?string $lastEnd): bool
+    {
+        return ($lastEnd !== null && $year['ends_on'] <= $lastEnd) || ! YearBooks::used($businessId, $year['starts_on'], $year['ends_on']);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Business;
 use App\Models\JournalEntry;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\Ledger\Support\AssetAccounts;
 use App\Modules\Purchases\Requests\PurchaseRequest;
 use App\Modules\Purchases\Requests\ReverseVoucherRequest;
 use App\Modules\Purchases\Support\PurchaseBook;
@@ -153,7 +154,7 @@ class PurchaseController extends Controller
             return redirect()->route('panel.purchases.show', $purchase)->with('error', $e->getMessage());
         }
 
-        return view('purchases::purchases.correct', $this->formData(CurrentBusiness::get(), PurchaseForm::valuesOf($purchase), $purchase->party_id) + ['purchase' => $purchase]);
+        return view('purchases::purchases.correct', $this->formData(CurrentBusiness::get(), PurchaseForm::valuesOf($purchase), $purchase->party_id, AssetAccounts::ofVoucher((string) $purchase->id)) + ['purchase' => $purchase]);
     }
 
     public function correctStore(PurchaseRequest $request, Voucher $purchase): RedirectResponse
@@ -207,7 +208,7 @@ class PurchaseController extends Controller
     }
 
     /** Choices for the form (create and correct). */
-    private function formData(Business $business, array $old, ?string $keepParty): array
+    private function formData(Business $business, array $old, ?string $keepParty, array $keepAccounts = []): array
     {
         $parties = Suppliers::options($keepParty);
 
@@ -220,7 +221,7 @@ class PurchaseController extends Controller
             'cashAccount' => Suppliers::accountId($business, PurchaseSettings::account('cash')),
             'expenseAccounts' => PurchaseForm::expenseAccounts($business),
             'chargeAccount' => Suppliers::accountId($business, PurchaseSettings::chargeExpenseAccount($business)),
-            'fixedAssetAccounts' => PurchaseForm::fixedAssetAccounts($business),
+            'fixedAssetAccounts' => PurchaseForm::fixedAssetAccounts($business, $keepAccounts),
             'assets' => PurchaseForm::assets(),
             'suppliers' => $parties['suppliers'],
             'otherParties' => $parties['others'],

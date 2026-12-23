@@ -252,6 +252,10 @@ class Permissions
                 'core.ledger.instalment.pay' => [['কিস্তি পরিশোধ লেখা', 'Record instalments paid'], false],
                 'core.ledger.instalment.reverse' => [['কিস্তির লেনদেন বাতিল', 'Reverse an instalment entry'], false],
                 'core.ledger.year.view' => [['বছর শেষের হিসাব দেখা', 'View year-end closing'], false],
+                // Batch 26 (M13.19): zakat; only to whom the owner gives it.
+                'core.ledger.zakat.view' => [['যাকাতের হিসাব দেখা', 'View zakat'], false],
+                'core.ledger.zakat.manage' => [['যাকাতের হিসাব করা ও বদল', 'Work out and change zakat'], false],
+                'core.ledger.zakat.pay' => [['যাকাত দেওয়া লেখা ও বাতিল', 'Record zakat paid and take it back'], false],
                 'core.ledger.year.close' => [['বছরের হিসাব বন্ধ করা', 'Close a year'], false],
                 'core.ledger.year.reopen' => [['বন্ধ বছর আবার খোলা', 'Open a closed year again'], false],
                 // Batch 9: M13.15 cheque register and post-dated cheques, M13.18 VAT.
@@ -426,6 +430,13 @@ class Permissions
                 'hr.salary.manage' => [['বেতন ঠিক করা ও মাসের বেতন হিসাব করা', 'Write pay, make the salary of a month'], false],
                 'hr.salary.approve' => [['বেতন অনুমোদন করা ও ফেরত নেওয়া', 'Approve salaries and take them back'], false],
                 'hr.salary.pay' => [['কর্মচারীকে বেতন ও অগ্রিম দেওয়া', 'Pay employees and give advances'], false],
+                // Batch 26: tax on salary, provident fund, gratuity (M79.10); leaving a job (M79.11); only to whom the owner gives it.
+                'hr.fund.view' => [['বেতনের কর, ভবিষ্য তহবিল ও গ্র্যাচুইটি দেখা', 'View salary tax, provident fund and gratuity'], false],
+                'hr.fund.manage' => [['কর, ভবিষ্য তহবিল ও গ্র্যাচুইটির নিয়ম ঠিক করা', 'Set the rules of tax, provident fund and gratuity'], false],
+                'hr.fund.pay' => [['কাটা কর জমা ও তহবিলের টাকা দেওয়া লেখা', 'Record tax deposited and money paid out of the funds'], false],
+                'hr.leaving.view' => [['চাকরি শেষের হিসাব ও সনদ দেখা', 'View final settlements and certificates'], false],
+                'hr.leaving.manage' => [['চাকরি শেষের হিসাব ও অভিজ্ঞতার সনদ তৈরি', 'Make final settlements and certificates'], false],
+                'hr.leaving.approve' => [['চাকরি শেষের হিসাব অনুমোদন, টাকা দেওয়া ও বাতিল', 'Approve, pay and reverse final settlements'], false],
                 // Batch 19: leave (M79.03).
                 'hr.leave.view' => [['কর্মচারীর ছুটি, কারণ ও বাকি দেখা', 'View leave of employees, why and what is left'], false],
                 'hr.leave.manage' => [['ছুটি লেখা, মঞ্জুর করা ও তুলে নেওয়া', 'Write, approve and take back leave'], false],
@@ -481,6 +492,42 @@ class Permissions
                 'transport.fleet.fuel.create' => [['তেল ভরা লেখা', 'Record fuel'], false],
                 'transport.fleet.fuel.reverse' => [['তেলের এন্ট্রি বাতিল', 'Reverse a fuel entry'], false],
                 'transport.fleet.fuel.manage' => [['কোন গাড়ি কত চলার কথা ও সতর্কতার নিয়ম ঠিক করা', 'Set how far each vehicle should go and when to warn'], false],
+            ]],
+            // Batch 26 (M40.03): the day's sheet of a city bus, tickets, and the income shared among owners.
+            'transport.city_bus' => [['সিটি বাস', 'City bus'], 'M40', [
+                'transport.city_bus.sheet.view' => [['বাসের দৈনিক হিসাব দেখা', 'View the daily sheets of buses'], false],
+                'transport.city_bus.sheet.create' => [['ট্রিপ, টিকিট বিক্রি ও দিনের খরচ লেখা', 'Record rounds, tickets and costs of the day'], false],
+                'transport.city_bus.sheet.close' => [['দিনের হিসাব মেলানো ও বন্ধ করা, বন্ধ হিসাব খোলা', 'Settle and close a day, open it again'], false],
+                'transport.city_bus.share.view' => [['মালিকদের ভাগ ও পাওনা দেখা', 'View shares and dues of owners'], false],
+                'transport.city_bus.share.manage' => [['মালিক, ভাগ ও রুট ঠিক করা, আয় ভাগ করা', 'Set owners, shares and routes, share the income'], false],
+                'transport.city_bus.share.pay' => [['মালিককে টাকা দেওয়া ও বাতিল', 'Pay owners and take a payment back'], false],
+            ]],
+            // Batch 26 (M40.04): a garage that charges batteries of auto-rickshaws and other vehicles.
+            'transport.charging' => [['চার্জিং গ্যারেজ', 'Charging garage'], 'M40', [
+                'transport.charging.log.view' => [['চার্জের খাতা, বিল ও বাকি দেখা', 'View charging, bills and dues'], false],
+                'transport.charging.log.create' => [['চার্জ লেখা ও টাকা নেওয়া', 'Record charging and take money'], false],
+                'transport.charging.log.reverse' => [['চার্জের বিল বা টাকা বাতিল', 'Reverse a bill or payment'], false],
+                'transport.charging.setup.manage' => [['গ্রাহক, দর ও নিয়ম ঠিক করা', 'Set customers, rates and rules'], false],
+            ]],
+            // Batch 26 (M42): a salon or beauty parlour.
+            'service.salon' => [['সেলুন ও পার্লার', 'Salon and parlour'], 'M42', [
+                'service.salon.service.view' => [['সেবা ও দাম দেখা', 'View services and prices'], false],
+                'service.salon.service.manage' => [['সেবা, দাম, কর্মী ও সময় ঠিক করা', 'Set services, prices, staff and hours'], false],
+                'service.salon.appointment.view' => [['অ্যাপয়েন্টমেন্ট ও সিরিয়াল দেখা', 'View appointments and the queue'], false],
+                'service.salon.appointment.manage' => [['অ্যাপয়েন্টমেন্ট ও সিরিয়াল লেখা, বদল ও বাতিল', 'Record, change and cancel appointments'], false],
+                'service.salon.bill.view' => [['সেবার বিল দেখা', 'View service bills'], false],
+                'service.salon.bill.create' => [['সেবার বিল করা', 'Make service bills'], false],
+                'service.salon.package.view' => [['প্যাকেজ ও মেম্বারশিপ কার্ড দেখা', 'View packages and membership cards'], false],
+                'service.salon.package.sell' => [['প্যাকেজ ও কার্ড বিক্রি করা', 'Sell packages and cards'], false],
+                'service.salon.package.manage' => [['প্যাকেজ ও কার্ডের নিয়ম, ফেরত ও বাতিল', 'Set packages and cards, refund and cancel'], false],
+                'service.salon.commission.view' => [['সব কর্মীর কমিশন দেখা', 'View the commission of all staff'], false],
+                'service.salon.commission.manage' => [['কমিশনের হার ঠিক করা ও মাস বন্ধ করা', 'Set commission and close a month'], false],
+                'service.salon.commission.pay' => [['কর্মীকে কমিশন দেওয়া', 'Pay commission'], false],
+                'service.salon.supply.view' => [['কসমেটিক্সের ব্যবহার দেখা', 'View cosmetics used'], false],
+                'service.salon.supply.create' => [['সেবায় ব্যবহার করা কসমেটিক্স লেখা', 'Record cosmetics used on customers'], false],
+                'service.salon.customer.view' => [['গ্রাহকের সেবার ইতিহাস দেখা', 'View the history of customers'], false],
+                'service.salon.customer.manage' => [['গ্রাহকের পছন্দ ও নোট লেখা', 'Write preferences and notes of customers'], false],
+                'service.salon.reminder.manage' => [['গ্রাহককে মনে করানোর নিয়ম ও SMS', 'Set reminders and SMS to customers'], false],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -540,6 +587,9 @@ class Permissions
             // Batch 18: a whole NID number only when the owner gives that right.
             // Batch 19: nor what anybody earns (M79.04 to M79.09).
             'manager' => array_values(array_diff($notOwnerOnly, ['hr.employee.nid', 'hr.salary.view', 'hr.salary.manage', 'hr.salary.approve', 'hr.salary.pay',
+                // Batch 26: nor tax and funds of employees, what somebody gets at the end, or the owner's zakat.
+                'hr.fund.view', 'hr.fund.manage', 'hr.fund.pay', 'hr.leaving.view', 'hr.leaving.manage', 'hr.leaving.approve',
+                'core.ledger.zakat.view', 'core.ledger.zakat.manage', 'core.ledger.zakat.pay',
                 // Batch 21: closing a year and the whole papers of a driver, only when the owner gives it.
                 'core.ledger.year.close', 'core.ledger.year.reopen', 'transport.vehicle.driver.kyc',
                 // Batch 22: giving up what a driver owes, only when the owner gives it.
@@ -612,10 +662,14 @@ class Permissions
                 'agri.advice.knowledge.view', 'agri.advice.photo.create', 'agri.advice.case.view', 'agri.advice.case.create',
                 'agri.weather.forecast.view', 'agri.market.price.view', 'agri.market.price.create',
                 'agri.livestock.unit.view', 'agri.livestock.record.create',
+                // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
+                'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
+                'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
+                'service.salon.package.view', 'service.salon.package.sell', 'service.salon.supply.view', 'service.salon.supply.create', 'service.salon.customer.view', 'service.salon.customer.manage',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.leave.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

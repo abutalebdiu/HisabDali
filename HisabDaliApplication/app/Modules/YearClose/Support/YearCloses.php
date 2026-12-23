@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\DB;
  *  - close(): one entry dated the last day brings every income and expense
  *    account to zero against the owner's capital (3010), marked is_closing so
  *    that the reports of the year stay as they were; what the owner took out
- *    (3020) stays where it is. Then the books are locked up to the last day.
+ *    (3020) stays where it is. A year with entries but no income or expense is
+ *    closed with a profit of 0 and without an entry. Then the books are locked up to the last day.
  *  - reopen(): the latest closed year only; the lock goes back first, then
  *    the entry is reversed on its own day. Closing again makes a new row and
  *    a new entry.
@@ -61,6 +62,9 @@ final class YearCloses
 
             if (! $checks['ready']) {
                 throw new YearCloseException('not_ready');
+            }
+            if ($balances->isEmpty() || ! YearBooks::used($id, $year['starts_on'], $year['ends_on'])) {
+                throw new YearCloseException('nothing');
             }
             if (array_diff(array_keys($checks['look']), $seen) !== []) {
                 throw new YearCloseException('look_first', [], 'seen');

@@ -24,6 +24,7 @@ class MyPartyLinkController extends Controller
         $user = $request->user();
 
         return view('parties::party_links.mine', [
+            'user' => $user,
             'lists' => PartyLinks::forUser($user),
             'verified' => PartyLinks::userHash($user) !== null,
         ]);

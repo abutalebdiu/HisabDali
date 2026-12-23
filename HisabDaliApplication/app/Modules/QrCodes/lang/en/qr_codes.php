@@ -72,7 +72,7 @@ return [
     'shows' => [
         'business' => [
             'kind' => 'Kind of business', 'area' => 'Area (upazila, district)', 'since' => 'Since when with HisabDali', 'shop' => 'Link to the online shop',
-            'papers' => 'Whether papers are in time', 'papers_day' => 'Also the last day of the papers', 'mobile' => 'Mobile number of the owner', 'address' => 'Address',
+            'papers' => 'Whether papers are in time', 'papers_day' => 'Also the last day of the papers', 'mobile' => 'Mobile number of the owner', 'address' => 'Address', 'salon_prices' => 'Services and prices',
         ],
         'asset' => ['kind' => 'What it is', 'owner' => 'Whose it is', 'area' => 'Area (upazila, district)', 'papers' => 'Whether papers are in time', 'papers_day' => 'Also the last day of the papers', 'mobile' => 'Mobile number of the owner'],
         'lot' => [
@@ -173,7 +173,7 @@ return [
 
     'public' => [
         'kinds' => ['business' => 'About this business', 'asset' => 'About this item', 'lot' => 'Where this crop comes from'],
-        'kind' => 'Kind', 'area' => 'Area', 'since' => 'With HisabDali since', 'shop' => 'Online shop', 'papers' => 'Papers', 'mobile' => 'Mobile', 'address' => 'Address',
+        'kind' => 'Kind', 'area' => 'Area', 'since' => 'With HisabDali since', 'shop' => 'Online shop', 'papers' => 'Papers', 'mobile' => 'Mobile', 'address' => 'Address', 'salon_prices' => 'Services and prices',
         'owner' => 'Owner', 'used_by' => 'Used by',
         'checked' => 'Checked by HisabDali',
         'checked_yes' => 'Identity of the seller checked, :date',

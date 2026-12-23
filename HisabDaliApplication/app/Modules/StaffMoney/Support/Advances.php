@@ -71,9 +71,11 @@ final class Advances
      *
      * @param  array<string, list<array{advance_id: string, amount_paisa: int}>>  $taken  employee id => …
      *
+     * $end (batch 26, M79.11): the job is over and all that is out comes back, whatever month was put off.
+     *
      * @throws StaffMoneyException advance_gone, more_than_left, put_off_since: the draft is older than the advance; work it out again
      */
-    public static function recovered(Business $business, string $runId, string $month, array $taken): void
+    public static function recovered(Business $business, string $runId, string $month, array $taken, bool $end = false): void
     {
         $taken = array_filter($taken);
         StaffHold::people($business, array_keys($taken));
@@ -93,7 +95,7 @@ final class Advances
                     throw new StaffMoneyException('advance_gone', ['number' => Display::digits((string) $row?->number)], 'advance');
                 }
 
-                if (in_array($id, $off, true)) {
+                if (! $end && in_array($id, $off, true)) {
                     throw new StaffMoneyException('put_off_since', ['number' => Display::digits($row->number), 'month' => MonthClose::label($month)], 'advance');
                 }
 

@@ -5,6 +5,7 @@ namespace App\Modules\LivestockBooks\Support\Types;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\LivestockBooks\Support\LivestockBooksSettings;
+use App\Modules\LivestockBooks\Support\Shares;
 use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
 
@@ -30,7 +31,7 @@ final class LivestockHomeUseType extends LivestockType
 
     public function check(Voucher $voucher, Collection $lines): void
     {
-        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, 20], VoucherLine::PAYMENT => [1, 1]]);
+        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, Shares::MOST], VoucherLine::PAYMENT => [1, 1]]);
         $this->common($voucher, $lines);
 
         // The owner takes it: that is how it is paid, in full.

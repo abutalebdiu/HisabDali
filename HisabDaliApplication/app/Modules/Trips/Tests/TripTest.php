@@ -8,15 +8,18 @@ use App\Models\Operation;
 use App\Models\Voucher;
 use App\Modules\AssetCare\Models\AssetReading;
 use App\Modules\Drivers\Support\Duties;
+use App\Modules\Operations\Support\OperationCodes;
 use App\Modules\Operations\Support\Operations;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Rentals\Models\Rental;
 use App\Modules\Trips\Models\Trip;
 use App\Modules\Trips\Models\TripLoad;
+use App\Modules\Trips\Support\TripList;
 use App\Modules\Vehicles\Support\Vehicles;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Tests\TestCase;
 
 /** M39.04 Writing a trip and its loads, and its way from planned to finished. Added by hand (batch 24). */
@@ -36,7 +39,7 @@ class TripTest extends TestCase
         $trip = Trip::query()->with(['operation', 'loads.party'])->sole();
         $load = $trip->loads->sole();
         $this->assertSame(['active', 'active', Operation::TRIP, 45200.5, 'সুমন', self::DAY], [$trip->state, $trip->operation->status, $trip->operation->operation_type, $trip->odometer_out, $trip->helper, $trip->from_on->toDateString()]);
-        $this->assertStringStartsWith('TR-', $trip->code());
+        $this->assertStringStartsWith('TP-', $trip->code());
         $this->assertSame(['+8801711223344', ['customer'], '12.345', 120050, $trip->code().'-1', 'ঢাকা', 'চট্টগ্রাম'], [$load->party->mobile, $load->party->roleKeys(), $load->weight_loaded, $load->rate_paisa, $load->challan_no, $load->from_place, $load->to_place]);
         $this->assertSame(['trip', 45200.5], [AssetReading::query()->sole()->source, (float) AssetReading::query()->sole()->value]);
         $this->assertSame([500000, -500000, 0], [$this->book('1130', null, (string) $this->driver->party_id), $this->book('1010'), $this->money($trip)['cost']], 'money for the road is no cost yet');
@@ -205,5 +208,22 @@ class TripTest extends TestCase
         BusinessModule::query()->where('module', 'M39')->update(['enabled' => false]);
         $this->freshAccess();
         $this->assertNotSame(200, $this->get(route('panel.trips.index'))->getStatusCode());
+    }
+
+    /** Batch 26: TR is the prefix of account transfers; trips written before keep their number. */
+    public function test_new_trips_have_their_own_prefix_and_go_on_after_the_old_numbers(): void
+    {
+        $this->ready();
+        $old = $this->trip();
+        Operation::query()->withoutGlobalScopes()->whereKey($old->getKey())->update(['code' => 'TR-26-SRV0-0007']);
+        $this->assertSame('TP-26-SRV0-0008', OperationCodes::next($this->business, Operation::TRIP, self::DAY));
+        $this->assertSame('RB-26-SRV0-0001', OperationCodes::next($this->business, 'rental_booking', self::DAY));
+
+        $this->get(route('panel.trips.show', $old))->assertOk()->assertSee('TR-২৬-SRV০-০০০৭');
+        $this->assertSame([(string) $old->getKey()], TripList::query((string) $this->business->id, ['q' => 'TR-26-SRV0-0007'])->pluck('operation_id')->all());
+        $this->assertSame([(string) $old->getKey()], TripList::query((string) $this->business->id, ['q' => '০০০৭'])->pluck('operation_id')->all());
+        // No other kind of number begins like this.
+        $all = collect([config('hisabdali.vouchers.prefixes'), config('hisabdali.vouchers.owner_money_prefixes'), config('hisabdali.stock.prefixes'), Arr::except((array) config('hisabdali.operations.prefixes'), 'trip'), config('hisabdali.assets.code_prefixes')])->flatMap(fn ($list) => array_values((array) $list));
+        $this->assertNotContains(config('hisabdali.operations.prefixes.trip'), $all->all());
     }
 }

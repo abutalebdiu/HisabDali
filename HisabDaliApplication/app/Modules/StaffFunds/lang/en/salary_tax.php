@@ -1,0 +1,37 @@
+<?php
+
+// M79.10 Tax on salary: words in English, for the panel and the admin page of tax years (whose fields are in salary_tax_years.php). Added by hand (batch 26).
+
+return [
+    'title' => 'Tax on salary',
+    'intro' => 'The tax of the year is worked out from what each will earn in the whole year, and kept from the salary in as many parts as there are months left. When the pay goes up or down, the next month evens it out.',
+    'admin_intro' => 'The rates by which businesses keep tax from salaries. Have an accountant or tax adviser check them, then write the name and the day. Once a salary has used a year it is not changed any more; a new version is made.',
+    'version' => 'Version', 'old_version' => 'old', 'state' => 'Checked', 'to_confirm' => 'Not confirmed yet', 'confirmed' => 'Checked by :name, :day', 'used' => 'Used by salaries', 'used_help' => 'Tax was kept from salaries by this year. A change makes a new version; the next salary uses it, and the sum of the whole year evens out by itself.',
+    'confirm_title' => 'Who checked the rates', 'confirm_help' => 'While this is empty the pages of every business say that the rates are not confirmed. Leave both fields empty to take a confirmation back.',
+    'steps' => ['title' => 'Steps of the tax', 'help' => 'One step after another above the sum that is free of tax. Leave the amount of the last step empty: all the rest.', 'width' => 'Amount in this step', 'rate' => 'Rate (%)', 'next' => 'Next :amount', 'rest' => 'All the rest'],
+    'errors' => ['year' => 'Write the income year like 2026-27, and the assessment year as the next one: 2027-28.', 'steps' => 'Write an amount in every step but the last, and leave the amount of the last step empty.'],
+    'rates_open' => 'No accountant or tax adviser has confirmed these tax rates yet. The sum is a proposal; you can change it.',
+    'no_year' => 'The tax rates of this income year are not there yet, so the tax cannot be worked out.',
+    'year' => 'Income year', 'show' => 'Show', 'month' => 'With the salary of :month',
+    'no_card' => 'No card, no tax is kept', 'card_off' => 'Card is off, no tax is kept', 'card_on' => 'Tax is kept', 'guess' => 'Without a card the sum is a guess with the category "general".',
+    'columns' => ['income' => 'Income of the year (estimate)', 'tax' => 'Tax of the year', 'kept' => 'Kept so far', 'month' => 'Tax of the month', 'pay' => 'Salary', 'given' => 'Deposited', 'left' => 'Left', 'last_day' => 'Last day'],
+    'none' => 'There is nothing in this year.',
+    'card' => 'Tax card', 'card_help' => 'Write what the employee tells you. The category and the TIN are kept secret: only people you gave this right see them.',
+    'categories' => ['general' => 'General', 'woman' => 'Woman, or 65 or older', 'disability' => 'Disability or third gender', 'hero' => 'Gazetted war-wounded freedom fighter or July warrior'],
+    'fields' => ['is_on' => 'Keep tax from the salary of this employee', 'category' => 'Category for the tax-free sum', 'dependants' => 'Children or dependants with a disability', 'tin' => 'TIN', 'no_tin' => 'Delete the saved TIN', 'investment' => 'Investments in this income year (as told)', 'before_income' => 'Salary of this year outside this software', 'before_tax' => 'Tax already kept from that', 'year' => 'Income year'],
+    'help' => ['dependants' => 'Only one of the parents takes this.', 'tin' => 'Saved now: :last. Write another one to change it.', 'investment' => 'Savings certificates, DPS, life insurance and so on. Nothing told, no rebate. Payments into a provident fund count only when the fund is recognised.', 'before' => 'From an earlier employer, or the months before this software. Counted only for the income year :year.'],
+    'sum' => [
+        'title' => 'The tax step by step', 'before' => 'Earned outside this software', 'given' => 'Approved salaries and bonuses of this year', 'now' => 'Salary of this month', 'later' => 'Salary of the months left (estimate)', 'bonuses' => 'Bonuses already planned', 'income' => 'Income of the whole year', 'exempt' => 'Exempt part of the salary', 'taxable' => 'Taxable income',
+        'free' => 'Free of tax', 'over' => 'Tax is due on', 'gross_tax' => 'Tax by the steps', 'rebate' => 'Rebate for investments', 'tax' => 'Tax of the year', 'kept' => 'Kept so far', 'before_tax' => 'Kept elsewhere before', 'left' => 'Tax left', 'over_kept' => 'Kept too much', 'months' => 'Months left (with this one)', 'month' => 'To keep this month',
+        'help' => 'Overtime, piece work and commission are not known before; they count in the month they come. The business\'s part of the provident fund is not counted as income. The minimum tax is not applied.',
+    ],
+    'month_tax' => 'Tax of this month', 'month_change' => 'Change the tax by hand', 'month_again' => 'As worked out again', 'month_typed' => 'Written by hand. Reason: :reason', 'month_help' => 'What is kept too little or too much evens out in the next months.', 'kept_title' => 'Tax and provident fund', 'pf_line' => 'Provident fund: the employee\'s part :own, the business\'s part :business.',
+    'months_title' => 'Tax kept month by month',
+    'deposits' => 'Tax deposits', 'deposits_intro' => 'Deposit the tax kept from salaries with the government and write the challan number here. The deposit and the returns are yours to make; we send nothing to anybody.', 'deposit_new' => 'Write a deposit', 'deposit_none' => 'There is no tax to deposit.', 'late' => 'The day is over', 'deposits_done' => 'Deposited',
+    'deposit_day_help' => 'Within two weeks after the month; for June sooner. Have these days checked too.', 'returns' => 'Returns of salary tax are due four times a year: :days.',
+    'deposit_fields' => ['month' => 'Tax of which month', 'amount' => 'Amount', 'account_id' => 'From which account', 'day' => 'Paid on', 'challan_no' => 'Challan number', 'challan_on' => 'Date of the challan', 'note' => 'Note', 'key' => 'Form'],
+    'certificate' => ['title' => 'Certificate of tax kept from salary', 'open' => 'Certificate', 'body' => ':business certifies that the tax below was kept from the salary of :name (:number) in the income year :year.', 'whole_tin' => 'Show the whole TIN', 'challan' => 'Challan', 'total' => 'Total', 'none' => 'No tax was kept in this year.', 'waiting' => 'Not deposited yet', 'sign' => 'Signature and seal of the business', 'note' => 'A challan can hold the tax of several employees of the same month.', 'other_lang' => 'বাংলা', 'back' => 'Back', 'print' => 'Print or PDF', 'month' => 'Month', 'pay' => 'Salary', 'tax' => 'Tax kept', 'tin' => 'TIN', 'assessment' => 'Assessment year'],
+    'notice' => ['soon' => ['title' => 'The last day to deposit salary tax is near', 'body' => 'Deposit the tax kept from the salaries of :month by :day.'], 'late' => ['title' => 'The day to deposit salary tax is over', 'body' => 'No deposit is written for the tax of :month. The last day was :day. If you have deposited it, write the challan number.']],
+    'done' => ['card' => 'The tax card of :name is saved.', 'deposit' => 'The deposit is written.'],
+    'audit' => ['year_created' => 'Year of salary tax added: :year', 'year_updated' => 'Year of salary tax changed: :year', 'year_new_version' => 'New version of a year of salary tax: :year', 'year_confirmed' => 'Year of salary tax confirmed: :year', 'year_unconfirmed' => 'Confirmation of a year of salary tax taken back: :year', 'year_deleted' => 'Year of salary tax deleted: :year'],
+];

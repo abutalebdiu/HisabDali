@@ -24,6 +24,8 @@
     <h1 class="text-xl font-semibold sm:text-2xl">{{ __('daily_deposits.title') }}</h1>
     <p class="mb-3 mt-1 max-w-3xl text-sm text-gray-600">{{ __('daily_deposits.intro') }}</p>
     @include('daily_deposits::partials.nav', ['at' => 'list'])
+    {{-- Batch 26 (M40.03): a bus with a sheet on the same day. --}}
+    @include('city_bus::partials.deposit_warn', ['day' => is_string($day) ? $day : $day->toDateString()])
 
     <form method="GET" action="{{ route('panel.daily_deposits.index') }}" class="card mb-3 flex flex-wrap items-end gap-2 !p-3">
         <a href="{{ $go($date->copy()->subDay()->toDateString()) }}" class="btn-secondary" aria-label="{{ __('daily_deposits.day_before') }}">←</a>

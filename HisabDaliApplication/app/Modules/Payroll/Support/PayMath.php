@@ -75,9 +75,10 @@ final class PayMath
      *     rules: array<string, mixed>, inputs: array<string, mixed>,
      *     changes: list<array{kind: string, amount: int, reason: string}>,
      *     bonuses: list<array{id: string, name: string, amount: int}>,
-     *     advances: list<array{advance_id: string, label: string, amount_paisa: int, left_paisa: int}>
-     * }  $in
-     * @return array{items: list<array<string, mixed>>, facts: array<string, int>, warnings: list<array<string, mixed>>, gross: int, cut: int, advance: int, net: int}
+     *     advances: list<array{advance_id: string, label: string, amount_paisa: int, left_paisa: int}>,
+     *     kept?: ?\Closure(int, int, int): array<string, mixed>
+     * }  $in  kept (batch 26, M79.10): what is kept of the finished pay for tax and the provident fund, asked with gross, cut and basic (SalaryKept::ways)
+     * @return array{items: list<array<string, mixed>>, facts: array<string, int>, warnings: list<array<string, mixed>>, gross: int, cut: int, kept: int, advance: int, net: int}
      */
     public static function line(array $in): array
     {
@@ -178,7 +179,7 @@ final class PayMath
             $change['kind'] === 'plus' ? self::add($earn, 'earn', 'plus', $change['amount'], ref: (string) $i, name: $change['reason']) : self::add($cuts, 'cut', $change['kind'], $change['amount'], ref: (string) $i, name: $change['reason']);
         }
 
-        return self::total(array_values($earn), array_values($cuts), $in['advances'], $facts, $warnings);
+        return self::total(array_values($earn), array_values($cuts), $in['advances'], $facts, $warnings, $in['kept'] ?? null);
     }
 
     /**
@@ -191,7 +192,7 @@ final class PayMath
      * @param  list<array<string, mixed>>  $warnings
      * @return array<string, mixed>
      */
-    private static function total(array $earn, array $cuts, array $advances, array $facts, array $warnings): array
+    private static function total(array $earn, array $cuts, array $advances, array $facts, array $warnings, ?\Closure $kept = null): array
     {
         $gross = array_sum(array_column($earn, 'amount'));
         $rest = $gross;
@@ -204,6 +205,7 @@ final class PayMath
         }
 
         $cut = $gross - $rest;
+        [$held, $rest, $facts, $warnings] = $kept === null ? [[], $rest, $facts, $warnings] : self::keep($kept($gross, $cut, (int) array_sum(array_column(array_filter($earn, fn ($i) => $i['key'] === 'basic'), 'amount'))), $rest, $facts, $warnings);
         $taken = [];
         $later = 0;
 
@@ -223,9 +225,42 @@ final class PayMath
         $rest === 0 && $warnings[] = ['key' => 'zero'];
 
         return [
-            'items' => [...$earn, ...array_values(array_filter($cuts, fn ($c) => $c['amount'] > 0)), ...$taken],
-            'facts' => $facts, 'warnings' => $warnings, 'gross' => $gross, 'cut' => $cut, 'advance' => array_sum(array_column($taken, 'amount')), 'net' => $rest,
+            'items' => [...$earn, ...array_values(array_filter($cuts, fn ($c) => $c['amount'] > 0)), ...$held, ...$taken],
+            'facts' => $facts, 'warnings' => $warnings, 'gross' => $gross, 'cut' => $cut, 'kept' => array_sum(array_column($held, 'amount')), 'advance' => array_sum(array_column($taken, 'amount')), 'net' => $rest,
         ];
+    }
+
+    /**
+     * M79.10 (batch 26) Tax and the employee's part of the provident fund:
+     * before the instalment of an advance, never more than is left. When the
+     * fund's part does not fit, the business's part gives way alike.
+     *
+     * @param  array{items: list<array<string, mixed>>, facts: array<string, mixed>, warnings: list<array<string, mixed>>}  $kept
+     * @param  array<string, mixed>  $facts
+     * @param  list<array<string, mixed>>  $warnings
+     * @return array{0: list<array<string, mixed>>, 1: int, 2: array<string, mixed>, 3: list<array<string, mixed>>}
+     */
+    private static function keep(array $kept, int $rest, array $facts, array $warnings): array
+    {
+        $held = [];
+        $short = 0;
+
+        foreach ($kept['items'] as $item) {
+            $take = min($rest, max(0, (int) $item['amount']));
+            $short += $item['amount'] - $take;
+            $rest -= $take;
+
+            if ($item['key'] === 'pf' && $take < $item['amount']) {
+                $kept['facts']['pf_business'] = self::share((int) ($kept['facts']['pf_business'] ?? 0), $take, (int) $item['amount']);
+            }
+
+            $take > 0 && $held[] = ['amount' => $take] + $item;
+        }
+
+        $short > 0 && $warnings[] = ['key' => 'kept_short', 'paisa' => $short];
+        $kept['facts'] === [] || $facts['funds'] = $kept['facts'];
+
+        return [$held, $rest, $facts, [...$warnings, ...$kept['warnings']]];
     }
 
     /** One amount; the same thing in two parts of the month is one line. @param array<string, array<string, mixed>> $list */
@@ -366,6 +401,9 @@ final class PayMath
     /** Commission: a percent of their own sales, or the amount typed for the month. @param list<array<string, mixed>> $parts @param array<string, mixed>|null $last @param array<string, mixed> $inputs */
     private static function commission(array $parts, ?array $last, array $inputs, array &$earn, array &$warnings): void
     {
+        // Batch 26 (M42.04): what the services of a salon came to stands on a line of its own.
+        self::add($earn, 'earn', 'commission', max(0, array_sum(array_map(fn (array $p) => (int) ($p['salon'] ?? 0), $parts))), unit: 'salon', ref: 'salon');
+
         if ($last === null || $last['kind'] !== 'commission') {
             return;
         }
@@ -374,7 +412,7 @@ final class PayMath
         $amount = 0;
         $of = 0;
 
-        if ($last['commission_from'] === 'sales' && ! in_array(null, array_column($parts, 'sales'), true)) {
+        if (in_array($last['commission_from'], ['sales', 'salon'], true) && ! in_array(null, array_column($parts, 'sales'), true)) {
             foreach ($parts as $part) {
                 $sold = $part['terms']['kind'] === 'commission' ? max(0, (int) $part['sales']) : 0;
                 $of += $sold;

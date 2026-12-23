@@ -32,6 +32,7 @@ return [
     ],
     'capital_box' => [
         'title' => 'What happens to the owner\'s capital',
+        'zero' => 'This year has no income or expense. It is closed with a result of 0, and no entry is needed.',
         'title_closed' => 'What happened to the owner\'s capital',
         'before' => 'Capital before', 'profit' => 'Profit of this year added', 'loss' => 'Loss of this year taken off', 'after' => 'Capital after',
         'drawings' => 'What the owner took out (owner drawings) stays on its own account: :amount. It is no expense and is not taken off the capital here.',
@@ -114,6 +115,7 @@ return [
         'later_first' => 'Open the fiscal year :year first, because it was closed later.',
         'month_fixed' => 'A year is closed, so the first month cannot be changed.',
         'lock' => 'A fiscal year is closed up to :date. The lock date cannot go before it; open the year again first.',
+        'nothing' => 'Nothing was written in the books of this year, so there is nothing to close.',
         'running' => 'The year is still running.',
         'failed' => 'The closing entry could not be written. Try again.',
         'sure' => 'Tick that you are sure before closing.',

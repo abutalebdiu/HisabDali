@@ -68,8 +68,8 @@ class YearCloseController extends Controller
         $sections = ProfitService::sections($id, $y['starts_on'], min($y['ends_on'], YearBooks::today()));
         $balances = YearBooks::balances($id, min($y['ends_on'], YearBooks::today()));
         $result = YearBooks::result($balances);
-        // An older year that is not closed itself but lies before a closed one, or never had any income or expense.
-        $empty = $close === null && $over && $result['lines'] === [];
+        // An older year that is not closed itself but lies before a closed one, or a year without a single entry.
+        $empty = $close === null && $over && $result['lines'] === [] && Years::nothing($id, $y, Years::lastClosedEnd($id));
         $can = $close === null && $over && Access::allows('core.ledger.year.close');
 
         return view('year_close::year_close.show', [

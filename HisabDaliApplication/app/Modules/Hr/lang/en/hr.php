@@ -20,7 +20,7 @@ return [
     'photo_remove' => 'Remove the photo',
     'same_person' => 'Yes, the same person. Make them an employee',
     'steps_title' => 'What happened when',
-    'nav' => ['salaries' => 'Pay', 'payroll' => 'Salary sheets', 'pay_bonuses' => 'Bonuses', 'payroll_settings' => 'Rules for pay', 'employees' => 'Employees', 'sheet' => 'Day sheet', 'month' => 'Month', 'leave' => 'Leave', 'staff_book' => 'Pay book', 'staff_advances' => 'Advances', 'shifts' => 'Working hours', 'holidays' => 'Holidays', 'posts' => 'Posts and sections', 'settings' => 'Rules'],
+    'nav' => ['salaries' => 'Pay', 'payroll' => 'Salary sheets', 'pay_bonuses' => 'Bonuses', 'payroll_settings' => 'Rules for pay', 'employees' => 'Employees', 'sheet' => 'Day sheet', 'month' => 'Month', 'leave' => 'Leave', 'staff_book' => 'Pay book', 'staff_leaving' => 'Leaving and certificates', 'staff_advances' => 'Advances', 'shifts' => 'Working hours', 'holidays' => 'Holidays', 'posts' => 'Posts and sections', 'settings' => 'Rules'],
     'states' => ['working' => 'Working', 'on_leave' => 'On long leave', 'left' => 'Left'],
     'steps' => ['joined' => 'Joined', 'taken_over' => 'From the list of workers', 'leave' => 'On leave', 'back' => 'Back from leave', 'left' => 'Left', 'again' => 'Works here again'],
     'pay_kinds' => ['monthly' => 'Monthly salary', 'daily' => 'By the day', 'hourly' => 'By the hour', 'piece' => 'By the piece', 'commission' => 'Commission'],

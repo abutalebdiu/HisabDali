@@ -248,4 +248,27 @@ class PurchaseTest extends TestCase
         $this->post(route('panel.supplier_payments.reverse', $payment), ['reason' => 'ভুল বিক্রেতাকে লেখা'])->assertSessionHasNoErrors();
         $this->assertSame(280000, Suppliers::owed($this->business, $jamal->id));
     }
+
+    /** Batch 26: 1420 is a deposit that comes back, not a thing bought. */
+    public function test_a_security_deposit_is_not_offered_as_a_thing_bought_and_an_old_one_can_still_be_corrected(): void
+    {
+        $deposit = $this->account('1420');
+        $asset = fn (string $account) => ['assets' => [['account_id' => $account, 'amount' => '৫০০০', 'description' => 'তাক']]];
+        $this->get(route('panel.purchases.create'))->assertOk()->assertSee('value="'.$this->account('1400').'"', false)->assertDontSee('value="'.$deposit.'"', false);
+        $this->post(route('panel.purchases.store'), $this->purchaseData($this->item(), $asset($deposit)))->assertSessionHasErrors('assets.0.account_id');
+        $this->post(route('panel.purchases.store'), $this->purchaseData($this->item('কলম'), $asset($this->account('1400'))))->assertSessionHasNoErrors();
+        $this->assertSame(500000, $this->balance('1400'));
+
+        // One from before, on 1420: its page opens and it can be corrected without a change of the account.
+        $item = $this->item('খাতা');
+        $old = \App\Modules\Purchases\Support\PurchaseBook::purchase($this->business, array_replace($this->purchaseData($item), [
+            'voucher_date' => now()->toDateString(), 'assets' => [['account_id' => $deposit, 'amount' => '5000', 'description' => 'দোকানের জামানত']],
+            'lines' => [['item_id' => $item->id, 'qty' => '100', 'unit_id' => $this->kg(), 'rate' => '28']],
+        ]), $this->owner['user']->id);
+        $this->assertSame(500000, $this->balance('1420'));
+        $this->get(route('panel.purchases.show', $old))->assertOk()->assertSee('জামানত');
+        $this->get(route('panel.purchases.correct', $old))->assertOk()->assertSee('value="'.$deposit.'"', false);
+        $this->post(route('panel.purchases.correct_store', $old), $this->purchaseData($item, $asset($deposit) + ['reason' => 'পরিমাণ ভুল লেখা হয়েছিল']))->assertSessionHasNoErrors();
+        $this->assertSame(500000, $this->balance('1420'));
+    }
 }

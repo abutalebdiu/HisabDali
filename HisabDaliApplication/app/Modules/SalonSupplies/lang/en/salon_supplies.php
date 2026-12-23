@@ -1,0 +1,48 @@
+<?php
+
+// M42.05 Cosmetics out of the stock used on customers. Added by hand (batch 26).
+
+return [
+    'title' => 'Cosmetics used',
+    'intro' => 'How much of which item went into serving customers. With a "yes" it leaves the stock and its cost goes to the services.',
+    'nav' => ['uses' => 'Used', 'services' => 'What a service takes', 'report' => 'Figures', 'stock' => 'Stock', 'expiry' => 'Expiring soon'],
+    'show' => ['ask' => 'To confirm', 'short' => 'Match the stock', 'all' => 'All'],
+    'none' => ['ask' => 'Nothing to confirm now.', 'short' => 'Everything was found in the stock.', 'all' => 'Nothing is written yet.'],
+    'no_recipes' => 'It is not written yet how much each service takes. Write it once and it comes with every bill by itself.',
+    'mode_off' => 'Writing cosmetics with a bill is off now.',
+    'mode' => ['label' => 'How are cosmetics written when a bill is made?', 'ask' => 'Ask first (look at the quantities and say yes)', 'auto' => 'Take them out of the stock by itself', 'off' => 'Write nothing'],
+    'ask_title' => 'Were these cosmetics used?',
+    'used_title' => 'Cosmetics used',
+    'confirm' => 'Yes, take them out of the stock',
+    'again' => 'Try again',
+    'skip' => 'Not used',
+    'short_help' => 'By the books there is not enough of these. Write a purchase that is missing or count the stock, then try again. The bill is all right.',
+    'why' => ['stock' => 'Not enough in stock', 'lot' => 'No lot fits, or it is past its date', 'other' => 'Could not be taken'],
+    'states' => ['ask' => 'To confirm', 'done' => 'Out of the stock', 'short' => 'Some was not in stock', 'skipped' => 'Not used', 'undone' => 'Taken back', 'off' => 'Not used'],
+    'line_states' => ['wait' => 'To confirm', 'taken' => 'Taken', 'short' => 'Not in stock', 'undone' => 'Taken back'],
+    'bill' => 'Bill :number', 'to_bill' => 'See the bill', 'by_hand' => 'Written by hand', 'more' => 'More', 'for_bill' => 'Bill :number', 'of_voucher' => 'See the cosmetics used',
+    'new' => 'Used without a bill',
+    'new_help' => 'For example a bottle was opened, or something was used for the shop.',
+    'broken' => 'Broken or thrown away? Write it here',
+    'no_items' => 'There is no item kept in stock.', 'add_item' => 'Add an item', 'no_services' => 'Write the list of services first.', 'write' => 'Write', 'nothing_written' => 'Not written', 'by_parts' => 'Without a list of its own, the lists of the services in it count.',
+    'services_intro' => 'How much one service takes on average. The bill comes with these quantities, and they can be changed there.',
+    'recipe_help' => 'What one customer takes on average.', 'empty_help' => 'To leave an item out, clear both the item and the quantity.',
+    'undo' => 'It was wrong, take it back', 'undo_help' => 'The items go back into the stock.', 'undo_bill_help' => 'The items go back into the stock, and the right quantities can be written again.',
+    'reason_bill' => 'Bill :number was reversed',
+    'by_label' => 'By', 'by' => ['item' => 'By item', 'service' => 'By service', 'staff' => 'By staff member', 'month' => 'By month'],
+    'no_service' => 'For no service', 'no_staff' => 'In nobody\'s name', 'nothing_used' => 'Nothing is written in this time.',
+    'columns' => ['name' => 'Name', 'planned' => 'Usual for the services', 'by_bill' => 'Used with bills', 'by_hand' => 'By hand', 'missing' => 'Not matched yet', 'corrected' => 'Counted or broken', 'held' => 'In stock now', 'cost' => 'Cost of cosmetics', 'times' => 'Times', 'uses' => 'Times written', 'income' => 'Income of services', 'part' => 'Part of the income', 'left' => 'Left after them', 'all' => 'Total'],
+    'report_help' => [
+        'item' => 'If the usual quantity and the real one are far apart, or counting finds less again and again, put "What a service takes" right.',
+        'service' => 'Income is without VAT and without what was given back. The cost is of cosmetics only; pay, commission, rent and electricity are not in it.',
+        'staff' => 'Counted with whoever the service stands for. These are figures only, no judgement of anybody\'s work.',
+        'month' => 'Income of services without VAT. The cost is of cosmetics only.',
+    ],
+    'fields' => ['item' => 'Item', 'qty' => 'Quantity', 'unit' => 'Unit', 'day' => 'Day', 'service_id' => 'For which service (optional)', 'staff_id' => 'By whom (optional)', 'note' => 'Note', 'reason' => 'Reason', 'rows' => 'List of items', 'form_key' => 'Form'],
+    'done' => ['taken' => 'Taken out of the stock.', 'short' => 'What was in stock was taken out. The rest is on the list "Match the stock".', 'skipped' => 'Written as not used.', 'undone' => 'Taken back.', 'recipe' => 'The list of :name is saved.', 'mode' => 'The rule is saved.'],
+    'errors' => [
+        'item' => 'Choose an item from the list that is kept in stock.', 'same_item' => ':item is written twice.', 'unit' => ':item cannot be measured in this unit. Choose: :units.', 'unit_needed' => 'Choose the unit for :item.', 'unit_gone' => 'The unit of :item has changed. Put "What a service takes" right first.', 'too_little' => 'So little of :item cannot be kept in the stock.',
+        'no_rows' => 'Write at least one item.', 'settled' => 'This is settled already.', 'undone' => 'There is nothing to take back.', 'stock_line' => 'The quantity or the store of an item is not right.', 'from_use' => 'This voucher belongs to cosmetics used. Take it back on the page "Cosmetics used", or by reversing the bill.',
+    ],
+    'audit' => ['recipe' => 'Written what :name takes of cosmetics, :count items'],
+];

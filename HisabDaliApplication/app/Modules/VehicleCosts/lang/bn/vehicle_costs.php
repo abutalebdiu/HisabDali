@@ -28,7 +28,7 @@ return [
     'item_held' => ':item (আছে :qty)',
     'kinds' => [
         'repair' => 'মেরামত ও পার্টস', 'fuel' => 'তেল ও গ্যাস', 'papers' => 'কাগজ', 'accident' => 'দুর্ঘটনা ও জরিমানা', 'other' => 'অন্যান্য', 'depreciation' => 'দাম কমা (অবচয়)',
-        'deposit' => 'দৈনিক জমা', 'rent' => 'গাড়ি ভাড়া', 'trip' => 'ট্রিপ', 'other_income' => 'অন্য আয়',
+        'deposit' => 'দৈনিক জমা', 'rent' => 'গাড়ি ভাড়া', 'trip' => 'ট্রিপ', 'ticket' => 'বাসের টিকিট', 'other_income' => 'অন্য আয়',
     ],
     'columns' => [
         'vehicle' => 'গাড়ি', 'repair' => 'মেরামত ও পার্টস', 'fuel' => 'তেল ও গ্যাস', 'papers' => 'কাগজ', 'accident' => 'দুর্ঘটনা ও জরিমানা', 'other' => 'অন্যান্য', 'depreciation' => 'দাম কমা (অবচয়)', 'cost' => 'মোট খরচ', 'income' => 'আয়', 'left' => 'থাকল',

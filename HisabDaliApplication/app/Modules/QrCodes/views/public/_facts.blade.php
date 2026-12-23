@@ -10,7 +10,7 @@
             @if ($row['empty'] ?? false)
                 <dd class="note">{{ __('qr_codes.live.'.($row['why'] ?? 'empty')) }}</dd>
             @else
-                <dd @class(['good' => $row['tone'] === 'good', 'bad' => $row['tone'] === 'bad'])>@if ($row['url'])<a href="{{ $row['url'] }}" rel="nofollow noopener" @if ($live) target="_blank" @endif>{{ $row['value'] }}</a>@else{{ $row['value'] }}@endif
+                <dd @class(['lines' => $row['key'] === 'salon_prices', 'good' => $row['tone'] === 'good', 'bad' => $row['tone'] === 'bad'])>@if ($row['url'])<a href="{{ $row['url'] }}" rel="nofollow noopener" @if ($live) target="_blank" @endif>{{ $row['value'] }}</a>@else{{ $row['value'] }}@endif
                     @isset($row['day'])
                         @if ($live)<span data-field="papers_day" @if (! $row['day']['on']) hidden @endif>· {{ $row['day']['text'] }}</span>@elseif ($row['day']['on'])<span>· {{ $row['day']['text'] }}</span>@endif
                     @endisset

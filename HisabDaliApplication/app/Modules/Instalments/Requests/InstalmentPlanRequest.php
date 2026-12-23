@@ -5,6 +5,7 @@ namespace App\Modules\Instalments\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\Assets\Support\AssetTypes;
 use App\Modules\Instalments\Support\InstalmentSettings;
+use App\Modules\Ledger\Support\AssetAccounts;
 use App\Modules\Loans\Requests\LoanRequest;
 use App\Modules\Stock\Support\Num;
 use App\Support\Access\Access;
@@ -66,7 +67,7 @@ class InstalmentPlanRequest extends FormRequest
             'asset_id' => $new ? ['exclude'] : ['required', 'uuid', Rule::exists('assets', 'id')->where('business_id', $business)->where('status', 'active')->where('ownership', 'own')],
             'asset_type' => $new ? ['required', Rule::in(array_keys(self::newTypes()))] : ['exclude'],
             'asset_name' => $new ? ['required', 'min:'.InstalmentSettings::range('name')[0], ...FieldRules::shortText(InstalmentSettings::range('name')[1])] : ['exclude'],
-            'account_id' => $opening ? ['exclude'] : ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('status', 'active')->where('subtype', 'fixed_asset')->whereNot('code', '1490')],
+            'account_id' => $opening ? ['exclude'] : ['nullable', 'uuid', AssetAccounts::rule((string) $business)],
             'bought_on' => ['required', ...FieldRules::businessDate()],
             'is_opening' => ['boolean'],
             'opening_on' => $opening ? ['required', ...FieldRules::businessDate(), 'after_or_equal:bought_on'] : ['exclude'],

@@ -12,7 +12,7 @@
     use App\Modules\Purchases\Support\PurchaseSettings;
 
     $rows = max((int) PurchaseSettings::get('payment_rows'), count((array) old('payments', [])));
-    $chosenIds = (array) old('purchase_ids', $chosen);
+    $chosenIds = \App\Support\TickBox::picked('purchase_ids', (array) $chosen);
     $money = fn (int $p) => Display::money(Num::taka($p));
 @endphp
 <x-layouts.panel :title="__('supplier_payments.new')">
@@ -89,6 +89,7 @@
                 <section class="card space-y-2">
                     <h2 class="font-semibold">{{ __('supplier_payments.open_purchases') }}</h2>
                     <p class="help">{{ __('supplier_payments.help.allocate') }}</p>
+                    {{ \App\Support\TickBox::mark('purchase_ids') }}
                     @foreach ($open as $p)
                         <label class="flex items-center justify-between gap-3 text-sm border-t border-gray-100 pt-2">
                             <span class="flex items-center gap-2">

@@ -15,6 +15,7 @@ use Illuminate\Support\Collection;
  * Optional hooks the engine calls when present (override them here):
  *  - postingRule(Voucher): string           rule key stored on the entry
  *  - subtotalMode(): string                  'all_lines' or 'debit_side'
+ *  - paidOf(Voucher, Collection $lines): int what of the total is paid, instead of the payment lines
  *  - numberPrefix(Voucher): string           prefix for this voucher (OC/OD of owner money)
  *  - auditPrefix(): string                   audit events <prefix>.created / .reversed
  *  - memo(Voucher): ?string                  entry description

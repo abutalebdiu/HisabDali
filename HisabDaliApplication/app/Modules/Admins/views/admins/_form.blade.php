@@ -5,7 +5,7 @@
 @php
     use App\Support\Access\PlatformRoles;
     $keyLabels = PlatformRoles::keys();
-    $picked = array_map('strval', (array) old('roles', $platformAdmin->roles ?? []));
+    $picked = \App\Support\TickBox::picked('roles', $platformAdmin->roles ?? []);
 @endphp
 
 <div class="grid gap-4 sm:grid-cols-2">
@@ -22,6 +22,7 @@
 <fieldset class="mt-5" @if ($errors->has('roles') || $errors->has('roles.*')) aria-invalid="true" aria-describedby="roles_error" @endif>
     <legend class="label">{{ __('admins.fields.roles') }} <span class="text-red-600">*</span></legend>
     <p class="help !mt-0 mb-2">{{ __('admins.help.roles') }}</p>
+    {{ \App\Support\TickBox::mark('roles') }}
     <div class="grid gap-3 sm:grid-cols-2">
         @foreach (PlatformRoles::labels() as $role => $label)
             @php $keys = PlatformRoles::keysFor([$role]); @endphp

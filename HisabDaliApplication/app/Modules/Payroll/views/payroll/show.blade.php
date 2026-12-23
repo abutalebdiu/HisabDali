@@ -24,7 +24,7 @@
     @foreach (['run', 'month', 'looked', 'reason', 'version'] as $field) @error($field)<p class="card error mb-3 !mt-0" role="alert">{{ $message }}</p>@enderror @endforeach
 
     <dl class="mb-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
-        @foreach (['people' => Display::number($run->people), 'gross' => Money::show($run->gross_paisa), 'cut' => Money::show($run->cut_paisa), 'advance' => Money::show($run->advance_paisa), 'net' => Money::show($run->net_paisa)] + ($run->isApproved() ? ['paid' => Money::show($paidSum)] : []) as $key => $value)
+        @foreach (['people' => Display::number($run->people), 'gross' => Money::show($run->gross_paisa), 'cut' => Money::show($run->cut_paisa)] + ($run->kept_paisa ? ['kept' => Money::show($run->kept_paisa)] : []) + ['advance' => Money::show($run->advance_paisa), 'net' => Money::show($run->net_paisa)] + ($run->isApproved() ? ['paid' => Money::show($paidSum)] : []) as $key => $value)
             <div class="rounded-lg border border-gray-200 bg-white px-3 py-2"><dt class="text-xs text-gray-500">{{ __('payroll.sheet.'.$key) }}</dt><dd class="text-lg font-semibold">{{ $value }}</dd></div>
         @endforeach
     </dl>
@@ -35,12 +35,12 @@
 
     <div class="card overflow-x-auto p-0">
         <table class="table">
-            <thead><tr><th>{{ __('payroll.sheet.name') }}</th><th class="text-right">{{ __('payroll.sheet.gross') }}</th><th class="text-right">{{ __('payroll.sheet.cut') }}</th><th class="text-right">{{ __('payroll.sheet.advance') }}</th><th class="text-right">{{ __('payroll.sheet.net') }}</th>@if ($run->isApproved())<th class="text-right">{{ __('payroll.sheet.paid') }}</th>@endif<th></th></tr></thead>
+            <thead><tr><th>{{ __('payroll.sheet.name') }}</th><th class="text-right">{{ __('payroll.sheet.gross') }}</th><th class="text-right">{{ __('payroll.sheet.cut') }}</th>@if ($run->kept_paisa)<th class="text-right">{{ __('payroll.sheet.kept') }}</th>@endif<th class="text-right">{{ __('payroll.sheet.advance') }}</th><th class="text-right">{{ __('payroll.sheet.net') }}</th>@if ($run->isApproved())<th class="text-right">{{ __('payroll.sheet.paid') }}</th>@endif<th></th></tr></thead>
             <tbody>
                 @foreach ($lines as $line)
                     <tr>
                         <td><a href="{{ route('panel.payroll.line', [$run, $line]) }}" class="font-medium text-gray-900 hover:underline">{{ $line->name }}</a><span class="block text-xs text-gray-500">{{ Display::digits($line->number) }}@if ($line->post) · {{ $line->post }}@endif</span>@if ($open)@include('payroll::partials.warnings')@endif</td>
-                        <td class="text-right whitespace-nowrap">{{ Money::show($line->gross_paisa) }}</td><td class="text-right whitespace-nowrap">{{ $line->cut_paisa ? Money::show($line->cut_paisa) : '—' }}</td><td class="text-right whitespace-nowrap">{{ $line->advance_paisa ? Money::show($line->advance_paisa) : '—' }}</td><td class="text-right whitespace-nowrap font-medium">{{ Money::show($line->net_paisa) }}</td>
+                        <td class="text-right whitespace-nowrap">{{ Money::show($line->gross_paisa) }}</td><td class="text-right whitespace-nowrap">{{ $line->cut_paisa ? Money::show($line->cut_paisa) : '—' }}</td>@if ($run->kept_paisa)<td class="text-right whitespace-nowrap">{{ $line->kept_paisa ? Money::show($line->kept_paisa) : '—' }}</td>@endif<td class="text-right whitespace-nowrap">{{ $line->advance_paisa ? Money::show($line->advance_paisa) : '—' }}</td><td class="text-right whitespace-nowrap font-medium">{{ Money::show($line->net_paisa) }}</td>
                         @if ($run->isApproved())<td class="text-right whitespace-nowrap">{{ ($paid[(string) $line->employee_id] ?? 0) > 0 ? Money::show($paid[(string) $line->employee_id]) : '—' }}</td>@endif
                         <td class="text-right"><a href="{{ route('panel.payroll.line', [$run, $line]) }}" class="btn-link">{{ __('payroll.run.open') }}</a></td>
                     </tr>

@@ -34,7 +34,7 @@
     $wide = in_array($field['data_type'], ['long_text', 'multi_select'], true) || ! $field['known'];
 
     // Options: active ones, plus a retired one the record holds, marked (FR-M31.07-08).
-    $held = array_map('strval', (array) old($errorKey, is_array($value) ? $value : ($value === null ? [] : [$value])));
+    $held = \App\Support\TickBox::picked($errorKey, is_array($value) ? $value : ($value === null ? [] : [$value]));
     $options = [];
     foreach ((array) ($field['options'] ?? []) as $opt) {
         if ($opt['retired'] && ! in_array($opt['value'], $held, true)) {
@@ -104,6 +104,7 @@
                 @php $hasError = $errors->has($errorKey) || $errors->has($errorKey.'.*'); @endphp
                 <fieldset @if ($hasError) aria-invalid="true" aria-describedby="{{ $id }}_error" @endif>
                     <legend class="label">{{ $label }}@if ($field['required']) <span class="text-red-600" title="{{ __('ui.required_mark') }}">*</span>@endif</legend>
+                    {{ \App\Support\TickBox::mark($errorKey) }}
                     <div class="grid gap-2 sm:grid-cols-2">
                         @foreach ($options as $optKey => $optLabel)
                             <label class="flex items-center gap-2 rounded-lg border border-gray-200 px-3 min-h-12 text-sm hover:bg-gray-50">

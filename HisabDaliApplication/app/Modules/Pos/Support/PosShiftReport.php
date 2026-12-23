@@ -60,7 +60,8 @@ final class PosShiftReport
                 'vat' => (int) $good->sum(fn (Voucher $v) => (int) data_get($v->meta, 'vat_total_paisa', 0)),
                 'total' => (int) $good->sum('total_paisa'),
                 'paid' => (int) $good->sum('paid_paisa'),
-                'due' => (int) $good->sum('total_paisa') - (int) $good->sum('paid_paisa'),
+                // Batch 26 (M42.03): what packages of a salon paid is no due.
+                'due' => (int) $good->sum('total_paisa') - (int) $good->sum('paid_paisa') - \App\Modules\SalonBills\Support\Bills::paidByPackages($good->modelKeys()),
             ],
             'payments' => $payments,
             'returns' => self::returns($shift, $until),

@@ -218,6 +218,12 @@ final class PartyRoles
             $uses[] = __('hr.nav.employees');
         }
 
+        // Batch 26 (M42.01): somebody still on the staff of the salon.
+        if ($role === 'worker' && Schema::hasTable('salon_staff')
+            && DB::table('salon_staff')->where('business_id', $businessId)->where('party_id', $partyId)->where('active', true)->exists()) {
+            $uses[] = __('salon_services.staff.title');
+        }
+
         // Batch 21 (M37.02): somebody who still drives, or stands guarantee for a driver.
         if ($role === 'driver' && Schema::hasTable('drivers')
             && DB::table('drivers')->where('business_id', $businessId)->where('party_id', $partyId)->where('status', 'active')->exists()) {

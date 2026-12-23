@@ -12,7 +12,7 @@
     use App\Support\Site\SampleCatalog;
 
     $canSave = Access::allows('commerce.seller.delivery.update');
-    $out = array_map('strval', (array) old('not_served', $rule->not_served ?? []));
+    $out = \App\Support\TickBox::picked('not_served', $rule->not_served ?? []);
 @endphp
 
 <x-layouts.panel :title="__('seller_delivery_rules.title')">
@@ -43,6 +43,7 @@
                     @if ($out !== [])<span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{{ __('seller_delivery_rules.not_served_count', ['count' => Display::number(count($out))]) }}</span>@endif
                 </summary>
                 <div class="space-y-3 border-t border-gray-200 px-4 py-3">
+                    {{ \App\Support\TickBox::mark('not_served') }}
                     <p class="help !mt-0">{{ __('seller_delivery_rules.not_served_help') }}</p>
                     @foreach (Locations::grouped() as $division => $districts)
                         <fieldset>

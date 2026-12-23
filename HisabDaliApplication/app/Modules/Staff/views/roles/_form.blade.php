@@ -11,5 +11,6 @@
     <p class="text-sm text-gray-600 mb-3">{{ __('roles.permissions_help') }}</p>
     @error('permissions')<p class="error mb-2">{{ $message }}</p>@enderror
     @error('permissions.*')<p class="error mb-2">{{ $message }}</p>@enderror
-    @include('staff::roles.partials.checklist', ['checked' => old('permissions', $checked)])
+    {{ \App\Support\TickBox::mark('permissions') }}
+    @include('staff::roles.partials.checklist', ['checked' => \App\Support\TickBox::picked('permissions', $checked)])
 </section>

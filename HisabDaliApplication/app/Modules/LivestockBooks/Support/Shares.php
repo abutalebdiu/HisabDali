@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class Shares
 {
+    /** Most animals and batches one sale is shared over (a voucher holds 499 lines); with more it is not shared. */
+    public const MOST = 400;
+
     /** @return list<array{asset_id: string, operation_id: ?string, name: string, paisa: int}> */
     public static function of(Business $business, string $what, string $day, int $total): array
     {
@@ -26,6 +29,10 @@ final class Shares
             ->where('r.business_id', $business->getKey())->whereNull('r.cancelled_at')->where('r.kind', $what)->where('r.done_on', $day)->where('r.qty', '>', 0)
             ->groupBy('u.asset_id', 's.name', 's.code', 'b.operation_id', 'o.title')->orderByRaw('sum(r.qty) desc, s.code')
             ->selectRaw('u.asset_id, b.operation_id, s.name, s.code, o.title, sum(r.qty) as qty')->get();
+        if ($rows->count() > self::MOST) {
+            return [];
+        }
+
         $sum = $rows->sum(fn ($r) => Num::parse((string) $r->qty, Num::QTY));
         $out = [];
         $left = $total;

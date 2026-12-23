@@ -159,6 +159,7 @@ class MobileChange
         $user->refresh();
         Devices::signOutOthers($user, $keep, 'number_change', $keepSessionId, audit: false);
         self::tellChanged($old, $newMobile);
+        self::tellBusinesses($user);
 
         return null;
     }
@@ -333,6 +334,7 @@ class MobileChange
 
         Devices::signOutOthers($user, ($keep && $keep->isActive()) ? $keep : null, 'number_change', audit: false);
         self::tellChanged($old, $new);
+        self::tellBusinesses($user);
 
         return true;
     }
@@ -625,6 +627,7 @@ class MobileChange
 
         Devices::signOutOthers($user, null, 'number_change', audit: false);
         self::tellChanged($old, $newMobile);
+        self::tellBusinesses($user);
 
         return null;
     }
@@ -647,6 +650,17 @@ class MobileChange
             'mobile_verified_at' => now(),
             'remember_token' => Str::random(60),
         ])->save();
+    }
+
+    /** Businesses that show this account something (M10.03) are asked whether it is still the same person (batch 26). */
+    private static function tellBusinesses(User $user): void
+    {
+        try {
+            \App\Modules\Parties\Support\PartyLinks::numberChanged($user->fresh() ?? $user);
+        } catch (\Throwable $e) {
+            // The number is changed already; the link is paused in any case and the job at night tells them.
+            report($e);
+        }
     }
 
     private static function tellChanged(?string $old, ?string $new): void

@@ -62,7 +62,7 @@
             <summary class="cursor-pointer font-semibold">{{ __('hr.pay_kinds.commission') }}</summary>
             <p class="help mb-3">{{ __('payroll.salaries.help.commission') }}</p>
             <div class="grid gap-4 sm:grid-cols-2">
-                <x-form.select name="commission_from" :label="__('payroll.fields.commission_from')" :options="__('payroll.commission_ways')" :value="$terms['commission_from']" />
+                <x-form.select name="commission_from" :label="__('payroll.fields.commission_from')" :options="\App\Modules\SalonCommission\Support\PaySalon::ways($terms['commission_from'])" :value="$terms['commission_from']" />
                 <x-form.number name="commission_percent" :label="__('payroll.fields.commission_percent')" :value="$plain($terms['commission_bp'])" />
             </div>
         </details>

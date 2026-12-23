@@ -62,15 +62,16 @@
     <fieldset class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
         <legend class="px-1 text-sm font-medium text-emerald-900">{{ __('crop_cycles.fields.lines') }}</legend>
         <input type="hidden" name="template_id" value="{{ $template->getKey() }}">
+        {{ \App\Support\TickBox::mark('lines') }}
         <input type="hidden" name="lines_shown" value="1">
         <p class="text-sm font-medium">{{ __('crop_cycles.calendar.template_suggest', ['name' => $template->name, 'n' => \App\Support\Display::number($template->lines->count())]) }}</p>
         <p class="text-xs text-gray-600 mb-3">{{ __('crop_cycles.calendar.general_advice') }}</p>
-        @php $ticked = old('lines', $template->lines->pluck('id')->map(fn ($id) => (string) $id)->all()); @endphp
+        @php $ticked = \App\Support\TickBox::picked('lines', $template->lines->pluck('id')); @endphp
         <ul class="space-y-2">
             @foreach ($template->lines as $line)
                 <li>
                     <label class="flex items-start gap-2 text-sm">
-                        <input type="checkbox" name="lines[]" value="{{ $line->getKey() }}" @checked(in_array((string) $line->getKey(), (array) $ticked, true)) class="mt-0.5 size-4 rounded border-gray-300 text-emerald-600">
+                        <input type="checkbox" name="lines[]" value="{{ $line->getKey() }}" @checked(in_array((string) $line->getKey(), $ticked, true)) class="mt-0.5 size-4 rounded border-gray-300 text-emerald-600">
                         <span>
                             <span class="font-medium">{{ $line->title }}</span>
                             <span class="block text-xs text-gray-600">

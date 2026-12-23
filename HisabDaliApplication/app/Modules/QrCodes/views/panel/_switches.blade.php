@@ -1,7 +1,9 @@
 {{-- The switches of one kind. Needs $kind, $shows, $mayPrivate, $consent, $prefix (for the ids), $locked. Added by hand (batch 18). --}}
-@php use App\Modules\QrCodes\Support\QrFields; $picked = old('shows') !== null && $errors->any() ? (array) old('shows') : array_keys(array_filter($shows)); @endphp
+@php use App\Modules\QrCodes\Support\QrFields; $picked = \App\Support\TickBox::picked('shows', array_keys(array_filter($shows))); @endphp
+@unless ($locked){{ \App\Support\TickBox::mark('shows') }}@endunless
 <div class="space-y-2">
     @foreach (array_keys(QrFields::FIELDS[$kind]) as $field)
+        @continue($field === QrFields::SALON_PRICES && ! \App\Modules\SalonServices\Support\Services::hasPublicList(\App\Support\Access\CurrentBusiness::get()))
         @php $private = in_array($field, QrFields::PRIVATE, true); $off = $locked || ($private && ! $mayPrivate); @endphp
         <label for="{{ $prefix }}_{{ $field }}" @class(['flex items-start gap-3 text-sm', 'cursor-pointer' => ! $off, 'text-gray-500' => $off])>
             <input type="checkbox" id="{{ $prefix }}_{{ $field }}" name="shows[]" value="{{ $field }}" class="mt-0.5 h-4 w-4 accent-emerald-600" data-qr-switch="{{ $field }}" @checked(in_array($field, $picked, true)) @disabled($off)>

@@ -108,6 +108,16 @@ final class ReportExport
         return $response;
     }
 
+    /**
+     * The same Excel file for a page that is no report of the registry (batch 26, zakat). Who may have it and what goes into the audit log is the caller's work.
+     *
+     * @param  array{business: object, user: User, title: string, period: ReportPeriod, columns: list<array<string, mixed>>, rows: list<array<string, mixed>>, totals: ?array<string, mixed>, filters: array<string, string>}  $doc
+     */
+    public static function excel(array $doc, string $file): Response
+    {
+        return self::xlsx($doc, $file);
+    }
+
     /** Back to the report page (same filters, no export) with the reason. */
     private static function refuse(string $message): RedirectResponse
     {

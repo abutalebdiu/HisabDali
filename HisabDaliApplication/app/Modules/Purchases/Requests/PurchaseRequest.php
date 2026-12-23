@@ -4,7 +4,9 @@ namespace App\Modules\Purchases\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Models\Account;
+use App\Models\Voucher;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\AssetAccounts;
 use App\Modules\Purchases\Support\PurchaseSettings;
 use App\Modules\Stock\Models\StockLocation;
 use App\Modules\Stock\Support\ItemUnits;
@@ -84,6 +86,8 @@ class PurchaseRequest extends FormRequest
         $payment = Rule::exists('accounts', 'id')->where('business_id', $business)->where('is_payment_account', true)->where('status', Account::ACTIVE);
         [$descMin, $descMax] = PurchaseSettings::range('charge_description');
         [$reasonMin, $reasonMax] = PurchaseSettings::range('reverse_reason');
+        // The purchase that is corrected keeps the accounts it already stands on.
+        $old = $this->route('purchase');
 
         $rules = [
             'voucher_date' => ['required', ...FieldRules::businessDate()],
@@ -107,7 +111,7 @@ class PurchaseRequest extends FormRequest
             'lines.*.asset_id' => ['nullable', 'uuid', Rule::exists('assets', 'id')->where('business_id', $business)],
 
             'assets' => ['array'],
-            'assets.*.account_id' => ['required', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('subtype', PurchaseSettings::get('fixed_asset_subtype'))->whereNot('code', '1490')->where('status', Account::ACTIVE)],
+            'assets.*.account_id' => ['required', 'uuid', AssetAccounts::rule((string) $business, $old instanceof Voucher ? AssetAccounts::ofVoucher((string) $old->getKey()) : [])],
             'assets.*.asset_id' => ['nullable', 'uuid', Rule::exists('assets', 'id')->where('business_id', $business)],
             'assets.*.amount' => ['required', ...FieldRules::money()],
             'assets.*.description' => ['nullable', ...FieldRules::shortText(80)],

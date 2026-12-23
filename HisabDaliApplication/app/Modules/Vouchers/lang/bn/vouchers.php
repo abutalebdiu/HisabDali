@@ -89,7 +89,14 @@ return [
         'daily_due' => 'চালকের দিনের জমা (পাওনা)',
         'daily_deposit' => 'চালকের জমা',
         'daily_waiver' => 'চালকের বাকিতে ছাড়',
+        // Batch 26 (M79.10).
+        'staff_tax_deposit' => 'বেতন থেকে কাটা কর জমা',
+        'staff_fund_in' => 'ভবিষ্য তহবিলে যোগ',
+        'staff_fund_out' => 'ভবিষ্য তহবিলের টাকা তহবিলের ব্যাংকে',
+        'gratuity_set' => 'গ্র্যাচুইটির জন্য রাখা',
         'daily_write_off' => 'চালকের আদায়-অযোগ্য বাকি',
+        // Batch 26 (M13.19).
+        'zakat_paid' => 'যাকাত দেওয়া',
         // Batch 25 (M33.05).
         'asset_cost' => 'সম্পদের দাম খাতায় তোলা',
         'depreciation' => 'অবচয়',
@@ -101,6 +108,10 @@ return [
         // Batch 24 (M37.05).
         'vehicle_parts' => 'গাড়িতে লাগানো পার্টস (স্টক থেকে)',
         'vehicle_fuel' => 'গাড়িতে ভরা তেল (স্টক থেকে)',
+        'charge_bill' => 'ব্যাটারি চার্জের বিল',
+        'salon_commission' => 'সেলুনের কমিশন',
+        'salon_commission_paid' => 'কমিশন দেওয়া',
+        'salon_use' => 'সেবায় ব্যবহার করা কসমেটিক্স (স্টক থেকে)',
         'livestock_use' => 'পশু ও মাছের খাবার বা ঔষধ (স্টক থেকে)',
         'livestock_purchase' => 'পশু, বাচ্চা বা পোনা কেনা',
         'livestock_sale' => 'পশু, মাছ, দুধ বা ডিম বিক্রি',
@@ -113,7 +124,14 @@ return [
         'rental_invoice' => 'গাড়ি ভাড়ার বিল',
         'rental_deposit_back' => 'ভাড়ার জামানত ফেরত',
         'rental_refund' => 'ভাড়ার টাকা ফেরত',
+        'salon_package' => 'প্যাকেজ বিক্রি (আগাম)',
+        'salon_package_use' => 'প্যাকেজ থেকে সেবা',
+        'salon_package_end' => 'না নেওয়া প্যাকেজ আয়ে নেওয়া',
+        'salon_package_back' => 'প্যাকেজের টাকা ফেরত',
+        'salon_card' => 'মেম্বারশিপ কার্ডের ফি',
+        'salon_card_back' => 'কার্ডের ফি ফেরত',
         'service_fee_paid' => 'ক্রেতার ফি HisabDali-কে দেওয়া',
+        'bus_day' => 'বাসের দিনের হিসাব', 'bus_share' => 'বাসের আয় মালিকদের মধ্যে ভাগ', 'bus_owner_pay' => 'বাসের মালিককে টাকা দেওয়া',
         'trip_freight' => 'ট্রিপের ভাড়া',
         'trip_receipt' => 'ট্রিপের ভাড়ার টাকা',
         'trip_reduction' => 'ট্রিপের ভাড়া কমানো',
@@ -219,6 +237,7 @@ return [
     ],
     'audit' => [
         'created' => ':type :number লেখা হলো, মোট :total',
+        'created_quiet' => ':type :number লেখা হলো',
         'reversed' => ':number বাতিল: :reason',
         'corrected' => ':number ঠিক করে :new লেখা হলো',
     ],

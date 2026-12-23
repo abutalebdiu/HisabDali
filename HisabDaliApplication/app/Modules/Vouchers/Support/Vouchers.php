@@ -187,9 +187,12 @@ final class Vouchers
                 }
             }
 
+            // Batch 26: a type whose sum is somebody's private matter (zakat, tax, pay) has auditsSum() say no.
+            $sum = ! method_exists($handler, 'auditsSum') || $handler->auditsSum();
+
             Audit::record(self::auditPrefix($handler).'.created', $voucher,
-                summary: __('vouchers.audit.created', ['type' => __('vouchers.types.'.$type, [], 'bn'), 'number' => $voucher->number, 'total' => self::taka($voucher->total_paisa)], 'bn'),
-                meta: ['voucher_type' => $type, 'ledger_entry_id' => $voucher->journal_entry_id, 'total_paisa' => $voucher->total_paisa, 'origin' => $origin],
+                summary: __($sum ? 'vouchers.audit.created' : 'vouchers.audit.created_quiet', ['type' => __('vouchers.types.'.$type, [], 'bn'), 'number' => $voucher->number, 'total' => self::taka($voucher->total_paisa)], 'bn'),
+                meta: ['voucher_type' => $type, 'ledger_entry_id' => $voucher->journal_entry_id, ...($sum ? ['total_paisa' => $voucher->total_paisa] : []), 'origin' => $origin],
                 business: $business);
 
             return $voucher->refresh()->setRelation('lines', $saved)->setRelation('movements', collect($rows));
@@ -456,6 +459,11 @@ final class Vouchers
         $paid = (int) $lines->where('line_kind', VoucherLine::PAYMENT)->sum('amount_paisa');
         $onlyPayments = $lines->every(fn (VoucherLine $l) => in_array($l->line_kind, [VoucherLine::PAYMENT, VoucherLine::CHARGE], true));
         $subtotal = $onlyPayments ? $paid : (int) $base->sum('amount_paisa');
+
+        // Batch 26: a type whose money lines are not payment lines says itself what is paid (bus_day).
+        if (method_exists($handler, 'paidOf')) {
+            $paid = $handler->paidOf($voucher, $lines);
+        }
 
         $discount = $header['discount_paisa'] ?? null;
         $discount = $discount === null || $discount === '' ? null : (int) $discount;

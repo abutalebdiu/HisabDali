@@ -1,0 +1,85 @@
+<?php
+
+// M79.11 Final settlement of somebody who leaves: words in English. Added by hand (batch 26).
+
+return [
+    'title' => 'Final settlements',
+    'intro' => 'When somebody leaves, everything still due in one place: pay for the last days, leave not taken, notice, compensation or gratuity, provident fund, less advances.',
+    'label' => 'Final settlement :number',
+    'memo' => 'Final settlement :number',
+    'left_note' => 'Final settlement :number',
+    'not_confirmed' => 'No lawyer or HR specialist has checked these legal figures yet. This is only a proposal; check it with a lawyer or HR specialist. You can change every sum.',
+    'confirmed' => 'The rules were checked by :name on :day.',
+    'new' => 'New settlement',
+    'make' => 'Make settlement',
+    'none' => 'No settlements yet.',
+    'waiting' => 'Left, without a final settlement',
+    'waiting_help' => 'People who left in the last 120 days.',
+    'left_day' => 'Last day :day',
+    'states' => ['draft' => 'Draft', 'checked' => 'Checked', 'approved' => 'Approved, to be paid', 'part' => 'Partly paid', 'paid' => 'Fully paid', 'nothing' => 'Approved, nothing to pay', 'reversed' => 'Taken back', 'dropped' => 'Dropped'],
+    'whys' => ['resigned' => 'Resigned', 'terminated' => 'Ended by the employer', 'no_work' => 'No work left (retrenched)', 'health' => 'Health', 'misconduct' => 'Discipline', 'retired' => 'Retired', 'contract_over' => 'Contract ended', 'agreed' => 'Agreed by both sides', 'died' => 'Died'],
+    'job_kinds' => ['permanent' => 'Permanent', 'temporary' => 'Temporary'],
+    'who' => ['permanent_monthly' => 'Permanent, paid monthly', 'permanent_other' => 'Permanent, paid another way', 'temporary_monthly' => 'Temporary, paid monthly', 'temporary_other' => 'Temporary, paid another way'],
+    'fields' => [
+        'employee_id' => 'Employee', 'why' => 'Why the job ends', 'job_kind' => 'Kind of job', 'last_day' => 'Last day of work', 'notice_on' => 'When notice was given', 'service_from' => 'Service counts from', 'note' => 'Note', 'number' => 'Number', 'state' => 'State',
+        'amount' => 'Amount', 'included' => 'Count it', 'reason' => 'Why', 'new_key' => 'What it is', 'new_amount' => 'Amount', 'new_name' => 'What for', 'day' => 'Date in the books', 'pay_amount' => 'Amount', 'account_id' => 'From which account', 'pay_day' => 'Date', 'reference' => 'Transaction number', 'thing_state' => 'Condition', 'looked' => 'Seen',
+    ],
+    'help' => [
+        'why' => 'Notice and compensation are proposed by this. Only people who may open this page see the reason.',
+        'last_day' => 'When the day is today or earlier, the employee list also says that the person has left. With a day ahead you can make a draft now; it is approved after the last day.',
+        'last_day_fixed' => 'The employee list says that the last day was :day.',
+        'notice_on' => 'Left empty, no notice is counted.',
+        'note' => 'Better not to write private matters. It is kept encrypted.',
+        'service_from' => 'The day of joining. If the person left and came back, the day of coming back.',
+    ],
+    'service' => ['title' => 'Length of service', 'years' => ':n years', 'months' => ':n months', 'days' => ':n days'],
+    'keys' => [
+        'wages' => 'Pay for the last days', 'leave' => 'Leave not taken', 'overtime' => 'Overtime', 'commission' => 'Commission', 'bonus' => 'Bonus', 'notice_pay' => 'Pay in place of notice', 'compensation' => 'Compensation', 'gratuity' => 'Gratuity', 'fund' => 'Provident fund', 'more' => 'Other due',
+        'notice_owed' => 'Short notice (owed by the employee)', 'thing' => 'Things not given back', 'less' => 'Other deduction', 'advance' => 'Advance',
+    ],
+    'how' => [
+        'wages_none' => 'No pay was found for this month.', 'leave_kind' => ':name: :days days left', 'leave_gross' => 'Whole pay of a month :of divided by 30, times :days days', 'leave_wage' => 'Basic pay and allowances counted as wage :of divided by 30, times :days days',
+        'notice' => 'Notice needed :need days, given :given days, short :short days', 'notice_no_day' => 'Notice needed :need days. No date of notice is written, so all of it is counted', 'days_of' => '30 days of wage :of divided by 30, times :days days',
+        'years' => ':years full years, :days days of wage for each; 30 days of wage :of', 'years_unknown' => ':years full years. We do not know how many days of wage are due for each; ask a lawyer and type the sum',
+        'law' => 'Source: Labour Act 2006 (as amended in 2026), section :section; not confirmed', 'own_rule' => 'Your own rule (section :section of the law)', 'one_of_two' => 'Compensation or gratuity, whichever is more; not both', 'gratuity' => 'By your gratuity rule',
+        'fund' => 'Own savings :own, from the part of the business :business', 'fund_back' => ':back of the part of the business goes back to the business', 'advance' => 'All that is out as an advance now',
+    ],
+    'warnings' => [
+        'no_wage' => 'No pay is written, so nothing that needs a wage could be worked out. Write the pay and work it out again, or type the sums.', 'wage_part' => 'Earnings by piece or commission are not in the wage, only the fixed part.', 'no_leave_kinds' => 'It is not set which leave is paid out, so leave not taken is not counted.',
+        'notice_unknown' => 'We do not know how much notice this kind of job needs. Type a sum if one is due.', 'days_unknown' => 'We do not know how many days of wage are due for each year in this case. Ask a lawyer and type the sum.', 'fund_bank' => ':amount stands in the own bank of the provident fund for this person. It is not in this settlement; the fund pays it separately.', 'things_out' => ':count things of the business are still with the person.', 'short' => 'More is taken off than is due. The person will owe :amount, kept as an advance.',
+    ],
+    'show' => [
+        'sums' => 'Due and taken off', 'earn' => 'Due', 'cut' => 'Taken off', 'advance' => 'Less advance', 'net' => 'To be paid', 'short' => 'Owed by the employee', 'proposed' => 'Works out to :amount', 'unknown' => 'Not known', 'left_out' => 'Not counted', 'changed' => 'Changed: :reason (:name)', 'edit' => 'Change', 'remove' => 'Remove', 'save' => 'Save',
+        'reason_help' => 'Say why when it differs from what was worked out.', 'add' => 'Add or take off something', 'add_help' => 'Overtime, commission, bonus, things not given back or anything else. Type the sum yourself.', 'add_do' => 'Add', 'terms' => 'Why and when', 'terms_edit' => 'Correct the reason or dates',
+        'work' => 'Work it out again', 'check' => 'I have checked it', 'drop' => 'Drop the draft', 'approve' => 'Approve', 'approve_help' => 'After this the figures stay. Costs, advances paid back and what the person is owed go into the books. Paying is the next step.', 'looked' => 'I have seen what is written above, it is right this way',
+        'other_person' => 'You checked this one yourself. Somebody else who may approve has to approve it.', 'own' => 'This is your own settlement. The owner or somebody else decides.', 'not_left' => 'The last day is still ahead or not yet written on the employee. After the last day press "Work it out again", then it can be approved.', 'mark_left' => 'Write the last day and work it out again',
+        'pay' => 'Record a payment', 'pay_do' => 'Money given', 'pay_help' => 'In one or more parts. Salary still open from before counts as paid first.', 'owed_all' => 'Owed in all on the salary book', 'owed_before' => ':amount of it is earlier salary', 'paid' => 'Paid', 'left' => 'Left', 'book' => 'Salary book', 'all_paid' => 'Everything is paid.', 'out_after' => 'After approval :amount will still be out as an advance.', 'out_now' => 'The person now has :amount out as an advance or owes it.',
+        'reverse' => 'Take the settlement back', 'reverse_help' => 'Possible until money is paid. Books, advances and fund are as before, and a new one can be made. The reason needs at least 10 letters.', 'reversed_why' => 'Taken back: :reason',
+        'pay_by' => 'Everything should be paid by :day (:count working days after the last day; Labour Act section 30, not confirmed).', 'in_run' => 'The pay of :month is already in an approved salary sheet, so it is not counted here.', 'wages_here' => 'The salary sheet of a month counted here will leave this person out.', 'wages_open' => 'The pay of :month is not approved yet. If the salary sheet will pay it, do not tick it here.',
+        'set_aside' => ':amount was set aside for gratuity. Approval uses it first; what is over goes back to the business.', 'tax_kept' => 'Tax kept from salary in this income year: :amount. Neither tax nor a new provident fund contribution is kept in a final settlement. To keep them from the pay of the last month, take the tick off that month here and pay it through the salary sheet of the month.',
+        'things' => 'Things of the business with the person', 'things_none' => 'By the asset list the person has nothing.', 'things_do' => 'Got it back', 'things_help' => 'Nothing is taken off by itself. To take something off, add the sum by hand.', 'print' => 'Print', 'by' => 'Made by :name', 'checked_by' => 'Checked by :name, :day', 'approved_by' => 'Approved by :name, :day', 'in_books' => 'In the books on :day', 'certificate' => 'Make a certificate', 'settings' => 'Set which leave is paid out',
+    ],
+    'paper' => [
+        'title' => 'Final settlement', 'name' => 'Name', 'number' => 'Employee number', 'post' => 'Post', 'from' => 'Service from', 'to' => 'Last day', 'service' => 'Length of service', 'why' => 'Why the job ended', 'what' => 'Description', 'taka' => 'Taka', 'words' => 'In words', 'draft' => 'DRAFT', 'reversed' => 'CANCELLED',
+        'owes_words' => 'Owed to the business by the employee', 'paid' => 'Paid so far', 'received' => 'I have seen and understood the account above.', 'sign_employee' => 'Employee or representative, signature and date', 'sign_maker' => 'Prepared by', 'sign_owner' => 'Owner or authorised person', 'sign_witness' => 'Witness', 'things' => 'Not given back yet', 'print' => 'Print', 'back' => 'Back', 'other_lang' => 'বাংলা', 'not_confirmed' => 'The legal rates have not been checked by a lawyer or HR specialist.',
+    ],
+    'settings' => [
+        'title' => 'Rules for leaving', 'intro' => 'Proposals for final settlements come from here. Beside what we read in the law, write your own days where they differ; empty means those of the law.', 'saved' => 'Rules saved.', 'pay' => 'Wage and leave', 'rules' => 'Days of notice and compensation', 'who' => 'Who checked them', 'days' => 'Days',
+        'fields' => ['leave_kinds' => 'Which leave is paid out when not taken', 'leave_by' => 'Worth of a day of leave', 'wage_allowances' => 'Allowances that count as wage beside the basic pay', 'two_people' => 'Who checks does not approve (while there is somebody else)', 'confirmed_by' => 'Name of the lawyer or HR specialist', 'confirmed_on' => 'Checked on'],
+        'leave_bys' => ['gross' => 'A thirtieth of the whole pay of a month', 'wage' => 'A thirtieth of the basic pay and allowances counted as wage'],
+        'help' => ['leave_kinds' => 'None at the start. The law says that earned leave not taken is paid (section 11).', 'wage_allowances' => 'For compensation the law counts basic pay, dearness allowance and ad hoc or interim pay (section 14). Tick only allowances of that kind.', 'confirmed_by' => 'Until a name and a day are written, every settlement says that the rules are not confirmed.'],
+        'law' => 'Law', 'own' => 'Your rule', 'notice' => 'Notice', 'section' => 'Section :section', 'notice_worker' => 'Notice is given by the employee', 'notice_business' => 'Notice is given by the business', 'per_year' => 'Wage for each full year', 'from_year' => 'From :years years', 'under' => 'Under :years years', 'unknown' => 'Not known', 'nothing' => 'No rate of its own; gratuity if you give it.', 'source' => 'Source: :source, read on :day. No lawyer has looked at it yet.',
+    ],
+    'done' => ['opened' => 'Draft made. Look at every sum.', 'terms' => 'Corrected and worked out again.', 'worked' => 'Worked out again.', 'changed' => 'Changed.', 'added' => 'Added.', 'removed' => 'Removed.', 'back' => 'Written down as given back.', 'checked' => 'Marked as checked.', 'approved' => 'Approved. To be paid: :net.', 'paid' => 'Payment recorded.', 'reversed' => 'Settlement taken back.', 'dropped' => 'Draft dropped.'],
+    'errors' => [
+        'own' => 'Nobody makes their own settlement or certificate. The owner or somebody else does.', 'already' => ':name already has settlement :number.', 'last_day_early' => 'The last day cannot be before the day of joining (:day).', 'last_day_ahead' => 'The last day cannot be more than :days days ahead.', 'notice_late' => 'Notice cannot be given after the last day.', 'service_from' => 'Service counts from a day between joining (:day) and the last day.',
+        'state' => 'This cannot be done now. State: :state.', 'line_gone' => 'This line is not there any more. Open the page again.', 'reason_needed' => 'Say why when it differs from what was worked out.', 'advance_most' => 'The advance on the books is :most; more cannot be taken.', 'fund_range' => 'From the fund the person gets at least the own savings :least, at most :most.', 'not_both' => 'Compensation and gratuity are not counted together. Take the tick off the other one first.', 'too_many' => 'At most :most lines can be added by hand.',
+        'seen_other' => 'The settlement has changed meanwhile. Look at it again.', 'other_person' => 'You checked it yourself, so somebody else has to approve it.', 'not_left' => 'The last day :day of :name is not written on the employee. Write that first.', 'entry_day' => 'The date in the books lies between the last day (:from) and today.', 'moved' => 'Attendance, leave, advances, salary or the fund have changed. Work it out again and look at it.', 'look_first' => 'Look at what is written above and tick the box.', 'paid' => ':name has been paid already, or the account has changed. Undo that payment first.',
+        'certificate_state' => 'This paper cannot be changed any more. Cancel it and make a new one if needed.', 'left_already' => ':name has left, so a paper that says "still working" cannot be given.', 'not_left_yet' => ':name still works here. This paper is given after leaving.', 'still_owes' => ':name still owes :amount. Settle that first.', 'still_has' => ':count things of the business are still with :name. Write them down as given back first.',
+    ],
+    'news' => ['title' => 'Dues at the end of a job', 'soon' => 'Settlement :number is to be paid by :day, :left days left.', 'today' => 'Today is the last day to pay settlement :number.', 'over' => 'Settlement :number was to be paid by :day. Something is still open.'],
+    'audit' => [
+        'settings' => 'Rules for leaving changed (:count)', 'opened' => 'Final settlement made :number: :name', 'terms' => 'Final settlement corrected :number: :name', 'changed' => 'Sum of a final settlement changed :number: :name', 'added' => 'Added to a final settlement by hand :number: :name', 'removed' => 'Removed from a final settlement :number: :name',
+        'checked' => 'Final settlement checked :number: :name', 'dropped' => 'Draft of a final settlement dropped :number: :name', 'approved' => 'Final settlement approved :number: :name', 'reversed' => 'Final settlement taken back :number: :name',
+    ],
+];

@@ -146,6 +146,8 @@
 
             {{-- M13.10 Things bought from this party in instalments (batch 21) --}}
             @include('instalments::partials.party_line', ['party' => $party])
+            {{-- Batch 26 (M42.06): the history in the salon. --}}
+            @includeIf('salon_customers::partials.party_line', ['party' => $party])
 
             {{-- M10.05 SMS --}}
             <section class="card text-sm" aria-labelledby="sms-card-title">

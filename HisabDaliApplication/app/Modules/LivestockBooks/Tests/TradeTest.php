@@ -13,6 +13,7 @@ use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** M30.02 Buying, selling, home use and gifts: the books, the heads, taking it back. Added by hand (batch 25). */
@@ -196,5 +197,18 @@ class TradeTest extends TestCase
         [, $other] = $this->owner('farm');
         $this->business = $other;
         $this->assertSame('unit', $this->refusal(fn () => $this->trade('sale', $hens, ['heads' => 1, 'amount_paisa' => 1000])));
+    }
+
+    /** Batch 26: the kitchen's milk was refused as soon as it was shared over more than 20 animals. */
+    public function test_milk_for_the_own_kitchen_is_shared_over_a_big_herd(): void
+    {
+        foreach (range(1, 21) as $i) {
+            $this->record($this->cow(['name' => 'গরু '.$i]), 'milk', ['done_on' => '2026-12-21', 'morning' => 2]);
+        }
+
+        $trade = $this->trade('home', null, ['qty' => '3', 'amount_paisa' => 24000], ['what' => 'milk']);
+
+        $lines = DB::table('ledger_lines')->where('business_id', $this->business->id)->where('entry_id', $trade->voucher->journal_entry_id)->whereNotNull('asset_id');
+        $this->assertSame([21, 24000], [$lines->count(), (int) $lines->sum('credit')]);
     }
 }

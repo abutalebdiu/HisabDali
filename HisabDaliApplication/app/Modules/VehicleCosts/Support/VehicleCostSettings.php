@@ -40,6 +40,9 @@ final class VehicleCostSettings
 
     public const INCOMES = ['deposit', 'rent', 'trip', 'other_income'];
 
+    /** Tickets of a bus (M40.03, batch 26): there only when some were sold. */
+    public const TICKET = 'ticket';
+
     public static function get(string $key): mixed
     {
         return config('hisabdali.vehicle_costs.'.$key) ?? data_get(self::DEFAULTS, $key);

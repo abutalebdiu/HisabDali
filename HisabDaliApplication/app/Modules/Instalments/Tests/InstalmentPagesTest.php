@@ -285,4 +285,17 @@ class InstalmentPagesTest extends TestCase
         }
         $this->assertInstanceOf(Business::class, $this->business);
     }
+
+    /** Batch 26: a security deposit (1420, chart of a shop) is not a thing bought in instalments. */
+    public function test_a_security_deposit_is_not_offered(): void
+    {
+        $this->owner = $this->signInOwner('retail');
+        $this->business = $this->owner['business'];
+        \App\Modules\Ledger\Support\BusinessBooks::setUp($this->business);
+        $deposit = $this->account('1420');
+        $this->assertNotSame('', $deposit);
+        $this->get(route('panel.instalments.create'))->assertOk()->assertDontSee('value="'.$deposit.'"', false);
+        $this->post(route('panel.instalments.store'), ['account_id' => $deposit])->assertSessionHasErrors('account_id');
+        $this->assertNotContains('1420', \App\Modules\Ledger\Support\AssetAccounts::query((string) $this->business->id)->pluck('code')->all());
+    }
 }

@@ -2,7 +2,7 @@
 @php
     use App\Support\Display;
     $f = fn (string $k) => __('payroll.bonus.fields.'.$k); $h = fn (string $k) => __('payroll.bonus.help.'.$k);
-    $chosen = array_map('strval', (array) old('employees', (array) $bonus->employee_ids));
+    $chosen = \App\Support\TickBox::picked('employees', (array) $bonus->employee_ids);
     $amount = $bonus->value ? rtrim(rtrim(\App\Modules\Ledger\Support\Money::toTaka($bonus->value), '0'), '.') : null;
 @endphp
 <section class="card grid gap-4 sm:grid-cols-2">
@@ -30,5 +30,6 @@
         <label class="flex items-center gap-2"><input type="radio" name="who" value="chosen" @checked($who === 'chosen')> {{ $f('employees') }}:</label>
     </div>
     @error('employees')<p class="error">{{ $message }}</p>@enderror
+    {{ \App\Support\TickBox::mark('employees') }}
     <div class="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">@foreach ($people as $e)<label class="flex items-center gap-2"><input type="checkbox" name="employees[]" value="{{ $e->id }}" class="h-5 w-5 rounded border-gray-300 text-emerald-600" @checked(in_array((string) $e->id, $chosen, true))> {{ $e->displayName() }} <span class="text-xs text-gray-500">{{ Display::digits($e->number) }}</span></label>@endforeach</div>
 </section>

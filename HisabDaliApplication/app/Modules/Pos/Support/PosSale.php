@@ -166,6 +166,8 @@ final class PosSale
                 'rate' => (string) $row['rate'],
                 'discount_type' => $row['discount_type'] ?? 'amount',
                 'discount_value' => $row['discount_value'] ?? null,
+                // Batch 26 (M42.03): only a calling service sets these (a use of a package); no request passes them on.
+                ...(empty($row['vat_inside']) ? [] : ['vat_inside' => true]),
             ], array_values((array) ($data['items'] ?? []))),
             'bill_discount_type' => $data['bill_discount_type'] ?? 'amount',
             'bill_discount_value' => $data['bill_discount_value'] ?? null,

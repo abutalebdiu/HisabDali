@@ -101,6 +101,8 @@ final class QrPage
             ...self::papers($business, $shows),
             self::row('mobile', $shows, Display::digits((string) $business->owner?->localMobile()), url: filled($business->owner?->mobile) ? 'tel:'.$business->owner->mobile : null),
             self::row('address', $shows, $business->address),
+            // Batch 26 (M42.01): the price list of a salon, for the owner's live look and when it is switched on.
+            ...(\App\Modules\SalonServices\Support\Services::hasPublicList($business) ? [self::row(QrFields::SALON_PRICES, $shows, \App\Modules\SalonServices\Support\Services::publicList($business))] : []),
         ];
     }
 

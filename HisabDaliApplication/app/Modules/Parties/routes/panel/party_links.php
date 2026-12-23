@@ -11,6 +11,7 @@ Route::prefix('parties/{party}/link')->name('party_links.')->controller(PartyLin
     ->whereUuid('party')->middleware('permission:core.party.party.link')->group(function () {
         Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
         Route::post('/confirm', 'confirm')->name('confirm');
+        Route::post('/same', 'same')->name('same');
         Route::patch('/', 'update')->name('update');
         Route::delete('/', 'destroy')->name('destroy');
     });

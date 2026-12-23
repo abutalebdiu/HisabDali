@@ -34,7 +34,9 @@
                 </tbody></table>
             </section>
 
-            @if ($edit && $structure && in_array($structure->kind, ['piece', 'commission'], true))
+            @include('staff_funds::partials.line_kept')
+
+            @if ($edit && $structure && in_array($structure->kind, ['piece', 'commission'], true) && ! \App\Modules\SalonCommission\Support\Commission::fromSalon($structure))
                 <section class="card" aria-labelledby="typed-title">
                     <h2 id="typed-title" class="mb-3 font-semibold">{{ __('payroll.run.typed') }}</h2>
                     <form method="POST" action="{{ route('panel.payroll.typed', [$run, $line]) }}" class="space-y-3" novalidate>

@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
 
         $this->call(UnitSeeder::class);
         $this->call(\App\Modules\AccountHeads\Database\Seeders\AccountHeadsSeeder::class);
+        // Batch 26 (M79.10): the years of salary tax, not confirmed by anybody yet.
+        $this->call(\App\Modules\StaffFunds\Database\Seeders\SalaryTaxYearSeeder::class);
         $this->call(UnitConversionSeeder::class);
         $this->call(ProductCategorySeeder::class);
         $this->call(\App\Modules\Sellers\Database\Seeders\ModerationRuleSeeder::class);
@@ -124,6 +126,12 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Vehicles\Database\Seeders\TransportDemoSeeder::class);
             // Batch 25 (M40.02): fuel of the pickup and a CNG of that business.
             $this->call(\App\Modules\FuelLogs\Database\Seeders\FuelDemoSeeder::class);
+            // Batch 26 (M40.03): a city bus of that business with nine days of sheets and another owner.
+            $this->call(\App\Modules\CityBus\Database\Seeders\CityBusDemoSeeder::class);
+            // Batch 26 (M40.04): a small charging garage of that business.
+            $this->call(\App\Modules\ChargingGarage\Database\Seeders\ChargingDemoSeeder::class);
+            // Batch 26: services, staff and the rest of "রহিমা বিউটি পার্লার" (M42).
+            $this->call(\App\Modules\SalonServices\Database\Seeders\SalonDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).

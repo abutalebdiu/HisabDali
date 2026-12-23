@@ -115,6 +115,13 @@ class ItemRequest extends FormRequest
                     $validator->errors()->add('item_type', __('items.service_has_stock'));
                 }
             },
+            // Batch 26 (M42.01): a service of the salon stays a service, or its bills would sell a thing.
+            function (Validator $validator) {
+                $item = $this->route('item');
+                if ($item instanceof Item && $item->item_type === 'service' && $this->input('item_type') !== 'service' && \App\Modules\SalonServices\Support\Services::ofItem((string) $item->getKey()) !== null) {
+                    $validator->errors()->add('item_type', __('salon_services.errors.is_salon'));
+                }
+            },
             // BR-M04.02-04: one active item of a kind per name in a business.
             function (Validator $validator) {
                 if ($validator->errors()->has('name') || ! $this->filled('name')) {

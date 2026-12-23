@@ -1,0 +1,47 @@
+<?php
+
+// M40.03 Words of the owners of a bus and the income shared among them (English). Added by hand (batch 26).
+
+return [
+    'title' => 'Owners of buses and shared income',
+    'intro' => 'When a bus has several owners, write once what share each has. At the end of a month the income less the costs is shared.',
+    'own' => 'Our own share', 'owner' => 'Owner', 'owners' => 'Other owners', 'buses' => 'Buses',
+    'no_owners' => 'No other owner is written yet.', 'no_terms' => 'All of it is our own. Write the others if there are any.',
+    'owed' => ':amount to be paid', 'owed_none' => 'Nothing to pay', 'owed_ahead' => ':amount paid ahead',
+    'last_shared' => 'Shared up to :day', 'never_shared' => 'Not shared yet',
+    'set_terms' => 'Owners and shares', 'share_now' => 'Share the income', 'since' => 'From :day', 'now' => 'Shares now', 'before' => 'Shares before',
+    'terms_title' => 'Owners and shares: :bus', 'new_terms' => 'Write new shares',
+    'fee' => ['none' => 'No fee', 'day' => 'A sum for each day the bus ran', 'percent' => 'A percent of the income'], 'fee_day_line' => 'Management fee: :amount a day', 'fee_percent_line' => 'Management fee: :percent of the income',
+    'fields' => ['from_on' => 'From which day', 'party_id' => 'Owner', 'percent' => 'Share, %', 'fee_kind' => 'Management fee', 'fee_day' => 'Taka a day', 'fee_percent' => 'Percent of the income', 'terms_note' => 'Note', 'mobile' => 'Mobile (may stay empty)', 'amount' => 'Taka', 'pay_note' => 'Note', 'from' => 'From', 'to' => 'To', 'seen' => 'Sum', 'other' => 'Other income', 'wear' => 'Loss in value', 'owners' => 'Shares'],
+    'new_name' => 'Name, when not in the list', 'pick_party' => 'From the list',
+    'help' => [
+        'terms' => 'Write only the shares of the others. What is left is your own. For a change, write new shares; the old ones stay as they were.',
+        'locked' => 'The income is shared up to :day, so new shares start after that day.',
+        'fee' => 'What you keep before sharing because you run the bus. Leave "No fee" when there is none.',
+        'preview' => 'Nothing is in the books yet. Look at the sums first.',
+        'other' => 'Tick other income of the bus that should be shared too.', 'wear' => 'A loss in value is no money spent, so it does not count by itself. Tick it to count it.',
+        'late' => 'Income or costs written later into days that were shared before are taken into account now.', 'carried' => 'Last time the costs were higher; that is taken off now.',
+        'loss' => 'The costs are above the income. Nobody is asked for money and nothing goes into the books. The sum is taken off next time.',
+        'gap' => 'The bus has income or costs from :from to :to that are not in this sharing. Change the first day if needed.',
+        'open' => 'These days are still drafts, settle them first: :days', 'method' => 'Agree on the way of sharing with the owners. The accounts used have not been checked by an accountant yet.',
+        'day' => 'The day of the entry in the books.', 'undo' => 'The other owners are owed less, and those days can be shared again.', 'pay' => 'All of it or a part.', 'login' => 'Owners cannot see this from their own phone yet. Print it or give them the Excel file.',
+    ],
+    'preview' => 'Share the income: :bus', 'work' => 'Work it out', 'confirm' => 'Share and put into the books', 'confirm_loss' => 'Finish, take it off next time', 'voucher_day' => 'Day in the books',
+    'sums' => ['income' => 'Income', 'cost' => 'Costs', 'late' => 'Written later into days before', 'carried' => 'Missing from last time', 'fee' => 'Management fee', 'result' => 'To be shared', 'loss' => 'Missing, goes to next time', 'days_run' => 'The bus ran :count days'],
+    'kinds' => ['counts' => 'Counted', 'left_out' => 'Left out'], 'nothing' => 'The bus has no income or costs in this time.',
+    'who_gets' => 'Who gets what', 'history' => 'Shared before', 'no_history' => 'Nothing was shared yet.', 'shared_one' => 'Shared income', 'states' => ['posted' => 'Shared', 'undone' => 'Taken back'], 'undone_line' => 'Taken back on :day, reason: :reason', 'by' => 'By :name, :day', 'none_posted' => 'Nothing went into the books.',
+    'statement' => 'Account of the owner', 'opening' => 'Owed before', 'closing' => 'Owed at the end', 'taken_back' => 'Taken back', 'no_rows' => 'Nothing happened in this time.', 'print' => 'Print', 'signs' => ['owner' => 'Owner', 'business' => 'For the business'],
+    'cols' => ['day' => 'Date', 'what' => 'What', 'number' => 'Voucher', 'up' => 'Share', 'down' => 'Money given', 'running' => 'Still owed'],
+    'pay_title' => 'Give money', 'pay_now' => 'Money given', 'pays' => 'Money given', 'from_account' => 'Paid from', 'take_back' => 'Take back', 'undo' => 'Take this sharing back', 'drop_terms' => 'Delete these shares',
+    'done' => ['terms' => 'Owners and shares are kept.', 'terms_gone' => 'Deleted.', 'shared' => 'The income is shared and in the books.', 'loss' => 'Kept. What is missing is taken off next time.', 'undone' => 'The sharing is taken back.', 'paid' => ':amount given to :name.', 'taken_back' => 'The payment is taken back.'],
+    'errors' => [
+        'from_shared' => 'The income is shared up to :day. Give a later day.', 'from_taken' => 'There are shares from this day on already. Delete them first, or give another day.', 'owner_twice' => 'One name is there twice.', 'too_much' => 'All shares together cannot be above 100%. Now they are :percent.', 'owner' => 'This owner was not found.', 'terms_used' => 'Income was shared by these shares, so they cannot be deleted.',
+        'no_terms' => 'First write who has what share of the bus.', 'terms_start' => 'The shares are written from :day on. Days before that cannot be taken in.', 'terms_change' => 'The shares change on :day. Share the days before and the days after separately.',
+        'days' => 'The last day cannot be before the first.', 'future' => 'A day after today cannot be given.', 'too_long' => 'At most one year can be shared at once.', 'overlap' => 'It is shared up to :day already. Start on a later day.',
+        'open_days' => 'These days are still drafts: :days. Settle or delete them first.', 'changed' => 'Something about the bus changed in the meantime. Look at the new sums and press again.', 'day_before' => 'The day in the books cannot be before the last shared day.',
+        'undone' => 'This sharing is taken back already.', 'not_last' => 'Only the last sharing can be taken back. Take the later ones back first.', 'paid_out' => ':name was paid out of this sharing. Take that payment back first.',
+        'form' => 'The form did not arrive as it should. Open the page again.', 'nothing_owed' => 'This owner is owed nothing now.', 'pay_more' => 'No more than what is owed can be given. At most :amount.', 'not_ours' => 'This payment does not belong to this owner.',
+    ],
+    'audit' => ['terms' => 'Shares of a bus written: :terms', 'terms_dropped' => 'Shares of a bus deleted: :terms', 'shared' => 'Income of a bus shared: :share', 'undone' => 'Sharing of a bus taken back: :share'],
+    'of_voucher' => 'Shared income of a bus: :share', 'of_pay' => 'Account of the owner: :name',
+];

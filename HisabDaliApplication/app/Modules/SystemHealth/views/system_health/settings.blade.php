@@ -22,7 +22,7 @@
         }
     }
     $routing = ['critical_repeat_minutes' => 'minutes', 'sms_max_per_hour' => 'count', 'auto_resolve_minutes' => 'minutes', 'silence_max_hours' => 'hours', 'stale_device_days' => 'days'];
-    $oncall = (array) old('oncall_admin_ids', $settings['oncall_admin_ids'] ?? []);
+    $oncall = \App\Support\TickBox::picked('oncall_admin_ids', $settings['oncall_admin_ids'] ?? []);
     $field = function (string $key, string $unit) use ($settings, $defaults, $canEdit) {
         return ['key' => $key, 'unit' => $unit, 'value' => old($key, MonitorSettings::number((float) $settings[$key])), 'default' => MonitorSettings::number((float) $defaults[$key]), 'range' => MonitorSettings::range($key), 'disabled' => ! $canEdit];
     };
@@ -83,6 +83,7 @@
             @if ($admins->isEmpty())
                 <p class="text-sm text-gray-600">{{ __('system_health.settings.no_admins') }}</p>
             @else
+                {{ \App\Support\TickBox::mark('oncall_admin_ids') }}
                 <div class="grid gap-2 sm:grid-cols-2">
                     @foreach ($admins as $admin)
                         <label class="flex items-center gap-2 text-sm">

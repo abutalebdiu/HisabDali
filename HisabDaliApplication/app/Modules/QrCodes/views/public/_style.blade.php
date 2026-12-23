@@ -9,6 +9,7 @@
 .qrp dt{color:#6b7280;font-size:14px}
 .qrp dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .qrp dd a{color:#047857}
+.qrp dd.lines{white-space:pre-line;font-weight:500}
 .qrp .good{color:#047857}.qrp .bad{color:#b91c1c}
 .qrp .note{color:#6b7280;font-size:13px;font-weight:400;margin:2px 0 0}
 .qrp .trail{margin:10px 0 0;padding:10px 12px;background:#f9fafb;border-radius:10px;font-size:14px;color:#374151}

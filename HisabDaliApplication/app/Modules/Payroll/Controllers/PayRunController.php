@@ -97,14 +97,16 @@ class PayRunController extends Controller
         return response()->streamDownload(function () use ($run) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            $keys = ['number', 'name', 'post', 'gross', 'cut', 'advance', 'net', 'items'];
+            // Batch 26: the column of what was kept for tax and the provident fund stands only where something was.
+            $kept = $run->kept_paisa > 0;
+            $keys = ['number', 'name', 'post', 'gross', 'cut', ...($kept ? ['kept'] : []), 'advance', 'net', 'items'];
             fputcsv($out, array_map(fn ($k) => __('payroll.sheet.'.$k), $keys), escape: '');
 
             foreach ($run->lines()->get() as $line) {
                 $items = implode('; ', array_map(fn ($i) => Payslips::itemName($i).' '.($i['side'] === 'earn' ? '' : '-').Money::toTaka((int) $i['amount']), (array) $line->items));
                 // A name that starts like a formula stays a name in Excel.
                 $text = fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : (string) $v;
-                fputcsv($out, [$text($line->number), $text($line->getAttribute('name')), $text($line->post), Money::toTaka($line->gross_paisa), Money::toTaka($line->cut_paisa), Money::toTaka($line->advance_paisa), Money::toTaka($line->net_paisa), $text($items)], escape: '');
+                fputcsv($out, [$text($line->number), $text($line->getAttribute('name')), $text($line->post), Money::toTaka($line->gross_paisa), Money::toTaka($line->cut_paisa), ...($kept ? [Money::toTaka($line->kept_paisa)] : []), Money::toTaka($line->advance_paisa), Money::toTaka($line->net_paisa), $text($items)], escape: '');
             }
 
             fclose($out);

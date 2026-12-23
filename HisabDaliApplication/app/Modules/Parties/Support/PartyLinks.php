@@ -36,6 +36,12 @@ use Illuminate\Support\Facades\Schema;
  * mobile_hash either, so a party's hash is Mobile::hash(parties.mobile).
  * A changed party number (FR-M10.03-07) is caught by expireDue() and when
  * the business opens the party, not by the party form.
+ *
+ * The number of the account changes (batch 26): the link stays, because the
+ * account is the same one, but it is paused at once (paused()): a number may
+ * change because the account came into other hands. Nothing is shown until
+ * the business says "the same person" (sameUser()) or writes the new number
+ * on the party (then both sides name one number again), or ends the link.
  */
 final class PartyLinks
 {
@@ -78,14 +84,14 @@ final class PartyLinks
      * What the business sees (BR-M10.03-01): none, pending (also a refusal
      * before it runs out), accepted, linked or no_answer.
      *
-     * @return array{state: string, link: ?PartyLink, user_name: ?string}
+     * @return array{state: string, link: ?PartyLink, user_name: ?string, paused: bool} paused: the number of the account is another one than agreed
      */
     public static function state(Party $party): array
     {
         $link = self::ready() ? self::latest($party) : null;
 
         if ($link && $link->status === PartyLink::LINKED && self::partyHash($party) !== $link->mobile_hash) {
-            self::end($link, 'number_changed', null);
+            self::follow($link, $party) || self::end($link, 'number_changed', null);
             $link = $link->fresh();
         }
 
@@ -102,7 +108,16 @@ final class PartyLinks
             'state' => $state,
             'link' => $link,
             'user_name' => in_array($state, ['accepted', 'linked'], true) && $link?->user_id ? (string) User::query()->whereKey($link->user_id)->value('name') : null,
+            'paused' => $state === 'linked' && self::paused($link),
         ];
+    }
+
+    /** A link whose account has another number than the one agreed on: nothing is shown until the business has looked (batch 26). */
+    public static function paused(PartyLink $link, ?User $user = null): bool
+    {
+        $user ??= $link->user;
+
+        return $link->status === PartyLink::LINKED && $user !== null && self::userHash($user) !== ($link->user_hash ?? $link->mobile_hash);
     }
 
     // ------------------------------------------------------------------ business side
@@ -195,6 +210,24 @@ final class PartyLinks
         });
     }
 
+    /** "The same person": the business knows that this account has a new number; the link shows again (batch 26). */
+    public static function sameUser(PartyLink $link, ?string $userId): PartyLink
+    {
+        return DB::transaction(function () use ($link) {
+            $row = self::lock($link);
+
+            if ($row->status !== PartyLink::LINKED || $row->user === null) {
+                throw new PartyLinkException('invalid_transition', [], 'invalid_transition');
+            }
+
+            $hash = self::userHash($row->user) ?? throw new PartyLinkException('number_unproved', ['party_name' => self::partyName($row)]);
+            $row->forceFill(['user_hash' => $hash === $row->mobile_hash ? null : $hash])->save();
+            Audit::record('core.party.link.number_seen', $row, summary: __('party_links.audit.number_seen', ['name' => self::partyName($row)], 'bn'), business: $row->business_id);
+
+            return $row;
+        });
+    }
+
     /** "না" on an accepted request, or withdraw a waiting one (pending, accepted, or a refusal still shown as waiting). */
     public static function cancel(PartyLink $link, ?string $userId): PartyLink
     {
@@ -238,7 +271,7 @@ final class PartyLinks
                 throw new PartyLinkException('invalid_transition', [], 'invalid_transition');
             }
 
-            $row->forceFill(['status' => PartyLink::ENDED, 'ended_at' => now(), 'end_reason' => mb_substr($reason, 0, 40), 'decided_by' => $userId])->save();
+            $row->forceFill(['status' => PartyLink::ENDED, 'user_hash' => null, 'ended_at' => now(), 'end_reason' => mb_substr($reason, 0, 40), 'decided_by' => $userId])->save();
 
             if ($row->party_id) {
                 DB::table('parties')->where('id', $row->party_id)->where('linked_user_id', $row->user_id)->update(['linked_user_id' => null]);
@@ -344,6 +377,10 @@ final class PartyLinks
 
         $business = Business::query()->find($link->business_id);
 
+        if (self::paused($link, $user)) {
+            throw new PartyLinkException('number_paused', ['business' => $business?->name ?? '']);
+        }
+
         if ($link->status !== PartyLink::LINKED || ! $link->allow_statement || ! $business || $business->status !== 'active' || ! $link->party_id) {
             throw new PartyLinkException('statement_off', ['business' => $business?->name ?? '']);
         }
@@ -394,7 +431,8 @@ final class PartyLinks
     /**
      * The daily job (FR-M10.03-06, 01:00 Asia/Dhaka): pending and accepted
      * requests past expires_at become expired; links whose party was
-     * deleted or whose number changed are ended (FR-M10.03-07).
+     * deleted or whose number changed are ended (FR-M10.03-07); a business
+     * whose linked person has a new number is told, once for each number.
      *
      * @return array{expired: int, ended: int}
      */
@@ -420,19 +458,21 @@ final class PartyLinks
             });
 
         $ended = 0;
-        PartyLink::withoutGlobalScope('business')->where('status', PartyLink::LINKED)->orderBy('id')
+        PartyLink::withoutGlobalScope('business')->where('status', PartyLink::LINKED)->with(['user', 'business'])->orderBy('id')
             ->chunkById(200, function ($rows) use (&$ended) {
                 foreach ($rows as $link) {
                     $party = $link->party_id ? Party::withoutGlobalScope('business')->find($link->party_id) : null;
                     $reason = match (true) {
                         $party === null => 'party_erased',
-                        self::partyHash($party) !== $link->mobile_hash => 'number_changed',
+                        self::partyHash($party) !== $link->mobile_hash && ! self::follow($link, $party) => 'number_changed',
                         $link->user_id === null => 'account_deleted',
                         default => null,
                     };
                     if ($reason !== null) {
                         self::end($link, $reason, null);
                         $ended++;
+                    } elseif (self::paused($link)) {
+                        self::tellNumber($link, $party);
                     }
                 }
             });
@@ -440,7 +480,51 @@ final class PartyLinks
         return ['expired' => $expired, 'ended' => $ended];
     }
 
+    /** The number of an account changed: the businesses it is linked to are asked to look (after the change is written). */
+    public static function numberChanged(User $user): void
+    {
+        if (! self::ready()) {
+            return;
+        }
+
+        PartyLink::withoutGlobalScope('business')->where('user_id', $user->getKey())->where('status', PartyLink::LINKED)->with(['party', 'business'])->get()
+            ->filter(fn (PartyLink $link) => $link->party !== null && self::paused($link, $user))
+            ->each(fn (PartyLink $link) => self::tellNumber($link->setRelation('user', $user), $link->party));
+    }
+
     // ------------------------------------------------------------------ helpers
+
+    /** The party has a new number and it is the proved number of the linked account: one person, one number, so the link goes on (batch 26). */
+    private static function follow(PartyLink $link, Party $party): bool
+    {
+        $hash = self::partyHash($party);
+
+        if ($hash === null || $link->user === null || self::userHash($link->user) !== $hash) {
+            return false;
+        }
+
+        $link->forceFill(['mobile_hash' => $hash, 'user_hash' => null])->save();
+        Audit::record('core.party.link.number_seen', $link, summary: __('party_links.audit.number_seen', ['name' => $party->name], 'bn'), business: $link->business_id);
+
+        return true;
+    }
+
+    /** In the app, once for each new number, to those who may link; no number in the text. */
+    private static function tellNumber(PartyLink $link, Party $party): void
+    {
+        if ($link->business === null) {
+            return;
+        }
+
+        Notify::send($link->business, null, 'party.link_number', [
+            'title_key' => 'party_links.ntf.number_title',
+            'body_key' => 'party_links.ntf.number_body',
+            'party_name' => $party->name,
+            '_dedupe' => $link->getKey().':'.substr((string) ($link->user ? self::userHash($link->user) : ''), 0, 8),
+            '_subject_type' => 'party_link',
+            '_subject_id' => (string) $link->getKey(),
+        ], route('panel.parties.show', $party, false));
+    }
 
     public static function districtName(Business $business): string
     {

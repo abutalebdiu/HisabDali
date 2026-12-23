@@ -27,6 +27,7 @@
             {{-- Batch 19 (M79.04). --}}@allowed('hr.salary.view')<a href="{{ route('panel.salaries.show', $employee) }}" class="btn-secondary">{{ __('payroll.nav.salaries') }}</a>@endallowed
             {{-- Batch 19 (M79.03, M79.09). --}}@allowed('hr.leave.view')<a href="{{ route('panel.hr_leave.balances.person', $employee) }}" class="btn-secondary">{{ __('hr.nav.leave') }}</a>@endallowed
             @allowed('hr.salary.view')<a href="{{ route('panel.staff_book.show', $employee) }}" class="btn-secondary">{{ __('hr.nav.staff_book') }}</a>@endallowed
+            {{-- Batch 26 (M79.11). --}}@allowed('hr.leaving.manage')<a href="{{ route('panel.staff_leaving.create', ['employee' => $employee->id]) }}" class="btn-secondary">{{ __('hr.nav.staff_leaving') }}</a>@endallowed
             @allowed('hr.employee.manage')<a href="{{ route('panel.employees.edit', $employee) }}" class="btn-primary">{{ __('ui.edit') }}</a>@endallowed
         </div>
     </div>

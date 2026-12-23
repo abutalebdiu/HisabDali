@@ -20,13 +20,13 @@ class PayLine extends Model
 
     protected $guarded = ['*'];
 
-    protected $attributes = ['facts' => '{}', 'inputs' => '{}', 'items' => '[]', 'warnings' => '[]', 'gross_paisa' => 0, 'cut_paisa' => 0, 'advance_paisa' => 0, 'net_paisa' => 0];
+    protected $attributes = ['facts' => '{}', 'inputs' => '{}', 'items' => '[]', 'warnings' => '[]', 'gross_paisa' => 0, 'cut_paisa' => 0, 'kept_paisa' => 0, 'advance_paisa' => 0, 'net_paisa' => 0];
 
     protected function casts(): array
     {
         return [
             'facts' => JsonObject::class, 'inputs' => JsonObject::class, 'items' => 'array', 'warnings' => 'array',
-            'gross_paisa' => 'integer', 'cut_paisa' => 'integer', 'advance_paisa' => 'integer', 'net_paisa' => 'integer', 'sms_at' => 'datetime',
+            'gross_paisa' => 'integer', 'cut_paisa' => 'integer', 'kept_paisa' => 'integer', 'advance_paisa' => 'integer', 'net_paisa' => 'integer', 'sms_at' => 'datetime',
         ];
     }
 

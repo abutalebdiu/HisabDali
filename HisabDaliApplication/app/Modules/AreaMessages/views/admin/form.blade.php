@@ -2,7 +2,7 @@
 @php
     use App\Modules\AreaMessages\Models\AreaMessage;
     $sendAt = $message?->send_at?->copy()->timezone('Asia/Dhaka');
-    $ticked = (array) old('business_types', $message?->business_types ?? []);
+    $ticked = \App\Support\TickBox::picked('business_types', $message?->business_types ?? []);
 @endphp
 <x-layouts.admin :title="$message === null ? __('area_messages.nav.create') : __('ui.edit')">
     @include('area_messages::partials.nav', ['active' => 'create'])
@@ -21,6 +21,7 @@
         <details @if ($ticked !== [] || $errors->has('business_types.*')) open @endif class="rounded-lg border border-gray-200 p-3">
             <summary class="cursor-pointer text-sm font-medium text-gray-700">{{ __('area_messages.fields.business_types') }}</summary>
             <p class="help mt-1">{{ __('area_messages.help.business_types') }}</p>
+            {{ \App\Support\TickBox::mark('business_types') }}
             <div class="mt-2 grid max-h-64 gap-1 overflow-y-auto text-sm sm:grid-cols-2">
                 @foreach ($types as $type)
                     <label class="flex items-start gap-2"><input type="checkbox" name="business_types[]" value="{{ $type->key }}" class="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600" @checked(in_array($type->key, $ticked, true))> <span>{{ $type->label() }}</span></label>

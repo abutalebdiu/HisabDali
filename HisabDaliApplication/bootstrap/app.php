@@ -53,7 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never keep a password in the session's old input, the owner's temporary one included.
-        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'temp_password', 'temp_password_confirmation', 'nid', 'nid_no', 'api_key']);
+        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'temp_password', 'temp_password_confirmation', 'nid', 'nid_no', 'api_key', 'care_text']);
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

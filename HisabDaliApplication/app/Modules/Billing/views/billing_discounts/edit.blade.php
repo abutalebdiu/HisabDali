@@ -27,7 +27,7 @@
         <section class="card">
             <h2 class="font-semibold text-gray-900">{{ __('billing_discounts.steps_title') }}</h2>
             <label class="mt-3 flex items-start">
-                <input type="checkbox" name="multi_discount_enabled" value="1" @checked(old('multi_discount_enabled', $settings['multi_discount_enabled'])) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
+                {{ \App\Support\TickBox::mark('multi_discount_enabled') }}<input type="checkbox" name="multi_discount_enabled" value="1" @checked(\App\Support\TickBox::on('multi_discount_enabled', $settings['multi_discount_enabled'])) class="mr-3 mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600">
                 <span class="min-w-0 flex-1"><span class="block text-sm font-medium text-gray-900">{{ __('billing_discounts.on') }}</span><span class="help block">{{ __('billing_discounts.on_help') }}</span></span>
             </label>
             <div class="mt-4 max-w-xl space-y-2">

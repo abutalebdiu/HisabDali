@@ -95,20 +95,32 @@ final class VoucherSettings
         'owner_types' => ['owner_money' => 'core.ledger.owner_money.reverse', 'inter_business' => 'core.ledger.inter_business.reverse',
             // Batch 22 (M38.04): taken back by who may write it.
             'daily_waiver' => 'transport.collection.waiver.create', 'daily_write_off' => 'transport.collection.write_off.create',
+            // Batch 26 (M13.19).
+            'zakat_paid' => 'core.ledger.zakat.pay',
+            // Batch 26 (M79.10).
+            'staff_tax_deposit' => 'hr.fund.pay', 'staff_fund_in' => 'hr.fund.pay', 'staff_fund_out' => 'hr.fund.pay', 'gratuity_set' => 'hr.fund.pay',
             // Batch 25 (M33.05).
             'asset_cost' => 'core.asset.depreciation.manage', 'depreciation' => 'core.asset.depreciation.post', 'asset_disposal' => 'core.asset.depreciation.post',
+            // Batch 26 (M42.04).
+            'salon_commission' => 'service.salon.commission.manage', 'salon_commission_paid' => 'service.salon.commission.pay',
+            // Batch 26 (M40.04).
+            'charge_bill' => 'transport.charging.log.reverse',
             // Batch 24 (M37.06).
             'incident_cost' => 'transport.vehicle.incident.manage', 'incident_share' => 'transport.vehicle.incident.charge', 'incident_recovery' => 'transport.vehicle.incident.manage',
+            // Batch 26 (M40.03).
+            'bus_day' => 'transport.city_bus.sheet.close', 'bus_share' => 'transport.city_bus.share.manage', 'bus_owner_pay' => 'transport.city_bus.share.pay',
             // Batch 24 (M39.04).
             'trip_freight' => 'transport.trip.money.reverse', 'trip_receipt' => 'transport.trip.money.reverse', 'trip_reduction' => 'transport.trip.money.reverse',
             // Batch 25 (M30.02).
             'livestock_purchase' => 'agri.livestock.money.reverse', 'livestock_sale' => 'agri.livestock.money.reverse', 'livestock_home_use' => 'agri.livestock.money.reverse',
+            // Batch 26 (M42.03).
+            'salon_package' => 'service.salon.package.manage', 'salon_package_use' => 'service.salon.package.manage', 'salon_package_end' => 'service.salon.package.manage', 'salon_package_back' => 'service.salon.package.manage', 'salon_card' => 'service.salon.package.manage', 'salon_card_back' => 'service.salon.package.manage',
             // Batch 24 (M39.03).
             'rental_receipt' => 'transport.rental.money.reverse', 'rental_deposit' => 'transport.rental.money.reverse', 'rental_invoice' => 'transport.rental.money.reverse', 'rental_deposit_back' => 'transport.rental.money.reverse', 'rental_refund' => 'transport.rental.money.reverse'],
         // Key that shows the ledger entry on the voucher page (FR-M13.12-21).
         'ledger_view_key' => 'core.ledger.ledger.view',
         // Modules that keep a record next to their vouchers and follow a reversal (VoucherKeeper, batch 21).
-        'keepers' => [\App\Modules\Depreciation\Support\DepreciationKeeper::class, \App\Modules\FuelLogs\Support\FuelKeeper::class, \App\Modules\VehicleCosts\Support\JobKeeper::class, \App\Modules\Instalments\Support\Instalments::class, \App\Modules\Loans\Support\LoanKeeper::class, \App\Modules\DailyDeposits\Support\DailyKeeper::class, \App\Modules\VehicleIncidents\Support\IncidentKeeper::class, \App\Modules\ServiceBooks\Support\BooksKeeper::class, \App\Modules\Trips\Support\TripKeeper::class, \App\Modules\Rentals\Support\RentalKeeper::class, \App\Modules\Livestock\Support\RecordKeeper::class, \App\Modules\LivestockBooks\Support\TradeKeeper::class],
+        'keepers' => [\App\Modules\StaffFunds\Support\StaffFundKeeper::class, \App\Modules\SalonCommission\Support\CommissionKeeper::class, \App\Modules\SalonSupplies\Support\SupplyKeeper::class, \App\Modules\Depreciation\Support\DepreciationKeeper::class, \App\Modules\FuelLogs\Support\FuelKeeper::class, \App\Modules\ChargingGarage\Support\ChargingKeeper::class, \App\Modules\VehicleCosts\Support\JobKeeper::class, \App\Modules\Instalments\Support\Instalments::class, \App\Modules\Loans\Support\LoanKeeper::class, \App\Modules\DailyDeposits\Support\DailyKeeper::class, \App\Modules\VehicleIncidents\Support\IncidentKeeper::class, \App\Modules\ServiceBooks\Support\BooksKeeper::class, \App\Modules\Trips\Support\TripKeeper::class, \App\Modules\CityBus\Support\BusKeeper::class, \App\Modules\Rentals\Support\RentalKeeper::class, \App\Modules\Livestock\Support\RecordKeeper::class, \App\Modules\LivestockBooks\Support\TradeKeeper::class, \App\Modules\SalonBills\Support\SalonBillKeeper::class],
         // Accounts the types post to (Part 1 §5.6 codes).
         'accounts' => [
             'opening_equity' => '3030',

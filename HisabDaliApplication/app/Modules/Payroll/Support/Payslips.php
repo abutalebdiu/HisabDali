@@ -42,9 +42,11 @@ final class Payslips
         return [
             'lang' => $lang, 'name' => (string) $line->getAttribute('name'), 'number' => PrintLayout::num($layout, (string) $line->number), 'post' => $line->post,
             'title' => $line->run->title($lang), 'month' => PayRun::monthIn((string) $line->run->month, $lang),
-            'earn' => array_map($row, $line->side('earn')), 'cuts' => array_map($row, [...$line->side('cut'), ...$line->side('advance')]),
-            'gross' => $money($line->gross_paisa), 'off' => $money($line->cut_paisa + $line->advance_paisa), 'net' => $money($line->net_paisa),
+            'earn' => array_map($row, $line->side('earn')), 'cuts' => array_map($row, [...$line->side('cut'), ...$line->side('kept'), ...$line->side('advance')]),
+            'gross' => $money($line->gross_paisa), 'off' => $money($line->cut_paisa + $line->kept_paisa + $line->advance_paisa), 'net' => $money($line->net_paisa),
             'days' => $line->run->kind === 'salary' ? self::daysOf((array) $line->facts, $lang) : [],
+            // M79.10 (batch 26): what the business put into the provident fund on top.
+            'fund' => ($more = (int) ($line->facts['funds']['pf_business'] ?? 0)) > 0 ? (string) __('payroll.slip.fund', ['amount' => $money($more)], $lang) : null,
         ];
     }
 

@@ -40,6 +40,8 @@ class PartyLink extends Model
 
     protected $fillable = ['allow_statement'];
 
+    protected $hidden = ['mobile_hash', 'user_hash'];
+
     protected $attributes = [
         'status' => self::PENDING,
         'allow_statement' => true,
