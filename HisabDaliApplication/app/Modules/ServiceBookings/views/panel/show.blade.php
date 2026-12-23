@@ -19,7 +19,7 @@
                 <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
                     <dt class="text-gray-500">{{ __('service_booking.show.service') }}</dt><dd class="font-medium">{{ W::what($booking) }} × {{ Display::number($booking->quantity) }}</dd>
                     <dt class="text-gray-500">{{ __('service_booking.show.when') }}</dt><dd class="font-medium">{{ W::when($ask->day, $ask->slot) }}</dd>
-                    <dt class="text-gray-500">{{ __('service_booking.show.price') }}</dt><dd>{{ W::price($booking->price_type, $booking->quantity, $ask->unit_paisa, $ask->visit_paisa, $ask->estimate_paisa) }}</dd>
+                    <dt class="text-gray-500">{{ __('service_booking.show.price') }}</dt><dd>{{ $booking->parent_id !== null ? __('service_warranty.free') : W::price($booking->price_type, $booking->quantity, $ask->unit_paisa, $ask->visit_paisa, $ask->estimate_paisa) }}</dd>
                     <dt class="text-gray-500">{{ __('service_booking.show.where') }}</dt><dd class="break-words">@if ($mine && $booking->address !== ''){{ Display::digits($booking->address) }}, @endif{{ W::place($booking->district, $booking->upazila) }}</dd>
                     @if ($open)
                         <dt class="text-gray-500">{{ __('service_booking.panel.buyer') }}</dt><dd>@if ($mine){{ $booking->buyer_name }}@if ($phone !== ''), <a href="tel:{{ $phone }}" class="btn-link !px-0">{{ Display::digits($phone) }}</a>@endif @else{{ W::firstName($booking->buyer_name) }}@endif</dd>
@@ -37,11 +37,16 @@
             </section>
 
             {{-- Batch 23, each draws nothing when it has nothing to say: the job (M81.06, M81.07), the bill (M81.09), another time (M81.08), the job card and the books (M81.11), complaints (M81.15). Each needs $booking, $ask, $mine. --}}
+            {{-- M81.13 (batch 24): the warranty, and the list of goods before the work. --}}
+            @includeIf('service_warranty::partials.panel')
+            @includeIf('service_warranty::partials.goods_panel')
             @includeIf('service_jobs::partials.panel')
             @includeIf('service_bills::partials.panel')
             @includeIf('service_changes::partials.panel')
             @includeIf('service_books::partials.panel')
             @includeIf('service_board::partials.panel')
+            {{-- Batch 24 (M81.12): stars, and how often this buyer was not at home. --}}
+            @include('service_ratings::partials.panel')
             @allowed('commerce.service.booking.answer')
                 @if ($ask->result === A::WAITING)
                     <form method="POST" action="{{ route('panel.service_bookings.confirm', $booking->number) }}" class="card">
@@ -53,12 +58,12 @@
                     </form>
                 @endif
                 @if ($ask->result === A::WAITING || in_array($booking->state, ['confirmed', 'on_the_way'], true) && $ask->result === A::CONFIRMED)
-                    @php [$key, $route, $list] = $ask->result === A::WAITING ? ['decline', 'decline', BookingRules::DECLINE] : ['call_off', 'call_off', BookingRules::CALL_OFF]; @endphp
+                    @php [$key, $route, $list] = $ask->result === A::WAITING ? ['decline', 'decline', BookingRules::DECLINE] : ['call_off', 'call_off', BookingRules::CALL_OFF_ALL]; @endphp
                     <details class="card" @if ($errors->has('reason')) open @endif>
                         <summary class="cursor-pointer text-sm font-medium">{{ __('service_booking.panel.'.$key) }}</summary>
                         <form method="POST" action="{{ route('panel.service_bookings.'.$route, $booking->number) }}" class="mt-3 max-w-sm space-y-3" novalidate>
                             @csrf
-                            @if ($key === 'call_off')<p class="text-sm text-gray-600">{{ __('service_booking.panel.call_off_note') }}</p>@endif
+                            @if ($key === 'call_off')<p class="text-sm text-gray-600">{{ __('service_booking.panel.call_off_note') }}</p>@include('service_ratings::partials.call_off')@endif
                             <x-form.select name="reason" :label="__('service_booking.fields.reason')" required :options="$words($list)" :help="__('service_booking.panel.reason_note')" />
                             <button type="submit" class="btn-danger">{{ __('service_booking.panel.'.$key) }}</button>
                         </form>

@@ -7,7 +7,7 @@ use App\Modules\Classifieds\Support\AdSettings;
 use App\Modules\Ledger\Support\Money;
 use App\Support\FieldRules;
 
-/** M80.09 "Sold": the sum is only for the poster and may stay empty. Added by hand (batch 20). */
+/** M80.09 "Sold": the sum is only for the poster and may stay empty, and so may to whom (M80.15, batch 24: one of the talks about the ad). Added by hand (batch 20). */
 class AdSoldRequest extends FormRequest
 {
     public function authorize(): bool
@@ -22,7 +22,7 @@ class AdSoldRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['sold_for' => ['nullable', ...array_slice(FieldRules::money(), 0, 2), 'min:1', 'max:'.(int) AdSettings::get('max_price')]];
+        return ['sold_for' => ['nullable', ...array_slice(FieldRules::money(), 0, 2), 'min:1', 'max:'.(int) AdSettings::get('max_price')], 'buyer_chat' => ['nullable', 'uuid']];
     }
 
     public function paisa(): ?int
@@ -32,6 +32,6 @@ class AdSoldRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['sold_for' => __('ad_boosts.mine.sold_for')];
+        return ['sold_for' => __('ad_boosts.mine.sold_for'), 'buyer_chat' => __('ad_rating.sold.who')];
     }
 }

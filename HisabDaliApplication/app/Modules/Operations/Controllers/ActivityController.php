@@ -53,6 +53,8 @@ class ActivityController extends Controller
 
         $activities = Activity::query()
             ->with(['operation', 'asset', 'party'])
+            // Batch 24: accidents and fines of vehicles have pages of their own (M37.06).
+            ->whereNotIn('activity_type', Activity::OWN_PAGES)
             ->search($search)
             ->when($operationId !== '', fn ($q) => $q->where('operation_id', $operationId))
             ->when($type !== '', fn ($q) => $q->where('activity_type', $type))
@@ -145,6 +147,7 @@ class ActivityController extends Controller
 
     public function show(Activity $activity): View
     {
+        abort_if(in_array($activity->activity_type, Activity::OWN_PAGES, true), 404);
         $activity->load(['operation', 'asset', 'party', 'creator', 'expenseAccount', 'paymentAccount', 'occurrence.schedule']);
         $entry = $activity->entry_id ? JournalEntry::query()->find($activity->entry_id) : null;
         $defs = CustomFields::forType('activity/'.$activity->activity_type, CurrentBusiness::get()?->type);
@@ -206,6 +209,7 @@ class ActivityController extends Controller
     /** Cancel with a reason (agri.crop_cycle.activity.reverse). */
     public function cancel(Request $request, Activity $activity): RedirectResponse
     {
+        abort_if(in_array($activity->activity_type, Activity::OWN_PAGES, true), 404);
         [$min, $max] = OperationSettings::range('reason');
         $reason = trim((string) \App\Support\BanglaInput::text($request->input('reason')));
 
@@ -226,6 +230,8 @@ class ActivityController extends Controller
 
     private function refuseEdit(Activity $activity): ?RedirectResponse
     {
+        abort_if(in_array($activity->activity_type, Activity::OWN_PAGES, true), 404);
+
         if ($activity->isCancelled()) {
             return redirect()->route('panel.activities.show', $activity)->with('error', __('operations.msg.activity_cancelled'));
         }

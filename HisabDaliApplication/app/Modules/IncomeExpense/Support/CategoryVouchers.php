@@ -212,6 +212,7 @@ final class CategoryVouchers
 
         return Activity::query()->with('operation')
             ->where('status', Activity::DONE)
+            ->whereNotIn('activity_type', Activity::OWN_PAGES)
             ->where('done_on', '>=', $since)
             ->orderByDesc('done_on')
             ->limit((int) IncomeExpenseSettings::get('activity_options_max'))

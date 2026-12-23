@@ -49,6 +49,19 @@ final class ComplaintPhotos
         return $paths;
     }
 
+    /** Copies of pictures that lie on the same disk for something else (M81.13, batch 24): each goes with its own. One that is gone is left out. @param list<string> $from @return list<string> paths */
+    public static function copies(array $from): array
+    {
+        $paths = [];
+
+        foreach ($from as $path) {
+            $to = 'platform/complaints/'.now()->format('Y/m').'/'.Str::uuid7().'.jpg';
+            self::disk()->exists($path) && self::disk()->copy($path, $to) && $paths[] = $to;
+        }
+
+        return $paths;
+    }
+
     /** @param list<string> $paths */
     public static function attach(ComplaintMessage $message, array $paths): void
     {

@@ -71,6 +71,19 @@ class BusinessModulesTest extends TestCase
         $this->assertSame(['M33', 'M34'], array_values(array_intersect(['M33', 'M34', 'M35'], $this->on())));
     }
 
+    /** M37.05 (batch 24): a transport business starts without stock and may switch it on for its parts. */
+    public function test_a_transport_business_may_keep_parts_in_stock(): void
+    {
+        $this->business->forceFill(['type' => 'transport'])->save();
+        BusinessModule::query()->where('business_id', $this->business->id)->where('module', 'M09')->update(['enabled' => false]);
+        $this->get(route('panel.modules.index'))->assertOk()->assertSee('নিজের কেনা parts');
+        $this->get(route('panel.home'))->assertOk()->assertDontSee('Parts ও মালের তালিকা');
+        $this->put(route('panel.modules.update', 'M09'), ['on' => '1'])->assertSessionHas('success');
+        $this->assertContains('M09', $this->on());
+        $this->get(route('panel.home'))->assertOk()->assertSee('Parts ও মালের তালিকা');
+        $this->get(route('panel.items.index'))->assertOk();
+    }
+
     public function test_only_the_owner_and_only_the_named_parts(): void
     {
         foreach (['M09', 'M15', 'M42', 'M99'] as $code) {

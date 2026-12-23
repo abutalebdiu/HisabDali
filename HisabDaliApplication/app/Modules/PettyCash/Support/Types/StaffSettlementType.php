@@ -162,15 +162,18 @@ class StaffSettlementType extends BaseVoucherType
     public function ledgerLines(Voucher $voucher, Collection $lines): array
     {
         $rows = [];
+        // Batch 24 (M39.04): a trip and its vehicle belong to the costs only, not to money or to the advance.
+        $none = ['operation_id' => null, 'asset_id' => null];
+        $money = Account::withoutGlobalScope('business')->where('business_id', $voucher->business_id)->whereIn('id', $lines->pluck('account_id')->filter()->all())->where('is_payment_account', true)->pluck('id')->all();
 
         foreach ($this->ofKind($lines, VoucherLine::ACCOUNT) as $line) {
             $rows[] = $line->side === 'credit'
-                ? ['account' => $line->account_id, 'credit' => (int) $line->amount_paisa, 'party_id' => $voucher->party_id]
-                : ['account' => $line->account_id, 'debit' => (int) $line->amount_paisa, 'description' => $line->description ? mb_substr((string) $line->description, 0, 200) : null];
+                ? ['account' => $line->account_id, 'credit' => (int) $line->amount_paisa, 'party_id' => $voucher->party_id] + $none
+                : ['account' => $line->account_id, 'debit' => (int) $line->amount_paisa, 'description' => $line->description ? mb_substr((string) $line->description, 0, 200) : null] + (in_array($line->account_id, $money, true) ? $none : []);
         }
 
         foreach ($this->ofKind($lines, VoucherLine::PAYMENT) as $line) {
-            $rows[] = ['account' => $line->account_id, 'credit' => (int) $line->amount_paisa];
+            $rows[] = ['account' => $line->account_id, 'credit' => (int) $line->amount_paisa] + $none;
         }
 
         return $rows;

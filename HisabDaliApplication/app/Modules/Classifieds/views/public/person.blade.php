@@ -21,4 +21,5 @@
         @foreach ($ads as $ad)@include('classifieds::partials.card', ['ad' => $ad])@endforeach
     </div>
     @if ($ads->hasPages())<div class="mt-6">{{ $ads->links() }}</div>@endif
+    @include('ad_ratings::partials.person', ['posterId' => $ads->first()?->user_id])
 </x-layouts.market>

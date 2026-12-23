@@ -8,7 +8,7 @@
         <a href="{{ route('panel.service_bookings.show', $b->number) }}" class="btn-link !px-0 font-medium">{{ W::what($b) }} × {{ Display::number($b->quantity) }}</a>
         <span class="block text-gray-900">{{ W::when($ask->day, $ask->slot) }}</span>
         <span class="block text-gray-600">{{ W::place($b->district, $b->upazila) }}@if ($open && $b->buyer_name !== '') · {{ W::firstName($b->buyer_name) }}@endif · <span class="font-mono">{{ $b->number }}</span></span>
-        <span class="block text-gray-600">{{ W::price($b->price_type, $b->quantity, $ask->unit_paisa, $ask->visit_paisa, $ask->estimate_paisa) }}</span>
+        <span class="block text-gray-600">{{ $b->parent_id !== null ? __('service_warranty.free') : W::price($b->price_type, $b->quantity, $ask->unit_paisa, $ask->visit_paisa, $ask->estimate_paisa) }}</span>
     </span>
     @if ($ask->result === A::WAITING)
         <span class="text-right"><span class="block font-semibold text-amber-800">{{ __('service_booking.panel.left', ['count' => Display::number(max(0, (int) ceil(now()->diffInSeconds($ask->answer_by, false) / 60)))]) }}</span><span class="block text-xs text-gray-600">{{ __('service_booking.panel.until', ['time' => W::time($ask->answer_by)]) }}</span></span>

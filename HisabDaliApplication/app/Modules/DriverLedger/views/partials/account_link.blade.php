@@ -1,0 +1,2 @@
+{{-- M38.06 The way to the own account as a driver, in the list of the account page. Added by hand (batch 24). --}}
+<li><a href="{{ route('account.driver_accounts.index') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'truck', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('driver_account.title') }}</span></a></li>

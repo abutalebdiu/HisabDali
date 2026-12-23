@@ -17,6 +17,7 @@ use App\Modules\ServiceCatalog\Models\ServiceCategory;
 use App\Modules\ServiceChanges\Models\ServiceMove;
 use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Support\ProviderChecks;
+use App\Modules\ServiceWarranty\Models\ServiceCompensation;
 use App\Support\Access\Access;
 use App\Support\Site\Locations;
 use App\Support\Site\SampleCatalog;
@@ -89,10 +90,12 @@ class ServiceBoardController extends Controller
     {
         $complaints = fn () => Complaint::query()->about('service')->where('state', Complaint::OPEN);
         $rows = [
+            // Late ones first: a complaint has to be looked at in time (M81.13, batch 24).
+            'complaints_late' => ['admin.complaint.view', fn () => $complaints()->where('due_by', '<=', now())->count(), fn () => route('admin.complaints.index', ['about' => 'service', 'status' => 'late'])],
+            'compensations' => ['admin.complaint.view', fn () => ServiceCompensation::query()->where('state', ServiceCompensation::DECIDED)->count(), fn () => route('admin.service_compensations.index')],
             'applications' => ['admin.service_provider.view', fn () => Provider::query()->where('state', Provider::WAITING)->count(), fn () => route('admin.service_providers.index', ['status' => Provider::WAITING])],
             'checks' => ['admin.service_provider.view', fn () => ProviderChecks::waitingCount(), fn () => route('admin.service_providers.index', ['status' => 'to_check'])],
             'complaints' => ['admin.complaint.view', fn () => $complaints()->where('waits_on', Complaint::SUPPORT)->count(), fn () => route('admin.complaints.index', ['about' => 'service', 'status' => 'support'])],
-            'complaints_late' => ['admin.complaint.view', fn () => $complaints()->where('due_by', '<=', now())->count(), fn () => route('admin.complaints.index', ['about' => 'service', 'status' => 'late'])],
         ];
 
         return array_map(fn (array $row) => ['count' => $row[1](), 'url' => $row[2]()], array_filter($rows, fn (array $row) => Access::allows($row[0])));

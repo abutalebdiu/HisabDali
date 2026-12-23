@@ -6,6 +6,7 @@ return [
         'planned' => 'পরিকল্পনা',
         'active' => 'চলছে',
         'harvesting' => 'ফসল তোলা চলছে',
+        'returned' => 'গাড়ি ফেরত এসেছে',
         'completed' => 'শেষ',
         'abandoned' => 'বাদ',
         'cancelled' => 'বাতিল',

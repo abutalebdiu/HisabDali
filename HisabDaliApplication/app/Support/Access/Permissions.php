@@ -301,6 +301,9 @@ class Permissions
                 // Batch 23 (M23.07): what the business means to spend in a month.
                 'core.report.budget.view' => [['মাসের বাজেট দেখা', 'View the monthly budget'], false],
                 'core.report.budget.manage' => [['মাসের বাজেট ঠিক করা', 'Set the monthly budget'], false],
+                // Batch 24 (M36.06): what looks unusual in the books: an expense, a short deposit, stock that does not match.
+                'core.report.warning.view' => [['হিসাবের সতর্কতা দেখা', 'View warnings about the books'], false],
+                'core.report.warning.manage' => [['সতর্কতা দেখা হয়েছে লেখা ও নিয়ম বদল', 'Settle warnings and change their rules'], false],
                 'core.report.summary.view' => [['সব ব্যবসার সারাংশ দেখা', 'View combined summary'], false],
             ]],
             // Batch 7 (MS5): the AI assistant (M36.02 entry drafts, M36.07 usage).
@@ -432,6 +435,12 @@ class Permissions
                 'transport.vehicle.driver.kyc' => [['চালকের পুরো NID, লাইসেন্স নম্বর ও কাগজের ছবি দেখা', 'See whole NID and licence numbers and pictures of papers of drivers'], false],
                 'transport.vehicle.duty.view' => [['কে কোন গাড়ি চালায় দেখা', 'View who drives which vehicle'], false],
                 'transport.vehicle.duty.manage' => [['চালককে গাড়ি ও শিফট দেওয়া', 'Give drivers vehicles and shifts'], false],
+                // Batch 24: parts and repairs (M37.05), accidents and fines and the driver's part of them (M37.06).
+                'transport.vehicle.cost.view' => [['গাড়ির মেরামত, parts ও খরচ দেখা', 'View repairs, parts and costs of vehicles'], false],
+                'transport.vehicle.cost.manage' => [['গাড়ির মেরামত ও parts লেখা, বাতিল', 'Record and cancel repairs and parts'], false],
+                'transport.vehicle.incident.view' => [['গাড়ির দুর্ঘটনা ও জরিমানা দেখা', 'View accidents and fines'], false],
+                'transport.vehicle.incident.manage' => [['দুর্ঘটনা ও জরিমানা লেখা, খরচ ও ছবি', 'Record accidents and fines, their cost and photos'], false],
+                'transport.vehicle.incident.charge' => [['দুর্ঘটনা বা জরিমানার টাকা চালকের নামে লেখা', 'Put the cost of an accident or fine on the driver'], false],
             ]],
             'transport.collection' => [['চালকের দৈনিক জমা', 'Daily deposit of drivers'], 'M38', [
                 'transport.collection.deposit.view' => [['দৈনিক জমা দেখা', 'View daily deposits'], false],
@@ -443,6 +452,24 @@ class Permissions
                 'transport.collection.waiver.create' => [['চালকের বাকিতে ছাড় দেওয়া', 'Let a driver off part of the dues'], false],
                 'transport.collection.write_off.create' => [['চালকের বাকি আদায়-অযোগ্য ঘোষণা', 'Write off dues of a driver'], false],
                 'transport.collection.backdated.view' => [['পেছনের তারিখের এন্ট্রি দেখা', 'View entries written later than their day'], false],
+                // Batch 24 (M38.06): the driver sees the own account, once the business opened it.
+                'transport.collection.driver_view.manage' => [['চালককে নিজের হিসাব দেখতে দেওয়া বা বন্ধ করা', 'Let a driver see the own account, or stop it'], false],
+            ]],
+            // Batch 24 (M39): vehicles rented out, and trips of trucks and buses.
+            'transport.rental' => [['গাড়ি ভাড়া', 'Renting out vehicles'], 'M39', [
+                'transport.rental.booking.view' => [['ভাড়ার বুকিং দেখা', 'View rental bookings'], false],
+                'transport.rental.booking.manage' => [['ভাড়ার বুকিং লেখা, বদল, বাতিল ও বিল করা', 'Make, change and cancel rental bookings and their bills'], false],
+                'transport.rental.handover.manage' => [['গাড়ি দেওয়া ও ফেরত নেওয়া লেখা', 'Record handing over and taking back a vehicle'], false],
+                'transport.rental.money.take' => [['ভাড়ার টাকা, অগ্রিম ও জামানত নেওয়া', 'Take rent, advances and security deposits'], false],
+                'transport.rental.money.reverse' => [['ভাড়ার টাকা বা বিল বাতিল', 'Reverse rent money or a bill'], false],
+                'transport.rental.deposit.return' => [['জামানত ফেরত দেওয়া বা কাটা', 'Give back a security deposit or take from it'], false],
+                'transport.rental.settings.manage' => [['ভাড়ার নিয়ম ও গাড়ির ভাড়ার হার ঠিক করা', 'Set rental rules and rates of vehicles'], false],
+            ]],
+            'transport.trip' => [['ট্রাক ও বাসের ট্রিপ', 'Trips of trucks and buses'], 'M39', [
+                'transport.trip.trip.view' => [['ট্রিপ, খরচ ও লাভ দেখা', 'View trips, their cost and profit'], false],
+                'transport.trip.trip.manage' => [['ট্রিপ লেখা, বদল, শেষ ও বাতিল', 'Record, change, finish and cancel trips'], false],
+                'transport.trip.money.take' => [['ট্রিপের টাকা নেওয়া ও খরচ লেখা', 'Take money and record costs of a trip'], false],
+                'transport.trip.money.reverse' => [['ট্রিপের টাকা বা খরচ বাতিল', 'Reverse money or costs of a trip'], false],
             ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
@@ -537,6 +564,10 @@ class Permissions
                 'commerce.service.profile.view', 'commerce.service.booking.view', 'commerce.service.booking.answer',
                 // Batch 23: does the job and takes the money; letting off stays with the manager.
                 'commerce.service.job.work', 'commerce.service.bill.take', 'core.qr.message.view',
+                // Batch 24: hands vehicles over, takes the money, writes trips and repairs; reversing, deposits back and rates stay with the manager.
+                'transport.vehicle.cost.view', 'transport.vehicle.cost.manage', 'transport.vehicle.incident.view', 'transport.vehicle.incident.manage',
+                'transport.rental.booking.view', 'transport.rental.booking.manage', 'transport.rental.handover.manage', 'transport.rental.money.take',
+                'transport.trip.trip.view', 'transport.trip.trip.manage', 'transport.trip.money.take',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],

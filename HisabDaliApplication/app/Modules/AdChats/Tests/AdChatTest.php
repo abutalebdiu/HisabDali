@@ -357,6 +357,8 @@ class AdChatTest extends TestCase
     {
         $this->talk();
         $migration = require app_path('Modules/AdChats/Database/Migrations/2026_12_25_103100_create_ad_chats_tables.php');
+        // What came later and stands on it goes first, as in a real rollback (M80.15, batch 24).
+        (require app_path('Modules/AdRatings/Database/Migrations/2026_12_29_108100_create_ad_ratings_tables.php'))->down();
         $migration->down();
         $this->assertFalse(Schema::hasTable('ad_chats') || Schema::hasTable('ad_looks') || Schema::hasTable('ad_saves'));
         $migration->up();

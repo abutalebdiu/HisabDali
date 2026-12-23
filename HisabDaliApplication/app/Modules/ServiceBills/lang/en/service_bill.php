@@ -24,7 +24,7 @@ return [
     'booking' => 'Booking',
     'service' => 'Work',
     'day' => 'Work done',
-    'warranty' => 'Warranty of the work: :days days from the day it was done.',
+    'warranty' => 'Warranty: :days days from the day the work was done. It covers only the labour and the parts bought through HisabDali, which are those on this bill.',
     'paper_note' => 'The provider gave this bill through HisabDali. It is not a VAT invoice (Mushak 6.3).',
     'buyer' => [
         'pay' => 'Give what is left to :provider. Then ask them to write it down here; you see it at once.',

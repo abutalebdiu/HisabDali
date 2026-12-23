@@ -6,6 +6,7 @@
     <x-form.number name="min_price" :label="$w['min_price']" :value="$taka($option->min_paisa)" :help="$h['min_price']" />
     <x-form.number name="max_price" :label="$w['max_price']" :value="$taka($option->max_paisa)" :help="$h['max_price']" />
     <x-form.number name="suggest_price" :label="$w['suggest_price']" :value="$taka($option->suggest_paisa)" :help="$h['suggest_price']" />
+    <x-form.select name="goods_list" :label="$w['goods_list']" :value="$option->goods_list === null ? null : ($option->goods_list ? 'yes' : 'no')" :options="['yes' => __('ui.yes'), 'no' => __('ui.no')]" :help="$h['goods_list']" />
     <x-form.number name="position" :label="$w['position']" :value="$option->position" :decimals="0" required />
     <x-form.checkbox name="is_active" :label="$w['is_active']" :checked="(bool) $option->is_active" :help="$h['is_active']" />
 </div>

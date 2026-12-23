@@ -25,8 +25,8 @@ use Throwable;
  */
 final class AdSmsSender
 {
-    /** Switches: sms_live, sms_fix (also refused), sms_expiring, sms_receipt. */
-    public const EVENTS = ['live', 'fix', 'expiring', 'receipt'];
+    /** Switches: sms_live, sms_fix (also refused), sms_expiring, sms_receipt; sms_search is for who keeps a search (M80.15, batch 24). */
+    public const EVENTS = ['live', 'fix', 'expiring', 'receipt', 'search'];
 
     /**
      * @param  string  $langKey  words with bn and en, without title: "classifieds.sms.live"

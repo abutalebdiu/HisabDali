@@ -83,6 +83,9 @@ class AdminMenu
                 ['service_providers', 'admin.service_providers.index', 'admin.service_provider.view', 'users'],
                 // Batch 23: the board of bookings (M81.15).
                 ['service_board', 'admin.service_board.index', 'admin.service_booking.view', 'calendar'],
+                // Batch 24: ratings and standing of providers (M81.12), opinions about people who post ads (M80.15).
+                ['service_ratings', 'admin.service_ratings.index', 'admin.service_rating.view', 'chat'],
+                ['ad_ratings', 'admin.ad_ratings.index', 'admin.ad_rating.view', 'chat'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).

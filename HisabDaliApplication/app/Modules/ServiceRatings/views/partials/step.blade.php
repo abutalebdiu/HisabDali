@@ -1,0 +1,6 @@
+{{-- M81.12 One step about a provider: what, since when, until when, why, in words. Needs $step. Added by hand (batch 24). --}}
+@php use App\Modules\ServiceBookings\Support\BookingWords as W; use App\Support\Display; @endphp
+<p class="text-sm"><span class="font-medium text-gray-900">{{ __('service_rating.standing.kinds.'.$step->kind) }}</span> <span class="text-gray-600">{{ __('service_rating.standing.why.'.$step->why, ['stars' => $step->rating_avg === null ? '' : Display::number(number_format($step->rating_avg, 1)), 'count' => Display::number((int) $step->rating_count)]) }}</span></p>
+<p class="text-xs text-gray-500">{{ W::time($step->begun_at) }}@if ($step->until) → {{ W::time($step->until) }}@endif @if ($step->isRunning()) · {{ __('service_rating.standing.runs') }}@elseif ($step->void) · {{ __('service_rating.standing.void') }}@elseif ($step->kind !== 'warning' && $step->ended_at) · {{ __('service_rating.standing.over', ['time' => W::time($step->ended_at)]) }}@endif</p>
+@if ($step->note)<p class="mt-1 whitespace-pre-line break-words text-sm text-gray-700">HisabDali: {{ $step->note }}</p>@endif
+@if ($step->end_note)<p class="mt-1 whitespace-pre-line break-words text-sm text-gray-700">HisabDali: {{ $step->end_note }}</p>@endif

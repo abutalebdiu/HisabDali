@@ -8,6 +8,7 @@
             <section class="card">@include('complaints::partials.thread', ['viewer' => 'support', 'photoRoute' => 'admin.complaints.photo'])</section>
             @if ($complaint->order)@include('disputes::partials.admin_open', ['complaint' => $complaint])@endif
             @include('shop_chats::partials.admin_order', ['order' => $complaint->order])
+            @includeIf('service_warranty::partials.comp_admin')
             @if ($complaint->result_note)<section class="card text-sm"><h2 class="font-semibold">{{ $complaint->says('results.'.$complaint->result) }}</h2><p class="mt-1 break-words">{{ $complaint->result_note }}</p></section>@endif
 
             @allowed('admin.complaint.answer')

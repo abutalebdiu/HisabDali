@@ -19,6 +19,7 @@
             @if ($offer)<div class="mt-5">@include('ad_chats::partials.offer')</div>@endif
             @include('ad_chats::partials.form', ['action' => route('account.ad_chats.write', $chat), 'side' => $viewer])
         </section>
+        @include('ad_ratings::partials.chat')
         <section class="space-y-3 rounded-2xl border border-gray-200 bg-white p-5 text-sm shadow-sm">
             @if ($block !== 'stopped')
                 <form method="POST" action="{{ route('account.ad_chats.block', $chat) }}">

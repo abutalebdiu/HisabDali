@@ -14,6 +14,9 @@ use App\Modules\ServiceBookings\Support\BookingWords;
 use App\Modules\ServiceBookings\Support\ServiceSmsSender;
 use App\Modules\ServiceJobs\Models\JobCode;
 use App\Modules\ServiceProviders\Models\Provider;
+use App\Modules\ServiceRatings\Support\Marks;
+use App\Modules\ServiceWarranty\Support\Goods;
+use App\Modules\ServiceWarranty\Support\Visits;
 use App\Support\Audit\Audit;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,7 +72,10 @@ final class Jobs
             }
 
             self::mayStart($booking) || throw new JobException('start_early');
+            // M81.13 (batch 24): a house move does not begin without the list of goods both agreed on.
+            Goods::mustBeAgreed($booking);
             $why = JobCodes::close($booking, JobCode::START, $proof, $by);
+            Goods::begun($booking, $why === null);
             $booking->forceFill(['state' => ServiceBooking::STARTED, 'started_at' => now(), 'reminded_at' => null])->save();
             $action = $why === null ? 'started' : 'started_no_code';
             Bookings::step($booking, $action, 'provider', $booking->provider_name, (string) $by->getKey());
@@ -99,7 +105,7 @@ final class Jobs
             Quotes::lapse($booking);
             $booking->forceFill(['state' => ServiceBooking::DONE, 'done_at' => now(), 'result' => self::result($booking), 'reminded_at' => null])->save();
             $ask->forceFill(['result' => BookingAsk::DONE])->save();
-            Provider::query()->whereKey($booking->service_provider_id)->increment('jobs_done');
+            Visits::isFree($booking) || Provider::query()->whereKey($booking->service_provider_id)->increment('jobs_done');
             $action = $why === null ? 'done' : 'done_no_code';
             Bookings::step($booking, $action, 'provider', $booking->provider_name, (string) $by->getKey());
             Bookings::audit($booking, $action, $businessId, ['result' => $booking->result] + ($why === null ? [] : ['reason' => $why]));
@@ -126,6 +132,7 @@ final class Jobs
             self::maySayNoShow($booking) || throw new JobException($booking->state === ServiceBooking::ON_THE_WAY ? 'on_the_way_now' : 'no_show_early', ['time' => BookingWords::time(self::noShowFrom($booking))]);
             $business = (string) $booking->business_id;
             Bookings::back($booking, $ask, BookingAsk::NO_SHOW, 'no_show', null, 'buyer', $user, null, tell: false);
+            Marks::noShow($booking, $ask);
             Audit::record('commerce.service.booking.no_show', $booking, summary: __('service_booking.audit.no_show', ['number' => $booking->number, 'service' => (string) (((array) $booking->service_name)['bn'] ?? '')], 'bn'), business: false);
             DB::afterCommit(fn () => BookingNotices::provider($booking, 'service_job.notice.provider.no_show', $business, (string) $ask?->getKey()));
 
@@ -133,7 +140,7 @@ final class Jobs
         });
     }
 
-    /** The provider stood at the door and found nobody: the booking ends. The visit is not charged (that is decided with M81.12, M81.13). @throws JobException|BookingException */
+    /** The provider stood at the door and found nobody: the booking ends. The visit is not charged; it is counted (M81.12, ServiceRatings\Support\Marks). @throws JobException|BookingException */
     public static function absent(string $businessId, string $number, User $by, string $why): ServiceBooking
     {
         in_array($why, self::ABSENT, true) || throw new JobException('reason', field: 'why');
@@ -142,6 +149,7 @@ final class Jobs
             [$booking, $ask] = Bookings::lockAsked($businessId, $number, ServiceBooking::ON_THE_WAY, before: false);
             self::maySayAbsent($booking) || throw new JobException('absent_early', ['time' => BookingWords::time($booking->starts_at)]);
             self::over($booking, $ask, ServiceBooking::CANCELLED, 'provider', 'absent', $why, $by);
+            Marks::absent($booking, $ask);
             Bookings::step($booking, 'absent', 'provider', $booking->provider_name, (string) $by->getKey());
             Bookings::audit($booking, 'absent', $businessId, ['reason' => $why]);
             DB::afterCommit(fn () => BookingNotices::buyer($booking, 'service_job.notice.buyer.absent', (string) $booking->getKey(), ['why' => fn () => (string) __('service_job.absent.'.$why)]));
@@ -256,7 +264,7 @@ final class Jobs
     /** What it will be when it is finished now: work, or visit_only (came and looked, no quote was approved). */
     public static function result(ServiceBooking $booking): string
     {
-        return $booking->price_type === 'visit_quote' && ! Quotes::hasApproved($booking) ? 'visit_only' : 'work';
+        return $booking->price_type === 'visit_quote' && ! Visits::isFree($booking) && ! Quotes::hasApproved($booking) ? 'visit_only' : 'work';
     }
 
     // -------------------------------------------------------------- inside

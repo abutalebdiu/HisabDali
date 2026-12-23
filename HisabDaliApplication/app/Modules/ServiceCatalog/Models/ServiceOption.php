@@ -15,13 +15,13 @@ class ServiceOption extends Model
 
     protected $table = 'service_options';
 
-    protected $fillable = ['service_item_id', 'name_bn', 'name_en', 'min_paisa', 'max_paisa', 'suggest_paisa', 'is_active', 'position'];
+    protected $fillable = ['service_item_id', 'name_bn', 'name_en', 'min_paisa', 'max_paisa', 'suggest_paisa', 'goods_list', 'is_active', 'position'];
 
     protected $attributes = ['is_active' => true, 'position' => 0];
 
     protected function casts(): array
     {
-        return ['min_paisa' => 'integer', 'max_paisa' => 'integer', 'suggest_paisa' => 'integer', 'is_active' => 'boolean', 'position' => 'integer'];
+        return ['min_paisa' => 'integer', 'max_paisa' => 'integer', 'suggest_paisa' => 'integer', 'goods_list' => 'boolean', 'is_active' => 'boolean', 'position' => 'integer'];
     }
 
     public function item(): BelongsTo

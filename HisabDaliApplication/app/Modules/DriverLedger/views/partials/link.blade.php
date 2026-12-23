@@ -1,0 +1,2 @@
+{{-- M38.06 The way to the whole account from another page of a driver. Needs $driver. Added by hand (batch 24). --}}
+@if (\App\Support\Access\Access::allows('transport.collection.deposit.view') && \App\Modules\Reports\Support\ModuleSwitch::on(\App\Support\Access\CurrentBusiness::get(), 'M38'))<a href="{{ route('panel.driver_ledger.show', $driver) }}" class="btn-link !px-0 text-sm">{{ __('driver_ledger.book') }}</a>@endif

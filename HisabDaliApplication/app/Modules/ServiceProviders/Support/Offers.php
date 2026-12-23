@@ -12,6 +12,7 @@ use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Models\ServiceOffer;
 use App\Modules\ServiceProviders\Models\ServicePrice;
 use App\Modules\ServiceProviders\Models\ServiceRate;
+use App\Modules\ServiceRatings\Support\Ratings;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Builder;
@@ -314,7 +315,8 @@ final class Offers
     private static function sorted(Collection $cards, string $sort): Collection
     {
         $cost = fn (ProviderCard $c) => $c->estimate ?? PHP_INT_MAX;
-        $stars = fn (ProviderCard $c) => $c->provider->rating_count > 0 ? -1 * (float) $c->provider->rating_avg : 1.0;
+        // Too few ratings are no stars, here as on the card (M81.12).
+        $stars = fn (ProviderCard $c) => ($avg = Ratings::of($c->provider)['avg']) === null ? 1.0 : -1 * $avg;
 
         return $cards->sort(fn (ProviderCard $a, ProviderCard $b) => match ($sort) {
             'price' => [$cost($a), $a->near, $a->provider->number] <=> [$cost($b), $b->near, $b->provider->number],

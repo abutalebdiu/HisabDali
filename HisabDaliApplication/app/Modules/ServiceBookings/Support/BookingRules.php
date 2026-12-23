@@ -43,6 +43,9 @@ final class BookingRules
 
     public const CALL_OFF = ['ill', 'running_late', 'transport', 'parts', 'other'];
 
+    /** M81.12 (batch 24): and when the buyer had asked for it, which does not count against the provider unless the buyer says otherwise. */
+    public const CALL_OFF_ALL = ['ill', 'running_late', 'transport', 'parts', 'buyer_asked', 'other'];
+
     public const CANCEL = ['plans', 'other_place', 'mistake', 'solved', 'other'];
 
     public static function get(string $key): mixed

@@ -36,7 +36,9 @@ return [
         // Free days before the monthly fee starts.
         'trial_days' => 30,
         // Parts the owner switches on and off at /panel/modules (batch 18); the page for every module is M31.03.
-        'owner_modules' => ['M35', 'M37', 'M38', 'M79', 'M81'],
+        'owner_modules' => ['M35', 'M37', 'M38', 'M39', 'M79', 'M81'],
+        // And only for a type of business that starts without them (batch 24): a transport business may keep its own parts in stock (M37.05).
+        'owner_modules_by_type' => ['transport' => ['M09']],
         // Starting values of a new business's own settings.
         'settings' => [
             'document_language' => 'bn',
@@ -383,6 +385,8 @@ return [
         ],
         'permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.cycle',
+            'trip' => 'transport.trip.trip',
+            'rental_booking' => 'transport.rental.booking',
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -502,10 +506,26 @@ return [
             // Batch 22: what a driver is let off, and what will never come (M38.04).
             'daily_waiver' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWaiverType',
             'daily_write_off' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWriteOffType',
+            // Batch 24 (M37.06): what an accident or a fine costs, the driver's part, and money from an insurer or the other side.
+            'incident_cost' => 'App\\Modules\\VehicleIncidents\\Support\\Types\\IncidentCostType',
+            'incident_share' => 'App\\Modules\\VehicleIncidents\\Support\\Types\\IncidentShareType',
+            'incident_recovery' => 'App\\Modules\\VehicleIncidents\\Support\\Types\\IncidentRecoveryType',
             // Batch 23 (M81.11): HisabDali's fee in a service bill, what of a bill is let off, and that fee handed on to HisabDali.
             'service_fee' => 'App\\Modules\\ServiceBooks\\Support\\Types\\ServiceFeeType',
             'service_let_off' => 'App\\Modules\\ServiceBooks\\Support\\Types\\ServiceLetOffType',
             'service_fee_paid' => 'App\\Modules\\ServiceBooks\\Support\\Types\\ServiceFeePaidType',
+            // Batch 24 (M39.04): the freight of a trip, money of its customer, and what less was paid than agreed.
+            'trip_freight' => 'App\\Modules\\Trips\\Support\\Types\\TripFreightType',
+            'trip_receipt' => 'App\\Modules\\Trips\\Support\\Types\\TripReceiptType',
+            'trip_reduction' => 'App\\Modules\\Trips\\Support\\Types\\TripReductionType',
+            // Batch 24 (M39.03): a rented vehicle: money in, the security deposit, the bill, the deposit settled, rent given back.
+            'rental_receipt' => 'App\\Modules\\Rentals\\Support\\Types\\RentalReceiptType',
+            'rental_deposit' => 'App\\Modules\\Rentals\\Support\\Types\\RentalDepositType',
+            'rental_invoice' => 'App\\Modules\\Rentals\\Support\\Types\\RentalInvoiceType',
+            'rental_deposit_back' => 'App\\Modules\\Rentals\\Support\\Types\\RentalDepositBackType',
+            'rental_refund' => 'App\\Modules\\Rentals\\Support\\Types\\RentalRefundType',
+            // Batch 24 (M37.05): parts out of the own stock put into a vehicle.
+            'vehicle_parts' => 'App\\Modules\\VehicleCosts\\Support\\VehiclePartsType',
             'input_use' => 'App\\Modules\\InputUse\\Support\\InputUseType',
             'crop_other_use' => 'App\\Modules\\CropUses\\Support\\CropUseType',
         ],
@@ -535,9 +555,21 @@ return [
             'daily_deposit' => 'DP',
             'daily_waiver' => 'DW',
             'daily_write_off' => 'DB',
+            'incident_cost' => 'VI',
+            'incident_share' => 'VS',
+            'incident_recovery' => 'VR',
             'service_fee' => 'SF',
             'service_let_off' => 'SD',
             'service_fee_paid' => 'SG',
+            'trip_freight' => 'TF',
+            'trip_receipt' => 'TC',
+            'trip_reduction' => 'TD',
+            'rental_receipt' => 'RC',
+            'rental_deposit' => 'RD',
+            'rental_invoice' => 'RI',
+            'rental_deposit_back' => 'RF',
+            'rental_refund' => 'RM',
+            'vehicle_parts' => 'VP',
             'input_use' => 'IU',
             'crop_other_use' => 'OU',
         ],
@@ -580,9 +612,21 @@ return [
             'daily_deposit' => 'transport.collection.deposit.view',
             'daily_waiver' => 'transport.collection.deposit.view',
             'daily_write_off' => 'transport.collection.deposit.view',
+            'incident_cost' => 'transport.vehicle.incident.view',
+            'incident_share' => 'transport.vehicle.incident.view',
+            'incident_recovery' => 'transport.vehicle.incident.view',
             'service_fee' => 'commerce.service.money.view',
             'service_let_off' => 'commerce.service.money.view',
             'service_fee_paid' => 'commerce.service.money.view',
+            'trip_freight' => 'transport.trip.trip.view',
+            'trip_receipt' => 'transport.trip.trip.view',
+            'trip_reduction' => 'transport.trip.trip.view',
+            'rental_receipt' => 'transport.rental.booking.view',
+            'rental_deposit' => 'transport.rental.booking.view',
+            'rental_invoice' => 'transport.rental.booking.view',
+            'rental_deposit_back' => 'transport.rental.booking.view',
+            'rental_refund' => 'transport.rental.booking.view',
+            'vehicle_parts' => 'transport.vehicle.cost.view',
             'input_use' => 'agri.crop_cycle.activity.view',
             'crop_other_use' => 'agri.harvest.other_use.view',
         ],
@@ -1183,7 +1227,8 @@ return [
             'landlord' => ['2010'],
             'lender' => ['2100', '2110', '2120'],
             'borrower' => ['1120'],
-            'driver' => ['2020', '1110'],
+            // Batch 24 (M39.04): not while he still has road money.
+            'driver' => ['2020', '1110', '1130'],
             'guarantor' => [],
         ],
         'credit' => [
@@ -1278,7 +1323,8 @@ return [
         'advance_account' => '1130',
         'advance_account_name_bn' => 'স্টাফের হাতে অগ্রিম',
         'advance_account_name_en' => 'Staff cash advance',
-        'staff_roles' => ['worker'],
+        // Batch 24 (M39.04): a driver takes money along for the road.
+        'staff_roles' => ['worker', 'driver'],
         'purpose' => [2, 200],
         'settlement_lines_max' => 50,
         'note_max' => 200,
@@ -2063,15 +2109,28 @@ return [
             // Batch 20: somebody wrote from the contact page or asked for a service; for the admins.
             'site_message.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 22 (M38.03): in the evening, who handed in nothing or less and what is owed in all.
+            // Batch 24 (M39.01): vehicles that go out tomorrow, and those that are not back in time.
+            'rental.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.rental.booking.view', 'module' => 'transport.rental', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
+            'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'transport.driver_share' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 22: a booking of a service, for the provider's people and for the buyer (M81.04, M81.05); a business let in as a provider or not (M81.02).
             'service.for_provider' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.booking.view', 'module' => 'commerce.service', 'urgent' => true, 'push' => true, 'push_template' => null],
             'service.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 24 (M81.12): ratings, marks and objections, for the provider's people and for the buyer.
+            'service.rating' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.booking.view', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'service.my_rating' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 23: what a provider without a shop owes HisabDali (M81.09); with a shop it is commission.dues.
             'service.dues' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.money.view', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
             'service.provider_state' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.profile.manage', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 23: a category goes over the month's budget (M23.07); somebody wrote from the page behind a QR code (M35.04).
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 24 (M36.06): new things in the books to look at again; one a day at most, each person only what the person may see.
+            'book.warning' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.warning.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 24 (M38.06): a driver and the own account; a driver says that a day does not match.
+            'driver.account' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'driver.note' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.driver_view.manage', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             'qr.message' => ['ntf' => null, 'group' => 'system', 'permission' => 'core.qr.message.view', 'module' => 'core.qr', 'urgent' => false, 'push' => true, 'push_template' => null],
             // A provider's page was sent, for the admins who decide (M81.02).
             'service.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
@@ -2115,6 +2174,8 @@ return [
             'leave.for_employee' => ['ntf' => null, 'group' => 'team', 'permission' => null, 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
             'staff_money.for_office' => ['ntf' => null, 'group' => 'team', 'permission' => 'hr.salary.pay', 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
             'staff_money.for_employee' => ['ntf' => null, 'group' => 'team', 'permission' => null, 'module' => 'hr', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 24 (M80.15): new ads for a search somebody keeps.
+            'ad.search' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'wishlist.news' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => false, 'push_template' => null, 'allow_non_member' => true],
             // Batch 17 (M19.04): news of parcels at couriers, for the seller.
             'parcel.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -3729,6 +3790,31 @@ return [
         'per_page' => 25,
     ],
 
+    // Repairs, parts and costs of vehicles (M37.05, batch 24); read by App\Modules\VehicleCosts\Support\VehicleCostSettings, which has the
+    // defaults of the other keys.
+    'vehicle_costs' => [
+        // Rows of parts on one repair: bought now, out of the own stock, and how many stand open at the start.
+        'part_rows' => 12,
+        'stock_rows' => 8,
+        'open_rows' => 3,
+        // The same part in the same vehicle again within so many days is shown.
+        'repeat_days' => 90,
+        // Fewer km than this between two readings say nothing about the cost of one km.
+        'km_least' => 100,
+        // What the headings of each chart (Ledger ChartTemplates) are; the rest is "other". Headings of a business's own go by the words
+        // in their name (VehicleCostSettings, words).
+        'accounts' => [
+            'farm' => ['5190' => 'repair', '5180' => 'fuel'],
+            'shop' => ['5160' => 'repair', '5180' => 'papers'],
+            'service' => ['5160' => 'repair'],
+            'general' => ['5160' => 'repair', '5180' => 'fuel'],
+        ],
+        // Months one page can cover, and how far back the months go.
+        'spans' => [1, 3, 12],
+        'back_months' => 60,
+        'per_page' => 25,
+    ],
+
     // Vehicles, their papers and who drives them (M37.01, M37.03, M37.04, batch 21). "papers" (what each kind has to have; the rest is not
     // asked for), "refuse_over" and the hours are only where a business's own rules start (/panel/vehicle_papers/settings); read by
     // App\Modules\Vehicles\Support\VehicleSettings, which has the defaults of the other keys. What the law asks was not checked by a lawyer.
@@ -3771,6 +3857,16 @@ return [
         'per_page' => 25,
     ],
 
+    // Accidents and fines of vehicles (M37.06, batch 24); read by App\Modules\VehicleIncidents\Support\IncidentSettings, which has the defaults of the other keys.
+    'vehicle_incidents' => [
+        // Pictures of one incident, and the weight of one.
+        'photos' => 10,
+        'photo_kb' => 8192,
+        // Days before the last day of a fine on which the business is told in the app; -1 = once when it is over.
+        'remind_days' => [3, 1, 0, -1],
+        'job_time' => '08:40',
+    ],
+
     // The end of the fiscal year (M13.20, batch 21); read by App\Modules\YearClose\Support\YearCloseSettings.
     // The first month of the year is ledger.fiscal_year_start_month until a business picks its own.
     'year_close' => [
@@ -3807,6 +3903,20 @@ return [
         'per_page' => 25,
     ],
 
+    // Trips of trucks and buses (M39.04, batch 24), read by App\Modules\Trips\Support\TripSettings, which has the defaults of the other keys (weights, how many trips are compared).
+    'trips' => [
+        // Costs may still be written so many days after a trip ended.
+        'cost_days' => 30,
+        'kg_per_maund' => 40,
+        // Which heading a cost of the road goes to, by chart template; "all" for those not named there. [To confirm with the accountant.]
+        'cost_heads' => [
+            'all' => ['fuel' => '5120', 'toll' => '5120', 'ferry' => '5120', 'food' => '5290', 'loading' => '5140', 'driver_pay' => '5140', 'helper_pay' => '5140', 'commission' => '5120', 'other' => '5290'],
+            'general' => ['fuel' => '5180', 'food' => '5130'],
+            'farm' => ['fuel' => '5180', 'toll' => '5200', 'ferry' => '5200', 'commission' => '5200'],
+            'shop' => ['food' => '5170'],
+        ],
+    ],
+
     // The monthly budget (M23.07, batch 23), read by App\Modules\Budgets\Support\BudgetSettings, which has the defaults of the other keys. The
     // first three are only where a business starts (/panel/budgets/settings): a notice in the app (no SMS), and at how many percent of a budget.
     'budgets' => [
@@ -3822,6 +3932,84 @@ return [
         // The guess for the end of the month: from this day on, and only for a heading with cost on so many days.
         'pace_from_day' => 5,
         'pace_days' => 3,
+    ],
+
+    // Renting out vehicles (M39.01, batch 24): where the rules of a business start (/panel/rentals/settings); read by App\Modules\Rentals\Support\RentalSettings, which has the fixed limits.
+    'rentals' => [
+        'gap_minutes' => 60,
+        'half_hours' => 6,
+        'advance_percent' => 0,
+        'fuel_by' => 'customer',
+        'paper' => 'a4',
+        'notice' => 1,
+        // How far back a rental can still be written, how far ahead, and the longest one, in days.
+        'back_days' => 31,
+        'ahead_days' => 365,
+        'longest_days' => 365,
+        // The notice about tomorrow goes from this hour on; a late vehicle is told after so many minutes, between these hours.
+        'news_hour' => 18,
+        'late_minutes' => 30,
+        'day_from' => 7,
+        'day_to' => 22,
+    ],
+
+    // Warnings about the books (M36.06, batch 24), read by App\Modules\BookWarnings\Support\WarningSettings. Rules and sums of the server, no AI service.
+    // "start" is only where a business begins (/panel/book_warnings/settings): which topics, one notice a day in the app (no SMS), how strict.
+    'book_warnings' => [
+        'start' => ['expense' => 1, 'deposit' => 1, 'stock' => 1, 'cash' => 1, 'notice' => 1, 'level' => 'usual'],
+        // Sums in paisa. An expense: so many times the usual one of its heading, at least this much, and at least so many earlier ones to know the usual;
+        // the same twice from this sum on; written so many days after its day. A deposit: short on so many of the last days, a day being short under this
+        // percent of what was due (of the own usual day for who brings what there is); a vehicle under this percent of its kind. A count off by so many
+        // percent and this value; spoiled or lost: so many times the usual month; sold so many percent under cost; value of stock and cash off by this much.
+        'levels' => [
+            'loose' => ['expense_times' => 5, 'expense_least' => 500000, 'expense_entries' => 8, 'twice_least' => 100000, 'late_days' => 90, 'late_least' => 100000, 'short_days' => 5, 'short_percent' => 70, 'own_percent' => 50,
+                'vehicle_percent' => 50, 'count_percent' => 20, 'count_least' => 200000, 'loss_times' => 5, 'loss_least' => 500000, 'under_percent' => 10, 'under_least' => 50000, 'value_least' => 100000, 'cash_least' => 50000],
+            'usual' => ['expense_times' => 3, 'expense_least' => 100000, 'expense_entries' => 5, 'twice_least' => 20000, 'late_days' => 30, 'late_least' => 20000, 'short_days' => 3, 'short_percent' => 90, 'own_percent' => 70,
+                'vehicle_percent' => 70, 'count_percent' => 10, 'count_least' => 50000, 'loss_times' => 3, 'loss_least' => 100000, 'under_percent' => 2, 'under_least' => 10000, 'value_least' => 10000, 'cash_least' => 10000],
+            'strict' => ['expense_times' => 2, 'expense_least' => 50000, 'expense_entries' => 4, 'twice_least' => 5000, 'late_days' => 14, 'late_least' => 5000, 'short_days' => 2, 'short_percent' => 100, 'own_percent' => 85,
+                'vehicle_percent' => 85, 'count_percent' => 5, 'count_least' => 10000, 'loss_times' => 2, 'loss_least' => 30000, 'under_percent' => 0, 'under_least' => 2000, 'value_least' => 1000, 'cash_least' => 2000],
+        ],
+        // The usual expense: of these months, unless a sum as big was there so often before. Kinds of vouchers that are looked at as expenses and as sales.
+        'months' => 6,
+        'usual_big' => 2,
+        'expense_types' => ['expense'],
+        'sale_types' => ['sale'],
+        // A new business writes its old costs in: nothing about old dates in its first days.
+        'start_days' => 30,
+        // Deposits: the last days looked at; yesterday counts from this hour on; the own usual day out of so many days with at least so many deposits.
+        'deposit_window' => 7,
+        'deposit_ready_hour' => 12,
+        'own_days' => 60,
+        'own_entries' => 10,
+        // Vehicles: days looked at, days one must have run, and others of its kind to hold it against.
+        'vehicle_days' => 30,
+        'vehicle_ran' => 10,
+        'vehicle_others' => 2,
+        // Stock: spoiled or lost in so many days against so many such months before, items that are there so long; sold under cost in so many days; more items below zero than this are one warning.
+        'loss_days' => 30,
+        'loss_months' => 6,
+        'loss_item_days' => 60,
+        'under_days' => 14,
+        'stock_many' => 10,
+        'cash_kinds' => ['cash', 'mobile_wallet'],
+        // The first look goes back so many days; at most so many new ones of a kind at a time, so many that last, and so many big entries compared.
+        'first_days' => 30,
+        'per_look' => 10,
+        'per_lasting' => 20,
+        'candidates' => 200,
+        'overlap_minutes' => 10,
+        // Said to be right and still so: told again after so many days. "Tell me no more" lasts so long. Settled ones are kept so long.
+        'again_days' => 14,
+        'mute_days' => 90,
+        'keep_days' => 365,
+        // The button; the night in pieces.
+        'looks_per_hour' => 6,
+        'job_from' => '01:10',
+        'job_until' => '05:50',
+        'job_batch' => 200,
+        'job_seconds' => 240,
+        'per_page' => 20,
+        'card_rows' => 4,
     ],
 
     // The daily deposit of drivers (M38, batch 21). The first three are only where a business's own rules start (/panel/daily_deposits/settings);
@@ -3850,6 +4038,42 @@ return [
         'sms_batch' => 60,
         // An SMS that could not go for so many hours is left out.
         'sms_late_hours' => 20,
+    ],
+
+    // Giving a rented vehicle and taking it back (M39.02, batch 24). The first four are only where a business's own rules start
+    // (/panel/rental_handovers/settings); read by App\Modules\RentalHandovers\Support\HandoverSettings, which has the defaults of the other keys.
+    'rental_handovers' => [
+        // Things that are looked at on both sides; names are in the language files.
+        'things' => ['spare_wheel', 'jack', 'tools', 'papers', 'first_aid', 'mats', 'ac', 'horn', 'lights'],
+        'own_things' => [],
+        // Coming back so many minutes late costs nothing; what an eighth of a tank costs in paisa (null: typed each time).
+        'grace_minutes' => 30,
+        'fuel_eighth_paisa' => null,
+        // Days back a handover can still be written.
+        'back_days' => 31,
+        // Pictures of one side; they go so many months after the vehicle came back, while money is open after the second number.
+        'photos_max' => 12,
+        'photo_kb' => 8192,
+        'photo_side' => 1600,
+        'photo_months' => 6,
+        'photo_months_open' => 18,
+        'job_time' => '03:40',
+    ],
+
+    // The account of each driver (M38.06, batch 24), read by App\Modules\DriverLedger\Support\LedgerSettings.
+    'driver_ledger' => [
+        // Ages of dues in days (the last column is what is older); over how many past days full deposits are counted.
+        'ages' => [7, 30, 90],
+        'full_days' => 30,
+        // Days a driver sees of the own account.
+        'own_days' => 90,
+        // How often it can be opened for one driver in so many days; notes "does not match" of a driver a day.
+        'opens' => 3,
+        'opens_days' => 30,
+        'notes_a_day' => 5,
+        // Closed looks and settled notes are deleted after so many months, by the job of the night.
+        'keep_months' => 12,
+        'job_time' => '01:15',
     ],
 
     // Service booking (M81, batch 22): starting values of /admin/settings/services, read by App\Modules\ServiceCatalog\Support\ServiceSettings

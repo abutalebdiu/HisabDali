@@ -23,7 +23,7 @@ final class Arrears
 {
     /**
      * @param  list<string>  $partyIds
-     * @return array<string, list<array{day: string, left: int, due: int, row: ?string, asset: ?string}>> party id => parts, oldest first; only who owes. row = the row of the day, null for another entry (an opening balance, a sale); due = the whole of it, less what was let off
+     * @return array<string, list<array{day: string, left: int, due: int, row: ?string, asset: ?string, voucher: ?string}>> party id => parts, oldest first; only who owes. row = the row of the day, null for another entry (an opening balance, a sale, his part of an accident, which its voucher tells); due = the whole of it, less what was let off
      */
     public static function of(string $businessId, array $partyIds, ?string $day = null): array
     {
@@ -53,7 +53,7 @@ final class Arrears
             ), owed AS (
                 SELECT party_id, SUM(net) AS paisa FROM moves GROUP BY party_id HAVING SUM(net) > 0
             ), dues AS (
-                SELECT m.party_id, m.id, m.entry_date, m.posted_at, d.id AS row_id, d.asset_id, GREATEST(0, m.net - COALESCE(lets.paisa, 0)) AS paisa
+                SELECT m.party_id, m.id, m.entry_date, m.posted_at, m.voucher_id, d.id AS row_id, d.asset_id, GREATEST(0, m.net - COALESCE(lets.paisa, 0)) AS paisa
                 FROM moves m
                 LEFT JOIN daily_deposit_days d ON d.due_voucher_id = m.voucher_id
                 LEFT JOIN lets ON lets.row_id = d.id
@@ -62,13 +62,13 @@ final class Arrears
                 SELECT dues.*, owed.paisa AS owed, COALESCE(SUM(dues.paisa) OVER (PARTITION BY dues.party_id ORDER BY dues.entry_date DESC, dues.posted_at DESC, dues.id DESC ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS newer
                 FROM dues JOIN owed ON owed.party_id = dues.party_id
             )
-            SELECT party_id, entry_date, row_id, asset_id, paisa, LEAST(paisa, owed - newer) AS rest FROM stack WHERE paisa > 0 AND newer < owed ORDER BY entry_date, posted_at, id
+            SELECT party_id, entry_date, row_id, asset_id, voucher_id, paisa, LEAST(paisa, owed - newer) AS rest FROM stack WHERE paisa > 0 AND newer < owed ORDER BY entry_date, posted_at, id
             SQL, [$businessId, ...$partyIds, DailySettings::DUE_ACCOUNT, $day, $day, $businessId]);
 
         $out = [];
 
         foreach ($rows as $r) {
-            $out[(string) $r->party_id][] = ['day' => substr((string) $r->entry_date, 0, 10), 'left' => (int) $r->rest, 'due' => (int) $r->paisa, 'row' => $r->row_id === null ? null : (string) $r->row_id, 'asset' => $r->asset_id === null ? null : (string) $r->asset_id];
+            $out[(string) $r->party_id][] = ['day' => substr((string) $r->entry_date, 0, 10), 'left' => (int) $r->rest, 'due' => (int) $r->paisa, 'row' => $r->row_id === null ? null : (string) $r->row_id, 'asset' => $r->asset_id === null ? null : (string) $r->asset_id, 'voucher' => $r->voucher_id === null ? null : (string) $r->voucher_id];
         }
 
         return $out;

@@ -1,0 +1,2 @@
+{{-- M81.12 One to five stars to look at. Needs $stars. Added by hand (batch 24). --}}
+<span class="whitespace-nowrap {{ $class ?? 'text-sm' }}"><span class="sr-only">{{ __('service_rating.of_five', ['stars' => App\Support\Display::number($stars)]) }}</span><span aria-hidden="true" class="text-amber-500">{{ str_repeat('★', $stars) }}</span><span aria-hidden="true" class="text-gray-300">{{ str_repeat('★', 5 - $stars) }}</span></span>

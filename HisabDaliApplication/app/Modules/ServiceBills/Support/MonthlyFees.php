@@ -45,7 +45,7 @@ final class MonthlyFees
         $done = 0;
         $ids = Provider::query()->seen()->where('decided_at', '<', $today->utc())
             ->where(fn (Builder $q) => $q->where('resting', false)->orWhereExists(fn ($b) => $b->from('service_bookings')->whereColumn('service_bookings.service_provider_id', 'service_providers.id')
-                ->where('service_bookings.state', ServiceBooking::DONE)->where('service_bookings.done_at', '>=', $today->subMonth()->utc())->where('service_bookings.done_at', '<', $today->utc())))
+                ->whereNull('service_bookings.parent_id')->where('service_bookings.state', ServiceBooking::DONE)->where('service_bookings.done_at', '>=', $today->subMonth()->utc())->where('service_bookings.done_at', '<', $today->utc())))
             ->whereNotExists(fn ($q) => $q->from('service_month_fees')->whereColumn('service_month_fees.service_provider_id', 'service_providers.id')->where('month', $today->toDateString()))
             ->orderBy('id')->pluck('id');
 

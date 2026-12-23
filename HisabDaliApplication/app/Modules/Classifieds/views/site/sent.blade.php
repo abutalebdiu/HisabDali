@@ -49,6 +49,7 @@
             </section>
         @endif
 
+        @include('ad_ratings::partials.sold_ask')
         @if (in_array($ad->state, AdLife::SELLABLE, true))
             <section class="{{ $box }}" id="sold">
                 <h2 class="font-semibold text-gray-900">{{ __('ad_boosts.mine.sold_title') }}</h2>
@@ -56,6 +57,7 @@
                 <form method="POST" action="{{ route('account.ads.sold', $ad) }}" class="mt-3 space-y-3" novalidate>
                     @csrf
                     <x-form.number name="sold_for" :label="__('ad_boosts.mine.sold_for')" :decimals="2" :help="__('ad_boosts.mine.sold_for_help')" />
+                    @include('ad_ratings::partials.sold_buyer')
                     <button type="submit" class="btn-primary h-11">{{ __('ad_boosts.mine.sold_button') }}</button>
                 </form>
             </section>

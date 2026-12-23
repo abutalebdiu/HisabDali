@@ -1,0 +1,2 @@
+{{-- M39.04 Where a trip stands. Needs $state. Added by hand (batch 24). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs font-medium', 'bg-sky-100 text-sky-800' => $state === 'planned', 'bg-amber-100 text-amber-900' => $state === 'active', 'bg-emerald-100 text-emerald-800' => $state === 'completed', 'bg-gray-100 text-gray-600' => $state === 'cancelled'])>{{ __('trips.states.'.$state) }}</span>

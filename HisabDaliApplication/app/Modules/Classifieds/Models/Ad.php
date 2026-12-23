@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\AccountSecurity\Support\Mobile;
 use App\Modules\AdBoosts\Support\AdBoosts;
 use App\Modules\AdPackages\Support\AdPackages;
+use App\Modules\AdRatings\Models\AdRatingSum;
 use App\Modules\Classifieds\Support\AdTree;
 use App\Modules\Classifieds\Support\OptionLines;
 use App\Modules\IdentityChecks\Models\IdentityCheck;
@@ -123,6 +124,12 @@ class Ad extends Model
     {
         return "(case when ads.business_id is null then ads.user_id in (select ic.user_id from identity_checks ic where ic.state = 'verified')"
             ." else ads.business_id in (select b.id from businesses b join identity_checks ic on ic.user_id = b.owner_id and ic.state = 'verified') end)";
+    }
+
+    /** M80.15 (batch 24): the added stars of the poster; none while nobody said anything. */
+    public function posterStars(): HasOne
+    {
+        return $this->hasOne(AdRatingSum::class, 'user_id', 'user_id');
     }
 
     public function category(): BelongsTo

@@ -16,6 +16,7 @@ return [
         'visit_max' => 'Highest visit charge (Tk)',
         'commission_percent' => 'Commission of HisabDali (%)',
         'police_rule' => 'Police clearance',
+        'goods_list' => 'A list of goods is needed',
         'position' => 'Order',
         'is_active' => 'On',
     ],
@@ -31,6 +32,7 @@ return [
         'visit_max' => 'Empty: the amount of the settings. Counts only while the limit of the visit charge is on.',
         'commission_percent' => 'Empty: the percent of the settings. 0: no commission for this kind. At most 50. Counts only while commission is on in the settings, and for new bookings only.',
         'police_rule' => 'Not chosen: the rule of the settings.',
+        'goods_list' => 'With a tick, work of this kind cannot begin until both sides have agreed on a list of the goods. For work like a house move.',
         'is_active' => 'Off: this kind and all its services are not shown on the website and cannot be booked.',
     ],
 ];

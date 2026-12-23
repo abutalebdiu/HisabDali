@@ -1,0 +1,3 @@
+{{-- M80.15 On "my account": kept searches of the ads, and how many new ads wait there. Added by hand (batch 24). --}}
+@php $newSearched = App\Modules\AdSearches\Support\AdSearches::fresh(auth()->user()); @endphp
+<li><a href="{{ route('account.ad_searches.index') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'search', 'class' => 'h-5 w-5 text-violet-600']) <span class="flex-1">{{ __('ad_search.title') }}</span>@if ($newSearched > 0)<span class="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">{{ __('ad_search.fresh', ['count' => App\Support\Display::number($newSearched)]) }}</span>@endif</a></li>

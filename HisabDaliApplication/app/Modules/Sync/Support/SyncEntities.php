@@ -109,10 +109,26 @@ final class SyncEntities
         // Batch 22 (M38.04): a driver let off, or his dues given up.
         'daily_waiver' => ['transport.collection', 'transport.collection.deposit.view', null, null],
         'daily_write_off' => ['transport.collection', 'transport.collection.deposit.view', null, null],
+        // Batch 24 (M37.06): accidents and fines, written on the web only.
+        'incident_cost' => ['transport.vehicle', 'transport.vehicle.incident.view', null, null],
+        'incident_share' => ['transport.vehicle', 'transport.vehicle.incident.view', null, null],
+        'incident_recovery' => ['transport.vehicle', 'transport.vehicle.incident.view', null, null],
+        // Batch 24 (M37.05): parts out of the stock put into a vehicle.
+        'vehicle_parts' => ['transport.vehicle', 'transport.vehicle.cost.view', null, null],
         // Batch 23 (M81.11): the fee of a service bill, what is let off, and the fee handed on; written on the web only.
         'service_fee' => ['commerce.service', 'commerce.service.money.view', null, null],
         'service_let_off' => ['commerce.service', 'commerce.service.money.view', null, null],
         'service_fee_paid' => ['commerce.service', 'commerce.service.money.view', null, null],
+        // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
+        'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
+        'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
+        'rental_invoice' => ['transport.rental', 'transport.rental.booking.view', null, null],
+        'rental_deposit_back' => ['transport.rental', 'transport.rental.booking.view', null, null],
+        'rental_refund' => ['transport.rental', 'transport.rental.booking.view', null, null],
+        // Batch 24 (M39.04): the money of trips, written on the web only.
+        'trip_freight' => ['transport.trip', 'transport.trip.trip.view', null, null],
+        'trip_receipt' => ['transport.trip', 'transport.trip.trip.view', null, null],
+        'trip_reduction' => ['transport.trip', 'transport.trip.trip.view', null, null],
         'asset_purchase' => ['core.ledger', 'core.ledger.instalment.view', null, null],
         'asset_instalment' => ['core.ledger', 'core.ledger.instalment.view', null, null],
     ];
@@ -389,6 +405,8 @@ final class SyncEntities
             'activity' => [
                 'model' => Activity::class, 'module_key' => 'agri.crop_cycle', 'view' => 'agri.crop_cycle.activity.view', 'tier' => 3,
                 'history' => 'done_on', 'writer' => ActivityWriter::class,
+                // Batch 24 (M37.06): accidents and fines are no field work.
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('activity_type', Activity::OWN_PAGES),
                 'actions' => ['create' => 'agri.crop_cycle.activity.create', 'update' => ['agri.crop_cycle.activity.update', 'agri.crop_cycle.activity.update_own'], 'transition' => 'agri.crop_cycle.activity.reverse'],
             ],
             'harvest' => [

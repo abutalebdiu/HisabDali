@@ -42,6 +42,8 @@ class ServiceOptionRequest extends FormRequest
             'min_price' => ['nullable', ...FieldRules::money()],
             'max_price' => ['nullable', ...FieldRules::money(), ...$over('min_price')],
             'suggest_price' => ['nullable', ...FieldRules::money(), ...$over('min_price'), Rule::when(filled($this->input('max_price')), 'lte:max_price')],
+            // Empty: as its kind (M81.13, batch 24).
+            'goods_list' => ['nullable', ...FieldRules::oneOf(['yes', 'no'])],
             'position' => ['required', ...FieldRules::count(0, 9999)],
             'is_active' => ['required', 'boolean'],
         ];
@@ -53,6 +55,7 @@ class ServiceOptionRequest extends FormRequest
         $paisa = fn (string $field) => filled($this->validated($field)) ? Money::toPaisa((string) $this->validated($field)) : null;
 
         return ['name_bn' => $this->validated('name_bn'), 'name_en' => $this->validated('name_en'), 'position' => (int) $this->validated('position'), 'is_active' => $this->boolean('is_active'),
+            'goods_list' => blank($this->validated('goods_list')) ? null : $this->validated('goods_list') === 'yes',
             'min_paisa' => $paisa('min_price'), 'max_paisa' => $paisa('max_price'), 'suggest_paisa' => $paisa('suggest_price')];
     }
 

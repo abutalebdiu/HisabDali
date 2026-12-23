@@ -81,27 +81,58 @@ final class ServiceSettings
         'code_tries' => 5,
         // M81.15 Hours in which a complaint about a service has to be settled.
         'complaint_hours' => 48,
+        // M81.13 (batch 24) Hours a provider has to give a day for a free visit under the warranty, and how often a buyer can ask for one job.
+        'claim_hours' => 24,
+        'claims_max' => 3,
+        // M81.13 A sum for the buyer, decided by an admin on a complaint: off; at most so many percent of the bill and so much in all, for work of the last days.
+        'comp_on' => 0,
+        'comp_percent' => null,
+        'comp_max_paisa' => null,
+        'comp_days' => 30,
+        // M81.12 (batch 24) Days after the work in which both can rate, and in which one can be changed; the average is shown from so many on.
+        'rating_days' => 30,
+        'rating_edit_days' => 7,
+        'rating_shown_from' => 3,
+        // The least average (in tenths, '0' = none), taken from so many ratings on of the last days, and what follows: training, stop (no new bookings until an admin looked) or nothing.
+        'rating_least' => '40',
+        'rating_low_do' => 'training',
+        'rating_least_from' => 5,
+        'rating_least_days' => 180,
+        // Calling off after a yes: so many a month are free (not coming counts twice); then only words (warn), or words and pauses of so many days, at last until an admin looked (pause), or nothing.
+        'calloff_free' => 3,
+        'calloff_do' => 'pause',
+        'calloff_pause_1' => 3,
+        'calloff_pause_2' => 7,
+        // A buyer who was not at home or cancelled late so often in so many days: a word to them, and providers they ask see it.
+        'buyer_marks_max' => 3,
+        'buyer_marks_days' => 60,
     ];
 
     /** [least, most] of the numbers on the form. */
     public const RANGES = [
         'confirm_minutes' => [5, 1440], 'days_ahead' => [1, 180], 'lead_hours' => [0, 72], 'quantity_max' => [1, 100],
         'warranty_days' => [0, 365], 'photos_max' => [0, 10], 'sms_daily_max' => [0, 100000],
-        'cancel_free_hours' => [0, 168], 'moves_max' => [0, 10], 'moves_hours' => [0, 72], 'code_tries' => [3, 10], 'complaint_hours' => [1, 720],
+        'cancel_free_hours' => [0, 168], 'moves_max' => [0, 10], 'moves_hours' => [0, 72], 'code_tries' => [3, 10], 'complaint_hours' => [1, 720], 'claim_hours' => [1, 168], 'claims_max' => [1, 10], 'comp_days' => [1, 365],
+        'rating_days' => [1, 180], 'rating_edit_days' => [0, 60], 'rating_shown_from' => [1, 50], 'rating_least_from' => [3, 100], 'rating_least_days' => [30, 730],
+        'calloff_free' => [0, 31], 'calloff_pause_1' => [1, 60], 'calloff_pause_2' => [1, 90], 'buyer_marks_max' => [1, 50], 'buyer_marks_days' => [7, 365],
     ];
 
-    public const SWITCHES = ['open', 'limits_on', 'suggest_on', 'visit_limit_on', 'commission_on', 'buyer_fee_on', 'job_fee_on', 'monthly_fee_on', 'cancel_fee_on', 'visit_in_quote', 'online_on', 'codes_on', 'nid_needed', 'skill_needed', ...self::SMS];
+    public const SWITCHES = ['open', 'limits_on', 'suggest_on', 'visit_limit_on', 'commission_on', 'buyer_fee_on', 'job_fee_on', 'monthly_fee_on', 'cancel_fee_on', 'visit_in_quote', 'online_on', 'codes_on', 'comp_on', 'nid_needed', 'skill_needed', ...self::SMS];
 
     public const SMS = ['sms_confirmed', 'sms_pick', 'sms_new', 'sms_on_the_way', 'sms_started', 'sms_quote', 'sms_done', 'sms_moved', 'sms_bill'];
 
     /** Typed in taka on the form => kept in paisa. */
-    public const MONEY = ['visit_max' => 'visit_max_paisa', 'buyer_fee' => 'buyer_fee_paisa', 'job_fee' => 'job_fee_paisa', 'monthly_fee' => 'monthly_fee_paisa', 'cancel_fee' => 'cancel_paisa'];
+    public const MONEY = ['visit_max' => 'visit_max_paisa', 'buyer_fee' => 'buyer_fee_paisa', 'job_fee' => 'job_fee_paisa', 'monthly_fee' => 'monthly_fee_paisa', 'cancel_fee' => 'cancel_paisa', 'comp_max' => 'comp_max_paisa'];
+
+    /** Percents that may stay empty => the highest that can be typed. */
+    public const PERCENTS = ['commission_percent' => self::PERCENT_MAX, 'comp_percent' => 100];
 
     /** These cost somebody money: none is on without its amount. */
     public const FEES = ['buyer_fee_on' => 'buyer_fee', 'job_fee_on' => 'job_fee', 'monthly_fee_on' => 'monthly_fee', 'cancel_fee_on' => 'cancel_fee'];
 
     /** One of these words. */
-    public const CHOICES = ['commission_base' => ['labour', 'all'], 'police_rule' => ['optional', 'required']];
+    public const CHOICES = ['commission_base' => ['labour', 'all'], 'police_rule' => ['optional', 'required'],
+        'rating_least' => ['0', '30', '35', '38', '40', '42', '45'], 'rating_low_do' => ['training', 'stop', 'nothing'], 'calloff_do' => ['pause', 'warn', 'nothing']];
 
     /** The highest commission that can be typed, percent, and the highest fee, taka: a slip of the finger is not to cost a provider a day's work. */
     public const PERCENT_MAX = 50;

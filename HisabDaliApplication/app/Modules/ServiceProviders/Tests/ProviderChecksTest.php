@@ -235,7 +235,7 @@ class ProviderChecksTest extends TestCase
     {
         $url = route('services.provider_terms');
         $this->assertSame('/services/provider-terms', parse_url($url, PHP_URL_PATH));
-        $this->get($url)->assertOk()->assertSee('এটা খসড়া')->assertSee('২৮-১২-২০২৬');
+        $this->get($url)->assertOk()->assertSee('এটা খসড়া')->assertSee('২৯-১২-২০২৬');
         $this->withSession(['locale' => 'en'])->get($url)->assertSee('This is a draft')->assertDontSee('service_provider_checks.');
         $this->withSession(['locale' => 'bn']);
         $partner = route('services.partner');

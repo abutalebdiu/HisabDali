@@ -305,6 +305,21 @@ class AccountDeletion
                 \App\Modules\Drivers\Support\Drivers::forget((string) $user->getKey());
             }
 
+            // M39.02 (batch 24): pictures of rented vehicles of this owner's businesses.
+            if (Schema::hasTable('rental_handover_photos')) {
+                \App\Modules\RentalHandovers\Support\HandoverPhotos::forget((string) $user->getKey());
+            }
+
+            // M38.06 (batch 24): the own account as a driver is not shown to anybody any more, and what was written about it goes.
+            if (Schema::hasTable('driver_views')) {
+                \App\Modules\DriverLedger\Support\DriverViews::forget((string) $user->getKey());
+            }
+
+            // M37.06 (batch 24): words, numbers of cases and pictures of accidents of this owner's closed businesses.
+            if (Schema::hasTable('vehicle_incidents')) {
+                \App\Modules\VehicleIncidents\Support\Incidents::forget((string) $user->getKey());
+            }
+
             // M81.02 (batch 22): the business is closed, so its page for buyers goes, with prices, areas and words.
             if (Schema::hasTable('service_providers')) {
                 \App\Modules\ServiceProviders\Support\Providers::forget((string) $user->getKey(), $erased);
@@ -330,6 +345,12 @@ class AccountDeletion
                 \App\Modules\AdPackages\Support\AdPackageOrders::forget((string) $user->getKey());
             }
 
+            // M80.15 (batch 24): their searches go, and what others wrote about them; what they wrote about others stays without them.
+            if (Schema::hasTable('ad_ratings')) {
+                \App\Modules\AdSearches\Support\AdSearches::forget((string) $user->getKey());
+                \App\Modules\AdRatings\Support\AdRatings::forget((string) $user->getKey());
+            }
+
             // M80.02 (batch 19): their ads, drafts and pictures go.
             if (Schema::hasTable('ads')) {
                 \App\Modules\Classifieds\Support\Ads::forget((string) $user->getKey());
@@ -343,6 +364,11 @@ class AccountDeletion
             // M81.04 (batch 22): bookings of services that are ahead are cancelled; name, number, address, problem and pictures go from all of them.
             if (Schema::hasTable('service_bookings')) {
                 \App\Modules\ServiceBookings\Support\Bookings::forget((string) $user->getKey(), $erased);
+            }
+
+            // M81.12 (batch 24): what they wrote about a provider stays without the person; the stars and marks they got go.
+            if (Schema::hasTable('service_ratings')) {
+                \App\Modules\ServiceRatings\Support\Ratings::forget((string) $user->getKey());
             }
 
             // M81.09 (batch 23): bills of services stay for the provider and the law, without the person.

@@ -16,6 +16,9 @@ use App\Modules\ServiceJobs\Support\Jobs;
 use App\Modules\ServiceJobs\Support\Quotes;
 use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Support\Availability;
+use App\Modules\ServiceRatings\Models\ServiceRating;
+use App\Modules\ServiceRatings\Support\RatingDesk;
+use App\Modules\ServiceRatings\Support\Ratings;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Site\Upazilas;
 use Closure;
@@ -29,7 +32,8 @@ use Illuminate\Support\Str;
  * ServiceProviderDemoSeeder and goes the way the pages go; safe to run again.
  * Batch 23: a second buyer (+8801911000702, the same password) whose jobs went
  * on: on the way, begun with a quote that waits, done with bills, one with a
- * complaint, and one whose time shall change. Added by hand (batch 22).
+ * complaint, and one whose time shall change. Batch 24: stars of both for the
+ * paid one. Added by hand (batch 22).
  */
 class ServiceBookingDemoSeeder extends Seeder
 {
@@ -122,6 +126,10 @@ class ServiceBookingDemoSeeder extends Seeder
             $go($paid, 30, fn () => Quotes::approve($buyer, $paid->number, (string) $quote($paid, 'ক্যাপাসিটর', 450)->getKey()));
             $go($paid, 80, fn () => Jobs::finish($id, $paid->number, $owner, $code($paid, JobCode::FINISH)));
             $go($paid, 85, fn () => ($bill = $paid->bills()->firstOrFail())->left() > 0 && Bills::take($bill, 'cash', $bill->left(), null, (string) Str::uuid(), (string) $owner->getKey()));
+            // Batch 24 (M81.12): both gave stars, so both can read them, and the provider answered.
+            $go($paid, 90, fn () => Ratings::write($paid->refresh(), ServiceRating::BUYER, 5, ['on_time', 'good_work', 'agreed_price'], 'দাম আগে বলেছেন, কাজ শেষে ঘর মুছে গেছেন।', $buyer));
+            $go($paid, 300, fn () => Ratings::write($paid->refresh(), ServiceRating::PROVIDER, 5, ['at_home', 'paid'], null, $owner));
+            $go($paid, 320, fn () => RatingDesk::answer(Ratings::on($paid, ServiceRating::BUYER) ?? throw new \LogicException('no rating'), 'ধন্যবাদ। ছয় মাস পরে আবার সার্ভিস করাবেন।', $owner));
         }
         // Done, half of it paid, and the buyer is not content.
         if (($sad = $job(2, 'পানি পড়ে')) !== null) {

@@ -23,6 +23,7 @@
                     <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-teal-50 text-3xl" aria-hidden="true">{{ $item->icon ?? $item->category->icon }}</span>
                     <h1 class="min-w-0 break-words text-xl font-bold text-gray-900 sm:text-2xl">{{ $item->label() }}</h1>
                 </div>
+                @include('service_ratings::partials.service')
                 @foreach ($about as $line)<p class="mt-3 text-sm text-gray-700">{{ $line }}</p>@endforeach
                 <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
                     <div class="rounded-xl bg-gray-50 p-3"><dt class="text-xs text-gray-500">{{ __('market.services.time') }}</dt><dd class="font-semibold text-gray-900">{{ __('market.services.minutes', ['count' => Display::number($item->minutes)]) }}</dd></div>

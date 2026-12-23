@@ -39,7 +39,9 @@ class ServiceCatalogSeeder extends Seeder
                         continue;
                     }
 
-                    $kind = ServiceCategory::query()->create(['slug' => $slug, 'icon' => $icon, 'name_bn' => $bn, 'name_en' => $en, 'warranty_days' => $warranty, 'position' => $place]);
+                    $kind = ServiceCategory::query()->create(['slug' => $slug, 'icon' => $icon, 'name_bn' => $bn, 'name_en' => $en, 'warranty_days' => $warranty, 'position' => $place,
+                        // M81.13 (batch 24): a move does not begin before both agreed on what is moved.
+                        'goods_list' => $slug === 'shifting']);
                 }
 
                 $there = ServiceItem::query()->whereIn('slug', array_column($items, 0))->pluck('slug')->flip();

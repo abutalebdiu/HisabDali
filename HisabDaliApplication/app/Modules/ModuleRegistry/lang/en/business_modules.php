@@ -12,9 +12,11 @@ return [
     'needed' => ':name cannot be switched off, because these need it: :modules.',
     'off_help' => 'When a part is off its pages are gone, but nothing that was written is deleted. Switch it on again and everything is as before.',
     'about' => [
+        'M09' => 'Stock of parts, oil or goods you bought. A part taken from it for a repair goes into the cost of the vehicle by itself.',
         'M35' => 'QR stickers for the business, its assets and lots. Whoever scans one sees only what you want to show.',
         'M37' => 'Vehicles and drivers, who drives which vehicle in which shift, and when vehicle papers end.',
         'M38' => 'The daily deposit of each driver, quick entry from the list of the day, receipts and SMS.',
+        'M39' => 'Renting out vehicles: booking, security deposit, handover and bill; freight, cost and profit of truck and bus trips.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

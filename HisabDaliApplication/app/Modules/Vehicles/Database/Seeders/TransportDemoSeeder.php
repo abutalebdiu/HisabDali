@@ -58,6 +58,12 @@ class TransportDemoSeeder extends Seeder
             $this->papers($business, $vehicles);
             // M38: targets and a week of deposits.
             \App\Modules\DailyDeposits\Database\Seeders\DailyDepositDemoSeeder::fill($business);
+            // Batch 24 (M39.04): three trips of the pickup.
+            \App\Modules\Trips\Database\Seeders\TripDemoSeeder::fill($business);
+            // Batch 24 (M37.06): an accident and a fine.
+            \App\Modules\VehicleIncidents\Database\Seeders\VehicleIncidentDemoSeeder::fill($business);
+            // Batch 24 (M37.05): two repairs.
+            \App\Modules\VehicleCosts\Database\Seeders\VehicleCostDemoSeeder::fill($business);
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

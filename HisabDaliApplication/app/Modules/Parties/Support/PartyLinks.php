@@ -295,7 +295,7 @@ final class PartyLinks
                     '_dedupe' => ['party_link_accepted', (string) $row->getKey()],
                     '_subject_type' => 'party_link',
                     '_subject_id' => (string) $row->getKey(),
-                ], $row->party_id && \Illuminate\Support\Facades\Route::has('panel.parties.show') ? route('panel.parties.show', $row->party_id, false) : null);
+                ], \App\Modules\DriverLedger\Support\DriverViews::pageOf($row) ?? ($row->party_id && \Illuminate\Support\Facades\Route::has('panel.parties.show') ? route('panel.parties.show', $row->party_id, false) : null));
             }
 
             return $row;

@@ -42,6 +42,7 @@
             </section>
         @endif
 
+        @includeIf('service_warranty::partials.comp_told', ['side' => 'buyer'])
         @if ($order?->shopOrder)@include('disputes::partials.buyer', ['order' => $order->shopOrder, 'part' => $order])@endif
 
         <div class="grid gap-3 sm:grid-cols-2">

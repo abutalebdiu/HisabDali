@@ -25,7 +25,7 @@
                     <dt class="text-gray-500">{{ $t('show_page.place') }}</dt><dd class="break-words">@if ($revealed && $booking->address !== '')<span class="font-medium">{{ Display::digits($booking->address) }}</span>, @endif{{ W::place($booking->district, $booking->upazila) }}</dd>
                     <dt class="text-gray-500">{{ $t('columns.buyer') }}</dt><dd>{{ $booking->buyer_name }}, {{ Display::digits($revealed ? $local($booking->buyer_mobile) : $booking->maskedMobile()) }}</dd>
                     <dt class="text-gray-500">{{ $t('columns.provider') }}</dt><dd>{{ $booking->provider_name }}@if ($revealed && $booking->business?->owner), {{ Display::digits($booking->business->owner->localMobile()) }}@endif</dd>
-                    <dt class="text-gray-500">{{ $t('show_page.price') }}</dt><dd>{{ W::price($booking->price_type, $booking->quantity, $booking->unit_paisa, $booking->visit_paisa, $booking->estimate_paisa) }}</dd>
+                    <dt class="text-gray-500">{{ $t('show_page.price') }}</dt><dd>{{ $booking->parent_id !== null ? __('service_warranty.free') : W::price($booking->price_type, $booking->quantity, $booking->unit_paisa, $booking->visit_paisa, $booking->estimate_paisa) }}</dd>
                     <dt class="text-gray-500">{{ $t('show_page.problem') }}</dt><dd class="whitespace-pre-line break-words">{{ blank($booking->problem) ? '—' : ($revealed ? $booking->problem : W::covered($booking->problem)) }}</dd>
                     @if ($booking->photos_count > 0)<dt class="text-gray-500">{{ $t('show_page.photos') }}</dt><dd>{{ Display::number($booking->photos_count) }}</dd>@endif
                     @if ($booking->answer_by && $booking->state === $booking::REQUESTED)<dt class="text-gray-500">{{ $t('show_page.answer_by') }}</dt><dd>{{ W::time($booking->answer_by) }} ({{ BoardWords::waits($booking->answer_by) }})</dd>@endif
@@ -99,6 +99,7 @@
         </div>
 
         <aside class="space-y-4">
+            @includeIf('service_warranty::partials.admin_booking')
             @if ($complaints->isNotEmpty())
                 <section @class(['card text-sm', 'border-amber-300 bg-amber-50' => $complaints->contains(fn ($c) => $c->isOpen())])>
                     <h2 class="font-semibold">{{ $t('show_page.complaints') }}</h2>

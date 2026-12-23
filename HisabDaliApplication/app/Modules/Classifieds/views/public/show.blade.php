@@ -94,6 +94,7 @@
                 <ul class="mt-3 space-y-1 text-sm text-gray-600">
                     @if ($seller['since'])<li>{{ __('ads_public.seller.since', ['year' => $seller['since']]) }}</li>@endif
                     @if ($seller['online'])<li>{{ __('ads_public.seller.online.'.$seller['online']) }}</li>@endif
+                    @include('ad_ratings::partials.short', ['posterId' => $ad->user_id])
                     @include('ad_packages::partials.shop_link')
                     <li><a href="{{ $seller['url'] }}" class="font-medium text-violet-700 hover:underline">{{ __('ads_public.seller.all', ['count' => Display::number($seller['count'])]) }}</a></li>
                 </ul>

@@ -15,6 +15,7 @@
         <span class="mt-auto flex flex-wrap gap-1 pt-2">
             <span @class(['rounded-full px-2 py-0.5 text-xs font-medium', 'bg-violet-50 text-violet-700' => $ad->business_id === null, 'bg-sky-50 text-sky-700' => $ad->business_id !== null])>{{ __('market.ads.kind_'.($ad->business_id === null ? 'person' : 'business')) }}</span>
             @if ($ad->isVerified())@include('identity_checks::partials.mark')@endif
+            @include('ad_ratings::partials.card')
             @if ($ad->condition)<span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{{ $ad->conditionLabel() }}</span>@endif
         </span>
     </span>

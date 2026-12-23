@@ -8,6 +8,7 @@ use App\Modules\AdBoosts\Support\AdBoostException;
 use App\Modules\AdBoosts\Support\AdBoosts;
 use App\Modules\AdBoosts\Support\AdIncome;
 use App\Modules\AdBoosts\Support\AdLife;
+use App\Modules\AdRatings\Support\AdRatingAsks;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Support\AdException;
 use App\Modules\Classifieds\Support\Ads;
@@ -99,7 +100,10 @@ class MyAdController extends Controller
     public function sold(AdSoldRequest $request, string $ad): RedirectResponse
     {
         return $this->act($request, $ad, function (Ad $row) use ($request) {
-            AdLife::sold($row, $request->paisa());
+            // M80.15 (batch 24): to whom, out of the talks about this ad; that person is asked how it was.
+            $buyer = AdRatingAsks::pick($row, $request->validated('buyer_chat'));
+            $row = AdLife::sold($row, $request->paisa());
+            $buyer === null || AdRatingAsks::ask($row, $buyer);
 
             return redirect()->route('account.ads.show', $row)->with('status', __('ad_boosts.done.sold'));
         });

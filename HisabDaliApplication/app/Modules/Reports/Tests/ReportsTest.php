@@ -162,6 +162,30 @@ class ReportsTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['event' => 'core.report.fixture_money.exported', 'business_id' => $this->business->getKey()]);
     }
 
+    /** The pages write a loss as "−৳৫০০.২৫"; Excel took that for a text and left it out of every sum (batch 24). */
+    public function test_a_negative_amount_is_a_number_in_csv_and_xlsx_and_a_formula_stays_text(): void
+    {
+        $rows = [['name' => 'লোকসান', 'amount' => \App\Modules\Ledger\Support\Money::signed(-1250025)], ['name' => '=1+1', 'amount' => '=1+1'], ['name' => '−৫ কেজি', 'amount' => '-cmd|calc']];
+
+        $csv = $this->export('csv', $rows)->getContent();
+        $this->assertStringContainsString('লোকসান,-12500.25', $csv);
+        $this->assertStringContainsString("'=1+1,'=1+1", $csv);
+        $this->assertStringContainsString("'-cmd|calc", $csv);
+
+        $path = tempnam(sys_get_temp_dir(), 'xl');
+        file_put_contents($path, $this->export('xlsx', $rows)->getContent());
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($path);
+        $this->assertStringContainsString('<v>-12500.25</v>', $sheet);
+        $this->assertStringContainsString('<t xml:space="preserve">=1+1</t>', $sheet);
+        $this->assertStringNotContainsString('<f>', $sheet);
+
+        $this->assertSame(['-500', '-1234.5', '-3', null, null], array_map(ReportExport::plain(...), ['−৳৫০০', '-৳1,234.5', '−৩', '−', '−৫%']));
+    }
+
     public function test_export_leaves_out_money_columns_without_the_money_key(): void
     {
         $this->signInStaff($this->business, 'data_entry');

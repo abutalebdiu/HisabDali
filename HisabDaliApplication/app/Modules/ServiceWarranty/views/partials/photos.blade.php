@@ -1,0 +1,2 @@
+{{-- M81.13 The pictures of a claim. Needs $claim (photos), $src (a function: photo id to address). Added by hand (batch 24). --}}
+@if ($claim->photos->isNotEmpty())<p class="mt-2 flex flex-wrap gap-2">@foreach ($claim->photos as $photo)<a href="{{ $src((string) $photo->getKey()) }}"><img src="{{ $src((string) $photo->getKey()) }}" alt="{{ __('service_booking.show.photo', ['n' => App\Support\Display::number($loop->iteration)]) }}" loading="lazy" class="h-20 w-20 rounded-lg object-cover"></a>@endforeach</p>@endif

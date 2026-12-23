@@ -9,6 +9,9 @@
         'taking' => ['open', 'confirm_minutes', 'days_ahead', 'lead_hours', 'quantity_max', 'photos_max', 'warranty_days'], 'times' => ['slots'],
         'cancelling' => ['cancel_fee_on', 'cancel_fee', 'cancel_free_hours'], 'moving' => ['moves_max', 'moves_hours'],
         'job' => ['codes_on', 'code_tries', 'visit_in_quote', 'complaint_hours'],
+        'warranty' => ['claim_hours', 'claims_max', 'comp_on', 'comp_percent', 'comp_max', 'comp_days'],
+        'rating' => ['rating_days', 'rating_edit_days', 'rating_shown_from', 'rating_least', 'rating_low_do', 'rating_least_from', 'rating_least_days'],
+        'falling' => ['calloff_free', 'calloff_do', 'calloff_pause_1', 'calloff_pause_2', 'buyer_marks_max', 'buyer_marks_days'],
         'commission' => ['commission_on', 'commission_percent', 'commission_base'], 'fees' => ['buyer_fee_on', 'buyer_fee', 'job_fee_on', 'job_fee', 'monthly_fee_on', 'monthly_fee'], 'online' => ['online_on'],
         'limits' => ['limits_on', 'suggest_on', 'visit_limit_on', 'visit_max'], 'joining' => ['nid_needed', 'skill_needed', 'police_rule'],
         'sms' => [...ServiceSettings::SMS, 'sms_daily_max'],
@@ -44,8 +47,8 @@
                             <div class="text-sm text-gray-700"><p class="label">{{ __('service_settings.now') }}</p><ul class="space-y-1">@foreach (Slots::all() as $slot)<li>{{ Slots::label($slot) }}</li>@endforeach</ul></div>
                         @elseif (isset(ServiceSettings::MONEY[$key]))
                             <x-form.number :name="$key" :label="$w[$key]" :value="$settings[ServiceSettings::MONEY[$key]] === null ? null : Money::toTaka((int) $settings[ServiceSettings::MONEY[$key]])" :help="$h[$key] ?? null" :disabled="! $may" />
-                        @elseif ($key === 'commission_percent')
-                            <x-form.number name="commission_percent" :label="$w[$key]" :value="$settings[$key]" :help="$h[$key]" :disabled="! $may" />
+                        @elseif (isset(ServiceSettings::PERCENTS[$key]))
+                            <x-form.number :name="$key" :label="$w[$key]" :value="$settings[$key]" :help="$h[$key]" :disabled="! $may" />
                         @elseif (isset(ServiceSettings::CHOICES[$key]))
                             <fieldset class="sm:col-span-2">
                                 <legend class="label">{{ $w[$key] }}</legend>

@@ -5,6 +5,7 @@ namespace App\Modules\Complaints\Support;
 use App\Modules\Complaints\Models\Complaint;
 use App\Modules\ServiceBookings\Models\BookingAsk;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
+use App\Modules\ServiceWarranty\Support\Warranty;
 use App\Support\Display;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -52,7 +53,11 @@ final class ServiceComplaints
             default => null,
         };
 
-        return $end?->copy()->addDays(self::days($booking));
+        $until = $end?->copy()->addDays(self::days($booking));
+        // M81.13 (batch 24): a free visit makes the warranty longer.
+        $warranty = $until === null ? null : Warranty::until($booking);
+
+        return $warranty !== null && $warranty->gt($until) ? Carbon::instance($warranty) : $until;
     }
 
     /** Why this side cannot complain now (lang complaint.errors.*), or null when it can. */

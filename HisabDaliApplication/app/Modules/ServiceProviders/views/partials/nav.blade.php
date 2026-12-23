@@ -7,6 +7,7 @@
         'prices' => ['panel.service_prices.index', __('service_providers.prices.title')],
         'times' => ['panel.service_times.index', __('service_providers.times.title')],
         'checks' => ['panel.service_checks.index', __('service_provider_checks.title')],
+        'ratings' => Access::allows('commerce.service.booking.view') ? ['panel.service_ratings.index', __('panel.menu.service_ratings')] : null,
     ]);
 @endphp
 <nav class="mb-4 flex flex-wrap gap-2 text-sm print:hidden" aria-label="{{ __('panel.menu.services') }}">

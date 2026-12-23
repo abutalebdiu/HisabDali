@@ -6,7 +6,9 @@
         <p class="card mb-4 text-sm">{{ __('service_booking.panel.'.($provider ? 'not_active' : 'no_provider')) }} @allowed('commerce.service.profile.view')<a href="{{ route('panel.service_provider.show') }}" class="btn-link">{{ __('service_booking.panel.to_provider') }}</a>@endallowed</p>
     @endif
     @includeIf('service_bills::partials.stopped')
+    @include('service_ratings::partials.standing')
     @include('service_changes::partials.questions', ['side' => 'panel'])
+    @includeIf('service_warranty::partials.waiting')
     @foreach (['waiting' => $waiting, 'today' => $today, 'coming' => $coming] as $key => $asks)
         <h2 class="mt-6 mb-2 font-semibold">{{ __('service_booking.panel.'.$key) }}@if ($asks->isNotEmpty()) ({{ App\Support\Display::number($asks->count()) }})@endif</h2>
         @if ($asks->isEmpty())

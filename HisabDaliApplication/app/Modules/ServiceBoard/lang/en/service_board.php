@@ -6,7 +6,7 @@ return [
     'title' => 'Service bookings',
     'intro' => 'What needs a hand comes first. HisabDali gives nobody a job: the buyer picks the provider.',
     'queues_title' => 'What else waits about services',
-    'queues' => ['applications' => 'New applications', 'checks' => 'Checks to do', 'complaints' => 'Complaints that wait for us', 'complaints_late' => 'Complaints past their time'],
+    'queues' => ['compensations' => 'Compensation to be paid', 'applications' => 'New applications', 'checks' => 'Checks to do', 'complaints' => 'Complaints that wait for us', 'complaints_late' => 'Complaints past their time'],
     'tabs' => ['waiting' => 'Not confirmed', 'pick' => 'Buyer picks again', 'idle' => 'Time came, not begun', 'running' => 'Not finished', 'quotes' => 'Quote not answered', 'moves' => 'New time not answered', 'bills' => 'Bill not paid', 'all' => 'All'],
     'tab_help' => [
         'waiting' => 'The provider has not said yes or no. Whose time runs out first comes first.',

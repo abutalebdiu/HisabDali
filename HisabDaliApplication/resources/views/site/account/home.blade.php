@@ -103,8 +103,11 @@
                     <li><a href="{{ route('account.reviews') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'sparkle', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('shop_review.mine.title') }}</span></a></li>
                     <li><a href="{{ route('account.ads') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'tag', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('market.mine.title') }}</span></a></li>
                     @include('ad_chats::partials.account_links')
+                    @include('ad_searches::partials.account_links')
+                    @include('ad_ratings::partials.account_links')
                     @include('service_bookings::partials.account_link')
                     @include('identity_checks::partials.account_link')
+                    @include('driver_ledger::partials.account_link')
                     <li><a href="{{ route('shop.order_status') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'truck', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.track') }}</span></a></li>
                     <li><a href="{{ route('account.offers.index') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'tag', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('price_offer.mine') }}</span></a></li>
                     @php $newChats = App\Modules\ShopChats\Support\ShopChats::unreadOfBuyer(auth()->user()); @endphp

@@ -4,6 +4,7 @@ namespace App\Modules\ServiceProviders\Models;
 
 use App\Models\Business;
 use App\Modules\ServiceProviders\Support\ProviderGate;
+use App\Modules\ServiceRatings\Support\Standing;
 use App\Support\Site\Locations;
 use App\Support\Site\SampleCatalog;
 use App\Support\Site\Upazilas;
@@ -90,10 +91,10 @@ class Provider extends Model
         return $this->hasMany(ProviderDayOff::class, 'service_provider_id')->orderBy('day');
     }
 
-    /** Buyers can book it: seen(), not resting, and not stopped for what it owes HisabDali (M81.09, batch 23: SellerStanding) or for a missing check (M81.10: ProviderGate; each kind of service has its own: ServiceOffer::open). */
+    /** Buyers can book it: seen(), not resting, and not stopped for what it owes HisabDali (M81.09, batch 23: SellerStanding) or for a missing check (M81.10: ProviderGate; each kind of service has its own: ServiceOffer::open), nor in a pause for calling off too often or too few stars (M81.12, batch 24: Standing). */
     public function scopeBookable(Builder $query): Builder
     {
-        return ProviderGate::providers($query->seen())->where('service_providers.resting', false)
+        return Standing::open(ProviderGate::providers($query->seen()))->where('service_providers.resting', false)
             ->whereNotExists(fn ($q) => $q->from('seller_accounts')->whereColumn('seller_accounts.business_id', 'service_providers.business_id')->whereNotNull('seller_accounts.stopped_at'));
     }
 

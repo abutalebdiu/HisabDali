@@ -147,8 +147,8 @@ class ServiceRulesTest extends TestCase
             $html = (string) $this->withSession(['locale' => 'en'])->get($page)->assertOk()->getContent();
             $this->assertDoesNotMatchRegularExpression('/(service_settings|service_categories|service_catalog)\.[a-z_]+/', (string) preg_replace('/(name|href|action|id|for|class)="[^"]*"/', '', $html), $page);
         }
-        // What the next batch brings has no switch yet.
-        $this->assertStringNotContainsString('rating', strtolower((string) $this->get($url)->getContent()));
+        // Batch 24 (M81.12) brought the rules of ratings, on the same page.
+        $this->get($url)->assertSee('name="rating_least"', false)->assertSee('name="calloff_free"', false);
     }
 
     public function test_the_public_page_says_what_holds_now(): void

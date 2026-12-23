@@ -41,6 +41,8 @@
 
     {{-- Batch 22 (M38.05): a daily deposit written later than its day. --}}
     @includeWhen(str_starts_with($voucher->voucher_type, 'daily_'), 'daily_deposits::partials.voucher_mark')
+    {{-- Batch 24 (M37.05): the repair of a vehicle it belongs to. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_parts'], true), 'vehicle_costs::partials.voucher_mark')
 
     <dl class="card grid gap-3 grid-cols-2 sm:grid-cols-4 text-sm mb-4">
         <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.subtotal') }}</dt><dd>{{ Money::show((int) $voucher->subtotal_paisa) }}</dd></div>

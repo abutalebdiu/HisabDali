@@ -130,6 +130,12 @@ class ServiceBooking extends Model
         return $this->hasMany(ServiceBill::class, 'service_booking_id')->orderBy('issued_at');
     }
 
+    /** M81.13 (batch 24): the booking this free visit belongs to; null for every other one (ServiceWarranty\Support\Visits::isFree). */
+    public function original(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
     public function isGoingOn(): bool
     {
         return in_array($this->state, self::GOING_ON, true);

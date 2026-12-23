@@ -27,8 +27,8 @@
             {{ __('service_providers.kinds.'.$p->kind) }}@if ($p->experience_years) · {{ __('service_providers.public.years', ['count' => Display::number($p->experience_years)]) }}@endif · {{ $p->placeLabel() }} <span class="text-gray-500">({{ __('service_providers.near.'.$card->near) }})</span>
         </p>
         <p class="mt-1 text-sm text-gray-600">
-            @if ($p->rating_count > 0)<span class="font-medium text-amber-700">{{ __('service_providers.public.rating', ['stars' => Display::number(number_format((float) $p->rating_avg, 1)), 'count' => Display::number($p->rating_count)]) }}</span>@elseif ($p->jobs_done === 0)<span class="rounded bg-teal-50 px-1.5 py-0.5 text-xs font-medium text-teal-800">{{ __('service_providers.public.new') }}</span>@endif
-            @if ($p->jobs_done > 0) @if ($p->rating_count > 0)· @endif{{ __('service_providers.public.jobs', ['count' => Display::number($p->jobs_done)]) }}@endif
+            @include('service_ratings::partials.short', ['figure' => \App\Modules\ServiceRatings\Support\Ratings::of($p)])
+            @if ($p->jobs_done > 0) · {{ __('service_providers.public.jobs', ['count' => Display::number($p->jobs_done)]) }}@endif
             @if ($card->next) · {{ __('service_providers.public.next') }}: {{ Display::date(CarbonImmutable::parse($card->next['day'])) }}, {{ Slots::label($card->next['slot']) }}@endif
         </p>
         @if ($card->offer->note)<p class="mt-1 text-sm text-gray-600">{{ $card->offer->note }}</p>@endif

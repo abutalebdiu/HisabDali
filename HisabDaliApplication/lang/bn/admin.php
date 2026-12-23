@@ -66,6 +66,8 @@ return [
         'services' => 'সেবার তালিকা',
         'service_providers' => 'সেবাদাতা',
         'service_board' => 'সেবার বুকিং',
+        'service_ratings' => 'সেবার rating ও মান',
+        'ad_ratings' => 'বিজ্ঞাপনদাতার মতামত',
         'promotions' => 'অফার ও কুপন',
         'featured' => 'সামনে রাখা পণ্য',
         'area_messages' => 'এলাকায় বার্তা',

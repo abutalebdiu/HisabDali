@@ -25,7 +25,7 @@ class ServiceSettingsRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return [...array_keys(ServiceSettings::RANGES), ...array_keys(ServiceSettings::MONEY), 'commission_percent'];
+        return [...array_keys(ServiceSettings::RANGES), ...array_keys(ServiceSettings::MONEY), ...array_keys(ServiceSettings::PERCENTS)];
     }
 
     protected function prepareForValidation(): void
@@ -42,7 +42,8 @@ class ServiceSettingsRequest extends FormRequest
         return array_map(fn (array $range) => ['required', ...FieldRules::count(...$range)], ServiceSettings::RANGES)
             + array_fill_keys(ServiceSettings::SWITCHES, ['required', 'boolean'])
             + array_map(fn (array $words) => ['required', ...FieldRules::oneOf($words)], ServiceSettings::CHOICES)
-            + ['slots' => ['required', 'string', 'max:300'], 'visit_max' => ['nullable', ...FieldRules::money()], 'commission_percent' => ['nullable', ...FieldRules::percent(), 'max:'.ServiceSettings::PERCENT_MAX]]
+            + ['slots' => ['required', 'string', 'max:300'], 'visit_max' => ['nullable', ...FieldRules::money()], 'comp_max' => ['nullable', ...FieldRules::moneyOrZero(), 'max:'.ServiceSettings::FEE_MAX]]
+            + array_map(fn (int $most) => ['nullable', ...FieldRules::percent(), 'max:'.$most], ServiceSettings::PERCENTS)
             + array_fill_keys(array_values(ServiceSettings::FEES), ['nullable', ...FieldRules::moneyOrZero(), 'max:'.ServiceSettings::FEE_MAX]);
     }
 
@@ -92,6 +93,13 @@ class ServiceSettingsRequest extends FormRequest
                 $wrong('commission_on', 'no_percent');
             }
 
+            // M81.13: the limit of what a buyer can get has two sides, and both are needed.
+            $typed = fn (string $field) => is_numeric($this->input($field)) && (float) $this->input($field) > 0;
+
+            if ($this->boolean('comp_on') && ! ($typed('comp_percent') && $typed('comp_max'))) {
+                $wrong('comp_on', 'no_limit');
+            }
+
             if ($this->boolean('online_on') && ! ServiceSettings::get('online_on') && Gateways::forOrder() === []) {
                 $wrong('online_on', 'no_online');
             }
@@ -115,8 +123,8 @@ class ServiceSettingsRequest extends FormRequest
             $paisa[$key] = filled($data[$field] ?? null) ? Money::toPaisa((string) $data[$field]) : null;
         }
 
-        return array_map(intval(...), array_diff_key($data, ['slots' => 0, 'commission_percent' => 0] + ServiceSettings::MONEY + ServiceSettings::CHOICES)) + $paisa + array_intersect_key($data, ServiceSettings::CHOICES)
-            + ['slots' => $this->slots() ?? [], 'commission_percent' => filled($data['commission_percent'] ?? null) ? (float) $data['commission_percent'] : null];
+        return array_map(intval(...), array_diff_key($data, ['slots' => 0] + ServiceSettings::PERCENTS + ServiceSettings::MONEY + ServiceSettings::CHOICES)) + $paisa + array_intersect_key($data, ServiceSettings::CHOICES)
+            + ['slots' => $this->slots() ?? []] + array_map(fn (string $key) => filled($data[$key] ?? null) ? (float) $data[$key] : null, array_combine($keys = array_keys(ServiceSettings::PERCENTS), $keys));
     }
 
     /** "৯-১১" on each line (or with commas) => ["09-11", ...] by time; null when one of them is no time. @return list<string>|null */

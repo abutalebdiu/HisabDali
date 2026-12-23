@@ -163,7 +163,7 @@ final class StaffCash
         return $rows;
     }
 
-    /** Staff advance (SV). @param array{party_id: string, amount_paisa: int, from_account_id: string, given_on: string, purpose: string, client_uuid?: ?string} $data */
+    /** Staff advance (SV); with operation_id and asset_id it is the road money of a trip (M39.04, batch 24). @param array{party_id: string, amount_paisa: int, from_account_id: string, given_on: string, purpose: string, client_uuid?: ?string, operation_id?: ?string, asset_id?: ?string} $data */
     public static function advance(Business $business, array $data, ?string $userId, string $origin = 'web'): Voucher
     {
         $account = self::ensureAdvanceAccount($business);
@@ -173,6 +173,8 @@ final class StaffCash
             'party_id' => $data['party_id'],
             'notes' => trim((string) $data['purpose']),
             'client_uuid' => $data['client_uuid'] ?? null,
+            'operation_id' => $data['operation_id'] ?? null,
+            'asset_id' => $data['asset_id'] ?? null,
         ], [
             ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $account->getKey(), 'amount_paisa' => (int) $data['amount_paisa'], 'side' => 'debit', 'party_id' => $data['party_id']],
             ['line_kind' => VoucherLine::PAYMENT, 'account_id' => $data['from_account_id'], 'amount_paisa' => (int) $data['amount_paisa']],
@@ -251,6 +253,9 @@ final class StaffCash
                 'voucher_date' => $data['settled_on'],
                 'party_id' => $advance->party_id,
                 'ref_voucher_id' => $advance->getKey(),
+                // Batch 24 (M39.04): what the road money of a trip was spent on is a cost of that trip and vehicle, from whatever page it is settled.
+                'operation_id' => $advance->operation_id,
+                'asset_id' => $advance->asset_id,
                 'notes' => isset($data['note']) && trim((string) $data['note']) !== '' ? trim((string) $data['note']) : null,
                 'meta' => ['settled_paisa' => $settled, 'costs_paisa' => $costs, 'returned_paisa' => $returned, 'extra_paisa' => $extra,
                     'open_before_paisa' => $open, 'full' => ! empty($data['full'])],

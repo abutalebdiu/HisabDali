@@ -17,7 +17,7 @@
         </select>
         <select name="kind" class="input max-w-xs" aria-label="{{ __('complaint.about') }}">
             <option value="">{{ __('complaint.admin.all_kinds') }}</option>
-            @foreach ([__('complaint_service.abouts.order') => Complaint::kindWords(Complaint::ORDER_KINDS), __('complaint_service.abouts.service') => Complaint::kindWords([...array_diff(Complaint::SERVICE_KINDS, Complaint::ORDER_KINDS), ...Complaint::PROVIDER_KINDS], true), __('complaint_service.abouts.other') => Complaint::kindWords(Complaint::OTHER_KINDS)] as $group => $words)<optgroup label="{{ $group }}">@foreach ($words as $key => $label)<option value="{{ $key }}" @selected($kind === $key)>{{ $label }}</option>@endforeach</optgroup>@endforeach
+            @foreach ([__('complaint_service.abouts.order') => Complaint::kindWords(Complaint::ORDER_KINDS), __('complaint_service.abouts.service') => Complaint::kindWords([...array_diff(Complaint::SERVICE_KINDS, Complaint::ORDER_KINDS), Complaint::WARRANTY, ...Complaint::PROVIDER_KINDS], true), __('complaint_service.abouts.other') => Complaint::kindWords(Complaint::OTHER_KINDS)] as $group => $words)<optgroup label="{{ $group }}">@foreach ($words as $key => $label)<option value="{{ $key }}" @selected($kind === $key)>{{ $label }}</option>@endforeach</optgroup>@endforeach
         </select>
         <button type="submit" class="btn-secondary">{{ __('ui.search') }}</button>
         @if ($search !== '' || $kind !== null || $about !== null)<a href="{{ route('admin.complaints.index', ['status' => $tab]) }}" class="btn-link">{{ __('ui.clear') }}</a>@endif

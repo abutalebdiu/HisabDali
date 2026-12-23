@@ -120,6 +120,11 @@ class PlatformRoles
             'admin.service_provider.check' => ['সেবাদাতার কাগজ, দক্ষতা ও পুলিশ ক্লিয়ারেন্স যাচাই', 'Check papers, skill and police clearance of providers', ['super', 'verification']],
             'admin.service_booking.view' => ['সেবার সব বুকিং ও দেরি দেখা', 'View all service bookings and what is late', ['super', 'operations', 'support']],
             'admin.service_booking.act' => ['সেবার বুকিংয়ে ক্রেতা বা সেবাদাতাকে সাহায্য করা, বাতিল করা', 'Help with a service booking or cancel it', ['super', 'operations', 'support']],
+            // Batch 24: ratings of services (M81.12), of sellers of personal ads (M80.15): hiding one is always with a reason.
+            'admin.service_rating.view' => ['সেবার rating ও মান দেখা', 'View ratings and standing of services', ['super', 'operations', 'support', 'verification']],
+            'admin.service_rating.moderate' => ['সেবার rating লুকানো, সেবাদাতাকে প্রশিক্ষণ বা বিরতিতে রাখা', 'Hide a rating, send a provider to training or pause them', ['super', 'operations', 'verification']],
+            'admin.ad_rating.view' => ['বিজ্ঞাপনদাতার মতামত দেখা', 'View opinions about people who post ads', ['super', 'operations', 'support', 'content']],
+            'admin.ad_rating.moderate' => ['বিজ্ঞাপনদাতার মতামত লুকানো', 'Hide an opinion about somebody who posts ads', ['super', 'operations', 'content']],
             // What people write from the contact page and the service pages (batch 20).
             'admin.site_message.view' => ['ওয়েবসাইট থেকে আসা মেসেজ ও সেবার অনুরোধ দেখা', 'View messages and service requests from the website', ['super', 'operations', 'support']],
             'admin.site_message.update' => ['ওয়েবসাইটের মেসেজ ও সেবার অনুরোধের অবস্থা বদল', 'Work on messages and service requests from the website', ['super', 'operations', 'support']],

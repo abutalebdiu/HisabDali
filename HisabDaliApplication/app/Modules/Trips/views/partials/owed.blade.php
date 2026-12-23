@@ -1,0 +1,3 @@
+{{-- M39.04 What is owed in words: owed, paid, or paid ahead. Needs $paisa; $posted false says that the freight is not in the books yet. Added by hand (batch 24). --}}
+@php use App\Modules\Ledger\Support\Money; @endphp
+@if ($paisa > 0)<span class="font-medium text-rose-700">{{ __('trips.owed', ['amount' => Money::show($paisa)]) }}</span>@elseif ($paisa < 0)<span class="font-medium text-sky-700">{{ __(($posted ?? true) ? 'trips.too_much' : 'trips.ahead', ['amount' => Money::show($paisa)]) }}</span>@elseif ($posted ?? true)<span class="font-medium text-emerald-700">{{ __('trips.paid_all') }}</span>@endif

@@ -12,5 +12,6 @@
     <x-form.number name="commission_percent" :label="__('service_categories.fields.commission_percent')" :value="$serviceCategory?->commission_bp === null ? null : $serviceCategory->commission_bp / 100" :help="__('service_categories.help.commission_percent')" :decimals="2" />
     <x-form.select name="police_rule" :label="__('service_categories.fields.police_rule')" :value="$serviceCategory?->police_required === null ? null : ($serviceCategory->police_required ? 'required' : 'optional')" :options="__('service_categories.options.police_rule')" :help="__('service_categories.help.police_rule')" />
     <x-form.number name="position" :label="__('service_categories.fields.position')" :value="$serviceCategory?->position" required :decimals="0" />
+    <x-form.checkbox name="goods_list" :label="__('service_categories.fields.goods_list')" :checked="(bool) $serviceCategory?->goods_list" :help="__('service_categories.help.goods_list')" />
     <x-form.checkbox name="is_active" :label="__('service_categories.fields.is_active')" :checked="(bool) $serviceCategory?->is_active" :help="__('service_categories.help.is_active')" />
 </div>

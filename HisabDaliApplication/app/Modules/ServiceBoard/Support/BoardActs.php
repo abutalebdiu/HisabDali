@@ -40,7 +40,8 @@ final class BoardActs
     /** Also one that lapsed a few days ago, when the buyer is still there and wants somebody. */
     public static function mayOpen(ServiceBooking $booking): bool
     {
-        return in_array($booking->state, self::CAN_OPEN, true)
+        // Nobody else can come for a free visit under a warranty (M81.13, batch 24).
+        return $booking->parent_id !== null ? false : in_array($booking->state, self::CAN_OPEN, true)
             || ($booking->state === ServiceBooking::LAPSED && $booking->user_id !== null && $booking->closed_at?->gt(now()->subDays((int) BoardRules::get('open_again_days'))) === true);
     }
 

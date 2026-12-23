@@ -33,6 +33,8 @@
         <dd>{{ $serviceCategory->commission_bp === null ? __('service_catalog.like_settings') : \App\Support\Display::number($serviceCategory->commission_bp / 100).'%' }}</dd>
         <dt class="font-medium text-gray-600">{{ __('service_categories.fields.police_rule') }}</dt>
         <dd>{{ $serviceCategory->policeLabel() }}</dd>
+        <dt class="font-medium text-gray-600">{{ __('service_categories.fields.goods_list') }}</dt>
+        <dd>{{ $serviceCategory->goods_list ? __('ui.yes') : __('ui.no') }}</dd>
         <dt class="font-medium text-gray-600">{{ __('service_categories.fields.position') }}</dt>
         <dd>{{ \App\Support\Display::number($serviceCategory->position) }}</dd>
         <dt class="font-medium text-gray-600">{{ __('service_categories.fields.is_active') }}</dt>

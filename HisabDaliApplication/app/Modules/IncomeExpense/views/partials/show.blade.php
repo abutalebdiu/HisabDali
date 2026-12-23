@@ -28,6 +28,9 @@
         <span @class(['rounded-full px-3 py-1 text-sm', 'bg-emerald-100 text-emerald-800' => $voucher->status === 'posted', 'bg-gray-200 text-gray-700' => $voucher->status !== 'posted'])>{{ __('income_expense.statuses.'.$voucher->status) }}</span>
     </div>
 
+    {{-- Batch 24 (M37.05): the repair of a vehicle it belongs to. --}}
+    @includeWhen($type === 'expense', 'vehicle_costs::partials.voucher_mark')
+
     <div class="grid grid-cols-3 gap-3 mb-4">
         <div class="card !p-3"><p class="text-xs text-gray-500">{{ __('income_expense.total') }}</p><p class="font-semibold">{{ Money::show((int) $voucher->total_paisa) }}</p></div>
         <div class="card !p-3"><p class="text-xs text-gray-500">{{ __('income_expense.paid.'.$type) }}</p><p class="font-semibold">{{ Money::show((int) $voucher->paid_paisa) }}</p></div>

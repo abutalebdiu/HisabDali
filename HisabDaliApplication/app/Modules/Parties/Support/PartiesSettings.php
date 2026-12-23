@@ -35,7 +35,7 @@ final class PartiesSettings
             'landlord' => ['2010'],
             'lender' => ['2100', '2110', '2120'],
             'borrower' => ['1120'],
-            'driver' => ['2020', '1110'],
+            'driver' => ['2020', '1110', '1130'],
             'guarantor' => [],
         ],
 

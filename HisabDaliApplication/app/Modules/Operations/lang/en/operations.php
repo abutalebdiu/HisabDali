@@ -6,6 +6,7 @@ return [
         'planned' => 'Planned',
         'active' => 'Active',
         'harvesting' => 'Harvesting',
+        'returned' => 'Vehicle is back',
         'completed' => 'Completed',
         'abandoned' => 'Abandoned',
         'cancelled' => 'Cancelled',

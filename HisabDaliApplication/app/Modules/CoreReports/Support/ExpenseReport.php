@@ -56,7 +56,7 @@ final class ExpenseReport
 
         return match (true) {
             in_array($code, (array) ($map['cogs'] ?? []), true) || $subtype === 'cogs' => 'cogs',
-            in_array($code, (array) ($map['moved_to_stock'] ?? []), true) || $subtype === 'contra_expense' => 'moved_to_stock',
+            in_array($code, (array) ($map['moved_to_stock'] ?? []), true) || ($subtype === 'contra_expense' && $code !== '5960') => 'moved_to_stock',
             in_array($code, (array) ($map['share_loss_count'] ?? []), true) => 'share_loss_count',
             default => 'running',
         };

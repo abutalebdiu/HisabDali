@@ -77,8 +77,8 @@ class StaffAdvanceType extends BaseVoucherType
 
         return [
             ['account' => $advance->account_id, 'debit' => (int) $advance->amount_paisa, 'party_id' => $voucher->party_id,
-                'description' => mb_substr((string) $voucher->notes, 0, 200) ?: null],
-            ['account' => $from->account_id, 'credit' => (int) $from->amount_paisa],
+                'description' => mb_substr((string) $voucher->notes, 0, 200) ?: null, 'operation_id' => null, 'asset_id' => null],
+            ['account' => $from->account_id, 'credit' => (int) $from->amount_paisa, 'operation_id' => null, 'asset_id' => null],
         ];
     }
 }

@@ -263,11 +263,11 @@ final class ReportExport
         return $lines;
     }
 
-    /** "৳১২,৫০০.৫০" → "12500.50"; null when it is not a plain number. */
+    /** "৳১২,৫০০.৫০" → "12500.50" and "−৳৫০০" → "-500" (the pages write the long minus sign, a spreadsheet reads only the short one); null when it is not a plain number. */
     public static function plain(mixed $value): ?string
     {
         $v = self::ascii((string) $value);
-        $v = str_replace(['৳', ',', ' ', "\u{00A0}"], '', $v);
+        $v = str_replace(['৳', ',', ' ', "\u{00A0}", "\u{2212}"], ['', '', '', '', '-'], $v);
 
         return preg_match('/^-?\d+(\.\d+)?$/', $v) ? $v : null;
     }

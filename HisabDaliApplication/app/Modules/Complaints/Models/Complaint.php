@@ -53,6 +53,9 @@ class Complaint extends Model
     /** About a service: what a buyer says of the provider, and what a provider says of the buyer (M81.15, batch 23). */
     public const SERVICE_KINDS = ['no_show', 'came_late', 'bad_work', 'overcharged', 'damage', 'manner', 'other_service'];
 
+    /** M81.13 (batch 24): a free visit under the warranty that was refused or did not happen; made by the system, nobody picks it. */
+    public const WARRANTY = 'warranty';
+
     public const PROVIDER_KINDS = ['not_home', 'not_paid', 'buyer_manner', 'other_buyer'];
 
     public const KINDS = [...self::ORDER_KINDS, ...self::OTHER_KINDS];
@@ -62,7 +65,7 @@ class Complaint extends Model
 
     public const RESULTS = ['settled', 'seller_puts_right', 'by_return', 'not_shown', 'no_fault', 'other'];
 
-    /** For a service: words only. No money and no free return visit before M81.13. */
+    /** For a service; a sum for the buyer is decided apart (ServiceWarranty\Support\Compensations, M81.13). */
     public const SERVICE_RESULTS = ['settled', 'provider_fault', 'buyer_fault', 'not_shown', 'other'];
 
     protected $table = 'complaints';

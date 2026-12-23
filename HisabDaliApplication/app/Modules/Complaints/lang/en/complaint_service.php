@@ -11,7 +11,7 @@ return [
     'photos_help' => 'JPG, PNG or WebP. Only the buyer, the provider and HisabDali see the pictures.',
     'kinds' => [
         'no_show' => 'The provider did not come', 'came_late' => 'Came late', 'bad_work' => 'The work is not good', 'overcharged' => 'Asked for more money than agreed', 'damage' => 'Something was damaged',
-        'manner' => 'Rude behaviour', 'other_service' => 'Something else',
+        'manner' => 'Rude behaviour', 'warranty' => 'Work under warranty was not done', 'other_service' => 'Something else',
         'not_home' => 'The buyer was not at home', 'not_paid' => 'The buyer did not pay', 'buyer_manner' => 'Rude behaviour of the buyer', 'other_buyer' => 'Something else',
     ],
     'waits_on' => ['buyer' => 'Waiting for the buyer', 'seller' => 'Waiting for the provider', 'support' => 'HisabDali is looking at it'],
@@ -19,7 +19,7 @@ return [
         'settled' => 'Both sides settled it', 'provider_fault' => 'The provider is at fault', 'buyer_fault' => 'The buyer is at fault', 'not_shown' => 'There is no proof for the complaint', 'other' => 'Another decision',
     ],
     'sides' => ['buyer' => 'Buyer', 'seller' => 'Provider', 'support' => 'HisabDali', 'system' => 'By itself'],
-    'actions' => ['passed_on' => 'no answer came in time, so HisabDali looks at it', 'fell_silent' => 'closed, because no answer came'],
+    'actions' => ['from_warranty' => 'came from a request under the warranty', 'passed_on' => 'no answer came in time, so HisabDali looks at it', 'fell_silent' => 'closed, because no answer came'],
     'buyer' => [
         'help' => 'The provider answers first. After :seller hours without an answer HisabDali looks at it. It should be settled within :hours hours.',
         'back_order' => 'Back to the booking',
@@ -46,7 +46,7 @@ return [
     'admin' => [
         'asks' => ['buyer' => 'To the buyer, who should answer', 'seller' => 'To the provider, who should answer', 'note' => 'Only our own note'],
         'answer_help' => 'Both the buyer and the provider read it, except a note.',
-        'decide_help' => 'Both sides read it and the complaint is closed. No money moves, and no free return visit can be promised.',
+        'decide_help' => 'Both sides read it and the complaint is closed. No money moves. The provider gives the day of a free visit, and where compensation is on it is decided apart, below.',
         'earlier' => 'Other complaints about this booking',
     ],
     'notice' => [

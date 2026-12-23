@@ -29,7 +29,11 @@
             <h1 class="break-words text-2xl font-bold text-gray-900 sm:text-3xl">{{ $category?->icon ?: $category?->parent?->icon }} {{ $title }}</h1>
             <p class="mt-1 text-sm text-gray-600">{{ __('market.ads.found', ['count' => Display::number($ads->total())]) }}</p>
         </div>
-        <a href="{{ route('ads.create', $category === null ? [] : ['category' => $category->key]) }}" class="btn-primary h-10">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('market.ads.post_here') }}</a>
+        <div class="flex flex-wrap gap-2">
+            {{-- M80.15 (batch 24): keep this search. --}}
+            @include('ad_searches::partials.save')
+            <a href="{{ route('ads.create', $category === null ? [] : ['category' => $category->key]) }}" class="btn-primary h-10">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('market.ads.post_here') }}</a>
+        </div>
     </div>
     @if ($category && ($note = AdTree::note($category)))<p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ $note }}</p>@endif
     @include('classifieds::partials.place_note', ['all' => $whole, 'found' => $ads->total()])

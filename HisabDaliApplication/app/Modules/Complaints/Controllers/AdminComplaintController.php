@@ -27,7 +27,7 @@ class AdminComplaintController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
         $about = in_array($request->query('about'), Complaint::ABOUT, true) ? (string) $request->query('about') : null;
-        $kind = in_array($request->query('kind'), [...Complaint::KINDS, ...Complaint::SERVICE_KINDS, ...Complaint::PROVIDER_KINDS], true) ? (string) $request->query('kind') : null;
+        $kind = in_array($request->query('kind'), [...Complaint::KINDS, ...Complaint::SERVICE_KINDS, Complaint::WARRANTY, ...Complaint::PROVIDER_KINDS], true) ? (string) $request->query('kind') : null;
         $adminId = (string) $request->user('admin')->getKey();
         $tab = in_array($request->query('status'), self::TABS, true) ? (string) $request->query('status') : ($search === '' ? 'support' : 'open');
 

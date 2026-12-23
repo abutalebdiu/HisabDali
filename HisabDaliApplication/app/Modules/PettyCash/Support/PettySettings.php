@@ -25,7 +25,8 @@ final class PettySettings
         'advance_account_name_bn' => 'স্টাফের হাতে অগ্রিম',
         'advance_account_name_en' => 'Staff cash advance',
         // Who may get an advance: an active party with one of these open roles (OI-178).
-        'staff_roles' => ['worker'],
+        // Batch 24 (M39.04): a driver takes money along for the road.
+        'staff_roles' => ['worker', 'driver'],
         'purpose' => [2, 200],
         'settlement_lines_max' => 50,
         'note_max' => 200,

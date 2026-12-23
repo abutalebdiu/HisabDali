@@ -34,7 +34,7 @@ final class ProviderRules
         'photo_least' => 400,
         'photo_side' => 1600,
         // Which text of /services/provider-terms the owner agrees to; move it on when lang service_provider_checks.terms.parts changes.
-        'terms_version' => '2026-12-28',
+        'terms_version' => '2026-12-29',
         'job_time' => '04:05',
         'batch' => 500,
     ];

@@ -7,7 +7,7 @@
 <x-layouts.panel :title="$driver->displayName().' · '.__('daily_deposits.driver_book')">
     <a href="{{ route('panel.daily_deposits.index') }}" class="btn-link !px-0">← {{ __('daily_deposits.title') }}</a>
     <h1 class="mt-1 text-xl font-semibold sm:text-2xl">{{ $driver->displayName() }}</h1>
-    <p class="mb-3 mt-1 text-sm">{{ __('daily_deposits.now') }}: @include('daily_deposits::partials.owed', ['paisa' => $now])@if (Access::allows('transport.vehicle.driver.view') && Route::has('panel.drivers.show')) · <a href="{{ route('panel.drivers.show', $driver) }}" class="btn-link !px-0">{{ __('daily_deposits.driver_page') }}</a>@endif</p>
+    <p class="mb-3 mt-1 text-sm">{{ __('daily_deposits.now') }}: @include('daily_deposits::partials.owed', ['paisa' => $now])@if (Access::allows('transport.vehicle.driver.view') && Route::has('panel.drivers.show')) · <a href="{{ route('panel.drivers.show', $driver) }}" class="btn-link !px-0">{{ __('daily_deposits.driver_page') }}</a>@endif · @include('driver_ledger::partials.link')</p>
 
     <div class="card mb-3 flex flex-wrap items-center gap-2 !p-3">
         <a href="{{ $go($at->copy()->subMonth()->format('Y-m')) }}" class="btn-secondary" aria-label="{{ __('daily_deposits.month_before') }}">←</a>

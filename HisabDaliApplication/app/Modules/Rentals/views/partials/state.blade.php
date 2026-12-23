@@ -1,0 +1,3 @@
+{{-- M39 The state of a rental in one word. Needs $rental. Added by hand (batch 24). --}}
+@php $late = $rental->isLate() || ($rental->state === 'planned' && $rental->from_at->isPast()); @endphp
+<span @class(['shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-rose-100 text-rose-800' => $late, 'bg-sky-100 text-sky-800' => ! $late && $rental->state === 'planned', 'bg-amber-100 text-amber-900' => ! $late && $rental->state === 'active', 'bg-violet-100 text-violet-800' => $rental->state === 'returned', 'bg-emerald-100 text-emerald-800' => $rental->state === 'completed', 'bg-gray-100 text-gray-600' => $rental->state === 'cancelled'])>{{ $rental->isLate() ? __('rentals.late') : ($late ? __('rentals.not_gone') : __('rentals.states.'.$rental->state)) }}</span>

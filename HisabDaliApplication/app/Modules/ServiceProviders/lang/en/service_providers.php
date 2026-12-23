@@ -179,7 +179,6 @@ return [
         'rates' => 'Prices of labour and parts',
         'rates_note' => 'Work that is priced after a look is worked out from these.',
         'resting' => 'This provider takes no new jobs right now.',
-        'no_rating' => 'No reviews yet. Buyers will be able to review a finished job; that opens later.',
         'no_contact' => 'Mobile numbers are not shown here. Once the provider confirms a booking, both of you get each other\'s number.',
         'preview' => 'Only your team can see this page. Buyers will see it when it is open.',
         'other' => 'See other services',

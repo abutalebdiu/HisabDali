@@ -66,6 +66,8 @@ return [
         'services' => 'Services',
         'service_providers' => 'Service providers',
         'service_board' => 'Service bookings',
+        'service_ratings' => 'Service ratings',
+        'ad_ratings' => 'Opinions about ad posters',
         'promotions' => 'Offers and coupons',
         'featured' => 'Products in front',
         'area_messages' => 'Messages to an area',

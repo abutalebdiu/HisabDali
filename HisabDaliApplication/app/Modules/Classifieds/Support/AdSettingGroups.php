@@ -14,7 +14,9 @@ final class AdSettingGroups
         'days' => ['life_days', 'renew_on', 'renew_days', 'warn_days', 'verified_lift_hours'],
         'free' => ['limits_on', 'limit_days', 'free_mobile', 'free_electronics', 'free_vehicles', 'free_property', 'free_services', 'free_other'],
         'photos' => ['max_photos'],
-        'sms' => ['sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'sms_daily_max'],
+        'searches' => ['searches_on', 'searches_max', 'search_gap', 'search_hour', 'search_days', 'search_warn'],
+        'ratings' => ['ratings_on', 'rating_days', 'rating_edit_days', 'rating_shown_from'],
+        'sms' => ['sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'sms_search', 'search_sms_day', 'sms_daily_max'],
         'sell' => ['extra_on', 'bump_on', 'top_on', 'urgent_on', 'highlight_on', 'spotlight_on', 'spotlight_slots', 'order_days'],
         'packages' => ['packages_on', 'package_warn_days', 'package_lift_from', 'package_lift_to'],
     ];

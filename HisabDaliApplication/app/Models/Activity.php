@@ -38,6 +38,9 @@ class Activity extends Model
     /** The nine crop activity types of M06.02 (Part 1 §5.5), in chip order (BR-M06.02-01). */
     public const CROP_TYPES = ['land_preparation', 'seedbed', 'sowing', 'transplanting', 'irrigation', 'fertilizer', 'pesticide', 'weeding', 'other'];
 
+    /** Written and shown on pages of their own only (M37.06, batch 24): no field work, without an operation. */
+    public const OWN_PAGES = ['vehicle_accident', 'traffic_fine'];
+
     protected $table = 'activities';
 
     protected $fillable = [

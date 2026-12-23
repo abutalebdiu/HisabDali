@@ -1,0 +1,3 @@
+{{-- M81.13 Where a claim stands, as a small label. Needs $claim (with visit). Added by hand (batch 24). --}}
+@php $key = $claim->state !== 'visit' ? $claim->state : (['done' => 'visit_done', 'cancelled' => 'visit_closed', 'lapsed' => 'visit_closed'][(string) $claim->visit?->state] ?? 'visit'); @endphp
+<span @class(['whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold', 'bg-emerald-100 text-emerald-800' => in_array($key, ['visit', 'visit_done'], true), 'bg-amber-100 text-amber-900' => $key === 'asked', 'bg-gray-100 text-gray-700' => ! in_array($key, ['visit', 'visit_done', 'asked'], true)])>{{ __('service_warranty.states.'.$key) }}</span>

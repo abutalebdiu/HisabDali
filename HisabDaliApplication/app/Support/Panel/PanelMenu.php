@@ -74,6 +74,8 @@ class PanelMenu
                 self::item('service_provider', __('panel.menu.service_provider'), 'users', 'commerce.service.profile.view', route: 'panel.service_provider.show'),
                 self::item('service_prices', __('panel.menu.service_prices'), 'tag', 'commerce.service.profile.view', route: 'panel.service_prices.index'),
                 self::item('service_times', __('panel.menu.service_times'), 'calendar', 'commerce.service.profile.view', route: 'panel.service_times.index'),
+                // Batch 24: stars, calling off, training and pauses (M81.12).
+                self::item('service_ratings', __('panel.menu.service_ratings'), 'chat', 'commerce.service.booking.view', route: 'panel.service_ratings.index'),
                 // Batch 23: NID, skill and police clearance (M81.10), income and dues (M81.11).
                 self::item('service_checks', __('panel.menu.service_checks'), 'shield', 'commerce.service.profile.view', route: 'panel.service_checks.index'),
                 self::item('service_money', __('panel.menu.service_money'), 'cash', 'commerce.service.money.view', route: 'panel.service_money.index'),
@@ -216,6 +218,8 @@ class PanelMenu
                 self::item('qr_messages', __('panel.menu.qr_messages'), 'mail', 'core.qr.message.view', route: 'panel.qr_messages.index')] : []),
             // Batch 23: the monthly budget (M23.07).
             self::item('budgets', __('panel.menu.budgets'), 'check', 'core.report.budget.view', route: 'panel.budgets.index'),
+            // Batch 24: what looks unusual in the books (M36.06).
+            self::item('book_warnings', __('panel.menu.book_warnings'), 'bell', 'core.report.warning.view', route: 'panel.book_warnings.index'),
             self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.dashboard.view', route: 'panel.reports.index'),
         ]];
 
@@ -313,6 +317,8 @@ class PanelMenu
             $items[] = self::item('daily_deposits', __('panel.menu.daily_deposits'), 'cash', 'transport.collection.deposit.view', route: 'panel.daily_deposits.index');
             // Batch 22: what is carried from day to day (M38.03, M38.04), entries written later than their day (M38.05).
             $items[] = self::item('daily_arrears', __('panel.menu.daily_arrears'), 'cash', 'transport.collection.deposit.view', route: 'panel.daily_arrears.index');
+            // Batch 24: the account of each driver and who owes for how long (M38.06).
+            $items[] = self::item('driver_ledger', __('panel.menu.driver_ledger'), 'doc', 'transport.collection.deposit.view', route: 'panel.driver_ledger.index');
             $items[] = self::item('daily_backdated', __('panel.menu.daily_backdated'), 'doc', 'transport.collection.backdated.view', route: 'panel.daily_backdated.index');
             $items[] = self::item('daily_targets', __('panel.menu.daily_targets'), 'check', 'transport.collection.target.view', route: 'panel.daily_targets.index');
         }
@@ -321,6 +327,19 @@ class PanelMenu
             $items[] = self::item('drivers', __('panel.menu.drivers'), 'users', 'transport.vehicle.driver.view', route: 'panel.drivers.index');
             $items[] = self::item('vehicle_duties', __('panel.menu.vehicle_duties'), 'calendar', 'transport.vehicle.duty.view', route: 'panel.vehicle_duties.index');
             $items[] = self::item('vehicle_papers', __('panel.menu.vehicle_papers'), 'doc', 'transport.vehicle.vehicle.view', route: 'panel.vehicle_papers.index');
+            // Batch 24: parts and repairs (M37.05), accidents and fines (M37.06).
+            $items[] = self::item('vehicle_costs', __('panel.menu.vehicle_costs'), 'cog', 'transport.vehicle.cost.view', route: 'panel.vehicle_costs.index');
+            $items[] = self::item('vehicle_incidents', __('panel.menu.vehicle_incidents'), 'shield', 'transport.vehicle.incident.view', route: 'panel.vehicle_incidents.index');
+        }
+        // Batch 24: the own parts in stock (M37.05); other types have these entries behind the stock menu of their type.
+        if ($business->type === 'transport' && in_array('M09', $on, true)) {
+            $items[] = self::item('items', __('panel.menu.parts_stock'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+            $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+        }
+        // Batch 24: vehicles rented out (M39.01 to M39.03), trips of trucks and buses (M39.04).
+        if (in_array('M39', $on, true)) {
+            $items[] = self::item('rentals', __('panel.menu.rentals'), 'calendar', 'transport.rental.booking.view', route: 'panel.rentals.index');
+            $items[] = self::item('trips', __('panel.menu.trips'), 'truck', 'transport.trip.trip.view', route: 'panel.trips.index');
         }
 
         return $items;

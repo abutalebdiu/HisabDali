@@ -5,7 +5,7 @@
 return [
     'title' => 'Daily deposit',
     'intro' => 'Write the deposits of everybody at once from the list of the day. Nothing is written for a box left empty.',
-    'nav' => ['list' => 'List of the day', 'arrears' => 'Dues of drivers', 'targets' => 'Deposit targets', 'backdated' => 'Backdated', 'settings' => 'Rules and SMS'],
+    'nav' => ['list' => 'List of the day', 'arrears' => 'Dues of drivers', 'ledger' => 'Driver accounts', 'targets' => 'Deposit targets', 'backdated' => 'Backdated', 'settings' => 'Rules and SMS'],
     'week' => ['sat' => 'Saturday', 'sun' => 'Sunday', 'mon' => 'Monday', 'tue' => 'Tuesday', 'wed' => 'Wednesday', 'thu' => 'Thursday', 'fri' => 'Friday'],
     'months' => [1 => 'January', 2 => 'February', 3 => 'March', 4 => 'April', 5 => 'May', 6 => 'June', 7 => 'July', 8 => 'August', 9 => 'September', 10 => 'October', 11 => 'November', 12 => 'December'],
     'today' => 'today',

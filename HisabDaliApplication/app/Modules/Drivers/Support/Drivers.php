@@ -129,6 +129,8 @@ final class Drivers
             $row->save();
             [$changes, $hidden] = [Audit::diff($row), array_intersect(array_keys($row->getChanges()), $row->getHidden()) !== []];
             $more = self::rest($business, $row, $data, $paths, $userId);
+            // Batch 24 (M38.06): with another mobile the driver's look at the own account ends.
+            DB::afterCommit(fn () => \App\Modules\DriverLedger\Support\DriverViews::check((string) $row->getKey()));
 
             if ($changes !== [] || $hidden || $more !== []) {
                 Audit::record('transport.driver.updated', $row, summary: __('drivers.audit.updated', ['name' => $row->displayName()], 'bn'), changes: $changes, meta: array_filter(['pictures' => $more]), business: $business);
@@ -167,6 +169,8 @@ final class Drivers
             $row->forceFill(['status' => Driver::LEFT, 'left_on' => $lastDay, 'left_reason' => $reason])->save();
             LicencePaper::write($row);
             Audit::record('transport.driver.left', $row, summary: __('drivers.audit.left', ['name' => $row->displayName()], 'bn'), changes: ['status' => [Driver::ACTIVE, Driver::LEFT]], meta: ['day' => $lastDay, 'reason' => $reason, 'duties' => $ended], business: (string) $row->business_id);
+            // Batch 24 (M38.06): so does his look at the own account.
+            DB::afterCommit(fn () => \App\Modules\DriverLedger\Support\DriverViews::check((string) $row->getKey()));
 
             return $row;
         });

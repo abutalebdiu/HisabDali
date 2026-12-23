@@ -70,7 +70,7 @@ return [
             'The provider answers within :minutes minutes (in the morning if you send it at night). If not, you pick somebody else.',
         ],
         'quoted' => 'The price of this work cannot be told beforehand. Here you see only the charge for coming and looking; the provider names the price of the work after that.',
-        'warranty' => ':days days of warranty after the work.',
+        'warranty' => ':days days of warranty after the work: only on the labour and the parts bought through HisabDali (those on the bill).',
     ],
 
     'sorts' => ['near' => 'Nearest first', 'price' => 'Lowest price first', 'rating' => 'Best rating first'],
@@ -153,6 +153,9 @@ return [
     ],
 
     'actions' => [
+        // Batch 24 (M81.13): the warranty and the list of goods.
+        'claim_asked' => 'You asked :who to come again', 'claim_back' => 'You no longer ask for another visit', 'claim_visit' => ':who gave a day for a free visit', 'claim_refused' => ':who refused a free visit; HisabDali is looking at it',
+        'claim_late' => ':who did not answer about coming again; HisabDali is looking at it', 'goods_buyer' => 'You agreed to the list of goods', 'goods_provider' => ':who agreed to the list of goods', 'goods_checked' => 'You looked the goods over',
         // Batch 23 (M81.15): what an admin did.
         'admin_opened' => 'HisabDali let you pick again',
         'admin_prolonged' => 'HisabDali gave the provider more time to answer',
@@ -202,7 +205,7 @@ return [
         'closed_day' => 'Closed on that day',
         'ill' => 'Illness or an emergency',
         'running_late' => 'The job before is taking longer',
-        'transport' => 'Trouble getting there',
+        'buyer_asked' => 'The buyer asked not to come', 'transport' => 'Trouble getting there',
         'plans' => 'My plans changed',
         'other_place' => 'Somebody else is doing it',
         'mistake' => 'Booked by mistake',

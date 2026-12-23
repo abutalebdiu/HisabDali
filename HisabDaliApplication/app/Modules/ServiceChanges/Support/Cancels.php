@@ -12,6 +12,7 @@ use App\Modules\ServiceBookings\Support\Bookings;
 use App\Modules\ServiceBookings\Support\BookingWords;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
 use App\Modules\ServiceChanges\Models\ServiceMove;
+use App\Modules\ServiceRatings\Support\Marks;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Carbon\CarbonImmutable;
@@ -40,8 +41,14 @@ final class Cancels
     {
         $paisa = (int) $booking->term('cancel_paisa');
 
-        return $paisa > 0 && in_array($booking->state, [ServiceBooking::CONFIRMED, ServiceBooking::ON_THE_WAY], true)
-            && now()->gt(self::freeUntil($booking)) && ! self::notComing($booking) && ! self::movedByProvider($booking) ? $paisa : 0;
+        return $paisa > 0 && self::isLate($booking) ? $paisa : 0;
+    }
+
+    /** After the free time, and the provider is coming as agreed. It is counted also where it costs nothing (M81.12, ServiceRatings\Support\Marks). */
+    public static function isLate(ServiceBooking $booking): bool
+    {
+        return in_array($booking->state, [ServiceBooking::CONFIRMED, ServiceBooking::ON_THE_WAY], true)
+            && now()->gt(self::freeUntil($booking)) && ! self::notComing($booking) && ! self::movedByProvider($booking);
     }
 
     /** Until when it costs nothing for somebody who simply changes their mind. */
@@ -83,7 +90,9 @@ final class Cancels
             }
 
             $business = (string) $booking->business_id;
+            $lateFor = self::isLate($booking) ? Bookings::openAsk($booking) : null;
             Bookings::close($booking, $reason, (string) $user->getKey());
+            Marks::lateCancel($booking, $lateFor);
 
             if ($paisa > 0) {
                 $bill = Bills::cancelled($booking, $paisa);

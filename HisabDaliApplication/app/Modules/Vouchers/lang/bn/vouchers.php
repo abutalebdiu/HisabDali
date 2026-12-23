@@ -90,10 +90,24 @@ return [
         'daily_deposit' => 'চালকের জমা',
         'daily_waiver' => 'চালকের বাকিতে ছাড়',
         'daily_write_off' => 'চালকের আদায়-অযোগ্য বাকি',
+        // Batch 24 (M37.06).
+        'incident_cost' => 'দুর্ঘটনা বা জরিমানার খরচ',
+        'incident_share' => 'দুর্ঘটনায় চালকের অংশ',
+        'incident_recovery' => 'দুর্ঘটনার টাকা ফেরত পাওয়া',
+        // Batch 24 (M37.05).
+        'vehicle_parts' => 'গাড়িতে লাগানো পার্টস (স্টক থেকে)',
         // Batch 23 (M81.11).
         'service_fee' => 'সেবার বিলে HisabDali-র ফি',
         'service_let_off' => 'সেবার বিলে ছাড়',
+        'rental_receipt' => 'গাড়ি ভাড়ার টাকা নেওয়া',
+        'rental_deposit' => 'ভাড়ার জামানত নেওয়া',
+        'rental_invoice' => 'গাড়ি ভাড়ার বিল',
+        'rental_deposit_back' => 'ভাড়ার জামানত ফেরত',
+        'rental_refund' => 'ভাড়ার টাকা ফেরত',
         'service_fee_paid' => 'ক্রেতার ফি HisabDali-কে দেওয়া',
+        'trip_freight' => 'ট্রিপের ভাড়া',
+        'trip_receipt' => 'ট্রিপের ভাড়ার টাকা',
+        'trip_reduction' => 'ট্রিপের ভাড়া কমানো',
     ],
     'line_kinds' => [
         'item' => 'পণ্য',

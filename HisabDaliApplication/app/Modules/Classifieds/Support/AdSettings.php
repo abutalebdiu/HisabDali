@@ -122,6 +122,22 @@ final class AdSettings
         'package_warn_days' => 7,
         'package_lift_from' => 8,
         'package_lift_to' => 22,
+
+        // ---- M80.15 (batch 24) kept searches: how many of one person; news of "at once" at most once in so many minutes, of "daily" at
+        // this hour (Dhaka); one nobody opens ends after so many days, told so many days before. The SMS is paid by HisabDali: off.
+        'searches_on' => 1,
+        'searches_max' => 10,
+        'search_gap' => 30,
+        'search_hour' => 9,
+        'search_days' => 90,
+        'search_warn' => 7,
+        'sms_search' => 0,
+        'search_sms_day' => 1,
+        // Opinions about who posts ads: so many days after the two dealt with each other, changed within so many; the average from so many on.
+        'ratings_on' => 1,
+        'rating_days' => 60,
+        'rating_edit_days' => 7,
+        'rating_shown_from' => 3,
     ];
 
     /** What can be bought: the switch is <key>_on, the price in ad_prices. */
@@ -136,9 +152,11 @@ final class AdSettings
         'market_least' => [3, 100], 'market_days' => [7, 730], 'numbers_per_day' => [1, 500], 'chats_per_day' => [1, 500], 'chat_months' => [1, 60],
         'renew_days' => [1, 90], 'warn_days' => [1, 30], 'verified_lift_hours' => [0, 168], 'sms_daily_max' => [0, 100000], 'spotlight_slots' => [1, 24], 'order_days' => [1, 30],
         'package_warn_days' => [2, 30], 'package_lift_from' => [0, 23], 'package_lift_to' => [1, 24],
+        'searches_max' => [1, 100], 'search_gap' => [5, 1440], 'search_hour' => [6, 22], 'search_days' => [14, 730], 'search_warn' => [1, 13], 'search_sms_day' => [1, 10],
+        'rating_days' => [1, 365], 'rating_edit_days' => [0, 60], 'rating_shown_from' => [1, 50],
     ];
 
-    public const SWITCHES = ['open', 'limits_on', 'auto_on', 'market_on', 'chat_on', 'offers_on', 'calls_on', 'renew_on', 'sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'extra_on', 'bump_on', 'top_on', 'urgent_on', 'highlight_on', 'spotlight_on', 'packages_on'];
+    public const SWITCHES = ['open', 'limits_on', 'auto_on', 'market_on', 'chat_on', 'offers_on', 'calls_on', 'renew_on', 'sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'extra_on', 'bump_on', 'top_on', 'urgent_on', 'highlight_on', 'spotlight_on', 'packages_on', 'searches_on', 'sms_search', 'ratings_on'];
 
     public const WORDS = ['banned_words', 'check_words', 'rules_bn', 'rules_en'];
 

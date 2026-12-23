@@ -43,7 +43,9 @@ use Throwable;
  * the seller's place, settled in complaint_hours of /admin/settings/services
  * (48). A provider can write to HisabDali about a buyer: that one waits on
  * HisabDali at once, both read it, and only the provider says it is settled.
- * It is decided in words: no money and no free return visit (M81.13).
+ * It is decided in words. Batch 24 (M81.13): openForWarranty() is what
+ * becomes of a free visit that is refused or does not happen; money for a
+ * damage is ServiceWarranty\Support\Compensations, a decision of its own.
  * Who may complain about which booking and until when is ServiceComplaints.
  * While a buyer's complaint is open, holdsService() keeps the money paid
  * online for that booking. Added by hand (batch 15).
@@ -112,6 +114,40 @@ final class Complaints
         ServiceComplaints::mustBeAble($booking, $ask, Complaint::BUYER);
 
         return self::open(self::aboutBooking($booking, (string) $ask->business_id) + ['kind' => $kind, 'waits_on' => Complaint::SELLER], $body, $photos, $userId);
+    }
+
+    /**
+     * M81.13 (batch 24): a free visit under the warranty was refused, not answered or did not happen (ServiceWarranty\Support\Claims).
+     * It waits on HisabDali at once, is not counted against the buyer, and goes into the complaint that is open already, if there is one.
+     *
+     * @param  list<string>  $pictures  paths on the same private disk: the complaint gets copies
+     */
+    public static function openForWarranty(ServiceBooking $booking, string $businessId, string $body, array $pictures = []): Complaint
+    {
+        $copies = ComplaintPhotos::copies($pictures);
+        $have = fn () => Complaint::query()->where('service_booking_id', $booking->getKey())->where('business_id', $businessId)->where('by_side', Complaint::BUYER)->where('state', Complaint::OPEN)->first();
+        $add = fn (Complaint $open) => self::move($open, function (Complaint $row) use ($body, $copies) {
+            self::toSupport($row);
+            $message = self::say($row, Complaint::SYSTEM, 'from_warranty', $body, null, $copies);
+            DB::afterCommit(fn () => ComplaintNotices::support($row, 'wrote', (string) $message->message_no));
+        });
+
+        try {
+            if (($open = $have()) !== null) {
+                return $add($open);
+            }
+
+            try {
+                return self::open(self::aboutBooking($booking, $businessId) + ['kind' => Complaint::WARRANTY, 'waits_on' => Complaint::SUPPORT, 'support_since' => now()], $body, [], $booking->user_id, $copies);
+            } catch (ComplaintException $e) {
+                // The buyer opened one at the same moment.
+                return ($open = $have()) === null ? throw $e : $add($open);
+            }
+        } catch (Throwable $e) {
+            ComplaintPhotos::remove($copies);
+
+            throw $e;
+        }
     }
 
     /** The provider about the buyer: HisabDali looks at it at once, the buyer reads it too. @param list<UploadedFile> $photos @throws ComplaintException */
@@ -347,18 +383,18 @@ final class Complaints
         return $service ? max(1, min($hours, intdiv(self::dueHours(true), 2))) : $hours;
     }
 
-    /** @param array<string, mixed> $fields @param list<UploadedFile> $photos */
-    private static function open(array $fields, string $body, array $photos, ?string $userId): Complaint
+    /** @param array<string, mixed> $fields @param list<UploadedFile> $photos @param list<string>|null $ready pictures that are on the disk already: made by the system for the buyer, so their number of open ones does not count (batch 24) */
+    private static function open(array $fields, string $body, array $photos, ?string $userId, ?array $ready = null): Complaint
     {
         try {
-            return self::withPhotos($photos, fn (array $paths) => DB::transaction(function () use ($fields, $body, $paths, $userId) {
-                self::notTooMany($fields);
+            return self::withPhotos($photos, fn (array $paths) => DB::transaction(function () use ($fields, $body, $paths, $userId, $ready) {
+                $ready === null && self::notTooMany($fields);
                 $row = new Complaint;
                 $row->forceFill($fields + [
                     'number' => self::nextNumber(), 'state' => Complaint::OPEN, 'waits_since' => now(), 'opened_at' => now(),
                     'due_by' => now()->addHours(self::dueHours(isset($fields['service_booking_id']))),
                 ])->save();
-                self::say($row, $row->by_side, 'opened', $body, $userId, $paths);
+                $ready === null ? self::say($row, $row->by_side, 'opened', $body, $userId, $paths) : self::say($row, Complaint::SYSTEM, 'from_warranty', $body, null, $ready);
                 self::audit($row, 'opened');
                 DB::afterCommit(fn () => ComplaintNotices::opened($row));
 

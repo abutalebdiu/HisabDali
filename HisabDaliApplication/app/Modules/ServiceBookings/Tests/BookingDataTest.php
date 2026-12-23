@@ -95,7 +95,8 @@ class BookingDataTest extends TestCase
         $path = 'app/Modules/ServiceBookings/Database/Migrations';
         $migration = require base_path($path.'/2026_12_27_105000_create_service_booking_tables.php');
         // Batch 23 built on these tables: its migrations go first and come back after them.
-        $newer = collect(glob(base_path('app/Modules/*/Database/Migrations/2026_12_28_1*.php')))->sortBy(fn (string $f) => basename($f))->map(fn (string $f) => require $f)->values();
+        // Batch 24 did too: ratings and marks (M81.12), warranty and goods (M81.13).
+        $newer = collect([...glob(base_path('app/Modules/*/Database/Migrations/2026_12_28_1*.php')), ...glob(base_path('app/Modules/Service*/Database/Migrations/2026_12_29_1*.php'))])->sortBy(fn (string $f) => basename($f))->map(fn (string $f) => require $f)->values();
         $newer->reverse()->each(fn ($m) => $m->down());
         $migration->down();
         $migration->up();

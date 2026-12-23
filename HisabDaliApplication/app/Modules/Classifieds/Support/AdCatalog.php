@@ -37,7 +37,7 @@ final class AdCatalog
     public const PER_PAGE = 24;
 
     /** What a card reads; load it on every list of ads. */
-    public const WITH = ['photos', 'business.ownerMark', 'identityMark', 'brand', 'brandModel', 'category.fields', 'category.conditionSet', 'category.parent.fields', 'category.parent.conditionSet'];
+    public const WITH = ['photos', 'business.ownerMark', 'identityMark', 'posterStars', 'brand', 'brandModel', 'category.fields', 'category.conditionSet', 'category.parent.fields', 'category.parent.conditionSet'];
 
     /** TOP ads that run (paid for the ad, or by the package of its business, M80.12), then the others, and last those that were put at the end (the same ad given again and again). */
     private const RANK = 'case when ads.top_until > ? then 0 when ads.low_until > ? then 2 when ads.package_top_until > ? then 0 else 1 end';

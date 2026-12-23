@@ -17,7 +17,7 @@ final class Popular
      */
     public static function of(Collection $items, int $most = 6): array
     {
-        $counts = ServiceBooking::query()->where('created_at', '>=', now()->subDays(self::DAYS))->toBase()->selectRaw('service_item_id, count(*) as n')->groupBy('service_item_id')->pluck('n', 'service_item_id');
+        $counts = ServiceBooking::query()->whereNull('parent_id')->where('created_at', '>=', now()->subDays(self::DAYS))->toBase()->selectRaw('service_item_id, count(*) as n')->groupBy('service_item_id')->pluck('n', 'service_item_id');
         $booked = $items->filter(fn (ServiceItem $i) => $counts->has((string) $i->getKey()))->sortByDesc(fn (ServiceItem $i) => (int) $counts[(string) $i->getKey()])->take($most)->values();
 
         if ($booked->count() === $most) {

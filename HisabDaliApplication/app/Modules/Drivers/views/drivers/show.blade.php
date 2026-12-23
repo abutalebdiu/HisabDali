@@ -38,6 +38,9 @@
                 </section>
             @endif
 
+            {{-- Batch 24 (M37.06). --}}
+            @includeIf('vehicle_incidents::partials.driver', ['driver' => $driver])
+
             <section class="card" aria-labelledby="licence-title">
                 <h2 id="licence-title" class="mb-3 font-semibold">{{ __('drivers.parts.licence') }}</h2>
                 <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">
@@ -90,7 +93,7 @@
 
         <aside class="space-y-4">
             @if ($owes !== null)
-                <section class="card" aria-labelledby="owes-title"><h2 id="owes-title" class="text-sm text-gray-600">{{ __('drivers.'.($owes > 0 ? 'owes' : ($owes < 0 ? 'advance' : 'even'))) }}</h2>@if ($owes !== 0)<p @class(['text-2xl font-semibold', 'text-rose-700' => $owes > 0])>{{ Display::money(abs($owes) / 100) }}</p>@endif @if (Access::allows('transport.collection.deposit.view') && \App\Modules\Reports\Support\ModuleSwitch::on($driver->business, 'M38'))<a href="{{ route('panel.daily_deposits.driver', $driver) }}" class="btn-link !px-0 text-sm">{{ __('daily_deposits.driver_book') }}</a>@endif</section>
+                <section class="card" aria-labelledby="owes-title"><h2 id="owes-title" class="text-sm text-gray-600">{{ __('drivers.'.($owes > 0 ? 'owes' : ($owes < 0 ? 'advance' : 'even'))) }}</h2>@if ($owes !== 0)<p @class(['text-2xl font-semibold', 'text-rose-700' => $owes > 0])>{{ Display::money(abs($owes) / 100) }}</p>@endif @if (Access::allows('transport.collection.deposit.view') && \App\Modules\Reports\Support\ModuleSwitch::on($driver->business, 'M38'))<a href="{{ route('panel.daily_deposits.driver', $driver) }}" class="btn-link !px-0 text-sm">{{ __('daily_deposits.driver_book') }}</a>@endif @include('driver_ledger::partials.link')</section>
             @endif
             @allowed('core.party.party.view')<p class="text-sm"><a href="{{ route('panel.parties.show', $driver->party) }}" class="btn-link !px-0">{{ __('drivers.party_page') }}</a></p>@endallowed
 

@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'commerce.service' => 'M81',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'commerce.service' => 'M81',
     ];
 
     private int $added = 0;
@@ -143,6 +143,17 @@ class EntityTypeSeeder extends Seeder
                 'transitions' => [['planned', 'active'], ['active', 'completed'], ['planned', 'cancelled'], ['active', 'cancelled'], ['cancelled', 'planned']],
                 'system_only' => true,
             ]],
+            // Batch 24 (M39): a vehicle rented out (returned: it is back, the bill is still to be made), and a trip of a truck or bus.
+            ['operation', 'rental_booking', 'গাড়ি ভাড়ার বুকিং', 'Rental booking', 'transport.rental', [
+                'statuses' => ['planned', 'active', 'returned', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'returned'], ['returned', 'completed'], ['planned', 'cancelled'], ['active', 'planned'], ['returned', 'active'], ['completed', 'returned']],
+                'system_only' => true,
+            ]],
+            ['operation', 'trip', 'ট্রিপ', 'Trip', 'transport.trip', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'completed'], ['planned', 'cancelled'], ['active', 'cancelled'], ['completed', 'active']],
+                'system_only' => true,
+            ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],
             ['operation', 'dadan_taken', 'নেওয়া দাদন', 'Dadan taken', 'core.ledger', $loan + ['prefix' => 'DN']],
             ['operation', 'lending', 'দেওয়া ঋণ বা দাদন', 'Loan or dadan given', 'core.ledger', $loan + ['prefix' => 'LD']],
@@ -179,6 +190,9 @@ class EntityTypeSeeder extends Seeder
             ['activity', 'weeding', 'নিড়ানি', 'Weeding', 'agri.crop_cycle', $activity(true, null)],
             ['activity', 'labour_attendance', 'শ্রমিকের হাজিরা', 'Labour attendance', 'agri.labor', $activity(false, 'labour')],
             ['activity', 'machine_use', 'যন্ত্র ব্যবহার', 'Machine use', 'agri.labor', $activity(false, 'time')],
+            // Batch 24 (M37.06): written on the pages of accidents and fines only.
+            ['activity', 'vehicle_accident', 'গাড়ির দুর্ঘটনা', 'Vehicle accident', 'transport.vehicle', $activity(false, null) + ['system_only' => true]],
+            ['activity', 'traffic_fine', 'গাড়ির জরিমানা বা মামলা', 'Traffic fine or case', 'transport.vehicle', $activity(false, null) + ['system_only' => true]],
             ['activity', 'other', 'অন্যান্য কাজ', 'Other work', 'agri.crop_cycle', $activity(true, null)],
 
             // Vouchers (M13 and the modules that post them)

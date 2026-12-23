@@ -14,13 +14,13 @@ class ServiceCategory extends Model
 
     protected $table = 'service_categories';
 
-    protected $fillable = ['slug', 'icon', 'name_bn', 'name_en', 'warranty_days', 'min_paisa', 'max_paisa', 'visit_max_paisa', 'commission_bp', 'police_required', 'is_active', 'position'];
+    protected $fillable = ['slug', 'icon', 'name_bn', 'name_en', 'warranty_days', 'min_paisa', 'max_paisa', 'visit_max_paisa', 'commission_bp', 'police_required', 'goods_list', 'is_active', 'position'];
 
-    protected $attributes = ['is_active' => true, 'position' => 0];
+    protected $attributes = ['is_active' => true, 'goods_list' => false, 'position' => 0];
 
     protected function casts(): array
     {
-        return ['warranty_days' => 'integer', 'min_paisa' => 'integer', 'max_paisa' => 'integer', 'visit_max_paisa' => 'integer', 'commission_bp' => 'integer', 'police_required' => 'boolean', 'is_active' => 'boolean', 'position' => 'integer'];
+        return ['warranty_days' => 'integer', 'min_paisa' => 'integer', 'max_paisa' => 'integer', 'visit_max_paisa' => 'integer', 'commission_bp' => 'integer', 'police_required' => 'boolean', 'goods_list' => 'boolean', 'is_active' => 'boolean', 'position' => 'integer'];
     }
 
     /** M81.10: when this kind needs a police clearance from now on, those who work already get some time. */

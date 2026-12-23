@@ -114,6 +114,9 @@ class OffersTest extends TestCase
         // Nobody has stars yet: by rating is as by nearness. With stars the best comes first, the new ones after.
         $this->assertSame($this->names($cards), $this->names(Offers::cards($item, 'dhaka', 'সাভার', $one, sort: 'rating')));
         Provider::query()->where('name', 'গাজীপুরের')->update(['rating_avg' => 4.5, 'rating_count' => 2]);
+        // Batch 24 (M81.12): two ratings are too few to stand before the others, three are enough.
+        $this->assertSame($this->names($cards), $this->names(Offers::cards($item, 'dhaka', 'সাভার', $one, sort: 'rating')));
+        Provider::query()->where('name', 'গাজীপুরের')->update(['rating_count' => 3]);
         $this->assertSame(['গাজীপুরের', 'সাভারের', 'ধামরাইয়ের'], $this->names(Offers::cards($item, 'dhaka', 'সাভার', $one, sort: 'rating')));
 
         // HisabDali shut the upazila.

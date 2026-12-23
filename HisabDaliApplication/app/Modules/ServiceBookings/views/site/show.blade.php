@@ -34,9 +34,14 @@
 
         {{-- Batch 23, each draws nothing when it has nothing to say: the codes, the quote and where the job stands (M81.06, M81.07), the bill (M81.09), changing the time (M81.08), complaints (M81.15). Each needs $booking. --}}
         @include('service_providers::partials.person')
+        {{-- M81.13 (batch 24): the list of goods before the work, the warranty after it. --}}
+        @includeIf('service_warranty::partials.goods_buyer')
         @includeIf('service_jobs::partials.buyer')
         @includeIf('service_bills::partials.buyer')
+        @includeIf('service_warranty::partials.buyer')
         @includeIf('service_changes::partials.buyer')
+        {{-- Batch 24 (M81.12): stars for the provider, and what was counted. --}}
+        @include('service_ratings::partials.buyer')
         @includeIf('service_board::partials.buyer')
 
         @if ($choose)
@@ -89,7 +94,7 @@
                 <dt class="text-gray-500">{{ __('service_booking.show.service') }}</dt><dd class="font-medium text-gray-900">{{ W::what($booking) }} × {{ Display::number($booking->quantity) }}</dd>
                 <dt class="text-gray-500">{{ __('service_booking.show.when') }}</dt><dd class="font-medium text-gray-900">{{ $when }}</dd>
                 <dt class="text-gray-500">{{ __('service_booking.show.provider') }}</dt><dd class="font-medium text-gray-900">@if ($booking->provider?->isActive())<a href="{{ route('services.provider', $booking->provider->slug) }}" class="text-teal-700 hover:underline">{{ $booking->provider_name }}</a>@else{{ $booking->provider_name }}@endif</dd>
-                <dt class="text-gray-500">{{ __('service_booking.show.price') }}</dt><dd class="text-gray-900"><span class="font-medium">{{ W::price($booking->price_type, $booking->quantity, $booking->unit_paisa, $booking->visit_paisa, $booking->estimate_paisa) }}</span>@if ($booking->state !== B::PICK)<span class="block text-xs text-gray-500">{{ __('service_booking.show.price_note') }}</span>@endif</dd>
+                <dt class="text-gray-500">{{ __('service_booking.show.price') }}</dt><dd class="text-gray-900"><span class="font-medium">{{ $booking->parent_id !== null ? __('service_warranty.free') : W::price($booking->price_type, $booking->quantity, $booking->unit_paisa, $booking->visit_paisa, $booking->estimate_paisa) }}</span>@if ($booking->state !== B::PICK && $booking->parent_id === null)<span class="block text-xs text-gray-500">{{ __('service_booking.show.price_note') }}</span>@endif</dd>
                 <dt class="text-gray-500">{{ __('service_booking.show.payment') }}</dt><dd class="text-gray-900">{{ __('service_booking.show.payment_after', ['way' => __('service_booking.payments.'.$booking->payment)]) }}</dd>
                 <dt class="text-gray-500">{{ __('service_booking.show.where') }}</dt><dd class="break-words text-gray-900">{{ Display::digits($booking->address) }}, {{ W::place($booking->district, $booking->upazila) }}</dd>
                 <dt class="text-gray-500">{{ __('service_booking.show.you') }}</dt><dd class="text-gray-900">{{ $booking->buyer_name }}, {{ Display::digits($booking->maskedMobile()) }}</dd>
@@ -111,7 +116,7 @@
 
         @if ($may)
             @include('service_changes::partials.cancel')
-        @elseif ($booking->item && in_array($booking->state, [B::CANCELLED, B::LAPSED], true))
+        @elseif ($booking->item && $booking->parent_id === null && in_array($booking->state, [B::CANCELLED, B::LAPSED], true))
             <p class="mt-5"><a href="{{ route('services.book', $booking->item->slug) }}" class="inline-flex h-12 items-center rounded-xl bg-teal-600 px-6 font-semibold text-white hover:bg-teal-700">{{ __('service_booking.show.again') }}</a></p>
         @endif
         <p class="mt-5 text-sm text-gray-600">{{ __('service_booking.show.help') }}: <a href="{{ route('site.contact') }}" class="font-medium text-teal-700 hover:underline">{{ __('site.contact.title') }}</a></p>

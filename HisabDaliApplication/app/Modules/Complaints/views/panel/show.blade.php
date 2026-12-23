@@ -6,6 +6,7 @@
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
             <section class="card">@include('complaints::partials.thread', ['viewer' => 'seller', 'photoRoute' => 'panel.complaints.photo'])</section>
+            @includeIf('service_warranty::partials.comp_told', ['side' => 'provider'])
             @if ($complaint->isOpen() && $mayAnswer)
                 <form method="POST" action="{{ route('panel.complaints.write', $complaint->number) }}" enctype="multipart/form-data" class="card space-y-3" novalidate>
                     @csrf

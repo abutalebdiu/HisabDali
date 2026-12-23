@@ -1,0 +1,3 @@
+{{-- M81.12 "★ ৪.৬ (১২টি মতামত)", or "নতুন" while too few gave one. Needs $figure (Ratings::of); $empty false draws nothing instead of "নতুন". Added by hand (batch 24). --}}
+@php use App\Support\Display; @endphp
+@if ($figure['avg'] !== null)<span class="whitespace-nowrap font-medium text-amber-700"><span aria-hidden="true">★</span> {{ __('service_rating.short', ['stars' => Display::number(number_format($figure['avg'], 1)), 'count' => Display::number($figure['count'])]) }}</span>@elseif ($empty ?? true)<span class="rounded bg-teal-50 px-1.5 py-0.5 text-xs font-medium text-teal-800">{{ __('service_rating.new') }}</span>@endif

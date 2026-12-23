@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The owner switches an extra part of the software on or off for one business
- * (/panel/modules). Only the parts named in config hisabdali.business.owner_modules,
+ * (/panel/modules). Only the parts named in config hisabdali.business.owner_modules
+ * (and owner_modules_by_type for a type that starts without them),
  * and only while they are built and reach the business's district; the full
  * page for every module with its settings is M31.03 and is still to come.
  *
@@ -30,7 +31,9 @@ final class BusinessModules
     {
         $out = [];
 
-        foreach ((array) config('hisabdali.business.owner_modules', ['M35', 'M79']) as $code) {
+        $codes = [...(array) config('hisabdali.business.owner_modules', ['M35', 'M79']), ...(array) config('hisabdali.business.owner_modules_by_type.'.$business->type, [])];
+
+        foreach ($codes as $code) {
             $module = ModuleCatalog::find((string) $code);
 
             if ($module !== null && $module->isBuilt() && ! $module->always_on && $module->reaches($business->district)) {

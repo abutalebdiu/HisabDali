@@ -86,7 +86,7 @@ class JobStepsTest extends TestCase
             $this->assertStringNotContainsString($private, str_replace($b->number, '', preg_replace('/"(id|created_at|occurred_at|request_id|subject_id|business_id|actor_user_id|user_agent|ip)":"[^"]*"/', '', (string) $log)));
         }
         $this->asBuyer()->get(route('services.booking', $b->number))->assertOk()->assertSee(__('service_booking.show.now.done'))->assertSee(__('service_job.track.steps.bill'));
-        $this->get(route('services.provider', $this->cool->slug))->assertOk()->assertSee(__('service_providers.public.jobs', ['count' => '১']))->assertDontSee('>'.__('service_providers.public.new').'<', false);
+        $this->get(route('services.provider', $this->cool->slug))->assertOk()->assertSee(__('service_providers.public.jobs', ['count' => '১']))->assertSee('>'.__('service_rating.new').'<', false);
     }
 
     public function test_wrong_codes_lock_it_until_the_buyer_takes_a_new_one(): void

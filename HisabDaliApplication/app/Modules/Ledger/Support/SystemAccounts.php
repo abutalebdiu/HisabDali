@@ -22,7 +22,13 @@ use Illuminate\Support\Facades\DB;
  *   2130 HisabDali-র পাওনা    the fee buyers of a service paid to the provider for HisabDali: never the provider's income (M81.11, batch 23)
  *   4970 সেবার বিলে ছাড়       what buyers of a service are let off, by job card (M81.11, batch 23)
  *
- * 4950, 4960, 4970 and 5950 lie outside the ranges of own headings and of the admin's default
+ *   2140 জামানত (ফেরত দিতে হবে) security deposits of who rented a vehicle: owed back, never income (M39.01, batch 24), by party
+ *   4951 গাড়ি ভাড়ার আয়     bills of rented vehicles (M39.03), by vehicle and booking
+ *   4952 ট্রিপের ভাড়া         freight and fares of trips (M39.04), by vehicle and trip
+ *   5955 দুর্ঘটনা ও জরিমানা   what an accident, a fine or a case costs (M37.06), by vehicle
+ *   5960 দুর্ঘটনার টাকা ফেরত   the part a driver, an insurer or the other side bears: that cost goes down on a line of its own (M37.06), by vehicle
+ *
+ * 4950 to 4970 and 5950 to 5960 lie outside the ranges of own headings and of the admin's default
  * headings, so they can never meet one. [To confirm with the accountant, G4.]
  * Added by hand (batch 21).
  */
@@ -32,10 +38,15 @@ final class SystemAccounts
     private const ROWS = [
         '2120' => ['কিস্তির দেনা', 'Instalments payable', 'liability', 'loan', true, '2100'],
         '2130' => ['HisabDali-র পাওনা (ক্রেতার সার্ভিস ফি)', 'Owed to HisabDali (fee of service buyers)', 'liability', 'payable', false, '2120'],
+        '2140' => ['জামানত (ফেরত দিতে হবে)', 'Security deposits held', 'liability', 'payable', true, '2130'],
         '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
+        '4951' => ['গাড়ি ভাড়ার আয়', 'Vehicle rent', 'income', 'income', false, '4950'],
+        '4952' => ['ট্রিপের ভাড়া', 'Freight and fares of trips', 'income', 'income', false, '4951'],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
         '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '5950' => ['অনাদায়ী পাওনা (আদায়-অযোগ্য)', 'Bad debts', 'expense', 'expense', false, '5220'],
+        '5955' => ['গাড়ির দুর্ঘটনা ও জরিমানা', 'Vehicle accidents and fines', 'expense', 'expense', false, '5220'],
+        '5960' => ['দুর্ঘটনা ও জরিমানার টাকা আদায়', 'Accident costs recovered', 'expense', 'contra_expense', false, '5955'],
     ];
 
     public static function ensure(Business|string $business, string $code): Account

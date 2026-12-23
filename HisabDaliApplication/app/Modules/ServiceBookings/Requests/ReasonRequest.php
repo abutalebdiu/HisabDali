@@ -18,7 +18,7 @@ class ReasonRequest extends FormRequest
     {
         [$need, $list] = match ($this->route()?->getActionMethod()) {
             'decline' => ['required', BookingRules::DECLINE],
-            'callOff' => ['required', BookingRules::CALL_OFF],
+            'callOff' => ['required', BookingRules::CALL_OFF_ALL],
             default => ['nullable', BookingRules::CANCEL],
         };
 

@@ -33,8 +33,8 @@ return [
         'missing' => 'Without an active option nobody can set a price, so this service is not shown on the website.',
         'missing_short' => 'needs an option',
         'limits_off' => 'Limits of prices are off now. Switch them on under "Rules and limits" to make the lowest and highest prices count.',
-        'fields' => ['name_bn' => 'Name (Bangla)', 'name_en' => 'Name (English)', 'min_price' => 'Lowest price (Tk)', 'max_price' => 'Highest price (Tk)', 'suggest_price' => 'Suggested price (Tk)', 'position' => 'Order', 'is_active' => 'On'],
-        'help' => ['name_bn' => 'For example "2 ton" or "Each fan".', 'min_price' => 'With a lowest or highest price here this option goes by its own limits, not by those of its kind.', 'max_price' => 'Empty: no upper limit.', 'suggest_price' => 'Providers see it while they set their price, if suggested prices are on.', 'is_active' => 'Off: it does not come up in new bookings.'],
+        'fields' => ['name_bn' => 'Name (Bangla)', 'name_en' => 'Name (English)', 'min_price' => 'Lowest price (Tk)', 'max_price' => 'Highest price (Tk)', 'suggest_price' => 'Suggested price (Tk)', 'goods_list' => 'A list of goods is needed', 'position' => 'Order', 'is_active' => 'On'],
+        'help' => ['name_bn' => 'For example "2 ton" or "Each fan".', 'min_price' => 'With a lowest or highest price here this option goes by its own limits, not by those of its kind.', 'max_price' => 'Empty: no upper limit.', 'suggest_price' => 'Providers see it while they set their price, if suggested prices are on.', 'goods_list' => 'Not chosen: as its kind. "Yes": the work cannot begin until both sides have agreed on a list. Useful for costly devices.', 'is_active' => 'Off: it does not come up in new bookings.'],
     ],
     'areas' => [
         'title' => 'Where booking of services is closed',

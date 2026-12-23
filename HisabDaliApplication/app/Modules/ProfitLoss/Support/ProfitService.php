@@ -107,12 +107,12 @@ final class ProfitService
             $section = match (true) {
                 $income => 'income',
                 in_array($code, (array) ($map['cogs'] ?? []), true) || $row->subtype === 'cogs' => 'cogs',
-                in_array($code, (array) ($map['moved_to_stock'] ?? []), true) || $row->subtype === 'contra_expense' => 'moved_to_stock',
+                in_array($code, (array) ($map['moved_to_stock'] ?? []), true) || ($row->subtype === 'contra_expense' && $code !== '5960') => 'moved_to_stock',
                 in_array($code, (array) ($map['share_loss_count'] ?? []), true) => 'share_loss_count',
                 default => 'running',
             };
 
-            // Sales returns (4900) show as a minus line of income; 5900 as a minus line of expense.
+            // Sales returns (4900) show as a minus line of income; 5900 as a minus line of expense, and so does 5960 (what others bear of an accident, M37.06) next to 5955.
             $out[$section][] = ['account_id' => (string) $row->id, 'code' => $code, 'name' => (string) ($en ? ($row->name_en ?: $row->name_bn) : $row->name_bn), 'amount' => $amount];
         }
 

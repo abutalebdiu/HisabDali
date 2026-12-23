@@ -41,6 +41,11 @@ class Operation extends Model
 
     public const CROP_CYCLE = 'crop_cycle';
 
+    /** Batch 24 (M39). */
+    public const RENTAL = 'rental_booking';
+
+    public const TRIP = 'trip';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 

@@ -24,6 +24,11 @@ use App\Modules\ServiceJobs\Support\Quotes;
 use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Support\Availability;
 use App\Modules\ServiceProviders\Support\Offers;
+use App\Modules\ServiceRatings\Support\Marks;
+use App\Modules\ServiceWarranty\Support\Claims;
+use App\Modules\ServiceWarranty\Support\Compensations;
+use App\Modules\ServiceWarranty\Support\Goods;
+use App\Modules\ServiceWarranty\Support\Visits;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Closure;
@@ -190,13 +195,16 @@ final class Bookings
         });
     }
 
-    /** The provider cannot come after all, until the work begins; it counts for M81.12. @throws BookingException */
+    /** The provider cannot come after all, until the work begins; it counts for M81.12 (ServiceRatings\Support\Marks). @throws BookingException */
     public static function callOff(string $businessId, string $number, User $by, string $reason): ServiceBooking
     {
         return DB::transaction(function () use ($businessId, $number, $by, $reason) {
             [$booking, $ask] = self::lockAsked($businessId, $number, [ServiceBooking::CONFIRMED, ServiceBooking::ON_THE_WAY], before: false);
 
-            return self::back($booking, $ask, BookingAsk::CALLED_OFF, 'called_off', $reason, 'provider', $by, $businessId);
+            $booking = self::back($booking, $ask, BookingAsk::CALLED_OFF, 'called_off', $reason, 'provider', $by, $businessId);
+            Marks::calledOff($booking, $ask, $reason);
+
+            return $booking;
         });
     }
 
@@ -297,7 +305,7 @@ final class Bookings
     /** Still ahead for this person: they count for open_per_person. */
     public static function openOf(string $userId): Builder
     {
-        return ServiceBooking::query()->where('user_id', $userId)->where(fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereIn('state', [ServiceBooking::PICK, ...self::NOT_BEGUN])->where('starts_at', '>', now()))->orWhere(fn (Builder $w) => $w->where('state', ServiceBooking::PICK)->where('pick_until', '>', now())));
+        return ServiceBooking::query()->where('user_id', $userId)->whereNull('parent_id')->where(fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereIn('state', [ServiceBooking::PICK, ...self::NOT_BEGUN])->where('starts_at', '>', now()))->orWhere(fn (Builder $w) => $w->where('state', ServiceBooking::PICK)->where('pick_until', '>', now())));
     }
 
     /** M01.05: what has not begun is cancelled, and the person goes out of all of them; the row stays without them. A job that has begun goes on for the provider. */
@@ -316,6 +324,9 @@ final class Bookings
         $photos = DB::table('service_booking_photos')->whereIn('service_booking_id', $ids)->pluck('file_path')->all();
         DB::table('service_booking_photos')->whereIn('service_booking_id', $ids)->delete();
         ServiceSms::query()->whereIn('service_booking_id', $ids)->delete();
+        Claims::forget($ids);
+        Goods::forget($ids);
+        Compensations::forget($userId);
         JobCodes::forget($ids);
         Quotes::forget($ids);
         ServiceBooking::query()->where('user_id', $userId)->update(['buyer_name' => $erased, 'buyer_mobile' => '', 'address' => '', 'problem' => null]);
@@ -405,7 +416,7 @@ final class Bookings
         if (self::openOf($id)->count() >= ($max = (int) BookingRules::get('open_per_person'))) {
             throw new BookingException('many_open', ['count' => Display::number($max)]);
         }
-        if (ServiceBooking::query()->where('user_id', $id)->where('created_at', '>=', Carbon::now('Asia/Dhaka')->startOfDay()->utc())->count() >= ($max = (int) BookingRules::get('per_day'))) {
+        if (ServiceBooking::query()->where('user_id', $id)->whereNull('parent_id')->where('created_at', '>=', Carbon::now('Asia/Dhaka')->startOfDay()->utc())->count() >= ($max = (int) BookingRules::get('per_day'))) {
             throw new BookingException('many_today', ['count' => Display::number($max)]);
         }
     }
@@ -474,6 +485,11 @@ final class Bookings
     /** The provider is out: the buyer picks another, and the slot is free again. After its time there are some days to pick (pick_until). @param bool $tell the buyer hears of it */
     public static function back(ServiceBooking $booking, ?BookingAsk $ask, string $result, string $action, ?string $reason, string $side, ?User $by, ?string $auditFor, bool $tell = true): ServiceBooking
     {
+        if (Visits::isFree($booking)) {
+            // M81.13 (batch 24): nobody else can be picked for a free visit under a warranty; HisabDali looks at it.
+            return Claims::fellThrough($booking, $ask, $result, $action, $reason, $side, $by, $auditFor);
+        }
+
         $ask?->forceFill(['result' => $result, 'reason' => $side === 'admin' ? 'admin' : $reason] + ($by === null || $side !== 'provider' ? [] : ['answered_at' => now(), 'answered_by' => $by->getKey()]))->save();
         $had = $booking->confirmed_at !== null;
         $booking->forceFill(['state' => ServiceBooking::PICK, 'answer_by' => null, 'confirmed_at' => null, 'on_the_way_at' => null, 'started_at' => null, 'reminded_at' => null, 'pick_until' => $booking->starts_at->isPast() ? now()->addDays((int) BookingRules::get('pick_days')) : null])->save();

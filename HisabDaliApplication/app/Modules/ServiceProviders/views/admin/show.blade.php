@@ -23,6 +23,7 @@
 
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
+            @include('service_ratings::partials.admin_provider')
             @include('service_providers::admin.checks')
             <section class="card">
                 <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[14rem_1fr]">

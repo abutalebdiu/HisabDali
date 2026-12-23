@@ -51,6 +51,9 @@
                 @include('vehicles::partials.papers', ['papers' => $papers])
             </section>
 
+            {{-- Batch 24: repairs and money (M37.05), accidents and fines (M37.06). --}}
+            @includeIf('vehicle_costs::partials.vehicle', ['vehicle' => $vehicle])
+            @includeIf('vehicle_incidents::partials.vehicle', ['vehicle' => $vehicle])
             @if (view()->exists('asset_care::partials.services'))@include('asset_care::partials.services', ['asset' => $vehicle])@endif
             @if (view()->exists('asset_care::partials.holder'))@include('asset_care::partials.holder', ['asset' => $vehicle])@endif
             @include('documents::partials.attached', ['owner' => $vehicle])

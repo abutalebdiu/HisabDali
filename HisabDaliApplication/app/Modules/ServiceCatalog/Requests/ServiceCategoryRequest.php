@@ -48,7 +48,7 @@ class ServiceCategoryRequest extends FormRequest
         parent::prepareForValidation();
 
         // An unticked box sends nothing; read it as false.
-        $this->merge(['is_active' => $this->boolean('is_active')]);
+        $this->merge(['is_active' => $this->boolean('is_active'), 'goods_list' => $this->boolean('goods_list')]);
     }
 
     public function rules(): array
@@ -64,6 +64,7 @@ class ServiceCategoryRequest extends FormRequest
             'visit_max' => ['nullable', ...FieldRules::moneyOrZero()],
             'commission_percent' => ['nullable', ...FieldRules::percent(), 'max:'.ServiceSettings::PERCENT_MAX],
             'police_rule' => ['nullable', ...FieldRules::oneOf(['optional', 'required'])],
+            'goods_list' => ['required', 'boolean'],
             'position' => ['required', ...FieldRules::count(0, 9999)],
             'is_active' => ['required', 'boolean'],
         ];
@@ -100,6 +101,7 @@ class ServiceCategoryRequest extends FormRequest
             'visit_max' => __('service_categories.fields.visit_max'),
             'commission_percent' => __('service_categories.fields.commission_percent'),
             'police_rule' => __('service_categories.fields.police_rule'),
+            'goods_list' => __('service_categories.fields.goods_list'),
             'position' => __('service_categories.fields.position'),
             'is_active' => __('service_categories.fields.is_active'),
         ];

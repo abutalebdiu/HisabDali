@@ -7,7 +7,7 @@
 --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\ServiceCatalog\Support\Slots; use App\Support\Display; use Carbon\CarbonImmutable;
-    $t = fn (string $key, array $v = []) => __('service_providers.public.'.$key, $v);
+    $t = fn (string $key, array $v = []) => __('service_providers.public.'.$key, $v); $stars = \App\Modules\ServiceRatings\Support\Ratings::byService((string) $provider->getKey());
 @endphp
 <x-layouts.market :title="$provider->name" active="services">
     <nav class="text-sm text-gray-500" aria-label="{{ __('market.breadcrumb') }}"><a href="{{ route('services.index') }}" class="hover:text-teal-700">{{ __('market.tabs.services') }}</a> › <span class="text-gray-800">{{ $t('crumb') }}</span></nav>
@@ -19,8 +19,8 @@
         <h1 class="flex flex-wrap items-center gap-2 text-2xl font-bold text-gray-900">{{ $provider->name }} @if ($verified)@include('service_providers::partials.mark')@endif @if ($policeOn)@include('service_providers::partials.police_mark')@endif</h1>
         <p class="mt-1 text-sm text-gray-600">{{ __('service_providers.kinds.'.$provider->kind) }}@if ($provider->experience_years) · {{ $t('years', ['count' => Display::number($provider->experience_years)]) }}@endif · {{ $provider->placeLabel() }}</p>
         <p class="mt-2 text-sm">
-            @if ($provider->rating_count > 0)<span class="font-medium text-amber-700">{{ $t('rating', ['stars' => Display::number(number_format((float) $provider->rating_avg, 1)), 'count' => Display::number($provider->rating_count)]) }}</span>@elseif ($provider->jobs_done === 0)<span class="rounded bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800">{{ $t('new') }}</span>@endif
-            @if ($provider->jobs_done > 0) @if ($provider->rating_count > 0)· @endif{{ $t('jobs', ['count' => Display::number($provider->jobs_done)]) }}@endif
+            @include('service_ratings::partials.short', ['figure' => \App\Modules\ServiceRatings\Support\Ratings::of($provider)])
+            @if ($provider->jobs_done > 0) · {{ $t('jobs', ['count' => Display::number($provider->jobs_done)]) }}@endif
         </p>
         @if ($provider->about)<p class="mt-4 whitespace-pre-line text-gray-700">{{ $provider->about }}</p>@endif
         <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
@@ -43,6 +43,7 @@
                     <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-2xl" aria-hidden="true">{{ $item->icon ?? $item->category->icon }}</span>
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('services.show', $item->slug) }}" class="font-semibold text-gray-900 hover:text-teal-700">{{ $item->label() }}</a> @if (! $verified && isset($passed[(string) $item->service_category_id]))@include('service_providers::partials.mark')@endif
+                        @if (($stars[(string) $item->id]['avg'] ?? null) !== null)<span class="text-sm">@include('service_ratings::partials.short', ['figure' => $stars[(string) $item->id]])</span>@endif
                         @if ($item->isQuoted())
                             <p class="mt-0.5 text-sm text-gray-600">{{ $visit === 0 ? $t('visit_free') : Money::show((int) $visit) }} <span class="text-xs text-gray-500">{{ $t('visit_note') }}</span></p>
                         @else
@@ -67,6 +68,6 @@
         </section>
     @endif
 
-    @if ($provider->rating_count === 0)<p class="mt-6 text-sm text-gray-500">{{ $t('no_rating') }}</p>@endif
+    @include('service_ratings::partials.public')
     <p class="mt-6"><a href="{{ route('services.index') }}" class="text-sm font-medium text-teal-700 hover:underline">{{ $t('other') }}</a></p>
 </x-layouts.market>
