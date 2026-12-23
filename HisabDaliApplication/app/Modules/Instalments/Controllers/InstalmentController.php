@@ -121,7 +121,7 @@ class InstalmentController extends Controller
             'partyId' => (string) $request->query('party', ''),
             'accounts' => LoanRequest::paymentAccounts(),
             'defaultAccount' => $this->defaultAccount(),
-            'assetAccounts' => Account::query()->where('status', 'active')->where('subtype', 'fixed_asset')->orderBy('code')->get()->mapWithKeys(fn (Account $a) => [(string) $a->id => $a->optionLabel()])->all(),
+            'assetAccounts' => Account::query()->where('status', 'active')->where('subtype', 'fixed_asset')->where('code', '!=', '1490')->orderBy('code')->get()->mapWithKeys(fn (Account $a) => [(string) $a->id => $a->optionLabel()])->all(),
             'today' => InstalmentSettings::today(),
             'mayOpen' => InstalmentSettings::get('opening_enabled') && Access::allows('core.ledger.opening.create'),
         ]);

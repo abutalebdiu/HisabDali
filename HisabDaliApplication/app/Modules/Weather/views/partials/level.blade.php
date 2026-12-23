@@ -1,0 +1,2 @@
+{{-- M28.01 ok, care or no as a mark with its word. Needs $level, optional $later (any other day than today). Added by hand (batch 25). --}}
+<span @class(['inline-block shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-emerald-100 text-emerald-800' => $level === 'ok', 'bg-amber-100 text-amber-800' => $level === 'care', 'bg-red-50 text-red-700' => $level === 'no'])>{{ __('weather.work.levels'.(($later ?? false) ? '_later' : '').'.'.$level) }}</span>

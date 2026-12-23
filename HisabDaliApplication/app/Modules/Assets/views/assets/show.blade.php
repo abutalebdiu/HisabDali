@@ -40,6 +40,7 @@
                     </dl>
                 @endif
                 @include('vehicles::partials.asset_link', ['asset' => $asset])
+                @include('livestock::partials.asset_link', ['asset' => $asset])
             </section>
 
             @if ($uses !== [])
@@ -61,6 +62,8 @@
             @include('asset_care::partials.holder', ['asset' => $asset])
             @include('profit_loss::profit_loss.partials.asset_card', ['asset' => $asset])
             @include('instalments::partials.asset_line', ['asset' => $asset])
+            {{-- Batch 25 (M33.05) --}}
+            @includeIf('depreciation::partials.asset', ['asset' => $asset])
             @include('qr_codes::partials.button', ['record' => $asset])
             <section class="card text-sm">
                 <h2 class="font-semibold">{{ __('assets.section_info') }}</h2>

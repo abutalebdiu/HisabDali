@@ -171,6 +171,12 @@ final class AdPicture
         imagecopymerge($image, $sized, imagesx($image) - $w - $gap, imagesy($image) - $h - $gap, 0, 0, $w, $h, 60);
     }
 
+    /** The picture the way the camera was held, for whoever draws a photo again (SellerStores::redraw, batch 25). */
+    public static function turned(GdImage $image, string $bytes): GdImage
+    {
+        return self::upright($image, self::orientation($bytes));
+    }
+
     private static function upright(GdImage $image, int $orientation): GdImage
     {
         if (! imageistruecolor($image)) {

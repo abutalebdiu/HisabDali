@@ -107,7 +107,7 @@ class PurchaseRequest extends FormRequest
             'lines.*.asset_id' => ['nullable', 'uuid', Rule::exists('assets', 'id')->where('business_id', $business)],
 
             'assets' => ['array'],
-            'assets.*.account_id' => ['required', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('subtype', PurchaseSettings::get('fixed_asset_subtype'))->where('status', Account::ACTIVE)],
+            'assets.*.account_id' => ['required', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('subtype', PurchaseSettings::get('fixed_asset_subtype'))->whereNot('code', '1490')->where('status', Account::ACTIVE)],
             'assets.*.asset_id' => ['nullable', 'uuid', Rule::exists('assets', 'id')->where('business_id', $business)],
             'assets.*.amount' => ['required', ...FieldRules::money()],
             'assets.*.description' => ['nullable', ...FieldRules::shortText(80)],

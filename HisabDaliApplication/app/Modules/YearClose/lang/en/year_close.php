@@ -56,6 +56,7 @@ return [
         'bills' => 'Bills not paid: :count',
         'negative' => 'A money account was below zero on the last day',
         'stock' => 'The goods were not counted around the last day of the year',
+        'depreciation' => 'Periods whose depreciation is not in the books: :count',
         'ai_drafts' => 'AI drafts nobody saved: :count',
         'phones' => 'Entries of phones that are stuck or wait to be matched: :count',
     ],

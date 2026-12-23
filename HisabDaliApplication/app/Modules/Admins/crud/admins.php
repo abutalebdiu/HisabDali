@@ -22,7 +22,7 @@ return [
         // Must belong to an existing account; filled from that account.
         'mobile' => ['type' => 'mobile', 'required' => true, 'unique' => true, 'editable' => false, 'searchable' => true, 'help' => true],
         'name' => ['type' => 'name', 'form' => false, 'searchable' => true],
-        'roles' => ['type' => 'checkboxes', 'required' => true, 'options' => ['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'], 'help' => true],
+        'roles' => ['type' => 'checkboxes', 'required' => true, 'options' => ['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification', 'agronomist'], 'help' => true],
         // Why this person gets (or loses) access; kept with the change log.
         'reason' => ['type' => 'text', 'max' => 250, 'required' => true, 'list' => false, 'help' => true],
         'status' => ['type' => 'select', 'options' => ['active', 'inactive'], 'form' => false, 'default' => 'active'],
@@ -48,6 +48,7 @@ return [
                     'rollout' => 'রোলআউট',
                     'finance' => 'ফাইন্যান্স',
                     'verification' => 'যাচাই',
+                    'agronomist' => 'কৃষি বিশেষজ্ঞ',
                 ],
                 'status' => ['active' => 'চালু', 'inactive' => 'বন্ধ'],
             ],
@@ -95,6 +96,7 @@ return [
                     'rollout' => 'Rollout',
                     'finance' => 'Finance',
                     'verification' => 'Verification',
+                    'agronomist' => 'Farm expert',
                 ],
                 'status' => ['active' => 'Active', 'inactive' => 'Stopped'],
             ],

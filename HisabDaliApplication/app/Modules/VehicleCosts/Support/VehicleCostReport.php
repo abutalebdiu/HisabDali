@@ -26,11 +26,11 @@ final class VehicleCostReport
     public static function costs(Business $business, User $user, string $month, array $rows, array $sums, bool $income, string $format): Response
     {
         $c = fn (string $key) => ['key' => $key, 'label' => __('vehicle_costs.columns.'.$key), 'money' => $key !== 'vehicle', 'align' => $key === 'vehicle' ? 'left' : 'right'];
-        $keys = ['vehicle', ...VehicleCostSettings::COSTS, 'cost', ...($income ? ['income', 'left'] : [])];
+        $keys = ['vehicle', ...VehicleCostSettings::costKinds($sums), 'cost', ...($income ? ['income', 'left'] : [])];
         $row = fn (string $name, array $v) => ['vehicle' => $name] + array_map(Fmt::money(...), array_intersect_key($v, array_flip($keys)));
 
         return ReportExport::respond($business, $user, ReportRegistry::find(self::COSTS), self::period($month, 1), array_map($c, $keys),
-            array_map(fn (array $r) => $row(Vehicles::label($r['vehicle']), $r['kinds'] + ['cost' => $r['money']['cost'], 'income' => $r['money']['income'], 'left' => $r['money']['income'] - $r['money']['cost']]), $rows),
+            array_map(fn (array $r) => $row(Vehicles::label($r['vehicle']), $r['kinds'] + [VehicleCostSettings::WEAR => 0, 'cost' => $r['money']['cost'], 'income' => $r['money']['income'], 'left' => $r['money']['income'] - $r['money']['cost']]), $rows),
             $rows === [] ? null : $row(__('vehicle_costs.all_vehicles'), $sums), $format, true, [__('vehicle_costs.month') => Months::label($month)]);
     }
 

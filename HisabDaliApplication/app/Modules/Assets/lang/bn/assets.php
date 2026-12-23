@@ -93,6 +93,7 @@ return [
         'vehicle' => 'গাড়ি',
         'building' => 'ঘর',
         'store' => 'গুদাম ঘর',
+        'animal' => 'পশু',
         'animal_group' => 'পশুর দল',
         'equipment' => 'সরঞ্জাম',
         'other' => 'অন্যান্য',

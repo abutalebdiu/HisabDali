@@ -125,6 +125,9 @@ final class ReminderJob
         if ($schedule->schedule_type === 'asset_service') {
             return 'service';
         }
+        if ($schedule->schedule_type === 'animal_care') {
+            return 'care';
+        }
 
         $loan = $schedule->schedule_type === 'loan_due' ? Loan::withoutGlobalScope('business')->where('schedule_id', $schedule->getKey())->first() : null;
 

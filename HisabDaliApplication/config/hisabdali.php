@@ -37,8 +37,9 @@ return [
         'trial_days' => 30,
         // Parts the owner switches on and off at /panel/modules (batch 18); the page for every module is M31.03.
         'owner_modules' => ['M35', 'M37', 'M38', 'M39', 'M79', 'M81'],
-        // And only for a type of business that starts without them (batch 24): a transport business may keep its own parts in stock (M37.05).
-        'owner_modules_by_type' => ['transport' => ['M09']],
+        // And only for a type of business that starts without them: a transport business may keep its own parts in stock (M37.05, batch 24)
+        // and fuel (M40, batch 25); a farmer has advice, weather, market prices, animals and fish (M27 to M30, batch 25; Plan/06).
+        'owner_modules_by_type' => ['transport' => ['M09', 'M40'], 'farm' => ['M27', 'M28', 'M29', 'M30']],
         // Starting values of a new business's own settings.
         'settings' => [
             'document_language' => 'bn',
@@ -182,7 +183,7 @@ return [
     'assets' => [
         'per_page' => 20,
         'code_digits' => 3,
-        'code_prefixes' => ['land' => 'PL', 'pond' => 'PD', 'machine' => 'MC', 'vehicle' => 'VH', 'building' => 'BL', 'animal_group' => 'AG', 'equipment' => 'EQ', '*' => 'AS'],
+        'code_prefixes' => ['land' => 'PL', 'pond' => 'PD', 'machine' => 'MC', 'vehicle' => 'VH', 'building' => 'BL', 'animal' => 'AN', 'animal_group' => 'AG', 'equipment' => 'EQ', '*' => 'AS'],
         'ownerships' => ['land' => ['own', 'lease', 'borga'], 'pond' => ['own', 'lease'], '*' => ['own', 'hired']],
         'counterparty_roles' => ['lease' => 'landlord', 'borga' => 'landlord', 'hired' => 'supplier'],
         'reason_required' => ['sold', 'retired'],
@@ -315,10 +316,10 @@ return [
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
-            'own_page' => ['loan_due', 'instalment_due', 'asset_service'],
+            'own_page' => ['loan_due', 'instalment_due', 'asset_service', 'animal_care'],
             'quiet_types' => ['daily_target'],
             // Which news a due date sends in the morning (ReminderJob); types not named here are counted in one line a day.
-            'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due'],
+            'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
         ],
         'crop_cycle' => [
             'season_windows' => [
@@ -343,6 +344,8 @@ return [
             'rental_booking' => 'RB',
             'job_card' => 'JC',
             'instalment_purchase' => 'KS',
+            'flock' => 'FB',
+            'fish_cycle' => 'FC',
         ],
         'fallback_flow' => [
             'statuses' => ['planned', 'active', 'completed', 'cancelled'],
@@ -387,6 +390,8 @@ return [
             'crop_cycle' => 'agri.crop_cycle.cycle',
             'trip' => 'transport.trip.trip',
             'rental_booking' => 'transport.rental.booking',
+            'flock' => 'agri.livestock.unit',
+            'fish_cycle' => 'agri.livestock.unit',
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -526,6 +531,17 @@ return [
             'rental_refund' => 'App\\Modules\\Rentals\\Support\\Types\\RentalRefundType',
             // Batch 24 (M37.05): parts out of the own stock put into a vehicle.
             'vehicle_parts' => 'App\\Modules\\VehicleCosts\\Support\\VehiclePartsType',
+            // Batch 25 (M40.02): fuel out of the own stock into a vehicle.
+            'vehicle_fuel' => 'App\\Modules\\FuelLogs\\Support\\Types\\VehicleFuelType',
+            // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
+            'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
+            'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
+            'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
+            'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
+            // Batch 25 (M33.05): the cost of an asset put in the books, its depreciation, and an asset sold, given up or lost.
+            'asset_cost' => 'App\\Modules\\Depreciation\\Support\\Types\\AssetCostType',
+            'depreciation' => 'App\\Modules\\Depreciation\\Support\\Types\\DepreciationType',
+            'asset_disposal' => 'App\\Modules\\Depreciation\\Support\\Types\\AssetDisposalType',
             'input_use' => 'App\\Modules\\InputUse\\Support\\InputUseType',
             'crop_other_use' => 'App\\Modules\\CropUses\\Support\\CropUseType',
         ],
@@ -570,6 +586,14 @@ return [
             'rental_deposit_back' => 'RF',
             'rental_refund' => 'RM',
             'vehicle_parts' => 'VP',
+            'asset_cost' => 'AC',
+            'depreciation' => 'DN',
+            'asset_disposal' => 'AD',
+            'vehicle_fuel' => 'VF',
+            'livestock_use' => 'LU',
+            'livestock_purchase' => 'LB',
+            'livestock_sale' => 'LS',
+            'livestock_home_use' => 'LH',
             'input_use' => 'IU',
             'crop_other_use' => 'OU',
         ],
@@ -627,6 +651,14 @@ return [
             'rental_deposit_back' => 'transport.rental.booking.view',
             'rental_refund' => 'transport.rental.booking.view',
             'vehicle_parts' => 'transport.vehicle.cost.view',
+            'asset_cost' => 'core.asset.depreciation.view',
+            'depreciation' => 'core.asset.depreciation.view',
+            'asset_disposal' => 'core.asset.depreciation.view',
+            'vehicle_fuel' => 'transport.fleet.fuel.view',
+            'livestock_use' => 'agri.livestock.unit.view',
+            'livestock_purchase' => 'agri.livestock.profit.view',
+            'livestock_sale' => 'agri.livestock.profit.view',
+            'livestock_home_use' => 'agri.livestock.profit.view',
             'input_use' => 'agri.crop_cycle.activity.view',
             'crop_other_use' => 'agri.harvest.other_use.view',
         ],
@@ -1346,7 +1378,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1389,7 +1421,7 @@ return [
     'ai_credits' => [
         'selling' => true,
         'default_cost' => 1,
-        'costs' => ['photo_draft' => 2],
+        'costs' => ['photo_draft' => 2, 'crop_photo' => 2],
         'low_balance_alert' => 10,
         'cost_range' => [1, 100],
         'low_balance_range' => [0, 10000],
@@ -1606,6 +1638,11 @@ return [
             'agri.labor' => 'M07',
             'agri.harvest' => 'M08',
             'agri.fish' => 'M30',
+            'agri.advice' => 'M27',
+            'agri.weather' => 'M28',
+            'agri.market' => 'M29',
+            'agri.livestock' => 'M30',
+            'transport.fleet' => 'M40',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -2071,6 +2108,8 @@ return [
             'instalment.due' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.instalment.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
             'bill.due' => ['ntf' => 'NTF-18', 'group' => 'reminders', 'permission' => 'core.ledger.bill.view', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
             'asset.service_due' => ['ntf' => 'NTF-14', 'group' => 'reminders', 'permission' => 'core.asset.service.view', 'module' => null, 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 25 (M30.02): the next day of a vaccine or worming, the expected day of a birth.
+            'livestock.care' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.unit.view', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // M13.20 (batch 21): entries that came late into a closed year; who may close it.
             'year_close.late' => ['ntf' => null, 'group' => 'system', 'permission' => 'core.ledger.year.close', 'module' => 'core.ledger', 'urgent' => false, 'push' => true, 'push_template' => null],
             // M13.15 cheque reminders (batch 9): N days before the cheque date, and on the date.
@@ -2125,17 +2164,33 @@ return [
             'service.dues' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.money.view', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
             'service.provider_state' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.profile.manage', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 23: a category goes over the month's budget (M23.07); somebody wrote from the page behind a QR code (M35.04).
+            // Batch 25 (M33.05): a period is over and its depreciation is not written.
+            'asset.depreciation' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.asset.depreciation.post', 'module' => 'core.asset', 'urgent' => false, 'push' => true, 'push_template' => null],
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 25 (M28.02): work of the crop calendar and dangers of the weather, one notice an evening; the SMS of the business are used up.
+            'crop.alert' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.weather.forecast.view', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'crop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'agri.weather.alert.manage', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 25 (M28.01): the weather service refuses, does not answer or has had its calls of the day; for the admins who may change it.
+            'weather.trouble' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 25 (M40.02): fuel of vehicles that is worth comparing once more; one a day at most.
+            'fuel.unusual' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.fleet.fuel.view', 'module' => 'transport.fleet', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M36.06): new things in the books to look at again; one a day at most, each person only what the person may see.
+            // Batch 25 (M27.04): an expert wrote about a question of the farm; for the experts: a new question, a reply, one that waits too long.
+            'farm_case.answer' => ['ntf' => null, 'group' => 'system', 'permission' => 'agri.advice.case.view', 'module' => 'agri.advice', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'farm_case.for_expert' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'book.warning' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.warning.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M38.06): a driver and the own account; a driver says that a day does not match.
             'driver.account' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'driver.note' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.driver_view.manage', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 25 (M29.02): prices a person follows; for that person only, once a day.
+            'market.price' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.market.price.view', 'module' => 'agri.market', 'urgent' => false, 'push' => true, 'push_template' => null],
             'qr.message' => ['ntf' => null, 'group' => 'system', 'permission' => 'core.qr.message.view', 'module' => 'core.qr', 'urgent' => false, 'push' => true, 'push_template' => null],
             // A provider's page was sent, for the admins who decide (M81.02).
             'service.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 22 (M80.13): the check of who somebody is, for the person and for the admins; (M80.12) packages of ads for a business.
             'identity.for_person' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 25 (M27.03): an entry waits for a check, came back, must be checked again, or a farmer says something is wrong.
+            'farm_knowledge.for_admin' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'identity.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             'ad_package.for_business' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.ads.package.view', 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 17 (M15.14): the days and the fee of a vehicle in the shop; who comes to see it, for the seller and the buyer.
@@ -2486,6 +2541,7 @@ return [
             'photo_draft' => true,   // M36.03
             'dues_reminder' => true, // M36.05
             'question' => true,      // M36.04
+            'crop_photo' => false,   // M27.01 (batch 25): off until the admin switches it on; pictures cost money and need HISAB_AI_PICTURES
         ],
         'default_monthly_requests' => 300,
         'max_requests_per_user_day' => 50,
@@ -2570,7 +2626,7 @@ return [
             'notes_max' => 500,
             'reason' => [10, 250],
         ],
-        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder', 'question'],
+        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder', 'question', 'crop_photo'],
         'override' => [
             'max' => 100000,
             'months_ahead' => 12,
@@ -3790,6 +3846,35 @@ return [
         'per_page' => 25,
     ],
 
+    // Fuel and mileage of vehicles (M40.02, batch 25); read by App\Modules\FuelLogs\Support\FuelSettings, which has the defaults of the
+    // other keys. The first three are only where a business's own rules start (/panel/fuel_logs/settings).
+    'fuel_logs' => [
+        // A round that goes so many percent less far than usual is told; half of it, when it comes twice in a row.
+        'warn_percent' => 20,
+        // One notice a day in the app, from this hour on.
+        'notice' => 1,
+        'notice_hour' => 20,
+        // An expense written before is offered from so many days around the fill; the same sum within so few days is asked about.
+        'link_days' => 15,
+        'double_days' => 3,
+        // Two fills of the same tank within so many minutes.
+        'close_minutes' => 60,
+    ],
+
+    // M30.02 Animals, groups and ponds (batch 25). The rest and what the keys mean: App\Modules\Livestock\Support\LivestockSettings.
+    'livestock' => [
+        // Headings of the books by kind of record.
+        'accounts' => ['feed' => '5981', 'treatment' => '5982', 'vaccine' => '5982', 'worming' => '5982', 'water' => '5982'],
+        // Deaths of one day of so many percent, of a flock of so many or more: the page says to tell the livestock office.
+        'deaths' => ['pct' => 2, 'least' => 50],
+        // How many days before a vaccine or a birth the first news comes, when the person says nothing else.
+        'remind_days' => 1,
+        'wait_max_days' => 365,
+        'sheet_max' => 60,
+        'photo_kb' => 8192,
+        'per_page' => 25,
+    ],
+
     // Repairs, parts and costs of vehicles (M37.05, batch 24); read by App\Modules\VehicleCosts\Support\VehicleCostSettings, which has the
     // defaults of the other keys.
     'vehicle_costs' => [
@@ -4038,6 +4123,98 @@ return [
         'sms_batch' => 60,
         // An SMS that could not go for so many hours is left out.
         'sms_late_hours' => 20,
+    ],
+
+    // The checked store of farming knowledge (M27.03, batch 25). The first four are changed at /admin/farm_knowledge/settings.
+    'farm_knowledge' => [
+        // Checked again after so many months; the admins hear of it so many days before the day.
+        'check_months' => 12,
+        'remind_days' => 30,
+        'photos_max' => 6,
+        // "Something is wrong here", so many a day from one business.
+        'reports_a_day' => 5,
+        'per_page' => 20,
+        'panel_page' => 12,
+        'photo_side' => 1200,
+        'photo_small' => 240,
+        'photo_kb' => 8192,
+        'treatments_max' => 8,
+        'sources_max' => 6,
+        // Reports that were looked at are deleted after so many months.
+        'report_months' => 12,
+        'job_time' => '07:10',
+    ],
+
+    // Questions to a farm expert and pictures of crops (M27.01, M27.04, batch 25): starting values of /admin/farm_cases/settings, read by
+    // App\Modules\FarmCases\Support\CaseSettings. New questions are taken only when "open" is on and somebody holds the role of the farm expert.
+    'farm_cases' => [
+        'open' => 0,
+        'open_max' => 3,
+        'per_month' => 10,
+        'answer_hours' => 48,
+        'outcome_days' => 14,
+        'quiet_days' => 30,
+        'keep_photo_months' => 12,
+        'photo_keep_days' => 180,
+        'photo_per_day' => 20,
+    ],
+
+    // Crop alerts (M28.02, batch 25), read by App\Modules\CropAlerts\Support\AlertSettings, which has the defaults of every key: where a
+    // business's own rules start (/panel/weather/alerts/settings), and the dangers. A danger without a task of the crop calendar: for which
+    // crops (keys or groups; none = all), in which stage (running, ready, drying, seedbed, flowering), on which warnings of the forecast (the
+    // limits of those are at /admin/weather), looked at so many days ahead, told again after so many days. The first rule that names a storm for
+    // a crop counts. Only weather and "have a look": never a medicine. An agronomist has to confirm the list.
+    'crop_alerts' => [
+        'hour' => 18,
+        'ahead' => 3,
+        'late_days' => 3,
+        'sms' => 0,
+        'sms_day' => 2,
+        'sms_month' => 30,
+        // Ready to cut: harvesting, or the planned end is so many days away; lies to dry: harvested in so many days.
+        'ready_days' => 7,
+        'dry_days' => 4,
+        // Rice may be in flower between so many days before its planned end.
+        'flowering' => [20, 40],
+        'dangers' => [
+            'harvest_rain' => ['when' => 'ready', 'warnings' => ['storm', 'heavy_rain'], 'ahead' => 3],
+            'drying_rain' => ['when' => 'drying', 'groups' => ['rice', 'grain', 'pulse', 'oilseed', 'spice', 'fibre'], 'warnings' => ['storm', 'heavy_rain'], 'work' => 'drying', 'ahead' => 2],
+            'storm' => ['when' => 'running', 'warnings' => ['storm'], 'ahead' => 2],
+            'cold' => ['when' => 'running', 'crops' => ['potato', 'tomato'], 'warnings' => ['cold', 'fog'], 'ahead' => 2, 'again_days' => 3],
+            'seedbed_cold' => ['when' => 'seedbed', 'crops' => ['rice'], 'seasons' => ['rabi'], 'warnings' => ['cold'], 'ahead' => 2, 'again_days' => 3],
+            'heat_flower' => ['when' => 'flowering', 'crops' => ['rice'], 'warnings' => ['heat'], 'ahead' => 2, 'again_days' => 3],
+        ],
+    ],
+
+    // Depreciation of assets (M33.05, batch 25); read by App\Modules\Depreciation\Support\DepreciationSettings, which has the same values and a few more.
+    // Month or year, the first year and the notice are set by each business at /panel/depreciation/settings.
+    'depreciation' => [
+        // Rates that are proposed, in hundredths of a percent a year. Source: PwC Worldwide Tax Summaries, Bangladesh (rates for the tax). The accountant decides.
+        'proposals' => ['building' => 500, 'furniture' => 1000, 'machinery' => 1000, 'motor_vehicle' => 1000, 'vehicle_hire' => 2000, 'computer' => 2500, 'farm_machine' => 1000],
+        // An expense of an asset within so many percent of its cost looks like its price.
+        'price_near' => 10,
+        // The notice about a period that is over: when, and only so many days after its last one.
+        'news_time' => '09:10',
+        'news_days' => 20,
+    ],
+
+    // The weather (M28, batch 25). The service, its key and all switches are set at /admin/weather; nothing is asked until a key is there.
+    'weather' => [
+        // Where the forecast of a place is asked for: the point of the upazila, else of the district (M03.08), else this one: the district
+        // town, to about a kilometre. Used for nothing else.
+        'district_points' => [
+            'dhaka' => [23.81, 90.41], 'faridpur' => [23.61, 89.84], 'gazipur' => [24.00, 90.42], 'gopalganj' => [23.01, 89.83], 'kishoreganj' => [24.44, 90.78], 'madaripur' => [23.17, 90.20],
+            'manikganj' => [23.86, 90.00], 'munshiganj' => [23.54, 90.53], 'narayanganj' => [23.62, 90.50], 'narsingdi' => [23.92, 90.72], 'rajbari' => [23.76, 89.64], 'shariatpur' => [23.21, 90.35],
+            'tangail' => [24.25, 89.92], 'bandarban' => [22.20, 92.22], 'brahmanbaria' => [23.96, 91.11], 'chandpur' => [23.23, 90.66], 'chattogram' => [22.34, 91.82], 'coxsbazar' => [21.44, 91.98],
+            'cumilla' => [23.46, 91.18], 'feni' => [23.02, 91.40], 'khagrachhari' => [23.11, 91.98], 'lakshmipur' => [22.94, 90.84], 'noakhali' => [22.87, 91.10], 'rangamati' => [22.65, 92.17],
+            'bogura' => [24.85, 89.37], 'joypurhat' => [25.10, 89.02], 'naogaon' => [24.80, 88.94], 'natore' => [24.41, 88.98], 'chapainawabganj' => [24.60, 88.27], 'pabna' => [24.00, 89.24],
+            'rajshahi' => [24.37, 88.60], 'sirajganj' => [24.45, 89.70], 'bagerhat' => [22.66, 89.79], 'chuadanga' => [23.64, 88.85], 'jashore' => [23.17, 89.21], 'jhenaidah' => [23.54, 89.17],
+            'khulna' => [22.82, 89.55], 'kushtia' => [23.90, 89.12], 'magura' => [23.49, 89.42], 'meherpur' => [23.76, 88.63], 'narail' => [23.17, 89.50], 'satkhira' => [22.72, 89.07],
+            'barguna' => [22.16, 90.12], 'barishal' => [22.70, 90.37], 'bhola' => [22.69, 90.65], 'jhalokati' => [22.64, 90.20], 'patuakhali' => [22.36, 90.33], 'pirojpur' => [22.58, 89.97],
+            'habiganj' => [24.38, 91.41], 'moulvibazar' => [24.48, 91.77], 'sunamganj' => [25.07, 91.40], 'sylhet' => [24.89, 91.87], 'dinajpur' => [25.63, 88.64], 'gaibandha' => [25.33, 89.54],
+            'kurigram' => [25.81, 89.64], 'lalmonirhat' => [25.91, 89.45], 'nilphamari' => [25.93, 88.86], 'panchagarh' => [26.34, 88.55], 'rangpur' => [25.75, 89.25], 'thakurgaon' => [26.03, 88.46],
+            'jamalpur' => [24.92, 89.95], 'mymensingh' => [24.75, 90.41], 'netrokona' => [24.88, 90.73], 'sherpur' => [25.02, 90.02],
+        ],
     ],
 
     // Giving a rented vehicle and taking it back (M39.02, batch 24). The first four are only where a business's own rules start
@@ -4296,5 +4473,8 @@ return [
         'reason' => [3, 200],
         'extra_days_max' => 90,
     ],
+
+    // Market prices (M29.01, batch 25): the class of a service that gives prices (Support\Sources\PriceSource); none is built in.
+    'market_prices' => ['source' => null],
 
 ];

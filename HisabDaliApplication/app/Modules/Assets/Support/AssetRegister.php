@@ -70,6 +70,7 @@ class AssetRegister
             unset($fields['asset_type'], $fields['code']);
             $asset->fill($fields);
             $asset->setAttribute('attributes', $attributes);
+            \App\Modules\Depreciation\Support\AssetGuard::holding($asset);
 
             self::clearForOwnership($asset);
 
@@ -147,7 +148,8 @@ class AssetRegister
      */
     public static function uses(Asset $asset): array
     {
-        $uses = [];
+        // M30.02 (batch 25): an animal that is alive is closed on its own page.
+        $uses = \App\Modules\Livestock\Support\Units::holding($asset);
         $id = (string) $asset->getKey();
 
         if (Schema::hasTable('operations') && Schema::hasColumn('operations', 'asset_id')) {
@@ -215,6 +217,8 @@ class AssetRegister
             throw new AssetRuleException(__('assets.not_active'));
         }
 
+        // M33.05 (batch 25): an asset whose cost stands in the books goes on the page of depreciation.
+        \App\Modules\Depreciation\Support\AssetGuard::leaving($asset, $status);
         $uses = self::uses($asset);
 
         if ($uses !== []) {
@@ -250,6 +254,8 @@ class AssetRegister
         if ($asset->isActive()) {
             return $asset;
         }
+
+        \App\Modules\Depreciation\Support\AssetGuard::returning($asset);
 
         if (self::nameTaken($asset->asset_type, $asset->name, (string) $asset->getKey())) {
             throw new AssetRuleException(__('assets.name_exists', ['name' => $asset->name, 'type' => $asset->typeLabel()]));

@@ -6,7 +6,7 @@
 --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\VehicleCosts\Support\VehicleCostSettings; use App\Modules\Vehicles\Support\Vehicles; use App\Support\Access\Access;
-    $costs = VehicleCostSettings::COSTS;
+    $costs = VehicleCostSettings::costKinds($sums);
     $here = fn (array $q = []) => route('panel.vehicle_costs.index', $q + ['month' => $month]);
     $open = fn ($vehicle) => route('panel.vehicle_costs.vehicle', ['vehicle' => $vehicle, 'month' => $month]);
 @endphp
@@ -55,7 +55,7 @@
                         @php $left = $r['money']['income'] - $r['money']['cost']; @endphp
                         <tr>
                             <td class="px-3 py-2"><a href="{{ $open($r['vehicle']) }}" class="font-medium hover:underline">{{ Vehicles::label($r['vehicle']) }}</a>@include('vehicle_costs::partials.repeats', ['repeats' => array_slice($repeats[(string) $r['vehicle']->getKey()] ?? [], 0, 2)])</td>
-                            @foreach ($costs as $kind)<td class="whitespace-nowrap px-3 py-2 text-right">{{ $r['kinds'][$kind] === 0 ? '' : Money::signed($r['kinds'][$kind]) }}</td>@endforeach
+                            @foreach ($costs as $kind)<td class="whitespace-nowrap px-3 py-2 text-right">{{ ($r['kinds'][$kind] ?? 0) === 0 ? '' : Money::signed($r['kinds'][$kind]) }}</td>@endforeach
                             <td class="whitespace-nowrap px-3 py-2 text-right font-semibold">{{ Money::signed($r['money']['cost']) }}</td>
                             @if ($sees)<td class="whitespace-nowrap px-3 py-2 text-right">{{ Money::signed($r['money']['income']) }}</td><td @class(['whitespace-nowrap px-3 py-2 text-right font-semibold', 'text-red-700' => $left < 0])>{{ Money::signed($left) }}</td>@endif
                         </tr>

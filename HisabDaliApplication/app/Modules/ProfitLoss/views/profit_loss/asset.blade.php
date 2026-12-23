@@ -2,8 +2,9 @@
     M33.02 Income, expense and profit of one asset (plot, machine or store).
     Added by hand. A plot shows one row per crop cycle and the row "জমির নিজের
     আয়-খরচ" (FR-M33.02-03), profit per শতাংশ (FR-M33.02-04) and the stock held
-    from its cycles; every asset shows its figures by account. Purchase cost,
-    depreciation and own-use hire are not included (MSG-M33.02-04).
+    from its cycles; every asset shows its figures by account. Purchase cost
+    and own-use hire are not included (MSG-M33.02-04); depreciation that was
+    posted (M33.05, batch 25) stands on lines of its own under the sum before it.
 --}}
 @php
     use App\Support\Display;
@@ -20,6 +21,7 @@
 
     @if ($totals)
         @include('profit_loss::profit_loss.partials.cards', ['totals' => $totals])
+        @include('profit_loss::profit_loss.partials.wear', ['totals' => $totals, 'wear' => $wear])
 
         @if ($perDec !== null)
             <p class="text-sm text-gray-700 mb-3">{{ __('profit_loss.asset.per_dec', ['amount' => \App\Modules\ProfitLoss\Support\ProfitFormat::money((int) ($perDec))]) }}</p>
@@ -49,6 +51,6 @@
         <h2 class="font-semibold mb-2">{{ __('profit_loss.by_account') }}</h2>
         @include('profit_loss::profit_loss.partials.sections', ['sections' => $sections, 'period' => $period])
 
-        <p class="text-xs text-gray-500">{{ __('profit_loss.asset.not_included') }}</p>
+        <p class="text-xs text-gray-500">{{ __($wear['depreciation'] === 0 && $wear['sale'] === 0 ? 'profit_loss.asset.not_included' : 'profit_loss.asset.not_included_worn') }}</p>
     @endif
 </x-layouts.panel>

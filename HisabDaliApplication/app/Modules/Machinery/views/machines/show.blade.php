@@ -125,6 +125,8 @@
 
         <aside class="space-y-3">
             @include('profit_loss::profit_loss.partials.asset_card', ['asset' => $machine])
+            {{-- Batch 25 (M33.05) --}}
+            @includeIf('depreciation::partials.asset', ['asset' => $machine])
             @if ($machine->isActive())
                 @allowed('agri.labor.machine_use.create')
                 <a href="{{ route('panel.machine_uses.create', ['machine' => $machine->id]) }}" class="btn-primary w-full justify-center">{{ __('machine_uses.new') }}</a>

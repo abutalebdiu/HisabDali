@@ -56,6 +56,10 @@ return [
         'service_before' => ':who: :what, on :date.',
         'service_today' => ':who: :what, due today.',
         'service_late' => ':who: :what, was due on :date.',
+        'care_title' => 'Vaccine and care of animals',
+        'care_before' => ':who: :what, on :date.',
+        'care_today' => ':who: :what, today.',
+        'care_late' => ':who: :what, the day was :date.',
     ],
     'types' => [
         'crop_task' => 'Crop task',
@@ -64,6 +68,7 @@ return [
         'loan_due' => 'Loan instalment due',
         'instalment_due' => 'Purchase instalment due',
         'asset_service' => 'Service of an asset',
+        'animal_care' => 'Vaccine and care of animals',
         'daily_target' => 'Daily deposit of a driver',
     ],
     'freqs' => [

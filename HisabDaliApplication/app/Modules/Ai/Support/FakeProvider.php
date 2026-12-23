@@ -85,6 +85,10 @@ final class FakeProvider implements PictureProvider
             $text = json_encode(self::entryDraft($input, (array) (($opts['vars'] ?? [])['allowed_kinds'] ?? [])), JSON_UNESCAPED_UNICODE);
         } elseif ($prompt === 'photo_draft') {
             $text = json_encode(self::photoDraft((array) ($opts['vars'] ?? [])), JSON_UNESCAPED_UNICODE);
+        } elseif ($prompt === 'crop_photo') {
+            // M27.01 (batch 25): a sample answer, whatever the picture is: the first entry of the list.
+            $first = preg_match('/^\s*- (\S+) = /', (string) (((array) (($opts['vars'] ?? [])['menu'] ?? []))[0] ?? ''), $m) ? $m[1] : null;
+            $text = json_encode($first === null ? ['result' => 'none', 'guesses' => []] : ['result' => 'guess', 'guesses' => [['key' => $first, 'sure' => 'middle', 'seen' => 'পাতায় দাগ দেখা যাচ্ছে (নমুনা উত্তর)']]], JSON_UNESCAPED_UNICODE);
         } elseif ($prompt === 'dues_reminder') {
             $text = json_encode(['message' => self::duesReminder((string) (($opts['vars'] ?? [])['tone'] ?? 'plain'))], JSON_UNESCAPED_UNICODE);
         } elseif ($prompt === 'question') {

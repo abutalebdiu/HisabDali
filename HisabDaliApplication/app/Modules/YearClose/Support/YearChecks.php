@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\DB;
  *    bills                      bills of the year not paid
  *    negative                   a money account below zero on the last day
  *    stock                      goods on the books and no count around the last day
+ *    depreciation               a period of the year whose depreciation is not written (M33.05, batch 25)
  *    ai_drafts                  entries the AI drafted and nobody saved
  *    phones                     entries of a phone that wait to be matched or are stuck
  */
@@ -111,6 +112,9 @@ final class YearChecks
         $counted = $goods->isNotEmpty() && StockEntry::query()->withoutGlobalScope('business')->where('business_id', $id)->where('kind', 'count')->where('status', StockEntry::POSTED)
             ->whereBetween('entry_date', self::around($end, $before, $after))->exists();
         $add('stock', $counted ? [] : $goods->map(fn ($a) => self::account($a))->values()->all(), ['panel.stock.index', 'core.inventory.stock.view', []]);
+
+        // Batch 25 (M33.05).
+        $add('depreciation', \App\Modules\Depreciation\Support\YearLook::names($id, $end), ['panel.depreciation.runs.index', 'core.asset.depreciation.view', []]);
 
         $drafts = AiDraft::query()->withoutGlobalScope('business')->where('business_id', $id)->where('status', AiDraft::DRAFTED)
             ->whereBetween('created_at', [self::start($year['starts_on']), self::after($end)])->count();

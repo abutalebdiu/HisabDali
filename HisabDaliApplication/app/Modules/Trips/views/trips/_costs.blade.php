@@ -14,6 +14,7 @@
         </ul>
         <p class="mt-1 flex justify-between border-t border-gray-200 pt-2 text-sm font-semibold"><span>{{ __('trips.cols.cost') }}</span><span>{{ Money::signed($money['cost']) }}</span></p>
     @endif
+    @includeIf('fuel_logs::partials.trip', ['trip' => $trip])
     @if ($take && $costOpen)
         <details class="mt-3" @if (old('form') === 'cost') open @endif>
             <summary class="cursor-pointer text-sm font-medium text-emerald-800">+ {{ __('trips.cost_add') }}</summary>

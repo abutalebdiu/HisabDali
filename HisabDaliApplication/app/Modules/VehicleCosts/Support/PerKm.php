@@ -33,7 +33,9 @@ final class PerKm
             return null;
         }
 
-        $cost = VehicleMoney::of($business, [(string) $vehicle->getKey()], $begin, $end)[(string) $vehicle->getKey()]['cost'];
+        // Without depreciation (M33.05, batch 25): it is written once for a whole period, and no km would explain it.
+        $money = VehicleMoney::of($business, [(string) $vehicle->getKey()], $begin, $end)[(string) $vehicle->getKey()];
+        $cost = $money['cost'] - (VehicleMoney::kinds($money)[VehicleCostSettings::WEAR] ?? 0);
 
         return ['from' => $begin, 'to' => $end, 'km' => $km, 'cost' => $cost, 'paisa' => (int) round($cost / $km)];
     }

@@ -1,0 +1,405 @@
+<?php
+
+namespace App\Modules\LivestockBooks\Support;
+
+use App\Models\Account;
+use App\Models\Business;
+use App\Models\Voucher;
+use App\Modules\IncomeExpense\Support\CategoryVouchers;
+use App\Modules\Ledger\Support\Money;
+use App\Modules\Ledger\Support\SystemAccounts;
+use App\Modules\Livestock\Models\LivestockBatch;
+use App\Modules\Livestock\Models\LivestockUnit;
+use App\Modules\Livestock\Support\Heads;
+use App\Modules\LivestockBooks\Models\LivestockTrade;
+use App\Modules\LivestockBooks\Models\LivestockTradeLine;
+use App\Modules\Parties\Models\Party;
+use App\Modules\Purchases\Support\Suppliers;
+use App\Modules\Vouchers\Support\Vouchers;
+use App\Support\Audit\Audit;
+use App\Support\Display;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * M30.02 The only writer of livestock_trades and livestock_trade_lines:
+ * buying, selling, eating at home and giving away.
+ *
+ *  - The money is one voucher (livestock_purchase, livestock_sale or
+ *    livestock_home_use), with the animal or batch on it; giving away, and
+ *    eating without a price, have none.
+ *  - Heads go in and out through Heads; its row ids are kept on the lines.
+ *  - The voucher first: an animal that is gone takes no voucher any more.
+ *  - undo() takes money and heads back together, and so does reversing the
+ *    voucher from its own page (TradeKeeper).
+ *  - Lock order: the unit (or, with none, the business), then the rest.
+ *
+ * Added by hand (batch 25).
+ */
+final class Trades
+{
+    /** Voucher type of a kind of trade. */
+    public const VOUCHERS = [LivestockTrade::BUY => 'livestock_purchase', LivestockTrade::SALE => 'livestock_sale', LivestockTrade::HOME => 'livestock_home_use'];
+
+    /** Why heads go, as Heads::take() says it. */
+    private const WHY = [LivestockTrade::SALE => 'sold', LivestockTrade::HOME => 'home', LivestockTrade::GIVE => 'given'];
+
+    /**
+     * $data: form_key, kind, done_on, what (heads or a kind of produce),
+     * counted (buying: they are in the number already), lines (list of
+     * kind_id, kind_name, heads, qty, unit, name, amount_paisa), party_id or
+     * party_name, pay (now|part|due), paid_paisa, payment_account_id,
+     * commission_paisa, transport_paisa, wait_ok, wait_reason, note.
+     *
+     * @param  LivestockUnit|LivestockBatch|null  $of  null: milk or eggs of several together
+     * @param  array<string, mixed>  $data
+     *
+     * @throws LivestockBooksException and those of Livestock and Vouchers
+     */
+    public static function write(Business $business, LivestockUnit|LivestockBatch|null $of, array $data, ?string $userId): LivestockTrade
+    {
+        return DB::transaction(function () use ($business, $of, $data, $userId) {
+            $batch = $of instanceof LivestockBatch ? $of : null;
+            $unit = self::lock($business, $batch?->unit ?? $of);
+            $again = LivestockTrade::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('form_key', $data['form_key'])->first();
+
+            if ($again !== null) {
+                return $again;
+            }
+
+            $kind = (string) $data['kind'];
+            $heads = $data['what'] === LivestockTradeLine::HEADS;
+            self::fits($unit, $batch, $kind, $heads);
+            $lines = self::lines($unit, $kind, $data);
+            $total = array_sum(array_column($lines, 'amount_paisa'));
+
+            if ($unit !== null) {
+                Heads::checkDay($unit, $batch, (string) $data['done_on']);
+            }
+            if ($kind === LivestockTrade::BUY) {
+                self::notTwice($unit, $batch, $lines, (bool) ($data['counted'] ?? false));
+            }
+
+            $wait = $kind === LivestockTrade::BUY ? [] : Waiting::on($business, $unit, $batch, (string) $data['what'], (string) $data['done_on']);
+
+            if ($wait !== []) {
+                self::waited($wait, $data);
+            }
+
+            $party = self::party($business, $kind, $data);
+            $voucher = $total > 0 && isset(self::VOUCHERS[$kind]) ? self::voucher($business, $unit, $batch, $party, $lines, $total, $data, $userId) : null;
+
+            $trade = new LivestockTrade;
+            $trade->forceFill([
+                'business_id' => $business->getKey(), 'form_key' => $data['form_key'], 'kind' => $kind, 'done_on' => $data['done_on'], 'livestock_unit_id' => $unit?->getKey(), 'livestock_batch_id' => $batch?->getKey(), 'party_id' => $party,
+                'voucher_id' => $voucher?->getKey(), 'total_paisa' => $total, 'commission_paisa' => (int) ($data['commission_paisa'] ?? 0), 'transport_paisa' => (int) ($data['transport_paisa'] ?? 0),
+                'wait_until' => $wait === [] ? null : max(array_column($wait, 'until')), 'wait_reason' => $wait === [] ? null : $data['wait_reason'], 'note' => $data['note'] ?? null, 'created_by' => $userId,
+            ])->save();
+
+            foreach ($lines as $i => $line) {
+                (new LivestockTradeLine)->forceFill(array_diff_key($line, ['kind_name' => 1]) + [
+                    'business_id' => $business->getKey(), 'livestock_trade_id' => $trade->getKey(), 'line_no' => $i + 1,
+                    'livestock_record_id' => $heads ? self::move($batch ?? $unit, $kind, $line, $data, $userId) : null,
+                ])->save();
+            }
+
+            Audit::record('agri.livestock.trade.created', $trade, summary: self::said('created', $trade, $batch ?? $unit),
+                meta: array_filter(['kind' => $kind, 'what' => $data['what'], 'total_paisa' => $total, 'voucher' => $voucher?->number, 'wait_until' => $trade->wait_until?->toDateString(), 'wait_reason' => $trade->wait_reason]), business: $business);
+
+            return $trade;
+        });
+    }
+
+    /**
+     * It was written wrongly: the money and the heads go back together.
+     *
+     * @throws LivestockBooksException undone, and those of Livestock and Vouchers
+     */
+    public static function undo(LivestockTrade $trade, string $reason, ?string $userId): void
+    {
+        DB::transaction(function () use ($trade, $reason, $userId) {
+            self::hold($trade);
+            $row = LivestockTrade::query()->withoutGlobalScope('business')->whereKey($trade->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($row->isUndone()) {
+                throw new LivestockBooksException('undone', [], 'reason');
+            }
+
+            if ($row->voucher?->status === Voucher::POSTED) {
+                // TradeKeeper gives the heads back.
+                Vouchers::reverse($row->voucher, $reason, $userId);
+            } else {
+                self::release($row, $reason, $userId);
+            }
+
+            $trade->refresh();
+        });
+    }
+
+    /** Mark the trade undone and give its heads back. For undo() and TradeKeeper, inside their transaction. */
+    public static function release(LivestockTrade $trade, string $reason, ?string $userId): void
+    {
+        if ($trade->isUndone()) {
+            return;
+        }
+
+        $trade->forceFill(['undone_at' => now(), 'undone_by' => $userId, 'undo_reason' => mb_substr($reason, 0, 300)])->save();
+
+        foreach ($trade->lines->whereNotNull('livestock_record_id')->reverse() as $line) {
+            Heads::giveBack((string) $line->livestock_record_id, $reason, $userId);
+        }
+
+        Audit::record('agri.livestock.trade.undone', $trade, summary: self::said('undone', $trade, $trade->batch ?? $trade->unitRow), meta: ['kind' => $trade->kind, 'total_paisa' => $trade->total_paisa, 'reason' => $reason], business: (string) $trade->business_id);
+    }
+
+    /** Hold the unit of a trade, as write() does. */
+    public static function hold(LivestockTrade $trade): void
+    {
+        self::lock(Business::query()->findOrFail($trade->business_id), $trade->unitRow);
+    }
+
+    // ------------------------------------------------------------------ steps
+
+    private static function lock(Business $business, ?LivestockUnit $unit): ?LivestockUnit
+    {
+        if ($unit === null) {
+            Business::query()->whereKey($business->getKey())->lockForUpdate()->first();
+
+            return null;
+        }
+
+        $row = Heads::lock($unit);
+
+        if ((string) $row->business_id !== (string) $business->getKey()) {
+            throw new LivestockBooksException('unit');
+        }
+
+        return $row->load('asset');
+    }
+
+    /** @throws LivestockBooksException unit, batch, buy_heads */
+    private static function fits(?LivestockUnit $unit, ?LivestockBatch $batch, string $kind, bool $heads): void
+    {
+        if ($unit === null && ($heads || $kind === LivestockTrade::BUY)) {
+            throw new LivestockBooksException('unit');
+        }
+        if ($kind === LivestockTrade::BUY && ! $heads) {
+            throw new LivestockBooksException('buy_heads', [], 'what');
+        }
+        if ($unit !== null && $unit->isAnimal() === ($batch !== null)) {
+            throw new LivestockBooksException('batch');
+        }
+        if ($heads && $unit->isAnimal() && $kind !== LivestockTrade::BUY && Heads::of($unit)->alive < 1) {
+            throw new LivestockBooksException('gone', ['name' => $unit->label()]);
+        }
+    }
+
+    /**
+     * The lines, checked: at least one, each with a number, a weight or an amount that says something.
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<array<string, mixed>>
+     *
+     * @throws LivestockBooksException lines, heads, amount
+     */
+    private static function lines(?LivestockUnit $unit, string $kind, array $data): array
+    {
+        $what = (string) $data['what'];
+        $heads = $what === LivestockTradeLine::HEADS;
+        $out = [];
+
+        foreach (array_values($data['lines'] ?? []) as $i => $line) {
+            $n = $heads && $unit->isAnimal() ? 1 : (int) ($line['heads'] ?? 0);
+            $qty = filled($line['qty'] ?? null) && (float) $line['qty'] > 0 ? (string) $line['qty'] : null;
+            $amount = $kind === LivestockTrade::GIVE ? 0 : (int) ($line['amount_paisa'] ?? 0);
+
+            // Fish are told by weight; nobody counts them in the water.
+            if ($heads && $n < 1 && ! ($unit->isPond() && $qty !== null)) {
+                throw new LivestockBooksException($unit->isPond() ? 'fish' : 'heads', [], 'lines.'.$i.'.heads');
+            }
+            if (! $heads && $qty === null) {
+                throw new LivestockBooksException('qty', [], 'lines.'.$i.'.qty');
+            }
+            if ($amount <= 0 && in_array($kind, [LivestockTrade::BUY, LivestockTrade::SALE], true)) {
+                throw new LivestockBooksException('amount', [], 'lines.'.$i.'.amount');
+            }
+
+            $out[] = [
+                'what' => $what, 'name' => ($line['name'] ?? '') ?: (($line['kind_name'] ?? '') ?: null), 'livestock_batch_kind_id' => ($line['kind_id'] ?? '') ?: null, 'kind_name' => ($line['kind_name'] ?? '') ?: null,
+                'heads' => $heads && $n > 0 ? $n : null, 'qty' => $qty, 'unit' => $qty === null ? null : ($heads ? 'kg' : (LivestockBooksSettings::get('produce')[$what] ?? null) ?? (($line['unit'] ?? '') ?: 'kg')), 'amount_paisa' => $amount,
+            ];
+        }
+
+        return $out === [] ? throw new LivestockBooksException('lines', [], 'lines') : $out;
+    }
+
+    /**
+     * An animal is bought once; heads that are in the number of a batch already are paid for once.
+     *
+     * @param  list<array<string, mixed>>  $lines
+     *
+     * @throws LivestockBooksException bought_already, counted_more, not_there
+     */
+    private static function notTwice(LivestockUnit $unit, ?LivestockBatch $batch, array $lines, bool $counted): void
+    {
+        $before = LivestockTrade::query()->withoutGlobalScope('business')->standing()->where('kind', LivestockTrade::BUY);
+
+        if ($batch === null) {
+            if ((clone $before)->where('livestock_unit_id', $unit->getKey())->exists()) {
+                throw new LivestockBooksException('bought_already', ['name' => $unit->label()]);
+            }
+
+            return;
+        }
+
+        if (! $counted) {
+            return;
+        }
+
+        $paid = (int) LivestockTradeLine::query()->withoutGlobalScope('business')->whereIn('livestock_trade_id', $before->where('livestock_batch_id', $batch->getKey())->select('id'))->sum('heads');
+        $there = Heads::of($batch)->in;
+
+        if ($paid + array_sum(array_column($lines, 'heads')) > $there) {
+            throw new LivestockBooksException('counted_more', ['n' => Display::number(max(0, $there - $paid))], 'counted');
+        }
+    }
+
+    /** Selling before the days after a medicine are over needs a tick and a reason. @param list<array{name: string, until: string}> $wait @param array<string, mixed> $data @throws LivestockBooksException wait, wait_reason */
+    private static function waited(array $wait, array $data): void
+    {
+        if (empty($data['wait_ok'])) {
+            throw new LivestockBooksException('wait', ['who' => Waiting::text($wait)], 'wait_ok');
+        }
+        if (mb_strlen(trim((string) ($data['wait_reason'] ?? ''))) < (int) LivestockBooksSettings::get('reason_min')) {
+            throw new LivestockBooksException('wait_reason', [], 'wait_reason');
+        }
+    }
+
+    /** Buyer or seller: chosen, or a new name. One who has exactly this name already is not made twice. @param array<string, mixed> $data */
+    private static function party(Business $business, string $kind, array $data): ?string
+    {
+        if (filled($data['party_id'] ?? null)) {
+            return (string) $data['party_id'];
+        }
+
+        $name = trim((string) ($data['party_name'] ?? ''));
+
+        if ($name === '') {
+            return null;
+        }
+
+        $same = Party::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('status', Party::ACTIVE)->whereRaw('lower(name) = ?', [mb_strtolower($name)])->first();
+
+        if ($same !== null) {
+            return (string) $same->getKey();
+        }
+        if ($kind === LivestockTrade::BUY) {
+            return (string) Suppliers::quickAdd($business, $name)->getKey();
+        }
+
+        $party = new Party(['name' => $name]);
+        $party->forceFill(['business_id' => $business->getKey()])->save();
+        $party->roles()->create(['role_key' => 'customer']);
+        Audit::record('core.party.party.created', $party, summary: __('livestock_books.audit.party', ['name' => $party->name], 'bn'), meta: ['source' => 'livestock_form'], business: $business);
+
+        return (string) $party->getKey();
+    }
+
+    /** @param list<array<string, mixed>> $lines @param array<string, mixed> $data @throws LivestockBooksException paid, account, party */
+    private static function voucher(Business $business, ?LivestockUnit $unit, ?LivestockBatch $batch, ?string $party, array $lines, int $total, array $data, ?string $userId): Voucher
+    {
+        $kind = (string) $data['kind'];
+        $what = (string) $data['what'];
+        $id = fn (string $code) => (string) SystemAccounts::ensure($business, $code)->getKey();
+        $income = $what === LivestockTradeLine::HEADS ? LivestockBooksSettings::SOLD : LivestockBooksSettings::PRODUCE;
+        $account = $id($kind === LivestockTrade::BUY ? LivestockBooksSettings::BOUGHT : $income);
+        $rows = [];
+
+        // Milk or eggs of several together: shared by what was written down for each that day.
+        $shares = $unit === null ? Shares::of($business, $what, (string) $data['done_on'], $total) : [];
+
+        foreach ($shares as $share) {
+            $rows[] = ['line_kind' => 'account', 'account_id' => $account, 'amount_paisa' => $share['paisa'], 'asset_id' => $share['asset_id'], 'operation_id' => $share['operation_id'], 'description' => $share['name']];
+        }
+
+        foreach ($shares === [] ? $lines : [] as $line) {
+            $rows[] = ['line_kind' => 'account', 'account_id' => $account, 'amount_paisa' => $line['amount_paisa'], 'description' => self::words($line)];
+        }
+
+        $rows = [...$rows, ...($kind === LivestockTrade::HOME ? [['line_kind' => 'payment', 'account_id' => $id(LivestockBooksSettings::DRAWINGS), 'amount_paisa' => $total]] : self::payment($business, $kind, $total, $data))];
+
+        $voucher = Vouchers::create($business, self::VOUCHERS[$kind], [
+            'voucher_date' => $data['done_on'], 'party_id' => $kind === LivestockTrade::HOME ? null : $party, 'asset_id' => $unit?->asset_id, 'operation_id' => $batch?->operation_id,
+            'notes' => mb_substr(implode(', ', array_filter([$batch?->label() ?? $unit?->label(), implode(', ', array_map(self::words(...), $lines)), $data['note'] ?? null])), 0, 300),
+        ], $rows, $userId);
+
+        if ($party !== null && $kind !== LivestockTrade::HOME && (int) $voucher->total_paisa > (int) $voucher->paid_paisa) {
+            CategoryVouchers::giveRole($party, $kind === LivestockTrade::BUY ? Suppliers::ROLE : 'customer');
+        }
+
+        return $voucher;
+    }
+
+    /** What was paid at once, what the arat kept, and carriage. @param array<string, mixed> $data @return list<array<string, mixed>> @throws LivestockBooksException */
+    private static function payment(Business $business, string $kind, int $total, array $data): array
+    {
+        $kept = $kind === LivestockTrade::SALE ? (int) ($data['commission_paisa'] ?? 0) : 0;
+        $carriage = (int) ($data['transport_paisa'] ?? 0);
+        $paid = match ($data['pay'] ?? 'now') {
+            'due' => 0,
+            'part' => (int) ($data['paid_paisa'] ?? 0),
+            default => $total - $kept,
+        };
+
+        if ($kept > $total) {
+            throw new LivestockBooksException('commission', ['total' => Money::show($total)], 'commission');
+        }
+        if ($paid + $kept > $total) {
+            throw new LivestockBooksException('paid', ['total' => Money::show($total - $kept)], 'paid');
+        }
+        if ($paid + $kept < $total && blank($data['party_id'] ?? null) && blank($data['party_name'] ?? null)) {
+            throw new LivestockBooksException('party', [], 'party_id');
+        }
+        if (($paid > 0 || $carriage > 0) && blank($data['payment_account_id'] ?? null)) {
+            throw new LivestockBooksException('account', [], 'payment_account_id');
+        }
+
+        $code = fn (string $what) => (string) Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('code', LivestockBooksSettings::account($business, $what))->value('id');
+        $rows = [];
+
+        if ($paid > 0) {
+            $rows[] = ['line_kind' => 'payment', 'account_id' => $data['payment_account_id'], 'amount_paisa' => $paid];
+        }
+        if ($kept > 0) {
+            $rows[] = ['line_kind' => 'payment', 'account_id' => $code('commission'), 'amount_paisa' => $kept, 'description' => __('livestock_books.fields.commission', [], 'bn'), 'meta' => ['kept' => true]];
+        }
+        if ($carriage > 0) {
+            $rows[] = ['line_kind' => 'charge', 'account_id' => $code('transport'), 'amount_paisa' => $carriage, 'paid_from_account_id' => $data['payment_account_id'], 'description' => __('livestock_books.fields.transport', [], 'bn')];
+        }
+
+        return $rows;
+    }
+
+    /** Heads out or in for one line; null when they are in the number already. @param array<string, mixed> $line @param array<string, mixed> $data */
+    private static function move(LivestockUnit|LivestockBatch $of, string $kind, array $line, array $data, ?string $userId): ?string
+    {
+        $more = ['kind_id' => $line['livestock_batch_kind_id'], 'kind_name' => $line['kind_name'], 'kg' => $line['qty'], 'owner' => 'livestock_books'];
+
+        if ($kind !== LivestockTrade::BUY) {
+            return Heads::take($of, (int) $line['heads'], self::WHY[$kind], (string) $data['done_on'], $userId, $more);
+        }
+
+        // An animal is on the list from the day it was added; a batch may get more later.
+        return $of instanceof LivestockUnit || ! empty($data['counted']) ? null : Heads::put($of, (int) $line['heads'], 'bought', (string) $data['done_on'], $userId, $more);
+    }
+
+    /** "রুই ২০ কেজি", "১২টি, ২৪ কেজি", "দুধ ১০ লিটার": for the voucher, in Bangla. @param array<string, mixed> $line */
+    private static function words(array $line): string
+    {
+        return TradeWords::line($line, 'bn');
+    }
+
+    private static function said(string $what, LivestockTrade $trade, LivestockUnit|LivestockBatch|null $of): string
+    {
+        return (string) __('livestock_books.audit.'.$what, ['kind' => __('livestock_books.trades.'.$trade->kind, [], 'bn'), 'who' => $of?->label() ?? __('livestock_books.together', [], 'bn'), 'total' => Money::show($trade->total_paisa)], 'bn');
+    }
+}

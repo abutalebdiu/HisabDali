@@ -46,6 +46,11 @@ class Operation extends Model
 
     public const TRIP = 'trip';
 
+    /** Batch 25 (M30.02): a flock or herd kept together; a round of fish in a pond. */
+    public const FLOCK = 'flock';
+
+    public const FISH_CYCLE = 'fish_cycle';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 

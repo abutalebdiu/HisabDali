@@ -92,6 +92,7 @@ return [
         'vehicle' => 'Vehicle',
         'building' => 'Building',
         'store' => 'Store building',
+        'animal' => 'Animal',
         'animal_group' => 'Animal group',
         'equipment' => 'Equipment',
         'other' => 'Other',

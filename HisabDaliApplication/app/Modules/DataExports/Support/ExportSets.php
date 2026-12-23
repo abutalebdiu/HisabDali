@@ -127,6 +127,9 @@ final class ExportSets
             ['activities', 'কাজ', 'Activities', 'core.operation'],
             ['schedules', 'সময়সূচি', 'Schedules', 'core.operation'],
             ['schedule_occurrences', 'সময়সূচির দিন', 'Schedule occurrences', 'core.operation'],
+            // Batch 25 (M28.02).
+            ['crop_alerts', 'ফসলের সতর্কতা', 'Crop alerts', 'agri.weather'],
+            ['crop_alert_people', 'কারা সতর্কতার SMS পায়', 'Who gets alerts by SMS', 'agri.weather'],
             ['items', 'পণ্য', 'Items', 'core.inventory'],
             ['stock_locations', 'গুদাম', 'Stores', 'core.inventory'],
             ['stock_balances', 'মজুদ', 'Stock', 'core.inventory'],
@@ -222,6 +225,12 @@ final class ExportSets
             ['asset_service_logs', 'সার্ভিস যা হয়েছে', 'Services done', null],
             ['asset_readings', 'সম্পদের কিমি ও ঘণ্টা', 'Km and hours of assets', null],
             ['asset_assignments', 'কার কাছে কোন সম্পদ', 'Who has which asset', null],
+            // Batch 25 (M33.05): beside the register of assets, open to every business.
+            ['asset_books', 'যেসব সম্পদের দাম খাতায় আছে', 'Assets whose cost is in the books', null],
+            ['asset_depreciation_terms', 'সম্পদের অবচয়ের নিয়ম', 'Rules of depreciation', null],
+            ['asset_depreciation_runs', 'যেসব সময়ের অবচয় লেখা', 'Periods whose depreciation was written', null],
+            ['asset_depreciation_lines', 'সম্পদের অবচয়', 'Depreciation of assets', null],
+            ['asset_disposals', 'বিক্রি বা বাদ দেওয়া সম্পদ', 'Assets sold or given up', null],
             // Batch 21 (M38.01, M38.02).
             ['daily_deposit_days', 'চালকের দিনের তালিকা', 'Days of drivers', 'transport.collection'],
             ['daily_deposits', 'চালকের জমা', 'Deposits of drivers', 'transport.collection'],
@@ -230,11 +239,21 @@ final class ExportSets
             ['trips', 'ট্রাক ও বাসের ট্রিপ', 'Trips of trucks and buses', 'transport.trip'],
             ['trip_loads', 'ট্রিপের মাল ও ভাড়া', 'Goods and freight of trips', 'transport.trip'],
             ['trip_entries', 'ট্রিপের টাকার এন্ট্রি', 'Money entries of trips', 'transport.trip'],
+            // Batch 25 (M30.02).
+            ['livestock_units', 'পশু, দল ও পুকুর', 'Animals, groups and ponds', 'agri.livestock'],
+            ['livestock_batches', 'ব্যাচ ও মাছের চক্র', 'Batches and fish cycles', 'agri.livestock'],
+            ['livestock_batch_kinds', 'চক্রের মাছ', 'Fish of the cycles', 'agri.livestock'],
+            ['livestock_records', 'পশু ও মাছের খাবার, চিকিৎসা ও উৎপাদন', 'Feed, treatment and yield of animals and fish', 'agri.livestock'],
+            ['livestock_trades', 'পশু ও মাছ কেনা-বেচা', 'Buying and selling of animals and fish', 'agri.livestock'],
+            ['livestock_trade_lines', 'পশু ও মাছ কেনা-বেচার পরিমাণ', 'Quantities bought and sold of animals and fish', 'agri.livestock'],
             // Batch 21 (M37): numbers of drivers as the list of sensitive fields says; never the pictures.
             ['vehicle_details', 'গাড়ির তথ্য', 'Details of vehicles', 'transport.vehicle'],
             // Batch 24 (M37.05).
             ['vehicle_jobs', 'গাড়ির মেরামত', 'Repairs of vehicles', 'transport.vehicle'],
             ['vehicle_job_lines', 'মেরামতে যা লেগেছে', 'What repairs took', 'transport.vehicle'],
+            // Batch 25 (M40.02).
+            ['fuel_fills', 'গাড়িতে তেল ভরা', 'Fuel of vehicles', 'transport.fleet'],
+            ['fuel_tanks', 'গাড়ির ট্যাংক ও মাইলেজ', 'Tanks and mileage of vehicles', 'transport.fleet'],
             ['drivers', 'চালক', 'Drivers', 'transport.vehicle'],
             ['driver_guarantors', 'চালকের জামিনদার', 'Guarantors of drivers', 'transport.vehicle'],
             ['driver_papers', 'চালকের কোন কাগজ রাখা আছে', 'Which papers of drivers are kept', 'transport.vehicle'],
@@ -267,7 +286,7 @@ final class ExportSets
                     'rentals' => DB::table($table)->where('business_id', $id)->orderBy('from_at')->orderBy('operation_id'),
                     default => null,
                 },
-                'drop' => ['employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'rentals' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['fuel_fills' => ['form_key'], 'employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'livestock_trades' => ['form_key'], 'livestock_units' => ['form_key', 'photo_path'], 'livestock_batches' => ['form_key', 'running_pond_id'], 'livestock_records' => ['form_key'], 'rentals' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'asset_books' => ['form_key'], 'asset_depreciation_runs' => ['form_key'], 'asset_disposals' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
 
@@ -291,6 +310,21 @@ final class ExportSets
         $add(['key' => 'driver_notes', 'bn' => 'চালক লিখেছেন হিসাব মেলে না', 'en' => 'Notes of drivers about their account', 'table' => 'driver_notes', 'module' => 'transport.collection',
             'columns' => ['driver', 'day', 'body', 'state', 'answer', 'created_at', 'answered_at', 'closed_at'],
             'query' => DB::table('driver_notes as d')->join('driver_views as v', 'v.id', '=', 'd.driver_view_id')->join('parties as p', 'p.id', '=', 'v.party_id')->where('d.business_id', $id)->orderBy('d.created_at')->orderBy('d.id')->select(['p.name as driver', 'd.day', 'd.body', 'd.state', 'd.answer', 'd.created_at', 'd.answered_at', 'd.closed_at'])]);
+
+        // M27.03: "something is wrong here", told about an entry of the farm knowledge.
+        $add(['key' => 'farm_knowledge_reports', 'bn' => 'রোগ ও পোকার তথ্যে জানানো ভুল', 'en' => 'Mistakes told in the farm knowledge', 'table' => 'farm_knowledge_reports', 'module' => 'agri.advice',
+            'columns' => ['entry', 'text', 'state', 'created_at', 'done_at'],
+            'query' => DB::table('farm_knowledge_reports as r')->join('farm_knowledge_entries as e', 'e.id', '=', 'r.entry_id')->where('r.business_id', $id)->orderBy('r.created_at')->orderBy('r.id')->select(['e.name_bn as entry', 'r.text', 'r.state', 'r.created_at', 'r.done_at'])]);
+        // M27.01, M27.04 (batch 25): pictures of crops (what was asked and found, never the picture) and questions to the farm expert; never who the expert is or what experts wrote among themselves.
+        $add(['key' => 'crop_photos', 'bn' => 'ফসলের ছবি দেখে ধারণা', 'en' => 'First ideas from pictures of crops', 'table' => 'crop_photos', 'module' => 'agri.advice',
+            'columns' => ['crop', 'plant_part', 'began_days', 'words', 'state', 'guesses', 'outcome', 'matched_key', 'created_at'],
+            'query' => DB::table('crop_photos as p')->join('crops as c', 'c.id', '=', 'p.crop_id')->where('p.business_id', $id)->orderBy('p.created_at')->orderBy('p.id')->select(['c.name_bn as crop', 'p.plant_part', 'p.began_days', 'p.words', 'p.state', 'p.guesses', 'p.outcome', 'p.matched_key', 'p.created_at'])]);
+        $add(['key' => 'farm_cases', 'bn' => 'বিশেষজ্ঞের কাছে প্রশ্ন', 'en' => 'Questions to the farm expert', 'table' => 'farm_cases', 'module' => 'agri.advice',
+            'columns' => ['number', 'crop', 'plant_part', 'began_days', 'area_dec', 'district', 'upazila', 'tried', 'state', 'sent_at', 'answered_at', 'closed_at', 'helped', 'outcome'],
+            'query' => DB::table('farm_cases as f')->join('crops as c', 'c.id', '=', 'f.crop_id')->where('f.business_id', $id)->orderBy('f.sent_at')->orderBy('f.id')->select('f.*', 'c.name_bn as crop')]);
+        $add(['key' => 'farm_case_messages', 'bn' => 'বিশেষজ্ঞের সাথে যা লেখা হয়েছে', 'en' => 'Messages with the farm expert', 'table' => 'farm_case_messages', 'module' => 'agri.advice',
+            'columns' => ['number', 'no', 'side', 'kind', 'body', 'created_at'],
+            'query' => DB::table('farm_case_messages as m')->join('farm_cases as f', 'f.id', '=', 'm.farm_case_id')->where('f.business_id', $id)->where('m.kind', '!=', 'note')->orderBy('f.sent_at')->orderBy('f.id')->orderBy('m.no')->select(['f.number', 'm.no', 'm.side', 'm.kind', 'm.body', 'm.created_at'])]);
 
         // M81.02, M81.03 (batch 22): the business as a provider of services: its page, prices, labour and parts, areas and days off.
         $of = fn (string $table) => DB::table($table.' as t')->join('service_providers as p', 'p.id', '=', 't.service_provider_id')->where('p.business_id', $id);
@@ -479,6 +513,11 @@ final class ExportSets
             'query' => $mine()->join('service_bill_lines as l', 'l.service_bill_id', '=', 't.id')->orderBy('t.issued_at')->orderBy('t.id')->orderBy('l.position')->select(['t.number', 'l.kind', 'l.name_bn', 'l.unit', 'l.qty', 'l.unit_paisa', 'l.amount_paisa'])]);
         $add(['key' => 'service_bill_payments', 'bn' => 'আমার সেবার বিলের টাকা', 'en' => 'Money of my service bills', 'table' => 'service_bill_payments', 'money' => ['amount_paisa'], 'columns' => ['number', 'method', 'amount_paisa', 'reference', 'taken_at', 'undone_at'],
             'query' => $mine()->join('service_bill_payments as p', 'p.service_bill_id', '=', 't.id')->orderBy('p.taken_at')->orderBy('p.id')->select(['t.number', 'p.method', 'p.amount_paisa', 'p.reference', 'p.taken_at', 'p.undone_at'])]);
+        // M29.01 (batch 25): prices I told, while my name still stands with them.
+        $add(['key' => 'market_prices', 'bn' => 'আমার জানানো বাজার দর', 'en' => 'Market prices I told', 'table' => 'market_prices', 'columns' => ['product', 'market', 'kind', 'grade', 'day', 'unit', 'told_low_paisa', 'told_high_paisa', 'state', 'note', 'reason', 'created_at'], 'money' => ['told_low_paisa', 'told_high_paisa'],
+            'query' => DB::table('market_prices as t')->join('price_subjects as s', 's.id', '=', 't.price_subject_id')->join('price_markets as m', 'm.id', '=', 't.price_market_id')->where('t.user_id', $id)->whereIn('t.source', ['person', 'reporter'])->orderBy('t.created_at')->orderBy('t.id')->select(['t.*', 's.name_bn as product', 'm.name_bn as market'])]);
+        $add(['key' => 'price_markets', 'bn' => 'আমার জানানো হাট-বাজার', 'en' => 'Markets I named', 'table' => 'price_markets', 'columns' => ['name_bn', 'type', 'state', 'reason', 'created_at'],
+            'query' => DB::table('price_markets')->where('proposed_by', $id)->orderBy('created_at')->orderBy('id')]);
         // M80.08 (batch 20): what I told about ads of others, and what held for my own; never who reported me.
         $add(['key' => 'ad_reports', 'bn' => 'বিজ্ঞাপন নিয়ে আমার রিপোর্ট', 'en' => 'My reports about ads', 'table' => 'ad_reports', 'columns' => ['ad_number', 'reason', 'note', 'state', 'created_at', 'closed_at'],
             'query' => DB::table('ad_reports')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
@@ -504,6 +543,9 @@ final class ExportSets
         // M80.15 (batch 24): searches I keep; opinions I gave, and those about me without who wrote them.
         $add(['key' => 'ad_searches', 'bn' => 'বিজ্ঞাপনে আমার রাখা খোঁজ', 'en' => 'My searches of ads', 'table' => 'ad_searches', 'columns' => ['name', 'query', 'is_on', 'how', 'with_sms', 'created_at', 'visited_at', 'ended_at'],
             'query' => DB::table('ad_searches')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        // M29.02 (batch 25): prices I follow.
+        $add(['key' => 'price_watches', 'bn' => 'যে বাজার দরের খবর রাখি', 'en' => 'Market prices I follow', 'table' => 'price_watches', 'columns' => ['price_subject_id', 'price_market_id', 'news_on', 'percent', 'above_milli', 'below_milli', 'unit', 'told_at', 'created_at'],
+            'query' => DB::table('price_watches')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'ad_ratings', 'bn' => 'বিজ্ঞাপনদাতাকে নিয়ে আমার মতামত', 'en' => 'My opinions about people who post ads', 'table' => 'ad_ratings', 'columns' => ['subject', 'shown_name', 'district', 'stars', 'words', 'body', 'written_at', 'changed_at', 'answer', 'hidden_at', 'hidden_reason', 'decision_note'],
             'query' => DB::table('ad_ratings')->where('user_id', $id)->orderBy('written_at')->orderBy('id')]);
         $add(['key' => 'ad_ratings_about_me', 'bn' => 'বিজ্ঞাপনে আমাকে নিয়ে মতামত', 'en' => 'Opinions about me on my ads', 'table' => 'ad_ratings', 'columns' => ['subject', 'stars', 'words', 'shown_body', 'written_at', 'answer', 'answered_at', 'report_reason', 'report_note', 'hidden_at', 'hidden_reason'],

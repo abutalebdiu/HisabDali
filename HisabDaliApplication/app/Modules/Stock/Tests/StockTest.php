@@ -290,6 +290,28 @@ class StockTest extends TestCase
         Adjustments::reverse($entry->fresh(), 'আবার ফেরত দেওয়ার চেষ্টা');
     }
 
+    /** Batch 25: comparing stock and ledger asks the database no more for ten products than for one. */
+    public function test_stock_is_compared_with_the_ledger_without_a_question_for_each_product(): void
+    {
+        $count = function (): int {
+            \App\Modules\Stock\Support\StockAccounts::forget();
+            \Illuminate\Support\Facades\DB::flushQueryLog();
+            \Illuminate\Support\Facades\DB::enableQueryLog();
+            $this->assertSame([], \App\Modules\Stock\Support\Costing::reconcile($this->business));
+
+            return count(\Illuminate\Support\Facades\DB::getQueryLog());
+        };
+
+        $this->opening($this->item(), $this->home(), '10', '100');
+        $one = $count();
+
+        foreach (range(1, 5) as $n) {
+            $this->opening($this->item('পণ্য '.$n), $this->home(), '10', '100');
+        }
+
+        $this->assertSame($one, $count());
+    }
+
     public function test_movements_are_append_only(): void
     {
         $item = $this->item();

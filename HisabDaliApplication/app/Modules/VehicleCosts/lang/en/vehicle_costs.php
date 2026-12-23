@@ -27,11 +27,11 @@ return [
     'service_work' => 'Done with a repair: :title. The cost is on the page of the repair.',
     'item_held' => ':item (:qty there)',
     'kinds' => [
-        'repair' => 'Repairs and parts', 'fuel' => 'Fuel', 'papers' => 'Papers', 'accident' => 'Accidents and fines', 'other' => 'Other',
+        'repair' => 'Repairs and parts', 'fuel' => 'Fuel', 'papers' => 'Papers', 'accident' => 'Accidents and fines', 'other' => 'Other', 'depreciation' => 'Loss in value (depreciation)',
         'deposit' => 'Daily deposits', 'rent' => 'Rent', 'trip' => 'Trips', 'other_income' => 'Other income',
     ],
     'columns' => [
-        'vehicle' => 'Vehicle', 'repair' => 'Repairs and parts', 'fuel' => 'Fuel', 'papers' => 'Papers', 'accident' => 'Accidents and fines', 'other' => 'Other', 'cost' => 'Total cost', 'income' => 'Income', 'left' => 'Left',
+        'vehicle' => 'Vehicle', 'repair' => 'Repairs and parts', 'fuel' => 'Fuel', 'papers' => 'Papers', 'accident' => 'Accidents and fines', 'other' => 'Other', 'depreciation' => 'Loss in value (depreciation)', 'cost' => 'Total cost', 'income' => 'Income', 'left' => 'Left',
         'day' => 'Day', 'kind' => 'Kind', 'heading' => 'Heading', 'said' => 'What for', 'number' => 'Voucher', 'sum' => 'Amount', 'part' => 'Part', 'times' => 'Times', 'vehicles' => 'Vehicles', 'last' => 'Last time',
     ],
     'short_by' => 'Short by',
@@ -44,6 +44,7 @@ return [
     'back_line' => 'Reversal of an entry',
     'per_km' => 'Cost of one km: :amount',
     'per_km_how' => ':from to :to, :km driven, cost :cost.',
+    'per_km_worn' => 'Depreciation is not in it.',
     'per_km_none' => 'Write down the km of the vehicle now and then to see what one km costs.',
     'write_km' => 'Write the km',
     'repeats_title' => 'The same part again',

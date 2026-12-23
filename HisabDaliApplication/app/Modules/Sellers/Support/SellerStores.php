@@ -3,6 +3,7 @@
 namespace App\Modules\Sellers\Support;
 
 use App\Models\Business;
+use App\Modules\Classifieds\Support\AdPicture;
 use App\Modules\Sellers\Models\SellerStore;
 use App\Support\Audit\Audit;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -161,6 +162,8 @@ final class SellerStores
             return null;
         }
 
+        // Drawing it again loses the mark that says how the phone was held, so the picture is turned first.
+        $source = AdPicture::turned($source, $bytes);
         $w = imagesx($source);
         $h = imagesy($source);
         $scale = min(1, $side / max($w, $h));

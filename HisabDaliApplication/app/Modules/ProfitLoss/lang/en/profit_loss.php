@@ -70,6 +70,10 @@ return [
         'own_row' => 'The plot\'s own income and expense',
         'per_dec' => 'Profit per decimal :amount',
         'not_included' => 'Purchase cost, depreciation and own-use hire are not included.',
+        // Batch 25 (M33.05).
+        'not_included_worn' => 'Purchase cost and own-use hire are not included. Depreciation has a line of its own.',
+        'wear' => ['before' => 'Before depreciation', 'depreciation' => 'Depreciation', 'loss' => 'Loss when sold or given up', 'gain' => 'Gain when sold', 'after' => 'After depreciation'],
+        'card_wear' => 'Besides this, depreciation :amount',
     ],
     'cycle_card' => [
         'sales' => 'Sales',

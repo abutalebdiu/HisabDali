@@ -26,6 +26,7 @@ return [
             'door_code' => 'Code for the goods',
             'payslip' => 'Payslip', // batch 19 (M79.07)
             'daily_deposit' => 'Deposit of a driver', // batch 21 (M38.02)
+            'crop_alert' => 'Crop alert', // batch 25 (M28.02)
         ],
         'status' => [
             'queued' => 'Sending',

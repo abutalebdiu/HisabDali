@@ -10,7 +10,7 @@
 @php
     $costId = (string) $vehicle->getKey(); $costBusiness = CurrentBusiness::get();
     $costRow = VehicleMoney::of($costBusiness, [$costId], Months::first(Months::now()), Months::last(Months::now()))[$costId];
-    $costKinds = array_filter(array_intersect_key(VehicleMoney::kinds($costRow), array_flip(VehicleCostSettings::COSTS)));
+    $costKinds = array_filter(array_intersect_key(VehicleMoney::kinds($costRow), array_flip([...VehicleCostSettings::COSTS, VehicleCostSettings::WEAR])));
     $costRepeats = Parts::repeats($costBusiness, [$costId])[$costId] ?? [];
     $costJobs = VehicleJob::query()->standing()->where('asset_id', $costId)->with(['lines', 'party'])->orderByDesc('done_on')->orderByDesc('created_at')->limit(3)->get();
 @endphp

@@ -56,6 +56,10 @@ return [
         'service_before' => ':who: :what, তারিখ :date।',
         'service_today' => ':who: :what, আজ করার দিন।',
         'service_late' => ':who: :what, :date তারিখে করার কথা ছিল।',
+        'care_title' => 'পশুর টিকা ও যত্নের দিন',
+        'care_before' => ':who: :what, তারিখ :date।',
+        'care_today' => ':who: :what, আজ তারিখ।',
+        'care_late' => ':who: :what, তারিখ ছিল :date।',
     ],
     'types' => [
         'crop_task' => 'ফসলের কাজ',
@@ -64,6 +68,7 @@ return [
         'loan_due' => 'ঋণের কিস্তি',
         'instalment_due' => 'কেনার কিস্তি',
         'asset_service' => 'সম্পদের সার্ভিস',
+        'animal_care' => 'পশুর টিকা ও যত্ন',
         'daily_target' => 'চালকের দৈনিক জমা',
     ],
     'freqs' => [

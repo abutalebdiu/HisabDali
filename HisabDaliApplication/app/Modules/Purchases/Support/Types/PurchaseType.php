@@ -292,7 +292,8 @@ class PurchaseType extends BaseVoucherType
     public static function fixedAssetAccounts(string $businessId): array
     {
         return Account::withoutGlobalScope('business')->where('business_id', $businessId)->pickable()
-            ->where('subtype', PurchaseSettings::get('fixed_asset_subtype'))->orderBy('code')->get()
+            // 1490 (M33.05, batch 25) holds what assets have lost: nothing is bought on it.
+            ->where('subtype', PurchaseSettings::get('fixed_asset_subtype'))->where('code', '!=', '1490')->orderBy('code')->get()
             ->mapWithKeys(fn (Account $a) => [$a->id => $a->optionLabel()])->all();
     }
 }

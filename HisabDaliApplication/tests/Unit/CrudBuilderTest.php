@@ -168,7 +168,7 @@ class CrudBuilderTest extends TestCase
         $files = $this->moduleFiles('admins');
 
         $this->assertStringContainsString("'roles' => ['required', 'array', 'min:1']", $files['app/Modules/Admins/Requests/PlatformAdminRequest.php']);
-        $this->assertStringContainsString("'roles.*' => ['string', ...FieldRules::oneOf(['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'])]", $files['app/Modules/Admins/Requests/PlatformAdminRequest.php']);
+        $this->assertStringContainsString("'roles.*' => ['string', ...FieldRules::oneOf(['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification', 'agronomist'])]", $files['app/Modules/Admins/Requests/PlatformAdminRequest.php']);
         $this->assertStringContainsString("'roles' => 'array'", $files['app/Models/PlatformAdmin.php']);
         $this->assertStringContainsString('<x-form.checkboxes name="roles"', $files['app/Modules/Admins/views/admins/_form.blade.php']);
         $this->assertStringContainsString("signInFor('admin')", $files['app/Modules/Admins/Tests/PlatformAdminCrudTest.php']);

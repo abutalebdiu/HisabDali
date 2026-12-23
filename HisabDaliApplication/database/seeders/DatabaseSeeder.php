@@ -39,6 +39,8 @@ class DatabaseSeeder extends Seeder
         $this->call(\App\Modules\AdReview\Database\Seeders\AdRejectReasonSeeder::class);
         // M81.01 (batch 22): kinds of service and services, without prices.
         $this->call(\App\Modules\ServiceCatalog\Database\Seeders\ServiceCatalogSeeder::class);
+        // M29.01 (batch 25): what is priced, without prices.
+        $this->call(\App\Modules\MarketPrices\Database\Seeders\PriceSubjectSeeder::class);
         $this->call(PlatformModuleSeeder::class);
         $this->call(\App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder::class);
         $this->call(\App\Modules\Assets\Database\Seeders\AssetTypeSeeder::class);
@@ -73,6 +75,7 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Labour\Database\Seeders\LabourDemoSeeder::class);
             $this->call(\App\Modules\Machinery\Database\Seeders\MachineryDemoSeeder::class);
             $this->call(\App\Modules\Harvests\Database\Seeders\HarvestDemoSeeder::class);
+            $this->call(\App\Modules\MarketPrices\Database\Seeders\MarketPriceDemoSeeder::class);
             // Batch 18: employees and attendance of the farm (M79).
             $this->call(\App\Modules\Hr\Database\Seeders\HrDemoSeeder::class);
             // Batch 4 (MS2): vouchers, money accounts, buying, selling, income and expense, loans.
@@ -103,12 +106,24 @@ class DatabaseSeeder extends Seeder
             // Batch 8: a second business and role for রহিম, input use, other crop use, a sync conflict.
             $this->call(\App\Modules\Profile\Database\Seeders\ProfileDemoSeeder::class);
             $this->call(\App\Modules\InputUse\Database\Seeders\InputUseDemoSeeder::class);
+            // Batch 25 (M33.05): two machines of the demo farm with their cost and depreciation.
+            $this->call(\App\Modules\Depreciation\Database\Seeders\DepreciationDemoSeeder::class);
             $this->call(\App\Modules\CropUses\Database\Seeders\CropUseDemoSeeder::class);
             $this->call(\App\Modules\Sync\Database\Seeders\SyncDemoSeeder::class);
             // Batch 18: QR codes of রহিম খামার, a machine and a harvest lot.
             $this->call(\App\Modules\QrCodes\Database\Seeders\QrCodeDemoSeeder::class);
+            // Batch 25: three sample entries of the farm knowledge, without doses (M27.03).
+            $this->call(\App\Modules\FarmKnowledge\Database\Seeders\KnowledgeDemoSeeder::class);
+            // Batch 25: two sample questions of রহিম খামার to a farm expert (M27.04).
+            $this->call(\App\Modules\FarmCases\Database\Seeders\FarmCaseDemoSeeder::class);
+            // Batch 25: made-up weather for রহিম খামার (M28.01).
+            $this->call(\App\Modules\Weather\Database\Seeders\WeatherDemoSeeder::class);
+            // Batch 25: cows, chickens and a pond of রহিম খামার with their money (M30.02).
+            $this->call(\App\Modules\LivestockBooks\Database\Seeders\LivestockDemoSeeder::class);
             // Batch 21: vehicles, drivers, duties and papers of "রহিম পরিবহন" (M37).
             $this->call(\App\Modules\Vehicles\Database\Seeders\TransportDemoSeeder::class);
+            // Batch 25 (M40.02): fuel of the pickup and a CNG of that business.
+            $this->call(\App\Modules\FuelLogs\Database\Seeders\FuelDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).

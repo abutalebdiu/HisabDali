@@ -85,15 +85,19 @@ class ProfitLossController extends Controller
         $period = ProfitPeriod::resolve($preset, $request->query('from'), $request->query('to'), ProfitService::firstLine($bid, $filter));
         $group = ProfitSettings::groupOf((string) $asset->asset_type);
 
-        $data = ['totals' => null, 'sections' => [], 'rows' => [], 'labels' => [], 'stock' => []];
+        $data = ['totals' => null, 'sections' => [], 'rows' => [], 'labels' => [], 'stock' => [], 'wear' => ['depreciation' => 0, 'loss' => 0, 'gain' => 0, 'sale' => 0]];
 
         if ($period['error'] === null) {
             $data = ProfitService::snapshot(function () use ($bid, $period, $filter, $group) {
                 $rows = $group === 'plot' ? ProfitService::split($bid, $period['from'], $period['to'], 'operation', $filter) : [];
+                // Batch 25 (M33.05): depreciation and the gain or loss of a sale have lines of their own; everything else is the sum before them, as it was.
+                $wear = ProfitService::wear($bid, $period['from'], $period['to'], $filter);
+                $rows = array_values(array_filter(array_map(fn (array $r) => $r['key'] === null ? ProfitService::before($r, $wear) : $r, $rows), fn (array $r) => $r['key'] !== null || $r['income'] !== 0 || $r['expense'] !== 0));
 
                 return [
-                    'totals' => ProfitService::totals($bid, $period['from'], $period['to'], $filter),
-                    'sections' => ProfitService::sections($bid, $period['from'], $period['to'], $filter),
+                    'wear' => $wear,
+                    'totals' => ProfitService::before(ProfitService::totals($bid, $period['from'], $period['to'], $filter), $wear),
+                    'sections' => ProfitService::withoutWear(ProfitService::sections($bid, $period['from'], $period['to'], $filter)),
                     'rows' => $rows,
                     'labels' => ProfitService::labels('operation', array_column($rows, 'key')),
                     'stock' => ProfitService::stockHeld($bid, array_values(array_filter(array_column($rows, 'key')))),

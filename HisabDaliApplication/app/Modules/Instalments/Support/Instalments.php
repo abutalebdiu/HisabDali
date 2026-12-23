@@ -580,7 +580,7 @@ final class Instalments implements VoucherKeeper
     /** The account the price stands on: the chosen one, else land on its own account and everything else on 1400. */
     private static function assetAccount(Business $business, ?string $accountId, Asset $asset): Account
     {
-        $accounts = Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('subtype', 'fixed_asset')->where('status', 'active')->orderBy('code')->get();
+        $accounts = Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('subtype', 'fixed_asset')->where('code', '!=', '1490')->where('status', 'active')->orderBy('code')->get();
         $wanted = $accountId
             ? $accounts->firstWhere('id', $accountId)
             : ($asset->isLand() ? $accounts->firstWhere('code', InstalmentSettings::get('land_account')) : null) ?? $accounts->firstWhere('code', InstalmentSettings::get('asset_account')) ?? $accounts->first();

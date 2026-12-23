@@ -21,6 +21,7 @@ return [
             'rollout' => 'রোলআউট',
             'finance' => 'ফাইন্যান্স',
             'verification' => 'যাচাই',
+            'agronomist' => 'কৃষি বিশেষজ্ঞ',
         ],
         'status' => [
             'active' => 'চালু',

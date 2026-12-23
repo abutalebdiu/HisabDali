@@ -26,7 +26,7 @@ return [
     'order_by' => ['code' => 'asc'],
 
     'fields' => [
-        'asset_type' => ['type' => 'select', 'required' => true, 'options' => ['land', 'pond', 'machine', 'vehicle', 'building', 'animal_group', 'equipment', 'other'], 'editable' => false],
+        'asset_type' => ['type' => 'select', 'required' => true, 'options' => ['land', 'pond', 'machine', 'vehicle', 'building', 'animal', 'animal_group', 'equipment', 'other'], 'editable' => false],
         // Server-made: PL-001, MC-001 ... (BR-M33.01-01).
         'code' => ['type' => 'code', 'max' => 20, 'form' => false, 'searchable' => true],
         'name' => ['type' => 'text', 'min' => 2, 'max' => 100, 'required' => true, 'searchable' => true],
@@ -48,7 +48,7 @@ return [
                 'notes' => 'নোট', 'status' => 'অবস্থা',
             ],
             'options' => [
-                'asset_type' => ['land' => 'জমি', 'pond' => 'পুকুর', 'machine' => 'যন্ত্র', 'vehicle' => 'গাড়ি', 'building' => 'ঘর বা গুদাম', 'animal_group' => 'পশুর দল', 'equipment' => 'সরঞ্জাম', 'other' => 'অন্যান্য'],
+                'asset_type' => ['land' => 'জমি', 'pond' => 'পুকুর', 'machine' => 'যন্ত্র', 'vehicle' => 'গাড়ি', 'building' => 'ঘর বা গুদাম', 'animal' => 'পশু', 'animal_group' => 'পশুর দল', 'equipment' => 'সরঞ্জাম', 'other' => 'অন্যান্য'],
                 'ownership' => ['own' => 'নিজের', 'lease' => 'লিজ নেওয়া', 'borga' => 'বর্গা নেওয়া', 'hired' => 'ভাড়া নেওয়া'],
                 'status' => ['active' => 'চালু', 'sold' => 'বিক্রি হয়েছে', 'retired' => 'বাতিল', 'archived' => 'বন্ধ'],
             ],
@@ -62,7 +62,7 @@ return [
                 'notes' => 'Note', 'status' => 'Status',
             ],
             'options' => [
-                'asset_type' => ['land' => 'Land', 'pond' => 'Pond', 'machine' => 'Machine', 'vehicle' => 'Vehicle', 'building' => 'Building or store', 'animal_group' => 'Animal group', 'equipment' => 'Equipment', 'other' => 'Other'],
+                'asset_type' => ['land' => 'Land', 'pond' => 'Pond', 'machine' => 'Machine', 'vehicle' => 'Vehicle', 'building' => 'Building or store', 'animal' => 'Animal', 'animal_group' => 'Animal group', 'equipment' => 'Equipment', 'other' => 'Other'],
                 'ownership' => ['own' => 'Own', 'lease' => 'Leased in', 'borga' => 'Borga (sharecropped)', 'hired' => 'Rented in'],
                 'status' => ['active' => 'Active', 'sold' => 'Sold', 'retired' => 'Retired', 'archived' => 'Archived'],
             ],

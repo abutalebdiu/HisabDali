@@ -115,6 +115,13 @@ final class SyncEntities
         'incident_recovery' => ['transport.vehicle', 'transport.vehicle.incident.view', null, null],
         // Batch 24 (M37.05): parts out of the stock put into a vehicle.
         'vehicle_parts' => ['transport.vehicle', 'transport.vehicle.cost.view', null, null],
+        // Batch 25 (M40.02): fuel out of the stock into a vehicle.
+        'vehicle_fuel' => ['transport.fleet', 'transport.fleet.fuel.view', null, null],
+        // Batch 25 (M30.02): feed and medicine out of the stock for animals, written on the web only.
+        'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
+        'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
+        'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
+        'livestock_home_use' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         // Batch 23 (M81.11): the fee of a service bill, what is let off, and the fee handed on; written on the web only.
         'service_fee' => ['commerce.service', 'commerce.service.money.view', null, null],
         'service_let_off' => ['commerce.service', 'commerce.service.money.view', null, null],
@@ -129,6 +136,10 @@ final class SyncEntities
         'trip_freight' => ['transport.trip', 'transport.trip.trip.view', null, null],
         'trip_receipt' => ['transport.trip', 'transport.trip.trip.view', null, null],
         'trip_reduction' => ['transport.trip', 'transport.trip.trip.view', null, null],
+        // Batch 25 (M33.05): the cost of assets, their depreciation, and assets sold or given up; written on the web only.
+        'asset_cost' => ['core.asset', 'core.asset.depreciation.view', null, null],
+        'depreciation' => ['core.asset', 'core.asset.depreciation.view', null, null],
+        'asset_disposal' => ['core.asset', 'core.asset.depreciation.view', null, null],
         'asset_purchase' => ['core.ledger', 'core.ledger.instalment.view', null, null],
         'asset_instalment' => ['core.ledger', 'core.ledger.instalment.view', null, null],
     ];

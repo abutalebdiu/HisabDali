@@ -32,6 +32,16 @@ final class StockAccounts
             : ($item->item_type === 'input' ? 'input' : 'goods');
     }
 
+    /** The kinds of many items with one question to the database (batch 25: a shop with thousands of products). @param iterable<Item> $items */
+    public static function learn(Business $business, iterable $items): void
+    {
+        $produce = array_flip(ProduceItem::withoutGlobalScope('business')->where('business_id', $business->getKey())->pluck('item_id')->map(fn ($id) => (string) $id)->all());
+
+        foreach ($items as $item) {
+            self::$kinds[$item->getKey()] = isset($produce[(string) $item->getKey()]) ? 'produce' : ($item->item_type === 'input' ? 'input' : 'goods');
+        }
+    }
+
     public static function forget(?string $itemId = null): void
     {
         if ($itemId === null) {

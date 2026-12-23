@@ -90,12 +90,21 @@ return [
         'daily_deposit' => 'চালকের জমা',
         'daily_waiver' => 'চালকের বাকিতে ছাড়',
         'daily_write_off' => 'চালকের আদায়-অযোগ্য বাকি',
+        // Batch 25 (M33.05).
+        'asset_cost' => 'সম্পদের দাম খাতায় তোলা',
+        'depreciation' => 'অবচয়',
+        'asset_disposal' => 'সম্পদ বিক্রি বা বাদ',
         // Batch 24 (M37.06).
         'incident_cost' => 'দুর্ঘটনা বা জরিমানার খরচ',
         'incident_share' => 'দুর্ঘটনায় চালকের অংশ',
         'incident_recovery' => 'দুর্ঘটনার টাকা ফেরত পাওয়া',
         // Batch 24 (M37.05).
         'vehicle_parts' => 'গাড়িতে লাগানো পার্টস (স্টক থেকে)',
+        'vehicle_fuel' => 'গাড়িতে ভরা তেল (স্টক থেকে)',
+        'livestock_use' => 'পশু ও মাছের খাবার বা ঔষধ (স্টক থেকে)',
+        'livestock_purchase' => 'পশু, বাচ্চা বা পোনা কেনা',
+        'livestock_sale' => 'পশু, মাছ, দুধ বা ডিম বিক্রি',
+        'livestock_home_use' => 'পশু, মাছ, দুধ বা ডিম নিজে খাওয়া',
         // Batch 23 (M81.11).
         'service_fee' => 'সেবার বিলে HisabDali-র ফি',
         'service_let_off' => 'সেবার বিলে ছাড়',

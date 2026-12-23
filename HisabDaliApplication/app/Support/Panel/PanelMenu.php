@@ -208,6 +208,8 @@ class PanelMenu
             self::item('assets', __('panel.menu.assets'), 'truck', 'core.asset.asset.view', route: 'panel.assets.index'),
             // Batch 21: services of an asset and who has it now (M33.03, M33.04).
             self::item('asset_services', __('panel.menu.asset_services'), 'cog', 'core.asset.service.view', route: 'panel.asset_services.index'),
+            // Batch 25: depreciation and book value (M33.05).
+            self::item('depreciation', __('panel.menu.depreciation'), 'chart', 'core.asset.depreciation.view', route: 'panel.depreciation.index'),
             self::item('asset_holders', __('panel.menu.asset_holders'), 'users', 'core.asset.holder.view', route: 'panel.asset_holders.index'),
             self::item('documents', __('panel.menu.documents'), 'doc', 'core.document.document.view', route: 'panel.documents.index'),
             // Batch 11: papers that end soon (M34.04).
@@ -341,6 +343,10 @@ class PanelMenu
             $items[] = self::item('rentals', __('panel.menu.rentals'), 'calendar', 'transport.rental.booking.view', route: 'panel.rentals.index');
             $items[] = self::item('trips', __('panel.menu.trips'), 'truck', 'transport.trip.trip.view', route: 'panel.trips.index');
         }
+        // Batch 25: fuel and mileage (M40.02).
+        if (in_array('M40', $on, true)) {
+            $items[] = self::item('fuel_logs', __('panel.menu.fuel_logs'), 'cash', 'transport.fleet.fuel.view', route: 'panel.fuel_logs.index');
+        }
 
         return $items;
     }
@@ -379,6 +385,22 @@ class PanelMenu
         }
         if ($has('M08')) {
             $items[] = self::item('crop_uses', __('crop_uses.title'), 'heart', 'agri.harvest.other_use.view', route: 'panel.crop_uses.index');
+        }
+        // Batch 25: weather and alerts (M28), prices of the markets (M29), advice on crops (M27), animals and fish (M30).
+        if ($has('M28')) {
+            $items[] = self::item('weather', __('panel.menu.weather'), 'calendar', 'agri.weather.forecast.view', route: 'panel.weather.index');
+        }
+        if ($has('M29')) {
+            $items[] = self::item('market_prices', __('panel.menu.market_prices'), 'chart', 'agri.market.price.view', route: 'panel.market_prices.index');
+        }
+        if ($has('M27')) {
+            $items[] = self::item('crop_photos', __('panel.menu.crop_photos'), 'sparkle', 'agri.advice.photo.create', route: 'panel.crop_photos.index');
+            $items[] = self::item('farm_knowledge', __('panel.menu.farm_knowledge'), 'doc', 'agri.advice.knowledge.view', route: 'panel.farm_knowledge.index');
+            $items[] = self::item('farm_cases', __('panel.menu.farm_cases'), 'chat', 'agri.advice.case.view', route: 'panel.farm_cases.index');
+        }
+        if ($has('M30')) {
+            $items[] = self::item('livestock', __('panel.menu.livestock'), 'heart', 'agri.livestock.unit.view', route: 'panel.livestock.index');
+            $items[] = self::item('livestock_books', __('panel.menu.livestock_books'), 'cash', 'agri.livestock.profit.view', route: 'panel.livestock_books.index');
         }
 
         return $items;

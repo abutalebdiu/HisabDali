@@ -49,6 +49,26 @@ class DataClassCrudTest extends TestCase
         $this->signInFor('admin');
     }
 
+    /** Batch 25: a database from before a batch learns its tables on the next db:seed; what the admin wrote stays. */
+    public function test_tables_of_a_later_batch_join_a_class_that_is_there_already(): void
+    {
+        $class = DataClass::query()->where('key', 'financial_records')->sole();
+        $all = $class->tables;
+        $class->forceFill(['tables' => 'vouchers, own_table', 'retention_months' => 99])->save();
+        $this->seed(DataClassSeeder::class);
+
+        $class->refresh();
+        $this->assertSame(99, $class->retention_months);
+        $this->assertStringStartsWith('vouchers, own_table, ', $class->tables);
+        $this->assertStringContainsString('depreciation', $class->tables);
+        $this->assertLessThanOrEqual(2000, mb_strlen($class->tables));
+        $this->assertEqualsCanonicalizing([...array_map('trim', explode(',', $all)), 'own_table'], array_map('trim', explode(',', $class->tables)));
+
+        $changes = DataClassChange::query()->count();
+        $this->seed(DataClassSeeder::class);
+        $this->assertSame($changes, DataClassChange::query()->count());
+    }
+
     private function editForm(DataClass $class, array $changes = []): array
     {
         return array_replace([

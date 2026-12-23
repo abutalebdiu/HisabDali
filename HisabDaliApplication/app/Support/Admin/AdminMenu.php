@@ -131,6 +131,13 @@ class AdminMenu
                 // Batch 17: saved products (M16.04).
                 ['wishlists', 'admin.wishlists.index', 'admin.shop_front.view', 'tag'],
             ]],
+            // Batch 25: farm knowledge and questions of farmers (M27), weather (M28), market prices (M29).
+            ['farm', [
+                ['farm_cases', 'admin.farm_cases.index', 'admin.farm_case.view', 'chat'],
+                ['farm_knowledge', 'admin.farm_knowledge.index', 'admin.farm_knowledge.view', 'doc'],
+                ['market_prices', 'admin.market_prices.index', 'admin.market_price.view', 'chart'],
+                ['weather', 'admin.weather.index', 'admin.weather.view', 'calendar'],
+            ]],
             ['content', [
                 ['templates', 'admin.templates.index', 'admin.content.update', 'mail'],
                 // Batch 18: messages to everybody in a place (M22.05).

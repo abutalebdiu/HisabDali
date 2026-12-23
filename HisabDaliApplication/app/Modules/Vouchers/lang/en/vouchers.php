@@ -86,12 +86,21 @@ return [
         'daily_due' => 'Daily deposit due from a driver',
         'daily_deposit' => 'Deposit of a driver',
         'daily_waiver' => 'Driver let off',
+        // Batch 25 (M33.05).
+        'asset_cost' => 'Cost of an asset put in the books',
+        'depreciation' => 'Depreciation',
+        'asset_disposal' => 'Asset sold or given up',
         // Batch 24 (M37.06).
         'incident_cost' => 'Cost of an accident or fine',
         'incident_share' => 'Part of an accident a driver bears',
         'incident_recovery' => 'Accident money that came back',
         // Batch 24 (M37.05).
         'vehicle_parts' => 'Parts from stock put into a vehicle',
+        'vehicle_fuel' => 'Fuel from stock put into a vehicle',
+        'livestock_use' => 'Feed or medicine from stock for animals and fish',
+        'livestock_purchase' => 'Animals, chicks or fry bought',
+        'livestock_sale' => 'Animals, fish, milk or eggs sold',
+        'livestock_home_use' => 'Animals, fish, milk or eggs eaten at home',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',
         'service_let_off' => 'Service bill let off',

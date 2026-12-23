@@ -33,7 +33,7 @@
         <section class="card" aria-labelledby="cost-sum">
             <h2 id="cost-sum" class="flex justify-between gap-3 font-semibold"><span>{{ __('vehicle_costs.columns.cost') }}</span><span>{{ Money::signed($money['cost']) }}</span></h2>
             <dl class="mt-2 space-y-1.5 text-sm">
-                @foreach (VehicleCostSettings::COSTS as $kind)
+                @foreach (VehicleCostSettings::costKinds($kinds) as $kind)
                     @if ($kinds[$kind] !== 0)
                         <div><div class="flex justify-between gap-3"><dt>{{ __('vehicle_costs.kinds.'.$kind) }}</dt><dd class="font-medium">{{ Money::signed($kinds[$kind]) }}</dd></div>
                             @php $by = array_values(array_filter($money['by'], fn ($b) => $b['kind'] === $kind)); @endphp
@@ -44,7 +44,7 @@
             </dl>
             @if ($perKm)
                 <p class="mt-3 border-t border-gray-100 pt-2 text-sm font-medium">{{ __('vehicle_costs.per_km', ['amount' => Money::show($perKm['paisa'])]) }}</p>
-                <p class="text-xs text-gray-500">{{ __('vehicle_costs.per_km_how', ['from' => $date($perKm['from']), 'to' => $date($perKm['to']), 'km' => VehicleCostReport::km($perKm['km']), 'cost' => Money::signed($perKm['cost'])]) }}</p>
+                <p class="text-xs text-gray-500">{{ __('vehicle_costs.per_km_how', ['from' => $date($perKm['from']), 'to' => $date($perKm['to']), 'km' => VehicleCostReport::km($perKm['km']), 'cost' => Money::signed($perKm['cost'])]) }}@if (($kinds[VehicleCostSettings::WEAR] ?? 0) !== 0) {{ __('vehicle_costs.per_km_worn') }}@endif</p>
             @else
                 <p class="mt-3 border-t border-gray-100 pt-2 text-xs text-gray-500">{{ __('vehicle_costs.per_km_none') }}@if ($vehicle->isActive() && Access::allowsAll(['core.asset.service.view', 'core.asset.service.record'])) <a href="{{ route('panel.asset_services.readings', ['asset' => $vehicle->getKey()]) }}" class="underline">{{ __('vehicle_costs.write_km') }}</a>@endif</p>
             @endif
@@ -59,6 +59,7 @@
         @endif
     </div>
 
+    <div class="mb-4">@includeIf('fuel_logs::partials.vehicle', ['vehicle' => $vehicle])</div>
     @if ($repeats !== [])
         <section class="card mb-4 border-amber-200 bg-amber-50" aria-labelledby="repeats-title"><h2 id="repeats-title" class="font-semibold">{{ __('vehicle_costs.repeats_title') }}</h2>@include('vehicle_costs::partials.repeats', ['repeats' => array_slice($repeats, 0, (int) VehicleCostSettings::get('repeat_shown'))])<p class="mt-1 text-xs text-gray-600">{{ __('vehicle_costs.repeats_help', ['days' => Display::number(VehicleCostSettings::get('repeat_days'))]) }} <a href="{{ route('panel.vehicle_costs.parts', ['vehicle' => $vehicle->getKey()]) }}" class="underline">{{ __('vehicle_costs.parts_title') }}</a></p></section>
     @endif

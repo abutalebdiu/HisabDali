@@ -46,7 +46,7 @@
                     @csrf<input type="hidden" name="form" value="finish">
                     @include('trips::partials.box', ['form' => 'finish', 'type' => 'date', 'name' => 'day', 'label' => $w('to_on'), 'value' => $trip->to_on && $trip->to_on->toDateString() < $today ? $trip->to_on->toDateString() : $today, 'needed' => true, 'help' => null])
                     @include('trips::partials.box', ['form' => 'finish', 'type' => 'number', 'name' => 'odometer_in', 'label' => $w('odometer_in'), 'value' => null, 'help' => $trip->odometer_out === null ? null : __('trips.help.was_out', ['km' => Display::quantity($trip->odometer_out)]), 'needed' => false])
-                    @include('trips::partials.box', ['form' => 'finish', 'type' => 'number', 'name' => 'fuel_litres', 'label' => $w('fuel_litres'), 'value' => $trip->fuel_litres, 'help' => null, 'needed' => false])
+                    @include('trips::partials.box', ['form' => 'finish', 'type' => 'number', 'name' => 'fuel_litres', 'label' => $w('fuel_litres'), 'value' => $trip->fuel_litres ?? \App\Modules\FuelLogs\Support\FuelTrips::litres($trip), 'help' => null, 'needed' => false])
                     @foreach ($weigh as $l)
                         @include('trips::partials.box', ['form' => 'finish', 'type' => 'number', 'name' => 'weights['.$l->getKey().']', 'label' => __('trips.unloaded_of', ['name' => $l->party?->name, 'unit' => __('trips.weight_units.'.($l->weight_unit ?? 'ton'))]), 'value' => $l->weight_unloaded === null ? null : rtrim(rtrim((string) $l->weight_unloaded, '0'), '.'), 'needed' => $l->weigh_by === 'unloaded', 'help' => $l->weight_loaded === null ? null : __('trips.help.was_loaded', ['weight' => Display::quantity($l->weight_loaded)])])
                     @endforeach

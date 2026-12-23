@@ -42,7 +42,7 @@ class VehicleCostController extends Controller
         $rows = $vehicles->map(fn (Asset $v) => ['vehicle' => $v, 'money' => $m = $money[(string) $v->getKey()], 'kinds' => VehicleMoney::kinds($m)])->values()->all();
         $sums = ['cost' => array_sum(array_column(array_column($rows, 'money'), 'cost')), 'income' => array_sum(array_column(array_column($rows, 'money'), 'income'))];
 
-        foreach (VehicleCostSettings::COSTS as $kind) {
+        foreach ([...VehicleCostSettings::COSTS, VehicleCostSettings::WEAR] as $kind) {
             $sums[$kind] = array_sum(array_column(array_column($rows, 'kinds'), $kind));
         }
 

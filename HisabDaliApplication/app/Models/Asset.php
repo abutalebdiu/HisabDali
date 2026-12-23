@@ -41,7 +41,7 @@ class Asset extends Model
     use HasUuids;
 
     /** The contract's asset types; the live list comes from entity_types 'asset' (AssetTypes). */
-    public const TYPES = ['land', 'pond', 'machine', 'vehicle', 'building', 'animal_group', 'equipment', 'other'];
+    public const TYPES = ['land', 'pond', 'machine', 'vehicle', 'building', 'animal', 'animal_group', 'equipment', 'other'];
 
     /** How it is held (BR-M33.01-03). SRS "rented_in" is "hired" here. */
     public const OWNERSHIPS = ['own', 'lease', 'borga', 'hired'];

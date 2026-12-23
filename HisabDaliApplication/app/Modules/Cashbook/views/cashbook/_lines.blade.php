@@ -26,7 +26,7 @@
             return __('cashbook.owner_money');
         }
         return implode(' · ', array_filter([
-            $line['voucher_type'] ? __('cashbook.types.'.$line['voucher_type']) : null,
+            $line['voucher_type'] ? (Lang::has('cashbook.types.'.$line['voucher_type']) ? __('cashbook.types.'.$line['voucher_type']) : \App\Modules\Vouchers\Support\Vouchers::label($line['voucher_type'])) : null,
             $line['description'],
             $line['party'],
         ]));

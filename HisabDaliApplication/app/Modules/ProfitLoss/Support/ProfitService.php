@@ -31,6 +31,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class ProfitService
 {
+    /** Depreciation, and the loss and gain of a sold asset (M33.05, batch 25). */
+    private const WEAR = ['5970', '5975', '4980'];
+
     /** Business filter: [] (whole business), ['operation_id' => …] or ['asset' => Asset]. */
     public static function totals(string $businessId, string $from, string $to, array $filter = []): array
     {
@@ -117,6 +120,39 @@ final class ProfitService
         }
 
         return array_map(fn (array $lines) => ['lines' => $lines, 'total' => array_sum(array_column($lines, 'amount'))], $out);
+    }
+
+    /**
+     * What an asset lost in value, and the difference when it was sold or
+     * given up (M33.05): kept apart from its running income and cost on its
+     * own page. Added by hand (batch 25).
+     *
+     * @return array{depreciation: int, loss: int, gain: int, sale: int} sale = loss less gain
+     */
+    public static function wear(string $businessId, string $from, string $to, array $filter): array
+    {
+        $rows = self::base($businessId, $from, $to, $filter)->whereIn('a.code', self::WEAR)->groupBy('a.code')->selectRaw('a.code, SUM(ll.debit) - SUM(ll.credit) AS net')->pluck('net', 'code');
+
+        [$loss, $gain] = [(int) $rows->get('5975'), -(int) $rows->get('4980')];
+
+        return ['depreciation' => (int) $rows->get('5970'), 'loss' => $loss, 'gain' => $gain, 'sale' => $loss - $gain];
+    }
+
+    /** The sums as they are before what wear() says. @param array{income: int, expense: int, profit: int} $sums */
+    public static function before(array $sums, array $wear): array
+    {
+        // A gain was counted as income, a loss as expense; together they are the profit.
+        return array_replace($sums, self::shape($sums['income'] - $wear['gain'], $sums['expense'] - $wear['depreciation'] - $wear['loss']));
+    }
+
+    /** Sections and rows of an asset without what wear() says. @return array<string, array{lines: list<array<string, mixed>>, total: int}> */
+    public static function withoutWear(array $sections): array
+    {
+        return array_map(function (array $section) {
+            $lines = array_values(array_filter($section['lines'], fn (array $l) => ! in_array($l['code'], self::WEAR, true)));
+
+            return ['lines' => $lines, 'total' => array_sum(array_column($lines, 'amount'))];
+        }, $sections);
     }
 
     /** The largest running costs (simple view). @return list<array{account_id: string, code: string, name: string, amount: int}> */

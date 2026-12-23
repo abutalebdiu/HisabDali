@@ -4,7 +4,7 @@
 
     <x-layouts.site :title="__('site.pricing.title')"> ... </x-layouts.site>
 --}}
-@props(['title' => null])
+@props(['title' => null, 'description' => null])
 
 @php
     $links = [
@@ -25,7 +25,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-    @include('partials.head', ['title' => $title])
+    @include('partials.head', ['title' => $title, 'description' => $description])
 </head>
 <body class="min-h-screen bg-white text-gray-900 antialiased flex flex-col">
     <header class="sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur">
@@ -94,6 +94,7 @@
                     <li><a class="hover:text-emerald-700" href="{{ route('shop.index') }}">{{ __('site.nav.shop') }}</a></li>
                     <li><a class="hover:text-emerald-700" href="{{ route('ads.index') }}">{{ __('market.tabs.ads') }}</a></li>
                     <li><a class="hover:text-emerald-700" href="{{ route('services.index') }}">{{ __('market.tabs.services') }}</a></li>
+                    @if (\App\Modules\PriceBoard\Support\BoardSettings::get('public_on') === 1)<li><a class="hover:text-emerald-700" href="{{ route('site.market_prices') }}">{{ __('price_board.site.nav') }}</a></li>@endif
                     <li><a class="hover:text-emerald-700" href="{{ route('site.sell') }}">{{ __('site.sell.nav') }}</a></li>
                 </ul>
             </div>

@@ -26,6 +26,7 @@ return [
             'door_code' => 'পণ্য নেওয়ার কোড',
             'payslip' => 'বেতনের স্লিপ', // batch 19 (M79.07)
             'daily_deposit' => 'চালকের জমা', // batch 21 (M38.02)
+            'crop_alert' => 'ফসলের সতর্কতা', // batch 25 (M28.02)
         ],
         'status' => [
             'queued' => 'পাঠানো হচ্ছে',

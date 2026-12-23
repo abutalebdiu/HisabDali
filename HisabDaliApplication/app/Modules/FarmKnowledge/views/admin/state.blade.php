@@ -1,0 +1,2 @@
+{{-- M27.03 The state of a version as a mark. Needs $state. Added by hand (batch 25). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs font-medium', 'bg-emerald-100 text-emerald-900' => $state === 'published', 'bg-amber-100 text-amber-900' => in_array($state, ['in_check', 'outdated'], true), 'bg-rose-100 text-rose-900' => $state === 'withdrawn', 'bg-gray-100 text-gray-800' => in_array($state, ['draft', 'replaced'], true)])>{{ __('farm_knowledge.states.'.$state) }}</span>

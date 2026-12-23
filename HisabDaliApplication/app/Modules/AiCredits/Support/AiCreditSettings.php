@@ -36,7 +36,7 @@ final class AiCreditSettings
         // Starting values the admin changes.
         'selling' => true,
         'default_cost' => 1,
-        'costs' => ['photo_draft' => 2],
+        'costs' => ['photo_draft' => 2, 'crop_photo' => 2],
         'low_balance_alert' => 10,
         // Limits of those values.
         'cost_range' => [1, 100],

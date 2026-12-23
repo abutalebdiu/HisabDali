@@ -53,6 +53,7 @@
 
             {{-- Batch 24: repairs and money (M37.05), accidents and fines (M37.06). --}}
             @includeIf('vehicle_costs::partials.vehicle', ['vehicle' => $vehicle])
+            @includeIf('fuel_logs::partials.vehicle', ['vehicle' => $vehicle])
             @includeIf('vehicle_incidents::partials.vehicle', ['vehicle' => $vehicle])
             @if (view()->exists('asset_care::partials.services'))@include('asset_care::partials.services', ['asset' => $vehicle])@endif
             @if (view()->exists('asset_care::partials.holder'))@include('asset_care::partials.holder', ['asset' => $vehicle])@endif
@@ -70,6 +71,8 @@
                 </dl>
             </section>
             @include('profit_loss::profit_loss.partials.asset_card', ['asset' => $vehicle])
+            {{-- Batch 25 (M33.05) --}}
+            @includeIf('depreciation::partials.asset', ['asset' => $vehicle])
             @allowed('core.asset.asset.view')<section class="card text-sm"><a href="{{ route('panel.assets.show', $vehicle) }}" class="btn-link !px-0">{{ __('vehicles.asset_page') }}</a><p class="help">{{ __('vehicles.asset_help') }}</p></section>@endallowed
         </aside>
     </div>

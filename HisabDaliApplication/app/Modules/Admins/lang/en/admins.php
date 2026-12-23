@@ -21,6 +21,7 @@ return [
             'rollout' => 'Rollout',
             'finance' => 'Finance',
             'verification' => 'Verification',
+            'agronomist' => 'Farm expert',
         ],
         'status' => [
             'active' => 'Active',

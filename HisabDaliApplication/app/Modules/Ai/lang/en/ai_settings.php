@@ -49,6 +49,7 @@ return [
         'dues_reminder' => 'Message about dues (AI draft)',
         'question' => 'Questions about the books (reads only)',
         'photo_draft' => 'Entry from a photo (receipt, memo, challan)',
+        'crop_photo' => 'Crop disease from a photo',
     ],
     'fields' => [
         'enabled' => 'AI entry on for everyone',

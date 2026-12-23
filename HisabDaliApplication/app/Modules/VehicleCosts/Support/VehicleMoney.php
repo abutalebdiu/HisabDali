@@ -41,8 +41,8 @@ final class VehicleMoney
         }
 
         $rows = self::base($business, $from, $to)->whereIn('ll.asset_id', $assetIds)
-            ->groupByRaw('1, 2, 3, 4, 5, 6, 7')
-            ->selectRaw("ll.asset_id, a.code, a.account_type, a.name_bn, a.name_en, split_part(coalesce(v.voucher_type, ''), '_', 1) as source, ".self::isRepair().' as repair, sum(ll.debit) - sum(ll.credit) as net', self::repairBindings($business))
+            ->groupByRaw('1, 2, 3, 4, 5, 6, 7, 8')
+            ->selectRaw("ll.asset_id, a.code, a.account_type, a.name_bn, a.name_en, split_part(coalesce(v.voucher_type, ''), '_', 1) as source, ".self::isRepair().' as repair, '.self::isFuel().' as fuel, sum(ll.debit) - sum(ll.credit) as net', [...self::repairBindings($business), (string) $business->getKey()])
             ->get();
         $template = ChartTemplates::templateFor($business->type);
 
@@ -53,7 +53,7 @@ final class VehicleMoney
 
             $side = $row->account_type === 'income' ? 'income' : 'cost';
             $paisa = $side === 'income' ? -$net : $net;
-            $kind = self::kind($side, (string) $row->code, $row->name_bn.' '.$row->name_en, (string) $row->source, (bool) $row->repair, $template);
+            $kind = self::kind($side, (string) $row->code, $row->name_bn.' '.$row->name_en, (string) $row->source, (bool) $row->repair, $template, (bool) $row->fuel);
             $id = (string) $row->asset_id;
             $key = $kind.'|'.$row->code;
             $out[$id][$side] += $paisa;
@@ -75,7 +75,8 @@ final class VehicleMoney
         $out = array_fill_keys([...VehicleCostSettings::COSTS, ...VehicleCostSettings::INCOMES], 0);
 
         foreach ($row['by'] as $line) {
-            $out[$line['kind']] += $line['paisa'];
+            // Depreciation (M33.05, batch 25) is there only when some was posted.
+            $out[$line['kind']] = ($out[$line['kind']] ?? 0) + $line['paisa'];
         }
 
         return $out;
@@ -113,14 +114,20 @@ final class VehicleMoney
             .' or coalesce(v.id in (select expense_voucher_id from vehicle_jobs where business_id = ? and expense_voucher_id is not null), false))';
     }
 
+    /** SQL: nothing but fuel of the fuel book is in the voucher (M40.02, batch 25). Bind the business. */
+    public static function isFuel(): string
+    {
+        return "(coalesce(v.voucher_type, '') = 'vehicle_fuel' or coalesce(v.id in (select voucher_id from fuel_fills where business_id = ? and voucher_whole and voucher_id is not null), false))";
+    }
+
     /** @return list<string> */
     public static function repairBindings(Business $business): array
     {
         return [(string) $business->getKey(), (string) $business->getKey()];
     }
 
-    /** repair, fuel, papers, accident, other; deposit, rent, trip, other_income. */
-    public static function kind(string $side, string $code, string $name, string $source, bool $repair, string $template): string
+    /** repair, fuel, papers, accident, other, depreciation; deposit, rent, trip, other_income. */
+    public static function kind(string $side, string $code, string $name, string $source, bool $repair, string $template, bool $fuel = false): string
     {
         if ($side === 'income') {
             return match (true) {
@@ -134,8 +141,16 @@ final class VehicleMoney
         if (in_array($code, ['5955', '5960'], true)) {
             return 'accident';
         }
+        // What it lost in value, and what was left when it went (M33.05, batch 25): a cost of the vehicle, but not of its km (PerKm).
+        if (in_array($code, ['5970', '5975'], true)) {
+            return VehicleCostSettings::WEAR;
+        }
         if ($repair) {
             return 'repair';
+        }
+        // The fuel book knows what it wrote, whatever the heading (a chart without one for fuel takes transport).
+        if ($fuel) {
+            return 'fuel';
         }
 
         $known = ((array) VehicleCostSettings::get('accounts'))[$template] ?? [];

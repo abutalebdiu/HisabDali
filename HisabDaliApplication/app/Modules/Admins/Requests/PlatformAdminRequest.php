@@ -54,7 +54,7 @@ class PlatformAdminRequest extends FormRequest
         return [
             'mobile' => $this->creating() ? ['required', ...FieldRules::mobile(), Rule::unique('platform_admins', 'mobile')->ignore($this->route('platformAdmin'))] : ['exclude'],
             'roles' => ['required', 'array', 'min:1'],
-            'roles.*' => ['string', ...FieldRules::oneOf(['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'])],
+            'roles.*' => ['string', ...FieldRules::oneOf(['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification', 'agronomist'])],
             // Hand-edited: at least 10 characters (FR-M24.02-10 style reasons).
             'reason' => ['required', 'min:10', ...FieldRules::shortText(250)],
         ];

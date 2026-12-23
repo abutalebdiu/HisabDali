@@ -70,7 +70,7 @@ return [
     ],
     'reading' => [
         'title' => 'Meter', 'now' => 'Now :value (:day)', 'a_day' => 'About :value a day', 'none' => 'Nothing is written yet.', 'new_meter' => 'New meter', 'cancelled' => 'Taken away: :reason',
-        'sources' => ['trip' => 'On a trip', 'hand' => 'By hand', 'service' => 'At a service', 'holder' => 'When given or taken back'],
+        'sources' => ['fuel' => 'When filled', 'trip' => 'On a trip', 'hand' => 'By hand', 'service' => 'At a service', 'holder' => 'When given or taken back'],
     ],
     'news' => [
         'km' => ':who: :what. The meter shows :now km, it was due at :next km.',

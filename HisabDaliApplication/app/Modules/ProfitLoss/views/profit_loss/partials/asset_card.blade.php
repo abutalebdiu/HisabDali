@@ -10,7 +10,8 @@
 @allowed('core.ledger.profit.view')
 @php
     $plPeriod = \App\Modules\ProfitLoss\Support\ProfitPeriod::resolve('this_fy');
-    $plTotals = \App\Modules\ProfitLoss\Support\ProfitService::totals((string) $asset->business_id, $plPeriod['from'], $plPeriod['to'], ['asset' => $asset]);
+    $plWear = \App\Modules\ProfitLoss\Support\ProfitService::wear((string) $asset->business_id, $plPeriod['from'], $plPeriod['to'], ['asset' => $asset]);
+    $plTotals = \App\Modules\ProfitLoss\Support\ProfitService::before(\App\Modules\ProfitLoss\Support\ProfitService::totals((string) $asset->business_id, $plPeriod['from'], $plPeriod['to'], ['asset' => $asset]), $plWear);
 @endphp
 <section class="card">
     <div class="flex items-center justify-between gap-2 mb-2">
@@ -22,5 +23,6 @@
         <div><p class="text-xs text-gray-500">{{ __('profit_loss.cards.expense') }}</p><p class="font-medium">{{ \App\Support\Display::money(\App\Modules\Stock\Support\Num::taka($plTotals['expense'])) }}</p></div>
         <div><p class="text-xs text-gray-500">{{ $plTotals['profit'] < 0 ? __('profit_loss.cards.loss') : __('profit_loss.cards.profit') }}</p><p @class(['font-semibold', 'text-emerald-700' => $plTotals['profit'] >= 0, 'text-red-700' => $plTotals['profit'] < 0])>{{ \App\Support\Display::money(\App\Modules\Stock\Support\Num::taka(abs($plTotals['profit']))) }}</p></div>
     </div>
+    @if ($plWear['depreciation'] !== 0)<p class="mt-2 text-xs text-gray-600">{{ __('profit_loss.asset.card_wear', ['amount' => \App\Modules\ProfitLoss\Support\ProfitFormat::money($plWear['depreciation'])]) }}</p>@endif
 </section>
 @endallowed

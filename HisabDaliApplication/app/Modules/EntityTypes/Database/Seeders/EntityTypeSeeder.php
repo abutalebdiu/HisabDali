@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'commerce.service' => 'M81',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81',
     ];
 
     private int $added = 0;
@@ -154,6 +154,17 @@ class EntityTypeSeeder extends Seeder
                 'transitions' => [['planned', 'active'], ['active', 'completed'], ['planned', 'cancelled'], ['active', 'cancelled'], ['completed', 'active']],
                 'system_only' => true,
             ]],
+            // Batch 25 (M30.02): a flock or herd kept and sold together, and one round of fish in a pond, from putting in to the last catch.
+            ['operation', 'flock', 'মুরগি বা পশুর ব্যাচ', 'Flock or batch', 'agri.livestock', [
+                'statuses' => ['active', 'completed', 'cancelled'],
+                'transitions' => [['active', 'completed'], ['active', 'cancelled'], ['completed', 'active']],
+                'system_only' => true,
+            ]],
+            ['operation', 'fish_cycle', 'মাছ চাষের চক্র', 'Fish cycle', 'agri.livestock', [
+                'statuses' => ['active', 'completed', 'cancelled'],
+                'transitions' => [['active', 'completed'], ['active', 'cancelled'], ['completed', 'active']],
+                'system_only' => true,
+            ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],
             ['operation', 'dadan_taken', 'নেওয়া দাদন', 'Dadan taken', 'core.ledger', $loan + ['prefix' => 'DN']],
             ['operation', 'lending', 'দেওয়া ঋণ বা দাদন', 'Loan or dadan given', 'core.ledger', $loan + ['prefix' => 'LD']],
@@ -166,6 +177,7 @@ class EntityTypeSeeder extends Seeder
             // Batch 21: M13.10, M33.03, M38.01.
             ['schedule', 'instalment_due', 'কেনার কিস্তি', 'Purchase instalment due', 'core.ledger', $schedule],
             ['schedule', 'asset_service', 'সম্পদের সার্ভিস', 'Service of an asset', 'core.asset', $schedule],
+            ['schedule', 'animal_care', 'পশু ও মাছের টিকা ও যত্ন', 'Vaccine and care of animals', 'agri.livestock', $schedule],
             ['schedule', 'daily_target', 'চালকের দৈনিক জমা', 'Daily deposit of a driver', 'transport.collection', $schedule],
 
             // Documents (M34); none is sensitive in R1

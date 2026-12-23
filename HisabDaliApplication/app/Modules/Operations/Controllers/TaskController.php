@@ -35,6 +35,7 @@ class TaskController extends Controller
         // Batch 21 (M13.10, M33.03): settled on their own pages (ScheduleLinks).
         'instalment_due' => 'core.ledger.instalment.view',
         'asset_service' => 'core.asset.service.view',
+        'animal_care' => 'agri.livestock.unit.view',
     ];
 
     /** Schedule type => key to act on its dates. */
@@ -45,6 +46,7 @@ class TaskController extends Controller
         'loan_due' => 'core.ledger.loan.update',
         'instalment_due' => 'core.ledger.instalment.pay',
         'asset_service' => 'core.asset.service.record',
+        'animal_care' => 'agri.livestock.record.create',
     ];
 
     public function index(Request $request): View

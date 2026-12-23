@@ -41,7 +41,7 @@ final class CostLines
             ->whereNotExists(fn (Builder $q) => $q->selectRaw('1')->from('ledger_entries as o')->whereColumn('o.business_id', 'e.business_id')->whereBetween('o.entry_date', [$from, $to])
                 ->where(fn (Builder $w) => $w->whereColumn('o.reverses_entry_id', 'e.id')->orWhereColumn('o.id', 'e.reverses_entry_id')))
             ->groupByRaw('1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12')
-            ->selectRaw('ll.entry_date as day, e.id as entry_id, e.posted_at, e.reverses_entry_id is not null as back, v.id as voucher_id, v.voucher_type, v.number, v.notes, a.id as account_id, a.code, a.name_bn, a.name_en, bool_or('.VehicleMoney::isRepair().') as repair, sum(ll.debit) - sum(ll.credit) as net', VehicleMoney::repairBindings($business))
+            ->selectRaw('ll.entry_date as day, e.id as entry_id, e.posted_at, e.reverses_entry_id is not null as back, v.id as voucher_id, v.voucher_type, v.number, v.notes, a.id as account_id, a.code, a.name_bn, a.name_en, bool_or('.VehicleMoney::isRepair().') as repair, bool_or('.VehicleMoney::isFuel().') as fuel, sum(ll.debit) - sum(ll.credit) as net', [...VehicleMoney::repairBindings($business), (string) $business->getKey()])
             ->orderByDesc('ll.entry_date')->orderByDesc('e.posted_at')->orderBy('a.code');
     }
 
@@ -60,7 +60,7 @@ final class CostLines
             $job = $jobs[(string) $r->voucher_id] ?? null;
 
             return [
-                'day' => substr((string) $r->day, 0, 10), 'back' => (bool) $r->back, 'paisa' => (int) $r->net, 'kind' => VehicleMoney::kind('cost', (string) $r->code, $r->name_bn.' '.$r->name_en, '', (bool) $r->repair, $template),
+                'day' => substr((string) $r->day, 0, 10), 'back' => (bool) $r->back, 'paisa' => (int) $r->net, 'kind' => VehicleMoney::kind('cost', (string) $r->code, $r->name_bn.' '.$r->name_en, '', (bool) $r->repair, $template, (bool) $r->fuel),
                 'heading' => (string) (app()->getLocale() === 'en' ? $r->name_en : $r->name_bn), 'what' => $r->voucher_type === null ? '' : Vouchers::label((string) $r->voucher_type), 'number' => (string) $r->number,
                 'said' => $job !== null ? $job->title : (string) ($words[$r->voucher_id.'|'.$r->account_id] ?? $r->notes ?? ''), 'job' => $job?->getKey(),
                 'voucher' => $r->voucher_id !== null && VoucherAccess::canView((string) $r->voucher_type) ? (string) $r->voucher_id : null,

@@ -4,6 +4,7 @@ namespace App\Modules\Sellers\Tests;
 
 use App\Modules\Sellers\Models\SellerStore;
 use App\Modules\Sellers\Support\Sellers;
+use App\Modules\Sellers\Support\SellerStores;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -68,6 +69,22 @@ class SellerStoreTest extends TestCase
         Sellers::decide($profile, 'suspend', 'অভিযোগ এসেছে', (string) $admin->getKey());
         $this->get(route('shop.store', 'rahim-farm'))->assertNotFound();
         $this->get(route('shop.store_image', ['rahim-farm', 'logo']))->assertNotFound();
+    }
+
+    /** Batch 25: a phone keeps the picture as the chip saw it and only notes how it was held; drawing it again lost that note. */
+    public function test_a_phone_picture_is_turned_upright_before_it_is_drawn_again(): void
+    {
+        $image = imagecreatetruecolor(90, 60);
+        imagefill($image, 0, 0, imagecolorallocate($image, 0, 0, 255));
+        ob_start();
+        imagejpeg($image, null, 95);
+        $jpeg = (string) ob_get_clean();
+        $exif = "Exif\0\0II*\0".pack('V', 8).pack('v', 1).pack('vvVvv', 0x0112, 3, 1, 6, 0).pack('V', 0);
+        $held = substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2);
+
+        $this->assertSame([60, 90], array_slice(getimagesizefromstring((string) SellerStores::redraw($held, 400)), 0, 2));
+        $this->assertSame([90, 60], array_slice(getimagesizefromstring((string) SellerStores::redraw($jpeg, 400)), 0, 2));
+        $this->assertNull(SellerStores::redraw('not a picture', 400));
     }
 
     public function test_the_address_is_checked_and_belongs_to_one_store(): void

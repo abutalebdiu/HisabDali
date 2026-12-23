@@ -20,6 +20,8 @@ final class ScheduleLinks
         'instalment_due' => ['panel.instalments.show', 'plan_id'],
         'asset_service' => ['panel.asset_services.show', 'service_id'],
         'lease_due' => ['panel.plots.show', null],
+        // Batch 25 (M30.02): the record that named the next day.
+        'animal_care' => ['panel.livestock.records.show', 'livestock_record_id'],
     ];
 
     /** Path of the page (no host), or null when there is none. */

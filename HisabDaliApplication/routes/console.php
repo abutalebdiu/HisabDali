@@ -98,6 +98,11 @@ Schedule::call(fn () => \App\Modules\BigListings\Support\Viewings::run())->every
 Schedule::call(fn () => \App\Modules\Classifieds\Support\Ads::run())->dailyAt((string) \App\Modules\Classifieds\Support\AdSettings::get('job_time'))->timezone('Asia/Dhaka')->name('ad-drafts-purge')->withoutOverlapping();
 // Batch 22 (M80.13): pictures and numbers of identity checks go when their day has come.
 Schedule::call(fn () => \App\Modules\IdentityChecks\Support\IdentityChecks::run())->dailyAt((string) \App\Modules\IdentityChecks\Support\IdentitySettings::get('job_time'))->timezone('Asia/Dhaka')->name('identity-purge')->withoutOverlapping();
+// Batch 25 (M27.03): entries of the farm knowledge past their day are marked and lose their doses; the admins hear of what must be checked again.
+Schedule::call(fn () => \App\Modules\FarmKnowledge\Support\Entries::run())->dailyAt((string) \App\Modules\FarmKnowledge\Support\KnowledgeSettings::get('job_time'))->timezone('Asia/Dhaka')->name('farm-knowledge')->withoutOverlapping();
+// Batch 25 (M27.01, M27.04): pictures of crops past their days; questions to the farm expert that wait too long, ended by themselves, or whose outcome is asked.
+Schedule::call(fn () => \App\Modules\CropPhotos\Support\PlantLooks::run())->dailyAt((string) \App\Modules\FarmCases\Support\CaseSettings::get('job_time'))->timezone('Asia/Dhaka')->name('crop-photos-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\FarmCases\Support\CaseJobs::run())->hourlyAt(20)->name('farm-cases')->withoutOverlapping();
 // Batch 23 (M81.10): pictures of providers' papers whose day has come; who needs a newer police clearance, or has little time left to catch up with the checks.
 Schedule::call(fn () => \App\Modules\ServiceProviders\Support\ProviderChecks::run())->dailyAt((string) \App\Modules\ServiceProviders\Support\ProviderRules::get('job_time'))->timezone('Asia/Dhaka')->name('service-provider-checks')->withoutOverlapping();
 // Batch 20 (M80.09, M80.11): ads whose days are over or nearly over, and what was paid to lift them.
@@ -155,8 +160,16 @@ Schedule::call(fn () => \App\Modules\Couriers\Support\Parcels::run())->everyTenM
 // Batch 21 (M38.01, M38.02): what drivers have to bring today, posted before the day begins; SMS about deposits, off until the business switches them on.
 Schedule::call(fn () => \App\Modules\DailyDeposits\Support\DayBook::run())->dailyAt((string) \App\Modules\DailyDeposits\Support\DailySettings::get('job_time'))->timezone('Asia/Dhaka')->name('daily-deposits')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\DailyDeposits\Support\DepositSms::run())->everyMinute()->name('daily-deposit-sms')->withoutOverlapping();
+// Batch 25 (M28.02): work of the crop calendar beside the weather, each business at its own hour of the evening, and a storm that comes up; SMS about it, off until the business switches them on; old alerts.
+Schedule::call(fn () => \App\Modules\CropAlerts\Support\Alerts::run())->hourlyAt(12)->name('crop-alerts')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\CropAlerts\Support\AlertSms::run())->everyMinute()->name('crop-alert-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\CropAlerts\Support\Alerts::purge())->dailyAt((string) \App\Modules\CropAlerts\Support\AlertSettings::get('job_time'))->timezone('Asia/Dhaka')->name('crop-alerts-purge')->withoutOverlapping();
 // Batch 22 (M38.03): the notice of the evening; each business has its own hour.
 Schedule::call(fn () => \App\Modules\DailyDeposits\Support\EveningNews::run())->hourly()->name('daily-deposit-evening')->withoutOverlapping();
+// Batch 25 (M29.02): news of followed prices, once an evening at the admin's hour.
+Schedule::call(fn () => \App\Modules\PriceBoard\Support\WatchNews::hourly())->hourlyAt(5)->name('market-price-news')->withoutOverlapping();
+// Batch 25 (M40.02): fuel of vehicles that is worth comparing once more; each business has its own hour, once a day.
+Schedule::call(fn () => \App\Modules\FuelLogs\Support\FuelNews::run())->hourlyAt(12)->name('fuel-news')->withoutOverlapping();
 // Batch 24 (M39.01): rented vehicles that go out tomorrow, and those not back in time; in the app only.
 Schedule::call(fn () => \App\Modules\Rentals\Support\RentalNews::run())->everyFifteenMinutes()->name('rental-news')->withoutOverlapping();
 // Batch 21 (M37.02): NID, licence number and pictures of drivers who left long ago.
@@ -171,6 +184,13 @@ Schedule::call(fn () => \App\Modules\VehicleIncidents\Support\FineNews::run())->
 Schedule::call(fn () => \App\Modules\ServiceBills\Support\MonthlyFees::run())->cron('20 0-4 1 * *')->timezone('Asia/Dhaka')->name('service-month-fees')->withoutOverlapping();
 // Batch 24 (M81.12): ratings of services whose time is over open, and pauses of providers whose day has come end.
 Schedule::call(fn () => \App\Modules\ServiceRatings\Support\RatingJob::run())->hourlyAt(7)->name('service-ratings')->withoutOverlapping();
+// Batch 25 (M29.01): prices of a service, when the admin has one on (none is built in); names of who told a price are taken off after some months.
+Schedule::call(fn () => \App\Modules\MarketPrices\Support\Sources\PriceService::fetch())->dailyAt('18:30')->timezone('Asia/Dhaka')->name('market-prices-service')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\MarketPrices\Support\Prices::forgetOld())->dailyAt('04:40')->timezone('Asia/Dhaka')->name('market-prices-forget')->withoutOverlapping();
+// Batch 25 (M28.01): the weather: which places are needed, the forecast of those that have none or an old one, and what was told long ago. Asks nobody while the service is off.
+Schedule::call(fn () => \App\Modules\Weather\Support\Places::collect())->hourlyAt(3)->name('weather-places')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Weather\Support\Fetching::run())->everyMinute()->name('weather-fetch')->withoutOverlapping(5);
+Schedule::call(fn () => \App\Modules\Weather\Support\Fetching::purge())->dailyAt((string) \App\Modules\Weather\Support\WeatherSettings::get('purge_time'))->timezone('Asia/Dhaka')->name('weather-purge')->withoutOverlapping();
 // Batch 22 (M81.04, M81.05): bookings of services nobody answered in time or whose time came, and SMS about them (off until the admin switches them on); old pictures.
 Schedule::call(fn () => \App\Modules\ServiceBookings\Support\Bookings::run())->everyMinute()->name('service-bookings')->withoutOverlapping();
 // Batch 23 (M81.08): questions for another time that got no answer end, and the slot they held is free again.
@@ -181,6 +201,8 @@ Schedule::call(fn () => \App\Modules\ServiceWarranty\Support\Claims::run())->eve
 Schedule::call(fn () => \App\Modules\ServiceWarranty\Support\Goods::purge())->dailyAt('04:35')->timezone('Asia/Dhaka')->name('service-warranty-photos-purge')->withoutOverlapping();
 // Batch 23 (M23.07): budgets of the month that are nearly or fully spent, in case the look after an entry missed one.
 Schedule::call(fn () => \App\Modules\Budgets\Support\Alerts::run())->dailyAt((string) \App\Modules\Budgets\Support\BudgetSettings::get('job_time'))->timezone('Asia/Dhaka')->name('budget-alerts')->withoutOverlapping();
+// Batch 25 (M33.05): a period is over and its depreciation is not written. Only a notice; nobody posts but a person.
+Schedule::call(fn () => \App\Modules\Depreciation\Support\PeriodNews::run())->dailyAt((string) \App\Modules\Depreciation\Support\DepreciationSettings::get('news_time'))->timezone('Asia/Dhaka')->name('depreciation-news')->withoutOverlapping();
 // Batch 24 (M36.06): what looks unusual in the books; every ten minutes of the night a piece, each business once and only when something was written since.
 Schedule::call(fn () => \App\Modules\BookWarnings\Support\Looks::run())->everyTenMinutes()->timezone('Asia/Dhaka')->between((string) \App\Modules\BookWarnings\Support\WarningSettings::get('job_from'), (string) \App\Modules\BookWarnings\Support\WarningSettings::get('job_until'))->name('book-warnings')->withoutOverlapping();
 // Batch 23 (M81.11): job cards and entries in the books of providers that could not be written at once.

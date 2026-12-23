@@ -3,7 +3,7 @@
 namespace App\Support\Access;
 
 /**
- * The seven platform roles of R1 and the admin permission keys each one
+ * The seven platform roles of R1, the farm expert of batch 25 (M27), and the admin permission keys each one
  * holds (SRS Part 1 §2.4; FR-M24.01-07: no new platform roles in R1).
  * An admin with several roles holds every key of each (FR-M02.03-R03).
  *
@@ -12,7 +12,7 @@ namespace App\Support\Access;
  */
 class PlatformRoles
 {
-    public const ROLES = ['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification'];
+    public const ROLES = ['super', 'operations', 'support', 'content', 'rollout', 'finance', 'verification', 'agronomist'];
 
     /**
      * key => [label bn, label en, roles that hold it]
@@ -125,6 +125,18 @@ class PlatformRoles
             'admin.service_rating.moderate' => ['সেবার rating লুকানো, সেবাদাতাকে প্রশিক্ষণ বা বিরতিতে রাখা', 'Hide a rating, send a provider to training or pause them', ['super', 'operations', 'verification']],
             'admin.ad_rating.view' => ['বিজ্ঞাপনদাতার মতামত দেখা', 'View opinions about people who post ads', ['super', 'operations', 'support', 'content']],
             'admin.ad_rating.moderate' => ['বিজ্ঞাপনদাতার মতামত লুকানো', 'Hide an opinion about somebody who posts ads', ['super', 'operations', 'content']],
+            // Batch 25 (M27): entries about diseases and pests; whoever wrote one never checks it. Questions of farmers.
+            'admin.farm_knowledge.view' => ['কৃষি তথ্যভান্ডার দেখা', 'View farm knowledge', ['super', 'content', 'agronomist']],
+            'admin.farm_knowledge.update' => ['কৃষি তথ্য লেখা ও বদল', 'Write and change farm knowledge', ['super', 'content', 'agronomist']],
+            'admin.farm_knowledge.approve' => ['কৃষি তথ্য যাচাই করে প্রকাশ, তুলে নেওয়া', 'Check and publish farm knowledge, take it down', ['super', 'agronomist']],
+            'admin.farm_case.view' => ['কৃষকের পাঠানো প্রশ্ন দেখা', 'View questions of farmers', ['super', 'agronomist']],
+            'admin.farm_case.answer' => ['কৃষকের প্রশ্নের উত্তর দেওয়া', 'Answer questions of farmers', ['super', 'agronomist']],
+            // Batch 25 (M28, M29): the weather service and the price of the markets.
+            'admin.weather.view' => ['আবহাওয়ার সংযোগ ও নিয়ম দেখা', 'View the weather connection and rules', ['super', 'operations', 'content']],
+            'admin.weather.update' => ['আবহাওয়ার সংযোগ ও নিয়ম বদল', 'Change the weather connection and rules', ['super', 'operations']],
+            'admin.market_price.view' => ['বাজার দর ও হাটের তালিকা দেখা', 'View market prices and markets', ['super', 'operations', 'content', 'support']],
+            'admin.market_price.update' => ['হাট ও বাজার দর যোগ, বদল, ফাইল থেকে তোলা', 'Add and change markets and prices, import a file', ['super', 'operations', 'content']],
+            'admin.market_price.approve' => ['কৃষকের জানানো দাম যাচাই', 'Check prices reported by people', ['super', 'operations', 'content']],
             // What people write from the contact page and the service pages (batch 20).
             'admin.site_message.view' => ['ওয়েবসাইট থেকে আসা মেসেজ ও সেবার অনুরোধ দেখা', 'View messages and service requests from the website', ['super', 'operations', 'support']],
             'admin.site_message.update' => ['ওয়েবসাইটের মেসেজ ও সেবার অনুরোধের অবস্থা বদল', 'Work on messages and service requests from the website', ['super', 'operations', 'support']],

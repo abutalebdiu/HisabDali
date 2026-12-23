@@ -43,6 +43,13 @@
     @includeWhen(str_starts_with($voucher->voucher_type, 'daily_'), 'daily_deposits::partials.voucher_mark')
     {{-- Batch 24 (M37.05): the repair of a vehicle it belongs to. --}}
     @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_parts'], true), 'vehicle_costs::partials.voucher_mark')
+    {{-- Batch 25 (M33.05): the asset or the period it is about. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['asset_cost', 'depreciation', 'asset_disposal'], true), 'depreciation::partials.voucher_mark')
+    {{-- Batch 25 (M40.02): the fuel of a vehicle it belongs to. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_fuel', 'staff_settlement'], true), 'fuel_logs::partials.voucher_mark')
+    {{-- Batch 25 (M30.02): the feed or treatment of an animal it belongs to. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['expense', 'livestock_use'], true), 'livestock::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['livestock_purchase', 'livestock_sale', 'livestock_home_use'], true), 'livestock_books::partials.voucher_mark')
 
     <dl class="card grid gap-3 grid-cols-2 sm:grid-cols-4 text-sm mb-4">
         <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.subtotal') }}</dt><dd>{{ Money::show((int) $voucher->subtotal_paisa) }}</dd></div>

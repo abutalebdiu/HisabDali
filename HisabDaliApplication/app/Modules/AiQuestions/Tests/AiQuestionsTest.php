@@ -503,7 +503,7 @@ class AiQuestionsTest extends TestCase
 
         $this->signInAdmin(['super']);
         $page = $this->get(route('admin.ai_quality.index', ['from' => '2026-12-01', 'to' => '2026-12-22']))->assertOk()->assertSee(__('ai_questions.quality.title'))->assertSee(__('ai_questions.tools.sales'));
-        foreach (['আবহাওয়া', 'গোপন কথা', $this->business->name] as $never) {
+        foreach (['আবহাওয়া কেমন', 'গোপন কথা', $this->business->name] as $never) {
             $page->assertDontSee($never);
         }
         $counts = Questions::counts(CarbonImmutable::parse('2026-12-22', 'Asia/Dhaka'), CarbonImmutable::parse('2026-12-22', 'Asia/Dhaka'));

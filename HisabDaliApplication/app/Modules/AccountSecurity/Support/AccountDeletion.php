@@ -300,9 +300,25 @@ class AccountDeletion
                 \App\Modules\Hr\Support\Employees::forget((string) $user->getKey());
             }
 
+            // M28.02 (batch 25): no crop alerts by SMS to this person any more, nor from the closed businesses.
+            if (Schema::hasTable('crop_alert_people')) {
+                \App\Modules\CropAlerts\Support\Alerts::forget((string) $user->getKey());
+            }
+
             // M37.02 (batch 21): the business of this owner is closed now; NID, licences and pictures of its drivers go.
             if (Schema::hasTable('drivers')) {
                 \App\Modules\Drivers\Support\Drivers::forget((string) $user->getKey());
+            }
+
+            // M27.03 (batch 25): "something is wrong here" told about an entry stays without the person and the business.
+            if (Schema::hasTable('farm_knowledge_reports')) {
+                \App\Modules\FarmKnowledge\Support\Reports::forget((string) $user->getKey());
+            }
+
+            // M27.01, M27.04 (batch 25): pictures of crops and questions to the farm expert of this owner's closed businesses.
+            if (Schema::hasTable('farm_cases')) {
+                \App\Modules\FarmCases\Support\Cases::forget((string) $user->getKey());
+                \App\Modules\CropPhotos\Support\PlantLooks::forget((string) $user->getKey());
             }
 
             // M39.02 (batch 24): pictures of rented vehicles of this owner's businesses.
@@ -340,9 +356,19 @@ class AccountDeletion
                 \App\Modules\IdentityChecks\Support\IdentityChecks::forget((string) $user->getKey());
             }
 
+            // M29.01 (batch 25): prices this person told stay without a name.
+            if (Schema::hasTable('market_prices')) {
+                \App\Modules\MarketPrices\Support\Prices::forget((string) $user->getKey());
+            }
+
             // M80.12 (batch 22): open orders of packages end, and the pages of their shops go.
             if (Schema::hasTable('ad_package_orders')) {
                 \App\Modules\AdPackages\Support\AdPackageOrders::forget((string) $user->getKey());
+            }
+
+            // M29.02 (batch 25): the prices they follow.
+            if (Schema::hasTable('price_watches')) {
+                \App\Modules\PriceBoard\Support\Watches::forget((string) $user->getKey());
             }
 
             // M80.15 (batch 24): their searches go, and what others wrote about them; what they wrote about others stays without them.

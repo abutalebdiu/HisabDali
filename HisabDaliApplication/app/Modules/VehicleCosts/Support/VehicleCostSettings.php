@@ -35,11 +35,20 @@ final class VehicleCostSettings
     /** Kinds of cost and of income, in the order they are shown. */
     public const COSTS = ['repair', 'fuel', 'papers', 'accident', 'other'];
 
+    /** Loss in value (M33.05, batch 25): a kind of its own, shown only where there is any. */
+    public const WEAR = 'depreciation';
+
     public const INCOMES = ['deposit', 'rent', 'trip', 'other_income'];
 
     public static function get(string $key): mixed
     {
         return config('hisabdali.vehicle_costs.'.$key) ?? data_get(self::DEFAULTS, $key);
+    }
+
+    /** The kinds of cost to show for these sums. @param array<string, int> $sums @return list<string> */
+    public static function costKinds(array $sums): array
+    {
+        return ($sums[self::WEAR] ?? 0) === 0 ? self::COSTS : [...self::COSTS, self::WEAR];
     }
 
     public static function today(): string

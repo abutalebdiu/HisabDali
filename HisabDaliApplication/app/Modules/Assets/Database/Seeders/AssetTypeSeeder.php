@@ -34,7 +34,10 @@ class AssetTypeSeeder extends Seeder
             ['animal_group', 'পশুর দল', 'Animal group'],
             ['equipment', 'সরঞ্জাম', 'Equipment'],
             ['other', 'অন্যান্য সম্পদ', 'Other asset'],
+            // Batch 25 (M30.02): one animal with a tag or name of its own.
+            ['animal', 'পশু', 'Animal'],
         ] as [$key, $bn, $en]) {
+            $module = $key === 'animal' ? 'M30' : 'M33';
             $exists = EntityType::query()->whereNull('business_id')->where('entity', 'asset')->where('type_key', $key)->exists();
             if ($exists) {
                 continue;
@@ -45,7 +48,7 @@ class AssetTypeSeeder extends Seeder
                 'type_key' => $key,
                 'name_bn' => $bn,
                 'name_en' => $en,
-                'module_key' => 'M33',
+                'module_key' => $module,
                 'rules' => $archive,
                 'sort' => $sort,
             ])->save();

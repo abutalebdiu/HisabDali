@@ -342,6 +342,10 @@ class Permissions
                 'core.asset.service.view' => [['সম্পদের সার্ভিস ও মেরামতের দিন দেখা', 'View service days of assets'], false],
                 'core.asset.service.manage' => [['সার্ভিসের নিয়ম লেখা, বদল ও বন্ধ করা', 'Write, change and stop service plans'], false],
                 'core.asset.service.record' => [['সার্ভিস হয়েছে লেখা, কিমি বা ঘণ্টা লেখা', 'Record a service done, write km or hours'], false],
+                // Batch 25 (M33.05): what assets lose in value, and selling or giving one up.
+                'core.asset.depreciation.view' => [['সম্পদের অবচয় ও বইয়ের দাম দেখা', 'View depreciation and book value'], false],
+                'core.asset.depreciation.manage' => [['অবচয়ের নিয়ম ও সম্পদের দাম খাতায় তোলা', 'Set depreciation and put the cost of assets in the books'], false],
+                'core.asset.depreciation.post' => [['অবচয় খাতায় লেখা, বাতিল, সম্পদ বিক্রি বা বাদ দেওয়া', 'Post or reverse depreciation, sell or give up an asset'], false],
                 'core.asset.holder.view' => [['কোন সম্পদ কার কাছে দেখা', 'View who has which asset'], false],
                 'core.asset.holder.manage' => [['সম্পদ কারো দায়িত্বে দেওয়া ও ফেরত নেওয়া', 'Give assets into somebody\'s care and take them back'], false],
             ]],
@@ -471,6 +475,41 @@ class Permissions
                 'transport.trip.money.take' => [['ট্রিপের টাকা নেওয়া ও খরচ লেখা', 'Take money and record costs of a trip'], false],
                 'transport.trip.money.reverse' => [['ট্রিপের টাকা বা খরচ বাতিল', 'Reverse money or costs of a trip'], false],
             ]],
+            // Batch 25 (M40.02): fuel and how far a vehicle goes on it.
+            'transport.fleet' => [['গাড়ির তেল ও মাইলেজ', 'Fuel and mileage of vehicles'], 'M40', [
+                'transport.fleet.fuel.view' => [['তেলের খাতা ও মাইলেজ দেখা', 'View fuel and mileage'], false],
+                'transport.fleet.fuel.create' => [['তেল ভরা লেখা', 'Record fuel'], false],
+                'transport.fleet.fuel.reverse' => [['তেলের এন্ট্রি বাতিল', 'Reverse a fuel entry'], false],
+                'transport.fleet.fuel.manage' => [['কোন গাড়ি কত চলার কথা ও সতর্কতার নিয়ম ঠিক করা', 'Set how far each vehicle should go and when to warn'], false],
+            ]],
+            // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
+            'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
+                'agri.advice.knowledge.view' => [['রোগ ও পোকার যাচাই করা তথ্য দেখা', 'Read checked entries about diseases and pests'], false],
+                'agri.advice.photo.create' => [['ফসলের ছবি দিয়ে প্রাথমিক ধারণা নেওয়া', 'Get a first idea from a picture of a crop'], false],
+                'agri.advice.case.view' => [['বিশেষজ্ঞের কাছে পাঠানো প্রশ্ন ও উত্তর দেখা', 'View questions sent to an expert and the answers'], false],
+                'agri.advice.case.create' => [['বিশেষজ্ঞের কাছে প্রশ্ন পাঠানো', 'Send a question to an expert'], false],
+            ]],
+            // Batch 25 (M28): the weather and what it means for the work of the days ahead.
+            'agri.weather' => [['আবহাওয়া ও ফসলের সতর্কতা', 'Weather and crop alerts'], 'M28', [
+                'agri.weather.forecast.view' => [['আবহাওয়ার পূর্বাভাস দেখা', 'View the forecast'], false],
+                'agri.weather.alert.manage' => [['কোন সতর্কতা আসবে, SMS যাবে কি না ঠিক করা', 'Choose alerts and whether SMS go out'], false],
+            ]],
+            // Batch 25 (M29): prices in the markets around.
+            'agri.market' => [['বাজার দর', 'Market prices'], 'M29', [
+                'agri.market.price.view' => [['বাজার দর দেখা', 'View market prices'], false],
+                'agri.market.price.create' => [['হাটের দাম জানানো', 'Report a price of a market'], false],
+                'agri.market.watch.manage' => [['নিজের ফসল ও হাট বেছে রাখা, দামের খবর', 'Choose own crops and markets, and news of prices'], false],
+            ]],
+            // Batch 25 (M30): animals, poultry and ponds.
+            'agri.livestock' => [['পশু, মুরগি ও মাছ', 'Animals, poultry and fish'], 'M30', [
+                'agri.livestock.unit.view' => [['পশু, পাল ও পুকুর দেখা', 'View animals, flocks and ponds'], false],
+                'agri.livestock.unit.manage' => [['পশু, পাল, পুকুর ও ব্যাচ যোগ, বদল ও শেষ করা', 'Add, change and finish animals, flocks, ponds and batches'], false],
+                'agri.livestock.record.create' => [['খাবার, চিকিৎসা, ওজন, মৃত্যু ও উৎপাদন লেখা', 'Record feed, treatment, weight, deaths and produce'], false],
+                'agri.livestock.record.cancel' => [['খাবার, চিকিৎসা ও উৎপাদনের লেখা বাতিল', 'Cancel records of feed, treatment and produce'], false],
+                'agri.livestock.money.create' => [['পশু ও মাছ কেনা-বেচা লেখা', 'Record buying and selling animals and fish'], false],
+                'agri.livestock.money.reverse' => [['পশু ও মাছ কেনা-বেচা বাতিল', 'Reverse buying and selling of animals and fish'], false],
+                'agri.livestock.profit.view' => [['পশু ও মাছের খরচ ও লাভ দেখা', 'View cost and profit of animals and fish'], false],
+            ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
                 'agri.harvest.harvest.create' => [['ফসল তোলা লেখা', 'Enter harvests'], false],
@@ -568,6 +607,11 @@ class Permissions
                 'transport.vehicle.cost.view', 'transport.vehicle.cost.manage', 'transport.vehicle.incident.view', 'transport.vehicle.incident.manage',
                 'transport.rental.booking.view', 'transport.rental.booking.manage', 'transport.rental.handover.manage', 'transport.rental.money.take',
                 'transport.trip.trip.view', 'transport.trip.trip.manage', 'transport.trip.money.take',
+                // Batch 25: writes the day's work on animals and fuel, reports prices, asks for advice; money of animals, undoing and rules stay with the manager.
+                'transport.fleet.fuel.view', 'transport.fleet.fuel.create',
+                'agri.advice.knowledge.view', 'agri.advice.photo.create', 'agri.advice.case.view', 'agri.advice.case.create',
+                'agri.weather.forecast.view', 'agri.market.price.view', 'agri.market.price.create',
+                'agri.livestock.unit.view', 'agri.livestock.record.create',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],

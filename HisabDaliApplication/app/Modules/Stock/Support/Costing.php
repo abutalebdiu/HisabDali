@@ -258,13 +258,15 @@ final class Costing
         $byAccount = [];
 
         $items = Item::withoutGlobalScope('business')->where('business_id', $business->id)->get()->keyBy('id');
+        StockAccounts::learn($business, $items);
+        $codeOf = [];
 
         foreach (DB::table('item_costs')->where('business_id', $business->id)->get() as $row) {
             $item = $items[$row->item_id] ?? null;
             if (! $item) {
                 continue;
             }
-            $code = StockAccounts::stockAccount($business, $item);
+            $code = $codeOf[StockAccounts::kindOf($item)] ??= StockAccounts::stockAccount($business, $item);
             $byAccount[$code] = ($byAccount[$code] ?? 0) + (int) $row->value_paisa;
         }
 
