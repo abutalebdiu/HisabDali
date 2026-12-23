@@ -37,6 +37,7 @@ return [
             'asset' => 'Other asset',
             'party' => 'Party',
             'staff' => 'Staff',
+            'traveller' => 'Traveller (travel agency)',
         ],
     ],
     'help' => [

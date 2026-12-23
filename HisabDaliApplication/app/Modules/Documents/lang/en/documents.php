@@ -81,6 +81,7 @@ return [
         'staff' => 'Staff',
         'operation' => 'Work',
         'employee' => 'Employee',
+        'traveller' => 'Traveller',
     ],
 
     'created' => '":title" has been saved (:owner)',
@@ -216,8 +217,15 @@ return [
     ],
 
     'audit' => [
+        'opened' => 'Sealed paper opened: :title (:owner)',
         'created' => 'Document added: :title',
         'updated' => 'Document details changed: :title',
         'purged' => 'File of a removed document deleted for good: :title',
     ],
+
+    // Batch 27 (M44.02): papers of a traveller are kept encrypted.
+    'sealed_no_number' => 'Do not write the number of a passport, visa or certificate here. Write it on the page of the traveller, where it is kept secret.',
+    'sealed_open_help' => 'This paper is kept secret. When you open it, who looked and when is written down.',
+    'sealed_closed' => 'This paper is kept secret. To see it you need the right "See whole passport numbers and pictures of papers".',
+    'sealed_open' => 'Open the paper',
 ];

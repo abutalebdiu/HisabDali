@@ -10,6 +10,7 @@ use App\Modules\ChargingGarage\Support\ChargingSettings;
 use App\Modules\ChargingGarage\Support\MonthBills;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Support\PartyBalances;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Illuminate\Http\RedirectResponse;
@@ -71,6 +72,7 @@ class MonthBillController extends Controller
     public function undo(UndoRequest $request, ChargingBill $bill): RedirectResponse
     {
         return $this->doing(function () use ($request, $bill) {
+            VoucherAccess::assertMayTakeBack();
             MonthBills::undo($bill, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
             return redirect()->route('panel.charging.bills', ['month' => $bill->month()])->with('success', __('charging.done.undone'));

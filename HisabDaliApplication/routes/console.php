@@ -169,6 +169,15 @@ Schedule::call(fn () => \App\Modules\Appointments\Support\VisitNews::run())->hou
 // M42.06 (batch 26): reminders to the customers of a salon by SMS, from 9 AM to 9 PM; at night who was told a year ago goes.
 Schedule::call(fn () => \App\Modules\SalonReminders\Support\ReminderSms::run())->everyFiveMinutes()->name('salon-reminders')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\SalonReminders\Support\Reminders::purge())->dailyAt((string) \App\Modules\SalonReminders\Support\ReminderSettings::get('job_time'))->timezone('Asia/Dhaka')->name('salon-reminders-purge')->withoutOverlapping();
+// M43.01 (batch 27): at night pictures of clothes that were given back some months ago go.
+Schedule::call(fn () => \App\Modules\LaundryOrders\Support\Photos::purge())->dailyAt('03:15')->timezone('Asia/Dhaka')->name('laundry-photos-purge')->withoutOverlapping();
+// M43.03 (batch 27): in the morning, how many orders of a laundry are due today and how many are late. M43.04: at night the address goes from old trips.
+Schedule::call(fn () => \App\Modules\LaundryWork\Support\DayNews::run())->hourlyAt(7)->name('laundry-day')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\LaundryTrips\Support\Trips::purge())->dailyAt('03:25')->timezone('Asia/Dhaka')->name('laundry-trips-purge')->withoutOverlapping();
+// M43.06 (batch 27): "your clothes are ready" by SMS, from 9 AM to 9 PM, off until the laundry switches it on; at night old rows go. M43.05: pictures of claims closed a year ago.
+Schedule::call(fn () => \App\Modules\LaundrySms\Support\ReadySms::run())->everyFiveMinutes()->name('laundry-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\LaundrySms\Support\Told::purge())->dailyAt('03:30')->timezone('Asia/Dhaka')->name('laundry-sms-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())->dailyAt('03:35')->timezone('Asia/Dhaka')->name('laundry-claims-purge')->withoutOverlapping();
 // Batch 22 (M38.03): the notice of the evening; each business has its own hour.
 Schedule::call(fn () => \App\Modules\DailyDeposits\Support\EveningNews::run())->hourly()->name('daily-deposit-evening')->withoutOverlapping();
 // Batch 25 (M29.02): news of followed prices, once an evening at the admin's hour.
@@ -181,6 +190,9 @@ Schedule::call(fn () => \App\Modules\FuelLogs\Support\FuelNews::run())->hourlyAt
 Schedule::call(fn () => \App\Modules\ChargingGarage\Support\ChargingNews::run())->dailyAt((string) \App\Modules\ChargingGarage\Support\ChargingSettings::get('job_time'))->timezone('Asia/Dhaka')->name('charging-unbilled')->withoutOverlapping();
 // Batch 24 (M39.01): rented vehicles that go out tomorrow, and those not back in time; in the app only.
 Schedule::call(fn () => \App\Modules\Rentals\Support\RentalNews::run())->everyFifteenMinutes()->name('rental-news')->withoutOverlapping();
+
+// M44.03 (batch 27): instalments of travellers that are due today or late, one notice a day for each travel agency.
+Schedule::call(fn () => \App\Modules\TravelBookings\Support\DueNews::run())->dailyAt((string) \App\Modules\TravelBookings\Support\BookingSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('travel-instalments')->withoutOverlapping();
 // Batch 21 (M37.02): NID, licence number and pictures of drivers who left long ago.
 Schedule::call(fn () => \App\Modules\Drivers\Support\Drivers::run())->dailyAt((string) \App\Modules\Drivers\Support\Drivers::setting('job_time'))->timezone('Asia/Dhaka')->name('driver-papers-purge')->withoutOverlapping();
 // Batch 24 (M39.02): pictures of rented vehicles, some months after they came back.

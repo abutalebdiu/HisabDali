@@ -28,6 +28,7 @@ return [
             'daily_deposit' => 'চালকের জমা', // batch 21 (M38.02)
             'crop_alert' => 'ফসলের সতর্কতা', // batch 25 (M28.02)
             'salon_reminder' => 'গ্রাহককে মনে করানো', // batch 26 (M42.06)
+            'laundry_ready' => 'কাপড় প্রস্তুত', // batch 27 (M43.06)
         ],
         'status' => [
             'queued' => 'পাঠানো হচ্ছে',

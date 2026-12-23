@@ -24,7 +24,8 @@ use Illuminate\Support\Facades\Log;
  *    opens, once on the day and once when the day has gone by;
  *  - field work and reminders are counted in one line a day
  *    (reminder.tasks_today), which opens the page of today's work;
- *  - quiet types (the daily target of a driver) are nobody's task.
+ *  - quiet types (the daily target of a driver) are nobody's task;
+ *  - types of schedule.own_news have a notice of their own (batch 27).
  *
  * notified_at is stamped, so a second run on the same day finds nothing, and
  * Notify keeps each line once by its key. Until batch 21 the job only wrote a
@@ -46,7 +47,7 @@ final class ReminderJob
             ->join('schedules as s', 's.id', '=', 'o.schedule_id')
             ->whereIn('o.status', [ScheduleOccurrence::PENDING, ScheduleOccurrence::MISSED])
             ->where('s.status', 'active')
-            ->whereNotIn('s.schedule_type', ScheduleLinks::quiet())
+            ->whereNotIn('s.schedule_type', [...ScheduleLinks::quiet(), ...(array) OperationSettings::get('schedule.own_news')])
             ->where('o.due_on', '>=', $back)
             ->whereRaw('o.due_on - s.remind_before_days <= ?::date', [$today])
             ->where(fn ($q) => $q->whereNull('o.notified_at')->orWhere('o.notified_at', '<', $dayStart))

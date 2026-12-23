@@ -32,6 +32,14 @@ class DriverViewController extends Controller
             : $this->doing($driver, fn () => DriverViews::close($driver, 'not_him', $user), 'closed');
     }
 
+    /** The account has a new number and it is still him. */
+    public function same(Request $request, Driver $driver): RedirectResponse
+    {
+        $data = $request->validate(['view' => ['required', 'uuid']]);
+
+        return $this->doing($driver, fn () => DriverViews::samePerson($driver, $data['view'], (string) $request->user()->getKey()), 'same');
+    }
+
     public function close(Request $request, Driver $driver): RedirectResponse
     {
         return $this->doing($driver, fn () => DriverViews::close($driver, 'business', (string) $request->user()->getKey()), 'closed');

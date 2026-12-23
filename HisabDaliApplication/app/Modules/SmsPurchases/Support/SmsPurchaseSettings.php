@@ -14,8 +14,8 @@ final class SmsPurchaseSettings
         'quantity_max' => 20,
         // BR-M32.08-01: an order with no payment claim is cancelled after this many days.
         'cancel_after_days' => 7,
-        // BR-M32.08-02: order number SO-<YY>-<SEQ> from one platform sequence.
-        'number_prefix' => 'SO',
+        // BR-M32.08-02: order number SK-<YY>-<SEQ> from one platform sequence.
+        'number_prefix' => 'SK',
         'number_pad' => 5,
         // M32.04 ways to pay by hand (bKash API payment M32.05 stays R2).
         'methods' => ['bkash', 'nagad', 'bank'],

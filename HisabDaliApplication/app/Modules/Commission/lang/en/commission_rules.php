@@ -23,7 +23,7 @@ return [
     ],
     'help' => [
         'category_id' => 'Only when you choose "One category". Counts for the categories inside it too.',
-        'business_id' => 'Only when you choose "One seller", for example SL-26-00001',
+        'business_id' => 'Only when you choose "One seller", for example SE-26-00001',
         'percent' => 'Of the price of the goods, never of the delivery charge or of VAT on top. 0 = no commission.',
         'ends_on' => 'Counts on this day too. Leave empty to keep it running.',
     ],

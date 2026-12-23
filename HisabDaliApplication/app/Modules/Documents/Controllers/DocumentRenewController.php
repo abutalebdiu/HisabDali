@@ -77,7 +77,7 @@ class DocumentRenewController extends Controller
     private function owner(Document $document): Model
     {
         $owner = $document->owner();
-        abort_unless($owner !== null && DocumentOwners::canView($owner), 404);
+        abort_unless($owner !== null && DocumentOwners::canView($owner) && DocumentOwners::canChange($owner), 404);
 
         return $owner;
     }

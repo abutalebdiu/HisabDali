@@ -40,6 +40,7 @@
                 @endif
                 {{-- Batch 26 (M42.03): the bill of a salon it belongs to. --}}
                 @include('salon_bills::partials.voucher_mark', ['voucher' => $sale])
+                @include('laundry_bills::partials.voucher_mark', ['voucher' => $sale])
             </section>
 
             {{-- Lines: cards on phones, a table on wider screens --}}

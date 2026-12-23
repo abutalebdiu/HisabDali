@@ -35,6 +35,10 @@ use Illuminate\Support\Str;
  *    left, the mobile of the driver or of the account is another one, the
  *    link ended, the module off, the business closed: nothing is shown from
  *    that moment, whether or not the row is closed already (check(), run()).
+ *  - The account has another number than agreed (batch 27, as party links
+ *    since batch 26): nothing is shown, but the view stands, paused, until
+ *    the business says "the same person" or closes it. Another number of the
+ *    driver ends it, unless it is the proved one of the very same account.
  *  - What ended does not come back by itself.
  *  - No SMS.
  *
@@ -44,7 +48,7 @@ use Illuminate\Support\Str;
 final class DriverViews
 {
     /** What the pages of the business say. */
-    public const STATES = ['off', 'waiting', 'confirm', 'open'];
+    public const STATES = ['off', 'waiting', 'confirm', 'open', 'paused'];
 
     // ------------------------------------------------------------------ business side
 
@@ -52,25 +56,26 @@ final class DriverViews
     public static function of(Driver $driver): array
     {
         self::check((string) $driver->getKey());
-        $rows = DriverView::query()->withoutGlobalScope('business')->where('driver_id', $driver->getKey())->with(['link.user:id,name'])->orderByDesc('created_at')->orderByDesc('id')->limit(2)->get();
+        $rows = DriverView::query()->withoutGlobalScope('business')->where('driver_id', $driver->getKey())->with(['link.user'])->orderByDesc('created_at')->orderByDesc('id')->limit(2)->get();
         $view = $rows->first(fn (DriverView $v) => ! $v->isClosed());
         $state = match (true) {
             $view === null => 'off',
+            $view->link !== null && PartyLinks::paused($view->link) => 'paused',
             $view->link?->status === PartyLink::LINKED => 'open',
             $view->link?->status === PartyLink::ACCEPTED => 'confirm',
             // A no is shown as waiting, as party links do.
             default => 'waiting',
         };
 
-        return ['state' => $state, 'view' => $view, 'name' => in_array($state, ['confirm', 'open'], true) ? $view->link->user?->name : null, 'last' => $rows->first(fn (DriverView $v) => $v->isClosed())];
+        return ['state' => $state, 'view' => $view, 'name' => in_array($state, ['confirm', 'open', 'paused'], true) ? $view->link->user?->name : null, 'last' => $rows->first(fn (DriverView $v) => $v->isClosed())];
     }
 
     /** States of many drivers at once, for a list; only of those with a view that stands. @param list<string> $driverIds @return array<string, string> driver id => state */
     public static function states(string $businessId, array $driverIds): array
     {
-        return $driverIds === [] ? [] : DriverView::query()->withoutGlobalScope('business')->where('business_id', $businessId)->whereIn('driver_id', $driverIds)->standing()->with('link:id,status')->get()
+        return $driverIds === [] ? [] : DriverView::query()->withoutGlobalScope('business')->where('business_id', $businessId)->whereIn('driver_id', $driverIds)->standing()->with('link.user')->get()
             ->mapWithKeys(fn (DriverView $v) => [(string) $v->driver_id => match ($v->link?->status) {
-                PartyLink::LINKED => 'open', PartyLink::ACCEPTED => 'confirm', default => 'waiting'
+                PartyLink::LINKED => PartyLinks::paused($v->link) ? 'paused' : 'open', PartyLink::ACCEPTED => 'confirm', default => 'waiting'
             }])->all();
     }
 
@@ -105,7 +110,7 @@ final class DriverViews
             Audit::record('transport.driver_view.opened', $view, summary: __('driver_ledger.audit.opened', ['name' => $row->displayName()], 'bn'), business: (string) $row->business_id);
 
             // The two know each other already.
-            if ($link->status === PartyLink::LINKED) {
+            if ($link->status === PartyLink::LINKED && ! PartyLinks::paused($link)) {
                 self::tell($view, (string) $link->user_id, 'opened');
             }
 
@@ -133,6 +138,22 @@ final class DriverViews
         });
     }
 
+    /** "The same person": the account of this driver has a new number and the business has asked him (batch 27). @throws DriverLedgerException|PartyLinkException */
+    public static function samePerson(Driver $driver, string $viewId, string $userId): DriverView
+    {
+        return self::locked((string) $driver->getKey(), function (Driver $row) use ($viewId, $userId) {
+            $view = self::standing((string) $row->getKey());
+
+            if ($view === null || (string) $view->getKey() !== $viewId || $view->link === null || ! PartyLinks::paused($view->link) || $row->isLeft()) {
+                throw new DriverLedgerException('changed');
+            }
+
+            PartyLinks::sameUser($view->link, $userId);
+
+            return $view->unsetRelation('link');
+        });
+    }
+
     /** Ends it at once. $why: business, not_him. */
     public static function close(Driver $driver, string $why, string $userId): void
     {
@@ -148,6 +169,12 @@ final class DriverViews
     public static function live(User $user): Collection
     {
         return self::ofLinks(fn ($q) => $q->where('user_id', $user->getKey())->where('status', PartyLink::LINKED))->filter(fn (DriverView $v) => self::blocker($v, $user) === null)->values();
+    }
+
+    /** Those that wait until the business has looked at the new number of this account. @return Collection<int, DriverView> */
+    public static function pausedFor(User $user): Collection
+    {
+        return self::ofLinks(fn ($q) => $q->where('user_id', $user->getKey())->where('status', PartyLink::LINKED))->filter(fn (DriverView $v) => self::blocker($v, $user) === 'paused')->values();
     }
 
     /** One of them, or null: also for another person's, another business's, and one that ended. */
@@ -219,20 +246,20 @@ final class DriverViews
     /**
      * Why this view shows nothing to this person, or null when it does.
      *
-     * @return ?string closed, gone, left, ended, number, off (off comes back when the module does)
+     * @return ?string closed, gone, left, ended, number, paused, off (off comes back when the module does, paused when the business says so)
      */
     public static function blocker(DriverView $view, User $user): ?string
     {
         $link = $view->link;
-        $hash = PartyLinks::userHash($user);
 
         return match (true) {
             $view->isClosed() => 'closed',
             $view->driver === null || $view->party === null || $view->party->isArchived() || (string) $view->driver->party_id !== (string) $view->party_id || $view->business === null || $view->business->status === 'closed' => 'gone',
             $view->driver->isLeft() => 'left',
             $link === null || $link->status !== PartyLink::LINKED || (string) $link->user_id !== (string) $user->getKey() || (string) $link->party_id !== (string) $view->party_id || (string) $link->business_id !== (string) $view->business_id => 'ended',
-            // Both numbers have to be the one the two agreed on, and the account's a proved one.
-            $hash === null || ! hash_equals((string) $link->mobile_hash, $hash) || PartyLinks::partyHash($view->party) !== $link->mobile_hash => 'number',
+            // The driver's number has to be the one the two agreed on; the account's a proved one that the business has seen.
+            PartyLinks::partyHash($view->party) !== $link->mobile_hash => 'number',
+            PartyLinks::paused($link, $user) => 'paused',
             $user->status !== 'active' || ! self::works($view->business) => 'off',
             default => null,
         };
@@ -248,6 +275,12 @@ final class DriverViews
 
         return self::locked($driverId, function (Driver $row) {
             $view = self::standing((string) $row->getKey());
+
+            // The new number of the driver is the proved one of the same account: the link goes on with it.
+            if ($view?->link?->status === PartyLink::LINKED && $view->party !== null && PartyLinks::partyHash($view->party) !== $view->link->mobile_hash) {
+                PartyLinks::follow($view->link, $view->party);
+            }
+
             $why = $view === null ? null : self::over($view->setRelation('driver', $row));
             $why === null || self::end($view, $why, null);
 
@@ -297,7 +330,7 @@ final class DriverViews
         if ($link !== null && $link->status === PartyLink::LINKED) {
             $why = $link->user === null ? 'gone' : self::blocker($view, $link->user);
 
-            return $why === 'off' ? null : $why;
+            return in_array($why, ['off', 'paused'], true) ? null : $why;
         }
 
         return match (true) {
@@ -315,6 +348,7 @@ final class DriverViews
     {
         $link = $view->link()->first();
         $linked = $link?->status === PartyLink::LINKED;
+        $known = $linked && ! PartyLinks::paused($link);
         $view->forceFill(['closed_at' => now(), 'closed_by' => $userId, 'closed_why' => $why])->save();
 
         // The link was only for this, unless the business has let him see the ordinary account since.
@@ -331,7 +365,7 @@ final class DriverViews
         Audit::record('transport.driver_view.closed', $view, summary: __('driver_ledger.audit.closed', ['name' => $view->party?->name, 'why' => __('driver_ledger.why.'.$why, [], 'bn')], 'bn'), meta: ['why' => $why], business: (string) $view->business_id, actorType: $userId === null ? 'system' : null);
 
         // Only somebody who saw it hears that it ended; never at a number that is another one now.
-        if ($tell && $linked && in_array($why, ['business', 'left'], true)) {
+        if ($tell && $known && in_array($why, ['business', 'left'], true)) {
             self::tell($view, (string) $link->user_id, 'closed');
         }
     }
@@ -348,8 +382,9 @@ final class DriverViews
         // Ends a link of another number of the party by itself.
         ['state' => $state, 'link' => $link] = PartyLinks::state($party);
 
-        if ($state === 'linked' && ($link->user === null || PartyLinks::userHash($link->user) !== $link->mobile_hash)) {
-            PartyLinks::end($link, 'number_changed', null);
+        // One whose account has a new number stays, paused, until the business has looked.
+        if ($state === 'linked' && $link->user === null) {
+            PartyLinks::end($link, 'account_deleted', null);
             $state = 'none';
         }
 

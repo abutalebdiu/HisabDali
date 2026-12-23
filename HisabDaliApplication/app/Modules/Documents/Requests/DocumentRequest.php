@@ -120,20 +120,37 @@ class DocumentRequest extends FormRequest
         return array_values(array_filter((array) $this->file('files', []), fn ($f) => $f instanceof UploadedFile));
     }
 
+    /** A paper of a traveller (M44.02): the number has its own encrypted place, on the page of the traveller. */
+    private function ofTraveller(): bool
+    {
+        return $this->creating() ? str_starts_with((string) $this->input('owner'), 'traveller:') : ($this->route('document') instanceof Document && $this->route('document')->documentable_type === 'traveller');
+    }
+
     public function after(): array
     {
+        // Batch 27: title and notes stand in plain columns, on lists and in reminders.
+        $noNumber = function (Validator $validator) {
+            foreach ($this->ofTraveller() ? ['title', 'notes'] : [] as $field) {
+                // Five digits in a row, or a letter and the seven or more of a passport with spaces between; a date passes.
+                if (preg_match('/\d{5,}|[A-Za-z]{1,2}[\s\-]*(?:\d[\s\-]*){7,}/', (string) BanglaInput::digits((string) $this->input($field))) === 1) {
+                    $validator->errors()->add($field, __('documents.sealed_no_number'));
+                }
+            }
+        };
+
         if (! $this->creating()) {
-            return [];
+            return [$noNumber];
         }
 
         return [
+            $noNumber,
             // FR-M34.01-01: the owner is a record of this business that the person may see; not archived (MSG-M34.01-10).
             function (Validator $validator) {
                 if ($validator->errors()->has('owner')) {
                     return;
                 }
                 $owner = $this->ownerRecord();
-                if ($owner === null || ! DocumentOwners::canView($owner)) {
+                if ($owner === null || ! DocumentOwners::canView($owner) || ! DocumentOwners::canChange($owner)) {
                     $validator->errors()->add('owner', __('documents.owner_required'));
 
                     return;

@@ -494,8 +494,8 @@ final class PartyLinks
 
     // ------------------------------------------------------------------ helpers
 
-    /** The party has a new number and it is the proved number of the linked account: one person, one number, so the link goes on (batch 26). */
-    private static function follow(PartyLink $link, Party $party): bool
+    /** The party has a new number and it is the proved number of the linked account: one person, one number, so the link goes on (batch 26; DriverViews asks too, batch 27). */
+    public static function follow(PartyLink $link, Party $party): bool
     {
         $hash = self::partyHash($party);
 

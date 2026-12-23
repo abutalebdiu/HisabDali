@@ -70,6 +70,7 @@ return [
         'asset_service' => 'সম্পদের সার্ভিস',
         'animal_care' => 'পশুর টিকা ও যত্ন',
         'daily_target' => 'চালকের দৈনিক জমা',
+        'travel_due' => 'যাত্রার কিস্তি',
     ],
     'freqs' => [
         'once' => 'একবার',

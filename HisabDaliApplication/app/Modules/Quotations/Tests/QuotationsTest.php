@@ -168,7 +168,7 @@ class QuotationsTest extends TestCase
     {
         $order = $this->order();
         $this->assertSame(Quotation::ORDERED, $order->status);
-        $this->assertStringStartsWith('SO-', $order->order_number);
+        $this->assertStringStartsWith('OR-', $order->order_number);
         // The prospect became a customer party with the same mobile.
         $this->assertNotNull($order->party_id);
 
@@ -210,6 +210,20 @@ class QuotationsTest extends TestCase
         $allocations = $advance->fresh()->meta['allocations'];
         $this->assertSame((string) $sale->id, (string) $allocations[0]['voucher_id']);
         $this->assertSame(30000, (int) $allocations[0]['amount_paisa']);
+    }
+
+    /** Batch 27: an invoice of a part is reversed; the advance it had taken goes on the next one. */
+    public function test_an_advance_is_free_again_when_its_invoice_is_reversed(): void
+    {
+        $order = $this->order(['party_id' => $this->party()->id, 'prospect_name' => '', 'prospect_mobile' => '']);
+        $this->post(route('panel.quotations.advance', $order), ['voucher_date' => now('Asia/Dhaka')->toDateString(), 'payments' => [['account_id' => $this->cash, 'amount' => '১০০']]])->assertSessionHasNoErrors();
+        $advance = Voucher::withoutGlobalScope('business')->where('voucher_type', 'collection')->firstOrFail();
+        $this->invoice($order, '4')->assertSessionHasNoErrors();
+        $sale = Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->firstOrFail();
+        \App\Modules\Sales\Support\SalesService::reverseSale($sale, 'ভুল হয়েছে, আবার হবে');
+        $this->invoice($order->fresh(), '4')->assertSessionHasNoErrors();
+        $again = Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->where('status', Voucher::POSTED)->whereKeyNot($sale->id)->firstOrFail();
+        $this->assertSame([[(string) $again->id, 10000]], array_map(fn ($a) => [(string) $a['voucher_id'], (int) $a['amount_paisa']], $advance->fresh()->meta['allocations']));
     }
 
     public function test_a_quotation_past_its_date_expires(): void

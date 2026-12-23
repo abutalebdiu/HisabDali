@@ -36,7 +36,7 @@
         <ul class="divide-y divide-gray-100">
             @foreach ($uses as $use)
                 <li class="flex justify-between gap-3 py-2 text-sm"><span>{{ Display::date($use->day) }} · {{ $use->line->service->label() }}@if ($use->billLine?->staff) · {{ $use->billLine->staff->name }}@endif
-                    @if ($use->undone_at)<span class="block text-xs text-gray-600">{{ __('salon_packages.uses.undone') }}</span>@endif</span>
+                    @if ($use->undone_at)<span class="block text-xs text-gray-600">{{ __($use->return_voucher_id ? 'salon_packages.uses.returned' : 'salon_packages.uses.undone') }}</span>@endif</span>
                     <span class="shrink-0 text-right">{{ Money::show($use->paisa) }}@if ($use->billLine?->bill)@allowed('service.salon.bill.view')<a href="{{ route('panel.salon_bills.show', $use->billLine->salon_bill_id) }}" class="block text-xs text-emerald-800 underline">{{ Display::digits($use->billLine->bill->number()) }}</a>@endallowed @endif</span></li>
             @endforeach
         </ul>

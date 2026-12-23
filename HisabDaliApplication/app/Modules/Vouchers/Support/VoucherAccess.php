@@ -55,6 +55,14 @@ final class VoucherAccess
         return (bool) VoucherSettings::get('owner_only_reverse') || (bool) $business?->setting('reversal_needs_owner_approval');
     }
 
+    /** For a page that takes something back on its own button (batch 27). @throws VoucherException owner_must_reverse */
+    public static function assertMayTakeBack(): void
+    {
+        if (self::ownerOnlyReverse() && ! self::isOwner()) {
+            throw new VoucherException('owner_must_reverse', (string) __('vouchers.owner_must_reverse'), ['field' => 'reason']);
+        }
+    }
+
     /** Null when the person may reverse the voucher, else the reason in words. */
     public static function reverseBlock(Voucher $voucher): ?string
     {

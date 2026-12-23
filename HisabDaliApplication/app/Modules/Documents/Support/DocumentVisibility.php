@@ -41,6 +41,10 @@ final class DocumentVisibility
         if ($holds('hr.employee.view')) {
             $types[] = 'employee';
         }
+        // Batch 27 (M44.02).
+        if ($holds('service.travel.traveller.view')) {
+            $types[] = 'traveller';
+        }
 
         return $types;
     }
@@ -74,6 +78,7 @@ final class DocumentVisibility
             'party' => Party::query()->withoutGlobalScope('business')->select('id')->where('business_id', $businessId)->where('status', Party::ARCHIVED),
             'staff' => Membership::query()->withoutGlobalScope('business')->select('id')->where('business_id', $businessId)->where('status', Membership::REMOVED),
             'employee' => \App\Modules\Hr\Models\Employee::query()->withoutGlobalScope('business')->select('id')->where('business_id', $businessId)->where('state', \App\Modules\Hr\Models\Employee::LEFT),
+            'traveller' => \App\Modules\Travellers\Models\Traveller::query()->withoutGlobalScope('business')->select('id')->where('business_id', $businessId)->where('active', false),
         ];
 
         foreach ($gone as $type => $ids) {

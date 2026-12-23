@@ -10,6 +10,7 @@ use App\Modules\CityBus\Models\BusSharePart;
 use App\Modules\CityBus\Models\BusSheet;
 use App\Modules\CityBus\Models\BusTerms;
 use App\Modules\Ledger\Support\SystemAccounts;
+use App\Modules\Parties\Models\Party;
 use App\Modules\VehicleCosts\Support\VehicleCostSettings;
 use App\Modules\VehicleCosts\Support\VehicleMoney;
 use App\Modules\Vehicles\Support\Vehicles;
@@ -156,7 +157,10 @@ final class Sharing
             throw BusException::share('not_last', [], 'reason');
         }
 
-        $owed = OwnerMoney::owed((string) $share->business_id, $share->parts->pluck('party_id')->filter()->map(fn ($id) => (string) $id)->values()->all());
+        $ids = $share->parts->pluck('party_id')->filter()->map(fn ($id) => (string) $id)->values()->all();
+        // Money given to one of them at this moment is waited for, as OwnerMoney::pay() does (batch 27).
+        Party::query()->withoutGlobalScope('business')->where('business_id', $share->business_id)->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->pluck('id');
+        $owed = OwnerMoney::owed((string) $share->business_id, $ids);
 
         foreach ($share->parts as $part) {
             if ($part->party_id !== null && $owed[(string) $part->party_id] < $part->amount_paisa) {

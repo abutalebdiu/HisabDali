@@ -316,7 +316,9 @@ return [
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
-            'own_page' => ['loan_due', 'instalment_due', 'asset_service', 'animal_care'],
+            'own_page' => ['loan_due', 'instalment_due', 'asset_service', 'animal_care', 'travel_due'],
+            // Batch 27: these have a notice of their own (TravelBookings\Support\DueNews), so the morning job leaves them out.
+            'own_news' => ['travel_due'],
             'quiet_types' => ['daily_target'],
             // Which news a due date sends in the morning (ReminderJob); types not named here are counted in one line a day.
             'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
@@ -348,6 +350,10 @@ return [
             'flock' => 'FB',
             'fish_cycle' => 'FC',
             'appointment' => 'AT',
+            // Batch 27.
+            'laundry_order' => 'LO',
+            'travel_group' => 'TG',
+            'travel_booking' => 'TV',
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -377,7 +383,7 @@ return [
             ],
             'final' => ['completed', 'cancelled'],
         ],
-        'final_statuses' => ['completed', 'abandoned', 'cancelled', 'closed', 'no_show'],
+        'final_statuses' => ['completed', 'abandoned', 'cancelled', 'closed', 'no_show', 'delivered'],
         'close_schedule_status' => [
             'completed' => 'completed',
             'abandoned' => 'cancelled',
@@ -397,6 +403,9 @@ return [
             'flock' => 'agri.livestock.unit',
             'fish_cycle' => 'agri.livestock.unit',
             'appointment' => 'service.salon.appointment',
+            'laundry_order' => 'service.laundry.order',
+            'travel_group' => 'service.travel.package',
+            'travel_booking' => 'service.travel.booking',
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -534,6 +543,10 @@ return [
             'rental_invoice' => 'App\\Modules\\Rentals\\Support\\Types\\RentalInvoiceType',
             'rental_deposit_back' => 'App\\Modules\\Rentals\\Support\\Types\\RentalDepositBackType',
             'rental_refund' => 'App\\Modules\\Rentals\\Support\\Types\\RentalRefundType',
+            // Batch 27 (M44.03): bookings of a travel agency.
+            'travel_receipt' => 'App\\Modules\\TravelBookings\\Support\\Types\\TravelReceiptType',
+            'travel_refund' => 'App\\Modules\\TravelBookings\\Support\\Types\\TravelRefundType',
+            'travel_income' => 'App\\Modules\\TravelBookings\\Support\\Types\\TravelIncomeType',
             // Batch 24 (M37.05): parts out of the own stock put into a vehicle.
             'vehicle_parts' => 'App\\Modules\\VehicleCosts\\Support\\VehiclePartsType',
             // Batch 26 (M40.03): the day of a city bus, its income shared among the owners, and money given to one of them.
@@ -551,6 +564,9 @@ return [
             'salon_package_back' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageBackType',
             'salon_card' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardType',
             'salon_card_back' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardBackType',
+            // Batch 27 (M44.04): air tickets sold, and given back.
+            'air_ticket' => 'App\\Modules\\AirTickets\\Support\\Types\\AirTicketType',
+            'air_ticket_refund' => 'App\\Modules\\AirTickets\\Support\\Types\\AirTicketRefundType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
@@ -573,6 +589,9 @@ return [
             'gratuity_set' => 'App\\Modules\\StaffFunds\\Support\\Types\\GratuitySetType',
             // Batch 26 (M13.19): zakat given out of the money of the business.
             'zakat_paid' => 'App\\Modules\\Zakat\\Support\\Types\\ZakatPaidType',
+            // Batch 27 (M43.05): what a laundry pays for clothes that cannot be found or were spoilt.
+            'laundry_claim' => 'App\\Modules\\LaundryClaims\\Support\\Types\\LaundryClaimType',
+            'laundry_refund' => 'App\\Modules\\LaundryBills\\Support\\Types\\LaundryRefundType',
         ],
         'prefixes' => [
             'opening_balance' => 'OB',
@@ -614,9 +633,10 @@ return [
             'rental_invoice' => 'RI',
             'rental_deposit_back' => 'RF',
             'rental_refund' => 'RM',
+            'travel_receipt' => 'TM', 'travel_refund' => 'TK', 'travel_income' => 'TI',
             'vehicle_parts' => 'VP',
             'asset_cost' => 'AC',
-            'depreciation' => 'DN',
+            'depreciation' => 'DE',
             'asset_disposal' => 'AD',
             'vehicle_fuel' => 'VF',
             'bus_day' => 'BD',
@@ -629,6 +649,8 @@ return [
             'salon_package_back' => 'PB',
             'salon_card' => 'MF',
             'salon_card_back' => 'MB',
+            'air_ticket' => 'TT',
+            'air_ticket_refund' => 'TU',
             'livestock_use' => 'LU',
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
@@ -643,6 +665,8 @@ return [
             'staff_fund_out' => 'FO',
             'gratuity_set' => 'GR',
             'zakat_paid' => 'ZK',
+            'laundry_claim' => 'LM', // batch 27 (M43.05)
+            'laundry_refund' => 'LX',
         ],
         'owner_money_prefixes' => [
             'in' => 'OC',
@@ -687,6 +711,9 @@ return [
             'salon_package_back' => 'service.salon.package.view',
             'salon_card' => 'service.salon.package.view',
             'salon_card_back' => 'service.salon.package.view',
+            // Their page shows what the airline took: only for who may see the buying price (M44.04).
+            'air_ticket' => 'service.travel.ticket.cost',
+            'air_ticket_refund' => 'service.travel.ticket.cost',
             'daily_waiver' => 'transport.collection.deposit.view',
             'daily_write_off' => 'transport.collection.deposit.view',
             'incident_cost' => 'transport.vehicle.incident.view',
@@ -703,6 +730,7 @@ return [
             'rental_invoice' => 'transport.rental.booking.view',
             'rental_deposit_back' => 'transport.rental.booking.view',
             'rental_refund' => 'transport.rental.booking.view',
+            'travel_receipt' => 'service.travel.booking.view', 'travel_refund' => 'service.travel.booking.view', 'travel_income' => 'service.travel.booking.view',
             'vehicle_parts' => 'transport.vehicle.cost.view',
             'asset_cost' => 'core.asset.depreciation.view',
             'depreciation' => 'core.asset.depreciation.view',
@@ -726,6 +754,8 @@ return [
             'staff_fund_out' => 'hr.fund.view',
             'gratuity_set' => 'hr.fund.view',
             'zakat_paid' => 'core.ledger.zakat.view',
+            'laundry_claim' => 'service.laundry.claim.view', // batch 27 (M43.05)
+            'laundry_refund' => 'service.laundry.bill.view',
         ],
         'owner_types' => [
             'owner_money' => 'core.ledger.owner_money.reverse',
@@ -850,7 +880,7 @@ return [
         'max_item_lines' => 100,
         'form_item_rows' => 3,
         // Number series per business: PREFIX-YY-DEVICE-NNNN, like vouchers (fiscal year July).
-        'prefixes' => ['quotation' => 'QT', 'estimate' => 'ES', 'order' => 'SO'],
+        'prefixes' => ['quotation' => 'QT', 'estimate' => 'ES', 'order' => 'OR'],
         // Characters in a reason to reject or cancel.
         'reason' => [3, 200],
         // Days a shared quotation link works (signed URL), and views per minute per IP.
@@ -1001,7 +1031,7 @@ return [
         ],
         // Starting kind by business type; any other type starts as "shop".
         'kind_by_type' => ['supplier' => 'supplier', 'farm' => 'farmer', 'poultry' => 'farmer', 'dairy' => 'farmer', 'cattle' => 'farmer', 'fish' => 'farmer', 'factory' => 'factory'],
-        'number_prefix' => 'SL',
+        'number_prefix' => 'SE',
         'number_pad' => 5,
         // Bangladesh NID numbers have 10 (smart card), 13 or 17 digits.
         'nid_lengths' => [10, 13, 17],
@@ -1313,7 +1343,7 @@ return [
     'parties' => [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'],
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42'],
+            'worker' => ['M07', 'M79', 'M42', 'M43'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1443,7 +1473,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1496,7 +1526,7 @@ return [
         'sort_max' => 999,
         'quantity_max' => 10,
         'cancel_after_days' => 7,
-        'number_prefix' => 'AC',
+        'number_prefix' => 'CB',
         'number_pad' => 5,
         'grant_max' => 10000,
         'reason' => [3, 200],
@@ -1508,7 +1538,7 @@ return [
     'sms_purchases' => [
         'quantity_max' => 20,
         'cancel_after_days' => 7,
-        'number_prefix' => 'SO',
+        'number_prefix' => 'SK',
         'number_pad' => 5,
         'methods' => ['bkash', 'nagad', 'bank'],
         'txn_patterns' => [
@@ -1711,6 +1741,8 @@ return [
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
             'service.salon' => 'M42',
+            'service.laundry' => 'M43',
+            'service.travel' => 'M44',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -1984,9 +2016,17 @@ return [
     ],
 
     // Batch 7 (MS4/MS5): lots and expiry, in-app notifications, backup and monitoring, own data copy, breach response, AI assistant.
+    // Batch 27: two kinds of paper of one business never begin with the same letters. Papers made before keep their
+    // number (new prefix => old ones), are found by it, and the counter goes on after them: read by App\Support\Numbering\Highest.
+    // DE depreciation (DN is a loan taken as dadan), LA split lot (SA stock adjustment), SE seller (SL sale),
+    // SK bought SMS and OR sales order (SO order of the online shop), CB bought AI credits (AC cost of an asset).
+    'number_series' => [
+        'old_prefixes' => ['DE' => ['DN'], 'LA' => ['SA'], 'SE' => ['SL'], 'SK' => ['SO'], 'OR' => ['SO'], 'CB' => ['AC']],
+    ],
+
     'lots' => [
         'prefix' => 'LT',
-        'split_prefix' => 'SA',
+        'split_prefix' => 'LA',
         'lot_no_max' => 30,
         'lot_no_pattern' => '/^[A-Za-z0-9\\-\\/]{1,30}$/',
         'expiry_max_years' => 10,
@@ -2220,6 +2260,10 @@ return [
             'rental.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.rental.booking.view', 'module' => 'transport.rental', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 26 (M42.02): in the morning, how many are booked today with you or in the salon.
             'salon.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.salon.appointment.view', 'module' => 'service.salon', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 27 (M43.03): in the morning, how many orders are to be ready today and how many are over their day.
+            // Batch 27 (M43.06): the SMS of a laundry are used up, so nobody is told by SMS that the clothes are ready.
+            'laundry.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.laundry.sms.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'laundry.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.laundry.work.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2239,6 +2283,8 @@ return [
             // Batch 26 (M13.19): the day a person chose for zakat has come; for that person only, without a figure.
             'zakat.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
+            'travel.instalment_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.travel.booking.view', 'module' => 'service.travel', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 25 (M28.02): work of the crop calendar and dangers of the weather, one notice an evening; the SMS of the business are used up.
             'crop.alert' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.weather.forecast.view', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
             'crop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'agri.weather.alert.manage', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -3210,6 +3256,20 @@ return [
             'zakat_payments' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 26 (M42.06): what a salon has to take care of with a customer (health data).
             'salon_customers' => ['care' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 27 (M44.02): who travels with an agency: numbers of passport, visa and hajj, birth day, mobiles, vaccine, health.
+            'travellers' => [
+                'birth_on' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
+                'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
+                'passport' => ['kind' => 'text', 'hash' => true, 'last4' => true, 'export' => 'drop'],
+                'visa' => ['kind' => 'text', 'hash' => false, 'last4' => true, 'export' => 'drop'],
+                'vaccine_kind' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'vaccine_on' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'vaccine_until' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'hajj_prereg' => ['kind' => 'text', 'hash' => false, 'last4' => true, 'export' => 'drop'],
+                'hajj_tracking' => ['kind' => 'text', 'hash' => false, 'last4' => true, 'export' => 'drop'],
+                'health_note' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+            ],
             // Batch 23 (M35.04): the number somebody gave for a call back.
             'qr_messages' => ['mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask']],
         ],
@@ -4322,6 +4382,20 @@ return [
         'back_days' => 14,
     ],
 
+    // SMS to customers of a laundry (M43.06, batch 27); read by App\Modules\LaundrySms\Support\ReadySettings, which has the same values and a few more. Off at the
+    // start: it costs the business money. Each business sets the first five at /panel/laundry_sms/settings.
+    'laundry_sms' => [
+        'sms' => 0,
+        'sms_day' => 50,
+        'sms_month' => 1000,
+        // Days after which clothes that nobody fetched are in the list again, two times at most; 0 = not.
+        'first_days' => 7,
+        'second_days' => 15,
+        // Hours in which an SMS may go.
+        'sms_from' => 9,
+        'sms_until' => 21,
+    ],
+
     // Depreciation of assets (M33.05, batch 25); read by App\Modules\Depreciation\Support\DepreciationSettings, which has the same values and a few more.
     // Month or year, the first year and the notice are set by each business at /panel/depreciation/settings.
     'depreciation' => [
@@ -4697,6 +4771,137 @@ return [
             'head_massage' => ['bn' => 'মাথা মালিশ', 'en' => 'Head massage', 'kind' => 'massage', 'for' => 'all', 'minutes' => 20],
             'mehedi' => ['bn' => 'হাতে মেহেদি', 'en' => 'Henna on hands', 'kind' => 'henna', 'for' => 'women', 'minutes' => 60],
         ],
+    ],
+
+    /*
+    | M43 The laundry (batch 27). defaults: what each laundry can set for itself (App\Modules\LaundryPrices\Support\LaundrySettings);
+    | the parts of the laundry add their own keys. Everything that costs a customer money starts empty.
+    */
+    'laundry' => [
+        'defaults' => [
+            // M43.02: rules of the express charge, closed days of the week (0 = Sunday), the hour clothes are ready, terms on the
+            // receipt in the owner's own words, months that pictures stay after the clothes were given back.
+            'express_rules' => [],
+            'closed_days' => [],
+            'ready_hour' => '18:00',
+            'terms' => '',
+            'photo_months' => 3,
+            'items' => [],
+            // M43.03: steps of the work in the laundry's own order (of marks, wash, dry, iron, pack), days after which clothes that
+            // are ready count as not collected. M43.04: months the address and mobile stay on a trip that is over.
+            'work_steps' => ['wash', 'iron', 'pack'],
+            'uncollected_days' => 7,
+            'trip_keep_months' => 6,
+            // M43.05: the laundry's own rule for clothes that cannot be found or were spoilt, none at the start: at most so many times
+            // the price of the work; rows of months (up to this age) and percent of what they were worth.
+            'claim_times' => null,
+            'claim_ages' => [],
+        ],
+        // M43.03, M43.04 (LaundryWork, LaundryTrips): hours of the line in the morning (from, before), orders on one part of the board,
+        // least and most of what is set, stops of one person a day, days a trip can be planned ahead.
+        'news_hours' => [8, 12],
+        'board_max' => 60,
+        'uncollected_range' => [1, 90],
+        'trip_keep_range' => [1, 24],
+        'trip_stops_max' => 60,
+        'trip_ahead' => 60,
+        'areas_max' => 100,
+        // M43.05 (LaundryClaims): most times the price of the work, rows by age, months a picture stays after a claim is closed.
+        'claim_times_max' => 100,
+        'claim_ages_max' => 5,
+        'claim_photo_months' => 12,
+        // Limits (least, most).
+        'garment_pieces' => [1, 20],
+        'work_days' => [0, 60],
+        'garments_max' => 300,
+        'works_max' => 12,
+        'express_rules_max' => 5,
+        'express_hours' => [1, 168],
+        'photo_months_range' => [1, 24],
+        'terms_max' => 1500,
+        'lines_max' => 40,
+        'pieces_max' => 300,
+        'kilo_max' => 500,
+        'due_days_max' => 90,
+        'photos' => 5,
+        'photo_side' => 1280,
+        'per_page' => 30,
+        // Names to start from ("নমুনা তালিকা থেকে নিন"), never a price. pieces: tags for one of it.
+        'garments' => [
+            'shirt' => ['bn' => 'শার্ট', 'en' => 'Shirt', 'pieces' => 1],
+            'tshirt' => ['bn' => 'টি-শার্ট', 'en' => 'T-shirt', 'pieces' => 1],
+            'pant' => ['bn' => 'প্যান্ট', 'en' => 'Trousers', 'pieces' => 1],
+            'panjabi' => ['bn' => 'পাঞ্জাবি', 'en' => 'Panjabi', 'pieces' => 1],
+            'pajama' => ['bn' => 'পায়জামা', 'en' => 'Pajama', 'pieces' => 1],
+            'lungi' => ['bn' => 'লুঙ্গি', 'en' => 'Lungi', 'pieces' => 1],
+            'saree' => ['bn' => 'শাড়ি', 'en' => 'Saree', 'pieces' => 1],
+            'blouse' => ['bn' => 'ব্লাউজ', 'en' => 'Blouse', 'pieces' => 1],
+            'salwar_kameez' => ['bn' => 'সালোয়ার কামিজ', 'en' => 'Salwar kameez', 'pieces' => 2],
+            'orna' => ['bn' => 'ওড়না', 'en' => 'Orna', 'pieces' => 1],
+            'borka' => ['bn' => 'বোরকা', 'en' => 'Borka', 'pieces' => 1],
+            'school_uniform' => ['bn' => 'স্কুল ড্রেস', 'en' => 'School uniform', 'pieces' => 2],
+            'suit' => ['bn' => 'স্যুট', 'en' => 'Suit', 'pieces' => 2],
+            'coat' => ['bn' => 'কোট', 'en' => 'Coat', 'pieces' => 1],
+            'sherwani' => ['bn' => 'শেরওয়ানি', 'en' => 'Sherwani', 'pieces' => 1],
+            'sweater' => ['bn' => 'সোয়েটার', 'en' => 'Sweater', 'pieces' => 1],
+            'jacket' => ['bn' => 'জ্যাকেট', 'en' => 'Jacket', 'pieces' => 1],
+            'shawl' => ['bn' => 'শাল', 'en' => 'Shawl', 'pieces' => 1],
+            'towel' => ['bn' => 'তোয়ালে', 'en' => 'Towel', 'pieces' => 1],
+            'bedsheet' => ['bn' => 'বিছানার চাদর', 'en' => 'Bed sheet', 'pieces' => 1],
+            'pillow_cover' => ['bn' => 'বালিশের কভার', 'en' => 'Pillow cover', 'pieces' => 1],
+            'blanket' => ['bn' => 'কম্বল', 'en' => 'Blanket', 'pieces' => 1],
+            'quilt' => ['bn' => 'লেপ', 'en' => 'Quilt', 'pieces' => 1],
+            'curtain' => ['bn' => 'পর্দা', 'en' => 'Curtain', 'pieces' => 1],
+        ],
+        'works' => [
+            'wash' => ['bn' => 'ধোয়া', 'en' => 'Wash', 'unit' => 'piece', 'days' => 2],
+            'iron' => ['bn' => 'ইস্ত্রি', 'en' => 'Iron', 'unit' => 'piece', 'days' => 1],
+            'wash_iron' => ['bn' => 'ধোয়া ও ইস্ত্রি', 'en' => 'Wash and iron', 'unit' => 'piece', 'days' => 2],
+            'dry_wash' => ['bn' => 'ড্রাই ওয়াশ', 'en' => 'Dry wash', 'unit' => 'piece', 'days' => 3],
+            'wash_kilo' => ['bn' => 'কেজি হিসাবে ধোয়া', 'en' => 'Wash by the kilo', 'unit' => 'kg', 'days' => 2],
+        ],
+    ],
+
+    // Bookings and instalments of a travel agency (M44.03, batch 27), read by App\Modules\TravelBookings\Support\BookingSettings: limits, no figure of money.
+    'travel_bookings' => [
+        'max_people' => 60,
+        'max_dues' => 36,
+        'ahead_days' => 1100,
+        'due_soon_days' => 7,
+        'months' => 6,
+        'notice_time' => '08:10',
+    ],
+
+    // Air tickets (M44.04, batch 27): travellers on one form, and how many days ahead the list "travelling soon" looks.
+    'air_tickets' => ['max_rows' => 9, 'soon_days' => 7],
+
+    // A travel agency (M44, batch 27). "defaults" is where an agency's own settings start (businesses.settings "travel",
+    // App\Modules\TravelPackages\Support\TravelSettings). None of the figures is a rule of the software: they only warn.
+    'travel' => [
+        'defaults' => [
+            // Numbers and last days of the agency's registrations: written by the agency itself.
+            'agency_no' => null, 'agency_until' => null, 'tour_no' => null, 'tour_until' => null, 'hajj_no' => null, 'hajj_until' => null, 'umrah_no' => null, 'umrah_until' => null,
+            // Passport: months it has to be valid after the day of departure (blog.wego.com, not an official source: to be confirmed).
+            'passport_months' => 6,
+            // Vaccine: days before departure; years a certificate counts, of a conjugate vaccine and of any other
+            // (moh.gov.sa, health rules for Umrah 1447H/2026: to be confirmed).
+            'vaccine_days' => 10,
+            'vaccine_years' => 5,
+            'vaccine_years_other' => 3,
+            // Months after the last journey when papers and numbers of a traveller come on the list to be deleted.
+            'keep_months' => 12,
+            // Bookings (M44.03): income by itself when a group leaves; one notice a day about instalments, and so many days before one is due.
+            'booking_income_auto' => true,
+            'booking_notice' => true,
+            'booking_remind_days' => 0,
+        ],
+        // Least and most of what an agency sets.
+        'ranges' => ['passport_months' => [0, 24], 'vaccine_days' => [0, 60], 'vaccine_years' => [1, 10], 'vaccine_years_other' => [1, 10], 'keep_months' => [1, 60]],
+        'days' => [1, 365],
+        'seats' => [1, 2000],
+        'max_prices' => 20,
+        'max_lines' => 30,
+        'per_page' => 20,
     ],
 
 ];

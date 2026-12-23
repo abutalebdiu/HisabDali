@@ -155,6 +155,69 @@ final class Packages
         $packages->each(fn (SalonPackage $p) => self::settle($p));
     }
 
+    /**
+     * Uses of these bill lines that a sale return is about to give back
+     * (batch 27), with their packages locked. A package past its last day or
+     * closed since cannot take one back: the customer could not use it.
+     *
+     * @param  list<string>  $billLineIds
+     * @return Collection<int, SalonPackageUse>
+     *
+     * @throws PlanException use_over, use_closed
+     */
+    public static function returning(array $billLineIds, string $day): Collection
+    {
+        $uses = SalonPackageUse::query()->whereNull('undone_at')->whereIn('salon_bill_line_id', $billLineIds)->orderBy('id')->get();
+        $packages = SalonPackage::query()->withoutGlobalScope('business')->whereIn('id', $uses->pluck('package_id')->unique())->orderBy('id')->lockForUpdate()->get();
+
+        foreach ($packages as $package) {
+            if (! in_array($package->state, [SalonPackage::RUNNING, SalonPackage::FINISHED], true)) {
+                throw new PlanException('use_closed', ['name' => $package->label()], 'lines');
+            }
+            if ($package->isOver($day)) {
+                throw new PlanException('use_over', ['name' => $package->label(), 'date' => Display::date($package->ends_on)], 'lines');
+            }
+        }
+
+        // Read again under the lock: somebody may have undone one in between.
+        return SalonPackageUse::query()->whereNull('undone_at')->whereKey($uses->modelKeys())->orderBy('id')->get();
+    }
+
+    /** They are back in their packages because of this return. @param Collection<int, SalonPackageUse> $uses */
+    public static function returned(Collection $uses, string $returnId): void
+    {
+        foreach ($uses as $use) {
+            $line = SalonPackageLine::query()->findOrFail($use->package_line_id);
+            $line->forceFill(['used' => $line->used - 1, 'used_paisa' => $line->used_paisa - $use->paisa])->save();
+            $use->forceFill(['undone_at' => now(), 'return_voucher_id' => $returnId])->save();
+        }
+
+        SalonPackage::query()->withoutGlobalScope('business')->whereIn('id', $uses->pluck('package_id')->unique())->get()->each(fn (SalonPackage $p) => self::settle($p));
+    }
+
+    /** The return is reversed: its uses are taken again, at what they were worth. @return int their worth @throws PlanException use_gone */
+    public static function takeAgain(string $returnId): int
+    {
+        $uses = SalonPackageUse::query()->where('return_voucher_id', $returnId)->whereNotNull('undone_at')->orderBy('id')->get();
+        $packages = SalonPackage::query()->withoutGlobalScope('business')->whereIn('id', $uses->pluck('package_id')->unique())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+        foreach ($uses as $use) {
+            $line = SalonPackageLine::query()->findOrFail($use->package_line_id);
+            $package = $packages[$use->package_id];
+
+            if ($package->state === SalonPackage::REVERSED || $line->left() < 1 || $line->leftPaisa() < $use->paisa) {
+                throw new PlanException('use_gone', ['name' => $package->label(), 'service' => $line->service->label()], 'reason');
+            }
+
+            $line->forceFill(['used' => $line->used + 1, 'used_paisa' => $line->used_paisa + $use->paisa])->save();
+            $use->forceFill(['undone_at' => null, 'return_voucher_id' => null])->save();
+        }
+
+        $packages->each(fn (SalonPackage $p) => self::settle($p));
+
+        return (int) $uses->sum('paisa');
+    }
+
     /** running while something is left in it, else how it ended. */
     private static function settle(SalonPackage $package): void
     {

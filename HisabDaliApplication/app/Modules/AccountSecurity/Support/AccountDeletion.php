@@ -316,6 +316,16 @@ class AccountDeletion
                 \App\Modules\SalonReminders\Support\Reminders::forget((string) $user->getKey());
             }
 
+            // M44.02 (batch 27): passports, visas and pictures of the travellers of this owner's closed agencies go.
+            if (Schema::hasTable('travellers')) {
+                \App\Modules\Travellers\Support\TravellerPapers::forget((string) $user->getKey());
+            }
+
+            // M44.03 (batch 27): names typed into bookings and notes of this owner's closed agencies; the sums stay in the books.
+            if (Schema::hasTable('travel_bookings')) {
+                \App\Modules\TravelBookings\Support\Bookings::forget((string) $user->getKey());
+            }
+
             // M37.02 (batch 21): the business of this owner is closed now; NID, licences and pictures of its drivers go.
             if (Schema::hasTable('drivers')) {
                 \App\Modules\Drivers\Support\Drivers::forget((string) $user->getKey());
@@ -330,6 +340,22 @@ class AccountDeletion
             if (Schema::hasTable('farm_cases')) {
                 \App\Modules\FarmCases\Support\Cases::forget((string) $user->getKey());
                 \App\Modules\CropPhotos\Support\PlantLooks::forget((string) $user->getKey());
+            }
+
+            // M43.01 (batch 27): pictures of clothes of this owner's businesses.
+            if (Schema::hasTable('laundry_photos')) {
+                \App\Modules\LaundryOrders\Support\Photos::forget((string) $user->getKey());
+            }
+
+            // M43.05, M43.06 (batch 27): pictures of claims, and who was told that the clothes are ready.
+            if (Schema::hasTable('laundry_claims')) {
+                \App\Modules\LaundryClaims\Support\ClaimPhotos::forget((string) $user->getKey());
+                \App\Modules\LaundrySms\Support\Told::forget((string) $user->getKey());
+            }
+
+            // M43.04 (batch 27): trips of a laundry lose the link to this login; addresses of customers of this owner's closed laundries go.
+            if (Schema::hasTable('laundry_trips')) {
+                \App\Modules\LaundryTrips\Support\Trips::forget((string) $user->getKey());
             }
 
             // M39.02 (batch 24): pictures of rented vehicles of this owner's businesses.

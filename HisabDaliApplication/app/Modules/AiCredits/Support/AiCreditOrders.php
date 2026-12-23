@@ -14,6 +14,7 @@ use App\Modules\PlatformPay\Support\Txns;
 use App\Modules\SmsPurchases\Support\SmsOrders;
 use App\Support\Audit\Audit;
 use App\Support\Display;
+use App\Support\Numbering\Highest;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -26,7 +27,7 @@ use Illuminate\Support\Str;
  * the pattern of the SMS orders (SmsOrders, M32.08 and M32.04):
  *
  *  - place():   the pack is read under a row lock and copied onto the order;
- *               the total is worked out here; number AC-<YY>-<SEQ>;
+ *               the total is worked out here; number CB-<YY>-<SEQ>;
  *  - pay():     the business says how it paid; one waiting payment per order;
  *               a transaction ID is used once per method on the whole
  *               platform, SMS and fee payments included;
@@ -87,27 +88,21 @@ final class AiCreditOrders
     }
 
     /**
-     * Next AC-<YY>-<SEQ> from one platform sequence. YY is the calendar year
+     * Next CB-<YY>-<SEQ> from one platform sequence. YY is the calendar year
      * in Asia/Dhaka. Call inside the transaction that saves the order: on
      * PostgreSQL an advisory lock keeps two orders from getting the same
      * number; the unique index is the last guard.
      */
     public static function nextNumber(): string
     {
-        $stem = AiCreditSettings::get('number_prefix').'-'.Carbon::now('Asia/Dhaka')->format('y').'-';
+        $prefix = (string) AiCreditSettings::get('number_prefix');
+        $tail = '-'.Carbon::now('Asia/Dhaka')->format('y').'-';
 
         if (DB::getDriverName() === 'pgsql') {
             DB::select("SELECT pg_advisory_xact_lock(hashtext('ai_credit_orders.number'))");
         }
 
-        $max = 0;
-        foreach (DB::table('ai_credit_orders')->where('number', 'like', $stem.'%')->pluck('number') as $number) {
-            if (preg_match('/-(\d+)$/', (string) $number, $m)) {
-                $max = max($max, (int) $m[1]);
-            }
-        }
-
-        return $stem.str_pad((string) ($max + 1), (int) AiCreditSettings::get('number_pad'), '0', STR_PAD_LEFT);
+        return $prefix.$tail.str_pad((string) (Highest::of('ai_credit_orders', 'number', $prefix, $tail) + 1), (int) AiCreditSettings::get('number_pad'), '0', STR_PAD_LEFT);
     }
 
     /**

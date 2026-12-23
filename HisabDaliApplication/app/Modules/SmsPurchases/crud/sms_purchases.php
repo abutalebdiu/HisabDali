@@ -5,7 +5,7 @@
 // sees the price, and pays by bKash, Nagad or bank by hand; then enters
 // the payment details (M32.04 claim). When the admin approves the payment
 // the SMS are added to the balance at once. History of orders and a
-// printable money receipt "SO-<YY>-<SEQ>".
+// printable money receipt "SK-<YY>-<SEQ>".
 // Generated with: php artisan hisab:crud sms_purchases (by php /tmp/w/gen.php
 // in the build box). Hand-added after generating (keep when regenerating):
 // the total is worked out on the server (pack price × quantity at order

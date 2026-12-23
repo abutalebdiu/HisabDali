@@ -54,7 +54,7 @@ class RunsTest extends TestCase
         $this->assertSame([1200000, 152778], [$this->net('5970', $tiller->asset), $this->net('5970', $pump->asset)]);
         $this->assertSame([-1200000, -152778], [$this->net('1490', $tiller->asset), $this->net('1490', $pump->asset)]);
         $this->assertSame([1352778, '2027-06-30', 'depreciation', 1352778, 0], [$run->total_paisa, $run->voucher->voucher_date->toDateString(), $run->voucher->voucher_type, $run->voucher->total_paisa, $run->voucher->duePaisa()]);
-        $this->assertMatchesRegularExpression('/^DN-/', $run->voucher->number);
+        $this->assertMatchesRegularExpression('/^DE-/', $run->voucher->number);
         $this->assertSame(['2027-01-16', '2027-06-30'], [$run->lines()->where('asset_id', $pump->asset_id)->sole()->from_on->toDateString(), $run->lines()->where('asset_id', $pump->asset_id)->sole()->to_on->toDateString()]);
         $this->assertSame([], Runs::waiting($this->business)['periods']);
         $this->assertSame(1352778, $this->assertBooksAgree()['year']);

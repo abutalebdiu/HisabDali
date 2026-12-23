@@ -39,6 +39,9 @@ use Illuminate\Support\Facades\DB;
  *   4953 বাসের টিকিট বিক্রি, 4954 ব্যাটারি চার্জের আয়   (M40.03, M40.04)
  *   4957 প্যাকেজের মেয়াদ শেষের আয়, 4958 মেম্বারশিপ কার্ডের ফি   (M42.03)
  *   5989 সেবায় ব্যবহার করা মাল   cosmetics out of the stock used on customers (M42.05)
+ *   2160 also holds what customers of a travel agency pay before their journey (M44.03, batch 27)
+ *   4955 ট্রাভেল প্যাকেজ বিক্রি, 4956 এয়ার টিকিট থেকে আয়, 4959 বুকিং ও টিকিট বাতিলের চার্জ   (M44.03, M44.04); 5990 টিকিটে লোকসান: sold below what the airline took
+ *   5991 কাপড়ের ক্ষতিপূরণ      clothes a laundry lost or spoilt (M43.05, batch 27)
  *   5980 পশু ও মাছ কেনা, 5981 পশু ও মাছের খাবার, 5982 পশু ও মাছের চিকিৎসা   their costs (M30.02); headings of the expense form too
  *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
@@ -65,6 +68,9 @@ final class SystemAccounts
         '4954' => ['ব্যাটারি চার্জের আয়', 'Battery charging', 'income', 'income', false, '4953'],
         '4957' => ['মেয়াদ শেষ প্যাকেজের আয়', 'Packages not used in time', 'income', 'income', false, '4090'],
         '4958' => ['মেম্বারশিপ কার্ডের ফি', 'Membership card fees', 'income', 'income', false, '4957'],
+        '4955' => ['ট্রাভেল প্যাকেজ বিক্রি', 'Travel packages', 'income', 'income', false, '4090'],
+        '4956' => ['এয়ার টিকিট থেকে আয়', 'Earned on air tickets', 'income', 'income', false, '4955'],
+        '4959' => ['বুকিং ও টিকিট বাতিলের চার্জ', 'Charges for cancelled bookings and tickets', 'income', 'income', false, '4956'],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
         '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '4980' => ['সম্পদ বিক্রির লাভ', 'Gain on sale of assets', 'income', 'income', false, '4090'],
@@ -83,6 +89,8 @@ final class SystemAccounts
         '5987' => ['গ্র্যাচুইটি', 'Gratuity', 'expense', 'expense', false, '5986'],
         '5988' => ['চাকরি শেষের পাওনা', 'Dues at the end of a job', 'expense', 'expense', false, '5987'],
         '5989' => ['সেবায় ব্যবহার করা মাল', 'Supplies used on customers', 'expense', 'expense', false, '5130'],
+        '5990' => ['টিকিটে লোকসান', 'Loss on air tickets', 'expense', 'expense', false, '5290'],
+        '5991' => ['হারানো বা নষ্ট কাপড়ের ক্ষতিপূরণ', 'Compensation for lost or spoilt clothes', 'expense', 'expense', false, '5290'],
     ];
 
     public static function ensure(Business|string $business, string $code): Account

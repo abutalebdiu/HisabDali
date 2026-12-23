@@ -42,6 +42,7 @@ use App\Modules\Stock\Support\Num;
 use App\Modules\Vat\Support\VatBook;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
+use App\Support\Numbering\Highest;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -1089,15 +1090,13 @@ final class SellerOrders
     /** SO-26-000001, one series for all of HisabDali; only one order at a time takes a number. */
     private static function nextNumber(): string
     {
-        $stem = SellerOrderSettings::get('number_prefix').'-'.Carbon::now('Asia/Dhaka')->format('y').'-';
+        $prefix = (string) SellerOrderSettings::get('number_prefix');
+        $tail = '-'.Carbon::now('Asia/Dhaka')->format('y').'-';
 
         if (DB::getDriverName() === 'pgsql') {
             DB::select("SELECT pg_advisory_xact_lock(hashtext('seller_orders.number'))");
         }
 
-        $last = DB::table('seller_orders')->where('number', 'like', $stem.'%')
-            ->orderByRaw('length(number) desc')->orderByDesc('number')->value('number');
-
-        return $stem.str_pad((string) ((int) substr((string) $last, strlen($stem)) + 1), (int) SellerOrderSettings::get('number_pad'), '0', STR_PAD_LEFT);
+        return $prefix.$tail.str_pad((string) (Highest::of('seller_orders', 'number', $prefix, $tail) + 1), (int) SellerOrderSettings::get('number_pad'), '0', STR_PAD_LEFT);
     }
 }

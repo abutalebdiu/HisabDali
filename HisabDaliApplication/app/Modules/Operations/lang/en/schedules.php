@@ -70,6 +70,7 @@ return [
         'asset_service' => 'Service of an asset',
         'animal_care' => 'Vaccine and care of animals',
         'daily_target' => 'Daily deposit of a driver',
+        'travel_due' => 'Instalment for a journey',
     ],
     'freqs' => [
         'once' => 'Once',

@@ -36,6 +36,7 @@ class TaskController extends Controller
         'instalment_due' => 'core.ledger.instalment.view',
         'asset_service' => 'core.asset.service.view',
         'animal_care' => 'agri.livestock.unit.view',
+        'travel_due' => 'service.travel.booking.view',
     ];
 
     /** Schedule type => key to act on its dates. */
@@ -47,6 +48,7 @@ class TaskController extends Controller
         'instalment_due' => 'core.ledger.instalment.pay',
         'asset_service' => 'core.asset.service.record',
         'animal_care' => 'agri.livestock.record.create',
+        'travel_due' => 'service.travel.money.receive',
     ];
 
     public function index(Request $request): View

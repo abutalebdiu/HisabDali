@@ -1,0 +1,2 @@
+{{-- M43.04 The state of a trip in one word. Needs $trip. Added by hand (batch 27). --}}
+<span @class(['shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-sky-100 text-sky-800' => $trip->state === 'asked', 'bg-violet-100 text-violet-800' => $trip->state === 'on_way', 'bg-emerald-100 text-emerald-800' => $trip->state === 'done', 'bg-amber-100 text-amber-900' => $trip->state === 'not_home', 'bg-gray-100 text-gray-600' => $trip->state === 'cancelled'])>{{ __('laundry_trips.states.'.$trip->state) }}</span>

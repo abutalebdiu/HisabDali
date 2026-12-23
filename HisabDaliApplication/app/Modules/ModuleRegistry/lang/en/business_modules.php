@@ -23,6 +23,8 @@ return [
         'M30' => 'Cattle, goats, poultry and fish: feed, treatment, vaccines, weight, milk and eggs, buying, selling and profit.',
         'M40' => 'How much fuel each vehicle took, how far it went on a litre, a warning when it suddenly takes more, daily sheets of city buses with the shares of owners, and bills for charging batteries.',
         'M42' => 'Services and prices, appointments and queue, bills, packages, staff commission, cosmetics used and customer history.',
+        'M43' => 'Taking in clothes with tags, prices, steps of the work, pickup and delivery, bills, compensation and SMS to customers.',
+        'M44' => 'Hajj, Umrah and tour packages, passengers and their papers, bookings with instalments, and air tickets.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

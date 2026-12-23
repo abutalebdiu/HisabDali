@@ -24,7 +24,7 @@ return [
         'name_bn' => ['type' => 'text', 'max' => 80, 'required' => true, 'searchable' => true],
         'name_en' => ['type' => 'text', 'max' => 80, 'required' => true, 'searchable' => true],
         'group_key' => ['type' => 'select', 'options' => ['licence', 'tax', 'vehicle', 'land', 'agreement', 'person', 'other'], 'required' => true, 'default' => 'other'],
-        'owner_kinds' => ['type' => 'checkboxes', 'options' => ['business', 'land', 'vehicle', 'asset', 'party', 'staff'], 'required' => false, 'help' => true, 'list' => false],
+        'owner_kinds' => ['type' => 'checkboxes', 'options' => ['business', 'land', 'vehicle', 'asset', 'party', 'staff', 'traveller'], 'required' => false, 'help' => true, 'list' => false],
         'has_expiry' => ['type' => 'boolean', 'default' => true, 'help' => true],
         'validity_months' => ['type' => 'integer', 'min' => 1, 'max' => 240, 'required' => false, 'help' => true],
         'remind_days' => ['type' => 'text', 'max' => 60, 'required' => false, 'help' => true],
@@ -45,7 +45,7 @@ return [
             ],
             'options' => [
                 'group_key' => ['licence' => 'লাইসেন্স', 'tax' => 'কর ও ভ্যাট', 'vehicle' => 'গাড়ির কাগজ', 'land' => 'জমির কাগজ', 'agreement' => 'চুক্তি', 'person' => 'মানুষের কাগজ', 'other' => 'অন্যান্য'],
-                'owner_kinds' => ['business' => 'ব্যবসা', 'land' => 'জমি', 'vehicle' => 'গাড়ি', 'asset' => 'অন্য সম্পদ', 'party' => 'পার্টি', 'staff' => 'কর্মী'],
+                'owner_kinds' => ['business' => 'ব্যবসা', 'land' => 'জমি', 'vehicle' => 'গাড়ি', 'asset' => 'অন্য সম্পদ', 'party' => 'পার্টি', 'staff' => 'কর্মী', 'traveller' => 'যাত্রী (ট্রাভেল এজেন্সি)'],
             ],
             'help' => [
                 'key' => 'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও _; পরে বদলানো যায় না।',
@@ -67,7 +67,7 @@ return [
             ],
             'options' => [
                 'group_key' => ['licence' => 'Licences', 'tax' => 'Tax and VAT', 'vehicle' => 'Vehicle papers', 'land' => 'Land papers', 'agreement' => 'Agreements', 'person' => 'Papers of a person', 'other' => 'Other'],
-                'owner_kinds' => ['business' => 'Business', 'land' => 'Land', 'vehicle' => 'Vehicle', 'asset' => 'Other asset', 'party' => 'Party', 'staff' => 'Staff'],
+                'owner_kinds' => ['business' => 'Business', 'land' => 'Land', 'vehicle' => 'Vehicle', 'asset' => 'Other asset', 'party' => 'Party', 'staff' => 'Staff', 'traveller' => 'Traveller (travel agency)'],
             ],
             'help' => [
                 'key' => 'Lower-case letters, digits and _; cannot be changed later.',

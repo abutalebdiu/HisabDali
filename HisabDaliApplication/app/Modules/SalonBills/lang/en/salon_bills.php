@@ -33,7 +33,8 @@ return [
     'staff_page' => ['title' => 'Nobody\'s name is on it', 'intro' => 'A service sold at the counter of the shop has no staff. With a name written here it counts for commission and in the customer\'s history.', 'sales' => 'Sales of the counter', 'lines' => 'Bills without a name', 'none' => 'Every service has a name.', 'save' => 'Write the name'],
     'mark' => ['bill' => 'Open the bill of the salon', 'package' => ':sum of it paid out of a package bought before', 'of_package' => 'Open the package of the customer', 'of_card' => 'Open the membership card'],
     'done' => ['created' => 'Bill :number is written, :total.', 'reversed' => 'Bill :number is cancelled.', 'staff' => 'The name is written.'],
-    'notes' => ['with_bill' => 'Because bill :number was cancelled'],
+    'notes' => ['with_bill' => 'Because bill :number was cancelled', 'with_return' => 'Because return :number put the service back into the package', 'without_return' => 'Because return :number was cancelled and the service counts as used again'],
+    'returns' => ['line' => 'This service came out of a package bought before. If it is returned, :sum goes back into the package as a service, not out as money.', 'back' => 'Back in the package'],
     'audit' => ['staff' => 'Bill :number, :service: done by :staff'],
     'errors' => [
         'empty' => 'Choose at least one service or item.',

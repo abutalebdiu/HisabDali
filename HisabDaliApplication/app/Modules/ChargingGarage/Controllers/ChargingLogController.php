@@ -16,6 +16,7 @@ use App\Modules\ChargingGarage\Support\Sheet;
 use App\Modules\Parties\Support\PartyBalances;
 use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Modules\Reports\Support\ReportPeriod;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
@@ -103,6 +104,7 @@ class ChargingLogController extends Controller
     public function undo(UndoRequest $request, ChargingLog $log): RedirectResponse
     {
         return $this->doing(function () use ($request, $log) {
+            VoucherAccess::assertMayTakeBack();
             Logs::undo($log, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
             return redirect()->route('panel.charging.index', ['night' => $log->night_on->toDateString()])->with('success', __('charging.done.undone'));

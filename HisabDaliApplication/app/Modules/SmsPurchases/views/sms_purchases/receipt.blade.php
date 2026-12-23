@@ -1,7 +1,7 @@
 {{--
     M32.08 Money receipt of a paid SMS order (BR-M32.08-02). Added by hand: a plain
     printable page without the panel menus (like the voucher print copy), with the
-    order number SO-YY-SEQ, the business, what was bought, the amount, how it was
+    order number SK-YY-SEQ, the business, what was bought, the amount, how it was
     paid and the transaction ID, and a Print button hidden on paper. A PDF comes
     later; the VAT invoice is M32.03 (R2).
 --}}

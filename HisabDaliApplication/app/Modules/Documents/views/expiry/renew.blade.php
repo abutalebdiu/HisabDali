@@ -46,7 +46,8 @@
                 @else
                     <x-form.date name="expires_on" :label="__('documents.fields.expires_on')" :help="__('documents.help.expires_on')" />
                 @endif
-                <x-form.text name="number" :label="__('documents.fields.number')" :value="$document->number" maxlength="60" />
+                @if ($document->sealed)<p class="help self-center">{{ __('documents.sealed_no_number') }}</p>
+                @else<x-form.text name="number" :label="__('documents.fields.number')" :value="$document->number" maxlength="60" />@endif
                 <x-form.text name="title" :label="__('documents.fields.title')" :value="$document->title" maxlength="100" :help="__('documents.help.title')" />
                 <div class="sm:col-span-2">
                     <x-form.textarea name="notes" :label="__('documents.fields.notes')" maxlength="500" rows="2" />

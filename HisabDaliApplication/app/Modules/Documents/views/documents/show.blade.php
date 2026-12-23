@@ -43,6 +43,10 @@
                 <div class="mt-4 rounded-2xl bg-gray-50 p-2 grid place-items-center min-h-48">
                     @if ($document->isPurged())
                         <p class="text-sm text-gray-500 p-8">{{ __('documents.purged') }}</p>
+                    @elseif ($document->sealed)
+                        {{-- Batch 27 (M44.02): never opened by itself; each look is written in the change log. --}}
+                        <div class="space-y-3 p-8 text-center text-sm text-gray-600"><p>{{ __($canOpen ? 'documents.sealed_open_help' : 'documents.sealed_closed') }}</p>
+                            @if ($canOpen)<a href="{{ route('panel.documents.file', $document) }}" target="_blank" rel="noopener" class="btn-secondary">{{ __('documents.sealed_open') }}</a>@endif</div>
                     @elseif ($document->isImage())
                         <img src="{{ route('panel.documents.file', $document) }}" alt="{{ $document->displayTitle() }}" class="max-h-[70vh] w-auto rounded-xl object-contain" loading="lazy">
                     @elseif ($document->isPdf())
@@ -61,7 +65,7 @@
                         @foreach ($pages as $page)
                             <li>
                                 <a href="{{ route('panel.documents.show', $page) }}" class="block aspect-square overflow-hidden rounded-xl bg-gray-100" title="{{ $page->original_name }}">
-                                    @if ($page->isImage() && ! $page->isPurged())
+                                    @if ($page->isImage() && ! $page->isPurged() && ! $page->sealed)
                                         <img src="{{ route('panel.documents.file', $page) }}" alt="{{ $page->original_name }}" class="h-full w-full object-cover" loading="lazy">
                                     @else
                                         <span class="h-full w-full grid place-items-center text-gray-500">@include('site.partials.icon', ['name' => 'doc', 'class' => 'h-6 w-6'])</span>
@@ -120,7 +124,7 @@
             </section>
 
             <section class="card text-sm space-y-2">
-                @unless ($document->isPurged() || $document->file_path === '')
+                @unless ($document->isPurged() || $document->file_path === '' || ! $canOpen)
                     <a href="{{ route('panel.documents.file', ['document' => $document, 'download' => 1]) }}" class="btn-secondary w-full justify-center">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-4 w-4']) {{ __('documents.download') }}</a>
                 @endunless
                 @if ($canRenew && ! $isLicence)
@@ -128,7 +132,8 @@
                         <a href="{{ route('panel.documents.renew', $document) }}" class="btn-primary w-full justify-center">{{ __('documents.expiry.renew') }}</a>
                     @endallowed
                 @endif
-                @if ($document->isActive())
+                @if (! $canChange)
+                @elseif ($document->isActive())
                     @allowed('core.document.document.update')
                         @if ($document->expires_on && $canRenew)
                             <form method="POST" action="{{ route('panel.documents.watch', $document) }}">

@@ -147,7 +147,7 @@ class LotHarvestTest extends TestCase
         $split = LotSplits::split($this->business, $lot, $store, '200', $this->unit('kg'), 'c', '18.0', userId: $this->owner['user']->id);
         $new = $split->toLot;
 
-        $this->assertStringStartsWith('SA-', $split->number);
+        $this->assertStringStartsWith('LA-', $split->number);
         $this->assertSame('400.000', (string) $lot->fresh()->qty_balance);
         $this->assertSame('200.000', (string) $new->qty_balance);
         $this->assertSame('c', $new->grade());

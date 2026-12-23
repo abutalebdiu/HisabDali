@@ -11,6 +11,7 @@ use App\Modules\SalonCommission\Requests\CommissionPaymentRequest;
 use App\Modules\SalonCommission\Requests\CommissionReasonRequest;
 use App\Modules\SalonCommission\Support\Payments;
 use App\Modules\SalonServices\Models\SalonStaff;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,7 @@ class CommissionPaymentController extends Controller
     public function undo(CommissionReasonRequest $request, CommissionPayment $payment): RedirectResponse
     {
         return $this->doing(function () use ($request, $payment) {
+            VoucherAccess::assertMayTakeBack();
             Payments::undo($payment, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
             return redirect()->route('panel.salon_commission.payments')->with('success', __('salon_commission.done.payment_undone'));

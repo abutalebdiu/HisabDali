@@ -28,7 +28,7 @@
         $pageCounts = $all->whereNotNull('page_of_id')->countBy('page_of_id');
         $ownerKey = Document::ownerTypeOf($owner).':'.$owner->getKey();
         $back = '/'.ltrim(request()->path(), '/');
-        $open = DocumentOwners::acceptsNew($owner);
+        $open = DocumentOwners::acceptsNew($owner) && DocumentOwners::canChange($owner);
         $maxPhotos = (int) config('hisabdali.documents.max_photos');
     }
 @endphp
@@ -51,7 +51,8 @@
                     @foreach ($photos as $photo)
                         <li>
                             <a href="{{ route('panel.documents.show', $photo) }}" class="block aspect-square overflow-hidden rounded-xl bg-gray-100" title="{{ $photo->displayTitle() }}">
-                                @if ($photo->isImage())
+                                {{-- A sealed photo (M44.02) opens on its own page only, where each look is written down. --}}
+                                @if ($photo->isImage() && ! $photo->sealed)
                                     <img src="{{ route('panel.documents.file', $photo) }}" alt="{{ $photo->displayTitle() }}" class="h-full w-full object-cover" loading="lazy">
                                 @else
                                     <span class="h-full w-full grid place-items-center text-gray-500">@include('site.partials.icon', ['name' => 'doc', 'class' => 'h-6 w-6'])</span>
@@ -74,7 +75,7 @@
                     @endif
                 @endallowed
             </div>
-            @unless ($open)
+            @unless (DocumentOwners::acceptsNew($owner))
                 <p class="help">{{ __('documents.owner_archived', ['owner' => DocumentOwners::kindLabel($owner)]) }}</p>
             @endunless
             @if ($papers->isEmpty())
@@ -89,7 +90,7 @@
                                 <span class="block text-xs text-gray-500 truncate">{{ Document::kindLabel($paper->kind) }}@if ($paper->number) · {{ Display::number($paper->number) }}@endif · {{ ($pageCounts[(string) $paper->getKey()] ?? 0) ? __('documents.pages').': '.Display::number((string) ($pageCounts[(string) $paper->getKey()] + 1)) : ($paper->file_path === '' ? __('documents.no_file') : $paper->sizeText()) }}</span>
                                 @include('documents::partials.end_date', ['document' => $paper])
                             </a>
-                            @if ($paper->file_path !== '')<a href="{{ route('panel.documents.file', ['document' => $paper, 'download' => 1]) }}" class="btn-link !px-2" aria-label="{{ __('documents.download') }}">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-4 w-4'])</a>@endif
+                            @if ($paper->file_path !== '' && ! $paper->sealed)<a href="{{ route('panel.documents.file', ['document' => $paper, 'download' => 1]) }}" class="btn-link !px-2" aria-label="{{ __('documents.download') }}">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-4 w-4'])</a>@endif
                         </li>
                     @endforeach
                 </ul>

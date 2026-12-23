@@ -9,6 +9,7 @@ use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Support\CreditLimit;
 use App\Modules\Parties\Support\PartySms;
 use App\Modules\Sales\Support\Types\SaleReturnType;
+use App\Modules\SalonBills\Support\PackageReturns;
 use App\Modules\Stock\Models\StockLocation;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Vouchers\Support\Vouchers;
@@ -47,7 +48,8 @@ final class SalesService
             $input['party_id'] = $partyId;
 
             $built = SaleBuilder::build($business, $input);
-            DiscountLimits::check($business, $userId, $built['totals']['subtotal'], $built['totals']['discount'], $built['discounts']);
+            // Batch 27 (M43.05): a discount agreed when an order was taken counts against who agreed to it; SaleRequest never passes discount_by on.
+            DiscountLimits::check($business, $input['discount_by'] ?? $userId, $built['totals']['subtotal'], $built['totals']['discount'], $built['discounts']);
 
             $lines = [];
             foreach ($built['lines'] as $line) {
@@ -78,6 +80,10 @@ final class SalesService
             // the POS bill's outlet_id. Only services set extra_meta; SaleRequest never passes it on.
             if (! empty($input['extra_meta']) && is_array($input['extra_meta'])) {
                 $header['meta'] = [...(array) ($header['meta'] ?? []), ...$input['extra_meta']];
+            }
+            // Batch 27 (M43.05): kept on the sale, where SaleType checks the same limit once more.
+            if (! empty($input['discount_by']) && $built['totals']['discount'] > 0) {
+                $header['meta']['discount_by'] = (string) $input['discount_by'];
             }
             // Added by hand (batch 10, M14.06): the device's id of a POS bill, so the same bill is never saved twice.
             // Only for origin "pos": the phone's sale (origin "app") hands its data on as it came.
@@ -242,15 +248,19 @@ final class SalesService
                 throw new SalesException('cash_sale_full_refund', [], 'refunds', 'sale_returns');
             }
 
+            // Batch 27: a service out of a salon package goes back into the package, not out as money.
+            $uses = PackageReturns::before($sale, $lines, $total, $refund);
+
             $header = [
                 'voucher_date' => $date,
                 'party_id' => $sale->party_id,
                 'ref_voucher_id' => (string) $sale->id,
                 'notes' => filled($input['notes'] ?? null) ? (string) $input['notes'] : null,
-                'meta' => ['return_reason' => trim((string) $input['return_reason'])],
+                'meta' => ['return_reason' => trim((string) $input['return_reason'])] + ($uses->isEmpty() ? [] : [PackageReturns::META => (int) $uses->sum('paisa')]),
             ];
 
             $voucher = Vouchers::create($business, 'sale_return', $header, [...$lines, ...$refunds], $userId, $origin, $channel);
+            PackageReturns::after($sale, $voucher, $uses, $userId);
             PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
 
             return $voucher;

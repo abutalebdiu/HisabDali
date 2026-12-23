@@ -54,7 +54,7 @@ class SellerVerificationTest extends TestCase
         $this->assertSame('1234567890', $profile->nid);
         $this->assertSame('+8801712345678', $profile->mobile);
         $this->assertSame(SellerProfile::DRAFT, $profile->status);
-        $this->assertMatchesRegularExpression('/^SL-\d{2}-00001$/', $profile->application_no);
+        $this->assertMatchesRegularExpression('/^SE-\d{2}-00001$/', $profile->application_no);
 
         // Neither the number nor the name can be read in the table, nor the file on the disk.
         $raw = (array) DB::table('seller_profiles')->first();
@@ -208,7 +208,7 @@ class SellerVerificationTest extends TestCase
         $profile = Sellers::for($second['business']);
 
         $this->signInAdmin(['operations']);
-        $this->get(route('admin.sellers.index', ['status' => 'draft']))->assertOk()->assertSee('SL-');
+        $this->get(route('admin.sellers.index', ['status' => 'draft']))->assertOk()->assertSee('SE-');
         $this->get(route('admin.sellers.show', $profile))->assertOk()
             ->assertSee(__('sellers.other_owner'))
             ->assertDontSee('1234567890')->assertDontSee('১২৩৪৫৬৭৮৯০')

@@ -141,6 +141,14 @@ final class SyncEntities
         'salon_package_back' => ['service.salon', 'service.salon.package.view', null, null],
         'salon_card' => ['service.salon', 'service.salon.package.view', null, null],
         'salon_card_back' => ['service.salon', 'service.salon.package.view', null, null],
+        // Batch 27 (M43.05; M44.03, M44.04): written on the web only.
+        'laundry_claim' => ['service.laundry', 'service.laundry.claim.view', null, null],
+        'laundry_refund' => ['service.laundry', 'service.laundry.bill.view', null, null],
+        'travel_receipt' => ['service.travel', 'service.travel.booking.view', null, null],
+        'travel_refund' => ['service.travel', 'service.travel.booking.view', null, null],
+        'travel_income' => ['service.travel', 'service.travel.booking.view', null, null],
+        'air_ticket' => ['service.travel', 'service.travel.ticket.cost', null, null],
+        'air_ticket_refund' => ['service.travel', 'service.travel.ticket.cost', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
@@ -406,7 +414,10 @@ final class SyncEntities
                 // Metadata only; the file is fetched online when opened (BR-M25.05-01).
                 'hidden' => ['file_path', 'purged_at'],
                 // Batch 18 (M79.01): papers of an employee only for who may see employees.
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) || in_array('hr.employee.view', $keys, true) ? $q : $q->where('documentable_type', '!=', 'employee'),
+                // Batch 27 (M44.02): the same for papers of a traveller.
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) ? $q : $q
+                    ->when(! in_array('hr.employee.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'employee'))
+                    ->when(! in_array('service.travel.traveller.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'traveller')),
             ],
             'loan' => ['model' => Loan::class, 'module_key' => 'core.ledger', 'view' => 'core.ledger.loan.view', 'tier' => 2],
 

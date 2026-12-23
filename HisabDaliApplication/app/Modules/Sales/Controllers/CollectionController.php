@@ -12,6 +12,7 @@ use App\Modules\Sales\Support\SalesException;
 use App\Modules\Sales\Support\SalesForms;
 use App\Modules\Sales\Support\SalesService;
 use App\Modules\Sales\Support\SalesSettings;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -131,6 +132,7 @@ class CollectionController extends Controller
         ], [], ['reason' => __('sales.actions.reason')])->validate()['reason']);
 
         try {
+            VoucherAccess::assertMayTakeBack();
             SalesService::reverseCollection($collection, $reason, (string) Auth::id());
         } catch (SalesException $e) {
             return back()->with('error', $e->userMessage());

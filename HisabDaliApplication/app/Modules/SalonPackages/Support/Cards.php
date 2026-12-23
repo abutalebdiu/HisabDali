@@ -101,6 +101,8 @@ final class Cards
     public static function cancel(SalonCard $card, array $data, string $userId): SalonPlanEvent
     {
         return DB::transaction(function () use ($card, $data, $userId) {
+            // Not while the same card is being renewed: the new time would hang on a cancelled card (batch 27).
+            DB::select('select pg_advisory_xact_lock(hashtext(?))', ['salon.cards:'.$card->business_id]);
             $row = SalonCard::query()->withoutGlobalScope('business')->lockForUpdate()->findOrFail($card->getKey());
             $business = Business::query()->findOrFail($row->business_id);
             [$back, $off] = [Money::toPaisa(SaleBuilder::taka($data['back'] ?? 0)), Money::toPaisa(SaleBuilder::taka($data['off_due'] ?? 0))];

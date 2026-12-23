@@ -222,6 +222,27 @@ final class ExportSets
             ['staff_pf_members', 'ভবিষ্য তহবিলের সদস্য', 'Members of the provident fund', 'hr'],
             ['staff_pf_rows', 'ভবিষ্য তহবিলের খাতা', 'Register of the provident fund', 'hr'],
             ['staff_payment_runs', 'কোন বেতনের জন্য দেওয়া', 'What payments were for', 'hr'],
+            // Batch 27 (M43.01, M43.02): never the pictures.
+            ['laundry_garments', 'লন্ড্রির কাপড়ের তালিকা', 'Clothes a laundry takes in', 'service.laundry'],
+            ['laundry_works', 'লন্ড্রির কাজের ধরন', 'Kinds of work of a laundry', 'service.laundry'],
+            ['laundry_prices', 'লন্ড্রির দাম', 'Prices of a laundry', 'service.laundry'],
+            ['laundry_orders', 'লন্ড্রির অর্ডার', 'Laundry orders', 'service.laundry'],
+            ['laundry_order_lines', 'অর্ডারের কাপড়', 'Clothes of laundry orders', 'service.laundry'],
+            ['laundry_pieces', 'কাপড়ের ট্যাগ', 'Tags of clothes', 'service.laundry'],
+            ['laundry_photos', 'কাপড়ের কোন ছবি রাখা আছে', 'Which pictures of clothes are kept', 'service.laundry'],
+            // Batch 27 (M43.05, M43.06): bills, claims, who agreed to SMS and who was told.
+            ['laundry_bills', 'লন্ড্রির বিল', 'Laundry bills', 'service.laundry'],
+            ['laundry_bill_lines', 'লন্ড্রির বিলের কাজ', 'Lines of laundry bills', 'service.laundry'],
+            ['laundry_claims', 'কাপড়ের দাবি', 'Claims for clothes', 'service.laundry'],
+            ['laundry_claim_payments', 'দাবিতে দেওয়া টাকা', 'Payments for claims', 'service.laundry'],
+            ['laundry_consents', 'SMS-এর সম্মতি', 'Agreement to SMS', 'service.laundry'],
+            ['laundry_messages', 'কাপড় প্রস্তুত জানানো', 'Customers told that clothes are ready', 'service.laundry'],
+            // Batch 27 (M43.03, M43.04): what was done with the clothes, fetching and bringing.
+            ['laundry_moves', 'কাপড়ের কাজের ধাপ', 'Steps of laundry work', 'service.laundry'],
+            ['laundry_move_pieces', 'কোন ধাপে কোন কাপড়', 'Clothes of each step', 'service.laundry'],
+            ['laundry_areas', 'কাপড় আনা-নেওয়ার এলাকা ও চার্জ', 'Areas and charges of a laundry', 'service.laundry'],
+            ['laundry_trips', 'কাপড় আনা ও পৌঁছে দেওয়া', 'Fetching and bringing clothes', 'service.laundry'],
+            ['laundry_trip_receipts', 'দরজায় নেওয়া টাকা বুঝে নেওয়া', 'Money of trips taken over', 'service.laundry'],
             // Batch 26 (M42.01).
             ['salon_services', 'সেলুনের সেবা', 'Services of the salon', 'service.salon'],
             ['salon_service_parts', 'প্যাকেজে কোন সেবা আছে', 'Services in a package', 'service.salon'],
@@ -329,6 +350,20 @@ final class ExportSets
             ['vehicle_incidents', 'গাড়ির দুর্ঘটনা ও জরিমানা', 'Accidents and fines of vehicles', 'transport.vehicle'],
             ['vehicle_incident_money', 'দুর্ঘটনা ও জরিমানার টাকা', 'Money of accidents and fines', 'transport.vehicle'],
             ['vehicle_incident_photos', 'দুর্ঘটনার কোন ছবি রাখা আছে', 'Which pictures of accidents are kept', 'transport.vehicle'],
+            // Batch 27 (M44.01, M44.02): packages, groups and prices; of a traveller never a number, a birth day or a word on health.
+            ['travel_packages', 'ট্রাভেল প্যাকেজ', 'Travel packages', 'service.travel'],
+            ['travel_groups', 'প্যাকেজের গ্রুপ', 'Groups of packages', 'service.travel'],
+            ['travel_prices', 'গ্রুপের দাম', 'Prices of groups', 'service.travel'],
+            ['travellers', 'যাত্রী', 'Travellers', 'service.travel'],
+            // Batch 27 (M44.03).
+            ['travel_bookings', 'ট্রাভেল বুকিং', 'Travel bookings', 'service.travel'],
+            ['travel_booking_lines', 'বুকিংয়ের যাত্রী ও দাম', 'People and prices of bookings', 'service.travel'],
+            ['travel_dues', 'যাত্রার কিস্তি', 'Instalments of journeys', 'service.travel'],
+            // Batch 27 (M44.04).
+            ['airlines', 'এয়ারলাইনের তালিকা', 'Airlines', 'service.travel'],
+            ['air_ticket_sales', 'এয়ার টিকিট বিক্রি', 'Air tickets sold', 'service.travel'],
+            ['air_tickets', 'এয়ার টিকিট', 'Air tickets', 'service.travel'],
+            ['air_ticket_events', 'এয়ার টিকিটের বাতিল, ফেরত ও তারিখ বদল', 'Air tickets void, refunded or changed', 'service.travel'],
             ['documents', 'কাগজপত্র', 'Documents', 'core.document'],
             ['qr_codes', 'QR কোড', 'QR codes', 'core.qr'],
             ['qr_scans', 'QR পাতা কতবার খোলা হয়েছে', 'Openings of QR pages', 'core.qr'],
@@ -349,9 +384,11 @@ final class ExportSets
                     // M42.03: lines and uses go with their package or plan.
                     'salon_plan_services' => DB::table($table)->whereIn('plan_id', DB::table('salon_plans')->where('business_id', $id)->select('id'))->orderBy('plan_id')->orderBy('sort'),
                     'salon_package_lines', 'salon_package_uses' => DB::table($table)->whereIn('package_id', DB::table('salon_packages')->where('business_id', $id)->select('id'))->orderBy('package_id')->orderBy('id'),
+                    // M43.03 (batch 27): a list of pairs too.
+                    'laundry_move_pieces' => DB::table($table)->whereIn('move_id', DB::table('laundry_moves')->where('business_id', $id)->select('id'))->orderBy('move_id')->orderBy('piece_id'),
                     default => null,
                 },
-                'drop' => ['charging_logs' => ['form_key'], 'fuel_fills' => ['form_key'], 'bus_sheets' => ['form_key'], 'bus_rounds' => ['form_key'], 'bus_tickets' => ['form_key'], 'bus_shares' => ['form_key'], 'employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'livestock_trades' => ['form_key'], 'livestock_units' => ['form_key', 'photo_path'], 'livestock_batches' => ['form_key', 'running_pond_id'], 'livestock_records' => ['form_key'], 'rentals' => ['form_key'], 'appointments' => ['form_key'], 'salon_bills' => ['form_key'], 'salon_packages' => ['form_key'], 'salon_card_terms' => ['form_key'], 'salon_plan_events' => ['form_key'], 'salon_commission_changes' => ['form_key'], 'salon_commission_payments' => ['form_key'], 'salon_uses' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'staff_leavings' => ['form_key'], 'staff_tax_deposits' => ['form_key'], 'staff_pf_rows' => ['batch'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'asset_books' => ['form_key'], 'asset_depreciation_runs' => ['form_key'], 'asset_disposals' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['laundry_bills' => ['form_key'], 'laundry_claims' => ['form_key', 'photo_path'], 'laundry_claim_payments' => ['form_key'], 'laundry_moves' => ['form_key'], 'laundry_trips' => ['form_key'], 'laundry_trip_receipts' => ['form_key'], 'laundry_orders' => ['form_key'], 'laundry_photos' => ['path'], 'air_ticket_sales' => ['form_key'], 'air_ticket_events' => ['form_key'], 'travel_groups' => ['form_key'], 'travel_bookings' => ['form_key'], 'travellers' => ['health_agreed_at', 'health_agreed_by'], 'charging_logs' => ['form_key'], 'fuel_fills' => ['form_key'], 'bus_sheets' => ['form_key'], 'bus_rounds' => ['form_key'], 'bus_tickets' => ['form_key'], 'bus_shares' => ['form_key'], 'employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'livestock_trades' => ['form_key'], 'livestock_units' => ['form_key', 'photo_path'], 'livestock_batches' => ['form_key', 'running_pond_id'], 'livestock_records' => ['form_key'], 'rentals' => ['form_key'], 'appointments' => ['form_key'], 'salon_bills' => ['form_key'], 'salon_packages' => ['form_key'], 'salon_card_terms' => ['form_key'], 'salon_plan_events' => ['form_key'], 'salon_commission_changes' => ['form_key'], 'salon_commission_payments' => ['form_key'], 'salon_uses' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'staff_leavings' => ['form_key'], 'staff_tax_deposits' => ['form_key'], 'staff_pf_rows' => ['batch'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'asset_books' => ['form_key'], 'asset_depreciation_runs' => ['form_key'], 'asset_disposals' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
 
@@ -661,6 +698,9 @@ final class ExportSets
         $add(['key' => 'salon_staff', 'bn' => 'সেলুনে আমার কাজের সময়', 'en' => 'My hours in a salon', 'table' => 'salon_staff', 'columns' => ['active', 'all_services', 'hours', 'created_at'],
             'query' => DB::table('salon_staff')->where(fn ($q) => $q->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))
                 ->orWhereIn('employee_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id')))->orderBy('created_at')->orderBy('id')]);
+        // M43.04 (batch 27): where I went to fetch or bring clothes; nothing about the customers.
+        $add(['key' => 'laundry_trips', 'bn' => 'লন্ড্রির কাজে আমার যাওয়া', 'en' => 'My trips for a laundry', 'table' => 'laundry_trips', 'columns' => ['no', 'kind', 'state', 'day', 'from_time', 'to_time', 'started_at', 'done_at', 'taken_paisa', 'received_paisa', 'open_money'], 'money' => ['taken_paisa', 'received_paisa'],
+            'query' => DB::table('laundry_trips')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->orderBy('day')->orderBy('id')]);
         // M42.04 (batch 26): my commission of closed months in a salon.
         $add(['key' => 'salon_commission_sheets', 'bn' => 'সেলুনে আমার কমিশন', 'en' => 'My commission in a salon', 'table' => 'salon_commission_sheets', 'columns' => ['month', 'services_paisa', 'goods_paisa', 'back_paisa', 'changes_paisa', 'carried_paisa', 'total_paisa'], 'money' => ['services_paisa', 'goods_paisa', 'back_paisa', 'changes_paisa', 'carried_paisa', 'total_paisa'],
             'query' => DB::table('salon_commission_sheets')->whereIn('staff_id', DB::table('salon_staff')->where(fn ($q) => $q->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))

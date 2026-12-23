@@ -15,7 +15,7 @@ final class LotSettings
         // Number of a lot made without a typed batch number (BR-M09.03-05, §3.0.10): LT-YY-SRV0-NNNN.
         'prefix' => 'LT',
         // Number of a lot split paper (stand-in for SA vouchers of kind lot_split).
-        'split_prefix' => 'SA',
+        'split_prefix' => 'LA',
         // Typed batch numbers: 1–30 letters, digits, "-" and "/" (Bangla digits stored as ASCII).
         'lot_no_max' => 30,
         'lot_no_pattern' => '/^[A-Za-z0-9\-\/]{1,30}$/',

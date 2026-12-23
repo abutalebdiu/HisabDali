@@ -23,7 +23,7 @@ final class SellerSettings
         ],
         // Starting kind by business type; any other type starts as "shop".
         'kind_by_type' => ['supplier' => 'supplier', 'farm' => 'farmer', 'poultry' => 'farmer', 'dairy' => 'farmer', 'cattle' => 'farmer', 'fish' => 'farmer', 'factory' => 'factory'],
-        'number_prefix' => 'SL',
+        'number_prefix' => 'SE',
         'number_pad' => 5,
         // Bangladesh NID numbers have 10 (smart card), 13 or 17 digits.
         'nid_lengths' => [10, 13, 17],

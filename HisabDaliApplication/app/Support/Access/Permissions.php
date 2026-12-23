@@ -529,6 +529,39 @@ class Permissions
                 'service.salon.customer.manage' => [['গ্রাহকের পছন্দ ও নোট লেখা', 'Write preferences and notes of customers'], false],
                 'service.salon.reminder.manage' => [['গ্রাহককে মনে করানোর নিয়ম ও SMS', 'Set reminders and SMS to customers'], false],
             ]],
+            // Batch 27 (M43): a laundry or dry cleaner.
+            'service.laundry' => [['লন্ড্রি', 'Laundry'], 'M43', [
+                'service.laundry.price.view' => [['কাপড় ধোয়ার দাম দেখা', 'View prices of the laundry'], false],
+                'service.laundry.price.manage' => [['দাম, জরুরি চার্জ ও নিয়ম ঠিক করা', 'Set prices, express charges and rules'], false],
+                'service.laundry.order.view' => [['কাপড়ের অর্ডার ও ট্যাগ দেখা', 'View orders and tags'], false],
+                'service.laundry.order.create' => [['কাপড় নেওয়া ও অর্ডার লেখা', 'Take in clothes and write orders'], false],
+                'service.laundry.order.manage' => [['অর্ডার বদল ও বাতিল', 'Change and cancel orders'], false],
+                'service.laundry.work.manage' => [['কাজের ধাপ এগিয়ে নেওয়া', 'Move orders through the steps of the work'], false],
+                'service.laundry.trip.view' => [['কাপড় আনা ও পৌঁছে দেওয়া দেখা', 'View pickups and deliveries'], false],
+                'service.laundry.trip.manage' => [['কাপড় আনা ও পৌঁছে দেওয়া লেখা', 'Record pickups and deliveries'], false],
+                'service.laundry.bill.view' => [['লন্ড্রির বিল ও অগ্রিম দেখা', 'View bills and advances'], false],
+                'service.laundry.bill.create' => [['বিল করা ও টাকা নেওয়া', 'Make bills and take money'], false],
+                'service.laundry.claim.view' => [['ক্ষতিপূরণের দাবি দেখা', 'View claims for lost or spoilt clothes'], false],
+                'service.laundry.claim.manage' => [['ক্ষতিপূরণ ঠিক করা, দেওয়া ও বাতিল', 'Settle, pay and take back compensation'], false],
+                'service.laundry.sms.manage' => [['গ্রাহককে SMS-এর নিয়ম ঠিক করা', 'Set SMS to customers'], false],
+            ]],
+            // Batch 27 (M44): a travel agency, Hajj and Umrah.
+            'service.travel' => [['ট্রাভেল এজেন্সি', 'Travel agency'], 'M44', [
+                'service.travel.package.view' => [['প্যাকেজ ও গ্রুপ দেখা', 'View packages and groups'], false],
+                'service.travel.package.manage' => [['প্যাকেজ, দাম, তারিখ ও আসন ঠিক করা', 'Set packages, prices, dates and seats'], false],
+                'service.travel.traveller.view' => [['যাত্রীর নাম ও কাগজের মেয়াদ দেখা', 'View travellers and when their papers end'], false],
+                'service.travel.traveller.manage' => [['যাত্রী ও তাঁর কাগজ লেখা', 'Record travellers and their papers'], false],
+                'service.travel.traveller.reveal' => [['পুরো পাসপোর্ট নম্বর ও কাগজের ছবি দেখা', 'See whole passport numbers and pictures of papers'], false],
+                'service.travel.booking.view' => [['বুকিং ও কিস্তি দেখা', 'View bookings and instalments'], false],
+                'service.travel.booking.manage' => [['বুকিং লেখা ও বদল', 'Record and change bookings'], false],
+                'service.travel.booking.cancel' => [['বুকিং বাতিল করা', 'Cancel bookings'], false],
+                'service.travel.money.receive' => [['কিস্তির টাকা নেওয়া', 'Take instalments'], false],
+                'service.travel.money.manage' => [['টাকা ফেরত, বাতিল ও যাত্রার আয় হিসাবে তোলা', 'Give money back, reverse it and take journeys into income'], false],
+                'service.travel.ticket.view' => [['এয়ার টিকিটের তালিকা দেখা', 'View air tickets'], false],
+                'service.travel.ticket.create' => [['এয়ার টিকিট বিক্রি লেখা', 'Record air tickets sold'], false],
+                'service.travel.ticket.cost' => [['টিকিটের কেনা দাম ও লাভ দেখা', 'See the buying price and profit of tickets'], false],
+                'service.travel.ticket.manage' => [['টিকিট বাতিল ও ফেরত', 'Void and refund tickets'], false],
+            ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
                 'agri.advice.knowledge.view' => [['রোগ ও পোকার যাচাই করা তথ্য দেখা', 'Read checked entries about diseases and pests'], false],
@@ -666,10 +699,13 @@ class Permissions
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
                 'service.salon.package.view', 'service.salon.package.sell', 'service.salon.supply.view', 'service.salon.supply.create', 'service.salon.customer.view', 'service.salon.customer.manage',
+                // Batch 27: the day's work of a laundry and a travel agency; prices, claims, whole passport numbers, buying prices, refunds and undoing stay with the manager.
+                'service.laundry.price.view', 'service.laundry.order.view', 'service.laundry.order.create', 'service.laundry.work.manage', 'service.laundry.trip.view', 'service.laundry.trip.manage', 'service.laundry.bill.view', 'service.laundry.bill.create', 'service.laundry.claim.view',
+                'service.travel.package.view', 'service.travel.traveller.view', 'service.travel.traveller.manage', 'service.travel.booking.view', 'service.travel.booking.manage', 'service.travel.money.receive', 'service.travel.ticket.view', 'service.travel.ticket.create',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

@@ -122,6 +122,13 @@ class ItemRequest extends FormRequest
                     $validator->errors()->add('item_type', __('salon_services.errors.is_salon'));
                 }
             },
+            // Batch 27 (M43.02): so does the work of a laundry, and by the piece or by the kilo stays too.
+            function (Validator $validator) {
+                $item = $this->route('item');
+                if ($item instanceof Item && $item->item_type === 'service' && \App\Modules\LaundryPrices\Support\LaundryItems::isOurs($item) && ($this->input('item_type') !== 'service' || ($this->filled('base_unit_id') && $this->input('base_unit_id') !== (string) $item->base_unit_id))) {
+                    $validator->errors()->add($this->input('item_type') !== 'service' ? 'item_type' : 'base_unit_id', __('laundry_prices.errors.is_laundry'));
+                }
+            },
             // BR-M04.02-04: one active item of a kind per name in a business.
             function (Validator $validator) {
                 if ($validator->errors()->has('name') || ! $this->filled('name')) {

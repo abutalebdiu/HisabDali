@@ -76,7 +76,7 @@ class SmsPurchaseTest extends TestCase
         $this->assertSame(40000, (int) $order->total_paisa);
         $this->assertSame(1000, (int) $order->sms_total);
         $this->assertSame(SmsOrder::AWAITING, $order->status);
-        $this->assertMatchesRegularExpression('/^SO-\d{2}-\d{5}$/', $order->number);
+        $this->assertMatchesRegularExpression('/^SK-\d{2}-\d{5}$/', $order->number);
         $this->assertTrue(AuditLog::query()->where('event', 'core.billing.sms_order.created')->exists());
     }
 

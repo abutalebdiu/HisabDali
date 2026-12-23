@@ -126,4 +126,16 @@ class SalonCardTest extends TestCase
         Vouchers::reverse($card->terms[0]->voucher, 'ভুল গ্রাহকের কার্ড', $this->userId);
         $this->assertSame([SalonCard::CANCELLED, 0], [$card->refresh()->state, $this->balance('4958')]);
     }
+
+    /** Batch 27: renewing and cancelling the same card wait for one another; else the new time could hang on a cancelled card. */
+    public function test_cancelling_waits_for_a_renewal_at_the_same_moment(): void
+    {
+        $card = $this->soldCard();
+        $first = null;
+        \Illuminate\Support\Facades\DB::listen(function ($q) use (&$first) {
+            $first ??= [$q->sql, $q->bindings];
+        });
+        Cards::cancel($card, ['back' => '0', 'reason' => 'আর লাগবে না'], $this->userId);
+        $this->assertSame(['select pg_advisory_xact_lock(hashtext(?))', ['salon.cards:'.$this->salon->getKey()]], $first);
+    }
 }

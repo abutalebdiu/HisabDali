@@ -1,0 +1,65 @@
+<?php
+
+// M43.04 Fetching clothes from customers and bringing them back (/panel/laundry_trips). Added by hand (batch 27).
+
+return [
+    'title' => 'Fetching and bringing clothes',
+    'intro' => 'Whose clothes have to be fetched or brought, who goes, and who has the money that was taken on the way.',
+    'no_online' => 'Customers cannot ask for this online. When they call or tell you, write it down here.',
+    'back' => 'List of fetching and bringing',
+    'areas_help' => 'Write what you take for a trip to each area. With nothing here, no charge is taken. A change here does not change trips that are written already.',
+    'free_from' => 'free from :sum',
+    'nav' => ['day' => 'Day', 'sheet' => 'One person', 'money' => 'Taking over money', 'areas' => 'Areas and charges'],
+    'kinds' => ['fetch' => 'Fetch', 'bring' => 'Bring'],
+    'new' => ['fetch' => 'Fetch clothes', 'bring' => 'Bring clothes'],
+    'states' => ['asked' => 'To do', 'on_way' => 'On the way', 'done' => 'Done', 'not_home' => 'Nobody at home', 'cancelled' => 'Cancelled'],
+    'press' => ['start' => 'I am on my way', 'not_home' => 'Nobody at home', 'again' => 'Go again on this day', 'fetched' => 'I have the clothes', 'brought' => 'Clothes handed over', 'cancel' => 'Cancel', 'back' => 'That was wrong, go one step back'],
+    'between' => ':from to :to',
+    'after' => 'after :from',
+    'before' => 'before :to',
+    'misses' => 'nobody at home :n times',
+    'to_take' => 'The customer owes :sum',
+    'not_ready_yet' => 'The clothes are not ready yet.',
+    'order_delivered' => 'The clothes were handed over already, no need to go.',
+    'order_cancelled' => 'The order was cancelled, no need to go.',
+    'write_order' => 'Write the order',
+    'nobody' => 'Nobody chosen yet',
+    'earlier' => 'Left from earlier days',
+    'empty' => 'Nothing is planned for this day.',
+    'day' => ['before' => 'Day before', 'after' => 'Next day', 'today' => 'Today', 'go' => 'Look'],
+    'sheet' => ['open' => 'List for the way', 'empty' => 'Nothing is planned for this person on this day. Choose a name above.', 'order' => 'Where to go first', 'order_help' => 'Write 1 for the first stop, then 2, 3 and so on.'],
+    'paper' => ['no' => 'No.', 'customer' => 'Customer and address', 'time' => 'Time', 'take' => 'Owed', 'done' => 'Signature or tick'],
+    'fields' => [
+        'kind' => 'Work', 'order_id' => 'Order', 'party_id' => 'Customer', 'name' => 'Name of the customer', 'mobile' => 'Mobile', 'address' => 'Address', 'keep_address' => 'Write this address down for the customer', 'area_id' => 'Area', 'fee' => 'Charge for this trip (৳)',
+        'day' => 'Day', 'from_time' => 'From', 'to_time' => 'Until', 'who' => 'Who goes', 'note' => 'Note', 'pieces' => 'Clothes', 'person' => 'Who took them (if you like)', 'taken' => 'Money you took (৳)', 'reason' => 'Reason (if you like)',
+        'amount' => 'Money you got (৳)', 'account_id' => 'Where you put it', 'new_name' => 'Name of the customer', 'new_mobile' => 'Mobile', 'override_reason' => 'Reason', 'settle_note' => 'How it was settled',
+    ],
+    'form' => [
+        'find' => 'Look for a customer (name or mobile)', 'not_found' => 'Nobody was found. Write the name and the mobile below.', 'customer' => 'Customer: :name', 'other' => 'Another customer', 'mobile_help' => 'If there is a customer with this mobile, that one is used.',
+        'no_orders' => 'There is no order to bring now.', 'address_help' => 'Left empty, the address on the page of the customer is used. A change here is only for this time.',
+        'fee_help' => 'Left empty, the charge of the area is used. The charge goes on the bill of the order.', 'fee_no_area' => 'Leave it empty if you take nothing. The charge goes on the bill of the order.', 'billed' => 'This order has its bill already, so no new charge is added.', 'who_help' => 'A worker or a member. It can also be chosen later.', 'save' => 'Put on the list',
+    ],
+    'show' => ['cleared' => 'Address and mobile were deleted because this is old.', 'address_that_day' => 'Address and mobile are shown only on the day of the trip.', 'fee' => 'Charge for this trip :sum', 'done' => 'Done :time'],
+    'door' => ['title' => 'At the door', 'taken_help' => 'Leave it empty if you took nothing. Until the laundry gets the money, it is written down as being with you.'],
+    'money' => [
+        'title' => 'Money taken at the door', 'help' => 'When the laundry gets the money and presses the button, the bill is made and the money goes into the books. Before that nothing is written in the books.', 'none' => 'Nobody has money, and no bill is missing.',
+        'short' => 'Money or bills of :count trips still have to be settled.', 'hand' => ':sum in hand', 'line' => 'Taken at the door :taken, open on the order :due', 'no_bill' => 'no bill yet', 'button' => 'I got the money',
+        'taken' => 'Taken at the door', 'received' => 'Received by the laundry', 'less' => ':taken was noted. :sum is still to be handed in.', 'more' => ':taken was noted. The laundry got :sum more than that.', 'not_in_books' => 'This money is not in the books yet.',
+        'settle' => 'The difference is settled', 'settle_help' => 'This does not change the books. What the customer still owes shows on the order.', 'settle_button' => 'It is settled', 'settled' => 'Settled: :note', 'voucher_gone' => 'the voucher of this money was reversed later',
+    ],
+    'done' => [
+        'asked' => ':number is on the list: :day.', 'changed' => 'The change was saved.', 'sorted' => 'The order of the stops was saved.', 'start' => 'On the way to :name.', 'not_home' => ':name was not at home. Choose a day to go again.', 'again' => 'Going to :name again: :day.',
+        'fetched' => 'The clothes of :name are here. Now write the order.', 'brought' => 'The clothes of :name were handed over.', 'cancel' => ':number was cancelled.', 'back' => ':number went one step back.',
+        'received' => ':sum was received and is in the books.', 'billed' => 'The bill was made, the money is still open.', 'settled' => ':number is settled.',
+    ],
+    'errors' => [
+        'state' => ':number is now: :state. Look at the page and try again.', 'one_bring' => 'This order is on the list already: :number.', 'not_ready' => 'Order :number is not ready yet.', 'kind' => 'This cannot be done with this trip.',
+        'order' => 'Choose the order.', 'order_over' => 'Order :number was handed over or cancelled already.', 'ordered' => 'Order :number is written for these clothes, so this cannot be taken back.', 'money' => 'The laundry has the money of this trip, so it cannot be taken back.',
+        'area' => 'This area is not on the list.', 'address' => 'Write the address.', 'times' => 'The end has to be after the beginning.', 'who' => 'This name is not on the list now. Please choose again.', 'who_has_it' => 'First write down who went, so it is clear who has the money.',
+        'customer' => 'This customer was not found.', 'name' => 'Write the name of the customer.', 'mobile' => 'Write a mobile number, it is needed on the way.', 'day' => 'Choose a day from today to :days days from now.', 'changed' => 'Somebody changed something in the meantime. Look at the page and try again.',
+        'nothing_open' => 'There is nothing left to settle here.', 'nothing_due' => 'Nothing is open on order :number. If the customer paid something older, write it on the page for collecting dues, then write here how it was settled.',
+        'too_much' => ':due is open on this order. More than that cannot be taken here. Give the rest back to the customer, or write it for what they owed before.', 'why' => 'Write in a few words how it was settled.',
+    ],
+    // Audit log, in Bangla only.
+    'audit' => ['created' => 'LV-:no written (:kind)', 'changed' => 'LV-:no changed', 'brought' => 'LV-:no: clothes of :code handed over', 'back' => 'LV-:no one step back', 'cancelled' => 'LV-:no cancelled', 'received' => 'LV-:no: the laundry received Tk :sum', 'settled' => 'LV-:no: difference settled', 'address' => 'Address of :name written down'],
+];

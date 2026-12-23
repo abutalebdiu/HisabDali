@@ -50,7 +50,9 @@
                         <dt class="text-gray-600">{{ __($vat['inclusive'] ? 'vat.output_vat_inside' : 'vat.output_vat') }}</dt><dd class="text-right">{{ $money($vat['vat']) }}</dd>
                     @endif
                     <dt class="text-gray-600">{{ __('sale_returns.refunded') }}</dt><dd class="text-right">{{ $money($return->paid_paisa) }}</dd>
-                    <dt class="text-gray-600">{{ __('sale_returns.off_due') }}</dt><dd class="text-right">{{ $money($return->due_paisa) }}</dd>
+                    @php $toPackage = (int) $return->metaValue(\App\Modules\SalonBills\Support\PackageReturns::META); @endphp
+                    @if ($toPackage > 0)<dt class="text-gray-600">{{ __('salon_bills.returns.back') }}</dt><dd class="text-right">{{ $money($toPackage) }}</dd>@endif
+                    <dt class="text-gray-600">{{ __('sale_returns.off_due') }}</dt><dd class="text-right">{{ $money($return->due_paisa - $toPackage) }}</dd>
                 </dl>
                 @foreach ($refunds as $r)
                     <p class="flex justify-between text-gray-600 mt-1"><span>{{ __('sale_returns.paid_back_from', ['account' => $r->account?->name_bn]) }}</span><span>{{ $money($r->amount_paisa) }}</span></p>

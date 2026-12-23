@@ -31,7 +31,7 @@ use Throwable;
 final class DocumentTypes
 {
     /** Kinds of owner a type can be for (document_types.owner_kinds). */
-    public const OWNER_KINDS = ['business', 'land', 'vehicle', 'asset', 'party', 'staff'];
+    public const OWNER_KINDS = ['business', 'land', 'vehicle', 'asset', 'party', 'staff', 'traveller'];
 
     /** @var Collection<string, DocumentType>|null */
     private static ?Collection $all = null;
@@ -125,6 +125,11 @@ final class DocumentTypes
         $out = array_filter(self::options(), function (string $key) use ($kind, $business, $keep) {
             $type = self::find($key);
 
+            // Batch 27 (M44.02): a traveller is offered papers of travellers only, no lease or rent agreement.
+            if ($kind === 'traveller' && ! in_array('traveller', (array) $type?->owner_kinds, true)) {
+                return in_array($key, $keep, true);
+            }
+
             return in_array($key, $keep, true) || $type === null || ($type->isForOwner($kind) && $type->isForBusinessType($business?->type));
         }, ARRAY_FILTER_USE_KEY);
 
@@ -136,7 +141,7 @@ final class DocumentTypes
         return $out;
     }
 
-    /** business, land, vehicle, asset, party or staff; null for any other record. */
+    /** business, land, vehicle, asset, party, staff or traveller; null for any other record. */
     public static function ownerKind(Model $owner): ?string
     {
         return match (true) {
@@ -144,6 +149,7 @@ final class DocumentTypes
             $owner instanceof Business => 'business',
             $owner instanceof Party => 'party',
             $owner instanceof Membership => 'staff',
+            $owner instanceof \App\Modules\Travellers\Models\Traveller => 'traveller',
             default => null,
         };
     }

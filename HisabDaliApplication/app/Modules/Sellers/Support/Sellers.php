@@ -10,6 +10,7 @@ use App\Modules\Sellers\Models\SellerLicence;
 use App\Modules\Sellers\Models\SellerPaper;
 use App\Modules\Sellers\Models\SellerProfile;
 use App\Support\Audit\Audit;
+use App\Support\Numbering\Highest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -338,23 +339,19 @@ final class Sellers
     }
 
     /**
-     * Next SL-<YY>-<SEQ> from one platform sequence. Call inside the
+     * Next SE-<YY>-<SEQ> from one platform sequence. Call inside the
      * transaction that saves the row (as SmsOrders::nextNumber): an advisory
      * lock on PostgreSQL, and the unique index as the last guard.
      */
     private static function nextNumber(): string
     {
-        $stem = SellerSettings::get('number_prefix').'-'.Carbon::now('Asia/Dhaka')->format('y').'-';
+        $prefix = (string) SellerSettings::get('number_prefix');
+        $tail = '-'.Carbon::now('Asia/Dhaka')->format('y').'-';
 
         if (DB::getDriverName() === 'pgsql') {
             DB::select("SELECT pg_advisory_xact_lock(hashtext('seller_profiles.number'))");
         }
 
-        $max = 0;
-        foreach (DB::table('seller_profiles')->where('application_no', 'like', $stem.'%')->pluck('application_no') as $number) {
-            $max = max($max, (int) substr((string) $number, strlen($stem)));
-        }
-
-        return $stem.str_pad((string) ($max + 1), (int) SellerSettings::get('number_pad'), '0', STR_PAD_LEFT);
+        return $prefix.$tail.str_pad((string) (Highest::of('seller_profiles', 'application_no', $prefix, $tail) + 1), (int) SellerSettings::get('number_pad'), '0', STR_PAD_LEFT);
     }
 }

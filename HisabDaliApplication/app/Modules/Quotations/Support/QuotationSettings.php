@@ -27,7 +27,7 @@ final class QuotationSettings
         'max_item_lines' => 100,
         'form_item_rows' => 3,
         // Number series per business: PREFIX-YY-DEVICE-NNNN, like vouchers (fiscal year July).
-        'prefixes' => ['quotation' => 'QT', 'estimate' => 'ES', 'order' => 'SO'],
+        'prefixes' => ['quotation' => 'QT', 'estimate' => 'ES', 'order' => 'OR'],
         // Reason to reject or cancel.
         'reason' => [3, 200],
         // Days a shared quotation link works (signed URL), and views per minute.

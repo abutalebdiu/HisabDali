@@ -18,6 +18,7 @@ use App\Modules\SalonCommission\Support\Payments;
 use App\Modules\SalonCommission\Support\Sheets;
 use App\Modules\SalonServices\Models\SalonStaff;
 use App\Modules\SalonServices\Support\Staff;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -90,6 +91,7 @@ class CommissionController extends Controller
     public function open(CommissionReasonRequest $request, CommissionMonth $month): RedirectResponse
     {
         return $this->doing(function () use ($request, $month) {
+            VoucherAccess::assertMayTakeBack();
             Months::open($month, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
             return redirect()->route('panel.salon_commission.index', ['month' => $month->month])->with('success', __('salon_commission.done.opened', ['month' => MonthDays::label((string) $month->month)]));

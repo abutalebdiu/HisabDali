@@ -168,6 +168,8 @@ final class PosSale
                 'discount_value' => $row['discount_value'] ?? null,
                 // Batch 26 (M42.03): only a calling service sets these (a use of a package); no request passes them on.
                 ...(empty($row['vat_inside']) ? [] : ['vat_inside' => true]),
+                // Batch 27 (M43.05): what a line of a laundry's bill is called; a calling service only, as above.
+                ...(filled($row['line_name'] ?? null) ? ['line_name' => (string) $row['line_name']] : []),
             ], array_values((array) ($data['items'] ?? []))),
             'bill_discount_type' => $data['bill_discount_type'] ?? 'amount',
             'bill_discount_value' => $data['bill_discount_value'] ?? null,
@@ -175,6 +177,8 @@ final class PosSale
             'charges' => [],
             'notes' => $data['notes'] ?? null,
             'override_reason' => $data['override_reason'] ?? null,
+            // Batch 27 (M43.05): who agreed to the discount when the order was taken; a calling service only.
+            ...(filled($data['discount_by'] ?? null) ? ['discount_by' => (string) $data['discount_by']] : []),
         ];
     }
 

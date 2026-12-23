@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
  * M08.02 Lot split and its reversal (FR-M08.02-10 … -12). Added by hand (batch 7).
  *
  * A split moves part of a harvest lot's balance in one store into a new
- * lot: one lot_splits paper (SA-YY-SRV0-NNNN), a new lot that copies the
+ * lot: one lot_splits paper (LA-YY-SRV0-NNNN), a new lot that copies the
  * old lot's source, crop cycle, lot date and expiry and gets its own
  * number, grade and moisture, and two movements through StockService:
  * transfer_out from the old lot (never re-picked) and transfer_in into

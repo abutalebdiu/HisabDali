@@ -118,8 +118,11 @@ final class ExpiryReminders
             $out['emails'] = self::email($business, $sent, $people);
         }
 
-        if ($sent !== [] && $choices['sms']) {
-            $out['sms'] = self::sms($business, $sent) ? 1 : 0;
+        // Batch 27 (M44.02): a paper of a traveller is told in the app and by mail, never by SMS.
+        $bySms = array_values(array_filter($sent, fn (array $i) => $i['document']->documentable_type !== 'traveller'));
+
+        if ($bySms !== [] && $choices['sms']) {
+            $out['sms'] = self::sms($business, $bySms) ? 1 : 0;
         }
 
         return $out;

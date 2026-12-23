@@ -3,6 +3,7 @@
 namespace App\Modules\Stock\Support;
 
 use App\Modules\Ledger\Support\LedgerSettings;
+use App\Support\Numbering\Highest;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -23,20 +24,12 @@ final class Numbers
     public static function next(string $businessId, string $table, string $kind, string $date, string $column = 'number'): string
     {
         $prefix = (string) StockSettings::get('prefixes.'.$kind);
-        $stem = $prefix.'-'.self::year($date).'-'.StockSettings::get('web_device_code').'-';
+        $tail = '-'.self::year($date).'-'.StockSettings::get('web_device_code').'-';
 
-        return DB::transaction(function () use ($businessId, $table, $stem, $column) {
+        return DB::transaction(function () use ($businessId, $table, $prefix, $tail, $column) {
             DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
 
-            $max = 0;
-
-            foreach (DB::table($table)->where('business_id', $businessId)->where($column, 'like', $stem.'%')->pluck($column) as $number) {
-                if (preg_match('/-(\d+)$/', (string) $number, $m)) {
-                    $max = max($max, (int) $m[1]);
-                }
-            }
-
-            return $stem.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+            return $prefix.$tail.str_pad((string) (Highest::of($table, $column, $prefix, $tail, $businessId) + 1), 4, '0', STR_PAD_LEFT);
         });
     }
 

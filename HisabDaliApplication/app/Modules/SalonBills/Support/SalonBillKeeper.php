@@ -26,14 +26,8 @@ final class SalonBillKeeper implements VoucherKeeper
             throw new VoucherException('salon_with_bill', __('salon_bills.errors.with_bill'), ['field' => 'reason']);
         }
 
-        if ($voucher->voucher_type === 'sale' && ($bill = self::bill($voucher)) !== null && $bill->package_voucher_id !== null) {
-            self::$inside = true;
-
-            try {
-                Vouchers::reverse($bill->packageVoucher, (string) __('salon_bills.notes.with_bill', ['number' => $voucher->number], 'bn'));
-            } finally {
-                self::$inside = false;
-            }
+        if ($voucher->voucher_type === 'sale' && ($bill = self::bill($voucher)) !== null && $bill->packageVoucher?->isPosted()) {
+            self::within(fn () => Vouchers::reverse($bill->packageVoucher, (string) __('salon_bills.notes.with_bill', ['number' => $voucher->number], 'bn')));
         }
 
         PlanKeeper::beforeReverse($voucher);
@@ -43,9 +37,23 @@ final class SalonBillKeeper implements VoucherKeeper
     {
         if ($voucher->voucher_type === 'sale' && ($bill = self::bill($voucher)) !== null) {
             Bills::undone($bill);
+        } elseif ($voucher->voucher_type === 'sale_return') {
+            PackageReturns::reversed($voucher);
         }
 
         PlanKeeper::afterReverse($voucher);
+    }
+
+    /** Reverse the voucher of the uses on behalf of its bill or of a return (PackageReturns). */
+    public static function within(\Closure $do): void
+    {
+        self::$inside = true;
+
+        try {
+            $do();
+        } finally {
+            self::$inside = false;
+        }
     }
 
     private static function bill(Voucher $voucher): ?SalonBill

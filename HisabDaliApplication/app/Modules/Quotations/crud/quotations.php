@@ -6,7 +6,7 @@
 // Generated with: php artisan hisab:crud quotations. Hand-added after generating
 // (keep when regenerating; do not run with --force): item lines in quotation_lines
 // (item, unit, qty, rate prefilled from the M12.06 price list, line and bill
-// discount, estimated VAT when M13.18 VAT is on), numbers QT-/SO- per business,
+// discount, estimated VAT when M13.18 VAT is on), numbers QT-/OR- per business,
 // statuses draft → sent → accepted / rejected / expired → ordered → invoiced
 // (part_invoiced while lines are left) / cancelled, print and signed share link
 // (M12.08 print layout), SMS through the business SMS balance after a preview,

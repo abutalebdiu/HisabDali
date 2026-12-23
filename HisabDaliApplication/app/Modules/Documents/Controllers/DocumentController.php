@@ -14,6 +14,7 @@ use App\Modules\Documents\Support\DocumentVisibility;
 use App\Modules\Documents\Support\LicencePapers;
 use App\Modules\Documents\Support\Renewals;
 use App\Modules\Farm\Support\PaperChecklist;
+use App\Modules\Travellers\Support\TravellerPapers;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
@@ -96,7 +97,7 @@ class DocumentController extends Controller
         if (is_string($request->query('owner')) && str_contains($request->query('owner'), ':')) {
             [$type, $id] = explode(':', $request->query('owner'), 2);
             $owner = Document::findOwner($type, strtolower($id), CurrentBusiness::id());
-            abort_if($owner === null || ! DocumentOwners::canView($owner), 404);
+            abort_if($owner === null || ! DocumentOwners::canView($owner) || ! DocumentOwners::canChange($owner), 404);
         }
 
         $asked = (string) $request->query('kind');
@@ -130,6 +131,7 @@ class DocumentController extends Controller
         if ($owner instanceof Asset && $owner->isLand() && $meta['kind'] !== Document::PHOTO) {
             PaperChecklist::paperAdded($owner, $meta['kind']);
         }
+        TravellerPapers::follow($saved[0]);
 
         $message = $meta['kind'] === Document::PHOTO
             ? __('documents.photo_added', ['count' => \App\Support\Display::number((string) count($saved))])
@@ -137,6 +139,8 @@ class DocumentController extends Controller
 
         // FR-M05.04-07: the same file on another record is kept, with a note naming that record.
         $elsewhere = Document::query()->active()->whereIn('sha256', array_values(array_filter(array_map(fn ($d) => $d->sha256, $saved))))
+            // Whose passport it is, is told to nobody here (M44.02).
+            ->where('documentable_type', '!=', 'traveller')
             ->where(fn (Builder $q) => $q->where('documentable_type', '!=', Document::ownerTypeOf($owner))->orWhere('documentable_id', '!=', (string) $owner->getKey()))
             ->first();
         if ($elsewhere) {
@@ -165,16 +169,18 @@ class DocumentController extends Controller
             'firstPage' => $document->page_of_id ? Document::query()->find($document->page_of_id) : null,
             'newer' => Renewals::newer($document),
             'history' => Renewals::history($document),
-            'canRenew' => $owner !== null && Renewals::canRenew($document) && DocumentOwners::acceptsNew($owner),
+            'canRenew' => $owner !== null && DocumentOwners::canChange($owner) && Renewals::canRenew($document) && DocumentOwners::acceptsNew($owner),
             // A seller licence is renewed on its own page, where the admin checks it (M15.02).
             'isLicence' => LicencePapers::among([(string) $document->getKey()], CurrentBusiness::get()) !== [],
+            'canOpen' => DocumentOwners::canOpenFile($owner),
+            'canChange' => DocumentOwners::canChange($owner),
             'reminders' => DocumentReminder::query()->where('document_id', $document->getKey())->latest('run_on')->limit(10)->get(),
         ]);
     }
 
     public function edit(Document $document): View
     {
-        $owner = $this->authorizeOwner($document);
+        $owner = $this->authorizeOwner($document, true);
         abort_unless($document->isActive(), 404);
 
         return view('documents::documents.edit', [
@@ -186,10 +192,11 @@ class DocumentController extends Controller
 
     public function update(DocumentRequest $request, Document $document): RedirectResponse
     {
-        $owner = $this->authorizeOwner($document);
+        $owner = $this->authorizeOwner($document, true);
         abort_unless($document->isActive(), 404);
 
         $data = collect($request->validated())->only(['kind', 'title', 'number', 'taken_on', 'expires_on', 'notes'])->all();
+        $document->sealed && $data['number'] = null;
 
         DB::transaction(function () use ($document, $data) {
             $document->fill($data)->save();
@@ -206,6 +213,7 @@ class DocumentController extends Controller
         }
         // M37.02 (batch 21): the last day of a driver's licence.
         \App\Modules\Drivers\Support\LicencePaper::follow($document);
+        TravellerPapers::follow($document);
 
         return redirect()->route('panel.documents.show', $document)->with('success', __('documents.updated'));
     }
@@ -216,7 +224,8 @@ class DocumentController extends Controller
      */
     public function file(Request $request, Document $document): StreamedResponse
     {
-        $this->authorizeOwner($document);
+        $owner = $this->authorizeOwner($document);
+        abort_unless(DocumentOwners::canOpenFile($owner), 403);
         abort_if($document->isPurged() || ! $document->file_path || ! DocumentStore::disk()->exists($document->file_path), 404);
 
         $name = $this->downloadName($document);
@@ -229,13 +238,23 @@ class DocumentController extends Controller
 
         $inline = ! $request->boolean('download') && ($document->isImage() || $document->isPdf());
 
+        // Batch 27 (M44.02): a sealed file is opened here, and each look at it is written down.
+        if ($document->sealed) {
+            $bytes = (string) DocumentStore::read($document);
+            Audit::record('core.document.document.opened', $document, summary: __('documents.audit.opened', ['title' => $document->displayTitle('bn'), 'owner' => DocumentOwners::label($owner)], 'bn'));
+
+            return response()->stream(function () use ($bytes) {
+                echo $bytes;
+            }, 200, $headers + ['Content-Disposition' => ($inline ? 'inline' : 'attachment').'; filename="paper.'.(pathinfo((string) $document->file_path, PATHINFO_EXTENSION) ?: 'bin').'"', 'Content-Length' => (string) strlen($bytes)]);
+        }
+
         return DocumentStore::disk()->response($document->file_path, $name, $headers, $inline ? 'inline' : 'attachment');
     }
 
     /** "মুছুন": archive; the file stays restore_days, then the retention job removes it (FR-M34.01-07). */
     public function destroy(Request $request, Document $document): RedirectResponse
     {
-        $owner = $this->authorizeOwner($document);
+        $owner = $this->authorizeOwner($document, true);
         DocumentStore::archive($document);
 
         $back = $this->safeBack($request->input('back')) ?? DocumentOwners::url($owner) ?? route('panel.documents.index');
@@ -245,7 +264,7 @@ class DocumentController extends Controller
 
     public function restore(Document $document): RedirectResponse
     {
-        $owner = $this->authorizeOwner($document);
+        $owner = $this->authorizeOwner($document, true);
 
         if ($owner !== null && ! DocumentOwners::acceptsNew($owner)) {
             return back()->with('error', __('documents.owner_archived', ['owner' => DocumentOwners::kindLabel($owner)]));
@@ -258,13 +277,13 @@ class DocumentController extends Controller
         return redirect()->route('panel.documents.show', $document)->with('success', __('documents.restored', ['title' => $document->displayTitle()]));
     }
 
-    /** 404 unless the person may see this document's owner record. Returns the owner (null when it is gone). */
-    private function authorizeOwner(Document $document): ?Model
+    /** 404 unless the person may see (and, when asked, change) this document's owner record. Returns the owner (null when it is gone). */
+    private function authorizeOwner(Document $document, bool $change = false): ?Model
     {
         $owner = $document->owner();
 
         if ($owner !== null) {
-            abort_unless(DocumentOwners::canView($owner), 404);
+            abort_unless(DocumentOwners::canView($owner) && (! $change || DocumentOwners::canChange($owner)), 404);
         } else {
             // Owner record gone: only someone who may see every owner kind sees the left-over paper.
             abort_unless(Access::allows('core.document.document.view') && Access::allows('core.business.profile.view'), 404);

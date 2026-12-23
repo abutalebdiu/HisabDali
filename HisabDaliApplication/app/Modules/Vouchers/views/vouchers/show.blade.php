@@ -47,6 +47,8 @@
     @includeWhen(in_array($voucher->voucher_type, ['asset_cost', 'depreciation', 'asset_disposal'], true), 'depreciation::partials.voucher_mark')
     {{-- Batch 26 (M40.03): the day of a bus, a sharing or an owner it belongs to. --}}
     @includeWhen(str_starts_with($voucher->voucher_type, 'bus_'), 'city_bus::partials.voucher_mark')
+    {{-- Batch 27 (M44.03): the booking of a traveller it belongs to. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['travel_receipt', 'travel_refund', 'travel_income'], true), 'travel_bookings::partials.voucher_mark')
     {{-- Batch 25 (M40.02): the fuel of a vehicle it belongs to. --}}
     @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_fuel', 'staff_settlement', 'bus_day'], true), 'fuel_logs::partials.voucher_mark')
     {{-- Batch 26 (M40.04): the night or month of the charging garage it was made for. --}}
@@ -57,7 +59,11 @@
     @includeWhen($voucher->voucher_type === 'sale' || str_starts_with($voucher->voucher_type, 'salon_package') || str_starts_with($voucher->voucher_type, 'salon_card'), 'salon_bills::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['salon_commission', 'salon_commission_paid'], true), 'salon_commission::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'salon_use', 'salon_supplies::partials.voucher_mark')
+    {{-- Batch 27 (M44.04): the air tickets it stands for. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['air_ticket', 'air_ticket_refund'], true), 'air_tickets::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['livestock_purchase', 'livestock_sale', 'livestock_home_use'], true), 'livestock_books::partials.voucher_mark')
+    {{-- Batch 27 (M43.05): the order or the claim of a laundry. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['sale', 'sale_return', 'collection', 'laundry_claim', 'laundry_refund'], true), 'laundry_bills::partials.voucher_mark')
 
     <dl class="card grid gap-3 grid-cols-2 sm:grid-cols-4 text-sm mb-4">
         <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.subtotal') }}</dt><dd>{{ Money::show((int) $voucher->subtotal_paisa) }}</dd></div>

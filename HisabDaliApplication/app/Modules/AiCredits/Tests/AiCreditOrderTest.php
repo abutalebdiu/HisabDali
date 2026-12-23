@@ -74,7 +74,7 @@ class AiCreditOrderTest extends TestCase
         $order = AiCreditOrder::query()->sole();
         $this->assertSame(20000, (int) $order->total_paisa);
         $this->assertSame(220, (int) $order->credits_total);
-        $this->assertMatchesRegularExpression('/^AC-\d{2}-00001$/', $order->number);
+        $this->assertMatchesRegularExpression('/^CB-\d{2}-00001$/', $order->number);
         $this->assertSame(0, AiCreditWallet::balance($this->business));
 
         $this->post(route('panel.ai_credits.store'), ['pack_id' => $pack->getKey(), 'quantity' => '1', 'total' => '1'])->assertSessionHasErrors('total');

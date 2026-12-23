@@ -13,6 +13,7 @@ use App\Modules\SalonPackages\Requests\SalonGiveBackRequest;
 use App\Modules\SalonPackages\Requests\SalonReasonRequest;
 use App\Modules\SalonPackages\Support\Packages;
 use App\Modules\SalonPackages\Support\PlanMoney;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
@@ -103,6 +104,7 @@ class SalonPackageController extends Controller
     {
         return $this->trying(function () use ($request, $salonPackage) {
             $event = $salonPackage->events()->whereNull('undone_at')->whereIn('kind', [SalonPlanEvent::BACK, SalonPlanEvent::INCOME])->latest()->firstOrFail();
+            $event->voucher === null || VoucherAccess::assertMayTakeBack();
             $event->voucher === null ? Packages::reopen($event) : Vouchers::reverse($event->voucher, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
             return $this->to($salonPackage, 'undone');

@@ -15,6 +15,7 @@ use App\Modules\StaffFunds\Support\PfBook;
 use App\Modules\StaffFunds\Support\TaxDeposits;
 use App\Modules\StaffFunds\Support\TaxYears;
 use App\Modules\StaffMoney\Support\SalaryLook;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +63,10 @@ class StaffFundController extends Controller
         $row = Voucher::query()->whereKey($voucher)->whereIn('voucher_type', self::TYPES)->firstOrFail();
         $to = route(['staff_tax_deposit' => 'panel.staff_funds.deposits.index', 'gratuity_set' => 'panel.staff_funds.gratuity.index'][$row->voucher_type] ?? 'panel.staff_funds.pf.index');
 
-        return $this->step($to, fn () => Vouchers::reverse($row, (string) $request->validated('reason'), (string) $request->user()->getKey()), __('staff_funds.done.undone', ['number' => \App\Support\Display::digits((string) $row->number)]));
+        return $this->step($to, function () use ($row, $request) {
+            VoucherAccess::assertMayTakeBack();
+
+            return Vouchers::reverse($row, (string) $request->validated('reason'), (string) $request->user()->getKey());
+        }, __('staff_funds.done.undone', ['number' => \App\Support\Display::digits((string) $row->number)]));
     }
 }

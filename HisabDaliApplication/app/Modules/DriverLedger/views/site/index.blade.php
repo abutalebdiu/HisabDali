@@ -1,7 +1,7 @@
 {{--
     M38.06 A person who drives for others (/account/driver_accounts): who asks,
     who still has to check the name, and the own account with each. Needs
-    $proved, $asks, $waiting, $live (DriverView), $cards (view id => balance,
+    $proved, $asks, $waiting, $paused, $live (DriverView), $cards (view id => balance,
     today). Added by hand (batch 24).
 --}}
 @php use App\Modules\Ledger\Support\Money; use App\Modules\Parties\Support\PartyLinks; $box = 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm'; @endphp
@@ -24,6 +24,8 @@
         @endforeach
         @foreach ($waiting as $view)<p class="{{ $box }} text-sm text-gray-700">{{ __('driver_account.waiting', ['business' => $view->business->name]) }}</p>@endforeach
 
+        @foreach ($paused as $view)<p class="{{ $box }} text-sm text-gray-700">{{ __('driver_account.paused', ['business' => $view->business->name]) }}</p>@endforeach
+
         @foreach ($live as $view)
             @php $card = $cards[(string) $view->id]; @endphp
             <a href="{{ route('account.driver_accounts.show', $view->id) }}" class="{{ $box }} block hover:border-emerald-400">
@@ -34,6 +36,6 @@
             </a>
         @endforeach
 
-        @if ($proved && $asks->isEmpty() && $waiting->isEmpty() && $live->isEmpty())<p class="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-gray-600">{{ __('driver_account.none') }}</p>@endif
+        @if ($proved && $asks->isEmpty() && $waiting->isEmpty() && $paused->isEmpty() && $live->isEmpty())<p class="rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-gray-600">{{ __('driver_account.none') }}</p>@endif
     </section>
 </x-layouts.site>

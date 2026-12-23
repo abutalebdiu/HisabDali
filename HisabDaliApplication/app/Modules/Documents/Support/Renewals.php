@@ -44,6 +44,7 @@ final class Renewals
                 meta: ['renews' => (string) $old->getKey()], business: $business);
             // M37.02 (batch 21): the last day of a driver's licence.
             \App\Modules\Drivers\Support\LicencePaper::follow($new);
+            \App\Modules\Travellers\Support\TravellerPapers::follow($new);
 
             return $new;
         });

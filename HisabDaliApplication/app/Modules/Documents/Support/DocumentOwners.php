@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Models\Membership;
 use App\Modules\Assets\Support\AssetTypes;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Travellers\Models\Traveller;
 use App\Support\Access\Access;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,7 @@ class DocumentOwners
             $owner instanceof Membership => ['core.business.member.view'],
             $owner instanceof Business => ['core.business.profile.view', 'agri.farm.farm.view'],
             $owner instanceof \App\Modules\Hr\Models\Employee => ['hr.employee.view'],
+            $owner instanceof Traveller => ['service.travel.traveller.view'],
             default => ['core.document.document.view'],
         };
     }
@@ -48,6 +50,21 @@ class DocumentOwners
         return Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner));
     }
 
+    /**
+     * May the signed-in person open the file itself? Whoever sees the paper may, but a traveller's passport or visa is a
+     * picture of its number: that needs service.travel.traveller.reveal (M44.02, batch 27).
+     */
+    public static function canOpenFile(?Model $owner): bool
+    {
+        return ! $owner instanceof Traveller || Access::allows('service.travel.traveller.reveal');
+    }
+
+    /** May the signed-in person add, change or remove papers of this record, besides the right on documents? (batch 27) */
+    public static function canChange(?Model $owner): bool
+    {
+        return ! $owner instanceof Traveller || Access::allows('service.travel.traveller.manage');
+    }
+
     /** May papers be added to it now? Not to an archived, sold or retired record (BR-M34.01-02, MSG-M34.01-10). */
     public static function acceptsNew(Model $owner): bool
     {
@@ -56,6 +73,7 @@ class DocumentOwners
             $owner instanceof Party => ! $owner->isArchived(),
             $owner instanceof Membership => $owner->status !== Membership::REMOVED,
             $owner instanceof \App\Modules\Hr\Models\Employee => ! $owner->isLeft(),
+            $owner instanceof Traveller => $owner->active,
             default => true,
         };
     }
@@ -67,7 +85,7 @@ class DocumentOwners
             $owner === null => '—',
             $owner instanceof Asset => $owner->name.' ('.$owner->code.')',
             $owner instanceof Business, $owner instanceof Party, $owner instanceof Membership => (string) $owner->name,
-            $owner instanceof \App\Modules\Hr\Models\Employee => $owner->displayName(),
+            $owner instanceof \App\Modules\Hr\Models\Employee, $owner instanceof Traveller => $owner->displayName(),
             default => (string) ($owner->getAttribute('title') ?? $owner->getAttribute('name') ?? $owner->getKey()),
         };
     }
@@ -92,6 +110,7 @@ class DocumentOwners
             $owner instanceof Party => 'panel.parties.show',
             $owner instanceof Membership => 'panel.staff.show',
             $owner instanceof \App\Modules\Hr\Models\Employee => 'panel.employees.show',
+            $owner instanceof Traveller => 'panel.travellers.show',
             $owner instanceof Business => Route::has('panel.farm.show') && $owner->type === 'farm' ? 'panel.farm.show' : 'panel.business.show',
             default => null,
         };

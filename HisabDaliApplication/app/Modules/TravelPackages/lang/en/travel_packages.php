@@ -1,0 +1,93 @@
+<?php
+
+// M44.01 Packages and groups of a travel agency. The labels of the fields come from crud/travel_packages.php, the rest was added by hand (batch 27).
+return [
+    'title' => 'Packages and groups',
+    'singular' => 'Package',
+    'intro' => 'First write a package, then make a group with the day it leaves. Bookings are made in a group.',
+    'fields' => [
+        'kind' => 'Kind', 'name' => 'Name of the package', 'days' => 'Days', 'nights' => 'Nights', 'places' => 'Places', 'includes' => 'What is in it', 'excludes' => 'What is not in it', 'description' => 'Description', 'terms' => 'Terms',
+        'needs_passport' => 'Needs a passport', 'needs_visa' => 'Needs a visa', 'needs_vaccine' => 'Needs a vaccine certificate', 'active' => 'Offered now', 'sort' => 'Place in the list',
+    ],
+    'help' => [
+        'name' => 'For example: Umrah, 14 days', 'places' => 'For example: Makkah, Madinah', 'includes' => 'One thing on a line, for example: return tickets', 'excludes' => 'One thing on a line, for example: personal expenses',
+        'terms' => 'In your agency\'s own words. Printed on the paper you give out.', 'active' => 'Without the tick no new group can be made. Earlier groups stay.',
+        'papers' => 'For the papers you tick, the page of a traveller shows whether they are there and how long they are valid. It only warns, it stops nothing.',
+        'visa' => 'A visa is given by the country. Do not write on the paper of a package that a visa is certain.',
+    ],
+    'papers_title' => 'Papers a traveller needs',
+    'kinds' => ['hajj' => 'Hajj', 'umrah' => 'Umrah', 'tour' => 'Tour', 'other' => 'Other'],
+    'options' => ['kind' => ['hajj' => 'Hajj', 'umrah' => 'Umrah', 'tour' => 'Tour', 'other' => 'Other']],
+    'states' => ['planned' => 'Being made', 'active' => 'Bookings open', 'travelling' => 'Travelling', 'completed' => 'Back home', 'cancelled' => 'Cancelled'],
+    'for_whom' => ['adult' => 'adult', 'child' => 'child', 'infant' => 'infant'],
+    'no_seat' => '(no seat)',
+    'days_text' => ':from to :to',
+    'length' => ':days days, :nights nights',
+    'length_days' => ':days days',
+    'new' => 'New package',
+    'edit_title' => 'Change :name',
+    'back' => 'Packages and groups',
+    'none' => 'No package yet. Write the first one, for example "Umrah, 14 days".',
+    'packages_title' => 'List of packages',
+    'off_mark' => 'Off',
+    'search' => 'Name of a package or place',
+    'all_kinds' => 'All kinds',
+    'nav' => ['packages' => 'Packages and groups', 'bookings' => 'Bookings', 'travellers' => 'Travellers and papers', 'settings' => 'Licences and rules'],
+    'groups' => [
+        'title' => 'Groups', 'ahead' => 'Groups ahead', 'old' => 'Earlier groups', 'none_ahead' => 'No group ahead. Open a package and press "New group".', 'none_old' => 'No earlier group.',
+        'none_here' => 'This package has no group yet.', 'new' => 'New group', 'new_title' => ':name: new group', 'edit' => 'Change the group', 'show_old' => 'See earlier groups', 'show_ahead' => 'See groups ahead',
+    ],
+    'group_fields' => [
+        'name' => 'Name of the group', 'departs_on' => 'Leaves on', 'returns_on' => 'Back on', 'seats' => 'Seats in all', 'book_until' => 'Bookings until', 'booking_open' => 'Bookings may be taken', 'notes' => 'Own notes', 'prices' => 'Prices',
+        'price_name' => 'Which room or service', 'for_whom' => 'For whom', 'price' => 'Price for one person (taka)', 'no_seat' => 'Needs no seat',
+    ],
+    'group_help' => [
+        'name' => 'For example: Umrah March 2027', 'book_until' => 'Empty means until the day it leaves.', 'booking_open' => 'Without the tick no new booking is taken; earlier ones stay.', 'notes' => 'Not on the printed paper.',
+        'prices' => 'Write as many prices as you need, by room and age. Empty rows are left out. A changed price does not change earlier bookings.', 'price_name' => 'For example: room for 4', 'no_seat' => 'Tick it when an infant needs no seat of its own.', 'more' => 'For more rows, save first and open the page again.',
+        'hajj' => 'Prices and last days of the Hajj are announced by the government. Write them yourself from the announcement; this software fills in no price and no day.',
+    ],
+    'seats' => ['total' => 'Seats', 'taken' => 'Taken', 'left' => 'Free', 'waiting' => 'Waiting', 'short' => ':left free of :total', 'waiting_n' => ':n waiting', 'full' => 'All seats are taken'],
+    'waiting' => 'waiting',
+    'closed_now' => 'No bookings now',
+    'prices_title' => 'Prices',
+    'no_prices' => 'No price written yet.',
+    'move' => [
+        'title' => 'Where the group stands', 'active' => 'Open bookings', 'planned' => 'Back to "Being made"', 'travelling' => 'The journey has begun', 'completed' => 'Everybody is back', 'cancelled' => 'Cancel the group', 'back_active' => 'It has not begun, take it back', 'back_travelling' => 'They are not back yet, take it back',
+        'travelling_help' => 'From the day of departure on. If the rules of bookings say so, the money of the bookings then becomes income of the journey.', 'cancel_help' => 'A group with bookings cannot be cancelled. Cancel the bookings first, or move them to another group.', 'reason' => 'Why it is cancelled',
+    ],
+    'copy' => ['title' => 'The same group on another day', 'help' => 'Seats, prices and the length of the journey stay the same. Bookings do not come along.', 'day' => 'New day of departure', 'save' => 'Make the group'],
+    'paper' => ['title' => 'Paper of the package', 'open' => 'Paper and text', 'print' => 'Print', 'text_title' => 'Text for Facebook or WhatsApp', 'text_help' => 'Copy it to where you need it. Read it once before you send it.', 'copy' => 'Copy the text', 'copied' => 'Copied', 'book_until' => 'Bookings until :date', 'phone' => 'Mobile: :number', 'terms' => 'Terms', 'seats' => 'Seats'],
+    'list' => [
+        'title' => 'List of travellers', 'open' => 'List of travellers', 'excel' => 'Excel', 'print' => 'Print', 'no' => 'No.', 'name' => 'Name', 'name_bn' => 'Name in Bangla', 'passport' => 'Passport', 'until' => 'Valid until', 'age' => 'Age on departure', 'price' => 'Room', 'party' => 'Booked by', 'booking' => 'Booking', 'lacking' => 'Papers to see to',
+        'none' => 'Nobody is in this group yet.', 'unnamed' => 'Name to come', 'whole' => 'With whole passport numbers', 'whole_help' => 'When you see or save whole numbers, who did it and when is written down. Destroy the paper when the work is done.', 'last4' => 'Last 4 signs only', 'papers_ok' => 'In order', 'people' => ':n people',
+    ],
+    'licences' => ['agency' => 'Travel agency registration', 'tour' => 'Tour operator registration', 'hajj' => 'Hajj licence', 'umrah' => 'Umrah licence'],
+    'licence_text' => ':name no. :number, valid until :date',
+    'licence_text_no_date' => ':name no. :number',
+    'licence_missing' => 'The number or last day of a licence is not written: :name.',
+    'licence_over' => ':name: the last day written, :date, has passed. Write the new one.',
+    'settings' => [
+        'title' => 'Licences and rules', 'intro' => 'The registration numbers of the agency are printed on papers for customers. The rules about papers only warn.',
+        'licences' => 'Registrations and licences of the agency', 'licences_help' => 'Write only those you have. Ask a lawyer or the ministry which ones you need.',
+        'paper' => 'Keep the certificate', 'paper_help' => 'When you keep the certificate on the page of documents, you are reminded before it ends.',
+        'papers' => 'Papers of travellers', 'papers_help' => 'These numbers are only where you start. Compare them each time with the rules the embassy, the airline or the ministry has now.',
+        'fields' => [
+            'agency_no' => 'Travel agency registration number', 'agency_until' => 'Valid until', 'tour_no' => 'Tour operator registration number', 'tour_until' => 'Valid until', 'hajj_no' => 'Hajj licence number', 'hajj_until' => 'Valid until', 'umrah_no' => 'Umrah licence number', 'umrah_until' => 'Valid until',
+            'passport_months' => 'Months a passport has to be valid after the day of departure', 'vaccine_days' => 'Days before departure by which the vaccine has to be given', 'vaccine_years' => 'Years a certificate of a conjugate vaccine counts', 'vaccine_years_other' => 'Years for any other vaccine, or when the kind is not written', 'keep_months' => 'Months after the last journey when papers come on the list to be deleted',
+        ],
+        'help' => [
+            'passport_months' => 'Starts at 6 months, from blog.wego.com (not an official source). To be confirmed.', 'vaccine_days' => 'Starts at 10 days, from the Saudi Ministry of Health (moh.gov.sa), Umrah 1447H. To be confirmed.',
+            'vaccine_years' => 'Starts at 5 years, the same source. To be confirmed.', 'vaccine_years_other' => 'Starts at 3 years, the same source. To be confirmed.', 'keep_months' => 'Papers and numbers do not go by themselves. You look at the list and delete them.',
+        ],
+    ],
+    'done' => ['created' => ':name is saved.', 'updated' => ':name is changed.', 'deleted' => ':name is deleted.', 'group_created' => 'The group :name is made.', 'group_updated' => ':name is changed.', 'moved' => ':name: now ":state".', 'settings' => 'Licences and rules are saved.'],
+    'errors' => [
+        'package_off' => 'This package is off. Switch it on first.', 'has_groups' => 'The package ":name" has groups, so it cannot be deleted. Switch it off when you no longer offer it.', 'days' => 'The day back cannot be before the day of departure.', 'book_until' => 'The last day of booking cannot be after the day of departure.',
+        'over' => 'The group is ":state" now, so it cannot be changed.', 'left_already' => 'The journey has begun, so the day of departure cannot be changed.', 'seats_taken' => ':n seats are taken already. It cannot be fewer.', 'step' => 'It cannot go straight from ":from" to ":to".',
+        'no_price' => 'Write at least one price first, then open bookings.', 'not_left' => 'It leaves on :date. You can press this from that day on.', 'bookings_stand' => 'There are :n bookings in this group. Cancel them first, or move them to another group.', 'reason' => 'Write in a few words why it is cancelled.',
+    ],
+    'audit' => [
+        'settings' => 'Licences and rules of the travel agency: :count changes', 'created' => 'Package added: :name', 'updated' => 'Package changed: :name', 'deleted' => 'Package deleted: :name', 'group_created' => 'Group added: :name', 'group_updated' => 'Group changed: :name',
+        'list_whole' => 'List of travellers with whole passport numbers: :name, :n people', 'list_plain' => 'List of travellers: :name, :n people',
+    ],
+];

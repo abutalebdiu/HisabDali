@@ -59,7 +59,9 @@ return [
         'close' => 'Stop it',
         'help' => 'It stops by itself when the driver leaves the job or the mobile number changes.',
         'last' => 'It ended on :day: :why.',
-        'chips' => ['waiting' => 'Waiting for the driver', 'confirm' => 'The driver agreed, please check', 'open' => 'Sees the own account'],
+        'chips' => ['waiting' => 'Waiting for the driver', 'confirm' => 'The driver agreed, please check', 'open' => 'Sees the own account', 'paused' => 'Not shown, the number changed'],
+        'paused' => 'The mobile number of the account ":account" has changed, so nothing is shown for now. Ask the driver :name whether they are still the one using it. If it is the same person press the button below, if not switch it off.',
+        'same' => 'Yes, the same person',
     ],
     'why' => ['business' => 'your business stopped it', 'driver' => 'the driver stopped it', 'left' => 'the driver left the job', 'number' => 'the mobile number changed', 'no_answer' => 'no answer in time', 'not_him' => 'it was the account of somebody else', 'ended' => 'the link was ended', 'gone' => 'the account or business is not active any more'],
 
@@ -80,6 +82,7 @@ return [
     'done' => [
         'opened' => 'The request for :name was written.',
         'confirmed' => ':name can see the own account now.',
+        'same' => 'Done. :name can see the own account again.',
         'closed' => 'Stopped. :name cannot see the account any more.',
         'answered' => 'The answer was sent.',
         'note_closed' => 'Marked as settled.',

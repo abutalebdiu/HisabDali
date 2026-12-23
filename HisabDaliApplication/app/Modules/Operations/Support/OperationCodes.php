@@ -3,8 +3,8 @@
 namespace App\Modules\Operations\Support;
 
 use App\Models\Business;
-use App\Models\Operation;
 use App\Modules\Ledger\Support\LedgerSettings;
+use App\Support\Numbering\Highest;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -28,24 +28,14 @@ final class OperationCodes
         $prefix = (string) (OperationSettings::get('prefixes.'.$type) ?: strtoupper(substr($type, 0, 2)));
         $device = strtoupper((string) ($device ?: OperationSettings::get('code_device')));
         $tail = '-'.self::year($startsOn).'-'.$device.'-';
-        $stem = $prefix.$tail;
         // A type whose prefix changed counts on after its old numbers, so that "trip 7" is one trip only (batch 26).
         $old = (array) OperationSettings::get('old_prefixes', []);
-        $stems = [$stem, ...array_map(fn ($was) => $was.$tail, (array) ($old[$type] ?? []))];
+        $old = array_values((array) ($old[$type] ?? []));
 
-        return DB::transaction(function () use ($businessId, $stem, $stems) {
+        return DB::transaction(function () use ($businessId, $prefix, $tail, $old) {
             DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
 
-            $max = 0;
-
-            foreach (Operation::withoutGlobalScopes()->withTrashed()->where('business_id', $businessId)
-                ->where(fn ($q) => collect($stems)->each(fn ($s) => $q->orWhere('code', 'like', $s.'%')))->pluck('code') as $code) {
-                if (preg_match('/-(\d+)$/', (string) $code, $m)) {
-                    $max = max($max, (int) $m[1]);
-                }
-            }
-
-            return $stem.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+            return $prefix.$tail.str_pad((string) (Highest::of('operations', 'code', $prefix, $tail, (string) $businessId, $old) + 1), 4, '0', STR_PAD_LEFT);
         });
     }
 

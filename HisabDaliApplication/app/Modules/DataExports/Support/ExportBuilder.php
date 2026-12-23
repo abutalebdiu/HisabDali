@@ -377,7 +377,8 @@ final class ExportBuilder
             return [];
         }
 
-        return DB::table('documents')->where('business_id', $b->getKey())->whereNotNull('file_path')->whereNull('purged_at')
+        // Papers of travellers are sealed on the disk (batch 27): their bytes are no use to anybody here, they open on their own page only.
+        return DB::table('documents')->where('business_id', $b->getKey())->whereNotNull('file_path')->whereNull('purged_at')->where('sealed', false)
             ->orderBy('created_at')->get(['id', 'file_path', 'size_bytes'])
             ->map(fn ($d) => [
                 'name' => 'attachments/'.$d->id.'.'.(strtolower((string) pathinfo((string) $d->file_path, PATHINFO_EXTENSION)) ?: 'bin'),

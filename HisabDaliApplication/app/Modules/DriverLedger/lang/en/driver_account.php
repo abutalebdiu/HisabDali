@@ -11,6 +11,7 @@ return [
     'ask_help' => 'If you agree, :business sees only the name of your account. Once they have checked it, you can see your account. If you do not drive for them, press "No".',
     'yes' => 'I agree',
     'no' => 'No',
+    'paused' => 'Your mobile number has changed. You can see the account when ":business" has confirmed you again.',
     'waiting' => 'You agreed. The account shows here as soon as :business has checked the name.',
     'none' => 'Nobody lets you see an account as a driver yet. Ask the owner to switch it on for you under "Driver accounts". The mobile number the owner has must be the one of this account.',
     'see' => 'See the whole account',

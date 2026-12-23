@@ -54,6 +54,13 @@ class Operation extends Model
     /** Batch 26 (M42.02): a visit to a salon. */
     public const APPOINTMENT = 'appointment';
 
+    /** Batch 27: clothes taken in by a laundry (M43.01); a group that travels together (M44.01) and a booking in it (M44.03). */
+    public const LAUNDRY = 'laundry_order';
+
+    public const TRAVEL_GROUP = 'travel_group';
+
+    public const TRAVEL_BOOKING = 'travel_booking';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 
@@ -192,8 +199,8 @@ class Operation extends Model
         $final = \App\Modules\Operations\Support\OperationSettings::finalStatuses();
 
         return static::query()
-            // A visit to a salon (batch 26) is nothing a field work or a cost is written on.
-            ->when($type, fn (Builder $q) => $q->where('operation_type', $type), fn (Builder $q) => $q->where('operation_type', '!=', self::APPOINTMENT))
+            // A visit to a salon (batch 26), an order of a laundry and a booking (batch 27) are nothing a field work or a cost is written on.
+            ->when($type, fn (Builder $q) => $q->where('operation_type', $type), fn (Builder $q) => $q->whereNotIn('operation_type', [self::APPOINTMENT, self::LAUNDRY, self::TRAVEL_BOOKING]))
             ->where(fn (Builder $q) => $q->whereNotIn('status', $final)->when($keep, fn (Builder $k) => $k->orWhere('id', $keep)))
             ->orderByDesc('starts_on')
             ->get()

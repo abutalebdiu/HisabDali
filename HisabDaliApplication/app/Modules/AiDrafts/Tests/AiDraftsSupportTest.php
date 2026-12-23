@@ -10,6 +10,7 @@ use App\Modules\AiDrafts\Support\NameMatch;
 use App\Modules\AiDrafts\Support\QualityMeasures;
 use App\Modules\AiDrafts\Support\SpokenDates;
 use App\Modules\AiDrafts\Support\SpokenNumbers;
+use App\Modules\StaffLeaving\Support\MoneyWords;
 use Carbon\CarbonImmutable;
 use Tests\TestCase;
 
@@ -37,6 +38,32 @@ class AiDraftsSupportTest extends TestCase
         $this->assertSame(['5', '6000', '2000'], SpokenNumbers::all('আজ রহিমের কাছে ৫ মণ ধান বিক্রি করলাম ৬০০০ টাকায়, ২০০০ বাকি'));
         $this->assertTrue(SpokenNumbers::said('4000', 'করিম মিয়ার কাছে ৫ মণ ধান বেচলাম ১২০০ করে, ৪ হাজার পেলাম'));
         $this->assertFalse(SpokenNumbers::said('4500', 'করিম মিয়ার কাছে ৫ মণ ধান বেচলাম ১২০০ করে, ৪ হাজার পেলাম'));
+    }
+
+    /** Batch 27: "পঁয়ষট্টি" was not read: its end was taken for "টি", and য় comes in two spellings. */
+    public function test_every_number_word_is_read_in_both_spellings(): void
+    {
+        $one = ["\u{09AF}\u{09BC}" => "\u{09DF}", "\u{09A1}\u{09BC}" => "\u{09DC}", "\u{09A2}\u{09BC}" => "\u{09DD}"];
+        $both = fn (string $w) => array_unique([strtr($w, array_flip($one)), strtr($w, $one)]);
+        $reads = function (string $words, string $value) use ($both) {
+            foreach ($both($words) as $spelling) {
+                $this->assertSame($value, SpokenNumbers::read($spelling), $words.' '.bin2hex($spelling));
+                $this->assertSame([$value], SpokenNumbers::all('রহিমকে '.$spelling.' টাকা দিলাম'), $words);
+            }
+        };
+
+        for ($n = 0; $n <= 100; $n++) {
+            $reads(MoneyWords::number($n, 'bn'), (string) $n);
+            $this->assertSame((string) $n, SpokenNumbers::read(MoneyWords::number($n, 'en')));
+        }
+
+        foreach ([
+            'পয়ষট্টি হাজার' => '65000', 'উনত্রিশ' => '29', 'কুড়ি' => '20', 'দুই কোটি পঁয়ষট্টি লাখ' => '26500000', '১ কোটি' => '10000000', 'এক লাখ বিয়াল্লিশ হাজার নয়শ ছিয়ানব্বই' => '142996',
+            'সাড়ে তিনশ' => '350', 'দেড়শ' => '150', 'আড়াইশো' => '250', 'আড়াই হাজার' => '2500', 'সোয়া লাখ' => '125000', 'সোয়া এক লাখ' => '125000', 'পৌনে চার হাজার' => '3750', 'আধা' => '0.5', 'সাড়ে সাত লাখ' => '750000',
+            'পঁয়ষট্টিটা' => '65', 'ষাটটি' => '60', 'একষট্টি টি' => '61',
+        ] as $words => $value) {
+            $reads($words, $value);
+        }
     }
 
     public function test_spoken_dates_follow_the_tense_and_never_guess_a_future_day(): void

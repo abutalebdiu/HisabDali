@@ -39,6 +39,7 @@
                         'rate' => $money($row['net_rate']),
                     ]) }}
                 </p>
+                @if (isset($uses[$id]) && $row['left'] > 0)<p class="sm:col-span-6 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{{ __('salon_bills.returns.line', ['sum' => $money($uses[$id])]) }}</p>@endif
                 @if ($row['left'] > 0)
                     <div class="sm:col-span-2">
                         <x-form.number name="lines[{{ $id }}][qty]" :label="__('sale_returns.fields.qty')" :value="old('lines.'.$id.'.qty')" :decimals="3" />

@@ -31,7 +31,7 @@ class MyDriverAccountController extends Controller
         $user = $request->user();
         $live = DriverViews::live($user);
 
-        return $this->private(view('driver_ledger::site.index', DriverViews::waiting($user) + [
+        return $this->private(view('driver_ledger::site.index', DriverViews::waiting($user) + ['paused' => DriverViews::pausedFor($user)] + [
             'proved' => PartyLinks::userHash($user) !== null, 'live' => $live,
             'cards' => $live->mapWithKeys(fn (DriverView $v) => [(string) $v->getKey() => ['balance' => DriverMoney::due((string) $v->business_id, (string) $v->party_id), 'today' => OwnBook::today($v)]])->all(),
         ]));

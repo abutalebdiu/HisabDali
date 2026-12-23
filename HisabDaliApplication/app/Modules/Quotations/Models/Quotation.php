@@ -176,7 +176,7 @@ class Quotation extends Model
         return (int) $this->total_paisa + (int) $this->vat_paisa;
     }
 
-    /** The number shown on an order: its SO- number, else the quotation number. */
+    /** The number shown on an order: its OR- number (SO- before batch 27), else the quotation number. */
     public function displayNumber(): string
     {
         return (string) ($this->order_number ?: $this->number);

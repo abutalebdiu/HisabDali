@@ -61,6 +61,8 @@ class Document extends Model
         'operation' => 'App\\Models\\Operation',
         // Batch 18 (M79.01): papers of an employee, seen with hr.employee.view.
         'employee' => \App\Modules\Hr\Models\Employee::class,
+        // Batch 27 (M44.02): papers of a traveller, seen with service.travel.traveller.view; the file is sealed and opens with .reveal.
+        'traveller' => \App\Modules\Travellers\Models\Traveller::class,
     ];
 
     protected $table = 'documents';
@@ -84,6 +86,7 @@ class Document extends Model
             'purged_at' => 'datetime',
             'renewed_at' => 'datetime',
             'expiry_watch' => 'boolean',
+            'sealed' => 'boolean',
         ];
     }
 

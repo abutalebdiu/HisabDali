@@ -50,8 +50,9 @@ class PanelMenu
                     continue;
                 }
                 // A built page for this menu (batch 3: the farm menus open their own lists).
-                if (isset(self::BUILT[$menu['en']])) {
-                    [$key, $icon, $permission, $route] = self::BUILT[$menu['en']];
+                // The same word can mean another page in another type ("Delivery"): "type:label" goes first (batch 27).
+                if (($built = self::BUILT[$business->type.':'.$menu['en']] ?? self::BUILT[$menu['en']] ?? null) !== null) {
+                    [$key, $icon, $permission, $route] = $built;
                     $items[] = self::item($key, $en ? $menu['en'] : $menu['bn'], $icon, $permission, route: $route);
 
                     continue;
@@ -66,6 +67,13 @@ class PanelMenu
                 $items[] = self::item('salon_reminders', __('panel.menu.salon_reminders'), 'chat', 'service.salon.reminder.manage', route: 'panel.salon_reminders.index');
                 // The own commission of a staff member with a login (M42.04).
                 \App\Modules\SalonServices\Support\Staff::behind(\App\Support\Access\CurrentBusiness::membership()) && $items[] = self::item('my_commission', __('salon_commission.mine.title'), 'cash', null, route: 'panel.my_commission.index');
+            }
+
+            // Batch 27: prices (M43.02), compensation (M43.05) and SMS (M43.06) of a laundry.
+            if (in_array('M43', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('laundry_prices', __('panel.menu.laundry_prices'), 'tag', 'service.laundry.price.view', route: 'panel.laundry_prices.index');
+                $items[] = self::item('laundry_claims', __('panel.menu.laundry_claims'), 'shield', 'service.laundry.claim.view', route: 'panel.laundry_claims.index');
+                $items[] = self::item('laundry_sms', __('panel.menu.laundry_sms'), 'chat', 'service.laundry.order.view', route: 'panel.laundry_sms.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -321,6 +329,17 @@ class PanelMenu
         'Service billing' => ['salon_bills', 'cash', 'service.salon.bill.view', 'panel.salon_bills.index'],
         'Staff commission' => ['salon_commission', 'users', 'service.salon.commission.view', 'panel.salon_commission.index'],
         'Customer history' => ['salon_customers', 'heart', 'service.salon.customer.view', 'panel.salon_customers.index'],
+        // Batch 27: a laundry (M43), a travel agency (M44). Package profit (M44.05) is still to come.
+        'laundry:Pickup orders' => ['laundry_orders', 'bag', 'service.laundry.order.view', 'panel.laundry_orders.index'],
+        'laundry:Item tracking' => ['laundry_pieces', 'tag', 'service.laundry.order.view', 'panel.laundry_pieces.index'],
+        'laundry:Processing' => ['laundry_work', 'check', 'service.laundry.order.view', 'panel.laundry_work.index'],
+        'laundry:Delivery' => ['laundry_trips', 'truck', 'service.laundry.trip.view', 'panel.laundry_trips.index'],
+        'laundry:Billing' => ['laundry_bills', 'cash', 'service.laundry.bill.view', 'panel.laundry_bills.index'],
+        'travel:Packages' => ['travel_packages', 'tag', 'service.travel.package.view', 'panel.travel_packages.index'],
+        'travel:Bookings' => ['travel_bookings', 'calendar', 'service.travel.booking.view', 'panel.travel_bookings.index'],
+        'travel:Passenger documents' => ['travellers', 'users', 'service.travel.traveller.view', 'panel.travellers.index'],
+        'travel:Instalments' => ['travel_payments', 'cash', 'service.travel.booking.view', 'panel.travel_payments.index'],
+        'travel:Air tickets' => ['air_tickets', 'doc', 'service.travel.ticket.view', 'panel.air_tickets.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

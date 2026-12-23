@@ -13,6 +13,7 @@ use App\Modules\SmsPurchases\Models\PaymentClaim;
 use App\Modules\SmsPurchases\Models\SmsOrder;
 use App\Support\Audit\Audit;
 use App\Support\Display;
+use App\Support\Numbering\Highest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ use Illuminate\Support\Str;
  *
  *  - place():   the pack's price, count and name are read under a row lock
  *               and copied onto the order; total = price × quantity
- *               (server computed); number SO-<YY>-<SEQ>;
+ *               (server computed); number SK-<YY>-<SEQ>;
  *  - claim():   the business says how it paid; one waiting claim per order;
  *               a transaction ID is used once per method on the platform;
  *  - approve(): claim approved, order paid and the SMS added to the balance
@@ -79,27 +80,21 @@ final class SmsOrders
     }
 
     /**
-     * Next SO-<YY>-<SEQ> from one platform sequence (BR-M32.08-02). YY is the
+     * Next SK-<YY>-<SEQ> from one platform sequence (BR-M32.08-02). YY is the
      * calendar year in Asia/Dhaka. Call inside the transaction that saves the
      * order: on PostgreSQL a transaction-level advisory lock keeps two orders
      * from getting the same number; the unique index stays the last guard.
      */
     public static function nextNumber(): string
     {
-        $stem = SmsPurchaseSettings::get('number_prefix').'-'.Carbon::now('Asia/Dhaka')->format('y').'-';
+        $prefix = (string) SmsPurchaseSettings::get('number_prefix');
+        $tail = '-'.Carbon::now('Asia/Dhaka')->format('y').'-';
 
         if (DB::getDriverName() === 'pgsql') {
             DB::select("SELECT pg_advisory_xact_lock(hashtext('sms_orders.number'))");
         }
 
-        $max = 0;
-        foreach (DB::table('sms_orders')->where('number', 'like', $stem.'%')->pluck('number') as $number) {
-            if (preg_match('/-(\d+)$/', (string) $number, $m)) {
-                $max = max($max, (int) $m[1]);
-            }
-        }
-
-        return $stem.str_pad((string) ($max + 1), (int) SmsPurchaseSettings::get('number_pad'), '0', STR_PAD_LEFT);
+        return $prefix.$tail.str_pad((string) (Highest::of('sms_orders', 'number', $prefix, $tail) + 1), (int) SmsPurchaseSettings::get('number_pad'), '0', STR_PAD_LEFT);
     }
 
     /**

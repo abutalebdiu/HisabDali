@@ -230,6 +230,9 @@ final class QuotationInvoicer
 
             $meta = (array) $collection->meta;
             $allocations = array_values((array) ($meta['allocations'] ?? []));
+            // What was set against an invoice that is reversed since is free again (batch 27).
+            $gone = $allocations === [] ? [] : Voucher::withoutGlobalScope('business')->whereIn('id', array_column($allocations, 'voucher_id'))->where('status', '<>', Voucher::POSTED)->pluck('id')->map(fn ($id) => (string) $id)->all();
+            $allocations = array_values(array_filter($allocations, fn ($a) => ! in_array((string) ($a['voucher_id'] ?? ''), $gone, true)));
             $free = (int) $collection->total_paisa - array_sum(array_map(fn ($a) => (int) ($a['amount_paisa'] ?? 0), $allocations));
 
             foreach ($sales as $sale) {

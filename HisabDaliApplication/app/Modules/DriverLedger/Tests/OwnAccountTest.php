@@ -207,7 +207,8 @@ class OwnAccountTest extends TestCase
         $this->assertSame('ended', $view->link()->value('status'));
     }
 
-    public function test_a_changed_mobile_of_the_account_ends_it(): void
+    /** Batch 27: as ordinary links since batch 26. Before it ended for good, and the driver had to be asked again. */
+    public function test_a_changed_mobile_of_the_account_pauses_it_until_the_business_has_looked(): void
     {
         [, $business, $driver] = $this->ready(700, self::MOBILE);
         $rahim = $this->account();
@@ -221,12 +222,61 @@ class OwnAccountTest extends TestCase
         $this->seesNothing($rahim, $view);
         $this->seesNothing($next, $view);
         DriverViews::run();
-        $this->assertSame('number', $view->fresh()->closed_why);
+        $this->assertNull($view->fresh()->closed_at);
+        $this->assertNull(DriverViews::userOf((string) $business->id, (string) $driver->party_id));
+        $this->assertSame([(string) $driver->id => 'paused'], DriverViews::states((string) $business->id, [(string) $driver->id]));
+        // The driver reads why; the one who has the old number now reads nothing of it.
+        $words = __('driver_account.paused', ['business' => $business->name]);
+        $this->at($rahim)->get(route('account.driver_accounts.index'))->assertOk()->assertSee($words);
+        $this->at($next)->get(route('account.driver_accounts.index'))->assertOk()->assertDontSee($words)->assertDontSee($business->name);
 
-        // Opened again it asks the one who has the number now, and never uses the old agreement.
+        // Another view than the one on the page is refused; "the same person" shows it again.
+        $this->asMember(User::query()->findOrFail($business->owner_id), $business);
+        $book = route('panel.driver_ledger.show', $driver);
+        $this->get($book)->assertOk()->assertSee(__('driver_ledger.own.same'))->assertDontSee('01712000009');
+        $this->post(route('panel.driver_ledger.view.same', $driver), ['view' => (string) Str::uuid()])->assertSessionHas('error');
+        $this->post(route('panel.driver_ledger.view.same', $driver), ['view' => (string) $view->id])->assertRedirect($book.'#own')->assertSessionHas('success');
+        $this->get($book)->assertSee(__('driver_ledger.own.chips.open'));
+        $this->sees($rahim, $view);
+        $this->seesNothing($next, $view);
+        app()->setLocale('en');
+        $this->get(route('account.driver_accounts.index'))->assertOk()->assertDontSee('driver_account.');
+    }
+
+    /** The business may also stop it; opened again it asks the one who has the number now, and never uses the old agreement. */
+    public function test_a_paused_view_can_be_stopped_and_asked_anew(): void
+    {
+        [, $business, $driver] = $this->ready(700, self::MOBILE);
+        $rahim = $this->account();
+        $view = $this->opened($business, $driver, $rahim);
+        $rahim->forceFill(['mobile' => '+8801712000009'])->save();
+        $next = $this->account();
+
+        $told = fn () => Notification::query()->where('user_id', $rahim->id)->where('type', 'driver.account')->count();
+        $before = $told();
+        $this->assertGreaterThan(0, $before);
+
+        DriverViews::close($driver, 'business', (string) $business->owner_id);
+        $this->assertSame(['business', 'ended'], [$view->fresh()->closed_why, $view->link()->value('status')]);
+        // Nothing is said to an account whose number is another one now.
+        $this->assertSame($before, $told());
         $again = DriverViews::open($driver, (string) $business->owner_id);
         $this->assertCount(1, DriverViews::waiting($next)['asks']);
         $this->seesNothing($rahim, $again);
+    }
+
+    /** The driver tells the new number and the business writes it on his page: one person, one number, so it goes on. */
+    public function test_the_new_number_on_both_sides_goes_on(): void
+    {
+        [$user, $business, $driver] = $this->ready(700, self::MOBILE);
+        $rahim = $this->account();
+        $view = $this->opened($business, $driver, $rahim);
+        $rahim->forceFill(['mobile' => '+8801712000009'])->save();
+        $this->seesNothing($rahim, $view);
+
+        Drivers::change($driver, ['name' => 'রহিম', 'mobile' => '+8801712000009', 'joined_on' => '2026-01-01'], [], (string) $user->id);
+        $this->assertNull($view->fresh()->closed_at);
+        $this->sees($rahim, $view);
     }
 
     public function test_the_module_off_or_a_closed_business_shows_nothing(): void

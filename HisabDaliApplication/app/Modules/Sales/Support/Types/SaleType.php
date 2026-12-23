@@ -165,7 +165,7 @@ class SaleType extends BaseVoucherType
         }
 
         try {
-            DiscountLimits::check($business, $voucher->created_by ?: Auth::id(), $subtotal, $discount, $own);
+            DiscountLimits::check($business, $voucher->metaValue('discount_by') ?: ($voucher->created_by ?: Auth::id()), $subtotal, $discount, $own);
         } catch (SalesException $e) {
             throw new VoucherException($e->reason, $e->userMessage(), ['field' => $e->field]);
         }

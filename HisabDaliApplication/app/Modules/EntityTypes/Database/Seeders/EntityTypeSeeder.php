@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44',
     ];
 
     private int $added = 0;
@@ -172,6 +172,27 @@ class EntityTypeSeeder extends Seeder
                 'final' => ['completed', 'no_show', 'cancelled'],
                 'system_only' => true,
             ]],
+            // Batch 27 (M43.01, M43.03): clothes in a laundry: planned (taken in), active (being worked on), ready, delivered.
+            ['operation', 'laundry_order', 'লন্ড্রির অর্ডার', 'Laundry order', 'service.laundry', [
+                'statuses' => ['planned', 'active', 'ready', 'delivered', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['planned', 'ready'], ['active', 'ready'], ['ready', 'delivered'], ['active', 'planned'], ['ready', 'active'], ['delivered', 'ready'], ['planned', 'cancelled'], ['active', 'cancelled'], ['ready', 'cancelled']],
+                'final' => ['delivered', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 27 (M44.01): a group with a day of departure and seats: planned (being made), active (bookings open), travelling, completed.
+            ['operation', 'travel_group', 'ট্রাভেল প্যাকেজের গ্রুপ', 'Travel group', 'service.travel', [
+                'statuses' => ['planned', 'active', 'travelling', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'travelling'], ['travelling', 'completed'], ['travelling', 'active'], ['completed', 'travelling'], ['planned', 'cancelled'], ['active', 'cancelled']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 27 (M44.03): a booking in a group: waiting (no seat yet), active (seats held), completed (travelled).
+            ['operation', 'travel_booking', 'ট্রাভেল বুকিং', 'Travel booking', 'service.travel', [
+                'statuses' => ['waiting', 'active', 'completed', 'cancelled'],
+                'transitions' => [['waiting', 'active'], ['active', 'waiting'], ['active', 'completed'], ['completed', 'active'], ['waiting', 'cancelled'], ['active', 'cancelled']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],
             ['operation', 'dadan_taken', 'নেওয়া দাদন', 'Dadan taken', 'core.ledger', $loan + ['prefix' => 'DN']],
             ['operation', 'lending', 'দেওয়া ঋণ বা দাদন', 'Loan or dadan given', 'core.ledger', $loan + ['prefix' => 'LD']],
@@ -186,6 +207,8 @@ class EntityTypeSeeder extends Seeder
             ['schedule', 'asset_service', 'সম্পদের সার্ভিস', 'Service of an asset', 'core.asset', $schedule],
             ['schedule', 'animal_care', 'পশু ও মাছের টিকা ও যত্ন', 'Vaccine and care of animals', 'agri.livestock', $schedule],
             ['schedule', 'daily_target', 'চালকের দৈনিক জমা', 'Daily deposit of a driver', 'transport.collection', $schedule],
+            // Batch 27 (M44.03).
+            ['schedule', 'travel_due', 'যাত্রার কিস্তি', 'Instalment for a journey', 'service.travel', $schedule],
 
             // Documents (M34); none is sensitive in R1
             ['document', 'land_deed', 'দলিল', 'Land deed', 'core.document', $archive],

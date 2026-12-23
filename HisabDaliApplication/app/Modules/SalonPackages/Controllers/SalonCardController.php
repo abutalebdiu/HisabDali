@@ -12,6 +12,7 @@ use App\Modules\SalonPackages\Requests\SalonGiveBackRequest;
 use App\Modules\SalonPackages\Requests\SalonReasonRequest;
 use App\Modules\SalonPackages\Support\Cards;
 use App\Modules\SalonPackages\Support\PlanMoney;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
 use App\Support\BanglaInput;
@@ -77,6 +78,7 @@ class SalonCardController extends Controller
     {
         return $this->trying(function () use ($request, $salonCard) {
             $event = $salonCard->events()->whereNull('undone_at')->where('kind', SalonPlanEvent::CANCELLED)->latest()->firstOrFail();
+            $event->voucher === null || VoucherAccess::assertMayTakeBack();
             $event->voucher === null ? Cards::reopen($event) : Vouchers::reverse($event->voucher, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
             return redirect()->route('panel.salon_packages.cards.show', $salonCard)->with('success', __('salon_packages.done.reopened', ['number' => Display::digits($salonCard->number)]));

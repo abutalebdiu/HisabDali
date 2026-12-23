@@ -12,6 +12,7 @@ use App\Modules\Billing\Models\PlatformInvoiceLine;
 use App\Modules\Notifications\Support\Notify;
 use App\Support\Audit\Audit;
 use App\Support\Audit\Mask;
+use App\Support\Numbering\Highest;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -617,20 +618,14 @@ final class PlatformInvoices
      */
     private static function nextNumber(): string
     {
-        $stem = BillingSettings::get('invoice_prefix').'-'.Carbon::now('Asia/Dhaka')->format('y').'-';
+        $prefix = (string) BillingSettings::get('invoice_prefix');
+        $tail = '-'.Carbon::now('Asia/Dhaka')->format('y').'-';
 
         if (DB::getDriverName() === 'pgsql') {
             DB::select("SELECT pg_advisory_xact_lock(hashtext('platform_invoices.number'))");
         }
 
-        $max = 0;
-        foreach (DB::table('platform_invoices')->where('number', 'like', $stem.'%')->pluck('number') as $number) {
-            if (preg_match('/-(\d+)$/', (string) $number, $m)) {
-                $max = max($max, (int) $m[1]);
-            }
-        }
-
-        return $stem.str_pad((string) ($max + 1), (int) BillingSettings::get('invoice_pad'), '0', STR_PAD_LEFT);
+        return $prefix.$tail.str_pad((string) (Highest::of('platform_invoices', 'number', $prefix, $tail) + 1), (int) BillingSettings::get('invoice_pad'), '0', STR_PAD_LEFT);
     }
 
     /** Tell the owner about a new invoice, in the app and by push. */

@@ -5,6 +5,7 @@ namespace App\Modules\Documents\Support;
 use App\Models\Business;
 use App\Models\Document;
 use App\Support\Audit\Audit;
+use App\Support\Security\SensitiveData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,9 @@ use Illuminate\Support\Str;
  */
 class DocumentStore
 {
+    /** Owner types whose files are kept encrypted: the picture of a passport is the number itself (M44.02, batch 27). */
+    public const SEALED = ['traveller'];
+
     public static function disk(): \Illuminate\Contracts\Filesystem\Filesystem
     {
         return Storage::disk((string) config('hisabdali.documents.disk'));
@@ -51,19 +55,23 @@ class DocumentStore
         $sha = hash_file('sha256', $file->getRealPath()) ?: null;
         $size = (int) $file->getSize();
         $mime = (string) ($file->getMimeType() ?: $file->getClientMimeType());
+        $sealed = in_array($type, self::SEALED, true);
 
-        $path = self::disk()->putFileAs($folder, $file, $id.'.'.$ext);
+        $path = $sealed
+            ? (self::disk()->put($folder.'/'.$id.'.'.$ext, SensitiveData::encrypt((string) $file->get())) ? $folder.'/'.$id.'.'.$ext : false)
+            : self::disk()->putFileAs($folder, $file, $id.'.'.$ext);
 
         if ($path === false) {
             throw new \RuntimeException('Document file could not be stored.');
         }
 
         try {
-            return DB::transaction(function () use ($id, $path, $file, $owner, $type, $meta, $business, $sha, $size, $mime, $pageOf, $renews) {
+            return DB::transaction(function () use ($id, $path, $file, $owner, $type, $meta, $business, $sha, $size, $mime, $pageOf, $renews, $sealed, $ext) {
                 $document = new Document([
                     'kind' => $meta['kind'],
                     'title' => $meta['title'] ?? null,
-                    'number' => $meta['number'] ?? null,
+                    // The number of a sealed paper has no place in a plain column.
+                    'number' => $sealed ? null : ($meta['number'] ?? null),
                     'taken_on' => $meta['taken_on'] ?? null,
                     'expires_on' => $meta['expires_on'] ?? null,
                     'notes' => $meta['notes'] ?? null,
@@ -74,7 +82,9 @@ class DocumentStore
                     'documentable_type' => $type,
                     'documentable_id' => (string) $owner->getKey(),
                     'file_path' => $path,
-                    'original_name' => mb_substr($file->getClientOriginalName(), 0, 200),
+                    // People name a file after the number on it.
+                    'original_name' => $sealed ? $meta['kind'].'.'.$ext : mb_substr($file->getClientOriginalName(), 0, 200),
+                    'sealed' => $sealed,
                     'mime' => $mime,
                     'size_bytes' => $size,
                     'sha256' => $sha,
@@ -94,6 +104,14 @@ class DocumentStore
 
             throw $e;
         }
+    }
+
+    /** What is in the file, opened when it is sealed; null when it is gone. */
+    public static function read(Document $document): ?string
+    {
+        $bytes = $document->file_path ? self::disk()->get($document->file_path) : null;
+
+        return $bytes !== null && $document->sealed ? SensitiveData::decrypt($bytes) : $bytes;
     }
 
     /** Bytes kept for a business (files not purged; archived ones still take room until purged). */

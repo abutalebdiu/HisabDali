@@ -1,0 +1,70 @@
+<?php
+
+// M43.02 Prices and rules of a laundry. Added by hand (batch 27).
+return [
+    'title' => 'Prices of the laundry',
+    'intro' => 'What each kind of work costs for each garment. Orders take the prices from here. Changing a price does not change older orders.',
+    'none' => 'No clothes or kinds of work are written yet. Take names from the sample list, then write your prices.',
+    'empty_help' => 'An empty box means that you do not take that work for that garment.',
+    'save' => 'Save all prices',
+    'price' => 'Price',
+    'a_kilo' => 'By the kilo',
+    'by_kilo' => 'By weight (taka a kilo)',
+    'n_days' => 'usually :n days',
+    'n_pieces' => ':n pieces in one',
+    'off_mark' => 'out of use',
+    'show_off' => 'Out of use (:n)',
+    'show_on' => 'Show those in use',
+    'turn_off' => 'Take out of use',
+    'turn_off_help' => 'It will not show in new orders. Older orders stay as they are.',
+    'turn_on' => 'Take into use again',
+    'nav' => ['prices' => 'Prices', 'garments' => 'Clothes', 'works' => 'Kinds of work', 'settings' => 'Express charge and rules'],
+    'items' => ['express' => 'Express charge', 'carry' => 'Pickup and delivery'],
+    'express' => [
+        'title' => 'Express charge',
+        'within' => 'Within :n hours',
+        'percent' => ':n% of the price',
+        'none' => 'No charge for express work is written.',
+        'set' => 'Set the express charge',
+        'help' => 'For example 50% more when it is ready within 24 hours. Where several rules fit, the higher charge counts. Empty the boxes to remove a rule.',
+        'types' => ['percent' => '% of the price', 'amount' => 'Taka (৳)'],
+    ],
+    'fields' => [
+        'express_hours' => 'Within how many hours', 'express_value' => 'How much more', 'express_type' => 'Counted as',
+        'closed_days' => 'Closed days of the week', 'ready_hour' => 'Hour when clothes are usually ready', 'terms' => 'Terms at the end of the receipt', 'photo_months' => 'Months that pictures of clothes stay',
+    ],
+    'help' => [
+        'closed_days' => 'These days are left out when the day of delivery is proposed.',
+        'terms' => 'Write them in your own words. Nothing is printed while this is empty.',
+        'photo_months' => 'Pictures are deleted by themselves this many months after the clothes were given back.',
+    ],
+    'settings' => ['title' => 'Express charge and rules', 'days' => 'Days and hours', 'receipt' => 'Receipt'],
+    'terms_sample' => [
+        'title' => 'See a sample, and show it to a lawyer',
+        'text' => "1. Please bring this receipt when you collect your clothes.\n2. Please tell us about stains, tears or missing buttons when you hand clothes in.\n3. Please check the pockets first.\n4. Please count and check your clothes when you collect them, and tell us at once if something is wrong.\n5. Clothes have to be collected within ____ days after they are ready.",
+    ],
+    'samples' => [
+        'title' => 'Take names from the sample list',
+        'intro' => 'Untick what you do not take in. Only names are added, you write the prices. Everything can be changed later.',
+        'take' => 'Take the ticked ones',
+        'have' => 'there already',
+    ],
+    'print' => ['open' => 'Print the price list', 'title' => 'Price list', 'print' => 'Print', 'day' => 'Prices of :day', 'none' => 'No price is written yet.'],
+    'weekdays' => [0 => 'Sunday', 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday'],
+    'time' => ['dawn' => ':time am', 'morning' => ':time am', 'noon' => ':time pm', 'afternoon' => ':time pm', 'evening' => ':time pm', 'night' => ':time at night'],
+    'done' => [
+        'prices' => ':n prices changed.', 'prices_none' => 'No price has changed.', 'samples' => ':n names added. Now write your prices.', 'samples_none' => 'No new name was added.',
+        'settings' => 'Rules saved.', 'off' => ':name is out of use.', 'on' => ':name is in use again.',
+    ],
+    'errors' => [
+        'name_used' => 'There is one called ":name" already.',
+        'many' => 'There can be at most :n.',
+        'samples' => 'Tick at least one name.',
+        'is_laundry' => 'This is a kind of work of the laundry, so its type and unit cannot be changed.',
+        'same_hours' => 'There are two rules for the same number of hours.',
+        'percent' => 'At most 500% can be written.',
+    ],
+    'audit' => [
+        'settings' => ':count rules of the laundry changed', 'prices' => ':count prices of the laundry changed', 'created' => 'Added to the lists of the laundry: :name', 'updated' => 'Changed in the lists of the laundry: :name', 'archived' => 'Out of use in the laundry: :name', 'restored' => 'In use again in the laundry: :name',
+    ],
+];

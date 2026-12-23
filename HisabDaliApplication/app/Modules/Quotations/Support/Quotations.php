@@ -160,7 +160,7 @@ final class Quotations
     }
 
     /**
-     * Make the sales order: an SO- number, the order date, and the customer
+     * Make the sales order: an OR- number, the order date, and the customer
      * as a party (a prospect becomes a party with the customer role, or the
      * party with the same mobile is used).
      *

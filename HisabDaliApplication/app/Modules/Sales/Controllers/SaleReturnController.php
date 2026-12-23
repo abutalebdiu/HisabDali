@@ -11,7 +11,9 @@ use App\Modules\Sales\Support\SalesException;
 use App\Modules\Sales\Support\SalesForms;
 use App\Modules\Sales\Support\SalesService;
 use App\Modules\Sales\Support\SalesSettings;
+use App\Modules\SalonBills\Support\PackageReturns;
 use App\Modules\Stock\Support\Num;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,6 +79,7 @@ class SaleReturnController extends Controller
         return view('sales::sale_returns.create', [
             'sale' => $sale->load('party'),
             'rows' => $rows,
+            'uses' => PackageReturns::shown($sale),
             'stores' => SalesForms::storeOptions($business),
             'accounts' => SalesBook::paymentAccounts($business),
             'cashAccount' => SalesBook::cashAccountId($business),
@@ -125,6 +128,7 @@ class SaleReturnController extends Controller
         ], [], ['reason' => __('sales.actions.reason')])->validate()['reason']);
 
         try {
+            VoucherAccess::assertMayTakeBack();
             SalesService::reverseReturn($saleReturn, $reason, (string) Auth::id());
         } catch (SalesException $e) {
             return back()->with('error', $e->userMessage());

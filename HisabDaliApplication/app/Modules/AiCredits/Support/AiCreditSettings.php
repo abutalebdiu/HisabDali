@@ -49,7 +49,7 @@ final class AiCreditSettings
         // Buying.
         'quantity_max' => 10,
         'cancel_after_days' => 7,
-        'number_prefix' => 'AC',
+        'number_prefix' => 'CB',
         'number_pad' => 5,
         // Free credit and corrections by the admin.
         'grant_max' => 10000,

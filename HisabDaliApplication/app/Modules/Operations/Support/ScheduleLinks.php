@@ -22,6 +22,8 @@ final class ScheduleLinks
         'lease_due' => ['panel.plots.show', null],
         // Batch 25 (M30.02): the record that named the next day.
         'animal_care' => ['panel.livestock.records.show', 'livestock_record_id'],
+        // Batch 27 (M44.03): the instalments of a journey.
+        'travel_due' => ['panel.travel_bookings.show', 'booking_id'],
     ];
 
     /** Path of the page (no host), or null when there is none. */
