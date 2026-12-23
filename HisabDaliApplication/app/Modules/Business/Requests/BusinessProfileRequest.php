@@ -33,7 +33,8 @@ class BusinessProfileRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['name', 'upazila', 'address'];
+        // Not the upazila (batch 22): cleaning changes how "য়" and "ড়" are kept, and then 84 names of the list were refused.
+        return ['name', 'address'];
     }
 
     public function rules(): array

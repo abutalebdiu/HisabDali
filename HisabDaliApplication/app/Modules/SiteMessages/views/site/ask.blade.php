@@ -1,5 +1,5 @@
-{{-- "Tell us what you need" on /services, while service booking (M81) is not built. Needs $kinds (MarketCategories::in('services')), $kind, $district, $upazila. Added by hand (batch 20). --}}
-@php use App\Support\Site\SampleCatalog as C; use App\Support\Site\SampleServices as S; $me = auth()->user(); @endphp
+{{-- "Tell us what you need" on /services and where nobody works yet: for what nobody can be booked for (M81). Needs $kinds (MarketCategories::in('services')), $kind, $district, $upazila. Added by hand (batch 20). --}}
+@php use App\Support\Site\SampleCatalog as C; use App\Modules\ServiceCatalog\Support\Slots; $me = auth()->user(); @endphp
 <section id="ask" class="mt-8 rounded-2xl border border-teal-200 bg-white p-5 shadow-sm sm:p-6">
     <h2 class="text-xl font-bold text-gray-900">{{ __('site_messages.ask.title') }}</h2>
     <p class="mt-1 text-sm text-gray-700">{{ __('site_messages.ask.intro') }}</p>
@@ -19,7 +19,7 @@
             @error('area')<p class="error">{{ $message }}</p>@enderror
         </div>
         <x-form.text type="date" name="date" :label="__('site_messages.ask.fields.date')" />
-        <x-form.select name="slot" :label="__('site_messages.ask.fields.slot')" :options="collect(S::SLOTS)->mapWithKeys(fn ($s) => [$s => __('market.slots.'.$s)])->all()" />
+        <x-form.select name="slot" :label="__('site_messages.ask.fields.slot')" :options="collect(Slots::all())->mapWithKeys(fn ($s) => [$s => Slots::label($s)])->all()" />
         <x-form.text name="name" :label="__('site_messages.ask.fields.name')" required maxlength="100" :value="$me?->name" />
         <x-form.mobile name="mobile" :label="__('site_messages.ask.fields.mobile')" required :value="$me?->localMobile()" />
         <div class="sm:col-span-2">

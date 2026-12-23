@@ -163,7 +163,7 @@ class DepositTest extends TestCase
         $this->clockAt('2026-12-25 09:00');
         $deposit = $this->pay($this->row($business), '700');
         $this->assertSame([self::DAY, self::DAY], [$deposit->day->toDateString(), $deposit->voucher->voucher_date->toDateString()]);
-        $this->get(route('panel.daily_deposits.index', ['day' => self::DAY]))->assertOk()->assertSee('(২৫-১২-২০২৬ তারিখে লেখা)');
+        $this->get(route('panel.daily_deposits.index', ['day' => self::DAY]))->assertOk()->assertSee('পেছনের তারিখের এন্ট্রি, ২ দিন পরে লেখা')->assertSee('২৫-১২-২০২৬ ০৯:০০')->assertSee('রাতে লিখতে পারিনি');
         $this->rules($business, ['back_days' => 1]);
         $this->openBusinessAs($business->owner, $business->fresh());
         $this->post(route('panel.daily_deposits.store'), $this->typed($this->row($business), '10'))->assertSessionHasErrors('rows');

@@ -17,9 +17,11 @@ use Illuminate\Support\Facades\DB;
  *
  *   2120 কিস্তির দেনা        what is still owed on things bought in instalments (M13.10), by party
  *   4950 গাড়ির দৈনিক জমা   income from the daily deposit of drivers (M38), by vehicle
+ *   4960 গাড়ির জমায় ছাড়    what drivers are let off: income goes down on a line of its own (M38.04)
+ *   5950 অনাদায়ী পাওনা      dues of drivers that will never come: an expense (M38.04)
  *
- * 4950 lies outside the ranges of own headings and of the admin's default
- * headings, so it can never meet one. [To confirm with the accountant, G4.]
+ * 4950, 4960 and 5950 lie outside the ranges of own headings and of the admin's default
+ * headings, so they can never meet one. [To confirm with the accountant, G4.]
  * Added by hand (batch 21).
  */
 final class SystemAccounts
@@ -28,6 +30,8 @@ final class SystemAccounts
     private const ROWS = [
         '2120' => ['কিস্তির দেনা', 'Instalments payable', 'liability', 'loan', true, '2100'],
         '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
+        '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
+        '5950' => ['অনাদায়ী পাওনা (আদায়-অযোগ্য)', 'Bad debts', 'expense', 'expense', false, '5220'],
     ];
 
     public static function ensure(Business|string $business, string $code): Account

@@ -8,7 +8,7 @@
             <div class="mb-5 flex items-start gap-3">
                 @if ($photo)<img src="{{ route('ads.photo', [$photo, 'small']) }}" alt="" class="h-14 w-16 shrink-0 rounded-lg border border-gray-200 object-cover">@endif
                 <div class="min-w-0">
-                    <h1 class="break-words text-xl font-bold text-gray-900">{{ $other }}</h1>
+                    <h1 class="break-words text-xl font-bold text-gray-900">{{ $other }} @if (App\Modules\IdentityChecks\Support\Identity::isVerified($chat->personOf(AdChat::other($viewer))))@include('identity_checks::partials.mark')@endif</h1>
                     <p class="break-words text-sm text-gray-600">
                         @if ($shown)<a href="{{ route('ads.show', $chat->ad->slug) }}" class="font-medium text-violet-700 hover:underline">{{ $chat->subject }}</a> · {{ $chat->ad->priceLabel() }}
                         @else{{ $chat->subject }} · <span class="font-medium">{{ __('ad_chat.'.($chat->ad?->state === Ad::SOLD ? 'ad_sold' : 'ad_gone')) }}</span>@endif

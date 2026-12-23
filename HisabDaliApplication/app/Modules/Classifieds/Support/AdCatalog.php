@@ -37,24 +37,33 @@ final class AdCatalog
     public const PER_PAGE = 24;
 
     /** What a card reads; load it on every list of ads. */
-    public const WITH = ['photos', 'business', 'brand', 'brandModel', 'category.fields', 'category.conditionSet', 'category.parent.fields', 'category.parent.conditionSet'];
+    public const WITH = ['photos', 'business.ownerMark', 'identityMark', 'brand', 'brandModel', 'category.fields', 'category.conditionSet', 'category.parent.fields', 'category.parent.conditionSet'];
 
-    /** TOP ads that run, then the others, and last those that were put at the end (the same ad given again and again). */
-    private const RANK = 'case when ads.top_until > ? then 0 when ads.low_until > ? then 2 else 1 end';
+    /** TOP ads that run (paid for the ad, or by the package of its business, M80.12), then the others, and last those that were put at the end (the same ad given again and again). */
+    private const RANK = 'case when ads.top_until > ? then 0 when ads.low_until > ? then 2 when ads.package_top_until > ? then 0 else 1 end';
 
     /**
      * The order of every list of ads: TOP first, those put at the end last,
      * then the newest place in the list (listed_at). By price a TOP ad stands
-     * at its price like all others, or the order would be a lie.
+     * at its price like all others, or the order would be a lie. In "newest
+     * first" an ad of a verified person counts as some hours newer (M80.13).
      */
     public static function order(Builder $query, string $sort = 'new'): Builder
     {
         $query = match ($sort) {
             'price_low', 'price_high' => $query->orderByRaw('case when ads.low_until > ? then 1 else 0 end', [now()])->orderByRaw('ads.price_paisa '.($sort === 'price_low' ? 'ASC' : 'DESC').' NULLS LAST'),
-            default => $query->orderByRaw(self::RANK, [now(), now()]),
+            default => $query->orderByRaw(self::RANK, [now(), now(), now()])->orderByRaw(self::place().' DESC'),
         };
 
         return $query->orderByDesc('ads.listed_at')->orderByDesc('ads.id');
+    }
+
+    /** Where an ad stands among the others: when it was listed, for a verified one so many hours later (AdSettings, 0 = no difference). */
+    private static function place(): string
+    {
+        $hours = (int) AdSettings::get('verified_lift_hours');
+
+        return $hours < 1 ? 'ads.listed_at' : '(ads.listed_at + case when '.Ad::verifiedSql()." then interval '".$hours." hours' else interval '0 hours' end)";
     }
 
     /** One page of tiles. */
@@ -86,7 +95,7 @@ final class AdCatalog
         $query = Ad::query()->shown();
         $filters === null || $filters->apply($query);
 
-        return self::order($query->when($onlyTop, fn (Builder $q) => $q->where('ads.top_until', '>', now())))->with(self::WITH)->limit($limit)->get();
+        return self::order($query->when($onlyTop, fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('ads.top_until', '>', now())->orWhere('ads.package_top_until', '>', now()))))->with(self::WITH)->limit($limit)->get();
     }
 
     /** What stands in each category in this place, the vehicles of showrooms and the samples counted in; a main one holds its sub-categories. @return array<string, int> by key */
@@ -177,7 +186,7 @@ final class AdCatalog
      * Who gives an ad, as everybody may read it: never the number, nor the
      * exact time they were here.
      *
-     * @return array{name: string, business: ?string, since: ?string, online: ?string, count: int, url: string}
+     * @return array{name: string, business: ?string, since: ?string, online: ?string, count: int, url: string, verified: bool}
      */
     public static function seller(Ad $ad): array
     {
@@ -190,6 +199,7 @@ final class AdCatalog
             'online' => $user === null ? null : self::online($user),
             'count' => Ad::query()->shown()->where('ads.user_id', $ad->user_id)->count(),
             'url' => route('ads.person', $ad->user_id),
+            'verified' => $ad->isVerified(),
         ];
     }
 
@@ -244,7 +254,7 @@ final class AdCatalog
     /** Sample ads a filter finds, as tiles; none when they are off, or when something was chosen that is not known of them. @return list<array<string, mixed>> */
     public static function samples(AdFilters $filters): array
     {
-        if (! StorefrontSettings::samples() || $filters->brand !== null || $filters->details !== [] || $filters->upazila !== null) {
+        if (! StorefrontSettings::samples() || $filters->brand !== null || $filters->details !== [] || $filters->upazila !== null || $filters->verified) {
             return [];
         }
 
@@ -267,8 +277,8 @@ final class AdCatalog
     private static function rows(AdFilters $filters): \Illuminate\Database\Query\Builder
     {
         [$best, $typed] = AdWords::best($filters->words);
-        $ads = $filters->apply(Ad::query()->shown())->select('ads.id', 'ads.price_paisa', 'ads.listed_at as at')->selectRaw("'ad' as source")
-            ->selectRaw(self::RANK.' as rank', [now(), now()])->selectRaw($best.' as best', $typed)->toBase();
+        $ads = $filters->apply(Ad::query()->shown())->select('ads.id', 'ads.price_paisa')->selectRaw(($filters->sort === 'new' ? self::place() : 'ads.listed_at').' as at')->selectRaw("'ad' as source")
+            ->selectRaw(self::RANK.' as rank', [now(), now(), now()])->selectRaw($best.' as best', $typed)->toBase();
         $shop = AdVehicles::query($filters);
 
         if ($shop !== null) {

@@ -3,6 +3,7 @@
 namespace App\Modules\DailyDeposits\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\DailyDeposits\Support\DailySettings;
 use App\Modules\Ledger\Support\Money;
 use App\Support\FieldRules;
 
@@ -19,9 +20,14 @@ class OldMoneyRequest extends FormRequest
         return ['day', 'amount'];
     }
 
+    protected function textFields(): array
+    {
+        return ['late_reason'];
+    }
+
     public function rules(): array
     {
-        return ['day' => ['required', ...FieldRules::businessDate()], 'amount' => ['required', ...FieldRules::money()], 'account_id' => ['required', 'uuid'], 'key' => ['required', 'uuid']];
+        return ['day' => ['required', ...FieldRules::businessDate()], 'amount' => ['required', ...FieldRules::money()], 'account_id' => ['required', 'uuid'], 'key' => ['required', 'uuid'], 'late_reason' => ['nullable', ...FieldRules::shortText((int) DailySettings::get('note'))]];
     }
 
     public function paisa(): int

@@ -57,6 +57,16 @@ return [
         'vehicle_papers' => 'Vehicle papers',
         'daily_deposits' => 'Daily deposit',
         'daily_targets' => 'Deposit targets',
+        // Batch 22.
+        'services' => 'Service booking',
+        'service_bookings' => 'Bookings',
+        'service_provider' => 'Provider details and areas',
+        'service_prices' => 'My services and prices',
+        'service_times' => 'Free time',
+        'daily_arrears' => 'Dues of drivers',
+        'daily_backdated' => 'Backdated entries',
+        // Batch 22 (M80.12).
+        'ads' => 'Ads', 'ad_package' => 'Package of ads', 'ad_package_ads' => 'Ads of the shop',
         'instalments' => 'Instalments',
         'year_close' => 'Closing the year',
         'asset_services' => 'Service dates',

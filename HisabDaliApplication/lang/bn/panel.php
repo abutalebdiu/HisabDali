@@ -24,6 +24,16 @@ return [
         'vehicle_papers' => 'গাড়ির কাগজ',
         'daily_deposits' => 'দৈনিক জমা',
         'daily_targets' => 'জমার লক্ষ্য',
+        // Batch 22.
+        'services' => 'সেবা বুকিং',
+        'service_bookings' => 'বুকিং',
+        'service_provider' => 'সেবাদাতার তথ্য ও এলাকা',
+        'service_prices' => 'আমার সেবা ও দাম',
+        'service_times' => 'খালি সময়',
+        'daily_arrears' => 'চালকের জের ও বাকি',
+        'daily_backdated' => 'পেছনের তারিখের এন্ট্রি',
+        // Batch 22 (M80.12).
+        'ads' => 'বিজ্ঞাপন', 'ad_package' => 'বিজ্ঞাপনের প্যাকেজ', 'ad_package_ads' => 'দোকানের বিজ্ঞাপন',
         'instalments' => 'কিস্তি',
         'year_close' => 'বছর শেষের হিসাব',
         'asset_services' => 'সার্ভিসের সময়',

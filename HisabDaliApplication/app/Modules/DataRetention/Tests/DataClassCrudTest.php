@@ -62,9 +62,9 @@ class DataClassCrudTest extends TestCase
 
     public function test_seeder_makes_the_srs_classes_once(): void
     {
-        $this->assertSame(15, DataClass::count());
+        $this->assertSame(16, DataClass::count());
         $this->seed(DataClassSeeder::class);
-        $this->assertSame(15, DataClass::count());
+        $this->assertSame(16, DataClass::count());
 
         $otp = DataClass::where('key', 'otp')->firstOrFail();
         $this->assertSame(1, $otp->retention_months);

@@ -18,6 +18,24 @@
             <p @class(['text-sm', 'text-rose-700' => $example['balance'] < $example['segments'], 'text-gray-600' => $example['balance'] >= $example['segments']])>{{ __('daily_deposits.settings.balance', ['count' => Display::number($example['balance'])]) }} @if (Access::allows('core.notification.sms.view'))<a href="{{ route('panel.sms.balance') }}" class="underline">{{ __('daily_deposits.settings.buy') }}</a>@endif</p>
             <x-form.checkbox name="sms" :label="__('daily_deposits.settings.fields.sms')" :checked="(bool) $settings['sms']" />
         </section>
+        {{-- Batch 22: M38.03, M38.05, M38.04. --}}
+        <section class="card space-y-3" aria-labelledby="notice-title">
+            <h2 id="notice-title" class="font-semibold">{{ __('daily_deposits.settings.notice_title') }}</h2>
+            <x-form.checkbox name="notice" :label="__('daily_deposits.settings.fields.notice')" :checked="(bool) $settings['notice']" />
+            <x-form.number name="notice_hour" :label="__('daily_deposits.settings.fields.notice_hour')" :value="$settings['notice_hour']" :decimals="0" required :help="__('daily_deposits.settings.notice_help')" />
+        </section>
+        <section class="card space-y-3" aria-labelledby="late-title">
+            <h2 id="late-title" class="font-semibold">{{ __('daily_deposits.settings.late_title') }}</h2>
+            <x-form.checkbox name="late_ask" :label="__('daily_deposits.settings.fields.late_ask')" :checked="(bool) $settings['late_ask']" />
+            <x-form.number name="late_until" :label="__('daily_deposits.settings.fields.late_until')" :value="$settings['late_until']" :decimals="0" required :help="__('daily_deposits.settings.late_help')" />
+        </section>
+        <section class="card" aria-labelledby="waiver-title">
+            <h2 id="waiver-title" class="font-semibold">{{ __('daily_deposits.settings.waiver_title') }}</h2>
+            <p class="mb-3 mt-1 text-sm text-gray-600">{{ __('daily_deposits.settings.waiver_help') }}</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+                @foreach (['waiver_max', 'waiver_month_max'] as $limit)<x-form.number :name="$limit" :label="__('daily_deposits.settings.fields.'.$limit)" :value="$settings[$limit] === null ? null : \App\Modules\DailyDeposits\Controllers\DailyDepositController::short((int) $settings[$limit])" />@endforeach
+            </div>
+        </section>
         <button type="submit" class="btn-primary">{{ __('ui.save') }}</button>
     </form>
 </x-layouts.panel>

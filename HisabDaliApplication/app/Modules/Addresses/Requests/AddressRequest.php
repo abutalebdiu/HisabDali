@@ -22,7 +22,8 @@ class AddressRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['label', 'upazila', 'address_line'];
+        // Not the upazila (batch 22): cleaning changes how "য়" and "ড়" are kept, and then 84 names of the list were refused.
+        return ['label', 'address_line'];
     }
 
     /** Rules shared with the JSON API; $partial = only the keys sent are checked (PATCH). */

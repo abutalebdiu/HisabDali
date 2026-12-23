@@ -4,6 +4,7 @@ namespace App\Modules\Classifieds\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Modules\AdBoosts\Support\AdPrices;
+use App\Modules\AdPackages\Support\AdPackages;
 use App\Modules\Classifieds\Support\AdSettingGroups;
 use App\Modules\Classifieds\Support\AdSettings;
 use App\Support\FieldRules;
@@ -65,6 +66,15 @@ class AdSettingsRequest extends FormRequest
                 if ($this->boolean($feature.'_on') && ! AdPrices::hasGeneral($feature)) {
                     $validator->errors()->add($feature.'_on', __('classifieds.settings.no_price', ['what' => __('ad_prices.options.feature.'.$feature)]));
                 }
+            }
+
+            // M80.12: every package has a price, so one that is on is enough.
+            if ($this->boolean('packages_on') && ! AdPackages::hasOne()) {
+                $validator->errors()->add('packages_on', __('ad_package.admin_errors.none_on'));
+            }
+
+            if ($this->has('package_lift_to') && (int) $this->input('package_lift_to') <= (int) $this->input('package_lift_from')) {
+                $validator->errors()->add('package_lift_to', __('ad_package.admin_errors.hours'));
             }
         }];
     }

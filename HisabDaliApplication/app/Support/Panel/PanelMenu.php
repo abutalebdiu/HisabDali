@@ -67,6 +67,16 @@ class PanelMenu
         // Batch 21: vehicles, drivers and the daily deposit (M37, M38), when the business has them on.
         $groups[] = ['key' => 'transport', 'label' => __('panel.menu.transport'), 'items' => self::transportItems($business)];
 
+        // Batch 22: work at people's homes by booking (M81), when the business has it on.
+        if (in_array('M81', CustomFields::modulesOn($business), true)) {
+            $groups[] = ['key' => 'services', 'label' => __('panel.menu.services'), 'items' => [
+                self::item('service_bookings', __('panel.menu.service_bookings'), 'calendar', 'commerce.service.booking.view', route: 'panel.service_bookings.index'),
+                self::item('service_provider', __('panel.menu.service_provider'), 'users', 'commerce.service.profile.view', route: 'panel.service_provider.show'),
+                self::item('service_prices', __('panel.menu.service_prices'), 'tag', 'commerce.service.profile.view', route: 'panel.service_prices.index'),
+                self::item('service_times', __('panel.menu.service_times'), 'calendar', 'commerce.service.profile.view', route: 'panel.service_times.index'),
+            ]];
+        }
+
         // Batch 4 (MS2): buying and selling (M11, M12).
         $groups[] = ['key' => 'trade', 'label' => __('panel.menu.trade'), 'items' => [
             self::item('sales', __('panel.menu.sales'), 'cash', 'core.sales.sale.view', route: 'panel.sales.index'),
@@ -136,6 +146,14 @@ class PanelMenu
                 self::item('seller', __('panel.menu.seller'), 'shield', 'commerce.seller.profile.view', route: 'panel.seller.show'),
                 self::item('seller_licences', __('seller_licences.title'), 'doc', 'commerce.seller.licence.view', route: 'panel.seller_licences.index'),
                 self::item('seller_store', __('seller_store.title'), 'shop', 'commerce.seller.store.view', route: 'panel.seller_store.edit'),
+            ]];
+        }
+
+        // Batch 22: packages of ads (M80.12), while they are sold or once one was bought.
+        if (\App\Modules\AdPackages\Support\AdPackages::inPanel($business)) {
+            $groups[] = ['key' => 'ads', 'label' => __('panel.menu.ads'), 'items' => [
+                self::item('ad_package', __('panel.menu.ad_package'), 'tag', 'commerce.ads.package.view', route: 'panel.ad_package.index'),
+                self::item('ad_package_ads', __('panel.menu.ad_package_ads'), 'doc', 'commerce.ads.package.view', route: 'panel.ad_package.ads'),
             ]];
         }
 
@@ -258,6 +276,9 @@ class PanelMenu
         'Drivers' => ['drivers', 'users', 'transport.vehicle.driver.view', 'panel.drivers.index'],
         'Vehicle documents' => ['vehicle_papers', 'doc', 'transport.vehicle.vehicle.view', 'panel.vehicle_papers.index'],
         'Daily deposit' => ['daily_deposits', 'cash', 'transport.collection.deposit.view', 'panel.daily_deposits.index'],
+        // Batch 22: repair and home service (M81).
+        'Service bookings' => ['service_bookings', 'calendar', 'commerce.service.booking.view', 'panel.service_bookings.index'],
+        'My prices' => ['service_prices', 'tag', 'commerce.service.profile.view', 'panel.service_prices.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 
@@ -274,6 +295,9 @@ class PanelMenu
 
         if (in_array('M38', $on, true)) {
             $items[] = self::item('daily_deposits', __('panel.menu.daily_deposits'), 'cash', 'transport.collection.deposit.view', route: 'panel.daily_deposits.index');
+            // Batch 22: what is carried from day to day (M38.03, M38.04), entries written later than their day (M38.05).
+            $items[] = self::item('daily_arrears', __('panel.menu.daily_arrears'), 'cash', 'transport.collection.deposit.view', route: 'panel.daily_arrears.index');
+            $items[] = self::item('daily_backdated', __('panel.menu.daily_backdated'), 'doc', 'transport.collection.backdated.view', route: 'panel.daily_backdated.index');
             $items[] = self::item('daily_targets', __('panel.menu.daily_targets'), 'check', 'transport.collection.target.view', route: 'panel.daily_targets.index');
         }
         if (in_array('M37', $on, true)) {

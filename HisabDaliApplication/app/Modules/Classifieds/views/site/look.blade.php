@@ -34,6 +34,7 @@
                 <p class="rounded-lg bg-sky-50 px-3 py-2 text-sky-900">{{ __('classifieds.look.review_note', ['days' => Display::number(AdTree::lifeDays($ad->category))]) }} {{ AdReviews::livesAtOnce(auth()->user(), $ad->category) ? __('classifieds.look.at_once') : __('classifieds.look.review_time', ['hours' => Display::number((int) AdSettings::get('review_hours'))]) }}</p>
                 @if ($left !== null)<p @class(['rounded-lg px-3 py-2', 'bg-gray-50 text-gray-700' => $left > 0, 'bg-red-50 text-red-800' => $left === 0])>{{ __('classifieds.look.'.($left > 0 ? 'left' : 'none_left'), $say) }}</p>@endif
                 @if ($left === 0)@include('ad_boosts::partials.extra')@endif
+                @if ($packed)@include('ad_packages::partials.look')@endif
             </div>
             <div class="mt-4 flex flex-col gap-3 sm:flex-row">
                 <button type="submit" class="btn-primary h-12 justify-center px-10 text-base">{{ __('classifieds.look.send') }}</button>

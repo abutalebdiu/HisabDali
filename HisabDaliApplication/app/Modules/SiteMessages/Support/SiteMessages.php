@@ -6,6 +6,7 @@ use App\Models\PlatformAdmin;
 use App\Models\User;
 use App\Modules\AccountSecurity\Support\Mobile;
 use App\Modules\Notifications\Support\Notify;
+use App\Modules\ServiceBookings\Support\ServiceNumbers;
 use App\Modules\SiteMessages\Models\SiteMessage;
 use App\Modules\SiteMessages\Models\SiteMessageNote;
 use App\Support\Access\PlatformRoles;
@@ -155,9 +156,14 @@ final class SiteMessages
 
     private static function nextNumber(string $kind): string
     {
+        // Batch 22: a request for a service shares its row of numbers with the bookings (M81.04).
+        if ($kind === SiteMessage::SERVICE) {
+            return ServiceNumbers::next();
+        }
+
         DB::select("SELECT pg_advisory_xact_lock(hashtext('site_messages.number'))");
         $now = Carbon::now('Asia/Dhaka');
-        [$stem, $pad] = $kind === SiteMessage::SERVICE ? ['SB-'.$now->format('ymd').'-', 4] : ['MS-'.$now->format('y').'-', 6];
+        [$stem, $pad] = ['MS-'.$now->format('y').'-', 6];
         $last = DB::table('site_messages')->where('number', 'like', $stem.'%')->orderByRaw('length(number) DESC, number DESC')->value('number');
 
         return $stem.str_pad((string) ((int) substr((string) $last, strlen($stem)) + 1), $pad, '0', STR_PAD_LEFT);

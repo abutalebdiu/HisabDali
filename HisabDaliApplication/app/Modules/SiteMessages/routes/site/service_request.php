@@ -1,6 +1,6 @@
 <?php
 
-// A wish for a service while service booking (M81) is not built: it reaches HisabDali's admins. Added by hand (batch 20).
+// A wish for a service that nobody can be booked for yet: it reaches HisabDali's admins. Added by hand (batch 20).
 
 use App\Http\Controllers\Site\ServiceController;
 use Illuminate\Support\Facades\Route;

@@ -36,7 +36,7 @@ return [
         // Free days before the monthly fee starts.
         'trial_days' => 30,
         // Parts the owner switches on and off at /panel/modules (batch 18); the page for every module is M31.03.
-        'owner_modules' => ['M35', 'M37', 'M38', 'M79'],
+        'owner_modules' => ['M35', 'M37', 'M38', 'M79', 'M81'],
         // Starting values of a new business's own settings.
         'settings' => [
             'document_language' => 'bn',
@@ -499,6 +499,9 @@ return [
             'asset_instalment' => 'App\\Modules\\Instalments\\Support\\Types\\AssetInstalmentType',
             'daily_due' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyDueType',
             'daily_deposit' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyDepositType',
+            // Batch 22: what a driver is let off, and what will never come (M38.04).
+            'daily_waiver' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWaiverType',
+            'daily_write_off' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWriteOffType',
             'input_use' => 'App\\Modules\\InputUse\\Support\\InputUseType',
             'crop_other_use' => 'App\\Modules\\CropUses\\Support\\CropUseType',
         ],
@@ -526,6 +529,8 @@ return [
             'asset_instalment' => 'AI',
             'daily_due' => 'DD',
             'daily_deposit' => 'DP',
+            'daily_waiver' => 'DW',
+            'daily_write_off' => 'DB',
             'input_use' => 'IU',
             'crop_other_use' => 'OU',
         ],
@@ -566,6 +571,8 @@ return [
             'asset_instalment' => 'core.ledger.instalment.view',
             'daily_due' => 'transport.collection.deposit.view',
             'daily_deposit' => 'transport.collection.deposit.view',
+            'daily_waiver' => 'transport.collection.deposit.view',
+            'daily_write_off' => 'transport.collection.deposit.view',
             'input_use' => 'agri.crop_cycle.activity.view',
             'crop_other_use' => 'agri.harvest.other_use.view',
         ],
@@ -2043,6 +2050,18 @@ return [
             'ad.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 20: somebody wrote from the contact page or asked for a service; for the admins.
             'site_message.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 22 (M38.03): in the evening, who handed in nothing or less and what is owed in all.
+            'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 22: a booking of a service, for the provider's people and for the buyer (M81.04, M81.05); a business let in as a provider or not (M81.02).
+            'service.for_provider' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.booking.view', 'module' => 'commerce.service', 'urgent' => true, 'push' => true, 'push_template' => null],
+            'service.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'service.provider_state' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.profile.manage', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // A provider's page was sent, for the admins who decide (M81.02).
+            'service.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 22 (M80.13): the check of who somebody is, for the person and for the admins; (M80.12) packages of ads for a business.
+            'identity.for_person' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'identity.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            'ad_package.for_business' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.ads.package.view', 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 17 (M15.14): the days and the fee of a vehicle in the shop; who comes to see it, for the seller and the buyer.
             'big_listing.days' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.listing.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 18 (M21.03): a product in front was approved, refused, stopped, ended or may not be shown.
@@ -2934,6 +2953,12 @@ return [
                 'birth_date' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
                 'relative_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
             ],
+            // Batch 22 (M80.13): who asked for the verified mark.
+            'identity_checks' => [
+                'name' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+                'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
+                'birth_date' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+            ],
             'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
             // Batch 19: why somebody was away, and why they needed money.
@@ -3748,14 +3773,69 @@ return [
         'back_days' => 7,
         'sms' => 0,
         'paper' => 'thermal80',
+        // Batch 22, also only where a business starts: the notice of the evening (in the app, no SMS) and its hour; asking why a past day is written
+        // now, and the hour until which yesterday is still fine; the most a member may let off, in paisa (null: one day's due at a time, three in 30 days).
+        'notice' => 1,
+        'notice_hour' => 21,
+        'late_ask' => 1,
+        'late_until' => 10,
+        'waiver_max' => null,
+        'waiver_month_max' => null,
         // When the due of the day is posted (also when the list of the day is opened).
         'job_time' => '06:00',
         'back_days_max' => 60,
         'ahead_days' => 365,
         'rows_max' => 300,
+        'waiver_days' => 30,
+        'waiver_month_dues' => 3,
+        'late_per_page' => 50,
         'sms_batch' => 60,
         // An SMS that could not go for so many hours is left out.
         'sms_late_hours' => 20,
+    ],
+
+    // Service booking (M81, batch 22): starting values of /admin/settings/services, read by App\Modules\ServiceCatalog\Support\ServiceSettings
+    // (which holds the default of every key). The limits and the SMS start off: a limit needs a number first, an SMS costs HisabDali money.
+    'services' => [
+        // M81 New bookings are taken (0 = the pages stay, nobody can book).
+        'open' => 1,
+        // Minutes a provider has to answer; how far ahead a day can be picked; a slot begins at least so many hours from now.
+        'confirm_minutes' => 30,
+        'days_ahead' => 30,
+        'lead_hours' => 2,
+        'quantity_max' => 10,
+        'slots' => ['09-11', '11-13', '14-16', '16-18', '18-20'],
+        'warranty_days' => 7,
+        'photos_max' => 5,
+        // Bookings (M81.04, M81.05), read by App\Modules\ServiceBookings\Support\BookingRules, which has the defaults of every key.
+        'booking' => [
+            // Bookings of one person that are still ahead, and new ones in a day.
+            'open_per_person' => 5,
+            'per_day' => 10,
+            // The minutes a provider has to answer count only between these hours of the day.
+            'answer_from' => '08:00',
+            'answer_to' => '22:00',
+            // Pictures of what is wrong are deleted so many months after the day of the work.
+            'photos_months' => 6,
+        ],
+    ],
+
+    // The verified mark (M80.13, batch 22): starting values of /admin/identity_checks/settings, read by
+    // App\Modules\IdentityChecks\Support\IdentitySettings (which holds the default of every key, the sizes of the pictures too).
+    'identity_checks' => [
+        // New ones are taken in; so many tries of one person in 30 days; the answer within so many hours.
+        'open' => 1,
+        'tries' => 3,
+        'answer_hours' => 48,
+        // Days until the pictures go after a yes, and everything after a no or the end of a mark.
+        'keep_verified_days' => 30,
+        'keep_refused_days' => 7,
+    ],
+
+    // Packages of ads for shops and dealers (M80.12, batch 22): how many months can be bought at once. The switch, the reminder
+    // and the hours of the lifts are settings of the admin (/admin/settings/ads), the packages with their prices stand in ad_packages.
+    'ad_packages' => [
+        'months' => [1, 3, 6, 12],
     ],
 
     // Employees and attendance (M79.01, M79.02, batch 18). The first seven are only where a business's own rules start

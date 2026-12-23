@@ -43,6 +43,7 @@
 
     {{-- M80.11 (batch 20): money of ads, apart from the fees of businesses. --}}
     @include('ad_boosts::partials.overview', ['ads' => $ads])
+    @include('ad_packages::partials.overview', ['sums' => $adPackages])
 
     <div class="grid gap-4 lg:grid-cols-3">
         <section class="card h-fit">

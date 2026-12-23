@@ -272,7 +272,7 @@ final class Checks
         foreach (self::BRAKED as $name) {
             $route = Route::getRoutes()->getByName($name);
 
-            if ($route !== null && array_filter(app('router')->gatherRouteMiddleware($route), fn ($m) => is_string($m) && str_contains($m, 'ThrottleRequests')) === []) {
+            if ($route !== null && array_filter(app('router')->gatherRouteMiddleware($route), fn ($m) => is_string($m) && (str_contains($m, 'ThrottleRequests') || str_contains($m, 'ThrottleEachPage'))) === []) {
                 $bad[] = $name;
             }
         }

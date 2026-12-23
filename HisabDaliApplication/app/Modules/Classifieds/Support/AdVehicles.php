@@ -6,6 +6,7 @@ use App\Modules\BigListings\Models\BigKind;
 use App\Modules\BigListings\Models\BigListing;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdCategory;
+use App\Modules\IdentityChecks\Support\Identity;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Support\ListingRefresh;
 use App\Modules\Listings\Support\PublicListings;
@@ -87,7 +88,8 @@ final class AdVehicles
 
         $query = self::words(self::onPlace(PublicListings::query()->setEagerLoads([])->where('online_listings.kind', OnlineListing::BIG)->whereIn('online_listings.id', $big), $filters), $filters);
 
-        return $query->when($filters->min !== null, fn (Builder $q) => $q->where('online_listings.price_paisa', '>=', $filters->min * 100))
+        return $query->when($filters->verified, fn (Builder $q) => $q->whereExists(fn ($b) => $b->selectRaw('1')->from('businesses')->whereColumn('businesses.id', 'online_listings.business_id')->whereExists(Identity::verifiedQuery('businesses.owner_id'))))
+            ->when($filters->min !== null, fn (Builder $q) => $q->where('online_listings.price_paisa', '>=', $filters->min * 100))
             ->when($filters->max !== null, fn (Builder $q) => $q->where('online_listings.price_paisa', '<=', $filters->max * 100));
     }
 

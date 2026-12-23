@@ -41,7 +41,7 @@
                         @endforeach
                     </ul>
                     <span class="pointer-events-none absolute left-3 top-3 flex gap-2">
-                        @if ($ad->has('top'))<span class="rounded-full bg-amber-500 px-2.5 py-0.5 text-sm font-semibold text-white">{{ __('market.ads.top') }}</span>@endif
+                        @if ($ad->onTop())<span class="rounded-full bg-amber-500 px-2.5 py-0.5 text-sm font-semibold text-white">{{ __('market.ads.top') }}</span>@endif
                         @if ($ad->has('urgent'))<span class="rounded-full bg-red-600 px-2.5 py-0.5 text-sm font-semibold text-white">{{ __('market.ads.urgent') }}</span>@endif
                     </span>
                     @if ($many)<span class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-0.5 text-sm text-white">{{ __('market.ads.photos', ['count' => Display::number($photos->count())]) }}</span>@endif
@@ -87,15 +87,17 @@
                 <div class="flex items-center gap-3">
                     <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-violet-100 text-lg font-bold text-violet-700" aria-hidden="true">{{ mb_substr($seller['name'], 0, 1) }}</span>
                     <div class="min-w-0 flex-1">
-                        <p class="break-words font-semibold text-gray-900">{{ $seller['name'] }}</p>
+                        <p class="break-words font-semibold text-gray-900">{{ $seller['name'] }} @if ($seller['verified'])@include('identity_checks::partials.mark')@endif</p>
                         <p class="break-words text-sm text-gray-600">{{ $seller['business'] ? __('ads_public.seller.business', ['name' => $seller['business']]) : __('ads_public.seller.person') }}</p>
                     </div>
                 </div>
                 <ul class="mt-3 space-y-1 text-sm text-gray-600">
                     @if ($seller['since'])<li>{{ __('ads_public.seller.since', ['year' => $seller['since']]) }}</li>@endif
                     @if ($seller['online'])<li>{{ __('ads_public.seller.online.'.$seller['online']) }}</li>@endif
+                    @include('ad_packages::partials.shop_link')
                     <li><a href="{{ $seller['url'] }}" class="font-medium text-violet-700 hover:underline">{{ __('ads_public.seller.all', ['count' => Display::number($seller['count'])]) }}</a></li>
                 </ul>
+                @include('service_catalog::partials.ad_booking', ['ad' => $ad])
                 @if (! $own)
                     <div class="mt-4 border-t border-gray-100 pt-4">@include('ad_chats::partials.contact', ['ad' => $ad])</div>
                     <div class="mt-3">@include('ad_chats::partials.save', ['ad' => $ad])</div>

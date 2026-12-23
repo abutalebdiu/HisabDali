@@ -9,7 +9,7 @@ use App\Modules\AccountSecurity\Support\AccountDeletion;
 use App\Modules\Addresses\Models\UserAddress;
 use App\Modules\Addresses\Support\Addresses;
 use App\Modules\DataExports\Support\ExportSets;
-use App\Support\Site\SampleServices;
+use App\Modules\ServiceProviders\Tests\ProviderTestSetup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,7 +21,7 @@ use Tests\TestCase;
  */
 class AddressesTest extends TestCase
 {
-    use RefreshDatabase;
+    use ProviderTestSetup, RefreshDatabase;
 
     private User $rahim;
 
@@ -67,6 +67,16 @@ class AddressesTest extends TestCase
 
         $this->get(route('account.addresses.index'))->assertOk()->assertSee('কলেজ রোড')->assertSee('বাজার রোড');
         $this->get(route('account.home'))->assertOk()->assertSee('কলেজ রোড')->assertSee(route('account.addresses.index'));
+    }
+
+    public function test_every_name_of_the_list_can_be_picked(): void
+    {
+        // Batch 22: "য়" and "ড়" stand in the list in one sign or in two; both must be taken as they are.
+        foreach (['Kaliakair' => 'gazipur', 'Bogura Sadar' => 'bogura', 'Tongibari' => 'munshiganj'] as $en => $district) {
+            $name = collect(\App\Support\Site\Upazilas::of($district))->firstWhere(1, $en)[0] ?? \App\Support\Site\Upazilas::names($district)[0];
+            $this->post(route('account.addresses.store'), $this->form(['label' => $en, 'district' => $district, 'upazila' => $name]))->assertSessionHasNoErrors();
+        }
+        $this->assertSame(3, UserAddress::query()->count());
     }
 
     public function test_an_upazila_of_another_district_or_a_short_line_is_refused(): void
@@ -173,8 +183,9 @@ class AddressesTest extends TestCase
     public function test_booking_starts_from_the_default_address(): void
     {
         Addresses::create($this->rahim, $this->form());
-        $slug = array_key_first(SampleServices::services());
-        $this->get(route('services.book', $slug))->assertOk()->assertSee('কলেজ রোড')->assertDontSee('মিরপুর ১০');
+        // Real services and providers since batch 22 (M81).
+        $this->provider([[$this->serviceItem('ac-wash'), [800, 1000]]]);
+        $this->get(route('services.book', 'ac-wash'))->assertOk()->assertSee('কলেজ রোড')->assertDontSee('মিরপুর ১০');
     }
 
     public function test_they_are_in_the_persons_own_export_and_go_with_the_account(): void

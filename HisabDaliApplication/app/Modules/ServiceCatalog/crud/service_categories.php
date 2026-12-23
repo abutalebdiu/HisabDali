@@ -1,0 +1,69 @@
+<?php
+
+// M81.01 Kinds of service (AC, plumbing, cleaning ...). The slug is the key of
+// the one category list of shop, ads and services
+// (App\Support\Site\MarketCategories), so it never changes.
+// Generated with: php artisan hisab:crud service_categories. Hand-added after
+// generating (keep when regenerating): the tabs of the pages of services, the
+// keys admin.service.view/update, amounts kept in paisa (min_paisa, max_paisa,
+// visit_max_paisa), one in use is switched off and not deleted, audit.
+
+return [
+    'model' => 'ServiceCategory',
+    'table' => 'service_categories',
+    'route' => 'service_categories',
+    'area' => 'admin',
+    'module' => 'M81.01',
+    'permission' => 'admin.service',
+    'menu' => false,
+    'order_by' => ['position' => 'asc', 'name_en' => 'asc'],
+
+    'fields' => [
+        'slug' => ['type' => 'code', 'max' => 40, 'required' => true, 'unique' => true, 'editable' => false, 'searchable' => true, 'help' => true, 'list' => false],
+        'name_bn' => ['type' => 'text', 'max' => 80, 'required' => true, 'searchable' => true],
+        'name_en' => ['type' => 'text', 'max' => 80, 'required' => true, 'searchable' => true],
+        'icon' => ['type' => 'text', 'max' => 8, 'help' => true, 'list' => false],
+        'warranty_days' => ['type' => 'integer', 'min' => 0, 'max' => 365, 'help' => true],
+        'min_price' => ['type' => 'money', 'help' => true, 'list' => false],
+        'max_price' => ['type' => 'money', 'help' => true, 'list' => false],
+        'visit_max' => ['type' => 'money_or_zero', 'help' => true, 'list' => false],
+        'position' => ['type' => 'integer', 'min' => 0, 'max' => 9999, 'required' => true, 'default' => 100],
+        'is_active' => ['type' => 'boolean', 'default' => true, 'help' => true],
+    ],
+
+    'labels' => [
+        'bn' => [
+            'title' => 'সেবার ধরন',
+            'singular' => 'ধরন',
+            'fields' => ['slug' => 'কোড', 'name_bn' => 'নাম (বাংলা)', 'name_en' => 'নাম (ইংরেজি)', 'icon' => 'ছোট ছবি (ইমোজি)', 'warranty_days' => 'ওয়ারেন্টি (দিন)', 'min_price' => 'সবচেয়ে কম দাম (টাকা)', 'max_price' => 'সবচেয়ে বেশি দাম (টাকা)', 'visit_max' => 'ভিজিট চার্জ সর্বোচ্চ (টাকা)', 'position' => 'ক্রম', 'is_active' => 'চালু'],
+            'help' => [
+                'slug' => 'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর - (যেমন ac বা mobile-computer)। ওয়েবসাইটের ঠিকানায় থাকে, পরে বদলানো যাবে না।',
+                'icon' => 'একটা ইমোজি দিন, যেমন ❄️।',
+                'warranty_days' => 'কাজের ওয়ারেন্টি। খালি রাখলে সেটিংয়ের দিন চলে, ০ লিখলে ওয়ারেন্টি নেই। কোনো সেবার নিজের দিন থাকলে সেটাই চলে।',
+                'min_price' => 'সেবাদাতা এর কমে দাম দিতে পারবেন না। সেটিংয়ে দামের সীমা চালু থাকলেই খাটে।',
+                'max_price' => 'সেবাদাতা এর বেশি দাম দিতে পারবেন না। সেটিংয়ে দামের সীমা চালু থাকলেই খাটে।',
+                'visit_max' => 'খালি রাখলে সেটিংয়ের অঙ্ক চলে। ভিজিট চার্জের সীমা চালু থাকলেই খাটে।',
+                'is_active' => 'টিক তুলে দিলে এই ধরন আর এর সব সেবা ওয়েবসাইটে দেখা যাবে না, নতুন বুকিংও হবে না।',
+            ],
+        ],
+        'en' => [
+            'title' => 'Kinds of service',
+            'singular' => 'Kind',
+            'fields' => ['slug' => 'Code', 'name_bn' => 'Name (Bangla)', 'name_en' => 'Name (English)', 'icon' => 'Small picture (emoji)', 'warranty_days' => 'Warranty (days)', 'min_price' => 'Lowest price (Tk)', 'max_price' => 'Highest price (Tk)', 'visit_max' => 'Highest visit charge (Tk)', 'position' => 'Order', 'is_active' => 'On'],
+            'help' => [
+                'slug' => 'Lower-case English letters, digits and - (for example ac or mobile-computer). It stands in the address of the page and cannot be changed later.',
+                'icon' => 'One emoji, for example ❄️.',
+                'warranty_days' => 'Warranty on the work. Empty: the days of the settings. 0: no warranty. A service with days of its own goes by those.',
+                'min_price' => 'A provider cannot ask less. Counts only while price limits are on in the settings.',
+                'max_price' => 'A provider cannot ask more. Counts only while price limits are on in the settings.',
+                'visit_max' => 'Empty: the amount of the settings. Counts only while the limit of the visit charge is on.',
+                'is_active' => 'Off: this kind and all its services are not shown on the website and cannot be booked.',
+            ],
+        ],
+    ],
+
+    'examples' => [
+        ['slug' => 'garden-work', 'name_bn' => 'বাগানের কাজ', 'name_en' => 'Garden work', 'icon' => '🌳', 'warranty_days' => 3, 'min_price' => '200.00', 'max_price' => '5000.00', 'visit_max' => '300.00', 'position' => 210, 'is_active' => true],
+        ['slug' => 'music-lessons', 'name_bn' => 'গান শেখানো', 'name_en' => 'Music lessons', 'icon' => '🎸', 'warranty_days' => 0, 'min_price' => '150.00', 'max_price' => '2500.00', 'visit_max' => '100.00', 'position' => 220, 'is_active' => true],
+    ],
+];

@@ -337,6 +337,8 @@ final class SmsOrders
             || \App\Modules\Featured\Support\FeaturedListings::usedHere($method, $txnId)
             // Batch 20 (M80.11): nor for lifting an ad.
             || \App\Modules\AdBoosts\Support\AdOrders::usedHere($method, $txnId)
+            // Batch 22 (M80.12): nor for a package of ads.
+            || \App\Modules\AdPackages\Support\AdPackageOrders::usedHere($method, $txnId)
             // Batch 16 (M32.05): nor the ID of a payment that came through a payment company.
             || Txns::online($txnId) !== null;
     }

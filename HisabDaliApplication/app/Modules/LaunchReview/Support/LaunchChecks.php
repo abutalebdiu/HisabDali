@@ -203,8 +203,8 @@ final class LaunchChecks
 
     private static function checkSamplePages(): array
     {
-        // The contact page and the ads are real since batch 20, and a request for a service reaches the admins; with the samples on, invented ads and providers stand beside them.
-        return self::named(self::$fakes['sample_pages'] ?? (StorefrontSettings::samples() ? ['ads', 'services'] : []));
+        // The contact page and the ads are real since batch 20, and a request for a service reaches the admins; with the samples on, invented ads stand beside them. Services and their providers are real since batch 22.
+        return self::named(self::$fakes['sample_pages'] ?? (StorefrontSettings::samples() ? ['ads'] : []));
     }
 
     private static function checkCsrf(): array
@@ -217,7 +217,7 @@ final class LaunchChecks
     /** Forms a stranger can send need a brake. */
     private static function checkBrakes(): array
     {
-        return self::routes(fn (OneRoute $r, string $name, array $m) => self::writes($r) && ! self::has($m, 'Authenticate(:|$)') && ! self::has($m, 'AdminAccess|OpenBusiness') && ! self::has($m, 'ThrottleRequests'));
+        return self::routes(fn (OneRoute $r, string $name, array $m) => self::writes($r) && ! self::has($m, 'Authenticate(:|$)') && ! self::has($m, 'AdminAccess|OpenBusiness') && ! self::has($m, 'ThrottleRequests|ThrottleEachPage'));
     }
 
     private static function checkAdminDoors(): array

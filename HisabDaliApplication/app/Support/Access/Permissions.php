@@ -152,6 +152,18 @@ class Permissions
                 'commerce.seller.featured.view' => [['সামনে রাখা পণ্য ও কতজন দেখল দেখা', 'View products in front and their figures'], false],
                 'commerce.seller.featured.create' => [['টাকা দিয়ে পণ্য সামনে রাখা', 'Pay to put products in front'], false],
             ]],
+            // Batch 22: selling services by booking (M81).
+            'commerce.service' => [['সেবা বুকিং', 'Service booking'], 'M81', [
+                'commerce.service.profile.view' => [['নিজের সেবা, দাম, এলাকা ও সময় দেখা', 'View own services, prices, areas and times'], false],
+                'commerce.service.profile.manage' => [['নিজের সেবা, দাম, এলাকা ও সময় বদল', 'Change own services, prices, areas and times'], false],
+                'commerce.service.booking.view' => [['সেবার বুকিং দেখা', 'View service bookings'], false],
+                'commerce.service.booking.answer' => [['সেবার বুকিং নিশ্চিত বা না করা', 'Confirm or decline service bookings'], false],
+            ]],
+            // Batch 22: packages of ads for shops and dealers (M80.12).
+            'commerce.ads' => [['বিজ্ঞাপনের প্যাকেজ', 'Packages of ads'], 'M80', [
+                'commerce.ads.package.view' => [['বিজ্ঞাপনের প্যাকেজ ও হিসাব দেখা', 'View packages of ads and their figures'], false],
+                'commerce.ads.package.buy' => [['বিজ্ঞাপনের প্যাকেজ কেনা', 'Buy packages of ads'], false],
+            ]],
             'core.purchase' => [['কেনা', 'Purchases'], 'M11', [
                 'core.purchase.purchase.view' => [['কেনা দেখা', 'View purchases'], false],
                 'core.purchase.purchase.create' => [['কেনা লেখা', 'Record purchases'], false],
@@ -416,6 +428,10 @@ class Permissions
                 'transport.collection.deposit.reverse' => [['জমা বাতিল', 'Reverse a deposit'], false],
                 'transport.collection.target.view' => [['চালকের দৈনিক জমার অঙ্ক দেখা', 'View daily targets'], false],
                 'transport.collection.target.manage' => [['চালকের দৈনিক জমার অঙ্ক ঠিক করা', 'Set daily targets'], false],
+                // Batch 22: letting a driver off, giving up what will never come (M38.04); entries written later than their day (M38.05).
+                'transport.collection.waiver.create' => [['চালকের বাকিতে ছাড় দেওয়া', 'Let a driver off part of the dues'], false],
+                'transport.collection.write_off.create' => [['চালকের বাকি আদায়-অযোগ্য ঘোষণা', 'Write off dues of a driver'], false],
+                'transport.collection.backdated.view' => [['পেছনের তারিখের এন্ট্রি দেখা', 'View entries written later than their day'], false],
             ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
@@ -448,7 +464,9 @@ class Permissions
             // Batch 19: nor what anybody earns (M79.04 to M79.09).
             'manager' => array_values(array_diff($notOwnerOnly, ['hr.employee.nid', 'hr.salary.view', 'hr.salary.manage', 'hr.salary.approve', 'hr.salary.pay',
                 // Batch 21: closing a year and the whole papers of a driver, only when the owner gives it.
-                'core.ledger.year.close', 'core.ledger.year.reopen', 'transport.vehicle.driver.kyc'])),
+                'core.ledger.year.close', 'core.ledger.year.reopen', 'transport.vehicle.driver.kyc',
+                // Batch 22: giving up what a driver owes, only when the owner gives it.
+                'transport.collection.write_off.create'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -504,6 +522,8 @@ class Permissions
                 'core.ledger.instalment.view', 'core.ledger.instalment.pay', 'core.asset.service.view', 'core.asset.service.record', 'core.asset.holder.view',
                 'transport.vehicle.vehicle.view', 'transport.vehicle.driver.view', 'transport.vehicle.duty.view',
                 'transport.collection.deposit.view', 'transport.collection.deposit.create', 'transport.collection.target.view',
+                // Batch 22: answers bookings; prices and areas stay with the manager.
+                'commerce.service.profile.view', 'commerce.service.booking.view', 'commerce.service.booking.answer',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],

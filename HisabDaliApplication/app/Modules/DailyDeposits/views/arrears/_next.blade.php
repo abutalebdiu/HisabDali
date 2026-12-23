@@ -1,0 +1,2 @@
+{{-- M38.03 What goes on to the next day: owed, paid ahead, or nothing. Needs $r. Added by hand (batch 22). --}}
+@if ($r['next'] < 0)<span class="text-sky-700">{{ __('daily_deposits.ahead', ['amount' => \App\Modules\Ledger\Support\Money::show($r['next'])]) }}</span>@else<span @class(['font-semibold' => $r['next'] > 0, 'text-rose-700' => $r['next'] > 0, 'text-emerald-700' => $r['next'] === 0])>{{ \App\Modules\Ledger\Support\Money::show($r['next']) }}</span>@endif

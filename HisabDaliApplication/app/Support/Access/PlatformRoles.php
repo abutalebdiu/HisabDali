@@ -110,6 +110,12 @@ class PlatformRoles
             'admin.ad.sanction' => ['বিজ্ঞাপনদাতার বিজ্ঞাপন লুকানো বা তাঁকে বন্ধ করা, তুলে নেওয়া', 'Hide the ads of a person or shut them out of ads, and lift it', ['super', 'operations']],
             'admin.ad_order.view' => ['বিজ্ঞাপনের টাকার অর্ডার দেখা', 'View paid orders of ads', ['super', 'operations', 'finance']],
             'admin.ad_order.update' => ['বিজ্ঞাপনের টাকা মিলিয়ে অনুমোদন বা বাতিল', 'Approve or refuse payments of ads', ['super', 'finance']],
+            // Batch 22: who somebody is (M80.13); the list of services, areas and price limits, and who may offer them (M81.01 to M81.03).
+            'admin.identity.review' => ['মানুষের NID ও ছবি মিলিয়ে যাচাইকৃত চিহ্ন দেওয়া বা না দেওয়া', 'Look at NID and pictures and give or refuse the verified mark', ['super', 'verification']],
+            'admin.service.view' => ['সেবার তালিকা, এলাকা ও দামের সীমা দেখা', 'View services, their areas and price limits', ['super', 'operations', 'content', 'support']],
+            'admin.service.update' => ['সেবার তালিকা, এলাকা ও দামের সীমা বদল', 'Change services, their areas and price limits', ['super', 'operations']],
+            'admin.service_provider.view' => ['সেবাদাতাদের তালিকা দেখা', 'View providers of services', ['super', 'operations', 'verification', 'support']],
+            'admin.service_provider.decide' => ['সেবাদাতাকে চালু, থামানো বা বাতিল', 'Let a provider in, pause or refuse them', ['super', 'operations', 'verification']],
             // What people write from the contact page and the service pages (batch 20).
             'admin.site_message.view' => ['ওয়েবসাইট থেকে আসা মেসেজ ও সেবার অনুরোধ দেখা', 'View messages and service requests from the website', ['super', 'operations', 'support']],
             'admin.site_message.update' => ['ওয়েবসাইটের মেসেজ ও সেবার অনুরোধের অবস্থা বদল', 'Work on messages and service requests from the website', ['super', 'operations', 'support']],

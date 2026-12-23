@@ -3,11 +3,14 @@
 // M38 The daily deposit of drivers: what each has to bring (/panel/daily_targets) and what came in (/panel/daily_deposits).
 // Added by hand (batch 21). Loaded by routes/panel.php inside its group. Only while M38 is on for the business.
 
+use App\Modules\DailyDeposits\Controllers\BackdatedController;
+use App\Modules\DailyDeposits\Controllers\DailyArrearsController;
 use App\Modules\DailyDeposits\Controllers\DailyDayController;
 use App\Modules\DailyDeposits\Controllers\DailyDepositController;
 use App\Modules\DailyDeposits\Controllers\DailySettingsController;
 use App\Modules\DailyDeposits\Controllers\DailyTargetController;
 use App\Modules\DailyDeposits\Controllers\DriverDepositController;
+use App\Modules\DailyDeposits\Controllers\LetOffController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('module:M38')->group(function () {
@@ -31,9 +34,17 @@ Route::middleware('module:M38')->group(function () {
                 Route::post('/days/{dailyDay}/again', [DailyDayController::class, 'again'])->name('again')->whereUuid('dailyDay');
             });
 
+            // Batch 22 (M38.04): let off or given up; the right goes by the kind (LetOffRequest, LetOffController).
+            Route::post('/drivers/{driver}/let_offs', [LetOffController::class, 'store'])->name('let_offs.store')->whereUuid('driver');
+            Route::post('/let_offs/{letOff}/reverse', [LetOffController::class, 'reverse'])->name('let_offs.reverse')->whereUuid('letOff');
+
             Route::post('/{deposit}/reverse', [DailyDepositController::class, 'reverse'])->name('reverse')->whereUuid('deposit')->middleware('permission:transport.collection.deposit.reverse');
         });
     });
+
+    // Batch 22: what goes on from day to day (M38.03), and what was written later than its day (M38.05).
+    Route::get('/daily_arrears', [DailyArrearsController::class, 'index'])->name('daily_arrears.index')->middleware('permission:transport.collection.deposit.view');
+    Route::get('/daily_backdated', [BackdatedController::class, 'index'])->name('daily_backdated.index')->middleware('permission:transport.collection.backdated.view');
 
     Route::prefix('daily_targets')->name('daily_targets.')->controller(DailyTargetController::class)->middleware('permission:transport.collection.target.view')->group(function () {
         Route::get('/', 'index')->name('index');

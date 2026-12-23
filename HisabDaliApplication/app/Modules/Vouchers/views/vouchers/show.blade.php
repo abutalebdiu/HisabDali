@@ -39,6 +39,9 @@
         <p class="mb-4 text-sm text-amber-800">{{ __('vouchers.show.posted_late') }}</p>
     @endif
 
+    {{-- Batch 22 (M38.05): a daily deposit written later than its day. --}}
+    @includeWhen(str_starts_with($voucher->voucher_type, 'daily_'), 'daily_deposits::partials.voucher_mark')
+
     <dl class="card grid gap-3 grid-cols-2 sm:grid-cols-4 text-sm mb-4">
         <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.subtotal') }}</dt><dd>{{ Money::show((int) $voucher->subtotal_paisa) }}</dd></div>
         @if ((int) $voucher->discount_paisa > 0)

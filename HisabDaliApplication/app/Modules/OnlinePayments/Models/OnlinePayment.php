@@ -124,7 +124,7 @@ class OnlinePayment extends Model
             // HisabDali's own bills (M32.05).
             ->orWhereIn('about_id', DB::table('platform_invoices')->select('id')->whereRaw('lower(number) like ?', [$like])
                 ->unionAll(DB::table('sms_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))->unionAll(DB::table('ai_credit_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))
-                ->unionAll(DB::table('ad_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))));
+                ->unionAll(DB::table('ad_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))->unionAll(DB::table('ad_package_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))));
     }
 
     public function isPaid(): bool

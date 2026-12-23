@@ -3,6 +3,7 @@
 namespace App\Modules\DailyDeposits\Tests;
 
 use App\Modules\DailyDeposits\Database\Seeders\DailyDepositDemoSeeder;
+use App\Modules\DailyDeposits\Support\DayBook;
 use App\Modules\DailyDeposits\Support\DepositSms;
 use App\Modules\DailyDeposits\Support\Targets;
 use App\Modules\DataExports\Support\ExportSets;
@@ -21,7 +22,7 @@ class DailyPagesTest extends TestCase
     {
         $this->clockAt(self::DAY.' 09:00');
         [, $business] = $this->owner();
-        $this->pages([route('panel.daily_deposits.index'), route('panel.daily_targets.index'), route('panel.daily_deposits.settings')]);
+        $this->pages([route('panel.daily_deposits.index'), route('panel.daily_targets.index'), route('panel.daily_deposits.settings'), route('panel.daily_arrears.index'), route('panel.daily_arrears.index', ['print' => 1]), route('panel.daily_backdated.index'), route('panel.daily_backdated.index', ['print' => 1])]);
 
         $driver = $this->driver($business, 'Rahim', '+8801711000001');
         $duty = $this->duty($business, $this->vehicle($business, 'Dhaka Metro Tha 11-1111'), $driver);
@@ -39,8 +40,32 @@ class DailyPagesTest extends TestCase
         $this->pages([
             route('panel.daily_deposits.index'), route('panel.daily_deposits.index', ['day' => '2026-12-22']), route('panel.daily_deposits.index', ['day' => '2025-01-01']), route('panel.daily_deposits.index', ['day' => 'x']),
             route('panel.daily_deposits.show', $deposit), route('panel.daily_deposits.show', $gone), route('panel.daily_deposits.driver', $driver), route('panel.daily_deposits.driver', $night->driver), route('panel.daily_deposits.driver', [$driver, 'month' => '2026-11']),
+            route('panel.daily_arrears.index'), route('panel.daily_arrears.index', ['show' => 'owes']), route('panel.daily_arrears.index', ['show' => 'nothing', 'q' => 'x']), route('panel.daily_arrears.index', ['print' => 1, 'day' => '2026-12-22']),
             route('panel.daily_targets.index'), route('panel.daily_targets.index', ['kind' => 'cng']), route('panel.daily_targets.create', ['duty' => $open->id]),
             ...Targets::query((string) $business->id)->get()->map(fn ($t) => route('panel.daily_targets.show', $t))->all(), route('panel.home'),
+        ]);
+    }
+
+    public function test_the_pages_of_batch_22_with_everything_on_them(): void
+    {
+        $this->clockAt(self::DAY.' 09:00');
+        [, $business] = $this->owner();
+        $driver = $this->driver($business, 'Rahim', '+8801711000001');
+        $duty = $this->duty($business, $this->vehicle($business, 'Dhaka Metro Tha 11-1111'), $driver);
+        $this->target($business, $duty, 700);
+        $this->clockAt('2026-12-26 12:00');
+        DayBook::run();
+        $late = ['late_reason' => 'no net at night'];
+        $row = $this->row($business);
+        $deposit = $this->pay($row, '300');
+        $this->post(route('panel.daily_deposits.change', $this->row($business, '2026-12-24')), $late + ['rows' => [(string) $this->row($business, '2026-12-24')->id => ['due' => '500']]])->assertSessionHasNoErrors();
+        $this->post(route('panel.daily_deposits.let_offs.store', $driver), $this->letForm('waiver', '100', ['for' => (string) $row->id, 'let_day' => self::DAY, 'let_late' => 'no net at night', 'why' => 'rain all day']))->assertSessionHasNoErrors();
+        $this->post(route('panel.daily_deposits.let_offs.store', $driver), $this->letForm('write_off', '200', ['why' => 'will not come']))->assertSessionHasNoErrors();
+        DB::table('daily_deposits')->update(['late_reason' => 'no net at night']);
+        $this->pages([
+            route('panel.daily_deposits.index'), route('panel.daily_deposits.index', ['day' => self::DAY]), route('panel.daily_deposits.index', ['day' => '2026-12-24']), route('panel.daily_deposits.driver', $driver), route('panel.daily_deposits.driver', [$driver, 'let' => $this->row($business, '2026-12-25')->id]),
+            route('panel.daily_deposits.show', $deposit), route('panel.daily_deposits.receipt', $deposit), route('panel.daily_arrears.index'), route('panel.daily_arrears.index', ['day' => self::DAY]), route('panel.daily_arrears.index', ['print' => 1]),
+            route('panel.daily_backdated.index'), route('panel.daily_backdated.index', ['print' => 1]),
         ]);
     }
 
@@ -51,7 +76,9 @@ class DailyPagesTest extends TestCase
             foreach ($urls as $url) {
                 $page = $this->withSession(['locale' => $lang])->get($url)->assertOk()->assertDontSee('+8801711000001')->assertDontSee('01711000001');
                 $html = preg_replace(['/<script.*?<\/script>/s', '/(href|action|formaction)="[^"]*"/'], '', (string) $page->getContent());
-                $this->assertDoesNotMatchRegularExpression('/(daily_deposits|daily_targets|vehicles|ui)\.[a-z_]+/', $html, $lang.' '.$url);
+                $this->assertDoesNotMatchRegularExpression('/(daily_deposits|daily_targets|daily_arrears|daily_backdated|vehicles|ui)\.[a-z_]+/', $html, $lang.' '.$url);
+
+                $this->assertDoesNotMatchRegularExpression('/@(if|elseif|else|endif|include|foreach|endforeach|class)\b/', $html, $lang.' '.$url);
 
                 if ($lang === 'en' && preg_match('/<main.*?<\/main>/s', $html, $main) === 1) {
                     // But for the name of the shop and the SMS, which is in the language of its papers.
@@ -77,7 +104,7 @@ class DailyPagesTest extends TestCase
         $count = function () {
             $sums = [];
 
-            foreach (['panel.daily_deposits.index', 'panel.daily_targets.index'] as $route) {
+            foreach (['panel.daily_deposits.index', 'panel.daily_targets.index', 'panel.daily_arrears.index'] as $route) {
                 $this->get(route($route))->assertOk();
                 DB::enableQueryLog();
                 DB::flushQueryLog();
@@ -95,6 +122,7 @@ class DailyPagesTest extends TestCase
         $many = $count();
         $this->assertEqualsWithDelta($few[0], $many[0], 1);
         $this->assertEqualsWithDelta($few[1], $many[1], 1);
+        $this->assertEqualsWithDelta($few[2], $many[2], 1);
     }
 
     public function test_the_list_warns_about_papers_and_still_takes_money(): void

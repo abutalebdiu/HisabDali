@@ -24,10 +24,16 @@ class ListRequest extends FormRequest
         return ['day', 'rows.*.amount', 'rows.*.seen'];
     }
 
+    protected function textFields(): array
+    {
+        return ['late_reason'];
+    }
+
     public function rules(): array
     {
         return [
             'day' => ['required', ...FieldRules::businessDate()],
+            'late_reason' => ['nullable', ...FieldRules::shortText((int) DailySettings::get('note'))],
             'rows' => ['required', 'array', 'max:'.(int) DailySettings::get('rows_max')],
             'rows.*' => ['array'],
             'rows.*.amount' => ['nullable', 'string', 'max:30'],

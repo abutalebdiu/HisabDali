@@ -39,7 +39,7 @@ class DailyDeposit extends Model
 
     protected function casts(): array
     {
-        return ['day' => 'date:Y-m-d', 'amount_paisa' => 'integer', 'sms_from' => 'datetime'];
+        return ['day' => 'date:Y-m-d', 'amount_paisa' => 'integer', 'sms_from' => 'datetime', 'late_days' => 'integer'];
     }
 
     public function dailyDay(): BelongsTo

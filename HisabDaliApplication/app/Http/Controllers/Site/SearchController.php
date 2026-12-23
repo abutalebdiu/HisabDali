@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Modules\Classifieds\Support\AdCatalog;
 use App\Modules\Classifieds\Support\AdFilters;
 use App\Modules\Classifieds\Support\AdTree;
+use App\Modules\ServiceCatalog\Support\Catalog;
+use App\Modules\ServiceProviders\Support\Offers;
+use App\Modules\Storefront\Support\BuyerArea;
 use App\Modules\Storefront\Support\ShopFilters;
-use App\Support\Site\SampleServices;
 use App\Support\Site\ShopCatalog;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,7 +24,8 @@ use Illuminate\View\View;
  * are real since batch 20 (AdCatalog), with their own filters (AdFilters);
  * a search that means a vehicle shows people's own and those of showrooms
  * together there (M80.16). A tab that is not open counts by the words alone.
- * Services get theirs with M81.
+ * Services are the admin's list since batch 22 (Catalog), with the lowest
+ * price of the providers in the buyer's district.
  */
 class SearchController extends Controller
 {
@@ -40,7 +43,7 @@ class SearchController extends Controller
         $results = [
             'shop' => $query === '' ? [] : $filters->products(),
             'ads' => $query === '' ? [] : AdCatalog::search($adFilters, $tab === 'ads' ? null : 1),
-            'services' => $query === '' ? [] : SampleServices::inCategory(null, $query),
+            'services' => $query === '' ? [] : Catalog::items(null, $query)->all(),
         ];
         $counts = array_map(fn ($found) => is_array($found) ? count($found) : $found->total(), $results);
         // With no tab chosen, open the first tab that has results.
@@ -48,6 +51,7 @@ class SearchController extends Controller
 
         return view('site.search', [
             'query' => $query, 'tab' => $tab, 'results' => $results, 'counts' => $counts,
+            'serviceFrom' => $tab === 'services' ? Offers::from(array_map(fn ($item) => (string) $item->getKey(), $results['services']), BuyerArea::district()) : [],
             'filters' => $filters, 'hidden' => $query === '' || $tab !== 'shop' ? 0 : $filters->notReaching($counts['shop']),
             'categories' => ShopCatalog::categories(),
             'adFilters' => $adFilters, 'adCategories' => $tab === 'ads' ? AdTree::open() : [],

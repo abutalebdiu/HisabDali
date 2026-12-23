@@ -10,7 +10,6 @@ use App\Modules\DataExports\Support\ExportSets;
 use App\Modules\SiteMessages\Models\SiteMessage;
 use App\Modules\SiteMessages\Support\SiteMessages;
 use App\Support\Display;
-use App\Support\Site\SampleServices;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -106,23 +105,15 @@ class SiteMessagesTest extends TestCase
         $this->get(route('services.booking', 'SB-261213-0472'))->assertNotFound();
     }
 
-    public function test_a_sample_provider_is_never_shown_as_real_and_the_booking_form_still_arrives(): void
+    public function test_without_a_list_of_services_the_short_form_stays_and_nothing_invented_is_shown(): void
     {
-        $this->get(route('services.show', 'ac-basic-service'))->assertNotFound();
-        $this->get(route('services.provider', 'cool-care'))->assertNotFound();
-        $this->get(route('services.category', 'ac'))->assertOk()->assertSee(__('site_messages.ask.title'));
-
-        config(['hisabdali.storefront.sample_products' => true]);
-        $slug = 'ac-basic-service';
-        $provider = SampleServices::providersFor($slug, 'dhaka')[0];
-        $this->get(route('services.book', $slug))->assertOk()->assertSee(__('site_messages.book_note'))->assertDontSee('value="০১৭১২৩৪৫৬৭৮"', false)->assertDontSee('আবু তালেব');
-        $this->post(route('services.book.store', $slug), [
-            'option' => SampleServices::find($slug)['options'][0]['key'], 'quantity' => '২', 'district' => 'dhaka', 'area' => 'সাভার', 'address' => 'বাড়ি ১২, কলেজ রোড, সাভার', 'date' => now('Asia/Dhaka')->addDay()->toDateString(),
-            'slot' => '11-13', 'problem' => '', 'provider' => $provider['slug'], 'name' => 'করিম উদ্দিন', 'mobile' => '০১৭১২৩৪৫৬৭৮', 'payment' => 'cash',
-        ])->assertSessionHasNoErrors()->assertRedirect();
-        $row = SiteMessage::query()->sole();
-        $this->assertSame([2, 'cash'], [$row->details['quantity'], $row->details['payment']]);
-        $this->get(route('services.booking', $row->number))->assertOk()->assertSee('('.__('site_messages.sample').')')->assertSee('কলেজ রোড');
+        // Samples of the shop on or off: services and providers are real ones only (batch 22).
+        foreach ([false, true] as $samples) {
+            config(['hisabdali.storefront.sample_products' => $samples]);
+            $this->get(route('services.show', 'ac-basic-service'))->assertNotFound();
+            $this->get(route('services.provider', 'cool-care'))->assertNotFound();
+            $this->get(route('services.index'))->assertOk()->assertSee(__('site_messages.ask.title'))->assertDontSee('কুল কেয়ার');
+        }
     }
 
     public function test_an_admin_works_on_it_and_closes_it_with_a_word(): void

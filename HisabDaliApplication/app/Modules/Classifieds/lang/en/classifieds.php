@@ -159,7 +159,7 @@ return [
         'taken_down' => ['title' => 'Your ad was taken down', 'body' => 'Ad :number was taken down. Reason: :reason'],
     ],
 
-    'nav' => ['label' => 'Pages of ads', 'ads' => 'Ads', 'reports' => 'Reports', 'people' => 'People', 'reasons' => 'Reasons', 'categories' => 'Categories', 'fields' => 'Fields', 'conditions' => 'Conditions', 'brands' => 'Brands', 'models' => 'Models', 'orders' => 'Money', 'prices' => 'Prices', 'settings' => 'Rules and limits'],
+    'nav' => ['label' => 'Pages of ads', 'ads' => 'Ads', 'reports' => 'Reports', 'people' => 'People', 'reasons' => 'Reasons', 'categories' => 'Categories', 'fields' => 'Fields', 'conditions' => 'Conditions', 'brands' => 'Brands', 'models' => 'Models', 'orders' => 'Money', 'prices' => 'Prices', 'packages' => 'Packages', 'settings' => 'Rules and limits'],
 
     'admin' => [
         'title' => 'Personal ads',
@@ -192,6 +192,7 @@ return [
             'photos' => ['title' => 'Photos', 'text' => 'How many photos are needed at least is set in each category.'],
             'sms' => ['title' => 'SMS to the poster', 'text' => 'All off at the start. Switch on what you need.'],
             'sell' => ['title' => 'What can be bought', 'text' => 'To switch one on it needs at least one price for everybody. While it is off its button shows nowhere.'],
+            'packages' => ['title' => 'Packages for shops and dealers', 'text' => 'More ads by the month, going up by themselves, and TOP. It needs at least one active package to be on. Off: nothing new can be bought, months that were bought go on.'],
         ],
         'fields' => [
             'open' => 'New ads are taken in', 'limits_on' => 'Free ads are counted', 'limit_days' => 'Counted over how many days', 'free_mobile' => 'Mobiles: free ads', 'free_electronics' => 'Electronics: free ads',
@@ -203,10 +204,11 @@ return [
             'report_hide' => 'An ad hides after reports of so many people', 'report_hours' => 'Look at reports within so many hours', 'reports_per_day' => 'Reports one person can make in a day',
             'low_hours' => 'Step 1: hours at the end of the list', 'low_days' => 'Step 2: days at the end of the list', 'hide_days' => 'Step 3: days all ads are hidden', 'ban_days' => 'Step 4: days shut out of ads', 'ladder_months' => 'Months until a step is forgotten',
             'chat_on' => 'Chat is on', 'offers_on' => 'Price offers are on', 'calls_on' => 'Asking for a call back is on', 'numbers_per_day' => 'Numbers one person can see in a day', 'chats_per_day' => 'New chats one person can begin in a day', 'chat_months' => 'Months after the last message until a chat is deleted',
-            'renew_on' => 'Free renewing is on', 'renew_days' => 'Renew once in so many days', 'warn_days' => 'Tell the poster so many days before the end',
+            'renew_on' => 'Free renewing is on', 'renew_days' => 'Renew once in so many days', 'warn_days' => 'Tell the poster so many days before the end', 'verified_lift_hours' => 'Hours newer an ad of a verified person counts',
             'sms_live' => 'SMS when an ad goes live', 'sms_fix' => 'SMS when an ad is sent back or refused', 'sms_expiring' => 'SMS before an ad ends', 'sms_receipt' => 'SMS receipt when money came in', 'sms_daily_max' => 'Most SMS in a day',
             'extra_on' => 'Sell one more ad', 'bump_on' => 'Sell lifting to the top once', 'top_on' => 'Sell TOP', 'urgent_on' => 'Sell the urgent mark', 'highlight_on' => 'Sell highlight', 'spotlight_on' => 'Sell a place on the front page',
             'spotlight_slots' => 'Ads on the front page at once', 'order_days' => 'Days until an unpaid order is cancelled',
+            'packages_on' => 'Sell packages', 'package_warn_days' => 'Days before the end to tell the shop', 'package_lift_from' => 'Ads go up by themselves from (hour)', 'package_lift_to' => 'Ads go up by themselves until (hour)',
         ],
         'help' => [
             'banned_words' => 'Separate with commas. The blocked products of the shop count here as well, so they need not be written again.',
@@ -217,10 +219,12 @@ return [
             'auto_on' => 'Only in categories that are ticked for it, and only when nothing is marked. Which categories: on the page of each category.',
             'market_on' => 'Shows only where there are enough ads of the same thing.',
             'life_days' => 'Counts for ads that go live from now on. The last day of others does not move.',
+            'verified_lift_hours' => 'Counts where the newest come first. 0 = no difference. TOP ads still come first.',
             'renew_on' => 'Renewing puts the ad on top of the list. The last day stays the same.',
             'chat_on' => 'Off: earlier talks can be read, nothing new can be written.',
             'spotlight_slots' => 'While all are taken nobody can buy one.',
             'sms_daily_max' => 'Above this no more SMS go out that day.',
+            'package_warn_days' => 'Told once more the day before. In the app, not by SMS.', 'package_lift_from' => 'By the 24-hour clock of Dhaka. Outside these hours nothing goes up.',
         ],
     ],
 

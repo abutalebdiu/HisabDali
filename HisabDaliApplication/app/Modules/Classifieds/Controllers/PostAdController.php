@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\AccountSecurity\Support\Otp;
 use App\Modules\AdBoosts\Support\AdBoosts;
+use App\Modules\AdPackages\Support\AdPackages;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Requests\AdDraftRequest;
 use App\Modules\Classifieds\Requests\AdStartRequest;
@@ -136,9 +137,11 @@ class PostAdController extends Controller
 
         $group = AdTree::group($row->category);
         // One that was sent before and is only changed keeps its place; so does one with a place that was paid for (M80.10).
-        $kept = ($row->counted_group === $group && $row->counted_at !== null && $row->counted_at->gt(now()->subDays((int) AdSettings::get('limit_days')))) || AdBoosts::hasExtra($row);
+        $kept = ($row->counted_group === $group && $row->counted_at !== null && $row->counted_at->gt(now()->subDays((int) AdSettings::get('limit_days'))) && AdPackages::keeps($row)) || AdBoosts::hasExtra($row);
+        // M80.12: a place of the package of its business comes before a free one.
+        $packed = $kept ? null : AdPackages::room($row);
 
-        return $this->own(view('classifieds::site.look', ['ad' => $row, 'photos' => $row->photos()->get(), 'group' => $group, 'left' => $kept ? null : Ads::left($user, $group, $row)]));
+        return $this->own(view('classifieds::site.look', ['ad' => $row, 'photos' => $row->photos()->get(), 'group' => $group, 'left' => $kept || $packed !== null ? null : Ads::left($user, $group, $row), 'packed' => $packed]));
     }
 
     public function send(Request $request, string $ad): RedirectResponse

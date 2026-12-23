@@ -32,7 +32,7 @@ final class Txns
     {
         // Money of a card can have been claimed as a bank transfer.
         foreach ($gateway === 'card' ? ['card', 'bank'] : [$gateway] as $method) {
-            if (InvoicePayments::usedHere($method, $txn) || SmsOrders::usedHere($method, $txn) || AiCreditOrders::usedHere($method, $txn) || SellerPayments::usedHere($method, $txn) || BigFees::usedHere($method, $txn) || \App\Modules\Featured\Support\FeaturedListings::usedHere($method, $txn) || \App\Modules\AdBoosts\Support\AdOrders::usedHere($method, $txn)) {
+            if (InvoicePayments::usedHere($method, $txn) || SmsOrders::usedHere($method, $txn) || AiCreditOrders::usedHere($method, $txn) || SellerPayments::usedHere($method, $txn) || BigFees::usedHere($method, $txn) || \App\Modules\Featured\Support\FeaturedListings::usedHere($method, $txn) || \App\Modules\AdBoosts\Support\AdOrders::usedHere($method, $txn) || \App\Modules\AdPackages\Support\AdPackageOrders::usedHere($method, $txn)) {
                 return true;
             }
         }

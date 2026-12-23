@@ -5,6 +5,7 @@ namespace App\Modules\AdBoosts\Support;
 use App\Modules\AdBoosts\Models\AdOrder;
 use App\Modules\AdBoosts\Models\AdOrderPayment;
 use App\Modules\AdBoosts\Models\AdPrice;
+use App\Modules\AdPackages\Support\AdPackages;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdSanction;
 use App\Modules\Classifieds\Support\AdCatalog;
@@ -124,7 +125,8 @@ final class AdBoosts
         $group = AdTree::group($ad->category);
         $kept = $ad->counted_group === $group && $ad->counted_at !== null && $ad->counted_at->gt(now()->subDays((int) AdSettings::get('limit_days')));
 
-        return ! $kept && Ads::left($ad->user, $group, $ad) === 0;
+        // A place of the package of its business comes first (M80.12).
+        return ! ($kept && AdPackages::keeps($ad)) && AdPackages::room($ad) === null && Ads::left($ad->user, $group, $ad) === 0;
     }
 
     /** A place was bought for this ad, and it was not used up. */
@@ -173,6 +175,12 @@ final class AdBoosts
         Audit::record('market.ad_order.started', $order, summary: __('ad_boosts.audit.started', ['number' => $order->number], 'bn'), meta: ['feature' => $order->feature, 'until' => $order->ends_at->toIso8601String()], business: false);
 
         return true;
+    }
+
+    /** M80.12: an ad of a business with a package goes on top of the list once more. Its row is locked; false when not everybody sees it. */
+    public static function lift(Ad $row): bool
+    {
+        return $row->isShown() && $row->forceFill(['listed_at' => now()])->saveQuietly();
     }
 
     /**

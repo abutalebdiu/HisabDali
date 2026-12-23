@@ -11,7 +11,7 @@ return [
     ],
 
     'filter' => [
-        'by' => 'Who gives it', 'person' => 'A person', 'business' => 'A business', 'showroom' => 'Showrooms and shops', 'brand' => 'Brand', 'model' => 'Model',
+        'by' => 'Who gives it', 'person' => 'A person', 'business' => 'A business', 'verified' => 'Only verified sellers', 'showroom' => 'Showrooms and shops', 'brand' => 'Brand', 'model' => 'Model',
         'from' => 'At least', 'to' => 'At most', 'year_from' => 'From year', 'year_to' => 'To year', 'category' => 'Category', 'all' => 'All categories', 'clear' => 'Clear all', 'on' => 'On',
         'yes' => 'Yes', 'no' => 'No', 'model_after' => 'Choose a brand and press "Show" to see its models.', 'upazila_after' => 'Choose a district and press "Show" to see its upazilas.',
     ],
@@ -41,7 +41,8 @@ return [
     'seller' => [
         'title' => 'Seller', 'giver' => 'Who posted it', 'person' => 'A person', 'business' => 'Business: :name', 'since' => 'On HisabDali since :year', 'all' => 'See all ads of this seller (:count)',
         'online' => ['today' => 'Was online today', 'week' => 'Was online this week', 'earlier' => 'Last online more than a week ago'],
-        'page' => 'Ads of :name', 'count' => ':count ads on show now', 'unproved' => 'HisabDali does not check who a seller is, only that the mobile number is theirs. Look well before you buy.',
+        'page' => 'Ads of :name', 'count' => ':count ads on show now', 'unproved' => 'The mobile number of this person is proved, their identity is not. Look well before you buy.',
+        'proved' => 'HisabDali compared the NID and the face of this person, but has not seen the goods. Look well before you buy.',
     ],
 
     'market' => [

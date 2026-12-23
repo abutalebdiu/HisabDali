@@ -18,6 +18,7 @@
             <p class="text-sm text-gray-600">{{ __('classifieds.mine.count', ['count' => Display::number($counts['all'])]) }} · <a href="{{ route('account.ad_orders.index') }}" class="font-medium text-emerald-700 hover:underline">{{ __('ad_boosts.mine.orders') }}</a></p>
             <a href="{{ route('ads.create') }}" class="btn-primary h-11 justify-center px-5">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('classifieds.post.title') }}</a>
         </div>
+        @include('ad_packages::partials.mine')
         @if ($counts['all'] > 0)
             <nav class="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="{{ __('classifieds.mine.title') }}">
                 @foreach ($counts as $key => $n)

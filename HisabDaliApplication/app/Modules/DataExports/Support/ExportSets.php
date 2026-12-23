@@ -137,6 +137,9 @@ final class ExportSets
             ['big_listings', 'গাড়ি ও বড় যন্ত্র', 'Vehicles and big machines', 'commerce.seller'],
             ['big_listing_fees', 'গাড়ির লিস্টিং ফি', 'Listing fees of vehicles', 'commerce.seller'],
             ['featured_listings', 'সামনে রাখা পণ্য', 'Products in front', 'commerce.seller'],
+            // Batch 22 (M80.12): packages of ads.
+            ['ad_package_orders', 'বিজ্ঞাপনের প্যাকেজ', 'Packages of ads', null],
+            ['ad_shops', 'বিজ্ঞাপনে দোকানের পাতা', 'Page of the shop among the ads', null],
             ['listing_viewings', 'কারা দেখতে এসেছেন', 'Who came to see', 'commerce.seller'],
             ['online_listing_variants', 'অনলাইনের পণ্যের মাপ ও দাম', 'Online product sizes and prices', 'commerce.seller'],
             ['seller_delivery_rules', 'Delivery ও pickup', 'Delivery and pickup', 'commerce.seller'],
@@ -215,6 +218,7 @@ final class ExportSets
             // Batch 21 (M38.01, M38.02).
             ['daily_deposit_days', 'চালকের দিনের তালিকা', 'Days of drivers', 'transport.collection'],
             ['daily_deposits', 'চালকের জমা', 'Deposits of drivers', 'transport.collection'],
+            ['daily_let_offs', 'চালককে ছাড় ও আদায়-অযোগ্য', 'Drivers let off and dues written off', 'transport.collection'],
             // Batch 21 (M37): numbers of drivers as the list of sensitive fields says; never the pictures.
             ['vehicle_details', 'গাড়ির তথ্য', 'Details of vehicles', 'transport.vehicle'],
             ['drivers', 'চালক', 'Drivers', 'transport.vehicle'],
@@ -230,7 +234,7 @@ final class ExportSets
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => $module,
                 // One never paid online is not the seller's to see (M18.03).
                 'query' => $table !== 'seller_orders' ? null : DB::table($table)->where('business_id', $id)->where(fn ($q) => $q->where('payment_method', 'cod')->orWhereNotNull('paid_at'))->orderBy('placed_at')->orderBy('id'),
-                'drop' => ['employees' => ['photo_path'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'daily_deposits' => ['form_key'], 'asset_service_logs' => ['form_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['employees' => ['photo_path'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'asset_service_logs' => ['form_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
 
@@ -238,6 +242,27 @@ final class ExportSets
         $add(['key' => 'shop_reviews', 'bn' => 'ক্রেতাদের রিভিউ', 'en' => 'Reviews by buyers', 'table' => 'shop_reviews', 'module' => 'commerce.seller',
             'columns' => ['id', 'seller_order_id', 'seller_order_line_id', 'online_listing_id', 'shown_name', 'district', 'stars', 'words', 'written_at', 'changed_at', 'answer', 'answered_at', 'report_state', 'report_reason', 'report_note', 'reported_at', 'hidden_at', 'hidden_reason', 'decision_note'],
             'query' => DB::table('shop_reviews')->where('business_id', $id)->orderBy('written_at')->orderBy('id')->select('*')->selectRaw('case when hidden_at is null then body end as words')]);
+
+        // M81.02, M81.03 (batch 22): the business as a provider of services: its page, prices, labour and parts, areas and days off.
+        $of = fn (string $table) => DB::table($table.' as t')->join('service_providers as p', 'p.id', '=', 't.service_provider_id')->where('p.business_id', $id);
+        $add(['key' => 'service_providers', 'bn' => 'সেবাদাতার পাতা', 'en' => 'Provider page', 'table' => 'service_providers', 'module' => 'commerce.service', 'money' => ['visit_paisa'],
+            'columns' => ['number', 'state', 'resting', 'name', 'kind', 'experience_years', 'about', 'district', 'upazila', 'visit_paisa', 'at_once', 'week', 'applied_at', 'decided_at', 'reason', 'created_at']]);
+        $add(['key' => 'service_prices', 'bn' => 'আমার সেবার দাম', 'en' => 'Prices of my services', 'table' => 'service_prices', 'module' => 'commerce.service', 'money' => ['price_paisa', 'visit_paisa'],
+            'columns' => ['service', 'option', 'price_paisa', 'visit_paisa', 'is_on', 'note', 'updated_at'],
+            'query' => $of('service_offers')->join('service_items as i', 'i.id', '=', 't.service_item_id')->leftJoin('service_prices as pr', 'pr.service_offer_id', '=', 't.id')->leftJoin('service_options as o', 'o.id', '=', 'pr.service_option_id')->orderBy('i.name_en')->orderBy('t.id')->orderBy('pr.id')
+                ->select(['i.name_bn as service', 'o.name_bn as option', 'pr.price_paisa', 't.visit_paisa', 't.is_on', 't.note', 't.updated_at'])]);
+        $add(['key' => 'service_rates', 'bn' => 'মজুরি ও যন্ত্রাংশের দাম', 'en' => 'Prices of labour and parts', 'table' => 'service_rates', 'module' => 'commerce.service', 'money' => ['price_paisa'],
+            'columns' => ['kind', 'name', 'unit', 'price_paisa', 'updated_at'], 'query' => $of('service_rates')->orderBy('t.kind')->orderBy('t.position')->orderBy('t.id')->select('t.*')]);
+        $add(['key' => 'service_provider_areas', 'bn' => 'সেবার এলাকা', 'en' => 'Areas of my services', 'table' => 'service_provider_areas', 'module' => 'commerce.service',
+            'columns' => ['district', 'upazila', 'created_at'], 'query' => $of('service_provider_areas')->orderBy('t.district')->orderBy('t.id')->select('t.*')]);
+        $add(['key' => 'service_days_off', 'bn' => 'সেবার ছুটির দিন', 'en' => 'Days off of my services', 'table' => 'service_days_off', 'module' => 'commerce.service',
+            'columns' => ['day', 'slots', 'note', 'created_at'], 'query' => $of('service_days_off')->orderBy('t.day')->orderBy('t.id')->select('t.*')]);
+
+        // M81.05 (batch 22): the bookings this business was asked for, at which price and what came of them; nothing of the buyer.
+        $add(['key' => 'service_booking_asks', 'bn' => 'সেবার বুকিং', 'en' => 'Service bookings', 'table' => 'service_booking_asks', 'module' => 'commerce.service', 'money' => ['unit_paisa', 'visit_paisa', 'estimate_paisa'],
+            'columns' => ['number', 'service', 'option', 'quantity', 'day', 'slot', 'district', 'upazila', 'unit_paisa', 'visit_paisa', 'estimate_paisa', 'result', 'reason', 'asked_at', 'answered_at'],
+            'query' => DB::table('service_booking_asks as a')->join('service_bookings as b', 'b.id', '=', 'a.service_booking_id')->where('a.business_id', $id)->orderBy('a.asked_at')->orderBy('a.id')
+                ->select(['b.number', 'b.quantity', 'a.day', 'a.slot', 'b.district', 'b.upazila', 'a.unit_paisa', 'a.visit_paisa', 'a.estimate_paisa', 'a.result', 'a.reason', 'a.asked_at', 'a.answered_at'])->selectRaw("b.service_name->>'bn' as service, b.option_name->>'bn' as option")]);
 
         foreach ((array) ExportSettings::get('extra_tables') as $table => $module) {
             if (Schema::hasTable((string) $table) && Schema::hasColumn((string) $table, 'business_id')) {
@@ -295,9 +320,20 @@ final class ExportSets
             'money' => ['price_paisa', 'sold_paisa'], 'query' => DB::table('ads')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'ad_photos', 'bn' => 'আমার বিজ্ঞাপনের ছবি', 'en' => 'Pictures of my ads', 'table' => 'ad_photos', 'columns' => ['ad_id', 'sort', 'width', 'height', 'created_at'],
             'query' => DB::table('ad_photos')->whereIn('ad_id', DB::table('ads')->where('user_id', $id)->select('id'))->orderBy('ad_id')->orderBy('sort')->orderBy('id')]);
+        // M80.13 (batch 22): when I asked for the verified mark and what came of it; of the NID only the last four digits.
+        $add(['key' => 'identity_checks', 'bn' => 'আমার পরিচয় যাচাই', 'en' => 'My identity checks', 'table' => 'identity_checks', 'columns' => ['number', 'state', 'nid_last4', 'agreed_at', 'sent_at', 'decided_at', 'reason', 'note', 'ended_at', 'purge_on'],
+            'query' => DB::table('identity_checks')->where('user_id', $id)->orderBy('sent_at')->orderBy('id')]);
         // Batch 20: what I wrote from the contact page and the service pages while signed in.
         $add(['key' => 'site_messages', 'bn' => 'ওয়েবসাইট থেকে আমার মেসেজ', 'en' => 'What I sent from the website', 'table' => 'site_messages', 'columns' => ['number', 'kind', 'state', 'name', 'mobile', 'subject', 'body', 'details', 'created_at', 'closed_at'],
             'query' => DB::table('site_messages')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        // M81.04 (batch 22): services I booked, whom I asked, and which pictures they have; the pictures themselves are on the page of the booking.
+        $add(['key' => 'service_bookings', 'bn' => 'আমার সেবার বুকিং', 'en' => 'My service bookings', 'table' => 'service_bookings', 'money' => ['unit_paisa', 'visit_paisa', 'estimate_paisa'],
+            'columns' => ['number', 'state', 'service_name', 'option_name', 'quantity', 'provider_name', 'unit_paisa', 'visit_paisa', 'estimate_paisa', 'warranty_days', 'day', 'slot', 'district', 'upazila', 'address', 'buyer_name', 'buyer_mobile', 'problem', 'payment', 'created_at', 'confirmed_at', 'closed_at', 'close_reason'],
+            'query' => DB::table('service_bookings')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'service_booking_asks', 'bn' => 'বুকিংয়ে যাঁদের বেছেছি', 'en' => 'Whom I asked for my bookings', 'table' => 'service_booking_asks', 'money' => ['estimate_paisa'], 'columns' => ['service_booking_id', 'provider_name', 'day', 'slot', 'estimate_paisa', 'result', 'reason', 'asked_at', 'answered_at'],
+            'query' => DB::table('service_booking_asks')->whereIn('service_booking_id', DB::table('service_bookings')->where('user_id', $id)->select('id'))->orderBy('asked_at')->orderBy('id')]);
+        $add(['key' => 'service_booking_photos', 'bn' => 'বুকিংয়ে আমার ছবি', 'en' => 'Pictures of my bookings', 'table' => 'service_booking_photos', 'columns' => ['service_booking_id', 'position', 'created_at'],
+            'query' => DB::table('service_booking_photos')->whereIn('service_booking_id', DB::table('service_bookings')->where('user_id', $id)->select('id'))->orderBy('created_at')->orderBy('id')]);
         // M80.08 (batch 20): what I told about ads of others, and what held for my own; never who reported me.
         $add(['key' => 'ad_reports', 'bn' => 'বিজ্ঞাপন নিয়ে আমার রিপোর্ট', 'en' => 'My reports about ads', 'table' => 'ad_reports', 'columns' => ['ad_number', 'reason', 'note', 'state', 'created_at', 'closed_at'],
             'query' => DB::table('ad_reports')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);

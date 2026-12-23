@@ -1,0 +1,57 @@
+<?php
+
+/* M81.01 to M81.04 Words of the catalogue of services that every part uses. Added by hand (batch 22). */
+return [
+    'slots' => [
+        'same' => ':from to :to :half',
+        'both' => ':from :half to :to :end_half',
+        'am' => 'am',
+        'pm' => 'pm',
+        'parts' => ['morning' => 'Morning', 'noon' => 'Midday', 'afternoon' => 'Afternoon', 'evening' => 'Evening', 'night' => 'Night'],
+    ],
+    'limits' => [
+        'low' => 'The price must be at least :least.',
+        'high' => 'The price can be at most :most.',
+        'visit' => 'The visit charge can be at most :most.',
+    ],
+    'price_types' => ['fixed' => 'Fixed price', 'visit_quote' => 'Price after a look', 'hourly' => 'By the hour'],
+    'off' => 'off',
+    'all_kinds' => 'All kinds',
+    'like_settings' => 'As in the settings',
+    'like_kind' => 'As its kind (:days)',
+    'services_count' => 'Services',
+    'services_of_kind' => 'All services of this kind',
+    'offered_by' => 'Offered by',
+    'see_page' => 'See it on the website',
+    'nav' => ['label' => 'Pages of services', 'services' => 'Services', 'kinds' => 'Kinds', 'areas' => 'Closed areas', 'providers' => 'Providers', 'settings' => 'Rules and limits'],
+    'option' => [
+        'one' => 'Option', 'many' => 'Options',
+        'intro_fixed' => 'Providers set a price for each option, for example "1 to 1.5 ton" and "2 ton".',
+        'intro_hourly' => 'Providers set a price for one hour of each option.',
+        'intro_visit_quote' => 'The price comes after a look, so options are not needed. With options the buyer only says which one it is about.',
+        'offered' => 'Providers who offer it now: :count.',
+        'missing' => 'Without an active option nobody can set a price, so this service is not shown on the website.',
+        'missing_short' => 'needs an option',
+        'limits_off' => 'Limits of prices are off now. Switch them on under "Rules and limits" to make the lowest and highest prices count.',
+        'fields' => ['name_bn' => 'Name (Bangla)', 'name_en' => 'Name (English)', 'min_price' => 'Lowest price (Tk)', 'max_price' => 'Highest price (Tk)', 'suggest_price' => 'Suggested price (Tk)', 'position' => 'Order', 'is_active' => 'On'],
+        'help' => ['name_bn' => 'For example "2 ton" or "Each fan".', 'min_price' => 'With a lowest or highest price here this option goes by its own limits, not by those of its kind.', 'max_price' => 'Empty: no upper limit.', 'suggest_price' => 'Providers see it while they set their price, if suggested prices are on.', 'is_active' => 'Off: it does not come up in new bookings.'],
+    ],
+    'areas' => [
+        'title' => 'Where booking of services is closed',
+        'intro' => 'Booking is open in the whole country. What you add here closes new bookings in that district or upazila only. Earlier bookings stay.',
+        'add' => 'Close an area', 'shut' => 'Close', 'open' => 'Open again', 'none' => 'No area is closed.', 'place' => 'Area', 'by' => 'Who and when',
+        'whole' => ':district (whole district)',
+        'fields' => ['district' => 'District', 'upazila' => 'Upazila or thana', 'service_category_id' => 'Kind of service', 'reason' => 'Reason'],
+        'upazila_help' => 'Empty: the whole district.', 'kind_help' => 'Empty: all services.', 'reason_help' => 'Only admins see it.',
+        'already' => 'This is closed already.', 'was_shut' => 'Booking is closed in :place.', 'was_opened' => 'Booking is open again in :place.',
+    ],
+    'errors' => [
+        'in_use' => ':name is in use and cannot be deleted. Take the tick away from "On" instead.',
+        'price_type_stays' => 'Providers have set prices for it, so this cannot be changed any more. Add a new service and switch this one off.',
+        'max_below_min' => 'The highest price cannot be below the lowest.',
+        'suggest_outside' => 'The suggested price must lie between the lowest and the highest.',
+        'slug' => 'Only lower-case English letters, digits and -, for example ac-jet-wash.',
+        'slug_taken' => 'This code belongs to another page of the website. Take another one.',
+    ],
+    'audit' => ['created' => 'Added to the list of services: :name', 'updated' => 'Changed in the list of services: :name', 'deleted' => 'Deleted from the list of services: :name', 'area_shut' => 'Service booking closed: :place', 'area_opened' => 'Service booking open again: :place'],
+];

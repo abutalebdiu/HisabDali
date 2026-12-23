@@ -16,6 +16,7 @@
             <h2 class="font-semibold">{{ __('classifieds.settings.groups.'.$group.'.title') }}</h2>
             <p class="mt-1 text-sm text-gray-600">{{ __('classifieds.settings.groups.'.$group.'.text') }}</p>
             @if ($group === 'sms')<p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('classifieds.settings.sms_cost', ['count' => Display::number($smsToday)]) }}</p>@endif
+            @if ($group === 'packages')<p class="mt-2 text-sm"><a href="{{ route('admin.ad_packages.index') }}" class="text-indigo-700 hover:underline">{{ __('ad_packages.title') }}</a></p>@endif
             @if ($reset === $group && $may)
                 <form method="POST" action="{{ route('admin.ads.settings.reset', $group) }}" class="mt-3 rounded-lg bg-rose-50 px-3 py-3 text-sm text-rose-900">
                     @csrf

@@ -5,7 +5,7 @@
     phone: the button stays at the bottom of the screen. "Whole amount" fills
     the box (with javascript at once, without it the page comes back filled).
     Needs $day, $today, $first, $open, $lock, $settings, $rows (DayList),
-    $sums, $accounts, $failed. Added by hand (batch 21).
+    $sums, $accounts, $failed, $asks and $lateDays (a day that is over, M38.05). Added by hand (batch 21).
 --}}
 @php
     use App\Modules\DailyDeposits\Controllers\DailyDepositController as Page; use App\Modules\DailyDeposits\Models\DailyDay; use App\Modules\DailyDeposits\Support\DailySettings; use App\Modules\DailyDeposits\Support\DayList;
@@ -16,6 +16,8 @@
     $due = array_sum(array_column($rows, 'due'));
     $left = array_sum(array_column($rows, 'left'));
     $waiting = count(array_filter($rows, fn ($r) => $r['left'] > 0));
+    $owed = array_sum(array_map(fn ($now) => max(0, $now), array_column($rows, 'now', 'person')));
+    $mayLet = Access::allows('transport.collection.waiver.create') || Access::allows('transport.collection.write_off.create');
     $none = count(array_filter($rows, fn ($r) => $r['row']->mode === DailyDay::NONE));
 @endphp
 <x-layouts.panel :title="__('daily_deposits.title')">
@@ -42,6 +44,9 @@
         <div class="card !p-3"><dt class="text-gray-600">{{ __('daily_deposits.figures.left') }}</dt><dd class="text-base font-semibold text-rose-700 sm:text-xl">{{ Money::show($left) }}</dd>@if ($waiting > 0)<dd class="text-xs text-gray-500">{{ __('daily_deposits.people', ['count' => Display::number($waiting)]) }}</dd>@endif</div>
     </dl>
 
+    {{-- Batch 22 (M38.03): with what was owed before. --}}
+    @if ($owed > 0)<p class="mb-3 text-sm text-gray-700">{{ __('daily_arrears.see_line', ['amount' => Money::show($owed)]) }} <a href="{{ route('panel.daily_arrears.index', array_filter(['day' => $day === $today ? null : $day])) }}" class="btn-link !px-0">{{ __('daily_arrears.see') }}</a></p>@endif
+
     @if ($none > 0)
         <p class="card mb-3 text-sm text-amber-800">{{ __('daily_deposits.no_target_yet', ['count' => Display::number($none)]) }} @allowed('transport.collection.target.manage')<a href="{{ route('panel.daily_targets.index') }}" class="underline">{{ __('daily_deposits.write_targets') }}</a>@endallowed</p>
     @endif
@@ -60,6 +65,14 @@
             <input type="hidden" name="day" value="{{ $day }}">
             {{-- Enter in a box saves the list; it must not press the first button of a row. --}}
             <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">{{ __('daily_deposits.save') }}</button>
+            @if ($may && $lateDays > 0)
+                <div class="card mb-3 border-amber-300 !p-3" id="late">
+                    <label for="late_reason" class="label">{{ __('daily_backdated.ask') }}@if ($asks) <span class="text-red-600" title="{{ __('ui.required_mark') }}">*</span>@endif</label>
+                    <input type="text" id="late_reason" name="late_reason" value="{{ old('late_reason') }}" maxlength="{{ (int) DailySettings::get('note') }}" @class(['input', 'input-error' => $errors->has('late_reason')])>
+                    <p class="help">{{ __('daily_backdated.ask_help', ['days' => Display::number($lateDays)]) }}</p>
+                    @error('late_reason')<p class="error" role="alert">{{ $message }}</p>@enderror
+                </div>
+            @endif
             <ul class="card divide-y divide-gray-100 p-0">
                 @foreach ($rows as $r)
                     @php
@@ -82,6 +95,10 @@
                             </div>
                         </div>
                         <p class="mt-0.5 text-xs">@include('daily_deposits::partials.owed', ['paisa' => $r['now']])@if ($r['before'] > 0) <span class="text-gray-500">({{ __('daily_deposits.from_before', ['amount' => Money::show($r['before'])]) }})</span>@endif</p>
+                        @if ($row->late_days > 0)<p>{{ __('daily_backdated.day_changed') }}: @include('daily_deposits::partials.late', ['days' => $row->late_days, 'at' => $row->hand_at, 'name' => $row->changer?->name, 'reason' => $row->late_reason])</p>@endif
+                        @foreach ($row->letOffs as $line)<p class="text-xs">@include('daily_deposits::partials.let_line', ['ofDay' => false])</p>@endforeach
+                        @if ($r['written_off'] > 0)<p class="text-xs text-violet-800">{{ __('daily_arrears.let.gone', ['amount' => Money::show($r['written_off'])]) }}</p>@endif
+                        @if ($mayLet && $r['left'] > 0 && $r['now'] > 0 && $row->driver_id)<p class="text-xs"><a href="{{ route('panel.daily_deposits.driver', [$row->driver_id, 'let' => $id]) }}#let-off" class="btn-link !px-0 text-xs">{{ __('daily_arrears.let.link') }}</a></p>@endif
                         @foreach ($r['warnings'] as $warning)<p class="text-xs text-amber-700">{{ $warning }}</p>@endforeach
                         @if ($row->note)<p class="text-xs text-gray-500">{{ $row->note }}</p>@endif
                         @if ($row->deposits->isNotEmpty())<ul class="mt-1 space-y-0.5 text-xs">@foreach ($row->deposits as $deposit)<li>@include('daily_deposits::partials.deposit_line')</li>@endforeach</ul>@endif
@@ -143,6 +160,13 @@
         <section class="card mt-3 !p-4" aria-labelledby="other-title">
             <h2 id="other-title" class="mb-1 font-semibold">{{ __('daily_deposits.other_money') }}</h2>
             <ul class="space-y-1 text-sm">@foreach ($sums['other'] as $deposit)<li>{{ $deposit->party?->name }}: @include('daily_deposits::partials.deposit_line')</li>@endforeach</ul>
+        </section>
+    @endif
+
+    @if ($sums['lets']->isNotEmpty())
+        <section class="card mt-3 !p-4" aria-labelledby="lets-title">
+            <h2 id="lets-title" class="mb-1 font-semibold">{{ __('daily_arrears.let.other_day') }}</h2>
+            <ul class="space-y-1 text-sm">@foreach ($sums['lets'] as $line)<li>{{ $line->party?->name }}: @include('daily_deposits::partials.let_line', ['ofDay' => true])</li>@endforeach</ul>
         </section>
     @endif
 

@@ -45,6 +45,12 @@ class Business extends Model
         return $this->belongsTo(User::class, 'owner_id');
     }
 
+    /** M80.13 (batch 22): there while the owner has the verified mark; loaded with lists of ads, so that a card asks nothing. */
+    public function ownerMark(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Modules\IdentityChecks\Models\IdentityCheck::class, 'user_id', 'owner_id')->where('state', 'verified')->select(['id', 'user_id']);
+    }
+
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class)->withoutGlobalScope('business');

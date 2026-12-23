@@ -6,8 +6,10 @@ use App\Models\Business;
 use App\Models\User;
 use App\Modules\AccountSecurity\Support\Mobile;
 use App\Modules\AdBoosts\Support\AdBoosts;
+use App\Modules\AdPackages\Support\AdPackages;
 use App\Modules\Classifieds\Support\AdTree;
 use App\Modules\Classifieds\Support\OptionLines;
+use App\Modules\IdentityChecks\Models\IdentityCheck;
 use App\Support\Audit\Mask;
 use App\Support\Casts\JsonObject;
 use App\Support\Display;
@@ -19,6 +21,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * M80.02 One personal ad, from the first words of a draft on. Written only by
@@ -75,13 +78,22 @@ class Ad extends Model
             // Batch 20.
             'flags' => 'array', 'reviewed_at' => 'datetime', 'listed_at' => 'datetime', 'renewed_at' => 'datetime', 'warned_at' => 'datetime', 'low_until' => 'datetime', 'held_at' => 'datetime',
             'top_until' => 'datetime', 'urgent_until' => 'datetime', 'highlight_until' => 'datetime', 'spotlight_until' => 'datetime', 'sold_at' => 'datetime', 'sold_paisa' => 'integer',
+            // Batch 22 (M80.12): TOP by the package of its business.
+            'package_top_until' => 'datetime',
         ];
     }
 
     /** M80.11: what was paid for the ad starts when it goes live, and its money goes back when we end it. Whoever moves the state holds the row. */
     protected static function booted(): void
     {
-        static::updated(fn (Ad $ad) => $ad->wasChanged('state') && AdBoosts::stateChanged($ad));
+        // One listener that answers nothing: "false" would stop the ones after it.
+        static::updated(function (Ad $ad): void {
+            if ($ad->wasChanged('state')) {
+                AdBoosts::stateChanged($ad);
+                // M80.12: one that is over leaves its place on top of the package to another.
+                AdPackages::stateChanged($ad);
+            }
+        });
     }
 
     public function user(): BelongsTo
@@ -92,6 +104,25 @@ class Ad extends Model
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);
+    }
+
+    /** M80.13: there while the poster has the verified mark. */
+    public function identityMark(): HasOne
+    {
+        return $this->hasOne(IdentityCheck::class, 'user_id', 'user_id')->where('state', IdentityCheck::VERIFIED)->select(['id', 'user_id']);
+    }
+
+    /** M80.13: whose mark counts is who the ad is from: the owner of the shop, or the person. No question more when AdCatalog::WITH is loaded. */
+    public function isVerified(): bool
+    {
+        return $this->business_id === null ? $this->identityMark !== null : $this->business?->ownerMark !== null;
+    }
+
+    /** The same as a condition; both lists of people are read once for the whole query. */
+    public static function verifiedSql(): string
+    {
+        return "(case when ads.business_id is null then ads.user_id in (select ic.user_id from identity_checks ic where ic.state = 'verified')"
+            ." else ads.business_id in (select b.id from businesses b join identity_checks ic on ic.user_id = b.owner_id and ic.state = 'verified') end)";
     }
 
     public function category(): BelongsTo
@@ -152,6 +183,12 @@ class Ad extends Model
     public function has(string $mark): bool
     {
         return $this->{$mark.'_until'}?->isFuture() ?? false;
+    }
+
+    /** On top now: paid for this ad (M80.11), or by the package of its business (M80.12); not while it is put at the end. */
+    public function onTop(): bool
+    {
+        return $this->has('top') || (($this->package_top_until?->isFuture() ?? false) && ! ($this->low_until?->isFuture() ?? false));
     }
 
     /** What an admin may see: never a draft, also not one that was taken back to be changed. */

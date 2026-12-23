@@ -39,7 +39,7 @@ class DailyDay extends Model
 
     protected function casts(): array
     {
-        return ['day' => 'date:Y-m-d', 'target_paisa' => 'integer', 'by_hand' => 'boolean'];
+        return ['day' => 'date:Y-m-d', 'target_paisa' => 'integer', 'by_hand' => 'boolean', 'hand_at' => 'datetime', 'late_days' => 'integer'];
     }
 
     public function asset(): BelongsTo
@@ -70,6 +70,18 @@ class DailyDay extends Model
     public function deposits(): HasMany
     {
         return $this->hasMany(DailyDeposit::class, 'daily_deposit_day_id')->withoutGlobalScope('business')->orderBy('created_at');
+    }
+
+    /** What he was let off of this day's due, or was given up (M38.04). */
+    public function letOffs(): HasMany
+    {
+        return $this->hasMany(DailyLetOff::class, 'daily_deposit_day_id')->withoutGlobalScope('business')->orderBy('created_at');
+    }
+
+    /** Of this day's due, taken away without money and not taken back. */
+    public function letOff(): int
+    {
+        return (int) $this->letOffs->filter(fn (DailyLetOff $l) => $l->counts())->sum('amount_paisa');
     }
 
     /** What the driver owes for this day, in paisa: what its voucher says while it stands. */

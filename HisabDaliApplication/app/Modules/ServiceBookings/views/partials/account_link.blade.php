@@ -1,0 +1,2 @@
+{{-- M81.04 The way to the person's own bookings of services, in the list of the account page. Added by hand (batch 22). --}}
+<li><a href="{{ route('account.bookings') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'calendar', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('service_booking.mine') }}</span></a></li>

@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Schedule;
 use App\Modules\DailyDeposits\Models\DailyDay;
 use App\Modules\DailyDeposits\Models\DailyDeposit;
+use App\Modules\DailyDeposits\Models\DailyLetOff;
 use App\Modules\Ledger\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -21,14 +22,14 @@ final class DayList
     /**
      * Every vehicle and shift of a day.
      *
-     * @return list<array{row: DailyDay, label: string, due: int, paid: int, left: int, before: int, now: int, fill: int, all: int, warnings: list<string>}>
-     *                                                                                                                                                       fill = what is missing today, all = with the old money
+     * @return list<array{row: DailyDay, person: string, label: string, due: int, paid: int, let: int, left: int, written_off: int, before: int, now: int, fill: int, all: int, warnings: list<string>}>
+     *                                                                                                                                                                                                   fill = what is missing today, all = with the old money
      */
     public static function rows(Business $business, string $day): array
     {
         $id = (string) $business->getKey();
         $rows = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $id)->where('day', $day)->where('state', '!=', DailyDay::DROPPED)
-            ->with(['asset', 'party', 'dueVoucher', 'deposits.voucher', 'deposits.account'])->get();
+            ->with(['asset', 'party', 'dueVoucher', 'deposits.voucher', 'deposits.account', 'deposits.creator:id,name', 'letOffs.voucher', 'letOffs.creator:id,name', 'changer:id,name'])->get();
 
         if ($rows->isEmpty()) {
             return [];
@@ -37,17 +38,18 @@ final class DayList
         $people = $rows->pluck('party_id')->map(fn ($p) => (string) $p)->unique()->values()->all();
         $before = DriverMoney::before($id, $people, $day);
         $now = DriverMoney::dues($id, $people);
+        $gone = LetOffs::writtenOff($id, $people);
         // Licence and fitness matter on the day itself, not on a page of last week.
         $warnings = $day === DailySettings::today() ? Roster::warnings($business, $day) : [];
         $out = [];
 
         foreach ($rows as $row) {
             $party = (string) $row->party_id;
-            [$due, $paid] = [$row->due(), $row->paid()];
-            $left = max(0, $due - $paid);
+            [$due, $paid, $let] = [$row->due(), $row->paid(), $row->letOff()];
+            $left = max(0, $due - $paid - $let);
             $fill = $row->mode === DailyDay::VARIABLE ? 0 : min($left, max(0, $now[$party]));
 
-            $out[] = ['row' => $row, 'label' => Roster::label($row->asset), 'due' => $due, 'paid' => $paid, 'left' => $left, 'before' => $before[$party], 'now' => $now[$party], 'fill' => $fill,
+            $out[] = ['row' => $row, 'person' => $party, 'label' => Roster::label($row->asset), 'due' => $due, 'paid' => $paid, 'let' => $let, 'left' => $left, 'written_off' => $gone[$party] ?? 0, 'before' => $before[$party], 'now' => $now[$party], 'fill' => $fill,
                 'all' => $row->mode !== DailyDay::VARIABLE && $now[$party] > $fill ? $now[$party] : 0,
                 'warnings' => $warnings[(string) $row->duty_id] ?? []];
         }
@@ -62,7 +64,7 @@ final class DayList
      * What came in on a day: in all, by account, by who wrote it, and the
      * rows for no vehicle (old money on the driver's page).
      *
-     * @return array{total: int, accounts: list<array{name: string, amount: int, count: int}>, people: list<array{name: string, amount: int, count: int}>, other: Collection<int, DailyDeposit>}
+     * @return array{total: int, accounts: list<array{name: string, amount: int, count: int}>, people: list<array{name: string, amount: int, count: int}>, other: Collection<int, DailyDeposit>, lets: Collection<int, DailyLetOff>} lets = let off or given up on that day for another day or old arrears
      */
     public static function sums(string $businessId, string $day): array
     {
@@ -70,7 +72,8 @@ final class DayList
         $by = fn (string $key, callable $name) => $rows->groupBy($key)->map(fn (Collection $g) => ['name' => (string) $name($g->first()), 'amount' => (int) $g->sum('amount_paisa'), 'count' => $g->count()])->sortByDesc('amount')->values()->all();
 
         return ['total' => (int) $rows->sum('amount_paisa'), 'accounts' => $by('account_id', fn (DailyDeposit $d) => $d->account?->label()), 'people' => $by('created_by', fn (DailyDeposit $d) => $d->creator?->name ?? '—'),
-            'other' => $rows->whereNull('daily_deposit_day_id')->values()];
+            'other' => $rows->whereNull('daily_deposit_day_id')->values(),
+            'lets' => DailyLetOff::query()->withoutGlobalScope('business')->where('business_id', $businessId)->where('day', $day)->whereDoesntHave('dailyDay', fn ($q) => $q->where('day', $day))->with(['voucher', 'party', 'dailyDay', 'creator:id,name'])->orderBy('created_at')->get()];
     }
 
     /**
@@ -79,7 +82,7 @@ final class DayList
      * of the same person on 1100 (an opening balance, a sale) are in the
      * balance too, so it is the one the books have.
      *
-     * @return array{start: int, end: int, due: int, in: int, days: list<array{day: string, rows: Collection<int, DailyDay>, other: Collection<int, DailyDeposit>, due: int, in: int, else: int, balance: int}>}
+     * @return array{start: int, end: int, due: int, in: int, let: int, days: list<array{day: string, rows: Collection<int, DailyDay>, other: Collection<int, DailyDeposit>, lets: Collection<int, DailyLetOff>, due: int, in: int, let: int, else: int, balance: int}>}
      */
     public static function month(Business $business, string $partyId, string $month): array
     {
@@ -87,25 +90,29 @@ final class DayList
         $from = $month.'-01';
         $to = CarbonImmutable::parse($from)->endOfMonth()->toDateString();
         $rows = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $id)->where('party_id', $partyId)->whereBetween('day', [$from, $to])->where('state', '!=', DailyDay::DROPPED)
-            ->with(['asset', 'dueVoucher', 'deposits.voucher', 'deposits.account'])->orderBy('day')->get()->groupBy(fn (DailyDay $r) => $r->day->toDateString());
+            ->with(['asset', 'dueVoucher', 'deposits.voucher', 'deposits.account', 'deposits.creator:id,name', 'changer:id,name'])->orderBy('day')->get()->groupBy(fn (DailyDay $r) => $r->day->toDateString());
         $loose = DailyDeposit::query()->withoutGlobalScope('business')->where('business_id', $id)->where('party_id', $partyId)->whereNull('daily_deposit_day_id')->whereBetween('day', [$from, $to])
-            ->with(['voucher', 'account'])->orderBy('created_at')->get()->groupBy(fn (DailyDeposit $d) => $d->day->toDateString());
+            ->with(['voucher', 'account', 'creator:id,name'])->orderBy('created_at')->get()->groupBy(fn (DailyDeposit $d) => $d->day->toDateString());
+        $lets = DailyLetOff::query()->withoutGlobalScope('business')->where('business_id', $id)->where('party_id', $partyId)->whereBetween('day', [$from, $to])
+            ->with(['voucher', 'dailyDay', 'creator:id,name'])->orderBy('created_at')->get()->groupBy(fn (DailyLetOff $l) => $l->day->toDateString());
         $nets = DB::table('ledger_lines')->join('accounts', 'accounts.id', '=', 'ledger_lines.account_id')->where('ledger_lines.business_id', $id)->where('ledger_lines.party_id', $partyId)
             ->where('accounts.code', DailySettings::DUE_ACCOUNT)->whereBetween('ledger_lines.entry_date', [$from, $to])->groupBy('ledger_lines.entry_date')
             ->selectRaw('ledger_lines.entry_date AS day, SUM(ledger_lines.debit) - SUM(ledger_lines.credit) AS net')->pluck('net', 'day')->mapWithKeys(fn ($v, $d) => [substr((string) $d, 0, 10) => (int) $v]);
         $start = $balance = DriverMoney::before($id, [$partyId], $from)[$partyId];
-        $out = ['start' => $start, 'end' => $start, 'due' => 0, 'in' => 0, 'days' => []];
+        $out = ['start' => $start, 'end' => $start, 'due' => 0, 'in' => 0, 'let' => 0, 'days' => []];
 
-        foreach ($rows->keys()->merge($loose->keys())->merge($nets->filter()->keys())->unique()->sort() as $day) {
+        foreach ($rows->keys()->merge($loose->keys())->merge($lets->keys())->merge($nets->filter()->keys())->unique()->sort() as $day) {
             $of = $rows->get($day, collect());
             $other = $loose->get($day, collect());
             $due = (int) $of->sum(fn (DailyDay $r) => $r->due());
             $in = (int) $of->sum(fn (DailyDay $r) => $r->paid()) + (int) $other->filter(fn (DailyDeposit $d) => $d->counts())->sum('amount_paisa');
             $income = (int) $of->sum(fn (DailyDay $r) => $r->deposits->filter(fn (DailyDeposit $d) => $d->counts() && $d->kind === DailyDeposit::INCOME)->sum('amount_paisa'));
+            $let = (int) $lets->get($day, collect())->filter(fn (DailyLetOff $l) => $l->counts())->sum('amount_paisa');
             $balance += $nets->get($day, 0);
             $out['due'] += $due;
             $out['in'] += $in;
-            $out['days'][] = ['day' => $day, 'rows' => $of, 'other' => $other, 'due' => $due, 'in' => $in, 'else' => $nets->get($day, 0) - $due + $in - $income, 'balance' => $balance];
+            $out['let'] += $let;
+            $out['days'][] = ['day' => $day, 'rows' => $of, 'other' => $other, 'lets' => $lets->get($day, collect()), 'due' => $due, 'in' => $in, 'let' => $let, 'else' => $nets->get($day, 0) - $due + $in - $income + $let, 'balance' => $balance];
         }
 
         $out['end'] = $balance;

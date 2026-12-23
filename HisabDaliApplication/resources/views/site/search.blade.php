@@ -73,7 +73,7 @@
     @else
         <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             @foreach ($results[$tab] as $item)
-                @include('site.partials.service-card', ['service' => $item])
+                @include('service_catalog::partials.card', ['item' => $item, 'from' => $serviceFrom, 'here' => \App\Modules\Storefront\Support\BuyerArea::district() !== null])
             @endforeach
         </div>
     @endif

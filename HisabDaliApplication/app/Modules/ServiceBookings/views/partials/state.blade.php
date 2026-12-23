@@ -1,0 +1,2 @@
+{{-- M81.04 Where a booking stands, for the buyer. Needs $booking. Added by hand (batch 22). --}}
+<span @class(['inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-800' => $booking->state === 'confirmed', 'bg-amber-100 text-amber-900' => in_array($booking->state, ['requested', 'pick'], true), 'bg-gray-100 text-gray-700' => in_array($booking->state, ['cancelled', 'lapsed'], true)])>{{ __('service_booking.states.'.$booking->state) }}</span>

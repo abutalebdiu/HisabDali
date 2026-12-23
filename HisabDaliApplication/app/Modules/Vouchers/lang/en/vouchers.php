@@ -85,6 +85,8 @@ return [
         'asset_instalment' => 'Instalment paid',
         'daily_due' => 'Daily deposit due from a driver',
         'daily_deposit' => 'Deposit of a driver',
+        'daily_waiver' => 'Driver let off',
+        'daily_write_off' => 'Dues of a driver written off',
     ],
     'line_kinds' => [
         'item' => 'Item',

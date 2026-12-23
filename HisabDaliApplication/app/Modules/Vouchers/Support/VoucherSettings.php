@@ -92,11 +92,13 @@ final class VoucherSettings
             'loan_collected' => 'core.ledger.loan.view',
         ],
         // Types only the owner sees in full (FR-M13.09-03); their reversal needs this key too.
-        'owner_types' => ['owner_money' => 'core.ledger.owner_money.reverse', 'inter_business' => 'core.ledger.inter_business.reverse'],
+        'owner_types' => ['owner_money' => 'core.ledger.owner_money.reverse', 'inter_business' => 'core.ledger.inter_business.reverse',
+            // Batch 22 (M38.04): taken back by who may write it.
+            'daily_waiver' => 'transport.collection.waiver.create', 'daily_write_off' => 'transport.collection.write_off.create'],
         // Key that shows the ledger entry on the voucher page (FR-M13.12-21).
         'ledger_view_key' => 'core.ledger.ledger.view',
         // Modules that keep a record next to their vouchers and follow a reversal (VoucherKeeper, batch 21).
-        'keepers' => [\App\Modules\Instalments\Support\Instalments::class, \App\Modules\Loans\Support\LoanKeeper::class],
+        'keepers' => [\App\Modules\Instalments\Support\Instalments::class, \App\Modules\Loans\Support\LoanKeeper::class, \App\Modules\DailyDeposits\Support\DailyKeeper::class],
         // Accounts the types post to (Part 1 §5.6 codes).
         'accounts' => [
             'opening_equity' => '3030',

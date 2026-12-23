@@ -76,6 +76,11 @@ class AdminMenu
                 ['ads', 'admin.ads.index', 'admin.ad.view', 'tag'],
                 // Batch 20: money of ads and what it costs, also for the finance admin, who has no right to the ads (M80.10, M80.11).
                 ['ad_orders', 'admin.ad_orders.index', 'admin.ad_order.view', 'cash'],
+                // Batch 22: packages of ads (M80.12), who somebody is (M80.13), services and their providers (M81.01 to M81.03).
+                ['ad_packages', 'admin.ad_packages.index', 'admin.ad_order.view', 'cash'],
+                ['identity_checks', 'admin.identity_checks.index', 'admin.identity.review', 'shield'],
+                ['services', 'admin.service_items.index', 'admin.service.view', 'cog'],
+                ['service_providers', 'admin.service_providers.index', 'admin.service_provider.view', 'users'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).

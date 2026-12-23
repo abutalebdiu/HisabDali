@@ -37,6 +37,8 @@ class DatabaseSeeder extends Seeder
         // M80.01 (batch 19): after the product categories, some of which it is linked to.
         $this->call(\App\Modules\Classifieds\Database\Seeders\AdCategorySeeder::class);
         $this->call(\App\Modules\AdReview\Database\Seeders\AdRejectReasonSeeder::class);
+        // M81.01 (batch 22): kinds of service and services, without prices.
+        $this->call(\App\Modules\ServiceCatalog\Database\Seeders\ServiceCatalogSeeder::class);
         $this->call(PlatformModuleSeeder::class);
         $this->call(\App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder::class);
         $this->call(\App\Modules\Assets\Database\Seeders\AssetTypeSeeder::class);
@@ -107,6 +109,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\QrCodes\Database\Seeders\QrCodeDemoSeeder::class);
             // Batch 21: vehicles, drivers, duties and papers of "রহিম পরিবহন" (M37).
             $this->call(\App\Modules\Vehicles\Database\Seeders\TransportDemoSeeder::class);
+            // Batch 22: providers of services (M81.02), one of them a business of রহিম.
+            $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
+            // Batch 22: a booking in each state at the first of them (M81.04).
+            $this->call(\App\Modules\ServiceBookings\Database\Seeders\ServiceBookingDemoSeeder::class);
         }
     }
 }

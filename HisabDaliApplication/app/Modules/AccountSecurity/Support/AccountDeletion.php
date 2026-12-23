@@ -305,6 +305,11 @@ class AccountDeletion
                 \App\Modules\Drivers\Support\Drivers::forget((string) $user->getKey());
             }
 
+            // M81.02 (batch 22): the business is closed, so its page for buyers goes, with prices, areas and words.
+            if (Schema::hasTable('service_providers')) {
+                \App\Modules\ServiceProviders\Support\Providers::forget((string) $user->getKey(), $erased);
+            }
+
             // M15.14 (batch 17): visits to see a vehicle go with the person; the seller has no use for them any more.
             if (Schema::hasTable('listing_viewings')) {
                 DB::table('listing_viewings')->where('user_id', $user->getKey())->delete();
@@ -315,6 +320,16 @@ class AccountDeletion
                 \App\Modules\AdBoosts\Support\AdOrders::forget((string) $user->getKey());
             }
 
+            // M80.13 (batch 22): the verified mark ends; NID, birth date and pictures go at once.
+            if (Schema::hasTable('identity_checks')) {
+                \App\Modules\IdentityChecks\Support\IdentityChecks::forget((string) $user->getKey());
+            }
+
+            // M80.12 (batch 22): open orders of packages end, and the pages of their shops go.
+            if (Schema::hasTable('ad_package_orders')) {
+                \App\Modules\AdPackages\Support\AdPackageOrders::forget((string) $user->getKey());
+            }
+
             // M80.02 (batch 19): their ads, drafts and pictures go.
             if (Schema::hasTable('ads')) {
                 \App\Modules\Classifieds\Support\Ads::forget((string) $user->getKey());
@@ -323,6 +338,11 @@ class AccountDeletion
             // M80.05, M80.06 (batch 20): their talks about ads, prices, calls, saved ads and looks go; what a report still keeps as soon as that is over.
             if (Schema::hasTable('ad_chats')) {
                 \App\Modules\AdChats\Support\AdChats::forget((string) $user->getKey());
+            }
+
+            // M81.04 (batch 22): bookings of services that are ahead are cancelled; name, number, address, problem and pictures go from all of them.
+            if (Schema::hasTable('service_bookings')) {
+                \App\Modules\ServiceBookings\Support\Bookings::forget((string) $user->getKey(), $erased);
             }
 
             // Batch 20: what they sent from the website.

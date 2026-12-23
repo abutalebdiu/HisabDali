@@ -36,7 +36,7 @@ class DailyDayController extends Controller
                 throw new DailyException('stood_why', [], 'reason');
             }
 
-            DayBook::stood(CurrentBusiness::get(), $dailyDay, $reason, $this->note($request, $dailyDay), $userId);
+            DayBook::stood(CurrentBusiness::get(), $dailyDay, $reason, $this->note($request, $dailyDay), $userId, $this->late($request));
 
             return __('daily_deposits.done.stood', ['name' => $dailyDay->party?->name]);
         });
@@ -51,7 +51,7 @@ class DailyDayController extends Controller
                 throw new DailyException('amount', [], 'due');
             }
 
-            DayBook::change(CurrentBusiness::get(), $dailyDay, Money::toPaisa((string) $amount), $this->note($request, $dailyDay), $userId);
+            DayBook::change(CurrentBusiness::get(), $dailyDay, Money::toPaisa((string) $amount), $this->note($request, $dailyDay), $userId, $this->late($request));
 
             return __('daily_deposits.done.changed', ['name' => $dailyDay->party?->name, 'amount' => Money::show(Money::toPaisa((string) $amount))]);
         });
@@ -59,8 +59,8 @@ class DailyDayController extends Controller
 
     public function again(Request $request, DailyDay $dailyDay): RedirectResponse
     {
-        return $this->doing($request, $dailyDay, function (string $userId) use ($dailyDay) {
-            DayBook::again(CurrentBusiness::get(), $dailyDay, $userId);
+        return $this->doing($request, $dailyDay, function (string $userId) use ($request, $dailyDay) {
+            DayBook::again(CurrentBusiness::get(), $dailyDay, $userId, $this->late($request));
 
             return __('daily_deposits.done.again', ['name' => $dailyDay->party?->name]);
         });
@@ -80,6 +80,14 @@ class DailyDayController extends Controller
         return is_string($note) && $note !== '' ? mb_substr($note, 0, (int) DailySettings::get('note')) : null;
     }
 
+    /** Why a day that is over is written now: one box for the whole list (M38.05). */
+    private function late(Request $request): ?string
+    {
+        $late = BanglaInput::text($request->input('late_reason'));
+
+        return is_string($late) ? trim($late) : null;
+    }
+
     /** @param Closure(string): string $do says what was done */
     private function doing(Request $request, DailyDay $row, Closure $do): RedirectResponse
     {
@@ -92,9 +100,9 @@ class DailyDayController extends Controller
             // The reason and the other amount are written; the amounts of the list are not yet.
             unset($rows[$id]['reason'], $rows[$id]['due'], $rows[$id]['note']);
 
-            return $back->withInput(['rows' => $rows])->with('success', $words);
+            return $back->withInput(['rows' => $rows, 'late_reason' => $this->late($request)])->with('success', $words);
         } catch (DailyException|VoucherException|PostingException $e) {
-            return $back->withInput(['rows' => $rows])->withErrors(["rows.{$id}.day" => Deposits::words($e)]);
+            return $back->withInput(['rows' => $rows, 'late_reason' => $this->late($request)])->withErrors(["rows.{$id}.day" => Deposits::words($e)] + ($e instanceof DailyException && $e->reason === 'late_reason' ? ['late_reason' => Deposits::words($e)] : []));
         }
     }
 }

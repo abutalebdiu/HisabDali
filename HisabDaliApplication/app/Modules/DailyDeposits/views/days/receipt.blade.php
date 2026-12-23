@@ -35,4 +35,5 @@
         <tr class="totals"><td>{{ $r($after < 0 ? 'ahead' : 'owed') }}</td><td class="num">{{ $money(abs($after)) }}</td></tr>
     </table>
     <p class="muted" style="margin-top:6px">{{ $r('written', ['name' => $deposit->creator?->name ?? '—', 'at' => PrintLayout::num($layout, $written->format('d/m/Y H:i'))]) }}</p>
+    @if ($deposit->late_days > 0)<p class="muted">{{ __('daily_backdated.mark', ['days' => PrintLayout::num($layout, (string) $deposit->late_days)], $lang) }}</p>@endif
 @endsection

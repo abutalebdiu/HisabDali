@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\AccountSecurity\Support\Mobile;
 use App\Modules\AdBoosts\Support\AdBoosts;
 use App\Modules\Addresses\Support\Addresses;
+use App\Modules\AdPackages\Support\AdPackages;
 use App\Modules\AdReview\Support\AdReports;
 use App\Modules\AdReview\Support\AdReviews;
 use App\Modules\Classifieds\Models\Ad;
@@ -154,8 +155,10 @@ final class Ads
             $hasPlace = $row->counted_at !== null && $row->counted_group === $group && $row->counted_at->gt(now()->subDays($days));
             // One more ad was paid for (M80.10): that place belongs to this ad.
             $extra = AdBoosts::hasExtra($row);
+            // M80.12: an ad of a business with a package stands on a place of the package first.
+            $hasPlace = AdPackages::place($row, $hasPlace, $extra);
 
-            if (! $hasPlace && ! $extra && self::left($user, $group, $row) === 0) {
+            if (! $hasPlace && ! $extra && $row->package_order_id === null && self::left($user, $group, $row) === 0) {
                 throw new AdException('limit', ['count' => Display::number((int) AdSettings::free($group)), 'days' => Display::number($days), 'group' => (string) __('ad_categories.options.limit_group.'.$group)]);
             }
 
@@ -221,7 +224,9 @@ final class Ads
         $used = Ad::query()->where('user_id', $user->getKey())->where('counted_group', $group)->where('counted_at', '>', now()->subDays((int) AdSettings::get('limit_days')))
             ->whereNotIn('state', [Ad::CLOSED, Ad::SOLD])
             // Nor one with a place that was paid for.
-            ->whereNotExists(AdBoosts::withoutExtra())->when($but !== null, fn ($q) => $q->whereKeyNot($but->getKey()))->count();
+            ->whereNotExists(AdBoosts::withoutExtra())
+            // Nor one on a place of a package (M80.12).
+            ->whereNull('ads.package_order_id')->when($but !== null, fn ($q) => $q->whereKeyNot($but->getKey()))->count();
 
         return max(0, $free - $used);
     }

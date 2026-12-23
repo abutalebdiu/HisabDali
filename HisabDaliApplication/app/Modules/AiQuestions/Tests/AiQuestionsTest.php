@@ -2,6 +2,7 @@
 
 namespace App\Modules\AiQuestions\Tests;
 
+use App\Http\Middleware\ThrottleEachPage;
 use App\Models\Account;
 use App\Models\Business;
 use App\Models\BusinessModule;
@@ -40,7 +41,6 @@ use App\Support\Business\BusinessSetup;
 use Carbon\CarbonImmutable;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -82,7 +82,7 @@ class AiQuestionsTest extends TestCase
         parent::setUp();
         Http::preventStrayRequests();
         // The gateway's own limits are tested here, not the one of the route.
-        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->withoutMiddleware(ThrottleEachPage::class);
         Carbon::setTestNow(Carbon::parse('2026-12-22 14:00', 'Asia/Dhaka'));
         $this->seed([UnitSeeder::class, UnitConversionSeeder::class, ProductCategorySeeder::class]);
         $this->aiSetUp();

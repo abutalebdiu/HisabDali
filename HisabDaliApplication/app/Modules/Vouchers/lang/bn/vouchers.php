@@ -88,6 +88,8 @@ return [
         'asset_instalment' => 'কিস্তি পরিশোধ',
         'daily_due' => 'চালকের দিনের জমা (পাওনা)',
         'daily_deposit' => 'চালকের জমা',
+        'daily_waiver' => 'চালকের বাকিতে ছাড়',
+        'daily_write_off' => 'চালকের আদায়-অযোগ্য বাকি',
     ],
     'line_kinds' => [
         'item' => 'পণ্য',

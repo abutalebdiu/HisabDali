@@ -47,7 +47,7 @@
                 <span class="min-w-0 flex-1">{{ session('status') }}</span>
             </div>
         @endif
-        @if ($sample && App\Modules\Storefront\Support\StorefrontSettings::samples())
+        @if ($sample && $active !== 'services' && App\Modules\Storefront\Support\StorefrontSettings::samples())
             <p class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{{ __('market.sample_note.'.$active) }}</p>
         @endif
         {{ $slot }}
@@ -61,6 +61,7 @@
                 <a class="hover:text-emerald-700" href="{{ route('shop.index') }}">{{ __('market.tabs.shop') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('ads.index') }}">{{ __('market.tabs.ads') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('services.index') }}">{{ __('market.tabs.services') }}</a>
+                <a class="hover:text-emerald-700" href="{{ route('services.policy') }}">{{ __('services_public.policy.title') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('ads.safety') }}">{{ __('ads_public.safety.title') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.help') }}">{{ __('site.nav.help') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.terms') }}">{{ __('site.footer.terms') }}</a>

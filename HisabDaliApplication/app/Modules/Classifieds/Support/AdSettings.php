@@ -96,6 +96,8 @@ final class AdSettings
         'renew_on' => 1,
         'renew_days' => 7,
         'warn_days' => 3,
+        // ---- M80.13 (batch 22): in "newest first" an ad of a verified person counts as so many hours newer; 0 = no difference.
+        'verified_lift_hours' => 12,
         // SMS to the poster, paid by HisabDali: all off at the start.
         'sms_live' => 0,
         'sms_fix' => 0,
@@ -113,6 +115,13 @@ final class AdSettings
         'spotlight_slots' => 6,
         // An unpaid order is called off after so many days.
         'order_days' => 3,
+
+        // ---- M80.12 packages for shops and dealers (batch 22): off, and not on without an active package; the reminder before
+        // the end; between which hours (Dhaka) their ads go up by themselves.
+        'packages_on' => 0,
+        'package_warn_days' => 7,
+        'package_lift_from' => 8,
+        'package_lift_to' => 22,
     ];
 
     /** What can be bought: the switch is <key>_on, the price in ad_prices. */
@@ -125,10 +134,11 @@ final class AdSettings
         'review_hours' => [1, 168], 'auto_after' => [1, 100], 'auto_clean_days' => [1, 730], 'same_days' => [1, 365], 'price_low' => [1, 99], 'price_high' => [101, 10000],
         'report_hide' => [1, 100], 'report_hours' => [1, 168], 'reports_per_day' => [1, 100], 'low_hours' => [1, 720], 'low_days' => [1, 90], 'hide_days' => [1, 365], 'ban_days' => [1, 3650], 'ladder_months' => [1, 60],
         'market_least' => [3, 100], 'market_days' => [7, 730], 'numbers_per_day' => [1, 500], 'chats_per_day' => [1, 500], 'chat_months' => [1, 60],
-        'renew_days' => [1, 90], 'warn_days' => [1, 30], 'sms_daily_max' => [0, 100000], 'spotlight_slots' => [1, 24], 'order_days' => [1, 30],
+        'renew_days' => [1, 90], 'warn_days' => [1, 30], 'verified_lift_hours' => [0, 168], 'sms_daily_max' => [0, 100000], 'spotlight_slots' => [1, 24], 'order_days' => [1, 30],
+        'package_warn_days' => [2, 30], 'package_lift_from' => [0, 23], 'package_lift_to' => [1, 24],
     ];
 
-    public const SWITCHES = ['open', 'limits_on', 'auto_on', 'market_on', 'chat_on', 'offers_on', 'calls_on', 'renew_on', 'sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'extra_on', 'bump_on', 'top_on', 'urgent_on', 'highlight_on', 'spotlight_on'];
+    public const SWITCHES = ['open', 'limits_on', 'auto_on', 'market_on', 'chat_on', 'offers_on', 'calls_on', 'renew_on', 'sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'extra_on', 'bump_on', 'top_on', 'urgent_on', 'highlight_on', 'spotlight_on', 'packages_on'];
 
     public const WORDS = ['banned_words', 'check_words', 'rules_bn', 'rules_en'];
 

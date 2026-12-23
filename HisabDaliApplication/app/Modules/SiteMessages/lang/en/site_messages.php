@@ -16,19 +16,18 @@ return [
     'note' => 'What happened', 'note_help' => 'For example: we talked, a technician goes tomorrow. Needed to close it or to call it junk. The sender does not see this.',
     'do' => ['take' => 'I am on it', 'note' => 'Write it down', 'done' => 'Done', 'spam' => 'Junk', 'reopen' => 'Open again'],
     'saved' => 'Written down for :number.',
-    'service_note' => 'Service booking (M81) is not built yet, so nobody is sent by itself. Call and say whether you can find somebody.',
+    'service_note' => 'This is not a booking, only a wish. Nobody is sent by itself. Call and say whether you can find somebody in that area.',
     'sample' => 'sample',
 
     'facts' => ['service' => 'Service', 'option' => 'Option', 'quantity' => 'How many', 'provider' => 'Chosen provider', 'district' => 'District', 'area' => 'Upazila or thana', 'address' => 'Address', 'date' => 'Date', 'slot' => 'Time', 'payment' => 'Pays after the work by'],
 
     'ask' => [
-        'title' => 'Tell us which job you need done',
-        'intro' => 'Choosing a provider and booking is still being built. For now, write what you need. We will call you and say whether somebody is available in your area. This costs nothing.',
+        'title' => 'Cannot find what you need? Tell us',
+        'intro' => 'Write what you need. We will call you and say whether somebody is available in your area. This costs nothing.',
         'fields' => ['kind' => 'Kind of work', 'need' => 'What needs doing', 'district' => 'District', 'area' => 'Upazila or thana', 'date' => 'Best day', 'slot' => 'Best time', 'name' => 'Your name', 'mobile' => 'Mobile number'],
         'need_help' => 'For example: a 1.5 ton AC does not cool, the gas needs checking.',
         'send' => 'Send',
     ],
-    'book_note' => 'The providers and prices on this page are samples, not real people. Your request comes to HisabDali, and we will call you and say whether somebody is available.',
 
     'request' => [
         'number' => 'Request number',

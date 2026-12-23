@@ -15,6 +15,7 @@ return [
         'M35' => 'QR stickers for the business, its assets and lots. Whoever scans one sees only what you want to show.',
         'M37' => 'Vehicles and drivers, who drives which vehicle in which shift, and when vehicle papers end.',
         'M38' => 'The daily deposit of each driver, quick entry from the list of the day, receipts and SMS.',
+        'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],
     'done' => ['on' => ':name is on. You find it in the side menu.', 'off' => ':name is off. What was written stays.'],

@@ -17,6 +17,7 @@ use App\Modules\AccountSecurity\Support\PasswordReset;
 use App\Modules\AccountSecurity\Support\PasswordRule;
 use App\Modules\Privacy\Models\Consent;
 use App\Modules\Privacy\Support\Consents;
+use App\Modules\ServiceBookings\Support\KeptBooking;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Access\StaffAccounts;
 use App\Support\Business\BusinessSetup;
@@ -157,6 +158,11 @@ class AuthPageController extends Controller
         // Location is taken once (M03.10): the shop, ads and services start from it.
         $request->session()->put('shop.location', $request->input('district'));
         $request->session()->put('shop.upazila', $request->input('upazila'));
+
+        // Batch 22 (M81.04): somebody who was booking a service goes on with that; a shop can be opened from the account page.
+        if (($booking = KeptBooking::url($request)) !== null) {
+            return redirect()->to($booking);
+        }
 
         return redirect()->route('register.setup', array_filter(['type' => $request->input('type')]));
     }

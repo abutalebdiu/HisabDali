@@ -27,6 +27,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Panel and admin access (M02.03, M24.01).
         $middleware->alias([
+            // "throttle:n,1" counts each page for itself, not all pages of a person together (batch 22).
+            'throttle' => \App\Http\Middleware\ThrottleEachPage::class,
             'permission' => \App\Http\Middleware\CheckPermission::class,
             'business' => \App\Http\Middleware\OpenBusiness::class,
             'admin.access' => \App\Http\Middleware\AdminAccess::class,
@@ -51,7 +53,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never keep a password in the session's old input, the owner's temporary one included.
-        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'temp_password', 'temp_password_confirmation']);
+        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'temp_password', 'temp_password_confirmation', 'nid', 'nid_no']);
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

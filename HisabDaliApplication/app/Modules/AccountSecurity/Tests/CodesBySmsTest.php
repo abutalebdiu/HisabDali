@@ -67,6 +67,24 @@ class CodesBySmsTest extends TestCase
         return (string) end(Otp::$sent)['code'];
     }
 
+    /** 84 names of the list are kept with "য়" and "ড়" as one letter; cleaning the text split them, and the form refused its own list (batch 22). */
+    public function test_people_of_every_upazila_of_the_list_can_sign_up(): void
+    {
+        $rule = fn (string $district, string $upazila) => $this->post(route('register.store'), ['district' => $district, 'upazila' => $upazila] + self::FORM + ['otp' => '000000']);
+        $odd = 0;
+
+        foreach (\App\Support\Site\Upazilas::all() as $district => $list) {
+            foreach (\App\Support\Site\Upazilas::names($district) as $upazila) {
+                if (\App\Support\BanglaInput::text($upazila) !== $upazila && $odd++ % 12 === 0) {
+                    $rule($district, $upazila)->assertSessionDoesntHaveErrors(['district', 'upazila']);
+                }
+            }
+        }
+
+        $this->assertGreaterThan(50, $odd);
+        $rule('kushtia', 'নেই এমন')->assertSessionHasErrors('upazila');
+    }
+
     public function test_an_account_opens_only_with_the_code_that_went_to_the_number(): void
     {
         $this->gateway();

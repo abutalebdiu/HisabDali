@@ -71,7 +71,7 @@ Route::controller(ShopController::class)->prefix('shop')->name('shop.')->group(f
 
 // One market, three parts (owner, 13 December 2026): the shop above, personal
 // ads (M80, R2) and service booking (M81, R3) below, with one search and one
-// category list. Ads are real since batch 20 (M80.04); the providers of services are still samples (M81), but a request sent there reaches the admins.
+// category list. Ads are real since batch 20 (M80.04), service booking since batch 22.
 
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 
@@ -87,14 +87,17 @@ Route::controller(AdController::class)->prefix('ads')->name('ads.')->group(funct
     Route::get('/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
 });
 
-Route::controller(ServiceController::class)->prefix('services')->name('services.')->group(function () {
-    Route::get('/', 'index')->name('index');
-    Route::get('/c/{category}', 'category')->name('category')->where('category', '[a-z-]+');
-    Route::get('/providers/{slug}', 'provider')->name('provider')->where('slug', '[a-z0-9-]+');
-    Route::get('/bookings/{number}', 'booking')->name('booking')->where('number', 'SB-[0-9]{6}-[0-9]{4}');
-    Route::get('/{slug}', 'show')->name('show')->where('slug', '[a-z0-9-]+');
-    Route::get('/{slug}/book', 'book')->name('book')->where('slug', '[a-z0-9-]+');
-    Route::post('/{slug}/book', 'bookStore')->middleware('throttle:10,1,services')->name('book.store')->where('slug', '[a-z0-9-]+');
+// Service booking (M81, batch 22): the list of services, the providers' own pages, and the booking itself.
+Route::prefix('services')->name('services.')->group(function () {
+    Route::get('/', [ServiceController::class, 'index'])->name('index');
+    Route::get('/c/{category}', [ServiceController::class, 'category'])->name('category')->where('category', '[a-z0-9_-]+');
+    Route::get('/policy', [ServiceController::class, 'policy'])->name('policy');
+    Route::get('/partner', [\App\Modules\ServiceProviders\Controllers\ProviderPageController::class, 'partner'])->name('partner');
+    Route::get('/providers/{slug}', [\App\Modules\ServiceProviders\Controllers\ProviderPageController::class, 'show'])->name('provider')->where('slug', '[a-z0-9-]+');
+    Route::get('/bookings/{number}', [\App\Modules\ServiceBookings\Controllers\BuyerBookingController::class, 'show'])->name('booking')->where('number', 'SB-[0-9]{6}-[0-9]{4,6}');
+    Route::get('/{slug}', [ServiceController::class, 'show'])->name('show')->where('slug', '[a-z0-9-]+');
+    Route::get('/{slug}/book', [\App\Modules\ServiceBookings\Controllers\BookController::class, 'create'])->name('book')->where('slug', '[a-z0-9-]+');
+    Route::post('/{slug}/book', [\App\Modules\ServiceBookings\Controllers\BookController::class, 'store'])->middleware('throttle:10,1,services')->name('book.store')->where('slug', '[a-z0-9-]+');
 });
 
 // Public app version check (M25.07): an app that must update may not be signed in.

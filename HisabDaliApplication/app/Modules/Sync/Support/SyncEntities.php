@@ -106,6 +106,9 @@ final class SyncEntities
         // M38 (batch 21): the phone reads them, writing a deposit from it comes later.
         'daily_due' => ['transport.collection', 'transport.collection.deposit.view', null, null],
         'daily_deposit' => ['transport.collection', 'transport.collection.deposit.view', null, null],
+        // Batch 22 (M38.04): a driver let off, or his dues given up.
+        'daily_waiver' => ['transport.collection', 'transport.collection.deposit.view', null, null],
+        'daily_write_off' => ['transport.collection', 'transport.collection.deposit.view', null, null],
         'asset_purchase' => ['core.ledger', 'core.ledger.instalment.view', null, null],
         'asset_instalment' => ['core.ledger', 'core.ledger.instalment.view', null, null],
     ];

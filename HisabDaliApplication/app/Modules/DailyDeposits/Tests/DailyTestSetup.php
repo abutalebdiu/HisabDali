@@ -112,7 +112,10 @@ trait DailyTestSetup
     /** @param array<string, mixed> $more @return array<string, mixed> */
     protected function typed(DailyDay $row, string $amount, array $more = []): array
     {
-        return ['day' => $row->day->toDateString(), 'rows' => [(string) $row->getKey() => $more + ['amount' => $amount, 'key' => (string) Str::uuid(), 'seen' => (string) $row->paid()]]];
+        // Batch 22 (M38.05): a day that is over asks why.
+        $late = $row->day->toDateString() < DailySettings::today() ? ['late_reason' => 'রাতে লিখতে পারিনি'] : [];
+
+        return $late + ['day' => $row->day->toDateString(), 'rows' => [(string) $row->getKey() => $more + ['amount' => $amount, 'key' => (string) Str::uuid(), 'seen' => (string) $row->paid()]]];
     }
 
     protected function pay(DailyDay $row, string $amount): DailyDeposit
@@ -120,6 +123,12 @@ trait DailyTestSetup
         $this->post(route('panel.daily_deposits.store'), $this->typed($row->fresh(), $amount))->assertSessionHasNoErrors();
 
         return DailyDeposit::query()->withoutGlobalScope('business')->where('party_id', $row->party_id)->orderByDesc('id')->firstOrFail();
+    }
+
+    /** @param array<string, mixed> $more @return array<string, mixed> the form that lets off or gives up */
+    protected function letForm(string $kind, string $amount, array $more = []): array
+    {
+        return $more + ['kind' => $kind, 'let_amount' => $amount, 'let_day' => DailySettings::today(), 'why' => 'গাড়ি নষ্ট ছিল', 'let_key' => (string) Str::uuid()];
     }
 
     protected function openDay(Business $business, string $day = self::DAY): int

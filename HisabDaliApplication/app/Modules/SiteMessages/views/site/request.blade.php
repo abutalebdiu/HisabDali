@@ -1,4 +1,4 @@
-{{-- PG-P34 until M81: where a request for a service stands, for the one who sent it. Needs $message. Added by hand (batch 20). --}}
+{{-- Where a wish for a service stands (the short form, no booking), for the one who sent it. Needs $message. Added by hand (batch 20). --}}
 @php use App\Modules\SiteMessages\Support\SiteMessages; use App\Support\Display; @endphp
 <x-layouts.market :title="__('market.booking.title')" active="services">
     <div class="mx-auto max-w-3xl">

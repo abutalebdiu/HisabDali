@@ -33,9 +33,10 @@ final class Deposits
      * Many rows of one day, each on its own: a bad one does not lose the others.
      *
      * @param  array<string, array{amount: int, account_id: string, key: string, seen: ?int}>  $rows  by id of the day row, amounts in paisa
+     * @param  ?string  $late  why it is written now, when the day is over (M38.05)
      * @return array{saved: list<DailyDeposit>, before: int, errors: array<string, string>} before = already written by an earlier press
      */
-    public static function many(Business $business, string $day, array $rows, ?string $userId): array
+    public static function many(Business $business, string $day, array $rows, ?string $userId, ?string $late = null): array
     {
         $out = ['saved' => [], 'before' => 0, 'errors' => []];
         $found = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('day', $day)->whereKey(array_keys($rows))->get()->keyBy(fn (DailyDay $r) => (string) $r->getKey());
@@ -43,7 +44,7 @@ final class Deposits
         foreach ($rows as $id => $row) {
             try {
                 $dayRow = $found->get((string) $id) ?? throw new DailyException('gone', [], 'day');
-                $deposit = self::write($business, $dayRow, null, $day, $row['amount'], $row['account_id'], $row['key'], $userId, $row['seen'] ?? null);
+                $deposit = self::write($business, $dayRow, null, $day, $row['amount'], $row['account_id'], $row['key'], $userId, $row['seen'] ?? null, $late);
                 $deposit->wasRecentlyCreated ? $out['saved'][] = $deposit : $out['before']++;
             } catch (DailyException|VoucherException|PostingException $e) {
                 $out['errors'][(string) $id] = self::words($e);
@@ -54,9 +55,9 @@ final class Deposits
     }
 
     /** Old money handed in on the driver's own page, for no vehicle and no day's due. @throws DailyException|VoucherException|PostingException */
-    public static function old(Business $business, Party $party, string $day, int $amount, string $accountId, string $key, ?string $userId): DailyDeposit
+    public static function old(Business $business, Party $party, string $day, int $amount, string $accountId, string $key, ?string $userId, ?string $late = null): DailyDeposit
     {
-        return self::write($business, null, $party, $day, $amount, $accountId, $key, $userId, null);
+        return self::write($business, null, $party, $day, $amount, $accountId, $key, $userId, null, $late);
     }
 
     /** Taken back, with the reason; what the driver owes is as before. @throws DailyException|VoucherException|PostingException */
@@ -88,7 +89,7 @@ final class Deposits
 
     // ------------------------------------------------------------------ steps
 
-    private static function write(Business $business, ?DailyDay $dayRow, ?Party $party, string $day, int $amount, string $accountId, string $key, ?string $userId, ?int $seen): DailyDeposit
+    private static function write(Business $business, ?DailyDay $dayRow, ?Party $party, string $day, int $amount, string $accountId, string $key, ?string $userId, ?int $seen, ?string $late): DailyDeposit
     {
         if (! Str::isUuid($key)) {
             throw new DailyException('form', [], 'amount');
@@ -98,7 +99,7 @@ final class Deposits
             throw new DailyException('amount', [], 'amount');
         }
 
-        return DB::transaction(function () use ($business, $dayRow, $party, $day, $amount, $accountId, $key, $userId, $seen) {
+        return DB::transaction(function () use ($business, $dayRow, $party, $day, $amount, $accountId, $key, $userId, $seen, $late) {
             $business = DayBook::lock($business);
             $before = DailyDeposit::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('form_key', strtolower($key))->first();
 
@@ -107,6 +108,7 @@ final class Deposits
             }
 
             DailySettings::mustBeOpen($business, $day);
+            $late = Backdated::mark($business, $day, $late);
 
             if ($dayRow !== null) {
                 $dayRow = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereKey($dayRow->getKey())->with(['asset', 'party', 'deposits.voucher'])->lockForUpdate()->firstOrFail();
@@ -128,6 +130,12 @@ final class Deposits
             }
 
             $kind = $dayRow?->depositKind() ?? DailyDeposit::DUE;
+
+            // Money for a due that was given up: that is taken back first, or he would stand as paid ahead (M38.04).
+            if ($kind === DailyDeposit::DUE && ($gone = LetOffs::writtenOff((string) $business->getKey(), [(string) $party->getKey()])) !== [] && $amount > max(0, DriverMoney::due((string) $business->getKey(), (string) $party->getKey()))) {
+                throw new DailyException('write_off_first', ['amount' => Money::show(array_sum($gone))], 'amount');
+            }
+
             $kind === DailyDeposit::INCOME && SystemAccounts::ensure($business, DailySettings::INCOME_ACCOUNT);
 
             $voucher = Vouchers::create($business, 'daily_deposit', [
@@ -140,7 +148,8 @@ final class Deposits
             $deposit->forceFill([
                 'business_id' => $business->getKey(), 'day' => $day, 'daily_deposit_day_id' => $dayRow?->getKey(), 'party_id' => $party->getKey(), 'asset_id' => $dayRow?->asset_id,
                 'kind' => $kind, 'amount_paisa' => $amount, 'account_id' => $accountId, 'voucher_id' => $voucher->getKey(), 'form_key' => strtolower($key), 'created_by' => $userId,
-            ] + DepositSms::start($business, $party))->save();
+            ] + $late + DepositSms::start($business, $party))->save();
+            $late['late_days'] > 0 && Backdated::log($business, $deposit, 'daily_deposit', 'written', $day, $late['late_reason']);
 
             return $deposit->setRelation('voucher', $voucher)->setRelation('party', $party);
         });

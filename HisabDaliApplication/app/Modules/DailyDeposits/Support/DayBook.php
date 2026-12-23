@@ -34,6 +34,9 @@ use Throwable;
  * decided (did not run, another amount) and a day on which money came in,
  * but for the amount of the same driver's due.
  *
+ * A due of which part was let off or given up (M38.04) is left as it is by
+ * open(), and by hand only after that is taken back (DailyKeeper).
+ *
  * Only days that can still be written are touched (DailySettings), so an old
  * or closed day never moves. Everything here and in Deposits and Targets
  * first locks the row of the business: the job, the page and two people at
@@ -78,9 +81,9 @@ final class DayBook
     }
 
     /** The vehicle stood that day: nothing is due. @throws DailyException */
-    public static function stood(Business $business, DailyDay $row, string $reason, ?string $note, ?string $userId): DailyDay
+    public static function stood(Business $business, DailyDay $row, string $reason, ?string $note, ?string $userId, ?string $late = null): DailyDay
     {
-        return self::byHand($business, $row, function (Business $business, DailyDay $row) use ($reason, $note, $userId) {
+        return self::byHand($business, $row, 'stood', $late, $userId, function (Business $business, DailyDay $row) use ($reason, $note, $userId) {
             // Money of a variable target is income of that day already.
             if ($row->mode === DailyDay::VARIABLE && self::hasMoney($row)) {
                 throw new DailyException('stood_has_money', [], 'reason');
@@ -93,9 +96,9 @@ final class DayBook
     }
 
     /** Another amount for this one day (half a day, a long trip). @throws DailyException */
-    public static function change(Business $business, DailyDay $row, int $amount, ?string $note, ?string $userId): DailyDay
+    public static function change(Business $business, DailyDay $row, int $amount, ?string $note, ?string $userId, ?string $late = null): DailyDay
     {
-        return self::byHand($business, $row, function (Business $business, DailyDay $row) use ($amount, $note, $userId) {
+        return self::byHand($business, $row, 'changed', $late, $userId, function (Business $business, DailyDay $row) use ($amount, $note, $userId) {
             if ($row->mode === DailyDay::VARIABLE) {
                 throw new DailyException('variable_amount', [], 'amount');
             }
@@ -117,9 +120,9 @@ final class DayBook
     }
 
     /** Back to what the duty and the target say. @throws DailyException */
-    public static function again(Business $business, DailyDay $row, ?string $userId): DailyDay
+    public static function again(Business $business, DailyDay $row, ?string $userId, ?string $late = null): DailyDay
     {
-        return self::byHand($business, $row, function (Business $business, DailyDay $row) use ($userId) {
+        return self::byHand($business, $row, 'again', $late, $userId, function (Business $business, DailyDay $row) use ($userId) {
             $wanted = self::wanted((string) $business->getKey(), $row->day->toDateString())[$row->asset_id.'|'.$row->shift] ?? null;
 
             // The duty is gone but the row is needed (money came in): the target it had.
@@ -215,13 +218,13 @@ final class DayBook
     {
         $id = (string) $business->getKey();
         $wanted = self::wanted($id, $day);
-        $rows = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $id)->where('day', $day)->with(['dueVoucher', 'deposits.voucher'])->get()->keyBy(fn (DailyDay $r) => $r->asset_id.'|'.$r->shift);
+        $rows = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $id)->where('day', $day)->with(['dueVoucher', 'deposits.voucher', 'letOffs.voucher'])->get()->keyBy(fn (DailyDay $r) => $r->asset_id.'|'.$r->shift);
         $out = [];
         $kept = [];
 
         foreach ($rows as $key => $row) {
             if (! isset($wanted[$key]) && $row->state !== DailyDay::DROPPED) {
-                if (self::hasMoney($row)) {
+                if (self::hasMoney($row) || $row->letOff() > 0) {
                     // Money came in, so it ran; another shift of the same hours is not due on top of it.
                     $kept[(string) $row->asset_id][] = $row->shift;
                 } else {
@@ -253,6 +256,10 @@ final class DayBook
             return true;
         }
 
+        if ($row->letOff() > 0) {
+            return false;
+        }
+
         $other = (string) $row->party_id !== $values['party_id'];
 
         if (self::hasMoney($row)) {
@@ -274,7 +281,7 @@ final class DayBook
         $row ??= new DailyDay;
 
         if ($new) {
-            $row->forceFill(['business_id' => $business->getKey(), 'day' => $day, 'state' => DailyDay::RAN, 'by_hand' => false, 'reason' => null, 'note' => null] + $values)->save();
+            $row->forceFill(['business_id' => $business->getKey(), 'day' => $day, 'state' => DailyDay::RAN, 'by_hand' => false, 'reason' => null, 'note' => null, 'hand_at' => null, 'late_days' => 0, 'late_reason' => null] + $values)->save();
             self::post($business, $row, self::dueOf($values), $userId);
             self::mark($row);
 
@@ -354,10 +361,10 @@ final class DayBook
         $row->unsetRelation('dueVoucher');
     }
 
-    /** @param Closure(Business, DailyDay): void $do */
-    private static function byHand(Business $business, DailyDay $row, Closure $do): DailyDay
+    /** @param string $did stood, changed, again @param ?string $late why now, when the day is over (M38.05) @param Closure(Business, DailyDay): void $do */
+    private static function byHand(Business $business, DailyDay $row, string $did, ?string $late, ?string $userId, Closure $do): DailyDay
     {
-        return DB::transaction(function () use ($business, $row, $do) {
+        return DB::transaction(function () use ($business, $row, $did, $late, $userId, $do) {
             $business = self::lock($business);
             $fresh = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereKey($row->getKey())->with(['dueVoucher', 'deposits.voucher', 'party', 'asset'])->lockForUpdate()->firstOrFail();
             DailySettings::mustBeOpen($business, $fresh->day->toDateString());
@@ -366,8 +373,11 @@ final class DayBook
                 throw new DailyException('gone', [], 'day');
             }
 
+            $late = Backdated::mark($business, $fresh->day->toDateString(), $late);
             $do($business, $fresh);
+            $fresh->forceFill(['hand_at' => now(), 'changed_by' => $userId] + $late)->save();
             self::mark($fresh);
+            $late['late_days'] > 0 && Backdated::log($business, $fresh, 'day', $did, $fresh->day->toDateString(), $late['late_reason']);
 
             return $fresh;
         });

@@ -1,0 +1,2 @@
+{{-- M80.12 On the look page of a draft: it will stand on a place of the shop's package. Needs $packed (the running order), $ad. Added by hand (batch 22). --}}
+<p class="rounded-lg bg-emerald-50 px-3 py-2 text-emerald-900">{{ __('ad_package.look', ['name' => $packed->label(), 'count' => \App\Support\Display::number($packed->ads_more - \App\Modules\AdPackages\Support\AdPackages::used((string) $ad->business_id, $ad))]) }}</p>

@@ -75,6 +75,7 @@
                 @foreach ($by as $key => $name)<option value="{{ $key }}" @selected($filters->by === $key)>{{ $name }}</option>@endforeach
             </select>
         </div>
+        <label class="flex items-center gap-2 text-sm font-medium text-gray-700"><input type="checkbox" name="verified" value="1" @checked($filters->verified) class="h-4 w-4 rounded border-gray-300 text-emerald-600"> {{ __('ads_public.filter.verified') }}</label>
         @if ($conditions)
             <div>
                 <label for="ad_condition" class="label">{{ __('market.filters.condition') }}</label>

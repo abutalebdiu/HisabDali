@@ -3,10 +3,10 @@
 namespace App\Modules\SiteMessages\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\ServiceCatalog\Support\Slots;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
 use App\Support\Site\MarketCategories;
-use App\Support\Site\SampleServices;
 use App\Support\Site\Upazilas;
 use Illuminate\Support\Carbon;
 
@@ -32,7 +32,8 @@ class ServiceAskRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['need', 'area', 'name'];
+        // Not the area (batch 22): cleaning changes how "য়" and "ড়" are kept, and then 84 upazilas of the list were refused.
+        return ['need', 'name'];
     }
 
     public function rules(): array
@@ -45,7 +46,7 @@ class ServiceAskRequest extends FormRequest
             'district' => ['required', ...FieldRules::oneOf(array_keys(Locations::districts()))],
             'area' => ['required', 'string', Upazilas::rule($this->input('district'))],
             'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before_or_equal:'.$today->copy()->addDays(self::DAYS_AHEAD)->toDateString()],
-            'slot' => ['nullable', ...FieldRules::oneOf(SampleServices::SLOTS)],
+            'slot' => ['nullable', ...FieldRules::oneOf(Slots::all())],
             'name' => ['required', ...FieldRules::personName()],
             'mobile' => ['required', ...FieldRules::mobile()],
         ];

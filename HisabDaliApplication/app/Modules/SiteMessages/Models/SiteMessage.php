@@ -123,7 +123,7 @@ class SiteMessage extends Model
             'area' => $named($d['area'] ?? null),
             'address' => $named($d['address'] ?? null),
             'date' => isset($d['date']) ? Display::digits((string) $d['date']) : null,
-            'slot' => isset($d['slot']) ? (string) __('market.slots.'.$d['slot']) : null,
+            'slot' => isset($d['slot']) ? \App\Modules\ServiceCatalog\Support\Slots::label((string) $d['slot']) : null,
             'payment' => isset($d['payment']) ? (string) __('market.book.payments.'.$d['payment']) : null,
         ];
         $labels = [];

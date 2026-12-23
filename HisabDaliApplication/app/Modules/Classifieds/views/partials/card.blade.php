@@ -1,5 +1,5 @@
 {{-- M80.04 One real ad in a list: picture, marks, title, price, facts, place, age, whose it is. Needs $ad with AdCatalog::WITH loaded. Never a number. Added by hand (batch 20). --}}
-@php use App\Modules\Classifieds\Support\AdCatalog; use App\Support\Display; $top = $ad->has('top'); $light = $ad->has('highlight'); $line = AdCatalog::line($ad); @endphp
+@php use App\Modules\Classifieds\Support\AdCatalog; use App\Support\Display; $top = $ad->onTop(); $light = $ad->has('highlight'); $line = AdCatalog::line($ad); @endphp
 <a href="{{ route('ads.show', $ad->slug) }}" @class(['group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500', 'border-gray-200' => ! $light, 'border-amber-400 bg-amber-50 ring-1 ring-amber-300' => $light])>
     <span class="relative grid h-32 place-items-center bg-violet-50 text-5xl sm:h-36">
         @if ($photo = AdCatalog::photo($ad))<img src="{{ $photo }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">@else<span aria-hidden="true">{{ $ad->category?->icon ?: $ad->category?->parent?->icon ?: '🏷️' }}</span>@endif
@@ -14,6 +14,7 @@
         <span class="mt-1 flex items-center gap-1 text-xs text-gray-500">@include('site.partials.icon', ['name' => 'pin', 'class' => 'h-3.5 w-3.5 shrink-0'])<span class="min-w-0 flex-1 truncate">{{ $ad->placeLabel() }} · {{ AdCatalog::age($ad) }}</span></span>
         <span class="mt-auto flex flex-wrap gap-1 pt-2">
             <span @class(['rounded-full px-2 py-0.5 text-xs font-medium', 'bg-violet-50 text-violet-700' => $ad->business_id === null, 'bg-sky-50 text-sky-700' => $ad->business_id !== null])>{{ __('market.ads.kind_'.($ad->business_id === null ? 'person' : 'business')) }}</span>
+            @if ($ad->isVerified())@include('identity_checks::partials.mark')@endif
             @if ($ad->condition)<span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{{ $ad->conditionLabel() }}</span>@endif
         </span>
     </span>

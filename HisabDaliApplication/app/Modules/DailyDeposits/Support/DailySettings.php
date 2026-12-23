@@ -21,6 +21,11 @@ final class DailySettings
 
     public const INCOME_ACCOUNT = '4950';
 
+    /** Batch 22 (M38.04): what is let off, by vehicle as well, and what will never come. */
+    public const WAIVER_ACCOUNT = '4960';
+
+    public const WRITE_OFF_ACCOUNT = '5950';
+
     public const PAPERS = ['thermal80', 'a5', 'a4'];
 
     /** Starting values of what the business changes. */
@@ -30,6 +35,15 @@ final class DailySettings
         // An SMS to the driver for every deposit, from the SMS the business bought.
         'sms' => 0,
         'paper' => 'thermal80',
+        // Batch 22 (M38.03): one notice in the evening, in the app only, from this hour on.
+        'notice' => 1,
+        'notice_hour' => 21,
+        // M38.05: ask why when a day before today is written; until this hour of the morning yesterday does not count (0 = it always does).
+        'late_ask' => 1,
+        'late_until' => 10,
+        // M38.04: the most somebody other than the owner may let off, in paisa: at a time (empty = one day's due) and for one driver in 30 days (empty = three days' due).
+        'waiver_max' => null,
+        'waiver_month_max' => null,
     ];
 
     /** Config only. */
@@ -41,6 +55,12 @@ final class DailySettings
         'ahead_days' => 365,
         'note' => 200,
         'rows_max' => 300,
+        // Batch 22: "in 30 days", and how many days' dues that is when the business wrote no amount; the shortest reason; lines of the page of late entries, and on paper.
+        'waiver_days' => 30,
+        'waiver_month_dues' => 3,
+        'reason_min' => 3,
+        'late_per_page' => 50,
+        'late_print_max' => 1000,
         // Reasons a vehicle stood.
         'stood_reasons' => ['repair', 'sick', 'strike', 'no_fuel', 'police', 'holiday', 'other'],
         // SMS the job sends in one go; after so many hours one is not sent any more; one stopped half way is left after so many minutes.
@@ -49,7 +69,7 @@ final class DailySettings
         'sms_stuck_minutes' => 15,
     ];
 
-    /** @return array{back_days: int, sms: int, paper: string} */
+    /** @return array{back_days: int, sms: int, paper: string, notice: int, notice_hour: int, late_ask: int, late_until: int, waiver_max: ?int, waiver_month_max: ?int} */
     public static function of(Business $business): array
     {
         $saved = (array) (($business->settings ?? [])['daily_deposits'] ?? []);

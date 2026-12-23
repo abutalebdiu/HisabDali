@@ -41,6 +41,8 @@ final class BillingOverview
             'owing' => self::owing(),
             // M80.11 (batch 20): what people paid for lifting their ads, this month.
             'ads' => AdOrders::overview($today->startOfMonth()->utc()),
+            // M80.12 (batch 22): what shops paid for packages of ads, this month.
+            'adPackages' => \App\Modules\AdPackages\Support\AdPackageOrders::overview($today->startOfMonth()->utc()),
         ];
     }
 

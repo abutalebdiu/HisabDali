@@ -2,6 +2,7 @@
 
 namespace App\Modules\Classifieds\Support;
 
+use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdBrand;
 use App\Modules\Classifieds\Models\AdCategory;
 use App\Modules\Classifieds\Models\AdField;
@@ -23,8 +24,8 @@ use Illuminate\Support\Collection;
  *
  * The place starts with the reader's own district (BuyerArea) until they
  * pick one; "all" is the whole country and "division:dhaka" a division.
- * "Verified sellers only" is not here: there is nothing to verify a seller
- * by before M80.13. Added by hand (batch 20).
+ * "Verified sellers only" (M80.13, batch 22) asks for the mark of whoever the
+ * ad is from. Added by hand (batch 20).
  */
 final class AdFilters
 {
@@ -53,6 +54,7 @@ final class AdFilters
         public readonly array $details,
         public readonly Collection $fields,
         public readonly string $sort,
+        public readonly bool $verified = false,
     ) {}
 
     /** @param bool $wordsOnly only the words and the place count (the number on a tab that is not open) */
@@ -87,6 +89,7 @@ final class AdFilters
             details: self::details((array) $request->query('f', []), $fields),
             fields: $fields,
             sort: $one('sort', self::SORTS) ?? 'new',
+            verified: $typed('verified') === '1',
         );
     }
 
@@ -109,6 +112,7 @@ final class AdFilters
             ->when($this->max !== null, fn (Builder $q) => $q->where('ads.price_paisa', '<=', $this->max * 100))
             ->when($this->by === 'person', fn (Builder $q) => $q->whereNull('ads.business_id'))
             ->when($this->by === 'business', fn (Builder $q) => $q->whereNotNull('ads.business_id'))
+            ->when($this->verified, fn (Builder $q) => $q->whereRaw(Ad::verifiedSql()))
             ->when($this->condition !== null, fn (Builder $q) => $q->where('ads.condition', $this->condition));
 
         if ($this->brand !== null) {
@@ -162,7 +166,7 @@ final class AdFilters
     /** Nothing chosen besides the category, the words, the place and the order. */
     public function isPlain(): bool
     {
-        return $this->min === null && $this->max === null && $this->by === null && $this->condition === null && $this->brand === null && $this->details === [];
+        return $this->min === null && $this->max === null && $this->by === null && ! $this->verified && $this->condition === null && $this->brand === null && $this->details === [];
     }
 
     /** The same search somewhere else. */
@@ -188,7 +192,7 @@ final class AdFilters
         return array_filter(array_replace([
             'q' => $this->words,
             'district' => ! $this->picked ? null : ($this->division !== null ? 'division:'.$this->division : ($this->district ?? 'all')),
-            'upazila' => $this->upazila, 'min' => $this->min, 'max' => $this->max, 'by' => $this->by, 'condition' => $this->condition, 'brand' => $this->brand, 'model' => $this->model,
+            'upazila' => $this->upazila, 'min' => $this->min, 'max' => $this->max, 'by' => $this->by, 'verified' => $this->verified ? '1' : null, 'condition' => $this->condition, 'brand' => $this->brand, 'model' => $this->model,
             'f' => array_map(fn ($v) => is_string($v) ? $v : array_filter($v, fn ($n) => $n !== null), $this->details),
             'sort' => $this->sort === 'new' ? null : $this->sort,
         ], $change), fn ($v) => $v !== null && $v !== '' && $v !== []);

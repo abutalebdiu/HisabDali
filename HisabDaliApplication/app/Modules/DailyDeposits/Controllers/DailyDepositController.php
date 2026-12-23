@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Modules\DailyDeposits\Models\DailyDeposit;
 use App\Modules\DailyDeposits\Requests\ListRequest;
 use App\Modules\DailyDeposits\Requests\ReverseRequest;
+use App\Modules\DailyDeposits\Support\Backdated;
+use App\Modules\DailyDeposits\Support\DailyException;
 use App\Modules\DailyDeposits\Support\DailySettings;
 use App\Modules\DailyDeposits\Support\DayBook;
 use App\Modules\DailyDeposits\Support\DayList;
@@ -40,6 +42,7 @@ class DailyDepositController extends Controller
 
         return view('daily_deposits::days.index', [
             'day' => $day, 'today' => DailySettings::today(), 'first' => DailySettings::firstOpenDay($business), 'open' => DailySettings::isOpen($business, $day), 'lock' => DailySettings::lockDate($business),
+            'asks' => Backdated::asks($business, $day), 'lateDays' => Backdated::days($business, $day),
             'settings' => DailySettings::of($business), 'rows' => DayList::rows($business, $day), 'sums' => DayList::sums((string) $business->getKey(), $day),
             'accounts' => $accounts->mapWithKeys(fn ($a) => [(string) $a->getKey() => $a->label()])->all(), 'failed' => $failed,
         ]);
@@ -54,20 +57,31 @@ class DailyDepositController extends Controller
 
         // "Whole amount" without javascript: the box is filled in and shown again, nothing is written.
         if (is_string($fill = $request->input('fill')) && preg_match('/^([0-9a-f-]{36}):(\d{1,15})$/', $fill, $m) === 1) {
-            return $back->withInput(['rows' => array_replace_recursive((array) $request->input('rows'), [$m[1] => ['amount' => Display::number(self::short((int) $m[2]))]])])->withFragment('row-'.$m[1]);
+            return $back->withInput(['late_reason' => $request->input('late_reason'), 'rows' => array_replace_recursive((array) $request->input('rows'), [$m[1] => ['amount' => Display::number(self::short((int) $m[2]))]])])->withFragment('row-'.$m[1]);
         }
 
         if ($typed === []) {
             return $back->withErrors(['rows' => __('daily_deposits.errors.empty')]);
         }
 
+        $late = $request->validated('late_reason');
+
+        // Asked once for the whole list, with everything typed still there (M38.05). A day that cannot be written says so on its rows.
+        if (DailySettings::isOpen($business, $day)) {
+            try {
+                Backdated::mark($business, $day, $late);
+            } catch (DailyException $e) {
+                return $back->withInput(['rows' => (array) $request->input('rows'), 'late_reason' => $late])->withErrors(['late_reason' => $e->userMessage()]);
+            }
+        }
+
         [$good, $errors] = $this->sort($business->getKey(), $typed);
-        $done = Deposits::many($business, $day, $good, (string) $request->user()->getKey());
+        $done = Deposits::many($business, $day, $good, (string) $request->user()->getKey(), $late);
         $errors += $done['errors'];
 
         if ($errors !== []) {
             // Only what was not written comes back into the boxes.
-            $back->withInput(['rows' => array_intersect_key((array) $request->input('rows'), $errors)])
+            $back->withInput(['late_reason' => $late, 'rows' => array_intersect_key((array) $request->input('rows'), $errors)])
                 ->withErrors(collect($errors)->mapWithKeys(fn (string $words, string $id) => ["rows.{$id}.amount" => $words])->all() + ['rows' => __('daily_deposits.some_failed', ['count' => Display::number(count($errors))])]);
         }
 

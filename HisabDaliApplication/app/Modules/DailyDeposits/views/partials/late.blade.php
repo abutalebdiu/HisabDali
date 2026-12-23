@@ -1,0 +1,2 @@
+{{-- M38.05 The mark of an entry written later than its day: how many days, when, by whom, why. Needs $days, $at, $name, $reason. Added by hand (batch 22). --}}
+@if ($days > 0)<span class="text-xs text-amber-700">{{ \App\Modules\DailyDeposits\Support\Backdated::words($days) }}@if ($at) ({{ __('daily_backdated.at_by', ['at' => \App\Support\Display::digits($at->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')), 'name' => $name ?: '—']) }})@endif. {{ $reason ? __('daily_backdated.why', ['reason' => $reason]) : __('daily_backdated.no_reason') }}</span>@endif

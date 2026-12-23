@@ -3,7 +3,9 @@
     use App\Support\Access\Access;
     $links = array_filter([
         'list' => Access::allows('transport.collection.deposit.view') ? 'panel.daily_deposits.index' : null,
+        'arrears' => Access::allows('transport.collection.deposit.view') ? 'panel.daily_arrears.index' : null,
         'targets' => Access::allows('transport.collection.target.view') ? 'panel.daily_targets.index' : null,
+        'backdated' => Access::allows('transport.collection.backdated.view') ? 'panel.daily_backdated.index' : null,
         'settings' => Access::allows('core.business.settings.update') ? 'panel.daily_deposits.settings' : null,
     ]);
 @endphp

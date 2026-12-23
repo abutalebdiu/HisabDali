@@ -59,10 +59,10 @@ final class DriverMoney
     public static function ofDay(string $businessId, string $day): array
     {
         $out = ['due' => 0, 'in' => 0, 'left' => 0, 'drivers' => 0, 'waiting' => 0, 'stood' => 0];
-        $rows = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $businessId)->where('day', $day)->where('state', '!=', DailyDay::DROPPED)->with(['dueVoucher', 'deposits.voucher'])->get();
+        $rows = DailyDay::query()->withoutGlobalScope('business')->where('business_id', $businessId)->where('day', $day)->where('state', '!=', DailyDay::DROPPED)->with(['dueVoucher', 'deposits.voucher', 'letOffs.voucher'])->get();
 
         foreach ($rows as $row) {
-            $left = max(0, $row->due() - $row->paid());
+            $left = max(0, $row->due() - $row->paid() - $row->letOff());
             $out['due'] += $row->due();
             $out['left'] += $left;
             $out['drivers']++;

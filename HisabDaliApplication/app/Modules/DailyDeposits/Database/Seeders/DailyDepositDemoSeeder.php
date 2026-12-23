@@ -5,12 +5,15 @@ namespace App\Modules\DailyDeposits\Database\Seeders;
 use App\Models\Business;
 use App\Modules\DailyDeposits\Models\DailyDay;
 use App\Modules\DailyDeposits\Models\DailyDeposit;
+use App\Modules\DailyDeposits\Support\Arrears;
 use App\Modules\DailyDeposits\Support\DailySettings;
 use App\Modules\DailyDeposits\Support\DayBook;
 use App\Modules\DailyDeposits\Support\Deposits;
+use App\Modules\DailyDeposits\Support\LetOffs;
 use App\Modules\DailyDeposits\Support\Roster;
 use App\Modules\DailyDeposits\Support\Targets;
 use App\Modules\Drivers\Models\VehicleDuty;
+use App\Modules\Parties\Models\Party;
 use App\Modules\Vehicles\Support\Vehicles;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -35,6 +38,25 @@ class DailyDepositDemoSeeder extends Seeder
         }
 
         Business::query()->where('type', 'transport')->whereIn('id', DB::table('vehicle_duties')->select('business_id'))->get()->each(fn (Business $b) => self::fill($b));
+    }
+
+    /** Batch 22 (M38.04): one driver let off a part, one due given up. */
+    private static function letOff(Business $business, string $userId): void
+    {
+        $id = (string) $business->getKey();
+        $people = Party::query()->withoutGlobalScope('business')->where('business_id', $id)->whereIn('id', DB::table('daily_deposit_days')->where('business_id', $id)->select('party_id'))->get()->keyBy(fn (Party $p) => (string) $p->getKey());
+        $n = 0;
+
+        foreach (Arrears::of($id, $people->keys()->all()) as $party => $parts) {
+            $first = collect($parts)->firstWhere('row', '!=', null);
+
+            if ($first === null || $n > 1) {
+                continue;
+            }
+
+            LetOffs::give($business, $people[$party], ['kind' => $n === 0 ? 'waiver' : 'write_off', 'amount' => max(100, intdiv($first['left'], 2)), 'day' => DailySettings::today(), 'reason' => $n === 0 ? 'বৃষ্টিতে আধা দিন চলেছে' : 'অনেক দিন ধরে দিচ্ছেন না', 'row' => $first['row'], 'key' => (string) Str::uuid()], $userId, true);
+            $n++;
+        }
     }
 
     public static function fill(Business $business): void
@@ -70,7 +92,7 @@ class DailyDepositDemoSeeder extends Seeder
 
                 // Now and then a vehicle stands, somebody brings less, or nothing yet.
                 if ($n % 11 === 0) {
-                    DayBook::stood($business, $row, 'repair', null, $userId);
+                    DayBook::stood($business, $row, 'repair', null, $userId, 'নমুনা তথ্য');
 
                     continue;
                 }
@@ -87,7 +109,9 @@ class DailyDepositDemoSeeder extends Seeder
                 }
             }
 
-            Deposits::many($business, $day->toDateString(), $send, $userId);
+            Deposits::many($business, $day->toDateString(), $send, $userId, 'নমুনা তথ্য');
         }
+
+        self::letOff($business, $userId);
     }
 }
