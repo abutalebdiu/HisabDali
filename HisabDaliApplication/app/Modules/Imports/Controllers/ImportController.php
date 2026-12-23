@@ -16,6 +16,7 @@ use App\Modules\Imports\Support\ImportSettings;
 use App\Modules\Imports\Support\Templates;
 use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Support\Stores;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Carbon\Carbon;
@@ -199,6 +200,10 @@ class ImportController extends Controller
 
     public function undo(ImportUndoRequest $request, Import $import): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         try {
             Importer::undo($import, (string) $request->validated('reason'), $request->user()->getKey());
         } catch (\Throwable $e) {

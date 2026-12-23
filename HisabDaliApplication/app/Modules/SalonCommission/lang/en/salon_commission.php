@@ -17,6 +17,7 @@ return [
     'of_goods' => ':what (goods)',
     'line_late' => 'Of an earlier month, named later: :what',
     'line_back' => 'Bill of an earlier month reversed or returned: :what',
+    'line_again' => 'A return of an earlier month was cancelled, so it counts again: :what',
     'voucher_note' => 'Commission, month :month',
     'columns' => [
         'name' => 'Staff', 'count' => 'Jobs', 'net' => 'What customers paid', 'services' => 'For services', 'goods' => 'For goods', 'back' => 'Off for reversals', 'changes' => 'By hand', 'carried' => 'Off from an earlier month', 'total' => 'Commission', 'way' => 'How it is paid',

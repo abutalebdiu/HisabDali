@@ -435,6 +435,31 @@ class TravelBookingTest extends TestCase
         }
     }
 
+    /** Batch 28: the same sum off a few people is more of the price than off many; whoever may not give so much may not leave it so either. */
+    public function test_people_taken_out_do_not_make_a_small_discount_a_great_one(): void
+    {
+        $staff = $this->asAgencyStaff('data_entry');
+        $booking = $this->book(['counts' => [(string) $this->adult->getKey() => 3], 'discount_paisa' => 1000000]);
+        $out = array_fill_keys($booking->lines()->orderBy('sort')->limit(2)->pluck('id')->map(fn ($id) => (string) $id)->all(), ['out' => true]);
+        $change = function (array $data, string $by) use ($booking) {
+            Bookings::change($booking, $data, Bookings::draft($booking->fresh(), $data)['seen'], $by);
+
+            return $booking->fresh();
+        };
+
+        try {
+            $change(['lines' => $out], (string) $staff->getKey());
+            $this->fail('10,000 of 435,000 is not 10,000 of 145,000.');
+        } catch (SalesException $e) {
+            $this->assertSame('discount_over_limit', $e->reason);
+        }
+
+        // A smaller sum goes; so does more people with the same sum; and the owner may give what he likes.
+        $this->assertSame(14250000, (int) $change(['lines' => $out, 'discount_paisa' => 250000], (string) $staff->getKey())->total_paisa);
+        $this->assertSame(28750000, (int) $change(['counts' => [(string) $this->adult->getKey() => 1]], (string) $staff->getKey())->total_paisa);
+        $this->assertSame(9500000, (int) $change(['lines' => [(string) $booking->lines()->first()->getKey() => ['out' => true]], 'discount_paisa' => 5000000], (string) $this->agencyOwner->getKey())->total_paisa);
+    }
+
     public function test_a_traveller_only_once_in_a_group(): void
     {
         $me = (string) $this->agencyOwner->getKey();

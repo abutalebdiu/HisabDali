@@ -61,6 +61,11 @@ class Operation extends Model
 
     public const TRAVEL_BOOKING = 'travel_booking';
 
+    /** Batch 28: a project of a contractor (M45.01) and a job of a printing press (M46.01). */
+    public const PROJECT = 'contract_project';
+
+    public const PRESS_JOB = 'press_job';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 

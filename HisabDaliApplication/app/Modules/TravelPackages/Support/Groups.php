@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Operation;
 use App\Modules\Operations\Support\Operations;
 use App\Modules\Operations\Support\StatusFlow;
+use App\Modules\TravelCosts\Support\Costs;
 use App\Modules\TravelPackages\Models\TravelGroup;
 use App\Modules\TravelPackages\Models\TravelPackage;
 use App\Modules\TravelPackages\Models\TravelPrice;
@@ -78,7 +79,7 @@ final class Groups
     }
 
     /**
-     * @param  array<string, mixed>  $data  name, departs_on, returns_on, seats, book_until, booking_open, notes, form_key, prices: list<{name, for_whom, takes_seat, price_paisa}>
+     * @param  array<string, mixed>  $data  name, departs_on, returns_on, seats, book_until, booking_open, notes, gather_at (UTC), gather_place, form_key, prices: list<{name, for_whom, takes_seat, price_paisa}>
      *
      * @throws TravelException
      */
@@ -169,6 +170,8 @@ final class Groups
         return self::create($group->package, [
             'name' => $name, 'departs_on' => $day->toDateString(), 'returns_on' => $day->addDays($length)->toDateString(), 'seats' => $group->seats,
             'book_until' => $gap === null ? null : $day->subDays($gap)->toDateString(), 'booking_open' => true, 'notes' => $group->notes, 'form_key' => $formKey,
+            // M44.06 (batch 28): the same hour and place, as many days before.
+            'gather_at' => $group->gather_at?->addDays((int) $group->departs_on->diffInDays($day)), 'gather_place' => $group->gather_place,
             'prices' => $group->prices->where('active', true)->map(fn (TravelPrice $p) => $p->only(['name', 'for_whom', 'takes_seat', 'price_paisa']))->values()->all(),
         ], $userId);
     }
@@ -223,8 +226,17 @@ final class Groups
                 $bookings::groupMoved($row, $from, $to, $userId);
             }
 
+            // Batch 28 (M44.05): its costs are taken in on the day the journey begins, or stand ahead again.
+            Costs::groupMoved($row, $from, $to, $userId);
+
             return $row;
         });
+    }
+
+    /** Batch 28 (M44.05): no new booking for a group that is being cancelled. The group must be locked. */
+    public static function closeBookings(TravelGroup $group): void
+    {
+        $group->booking_open && $group->forceFill(['booking_open' => false])->save();
     }
 
     /** Bookings that are neither cancelled nor travelled, waiting ones too. */
@@ -273,7 +285,7 @@ final class Groups
     private static function columns(array $data): array
     {
         return ['name' => $data['name'], 'departs_on' => $data['departs_on'], 'returns_on' => $data['returns_on'], 'seats' => (int) $data['seats'], 'book_until' => $data['book_until'] ?? null,
-            'booking_open' => (bool) ($data['booking_open'] ?? true), 'notes' => $data['notes'] ?? null];
+            'booking_open' => (bool) ($data['booking_open'] ?? true), 'notes' => $data['notes'] ?? null, 'gather_at' => $data['gather_at'] ?? null, 'gather_place' => $data['gather_place'] ?? null];
     }
 
     /** @param list<array<string, mixed>> $rows */
@@ -294,7 +306,7 @@ final class Groups
     /** What the change log compares. @return array<string, mixed> */
     private static function facts(TravelGroup $row): array
     {
-        return ['name' => $row->name, 'departs_on' => $row->departs_on->toDateString(), 'returns_on' => $row->returns_on->toDateString(), 'seats' => $row->seats, 'book_until' => $row->book_until?->toDateString(), 'booking_open' => $row->booking_open, 'notes' => $row->notes,
+        return ['name' => $row->name, 'departs_on' => $row->departs_on->toDateString(), 'returns_on' => $row->returns_on->toDateString(), 'seats' => $row->seats, 'book_until' => $row->book_until?->toDateString(), 'booking_open' => $row->booking_open, 'notes' => $row->notes, 'gather_at' => $row->gather_at?->setTimezone('Asia/Dhaka')->format('Y-m-d H:i'), 'gather_place' => $row->gather_place,
             'prices' => $row->prices->where('active', true)->map(fn (TravelPrice $p) => $p->label('bn').': '.number_format($p->price_paisa / 100, 2, '.', ''))->implode('; ')];
     }
 }

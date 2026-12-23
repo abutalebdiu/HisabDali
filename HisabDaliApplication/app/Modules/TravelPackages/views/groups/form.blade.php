@@ -16,6 +16,8 @@
             <x-form.number name="seats" :decimals="0" :label="$f('seats')" :value="$group->seats" required />
             <x-form.date name="book_until" :label="$f('book_until')" :value="$group->book_until?->toDateString()" :help="$h('book_until')" />
         </section>
+        <section id="gather" class="card"><h2 class="font-semibold">{{ __('travel_reminders.group_fields.title') }}</h2><p class="help">{{ __('travel_reminders.group_fields.help') }}</p>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2"><x-form.text type="datetime-local" name="gather_at" :label="__('travel_reminders.group_fields.gather_at')" :value="\App\Modules\TravelReminders\Support\Gather::box($group->gather_at)" /><x-form.text name="gather_place" :label="__('travel_reminders.group_fields.gather_place')" :value="$group->gather_place" maxlength="120" :help="__('travel_reminders.group_fields.place_help')" /></div></section>
         <fieldset class="card"><legend class="float-left mb-1 w-full font-semibold">{{ $f('prices') }}</legend>
             <p class="help clear-both">{{ $h('prices') }}</p>@if ($package->kind === 'hajj')<p class="help">{{ $h('hajj') }}</p>@endif
             @error('prices')<p class="error">{{ $message }}</p>@enderror

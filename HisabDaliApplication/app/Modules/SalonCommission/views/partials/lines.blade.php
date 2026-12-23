@@ -5,12 +5,12 @@
     @if ($lines === [])<p class="px-4 py-3 text-gray-600">{{ __('salon_commission.one.no_lines') }}</p>@endif
     <ul class="divide-y divide-gray-100">
         @foreach ($lines as $line)
-            @php $minus = CommissionReport::sign($line) < 0; @endphp
+            @php $real = CommissionReport::sign($line) * $line['amount_paisa']; $minus = $real < 0; @endphp
             <li class="flex items-start justify-between gap-3 px-4 py-2.5">
                 <span class="min-w-0"><span class="font-medium">{{ CommissionReport::what($line) }}</span>
                     <span class="block text-xs text-gray-600">{{ Display::date(Carbon::parse($line['day'])) }} · @if ($links)<a href="{{ route('panel.salon_bills.show', $line['salon_bill_id']) }}" class="hover:underline">{{ Display::digits((string) $line['bill_number']) }}</a>@else{{ Display::digits((string) $line['bill_number']) }}@endif · {{ __('salon_commission.one.of', ['net' => Money::show($line['net_paisa'])]) }}</span>
                     <span class="block text-xs text-gray-600">{{ Rules::why($line['rules']) }}</span></span>
-                <span @class(['shrink-0 font-semibold', 'text-red-700' => $minus])>{{ $minus ? Money::signed(-$line['amount_paisa']) : Money::show($line['amount_paisa']) }}</span>
+                <span @class(['shrink-0 font-semibold', 'text-red-700' => $minus])>{{ $minus ? Money::signed($real) : Money::show($real) }}</span>
             </li>
         @endforeach
         @foreach ($changes as $change)

@@ -236,7 +236,8 @@ final class CategoryVouchers
             'payments' => \App\Modules\Cashbook\Support\MoneyAccounts::options(),
             'parties' => Party::query()->where('status', Party::ACTIVE)->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => $n])->all(),
             // Batch 25 (M30.02): wages, electricity and the like of a flock or a pond too.
-            'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation) + \App\Modules\LivestockBooks\Support\Books::operationOptions(),
+            // Batch 28 (M45.02): the projects of a contractor (the page of costs of sites uses the same writer).
+            'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation) + \App\Modules\LivestockBooks\Support\Books::operationOptions() + Operation::options(Operation::PROJECT, $keepOperation),
             'assets' => Asset::options(),
             'activities' => self::activityOptions(),
         ];

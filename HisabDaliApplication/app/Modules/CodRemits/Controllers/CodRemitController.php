@@ -19,6 +19,7 @@ use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Sales\Support\SalesException;
 use App\Modules\SellerOrders\Support\SellerOrderException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -133,6 +134,10 @@ class CodRemitController extends Controller
 
     public function takeBack(RemitReasonRequest $request, CodRemit $codRemit): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->act($codRemit, 'taken_back', fn () => CodRemits::takeBack(CurrentBusiness::get(), $codRemit, (string) $request->validated('why'), $request->user()?->getKey()));
     }
 

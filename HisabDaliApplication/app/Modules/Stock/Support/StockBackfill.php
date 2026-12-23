@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  * BN-11 hand-over: until M09.02 the opening stock of a product was kept on
  * its row (items.opening_qty, opening_rate, opening_date). This turns each
  * such row that has no stock movement yet into an opening paper in the main
- * store "বাড়ি" (OB-…), with its movement and ledger entry
+ * store "বাড়ি" (OS-…), with its movement and ledger entry
  * (Dr stock / Cr 3030), so stock on hand and value come from
  * stock_movements / item_costs from then on. The item columns are kept
  * (read-only history) until the lead drops them.

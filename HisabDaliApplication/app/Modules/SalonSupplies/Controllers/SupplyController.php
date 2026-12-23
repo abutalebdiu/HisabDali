@@ -23,6 +23,7 @@ use App\Modules\SalonSupplies\Support\SupplyReport;
 use App\Modules\SalonSupplies\Support\SupplySettings;
 use App\Modules\SalonSupplies\Support\SupplySums;
 use App\Modules\SalonSupplies\Support\Usage;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,6 +94,10 @@ class SupplyController extends Controller
 
     public function undo(UndoUseRequest $request, SalonUse $use): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->doing(function () use ($request, $use) {
             Usage::undo($use, (string) $request->validated('reason'), (string) $request->user()->getKey());
 

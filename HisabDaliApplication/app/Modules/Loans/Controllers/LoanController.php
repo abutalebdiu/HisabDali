@@ -17,6 +17,7 @@ use App\Modules\Loans\Support\LoanSchedule;
 use App\Modules\Loans\Support\LoanSettings;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Stock\Support\Num;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
@@ -258,6 +259,10 @@ class LoanController extends Controller
 
     public function reverse(LoanReverseRequest $request, Loan $loan): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         $voucher = Voucher::query()->findOrFail($request->input('voucher_id'));
 
         try {

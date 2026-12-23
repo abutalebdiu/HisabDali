@@ -67,6 +67,12 @@ return [
     'rename' => 'Rename',
     'archive_confirm' => 'Archive this account? Past transactions stay; it just cannot be picked for new ones.',
 
+    'ticket_hidden' => [
+        'entry' => 'The lines with the buying price and profit of tickets are not shown here. The owner can give the right to see them.',
+        'statement' => 'Some lines are shown without their sum, because it is the buying price or profit of a ticket. The totals and balances include them.',
+        'line' => 'sum not shown',
+        'dues' => 'Only the total is shown, not each item, because it includes the buying price of air tickets.',
+    ],
     'statement' => [
         'title' => 'Statement',
         'from' => 'From',

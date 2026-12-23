@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Voucher numbers PREFIX-YY-DEVICE-NNNN for stock and harvest papers:
- * "OB-26-SRV0-0001" (opening), "SA-26-SRV0-0003" (adjustment),
+ * "OS-26-SRV0-0001" (opening, OB before batch 28), "SA-26-SRV0-0003" (adjustment),
  * "HV-26-SRV0-0012" (harvest). YY is the fiscal year (July start,
  * ledger fiscal_year_start_month), DEVICE "SRV0" for web entries until the
  * phone sync gives device ids (M25 stand-in). Stand-in for the voucher

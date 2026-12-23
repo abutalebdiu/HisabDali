@@ -209,7 +209,7 @@ final class Listings
     {
         Stores::ensureDefault($business);
 
-        return StockLocation::withoutGlobalScope('business')->where('business_id', $business->getKey())->active()->pickerOrder()->pluck('name', 'id')->all();
+        return StockLocation::withoutGlobalScope('business')->where('business_id', $business->getKey())->active()->noSites()->pickerOrder()->pluck('name', 'id')->all();
     }
 
     /** The shop category of a product: its own when the shop shows it, else "other". */

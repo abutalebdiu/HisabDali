@@ -102,6 +102,7 @@ class JournalEntry extends Model
     /** "৳9,048.00" in the page's digits. */
     public function totalText(): string
     {
-        return Money::show($this->total);
+        // Batch 28 (M44.04): the total of a ticket sold below its cost is what it cost.
+        return \App\Modules\AirTickets\Support\TicketVeil::hides($this->posting_rule) ? '—' : Money::show($this->total);
     }
 }

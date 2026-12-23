@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Voucher;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Who sees and reverses which vouchers in the panel (SRS R1 Part 4b
@@ -61,6 +62,12 @@ final class VoucherAccess
         if (self::ownerOnlyReverse() && ! self::isOwner()) {
             throw new VoucherException('owner_must_reverse', (string) __('vouchers.owner_must_reverse'), ['field' => 'reason']);
         }
+    }
+
+    /** The same for a button that has no VoucherException to catch: null, or back to the page with the words (batch 28). */
+    public static function stopTakeBack(): ?RedirectResponse
+    {
+        return self::ownerOnlyReverse() && ! self::isOwner() ? back()->withInput()->with('error', __('vouchers.owner_must_reverse')) : null;
     }
 
     /** Null when the person may reverse the voucher, else the reason in words. */

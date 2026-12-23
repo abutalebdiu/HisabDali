@@ -26,8 +26,9 @@ final class Highest
     /** Longest running number that is looked for (digits). */
     private const DIGITS = 12;
 
-    /** Prefixes that changed in batch 27; the config has the same list. */
-    private const OLD = ['DE' => ['DN'], 'LA' => ['SA'], 'SE' => ['SL'], 'SK' => ['SO'], 'OR' => ['SO'], 'CB' => ['AC']];
+    /** Prefixes that changed in batches 27 and 28; the config has the same list. */
+    private const OLD = ['DE' => ['DN'], 'LA' => ['SA'], 'SE' => ['SL'], 'SK' => ['SO'], 'OR' => ['SO'], 'CB' => ['AC'],
+        'OS' => ['OB'], 'EA' => ['SA'], 'EP' => ['SP'], 'PS' => ['SP'], 'AX' => ['AD'], 'PA' => ['AP']];
 
     /**
      * The greatest number in $table.$column of "PREFIX" + $tail + digits.

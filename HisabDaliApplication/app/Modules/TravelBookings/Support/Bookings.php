@@ -229,7 +229,7 @@ final class Bookings
             }
 
             $business = Business::query()->findOrFail($row->business_id);
-            self::discountOrFail($business, $userId, $draft['goods'], $draft['discount'], $row->discount_paisa);
+            self::discountOrFail($business, $userId, $draft['goods'], $draft['discount'], $row->discount_paisa, $row->goods_paisa);
             $was = ['group' => $row->group->label(), 'people' => $row->lines()->count(), 'total' => Money::toTaka($row->total_paisa), 'discount' => Money::toTaka($row->discount_paisa), 'dues' => Dues::text($draft['before']), 'note' => $row->note === null ? null : '•'];
 
             foreach ($draft['lines'] as $one) {
@@ -484,14 +484,15 @@ final class Bookings
         }
     }
 
-    /** More off than before needs the person's right (DiscountLimits, as at a sale). */
-    private static function discountOrFail(Business $business, string $userId, int $goods, int $discount, int $was): void
+    /** More off than before needs the person's right (DiscountLimits, as at a sale); so does the same sum off fewer people, a greater part of the price (batch 28). */
+    private static function discountOrFail(Business $business, string $userId, int $goods, int $discount, int $was, int $wasGoods = 0): void
     {
         if ($discount > $goods) {
             throw new BookingException('discount_whole', ['amount' => Money::show($goods)], 'discount');
         }
 
-        $discount > $was && DiscountLimits::check($business, $userId, $goods, $discount);
+        $more = $discount > $was || ($goods < $wasGoods && $discount * $wasGoods > $was * $goods);
+        $more && DiscountLimits::check($business, $userId, $goods, $discount);
     }
 
     /** @param list<mixed> $ids */

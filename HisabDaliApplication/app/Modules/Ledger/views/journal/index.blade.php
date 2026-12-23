@@ -85,7 +85,7 @@
                                 @if ($entry->reversal)<span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ __('ledger.journal.reversed_by') }}</span>@endif
                             </td>
                             <td class="text-gray-600">{{ $source($entry) }}</td>
-                            <td class="text-right">{{ Display::number($entry->lines_count) }}</td>
+                            <td class="text-right">{{ \App\Modules\AirTickets\Support\TicketVeil::hides($entry->posting_rule) ? '—' : Display::number($entry->lines_count) }}</td>
                             <td class="text-right whitespace-nowrap font-medium">{{ $entry->totalText() }}</td>
                             <td class="text-right"><a href="{{ route('panel.journal.show', $entry) }}" class="btn-link">{{ __('ui.view') }}</a></td>
                         </tr>

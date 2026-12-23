@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * M09.01 Opening stock (শুরুর মজুদ): one paper (stock_entries, type
- * opening, number OB-YY-SRV0-NNNN) with up to 50 lines; each line makes an
+ * opening, number OS-YY-SRV0-NNNN) with up to 50 lines; each line makes an
  * "opening" movement at its own price, and the paper posts one entry
  * Dr stock account(s) / Cr 3030 Opening balance equity (BR-M13.07-05,
  * FR-M09.01-03).

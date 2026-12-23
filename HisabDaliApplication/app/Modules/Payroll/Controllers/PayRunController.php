@@ -25,6 +25,7 @@ use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Display;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -165,6 +166,10 @@ class PayRunController extends Controller
 
     public function reverse(PayReasonRequest $request, PayRun $run): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->do($run, fn () => PayRuns::reverse($run, (string) $request->validated('reason'), (string) $request->user()->getKey()), 'reversed');
     }
 

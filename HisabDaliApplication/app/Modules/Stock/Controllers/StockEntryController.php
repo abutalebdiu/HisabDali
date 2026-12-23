@@ -10,6 +10,7 @@ use App\Modules\Stock\Models\StockMovement;
 use App\Modules\Stock\Requests\ReverseRequest;
 use App\Modules\Stock\Support\Adjustments;
 use App\Modules\Stock\Support\StockException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,10 @@ class StockEntryController extends Controller
 
     public function reverse(ReverseRequest $request, StockEntry $stockEntry): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         // Who may reverse is checked on the route (permission:core.inventory.stock.reverse).
         try {
             Adjustments::reverse($stockEntry, $request->validated('reason'));

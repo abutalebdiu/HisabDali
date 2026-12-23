@@ -19,6 +19,7 @@
         @if (! $account)
             <p class="card text-gray-600 mb-4">{{ __('core_reports.statement.pick_account') }}</p>
         @else
+            @if ($statement['hidden'] ?? false)<p class="mb-3 text-sm text-gray-600">{{ __('ledger.ticket_hidden.statement') }}</p>@endif
             @include('core_reports::partials.body', ['empty' => __('core_reports.statement.empty')])
         @endif
     @endif

@@ -75,6 +75,12 @@ class FarmLinks
         return $operation !== null && in_array($operation->status, (array) LabourSettings::get('closed_operation_statuses'), true);
     }
 
+    /** A row of a contractor's site (batch 28, M45.03) is changed on the pages of that module: it has a trade, overtime or a gang these pages do not know. */
+    public static function isSite(?string $operationId): bool
+    {
+        return self::operation($operationId)?->operation_type === \App\Models\Operation::PROJECT;
+    }
+
     public static function operationLabel(?Model $op): string
     {
         if ($op === null) {

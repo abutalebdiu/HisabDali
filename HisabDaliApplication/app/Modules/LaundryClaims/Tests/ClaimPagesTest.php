@@ -87,6 +87,24 @@ class ClaimPagesTest extends TestCase
         $this->get(route('panel.laundry_claims.show', $claim))->assertOk()->assertSee('আগেই ছেঁড়া ছিল, লেখা আছে');
     }
 
+    /** Batch 28: "found, the money comes back" and one payment taken back are reversals too. */
+    public function test_where_only_the_owner_takes_back_a_manager_does_not(): void
+    {
+        $this->post(route('panel.laundry_claims.store'), $this->form())->assertSessionHasNoErrors();
+        $claim = LaundryClaim::query()->sole();
+        $this->post(route('panel.laundry_claims.agree', $claim), ['agreed' => '500'])->assertSessionHasNoErrors();
+        $this->post(route('panel.laundry_claims.pay', $claim), ['form_key' => (string) Str::uuid(), 'payments' => [['account_id' => $this->laundryCash, 'amount' => '500']]])->assertSessionHasNoErrors();
+        $this->laundry->forceFill(['settings' => ['reversal_needs_owner_approval' => true] + (array) $this->laundry->settings])->save();
+        $this->asLaundryStaff('manager');
+        $words = __('vouchers.owner_must_reverse');
+        $this->post(route('panel.laundry_claims.payments.back', $claim->payments()->first()), ['reason' => 'গ্রাহক টাকা ফেরত দিলেন'])->assertSessionHas('error', $words);
+        $this->post(route('panel.laundry_claims.found', $claim), ['back' => '1'])->assertSessionHas('error', $words);
+        $this->assertSame(['settled', 50000], [$claim->fresh()->state, $this->laundryBalance('5991')]);
+        // The customer keeps it: nothing is taken back.
+        $this->post(route('panel.laundry_claims.found', $claim), ['back' => '0'])->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->assertSame(['found', 50000], [$claim->fresh()->state, $this->laundryBalance('5991')]);
+    }
+
     public function test_the_rule_of_the_laundry(): void
     {
         $this->get(route('panel.laundry_claims.rules'))->assertOk()->assertSee(__('laundry_claims.rules.law'));

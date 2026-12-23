@@ -76,6 +76,18 @@ class PanelMenu
                 $items[] = self::item('laundry_sms', __('panel.menu.laundry_sms'), 'chat', 'service.laundry.order.view', route: 'panel.laundry_sms.index');
             }
 
+            // Batch 28: reminders of a travel agency (M44.06), costs of sites and profit of projects (M45.02, M45.06), rates of a press (M46.02).
+            if (in_array('M44', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('travel_reminders', __('panel.menu.travel_reminders'), 'bell', 'service.travel.booking.view', route: 'panel.travel_reminders.index');
+            }
+            if (in_array('M45', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('con_costs', __('panel.menu.con_costs'), 'cash', 'service.contractor.cost.view', route: 'panel.con_costs.index');
+                $items[] = self::item('con_profit', __('panel.menu.con_profit'), 'chart', 'service.contractor.profit.view', route: 'panel.con_profit.index');
+            }
+            if (in_array('M46', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('press_rates', __('panel.menu.press_rates'), 'tag', 'service.press.rate.manage', route: 'panel.press_rates.index');
+            }
+
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
 
@@ -329,7 +341,7 @@ class PanelMenu
         'Service billing' => ['salon_bills', 'cash', 'service.salon.bill.view', 'panel.salon_bills.index'],
         'Staff commission' => ['salon_commission', 'users', 'service.salon.commission.view', 'panel.salon_commission.index'],
         'Customer history' => ['salon_customers', 'heart', 'service.salon.customer.view', 'panel.salon_customers.index'],
-        // Batch 27: a laundry (M43), a travel agency (M44). Package profit (M44.05) is still to come.
+        // Batch 27: a laundry (M43), a travel agency (M44).
         'laundry:Pickup orders' => ['laundry_orders', 'bag', 'service.laundry.order.view', 'panel.laundry_orders.index'],
         'laundry:Item tracking' => ['laundry_pieces', 'tag', 'service.laundry.order.view', 'panel.laundry_pieces.index'],
         'laundry:Processing' => ['laundry_work', 'check', 'service.laundry.order.view', 'panel.laundry_work.index'],
@@ -340,6 +352,15 @@ class PanelMenu
         'travel:Passenger documents' => ['travellers', 'users', 'service.travel.traveller.view', 'panel.travellers.index'],
         'travel:Instalments' => ['travel_payments', 'cash', 'service.travel.booking.view', 'panel.travel_payments.index'],
         'travel:Air tickets' => ['air_tickets', 'doc', 'service.travel.ticket.view', 'panel.air_tickets.index'],
+        // Batch 28: profit of packages (M44.05), a contractor (M45), a printing press (M46; its steps and delivery are M46.03 and M46.05, still to come).
+        'travel:Package profit' => ['travel_costs', 'chart', 'service.travel.cost.view', 'panel.travel_costs.index'],
+        'construction:Projects' => ['con_projects', 'pin', 'service.contractor.project.view', 'panel.con_projects.index'],
+        'construction:Material usage' => ['con_materials', 'box', 'service.contractor.material.view', 'panel.con_materials.index'],
+        'construction:Labour attendance' => ['con_labour', 'users', 'service.contractor.labour.view', 'panel.con_labour.index'],
+        'construction:Work progress' => ['con_progress', 'chart', 'service.contractor.project.view', 'panel.con_progress.index'],
+        'construction:Contractor bills' => ['con_bills', 'cash', 'service.contractor.bill.view', 'panel.con_bills.index'],
+        'printing:Print quotations' => ['press_estimates', 'doc', 'service.press.estimate.view', 'panel.press_estimates.index'],
+        'printing:Job orders' => ['press_jobs', 'bag', 'service.press.job.view', 'panel.press_jobs.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

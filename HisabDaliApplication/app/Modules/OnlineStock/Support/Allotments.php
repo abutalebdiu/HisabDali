@@ -41,7 +41,7 @@ final class Allotments
         return DB::transaction(function () use ($business, $rows, $userId) {
             $items = Item::withoutGlobalScope('business')->with(['baseUnit', 'packUnit'])->where('business_id', $business->getKey())
                 ->whereIn('id', array_column($rows, 'item_id'))->get()->keyBy(fn ($i) => (string) $i->id);
-            $stores = StockLocation::withoutGlobalScope('business')->where('business_id', $business->getKey())->active()
+            $stores = StockLocation::withoutGlobalScope('business')->where('business_id', $business->getKey())->active()->noSites()
                 ->whereIn('id', array_column($rows, 'store_id'))->get()->keyBy(fn ($s) => (string) $s->id);
 
             foreach ($rows as $line => $row) {

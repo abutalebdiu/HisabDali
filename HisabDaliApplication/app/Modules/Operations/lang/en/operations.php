@@ -11,6 +11,8 @@ return [
         'abandoned' => 'Abandoned',
         'cancelled' => 'Cancelled',
         'closed' => 'Closed',
+        // Batch 28 (M45.01).
+        'contract_project' => ['planned' => 'Not started', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Handed over', 'closed' => 'Finished', 'cancelled' => 'Cancelled'],
         'crop_cycle' => [
             'planned' => 'Planned',
             'active' => 'Active',

@@ -48,6 +48,7 @@
                 <h2 id="g-{{ $loop->index }}" class="font-semibold">{{ __('dues.groups.'.$row['group']) }}@if ($row['account_label']) · {{ $row['account_label'] }}@endif</h2>
                 <span>{{ __('dues.sides.'.$row['side']) }} @include('receivables::dues._amount')</span>
             </div>
+            @if ($row['hidden'])<p class="text-sm text-gray-600">{{ __('ledger.ticket_hidden.dues') }}</p>@endif
             <ul class="divide-y divide-gray-100">
                 @foreach ($row['items'] as $item)
                     @php $url = $voucherLink($item); @endphp

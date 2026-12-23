@@ -4,7 +4,9 @@ namespace App\Modules\SalonCommission\Tests;
 
 use App\Models\AuditLog;
 use App\Models\Voucher;
+use App\Modules\SalonBills\Models\SalonBill;
 use App\Modules\SalonBills\Support\Bills;
+use App\Modules\Sales\Support\SalesService;
 use App\Modules\SalonCommission\Models\CommissionPayment;
 use App\Modules\SalonCommission\Models\CommissionSheet;
 use App\Modules\SalonCommission\Support\Months;
@@ -141,6 +143,39 @@ class CommissionTest extends TestCase
         $this->close('2026-12');
         $this->assertSame(-10000, $this->balance('2020', $this->mitu->party_id));
         $this->assertSame(1, Voucher::query()->where('voucher_type', 'salon_commission')->where('status', Voucher::POSTED)->count());
+    }
+
+    /** Batch 28: goods came back, a month was closed, and the return is cancelled: the commission is there again in the open month, once. */
+    public function test_a_return_cancelled_after_the_month_was_closed_is_a_plus_of_the_open_month(): void
+    {
+        $this->rule('all', 'percent', 1000);
+        [$first, $second] = [$this->bill([[$this->facial, $this->mitu]]), $this->bill([[$this->facial, $this->mitu]])];
+        $back = fn (SalonBill $b, string $qty) => SalesService::createReturn($this->salon, $b->voucher, ['voucher_date' => now('Asia/Dhaka')->toDateString(), 'return_reason' => 'কাজ পছন্দ হয়নি', 'lines' => [(string) $b->lines()->first()->voucher_line_id => ['qty' => $qty]], 'refunds' => [['account_id' => $this->cash(), 'amount' => (string) (1000 * (float) $qty)]]], (string) $this->salonOwner->id);
+        $now = fn (string $month) => Reckon::month($this->salon, $month)[$this->mitu->id] ?? null;
+        // A part was back already when December was closed; the other bill comes back in January.
+        $early = $back($second, '0.5');
+        $this->assertSame(15000, $now('2026-12')['total']);
+        $this->clockAt('2027-01-05 10:00');
+        $this->close('2026-12');
+        $this->assertNull($now('2027-01'));
+        $late = $back($first, '1');
+        $this->assertSame([10000, -10000], [$now('2027-01')['back'], $now('2027-01')['total']]);
+        $this->clockAt('2027-02-01 10:00');
+        $this->close('2027-01');
+        $this->assertNull($now('2027-02'));
+
+        SalesService::reverseReturn($late, 'ভুল বিলে ফেরত লেখা', (string) $this->salonOwner->id);
+        SalesService::reverseReturn($early, 'ভুল বিলে ফেরত লেখা', (string) $this->salonOwner->id);
+        $this->assertSame([-15000, 15000], [$now('2027-02')['back'], $now('2027-02')['total']]);
+        $this->actingAs($this->salonOwner)->get(route('panel.salon_commission.show', [$this->mitu, 'month' => '2027-02']))->assertOk()->assertSee('ফেরত বাতিল হয়েছে')->assertSee('৳১০০.০০');
+
+        // Closed with that in it, nothing is left over; back once more counts once more.
+        $this->clockAt('2027-03-01 10:00');
+        $this->close('2027-02');
+        $this->assertNull($now('2027-03'));
+        $this->assertSame(-20000, $this->balance('2020', $this->mitu->party_id));
+        $back($first, '1');
+        $this->assertSame(-10000, $now('2027-03')['total']);
     }
 
     public function test_a_bill_reversed_later_is_a_minus_and_a_late_name_a_plus_of_the_next_month(): void

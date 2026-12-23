@@ -148,6 +148,8 @@ class AirTicketPagesTest extends TestCase
     /** Numbers of one ticket that nobody without the right may meet: buying price, its parts, profit, and what the airline gave back. */
     public function test_the_buying_price_is_nowhere_without_the_right(): void
     {
+        // The receipt carries the owner's mobile: a random one may hold one of the sums below.
+        $this->agencyOwner->forceFill(['mobile' => '+8801700000000'])->save();
         $data = $this->sale([['A A', 50123, 47045]]);
         $data['tickets'][0] += ['fare_paisa' => 4000000, 'tax_paisa' => 704500, 'commission_paisa' => 0];
         $sale = Tickets::sell($this->agency, $this->rahim, $data, $this->me())['sale'];

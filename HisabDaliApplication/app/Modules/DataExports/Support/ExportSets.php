@@ -222,6 +222,33 @@ final class ExportSets
             ['staff_pf_members', 'ভবিষ্য তহবিলের সদস্য', 'Members of the provident fund', 'hr'],
             ['staff_pf_rows', 'ভবিষ্য তহবিলের খাতা', 'Register of the provident fund', 'hr'],
             ['staff_payment_runs', 'কোন বেতনের জন্য দেওয়া', 'What payments were for', 'hr'],
+            // Batch 28 (M45.03): gangs, rates and payments of a contractor; the attendance itself is in the labour tables.
+            // Batch 28 (M45.01).
+            ['con_projects', 'ঠিকাদারি প্রকল্প', 'Projects of the contractor', 'service.contractor'],
+            ['con_project_changes', 'চুক্তির বাড়তি কাজ', 'Extra work of contracts', 'service.contractor'],
+            ['con_progress', 'কাজের অগ্রগতি', 'Progress of work', 'service.contractor'],
+            ['con_material_papers', 'সাইটের মালের চালান ও এন্ট্রি', 'Slips and entries of materials on sites', 'service.contractor'],
+            ['con_material_lines', 'সাইটের মালের তালিকা', 'Items of these entries', 'service.contractor'],
+            // M45.05 (batch 28).
+            ['con_bills', 'ঠিকাদারির চলতি বিল', 'Running bills', 'service.contractor'],
+            ['con_bill_lines', 'চলতি বিলের কাজের তালিকা', 'Work on running bills', 'service.contractor'],
+            ['con_money_entries', 'ক্লায়েন্টের টাকা ও জামানতের লেখা', 'Money of clients and settlements', 'service.contractor'],
+            ['con_bill_payments', 'কোন বিলে কত টাকা গেছে', 'Money by bill', 'service.contractor'],
+            ['con_deductions', 'বিল থেকে কাটা VAT ও আয়কর', 'VAT and income tax taken off bills', 'service.contractor'],
+            ['con_securities', 'টেন্ডার ও কাজের জামানত', 'Tender and performance securities', 'service.contractor'],
+            ['con_cost_rows', 'সাইটের যন্ত্র ও সময়', 'Machines on sites and their time', 'service.contractor'],
+            ['con_gang_jobs', 'সর্দারের ঠিকা কাজ', 'Fixed price work of gangs', 'service.contractor'],
+            ['con_gang_works', 'ঠিকা কাজের হওয়া অংশ', 'Work done of fixed prices', 'service.contractor'],
+            ['con_attendance_details', 'হাজিরার কাজ ও ওভারটাইম', 'Trade and overtime of attendance', 'service.contractor'],
+            ['con_labour_rates', 'দল ও ওভারটাইমের দর', 'Rates of gangs and overtime', 'service.contractor'],
+            ['con_wage_runs', 'একসাথে দেওয়া মজুরি', 'Wages paid at one time', 'service.contractor'],
+            ['con_wage_run_rows', 'একসাথে মজুরি পাওয়া শ্রমিক', 'Workers paid at one time', 'service.contractor'],
+            // Batch 28 (M46.01, M46.02): a printing press.
+            ['press_papers', 'প্রেসের কাগজের দর', 'Papers of the press', 'service.press'],
+            ['press_machines', 'প্রেসের মেশিনের দর', 'Machines of the press', 'service.press'],
+            ['press_finishes', 'ছাপার পরের কাজের দর', 'Work after the printing', 'service.press'],
+            ['press_estimates', 'ছাপার দামের হিসাব', 'Estimates of printing work', 'service.press'],
+            ['press_jobs', 'ছাপার কাজের অর্ডার', 'Printing jobs', 'service.press'],
             // Batch 27 (M43.01, M43.02): never the pictures.
             ['laundry_garments', 'লন্ড্রির কাপড়ের তালিকা', 'Clothes a laundry takes in', 'service.laundry'],
             ['laundry_works', 'লন্ড্রির কাজের ধরন', 'Kinds of work of a laundry', 'service.laundry'],
@@ -359,7 +386,13 @@ final class ExportSets
             ['travel_bookings', 'ট্রাভেল বুকিং', 'Travel bookings', 'service.travel'],
             ['travel_booking_lines', 'বুকিংয়ের যাত্রী ও দাম', 'People and prices of bookings', 'service.travel'],
             ['travel_dues', 'যাত্রার কিস্তি', 'Instalments of journeys', 'service.travel'],
+            // Batch 28 (M44.05): costs of groups, what came back of them, and what was planned.
+            ['travel_costs', 'গ্রুপের খরচ', 'Costs of groups', 'service.travel'],
+            ['travel_cost_backs', 'গ্রুপের খরচ ফেরত ও লোকসান', 'Costs of groups given back or lost', 'service.travel'],
+            ['travel_cost_plans', 'গ্রুপের ধরা খরচ', 'Planned costs of groups', 'service.travel'],
             // Batch 27 (M44.04).
+            ['travel_consents', 'যাত্রার SMS-এর সম্মতি', 'Agreement to SMS about journeys', 'service.travel'],
+            ['travel_messages', 'যাত্রার কথা জানানো', 'Customers told about journeys', 'service.travel'],
             ['airlines', 'এয়ারলাইনের তালিকা', 'Airlines', 'service.travel'],
             ['air_ticket_sales', 'এয়ার টিকিট বিক্রি', 'Air tickets sold', 'service.travel'],
             ['air_tickets', 'এয়ার টিকিট', 'Air tickets', 'service.travel'],
@@ -388,7 +421,7 @@ final class ExportSets
                     'laundry_move_pieces' => DB::table($table)->whereIn('move_id', DB::table('laundry_moves')->where('business_id', $id)->select('id'))->orderBy('move_id')->orderBy('piece_id'),
                     default => null,
                 },
-                'drop' => ['laundry_bills' => ['form_key'], 'laundry_claims' => ['form_key', 'photo_path'], 'laundry_claim_payments' => ['form_key'], 'laundry_moves' => ['form_key'], 'laundry_trips' => ['form_key'], 'laundry_trip_receipts' => ['form_key'], 'laundry_orders' => ['form_key'], 'laundry_photos' => ['path'], 'air_ticket_sales' => ['form_key'], 'air_ticket_events' => ['form_key'], 'travel_groups' => ['form_key'], 'travel_bookings' => ['form_key'], 'travellers' => ['health_agreed_at', 'health_agreed_by'], 'charging_logs' => ['form_key'], 'fuel_fills' => ['form_key'], 'bus_sheets' => ['form_key'], 'bus_rounds' => ['form_key'], 'bus_tickets' => ['form_key'], 'bus_shares' => ['form_key'], 'employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'livestock_trades' => ['form_key'], 'livestock_units' => ['form_key', 'photo_path'], 'livestock_batches' => ['form_key', 'running_pond_id'], 'livestock_records' => ['form_key'], 'rentals' => ['form_key'], 'appointments' => ['form_key'], 'salon_bills' => ['form_key'], 'salon_packages' => ['form_key'], 'salon_card_terms' => ['form_key'], 'salon_plan_events' => ['form_key'], 'salon_commission_changes' => ['form_key'], 'salon_commission_payments' => ['form_key'], 'salon_uses' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'staff_leavings' => ['form_key'], 'staff_tax_deposits' => ['form_key'], 'staff_pf_rows' => ['batch'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'asset_books' => ['form_key'], 'asset_depreciation_runs' => ['form_key'], 'asset_disposals' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
+                'drop' => ['con_projects' => ['form_key'], 'con_project_changes' => ['form_key'], 'con_progress' => ['form_key'], 'con_material_papers' => ['form_key'], 'con_cost_rows' => ['form_key'], 'con_bills' => ['form_key'], 'con_money_entries' => ['form_key'], 'con_securities' => ['form_key'], 'press_estimates' => ['form_key'], 'press_jobs' => ['form_key'], 'laundry_bills' => ['form_key'], 'laundry_claims' => ['form_key', 'photo_path'], 'laundry_claim_payments' => ['form_key'], 'laundry_moves' => ['form_key'], 'laundry_trips' => ['form_key'], 'laundry_trip_receipts' => ['form_key'], 'laundry_orders' => ['form_key'], 'laundry_photos' => ['path'], 'air_ticket_sales' => ['form_key'], 'air_ticket_events' => ['form_key'], 'travel_groups' => ['form_key'], 'travel_bookings' => ['form_key'], 'travel_costs' => ['form_key'], 'travel_cost_backs' => ['form_key'], 'travellers' => ['health_agreed_at', 'health_agreed_by'], 'charging_logs' => ['form_key'], 'fuel_fills' => ['form_key'], 'bus_sheets' => ['form_key'], 'bus_rounds' => ['form_key'], 'bus_tickets' => ['form_key'], 'bus_shares' => ['form_key'], 'employees' => ['photo_path'], 'trips' => ['form_key'], 'trip_loads' => ['form_key'], 'trip_entries' => ['form_key'], 'livestock_trades' => ['form_key'], 'livestock_units' => ['form_key', 'photo_path'], 'livestock_batches' => ['form_key', 'running_pond_id'], 'livestock_records' => ['form_key'], 'rentals' => ['form_key'], 'appointments' => ['form_key'], 'salon_bills' => ['form_key'], 'salon_packages' => ['form_key'], 'salon_card_terms' => ['form_key'], 'salon_plan_events' => ['form_key'], 'salon_commission_changes' => ['form_key'], 'salon_commission_payments' => ['form_key'], 'salon_uses' => ['form_key'], 'con_gang_jobs' => ['form_key'], 'con_gang_works' => ['form_key'], 'con_wage_runs' => ['form_key'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'staff_leavings' => ['form_key'], 'staff_tax_deposits' => ['form_key'], 'staff_pf_rows' => ['batch'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'vehicle_incidents' => ['form_key'], 'vehicle_incident_money' => ['form_key'], 'vehicle_incident_photos' => ['file_path', 'file_hash'], 'asset_service_logs' => ['form_key'], 'asset_books' => ['form_key'], 'asset_depreciation_runs' => ['form_key'], 'asset_disposals' => ['form_key'], 'vehicle_jobs' => ['form_key'], 'vehicle_job_lines' => ['name_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'rental_handovers' => ['form_key'], 'rental_handover_photos' => ['path', 'thumb_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
 
@@ -520,6 +553,8 @@ final class ExportSets
 
         foreach ((array) ExportSettings::get('extra_tables') as $table => $module) {
             if (Schema::hasTable((string) $table) && Schema::hasColumn((string) $table, 'business_id')) {
+                // Batch 28 (M45.03): a contractor keeps its wages in the tables of the farm's labour, whose module is off there.
+                $module = str_starts_with((string) $table, 'labour_') && ! ModuleSwitch::on($b, (string) $module) && ModuleSwitch::on($b, 'service.contractor') ? 'service.contractor' : $module;
                 $add(['key' => (string) $table, 'bn' => (string) $table, 'en' => (string) $table, 'table' => (string) $table, 'module' => $module]);
             }
         }

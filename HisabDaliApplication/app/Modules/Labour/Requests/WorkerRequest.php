@@ -65,7 +65,7 @@ class WorkerRequest extends FormRequest
                 ->where('business_id', CurrentBusiness::id())->where('status', Party::ACTIVE)->ignore($partyId)],
             'village' => $existing ? ['exclude'] : ['nullable', ...FieldRules::shortText(100)],
             'daily_rate' => ['nullable', ...FieldRules::moneyOrZero(), 'max:'.LabourSettings::get('max_daily_rate')],
-            'skill' => ['nullable', ...FieldRules::oneOf((array) LabourSettings::get('skills'))],
+            'skill' => ['nullable', ...FieldRules::oneOf(array_filter([...(array) LabourSettings::get('skills'), $worker?->skill]))],
             'note' => ['nullable', ...FieldRules::shortText(200)],
         ];
     }

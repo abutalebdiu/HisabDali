@@ -17,6 +17,7 @@ use App\Modules\StaffMoney\Support\SalaryLook;
 use App\Modules\StaffMoney\Support\StaffBook;
 use App\Modules\StaffMoney\Support\StaffMoneyException;
 use App\Modules\StaffMoney\Support\StaffMoneySettings;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Closure;
@@ -107,6 +108,10 @@ class StaffAdvanceController extends Controller
 
     public function undoBack(StaffAdvanceStepRequest $request, StaffAdvance $advance): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->doing(fn () => $this->to(Advances::undoBack($advance, (string) $request->validated('entry_id'), (string) $request->validated('reason'), (string) $request->user()->getKey()), 'back_undone'));
     }
 
@@ -122,6 +127,10 @@ class StaffAdvanceController extends Controller
 
     public function cancel(StaffAdvanceStepRequest $request, StaffAdvance $advance): RedirectResponse
     {
+        if ($advance->state === StaffAdvance::GIVEN && ($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->doing(fn () => $this->to(Advances::cancel($advance, (string) $request->validated('reason'), (string) $request->user()->getKey()), 'cancelled'));
     }
 

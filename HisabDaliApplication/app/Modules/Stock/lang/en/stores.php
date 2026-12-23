@@ -25,6 +25,7 @@ return [
             'cold_storage' => 'Cold storage',
             'field' => 'In the field',
             'transit' => 'Out for delivery',
+            'site' => 'At a work site',
         ],
         'status' => [
             'active' => 'Active',
@@ -39,6 +40,7 @@ return [
     ],
     'saved' => 'Store ":name" has been saved',
     'transit_locked' => 'This store of goods on the way is run by the online orders; it cannot be changed or closed.',
+    'site_locked' => 'This store belongs to the site of a project and goes with it; it cannot be changed or closed here.',
     'has_stock' => '":name" still holds :n items. Move or sell them first.',
     'default_locked' => 'The main store cannot be archived. Make another store the main one first.',
     'name_exists' => 'A store called ":name" already exists',

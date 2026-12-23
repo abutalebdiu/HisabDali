@@ -82,10 +82,14 @@ return [
     ],
     'done' => ['created' => ':name is saved.', 'updated' => ':name is changed.', 'deleted' => ':name is deleted.', 'group_created' => 'The group :name is made.', 'group_updated' => ':name is changed.', 'moved' => ':name: now ":state".', 'settings' => 'Licences and rules are saved.'],
     'errors' => [
+        'costs_stand' => 'Costs of :amount are still open for this group. First write what comes back and what is lost.',
         'package_off' => 'This package is off. Switch it on first.', 'has_groups' => 'The package ":name" has groups, so it cannot be deleted. Switch it off when you no longer offer it.', 'days' => 'The day back cannot be before the day of departure.', 'book_until' => 'The last day of booking cannot be after the day of departure.',
         'over' => 'The group is ":state" now, so it cannot be changed.', 'left_already' => 'The journey has begun, so the day of departure cannot be changed.', 'seats_taken' => ':n seats are taken already. It cannot be fewer.', 'step' => 'It cannot go straight from ":from" to ":to".',
         'no_price' => 'Write at least one price first, then open bookings.', 'not_left' => 'It leaves on :date. You can press this from that day on.', 'bookings_stand' => 'There are :n bookings in this group. Cancel them first, or move them to another group.', 'reason' => 'Write in a few words why it is cancelled.',
     ],
+    // Batch 28 (M44.05): a group is cancelled in steps (TravelCosts).
+    'cancel_steps' => 'Cancel the group step by step',
+    'cancel_steps_help' => 'A page for the bookings, the money of customers and the costs, one after the other. You can stop and go on later.',
     'audit' => [
         'settings' => 'Licences and rules of the travel agency: :count changes', 'created' => 'Package added: :name', 'updated' => 'Package changed: :name', 'deleted' => 'Package deleted: :name', 'group_created' => 'Group added: :name', 'group_updated' => 'Group changed: :name',
         'list_whole' => 'List of travellers with whole passport numbers: :name, :n people', 'list_plain' => 'List of travellers: :name, :n people',

@@ -23,7 +23,7 @@ final class StockSettings
         // Lines on one opening stock entry (ledger.max_lines_per_entry).
         'max_opening_lines' => 50,
         // Number prefixes (§3.0.10) and the device code of the web panel.
-        'prefixes' => ['opening' => 'OB', 'adjustment' => 'SA', 'harvest' => 'HV'],
+        'prefixes' => ['opening' => 'OS', 'adjustment' => 'SA', 'harvest' => 'HV'],
         'web_device_code' => 'SRV0',
         // Business setting fallbacks (businesses.settings wins).
         'allow_negative_stock' => false,

@@ -116,7 +116,7 @@
                                 @if ($worker->isArchived())<span class="ml-1 rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('workers.left_badge') }}</span>@endif
                             </td>
                             <td>{{ $worker->party?->village ?: '—' }}</td>
-                            <td>{{ $worker->skill ? __('workers.options.skill.'.$worker->skill) : '—' }}</td>
+                            <td>{{ $worker->skill ? $worker->skillLabel() : '—' }}</td>
                             <td class="text-right whitespace-nowrap">{{ $worker->daily_rate_paisa !== null ? Money::show($worker->daily_rate_paisa) : '—' }}</td>
                             <td class="text-right">{{ Display::quantity($monthDays[(string) $worker->party_id] ?? 0) }}</td>
                             <td class="text-right">@include('labour::workers._balance', ['balance' => $owed[(string) $worker->party_id] ?? 0])</td>

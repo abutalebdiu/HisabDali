@@ -22,7 +22,7 @@ return [
 
     'fields' => [
         'name' => ['type' => 'text', 'min' => 2, 'max' => 80, 'required' => true, 'searchable' => true],
-        // home বাড়ি, own_store নিজের গুদাম, rented_store ভাড়া গুদাম, cold_storage হিমাগার, field মাঠে (BR-M09.01-01).
+        // home বাড়ি, own_store নিজের গুদাম, rented_store ভাড়া গুদাম, cold_storage হিমাগার, field মাঠে (BR-M09.01-01). Not chosen here: transit (batch 11) and site, কাজের সাইটে, made by a contractor's project (batch 28).
         'kind' => ['type' => 'select', 'options' => ['home', 'own_store', 'rented_store', 'cold_storage', 'field'], 'required' => true, 'default' => 'home', 'help' => true],
         'address' => ['type' => 'text', 'max' => 200, 'list' => false, 'help' => true],
         'is_default' => ['type' => 'boolean', 'default' => false, 'help' => true],

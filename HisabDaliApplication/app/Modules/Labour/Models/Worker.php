@@ -94,6 +94,12 @@ class Worker extends Model
         return $this->daily_rate_paisa === null ? null : \App\Modules\Ledger\Support\Money::toTaka($this->daily_rate_paisa);
     }
 
+    /** The skill in words; a trade of a building site (batch 28, M45.03) has its words there. */
+    public function skillLabel(): string
+    {
+        return \App\Modules\ConLabour\Support\ConLabourSettings::tradeLabel($this->skill ?: 'general', farm: true);
+    }
+
     public function name(): string
     {
         return (string) $this->party?->name;

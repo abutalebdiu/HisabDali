@@ -6,7 +6,7 @@ namespace App\Modules\ServiceProviders\Support;
 final class ProviderRules
 {
     private const FIXED = [
-        'number_prefix' => 'SP',
+        'number_prefix' => 'PS',
         'number_pad' => 5,
         'per_page' => 25,
         // Most districts and upazilas of one provider; lines of its labour and parts list; empty lines the form offers.

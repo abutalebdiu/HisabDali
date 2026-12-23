@@ -12,6 +12,7 @@ use App\Modules\Stock\Support\StockSettings;
 use App\Modules\Sync\Support\FormRunner;
 use App\Modules\Sync\Support\SyncErrors;
 use App\Modules\Sync\Support\SyncWriteException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -55,6 +56,11 @@ class HarvestWriter extends BaseWriter
 
         if (mb_strlen($reason) < $min || mb_strlen($reason) > $max) {
             throw SyncWriteException::invalid(['reason' => __('validation.between.string', ['attribute' => __('harvests.actions.reason'), 'min' => $min, 'max' => $max])]);
+        }
+
+        // Only the owner takes back, where the business asks for it: on the phone as on the pages (batch 28).
+        if (VoucherAccess::ownerOnlyReverse($b) && ! VoucherAccess::isOwner()) {
+            throw new SyncWriteException(SyncErrors::FORBIDDEN, __('vouchers.owner_must_reverse'));
         }
 
         return HarvestService::reverse($record, $reason, Posting::SYNC, (string) $u->getKey());

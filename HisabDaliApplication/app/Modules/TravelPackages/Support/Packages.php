@@ -70,6 +70,7 @@ final class Packages
             $group->prices->where('active', true)->map(fn (TravelPrice $p) => $p->label().': '.$p->priceText())->implode("\n"),
             $package->includes ? __('travel_packages.fields.includes').":\n".$list('includes') : null,
             $package->excludes ? __('travel_packages.fields.excludes').":\n".$list('excludes') : null,
+            ($gather = \App\Modules\TravelReminders\Support\Gather::text($group)) === null ? null : __('travel_reminders.gather').': '.$gather,
             $group->book_until ? __('travel_packages.paper.book_until', ['date' => Display::date($group->book_until)]) : null,
             implode("\n", array_filter([$layout['business_name'], $layout['phone'] === '' ? null : __('travel_packages.paper.phone', ['number' => Display::digits($layout['phone'])]), ...$licences])),
         ]));

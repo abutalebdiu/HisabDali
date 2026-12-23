@@ -136,6 +136,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\LaundryPrices\Database\Seeders\LaundryDemoSeeder::class);
             // Batch 27: packages, a group and travellers of "নূর ট্রাভেলস" (M44).
             $this->call(\App\Modules\TravelPackages\Database\Seeders\TravelDemoSeeder::class);
+            // Batch 28: two projects of "ভরসা কনস্ট্রাকশন" (M45).
+            $this->call(\App\Modules\ConProjects\Database\Seeders\ContractorDemoSeeder::class);
+            // Batch 28: rates, an estimate and jobs of "রঙিন প্রেস" (M46).
+            $this->call(\App\Modules\PressRates\Database\Seeders\PressDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).

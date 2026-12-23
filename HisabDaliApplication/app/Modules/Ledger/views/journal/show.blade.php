@@ -82,15 +82,16 @@
                     </tr>
                 @endforeach
             </tbody>
-            <tfoot>
+            @unless ($hidden)<tfoot>
                 <tr class="font-semibold">
                     <td colspan="2">{{ __('ledger.journal.totals') }}</td>
                     <td class="text-right whitespace-nowrap">{{ Money::show((int) $entry->lines->sum('debit')) }}</td>
                     <td class="text-right whitespace-nowrap">{{ Money::show((int) $entry->lines->sum('credit')) }}</td>
                 </tr>
-            </tfoot>
+            </tfoot>@endunless
         </table>
     </section>
+    @if ($hidden)<p class="mt-2 text-sm text-gray-600">{{ __('ledger.ticket_hidden.entry') }}</p>@endif
 
     @if ($canReverse)
         @allowed('core.ledger.owner_money.create')

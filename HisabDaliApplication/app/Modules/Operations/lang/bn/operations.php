@@ -11,6 +11,8 @@ return [
         'abandoned' => 'বাদ',
         'cancelled' => 'বাতিল',
         'closed' => 'বন্ধ',
+        // Batch 28 (M45.01).
+        'contract_project' => ['planned' => 'শুরু হয়নি', 'active' => 'চলছে', 'paused' => 'থেমে আছে', 'completed' => 'হস্তান্তর হয়েছে', 'closed' => 'শেষ', 'cancelled' => 'বাতিল'],
         'crop_cycle' => [
             'planned' => 'পরিকল্পনা',
             'active' => 'চলছে',

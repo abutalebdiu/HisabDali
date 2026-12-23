@@ -78,6 +78,7 @@
                 </section>
             @endif
             <section class="card"><x-form.textarea name="note" :label="__('travel_bookings.fields.note')" rows="2" maxlength="500" :help="__('travel_bookings.help.note')" /></section>
+            @include('travel_reminders::partials.tick')
             <button type="submit" class="btn-primary">{{ __('travel_bookings.save') }}</button>
         </form>
         <script>

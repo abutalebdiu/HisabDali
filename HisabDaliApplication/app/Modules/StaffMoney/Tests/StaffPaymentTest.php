@@ -156,7 +156,7 @@ class StaffPaymentTest extends TestCase
         $this->giving($business, $salma, '1000')->assertSessionHasNoErrors();
         $this->get(route('panel.staff_book.index'))->assertOk()->assertSee('সালমা খাতুন')->assertSee('৳১০,০০০.০০')->assertSee('৳১৭,৭৭৭.০০');
         $page = $this->get(route('panel.staff_book.show', [$salma, 'from' => '২০২৬-১২-০১', 'to' => '2026-12-31']))->assertOk();
-        $page->assertSeeInOrder(['আগের হিসাব', '৳১২,৩৪৫.০০', 'SP-০০০১', '৳২,৩৪৫.০০', '৳১০,০০০.০০', 'SA-০০০১']);
+        $page->assertSeeInOrder(['আগের হিসাব', '৳১২,৩৪৫.০০', 'EP-০০০১', '৳২,৩৪৫.০০', '৳১০,০০০.০০', 'EA-০০০১']);
         $this->get(route('panel.staff_book.show', [$salma, 'print' => 1]))->assertOk()->assertSee('কর্মচারীর সই');
         $csv = $this->get(route('panel.staff_book.statement.csv', [$salma, 'from' => '2026-11-01', 'to' => '2026-12-31']))->assertOk()->streamedContent();
         $this->assertStringContainsString(',12345.00,0.00,12345.00,', $csv);

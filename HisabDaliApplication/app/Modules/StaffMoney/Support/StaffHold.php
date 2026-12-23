@@ -35,7 +35,7 @@ final class StaffHold
         return $people;
     }
 
-    /** The next number of a kind in this business (SA-0007), one after the other. */
+    /** The next number of a kind in this business (EA-0007), one after the other; the letters do not count, so a series with new letters goes on after its old numbers. */
     public static function nextNumber(Business|string $business, string $table, string $prefix): string
     {
         $id = $business instanceof Business ? (string) $business->getKey() : $business;

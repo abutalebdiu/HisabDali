@@ -16,6 +16,7 @@ use App\Modules\PlatformPay\Support\OwnPayments;
 use App\Modules\PlatformPay\Support\Txns;
 use App\Modules\SmsPurchases\Support\SmsOrders;
 use App\Support\Audit\Audit;
+use App\Support\Numbering\Highest;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\QueryException;
@@ -485,13 +486,12 @@ final class AdPackageOrders
         Audit::record($event, $order, summary: __('ad_package.audit.'.$words, ['number' => $order->number], 'bn'), meta: $meta, business: (string) $order->business_id, actorType: $actor);
     }
 
-    /** AP-26-000001. */
+    /** PA-26-000001 (AP-… before batch 28: an asset that was bought begins like that). */
     private static function nextNumber(): string
     {
-        $stem = 'AP-'.Carbon::now('Asia/Dhaka')->format('y').'-';
+        $tail = '-'.Carbon::now('Asia/Dhaka')->format('y').'-';
         DB::select("SELECT pg_advisory_xact_lock(hashtext('ad_package_orders.number'))");
-        $last = DB::table('ad_package_orders')->where('number', 'like', $stem.'%')->orderByRaw('length(number) DESC, number DESC')->value('number');
 
-        return $stem.str_pad((string) ((int) mb_substr((string) $last, mb_strlen($stem)) + 1), 6, '0', STR_PAD_LEFT);
+        return 'PA'.$tail.str_pad((string) (Highest::of('ad_package_orders', 'number', 'PA', $tail) + 1), 6, '0', STR_PAD_LEFT);
     }
 }

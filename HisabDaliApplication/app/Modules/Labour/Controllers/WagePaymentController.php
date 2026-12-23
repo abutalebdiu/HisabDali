@@ -12,6 +12,7 @@ use App\Modules\Labour\Support\WageOverpaid;
 use App\Modules\Labour\Support\WagePosting;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\PostingException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -105,6 +106,10 @@ class WagePaymentController extends Controller
     /** Reverse with a reason (FR-M07.02-15); refused for a payment made with a sheet row (MSG-M07.02-09). */
     public function reverse(ReasonRequest $request, WagePayment $wagePayment): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         if ($wagePayment->isLinked()) {
             return back()->with('error', __('wage_payments.linked_to_attendance'));
         }

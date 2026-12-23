@@ -40,6 +40,8 @@ class DocumentOwners
             $owner instanceof Business => ['core.business.profile.view', 'agri.farm.farm.view'],
             $owner instanceof \App\Modules\Hr\Models\Employee => ['hr.employee.view'],
             $owner instanceof Traveller => ['service.travel.traveller.view'],
+            // Batch 28 (M45.01): the contract and the drawings of a contractor's project.
+            $owner instanceof \App\Models\Operation && $owner->operation_type === \App\Models\Operation::PROJECT => ['service.contractor.project.view'],
             default => ['core.document.document.view'],
         };
     }
@@ -47,7 +49,9 @@ class DocumentOwners
     /** May the signed-in person see this owner's documents? */
     public static function canView(Model $owner): bool
     {
-        return Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner));
+        return Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner))
+            // Batch 28 (M45.01): who sees only the own sites sees no papers of another one.
+            && (! $owner instanceof \App\Models\Operation || $owner->operation_type !== \App\Models\Operation::PROJECT || \App\Modules\ConProjects\Support\Projects::ofOperation((string) $owner->getKey()) !== null);
     }
 
     /**
@@ -111,12 +115,19 @@ class DocumentOwners
             $owner instanceof Membership => 'panel.staff.show',
             $owner instanceof \App\Modules\Hr\Models\Employee => 'panel.employees.show',
             $owner instanceof Traveller => 'panel.travellers.show',
+            $owner instanceof \App\Models\Operation && $owner->operation_type === \App\Models\Operation::PROJECT => 'panel.con_projects.show',
             $owner instanceof Business => Route::has('panel.farm.show') && $owner->type === 'farm' ? 'panel.farm.show' : 'panel.business.show',
             default => null,
         };
 
         if ($route === null || ! Route::has($route)) {
             return null;
+        }
+
+        if ($owner instanceof \App\Models\Operation) {
+            $project = \App\Modules\ConProjects\Support\Projects::ofOperation((string) $owner->getKey());
+
+            return $project === null ? null : route($route, $project);
         }
 
         return $owner instanceof Business ? route($route) : route($route, $owner);

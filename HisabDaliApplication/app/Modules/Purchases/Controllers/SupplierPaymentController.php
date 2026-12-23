@@ -14,6 +14,7 @@ use App\Modules\Purchases\Support\PurchaseForm;
 use App\Modules\Purchases\Support\PurchaseSettings;
 use App\Modules\Purchases\Support\PurchaseText;
 use App\Modules\Purchases\Support\Suppliers;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
@@ -125,6 +126,10 @@ class SupplierPaymentController extends Controller
 
     public function reverse(ReverseVoucherRequest $request, Voucher $supplierPayment): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         abort_unless($supplierPayment->voucher_type === 'supplier_payment', 404);
 
         try {

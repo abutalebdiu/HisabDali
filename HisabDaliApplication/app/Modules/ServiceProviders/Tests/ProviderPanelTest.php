@@ -77,7 +77,7 @@ class ProviderPanelTest extends TestCase
         $this->put(route('panel.service_provider.save'), $this->details())->assertRedirect(route('panel.service_provider.show'))->assertSessionHasNoErrors();
 
         $p = $this->mine();
-        $this->assertSame(['SP-00001', 'sp-00001', 'draft', 8, 20050, 1], [$p->number, $p->slug, $p->state, $p->experience_years, $p->visit_paisa, $p->at_once]);
+        $this->assertSame(['PS-00001', 'ps-00001', 'draft', 8, 20050, 1], [$p->number, $p->slug, $p->state, $p->experience_years, $p->visit_paisa, $p->at_once]);
         $this->assertSame('{}', DB::table('service_providers')->value('week'));
         $this->assertSame(['price', 'area', 'time'], Providers::missing($p));
         $this->get(route('panel.service_provider.show'))->assertSee('কমপক্ষে একটা এলাকা')->assertDontSee('HisabDali-তে পাঠান</button>', false);

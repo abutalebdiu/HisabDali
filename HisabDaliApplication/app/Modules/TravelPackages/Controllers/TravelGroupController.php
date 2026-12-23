@@ -120,6 +120,8 @@ class TravelGroupController extends Controller
 
         return view('travel_packages::groups.print', [
             'layout' => ['show_signature' => false] + $layout, 'group' => $travelGroup, 'title' => $travelGroup->package->kindLabel($layout['language']), 'docNumber' => PrintLayout::num($layout, $travelGroup->number()), 'docDate' => PrintLayout::num($layout, now('Asia/Dhaka')->format('d-m-Y')),
+            // M44.06 (batch 28): in the language of the paper.
+            'gather' => \App\Modules\TravelReminders\Support\Gather::text($travelGroup, locale: $layout['language']),
             'licences' => array_values(array_filter(array_map(fn (string $k) => TravelSettings::licenceText($business, $k, $layout['language']), TravelSettings::neededFor($travelGroup->package->kind)))),
         ]);
     }

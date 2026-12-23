@@ -15,6 +15,7 @@ use App\Modules\Machinery\Requests\MachineUseRequest;
 use App\Modules\Machinery\Support\MachinePosting;
 use App\Modules\Machinery\Support\MachinerySettings;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
@@ -187,6 +188,10 @@ class MachineUseController extends Controller
     /** Cancel with a reason: a hire's posting is reversed (BR-M07.04-07). */
     public function cancel(ReasonRequest $request, MachineUse $machineUse): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         if ($machineUse->isCancelled()) {
             return back()->with('error', __('machine_uses.already_cancelled'));
         }

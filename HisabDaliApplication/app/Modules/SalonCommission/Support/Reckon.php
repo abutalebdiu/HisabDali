@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\DB;
  * month after the last closed one also takes in what came too late for its
  * own month: a line of a closed month that got its name afterwards (late),
  * and a bill or goods of a closed month that came back (back, a minus).
+ * A return that is cancelled afterwards comes back the same way: a line
+ * "back" below zero, so a plus, in the month that is open (batch 28).
  * Goods that came back before the month is closed count only for what stayed.
  *
  * Added by hand (batch 26).
@@ -108,12 +110,14 @@ final class Reckon
         return $out;
     }
 
-    /** What closed months counted and came back since: the whole of a bill that was reversed, or the part of goods returned. @return list<array<string, mixed>> */
+    /** What closed months counted and came back since: the whole of a bill that was reversed, or the part of goods returned; below zero what is there again because a return was cancelled. @return list<array<string, mixed>> */
     private static function back(Business $business, ?string $staffId): array
     {
         $rows = DB::table('salon_commission_lines as f')->join('salon_commission_sheets as s', 's.id', '=', 'f.sheet_id')->join('salon_bills as b', 'b.id', '=', 'f.salon_bill_id')->join('salon_bill_lines as l', 'l.id', '=', 'f.salon_bill_line_id')->join('vouchers as v', 'v.id', '=', 'b.voucher_id')
             ->where('f.business_id', $business->getKey())->whereIn('f.kind', ['bill', 'late'])->where('f.amount_paisa', '>', 0)->when($staffId, fn ($q) => $q->where('s.staff_id', $staffId))
-            ->where(fn ($q) => $q->where('b.state', 'reversed')->orWhere('v.status', '<>', Voucher::POSTED)->orWhereExists(fn ($e) => self::returns($e)->whereColumn('r.ref_line_id', 'l.voucher_line_id')))
+            ->where(fn ($q) => $q->where('b.state', 'reversed')->orWhere('v.status', '<>', Voucher::POSTED)->orWhereExists(fn ($e) => self::returns($e)->whereColumn('r.ref_line_id', 'l.voucher_line_id'))
+                // A return was there when a month was closed: it may be cancelled since.
+                ->orWhereColumn('f.qty', '<', 'l.qty')->orWhereExists(fn ($e) => $e->selectRaw('1')->from('salon_commission_lines as h')->whereColumn('h.salon_bill_line_id', 'f.salon_bill_line_id')->where('h.kind', 'back')))
             ->orderBy('f.day')->orderBy('f.id')->get(['f.*', 's.staff_id', 'b.state', 'v.status', 'l.qty as sold', 'l.voucher_line_id']);
 
         if ($rows->isEmpty()) {
@@ -128,17 +132,18 @@ final class Reckon
             $had = $before[$row->salon_bill_line_id] ?? null;
             $counted = Num::parse((string) $row->qty, Num::QTY);
             $left = $row->state === 'reversed' || $row->status !== Voucher::POSTED ? 0 : max(0, Num::parse((string) $row->sold, Num::QTY) - ($gone[(string) $row->voucher_line_id] ?? 0));
-            // All that is gone of what was counted, less what a closed month took off already.
-            $lost = max(0, $counted - $left);
-            $amount = Rules::share((int) $row->amount_paisa, $lost, $counted) - (int) ($had->amount ?? 0);
+            // All that is gone of what was counted (below zero: more is there than was counted), less what a closed month took off already.
+            $lost = $counted - $left;
+            $of = fn (int $paisa) => $lost < 0 ? -Rules::share($paisa, -$lost, $counted) : Rules::share($paisa, $lost, $counted);
+            $amount = $of((int) $row->amount_paisa) - (int) ($had->amount ?? 0);
 
-            if ($amount <= 0) {
+            if ($amount === 0) {
                 continue;
             }
 
             $out[] = [
                 'kind' => 'back', 'staff_id' => (string) $row->staff_id, 'salon_bill_id' => (string) $row->salon_bill_id, 'salon_bill_line_id' => (string) $row->salon_bill_line_id, 'day' => substr((string) $row->day, 0, 10), 'bill_number' => (string) $row->bill_number,
-                'what' => (string) $row->what, 'goods' => (bool) $row->goods, 'qty' => Num::format(max(0, $lost - ($had === null ? 0 : Num::parse((string) $had->qty, Num::QTY))), Num::QTY), 'net_paisa' => max(0, Rules::share((int) $row->net_paisa, $lost, $counted) - (int) ($had->net ?? 0)), 'rules' => (array) json_decode((string) $row->rules, true), 'amount_paisa' => $amount,
+                'what' => (string) $row->what, 'goods' => (bool) $row->goods, 'qty' => Num::format($lost - ($had === null ? 0 : self::milli((string) $had->qty)), Num::QTY), 'net_paisa' => $of((int) $row->net_paisa) - (int) ($had->net ?? 0), 'rules' => (array) json_decode((string) $row->rules, true), 'amount_paisa' => $amount,
             ];
         }
 
@@ -166,6 +171,12 @@ final class Reckon
         }
 
         return $out;
+    }
+
+    /** Thousandths, below zero too. */
+    private static function milli(string $qty): int
+    {
+        return str_starts_with($qty, '-') ? -Num::parse(substr($qty, 1), Num::QTY) : Num::parse($qty, Num::QTY);
     }
 
     /** Quantity that came back, by line of the sale. @param list<string> $lineIds @return array<string, int> thousandths */

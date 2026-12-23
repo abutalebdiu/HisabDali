@@ -26,7 +26,7 @@
                     <div class="min-w-0 flex-1">
                         <h1 class="text-xl sm:text-2xl font-semibold">{{ $worker->name() }}</h1>
                         <p class="text-sm text-gray-600">
-                            {{ $worker->skill ? __('workers.options.skill.'.$worker->skill) : __('workers.options.skill.general') }}
+                            {{ $worker->skillLabel() }}
                             @if ($party?->village) · {{ $party->village }} @endif
                         </p>
                         <p class="text-sm text-gray-600">
@@ -140,7 +140,7 @@
                 <h2 class="font-semibold">{{ __('workers.section_wage') }}</h2>
                 <dl class="mt-2 space-y-1.5">
                     <div class="flex justify-between gap-2"><dt class="text-gray-500">{{ __('workers.fields.daily_rate') }}</dt><dd class="font-medium">{{ $worker->daily_rate_paisa !== null ? Money::show($worker->daily_rate_paisa) : '—' }}</dd></div>
-                    <div class="flex justify-between gap-2"><dt class="text-gray-500">{{ __('workers.fields.skill') }}</dt><dd>{{ __('workers.options.skill.'.($worker->skill ?: 'general')) }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-gray-500">{{ __('workers.fields.skill') }}</dt><dd>{{ $worker->skillLabel() }}</dd></div>
                     @if ($worker->note)<div><dt class="text-gray-500">{{ __('workers.fields.note') }}</dt><dd>{{ $worker->note }}</dd></div>@endif
                 </dl>
                 <p class="help">{{ __('workers.help.rate_change') }}</p>

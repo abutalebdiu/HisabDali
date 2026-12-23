@@ -14,6 +14,7 @@ use App\Modules\Labour\Support\WageBook;
 use App\Modules\Labour\Support\WagePosting;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\PostingException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Http\RedirectResponse;
@@ -177,6 +178,10 @@ class AttendanceController extends Controller
             return redirect()->route('panel.attendance.show', $attendance)->with('error', __('attendance.already_cancelled'));
         }
 
+        if (FarmLinks::isSite($attendance->operation_id)) {
+            return redirect()->route('panel.attendance.show', $attendance)->with('error', __('attendance.of_site'));
+        }
+
         $accounts = WageBook::paymentAccounts();
 
         return view('labour::attendance.edit', [
@@ -194,6 +199,10 @@ class AttendanceController extends Controller
     {
         if ($attendance->isCancelled()) {
             return redirect()->route('panel.attendance.show', $attendance)->with('error', __('attendance.already_cancelled'));
+        }
+
+        if (FarmLinks::isSite($attendance->operation_id)) {
+            return redirect()->route('panel.attendance.show', $attendance)->with('error', __('attendance.of_site'));
         }
 
         $data = $request->validated();
@@ -229,8 +238,16 @@ class AttendanceController extends Controller
     /** Cancel with a reason: the bill and a paid-now payment are reversed (BR-M41.02-01, MSG-M07.02-14). */
     public function cancel(ReasonRequest $request, Attendance $attendance): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         if ($attendance->isCancelled()) {
             return back()->with('error', __('attendance.already_cancelled'));
+        }
+
+        if (FarmLinks::isSite($attendance->operation_id)) {
+            return back()->with('error', __('attendance.of_site'));
         }
 
         try {

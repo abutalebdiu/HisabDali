@@ -49,6 +49,9 @@
     @includeWhen(str_starts_with($voucher->voucher_type, 'bus_'), 'city_bus::partials.voucher_mark')
     {{-- Batch 27 (M44.03): the booking of a traveller it belongs to. --}}
     @includeWhen(in_array($voucher->voucher_type, ['travel_receipt', 'travel_refund', 'travel_income'], true), 'travel_bookings::partials.voucher_mark')
+    @includeWhen(str_starts_with($voucher->voucher_type, 'travel_cost'), 'travel_costs::partials.voucher_mark')
+    {{-- Batch 28 (M45.05): the bill, payment or security of a contractor. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['con_bill', 'con_receipt', 'con_security', 'con_settle'], true), 'con_bills::partials.voucher_mark')
     {{-- Batch 25 (M40.02): the fuel of a vehicle it belongs to. --}}
     @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_fuel', 'staff_settlement', 'bus_day'], true), 'fuel_logs::partials.voucher_mark')
     {{-- Batch 26 (M40.04): the night or month of the charging garage it was made for. --}}
@@ -59,6 +62,8 @@
     @includeWhen($voucher->voucher_type === 'sale' || str_starts_with($voucher->voucher_type, 'salon_package') || str_starts_with($voucher->voucher_type, 'salon_card'), 'salon_bills::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['salon_commission', 'salon_commission_paid'], true), 'salon_commission::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'salon_use', 'salon_supplies::partials.voucher_mark')
+    {{-- Batch 28 (M45.04): the paper of materials of a site. --}}
+    @includeWhen($voucher->voucher_type === 'con_material', 'con_materials::partials.voucher_mark')
     {{-- Batch 27 (M44.04): the air tickets it stands for. --}}
     @includeWhen(in_array($voucher->voucher_type, ['air_ticket', 'air_ticket_refund'], true), 'air_tickets::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['livestock_purchase', 'livestock_sale', 'livestock_home_use'], true), 'livestock_books::partials.voucher_mark')

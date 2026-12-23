@@ -22,8 +22,10 @@
         </dl>
         @if ($group->state === 'active')<p class="mt-3 text-sm text-gray-700">@if (! $group->takesBookings($today)){{ __('travel_packages.closed_now') }}@elseif ($group->book_until){{ __('travel_packages.paper.book_until', ['date' => Display::date($group->book_until)]) }}@endif</p>@endif
         @if ($group->notes)<p class="mt-3 text-sm text-gray-700">{{ $group->notes }}</p>@endif
+        @include('travel_reminders::partials.group')
         @if ($standing > 0 && Route::has('panel.travel_bookings.index'))@allowed('service.travel.booking.view')<p class="mt-3 text-sm"><a href="{{ route('panel.travel_bookings.index', ['group' => $group->getKey()]) }}" class="underline">{{ __('travel_packages.nav.bookings') }} ({{ Display::number($standing) }})</a></p>@endallowed @endif
     </section>
+    @allowed('service.travel.cost.view')@include('travel_costs::partials.group', ['group' => $group])@endallowed
     <section class="card mb-4"><h2 class="font-semibold">{{ __('travel_packages.prices_title') }}</h2>
         @if ($prices->isEmpty())<p class="mt-1 text-sm text-amber-800">{{ __('travel_packages.no_prices') }}</p>
         @else<ul class="divide-y divide-gray-100">@foreach ($prices as $price)<li class="flex justify-between gap-3 py-2"><span>{{ $price->label() }}</span><span class="font-semibold tabular-nums">{{ $price->priceText() }}</span></li>@endforeach</ul>@endif
@@ -37,6 +39,7 @@
             @if ($mayCancel)
                 <details class="mt-4" @if ($errors->has('reason')) open @endif><summary class="cursor-pointer text-sm text-red-700">{{ __('travel_packages.move.cancelled') }}</summary>
                     <p class="help">{{ __('travel_packages.move.cancel_help') }}</p>
+                    @allowed('service.travel.cost.manage')<p class="mt-2"><a href="{{ route('panel.travel_costs.cancel', $group) }}" class="btn-secondary">{{ __('travel_packages.cancel_steps') }}</a></p><p class="help">{{ __('travel_packages.cancel_steps_help') }}</p>@endallowed
                     <form method="POST" action="{{ route('panel.travel_packages.groups.move', $group) }}" class="mt-2 max-w-md space-y-3">@csrf<input type="hidden" name="to" value="cancelled"><x-form.text name="reason" :label="__('travel_packages.move.reason')" maxlength="250" required /><button type="submit" class="btn-danger">{{ __('travel_packages.move.cancelled') }}</button></form>
                 </details>
             @endif

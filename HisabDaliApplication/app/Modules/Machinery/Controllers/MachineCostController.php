@@ -14,6 +14,7 @@ use App\Modules\Machinery\Requests\MachineCostRequest;
 use App\Modules\Machinery\Support\MachinePosting;
 use App\Modules\Machinery\Support\MachinerySettings;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -121,6 +122,10 @@ class MachineCostController extends Controller
 
     public function cancel(ReasonRequest $request, MachineCost $machineCost): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         if ($machineCost->isCancelled()) {
             return back()->with('error', __('machine_costs.already_cancelled'));
         }

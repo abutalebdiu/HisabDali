@@ -16,6 +16,7 @@ use App\Modules\Purchases\Support\PurchaseSettings;
 use App\Modules\Purchases\Support\PurchaseText;
 use App\Modules\Purchases\Support\Suppliers;
 use App\Modules\Stock\Support\Num;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
@@ -114,6 +115,10 @@ class PurchaseReturnController extends Controller
 
     public function reverse(ReverseVoucherRequest $request, Voucher $purchaseReturn): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         abort_unless($purchaseReturn->voucher_type === 'purchase_return', 404);
 
         try {

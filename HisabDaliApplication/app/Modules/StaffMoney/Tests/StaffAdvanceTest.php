@@ -35,7 +35,7 @@ class StaffAdvanceTest extends TestCase
         $key = (string) Str::uuid7();
         $this->giving($business, $karim, '১০,০০০', ['months' => '৩', 'reason' => 'মায়ের চিকিৎসা', 'key' => $key])->assertSessionHasNoErrors()->assertRedirect();
         $row = StaffAdvance::query()->sole();
-        $this->assertSame(['given', 1000000, 333400, 'SA-0001', 'মায়ের চিকিৎসা'], [$row->state, $row->amount_paisa, $row->instalment_paisa, $row->number, $row->reason]);
+        $this->assertSame(['given', 1000000, 333400, 'EA-0001', 'মায়ের চিকিৎসা'], [$row->state, $row->amount_paisa, $row->instalment_paisa, $row->number, $row->reason]);
         $this->assertStringNotContainsString('চিকিৎসা', (string) DB::table('staff_advances')->value('reason_enc'));
         $this->assertSame($cash - 1000000, $this->net($business, '1010'));
         $this->assertBooks($business, $karim, 0, 1000000);
@@ -86,7 +86,7 @@ class StaffAdvanceTest extends TestCase
         $pick = fn (string $month) => array_map(fn ($a) => [$a['label'], $a['amount_paisa'], $a['left_paisa']], Advances::due($business, [$k, $r], $month)[$k]);
         $this->assertSame([], Advances::due($business, [$k, $r], '2026-12')[$r]);
         $this->assertSame([], $pick('2026-11'));
-        $this->assertSame([['অগ্রিম SA-০০০১', 250000, 500000]], $pick('2026-12'));
+        $this->assertSame([['অগ্রিম EA-০০০১', 250000, 500000]], $pick('2026-12'));
 
         // December's sheet, with the credit on 1110 that payroll posts.
         $run = $this->salary($business, '2026-12', [[$karim, 2000000]]);
@@ -95,14 +95,14 @@ class StaffAdvanceTest extends TestCase
         Advances::recovered($business, (string) $run->id, '2026-12', [$k => [['advance_id' => (string) $first->id, 'amount_paisa' => 250000]]]);
         $this->assertBooks($business, $karim, 2000000, 320000);
         $this->assertSame([], $pick('2026-12'));
-        $this->assertSame([[ 'অগ্রিম SA-০০০১', 250000, 250000], ['অগ্রিম SA-০০০২', 30000, 70000]], $pick('2027-01'));
+        $this->assertSame([[ 'অগ্রিম EA-০০০১', 250000, 250000], ['অগ্রিম EA-০০০২', 30000, 70000]], $pick('2027-01'));
         $this->post(route('panel.staff_advances.put_off', $first), ['month' => '2026-12', 'reason' => 'টানাটানি'])->assertSessionHasErrors('month');
 
         // Put off, and another instalment.
         $this->post(route('panel.staff_advances.put_off', $first), ['month' => '২০২৭-০১', 'reason' => 'বাচ্চার ভর্তি'])->assertSessionHasNoErrors();
         $this->post(route('panel.staff_advances.put_off', $first), ['month' => '2027-01', 'reason' => 'বাচ্চার ভর্তি'])->assertSessionHasErrors('month');
         $this->post(route('panel.staff_advances.replan', $second), ['new_instalment' => '৫০০', 'reason' => 'তাড়াতাড়ি শোধ'])->assertSessionHasNoErrors();
-        $this->assertSame([['অগ্রিম SA-০০০২', 50000, 70000]], $pick('2027-01'));
+        $this->assertSame([['অগ্রিম EA-০০০২', 50000, 70000]], $pick('2027-01'));
         $this->get(route('panel.staff_advances.show', $first))->assertOk()->assertSee('০১-২০২৭ মাস পেছানো')->assertSee('০২-২০২৭');
 
         // A sheet worked out before the month was put off is not taken.
@@ -123,7 +123,7 @@ class StaffAdvanceTest extends TestCase
         Advances::unrecovered($business, (string) $run->id);
         Posting::reverse($entry, 'হিসাব ভুল ছিল তাই', userId: (string) $owner->id);
         $this->assertBooks($business, $karim, 2000000, 570000);
-        $this->assertSame([['অগ্রিম SA-০০০১', 250000, 500000]], $pick('2026-12'));
+        $this->assertSame([['অগ্রিম EA-০০০১', 250000, 500000]], $pick('2026-12'));
     }
 
     public function test_instalments_come_out_even(): void

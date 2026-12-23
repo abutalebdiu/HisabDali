@@ -1,0 +1,2 @@
+{{-- M45.01 The state of a project as a small mark. Needs $project. Added by hand (batch 28). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs', 'bg-emerald-50 text-emerald-800' => $project->state === 'active', 'bg-amber-50 text-amber-900' => $project->state === 'paused', 'bg-sky-50 text-sky-800' => $project->state === 'completed', 'bg-gray-100 text-gray-700' => in_array($project->state, ['planned', 'closed', 'cancelled'], true)])>{{ $project->stateLabel() }}</span>

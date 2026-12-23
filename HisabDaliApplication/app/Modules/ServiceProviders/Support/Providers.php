@@ -14,6 +14,7 @@ use App\Modules\ServiceProviders\Models\ServiceRate;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Display;
+use App\Support\Numbering\Highest;
 use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -329,7 +330,7 @@ final class Providers
         });
     }
 
-    /** "cool-care-sp-00001"; a name in Bangla leaves only the number. */
+    /** "cool-care-ps-00001"; a name in Bangla leaves only the number. */
     private static function slug(string $name, string $number): string
     {
         $latin = Str::slug((string) preg_replace('/[^\x20-\x7E]+/', ' ', (string) BanglaInput::digits($name)));
@@ -337,13 +338,12 @@ final class Providers
         return ltrim(rtrim(mb_substr($latin, 0, 45), '-').'-'.mb_strtolower($number), '-');
     }
 
-    /** SP-00001. */
+    /** PS-00001 (SP-… before batch 28: those and the addresses made of them stay). */
     private static function nextNumber(): string
     {
-        $stem = ProviderRules::get('number_prefix').'-';
+        $prefix = (string) ProviderRules::get('number_prefix');
         DB::select("SELECT pg_advisory_xact_lock(hashtext('service_providers.number'))");
-        $last = DB::table('service_providers')->where('number', 'like', $stem.'%')->orderByRaw('length(number) DESC, number DESC')->value('number');
 
-        return $stem.str_pad((string) ((int) mb_substr((string) $last, mb_strlen($stem)) + 1), (int) ProviderRules::get('number_pad'), '0', STR_PAD_LEFT);
+        return $prefix.'-'.str_pad((string) (Highest::of('service_providers', 'number', $prefix, '-') + 1), (int) ProviderRules::get('number_pad'), '0', STR_PAD_LEFT);
     }
 }

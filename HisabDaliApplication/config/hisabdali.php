@@ -264,7 +264,7 @@ return [
         'reverse_reason' => [10, 250],
         'max_opening_lines' => 50,
         'prefixes' => [
-            'opening' => 'OB',
+            'opening' => 'OS',
             'adjustment' => 'SA',
             'harvest' => 'HV',
         ],
@@ -354,6 +354,9 @@ return [
             'laundry_order' => 'LO',
             'travel_group' => 'TG',
             'travel_booking' => 'TV',
+            // Batch 28.
+            'contract_project' => 'PJ',
+            'press_job' => 'JB',
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -406,6 +409,8 @@ return [
             'laundry_order' => 'service.laundry.order',
             'travel_group' => 'service.travel.package',
             'travel_booking' => 'service.travel.booking',
+            'contract_project' => 'service.contractor.project',
+            'press_job' => 'service.press.job',
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -547,6 +552,10 @@ return [
             'travel_receipt' => 'App\\Modules\\TravelBookings\\Support\\Types\\TravelReceiptType',
             'travel_refund' => 'App\\Modules\\TravelBookings\\Support\\Types\\TravelRefundType',
             'travel_income' => 'App\\Modules\\TravelBookings\\Support\\Types\\TravelIncomeType',
+            // Batch 28 (M44.05): a cost of a group, the costs taken in when it leaves, and what of a cost comes back or is lost.
+            'travel_cost' => 'App\\Modules\\TravelCosts\\Support\\Types\\TravelCostType',
+            'travel_cost_done' => 'App\\Modules\\TravelCosts\\Support\\Types\\TravelCostDoneType',
+            'travel_cost_back' => 'App\\Modules\\TravelCosts\\Support\\Types\\TravelCostBackType',
             // Batch 24 (M37.05): parts out of the own stock put into a vehicle.
             'vehicle_parts' => 'App\\Modules\\VehicleCosts\\Support\\VehiclePartsType',
             // Batch 26 (M40.03): the day of a city bus, its income shared among the owners, and money given to one of them.
@@ -567,6 +576,11 @@ return [
             // Batch 27 (M44.04): air tickets sold, and given back.
             'air_ticket' => 'App\\Modules\\AirTickets\\Support\\Types\\AirTicketType',
             'air_ticket_refund' => 'App\\Modules\\AirTickets\\Support\\Types\\AirTicketRefundType',
+            // Batch 28 (M45.05): bills of a contractor, the client's money, securities.
+            'con_bill' => 'App\\Modules\\ConBills\\Support\\Types\\ConBillType',
+            'con_receipt' => 'App\\Modules\\ConBills\\Support\\Types\\ConReceiptType',
+            'con_security' => 'App\\Modules\\ConBills\\Support\\Types\\ConSecurityType',
+            'con_settle' => 'App\\Modules\\ConBills\\Support\\Types\\ConSettleType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
@@ -592,6 +606,8 @@ return [
             // Batch 27 (M43.05): what a laundry pays for clothes that cannot be found or were spoilt.
             'laundry_claim' => 'App\\Modules\\LaundryClaims\\Support\\Types\\LaundryClaimType',
             'laundry_refund' => 'App\\Modules\\LaundryBills\\Support\\Types\\LaundryRefundType',
+            // Batch 28 (M45.04): materials used on a contractor's site, or missing there.
+            'con_material' => 'App\\Modules\\ConMaterials\\Support\\Types\\ConMaterialType',
         ],
         'prefixes' => [
             'opening_balance' => 'OB',
@@ -634,10 +650,11 @@ return [
             'rental_deposit_back' => 'RF',
             'rental_refund' => 'RM',
             'travel_receipt' => 'TM', 'travel_refund' => 'TK', 'travel_income' => 'TI',
+            'travel_cost' => 'TB', 'travel_cost_done' => 'TJ', 'travel_cost_back' => 'TQ',
             'vehicle_parts' => 'VP',
             'asset_cost' => 'AC',
             'depreciation' => 'DE',
-            'asset_disposal' => 'AD',
+            'asset_disposal' => 'AX',
             'vehicle_fuel' => 'VF',
             'bus_day' => 'BD',
             'bus_share' => 'BO',
@@ -651,6 +668,7 @@ return [
             'salon_card_back' => 'MB',
             'air_ticket' => 'TT',
             'air_ticket_refund' => 'TU',
+            'con_bill' => 'WB', 'con_receipt' => 'WR', 'con_security' => 'WS', 'con_settle' => 'WT',
             'livestock_use' => 'LU',
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
@@ -666,6 +684,7 @@ return [
             'gratuity_set' => 'GR',
             'zakat_paid' => 'ZK',
             'laundry_claim' => 'LM', // batch 27 (M43.05)
+            'con_material' => 'WM', // batch 28 (M45.04)
             'laundry_refund' => 'LX',
         ],
         'owner_money_prefixes' => [
@@ -714,6 +733,7 @@ return [
             // Their page shows what the airline took: only for who may see the buying price (M44.04).
             'air_ticket' => 'service.travel.ticket.cost',
             'air_ticket_refund' => 'service.travel.ticket.cost',
+            'con_bill' => 'service.contractor.bill.view', 'con_receipt' => 'service.contractor.bill.view', 'con_security' => 'service.contractor.bill.view', 'con_settle' => 'service.contractor.bill.view',
             'daily_waiver' => 'transport.collection.deposit.view',
             'daily_write_off' => 'transport.collection.deposit.view',
             'incident_cost' => 'transport.vehicle.incident.view',
@@ -731,6 +751,7 @@ return [
             'rental_deposit_back' => 'transport.rental.booking.view',
             'rental_refund' => 'transport.rental.booking.view',
             'travel_receipt' => 'service.travel.booking.view', 'travel_refund' => 'service.travel.booking.view', 'travel_income' => 'service.travel.booking.view',
+            'travel_cost' => 'service.travel.cost.view', 'travel_cost_done' => 'service.travel.cost.view', 'travel_cost_back' => 'service.travel.cost.view',
             'vehicle_parts' => 'transport.vehicle.cost.view',
             'asset_cost' => 'core.asset.depreciation.view',
             'depreciation' => 'core.asset.depreciation.view',
@@ -755,6 +776,7 @@ return [
             'gratuity_set' => 'hr.fund.view',
             'zakat_paid' => 'core.ledger.zakat.view',
             'laundry_claim' => 'service.laundry.claim.view', // batch 27 (M43.05)
+            'con_material' => 'service.contractor.material.view', // batch 28 (M45.04)
             'laundry_refund' => 'service.laundry.bill.view',
         ],
         'owner_types' => [
@@ -1343,7 +1365,7 @@ return [
     'parties' => [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor'],
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1473,7 +1495,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'travel_reminder'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1743,6 +1765,8 @@ return [
             'service.salon' => 'M42',
             'service.laundry' => 'M43',
             'service.travel' => 'M44',
+            'service.contractor' => 'M45',
+            'service.press' => 'M46',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -2020,8 +2044,11 @@ return [
     // number (new prefix => old ones), are found by it, and the counter goes on after them: read by App\Support\Numbering\Highest.
     // DE depreciation (DN is a loan taken as dadan), LA split lot (SA stock adjustment), SE seller (SL sale),
     // SK bought SMS and OR sales order (SO order of the online shop), CB bought AI credits (AC cost of an asset).
+    // Batch 28: OS opening stock (OB opening balance), EA advance to an employee (SA stock adjustment), EP payment to an employee and
+    // PS page of a service provider (SP payment to a supplier), AX asset that went out (AD advertisement), PA bought ad package (AP asset).
     'number_series' => [
-        'old_prefixes' => ['DE' => ['DN'], 'LA' => ['SA'], 'SE' => ['SL'], 'SK' => ['SO'], 'OR' => ['SO'], 'CB' => ['AC']],
+        'old_prefixes' => ['DE' => ['DN'], 'LA' => ['SA'], 'SE' => ['SL'], 'SK' => ['SO'], 'OR' => ['SO'], 'CB' => ['AC'],
+            'OS' => ['OB'], 'EA' => ['SA'], 'EP' => ['SP'], 'PS' => ['SP'], 'AX' => ['AD'], 'PA' => ['AP']],
     ],
 
     'lots' => [
@@ -2282,9 +2309,17 @@ return [
             'asset.depreciation' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.asset.depreciation.post', 'module' => 'core.asset', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 26 (M13.19): the day a person chose for zakat has come; for that person only, without a figure.
             'zakat.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 28 (M46.01): in the morning, how many jobs of a press are to be handed over today and how many are late.
+            'press.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.press.job.manage', 'module' => 'service.press', 'urgent' => false, 'push' => true, 'push_template' => null],
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
+            // Batch 28 (M44.06): groups that leave soon and how many papers are not in order; no SMS left for the reminders to customers.
+            'travel.ahead' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.travel.booking.view', 'module' => 'service.travel', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'travel.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.travel.reminder.manage', 'module' => 'service.travel', 'urgent' => false, 'push' => true, 'push_template' => null],
             'travel.instalment_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.travel.booking.view', 'module' => 'service.travel', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 28 (M45.05): a bank guarantee that ends soon; once a month how many retentions and securities are late.
+            'con.guarantee_end' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.contractor.bill.view', 'module' => 'service.contractor', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'con.retention_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.contractor.bill.view', 'module' => 'service.contractor', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 25 (M28.02): work of the crop calendar and dangers of the weather, one notice an evening; the SMS of the business are used up.
             'crop.alert' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.weather.forecast.view', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
             'crop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'agri.weather.alert.manage', 'module' => 'agri.weather', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -4382,6 +4417,18 @@ return [
         'back_days' => 14,
     ],
 
+    // Reminders of a travel agency (M44.06, batch 28); read by App\Modules\TravelReminders\Support\ReminderSettings, which has the same values and a few more. SMS are
+    // off at the start: they cost the business money. Each business sets the first block at /panel/travel_reminders/settings; days are before the day in question, 0 = not.
+    'travel_reminders' => [
+        // One notice a day in the app, on these days before a departure; papers that end within so many days are on the page.
+        'notice' => 1, 'step_1' => 30, 'step_2' => 7, 'step_3' => 1, 'ending_days' => 60,
+        // The agency makes the visa itself; days before departure and before an instalment on which the customer is told.
+        'visa_ours' => 1, 'departure_days' => 3, 'papers_days' => 30, 'due_days' => 3,
+        'sms' => 0, 'sms_day' => 50, 'sms_month' => 500,
+        // Hours in which an SMS may go, and the hour of the notice.
+        'sms_from' => 9, 'sms_until' => 21, 'notice_time' => '08:20',
+    ],
+
     // SMS to customers of a laundry (M43.06, batch 27); read by App\Modules\LaundrySms\Support\ReadySettings, which has the same values and a few more. Off at the
     // start: it costs the business money. Each business sets the first five at /panel/laundry_sms/settings.
     'laundry_sms' => [
@@ -4901,7 +4948,111 @@ return [
         'seats' => [1, 2000],
         'max_prices' => 20,
         'max_lines' => 30,
+        // M44.06 (batch 28): a group comes together at most so many days before it leaves.
+        'gather_before' => 10,
         'per_page' => 20,
+    ],
+
+    // Batch 28 (M45): a contractor. "defaults" are the starting values of what a contractor sets for itself (businesses.settings
+    // "contractor", ConProjects\Support\ProjectSettings); the rest are fixed limits. Each part of M45 adds its own keys.
+    // Running bills of a contractor (M45.05, batch 28): pieces of work on one bill, rows on a page, when the notices go, and the second time a guarantee is told, in days before its end.
+    'con_bills' => ['max_lines' => 30, 'per_page' => 25, 'job_time' => '08:40', 'last_step_days' => 7],
+    'contractor' => [
+        'defaults' => [
+            // M45.01: a member sees only the sites he or she looks after; points the cost may be ahead of the work before the page says so.
+            'own_sites' => false,
+            'progress_warn' => 10,
+            // M45.04 (ConMaterials): goods sent to a site count as used the same moment.
+            'materials_used_at_once' => false,
+            // M45.05 (ConBills): what a client takes off as VAT and income tax: apart, cost, or null while the accountant has not decided; days before a guarantee ends; notices in the app.
+            'bill_vat_as' => null,
+            'bill_tax_as' => null,
+            'guarantee_days' => 30,
+            'security_notice' => true,
+        ],
+        // M45.02 (ConCosts): what the time of a hired machine is counted in; suppliers and items in a picker. M45.04: rows on a form of goods.
+        'machine_per' => ['hour', 'day', 'trip', 'month'],
+        'material_rows' => 6,
+        'material_rows_max' => 40,
+        'items_max' => 500,
+        // M45.05 is App\Modules\ConBills\Support\BillSettings (con_bills below).
+        // Least and most of what a contractor sets.
+        'ranges' => ['progress_warn' => [1, 50]],
+        'defects_months' => [1, 60],
+        'retention_percent' => [0, 50],
+        'per_page' => 20,
+    ],
+
+    // A printing press (M46, batch 28). "defaults" is where a press's own settings start (businesses.settings "press",
+    // App\Modules\PressRates\Support\PressSettings): what it earns and pays is empty until the press writes it. The gap
+    // between two pieces and the rounding are only starting values. "samples" are names and sizes, never a price.
+    'press' => [
+        'defaults' => ['profit_bp' => null, 'round_paisa' => 100, 'labour_job_paisa' => null, 'labour_hour_paisa' => null, 'gap' => '0.125', 'full_thousand' => false, 'day_notice' => true, 'item_id' => null],
+        'papers_max' => 200, 'machines_max' => 30, 'finishes_max' => 60,
+        'ream' => 500,
+        'side_max' => 120,
+        'gap_max' => 2,
+        'round_steps' => [1, 100, 500, 1000, 5000, 10000],
+        'cuts_max' => 6,
+        'quantities' => 3,
+        'quantity_max' => 10000000,
+        'pages_max' => 3000, 'leaves_max' => 1000, 'copies_max' => 10, 'colours_max' => 8,
+        'finish_rows' => 8, 'own_rows' => 6,
+        'due_days_max' => 365,
+        'per_page' => 30,
+        'news_hours' => [7, 12],
+        // Sizes behind the buttons of the estimate page.
+        'presets' => [
+            'card' => ['width' => '3.5', 'height' => '2', 'unit' => 'in'],
+            'a6' => ['width' => '105', 'height' => '148', 'unit' => 'mm'],
+            'a5' => ['width' => '148', 'height' => '210', 'unit' => 'mm'],
+            'a4' => ['width' => '210', 'height' => '297', 'unit' => 'mm'],
+            'a3' => ['width' => '297', 'height' => '420', 'unit' => 'mm'],
+            'legal' => ['width' => '8.5', 'height' => '14', 'unit' => 'in'],
+        ],
+        'samples' => [
+            'papers' => [
+                'news' => ['bn' => 'নিউজপ্রিন্ট', 'en' => 'Newsprint', 'gsm' => 49, 'width' => '23', 'height' => '36', 'price_per' => 'ream'],
+                'offset_70' => ['bn' => 'অফসেট', 'en' => 'Offset', 'gsm' => 70, 'width' => '23', 'height' => '36', 'price_per' => 'ream'],
+                'offset_80' => ['bn' => 'অফসেট', 'en' => 'Offset', 'gsm' => 80, 'width' => '23', 'height' => '36', 'price_per' => 'ream'],
+                'offset_small' => ['bn' => 'অফসেট', 'en' => 'Offset', 'gsm' => 80, 'width' => '20', 'height' => '30', 'price_per' => 'ream'],
+                'art_120' => ['bn' => 'আর্ট পেপার', 'en' => 'Art paper', 'gsm' => 120, 'width' => '23', 'height' => '36', 'price_per' => 'ream'],
+                'art_150' => ['bn' => 'আর্ট পেপার', 'en' => 'Art paper', 'gsm' => 150, 'width' => '23', 'height' => '36', 'price_per' => 'ream'],
+                'card_250' => ['bn' => 'আর্ট কার্ড', 'en' => 'Art card', 'gsm' => 250, 'width' => '22', 'height' => '28', 'price_per' => 'sheet'],
+                'card_300' => ['bn' => 'আর্ট কার্ড', 'en' => 'Art card', 'gsm' => 300, 'width' => '22', 'height' => '28', 'price_per' => 'sheet'],
+                'sticker' => ['bn' => 'স্টিকার পেপার', 'en' => 'Sticker paper', 'gsm' => 80, 'width' => '20', 'height' => '30', 'price_per' => 'sheet'],
+            ],
+            'machines' => [
+                'one' => ['bn' => 'এক কালার অফসেট', 'en' => 'One colour offset', 'max_width' => '18', 'max_height' => '23', 'colours' => 1],
+                'two' => ['bn' => 'দুই কালার অফসেট', 'en' => 'Two colour offset', 'max_width' => '18', 'max_height' => '23', 'colours' => 2],
+                'four' => ['bn' => 'চার কালার অফসেট', 'en' => 'Four colour offset', 'max_width' => '23', 'max_height' => '36', 'colours' => 4],
+                'digital' => ['bn' => 'ডিজিটাল প্রিন্টার', 'en' => 'Digital printer', 'max_width' => '13', 'max_height' => '19', 'colours' => 4],
+            ],
+            'finishes' => [
+                'gloss' => ['bn' => 'গ্লসি লেমিনেশন', 'en' => 'Glossy lamination', 'basis' => 'sqin'],
+                'matt' => ['bn' => 'ম্যাট লেমিনেশন', 'en' => 'Matt lamination', 'basis' => 'sqin'],
+                'cut' => ['bn' => 'কাটিং', 'en' => 'Cutting', 'basis' => 'job'],
+                'die' => ['bn' => 'ডাই কাটিং', 'en' => 'Die cutting', 'basis' => 'thousand'],
+                'fold' => ['bn' => 'ভাঁজ', 'en' => 'Folding', 'basis' => 'thousand'],
+                'pin' => ['bn' => 'পিন বাঁধাই', 'en' => 'Stapled binding', 'basis' => 'piece'],
+                'perfect' => ['bn' => 'আঠা বাঁধাই', 'en' => 'Glued binding', 'basis' => 'piece'],
+                'number' => ['bn' => 'নম্বর বসানো', 'en' => 'Numbering', 'basis' => 'thousand'],
+                'perforate' => ['bn' => 'ছেঁড়ার দাগ (পারফোরেশন)', 'en' => 'Perforation', 'basis' => 'thousand'],
+            ],
+        ],
+    ],
+
+    // Batch 28 (M45.03): labour of a contractor (ConLabour\Support\ConLabourSettings). No wage and no hour is proposed. The words of the trades: lang con_labour.trades.
+    'con_labour' => [
+        'trades' => ['mason', 'helper', 'rod', 'carpenter', 'painter', 'electrician', 'plumber', 'tiles', 'welder', 'earthwork', 'sardar', 'general'],
+        // Who was on the site in these days is filled in on the next sheet.
+        'look_back_days' => 7,
+        'gang_lines' => 4,
+        'max_gang_lines' => 30,
+        'max_headcount' => 200,
+        'max_overtime_hours' => 16,
+        'per_page' => 30,
+        'pay_max' => 200,
     ],
 
 ];

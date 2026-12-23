@@ -30,8 +30,9 @@ final class StaffMoneySettings
     /** Config only. */
     private const FIXED = [
         'accounts' => ['owed' => '2020', 'advance' => '1110'],
-        'advance_prefix' => 'SA',
-        'payment_prefix' => 'SP',
+        // SA and SP before batch 28: a stock adjustment and a payment to a supplier begin like that.
+        'advance_prefix' => 'EA',
+        'payment_prefix' => 'EP',
         'number_pad' => 4,
         'per_page' => 25,
         // Most instalments of an advance.

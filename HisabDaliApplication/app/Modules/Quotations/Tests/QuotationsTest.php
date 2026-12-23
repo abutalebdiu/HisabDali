@@ -226,6 +226,36 @@ class QuotationsTest extends TestCase
         $this->assertSame([[(string) $again->id, 10000]], array_map(fn ($a) => [(string) $a['voucher_id'], (int) $a['amount_paisa']], $advance->fresh()->meta['allocations']));
     }
 
+    /** Batch 28: a reversed invoice, from the page of sales or the general voucher page, gives the order its quantities and its status back at once. */
+    public function test_a_reversed_invoice_opens_the_order_again(): void
+    {
+        $order = $this->order(['party_id' => $this->party()->id, 'prospect_name' => '', 'prospect_mobile' => '']);
+        $sale = fn () => Voucher::withoutGlobalScope('business')->where('voucher_type', 'sale')->where('status', Voucher::POSTED)->latest('created_at')->latest('number')->firstOrFail();
+        $line = fn () => [(string) QuotationLine::withoutGlobalScope('business')->where('quotation_id', $order->id)->value('invoiced_qty'), Quotation::withoutGlobalScope('business')->whereKey($order->id)->value('status')];
+        $undo = fn (Voucher $v) => $this->post(route('panel.vouchers.reverse', $v), ['reason' => 'ভুল দামে বিল হয়েছিল']);
+
+        $this->invoice($order, '4')->assertSessionHasNoErrors();
+        $first = $sale();
+        $this->invoice($order, '6')->assertSessionHasNoErrors();
+        $this->assertSame(['10.000', Quotation::INVOICED], $line());
+        $this->invoice($order, '1')->assertSessionHasErrors('lines');
+
+        $undo($sale())->assertSessionHasNoErrors();
+        $this->assertSame(['4.000', Quotation::PART_INVOICED], $line());
+        $undo($first)->assertSessionHasNoErrors();
+        $this->assertSame(['0.000', Quotation::ORDERED], $line());
+
+        $this->invoice($order, '১০')->assertSessionHasNoErrors();
+        $this->assertSame(['10.000', Quotation::INVOICED], $line());
+        $this->assertSame(105000, (int) $sale()->total_paisa);
+
+        // An order that kept the wrong status from before: the next invoice looks for itself.
+        \App\Modules\Sales\Support\SalesService::reverseSale($sale(), 'আবার ভুল হয়েছে');
+        \Illuminate\Support\Facades\DB::table('quotations')->where('id', $order->id)->update(['status' => Quotation::INVOICED]);
+        $this->invoice($order, '10')->assertSessionHasNoErrors();
+        $this->assertSame(['10.000', Quotation::INVOICED], $line());
+    }
+
     public function test_a_quotation_past_its_date_expires(): void
     {
         $this->post(route('panel.quotations.store'), $this->form([

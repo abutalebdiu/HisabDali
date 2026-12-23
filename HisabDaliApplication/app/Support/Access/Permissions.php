@@ -561,6 +561,41 @@ class Permissions
                 'service.travel.ticket.create' => [['এয়ার টিকিট বিক্রি লেখা', 'Record air tickets sold'], false],
                 'service.travel.ticket.cost' => [['টিকিটের কেনা দাম ও লাভ দেখা', 'See the buying price and profit of tickets'], false],
                 'service.travel.ticket.manage' => [['টিকিট বাতিল ও ফেরত', 'Void and refund tickets'], false],
+                // Batch 28 (M44.05, M44.06).
+                'service.travel.cost.view' => [['প্যাকেজের খরচ ও লাভ দেখা', 'View costs and profit of packages'], false],
+                'service.travel.cost.create' => [['প্যাকেজের খরচ লেখা', 'Record costs of packages'], false],
+                'service.travel.cost.manage' => [['খরচ বাতিল, ফেরত ও গ্রুপ বাতিলের হিসাব', 'Take back costs and settle cancelled groups'], false],
+                'service.travel.reminder.manage' => [['যাত্রা ও কাগজের কথা মনে করানোর নিয়ম ও SMS', 'Set reminders of journeys and papers, and SMS'], false],
+            ]],
+            // Batch 28 (M45): a contractor.
+            'service.contractor' => [['ঠিকাদারি', 'Contracting'], 'M45', [
+                'service.contractor.project.view' => [['প্রকল্প ও সাইট দেখা', 'View projects and sites'], false],
+                'service.contractor.project.manage' => [['প্রকল্প লেখা, বদল ও অবস্থা ঠিক করা', 'Record and change projects'], false],
+                'service.contractor.cost.view' => [['সাইটের খরচ দেখা', 'View costs of sites'], false],
+                'service.contractor.cost.create' => [['সাইটের খরচ লেখা', 'Record costs of sites'], false],
+                'service.contractor.cost.manage' => [['সাইটের খরচ বাতিল', 'Take back costs of sites'], false],
+                'service.contractor.material.view' => [['সাইটের মালামাল দেখা', 'View materials of sites'], false],
+                'service.contractor.material.record' => [['মালামাল পাঠানো, ফেরত ও ব্যবহার লেখা', 'Record materials sent, returned and used'], false],
+                'service.contractor.material.manage' => [['মালামালের এন্ট্রি বাতিল ও ঘাটতি মেলানো', 'Take back entries and settle shortages of materials'], false],
+                'service.contractor.labour.view' => [['সাইটের হাজিরা ও মজুরি দেখা', 'View attendance and wages of sites'], false],
+                'service.contractor.labour.record' => [['সাইটের হাজিরা ও সর্দারের কাজ লেখা', 'Record attendance and work of gangs'], false],
+                'service.contractor.labour.pay' => [['শ্রমিক ও সর্দারকে টাকা দেওয়া', 'Pay workers and gang leaders'], false],
+                'service.contractor.labour.manage' => [['শ্রমিক, দর, ঠিকা চুক্তি ও বাতিল', 'Set workers, rates and gang contracts, and take entries back'], false],
+                'service.contractor.bill.view' => [['চলতি বিল, আদায় ও জামানত দেখা', 'View running bills, payments and securities'], false],
+                'service.contractor.bill.create' => [['চলতি বিল লেখা', 'Record running bills'], false],
+                'service.contractor.money.receive' => [['ক্লায়েন্টের টাকা নেওয়া', 'Take money of clients'], false],
+                'service.contractor.money.manage' => [['বিল ও টাকা বাতিল, জামানত, VAT ও করের হিসাব', 'Take back bills and money; securities, VAT and tax'], false],
+                'service.contractor.profit.view' => [['প্রকল্পের লাভ-ক্ষতি দেখা', 'View profit and loss of projects'], false],
+            ]],
+            // Batch 28 (M46): a printing press.
+            'service.press' => [['প্রিন্টিং প্রেস', 'Printing press'], 'M46', [
+                'service.press.job.view' => [['ছাপার কাজের অর্ডার দেখা', 'View printing jobs'], false],
+                'service.press.job.create' => [['ছাপার কাজের অর্ডার লেখা', 'Record printing jobs'], false],
+                'service.press.job.manage' => [['কাজ বদল, অবস্থা ও বাতিল', 'Change, move and cancel jobs'], false],
+                'service.press.estimate.view' => [['দামের হিসাব দেখা', 'View estimates'], false],
+                'service.press.estimate.create' => [['দামের হিসাব করা ও কোটেশন বানানো', 'Make estimates and quotations'], false],
+                'service.press.estimate.cost' => [['খরচ ও লাভের অংশ দেখা', 'See the cost and the profit in an estimate'], false],
+                'service.press.rate.manage' => [['কাগজ, প্লেট, কালি ও মজুরির দর ঠিক করা', 'Set rates of paper, plates, ink and labour'], false],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -702,10 +737,13 @@ class Permissions
                 // Batch 27: the day's work of a laundry and a travel agency; prices, claims, whole passport numbers, buying prices, refunds and undoing stay with the manager.
                 'service.laundry.price.view', 'service.laundry.order.view', 'service.laundry.order.create', 'service.laundry.work.manage', 'service.laundry.trip.view', 'service.laundry.trip.manage', 'service.laundry.bill.view', 'service.laundry.bill.create', 'service.laundry.claim.view',
                 'service.travel.package.view', 'service.travel.traveller.view', 'service.travel.traveller.manage', 'service.travel.booking.view', 'service.travel.booking.manage', 'service.travel.money.receive', 'service.travel.ticket.view', 'service.travel.ticket.create',
+                // Batch 28: the day's work on a site and at a press; bills, wages paid, taking back, costs of packages and profit stay with the manager.
+                'service.contractor.project.view', 'service.contractor.cost.view', 'service.contractor.cost.create', 'service.contractor.material.view', 'service.contractor.material.record', 'service.contractor.labour.view', 'service.contractor.labour.record',
+                'service.press.job.view', 'service.press.job.create', 'service.press.estimate.view', 'service.press.estimate.create',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

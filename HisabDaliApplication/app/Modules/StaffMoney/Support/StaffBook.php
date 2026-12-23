@@ -119,7 +119,7 @@ final class StaffBook
         }
 
         $key = 'staff_money.rules.'.str_replace('.', '_', $rule);
-        $number = preg_match('/\b((?:S[AP]|FS)-\d+)\b/', $memo, $m) ? ' '.\App\Support\Display::digits($m[1]) : '';
+        $number = preg_match('/\b((?:[SE][AP]|FS)-\d+)\b/', $memo, $m) ? ' '.\App\Support\Display::digits($m[1]) : '';
 
         return \Illuminate\Support\Facades\Lang::has($key) ? __($key).$number : $memo;
     }

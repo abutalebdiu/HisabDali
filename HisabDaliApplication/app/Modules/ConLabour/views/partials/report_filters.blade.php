@@ -1,0 +1,3 @@
+{{-- M45.03 Inside the form of the report's frame. Needs $by, $project, $projects. Added by hand (batch 28). --}}
+<div><label for="f_by" class="label">{{ __('con_labour.buttons.show') }}</label><select id="f_by" name="by" class="input">@foreach (__('con_labour.report.by') as $key => $words)<option value="{{ $key }}" @selected($by === $key)>{{ $words }}</option>@endforeach</select></div>
+<div><label for="f_project" class="label">{{ __('con_labour.fields.project_id') }}</label><select id="f_project" name="project" class="input"><option value="">{{ __('con_labour.every_site') }}</option>@foreach ($projects as $id => $name)<option value="{{ $id }}" @selected((string) $project?->getKey() === (string) $id)>{{ $name }}</option>@endforeach</select></div>

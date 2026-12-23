@@ -144,7 +144,7 @@ class StockTest extends TestCase
         $item = $this->item();
         $entry = $this->opening($item, $this->home(), '50', '120');
 
-        $this->assertStringStartsWith('OB-', $entry->number);
+        $this->assertStringStartsWith('OS-', $entry->number);
         $this->assertSame(600000, $this->balance('1200'));     // ৳6,000 stock (shop goods)
         $this->assertSame(-600000, $this->balance('3030'));
         $this->assertSame(50000, StockService::onHand($item->id));

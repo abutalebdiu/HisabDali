@@ -5,6 +5,7 @@ namespace App\Modules\Ledger\Support;
 use App\Models\Account;
 use App\Models\Business;
 use App\Models\JournalLine;
+use App\Modules\AirTickets\Support\TicketVeil;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -124,7 +125,7 @@ class LedgerReport
      * time and line number with a running balance, and the closing balance.
      * Paged by config hisabdali.ledger.statement_per_page.
      *
-     * @return array{opening: int, closing: int, money_in: int, money_out: int, lines: LengthAwarePaginator}
+     * @return array{opening: int, closing: int, money_in: int, money_out: int, lines: LengthAwarePaginator, hidden: bool} hidden = some lines are shown without their sum
      */
     public static function statement(Account $account, string $from, string $to, int $page = 1): array
     {
@@ -161,9 +162,15 @@ class LedgerReport
             $carried += $sign * ((int) $earlier->sum('debit') - (int) $earlier->sum('credit'));
         }
 
-        $paginator->getCollection()->transform(function (JournalLine $line) use (&$carried, $sign) {
+        // Batch 28 (M44.04): what tickets cost only for who may see it; a balance after each line would tell it too, so none is given then.
+        $code = (string) $account->code;
+        $hidden = in_array($code, TicketVeil::ACCOUNTS, true) && TicketVeil::isOn()
+            && $inRange()->join('ledger_entries', 'ledger_entries.id', '=', 'ledger_lines.entry_id')->whereIn('ledger_entries.posting_rule', TicketVeil::RULES)->exists();
+
+        $paginator->getCollection()->transform(function (JournalLine $line) use (&$carried, $sign, $hidden, $code) {
             $carried += $sign * ($line->debit - $line->credit);
-            $line->setAttribute('running_balance', $carried);
+            $line->setAttribute('running_balance', $hidden ? null : $carried);
+            $hidden && TicketVeil::line($line, $line->entry?->posting_rule, $code);
 
             // Batch 19 (M79.05): whose salary it is only for who may see salaries.
             return \App\Modules\Payroll\Support\SalaryVeil::line($line, $line->entry?->posting_rule);
@@ -175,6 +182,7 @@ class LedgerReport
             'money_in' => $moneyIn,
             'money_out' => $moneyOut,
             'lines' => $paginator,
+            'hidden' => $hidden,
         ];
     }
 

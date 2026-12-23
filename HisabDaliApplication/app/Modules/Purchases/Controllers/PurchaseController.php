@@ -17,6 +17,7 @@ use App\Modules\Purchases\Support\PurchaseSettings;
 use App\Modules\Purchases\Support\PurchaseText;
 use App\Modules\Purchases\Support\Suppliers;
 use App\Modules\Stock\Support\Num;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
@@ -92,6 +93,10 @@ class PurchaseController extends Controller
         if ($request->filled('party')) {
             $old['party_id'] = (string) $request->query('party');
         }
+        // Batch 28 (M45.04): bought straight for the site of a contractor.
+        if ($request->filled('store')) {
+            $old['store_id'] = (string) $request->query('store');
+        }
 
         return view('purchases::purchases.create', $this->formData($business, $old, $old['party_id'] ?? null));
     }
@@ -131,6 +136,10 @@ class PurchaseController extends Controller
 
     public function reverse(ReverseVoucherRequest $request, Voucher $purchase): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         $this->ensureType($purchase, 'purchase');
 
         try {

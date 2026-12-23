@@ -76,6 +76,7 @@
         </div>
         <p class="text-xs text-gray-500 mb-3">{{ $account->isDebitNormal() ? __('ledger.statement.normal_debit') : __('ledger.statement.normal_credit') }}</p>
 
+        @if ($statement['hidden'])<p class="mb-3 text-sm text-gray-600">{{ __('ledger.ticket_hidden.statement') }}</p>@endif
         @if ($lines->isEmpty())
             <p class="text-gray-600">{{ __('ledger.statement.empty') }}</p>
         @else
@@ -90,8 +91,8 @@
                                 @if ($line->party)<p class="text-xs text-gray-500">{{ $line->party->name ?? '' }}</p>@endif
                             </div>
                             <div class="shrink-0 text-right text-sm">
-                                <p @class(['font-medium', 'text-emerald-700' => $line->debit > 0, 'text-rose-700' => $line->credit > 0])>{{ $line->debit > 0 ? '+ '.Money::show($line->debit) : '− '.Money::show($line->credit) }}</p>
-                                <p class="text-xs text-gray-500">{{ Money::signed($line->running_balance) }}</p>
+                                <p @class(['font-medium', 'text-emerald-700' => $line->debit > 0, 'text-rose-700' => $line->credit > 0])>{{ $line->veiled ? '—' : ($line->debit > 0 ? '+ '.Money::show($line->debit) : '− '.Money::show($line->credit)) }}</p>
+                                @if ($line->running_balance !== null)<p class="text-xs text-gray-500">{{ Money::signed($line->running_balance) }}</p>@endif
                             </div>
                         </div>
                     </a>
@@ -117,9 +118,9 @@
                                 <td class="whitespace-nowrap">{{ Display::date($line->entry_date) }}</td>
                                 <td><a href="{{ route('panel.journal.show', $line->entry_id) }}" class="btn-link !px-0">{{ $line->description ?: ($line->entry?->description ?: __('ledger.journal.kinds.'.$line->entry?->entry_kind)) }}</a></td>
                                 <td class="text-gray-600">{{ $line->party->name ?? '' }}</td>
-                                <td class="text-right whitespace-nowrap">{{ $line->debit > 0 ? Money::show($line->debit) : '' }}</td>
-                                <td class="text-right whitespace-nowrap">{{ $line->credit > 0 ? Money::show($line->credit) : '' }}</td>
-                                <td @class(['text-right whitespace-nowrap font-medium', 'text-rose-700' => $line->running_balance < 0])>{{ Money::signed($line->running_balance) }}</td>
+                                <td class="text-right whitespace-nowrap">{{ $line->veiled ? '—' : ($line->debit > 0 ? Money::show($line->debit) : '') }}</td>
+                                <td class="text-right whitespace-nowrap">{{ $line->veiled ? '—' : ($line->credit > 0 ? Money::show($line->credit) : '') }}</td>
+                                <td @class(['text-right whitespace-nowrap font-medium', 'text-rose-700' => $line->running_balance < 0])>{{ $line->running_balance === null ? '—' : Money::signed($line->running_balance) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -5,10 +5,12 @@
     screens on a loans row. Expects $row.
 --}}
 @php
+    // Batch 28 (M45.03): a contractor pays wages on the page of the sites; the farm's page is off there.
+    $sites = $row['group'] === 'wages' && ! \App\Modules\Labour\Support\RequireModule::on(['M07']) && \App\Modules\Labour\Support\RequireModule::on(['M45']);
     $action = match ($row['group']) {
         'customer' => ['panel.collections.create', 'core.sales.collection.create', ['party' => $row['party_id']], 'dues.actions.collect'],
         'supplier' => ['panel.supplier_payments.create', 'core.purchase.supplier_payment.create', ['party' => $row['party_id']], 'dues.actions.pay'],
-        'wages' => ['panel.wage_payments.create', 'agri.labor.wage.pay', ['worker' => $row['party_id']], 'dues.actions.wages'],
+        'wages' => $sites ? ['panel.con_labour.pay', 'service.contractor.labour.pay', ['worker' => $row['party_id']], 'dues.actions.wages'] : ['panel.wage_payments.create', 'agri.labor.wage.pay', ['worker' => $row['party_id']], 'dues.actions.wages'],
         'loans' => ($row['account_code'] ?? null) === '2120' ? ['panel.instalments.index', 'core.ledger.instalment.view', ['tab' => 'bought'], 'instalments.title'] : ['panel.loans.index', 'core.ledger.loan.view', [], 'dues.actions.loans'],
         default => null,
     };

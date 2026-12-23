@@ -149,6 +149,15 @@ final class SyncEntities
         'travel_income' => ['service.travel', 'service.travel.booking.view', null, null],
         'air_ticket' => ['service.travel', 'service.travel.ticket.cost', null, null],
         'air_ticket_refund' => ['service.travel', 'service.travel.ticket.cost', null, null],
+        // Batch 28 (M44.05; M45.04, M45.05): written on the web only.
+        'travel_cost' => ['service.travel', 'service.travel.cost.view', null, null],
+        'travel_cost_done' => ['service.travel', 'service.travel.cost.view', null, null],
+        'travel_cost_back' => ['service.travel', 'service.travel.cost.view', null, null],
+        'con_material' => ['service.contractor', 'service.contractor.material.view', null, null],
+        'con_bill' => ['service.contractor', 'service.contractor.bill.view', null, null],
+        'con_receipt' => ['service.contractor', 'service.contractor.bill.view', null, null],
+        'con_security' => ['service.contractor', 'service.contractor.bill.view', null, null],
+        'con_settle' => ['service.contractor', 'service.contractor.bill.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],

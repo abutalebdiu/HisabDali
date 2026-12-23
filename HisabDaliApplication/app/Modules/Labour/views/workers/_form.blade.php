@@ -42,7 +42,7 @@
         <h2 id="wage-title" class="font-semibold mb-3">{{ __('workers.section_wage') }}</h2>
         <div class="grid gap-4 sm:grid-cols-2">
             <x-form.number name="daily_rate" :label="__('workers.fields.daily_rate')" :value="$worker->dailyRateTaka()" :decimals="2" :help="__('workers.help.daily_rate')" />
-            <x-form.select name="skill" :label="__('workers.fields.skill')" :options="__('workers.options.skill')" :value="$worker->skill ?? 'general'" />
+            <x-form.select name="skill" :label="__('workers.fields.skill')" :options="__('workers.options.skill') + ($worker->skill ? [$worker->skill => $worker->skillLabel()] : [])" :value="$worker->skill ?? 'general'" />
             <div class="sm:col-span-2">
                 <x-form.text name="note" :label="__('workers.fields.note')" :value="$worker->note" maxlength="200" />
             </div>

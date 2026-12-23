@@ -20,6 +20,7 @@ use App\Modules\AssetCare\Support\ServiceState;
 use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -194,6 +195,10 @@ class AssetServiceController extends Controller
     /** Needs the right to reverse an expense too when there is one behind it. */
     public function undo(CareReasonRequest $request, AssetServiceLog $log): RedirectResponse
     {
+        if ($log->voucher?->isPosted() && ($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         $log->load(['asset', 'service', 'voucher']);
         abort_if($log->costNow() > 0 && ! Access::allows('core.ledger.expense.reverse'), 403);
 

@@ -45,7 +45,7 @@ class TravelGroup extends Model
 
     protected function casts(): array
     {
-        return ['departs_on' => 'date:Y-m-d', 'returns_on' => 'date:Y-m-d', 'book_until' => 'date:Y-m-d', 'seats' => 'integer', 'booking_open' => 'boolean'];
+        return ['departs_on' => 'date:Y-m-d', 'returns_on' => 'date:Y-m-d', 'book_until' => 'date:Y-m-d', 'seats' => 'integer', 'booking_open' => 'boolean', 'gather_at' => 'immutable_datetime'];
     }
 
     public function operation(): BelongsTo

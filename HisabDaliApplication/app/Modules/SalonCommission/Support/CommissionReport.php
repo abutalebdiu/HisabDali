@@ -51,7 +51,9 @@ final class CommissionReport
     {
         $what = $line['goods'] ? __('salon_commission.of_goods', ['what' => $line['what']]) : (string) $line['what'];
 
-        return $line['kind'] === 'bill' ? $what : (string) __('salon_commission.line_'.$line['kind'], ['what' => $what]);
+        $kind = $line['kind'] === 'back' && $line['amount_paisa'] < 0 ? 'again' : $line['kind'];
+
+        return $kind === 'bill' ? $what : (string) __('salon_commission.line_'.$kind, ['what' => $what]);
     }
 
     /** @param array<string, mixed> $line */

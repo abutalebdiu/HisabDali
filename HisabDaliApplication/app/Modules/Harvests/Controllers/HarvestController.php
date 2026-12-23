@@ -16,6 +16,7 @@ use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockException;
 use App\Modules\Stock\Support\StockQty;
 use App\Modules\Stock\Support\Stores;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use App\Support\Fields\CustomFields;
@@ -119,6 +120,10 @@ class HarvestController extends Controller
 
     public function reverse(Request $request, Harvest $harvest): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         [$min, $max] = \App\Modules\Stock\Support\StockSettings::range('harvest_reason');
         $reason = trim((string) Validator::make($request->all(), [
             'reason' => ['required', 'string', "min:{$min}", "max:{$max}"],

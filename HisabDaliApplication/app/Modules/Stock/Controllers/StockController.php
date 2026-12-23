@@ -110,6 +110,12 @@ class StockController extends Controller
             }
         }
 
+        // Batch 28 (M45.04): goods carried to and from the sites of a contractor.
+        $slip = \App\Modules\ConMaterials\Models\ConMaterialPaper::class;
+        foreach ($slip::query()->whereIn('id', $movements->where('source_type', (new $slip)->getMorphClass())->pluck('source_id')->unique()->all())->get() as $p) {
+            $out[$p->getMorphClass().'|'.$p->id] = [$p->number(), route('panel.con_materials.papers.show', $p)];
+        }
+
         return $out;
     }
 }

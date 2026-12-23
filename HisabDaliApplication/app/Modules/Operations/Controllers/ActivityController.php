@@ -21,6 +21,7 @@ use App\Modules\Operations\Support\Operations;
 use App\Modules\Operations\Support\OwnEdit;
 use App\Modules\Operations\Support\ScheduleEngine;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
@@ -209,6 +210,10 @@ class ActivityController extends Controller
     /** Cancel with a reason (agri.crop_cycle.activity.reverse). */
     public function cancel(Request $request, Activity $activity): RedirectResponse
     {
+        if ($activity->entry_id !== null && ($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         abort_if(in_array($activity->activity_type, Activity::OWN_PAGES, true), 404);
         [$min, $max] = OperationSettings::range('reason');
         $reason = trim((string) \App\Support\BanglaInput::text($request->input('reason')));

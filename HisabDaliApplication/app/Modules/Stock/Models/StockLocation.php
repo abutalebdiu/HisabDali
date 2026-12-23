@@ -28,6 +28,9 @@ class StockLocation extends Model
     /** Goods out for delivery (M09.05, batch 11): one per business, made and used only by App\Modules\OnlineStock\Support\Transit. */
     public const TRANSIT = 'transit';
 
+    /** The site of a contractor's project (M45.04, batch 28): one per project, made by ConProjects\Support\Projects::store(). */
+    public const SITE = 'site';
+
     public const ACTIVE = 'active';
 
     public const ARCHIVED = 'archived';
@@ -66,6 +69,12 @@ class StockLocation extends Model
         return $this->kind === self::TRANSIT;
     }
 
+    /** Named, opened and closed with its project, not on the pages of the stores. */
+    public function isSite(): bool
+    {
+        return $this->kind === self::SITE;
+    }
+
     /** "বাড়ি (মূল গুদাম)" for pickers. */
     public function label(): string
     {
@@ -76,6 +85,12 @@ class StockLocation extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::ACTIVE)->where('kind', '!=', self::TRANSIT);
+    }
+
+    /** Not the sites of a contractor: nothing is sold from there (batch 28). */
+    public function scopeNoSites(Builder $query): Builder
+    {
+        return $query->where('kind', '!=', self::SITE);
     }
 
     /** Main store first, then by name. */

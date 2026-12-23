@@ -54,7 +54,7 @@ class DisposalTest extends TestCase
         $this->get(route('panel.dues.index'))->assertOk()->assertSee('সোলায়মান')->assertSee('৳৬০,০০০.০০');
         $this->assertSame([12000000, 1233333, 233333], [$gone->cost_paisa, $gone->depreciation_paisa, $gone->gain_paisa]);
         $this->assertSame(['asset_disposal', 11000000, 5000000, 6000000], [$gone->voucher->voucher_type, $gone->voucher->total_paisa, $gone->voucher->paid_paisa, $gone->voucher->duePaisa()]);
-        $this->assertMatchesRegularExpression('/^AD-/', $gone->voucher->number);
+        $this->assertMatchesRegularExpression('/^AX-/', $gone->voucher->number);
         $this->assertSame([Asset::SOLD, '2027-07-10', 'gone'], [$book->asset->fresh()->status, $book->asset->fresh()->status_on->toDateString(), $book->fresh()->state]);
         $this->assertSame(['2027-07-01', '2027-07-10', 33333], [($l = DepreciationLine::query()->whereNotNull('disposal_id')->sole())->from_on->toDateString(), $l->to_on->toDateString(), $l->amount_paisa]);
         $this->assertBooksAgree();

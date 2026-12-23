@@ -13,6 +13,7 @@ use App\Modules\Cashbook\Support\CashCounts;
 use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\PostingException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
@@ -103,6 +104,10 @@ class CashCountController extends Controller
 
     public function reverse(ReasonRequest $request, CashCount $cashCount): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         if (! $cashCount->canReverse()) {
             return back()->with('error', __('cash_counts.not_reversible'));
         }

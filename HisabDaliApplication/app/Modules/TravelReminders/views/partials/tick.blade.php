@@ -1,0 +1,2 @@
+{{-- M44.06 On the form of a new booking: may this customer be sent SMS about the journey. Only while the agency sends SMS. Kept with Consents::set() after the booking is made. Added by hand (batch 28). --}}
+@if (\App\Modules\TravelReminders\Support\Consents::worthAsking(\App\Support\Access\CurrentBusiness::get()))<section class="card !pt-0"><x-form.checkbox name="sms_ok" :label="__('travel_reminders.consent.ask')" /></section>@endif

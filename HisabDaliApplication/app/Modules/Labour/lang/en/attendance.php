@@ -104,6 +104,7 @@ return [
     'cycle_closed' => '":cycle" is completed or abandoned; reopen it before adding entries',
     'asset_missing' => 'This plot or machine was not found.',
     'activity_missing' => 'This job was not found.',
+    'of_site' => 'This is attendance of a contractor\'s site. Change or cancel it on the page "Attendance and wages".',
     'already_cancelled' => 'This attendance is already cancelled.',
     'cancelled' => 'Attendance cancelled; its wage has been reversed',
     'updated' => 'Attendance changed',

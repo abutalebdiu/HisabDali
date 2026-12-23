@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46',
     ];
 
     private int $added = 0;
@@ -191,6 +191,20 @@ class EntityTypeSeeder extends Seeder
                 'statuses' => ['waiting', 'active', 'completed', 'cancelled'],
                 'transitions' => [['waiting', 'active'], ['active', 'waiting'], ['active', 'completed'], ['completed', 'active'], ['waiting', 'cancelled'], ['active', 'cancelled']],
                 'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 28 (M45.01): a project of a contractor: planned (tender or agreed), active, paused, completed (handed over), closed (defects over, retention back).
+            ['operation', 'contract_project', 'ঠিকাদারি প্রকল্প', 'Contract project', 'service.contractor', [
+                'statuses' => ['planned', 'active', 'paused', 'completed', 'closed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'paused'], ['paused', 'active'], ['active', 'completed'], ['completed', 'active'], ['completed', 'closed'], ['closed', 'completed'], ['planned', 'cancelled'], ['active', 'cancelled'], ['paused', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['closed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 28 (M46.01): a job of a printing press: planned (order taken), active (being worked on), ready, delivered. The steps of the work are M46.03.
+            ['operation', 'press_job', 'ছাপার কাজ', 'Printing job', 'service.press', [
+                'statuses' => ['planned', 'active', 'ready', 'delivered', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['planned', 'ready'], ['active', 'ready'], ['ready', 'active'], ['ready', 'delivered'], ['delivered', 'ready'], ['planned', 'cancelled'], ['active', 'cancelled'], ['ready', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['delivered', 'cancelled'],
                 'system_only' => true,
             ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],

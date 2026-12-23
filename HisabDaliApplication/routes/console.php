@@ -191,8 +191,16 @@ Schedule::call(fn () => \App\Modules\ChargingGarage\Support\ChargingNews::run())
 // Batch 24 (M39.01): rented vehicles that go out tomorrow, and those not back in time; in the app only.
 Schedule::call(fn () => \App\Modules\Rentals\Support\RentalNews::run())->everyFifteenMinutes()->name('rental-news')->withoutOverlapping();
 
+// M44.06 (batch 28): groups that leave soon, one notice a day for each travel agency; SMS to customers who agreed, 9 AM to 9 PM, off until the agency switches them on; at night old rows go.
+Schedule::call(fn () => \App\Modules\TravelReminders\Support\AheadNews::run())->dailyAt((string) \App\Modules\TravelReminders\Support\ReminderSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('travel-ahead')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\TravelReminders\Support\TellSms::run())->everyFiveMinutes()->name('travel-reminders-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\TravelReminders\Support\Told::purge())->dailyAt('03:40')->timezone('Asia/Dhaka')->name('travel-reminders-purge')->withoutOverlapping();
+// M46.01 (batch 28): jobs of a printing press to hand over today and late ones, one notice in the morning.
+Schedule::call(fn () => \App\Modules\PressJobs\Support\PressDay::run())->hourlyAt(9)->name('press-day')->withoutOverlapping();
 // M44.03 (batch 27): instalments of travellers that are due today or late, one notice a day for each travel agency.
 Schedule::call(fn () => \App\Modules\TravelBookings\Support\DueNews::run())->dailyAt((string) \App\Modules\TravelBookings\Support\BookingSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('travel-instalments')->withoutOverlapping();
+// M45.05 (batch 28): bank guarantees of contractors that end soon, and once a month retention and security that should have come back; in the app only.
+Schedule::call(fn () => \App\Modules\ConBills\Support\BillNews::run())->dailyAt((string) \App\Modules\ConBills\Support\BillSettings::get('job_time'))->timezone('Asia/Dhaka')->name('contractor-securities')->withoutOverlapping();
 // Batch 21 (M37.02): NID, licence number and pictures of drivers who left long ago.
 Schedule::call(fn () => \App\Modules\Drivers\Support\Drivers::run())->dailyAt((string) \App\Modules\Drivers\Support\Drivers::setting('job_time'))->timezone('Asia/Dhaka')->name('driver-papers-purge')->withoutOverlapping();
 // Batch 24 (M39.02): pictures of rented vehicles, some months after they came back.

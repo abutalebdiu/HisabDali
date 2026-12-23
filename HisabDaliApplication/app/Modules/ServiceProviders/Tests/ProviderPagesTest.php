@@ -54,7 +54,7 @@ class ProviderPagesTest extends TestCase
         $admin = $this->signInAdmin(['verification']);
         $url = route('admin.service_providers.decide', $p);
 
-        $this->get(route('admin.service_providers.index'))->assertOk()->assertSee($p->name)->assertSee('SP-00001');
+        $this->get(route('admin.service_providers.index'))->assertOk()->assertSee($p->name)->assertSee('PS-00001');
         $this->get(route('admin.service_providers.show', $p))->assertOk()->assertSee('৳৮০০.০০')->assertSee('ঢাকা (পুরো জেলা)')->assertSee('সকাল ৯টা');
 
         $this->post($url, ['decision' => 'refuse'])->assertSessionHasErrors('reason');

@@ -14,6 +14,7 @@ use App\Modules\Operations\Support\OwnEdit;
 use App\Modules\Sync\Support\FormRunner;
 use App\Modules\Sync\Support\SyncErrors;
 use App\Modules\Sync\Support\SyncWriteException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -75,6 +76,11 @@ class ActivityWriter extends BaseWriter
 
         if (mb_strlen($reason) < $min || mb_strlen($reason) > $max) {
             throw SyncWriteException::invalid(['reason' => __('operations.msg.reason_needed', ['min' => $min, 'max' => $max])]);
+        }
+
+        // Only the owner takes back an entry with money, where the business asks for it (batch 28).
+        if ($record->entry_id !== null && VoucherAccess::ownerOnlyReverse($b) && ! VoucherAccess::isOwner()) {
+            throw new SyncWriteException(SyncErrors::FORBIDDEN, __('vouchers.owner_must_reverse'));
         }
 
         return ActivityRecorder::cancel($record, $reason, (string) $u->getKey());

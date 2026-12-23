@@ -1,0 +1,8 @@
+{{-- M45.05 One security in a list. Needs $security, $held, $state, $withProject. Added by hand (batch 28). --}}
+@php use App\Modules\Ledger\Support\Money; use App\Support\Display; @endphp
+<li><a href="{{ route('panel.con_bills.securities.show', $security) }}" @class(['flex items-start justify-between gap-3 px-4 py-3 text-sm hover:bg-gray-50', 'text-gray-500' => in_array($state, ['done', 'void'], true)])>
+    <span class="min-w-0"><span class="font-medium">{{ $security->kindLabel() }}</span> · {{ __('con_bills.security.forms.'.$security->form) }}@if ($withProject)<span class="block text-gray-700">{{ $security->project->label() }}</span>@endif
+        <span class="block text-xs text-gray-600">@if ($security->bank || $security->number){{ implode(', ', array_filter([$security->bank, $security->number])) }} · @endif{{ $security->ends_on ? __($security->isMoney() ? 'con_bills.security.due_on' : 'con_bills.security.ends', ['day' => Display::date($security->ends_on)]) : Display::date($security->given_on) }}</span></span>
+    <span class="shrink-0 text-right"><span class="block font-semibold tabular-nums">{{ Money::show($security->isMoney() && $held > 0 ? $held : $security->amount_paisa) }}</span>@if ($security->isMoney() && $held > 0 && $held < $security->amount_paisa)<span class="block text-xs text-gray-600">{{ __('con_bills.security.of', ['all' => Money::show($security->amount_paisa)]) }}</span>@endif
+        <span @class(['block text-xs', 'text-red-700' => $state === 'late', 'text-gray-600' => $state !== 'late'])>{{ __('con_bills.security.states.'.$state) }}</span></span>
+</a></li>

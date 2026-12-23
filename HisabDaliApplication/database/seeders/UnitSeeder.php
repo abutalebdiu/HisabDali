@@ -37,6 +37,8 @@ class UnitSeeder extends Seeder
             ['half_day', 'আধা দিন', 'half day', 'আধা দিন', 'half day', 'labour', false],
             ['bag', 'বস্তা', 'bag', 'বস্তা', 'bag', 'package', false],
             ['packet', 'প্যাকেট', 'packet', 'প্যাকেট', 'pkt', 'package', false],
+            // Batch 28 (M45.04): sand, stone and earth of a contractor. Beside the bag: an item kept by the kilo says how many kilos a cubic foot is.
+            ['cft', 'ঘনফুট (CFT)', 'cubic foot (CFT)', 'ঘনফুট', 'cft', 'package', false],
         ];
 
         $sort = [];

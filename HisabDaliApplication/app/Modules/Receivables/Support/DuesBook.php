@@ -5,6 +5,7 @@ namespace App\Modules\Receivables\Support;
 use App\Models\Account;
 use App\Models\JournalLine;
 use App\Models\Voucher;
+use App\Modules\AirTickets\Support\TicketVeil;
 use App\Modules\Parties\Models\Party;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ final class DuesBook
     /**
      * Every row with a non-zero balance as of a date.
      *
-     * @return list<array{key: string, party_id: string, party_name: string, party_archived: bool, party_mobile: ?string, group: string, account_code: ?string, account_label: ?string, net: int, side: string, amount: int, advance: bool, oldest: ?string, buckets: array<string, int>, opening: bool, items: list<array>}>
+     * @return list<array{key: string, party_id: string, party_name: string, party_archived: bool, party_mobile: ?string, group: string, account_code: ?string, account_label: ?string, net: int, side: string, amount: int, advance: bool, oldest: ?string, buckets: array<string, int>, opening: bool, items: list<array>, hidden: bool}> hidden = the items are kept back, only the total is told
      */
     public static function rows(string $businessId, string $asOf): array
     {
@@ -63,6 +64,7 @@ final class DuesBook
         $parties = Party::withoutGlobalScope('business')->whereIn('id', array_unique(array_column($streams, 'party_id')))
             ->get(['id', 'name', 'mobile', 'status'])->keyBy(fn ($p) => (string) $p->id);
         $rows = [];
+        $veil = TicketVeil::isOn();
 
         foreach ($streams as $key => $stream) {
             $items = self::match($stream['lines'], $vouchers, $asOf);
@@ -72,6 +74,8 @@ final class DuesBook
                 continue;
             }
 
+            // Batch 28 (M44.04): what an airline takes for each ticket only for who may see it; the total stays.
+            $hidden = $veil && $stream['group'] === 'supplier' && collect($stream['lines'])->contains(fn ($l) => in_array($l->posting_rule, TicketVeil::RULES, true));
             $party = $parties->get($stream['party_id']);
             $side = $net > 0 ? self::RECEIVE : self::PAY;
             $buckets = array_fill_keys(self::BUCKETS, 0);
@@ -96,7 +100,8 @@ final class DuesBook
                 'oldest' => $items[0]['date'] ?? null,
                 'buckets' => $buckets,
                 'opening' => in_array(true, array_column($items, 'opening'), true),
-                'items' => $items,
+                'items' => $hidden ? [] : $items,
+                'hidden' => $hidden,
             ];
         }
 

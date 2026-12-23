@@ -28,6 +28,7 @@ use App\Modules\Stock\Support\Stores;
 use App\Modules\Trips\Models\Trip;
 use App\Modules\Trips\Support\TripException;
 use App\Modules\Vehicles\Support\Vehicles;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -141,6 +142,10 @@ class FillController extends Controller
 
     public function undo(UndoFillRequest $request, FuelFill $fill): RedirectResponse
     {
+        if ($fill->voucher_own && $fill->voucher?->isPosted() && ($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         abort_unless($this->mayUndo($fill), 403);
 
         return $this->doing(function () use ($request, $fill) {

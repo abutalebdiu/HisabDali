@@ -99,6 +99,10 @@ class StockLocationController extends Controller
             return redirect()->route('panel.stores.show', $stockLocation)->with('error', __('stores.transit_locked'));
         }
 
+        if ($stockLocation->isSite()) {
+            return redirect()->route('panel.stores.show', $stockLocation)->with('error', __('stores.site_locked'));
+        }
+
         return view('stock::stores.edit', ['stockLocation' => $stockLocation]);
     }
 
@@ -106,6 +110,10 @@ class StockLocationController extends Controller
     {
         if ($stockLocation->isTransit()) {
             return redirect()->route('panel.stores.show', $stockLocation)->with('error', __('stores.transit_locked'));
+        }
+
+        if ($stockLocation->isSite()) {
+            return redirect()->route('panel.stores.show', $stockLocation)->with('error', __('stores.site_locked'));
         }
 
         $stockLocation->fill($request->safe()->only(['name', 'kind', 'address', 'notes']));
@@ -125,6 +133,10 @@ class StockLocationController extends Controller
     {
         if ($stockLocation->isTransit()) {
             return back()->with('error', __('stores.transit_locked'));
+        }
+
+        if ($stockLocation->isSite()) {
+            return back()->with('error', __('stores.site_locked'));
         }
 
         if ($stockLocation->is_default) {
@@ -161,6 +173,10 @@ class StockLocationController extends Controller
     {
         if ($stockLocation->isTransit()) {
             return back()->with('error', __('stores.transit_locked'));
+        }
+
+        if ($stockLocation->isSite()) {
+            return back()->with('error', __('stores.site_locked'));
         }
 
         if ($stockLocation->isArchived()) {

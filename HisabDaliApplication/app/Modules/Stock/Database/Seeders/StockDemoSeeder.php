@@ -18,7 +18,7 @@ use Illuminate\Database\Seeder;
  * Local demo stock (M09.01, M09.02, M13.07) for "রহিম ট্রেডার্স"
  * (PortalDemoSeeder): the main store "বাড়ি" plus "দোকান" and
  * "হাটের গুদাম"; the BN-11 opening stock of the sample products turned
- * into one opening paper (OB-…, Dr 1200 / Cr 3030); then rice, oil and
+ * into one opening paper (OS-…, Dr 1200 / Cr 3030); then rice, oil and
  * urea moved between stores, broken eggs (damage, 5230), a lentil count
  * that found 2 kg less (5910) and a bag of sugar found (adjust in with a
  * cost, since sugar had none: MSG-M09.02-04).

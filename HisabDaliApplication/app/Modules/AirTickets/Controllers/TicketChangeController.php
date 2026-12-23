@@ -15,6 +15,7 @@ use App\Modules\AirTickets\Support\TicketMoney;
 use App\Modules\AirTickets\Support\Tickets;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Sales\Support\SalesBook;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\BanglaInput;
@@ -94,6 +95,10 @@ class TicketChangeController extends Controller
 
     public function undo(TicketReasonRequest $request, AirTicketEvent $airTicketEvent): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->trying(function () use ($request, $airTicketEvent) {
             TicketChanges::undo($airTicketEvent, (string) $request->validated('reason'), (string) $request->user()->getKey());
 

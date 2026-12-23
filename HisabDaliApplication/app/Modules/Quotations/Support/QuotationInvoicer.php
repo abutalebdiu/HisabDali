@@ -47,6 +47,8 @@ final class QuotationInvoicer
         return DB::transaction(function () use ($business, $quotation, $input, $userId) {
             $q = Quotation::withoutGlobalScope('business')->where('business_id', $business->getKey())->lockForUpdate()->findOrFail($quotation->getKey());
             $date = (string) $input['voucher_date'];
+            // An order whose invoice was reversed before batch 28 may still say that all of it is billed.
+            Quotations::refreshProgress($q);
 
             if (! $q->canInvoice()) {
                 throw new QuotationException('cannot_invoice', ['status' => __('quotations.options.status.'.$q->status)], 'lines');

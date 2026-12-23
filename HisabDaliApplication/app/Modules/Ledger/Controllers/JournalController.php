@@ -12,6 +12,7 @@ use App\Modules\Ledger\Support\LedgerSettings;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Ledger\Support\PostingException;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -73,9 +74,13 @@ class JournalController extends Controller
         $entry->load(['lines.account', 'lines.party', 'reverses', 'reversal', 'poster:id,name']);
         // Batch 19 (M79.05): whose salary it is only for who may see salaries.
         $entry->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $entry->posting_rule));
+        // Batch 28 (M44.04): what an airline takes only for who may see it.
+        $all = $entry->lines;
+        $entry->setRelation('lines', \App\Modules\AirTickets\Support\TicketVeil::lines($all, $entry->posting_rule));
 
         return view('ledger::journal.show', [
             'entry' => $entry,
+            'hidden' => \App\Modules\AirTickets\Support\TicketVeil::hides($entry->posting_rule),
             'canReverse' => $this->manualAllowed() && $entry->isManual() && $entry->isOriginal() && ! $entry->reversal,
         ]);
     }
@@ -142,6 +147,10 @@ class JournalController extends Controller
     /** Reverse a manual entry with an opposite entry (FR-M13.11-13). */
     public function reverse(ReverseEntryRequest $request, JournalEntry $entry): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         if ($refusal = $this->manualRefusal()) {
             return back()->with('error', $refusal);
         }

@@ -34,7 +34,7 @@ class OnlineAllotmentController extends Controller
     {
         $business = CurrentBusiness::get();
         $main = Stores::ensureDefault($business);
-        $stores = StockLocation::query()->active()->pickerOrder()->get();
+        $stores = StockLocation::query()->active()->noSites()->pickerOrder()->get();
         $store = $stores->firstWhere('id', (string) $request->query('store', '')) ?? $main;
         $search = trim((string) $request->query('q', ''));
         $onlineOnly = $request->boolean('online');

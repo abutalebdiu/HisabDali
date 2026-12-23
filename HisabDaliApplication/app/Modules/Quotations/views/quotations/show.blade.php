@@ -210,6 +210,9 @@
                 @endif
             </section>
 
+            {{-- Batch 28 (M46.01): the job orders of a printing press. --}}
+            @if (in_array('M46', \App\Support\Access\CurrentBusiness::get()?->enabledModules() ?? [], true))@allowed('service.press.job.view')@include('press_jobs::partials.from_quotation')@endallowed @endif
+
             @if ($quotation->canTakeAdvance())
                 @allowed('core.sales.collection.create')
                 <form method="POST" action="{{ route('panel.quotations.advance', $quotation) }}" class="card space-y-3" novalidate>

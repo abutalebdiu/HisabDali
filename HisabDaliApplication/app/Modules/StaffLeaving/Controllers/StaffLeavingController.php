@@ -24,6 +24,7 @@ use App\Modules\StaffMoney\Support\SalaryLook;
 use App\Modules\StaffMoney\Support\StaffBook;
 use App\Modules\StaffMoney\Support\StaffMoneyException;
 use App\Modules\StaffMoney\Support\StaffPayments;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Closure;
@@ -154,6 +155,10 @@ class StaffLeavingController extends Controller
 
     public function reverse(LeavingStepRequest $request, StaffLeaving $leaving): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->doing(fn () => $this->to(Settlements::reverse($leaving, (string) $request->validated('reason'), $this->user()), 'reversed'), ['day' => 'reason']);
     }
 

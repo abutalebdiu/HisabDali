@@ -84,17 +84,18 @@ final class LedgerExports
             'closing' => $first['closing'],
             'money_in' => $first['money_in'],
             'money_out' => $first['money_out'],
+            'hidden' => $first['hidden'],
             'lines' => array_map(fn ($l) => [
                 'date' => \Carbon\Carbon::parse($l->entry_date)->toDateString(),
                 'voucher_id' => $l->entry?->voucher_id ? (string) $l->entry->voucher_id : null,
                 'entry_id' => (string) $l->entry_id,
                 'number' => $l->entry?->voucher_id ? (string) ($numbers[$l->entry->voucher_id] ?? '') : '',
-                'description' => trim((string) ($l->description ?: $l->entry?->description)).($l->party ? ' · '.$l->party->name : ''),
+                'description' => trim((string) ($l->description ?: $l->entry?->description)).($l->party ? ' · '.$l->party->name : '').($l->veiled ? ' ('.__('ledger.ticket_hidden.line').')' : ''),
                 'late' => (bool) ($l->entry?->posted_late ?? false),
                 'reversal' => $l->entry?->entry_kind === 'reversal',
                 'debit' => (int) $l->debit,
                 'credit' => (int) $l->credit,
-                'balance' => (int) $l->getAttribute('running_balance'),
+                'balance' => $l->getAttribute('running_balance'),
             ], $lines),
         ];
     }
@@ -123,7 +124,7 @@ final class LedgerExports
                     .($l['late'] ? ' · '.__('core_reports.statement.late') : ''),
                 'debit' => $l['debit'] ? Fmt::money($l['debit']) : '',
                 'credit' => $l['credit'] ? Fmt::money($l['credit']) : '',
-                'balance' => Fmt::money($l['balance']),
+                'balance' => $l['balance'] === null ? '—' : Fmt::money((int) $l['balance']),
                 'url' => $l['voucher_id'] ? route('panel.vouchers.show', $l['voucher_id']) : route('panel.journal.show', $l['entry_id']),
             ];
         }

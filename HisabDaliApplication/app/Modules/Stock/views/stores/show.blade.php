@@ -90,8 +90,8 @@
             </section>
 
             {{-- Batch 11 (M09.05): the store of goods on the way is run by the online orders. --}}
-            @if ($stockLocation->isTransit())
-            <p class="card text-sm text-sky-900 bg-sky-50">{{ __('stores.transit_locked') }}</p>
+            @if ($stockLocation->isTransit() || $stockLocation->isSite())
+            <p class="card text-sm text-sky-900 bg-sky-50">{{ __($stockLocation->isSite() ? 'stores.site_locked' : 'stores.transit_locked') }}</p>
             @else
             @allowed('core.inventory.stock.store')
             <section class="card space-y-2">

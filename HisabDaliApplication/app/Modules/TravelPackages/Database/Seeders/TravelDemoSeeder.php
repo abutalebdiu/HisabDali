@@ -53,6 +53,8 @@ class TravelDemoSeeder extends Seeder
             \App\Modules\TravelBookings\Database\Seeders\TravelBookingDemo::fill($business->fresh());
             // M44.04: a few air tickets.
             \App\Modules\AirTickets\Database\Seeders\AirTicketDemoSeeder::fill($business->fresh());
+            // M44.05 (batch 28): planned and real costs of the groups.
+            \App\Modules\TravelCosts\Database\Seeders\TravelCostDemo::fill($business->fresh());
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();
@@ -83,7 +85,7 @@ class TravelDemoSeeder extends Seeder
             ['name' => '৪ জনের রুম', 'for_whom' => 'child', 'takes_seat' => true, 'price_paisa' => 12000000], ['name' => null, 'for_whom' => 'infant', 'takes_seat' => false, 'price_paisa' => 3000000],
         ]], $by);
         Groups::move($group, TravelGroup::ACTIVE, $by);
-        $sea = Groups::create($tour, ['name' => 'নমুনা: কক্সবাজার শুক্রবার', 'departs_on' => $today->addDays(20)->toDateString(), 'returns_on' => $today->addDays(22)->toDateString(), 'seats' => 40, 'booking_open' => true, 'prices' => [['name' => '২ জনের রুম', 'for_whom' => 'adult', 'takes_seat' => true, 'price_paisa' => 850000]]], $by);
+        $sea = Groups::create($tour, ['name' => 'নমুনা: কক্সবাজার শুক্রবার', 'departs_on' => $today->addDays(20)->toDateString(), 'returns_on' => $today->addDays(22)->toDateString(), 'seats' => 40, 'booking_open' => true, 'gather_at' => $today->addDays(20)->setTime(21, 0)->utc(), 'gather_place' => 'নমুনা বাস কাউন্টার', 'prices' => [['name' => '২ জনের রুম', 'for_whom' => 'adult', 'takes_seat' => true, 'price_paisa' => 850000]]], $by);
         Groups::move($sea, TravelGroup::ACTIVE, $by);
     }
 

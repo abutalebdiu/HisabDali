@@ -18,6 +18,7 @@ use App\Modules\StaffMoney\Support\StaffBook;
 use App\Modules\StaffMoney\Support\StaffMoneyException;
 use App\Modules\StaffMoney\Support\StaffPayments;
 use App\Modules\StaffMoney\Support\StatementDays;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Illuminate\Http\RedirectResponse;
@@ -110,6 +111,10 @@ class StaffPaymentController extends Controller
 
     public function undo(StaffAdvanceStepRequest $request, StaffPayment $payment): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         try {
             StaffPayments::undo($payment, (string) $request->validated('reason'), (string) $request->user()->getKey());
         } catch (StaffMoneyException $e) {

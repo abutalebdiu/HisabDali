@@ -7,6 +7,7 @@
 @section('body')
     <p class="center" style="font-size:1.3em;margin:4px 0"><strong>{{ $group->name }}</strong></p>
     <p class="center" style="margin:2px 0">{{ $t('days_text', ['from' => $day($group->departs_on), 'to' => $day($group->returns_on)]) }}, {{ PrintLayout::num($layout, $t('length'.($package->nights === null ? '_days' : ''), ['days' => $package->days, 'nights' => $package->nights])) }}@if ($package->places)<br>{{ $package->places }}@endif</p>
+    @if ($gather)<p class="center" style="margin:2px 0"><strong>{{ __('travel_reminders.gather', [], $l) }}:</strong> {{ $gather }}</p>@endif
     @if ($package->description)<p style="white-space:pre-line">{{ $package->description }}</p>@endif
     <table class="grid"><tr><th>{{ $t('group_fields.price_name') }}</th><th>{{ $t('group_fields.for_whom') }}</th><th class="num">{{ $t('group_fields.price') }}</th></tr>
         @foreach ($group->prices->where('active', true) as $price)<tr><td>{{ $price->name }}</td><td>{{ $t('for_whom.'.$price->for_whom) }}@unless ($price->takes_seat) {{ $t('no_seat') }}@endunless</td><td class="num">{{ PrintLayout::money($layout, $price->price_paisa) }}</td></tr>@endforeach

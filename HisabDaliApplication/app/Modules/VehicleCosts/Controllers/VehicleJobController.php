@@ -24,6 +24,7 @@ use App\Modules\VehicleCosts\Support\VehicleCostException;
 use App\Modules\VehicleCosts\Support\VehicleCostSettings;
 use App\Modules\VehicleCosts\Support\VehicleJobs;
 use App\Modules\Vehicles\Support\Vehicles;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -98,6 +99,10 @@ class VehicleJobController extends Controller
 
     public function undo(UndoJobRequest $request, VehicleJob $job): RedirectResponse
     {
+        if ($job->hasVouchers() && ($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         abort_unless($this->mayUndo($job), 403);
 
         return $this->doing(function () use ($request, $job) {

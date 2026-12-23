@@ -12,6 +12,7 @@ use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\IncomeExpense\Support\IncomeExpenseSettings;
 use App\Modules\Ledger\Support\LedgerReport;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Display;
 use App\Support\Access\CurrentBusiness;
@@ -118,6 +119,10 @@ abstract class CategoryVoucherController extends Controller
 
     public function reverse(ReasonRequest $request, Voucher $voucher): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         $this->guard($voucher);
 
         if ($voucher->metaValue('activity_id') !== null) {

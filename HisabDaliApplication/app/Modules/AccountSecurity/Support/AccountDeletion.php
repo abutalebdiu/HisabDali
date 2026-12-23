@@ -326,6 +326,16 @@ class AccountDeletion
                 \App\Modules\TravelBookings\Support\Bookings::forget((string) $user->getKey());
             }
 
+            // M44.05 (batch 28): words and notes on the costs of groups go too.
+            if (Schema::hasTable('travel_costs')) {
+                \App\Modules\TravelCosts\Support\Costs::forget((string) $user->getKey());
+            }
+
+            // M44.06 (batch 28): who was told what about a journey, and who agreed to SMS.
+            if (Schema::hasTable('travel_messages')) {
+                \App\Modules\TravelReminders\Support\Told::forget((string) $user->getKey());
+            }
+
             // M37.02 (batch 21): the business of this owner is closed now; NID, licences and pictures of its drivers go.
             if (Schema::hasTable('drivers')) {
                 \App\Modules\Drivers\Support\Drivers::forget((string) $user->getKey());

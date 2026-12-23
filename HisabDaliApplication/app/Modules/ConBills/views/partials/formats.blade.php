@@ -1,0 +1,2 @@
+{{-- M45.05 Links to the files of a page without a time to choose. Needs $formats. Added by hand (batch 28). --}}
+@if ($formats !== [])<div class="flex flex-wrap gap-2 print:hidden" role="group" aria-label="{{ __('reports.export.title') }}">@foreach ($formats as $f)<a href="{{ request()->url().'?'.http_build_query(array_merge(request()->except(['export', 'page']), ['export' => $f])) }}" class="btn-secondary !px-3 !py-1.5" @if ($f === 'pdf') target="_blank" rel="noopener" @endif>{{ __('reports.export.formats.'.$f) }}</a>@endforeach</div>@endif

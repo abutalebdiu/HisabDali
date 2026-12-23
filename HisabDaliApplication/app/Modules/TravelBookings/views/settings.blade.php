@@ -9,6 +9,7 @@
             <p class="text-sm text-gray-700">{{ __('travel_bookings.help.income') }}</p>
             <x-form.checkbox name="booking_income_auto" :label="__('travel_bookings.fields.booking_income_auto')" :checked="$settings['booking_income_auto']" />
             <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('travel_bookings.help.accountant') }}</p>
+            <p class="mt-3 text-sm text-gray-700">{{ __('travel_costs.settings_words') }}</p>
             @if ($vat)<p class="mt-2 text-sm text-amber-800">{{ __('travel_bookings.no_vat') }}</p>@endif
         </section>
         <section class="card" aria-labelledby="notice-title">

@@ -20,6 +20,7 @@ use App\Modules\LivestockBooks\Support\Trades;
 use App\Modules\LivestockBooks\Support\Waiting;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Reports\Support\ReportPeriod;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
@@ -116,6 +117,10 @@ class TradeController extends Controller
 
     public function undo(UndoTradeRequest $request, LivestockTrade $trade): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->doing(function () use ($request, $trade) {
             Trades::undo($trade, (string) $request->validated('reason'), (string) $request->user()->getKey());
 

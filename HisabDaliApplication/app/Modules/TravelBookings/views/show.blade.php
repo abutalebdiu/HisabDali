@@ -37,6 +37,7 @@
     @if ($cancelled)<p class="card mb-4 text-sm">{{ __('travel_bookings.cancelled_why', ['date' => $booking->cancelled_at ? Display::date($booking->cancelled_at->setTimezone('Asia/Dhaka')) : '', 'reason' => $booking->cancel_reason]) }}</p>@endif
     @if ($tooLate && ! $cancelled)<p class="card mb-4 !border-amber-300 text-sm">{{ __('travel_bookings.too_late', ['date' => Display::date($booking->group->departs_on)]) }}</p>@endif
 
+    @include('travel_reminders::partials.consent')
     <div class="grid gap-4 lg:grid-cols-2">
         <div class="space-y-4">
             <section class="card" aria-labelledby="money-title">

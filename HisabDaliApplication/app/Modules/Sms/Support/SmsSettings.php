@@ -28,7 +28,7 @@ final class SmsSettings
         'entries_per_page' => 25,
         // Purposes the log knows by name; a sending module may use others
         // (lower-case letters, digits and _, up to 30), shown as "অন্য".
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'travel_reminder'],
         // Gateway for business SMS: log (writes to the log, sends nothing) or
         // bulksmsbd (Bulk SMS BD; its API key is read from the environment,
         // BULKSMSBD_API_KEY, never from here). Tests always use log.

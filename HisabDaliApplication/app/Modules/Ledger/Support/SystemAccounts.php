@@ -42,6 +42,13 @@ use Illuminate\Support\Facades\DB;
  *   2160 also holds what customers of a travel agency pay before their journey (M44.03, batch 27)
  *   4955 ট্রাভেল প্যাকেজ বিক্রি, 4956 এয়ার টিকিট থেকে আয়, 4959 বুকিং ও টিকিট বাতিলের চার্জ   (M44.03, M44.04); 5990 টিকিটে লোকসান: sold below what the airline took
  *   5991 কাপড়ের ক্ষতিপূরণ      clothes a laundry lost or spoilt (M43.05, batch 27)
+ *   1160 যাত্রার আগাম খরচ        what a travel agency pays for a group before it leaves (M44.05, batch 28), by group; 5961 to 5963 are those costs once the group travels, 5964 what is lost on a cancelled package
+ *   1170 আটকে রাখা জামানত (পাওনা), 1175 টেন্ডার ও কাজের জামানত (ফেরত পাব)   kept back from a contractor's bills, and given as security (M45.05, batch 28), by party and project
+ *   1180, 1185                  VAT and income tax that a client took off a contractor's bill; the accountant decides whether they stand here or at 5996 (M45.05)
+ *   2190 কাজের আগাম (ক্লায়েন্টের টাকা)   paid by a client before the work, taken off the running bills (M45.05), by party
+ *   4961 ঠিকাদারি কাজের বিল      running bills (M45.05), by project
+ *   5992 সাইটের মালামাল, 5993 সাইটের যন্ত্র ও গাড়ি ভাড়া, 5994 সাইটের অন্যান্য খরচ   (M45.02, M45.04), by project; headings of the expense form too. Wages of a site stay on 5140.
+ *   5995 ফেরত না পাওয়া জামানত, 5996 বিল থেকে কাটা VAT ও কর   (M45.05), by project
  *   5980 পশু ও মাছ কেনা, 5981 পশু ও মাছের খাবার, 5982 পশু ও মাছের চিকিৎসা   their costs (M30.02); headings of the expense form too
  *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
@@ -60,6 +67,12 @@ final class SystemAccounts
         '2170' => ['বেতন থেকে কাটা কর (জমা দিতে হবে)', 'Salary tax to be deposited', 'liability', 'payable', false, '2160'],
         '2175' => ['ভবিষ্য তহবিল (কর্মীদের পাওনা)', 'Provident fund of employees', 'liability', 'payable', true, '2170'],
         '2180' => ['গ্র্যাচুইটির জন্য রাখা', 'Gratuity set aside', 'liability', 'payable', true, '2175'],
+        '1160' => ['যাত্রার আগাম খরচ', 'Paid ahead for journeys', 'asset', 'advance', false, '1130'],
+        '1170' => ['বিল থেকে আটকে রাখা জামানত (পাব)', 'Retention held by clients', 'asset', 'advance', true, '1160'],
+        '1175' => ['টেন্ডার ও কাজের জামানত (ফেরত পাব)', 'Security money given', 'asset', 'advance', true, '1170'],
+        '1180' => ['বিল থেকে কাটা VAT', 'VAT taken off bills', 'asset', 'advance', false, '1175'],
+        '1185' => ['বিল থেকে কাটা আয়কর (AIT)', 'Income tax taken off bills (AIT)', 'asset', 'advance', false, '1180'],
+        '2190' => ['কাজের আগাম (ক্লায়েন্টের টাকা)', 'Advances of clients for work', 'liability', 'payable', true, '2180'],
         '1490' => ['জমা অবচয়', 'Accumulated depreciation', 'asset', 'fixed_asset', false, '1400'],
         '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
         '4951' => ['গাড়ি ভাড়ার আয়', 'Vehicle rent', 'income', 'income', false, '4950'],
@@ -71,6 +84,7 @@ final class SystemAccounts
         '4955' => ['ট্রাভেল প্যাকেজ বিক্রি', 'Travel packages', 'income', 'income', false, '4090'],
         '4956' => ['এয়ার টিকিট থেকে আয়', 'Earned on air tickets', 'income', 'income', false, '4955'],
         '4959' => ['বুকিং ও টিকিট বাতিলের চার্জ', 'Charges for cancelled bookings and tickets', 'income', 'income', false, '4956'],
+        '4961' => ['ঠিকাদারি কাজের বিল', 'Contract work', 'income', 'income', false, '4090'],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
         '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '4980' => ['সম্পদ বিক্রির লাভ', 'Gain on sale of assets', 'income', 'income', false, '4090'],
@@ -91,6 +105,15 @@ final class SystemAccounts
         '5989' => ['সেবায় ব্যবহার করা মাল', 'Supplies used on customers', 'expense', 'expense', false, '5130'],
         '5990' => ['টিকিটে লোকসান', 'Loss on air tickets', 'expense', 'expense', false, '5290'],
         '5991' => ['হারানো বা নষ্ট কাপড়ের ক্ষতিপূরণ', 'Compensation for lost or spoilt clothes', 'expense', 'expense', false, '5290'],
+        '5961' => ['প্যাকেজের টিকিট ও যাতায়াত', 'Packages: tickets and transport', 'expense', 'expense', false, '5130'],
+        '5962' => ['প্যাকেজের হোটেল ও খাবার', 'Packages: hotels and food', 'expense', 'expense', false, '5961'],
+        '5963' => ['প্যাকেজের ভিসা, গাইড ও অন্যান্য', 'Packages: visas, guides and other', 'expense', 'expense', false, '5962'],
+        '5964' => ['বাতিল প্যাকেজে লোকসান', 'Lost on cancelled packages', 'expense', 'expense', false, '5963'],
+        '5992' => ['সাইটের মালামাল', 'Materials for sites', 'expense', 'expense', false, '5130', true],
+        '5993' => ['সাইটের যন্ত্র ও গাড়ি ভাড়া', 'Machines and transport hired for sites', 'expense', 'expense', false, '5992', true],
+        '5994' => ['সাইটের অন্যান্য খরচ', 'Other costs of sites', 'expense', 'expense', false, '5993', true],
+        '5995' => ['ফেরত না পাওয়া জামানত', 'Security money not returned', 'expense', 'expense', false, '5290'],
+        '5996' => ['বিল থেকে কাটা VAT ও কর', 'VAT and tax taken off bills', 'expense', 'expense', false, '5995'],
     ];
 
     public static function ensure(Business|string $business, string $code): Account

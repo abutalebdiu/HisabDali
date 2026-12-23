@@ -22,6 +22,7 @@ use App\Modules\Stock\Support\StockAccounts;
 use App\Modules\Stock\Support\StockQty;
 use App\Modules\Stock\Support\StockService;
 use App\Modules\Stock\Support\Stores;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
@@ -157,6 +158,10 @@ class CropUseController extends Controller
 
     public function reverse(CropUseReverseRequest $request, Voucher $voucher): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         $this->own($voucher);
 
         try {

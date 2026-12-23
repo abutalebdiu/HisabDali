@@ -63,7 +63,7 @@ class AdPackageOrdersTest extends TestCase
         $this->get(route('panel.ad_package.index'))->assertOk()->assertSee('ছোট দোকান')->assertSee($package->id.':12:600000')->assertSee('৳৬,০০০');
         $order = $this->buy($package, 3);
         $this->assertSame([150000, 50000, 3, AdPackageOrder::OPEN, $this->person->getKey()], [$order->total_paisa, $order->month_paisa, $order->months, $order->state, $order->user_id]);
-        $this->assertMatchesRegularExpression('/^AP-27-\d{6}$/', $order->number);
+        $this->assertMatchesRegularExpression('/^PA-27-\d{6}$/', $order->number);
         // A second press finds the same order; another choice takes its place.
         $this->assertSame($order->getKey(), $this->buy($package, 3)->getKey());
         $six = $this->buy($package, 6);

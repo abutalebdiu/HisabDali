@@ -183,6 +183,26 @@ class HarvestTest extends TestCase
         $this->assertSame(0, $this->balance('5900', $cycle->id));
     }
 
+    /** Batch 28: where only the owner takes entries back, neither the button nor the phone of a manager does. */
+    public function test_only_the_owner_takes_a_harvest_back_where_the_farm_wants_it_so(): void
+    {
+        $harvest = $this->harvest($this->cycle());
+        $this->business->forceFill(['settings' => ['reversal_needs_owner_approval' => true] + (array) $this->business->settings])->save();
+        $manager = $this->signInStaff($this->business, 'manager');
+        $this->openBusinessAs($manager, $this->business);
+        $data = ['reason' => 'ভুল ওজন লেখা হয়েছিল'];
+        $this->post(route('panel.harvests.reverse', $harvest), $data)->assertSessionHas('error', __('vouchers.owner_must_reverse'));
+
+        try {
+            (new \App\Modules\Sync\Support\Writers\HarvestWriter)('reverse', $this->business, $manager, $data, (string) Str::uuid(), $harvest);
+            $this->fail('The phone of a manager may.');
+        } catch (\App\Modules\Sync\Support\SyncWriteException $e) {
+            $this->assertSame('FORBIDDEN', $e->code());
+        }
+
+        $this->assertFalse($harvest->fresh()->isReversed());
+    }
+
     public function test_a_correction_makes_a_new_harvest_and_reverses_the_old_one(): void
     {
         $cycle = $this->cycle();

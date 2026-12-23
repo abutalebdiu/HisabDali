@@ -16,6 +16,7 @@ use App\Modules\Livestock\Support\Records;
 use App\Modules\Livestock\Support\StockPick;
 use App\Modules\Livestock\Support\Units;
 use App\Modules\Stock\Support\Stores;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\Access;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -117,6 +118,10 @@ class RecordController extends Controller
 
     public function cancel(ReasonRequest $request, LivestockRecord $record): RedirectResponse
     {
+        if ($record->voucher_id !== null && ($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         abort_unless($record->voucher_id === null || Access::allows(self::REVERSE_KEY), 403);
 
         return $this->doing(function () use ($request, $record) {

@@ -38,7 +38,7 @@ return [
     'nth' => 'Instalment :no/:of',
     'part_left' => ':amount left',
     'no_dues' => 'No instalment is open here.',
-    'no_sms' => 'Nothing goes to customers by SMS on its own. Call them, or copy the text on the page of the booking and send it.',
+    'no_sms' => 'Call them, or copy the text on the page of the booking and send it. SMS go on their own only when they are switched on under "Reminders of journeys and papers".',
     'to_back' => ':amount to give back',
     'next_in_line' => 'First on the waiting list for a free seat:',
     'before_you' => 'Earlier on the list:',

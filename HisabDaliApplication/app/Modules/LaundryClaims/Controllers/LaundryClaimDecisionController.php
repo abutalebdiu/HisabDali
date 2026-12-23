@@ -13,6 +13,7 @@ use App\Modules\LaundryClaims\Support\Claims;
 use App\Modules\LaundryPrices\Support\LaundrySettings;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Vouchers\Requests\VoucherReverseRequest;
+use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Support\Access\CurrentBusiness;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -58,6 +59,11 @@ class LaundryClaimDecisionController extends Controller
 
     public function found(Request $request, LaundryClaim $claim): RedirectResponse
     {
+        // "The money comes back" takes vouchers back (batch 28).
+        if ($request->boolean('back') && $claim->paid() > 0 && ($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->done($claim, 'found', fn (string $by) => Claims::found($claim, $request->boolean('back'), $by));
     }
 
@@ -68,6 +74,10 @@ class LaundryClaimDecisionController extends Controller
 
     public function takeBack(VoucherReverseRequest $request, LaundryClaimPayment $payment): RedirectResponse
     {
+        if (($no = VoucherAccess::stopTakeBack()) !== null) {
+            return $no;
+        }
+
         return $this->done($payment->claim, 'taken_back', fn (string $by) => Claims::takeBack($payment, (string) $request->validated('reason'), $by));
     }
 

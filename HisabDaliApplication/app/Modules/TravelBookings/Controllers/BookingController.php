@@ -74,6 +74,8 @@ class BookingController extends Controller
     {
         return $this->doing(function () use ($request) {
             $booking = Bookings::make(self::business(), $request->values(), (string) $request->user()->getKey());
+            // M44.06 (batch 28): the tick "agrees to SMS"; without it nothing is written.
+            $request->boolean('sms_ok') && \App\Modules\TravelReminders\Support\Consents::set(self::business(), (string) $booking->party_id, true, (string) $request->user()->getKey());
 
             return redirect()->route('panel.travel_bookings.show', $booking)->with('success', __('travel_bookings.done.'.($booking->state === TravelBooking::WAITING ? 'waits' : 'made'), ['code' => Display::digits($booking->number())]));
         }, route('panel.travel_bookings.create', ['group' => $request->validated('group_id')]));
