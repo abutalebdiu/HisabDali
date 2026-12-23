@@ -158,6 +158,11 @@ class Permissions
                 'commerce.service.profile.manage' => [['নিজের সেবা, দাম, এলাকা ও সময় বদল', 'Change own services, prices, areas and times'], false],
                 'commerce.service.booking.view' => [['সেবার বুকিং দেখা', 'View service bookings'], false],
                 'commerce.service.booking.answer' => [['সেবার বুকিং নিশ্চিত বা না করা', 'Confirm or decline service bookings'], false],
+                // Batch 23: the work itself (M81.06, M81.07), money of a bill (M81.09), a late cancel charge let off (M81.08), income and dues (M81.11).
+                'commerce.service.job.work' => [['রওনা, কাজ শুরু, কাজের দাম পাঠানো ও শেষ করা', 'Set off, begin, send a quote and finish a job'], false],
+                'commerce.service.bill.take' => [['সেবার বিলের টাকা নেওয়া লেখা', 'Write down money taken for a service bill'], false],
+                'commerce.service.bill.let_off' => [['সেবার বিলে বা বাতিলের খরচে ছাড়', 'Let off a service bill or a cancel charge'], false],
+                'commerce.service.money.view' => [['সেবার আয়, বাকি ও HisabDali-র পাওনা দেখা', 'View income of services, dues and what HisabDali is owed'], false],
             ]],
             // Batch 22: packages of ads for shops and dealers (M80.12).
             'commerce.ads' => [['বিজ্ঞাপনের প্যাকেজ', 'Packages of ads'], 'M80', [
@@ -293,6 +298,9 @@ class Permissions
                 'core.report.stock.view' => [['মজুদের রিপোর্ট দেখা', 'View the stock report'], false],
                 'core.report.area.view' => [['এলাকা অনুযায়ী বিক্রি ও বাকি দেখা', 'View sales and dues by area'], false],
                 'core.report.area.export' => [['এলাকার রিপোর্ট প্রিন্ট ও Excel', 'Print and export the area report'], false],
+                // Batch 23 (M23.07): what the business means to spend in a month.
+                'core.report.budget.view' => [['মাসের বাজেট দেখা', 'View the monthly budget'], false],
+                'core.report.budget.manage' => [['মাসের বাজেট ঠিক করা', 'Set the monthly budget'], false],
                 'core.report.summary.view' => [['সব ব্যবসার সারাংশ দেখা', 'View combined summary'], false],
             ]],
             // Batch 7 (MS5): the AI assistant (M36.02 entry drafts, M36.07 usage).
@@ -317,6 +325,9 @@ class Permissions
                 'core.qr.code.print' => [['QR স্টিকার প্রিন্ট', 'Print QR stickers'], false],
                 'core.qr.contact.update' => [['QR পাতায় মালিকের মোবাইল ও ঠিকানা দেখানো', 'Show the owner\'s mobile and address on QR pages'], true],
                 'core.qr.consent.update' => [['খামারের নাম দেখানোর অনুমতি দেওয়া বা ফিরিয়ে নেওয়া', 'Agree to show the farm\'s name, or take it back'], true],
+                // Batch 23 (M35.04): what people write from the page behind a code, without a name.
+                'core.qr.message.view' => [['QR পাতা থেকে আসা বার্তা দেখা', 'View messages sent from QR pages'], false],
+                'core.qr.message.manage' => [['QR বার্তার উত্তর, বন্ধ করা ও রিপোর্ট', 'Answer, close and report messages from QR pages'], false],
             ]],
             // Batch 3 (MS2): assets, operations, farm, crop cycles, labour and machinery, harvest.
             'core.asset' => [['সম্পদ', 'Assets'], 'M33', [
@@ -524,6 +535,8 @@ class Permissions
                 'transport.collection.deposit.view', 'transport.collection.deposit.create', 'transport.collection.target.view',
                 // Batch 22: answers bookings; prices and areas stay with the manager.
                 'commerce.service.profile.view', 'commerce.service.booking.view', 'commerce.service.booking.answer',
+                // Batch 23: does the job and takes the money; letting off stays with the manager.
+                'commerce.service.job.work', 'commerce.service.bill.take', 'core.qr.message.view',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],

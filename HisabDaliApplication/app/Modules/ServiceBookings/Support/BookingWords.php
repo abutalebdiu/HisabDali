@@ -3,6 +3,8 @@
 namespace App\Modules\ServiceBookings\Support;
 
 use App\Modules\Ledger\Support\Money;
+use App\Modules\ServiceBills\Models\ServiceBill;
+use App\Modules\ServiceBookings\Models\BookingAsk;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ServiceCatalog\Support\Slots;
 use App\Support\Display;
@@ -61,6 +63,30 @@ final class BookingWords
     public static function what(ServiceBooking $booking): string
     {
         return implode(', ', array_filter([$booking->words(), $booking->words('option_name')]));
+    }
+
+    /** M81.06 What came of the asking, for the provider's pages: a key of service_booking.panel.results. */
+    public static function result(BookingAsk $ask, ServiceBooking $booking): string
+    {
+        return match ($ask->result) {
+            BookingAsk::CONFIRMED => in_array($booking->state, [ServiceBooking::ON_THE_WAY, ServiceBooking::STARTED], true) ? $booking->state : ($booking->starts_at->isPast() ? 'past' : 'confirmed'),
+            BookingAsk::LEFT => $ask->reason === 'admin' ? 'by_admin' : ['provider' => 'absent', 'system' => 'untouched', 'admin' => 'by_admin'][(string) $booking->closed_by] ?? 'left',
+            default => $ask->result,
+        };
+    }
+
+    /** M81.06 Where it stands, for the buyer: a key of service_booking.show.now. */
+    public static function now(ServiceBooking $booking): string
+    {
+        $more = match ($booking->state) {
+            ServiceBooking::CONFIRMED => $booking->starts_at->isPast() ? 'past' : null,
+            ServiceBooking::DONE => $booking->result === 'visit_only' ? 'visit_only' : null,
+            ServiceBooking::CANCELLED => ['provider' => 'absent', 'admin' => 'admin'][(string) $booking->closed_by] ?? ($booking->bills()->where('kind', ServiceBill::CANCEL)->exists() ? 'charged' : null),
+            ServiceBooking::LAPSED => $booking->close_reason === 'untouched' ? 'untouched' : ($booking->pick_until !== null ? 'no_pick' : null),
+            default => null,
+        };
+
+        return $booking->state.($more === null ? '' : '_'.$more);
     }
 
     /** The first real name, without "মো." and the like: all a provider sees before saying yes. */

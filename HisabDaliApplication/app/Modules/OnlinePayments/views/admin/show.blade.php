@@ -46,8 +46,8 @@
                 <section class="card text-sm">
                     <h2 class="mb-2 font-semibold">{{ __('online_payment.where') }}</h2>
                     <ul class="space-y-1">
-                        @foreach ($payment->holds as $hold)<li class="flex flex-wrap justify-between gap-2"><span><a href="{{ route('admin.shop_orders.show', $hold->order->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $hold->order->number }}</a> {{ __('online_payment.hold_states.'.$hold->state) }}</span><span>{{ Money::show($hold->left()) }}</span></li>@endforeach
-                        @foreach ($payment->refunds as $refund)<li class="flex flex-wrap justify-between gap-2"><span>{{ $refund->order?->number }} {{ __('online_payment.refund_states.'.$refund->state) }}: {{ __('online_payment.reasons.'.$refund->reason) }}</span><span>{{ Money::show($refund->amount_paisa) }}</span></li>@endforeach
+                        @foreach ($payment->holds as $hold)<li class="flex flex-wrap justify-between gap-2"><span>@if ($url = $hold->adminUrl())<a href="{{ $url }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $hold->number() }}</a>@else<span class="font-mono">{{ $hold->number() }}</span>@endif {{ __('online_payment.hold_states.'.$hold->state) }}</span><span>{{ Money::show($hold->left()) }}</span></li>@endforeach
+                        @foreach ($payment->refunds as $refund)<li class="flex flex-wrap justify-between gap-2"><span>{{ $refund->order?->number }} {{ __('online_payment.refund_states.'.$refund->state) }}: {{ $refund->reasonText() }}</span><span>{{ Money::show($refund->amount_paisa) }}</span></li>@endforeach
                     </ul>
                 </section>
             @endif

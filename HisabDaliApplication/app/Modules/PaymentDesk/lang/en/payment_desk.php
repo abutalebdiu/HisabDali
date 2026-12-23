@@ -19,7 +19,7 @@ return [
     'no_flow' => 'Nothing in this time.',
     'sum' => 'Total',
     'columns' => [
-        'day' => 'Day', 'n' => 'Payments', 'paid' => 'Came', 'orders' => 'For orders', 'own' => 'HisabDali fees, SMS, credit', 'back' => 'Paid back', 'sent' => 'Sent to sellers', 'kept' => 'Commission and fees kept',
+        'day' => 'Day', 'n' => 'Payments', 'paid' => 'Came', 'orders' => 'For orders and services', 'own' => 'HisabDali fees, SMS, credit', 'back' => 'Paid back', 'sent' => 'Sent to sellers', 'kept' => 'Commission and fees kept',
         'now_held' => 'Still held', 'now_due' => 'May go to sellers', 'now_back' => 'To pay back', 'now_total' => 'Total',
     ],
 ];

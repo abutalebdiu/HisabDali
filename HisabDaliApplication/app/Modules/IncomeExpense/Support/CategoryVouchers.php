@@ -78,6 +78,8 @@ final class CategoryVouchers
             'discount_paisa' => 0,
             'notes' => ($input['notes'] ?? '') !== '' ? $input['notes'] : null,
             'meta' => $meta,
+            // Batch 23 (M81.11): a form sent twice gives the first voucher back.
+            'client_uuid' => ($input['client_uuid'] ?? '') !== '' ? $input['client_uuid'] : null,
         ];
 
         return DB::transaction(function () use ($business, $type, $header, $lines, $userId, $origin, $channel) {

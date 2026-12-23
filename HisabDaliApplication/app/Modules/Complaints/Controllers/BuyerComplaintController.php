@@ -7,11 +7,13 @@ use App\Models\User;
 use App\Modules\Complaints\Models\Complaint;
 use App\Modules\Complaints\Requests\ComplaintMessageRequest;
 use App\Modules\Complaints\Requests\ComplaintOpenRequest;
+use App\Modules\Complaints\Requests\ServiceComplaintRequest;
 use App\Modules\Complaints\Support\ComplaintAccess;
 use App\Modules\Complaints\Support\ComplaintException;
 use App\Modules\Complaints\Support\ComplaintPhotos;
 use App\Modules\Complaints\Support\Complaints;
 use App\Modules\Complaints\Support\ComplaintSettings;
+use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ShopOrders\Support\OrderAccess;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +33,7 @@ class BuyerComplaintController extends Controller
     public function index(Request $request): View
     {
         return view('complaints::site.index', [
-            'complaints' => Complaint::query()->where('user_id', $request->user()->getKey())->with(['order.shopOrder', 'business'])->orderByDesc('opened_at')->orderByDesc('number')
+            'complaints' => Complaint::query()->where('user_id', $request->user()->getKey())->with(['order.shopOrder', 'business', 'booking'])->orderByDesc('opened_at')->orderByDesc('number')
                 ->paginate((int) ComplaintSettings::get('per_page')),
         ]);
     }
@@ -63,6 +65,20 @@ class BuyerComplaintController extends Controller
         return redirect()->route('complaints.show', $complaint->number)->with('status', __('complaint.done.opened', ['number' => $complaint->number]));
     }
 
+    /** About a service this account booked (M81.15). */
+    public function storeForService(ServiceComplaintRequest $request, string $number): RedirectResponse
+    {
+        $booking = ServiceBooking::query()->where('user_id', $request->user()->getKey())->where('number', $number)->firstOrFail();
+
+        try {
+            $complaint = Complaints::openForService($booking, (string) $request->validated('kind'), $request->words(), $request->photos(), (string) $request->user()->getKey(), $request->validated('provider'));
+        } catch (ComplaintException $e) {
+            return redirect()->to(route('services.booking', $number).'#complaint')->withInput()->withErrors([$e->field => $e->userMessage()]);
+        }
+
+        return redirect()->route('complaints.show', $complaint->number)->with('status', __('complaint.done.opened', ['number' => $complaint->number]));
+    }
+
     public function show(string $complaint): Response
     {
         $row = ComplaintAccess::find($complaint);
@@ -70,7 +86,7 @@ class BuyerComplaintController extends Controller
         return response()->view('complaints::site.show', [
             'complaint' => $row,
             'messages' => $row->messages()->with('photos')->get(),
-            'mayReopen' => Complaints::mayReopen($row),
+            'mayReopen' => $row->isBy(Complaint::BUYER) && Complaints::mayReopen($row),
         ])->header('Cache-Control', 'no-store, private');
     }
 

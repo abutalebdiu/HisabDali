@@ -65,6 +65,7 @@ return [
         'identity_checks' => 'পরিচয় যাচাই',
         'services' => 'সেবার তালিকা',
         'service_providers' => 'সেবাদাতা',
+        'service_board' => 'সেবার বুকিং',
         'promotions' => 'অফার ও কুপন',
         'featured' => 'সামনে রাখা পণ্য',
         'area_messages' => 'এলাকায় বার্তা',

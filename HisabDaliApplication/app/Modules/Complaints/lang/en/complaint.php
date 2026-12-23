@@ -119,6 +119,11 @@ return [
         'closed' => 'Complaint :number has been closed meanwhile.',
         'open_already' => 'Complaint :number is open.',
         'reopen_late' => 'It cannot be opened again more than :days days after closing. Write a new one.',
+        // Batch 23 (M81.15): about a service.
+        'service_not_yet' => 'You can complain once the provider has confirmed the booking.',
+        'service_late' => 'You can no longer complain :days days after the end of the job.',
+        'service_open' => 'You already have an open complaint about this booking.',
+        'not_yours' => 'Only the one who made the complaint can do this.',
         'photo' => 'The picture could not be read. Choose another one.',
         'seller_hours' => 'The seller\'s time cannot be longer than the whole time.',
     ],

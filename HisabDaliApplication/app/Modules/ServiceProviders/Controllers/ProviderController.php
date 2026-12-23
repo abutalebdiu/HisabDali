@@ -7,6 +7,7 @@ use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Models\ProviderArea;
 use App\Modules\ServiceProviders\Requests\ProviderAreasRequest;
 use App\Modules\ServiceProviders\Requests\ProviderRequest;
+use App\Modules\ServiceProviders\Support\ProviderChecks;
 use App\Modules\ServiceProviders\Support\Providers;
 use App\Modules\ServiceProviders\Support\ServiceProviderException;
 use App\Support\Access\CurrentBusiness;
@@ -26,7 +27,8 @@ class ProviderController extends Controller
         $district = is_string($district) && Locations::district($district) !== null ? $district : null;
 
         return view('service_providers::panel.show', [
-            'business' => $business, 'provider' => $provider, 'missing' => $provider === null ? [] : Providers::missing($provider), 'district' => $provider === null ? null : $district,
+            'business' => $business, 'provider' => $provider, 'missing' => $provider === null ? [] : [...Providers::missing($provider), ...(in_array($provider->state, [Provider::DRAFT, Provider::REFUSED], true) ? ProviderChecks::toSend($provider) : [])],
+            'agreed' => $provider !== null && ProviderChecks::agreed($provider), 'isOwner' => (string) $business->owner_id === (string) $request->user()->getKey(), 'stops' => $provider?->isActive() ? ProviderChecks::stops($provider) : [], 'district' => $provider === null ? null : $district,
             'chosen' => $provider?->areas->groupBy('district')->map(fn ($rows) => $rows->map(fn (ProviderArea $a) => $a->upazila)->all())->all() ?? [],
         ]);
     }
@@ -50,9 +52,9 @@ class ProviderController extends Controller
         return $this->try(fn (Provider $p) => Providers::rest($p, $resting), $resting ? 'resting' : 'working');
     }
 
-    public function send(): RedirectResponse
+    public function send(Request $request): RedirectResponse
     {
-        return $this->try(fn (Provider $p) => Providers::send($p), 'sent');
+        return $this->try(fn (Provider $p) => Providers::send($p, (string) $request->user()->getKey(), $request->boolean('terms')), 'sent');
     }
 
     /** @param callable(Provider): mixed $do */

@@ -37,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
 
         // M13.20 (batch 21): the lock date of a business never goes back into a closed year.
         \App\Modules\YearClose\Support\YearCloses::watch();
+        // M23.07 (batch 23): after an entry of the ledger, and after the answer has gone, a look at the month's budget.
+        \App\Modules\Budgets\Support\Alerts::watch();
 
         // @allowed('core.business.member.create') ... @endallowed: show a button
         // only to people who may use it. The route check is the protection;

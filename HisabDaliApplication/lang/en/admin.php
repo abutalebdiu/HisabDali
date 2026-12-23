@@ -65,6 +65,7 @@ return [
         'identity_checks' => 'Identity checks',
         'services' => 'Services',
         'service_providers' => 'Service providers',
+        'service_board' => 'Service bookings',
         'promotions' => 'Offers and coupons',
         'featured' => 'Products in front',
         'area_messages' => 'Messages to an area',

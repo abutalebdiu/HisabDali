@@ -3,6 +3,7 @@
 @section('title', $page['title'])
 @section('body')
 @include('qr_codes::public._facts')
+@includeWhen(($write ?? null) !== null, 'qr_messages::public._link')
 @endsection
 @section('end')
 <p>{{ __('qr_codes.public.number', ['number' => $number]) }}</p>

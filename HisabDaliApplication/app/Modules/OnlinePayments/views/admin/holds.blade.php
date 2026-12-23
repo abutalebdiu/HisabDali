@@ -31,8 +31,8 @@
                             $why = $done ? null : Holds::whyNot($hold);
                         @endphp
                         <tr>
-                            <td class="whitespace-nowrap"><a href="{{ route('admin.shop_orders.show', $hold->order->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $hold->order->number }}</a><span class="block font-mono text-xs text-gray-500">{{ $hold->payment->number }}</span></td>
-                            <td>{{ $hold->order->business?->name }}</td>
+                            <td class="whitespace-nowrap">@if ($url = $hold->adminUrl())<a href="{{ $url }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $hold->number() }}</a>@else<span class="font-mono">{{ $hold->number() }}</span>@endif<span class="block font-mono text-xs text-gray-500">{{ $hold->payment->number }}</span></td>
+                            <td>{{ $hold->business?->name }}</td>
                             <td class="whitespace-nowrap text-right">{{ Money::show($f['left']) }}</td>
                             <td class="whitespace-nowrap text-right">{{ Money::show($f['withheld'] + $f['fee']) }}</td>
                             <td class="whitespace-nowrap text-right font-semibold">{{ Money::show($f['net']) }}</td>

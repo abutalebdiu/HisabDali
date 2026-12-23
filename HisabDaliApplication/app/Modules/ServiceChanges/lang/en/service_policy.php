@@ -1,0 +1,83 @@
+<?php
+
+/* M81 The lines of /services/policy; App\Modules\ServiceChanges\Support\PolicyWords picks those that hold with the settings of today. Added by hand (batch 22, batch 23). */
+return [
+    'who' => [
+        'title' => 'Who does the work',
+        'independent' => 'Providers are independent businesses or technicians. HisabDali only brings you together and never sends anybody by itself.',
+        'looked' => 'HisabDali looks at the page of every provider before it goes live.',
+        'mark' => 'The "verified" mark means that the NID and picture of the owner were compared, and that it was checked whether they know the work. It is no guarantee of the quality of the work.',
+        'police_mark' => 'Where a police clearance has been seen, the page of the provider says so. Not everybody has one.',
+        'police_needed' => 'A police clearance is looked at before a new provider is let in.',
+    ],
+    'booking' => [
+        'title' => 'Booking',
+        'account' => 'You need an account to book, so that we know the mobile number is yours.',
+        'answer' => 'You pick the provider. They say yes or no within :minutes minutes. The minutes count between :from in the morning and :to at night, and the answer always comes before the work would begin.',
+        'other' => 'If they say no or do not answer, you can pick somebody else or another time. It costs you nothing.',
+        'firm' => 'A booking is not firm until the provider says yes.',
+    ],
+    'work' => [
+        'title' => 'On the day',
+        'way' => 'The page of your booking shows when the provider sets off, begins and is done.',
+        'code_start' => 'The code for the start is on the page of your booking. Tell it only when the provider stands before you.',
+        'code_end' => 'The code for the end is another one. Tell it after you have looked at the work and the amount. Never give a code on the phone.',
+        'no_code' => 'When the provider writes that the work has begun or is done, look at once whether it is so, and tell us if it is not.',
+        'no_show' => 'If nobody comes in time you can say so on the page of your booking. Then you pick somebody else or cancel, at no cost.',
+    ],
+    'price' => [
+        'title' => 'Price',
+        'own' => 'Providers set their own prices. What you saw when you booked stays for that booking, even if they change their prices later.',
+        'quote' => 'Where the price comes after a look, only the visit charge is fixed beforehand. The provider comes, looks and sends you the price of the work. The work begins only when you agree on the page of your booking. If you do not, you pay only the visit charge.',
+        'visit_on_top' => 'When you agree to the price of the work, the visit charge is on the bill too.',
+        'visit_out' => 'When you agree to the price of the work, there is no visit charge.',
+        'extra' => 'If more work or parts are needed, the provider sends you the price first. Without your yes it does not come on the bill.',
+        'parts' => 'Parts cost extra. The page of the service says what is included and what is not.',
+        'fee' => 'A fee of HisabDali of :fee is added to each bill. The provider takes it together with the rest.',
+        'no_fee' => 'HisabDali takes no money from you for a booking.',
+    ],
+    'paying' => [
+        'title' => 'Paying',
+        'direct' => 'Pay the provider directly after the work, in cash, bKash or Nagad. The money does not go through HisabDali.',
+        'online' => 'Pay the provider directly after the work, in cash, bKash or Nagad, or pay online on the page of your booking. HisabDali passes online money on to the provider.',
+        'after' => 'Do not pay everything before the work is done.',
+        'receipt' => 'When the work is done the bill is on the page of your booking. You also see what was written down as taken, and can print a receipt.',
+        'commission' => 'HisabDali takes a commission or fee from the provider. It is not added to your bill.',
+    ],
+    'cancelling' => [
+        'title' => 'Cancelling',
+        'before_yes' => 'Until the provider confirms, cancelling costs nothing.',
+        'free' => 'After that it costs nothing either, until the work begins.',
+        'fee' => 'Once confirmed, cancelling is free until :free hours before the work. After that it costs :cancel, which goes to the provider. You see the amount before you cancel.',
+        'never' => 'If the provider wants to change the time, does not come or withdraws, it costs you nothing.',
+        'owed' => 'While the charge of a late cancel is owed, you cannot book a new service.',
+        'begun' => 'Once the work has begun it cannot be cancelled.',
+        'provider' => 'A provider who cannot come may withdraw too. You then pick somebody else or cancel.',
+    ],
+    'moving' => [
+        'title' => 'Changing the day or the time',
+        'at_once' => 'Until the provider confirms, you can pick another of their free times and it changes at once.',
+        'agree' => 'Once confirmed, it changes only when they agree. If they do not, or do not answer, the old time stays.',
+        'often' => 'At most :moves times for one booking, until :before hours before the work. The price stays the same.',
+        'asks' => 'Providers can ask for another time too. If you do not agree, the old time stays.',
+        'off' => 'To change the day or the time, cancel the booking and make a new one.',
+    ],
+    'warranty' => [
+        'title' => 'Warranty',
+        'days' => 'Usually :days days after the work. For some services it is shorter, longer or none. The page of the service and your booking say so.',
+        'whose' => 'It covers the work and is given by the provider. Parts are covered by whoever sold them.',
+        'again' => 'If the same trouble comes back, call the provider first. If that does not help, complain on the page of your booking.',
+    ],
+    'complaints' => [
+        'title' => 'Complaints',
+        'where' => 'From when the provider confirms until at least 7 days after the work, you can complain on the page of your booking; longer where the warranty is longer.',
+        'hours' => 'We try to settle it within :hours hours.',
+    ],
+    'data' => [
+        'title' => 'Your details',
+        'first' => 'Before saying yes a provider sees only the first part of your name, the area, the time, the problem and the pictures.',
+        'then' => 'They see the full address and your mobile number after saying yes.',
+        'after' => 'Some time after the work they no longer see them: 7 days, or until the last day of the warranty where that is longer.',
+        'photos' => 'Pictures of the problem are deleted :months months after the day of the work.',
+    ],
+];

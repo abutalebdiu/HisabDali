@@ -14,13 +14,19 @@ class ServiceCategory extends Model
 
     protected $table = 'service_categories';
 
-    protected $fillable = ['slug', 'icon', 'name_bn', 'name_en', 'warranty_days', 'min_paisa', 'max_paisa', 'visit_max_paisa', 'is_active', 'position'];
+    protected $fillable = ['slug', 'icon', 'name_bn', 'name_en', 'warranty_days', 'min_paisa', 'max_paisa', 'visit_max_paisa', 'commission_bp', 'police_required', 'is_active', 'position'];
 
     protected $attributes = ['is_active' => true, 'position' => 0];
 
     protected function casts(): array
     {
-        return ['warranty_days' => 'integer', 'min_paisa' => 'integer', 'max_paisa' => 'integer', 'visit_max_paisa' => 'integer', 'is_active' => 'boolean', 'position' => 'integer'];
+        return ['warranty_days' => 'integer', 'min_paisa' => 'integer', 'max_paisa' => 'integer', 'visit_max_paisa' => 'integer', 'commission_bp' => 'integer', 'police_required' => 'boolean', 'is_active' => 'boolean', 'position' => 'integer'];
+    }
+
+    /** M81.10: when this kind needs a police clearance from now on, those who work already get some time. */
+    protected static function booted(): void
+    {
+        static::updated(fn (self $c) => $c->wasChanged('police_required') && \App\Modules\ServiceProviders\Support\ProviderChecks::kindTightened($c, $c->getOriginal('police_required')));
     }
 
     public function items(): HasMany
@@ -47,6 +53,12 @@ class ServiceCategory extends Model
     public function label(?string $locale = null): string
     {
         return (string) (($locale ?? app()->getLocale()) === 'en' ? $this->name_en : $this->name_bn);
+    }
+
+    /** Police clearance for this kind, in words: as the settings, optional or required (M81.14). */
+    public function policeLabel(): string
+    {
+        return (string) ($this->police_required === null ? __('service_catalog.like_settings') : __('service_categories.options.police_rule.'.($this->police_required ? 'required' : 'optional')));
     }
 
     public function auditLabel(): string

@@ -19,8 +19,10 @@ use Illuminate\Support\Facades\DB;
  *   4950 গাড়ির দৈনিক জমা   income from the daily deposit of drivers (M38), by vehicle
  *   4960 গাড়ির জমায় ছাড়    what drivers are let off: income goes down on a line of its own (M38.04)
  *   5950 অনাদায়ী পাওনা      dues of drivers that will never come: an expense (M38.04)
+ *   2130 HisabDali-র পাওনা    the fee buyers of a service paid to the provider for HisabDali: never the provider's income (M81.11, batch 23)
+ *   4970 সেবার বিলে ছাড়       what buyers of a service are let off, by job card (M81.11, batch 23)
  *
- * 4950, 4960 and 5950 lie outside the ranges of own headings and of the admin's default
+ * 4950, 4960, 4970 and 5950 lie outside the ranges of own headings and of the admin's default
  * headings, so they can never meet one. [To confirm with the accountant, G4.]
  * Added by hand (batch 21).
  */
@@ -29,8 +31,10 @@ final class SystemAccounts
     /** code => [name bn, name en, type, subtype, needs a party, after which account it is listed] */
     private const ROWS = [
         '2120' => ['কিস্তির দেনা', 'Instalments payable', 'liability', 'loan', true, '2100'],
+        '2130' => ['HisabDali-র পাওনা (ক্রেতার সার্ভিস ফি)', 'Owed to HisabDali (fee of service buyers)', 'liability', 'payable', false, '2120'],
         '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
+        '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '5950' => ['অনাদায়ী পাওনা (আদায়-অযোগ্য)', 'Bad debts', 'expense', 'expense', false, '5220'],
     ];
 

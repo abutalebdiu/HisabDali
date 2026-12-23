@@ -8,6 +8,7 @@ use App\Modules\QrCodes\Models\QrCode;
 use App\Modules\QrCodes\Support\QrCodes;
 use App\Modules\QrCodes\Support\QrPage;
 use App\Modules\QrCodes\Support\QrScans;
+use App\Modules\QrMessages\Support\QrMessageSwitch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -38,7 +39,8 @@ class QrPublicController extends Controller
             QrScans::add($code);
         }
 
-        return $this->answer(view('qr_codes::public.show', ['page' => $page, 'number' => $code->numberText()]), 200);
+        // Batch 23 (M35.04): the way to write to the owner, when they want it.
+        return $this->answer(view('qr_codes::public.show', ['page' => $page, 'number' => $code->numberText(), 'write' => QrMessageSwitch::on($code) ? route('qr.write', $code->token) : null]), 200);
     }
 
     /** For a sticker the camera cannot read: type the number under the picture. */

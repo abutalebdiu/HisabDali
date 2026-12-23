@@ -29,6 +29,10 @@
         <dd>{{ $serviceCategory->max_paisa === null ? '—' : Money::show($serviceCategory->max_paisa) }}</dd>
         <dt class="font-medium text-gray-600">{{ __('service_categories.fields.visit_max') }}</dt>
         <dd>{{ $serviceCategory->visit_max_paisa === null ? '—' : Money::show($serviceCategory->visit_max_paisa) }}</dd>
+        <dt class="font-medium text-gray-600">{{ __('service_categories.fields.commission_percent') }}</dt>
+        <dd>{{ $serviceCategory->commission_bp === null ? __('service_catalog.like_settings') : \App\Support\Display::number($serviceCategory->commission_bp / 100).'%' }}</dd>
+        <dt class="font-medium text-gray-600">{{ __('service_categories.fields.police_rule') }}</dt>
+        <dd>{{ $serviceCategory->policeLabel() }}</dd>
         <dt class="font-medium text-gray-600">{{ __('service_categories.fields.position') }}</dt>
         <dd>{{ \App\Support\Display::number($serviceCategory->position) }}</dd>
         <dt class="font-medium text-gray-600">{{ __('service_categories.fields.is_active') }}</dt>

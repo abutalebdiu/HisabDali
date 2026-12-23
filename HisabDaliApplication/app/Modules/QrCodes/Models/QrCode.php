@@ -47,6 +47,8 @@ class QrCode extends Model
     {
         return [
             'shows' => JsonObject::class,
+            // Batch 23 (M35.04): may people write to the owner here? Null = as set for the kind.
+            'messages' => 'boolean',
             'changed_at' => 'datetime',
             'stopped_at' => 'datetime',
         ];

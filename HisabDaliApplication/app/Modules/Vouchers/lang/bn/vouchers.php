@@ -90,6 +90,10 @@ return [
         'daily_deposit' => 'চালকের জমা',
         'daily_waiver' => 'চালকের বাকিতে ছাড়',
         'daily_write_off' => 'চালকের আদায়-অযোগ্য বাকি',
+        // Batch 23 (M81.11).
+        'service_fee' => 'সেবার বিলে HisabDali-র ফি',
+        'service_let_off' => 'সেবার বিলে ছাড়',
+        'service_fee_paid' => 'ক্রেতার ফি HisabDali-কে দেওয়া',
     ],
     'line_kinds' => [
         'item' => 'পণ্য',

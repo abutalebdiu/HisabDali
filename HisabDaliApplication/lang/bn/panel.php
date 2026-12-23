@@ -30,6 +30,10 @@ return [
         'service_provider' => 'সেবাদাতার তথ্য ও এলাকা',
         'service_prices' => 'আমার সেবা ও দাম',
         'service_times' => 'খালি সময়',
+        'service_checks' => 'যাচাই ও কাগজ',
+        'service_money' => 'আয় ও পাওনা',
+        'qr_messages' => 'QR থেকে আসা বার্তা',
+        'budgets' => 'মাসের বাজেট',
         'daily_arrears' => 'চালকের জের ও বাকি',
         'daily_backdated' => 'পেছনের তারিখের এন্ট্রি',
         // Batch 22 (M80.12).

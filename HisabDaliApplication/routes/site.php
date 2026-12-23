@@ -93,6 +93,7 @@ Route::prefix('services')->name('services.')->group(function () {
     Route::get('/c/{category}', [ServiceController::class, 'category'])->name('category')->where('category', '[a-z0-9_-]+');
     Route::get('/policy', [ServiceController::class, 'policy'])->name('policy');
     Route::get('/partner', [\App\Modules\ServiceProviders\Controllers\ProviderPageController::class, 'partner'])->name('partner');
+    Route::get('/provider-terms', [\App\Modules\ServiceProviders\Controllers\ProviderPageController::class, 'terms'])->name('provider_terms');
     Route::get('/providers/{slug}', [\App\Modules\ServiceProviders\Controllers\ProviderPageController::class, 'show'])->name('provider')->where('slug', '[a-z0-9-]+');
     Route::get('/bookings/{number}', [\App\Modules\ServiceBookings\Controllers\BuyerBookingController::class, 'show'])->name('booking')->where('number', 'SB-[0-9]{6}-[0-9]{4,6}');
     Route::get('/{slug}', [ServiceController::class, 'show'])->name('show')->where('slug', '[a-z0-9-]+');

@@ -18,7 +18,7 @@ return [
         'gateway_keys' => 'গেটওয়ের key ঠিক নেই।',
         'gateway_off' => 'গেটওয়ে বন্ধ।',
     ],
-    'purposes' => ['order' => 'অর্ডার', 'invoice' => 'মাসিক ফি', 'sms' => 'SMS কেনা', 'ai_credit' => 'AI credit কেনা', 'ad' => 'বিজ্ঞাপনের সুবিধা', 'ad_package' => 'বিজ্ঞাপনের প্যাকেজ'],
+    'purposes' => ['order' => 'অর্ডার', 'invoice' => 'মাসিক ফি', 'sms' => 'SMS কেনা', 'ai_credit' => 'AI credit কেনা', 'ad' => 'বিজ্ঞাপনের সুবিধা', 'ad_package' => 'বিজ্ঞাপনের প্যাকেজ', 'service_bill' => 'সেবার বিল'],
     'search' => 'পেমেন্ট, অর্ডার বা transaction নম্বর',
     'search_holds' => 'অর্ডার, বিক্রেতা বা reference',
     'empty' => 'এখানে কোনো পেমেন্ট নেই।',

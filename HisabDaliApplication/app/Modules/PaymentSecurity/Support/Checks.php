@@ -36,7 +36,8 @@ final class Checks
     public const GUARDS = [
         'online_payments' => ['online_payments_number_unique', 'online_payments_gateway_txn_id_unique', 'online_payments_state_check', 'online_payments_amount_check', 'online_payments_paid_check', 'online_payments_purpose_check'],
         'payment_gateways' => ['payment_gateways_key_unique', 'payment_gateways_figures_check', 'payment_gateways_settle_check'],
-        'payment_holds' => ['payment_holds_seller_order_id_unique', 'payment_holds_state_check', 'payment_holds_figures_check', 'payment_holds_released_check'],
+        'payment_holds' => ['payment_holds_seller_order_id_unique', 'payment_holds_state_check', 'payment_holds_figures_check', 'payment_holds_released_check', 'payment_holds_service_bill_id_unique', 'payment_holds_one_check'],
+        'service_bill_payments' => ['service_bill_payments_check', 'service_bill_payments_online_once'],
         'payment_refunds' => ['payment_refunds_check'],
         'invoice_payments' => ['invoice_payments_method_txn_id_unique', 'invoice_payments_online_payment_id_unique', 'invoice_payments_amount_check', 'invoice_payments_one_open'],
         'payment_claims' => ['payment_claims_method_txn_id_unique', 'payment_claims_online_payment_id_unique', 'payment_claims_amount_check', 'payment_claims_one_open_per_order'],
@@ -49,7 +50,7 @@ final class Checks
     ];
 
     /** Routes an outsider can call often: they must have a brake. */
-    public const BRAKED = ['shop.pay.back', 'shop.pay.notify', 'shop.order.pay', 'panel.subscription.invoices.online', 'panel.sms_purchases.online', 'panel.ai_credits.online'];
+    public const BRAKED = ['shop.pay.back', 'shop.pay.notify', 'shop.order.pay', 'panel.subscription.invoices.online', 'panel.sms_purchases.online', 'panel.ai_credits.online', 'services.booking.pay'];
 
     /** Only these may be called without the form's own token: the payment company calls them. */
     public const NO_TOKEN = ['shop.pay.back', 'shop.pay.notify'];
@@ -319,6 +320,7 @@ final class Checks
     /**
      * Every paisa has one place:
      *  - of a paid order: what is held for sellers and what went back because it had no use make up what was paid;
+     *  - of a bill of a service (M81.09): what is held for the provider is what the bill got, and the rest went back;
      *  - of a bill of HisabDali's: the one payment row, or the money going back;
      *  - what a hold says went back is what the refunds say;
      *  - a seller's account is the sum of its entries.
@@ -330,8 +332,11 @@ final class Checks
                 p.received_paisa IS DISTINCT FROM p.amount_paisa
                 OR (p.purpose = 'order' AND p.amount_paisa <> (SELECT coalesce(sum(h.amount_paisa), 0) FROM payment_holds h WHERE h.online_payment_id = p.id)
                     + (SELECT coalesce(sum(r.amount_paisa), 0) FROM payment_refunds r WHERE r.online_payment_id = p.id AND NOT EXISTS (SELECT 1 FROM payment_holds h WHERE h.online_payment_id = p.id AND h.seller_order_id = r.seller_order_id)))
-                OR (p.purpose <> 'order' AND 1 <> (SELECT count(*) FROM invoice_payments i WHERE i.online_payment_id = p.id AND i.status = 'approved')
+                OR (p.purpose = 'service_bill' AND (p.amount_paisa <> (SELECT coalesce(sum(h.amount_paisa), 0) FROM payment_holds h WHERE h.online_payment_id = p.id) + (SELECT coalesce(sum(r.amount_paisa), 0) FROM payment_refunds r WHERE r.online_payment_id = p.id)
+                    OR (SELECT coalesce(sum(h.amount_paisa), 0) FROM payment_holds h WHERE h.online_payment_id = p.id) <> (SELECT coalesce(sum(s.amount_paisa), 0) FROM service_bill_payments s WHERE s.online_payment_id = p.id AND s.undone_at IS NULL)))
+                OR (p.purpose NOT IN ('order', 'service_bill') AND 1 <> (SELECT count(*) FROM invoice_payments i WHERE i.online_payment_id = p.id AND i.status = 'approved')
                     + (SELECT count(*) FROM payment_claims c WHERE c.online_payment_id = p.id AND c.status = 'approved') + (SELECT count(*) FROM ai_credit_payments a WHERE a.online_payment_id = p.id AND a.status = 'approved')
+                    + (SELECT count(*) FROM ad_order_payments o WHERE o.online_payment_id = p.id AND o.status = 'approved') + (SELECT count(*) FROM ad_package_payments k WHERE k.online_payment_id = p.id AND k.status = 'approved')
                     + (SELECT count(*) FROM payment_refunds r WHERE r.online_payment_id = p.id AND r.amount_paisa = p.amount_paisa))
             )
             UNION ALL SELECT o.number FROM payment_holds h JOIN seller_orders o ON o.id = h.seller_order_id

@@ -12,14 +12,15 @@
 <x-layouts.market :title="$provider->name" active="services">
     <nav class="text-sm text-gray-500" aria-label="{{ __('market.breadcrumb') }}"><a href="{{ route('services.index') }}" class="hover:text-teal-700">{{ __('market.tabs.services') }}</a> › <span class="text-gray-800">{{ $t('crumb') }}</span></nav>
     @if ($preview)<p class="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ $t('preview') }}</p>@endif
-    @if ($provider->resting)<p class="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ $t('resting') }}</p>@endif
+    @if (! $takes)<p class="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ $t('resting') }}</p>@endif
 
     <section class="mt-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-        <h1 class="flex flex-wrap items-center gap-2 text-2xl font-bold text-gray-900">{{ $provider->name }} @if ($verified)@include('identity_checks::partials.mark')@endif</h1>
+        @if ($photo)<img src="{{ route('services.provider.photo', $provider->slug) }}" alt="{{ __('service_provider_checks.mark.photo_of', ['name' => $provider->name]) }}" class="float-right mb-3 ml-4 h-24 w-24 rounded-2xl object-cover sm:h-32 sm:w-32">@endif
+        <h1 class="flex flex-wrap items-center gap-2 text-2xl font-bold text-gray-900">{{ $provider->name }} @if ($verified)@include('service_providers::partials.mark')@endif @if ($policeOn)@include('service_providers::partials.police_mark')@endif</h1>
         <p class="mt-1 text-sm text-gray-600">{{ __('service_providers.kinds.'.$provider->kind) }}@if ($provider->experience_years) · {{ $t('years', ['count' => Display::number($provider->experience_years)]) }}@endif · {{ $provider->placeLabel() }}</p>
         <p class="mt-2 text-sm">
-            @if ($provider->rating_count > 0)<span class="font-medium text-amber-700">{{ $t('rating', ['stars' => Display::number(number_format((float) $provider->rating_avg, 1)), 'count' => Display::number($provider->rating_count)]) }}</span>@else<span class="rounded bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800">{{ $t('new') }}</span>@endif
-            @if ($provider->jobs_done > 0) · {{ $t('jobs', ['count' => Display::number($provider->jobs_done)]) }}@endif
+            @if ($provider->rating_count > 0)<span class="font-medium text-amber-700">{{ $t('rating', ['stars' => Display::number(number_format((float) $provider->rating_avg, 1)), 'count' => Display::number($provider->rating_count)]) }}</span>@elseif ($provider->jobs_done === 0)<span class="rounded bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800">{{ $t('new') }}</span>@endif
+            @if ($provider->jobs_done > 0) @if ($provider->rating_count > 0)· @endif{{ $t('jobs', ['count' => Display::number($provider->jobs_done)]) }}@endif
         </p>
         @if ($provider->about)<p class="mt-4 whitespace-pre-line text-gray-700">{{ $provider->about }}</p>@endif
         <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
@@ -41,7 +42,7 @@
                 <li class="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
                     <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-50 text-2xl" aria-hidden="true">{{ $item->icon ?? $item->category->icon }}</span>
                     <div class="min-w-0 flex-1">
-                        <a href="{{ route('services.show', $item->slug) }}" class="font-semibold text-gray-900 hover:text-teal-700">{{ $item->label() }}</a>
+                        <a href="{{ route('services.show', $item->slug) }}" class="font-semibold text-gray-900 hover:text-teal-700">{{ $item->label() }}</a> @if (! $verified && isset($passed[(string) $item->service_category_id]))@include('service_providers::partials.mark')@endif
                         @if ($item->isQuoted())
                             <p class="mt-0.5 text-sm text-gray-600">{{ $visit === 0 ? $t('visit_free') : Money::show((int) $visit) }} <span class="text-xs text-gray-500">{{ $t('visit_note') }}</span></p>
                         @else

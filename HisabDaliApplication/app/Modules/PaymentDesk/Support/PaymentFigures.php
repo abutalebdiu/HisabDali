@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 final class PaymentFigures
 {
     /**
-     * Each gateway in the time from..to (days in Dhaka): paid for orders and for HisabDali itself, paid back, sent to sellers,
+     * Each gateway in the time from..to (days in Dhaka): paid for orders and services (M81.09), and for HisabDali itself, paid back, sent to sellers,
      * kept as commission and fee.
      *
      * @return Collection<int, object{gateway: string, sandbox: bool, n: int, orders: int, own: int, back: int, sent: int, kept: int}>
@@ -32,7 +32,7 @@ final class PaymentFigures
     {
         return collect(DB::select("
             WITH days AS (SELECT ?::date AS a, ?::date AS b),
-            came AS (SELECT gateway, sandbox, count(*) AS n, coalesce(sum(received_paisa) FILTER (WHERE purpose = 'order'), 0) AS orders, coalesce(sum(received_paisa) FILTER (WHERE purpose <> 'order'), 0) AS own
+            came AS (SELECT gateway, sandbox, count(*) AS n, coalesce(sum(received_paisa) FILTER (WHERE purpose IN ('order', 'service_bill')), 0) AS orders, coalesce(sum(received_paisa) FILTER (WHERE purpose NOT IN ('order', 'service_bill')), 0) AS own
                 FROM online_payments, days WHERE state = 'paid' AND (paid_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Dhaka')::date BETWEEN a AND b GROUP BY gateway, sandbox),
             back AS (SELECT p.gateway, p.sandbox, sum(r.amount_paisa) AS back FROM payment_refunds r JOIN online_payments p ON p.id = r.online_payment_id, days WHERE r.state = 'done' AND r.sent_on BETWEEN a AND b GROUP BY p.gateway, p.sandbox),
             sent AS (SELECT p.gateway, p.sandbox, sum(h.released_paisa) AS sent, sum(h.withheld_paisa + h.fee_paisa + h.offset_paisa) AS kept FROM payment_holds h JOIN online_payments p ON p.id = h.online_payment_id, days

@@ -80,10 +80,13 @@ class BookingDataTest extends TestCase
             $this->seed($seeder);
         }
         // The page of the first demo provider is let in by the demo admin, who is not here.
-        Provider::query()->where('state', Provider::WAITING)->update(['state' => Provider::ACTIVE]);
+        Provider::query()->where('state', Provider::WAITING)->get()->each(fn (Provider $p) => $this->passChecks($p)->forceFill(['state' => Provider::ACTIVE])->save());
         $this->seed(ServiceBookingDemoSeeder::class);
         $this->seed(ServiceBookingDemoSeeder::class);
-        $this->assertSame(['cancelled' => 1, 'confirmed' => 2, 'lapsed' => 1, 'pick' => 1, 'requested' => 1], ServiceBooking::query()->pluck('state')->countBy()->sortKeys()->all());
+        // Batch 23: and the jobs of a second buyer that went on.
+        $this->assertSame(['cancelled' => 1, 'confirmed' => 3, 'done' => 2, 'lapsed' => 1, 'on_the_way' => 1, 'pick' => 1, 'requested' => 1, 'started' => 1], ServiceBooking::query()->pluck('state')->countBy()->sortKeys()->all());
+        $this->assertSame([2, 2, 1, 1], [DB::table('service_bills')->count(), DB::table('service_quotes')->count(), DB::table('complaints')->where('state', 'open')->count(), DB::table('service_moves')->where('state', 'waiting')->count()]);
+        $this->assertSame(['paid', 'part'], DB::table('service_bills')->orderBy('issued_at')->pluck('state')->all());
     }
 
     public function test_the_tables_go_and_come_back_with_rows_in_place(): void
@@ -91,8 +94,12 @@ class BookingDataTest extends TestCase
         $this->booking();
         $path = 'app/Modules/ServiceBookings/Database/Migrations';
         $migration = require base_path($path.'/2026_12_27_105000_create_service_booking_tables.php');
+        // Batch 23 built on these tables: its migrations go first and come back after them.
+        $newer = collect(glob(base_path('app/Modules/*/Database/Migrations/2026_12_28_1*.php')))->sortBy(fn (string $f) => basename($f))->map(fn (string $f) => require $f)->values();
+        $newer->reverse()->each(fn ($m) => $m->down());
         $migration->down();
         $migration->up();
+        $newer->each(fn ($m) => $m->up());
         $this->assertSame(0, ServiceBooking::query()->count());
         $this->booking();
         $this->assertSame(1, ServiceBooking::query()->count());

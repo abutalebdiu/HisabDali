@@ -13,6 +13,9 @@ Route::controller(BuyerComplaintController::class)->group(function () use ($send
     Route::post('/shop/orders/{number}/{part}/complaint', 'storeForOrder')->name('shop.order.complaint')->middleware($send)
         ->where(['number' => 'HD-[0-9]{6}-[0-9]{4,8}', 'part' => 'SO-[0-9]{2}-[0-9]{6,10}']);
 
+    // Batch 23 (M81.15): about a service that was booked; its own page stands in ServiceBookings.
+    Route::post('/services/bookings/{number}/complaint', 'storeForService')->name('services.booking.complaint')->middleware(['auth', $send])->where(['number' => 'SB-[0-9]{6}-[0-9]{4,6}']);
+
     Route::middleware('auth')->group(function () use ($send) {
         Route::get('/account/complaints', 'index')->name('complaints.index');
         Route::post('/account/complaints', 'store')->name('complaints.store')->middleware($send);

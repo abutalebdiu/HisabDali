@@ -18,6 +18,7 @@ use App\Modules\Commission\Support\SellerPayments;
 use App\Modules\Commission\Support\SellerStanding;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Sellers\Models\SellerProfile;
+use App\Modules\ServiceProviders\Models\Provider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -40,7 +41,7 @@ class AdminDuesController extends Controller
         };
 
         return view('commission::dues.index', [
-            'accounts' => $which(SellerAccount::query(), $tab)->with(['business', 'profile'])->search($search)->orderByDesc('balance_paisa')->orderBy('id')
+            'accounts' => $which(SellerAccount::query(), $tab)->with(['business', 'profile', 'provider'])->search($search)->orderByDesc('balance_paisa')->orderBy('id')
                 ->paginate((int) CommissionSettings::get('per_page'))->withQueryString(),
             'counts' => collect(self::TABS)->mapWithKeys(fn ($t) => [$t => $which(SellerAccount::query(), $t)->count()])->all(),
             'total' => (int) SellerAccount::query()->where('balance_paisa', '>', 0)->sum('balance_paisa'),
@@ -52,11 +53,13 @@ class AdminDuesController extends Controller
 
     public function show(Business $business): View
     {
-        $profile = SellerProfile::query()->where('business_id', $business->getKey())->firstOrFail();
+        $this->mustSell($business);
+        $profile = SellerProfile::query()->where('business_id', $business->getKey())->first();
 
         return view('commission::dues.show', [
             'business' => $business,
             'profile' => $profile,
+            'provider' => Provider::query()->where('business_id', $business->getKey())->first(),
             'account' => SellerLedger::account($business),
             'entries' => SellerLedgerEntry::query()->where('business_id', $business->getKey())->with(['order', 'orderReturn', 'payment'])->orderByDesc('entry_no')
                 ->paginate((int) CommissionSettings::get('per_page')),
@@ -95,9 +98,10 @@ class AdminDuesController extends Controller
         return $this->back($business, __('seller_dues.pay.recorded', ['amount' => Money::show($data['amount_paid_paisa'])]));
     }
 
+    /** A seller, or a provider of services (batch 23). */
     private function mustSell(Business $business): void
     {
-        abort_unless(SellerProfile::query()->where('business_id', $business->getKey())->exists(), 404);
+        abort_unless(SellerProfile::query()->where('business_id', $business->getKey())->exists() || Provider::query()->where('business_id', $business->getKey())->exists(), 404);
     }
 
     private function back(Business $business, string $message): RedirectResponse

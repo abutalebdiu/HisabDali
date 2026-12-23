@@ -59,10 +59,18 @@ final class SalesService
                         $line['meta']['cycle_from_harvest'] = $cycle['harvest'];
                     }
                 }
+                // Added by hand (batch 23, M81.11): the job card a calling service writes for; SaleRequest never passes it on.
+                if ($line['line_kind'] === 'item' && ! empty($input['job_operation_id'])) {
+                    $line['operation_id'] = (string) $input['job_operation_id'];
+                    $line['asset_id'] = null;
+                }
                 $lines[] = $line;
             }
 
             $header = $built['header'];
+            if (! empty($input['job_operation_id'])) {
+                $header['operation_id'] = (string) $input['job_operation_id'];
+            }
             if ($roleAdded) {
                 $header['meta']['customer_role_added'] = true;
             }
@@ -73,7 +81,8 @@ final class SalesService
             }
             // Added by hand (batch 10, M14.06): the device's id of a POS bill, so the same bill is never saved twice.
             // Only for origin "pos": the phone's sale (origin "app") hands its data on as it came.
-            if ($origin === 'pos' && ! empty($input['client_uuid'])) {
+            // Batch 23 (M81.11): the same for the bill of a service, written by the system.
+            if (in_array($origin, ['pos', 'system'], true) && ! empty($input['client_uuid'])) {
                 $header['client_uuid'] = (string) $input['client_uuid'];
             }
             if ($origin === 'pos' && ! empty($input['extra_flags']) && is_array($input['extra_flags'])) {
@@ -177,6 +186,10 @@ final class SalesService
                     'owed_before_paisa' => $owed,
                 ],
             ];
+            // Batch 23 (M81.11): money of a service bill is written by the system once, whatever is tried again.
+            if ($origin === 'system' && ! empty($input['client_uuid'])) {
+                $header['client_uuid'] = (string) $input['client_uuid'];
+            }
 
             $voucher = Vouchers::create($business, 'collection', $header, $lines, $userId, $origin, $channel);
             PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)

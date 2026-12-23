@@ -47,6 +47,16 @@ class SellerLedgerEntry extends Model
 
     public const COUPON_BACK = 'coupon_back';
 
+    /** M81.09, M81.14 (batch 23), of a provider of services: the buyer's fee the provider took for HisabDali, the fee for each job, and the fee of a month. */
+    public const SERVICE_FEE = 'service_fee';
+
+    public const JOB_FEE = 'job_fee';
+
+    public const MONTHLY_FEE = 'monthly_fee';
+
+    /** Fees of services: a part of the monthly invoice, on a line of their own. */
+    public const FEES = [self::SERVICE_FEE, self::JOB_FEE, self::MONTHLY_FEE];
+
     /** Money that came to HisabDali, and coupons it pays: never a part of a commission invoice. */
     public const PAYMENTS = [self::PAYMENT, self::WITHHELD, self::OFFSET, self::COUPON, self::COUPON_BACK];
 

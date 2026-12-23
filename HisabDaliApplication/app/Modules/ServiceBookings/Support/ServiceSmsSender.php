@@ -9,6 +9,7 @@ use App\Modules\ServiceBookings\Models\BookingAsk;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ServiceBookings\Models\ServiceSms;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
+use App\Modules\ServiceJobs\Models\ServiceQuote;
 use App\Modules\Sms\Support\BusinessSms;
 use App\Modules\Sms\Support\SmsGateways;
 use App\Modules\Sms\Support\SmsSettings;
@@ -29,13 +30,17 @@ use Throwable;
 final class ServiceSmsSender
 {
     /** confirmed and pick go to the buyer, new to the owner of the provider. */
-    public const EVENTS = ['confirmed', 'pick', 'new'];
+    public const EVENTS = ['confirmed', 'pick', 'new', ...self::LATER];
 
-    public static function buyer(ServiceBooking $booking, string $event, string $dedupe): bool
+    /** Batch 23, to the buyer: their words come from the module that sends them. */
+    public const LATER = ['on_the_way', 'started', 'quote', 'done', 'moved', 'bill'];
+
+    /** @param string|null $words the whole name of the words, "service_job.sms.on_the_way"; null = service_booking.sms.<event> @param array<string, string|callable(): string> $fill more words to fill in */
+    public static function buyer(ServiceBooking $booking, string $event, string $dedupe, ?string $words = null, array $fill = []): bool
     {
         $locale = User::query()->whereKey($booking->user_id)->value('locale');
 
-        return self::queue($booking, $event, (string) $booking->buyer_mobile, (string) $locale, $dedupe);
+        return self::queue($booking, $event, (string) $booking->buyer_mobile, (string) $locale, $dedupe, $words, $fill);
     }
 
     public static function provider(ServiceBooking $booking, string $dedupe): bool
@@ -45,7 +50,7 @@ final class ServiceSmsSender
         return $owner !== null && $owner->status === 'active' && self::queue($booking, 'new', (string) $owner->mobile, (string) $owner->locale, $dedupe);
     }
 
-    private static function queue(ServiceBooking $booking, string $event, string $mobile, string $locale, string $dedupe): bool
+    private static function queue(ServiceBooking $booking, string $event, string $mobile, string $locale, string $dedupe, ?string $words = null, array $more = []): bool
     {
         $mobile = BusinessSms::normalizeMobile($mobile);
 
@@ -53,7 +58,7 @@ final class ServiceSmsSender
             return false;
         }
 
-        $body = BookingWords::in($locale, fn () => trim((string) __('service_booking.sms.'.$event, [
+        $body = BookingWords::in($locale, fn () => trim((string) __($words ?? 'service_booking.sms.'.$event, array_map(fn ($v) => is_string($v) ? $v : (string) $v(), $more) + [
             'number' => $booking->number, 'service' => $booking->words(), 'when' => BookingWords::when($booking->day, $booking->slot), 'provider' => $booking->provider_name, 'time' => BookingWords::time($booking->answer_by),
         ])));
 
@@ -112,7 +117,17 @@ final class ServiceSmsSender
     {
         $booking = $row->booking;
 
-        return $booking !== null && $booking->starts_at->isFuture() && match ($row->event) {
+        if (in_array($row->event, self::LATER, true)) {
+            // News of a job that goes on: of no use half a day later, when it was cancelled, or when it has gone further.
+            return $booking !== null && $booking->state !== ServiceBooking::CANCELLED && $row->created_at->gt(now()->subHours(12)) && match ($row->event) {
+                'on_the_way' => $booking->state === ServiceBooking::ON_THE_WAY,
+                'started' => $booking->state === ServiceBooking::STARTED,
+                'quote' => $booking->quotes()->where('state', ServiceQuote::SENT)->exists(),
+                default => true,
+            };
+        }
+
+        return $booking !== null && ($booking->state === ServiceBooking::PICK ? $booking->pickUntil() : $booking->starts_at)->isFuture() && match ($row->event) {
             'confirmed' => $booking->state === ServiceBooking::CONFIRMED,
             'pick' => $booking->state === ServiceBooking::PICK,
             default => $booking->state === ServiceBooking::REQUESTED && BookingAsk::query()->whereKey(Str::after((string) $row->dedupe_key, ':'))->where('result', BookingAsk::WAITING)->exists(),

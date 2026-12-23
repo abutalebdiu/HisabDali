@@ -129,7 +129,8 @@ final class SaleBuilder
                 'line_kind' => 'item',
                 'item_id' => (string) $item->id,
                 'stock_location_id' => $store?->id,
-                'description' => mb_substr((string) $item->name, 0, 200),
+                // line_name (batch 23, M81.11): what a line of a service bill is called; SaleRequest never passes it on.
+                'description' => mb_substr((string) ($row['line_name'] ?? $item->name), 0, 200),
                 'qty' => Num::format($qty, 3),
                 'unit_id' => (string) $row['unit_id'],
                 'factor' => Num::format($factor, 6),
@@ -177,7 +178,7 @@ final class SaleBuilder
         // bill total includes it. With VAT off nothing here changes the sale.
         $vat = ['vat' => 0, 'exclusive' => 0, 'carrier' => null];
         if (\App\Modules\Vat\Support\VatBook::enabled($business)) {
-            $vat = \App\Modules\Vat\Support\VatLines::apply($business, $lines, 'output');
+            $vat = \App\Modules\Vat\Support\VatLines::apply($business, $lines, 'output', empty($input['vat_inside']) ? null : true);
             $lines = $vat['lines'];
         }
 

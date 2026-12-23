@@ -81,6 +81,34 @@ final class OnlinePayments
             throw new OnlinePaymentException('gateway_off');
         }
 
+        return self::beginAbout($purpose, $aboutId, $paisa, $gateway, $businessId, $userId);
+    }
+
+    /**
+     * Money of a buyer for a seller that is not an order (M81.09, batch 23): only by a gateway that may keep buyers' money for sellers.
+     * The caller has made sure that this may be paid now, and that its purpose puts the money into Holds.
+     *
+     * @param  string  $purpose  Purposes::FOR_SELLER
+     * @return array{0: OnlinePayment, 1: string} the payment and the gateway's page
+     *
+     * @throws OnlinePaymentException gateway_off, gateway_down, gateway_refused
+     */
+    public static function beginForSeller(string $purpose, string $aboutId, int $paisa, string $gateway, string $businessId, ?string $userId): array
+    {
+        if (! in_array($purpose, Purposes::FOR_SELLER, true) || $paisa < 1) {
+            throw new InvalidArgumentException('Not a payment for a seller: '.$purpose);
+        }
+
+        if (! in_array($gateway, Gateways::forOrder($paisa), true)) {
+            throw new OnlinePaymentException('gateway_off');
+        }
+
+        return self::beginAbout($purpose, $aboutId, $paisa, $gateway, $businessId, $userId);
+    }
+
+    /** @return array{0: OnlinePayment, 1: string} */
+    private static function beginAbout(string $purpose, string $aboutId, int $paisa, string $gateway, ?string $businessId, ?string $userId): array
+    {
         $payment = DB::transaction(function () use ($purpose, $aboutId, $paisa, $gateway, $businessId, $userId) {
             $row = Gateways::row($gateway);
             $payment = new OnlinePayment;

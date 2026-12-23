@@ -1,4 +1,4 @@
-{{-- M18.11 The orders in a payout. Needs $payout with holds.order, $link (route name). Added by hand (batch 16). --}}
+{{-- M18.11 The orders in a payout. Needs $payout with holds.order and holds.bill.booking, $link (admin or panel). Added by hand (batch 16). --}}
 @php use App\Modules\Ledger\Support\Money; use App\Modules\OnlinePayments\Models\PaymentHold; use App\Modules\OnlinePayments\Support\Holds; @endphp
 <div class="card overflow-x-auto p-0">
     <table class="table">
@@ -11,7 +11,7 @@
                     $why = $sent ? null : Holds::whyNot($hold);
                 @endphp
                 <tr>
-                    <td><a href="{{ $link === 'admin' ? route('admin.shop_orders.show', $hold->order->number) : route('panel.seller_orders.show', $hold->seller_order_id) }}" class="btn-link !px-0 font-mono">{{ $hold->order->number }}</a>@if ($why !== null)<span class="block text-xs text-amber-800">{{ __('online_payment.not_yet.'.$why) }}</span>@endif</td>
+                    <td>@if ($url = $link === 'admin' ? $hold->adminUrl() : $hold->panelUrl())<a href="{{ $url }}" class="btn-link !px-0 font-mono">{{ $hold->number() }}</a>@else<span class="font-mono">{{ $hold->number() }}</span>@endif @if ($why !== null)<span class="block text-xs text-amber-800">{{ __('online_payment.not_yet.'.$why) }}</span>@endif</td>
                     <td class="whitespace-nowrap text-right">{{ Money::show($hold->left()) }}</td>
                     <td class="whitespace-nowrap text-right">{{ Money::show($hold->left() - $net) }}</td>
                     <td class="whitespace-nowrap text-right font-medium">{{ Money::show($net) }}</td>

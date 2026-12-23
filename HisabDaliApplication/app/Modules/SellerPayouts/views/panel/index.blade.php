@@ -1,11 +1,11 @@
-{{-- M18.11 The seller's payouts and account (/panel/seller/payouts). Needs $account, $waiting, $refused (the newest sent), $payouts. Added by hand (batch 16). --}}
+{{-- M18.11 The seller's payouts and account (/panel/seller/payouts). Needs $account, $waiting, $refused (the newest sent), $payouts, $parts (DuesParts). Added by hand (batch 16). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\SellerPayouts\Models\SellerPayout; use App\Modules\SellerPayouts\Models\SellerPayoutAccount; use App\Support\Display;
     $kinds = collect(SellerPayoutAccount::KINDS)->mapWithKeys(fn ($k) => [$k => __('seller_payout.kinds.'.$k)])->all();
 @endphp
 <x-layouts.panel :title="__('seller_payout.panel.title')">
     <h1 class="text-xl font-semibold">{{ __('seller_payout.panel.title') }}</h1>
-    <p class="mb-4 mt-1 max-w-2xl text-sm text-gray-600">{{ __('seller_payout.panel.intro') }} <a href="{{ route('panel.online_money.index') }}" class="underline">{{ __('online_payment.seller.title') }}</a></p>
+    <p class="mb-4 mt-1 max-w-2xl text-sm text-gray-600">{{ $parts['shop'] ? __('seller_payout.panel.intro') : __('service_online.panel.payouts_intro') }} <a href="{{ route('panel.online_money.index') }}" class="underline">{{ __('online_payment.seller.title') }}</a></p>
 
     <section class="card mb-4 text-sm">
         <h2 class="font-semibold">{{ __('seller_payout.fields.account') }}</h2>
@@ -46,7 +46,7 @@
             @foreach ($payouts as $payout)
                 <li class="card text-sm">
                     <div class="flex flex-wrap justify-between gap-2">
-                        <span><a href="{{ route('panel.seller_payouts.show', $payout->number) }}" class="btn-link !px-0 font-mono">{{ $payout->number }}</a> · {{ __('cod.orders', ['count' => Display::number($payout->orders)]) }} · {{ __('seller_payout.panel.states.'.$payout->state) }}</span>
+                        <span><a href="{{ route('panel.seller_payouts.show', $payout->number) }}" class="btn-link !px-0 font-mono">{{ $payout->number }}</a> · {{ __($parts['service'] ? 'service_online.panel.count' : 'cod.orders', ['count' => Display::number($payout->orders)]) }} · {{ __('seller_payout.panel.states.'.$payout->state) }}</span>
                         <span class="font-semibold">{{ Money::show($payout->net_paisa) }}</span>
                     </div>
                     @if ($payout->state === SellerPayout::SENT)<p class="mt-1 text-gray-600">{{ Display::digits($payout->sent_on->format('d-m-Y')) }} · {{ $payout->account?->short() }} · <span class="font-mono">{{ $payout->reference }}</span></p>@endif

@@ -63,6 +63,10 @@ return [
         'service_provider' => 'Provider details and areas',
         'service_prices' => 'My services and prices',
         'service_times' => 'Free time',
+        'service_checks' => 'Checks and papers',
+        'service_money' => 'Income and dues',
+        'qr_messages' => 'Messages from QR',
+        'budgets' => 'Monthly budget',
         'daily_arrears' => 'Dues of drivers',
         'daily_backdated' => 'Backdated entries',
         // Batch 22 (M80.12).

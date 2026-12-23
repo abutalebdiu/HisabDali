@@ -98,7 +98,7 @@ final class VoucherSettings
         // Key that shows the ledger entry on the voucher page (FR-M13.12-21).
         'ledger_view_key' => 'core.ledger.ledger.view',
         // Modules that keep a record next to their vouchers and follow a reversal (VoucherKeeper, batch 21).
-        'keepers' => [\App\Modules\Instalments\Support\Instalments::class, \App\Modules\Loans\Support\LoanKeeper::class, \App\Modules\DailyDeposits\Support\DailyKeeper::class],
+        'keepers' => [\App\Modules\Instalments\Support\Instalments::class, \App\Modules\Loans\Support\LoanKeeper::class, \App\Modules\DailyDeposits\Support\DailyKeeper::class, \App\Modules\ServiceBooks\Support\BooksKeeper::class],
         // Accounts the types post to (Part 1 §5.6 codes).
         'accounts' => [
             'opening_equity' => '3030',

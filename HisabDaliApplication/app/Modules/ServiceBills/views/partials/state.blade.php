@@ -1,0 +1,2 @@
+{{-- M81.09 How a bill stands, as a chip. Needs $bill. Added by hand (batch 23). --}}
+<span @class(['inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-800' => $bill->state === 'paid', 'bg-gray-100 text-gray-700' => $bill->state === 'let_off', 'bg-amber-100 text-amber-900' => $bill->isOpen()])>{{ __('service_bill.states.'.$bill->state) }}</span>

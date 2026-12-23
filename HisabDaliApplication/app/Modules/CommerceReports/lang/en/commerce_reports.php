@@ -18,7 +18,7 @@ return [
         'orders' => 'Orders', 'never_paid' => 'Never paid', 'open' => 'Going on', 'taken' => 'Sold', 'called_off' => 'Called off or refused', 'came_back' => 'Not taken, came back', 'late' => 'Late',
         'goods' => 'Goods', 'vat' => 'VAT', 'delivery' => 'Delivery charge', 'total' => 'Total', 'returned' => 'Paid back later',
         'times' => 'Times ordered', 'sold' => 'Times sold', 'qty' => 'Quantity sold',
-        'commission' => 'Commission', 'tax' => 'Tax at source', 'other' => 'Put right by the admin', 'invoiced' => 'On an invoice', 'not_invoiced' => 'Not on an invoice', 'invoices' => 'Invoice numbers', 'invoice' => 'Invoice number',
+        'commission' => 'Commission', 'tax' => 'Tax at source', 'fees' => 'Fees of services', 'other' => 'Put right by the admin', 'invoiced' => 'On an invoice', 'not_invoiced' => 'Not on an invoice', 'invoices' => 'Invoice numbers', 'invoice' => 'Invoice number',
         'kind' => 'What for', 'about' => 'About', 'base' => 'On the amount of', 'rate' => 'Rate', 'amount' => 'Amount',
         'paid' => 'Buyer paid', 'back' => 'Back to the buyer', 'kept' => 'Commission kept', 'fee' => 'Gateway cost', 'offset' => 'Kept for dues', 'sent' => 'You got', 'held' => 'Still held',
         'paid_on' => 'Paid on', 'sent_on' => 'Sent on', 'money_state' => 'State of the money', 'payout' => 'Sending number', 'payout_ref' => 'Sending number', 'reference' => 'Reference',

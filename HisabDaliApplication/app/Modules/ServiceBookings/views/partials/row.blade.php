@@ -1,7 +1,7 @@
-{{-- M81.05 One booking in the provider's list. Needs $ask (with booking). Nothing of the buyer but a first name, and that only while it is with this business. Added by hand (batch 22). --}}
+{{-- M81.05, M81.06 One booking in the provider's list, with the next button of a job that goes on. Needs $ask (with booking). Nothing of the buyer but a first name, and that only while it is with this business. Added by hand (batch 22). --}}
 @php
     use App\Modules\ServiceBookings\Models\BookingAsk as A; use App\Modules\ServiceBookings\Support\BookingWords as W; use App\Support\Display;
-    $b = $ask->booking; $open = in_array($ask->result, A::OPEN, true); $past = $ask->result === A::CONFIRMED && $b->starts_at->isPast();
+    $b = $ask->booking; $open = in_array($ask->result, A::OPEN, true); $result = W::result($ask, $b); $good = in_array($result, ['confirmed', 'on_the_way', 'started', 'done'], true);
 @endphp
 <li class="card flex flex-wrap items-center gap-3 text-sm">
     <span class="min-w-0 flex-1">
@@ -14,6 +14,7 @@
         <span class="text-right"><span class="block font-semibold text-amber-800">{{ __('service_booking.panel.left', ['count' => Display::number(max(0, (int) ceil(now()->diffInSeconds($ask->answer_by, false) / 60)))]) }}</span><span class="block text-xs text-gray-600">{{ __('service_booking.panel.until', ['time' => W::time($ask->answer_by)]) }}</span></span>
         <a href="{{ route('panel.service_bookings.show', $b->number) }}" class="btn-primary">{{ __('service_booking.panel.open') }}</a>
     @else
-        <span @class(['rounded-full px-3 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-800' => $ask->result === A::CONFIRMED && ! $past, 'bg-gray-100 text-gray-700' => $ask->result !== A::CONFIRMED || $past])>{{ __('service_booking.panel.results.'.($past ? 'past' : $ask->result)) }}</span>
+        <span @class(['rounded-full px-3 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-800' => $good, 'bg-amber-100 text-amber-900' => $result === 'past', 'bg-gray-100 text-gray-700' => ! $good && $result !== 'past'])>{{ __('service_booking.panel.results.'.$result) }}</span>
+        @if ($ask->result === A::CONFIRMED)@include('service_jobs::partials.next', ['booking' => $b])@endif
     @endif
 </li>

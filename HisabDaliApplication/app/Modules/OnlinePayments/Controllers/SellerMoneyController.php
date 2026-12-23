@@ -3,6 +3,7 @@
 namespace App\Modules\OnlinePayments\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Commission\Support\DuesParts;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\OnlinePayments\Models\PaymentHold;
 use App\Modules\OnlinePayments\Support\Holds;
@@ -26,8 +27,9 @@ class SellerMoneyController extends Controller
         $pickers = $canWrite ? CategoryVouchers::pickers('expense') : null;
 
         return view('online_payments::panel.index', [
+            'parts' => DuesParts::of(CurrentBusiness::get()),
             'summary' => Holds::summary(CurrentBusiness::get()),
-            'holds' => PaymentHold::query()->with(['order', 'payment'])->orderByRaw("CASE state WHEN 'held' THEN 0 WHEN 'released' THEN 1 ELSE 2 END")->orderByDesc('created_at')->orderBy('id')
+            'holds' => PaymentHold::query()->with(['order', 'bill.booking', 'payment'])->orderByRaw("CASE state WHEN 'held' THEN 0 WHEN 'released' THEN 1 ELSE 2 END")->orderByDesc('created_at')->orderBy('id')
                 ->paginate((int) OnlinePaymentSettings::get('per_page')),
             'canWrite' => $canWrite,
             'categories' => $pickers['categories'] ?? [],

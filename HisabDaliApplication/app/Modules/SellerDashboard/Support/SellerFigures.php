@@ -55,7 +55,7 @@ final class SellerFigures
             'unpaid' => self::orders($business)->where('state', SellerOrder::DELIVERED)->where('payment_state', SellerOrder::DUE)->count(),
             'returns' => OrderReturn::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereIn('state', OrderReturn::OPEN)->count(),
             'changes' => OrderChange::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('state', OrderChange::ASKED)->count(),
-            'complaints' => Complaint::query()->ofSeller($business)->where('state', Complaint::OPEN)->where('waits_on', Complaint::SELLER)->count(),
+            'complaints' => Complaint::query()->ofSeller($business)->whereNull('service_booking_id')->where('state', Complaint::OPEN)->where('waits_on', Complaint::SELLER)->count(),
         ];
     }
 
@@ -178,6 +178,8 @@ final class SellerFigures
         $put(self::between(DB::table('order_returns as r')->join('order_return_lines as rl', 'rl.order_return_id', '=', 'r.id')->where('r.business_id', $business->getKey())->where('r.state', OrderReturn::DONE), 'r.closed_at', $from, $to)
             ->selectRaw(self::day('r.closed_at').' as day, coalesce(sum(rl.amount_paisa), 0) as returned')->groupByRaw('1')->get());
         $put(DB::table('seller_ledger_entries')->where('business_id', $business->getKey())->whereBetween('entry_on', [$from->toDateString(), $to->toDateString()])
+            // The shop's own: what comes from bills of services (batch 23) stands on their page.
+            ->whereNull('service_bill_id')
             ->selectRaw('entry_on::text as day')
             ->selectRaw('coalesce(sum(amount_paisa) filter (where kind in (?, ?)), 0) as commission', [Entry::COMMISSION, Entry::COMMISSION_BACK])
             ->selectRaw('coalesce(sum(amount_paisa) filter (where kind in (?, ?)), 0) as commission_vat', [Entry::VAT, Entry::VAT_BACK])

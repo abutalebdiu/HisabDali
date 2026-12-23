@@ -71,6 +71,8 @@
                 </div>
             </section>
 
+            @include('qr_messages::panel._code')
+
             <section class="card text-sm">
                 <h2 class="font-semibold">{{ __('qr_codes.figures.title') }}</h2>
                 <dl class="mt-2 flex flex-wrap gap-6"><div><dt class="text-gray-500">{{ __('qr_codes.figures.recent', ['days' => $n]) }}</dt><dd class="text-2xl font-bold">{{ Display::number($sum['recent']) }}</dd></div><div><dt class="text-gray-500">{{ __('qr_codes.figures.all') }}</dt><dd class="text-2xl font-bold">{{ Display::number($sum['all']) }}</dd></div></dl>

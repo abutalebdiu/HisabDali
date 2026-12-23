@@ -8,6 +8,7 @@ use App\Modules\Commission\Models\CommissionInvoice;
 use App\Modules\Commission\Models\SellerAccount;
 use App\Modules\Commission\Models\SellerLedgerEntry as Entry;
 use App\Modules\Listings\Support\PublicListings;
+use App\Modules\ServiceBills\Models\ServiceBill;
 use App\Modules\Vat\Support\VatSettings;
 use App\Support\Audit\Audit;
 use Carbon\CarbonImmutable;
@@ -18,8 +19,8 @@ use Throwable;
 
 /**
  * M18.12 One invoice per seller and month with everything of their ledger
- * that is not a payment: commission, VAT on it, tax at source, what came back
- * and the admin's adjustments. Made on the 1st for the month before (the
+ * that is not a payment: commission, VAT on it, tax at source, what came back,
+ * the fees of services (M81, batch 23) and the admin's adjustments. Made on the 1st for the month before (the
  * daily job catches up after a stop) or by hand; an entry is in one invoice
  * only. Payments are not tied to an invoice: they pay the oldest first.
  * The figures are HisabDali's own bill; the form of the VAT paper (মূসক ৬.৩)
@@ -110,9 +111,12 @@ final class CommissionInvoices
                 'vat_paisa' => $sum(Entry::VAT, Entry::VAT_BACK),
                 'tax_paisa' => $sum(Entry::TAX, Entry::TAX_BACK),
                 'other_paisa' => $sum(Entry::ADJUSTMENT),
+                'fees_paisa' => $sum(...Entry::FEES),
             ];
             // An order with a tax entry and no commission counts too; its goods are the same in both.
-            $sold = $entries->whereIn('kind', [Entry::COMMISSION, Entry::TAX])->unique('seller_order_id');
+            $sold = $entries->whereIn('kind', [Entry::COMMISSION, Entry::TAX])->whereNotNull('seller_order_id')->unique('seller_order_id');
+            // M81.09 (batch 23): jobs of a provider of services are counted by their bills.
+            $jobs = $entries->whereIn('kind', [Entry::COMMISSION, Entry::SERVICE_FEE, Entry::JOB_FEE])->whereNotNull('service_bill_id')->pluck('service_bill_id')->unique();
             $back = $entries->whereIn('kind', [Entry::COMMISSION_BACK, Entry::TAX_BACK])->unique(fn (Entry $e) => $e->order_return_id ?? $e->dispute_id);
             $public = PublicListings::seller($business);
 
@@ -121,6 +125,7 @@ final class CommissionInvoices
                 'business_id' => $businessId, 'number' => self::nextNumber(), 'period' => $period->toDateString(),
                 'issued_on' => self::today()->toDateString(), 'due_on' => self::today()->addDays((int) CommissionSettings::get('pay_days'))->toDateString(),
                 'orders' => $sold->count(), 'sales_paisa' => (int) $sold->sum('base_paisa') - (int) $back->sum('base_paisa'),
+                'jobs' => $jobs->count(), 'jobs_paisa' => $jobs->isEmpty() ? 0 : (int) ServiceBill::query()->whereIn('id', $jobs)->sum(DB::raw('total_paisa - service_fee_paisa')),
                 'total_paisa' => array_sum($figures), 'unpaid_paisa' => 0,
                 'issuer' => ['name' => FeeSettings::get('issuer_name'), 'address' => FeeSettings::get('issuer_address'), 'bin' => FeeSettings::get('issuer_bin')],
                 'seller' => ['name' => $business->name, 'shop' => $public['name'], 'address' => (string) $business->address, 'bin' => (string) VatSettings::bin($business)],

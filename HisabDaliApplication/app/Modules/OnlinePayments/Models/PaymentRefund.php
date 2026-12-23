@@ -6,6 +6,7 @@ use App\Modules\SellerOrders\Models\SellerOrder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Lang;
 
 /** M18.04 Money of an online payment that goes back to the buyer: due until an admin wrote down that the provider sent it. Written only by Refunds. Added by hand (batch 15). */
 class PaymentRefund extends Model
@@ -43,6 +44,14 @@ class PaymentRefund extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(OnlinePayment::class, 'online_payment_id');
+    }
+
+    /** Why, in words; a bill of a service is no order (M81.09). */
+    public function reasonText(): string
+    {
+        $own = 'service_online.reasons.'.$this->reason;
+
+        return (string) __($this->payment?->purpose === 'service_bill' && Lang::has($own) ? $own : 'online_payment.reasons.'.$this->reason);
     }
 
     public function isLate(): bool

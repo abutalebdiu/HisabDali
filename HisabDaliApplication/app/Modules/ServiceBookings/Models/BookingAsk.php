@@ -29,6 +29,12 @@ class BookingAsk extends Model
 
     public const LEFT = 'left';
 
+    /** The job is over (M81.06). */
+    public const DONE = 'done';
+
+    /** Confirmed and never came: the buyer said so (M81.06); counts for M81.12. */
+    public const NO_SHOW = 'no_show';
+
     /** The one that counts now; at most one of a booking. */
     public const OPEN = [self::WAITING, self::CONFIRMED];
 

@@ -51,7 +51,7 @@ class AdminPayoutController extends Controller
 
     public function show(string $number): View
     {
-        $payout = $this->find($number)->load(['business', 'account', 'approver', 'sender', 'holds.order', 'holds.payment']);
+        $payout = $this->find($number)->load(['business', 'account', 'approver', 'sender', 'holds.order', 'holds.bill.booking', 'holds.payment']);
 
         return view('seller_payouts::admin.show', ['payout' => $payout, 'other' => ! PayoutSettings::get('two_people') || (string) $payout->approved_by !== (string) auth('admin')->id()]);
     }

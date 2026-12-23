@@ -4,6 +4,7 @@
     <a href="{{ route('admin.complaints.index') }}" class="text-sm text-indigo-700 hover:underline">← {{ __('complaint.admin.title') }}</a>
     <h1 class="mt-2 text-xl font-semibold">{{ __('complaint.settings.title') }}</h1>
     <p class="mt-1 mb-4 max-w-3xl text-sm text-gray-600">{{ __('complaint.settings.intro') }}</p>
+    <p class="mb-4 max-w-3xl text-sm text-gray-600">{{ __('complaint_service.settings_note') }} @if (Access::allows('admin.service.view'))<a href="{{ route('admin.services.settings') }}" class="text-indigo-700 hover:underline">{{ __('complaint_service.settings_link') }}</a>@endif</p>
     <form method="POST" action="{{ route('admin.complaints.settings.save') }}" class="card grid max-w-3xl gap-4 sm:grid-cols-2" novalidate>
         @csrf
         @method('PUT')

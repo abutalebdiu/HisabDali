@@ -41,10 +41,14 @@ class SettlementReportController extends SellerReportController
         });
 
         $orders = Access::allows('commerce.seller.order.view');
+        $bookings = Access::allows('commerce.service.booking.view');
         $rows = collect($rows)->sortBy([['day', 'desc'], ['number', 'desc']])->values();
         $shown = $rows->map(fn (array $r) => match ($by) {
             'order' => ['name' => (string) $r['number'], 'day' => Fmt::date($r['day']), 'state' => (string) __('commerce_reports.hold_states.'.$r['state']), 'payout' => $r['payout'] ?? $r['reference']]
-                + ($orders ? ['url' => route('panel.seller_orders.show', $r['order_id'])] : []),
+                + match (true) {
+                    $r['order_id'] !== null => $orders ? ['url' => route('panel.seller_orders.show', $r['order_id'])] : [],
+                    default => $r['booking'] !== null && $bookings ? ['url' => route('panel.service_bookings.show', $r['booking'])] : [],
+                },
             'payout' => $r['payout_id'] === null ? ['name' => __('commerce_reports.sent_alone'), 'day' => Fmt::date($r['day']), 'reference' => $r['reference']]
                 : ['name' => (string) $r['payout'], 'day' => Fmt::date($r['day']), 'reference' => $r['reference'], 'url' => $this->link($request, ['group_by' => 'order', 'basis' => 'sent', 'payout' => $r['payout_id']])],
             default => ['name' => $by === 'day' ? Fmt::date($r['key']) : Fmt::month($r['key']), 'url' => $this->link($request, ['group_by' => 'order', 'basis' => $basis] + $this->days($r['key'], $period))],

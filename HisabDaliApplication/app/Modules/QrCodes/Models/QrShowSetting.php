@@ -19,7 +19,7 @@ class QrShowSetting extends Model
 
     protected function casts(): array
     {
-        return ['shows' => JsonObject::class];
+        return ['shows' => JsonObject::class, 'messages' => 'boolean'];
     }
 
     public function auditType(): string

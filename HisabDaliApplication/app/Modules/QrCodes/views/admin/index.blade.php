@@ -3,7 +3,8 @@
 <x-layouts.admin :title="__('qr_codes.title')">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-xl font-semibold">{{ __('qr_codes.title') }}</h1>
-        <a href="{{ route('admin.qr_codes.settings') }}" class="btn-secondary">{{ __('qr_codes.settings.title') }}</a>
+        <span class="flex flex-wrap gap-2"><a href="{{ route('admin.qr_messages.index') }}" class="btn-secondary">{{ __('qr_messages.admin.title') }}</a>
+        <a href="{{ route('admin.qr_codes.settings') }}" class="btn-secondary">{{ __('qr_codes.settings.title') }}</a></span>
     </div>
     <p class="mt-1 mb-4 max-w-3xl text-sm text-gray-600">{{ __('qr_codes.admin.intro') }}</p>
     @include('sellers::partials.status_tabs', ['route' => 'admin.qr_codes.index', 'statuses' => __('qr_codes.admin.tabs'), 'status' => $tab, 'counts' => $counts, 'keep' => ['q' => $search]])

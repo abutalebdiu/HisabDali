@@ -8,11 +8,13 @@ use App\Modules\Commission\Models\SellerLedgerEntry;
 use App\Modules\Commission\Models\SellerPayment;
 use App\Modules\Commission\Requests\SellerPaymentRequest;
 use App\Modules\Commission\Support\CommissionSettings;
+use App\Modules\Commission\Support\DuesParts;
 use App\Modules\Commission\Support\SellerLedger;
 use App\Modules\Commission\Support\SellerPayments;
 use App\Modules\Billing\Support\InvoicePayments;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\ServiceCatalog\Support\ServiceSettings;
 use App\Modules\SmsPurchases\Support\SmsPurchaseSettings;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\Access;
@@ -35,7 +37,10 @@ class SellerDuesController extends Controller
 
         return view('commission::panel.index', [
             'account' => SellerLedger::account($business),
+            // Batch 23: a shop, a provider of services or both; each reads what counts for it.
+            'parts' => DuesParts::of($business),
             'enabled' => CommissionSettings::enabled(),
+            'serviceFees' => (bool) array_filter(['commission_on', 'buyer_fee_on', 'job_fee_on', 'monthly_fee_on'], fn (string $k) => ServiceSettings::get($k)),
             'entries' => SellerLedgerEntry::query()->where('business_id', $id)->with(['order', 'orderReturn', 'payment'])->orderByDesc('entry_no')->paginate((int) CommissionSettings::get('per_page')),
             'invoices' => CommissionInvoice::query()->where('business_id', $id)->orderByDesc('period')->limit(24)->get(),
             'payments' => SellerPayment::query()->where('business_id', $id)->orderByDesc('created_at')->limit(12)->get(),

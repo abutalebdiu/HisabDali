@@ -8,18 +8,23 @@ use App\Models\Voucher;
 use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\Commission\Models\SellerLedgerEntry;
 use App\Modules\Commission\Support\SellerLedger;
+use App\Modules\Commission\Support\SellerStanding;
 use App\Modules\Complaints\Support\Complaints;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
+use App\Modules\Ledger\Support\Money;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
 use App\Modules\OnlinePayments\Models\PaymentHold;
 use App\Modules\OrderReturns\Support\OrderReturns;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\OrderNotices;
 use App\Modules\SellerOrders\Support\SellerOrderException;
+use App\Modules\ServiceBills\Models\ServiceBill;
+use App\Modules\ServiceBookings\Support\BookingNotices;
 use App\Modules\Settings\ShopRules;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Audit\Audit;
+use App\Support\Display;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -37,6 +42,11 @@ use RuntimeException;
  * account last. In the seller's books the money sits in an account of its
  * own until the seller writes it into theirs (write()). Added by hand
  * (batch 15).
+ *
+ * M81.09 (batch 23): a hold can also be of the bill of a service, paid after
+ * the work: its days begin at once, a complaint about the booking stops it,
+ * and it goes to the provider with the same payouts. Locks: the bill, the
+ * hold, the seller's account.
  */
 final class Holds
 {
@@ -53,6 +63,28 @@ final class Holds
         ])->save();
 
         return $hold;
+    }
+
+    /** Money of a service bill (M81.09), inside the transaction in which the bill was paid; the bill is locked by the caller. */
+    public static function makeForBill(ServiceBill $bill, OnlinePayment $payment, int $paisa): PaymentHold
+    {
+        $gateway = Gateways::row($payment->gateway);
+        $hold = new PaymentHold;
+        $hold->forceFill([
+            'business_id' => $bill->business_id, 'service_bill_id' => $bill->getKey(), 'online_payment_id' => $payment->getKey(), 'amount_paisa' => $paisa,
+            'fee_paisa' => $gateway->seller_pays_fee ? Num::mulDiv($paisa, $gateway->fee_bp, 10000) : 0,
+            // The work is done when somebody pays: a short time to say that something is wrong with it, no more.
+            'release_from' => now()->addDays(max(0, (int) (config('hisabdali.services.online_release_days') ?? 1))),
+        ])->save();
+        // The commission stood in the ledger since the bill was made; from now on it is covered by this money and nobody's debt.
+        SellerStanding::look(SellerLedger::locked((string) $bill->business_id));
+
+        return $hold;
+    }
+
+    public static function ofBill(ServiceBill $bill): ?PaymentHold
+    {
+        return PaymentHold::query()->withoutGlobalScope('business')->where('service_bill_id', $bill->getKey())->with('payment')->first();
     }
 
     public static function of(SellerOrder $order): ?PaymentHold
@@ -146,6 +178,15 @@ final class Holds
     /** Why the money cannot go to the seller yet (lang online_payment.not_yet.*), or null when it can. */
     public static function whyNot(PaymentHold $hold): ?string
     {
+        if ($hold->service_bill_id !== null) {
+            return match (true) {
+                $hold->state !== PaymentHold::HELD => $hold->state,
+                $hold->release_from === null || $hold->release_from->isFuture() => 'days',
+                Complaints::holdsService((string) $hold->bill?->service_booking_id) => 'complaint',
+                default => null,
+            };
+        }
+
         $order = $hold->order;
 
         return match (true) {
@@ -173,7 +214,7 @@ final class Holds
     {
         $left = $hold->left();
         $fee = min($left, $hold->fee_paisa);
-        $withheld = min($left - $fee, max(0, (int) SellerLedgerEntry::query()->where('seller_order_id', $hold->seller_order_id)->sum('amount_paisa')));
+        $withheld = min($left - $fee, max(0, (int) SellerLedgerEntry::query()->where($hold->service_bill_id !== null ? 'service_bill_id' : 'seller_order_id', $hold->service_bill_id ?? $hold->seller_order_id)->sum('amount_paisa')));
 
         return ['left' => $left, 'withheld' => $withheld, 'fee' => $fee, 'net' => $left - $fee - $withheld];
     }
@@ -189,8 +230,9 @@ final class Holds
     public static function release(PaymentHold $hold, string $reference, string $sentOn, ?string $adminId, int $offset = 0, ?string $payoutId = null): PaymentHold
     {
         return DB::transaction(function () use ($hold, $reference, $sentOn, $adminId, $offset, $payoutId) {
-            $order = SellerOrder::query()->withoutGlobalScope('business')->whereKey($hold->seller_order_id)->lockForUpdate()->firstOrFail();
-            $row = self::locked($order);
+            $order = $hold->seller_order_id === null ? null : SellerOrder::query()->withoutGlobalScope('business')->whereKey($hold->seller_order_id)->lockForUpdate()->firstOrFail();
+            $bill = $order !== null ? null : ServiceBill::query()->whereKey($hold->service_bill_id)->lockForUpdate()->firstOrFail();
+            $row = $order !== null ? self::locked($order) : PaymentHold::query()->withoutGlobalScope('business')->where('service_bill_id', $bill->getKey())->lockForUpdate()->firstOrFail();
 
             if (($why = self::whyNot($row)) !== null) {
                 throw new OnlinePaymentException('not_yet', ['why' => __('online_payment.not_yet.'.$why)]);
@@ -205,13 +247,14 @@ final class Holds
                 'state' => PaymentHold::RELEASED, 'withheld_paisa' => $f['withheld'], 'fee_paisa' => $f['fee'], 'offset_paisa' => $offset, 'released_paisa' => $f['net'] - $offset,
                 'released_at' => now(), 'sent_on' => $sentOn, 'reference' => $reference, 'released_by' => $adminId,
             ])->save();
-            SellerLedger::withheld($order, $f['withheld'], $adminId);
-            Audit::record('platform.online_payment.released', $row, summary: __('online_payment.audit.released', ['number' => $order->number], 'bn'),
+            $order !== null ? SellerLedger::withheld($order, $f['withheld'], $adminId) : SellerLedger::withheldOfBill($bill, $f['withheld'], $adminId);
+            Audit::record('platform.online_payment.released', $row, summary: __(($order !== null ? 'online_payment' : 'service_online').'.audit.released', ['number' => $row->number()], 'bn'),
                 meta: ['reference' => $reference, 'net_paisa' => $f['net'] - $offset, 'withheld_paisa' => $f['withheld'], 'offset_paisa' => $offset], business: (string) $row->business_id);
 
             if ($payoutId === null) {
                 // Of a payout with many orders the seller hears once (Payouts).
-                DB::afterCommit(fn () => OrderNotices::moneySent($order));
+                DB::afterCommit(fn () => $order !== null ? OrderNotices::moneySent($order)
+                    : BookingNotices::provider($bill->booking, 'service_online.notice.provider.money_sent', (string) $bill->business_id, (string) $row->getKey(), ['bill' => fn () => Display::digits($bill->number), 'amount' => fn () => Money::show($row->released_paisa)]));
             }
 
             return $row;
@@ -242,7 +285,7 @@ final class Holds
 
             $from = self::accountId($business);
             $day = $row->sent_on->toDateString();
-            $note = __('online_payment.books.note', ['number' => $row->order?->number], 'bn');
+            $note = __(($row->service_bill_id !== null ? 'service_online.books_note' : 'online_payment.books.note'), ['number' => $row->number()], 'bn');
 
             if ($accountId === $from) {
                 throw new OnlinePaymentException('same_account', field: 'account_id');
@@ -261,6 +304,8 @@ final class Holds
                     'lines' => [['account_id' => $categoryId, 'amount_paisa' => $kept, 'description' => __('online_payment.books.kept', [], 'bn')]],
                     'payments' => [['account_id' => $from, 'amount_paisa' => $kept]],
                 ], $userId)->getKey();
+                // Batch 23 (M81.11): of it the fee that buyers of services paid for HisabDali is no cost of the business.
+                \App\Modules\ServiceBooks\Support\ServiceFees::handedOn($business, Voucher::withoutGlobalScope('business')->findOrFail($row->expense_voucher_id), $userId);
             }
 
             $row->save();
@@ -299,7 +344,7 @@ final class Holds
     public static function covers(string $businessId): int
     {
         return (int) DB::table('payment_holds as h')->where('h.business_id', $businessId)->where('h.state', PaymentHold::HELD)
-            ->selectRaw('coalesce(sum(least(h.amount_paisa - h.refund_paisa - h.fee_paisa, greatest(0, (select coalesce(sum(e.amount_paisa), 0) from seller_ledger_entries e where e.seller_order_id = h.seller_order_id)))), 0) as p')->value('p');
+            ->selectRaw('coalesce(sum(least(h.amount_paisa - h.refund_paisa - h.fee_paisa, greatest(0, case when h.service_bill_id is not null then (select coalesce(sum(e.amount_paisa), 0) from seller_ledger_entries e where e.service_bill_id = h.service_bill_id) else (select coalesce(sum(e.amount_paisa), 0) from seller_ledger_entries e where e.seller_order_id = h.seller_order_id) end))), 0) as p')->value('p');
     }
 
     // -------------------------------------------------------------- inside

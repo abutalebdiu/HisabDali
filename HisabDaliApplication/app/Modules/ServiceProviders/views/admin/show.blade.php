@@ -1,9 +1,10 @@
-{{-- M81.02 One provider as the admin sees it (/admin/service_providers/{id}). Needs $provider, $offers, $decisions, $own, $missing, $verified, $moduleOn, $history. Added by hand (batch 22). --}}
+{{-- M81.02 One provider as the admin sees it (/admin/service_providers/{id}). Needs $provider, $offers, $decisions, $own, $missing, $verified, $papers, $kinds, $identity, $left, $stops (M81.10), $moduleOn, $history. Added by hand (batch 22). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\ServiceCatalog\Support\Slots; use App\Support\Access\Access; use App\Support\Display;
     $t = fn (string $key, array $v = []) => __('service_providers.admin.'.$key, $v);
     $f = fn (string $key) => __('service_providers.fields.'.$key);
     $may = Access::allows('admin.service_provider.decide');
+    $check = Access::allows('admin.service_provider.check');
     $time = fn ($at) => $at ? Display::digits($at->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')) : '-';
     $business = $provider->business;
 @endphp
@@ -22,11 +23,12 @@
 
     <div class="grid gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
+            @include('service_providers::admin.checks')
             <section class="card">
                 <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[14rem_1fr]">
                     <dt class="text-gray-500">{{ $t('business') }}</dt><dd>{{ $business->name }} ({{ $t('business_states.'.$business->status) }})</dd>
                     <dt class="text-gray-500">{{ $t('owner') }}</dt><dd>{{ $business->owner?->name ?? '-' }} · {{ $t($verified ? 'verified_owner' : 'not_verified') }}</dd>
-                    <dt class="text-gray-500">{{ $t('mobile') }}</dt><dd>{{ Display::digits($may ? (string) $business->owner?->localMobile() : (string) App\Support\Audit\Mask::mobile((string) $business->owner?->mobile)) ?: '-' }}</dd>
+                    <dt class="text-gray-500">{{ $t('mobile') }}</dt><dd>{{ Display::digits($may || $check ? (string) $business->owner?->localMobile() : (string) App\Support\Audit\Mask::mobile((string) $business->owner?->mobile)) ?: '-' }}</dd>
                     <dt class="text-gray-500">{{ $f('kind') }}</dt><dd>{{ __('service_providers.kinds.'.$provider->kind) }}@if ($provider->experience_years !== null) · {{ __('service_providers.public.years', ['count' => Display::number($provider->experience_years)]) }}@endif</dd>
                     <dt class="text-gray-500">{{ $f('district') }}</dt><dd>{{ $provider->placeLabel() }}</dd>
                     <dt class="text-gray-500">{{ $f('areas') }}</dt><dd>@forelse ($provider->areaLabels() as $area)<span class="block">{{ $area }}</span>@empty - @endforelse</dd>

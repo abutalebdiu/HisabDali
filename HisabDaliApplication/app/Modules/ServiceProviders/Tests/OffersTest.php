@@ -100,7 +100,8 @@ class OffersTest extends TestCase
         $this->assertSame([0, 1, 2], $cards->pluck('near')->all());
         $this->assertSame([160000, 140000, 120000], $cards->pluck('estimate')->all());
         $this->assertSame(['day' => '2026-12-27', 'slot' => '11-13'], $cards[0]->next);
-        $this->assertFalse($cards[0]->verified);
+        // The owner's mark and the skill of this kind passed (ProviderTestSetup::passChecks).
+        $this->assertTrue($cards[0]->verified);
         $this->assertSame(['গাজীপুরের', 'ধামরাইয়ের', 'সাভারের'], $this->names(Offers::cards($item, 'dhaka', 'সাভার', $one, sort: 'price')));
         // The second option has no price at one of them; without an option the lowest price counts, said as "from".
         $this->assertSame(['সাভারের', 'গাজীপুরের'], $this->names(Offers::cards($item, 'dhaka', 'সাভার', $item->options[1])));

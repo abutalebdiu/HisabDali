@@ -28,7 +28,8 @@ use Illuminate\Support\Str;
  *    it, pauses it or opens it again. Nobody decides on a business of their own.
  *  - Areas, prices and times count at once, also after it was let in; a new
  *    name goes to the audit log and stays visible to the admin.
- *  - Checking NID, skill and police clearance is M81.10, the next batch.
+ *  - Verified mark, photo, skill and police clearance: ProviderChecks (M81.10);
+ *    nobody is let in before what is needed there is done.
  *
  * Added by hand (batch 22).
  */
@@ -83,6 +84,7 @@ final class Providers
             }
 
             $row->forceFill($data)->save();
+            ! $new && $row->wasChanged('kind') && ProviderChecks::photoKindChanged($row);
             if ($areas !== null) {
                 self::setAreas($row, $areas);
             }
@@ -148,18 +150,28 @@ final class Providers
         $areas = $provider->relationLoaded('areas') ? $provider->areas->isNotEmpty() : $provider->areas()->exists();
         $hours = array_filter((array) $provider->week, fn ($slots) => array_intersect((array) $slots, Slots::all()) !== []) !== [];
 
-        return array_values(array_filter([Offers::shown($provider)->isEmpty() ? 'price' : null, $areas ? null : 'area', $hours ? null : 'time']));
+        return array_values(array_filter([Offers::shown($provider, true)->isEmpty() ? 'price' : null, $areas ? null : 'area', $hours ? null : 'time']));
     }
 
-    /** @throws ServiceProviderException state, missing */
-    public static function send(Provider $provider): Provider
+    /**
+     * $agree: the owner ($userId) ticked the terms of providers; needed once for each text of them.
+     *
+     * @throws ServiceProviderException state, missing, terms, terms_owner
+     */
+    public static function send(Provider $provider, ?string $userId = null, bool $agree = false): Provider
     {
-        return self::under($provider, function (Provider $row) {
+        return self::under($provider, function (Provider $row) use ($userId, $agree) {
             if (! in_array($row->state, [Provider::DRAFT, Provider::REFUSED], true)) {
                 throw new ServiceProviderException('state', ['state' => $row->stateLabel()]);
             }
 
-            self::mustBeWhole($row);
+            self::mustBeWhole($row, ProviderChecks::toSend($row));
+
+            if (! ProviderChecks::agreed($row)) {
+                $agree && $userId !== null ? ProviderChecks::agree($row, $userId) : throw new ServiceProviderException('terms', [], 'terms');
+                $row->refresh();
+            }
+
             $row->forceFill(['state' => Provider::WAITING, 'applied_at' => now(), 'reason' => null])->save();
             Audit::record('commerce.service_provider.sent', $row, summary: __('service_providers.audit.sent', ['number' => $row->number, 'name' => $row->name], 'bn'), business: (string) $row->business_id);
             DB::afterCommit(fn () => ProviderNotices::support($row));
@@ -236,7 +248,7 @@ final class Providers
                 throw new ServiceProviderException('business_closed');
             }
             if ($decision === 'let_in') {
-                self::mustBeWhole($row);
+                self::mustBeWhole($row, ProviderChecks::missing($row));
             }
 
             $was = $row->state;
@@ -269,6 +281,7 @@ final class Providers
                 $model::query()->where('service_provider_id', $row->getKey())->delete();
             }
 
+            ProviderChecks::forget($row);
             // The row itself stays: old bookings say who was asked.
             $row->forceFill(['state' => Provider::PAUSED, 'resting' => true, 'name' => $erased, 'old_name' => null, 'renamed_at' => null, 'about' => null, 'experience_years' => null, 'visit_paisa' => null, 'week' => [], 'reason' => null, 'slug' => mb_strtolower((string) $row->number)])->save();
         }
@@ -276,9 +289,10 @@ final class Providers
 
     // -------------------------------------------------------------- inside
 
-    private static function mustBeWhole(Provider $row): void
+    /** @param list<string> $checks what is missing of the checks (M81.10) */
+    private static function mustBeWhole(Provider $row, array $checks): void
     {
-        if (($missing = self::missing($row)) !== []) {
+        if (($missing = [...self::missing($row), ...$checks]) !== []) {
             throw new ServiceProviderException('missing', ['list' => implode(', ', array_map(fn (string $m) => __('service_providers.missing.'.$m), $missing))]);
         }
     }

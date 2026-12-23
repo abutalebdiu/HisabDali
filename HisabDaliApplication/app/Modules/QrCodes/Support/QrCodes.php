@@ -76,6 +76,12 @@ final class QrCodes
         });
     }
 
+    /** M35.04 (batch 23) May people write to the owner from this page? Null = as set for the kind. */
+    public static function messages(QrCode $code, ?bool $on): QrCode
+    {
+        return self::change($code, 'messages', fn (QrCode $row) => $row->messages = $on);
+    }
+
     public static function off(QrCode $code): QrCode
     {
         return self::change($code, 'off', fn (QrCode $row) => $row->state = QrCode::OFF);
@@ -110,7 +116,7 @@ final class QrCodes
 
             // The old one leaves first: only one code of a record is in use.
             $old->forceFill(['state' => QrCode::REPLACED, 'changed_at' => now()])->save();
-            $new = self::fresh($business, $old->kind, (string) $old->subject_id, $userId, $old->shows);
+            $new = self::fresh($business, $old->kind, (string) $old->subject_id, $userId, $old->shows, $old->messages);
             $old->forceFill(['replaced_by_id' => $new->getKey()])->save();
             self::note('renewed', $new, $record, ['old' => $old->number]);
 
@@ -131,6 +137,24 @@ final class QrCodes
             if ($before !== $after) {
                 Audit::record('core.qr.code.usual_updated', $row, summary: __('qr_codes.audit.usual', ['kind' => __('qr_codes.kinds.'.$kind, [], 'bn')], 'bn'),
                     changes: Audit::compare($before, $after), business: $business);
+            }
+        });
+    }
+
+    /** M35.04 (batch 23) The same for every code of a kind; $all = codes with a switch of their own follow it from now on too. */
+    public static function usualMessages(Business $business, string $kind, bool $on, bool $all): void
+    {
+        DB::transaction(function () use ($business, $kind, $on, $all) {
+            Business::query()->whereKey($business->getKey())->lockForUpdate()->first();
+            $row = QrShowSetting::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('kind', $kind)->first() ?? new QrShowSetting;
+            $before = $row->messages;
+            $row->forceFill(['business_id' => $business->getKey(), 'kind' => $kind, 'shows' => $row->shows ?? [], 'messages' => $on])->save();
+            $changed = $all ? QrCode::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('kind', $kind)->where('state', '!=', QrCode::REPLACED)
+                ->whereNotNull('messages')->update(['messages' => null, 'changed_at' => now()]) : 0;
+
+            if ($before !== $on || $changed > 0) {
+                Audit::record('core.qr.code.usual_updated', $row, summary: __('qr_codes.audit.usual', ['kind' => __('qr_codes.kinds.'.$kind, [], 'bn')], 'bn'),
+                    changes: ['messages' => [$before, $on]], meta: ['codes' => $changed], business: $business);
             }
         });
     }
@@ -194,11 +218,11 @@ final class QrCodes
 
     // --------------------------------------------------------------- inside
 
-    private static function fresh(Business $business, string $kind, string $subjectId, string $userId, ?array $shows): QrCode
+    private static function fresh(Business $business, string $kind, string $subjectId, string $userId, ?array $shows, ?bool $messages = null): QrCode
     {
         $code = new QrCode;
         $code->forceFill([
-            'business_id' => $business->getKey(), 'kind' => $kind, 'subject_id' => $subjectId, 'state' => QrCode::ON, 'shows' => $shows,
+            'business_id' => $business->getKey(), 'kind' => $kind, 'subject_id' => $subjectId, 'state' => QrCode::ON, 'shows' => $shows, 'messages' => $messages,
             'token' => self::newToken(), 'number' => self::newNumber(), 'created_by' => $userId, 'changed_at' => now(),
         ])->save();
 
@@ -232,7 +256,7 @@ final class QrCodes
     {
         return DB::transaction(function () use ($code, $event, $do) {
             $row = self::locked($code);
-            $before = [$row->state, QrFields::of($row)];
+            $before = [$row->state, QrFields::of($row), $row->messages];
             $do($row);
 
             if (! $row->isDirty()) {
@@ -241,9 +265,13 @@ final class QrCodes
 
             $row->changed_at = now();
             $row->save();
-            Audit::record('core.qr.code.'.($event === 'shows' ? 'updated' : 'switched_'.$event), $row,
+            Audit::record('core.qr.code.'.(in_array($event, ['shows', 'messages'], true) ? 'updated' : 'switched_'.$event), $row,
                 summary: __('qr_codes.audit.'.$event, ['number' => $row->number, 'name' => QrSubjects::label(QrSubjects::of($row))['name']], 'bn'),
-                changes: $event === 'shows' ? Audit::compare($before[1], QrFields::of($row)) : ['state' => [$before[0], $row->state]], business: (string) $row->business_id);
+                changes: match ($event) {
+                    'shows' => Audit::compare($before[1], QrFields::of($row)),
+                    'messages' => ['messages' => [$before[2], $row->messages]],
+                    default => ['state' => [$before[0], $row->state]],
+                }, business: (string) $row->business_id);
 
             return $row;
         });

@@ -345,6 +345,16 @@ class AccountDeletion
                 \App\Modules\ServiceBookings\Support\Bookings::forget((string) $user->getKey(), $erased);
             }
 
+            // M81.09 (batch 23): bills of services stay for the provider and the law, without the person.
+            if (Schema::hasTable('service_bills')) {
+                \App\Modules\ServiceBills\Support\Bills::forget((string) $user->getKey());
+            }
+
+            // M35.04 (batch 23): what they wrote from QR pages stays with the owner, who never knew who it was; the account, number and pictures go.
+            if (Schema::hasTable('qr_messages')) {
+                \App\Modules\QrMessages\Support\QrMessages::forget((string) $user->getKey());
+            }
+
             // Batch 20: what they sent from the website.
             if (Schema::hasTable('site_messages')) {
                 \App\Modules\SiteMessages\Support\SiteMessages::forget((string) $user->getKey());
@@ -353,6 +363,11 @@ class AccountDeletion
             // M20.01 (batch 15): what was complained stays for the seller and the law, without the person.
             if (Schema::hasTable('complaints')) {
                 DB::table('complaints')->where('user_id', $user->getKey())->update(['person_name' => $erased, 'person_mobile' => '']);
+            }
+
+            // M81.15 (batch 23): the reasons and notes HisabDali wrote at their bookings of services.
+            if (Schema::hasTable('service_board_notes')) {
+                \App\Modules\ServiceBoard\Support\BoardActs::forget((string) $user->getKey());
             }
 
             // M20.04 (batch 17): their talks with shops go, and what a report or a dispute still keeps as soon as that is over.

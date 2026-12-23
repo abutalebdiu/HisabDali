@@ -13,7 +13,7 @@
                 @foreach ($complaints as $complaint)
                     <li class="flex flex-wrap items-center gap-2 py-4 text-sm">
                         <span class="min-w-0 flex-1"><a href="{{ route('complaints.show', $complaint->number) }}" class="font-mono font-medium text-emerald-800 hover:underline">{{ $complaint->number }}</a>
-                            <span class="block text-gray-600">{{ $complaint->kindLabel() }}@if ($complaint->business) · {{ $complaint->business->name }}@endif · {{ Display::date($complaint->opened_at->copy()->timezone('Asia/Dhaka')) }}</span></span>
+                            <span class="block text-gray-600">{{ $complaint->kindLabel() }}@if ($complaint->isBy(Complaint::SELLER)) ({{ __('complaint_service.from_provider') }})@endif @if ($complaint->business) · {{ $complaint->business->name }}@endif · {{ Display::date($complaint->opened_at->copy()->timezone('Asia/Dhaka')) }}</span></span>
                         @include('complaints::partials.state')
                     </li>
                 @endforeach

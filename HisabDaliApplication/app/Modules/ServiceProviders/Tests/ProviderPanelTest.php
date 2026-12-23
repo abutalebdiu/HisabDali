@@ -99,8 +99,15 @@ class ProviderPanelTest extends TestCase
         $this->assertSame(['09-11', '11-13', '14-16', '16-18', '18-20'], $this->mine()->week[5]);
         $this->assertSame([], Providers::missing($this->mine()));
 
-        $this->get(route('panel.service_provider.show'))->assertSee(route('panel.service_provider.send'));
-        $this->post(route('panel.service_provider.send'))->assertSessionHas('success');
+        // M81.10: who comes is needed too, and a yes to the terms.
+        $this->get(route('panel.service_provider.show'))->assertDontSee(route('panel.service_provider.send'))->assertSee(route('panel.service_checks.index').'#photo', false);
+        $this->post(route('panel.service_provider.send'))->assertSessionHas('error');
+        $this->passChecks($this->mine())->forceFill(['terms_version' => null, 'terms_at' => null])->save();
+        $this->get(route('panel.service_provider.show'))->assertSee(route('panel.service_provider.send'))->assertSee('name="terms"', false);
+        $this->post(route('panel.service_provider.send'))->assertSessionHas('error');
+        $this->assertSame('draft', $this->mine()->state);
+        $this->post(route('panel.service_provider.send'), ['terms' => '1'])->assertSessionHas('success');
+        $this->assertNotNull($this->mine()->terms_at);
         $this->assertSame('waiting', $this->mine()->state);
         $this->assertNotNull($this->mine()->applied_at);
         $this->assertSame(1, DB::table('notifications')->where('user_id', $admin)->where('type', 'service.for_support')->where('channel', 'in_app')->count());

@@ -24,10 +24,12 @@ final class CommissionFigures
         'commission' => [Entry::COMMISSION, Entry::COMMISSION_BACK],
         'vat' => [Entry::VAT, Entry::VAT_BACK],
         'tax' => [Entry::TAX, Entry::TAX_BACK],
+        // Batch 23: fees of services (M81.14).
+        'fees' => Entry::FEES,
         'other' => [Entry::ADJUSTMENT],
     ];
 
-    public const MONEY = ['commission', 'vat', 'tax', 'other', 'total', 'invoiced', 'not_invoiced'];
+    public const MONEY = ['commission', 'vat', 'tax', 'fees', 'other', 'total', 'invoiced', 'not_invoiced'];
 
     /** @param array{seller?: ?string, district?: ?string, category?: ?string} $f a district or a category leaves out what has no order */
     public static function entries(CarbonImmutable $from, CarbonImmutable $to, array $f): Builder

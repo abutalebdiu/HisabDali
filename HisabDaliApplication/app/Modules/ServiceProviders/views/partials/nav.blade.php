@@ -6,6 +6,7 @@
         'provider' => ['panel.service_provider.show', __('service_providers.title')],
         'prices' => ['panel.service_prices.index', __('service_providers.prices.title')],
         'times' => ['panel.service_times.index', __('service_providers.times.title')],
+        'checks' => ['panel.service_checks.index', __('service_provider_checks.title')],
     ]);
 @endphp
 <nav class="mb-4 flex flex-wrap gap-2 text-sm print:hidden" aria-label="{{ __('panel.menu.services') }}">

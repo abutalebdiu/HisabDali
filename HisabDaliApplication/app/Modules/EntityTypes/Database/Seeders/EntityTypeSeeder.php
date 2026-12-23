@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'commerce.service' => 'M81',
     ];
 
     private int $added = 0;
@@ -136,6 +136,12 @@ class EntityTypeSeeder extends Seeder
                 'statuses' => ['planned', 'active', 'harvesting', 'completed', 'abandoned'],
                 'transitions' => [['planned', 'active'], ['active', 'harvesting'], ['harvesting', 'completed'], ['planned', 'abandoned'], ['active', 'abandoned'], ['harvesting', 'abandoned'], ['completed', 'active']],
                 'reopen_role' => 'owner',
+            ]],
+            // Batch 23 (M81.11): a job from a booking of a service; planned again when the same provider is picked once more.
+            ['operation', 'job_card', 'কাজের কার্ড (job card)', 'Job card', 'commerce.service', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'completed'], ['planned', 'cancelled'], ['active', 'cancelled'], ['cancelled', 'planned']],
+                'system_only' => true,
             ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],
             ['operation', 'dadan_taken', 'নেওয়া দাদন', 'Dadan taken', 'core.ledger', $loan + ['prefix' => 'DN']],

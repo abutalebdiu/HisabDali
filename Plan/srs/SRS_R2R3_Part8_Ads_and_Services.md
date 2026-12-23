@@ -202,13 +202,13 @@ As a flat owner in Mirpur, I want to compare three AC technicians' prices and ra
 
 | Item | Where it belongs |
 |---|---|
-| Admin screen to set where each category runs, ad fees and limits, service settings | M80.14 `/admin/settings/ads` (built in batch 20), M81.14 `/admin/settings/services` |
+| Admin screen to set where each category runs, ad fees and limits, service settings | M80.14 `/admin/settings/ads` (built in batch 20), M81.14 `/admin/settings/services` (built in batch 23) |
 | Chat, show number, offer, save and report buttons (go to log-in) | M80.05, M80.06, M80.08 (R2), built in batch 20 |
 | Area as division → district → upazila → area, "exchange possible", brand and model lists | M80.01, M80.02 (R2), built in batch 19 |
 | Distance sort for providers (needs the buyer's location) | M81.05 (R3) |
-| Quote approval and OTP at start and end of a job | M81.06, M81.07 (R3) |
-| Provider sign-up and the provider panel | M81.10, M81.11 (R3) |
-| Ad safety page, provider terms page, boost (TOP) payment page | M80.08 and M80.11 (built in batch 20), M81.10 |
+| Quote approval and OTP at start and end of a job | M81.06, M81.07 (R3), built in batch 23 |
+| Provider sign-up and the provider panel | M81.10, M81.11 (R3), built in batch 23 |
+| Ad safety page, provider terms page, boost (TOP) payment page | M80.08 and M80.11 (built in batch 20), M81.10 (built in batch 23) |
 
 ## 8.7 Open questions
 

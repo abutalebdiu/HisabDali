@@ -23,7 +23,7 @@
                         <tr>
                             <td class="whitespace-nowrap"><a href="{{ route('admin.online_payments.show', $refund->payment->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $refund->payment->number }}</a><span class="block text-xs text-gray-500">{{ $refund->payment->gatewayLabel() }}</span></td>
                             <td class="whitespace-nowrap font-mono">{{ $refund->order?->number ?? $refund->payment->about() }}</td>
-                            <td>{{ __('online_payment.reasons.'.$refund->reason) }}</td>
+                            <td>{{ $refund->reasonText() }}</td>
                             <td class="whitespace-nowrap text-right font-medium">{{ Money::show($refund->amount_paisa) }}</td>
                             <td class="font-mono">{{ $refund->payment->txn_id }}</td>
                             <td>

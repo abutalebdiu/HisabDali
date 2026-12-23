@@ -16,6 +16,7 @@
         @endforeach
     </div>
     <p class="help mt-3 max-w-3xl">{{ __('qr_codes.usual.never') }}</p>
+    @include('qr_messages::panel._usual')
 
     @if (isset($kinds['lot']))
         <section id="consent" class="card mt-4 max-w-3xl scroll-mt-24 text-sm">

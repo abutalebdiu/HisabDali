@@ -1,9 +1,9 @@
-{{-- M81.02 Providers of services (/admin/service_providers). Needs $providers, $tab, $tabs, $counts, $search, $verified (by business). Added by hand (batch 22). --}}
+{{-- M81.02 Providers of services (/admin/service_providers). Needs $providers, $tab, $tabs, $counts, $search, $marks (by provider). Added by hand (batch 22). --}}
 @php use App\Support\Display; $t = fn (string $key) => __('service_providers.admin.'.$key); @endphp
 <x-layouts.admin :title="$t('title')">
     <h1 class="text-xl font-semibold">{{ $t('title') }}</h1>
     <p class="mt-1 max-w-3xl text-sm text-gray-600">{{ $t('intro') }}</p>
-    <p class="mt-2 mb-4 max-w-3xl rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ $t('not_checked') }}</p>
+    <p class="mt-1 mb-4 max-w-3xl text-sm text-gray-600">@if ($tab === 'to_check'){{ __('service_provider_checks.admin.tab_help') }}@endif</p>
     @include('sellers::partials.status_tabs', ['route' => 'admin.service_providers.index', 'statuses' => $tabs, 'status' => $tab, 'counts' => $counts, 'keep' => ['q' => $search]])
     <form method="GET" action="{{ route('admin.service_providers.index') }}" class="mb-4 flex flex-wrap gap-2" role="search">
         <input type="hidden" name="status" value="{{ $tab }}">
@@ -22,7 +22,10 @@
                         <tr>
                             <td>
                                 <a href="{{ route('admin.service_providers.show', $provider) }}" class="text-indigo-700 hover:underline">{{ $provider->name }}</a>
-                                @isset ($verified[(string) $provider->business_id]) @include('identity_checks::partials.mark') @endisset
+                                @php $mark = $marks[(string) $provider->id]; @endphp
+                                @if ($mark['identity'] && $mark['skill']) @include('service_providers::partials.mark') @endif
+                                @if ($mark['police_on']) @include('service_providers::partials.police_mark', ['policeOn' => $mark['police_on']]) @endif
+                                @if ($provider->grace_until && $tab !== 'waiting')<span class="text-xs text-gray-600">{{ __('service_provider_checks.admin.grace_until', ['date' => Display::date($provider->grace_until)]) }}</span>@endif
                                 @if ($provider->old_name)<span class="rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900">{{ $t('renamed') }}</span>@endif
                                 <span class="block text-xs text-gray-500"><span class="font-mono">{{ $provider->number }}</span> · {{ __('service_providers.kinds.'.$provider->kind) }} · {{ $provider->business?->name }}@if ($provider->business?->status !== 'active') ({{ $t('business_states.'.$provider->business?->status) }})@endif</span>
                             </td>

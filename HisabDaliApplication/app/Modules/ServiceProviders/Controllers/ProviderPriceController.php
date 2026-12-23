@@ -8,6 +8,7 @@ use App\Modules\ServiceProviders\Models\ServiceOffer;
 use App\Modules\ServiceProviders\Requests\ProviderPricesRequest;
 use App\Modules\ServiceProviders\Requests\ProviderRatesRequest;
 use App\Modules\ServiceProviders\Support\Offers;
+use App\Modules\ServiceProviders\Support\ProviderChecks;
 use App\Modules\ServiceProviders\Support\ProviderRules;
 use App\Modules\ServiceProviders\Support\Providers;
 use App\Support\Access\CurrentBusiness;
@@ -25,6 +26,7 @@ class ProviderPriceController extends Controller
         return view('service_providers::panel.prices', [
             'provider' => $provider, 'groups' => $provider === null ? collect() : Catalog::items()->groupBy('service_category_id'),
             'offers' => $provider === null ? collect() : $provider->offers()->with('prices')->get()->keyBy(fn (ServiceOffer $o) => (string) $o->service_item_id),
+            'kinds' => $provider === null || ! $provider->isActive() ? collect() : ProviderChecks::kinds($provider),
             'rates' => $provider?->rates()->get() ?? collect(), 'blank' => (int) ProviderRules::get('rates_blank'),
         ]);
     }

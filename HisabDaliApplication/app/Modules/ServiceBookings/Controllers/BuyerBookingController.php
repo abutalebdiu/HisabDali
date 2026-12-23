@@ -63,7 +63,7 @@ class BuyerBookingController extends Controller
 
     public function cancel(ReasonRequest $request, string $number): RedirectResponse
     {
-        return $this->act($request, $number, 'cancelled', fn (User $user) => Bookings::cancel($user, $number, $request->validated('reason')));
+        return $this->act($request, $number, 'cancelled', fn (User $user) => Bookings::cancel($user, $number, $request->validated('reason'), $request->integer('charge')));
     }
 
     public function photo(Request $request, string $number, string $photo): HttpResponse
@@ -80,7 +80,9 @@ class BuyerBookingController extends Controller
         $sort = in_array($request->query('sort'), Offers::SORTS, true) ? (string) $request->query('sort') : 'near';
         $ask = fn (string $key) => is_string($request->query($key)) ? BanglaInput::digits($request->query($key)) : null;
         $cards = fn (?string $day = null, ?string $slot = null) => $can ? Offers::cards($item, $booking->district, $booking->upazila, $option, $booking->quantity, $day, $slot, $sort) : collect();
-        [$day, $slot] = BookingForm::time($ask('day') ?? $booking->day->toDateString(), $ask('slot') ?? $booking->slot, collect());
+        // Its own time is over (nobody came): look at tomorrow.
+        $own = $booking->starts_at->isFuture() ? [$booking->day->toDateString(), $booking->slot] : [null, null];
+        [$day, $slot] = BookingForm::time($ask('day') ?? $own[0], $ask('slot') ?? $own[1], collect());
         $no = Bookings::saidNo($booking, $day, $slot);
         $free = $cards($day, $slot)->reject(fn (ProviderCard $c) => isset($no[(string) $c->provider->getKey()]))->values();
 

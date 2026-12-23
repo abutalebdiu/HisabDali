@@ -14,8 +14,13 @@ return [
         'min_price' => 'Lowest price (Tk)',
         'max_price' => 'Highest price (Tk)',
         'visit_max' => 'Highest visit charge (Tk)',
+        'commission_percent' => 'Commission of HisabDali (%)',
+        'police_rule' => 'Police clearance',
         'position' => 'Order',
         'is_active' => 'On',
+    ],
+    'options' => [
+        'police_rule' => ['optional' => 'Optional', 'required' => 'Required'],
     ],
     'help' => [
         'slug' => 'Lower-case English letters, digits and - (for example ac or mobile-computer). It stands in the address of the page and cannot be changed later.',
@@ -24,6 +29,8 @@ return [
         'min_price' => 'A provider cannot ask less. Counts only while price limits are on in the settings.',
         'max_price' => 'A provider cannot ask more. Counts only while price limits are on in the settings.',
         'visit_max' => 'Empty: the amount of the settings. Counts only while the limit of the visit charge is on.',
+        'commission_percent' => 'Empty: the percent of the settings. 0: no commission for this kind. At most 50. Counts only while commission is on in the settings, and for new bookings only.',
+        'police_rule' => 'Not chosen: the rule of the settings.',
         'is_active' => 'Off: this kind and all its services are not shown on the website and cannot be booked.',
     ],
 ];

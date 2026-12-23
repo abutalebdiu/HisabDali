@@ -22,7 +22,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 /**
  * M81.05 Bookings the open business is or was asked for (/panel/service_bookings).
  * Before it says yes it sees the work, the upazila, the time, the problem and
- * a first name; address and mobile only while it has the confirmed booking.
+ * a first name; address and mobile only while it has the job, and some days
+ * after it (ServiceBooking::contactOpen).
  * Of one that went elsewhere only the bare facts stay. Added by hand (batch 22).
  */
 class ProviderBookingController extends Controller
@@ -33,13 +34,18 @@ class ProviderBookingController extends Controller
         $id = (string) $business->getKey();
         Bookings::settleFor($id);
         $asks = fn () => BookingAsk::query()->where('business_id', $id)->with('booking');
-        $ahead = fn ($q) => $q->where('starts_at', '>', now());
+        // Begun, on the way, or its day is here or gone without an end: these need a hand first.
+        $tomorrow = now('Asia/Dhaka')->addDay()->toDateString();
+        $going = $asks()->where('result', BookingAsk::CONFIRMED)->orderBy('day')->orderBy('slot')->orderBy('id')->get();
+        [$today, $coming] = $going->partition(fn (BookingAsk $a) => $a->day->toDateString() < $tomorrow || $a->booking->state !== ServiceBooking::CONFIRMED);
+        $first = [ServiceBooking::STARTED => 0, ServiceBooking::ON_THE_WAY => 1];
 
         return view('service_bookings::panel.index', [
             'provider' => Providers::of($business),
             'waiting' => $asks()->where('result', BookingAsk::WAITING)->orderBy('answer_by')->orderBy('id')->get(),
-            'coming' => $asks()->where('result', BookingAsk::CONFIRMED)->whereHas('booking', $ahead)->orderBy('day')->orderBy('slot')->orderBy('id')->get(),
-            'old' => $asks()->where('result', '!=', BookingAsk::WAITING)->where(fn ($q) => $q->where('result', '!=', BookingAsk::CONFIRMED)->orWhereDoesntHave('booking', $ahead))->orderByDesc('asked_at')->orderByDesc('id')->paginate((int) BookingRules::get('per_page')),
+            'today' => $today->sortBy(fn (BookingAsk $a) => $first[$a->booking->state] ?? 2)->values(),
+            'coming' => $coming->values(),
+            'old' => $asks()->whereNotIn('result', BookingAsk::OPEN)->orderByDesc('asked_at')->orderByDesc('id')->paginate((int) BookingRules::get('per_page')),
         ]);
     }
 
@@ -49,15 +55,16 @@ class ProviderBookingController extends Controller
         Bookings::settle((string) $this->find($id, $number)->getKey());
         $booking = $this->find($id, $number);
         $ask = $this->ask($id, $booking);
-        $open = in_array($ask->result, BookingAsk::OPEN, true);
+        $mine = self::has($ask, $booking);
+        $open = $mine || $ask->result === BookingAsk::WAITING;
         $open && $booking->load(['photos', 'steps']);
 
-        return response()->view('service_bookings::panel.show', ['booking' => $booking, 'ask' => $ask, 'open' => $open, 'mine' => $ask->result === BookingAsk::CONFIRMED])->header('Cache-Control', 'no-store, private');
+        return response()->view('service_bookings::panel.show', ['booking' => $booking, 'ask' => $ask, 'open' => $open, 'mine' => $mine])->header('Cache-Control', 'no-store, private');
     }
 
     public function confirm(Request $request, string $number): RedirectResponse
     {
-        return $this->act($request, $number, 'confirmed', fn (string $id, User $user) => Bookings::confirm($id, $number, $user));
+        return $this->act($request, $number, 'confirmed', fn (string $id, User $user) => Bookings::confirm($id, $number, $user, is_string($request->input('at')) ? $request->input('at') : null));
     }
 
     public function decline(ReasonRequest $request, string $number): RedirectResponse
@@ -74,9 +81,16 @@ class ProviderBookingController extends Controller
     {
         $id = (string) CurrentBusiness::get()->getKey();
         $booking = $this->find($id, $number);
-        abort_unless(in_array($this->ask($id, $booking)->result, BookingAsk::OPEN, true), 404);
+        $ask = $this->ask($id, $booking);
+        abort_unless($ask->result === BookingAsk::WAITING || self::has($ask, $booking), 404);
 
         return BookingPhotos::show($booking, $photo);
+    }
+
+    /** This business has the job, or did it not long ago: it may see who and where. */
+    private static function has(BookingAsk $ask, ServiceBooking $booking): bool
+    {
+        return in_array($ask->result, [BookingAsk::CONFIRMED, BookingAsk::DONE], true) && $booking->contactOpen();
     }
 
     private function find(string $businessId, string $number): ServiceBooking

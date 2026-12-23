@@ -118,6 +118,9 @@ final class ExportSets
                 ->select('p.*')
                 ->selectRaw(Schema::hasTable('party_roles') ? "(SELECT string_agg(pr.role_key, ',' ORDER BY pr.role_key) FROM party_roles pr WHERE pr.party_id = p.id) AS roles" : 'NULL AS roles')]);
 
+        // Batch 23: a provider of services without a shop owes HisabDali in the same tables (M81.09).
+        $dues = ! ModuleSwitch::on($b, 'commerce.seller') && ModuleSwitch::on($b, 'commerce.service') ? 'commerce.service' : 'commerce.seller';
+
         foreach ([
             ['assets', 'জমি ও সম্পদ', 'Assets', 'core.asset'],
             ['operations', 'ফসলের চক্র', 'Operations', 'core.operation'],
@@ -171,13 +174,15 @@ final class ExportSets
             ['price_talks', 'কোন পণ্যে দরদাম চলে', 'Prices that can be talked about', 'commerce.seller'],
             ['price_offers', 'দরদাম', 'Price offers', 'commerce.seller'],
             ['price_offer_lines', 'দরদামের পণ্য', 'Price offer lines', 'commerce.seller'],
-            ['seller_ledger_entries', 'HisabDali-র সাথে হিসাব', 'Account with HisabDali', 'commerce.seller'],
-            ['seller_payments', 'HisabDali-কে দেওয়া টাকা', 'Payments to HisabDali', 'commerce.seller'],
-            ['commission_invoices', 'Commission-এর ইনভয়েস', 'Commission invoices', 'commerce.seller'],
+            ['seller_ledger_entries', 'HisabDali-র সাথে হিসাব', 'Account with HisabDali', $dues],
+            ['seller_payments', 'HisabDali-কে দেওয়া টাকা', 'Payments to HisabDali', $dues],
+            ['commission_invoices', 'Commission-এর ইনভয়েস', 'Commission invoices', $dues],
             ['payment_holds', 'অনলাইনে পাওয়া টাকা', 'Money paid online', 'commerce.seller'],
             ['seller_payouts', 'পাঠানো টাকা', 'Payouts', 'commerce.seller'],
             ['seller_payout_accounts', 'টাকা নেওয়ার অ্যাকাউন্ট', 'Accounts for payouts', 'commerce.seller'],
             ['year_closes', 'বন্ধ করা অর্থবছর', 'Closed fiscal years', 'core.ledger'],
+            // Batch 23 (M23.07).
+            ['budgets', 'মাসের বাজেট', 'Monthly budgets', null],
             ['bank_recons', 'ব্যাংক মেলানো', 'Bank reconciliations', 'core.ledger'],
             ['bank_recon_lines', 'ব্যাংক স্টেটমেন্টের লাইন', 'Bank statement lines', 'core.ledger'],
             ['dues_promises', 'বাকি দেওয়ার কথা', 'Promises to pay dues', 'core.party'],
@@ -233,7 +238,12 @@ final class ExportSets
         ] as [$table, $bn, $en, $module]) {
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => $module,
                 // One never paid online is not the seller's to see (M18.03).
-                'query' => $table !== 'seller_orders' ? null : DB::table($table)->where('business_id', $id)->where(fn ($q) => $q->where('payment_method', 'cod')->orWhereNotNull('paid_at'))->orderBy('placed_at')->orderBy('id'),
+                'query' => match ($table) {
+                    'seller_orders' => DB::table($table)->where('business_id', $id)->where(fn ($q) => $q->where('payment_method', 'cod')->orWhereNotNull('paid_at'))->orderBy('placed_at')->orderBy('id'),
+                    // Those about services stand on their own (M81.15).
+                    'complaints' => DB::table($table)->where('business_id', $id)->whereNull('service_booking_id')->orderBy('opened_at')->orderBy('id'),
+                    default => null,
+                },
                 'drop' => ['employees' => ['photo_path'], 'hr_leaves' => ['paper_path'], 'staff_advances' => ['form_key'], 'staff_advance_entries' => ['form_key'], 'staff_payments' => ['form_key'], 'daily_deposits' => ['form_key'], 'daily_let_offs' => ['form_key'], 'asset_service_logs' => ['form_key'], 'asset_services' => ['told_total'], 'hr_months' => ['totals'], 'documents' => ['file_path'], 'driver_papers' => ['file_path'], 'seller_couriers' => ['credentials', 'notice_key'], 'bank_recons' => ['staged', 'left_out', 'sheet'], 'cod_remits' => ['left_out'], 'agent_jobs' => ['fetch_code', 'proof_path'], 'seller_ratings' => ['user_id'], 'seller_payments' => ['sender_account', 'screenshot_path'], 'big_listings' => ['registration_no', 'search_words'], 'big_listing_fees' => ['sender_account'], 'featured_listings' => ['sender_account', 'last_turn'], 'listing_viewings' => ['view_key', 'user_id'], 'ad_package_orders' => ['user_id', 'back_by', 'begun_at', 'warned_days', 'told_over_at'], 'seller_payout_accounts' => ['number']][$table] ?? [],
                 'last4' => $table === 'documents' ? ['number'] : []]);
         }
@@ -243,10 +253,18 @@ final class ExportSets
             'columns' => ['id', 'seller_order_id', 'seller_order_line_id', 'online_listing_id', 'shown_name', 'district', 'stars', 'words', 'written_at', 'changed_at', 'answer', 'answered_at', 'report_state', 'report_reason', 'report_note', 'reported_at', 'hidden_at', 'hidden_reason', 'decision_note'],
             'query' => DB::table('shop_reviews')->where('business_id', $id)->orderBy('written_at')->orderBy('id')->select('*')->selectRaw('case when hidden_at is null then body end as words')]);
 
+        // M35.04 (batch 23): what people wrote from QR pages, never who they are: no account, no network, no link.
+        $add(['key' => 'qr_messages', 'bn' => 'QR থেকে আসা বার্তা', 'en' => 'Messages from QR pages', 'table' => 'qr_messages', 'module' => 'core.qr',
+            'columns' => ['number', 'subject_name', 'topic', 'happened_on', 'mobile_last4', 'state', 'created_at', 'closed_at'],
+            'query' => DB::table('qr_messages')->where('business_id', $id)->orderBy('created_at')->orderBy('id')]);
+        $add(['key' => 'qr_message_lines', 'bn' => 'QR বার্তায় যা লেখা হয়েছে', 'en' => 'Words of messages from QR pages', 'table' => 'qr_message_lines', 'module' => 'core.qr',
+            'columns' => ['number', 'line_no', 'side', 'body', 'created_at'],
+            'query' => DB::table('qr_message_lines as l')->join('qr_messages as m', 'm.id', '=', 'l.qr_message_id')->where('l.business_id', $id)->orderBy('m.created_at')->orderBy('l.qr_message_id')->orderBy('l.line_no')->select('l.*', 'm.number')]);
+
         // M81.02, M81.03 (batch 22): the business as a provider of services: its page, prices, labour and parts, areas and days off.
         $of = fn (string $table) => DB::table($table.' as t')->join('service_providers as p', 'p.id', '=', 't.service_provider_id')->where('p.business_id', $id);
         $add(['key' => 'service_providers', 'bn' => 'সেবাদাতার পাতা', 'en' => 'Provider page', 'table' => 'service_providers', 'module' => 'commerce.service', 'money' => ['visit_paisa'],
-            'columns' => ['number', 'state', 'resting', 'name', 'kind', 'experience_years', 'about', 'district', 'upazila', 'visit_paisa', 'at_once', 'week', 'applied_at', 'decided_at', 'reason', 'created_at']]);
+            'columns' => ['number', 'state', 'resting', 'name', 'kind', 'experience_years', 'about', 'district', 'upazila', 'visit_paisa', 'at_once', 'week', 'photo_public', 'grace_until', 'terms_version', 'terms_at', 'applied_at', 'decided_at', 'reason', 'created_at']]);
         $add(['key' => 'service_prices', 'bn' => 'আমার সেবার দাম', 'en' => 'Prices of my services', 'table' => 'service_prices', 'module' => 'commerce.service', 'money' => ['price_paisa', 'visit_paisa'],
             'columns' => ['service', 'option', 'price_paisa', 'visit_paisa', 'is_on', 'note', 'updated_at'],
             'query' => $of('service_offers')->join('service_items as i', 'i.id', '=', 't.service_item_id')->leftJoin('service_prices as pr', 'pr.service_offer_id', '=', 't.id')->leftJoin('service_options as o', 'o.id', '=', 'pr.service_option_id')->orderBy('i.name_en')->orderBy('t.id')->orderBy('pr.id')
@@ -257,12 +275,52 @@ final class ExportSets
             'columns' => ['district', 'upazila', 'created_at'], 'query' => $of('service_provider_areas')->orderBy('t.district')->orderBy('t.id')->select('t.*')]);
         $add(['key' => 'service_days_off', 'bn' => 'সেবার ছুটির দিন', 'en' => 'Days off of my services', 'table' => 'service_days_off', 'module' => 'commerce.service',
             'columns' => ['day', 'slots', 'note', 'created_at'], 'query' => $of('service_days_off')->orderBy('t.day')->orderBy('t.id')->select('t.*')]);
+        // M81.10 (batch 23): which papers were sent and what came of them, without number and picture; the skill for each kind of service.
+        $add(['key' => 'service_provider_papers', 'bn' => 'সেবাদাতার কাগজ', 'en' => 'Papers of the provider', 'table' => 'service_provider_papers', 'module' => 'commerce.service',
+            'columns' => ['kind', 'state', 'issued_on', 'sent_at', 'decided_at', 'reason', 'note'], 'query' => $of('service_provider_papers')->orderBy('t.sent_at')->orderBy('t.id')->select('t.*')]);
+        $add(['key' => 'service_provider_skills', 'bn' => 'দক্ষতা যাচাই', 'en' => 'Skill checks', 'table' => 'service_provider_skills', 'module' => 'commerce.service',
+            'columns' => ['service', 'state', 'how', 'note', 'checked_at'], 'query' => $of('service_provider_skills')->join('service_categories as c', 'c.id', '=', 't.service_category_id')->orderBy('c.name_en')->orderBy('t.id')->select(['c.name_bn as service', 't.state', 't.how', 't.note', 't.checked_at'])]);
 
         // M81.05 (batch 22): the bookings this business was asked for, at which price and what came of them; nothing of the buyer.
         $add(['key' => 'service_booking_asks', 'bn' => 'সেবার বুকিং', 'en' => 'Service bookings', 'table' => 'service_booking_asks', 'module' => 'commerce.service', 'money' => ['unit_paisa', 'visit_paisa', 'estimate_paisa'],
             'columns' => ['number', 'service', 'option', 'quantity', 'day', 'slot', 'district', 'upazila', 'unit_paisa', 'visit_paisa', 'estimate_paisa', 'result', 'reason', 'asked_at', 'answered_at'],
             'query' => DB::table('service_booking_asks as a')->join('service_bookings as b', 'b.id', '=', 'a.service_booking_id')->where('a.business_id', $id)->orderBy('a.asked_at')->orderBy('a.id')
                 ->select(['b.number', 'b.quantity', 'a.day', 'a.slot', 'b.district', 'b.upazila', 'a.unit_paisa', 'a.visit_paisa', 'a.estimate_paisa', 'a.result', 'a.reason', 'a.asked_at', 'a.answered_at'])->selectRaw("b.service_name->>'bn' as service, b.option_name->>'bn' as option")]);
+        // M81.07 (batch 23): the prices this business sent after a look, line by line; what the buyer wrote back stays on the page of the booking.
+        $add(['key' => 'service_quotes', 'bn' => 'পাঠানো কাজের দাম', 'en' => 'Prices of work sent', 'table' => 'service_quote_lines', 'module' => 'commerce.service', 'money' => ['unit_paisa', 'amount_paisa', 'total_paisa'],
+            'columns' => ['number', 'no', 'state', 'kind', 'name', 'qty', 'unit', 'unit_paisa', 'amount_paisa', 'total_paisa', 'note', 'sent_at', 'answered_at'],
+            'query' => DB::table('service_quote_lines as l')->join('service_quotes as q', 'q.id', '=', 'l.service_quote_id')->join('service_bookings as b', 'b.id', '=', 'q.service_booking_id')->where('b.business_id', $id)->orderBy('q.sent_at')->orderBy('q.id')->orderBy('l.position')
+                ->select(['b.number', 'q.no', 'q.state', 'l.kind', 'l.name', 'l.qty', 'l.unit', 'l.unit_paisa', 'l.amount_paisa', 'q.total_paisa', 'q.note', 'q.sent_at', 'q.answered_at'])]);
+        // M81.08 (batch 23): other times that were asked for these bookings, and what came of it; nothing of the buyer.
+        $add(['key' => 'service_moves', 'bn' => 'সেবার বুকিংয়ের সময় বদল', 'en' => 'Changed times of service bookings', 'table' => 'service_moves', 'module' => 'commerce.service',
+            'columns' => ['number', 'side', 'state', 'from_day', 'from_slot', 'to_day', 'to_slot', 'reason', 'asked_at', 'answered_at'],
+            'query' => DB::table('service_moves as m')->join('service_bookings as b', 'b.id', '=', 'm.service_booking_id')->where('m.business_id', $id)->orderBy('m.asked_at')->orderBy('m.id')
+                ->select(['b.number', 'm.side', 'm.state', 'm.from_day', 'm.from_slot', 'm.to_day', 'm.to_slot', 'm.reason', 'm.asked_at', 'm.answered_at'])]);
+
+        // M81.09 (batch 23): bills of the jobs, their lines and the money taken; nothing of the buyer.
+        $bills = fn () => DB::table('service_bills as t')->join('service_bookings as b', 'b.id', '=', 't.service_booking_id')->where('t.business_id', $id);
+        $add(['key' => 'service_bills', 'bn' => 'সেবার বিল', 'en' => 'Bills of services', 'table' => 'service_bills', 'module' => 'commerce.service',
+            'money' => $paisa = ['labour_paisa', 'parts_paisa', 'visit_paisa', 'cancel_paisa', 'service_fee_paisa', 'total_paisa', 'paid_paisa', 'let_off_paisa', 'commission_paisa', 'vat_paisa', 'job_fee_paisa'],
+            'columns' => ['number', 'booking', 'kind', 'state', ...$paisa, 'commission_bp', 'issued_at', 'paid_at', 'let_off_at', 'let_off_why'],
+            'query' => $bills()->orderBy('t.issued_at')->orderBy('t.id')->select(['t.*', 'b.number as booking'])]);
+        $add(['key' => 'service_bill_lines', 'bn' => 'সেবার বিলের লাইন', 'en' => 'Lines of service bills', 'table' => 'service_bill_lines', 'module' => 'commerce.service', 'money' => ['unit_paisa', 'amount_paisa'],
+            'columns' => ['number', 'kind', 'name_bn', 'unit', 'qty', 'unit_paisa', 'amount_paisa'],
+            'query' => $bills()->join('service_bill_lines as l', 'l.service_bill_id', '=', 't.id')->orderBy('t.issued_at')->orderBy('t.id')->orderBy('l.position')->select(['t.number', 'l.kind', 'l.name_bn', 'l.unit', 'l.qty', 'l.unit_paisa', 'l.amount_paisa'])]);
+        $add(['key' => 'service_bill_payments', 'bn' => 'সেবার বিলে নেওয়া টাকা', 'en' => 'Money taken for service bills', 'table' => 'service_bill_payments', 'module' => 'commerce.service', 'money' => ['amount_paisa'],
+            'columns' => ['number', 'method', 'amount_paisa', 'reference', 'taken_at', 'undone_at', 'undone_why'],
+            'query' => $bills()->join('service_bill_payments as p', 'p.service_bill_id', '=', 't.id')->orderBy('p.taken_at')->orderBy('p.id')->select(['t.number', 'p.method', 'p.amount_paisa', 'p.reference', 'p.taken_at', 'p.undone_at', 'p.undone_why'])]);
+        $add(['key' => 'service_month_fees', 'bn' => 'সেবাদাতার মাসের ফি', 'en' => 'Monthly fees of the provider', 'table' => 'service_month_fees', 'module' => 'commerce.service', 'money' => ['amount_paisa'], 'columns' => ['month', 'amount_paisa', 'created_at'],
+            'query' => DB::table('service_month_fees')->where('business_id', $id)->orderBy('month')->orderBy('id')]);
+
+        // M81.15 (batch 23): complaints about services, of buyers and by this business; nothing of the buyer but the number of the booking.
+        $add(['key' => 'service_complaints', 'bn' => 'সেবা নিয়ে অভিযোগ', 'en' => 'Complaints about services', 'table' => 'complaints', 'module' => 'commerce.service',
+            'columns' => ['number', 'booking', 'by_side', 'kind', 'state', 'opened_at', 'due_by', 'closed_at', 'closed_by', 'result', 'result_note'],
+            'query' => DB::table('complaints as c')->join('service_bookings as b', 'b.id', '=', 'c.service_booking_id')->where('c.business_id', $id)->orderBy('c.opened_at')->orderBy('c.id')->select('c.*', 'b.number as booking')]);
+
+        // M81.11 (batch 23): the job cards of those bookings; the money of each stands in the vouchers and the ledger.
+        $add(['key' => 'service_job_books', 'bn' => 'কাজের কার্ড', 'en' => 'Job cards', 'table' => 'service_job_books', 'module' => 'commerce.service', 'columns' => ['code', 'title', 'number', 'state', 'starts_on', 'ends_on', 'created_at'],
+            'query' => DB::table('service_job_books as j')->join('service_bookings as b', 'b.id', '=', 'j.service_booking_id')->join('operations as o', 'o.id', '=', 'j.operation_id')->where('j.business_id', $id)->orderBy('j.created_at')->orderBy('j.id')
+                ->select(['o.code', 'o.title', 'b.number', 'j.state', 'o.starts_on', 'o.ends_on', 'j.created_at'])]);
 
         foreach ((array) ExportSettings::get('extra_tables') as $table => $module) {
             if (Schema::hasTable((string) $table) && Schema::hasColumn((string) $table, 'business_id')) {
@@ -305,6 +363,10 @@ final class ExportSets
             'query' => DB::table('listing_viewings')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'qr_consents', 'bn' => 'খামারের নাম দেখানোর অনুমতি', 'en' => 'My agreements to show a farm\'s name', 'table' => 'qr_consents',
             'query' => DB::table('qr_consents')->where('given_by', $id)->orderBy('given_at')->orderBy('id')]);
+        // M35.04 (batch 23): what I wrote to owners from QR pages while signed in. The link is not kept, so it is not here.
+        $add(['key' => 'qr_messages', 'bn' => 'QR পাতা থেকে যা লিখেছি', 'en' => 'What I wrote from QR pages', 'table' => 'qr_message_lines',
+            'columns' => ['number', 'subject_name', 'topic', 'body', 'created_at'],
+            'query' => DB::table('qr_message_lines as l')->join('qr_messages as m', 'm.id', '=', 'l.qr_message_id')->where('m.user_id', $id)->where('l.side', 'sender')->orderBy('l.created_at')->orderBy('l.id')->select('l.*', 'm.number', 'm.subject_name', 'm.topic')]);
         $add(['key' => 'complaints', 'bn' => 'আমার অভিযোগ', 'en' => 'My complaints', 'table' => 'complaints',
             'query' => DB::table('complaints')->where('user_id', $id)->orderBy('opened_at')->orderBy('id')]);
         $add(['key' => 'complaint_messages', 'bn' => 'অভিযোগে যা লিখেছি', 'en' => 'What I wrote in complaints', 'table' => 'complaint_messages',
@@ -328,12 +390,27 @@ final class ExportSets
             'query' => DB::table('site_messages')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         // M81.04 (batch 22): services I booked, whom I asked, and which pictures they have; the pictures themselves are on the page of the booking.
         $add(['key' => 'service_bookings', 'bn' => 'আমার সেবার বুকিং', 'en' => 'My service bookings', 'table' => 'service_bookings', 'money' => ['unit_paisa', 'visit_paisa', 'estimate_paisa'],
-            'columns' => ['number', 'state', 'service_name', 'option_name', 'quantity', 'provider_name', 'unit_paisa', 'visit_paisa', 'estimate_paisa', 'warranty_days', 'day', 'slot', 'district', 'upazila', 'address', 'buyer_name', 'buyer_mobile', 'problem', 'payment', 'created_at', 'confirmed_at', 'closed_at', 'close_reason'],
+            'columns' => ['number', 'state', 'service_name', 'option_name', 'quantity', 'provider_name', 'unit_paisa', 'visit_paisa', 'estimate_paisa', 'warranty_days', 'day', 'slot', 'district', 'upazila', 'address', 'buyer_name', 'buyer_mobile', 'problem', 'payment', 'created_at', 'confirmed_at', 'on_the_way_at', 'started_at', 'done_at', 'closed_at', 'close_reason'],
             'query' => DB::table('service_bookings')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'service_booking_asks', 'bn' => 'বুকিংয়ে যাঁদের বেছেছি', 'en' => 'Whom I asked for my bookings', 'table' => 'service_booking_asks', 'money' => ['estimate_paisa'], 'columns' => ['service_booking_id', 'provider_name', 'day', 'slot', 'estimate_paisa', 'result', 'reason', 'asked_at', 'answered_at'],
             'query' => DB::table('service_booking_asks')->whereIn('service_booking_id', DB::table('service_bookings')->where('user_id', $id)->select('id'))->orderBy('asked_at')->orderBy('id')]);
+        $add(['key' => 'service_moves', 'bn' => 'বুকিংয়ের সময় বদল', 'en' => 'Changed times of my bookings', 'table' => 'service_moves', 'columns' => ['service_booking_id', 'side', 'state', 'from_day', 'from_slot', 'to_day', 'to_slot', 'reason', 'asked_at', 'answered_at'],
+            'query' => DB::table('service_moves')->whereIn('service_booking_id', DB::table('service_bookings')->where('user_id', $id)->select('id'))->orderBy('asked_at')->orderBy('id')]);
         $add(['key' => 'service_booking_photos', 'bn' => 'বুকিংয়ে আমার ছবি', 'en' => 'Pictures of my bookings', 'table' => 'service_booking_photos', 'columns' => ['service_booking_id', 'position', 'created_at'],
             'query' => DB::table('service_booking_photos')->whereIn('service_booking_id', DB::table('service_bookings')->where('user_id', $id)->select('id'))->orderBy('created_at')->orderBy('id')]);
+        // M81.07 (batch 23): prices of work I was asked to agree to.
+        $add(['key' => 'service_quotes', 'bn' => 'আমার কাজের দাম', 'en' => 'Prices of my work', 'table' => 'service_quote_lines', 'money' => ['unit_paisa', 'amount_paisa', 'total_paisa'],
+            'columns' => ['number', 'no', 'state', 'kind', 'name', 'qty', 'unit', 'unit_paisa', 'amount_paisa', 'total_paisa', 'note', 'answer_note', 'sent_at', 'answered_at'],
+            'query' => DB::table('service_quote_lines as l')->join('service_quotes as q', 'q.id', '=', 'l.service_quote_id')->join('service_bookings as b', 'b.id', '=', 'q.service_booking_id')->where('b.user_id', $id)->orderBy('q.sent_at')->orderBy('q.id')->orderBy('l.position')
+                ->select(['b.number', 'q.no', 'q.state', 'l.kind', 'l.name', 'l.qty', 'l.unit', 'l.unit_paisa', 'l.amount_paisa', 'q.total_paisa', 'q.note', 'q.answer_note', 'q.sent_at', 'q.answered_at'])]);
+        // M81.09 (batch 23): bills of services I booked, and what was written as paid.
+        $mine = fn () => DB::table('service_bills as t')->join('service_bookings as b', 'b.id', '=', 't.service_booking_id')->where('t.user_id', $id);
+        $add(['key' => 'service_bills', 'bn' => 'আমার সেবার বিল', 'en' => 'My service bills', 'table' => 'service_bills', 'money' => $paisa = ['labour_paisa', 'parts_paisa', 'visit_paisa', 'cancel_paisa', 'service_fee_paisa', 'total_paisa', 'paid_paisa', 'let_off_paisa'],
+            'columns' => ['number', 'booking', 'kind', 'state', 'provider_name', ...$paisa, 'issued_at', 'paid_at'], 'query' => $mine()->orderBy('t.issued_at')->orderBy('t.id')->select(['t.*', 'b.number as booking'])]);
+        $add(['key' => 'service_bill_lines', 'bn' => 'আমার সেবার বিলের লাইন', 'en' => 'Lines of my service bills', 'table' => 'service_bill_lines', 'money' => ['unit_paisa', 'amount_paisa'], 'columns' => ['number', 'kind', 'name_bn', 'unit', 'qty', 'unit_paisa', 'amount_paisa'],
+            'query' => $mine()->join('service_bill_lines as l', 'l.service_bill_id', '=', 't.id')->orderBy('t.issued_at')->orderBy('t.id')->orderBy('l.position')->select(['t.number', 'l.kind', 'l.name_bn', 'l.unit', 'l.qty', 'l.unit_paisa', 'l.amount_paisa'])]);
+        $add(['key' => 'service_bill_payments', 'bn' => 'আমার সেবার বিলের টাকা', 'en' => 'Money of my service bills', 'table' => 'service_bill_payments', 'money' => ['amount_paisa'], 'columns' => ['number', 'method', 'amount_paisa', 'reference', 'taken_at', 'undone_at'],
+            'query' => $mine()->join('service_bill_payments as p', 'p.service_bill_id', '=', 't.id')->orderBy('p.taken_at')->orderBy('p.id')->select(['t.number', 'p.method', 'p.amount_paisa', 'p.reference', 'p.taken_at', 'p.undone_at'])]);
         // M80.08 (batch 20): what I told about ads of others, and what held for my own; never who reported me.
         $add(['key' => 'ad_reports', 'bn' => 'বিজ্ঞাপন নিয়ে আমার রিপোর্ট', 'en' => 'My reports about ads', 'table' => 'ad_reports', 'columns' => ['ad_number', 'reason', 'note', 'state', 'created_at', 'closed_at'],
             'query' => DB::table('ad_reports')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);

@@ -9,16 +9,18 @@
 @endphp
 <x-layouts.panel :title="__('seller_dues.panel.title')">
     <h1 class="text-xl sm:text-2xl font-semibold mb-1">{{ __('seller_dues.panel.title') }}</h1>
-    <p class="text-sm text-gray-600 mb-4 max-w-3xl">{{ __('seller_dues.panel.intro') }} @unless ($enabled) {{ __('seller_dues.panel.off') }} @endunless</p>
+    <p class="text-sm text-gray-600 mb-4 max-w-3xl">@if ($parts['shop']){{ __('seller_dues.panel.intro') }} @unless ($enabled) {{ __('seller_dues.panel.off') }} @endunless @endif @if ($parts['service']){{ __('seller_dues.service.intro') }} @unless ($serviceFees) {{ __('seller_dues.service.off') }} @endunless @endif</p>
 
     @if ($account->isStopped())
         <div class="mb-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-900" role="alert">
-            <p class="font-medium">{{ __('seller_dues.panel.stopped_title') }}</p>
-            <p>{{ __('seller_dues.reasons.'.$account->stop_reason) }} {{ __('seller_dues.panel.pay_fixes') }}</p>
-            <p>{{ __('seller_dues.panel.order_note') }}</p>
+            @if ($parts['shop'])<p class="font-medium">{{ __('seller_dues.panel.stopped_title') }}</p>@endif
+            @if ($parts['service'])<p class="font-medium">{{ __('seller_dues.service.stopped_title') }}</p>@endif
+            <p>{{ __('seller_dues.reasons.'.$account->stop_reason) }} {{ __('seller_dues.'.($parts['shop'] ? 'panel' : 'service').'.pay_fixes') }}</p>
+            @if ($parts['shop'])<p>{{ __('seller_dues.panel.order_note') }}</p>@endif
+            @if ($parts['service'])<p>{{ __('seller_dues.service.order_note') }}</p>@endif
         </div>
     @elseif ($account->over_since || $account->warned_at)
-        <p class="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ __('seller_dues.panel.'.($account->over_since ? 'over' : 'near')) }}</p>
+        <p class="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">@if ($parts['shop']){{ __('seller_dues.panel.'.($account->over_since ? 'over' : 'near')) }}@endif @if ($parts['service']){{ __('seller_dues.service.'.($account->over_since ? 'over' : 'near')) }}@endif</p>
     @endif
 
     <section class="card mb-4">
@@ -26,7 +28,7 @@
         <p class="text-2xl font-bold">{{ Money::show(abs($account->balance_paisa)) }}</p>
         @if ($account->limit() > 0)<p class="mt-1 text-sm text-gray-600">{{ __('seller_dues.limit_is', ['amount' => Money::show($account->limit())]) }}</p>@endif
         @if ($account->extra_until && $account->extra_until->toDateString() >= now('Asia/Dhaka')->toDateString())
-            <p class="mt-1 text-sm text-gray-600">{{ __('seller_dues.panel.more_time', ['date' => Display::date($account->extra_until)]) }}</p>
+            <p class="mt-1 text-sm text-gray-600">{{ __('seller_dues.'.($parts['shop'] ? 'panel' : 'service').'.more_time', ['date' => Display::date($account->extra_until)]) }}</p>
         @endif
     </section>
 

@@ -44,7 +44,7 @@ class ServiceAdminTest extends TestCase
     private function rules(array $over = []): array
     {
         $now = ServiceSettings::all();
-        $form = array_intersect_key($now, ServiceSettings::RANGES) + ['slots' => implode("\n", $now['slots']), 'visit_max' => ''];
+        $form = array_intersect_key($now, ServiceSettings::RANGES + ServiceSettings::CHOICES) + ['slots' => implode("\n", $now['slots']), 'visit_max' => ''];
 
         foreach (ServiceSettings::SWITCHES as $key) {
             if ($now[$key]) {
@@ -145,7 +145,7 @@ class ServiceAdminTest extends TestCase
     public function test_the_rules_are_saved_with_bangla_digits_and_times_that_fit(): void
     {
         $this->signInAdmin(['super']);
-        $this->get(route('admin.services.settings'))->assertOk()->assertSee(__('service_settings.title'))->assertDontSee('commission');
+        $this->get(route('admin.services.settings'))->assertOk()->assertSee(__('service_settings.title'));
         $this->save(['confirm_minutes' => '৪৫', 'warranty_days' => '১০', 'slots' => "৯-১১\n১৪-১৬, 11-13", 'open' => null])->assertSessionHasNoErrors()->assertRedirect(route('admin.services.settings'));
         ServiceSettings::fake(null);
         $this->assertSame([45, 10, 0], [ServiceSettings::get('confirm_minutes'), ServiceSettings::get('warranty_days'), ServiceSettings::get('open')]);

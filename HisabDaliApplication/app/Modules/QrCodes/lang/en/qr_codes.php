@@ -216,6 +216,7 @@ return [
         'renewed' => 'New QR code :number made for :name, the old sticker no longer works',
         'shows' => 'Changed what QR code :number (:name) shows',
         'off' => 'QR code :number (:name) switched off',
+        'messages' => 'The switch for messages from QR code :number (:name) was changed',
         'on' => 'QR code :number (:name) switched on',
         'usual' => 'Changed what QR pages show: :kind',
         'consent_given' => ':business: agreed to show the name of the farm',

@@ -138,17 +138,18 @@ class AnswerBookingTest extends TestCase
         $kept = $this->booking(['slot' => '16-18']);
         $this->panel('confirm', $kept)->assertSessionHasNoErrors();
 
-        // Nobody picked: it lapses. The confirmed one stays, and the pages say how it is.
+        // Nobody picked: it lapses. The confirmed one stays, and the pages say how it is; since batch 23 it can still be called off or cancelled until the work begins.
         $this->travelTo(Carbon::parse('2026-12-28 16:05', 'Asia/Dhaka'));
         $this->assertSame(1, Bookings::run()['lapsed']);
         $this->assertSame([ServiceBooking::LAPSED, ServiceBooking::CONFIRMED], [$b->refresh()->state, $kept->refresh()->state]);
-        $this->panel('call_off', $kept, ['reason' => 'ill'])->assertSessionHasErrors(['booking' => __('service_booking.errors.past')]);
         $this->get(route('panel.service_bookings.index'))->assertOk()->assertSee(__('service_booking.panel.results.past'));
         $this->get(route('panel.service_bookings.show', $kept->number))->assertOk()->assertSee(__('service_booking.panel.past'));
-        $this->asBuyer()->get(route('services.booking', $kept->number))->assertOk()->assertSee('পেরিয়ে গেছে')->assertDontSee(route('services.booking.cancel', $kept->number));
-        $this->post(route('services.booking.cancel', $kept->number))->assertSessionHasErrors('booking');
+        $this->asBuyer()->get(route('services.booking', $kept->number))->assertOk()->assertSee(__('service_booking.show.now.confirmed_past', ['provider' => 'কুল কেয়ার', 'when' => 'সোমবার, ২৮-১২-২০২৬, বিকাল ৪টা – ৬টা']))->assertSee(route('services.booking.cancel', $kept->number));
         $this->get(route('services.booking', $b->number))->assertOk()->assertSee(__('service_booking.show.again'));
         $this->post(route('services.booking.pick', $b->number), ['provider' => $this->cold->slug, 'day' => '2026-12-29', 'slot' => '14-16', 'seen' => []])->assertSessionHasErrors('booking');
+        $this->asProvider();
+        $this->panel('call_off', $kept, ['reason' => 'ill'])->assertSessionHasNoErrors();
+        $this->assertSame(ServiceBooking::PICK, $kept->refresh()->state);
     }
 
     public function test_the_room_in_a_slot_is_looked_at_again(): void

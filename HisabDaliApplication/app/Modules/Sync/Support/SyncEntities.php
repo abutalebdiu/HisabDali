@@ -109,6 +109,10 @@ final class SyncEntities
         // Batch 22 (M38.04): a driver let off, or his dues given up.
         'daily_waiver' => ['transport.collection', 'transport.collection.deposit.view', null, null],
         'daily_write_off' => ['transport.collection', 'transport.collection.deposit.view', null, null],
+        // Batch 23 (M81.11): the fee of a service bill, what is let off, and the fee handed on; written on the web only.
+        'service_fee' => ['commerce.service', 'commerce.service.money.view', null, null],
+        'service_let_off' => ['commerce.service', 'commerce.service.money.view', null, null],
+        'service_fee_paid' => ['commerce.service', 'commerce.service.money.view', null, null],
         'asset_purchase' => ['core.ledger', 'core.ledger.instalment.view', null, null],
         'asset_instalment' => ['core.ledger', 'core.ledger.instalment.view', null, null],
     ];

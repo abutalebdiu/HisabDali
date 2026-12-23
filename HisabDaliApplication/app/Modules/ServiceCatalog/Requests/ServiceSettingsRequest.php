@@ -5,6 +5,7 @@ namespace App\Modules\ServiceCatalog\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\AccountSecurity\Support\CodeSms;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\ServiceCatalog\Models\ServiceCategory;
 use App\Modules\ServiceCatalog\Models\ServiceOption;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
@@ -13,7 +14,7 @@ use App\Support\BanglaInput;
 use App\Support\FieldRules;
 use Illuminate\Validation\Validator;
 
-/** M81 The rules of booking a service. A limit cannot be on without a number, an SMS not without a gateway. Added by hand (batch 22). */
+/** M81, M81.14 The rules of booking a service. A limit or a fee cannot be on without a number, an SMS or paying online not without a gateway. Added by hand (batch 22, batch 23). */
 class ServiceSettingsRequest extends FormRequest
 {
     public function authorize(): bool
@@ -24,7 +25,7 @@ class ServiceSettingsRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return [...array_keys(ServiceSettings::RANGES), 'visit_max'];
+        return [...array_keys(ServiceSettings::RANGES), ...array_keys(ServiceSettings::MONEY), 'commission_percent'];
     }
 
     protected function prepareForValidation(): void
@@ -40,7 +41,9 @@ class ServiceSettingsRequest extends FormRequest
     {
         return array_map(fn (array $range) => ['required', ...FieldRules::count(...$range)], ServiceSettings::RANGES)
             + array_fill_keys(ServiceSettings::SWITCHES, ['required', 'boolean'])
-            + ['slots' => ['required', 'string', 'max:300'], 'visit_max' => ['nullable', ...FieldRules::money()]];
+            + array_map(fn (array $words) => ['required', ...FieldRules::oneOf($words)], ServiceSettings::CHOICES)
+            + ['slots' => ['required', 'string', 'max:300'], 'visit_max' => ['nullable', ...FieldRules::money()], 'commission_percent' => ['nullable', ...FieldRules::percent(), 'max:'.ServiceSettings::PERCENT_MAX]]
+            + array_fill_keys(array_values(ServiceSettings::FEES), ['nullable', ...FieldRules::moneyOrZero(), 'max:'.ServiceSettings::FEE_MAX]);
     }
 
     public function after(): array
@@ -78,6 +81,21 @@ class ServiceSettingsRequest extends FormRequest
                 $wrong('visit_limit_on', 'visit_empty');
             }
 
+            // What costs somebody money is never on without a number above zero.
+            foreach (ServiceSettings::FEES as $switch => $field) {
+                if ($this->boolean($switch) && ! (is_numeric($this->input($field)) && (float) $this->input($field) > 0)) {
+                    $wrong($switch, 'no_amount');
+                }
+            }
+
+            if ($this->boolean('commission_on') && ! (is_numeric($this->input('commission_percent')) && (float) $this->input('commission_percent') > 0) && ! ServiceCategory::query()->where('commission_bp', '>', 0)->exists()) {
+                $wrong('commission_on', 'no_percent');
+            }
+
+            if ($this->boolean('online_on') && ! ServiceSettings::get('online_on') && Gateways::forOrder() === []) {
+                $wrong('online_on', 'no_online');
+            }
+
             foreach (ServiceSettings::SMS as $key) {
                 if ($this->boolean($key) && ! ServiceSettings::get($key) && ! CodeSms::ready()) {
                     $wrong($key, 'no_gateway');
@@ -91,8 +109,14 @@ class ServiceSettingsRequest extends FormRequest
     {
         $data = $this->validated();
 
-        return array_map(intval(...), array_diff_key($data, ['slots' => 0, 'visit_max' => 0]))
-            + ['slots' => $this->slots() ?? [], 'visit_max_paisa' => filled($data['visit_max'] ?? null) ? Money::toPaisa((string) $data['visit_max']) : null];
+        $paisa = [];
+
+        foreach (ServiceSettings::MONEY as $field => $key) {
+            $paisa[$key] = filled($data[$field] ?? null) ? Money::toPaisa((string) $data[$field]) : null;
+        }
+
+        return array_map(intval(...), array_diff_key($data, ['slots' => 0, 'commission_percent' => 0] + ServiceSettings::MONEY + ServiceSettings::CHOICES)) + $paisa + array_intersect_key($data, ServiceSettings::CHOICES)
+            + ['slots' => $this->slots() ?? [], 'commission_percent' => filled($data['commission_percent'] ?? null) ? (float) $data['commission_percent'] : null];
     }
 
     /** "৯-১১" on each line (or with commas) => ["09-11", ...] by time; null when one of them is no time. @return list<string>|null */

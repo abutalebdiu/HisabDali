@@ -107,6 +107,11 @@
         <noscript><p class="text-xs text-gray-500 mt-2">{{ __('income_expense.noscript_lines') }}</p></noscript>
     </section>
 
+    {{-- Batch 23 (M23.07): how much of the month's budget is spent. --}}
+    @if ($type === 'expense')
+        @includeIf('budgets::partials.expense_hint')
+    @endif
+
     <section class="card" aria-labelledby="cv-tags-title">
         <h2 id="cv-tags-title" class="font-semibold mb-1">{{ __('income_expense.tags_title') }}</h2>
         <p class="text-sm text-gray-600 mb-3">{{ __('income_expense.tags_intro') }}</p>

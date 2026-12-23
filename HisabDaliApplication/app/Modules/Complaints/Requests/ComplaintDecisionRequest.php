@@ -24,7 +24,9 @@ class ComplaintDecisionRequest extends FormRequest
     {
         [$min, $max] = (array) ComplaintSettings::get('note');
 
-        return ['result' => ['required', ...FieldRules::oneOf(Complaint::RESULTS)], 'note' => ['required', 'string', 'min:'.$min, 'max:'.min(500, $max)]];
+        $service = Complaint::query()->where('number', (string) $this->route('complaint'))->whereNotNull('service_booking_id')->exists();
+
+        return ['result' => ['required', ...FieldRules::oneOf($service ? Complaint::SERVICE_RESULTS : Complaint::RESULTS)], 'note' => ['required', 'string', 'min:'.$min, 'max:'.min(500, $max)]];
     }
 
     public function attributes(): array

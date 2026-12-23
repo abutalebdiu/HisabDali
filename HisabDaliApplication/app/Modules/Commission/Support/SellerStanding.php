@@ -17,7 +17,8 @@ use Throwable;
  * M18.09 Whether a seller owes too much. At warn_percent of the limit they
  * are told; over it for limit_days, or with an invoice unpaid after its last
  * day, their products are not shown in the shop until enough is paid
- * (Sellers::whyNotPublish says "dues"). Orders already placed go on. The
+ * (Sellers::whyNotPublish says "dues"), and a provider of services gets no
+ * new bookings (Provider::bookable, batch 23). Orders already placed go on. The
  * admin may give one seller another limit or more time. Looked at after
  * every entry of the ledger and once a day. Added by hand (batch 14).
  */

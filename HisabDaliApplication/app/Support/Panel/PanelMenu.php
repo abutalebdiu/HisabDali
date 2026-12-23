@@ -74,6 +74,18 @@ class PanelMenu
                 self::item('service_provider', __('panel.menu.service_provider'), 'users', 'commerce.service.profile.view', route: 'panel.service_provider.show'),
                 self::item('service_prices', __('panel.menu.service_prices'), 'tag', 'commerce.service.profile.view', route: 'panel.service_prices.index'),
                 self::item('service_times', __('panel.menu.service_times'), 'calendar', 'commerce.service.profile.view', route: 'panel.service_times.index'),
+                // Batch 23: NID, skill and police clearance (M81.10), income and dues (M81.11).
+                self::item('service_checks', __('panel.menu.service_checks'), 'shield', 'commerce.service.profile.view', route: 'panel.service_checks.index'),
+                self::item('service_money', __('panel.menu.service_money'), 'cash', 'commerce.service.money.view', route: 'panel.service_money.index'),
+                // Complaints about services (M81.15); with M15 on the entry of the shop leads to the same page.
+                ...(in_array('M15', CustomFields::modulesOn($business), true) && Access::allows('commerce.seller.order.view') ? [] : [self::item('complaints', __('panel.menu.complaints'), 'chat', 'commerce.service.booking.view', route: 'panel.complaints.index')]),
+                // Bills paid online and where the money goes (M81.09); with a shop the entries stand there.
+                ...(! in_array('M15', CustomFields::modulesOn($business), true) && \App\Modules\ServiceBills\Support\BillOnline::inPanel($business) ? [
+                    self::item('online_money', __('online_payment.seller.title'), 'cash', 'commerce.service.money.view', route: 'panel.online_money.index'),
+                    self::item('seller_payouts', __('seller_payout.panel.title'), 'cash', 'commerce.service.money.view', route: 'panel.seller_payouts.index'),
+                ] : []),
+                // What it owes HisabDali (M81.09); with a shop the entry stands there.
+                ...(in_array('M15', CustomFields::modulesOn($business), true) ? [] : [self::item('seller_dues', __('panel.menu.seller_dues'), 'cash', 'commerce.service.money.view', route: 'panel.seller_dues.index')]),
             ]];
         }
 
@@ -199,7 +211,11 @@ class PanelMenu
             // Batch 11: papers that end soon (M34.04).
             self::item('documents_expiry', __('panel.menu.documents_expiry'), 'calendar', 'core.document.document.view', route: 'panel.documents.expiry'),
             // Batch 18: QR codes and stickers (M35), when the business has M35 on.
-            ...(in_array('M35', CustomFields::modulesOn($business), true) ? [self::item('qr_codes', __('qr_codes.menu'), 'grid', 'core.qr.code.view', route: 'panel.qr_codes.index')] : []),
+            ...(in_array('M35', CustomFields::modulesOn($business), true) ? [self::item('qr_codes', __('qr_codes.menu'), 'grid', 'core.qr.code.view', route: 'panel.qr_codes.index'),
+                // Batch 23: what people write from the page behind a code (M35.04).
+                self::item('qr_messages', __('panel.menu.qr_messages'), 'mail', 'core.qr.message.view', route: 'panel.qr_messages.index')] : []),
+            // Batch 23: the monthly budget (M23.07).
+            self::item('budgets', __('panel.menu.budgets'), 'check', 'core.report.budget.view', route: 'panel.budgets.index'),
             self::item('reports', __('panel.menu.reports'), 'chart', 'core.report.dashboard.view', route: 'panel.reports.index'),
         ]];
 

@@ -44,7 +44,7 @@
                 <tbody>
                     @foreach ($accounts as $account)
                         <tr>
-                            <td>{{ $account->business?->name }}<span class="block font-mono text-xs text-gray-500">{{ $account->profile?->application_no }}</span></td>
+                            <td>{{ $account->business?->name }}<span class="block font-mono text-xs text-gray-500">{{ implode(' · ', array_filter([$account->profile?->application_no, $account->provider?->number])) }}</span></td>
                             <td class="text-right whitespace-nowrap font-medium">{{ $account->balance_paisa < 0 ? '− ' : '' }}{{ Money::show(abs($account->balance_paisa)) }}</td>
                             <td class="text-right whitespace-nowrap">{{ $account->limit() > 0 ? Money::show($account->limit()) : __('seller_dues.no_limit') }}</td>
                             <td>@include('commission::partials.standing')</td>

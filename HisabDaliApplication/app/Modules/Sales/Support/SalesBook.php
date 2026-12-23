@@ -170,7 +170,8 @@ final class SalesBook
         $out = [];
 
         $collections = Voucher::withoutGlobalScope('business')->where('business_id', $businessId)
-            ->where('voucher_type', 'collection')->where('party_id', $partyId)->where('status', self::POSTED)
+            // Batch 23 (M81.11): what was let off of a service bill closes its sale too.
+            ->whereIn('voucher_type', ['collection', 'service_let_off'])->where('party_id', $partyId)->where('status', self::POSTED)
             ->get(['id', 'meta']);
 
         foreach ($collections as $c) {

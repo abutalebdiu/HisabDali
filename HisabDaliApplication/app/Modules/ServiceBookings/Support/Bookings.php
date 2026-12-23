@@ -9,12 +9,18 @@ use App\Modules\ServiceBookings\Models\BookingAsk;
 use App\Modules\ServiceBookings\Models\BookingStep;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ServiceBookings\Models\ServiceSms;
+use App\Modules\ServiceBooks\Support\JobBooks;
 use App\Modules\ServiceCatalog\Models\ServiceItem;
 use App\Modules\ServiceCatalog\Models\ServiceOption;
 use App\Modules\ServiceCatalog\Support\Areas;
 use App\Modules\ServiceCatalog\Support\Catalog;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
+use App\Modules\ServiceCatalog\Support\ServiceTerms;
 use App\Modules\ServiceCatalog\Support\Slots;
+use App\Modules\ServiceChanges\Support\Cancels;
+use App\Modules\ServiceJobs\Support\JobCodes;
+use App\Modules\ServiceJobs\Support\Jobs;
+use App\Modules\ServiceJobs\Support\Quotes;
 use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Support\Availability;
 use App\Modules\ServiceProviders\Support\Offers;
@@ -47,6 +53,9 @@ use Throwable;
  */
 final class Bookings
 {
+    /** With a provider, and the work has not begun. */
+    public const NOT_BEGUN = [ServiceBooking::REQUESTED, ServiceBooking::CONFIRMED, ServiceBooking::ON_THE_WAY];
+
     /**
      * A new booking; the same form_key again gives the first one back.
      *
@@ -114,7 +123,8 @@ final class Bookings
                 return $booking;
             }
 
-            self::must($booking, [ServiceBooking::PICK]);
+            self::must($booking, [ServiceBooking::PICK], before: false);
+            $booking->pickUntil()->isFuture() || throw new BookingException('past');
             self::mayPick($user);
             $item = ServiceItem::query()->open()->with(['category', 'options' => fn ($q) => $q->where('is_active', true)])->find($booking->service_item_id) ?? throw new BookingException('service_closed');
             $option = self::option($item, $booking->service_option_id === null ? null : (string) $booking->service_option_id);
@@ -135,13 +145,18 @@ final class Bookings
         });
     }
 
-    /** The provider says yes. @throws BookingException */
-    public static function confirm(string $businessId, string $number, User $by): ServiceBooking
+    /** The provider says yes. @param string|null $seen the time the page showed, "Y-m-d|slot": the buyer may have changed it meanwhile (M81.08) @throws BookingException */
+    public static function confirm(string $businessId, string $number, User $by, ?string $seen = null): ServiceBooking
     {
         self::settle(self::asked($businessId, $number));
 
-        return DB::transaction(function () use ($businessId, $number, $by) {
+        return DB::transaction(function () use ($businessId, $number, $by, $seen) {
             [$booking, $ask] = self::lockAsked($businessId, $number, ServiceBooking::REQUESTED);
+
+            if ($seen !== null && $seen !== $booking->day->toDateString().'|'.$booking->slot) {
+                throw new BookingException('service_changes.errors.new_time', ['when' => BookingWords::when($booking->day, $booking->slot)]);
+            }
+
             $provider = self::lockProvider(Provider::query()->whereKey($booking->service_provider_id));
 
             if (! $provider->isActive()) {
@@ -157,6 +172,7 @@ final class Bookings
             self::step($booking, 'confirmed', 'provider', $booking->provider_name, (string) $by->getKey());
             self::audit($booking, 'confirmed', $businessId);
             self::tellBuyer($booking, 'confirmed', 'confirmed', (string) $ask->getKey());
+            self::books('confirmed', $booking);
 
             return $booking;
         });
@@ -174,32 +190,20 @@ final class Bookings
         });
     }
 
-    /** The provider cannot come after all; it counts for M81.12. @throws BookingException */
+    /** The provider cannot come after all, until the work begins; it counts for M81.12. @throws BookingException */
     public static function callOff(string $businessId, string $number, User $by, string $reason): ServiceBooking
     {
         return DB::transaction(function () use ($businessId, $number, $by, $reason) {
-            [$booking, $ask] = self::lockAsked($businessId, $number, ServiceBooking::CONFIRMED);
+            [$booking, $ask] = self::lockAsked($businessId, $number, [ServiceBooking::CONFIRMED, ServiceBooking::ON_THE_WAY], before: false);
 
             return self::back($booking, $ask, BookingAsk::CALLED_OFF, 'called_off', $reason, 'provider', $by, $businessId);
         });
     }
 
-    /** The buyer cancels, free of charge, as long as the time has not come. @throws BookingException */
-    public static function cancel(User $user, string $number, ?string $reason = null): ServiceBooking
+    /** The buyer cancels, until the work begins; what it may cost stands in ServiceChanges\Support\Cancels (M81.08). @param int|null $seen paisa the page showed @throws BookingException */
+    public static function cancel(User $user, string $number, ?string $reason = null, ?int $seen = null): ServiceBooking
     {
-        self::settle(self::own($user, $number));
-
-        return DB::transaction(function () use ($user, $number, $reason) {
-            $booking = self::lock(self::own($user, $number));
-
-            if ($booking->state === ServiceBooking::CANCELLED) {
-                return $booking;
-            }
-
-            self::must($booking, [ServiceBooking::REQUESTED, ServiceBooking::PICK, ServiceBooking::CONFIRMED]);
-
-            return self::close($booking, $reason, (string) $user->getKey());
-        });
+        return Cancels::cancel($user, $number, $reason, $seen);
     }
 
     /** No answer in time: the buyer picks another. False when it is not so (any more). */
@@ -221,13 +225,13 @@ final class Bookings
         });
     }
 
-    /** Its time came and nobody had confirmed. False when it is not so. */
+    /** Its time came and nobody had confirmed, or the days to pick another one are over. False when it is not so. */
     public static function lapse(string $id): bool
     {
         return DB::transaction(function () use ($id) {
             $booking = self::lock($id);
 
-            if (! in_array($booking->state, [ServiceBooking::REQUESTED, ServiceBooking::PICK], true) || $booking->starts_at->isFuture()) {
+            if (! in_array($booking->state, [ServiceBooking::REQUESTED, ServiceBooking::PICK], true) || ($booking->state === ServiceBooking::PICK ? $booking->pickUntil() : $booking->starts_at)->isFuture()) {
                 return false;
             }
 
@@ -243,7 +247,7 @@ final class Bookings
     /** Whatever is due by the clock, now. */
     public static function settle(string $id): void
     {
-        self::lapse($id) || self::late($id);
+        self::lapse($id) || self::late($id) || Jobs::expire($id);
     }
 
     /** The same for everything a business was asked, before its list is shown. */
@@ -253,10 +257,10 @@ final class Bookings
             ->each(fn ($id) => self::settle((string) $id));
     }
 
-    /** The job, every minute: late answers, times that came, providers that are gone, and the SMS. @return array<string, int> */
+    /** The job, every minute: late answers, times that came, providers that are gone, jobs nobody wrote anything about, and the SMS. @return array<string, int> */
     public static function run(): array
     {
-        $done = ['late' => 0, 'lapsed' => 0, 'gone' => 0];
+        $done = ['late' => 0, 'lapsed' => 0, 'gone' => 0, 'reminded' => 0, 'expired' => 0];
         $each = function (string $key, Builder $query, Closure $do) use (&$done): void {
             foreach ($query->orderBy('id')->limit(500)->pluck('id') as $id) {
                 try {
@@ -267,9 +271,12 @@ final class Bookings
             }
         };
 
-        $each('lapsed', ServiceBooking::query()->whereIn('state', [ServiceBooking::REQUESTED, ServiceBooking::PICK])->where('starts_at', '<=', now()), self::lapse(...));
+        $each('lapsed', ServiceBooking::query()->where(fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('state', ServiceBooking::REQUESTED)->where('starts_at', '<=', now()))
+            ->orWhere(fn (Builder $w) => $w->where('state', ServiceBooking::PICK)->whereRaw('coalesce(pick_until, starts_at) <= ?', [now()]))), self::lapse(...));
         $each('late', ServiceBooking::query()->where('state', ServiceBooking::REQUESTED)->where('answer_by', '<=', now()), self::late(...));
-        $each('gone', self::withoutProvider(ServiceBooking::query()->holding()->where('starts_at', '>', now())), self::gone(...));
+        $each('gone', self::withoutProvider(ServiceBooking::query()->whereIn('service_bookings.state', self::NOT_BEGUN)->where('starts_at', '>', now())), self::gone(...));
+        $each('expired', Jobs::untouched(), Jobs::expire(...));
+        $each('reminded', Jobs::toRemind(), Jobs::remind(...));
 
         return $done + ServiceSmsSender::run();
     }
@@ -277,7 +284,7 @@ final class Bookings
     /** Providers that said no, did not answer or called off for this very time: not offered again. @return array<string, true> by provider id */
     public static function saidNo(ServiceBooking $booking, string $day, string $slot): array
     {
-        return $booking->asks()->where('day', $day)->where('slot', $slot)->whereIn('result', [BookingAsk::DECLINED, BookingAsk::LATE, BookingAsk::CALLED_OFF])->whereNotNull('service_provider_id')
+        return $booking->asks()->where('day', $day)->where('slot', $slot)->whereIn('result', [BookingAsk::DECLINED, BookingAsk::LATE, BookingAsk::CALLED_OFF, BookingAsk::NO_SHOW])->whereNotNull('service_provider_id')
             ->pluck('service_provider_id')->mapWithKeys(fn ($id) => [(string) $id => true])->all();
     }
 
@@ -290,16 +297,18 @@ final class Bookings
     /** Still ahead for this person: they count for open_per_person. */
     public static function openOf(string $userId): Builder
     {
-        return ServiceBooking::query()->where('user_id', $userId)->whereIn('state', [ServiceBooking::REQUESTED, ServiceBooking::PICK, ServiceBooking::CONFIRMED])->where('starts_at', '>', now());
+        return ServiceBooking::query()->where('user_id', $userId)->where(fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereIn('state', [ServiceBooking::PICK, ...self::NOT_BEGUN])->where('starts_at', '>', now()))->orWhere(fn (Builder $w) => $w->where('state', ServiceBooking::PICK)->where('pick_until', '>', now())));
     }
 
-    /** M01.05: what is ahead is cancelled, and the person goes out of all of them; the row stays without them. */
+    /** M01.05: what has not begun is cancelled, and the person goes out of all of them; the row stays without them. A job that has begun goes on for the provider. */
     public static function forget(string $userId, string $erased): void
     {
-        foreach (self::openOf($userId)->orderBy('id')->pluck('id') as $id) {
-            DB::transaction(function () use ($id) {
+        $open = [ServiceBooking::PICK, ...self::NOT_BEGUN];
+
+        foreach (ServiceBooking::query()->where('user_id', $userId)->whereIn('state', $open)->orderBy('id')->pluck('id') as $id) {
+            DB::transaction(function () use ($id, $open) {
                 $booking = self::lock((string) $id);
-                in_array($booking->state, [ServiceBooking::REQUESTED, ServiceBooking::PICK, ServiceBooking::CONFIRMED], true) && self::close($booking, 'account', null);
+                in_array($booking->state, $open, true) && self::close($booking, 'account', null);
             });
         }
 
@@ -307,26 +316,29 @@ final class Bookings
         $photos = DB::table('service_booking_photos')->whereIn('service_booking_id', $ids)->pluck('file_path')->all();
         DB::table('service_booking_photos')->whereIn('service_booking_id', $ids)->delete();
         ServiceSms::query()->whereIn('service_booking_id', $ids)->delete();
+        JobCodes::forget($ids);
+        Quotes::forget($ids);
         ServiceBooking::query()->where('user_id', $userId)->update(['buyer_name' => $erased, 'buyer_mobile' => '', 'address' => '', 'problem' => null]);
         DB::afterCommit(fn () => BookingPhotos::remove($photos));
     }
 
     // -------------------------------------------------------------- who and what
+    // Open since batch 23 for the steps after confirming (ServiceJobs, ServiceChanges, ServiceBills, ServiceBoard), and for nobody else.
 
     /** The id of this person's own booking. @throws \Illuminate\Database\Eloquent\ModelNotFoundException */
-    private static function own(User $user, string $number): string
+    public static function own(User $user, string $number): string
     {
         return (string) ServiceBooking::query()->where('user_id', $user->getKey())->where('number', $number)->select('id')->firstOrFail()->getKey();
     }
 
     /** The id of a booking this business was asked for, now or before. @throws \Illuminate\Database\Eloquent\ModelNotFoundException */
-    private static function asked(string $businessId, string $number): string
+    public static function asked(string $businessId, string $number): string
     {
         return (string) ServiceBooking::query()->where('number', $number)->whereHas('asks', fn (Builder $q) => $q->where('business_id', $businessId))->select('id')->firstOrFail()->getKey();
     }
 
     /** @return array{0: ServiceBooking, 1: BookingAsk} */
-    private static function lockAsked(string $businessId, string $number, string $state): array
+    public static function lockAsked(string $businessId, string $number, string|array $state, bool $before = true): array
     {
         $booking = self::lock(self::asked($businessId, $number));
         $ask = self::openAsk($booking);
@@ -336,38 +348,38 @@ final class Bookings
             throw new BookingException('moved_on');
         }
 
-        self::must($booking, [$state]);
+        self::must($booking, (array) $state, $before);
 
         return [$booking, $ask];
     }
 
-    private static function lock(string $id): ServiceBooking
+    public static function lock(string $id): ServiceBooking
     {
         return ServiceBooking::query()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
 
-    private static function lockPerson(string $userId): void
+    public static function lockPerson(string $userId): void
     {
         DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['service_bookings.'.$userId]);
     }
 
-    private static function lockProvider(Builder $query): Provider
+    public static function lockProvider(Builder $query): Provider
     {
         return $query->lockForUpdate()->first() ?? throw new BookingException('provider_gone', field: 'provider');
     }
 
-    private static function openAsk(ServiceBooking $booking): ?BookingAsk
+    public static function openAsk(ServiceBooking $booking): ?BookingAsk
     {
         return BookingAsk::query()->where('service_booking_id', $booking->getKey())->whereIn('result', BookingAsk::OPEN)->lockForUpdate()->first();
     }
 
-    /** @param list<string> $states */
-    private static function must(ServiceBooking $booking, array $states): void
+    /** @param list<string> $states @param bool $before the time of the job must not have come yet */
+    public static function must(ServiceBooking $booking, array $states, bool $before = true): void
     {
         if (! in_array($booking->state, $states, true)) {
             throw new BookingException($booking->state === ServiceBooking::CANCELLED ? 'was_cancelled' : 'state');
         }
-        if ($booking->starts_at->isPast()) {
+        if ($before && $booking->starts_at->isPast()) {
             throw new BookingException('past');
         }
     }
@@ -388,6 +400,7 @@ final class Bookings
     {
         self::mayPick($user);
         $id = (string) $user->getKey();
+        Cancels::mayBook($id);
 
         if (self::openOf($id)->count() >= ($max = (int) BookingRules::get('open_per_person'))) {
             throw new BookingException('many_open', ['count' => Display::number($max)]);
@@ -438,7 +451,8 @@ final class Bookings
         $starts = Slots::starts($day, $slot);
         $booking->forceFill($price + [
             'service_provider_id' => $provider->getKey(), 'business_id' => $provider->business_id, 'provider_name' => $provider->name, 'day' => $day, 'slot' => $slot,
-            'starts_at' => $starts->utc(), 'ends_at' => Slots::ends($day, $slot)->utc(), 'answer_by' => AnswerTime::by(now(), (int) ServiceSettings::get('confirm_minutes'), $starts),
+            'terms' => ($item = $booking->item()->with('category')->first()) === null ? ServiceTerms::NONE : ServiceTerms::now($item),
+            'pick_until' => null, 'reminded_at' => null, 'starts_at' => $starts->utc(), 'ends_at' => Slots::ends($day, $slot)->utc(), 'answer_by' => AnswerTime::by(now(), (int) ServiceSettings::get('confirm_minutes'), $starts),
         ])->save();
     }
 
@@ -457,18 +471,22 @@ final class Bookings
         });
     }
 
-    /** The provider is out: the buyer picks another, and the slot is free again. */
-    private static function back(ServiceBooking $booking, ?BookingAsk $ask, string $result, string $action, ?string $reason, string $side, ?User $by, ?string $auditFor): ServiceBooking
+    /** The provider is out: the buyer picks another, and the slot is free again. After its time there are some days to pick (pick_until). @param bool $tell the buyer hears of it */
+    public static function back(ServiceBooking $booking, ?BookingAsk $ask, string $result, string $action, ?string $reason, string $side, ?User $by, ?string $auditFor, bool $tell = true): ServiceBooking
     {
-        $ask?->forceFill(['result' => $result, 'reason' => $reason] + ($by === null ? [] : ['answered_at' => now(), 'answered_by' => $by->getKey()]))->save();
-        $booking->forceFill(['state' => ServiceBooking::PICK, 'answer_by' => null, 'confirmed_at' => null])->save();
+        $ask?->forceFill(['result' => $result, 'reason' => $side === 'admin' ? 'admin' : $reason] + ($by === null || $side !== 'provider' ? [] : ['answered_at' => now(), 'answered_by' => $by->getKey()]))->save();
+        $had = $booking->confirmed_at !== null;
+        $booking->forceFill(['state' => ServiceBooking::PICK, 'answer_by' => null, 'confirmed_at' => null, 'on_the_way_at' => null, 'started_at' => null, 'reminded_at' => null, 'pick_until' => $booking->starts_at->isPast() ? now()->addDays((int) BookingRules::get('pick_days')) : null])->save();
+        JobCodes::drop($booking);
+        Quotes::lapse($booking, all: true);
+        $had && self::books('cancelled', $booking);
         self::step($booking, $action, $side, $booking->provider_name, $by === null ? null : (string) $by->getKey());
 
         if ($auditFor !== null) {
             self::audit($booking, $action, $auditFor, ['reason' => $reason]);
         }
 
-        self::tellBuyer($booking, $action, 'pick', (string) ($ask?->getKey() ?? $booking->getKey()));
+        $tell && self::tellBuyer($booking, $action, 'pick', (string) ($ask?->getKey() ?? $booking->getKey()));
 
         return $booking;
     }
@@ -479,7 +497,7 @@ final class Bookings
         return DB::transaction(function () use ($id) {
             $booking = self::lock($id);
 
-            if (! in_array($booking->state, ServiceBooking::HOLDS, true) || ! self::withoutProvider(ServiceBooking::query()->whereKey($id))->exists()) {
+            if (! in_array($booking->state, self::NOT_BEGUN, true) || ! self::withoutProvider(ServiceBooking::query()->whereKey($id))->exists()) {
                 return false;
             }
 
@@ -498,24 +516,34 @@ final class Bookings
             ->orWhere(fn (Builder $w) => $w->where('service_bookings.state', ServiceBooking::REQUESTED)->whereHas('provider', fn (Builder $p) => $p->where('service_providers.state', '!=', Provider::ACTIVE))));
     }
 
-    /** Cancelled by the buyer (or with the account). */
-    private static function close(ServiceBooking $booking, ?string $reason, ?string $userId): ServiceBooking
+    /** Cancelled by the buyer (or with the account). @param string $side buyer or admin: who closed it */
+    public static function close(ServiceBooking $booking, ?string $reason, ?string $userId, string $side = 'buyer'): ServiceBooking
     {
         $ask = self::openAsk($booking);
         $ask?->forceFill(['result' => BookingAsk::LEFT])->save();
-        $booking->forceFill(['state' => ServiceBooking::CANCELLED, 'answer_by' => null, 'closed_at' => now(), 'closed_by' => 'buyer', 'close_reason' => $reason])->save();
-        self::step($booking, 'cancelled', 'buyer', null, $userId);
+        $booking->forceFill(['state' => ServiceBooking::CANCELLED, 'answer_by' => null, 'closed_at' => now(), 'closed_by' => $side, 'close_reason' => $reason])->save();
+        self::step($booking, $side === 'admin' ? 'admin_cancelled' : 'cancelled', $side, null, $userId);
+        JobCodes::drop($booking);
+        Quotes::lapse($booking);
+        $booking->confirmed_at !== null && self::books('cancelled', $booking);
 
-        if ($ask !== null) {
+        // What an admin did, ServiceBoard tells both, with the reason (M81.15).
+        if ($ask !== null && $side !== 'admin') {
             DB::afterCommit(fn () => BookingNotices::provider($booking, 'cancelled', (string) $ask->business_id, (string) $ask->getKey()));
         }
 
         return $booking;
     }
 
-    private static function step(ServiceBooking $booking, string $action, string $side, ?string $note = null, ?string $userId = null): void
+    public static function step(ServiceBooking $booking, string $action, string $side, ?string $note = null, ?string $userId = null): void
     {
         (new BookingStep)->forceFill(['service_booking_id' => $booking->getKey(), 'action' => $action, 'side' => $side, 'note' => $note, 'user_id' => $userId, 'created_at' => now()])->save();
+    }
+
+    /** M81.11 The provider's own books hear of it after the commit; they never stop a step. @param string $what confirmed, started, done or cancelled */
+    public static function books(string $what, ServiceBooking $booking): void
+    {
+        DB::afterCommit(fn () => JobBooks::{$what}($booking));
     }
 
     private static function tellBuyer(ServiceBooking $booking, string $notice, string $sms, string $dedupe): void
@@ -527,7 +555,7 @@ final class Bookings
     }
 
     /** What the provider's people did stands in the business's log, with the number of the booking and nothing of the buyer. @param array<string, mixed> $meta */
-    private static function audit(ServiceBooking $booking, string $what, string $businessId, array $meta = []): void
+    public static function audit(ServiceBooking $booking, string $what, string $businessId, array $meta = []): void
     {
         Audit::record('commerce.service.booking.'.$what, $booking, summary: __('service_booking.audit.'.$what, ['number' => $booking->number, 'service' => (string) (((array) $booking->service_name)['bn'] ?? '')], 'bn'), meta: $meta, business: $businessId);
     }

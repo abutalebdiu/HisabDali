@@ -4,6 +4,7 @@
     <div class="mx-auto max-w-3xl">
         <nav class="text-sm text-gray-500"><a href="{{ route('account.home') }}" class="hover:text-teal-700">← {{ __('account.menu') }}</a></nav>
         <h1 class="mt-2 text-2xl font-bold text-gray-900">{{ __('service_booking.mine') }}</h1>
+        @include('service_changes::partials.questions', ['side' => 'buyer'])
         @if ($bookings->isEmpty())
             <p class="mt-4 rounded-2xl border border-dashed border-gray-300 bg-white p-6 text-center text-gray-600">{{ __('service_booking.list.empty') }} <a href="{{ route('services.index') }}" class="font-medium text-teal-700 hover:underline">{{ __('service_booking.list.find') }}</a></p>
         @else

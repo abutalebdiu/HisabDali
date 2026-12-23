@@ -50,7 +50,7 @@ class OnlinePaymentController extends Controller
 
     public function show(string $number): View
     {
-        $payment = OnlinePayment::query()->where('number', $number)->with(['shopOrder', 'events', 'refunds.order', 'holds.order'])->firstOrFail();
+        $payment = OnlinePayment::query()->where('number', $number)->with(['shopOrder', 'events', 'refunds.order', 'holds.order', 'holds.bill.booking'])->firstOrFail();
 
         return view('online_payments::admin.show', ['payment' => $payment]);
     }
@@ -84,8 +84,10 @@ class OnlinePaymentController extends Controller
 
         return view('online_payments::admin.holds', [
             'holds' => $query->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereHas('order', fn ($o) => $o->whereRaw('lower(number) like ?', [$like]))
+                // A bill of a service, also by the number of its booking (M81.09).
+                ->orWhereHas('bill', fn ($b) => $b->whereRaw('lower(service_bills.number) like ?', [$like])->orWhereHas('booking', fn ($s) => $s->whereRaw('lower(service_bookings.number) like ?', [$like])))
                 ->orWhereRaw('lower(reference) like ?', [$like])->orWhereExists(fn ($b) => $b->from('businesses')->whereColumn('businesses.id', 'payment_holds.business_id')->whereRaw('lower(businesses.name) like ?', ['%'.addcslashes(mb_strtolower($search), '%_\\').'%']))))
-                ->with(['order.business', 'payment', 'payout'])->orderBy('payment_holds.id')->paginate((int) OnlinePaymentSettings::get('per_page'))->withQueryString(),
+                ->with(['order', 'bill.booking', 'business', 'payment', 'payout'])->orderBy('payment_holds.id')->paginate((int) OnlinePaymentSettings::get('per_page'))->withQueryString(),
             'due' => (int) Holds::ready()->sum(\Illuminate\Support\Facades\DB::raw('amount_paisa - refund_paisa')),
             // With two people for a payout, one order alone cannot go past them (M18.11).
             'tab' => $tab, 'search' => $search, 'single' => ! PayoutSettings::get('two_people'),

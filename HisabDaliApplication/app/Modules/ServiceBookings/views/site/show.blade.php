@@ -2,7 +2,7 @@
     M81.04, M81.05 A booking for its buyer (/services/bookings/{number}). Needs
     $booking (with asks, photos, steps, provider, business.owner) and $choose
     (who else is free, only while the buyer has to pick). The provider's number
-    shows only while it is confirmed. Added by hand (batch 22).
+    shows from the yes until some days after the work. Added by hand (batch 22).
 --}}
 @php
     use App\Modules\ServiceBookings\Models\ServiceBooking as B; use App\Modules\ServiceBookings\Support\BookingRules; use App\Modules\ServiceBookings\Support\Bookings; use App\Modules\ServiceBookings\Support\BookingWords as W;
@@ -10,10 +10,9 @@
     $box = 'mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm';
     $when = W::when($booking->day, $booking->slot);
     $last = $booking->asks->last();
-    $past = $booking->starts_at->isPast();
-    $why = $last === null ? null : ($last->reason === 'gone' ? 'gone' : (in_array($last->result, ['declined', 'late', 'called_off'], true) ? $last->result : null));
-    $phone = $booking->state === B::CONFIRMED ? $booking->business?->owner?->localMobile() : null;
-    $may = ! $past && in_array($booking->state, [B::REQUESTED, B::PICK, B::CONFIRMED], true);
+    $why = $last === null ? null : ($last->reason === 'gone' ? 'gone' : (in_array($last->result, ['declined', 'late', 'called_off', 'no_show'], true) ? $last->result : null));
+    $phone = $booking->contactOpen() ? $booking->business?->owner?->localMobile() : null;
+    $may = \App\Modules\ServiceChanges\Support\Cancels::may($booking);
 @endphp
 <x-layouts.market :title="__('service_booking.show.title')" active="services" :sample="false">
     <div class="mx-auto max-w-3xl">
@@ -22,9 +21,9 @@
             <p class="text-sm text-gray-500">{{ __('service_booking.show.number') }}</p>
             <h1 class="flex flex-wrap items-center gap-3 text-2xl font-bold tracking-wide text-gray-900">{{ Display::digits($booking->number) }} @include('service_bookings::partials.state')</h1>
             @if ($booking->state === B::PICK)
-                <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">{{ $why === null ? __('service_booking.show.choose') : __('service_booking.show.why.'.$why, ['provider' => $booking->provider_name]) }}@if ($last?->reason && $why !== 'gone') {{ __('service_booking.show.reason', ['reason' => __('service_booking.reasons.'.$last->reason)]) }}@endif</p>
+                <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">{{ $why === null ? __('service_booking.show.choose') : __('service_booking.show.why.'.$why, ['provider' => $booking->provider_name]) }}@if ($last?->reason && $why !== 'gone') {{ __('service_booking.show.reason', ['reason' => __('service_booking.reasons.'.$last->reason)]) }}@endif @if ($booking->pick_until !== null) {{ __('service_booking.show.pick_until', ['time' => W::time($booking->pick_until)]) }}@endif</p>
             @else
-                <p class="mt-3 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900" role="status">{{ __('service_booking.show.now.'.$booking->state.($booking->state === B::CONFIRMED && $past ? '_past' : ''), ['provider' => $booking->provider_name, 'time' => W::time($booking->answer_by), 'when' => $when]) }}</p>
+                <p class="mt-3 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900" role="status">{{ __('service_booking.show.now.'.W::now($booking), ['provider' => $booking->provider_name, 'time' => W::time($booking->answer_by), 'when' => $when]) }}</p>
             @endif
             @if ($booking->state === B::REQUESTED)<p class="mt-2 text-sm text-gray-600">{{ __('service_booking.show.number_later') }}</p>@endif
             @if (filled($phone))
@@ -32,6 +31,13 @@
             @endif
             @foreach (array_unique($errors->all()) as $message)<p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{{ $message }}</p>@endforeach
         </section>
+
+        {{-- Batch 23, each draws nothing when it has nothing to say: the codes, the quote and where the job stands (M81.06, M81.07), the bill (M81.09), changing the time (M81.08), complaints (M81.15). Each needs $booking. --}}
+        @include('service_providers::partials.person')
+        @includeIf('service_jobs::partials.buyer')
+        @includeIf('service_bills::partials.buyer')
+        @includeIf('service_changes::partials.buyer')
+        @includeIf('service_board::partials.buyer')
 
         @if ($choose)
             <section class="{{ $box }}" id="choose">
@@ -104,15 +110,7 @@
         </section>
 
         @if ($may)
-            <details class="{{ $box }}" id="cancel">
-                <summary class="cursor-pointer font-medium text-red-700">{{ __('service_booking.show.cancel') }}</summary>
-                <p class="mt-2 text-sm text-gray-600">{{ __('service_booking.show.cancel_note') }}</p>
-                <form method="POST" action="{{ route('services.booking.cancel', $booking->number) }}" class="mt-3 max-w-sm space-y-3">
-                    @csrf
-                    <x-form.select name="reason" :label="__('service_booking.fields.reason')" :options="collect(BookingRules::CANCEL)->mapWithKeys(fn ($r) => [$r => __('service_booking.reasons.'.$r)])" :help="__('service_booking.show.optional')" />
-                    <button type="submit" class="btn-danger">{{ __('service_booking.show.cancel_sure') }}</button>
-                </form>
-            </details>
+            @include('service_changes::partials.cancel')
         @elseif ($booking->item && in_array($booking->state, [B::CANCELLED, B::LAPSED], true))
             <p class="mt-5"><a href="{{ route('services.book', $booking->item->slug) }}" class="inline-flex h-12 items-center rounded-xl bg-teal-600 px-6 font-semibold text-white hover:bg-teal-700">{{ __('service_booking.show.again') }}</a></p>
         @endif

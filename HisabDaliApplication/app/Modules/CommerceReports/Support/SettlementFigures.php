@@ -29,7 +29,9 @@ final class SettlementFigures
      */
     public static function holds(string $businessId, CarbonImmutable $from, CarbonImmutable $to, string $basis, ?string $payout = null): Builder
     {
-        $query = DB::table('payment_holds as h')->where('h.business_id', $businessId)->join('seller_orders as o', 'o.id', '=', 'h.seller_order_id')
+        $query = DB::table('payment_holds as h')->where('h.business_id', $businessId)->leftJoin('seller_orders as o', 'o.id', '=', 'h.seller_order_id')
+            // Bills of services paid online (M81.09, batch 23).
+            ->leftJoin('service_bills as sb', 'sb.id', '=', 'h.service_bill_id')->leftJoin('service_bookings as sk', 'sk.id', '=', 'sb.service_booking_id')
             ->leftJoin('seller_payouts as p', 'p.id', '=', 'h.payout_id')->when($payout, fn (Builder $q) => $q->where('h.payout_id', $payout));
 
         return $basis === 'sent'
@@ -40,7 +42,7 @@ final class SettlementFigures
 
     /**
      * @param  string  $by  order, payout, day or month; a payout needs the basis "sent"
-     * @return list<array<string, mixed>> key, number, state, day, payout, reference, orders and the money, paisa
+     * @return list<array<string, mixed>> key, number, order_id or booking (its number), state, day, payout, reference, orders and the money, paisa
      */
     public static function grouped(Builder $holds, string $by, string $basis): array
     {
@@ -53,10 +55,10 @@ final class SettlementFigures
             default => 'h.id::text',
         };
 
-        return (clone $holds)->selectRaw($key.' as key, count(*) as orders, max(o.number) as number, max(o.id::text) as order_id, max(h.state) as state, '
+        return (clone $holds)->selectRaw($key.' as key, count(*) as orders, max(coalesce(o.number, sb.number)) as number, max(o.id::text) as order_id, max(sk.number) as booking, max(h.state) as state, '
             .'max('.$day.') as day, max(h.payout_id::text) as payout_id, max(p.number) as payout, max(h.reference) as reference, '.self::sums())
             ->groupByRaw($key)->get()->map(fn (object $r) => [
-                'key' => (string) $r->key, 'orders' => (int) $r->orders, 'number' => $r->number, 'order_id' => $r->order_id, 'state' => (string) $r->state,
+                'key' => (string) $r->key, 'orders' => (int) $r->orders, 'number' => $r->number, 'order_id' => $r->order_id, 'booking' => $r->booking, 'state' => (string) $r->state,
                 'day' => (string) $r->day, 'payout_id' => $r->payout_id, 'payout' => $r->payout, 'reference' => (string) $r->reference,
             ] + self::money($r))->all();
     }

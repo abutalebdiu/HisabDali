@@ -115,11 +115,12 @@ final class VatLines
      *
      * @param  array<int|string, array<string, mixed>>  $lines
      * @param  string  $side  'output' (sales) or 'input' (purchases)
+     * @param  bool|null  $inside  true: the VAT is inside these prices, whatever the business's setting (a price agreed with the buyer, M81.11, batch 23)
      * @return array{lines: array<int|string, array<string, mixed>>, carrier: ?array<string, mixed>, vat: int, exclusive: int, inclusive: bool}
      */
-    public static function apply(Business $business, array $lines, string $side): array
+    public static function apply(Business $business, array $lines, string $side, ?bool $inside = null): array
     {
-        $inclusive = VatBook::inclusive($business);
+        $inclusive = $inside ?? VatBook::inclusive($business);
         $itemIds = [];
 
         foreach ($lines as $line) {

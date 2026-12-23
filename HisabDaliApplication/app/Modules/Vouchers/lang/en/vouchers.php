@@ -86,6 +86,10 @@ return [
         'daily_due' => 'Daily deposit due from a driver',
         'daily_deposit' => 'Deposit of a driver',
         'daily_waiver' => 'Driver let off',
+        // Batch 23 (M81.11).
+        'service_fee' => 'HisabDali\'s fee in a service bill',
+        'service_let_off' => 'Service bill let off',
+        'service_fee_paid' => 'Buyers\' fee handed on to HisabDali',
         'daily_write_off' => 'Dues of a driver written off',
     ],
     'line_kinds' => [

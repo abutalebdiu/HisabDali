@@ -4,7 +4,7 @@
 
 return [
     'title' => 'What sellers owe',
-    'intro' => 'How much each seller owes HisabDali as commission on goods sold online.',
+    'intro' => 'How much each seller owes HisabDali as commission on goods sold online, and each provider as commission and fees of services.',
     'nav' => [
         'label' => 'Commission pages',
         'dues' => 'Dues',
@@ -15,7 +15,7 @@ return [
     ],
     'tabs' => [
         'owing' => 'Owing',
-        'stopped' => 'Products off',
+        'stopped' => 'Stopped',
         'over' => 'Over the limit',
         'credit' => 'Paid too much',
         'all' => 'Everybody',
@@ -33,12 +33,12 @@ return [
     'state_head' => 'State',
     'no_limit' => 'No limit',
     'extra_until' => 'More time until :date',
-    'stopped_since' => 'Products not shown since :date',
+    'stopped_since' => 'Products not shown and no new service bookings since :date',
     'state' => [
         'ok' => 'Fine',
         'near' => 'Near the limit',
         'over' => 'Over the limit',
-        'stopped' => 'Products off',
+        'stopped' => 'Stopped',
     ],
     'reasons' => [
         'limit' => 'More than the limit has been unpaid for too long.',
@@ -54,6 +54,8 @@ return [
         'empty' => 'Nothing here yet.',
     ],
     'kinds' => [
+        // Batch 23: services (M81).
+        'service_fee' => 'Service fee of the buyer (in your hands)', 'job_fee' => 'Fee for a job', 'monthly_fee' => 'Provider\'s fee of the month',
         'coupon' => 'Coupon paid by HisabDali', 'coupon_back' => 'Coupon taken back (goods returned)',
         'offset' => 'Dues kept out of a payout',
         'withheld' => 'Kept back from online money',
@@ -77,7 +79,7 @@ return [
     ],
     'limit' => [
         'title' => 'Own limit or more time',
-        'help' => 'Give this seller another limit, or keep their products shown until a day.',
+        'help' => 'Give this business another limit, or keep its products and new bookings on until a day.',
         'fields' => ['due_limit' => 'Own limit (৳)', 'extra_until' => 'More time until', 'limit_note' => 'Reason'],
         'due_limit_help' => 'Empty = everybody\'s limit, :amount. 0 = no limit.',
         'extra_help' => 'Until this day the products are shown, whatever is unpaid.',
@@ -127,6 +129,9 @@ return [
         'vat' => 'VAT on the commission',
         'tax' => 'Tax at source',
         'other' => 'Put right',
+        'fees' => 'Fees of services',
+        'jobs' => 'Service jobs',
+        'jobs_total' => 'Bills of the jobs (without the service fee)',
         'tabs' => ['all' => 'All', 'unpaid' => 'Unpaid', 'overdue' => 'Overdue'],
         'state' => ['paid' => 'Paid', 'open' => 'Unpaid', 'overdue' => 'Overdue'],
         'paid_line' => 'Nothing of this invoice is unpaid.',
@@ -145,6 +150,18 @@ return [
         'pay_fixes' => 'After you pay and we have checked it, they are shown again.',
         'more_time' => 'Your products stay on until :date.',
     ],
+    // Batch 23: the same page for a provider of services (M81.09).
+    'service' => [
+        'intro' => 'HisabDali\'s commission and fees from the bills of your service jobs add up here. The buyer\'s money comes into your hands; you pay HisabDali\'s part once a month.',
+        'off' => 'There is no commission or fee on services now.',
+        'order_note' => 'You can finish the jobs you have and take the money; only new bookings do not come in.',
+        'stopped_title' => 'New service bookings do not reach you now',
+        'near' => 'You are near the limit. Over it, new service bookings stop.',
+        'over' => 'You are over the limit. Without a payment new service bookings will stop.',
+        'pay_fixes' => 'After you pay and we have checked it, new bookings come in again.',
+        'more_time' => 'New bookings stay on until :date.',
+        'to_dues' => 'See what is unpaid, and pay',
+    ],
     'expense' => [
         'button' => 'Write as an expense',
         'help' => 'Write this payment as an expense in your own accounts with one press.',
@@ -159,6 +176,7 @@ return [
         'over' => ['title' => 'Over the limit of what you may owe HisabDali', 'body' => 'Unpaid :balance, limit :limit. Without a payment your products will no longer be shown in the shop.'],
         'stopped_limit' => ['title' => 'Your products are not shown in the shop now', 'body' => 'Unpaid :balance, limit :limit. They come back after you pay.'],
         'stopped_invoice' => ['title' => 'Your products are not shown in the shop now', 'body' => 'An invoice is past its last day. They come back after you pay.'],
+        'monthly_fee' => ['title' => 'Provider\'s fee for :month', 'body' => 'The fee of this month, :amount, is on your account. It comes on the next invoice.'],
         'back' => ['title' => 'Your products are shown again', 'body' => 'Your products are back in the shop.'],
         'invoice' => ['title' => 'Commission invoice :number', 'body' => 'Unpaid :total. Please pay by :date.'],
         'invoice_nothing' => ['title' => 'Commission invoice :number', 'body' => 'Nothing to pay on this invoice.'],
@@ -166,10 +184,19 @@ return [
         'approved' => ['title' => 'Payment received', 'body' => ':amount is in your account. Thank you.'],
         'rejected' => ['title' => 'We could not match your payment', 'body' => ':amount: :reason. Please check and send it again.'],
     ],
+    // Batch 23: for a provider of services without a shop; "also" is added for one with both.
+    'notice_service' => [
+        'also' => 'The same goes for new service bookings.',
+        'near' => ['title' => 'You are near the limit of HisabDali dues', 'body' => ':balance unpaid, the limit is :limit. Pay in time so that new bookings do not stop.'],
+        'over' => ['title' => 'You are over the limit of HisabDali dues', 'body' => ':balance unpaid, the limit is :limit. Without a payment new bookings will stop.'],
+        'stopped_limit' => ['title' => 'New bookings do not reach you now', 'body' => ':balance unpaid, the limit is :limit. They come in again after you pay.'],
+        'stopped_invoice' => ['title' => 'New bookings do not reach you now', 'body' => 'An invoice is past its last day. Bookings come in again after you pay.'],
+        'back' => ['title' => 'New bookings come in again', 'body' => 'Buyers can book you again.'],
+    ],
     'audit' => [
         'adjusted' => 'Seller account put right: :seller',
-        'back' => 'Seller\'s products shown again: :seller',
-        'stopped' => 'Seller\'s products stopped for dues: :seller',
+        'back' => 'No longer stopped for dues: :seller',
+        'stopped' => 'Products and new service bookings stopped for dues: :seller',
         'limit' => 'Seller\'s own limit or time: :seller',
         'invoice' => 'Commission invoice :number: :seller',
         'approved' => 'Commission payment approved: :seller, ৳:amount',

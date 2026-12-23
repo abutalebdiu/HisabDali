@@ -127,6 +127,8 @@ final class SellerPayments
                 'payments' => [['account_id' => $accountId, 'amount_paisa' => (int) $row->amount_received_paisa]],
             ], $userId);
             $row->forceFill(['expense_voucher_id' => $voucher->getKey()])->save();
+            // Batch 23 (M81.11): of it the fee that buyers of services paid for HisabDali is no cost of the business.
+            \App\Modules\ServiceBooks\Support\ServiceFees::handedOn($business, $voucher, $userId);
 
             return $voucher;
         });

@@ -37,7 +37,7 @@ final class AdBooking
         $slugs = self::KINDS[(string) $category->key];
         $provider = Provider::query()->bookable()
             ->whereIn('business_id', $ad->business_id !== null ? [$ad->business_id] : Business::query()->where('owner_id', $ad->user_id)->select('id'))
-            ->whereHas('offers', fn (Builder $q) => $q->where('is_on', true)->whereHas('item', fn (Builder $i) => $i->open()->when($slugs !== null, fn (Builder $w) => $w->whereHas('category', fn (Builder $c) => $c->whereIn('slug', $slugs)))))
+            ->whereHas('offers', fn (Builder $q) => $q->open()->whereHas('item', fn (Builder $i) => $i->open()->when($slugs !== null, fn (Builder $w) => $w->whereHas('category', fn (Builder $c) => $c->whereIn('slug', $slugs)))))
             ->orderBy('number')->first();
 
         if ($provider === null) {
@@ -46,7 +46,7 @@ final class AdBooking
 
         // The kind of which it does the most.
         $kind = ServiceCategory::query()->where('is_active', true)->when($slugs !== null, fn (Builder $q) => $q->whereIn('slug', $slugs))
-            ->withCount(['items as offered' => fn (Builder $q) => $q->where('is_active', true)->whereHas('offers', fn (Builder $o) => $o->where('is_on', true)->where('service_provider_id', $provider->getKey()))])
+            ->withCount(['items as offered' => fn (Builder $q) => $q->where('is_active', true)->whereHas('offers', fn (Builder $o) => $o->open()->where('service_provider_id', $provider->getKey()))])
             ->orderByDesc('offered')->orderBy('position')->first();
 
         return $kind === null ? null : ['provider' => $provider, 'kind' => $kind];

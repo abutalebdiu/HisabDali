@@ -27,6 +27,7 @@
         <h1 class="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">@if ($item->icon)<span aria-hidden="true">{{ $item->icon }}</span> @endif{{ __('service_booking.heading', ['service' => $item->label()]) }}</h1>
 
         @if (! $taking)<p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">{{ __('service_booking.form.closed') }}</p>@endif
+        @include('service_changes::partials.owed')
         @if ($kept !== [] && ! $errors->any() && $user !== null)<p class="mt-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900" role="status">{{ __('service_booking.form.kept') }}</p>@endif
         @if ($errors->any())
             <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
@@ -180,6 +181,8 @@
                         <ul class="mt-3 list-disc space-y-1 pl-5">
                             @if ($item->isQuoted())<li>{{ __('service_booking.form.quoted') }}</li>@endif
                             @foreach (__('service_booking.form.promises') as $line)<li>{{ str_replace(':minutes', Display::number((int) ServiceSettings::get('confirm_minutes')), $line) }}</li>@endforeach
+                            <li>{{ \App\Modules\ServiceChanges\Support\Cancels::promise() }}</li>
+                            @if (($fee = \App\Modules\ServiceChanges\Support\PolicyWords::buyerFee()) !== null)<li>{{ $fee }}</li>@endif
                             @if ($warranty > 0)<li>{{ __('service_booking.form.warranty', ['days' => Display::number($warranty)]) }}</li>@endif
                         </ul>
                         @if (! $user)<p class="mt-3 font-medium">{{ __('service_booking.form.guest') }}</p>@endif

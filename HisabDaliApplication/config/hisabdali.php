@@ -502,6 +502,10 @@ return [
             // Batch 22: what a driver is let off, and what will never come (M38.04).
             'daily_waiver' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWaiverType',
             'daily_write_off' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWriteOffType',
+            // Batch 23 (M81.11): HisabDali's fee in a service bill, what of a bill is let off, and that fee handed on to HisabDali.
+            'service_fee' => 'App\\Modules\\ServiceBooks\\Support\\Types\\ServiceFeeType',
+            'service_let_off' => 'App\\Modules\\ServiceBooks\\Support\\Types\\ServiceLetOffType',
+            'service_fee_paid' => 'App\\Modules\\ServiceBooks\\Support\\Types\\ServiceFeePaidType',
             'input_use' => 'App\\Modules\\InputUse\\Support\\InputUseType',
             'crop_other_use' => 'App\\Modules\\CropUses\\Support\\CropUseType',
         ],
@@ -531,6 +535,9 @@ return [
             'daily_deposit' => 'DP',
             'daily_waiver' => 'DW',
             'daily_write_off' => 'DB',
+            'service_fee' => 'SF',
+            'service_let_off' => 'SD',
+            'service_fee_paid' => 'SG',
             'input_use' => 'IU',
             'crop_other_use' => 'OU',
         ],
@@ -573,6 +580,9 @@ return [
             'daily_deposit' => 'transport.collection.deposit.view',
             'daily_waiver' => 'transport.collection.deposit.view',
             'daily_write_off' => 'transport.collection.deposit.view',
+            'service_fee' => 'commerce.service.money.view',
+            'service_let_off' => 'commerce.service.money.view',
+            'service_fee_paid' => 'commerce.service.money.view',
             'input_use' => 'agri.crop_cycle.activity.view',
             'crop_other_use' => 'agri.harvest.other_use.view',
         ],
@@ -2041,6 +2051,8 @@ return [
             'commission.dues' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.dues.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 15 (M20.01): complaints; the seller, the one who complained, HisabDali's admins.
             'complaint.for_seller' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.seller.order.view', 'module' => 'commerce.seller', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 23 (M81.15): a complaint about a service, for the provider's people.
+            'complaint.for_provider' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.booking.view', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
             'complaint.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 19 (M80.02): an admin took a personal ad down.
             'ad.for_poster' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
@@ -2055,7 +2067,12 @@ return [
             // Batch 22: a booking of a service, for the provider's people and for the buyer (M81.04, M81.05); a business let in as a provider or not (M81.02).
             'service.for_provider' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.booking.view', 'module' => 'commerce.service', 'urgent' => true, 'push' => true, 'push_template' => null],
             'service.for_buyer' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
+            // Batch 23: what a provider without a shop owes HisabDali (M81.09); with a shop it is commission.dues.
+            'service.dues' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.money.view', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
             'service.provider_state' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.service.profile.manage', 'module' => 'commerce.service', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 23: a category goes over the month's budget (M23.07); somebody wrote from the page behind a QR code (M35.04).
+            'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'qr.message' => ['ntf' => null, 'group' => 'system', 'permission' => 'core.qr.message.view', 'module' => 'core.qr', 'urgent' => false, 'push' => true, 'push_template' => null],
             // A provider's page was sent, for the admins who decide (M81.02).
             'service.for_support' => ['ntf' => null, 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null, 'allow_non_member' => true],
             // Batch 22 (M80.13): the check of who somebody is, for the person and for the admins; (M80.12) packages of ads for a business.
@@ -2959,6 +2976,8 @@ return [
                 'nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop'],
                 'birth_date' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
             ],
+            // Batch 23 (M81.10): the number of a police clearance or a trade licence of a provider of services.
+            'service_provider_papers' => ['number' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
             // Batch 19: why somebody was away, and why they needed money.
@@ -2977,6 +2996,8 @@ return [
                 'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
             ],
             'driver_guarantors' => ['nid' => ['kind' => 'nid', 'hash' => true, 'last4' => true, 'export' => 'drop']],
+            // Batch 23 (M35.04): the number somebody gave for a call back.
+            'qr_messages' => ['mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask']],
         ],
     ],
 
@@ -3497,6 +3518,26 @@ return [
         'desk_days' => 30,
     ],
 
+    // Messages to the owner from the page behind a QR code (M35.04, batch 23). The limits and days are only where the admin's own
+    // settings start (/admin/qr_messages/settings); the other keys have their defaults in
+    // App\Modules\QrMessages\Support\QrMessageSettings.
+    'qr_messages' => [
+        'enabled' => true,
+        // New messages in a day to one code, from one network, from one account; lines of a sender without an answer.
+        'per_code' => 30,
+        'per_network' => 20,
+        'per_account' => 10,
+        'per_talk' => 5,
+        // Closed by itself after so many days without a word; deleted so many months after closing, each night at job_time (Asia/Dhaka).
+        'close_days' => 90,
+        'keep_months' => 12,
+        'job_time' => '04:20',
+        // May people write before the owner decided? Codes from before batch 23 are off in any case.
+        'start_on' => false,
+        // Letters of a message (least, most).
+        'body' => [5, 500],
+    ],
+
     // QR codes and their public pages (M35.01 to M35.03, batch 18). The first seven are only where the admin's own settings start
     // (/admin/qr_codes/settings); read by App\Modules\QrCodes\Support\QrSettings.
     'qr_codes' => [
@@ -3766,6 +3807,23 @@ return [
         'per_page' => 25,
     ],
 
+    // The monthly budget (M23.07, batch 23), read by App\Modules\Budgets\Support\BudgetSettings, which has the defaults of the other keys. The
+    // first three are only where a business starts (/panel/budgets/settings): a notice in the app (no SMS), and at how many percent of a budget.
+    'budgets' => [
+        'notice' => 1,
+        'first' => 80,
+        'second' => 100,
+        'job_time' => '20:30',
+        // An expense dated last month still warns until this day of the new month.
+        'late_days' => 7,
+        'ahead_months' => 12,
+        'back_months' => 24,
+        'average_months' => 3,
+        // The guess for the end of the month: from this day on, and only for a heading with cost on so many days.
+        'pace_from_day' => 5,
+        'pace_days' => 3,
+    ],
+
     // The daily deposit of drivers (M38, batch 21). The first three are only where a business's own rules start (/panel/daily_deposits/settings);
     // read by App\Modules\DailyDeposits\Support\DailySettings, which has the defaults of the other keys.
     'daily_deposits' => [
@@ -3817,7 +3875,62 @@ return [
             'answer_to' => '22:00',
             // Pictures of what is wrong are deleted so many months after the day of the work.
             'photos_months' => 6,
+            // The job itself (M81.06, batch 23): "on my way" at most so many hours before the slot; the buyer's start code shows so many minutes before it.
+            'depart_hours' => 3,
+            'code_minutes' => 60,
+            // The buyer may say that nobody came so many minutes after the slot began, and has so many days to pick another time.
+            'no_show_minutes' => 60,
+            'pick_days' => 3,
+            // Nobody wrote anything: a reminder so many hours after the slot's end, closed after so many days.
+            'remind_hours' => 2,
+            'close_days' => 3,
+            // Days after the work in which the two still see each other's number; the warranty counts when it is longer.
+            'contact_days' => 7,
+            // Quotes (M81.07): lines of one, quotes of a job, and the most one can come to in paisa.
+            'quote_lines' => 30,
+            'quotes_max' => 20,
+            'quote_most' => 1000000000,
         ],
+        // Batch 23. What costs somebody money is off and has no number until the admin gives one (/admin/settings/services).
+        'commission_on' => 0,
+        'commission_percent' => null,
+        'commission_base' => 'labour',
+        'buyer_fee_on' => 0,
+        'buyer_fee_paisa' => null,
+        'job_fee_on' => 0,
+        'job_fee_paisa' => null,
+        'monthly_fee_on' => 0,
+        'monthly_fee_paisa' => null,
+        'cancel_fee_on' => 0,
+        'cancel_free_hours' => 2,
+        'cancel_paisa' => null,
+        'visit_in_quote' => 0,
+        'online_on' => 0,
+        // Money of a bill paid online may go to the provider so many days after it was paid (0 = at once); a complaint holds it longer. Not on the form.
+        'online_release_days' => 1,
+        // Changing the time: how often a buyer may, and how many hours before the slot.
+        'moves_max' => 2,
+        'moves_hours' => 2,
+        // Joining (M81.10): the verified mark and the skill check are needed; police clearance optional or required.
+        'nid_needed' => 1,
+        'skill_needed' => 1,
+        'police_rule' => 'optional',
+        // Checks of a provider (M81.10), read by App\Modules\ServiceProviders\Support\ProviderRules, which has the defaults of every key.
+        'provider' => [
+            // A police clearance counts so many months from its date; a newer one is asked for so many days before that, where it is needed.
+            'police_months' => 12,
+            'police_ask_days' => 30,
+            // Who was let in before a rule became stricter has so many days to catch up, and hears of it so many days before the end.
+            'grace_days' => 60,
+            'grace_tell_days' => 14,
+            // Days a picture and its number stay after a yes (police clearance, trade licence), and after a no.
+            'keep_paper_days' => 30,
+            'keep_refused_days' => 7,
+        ],
+        // Codes at the start and the end of a job (M81.06), and hours to answer a complaint (Plan 08: 2 days).
+        'codes_on' => 1,
+        'code_tries' => 5,
+        'complaint_hours' => 48,
     ],
 
     // The verified mark (M80.13, batch 22): starting values of /admin/identity_checks/settings, read by

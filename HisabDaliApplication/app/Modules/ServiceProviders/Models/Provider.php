@@ -3,6 +3,7 @@
 namespace App\Modules\ServiceProviders\Models;
 
 use App\Models\Business;
+use App\Modules\ServiceProviders\Support\ProviderGate;
 use App\Support\Site\Locations;
 use App\Support\Site\SampleCatalog;
 use App\Support\Site\Upazilas;
@@ -45,12 +46,12 @@ class Provider extends Model
 
     protected $guarded = ['*'];
 
-    protected $attributes = ['state' => self::DRAFT, 'resting' => false, 'kind' => 'solo', 'at_once' => 1, 'week' => '{}', 'jobs_done' => 0, 'rating_count' => 0];
+    protected $attributes = ['state' => self::DRAFT, 'resting' => false, 'kind' => 'solo', 'at_once' => 1, 'week' => '{}', 'jobs_done' => 0, 'rating_count' => 0, 'photo_public' => false];
 
     protected function casts(): array
     {
         return ['resting' => 'boolean', 'experience_years' => 'integer', 'visit_paisa' => 'integer', 'at_once' => 'integer', 'jobs_done' => 'integer', 'rating_avg' => 'float', 'rating_count' => 'integer',
-            'renamed_at' => 'datetime', 'applied_at' => 'datetime', 'decided_at' => 'datetime'];
+            'grace_until' => 'date:Y-m-d', 'grace_told_at' => 'datetime', 'photo_public' => 'boolean', 'terms_at' => 'datetime', 'renamed_at' => 'datetime', 'applied_at' => 'datetime', 'decided_at' => 'datetime'];
     }
 
     /** Day of the week (0 = Sunday) => slots, kept as an object also when it is empty or has every day. */
@@ -79,15 +80,21 @@ class Provider extends Model
         return $this->hasMany(ServiceRate::class, 'service_provider_id')->orderBy('kind')->orderBy('position')->orderBy('name');
     }
 
+    public function papers(): HasMany
+    {
+        return $this->hasMany(ProviderPaper::class, 'service_provider_id')->orderByDesc('sent_at');
+    }
+
     public function daysOff(): HasMany
     {
         return $this->hasMany(ProviderDayOff::class, 'service_provider_id')->orderBy('day');
     }
 
-    /** Buyers can book it: seen(), and not resting. */
+    /** Buyers can book it: seen(), not resting, and not stopped for what it owes HisabDali (M81.09, batch 23: SellerStanding) or for a missing check (M81.10: ProviderGate; each kind of service has its own: ServiceOffer::open). */
     public function scopeBookable(Builder $query): Builder
     {
-        return $query->seen()->where('service_providers.resting', false);
+        return ProviderGate::providers($query->seen())->where('service_providers.resting', false)
+            ->whereNotExists(fn ($q) => $q->from('seller_accounts')->whereColumn('seller_accounts.business_id', 'service_providers.business_id')->whereNotNull('seller_accounts.stopped_at'));
     }
 
     /** It has a public page: let in, and its business is running with this part switched on (/panel/modules). */

@@ -9,9 +9,9 @@
 <x-layouts.admin :title="$business->name">
     @include('commission::partials.nav', ['active' => 'dues'])
     <a href="{{ route('admin.seller_dues.index') }}" class="text-sm text-indigo-700 hover:underline">← {{ __('seller_dues.title') }}</a>
-    <h1 class="text-xl sm:text-2xl font-semibold mt-2 mb-4 flex flex-wrap items-center gap-2">{{ $business->name }} <span class="font-mono text-sm font-normal text-gray-500">{{ $profile->application_no }}</span> @include('commission::partials.standing')</h1>
+    <h1 class="text-xl sm:text-2xl font-semibold mt-2 mb-4 flex flex-wrap items-center gap-2">{{ $business->name }} <span class="font-mono text-sm font-normal text-gray-500">{{ implode(' · ', array_filter([$profile?->application_no, $provider?->number])) }}</span> @include('commission::partials.standing')</h1>
 
-    @allowed('admin.shop_order.view')<p class="mb-4 text-sm"><a href="{{ route('admin.shop_orders.index', ['status' => 'all', 'seller' => $business->id]) }}" class="text-indigo-700 hover:underline">{{ __('shop_order.admin.seller_orders') }}</a></p>@endallowed
+    @if ($profile)@allowed('admin.shop_order.view')<p class="mb-4 text-sm"><a href="{{ route('admin.shop_orders.index', ['status' => 'all', 'seller' => $business->id]) }}" class="text-indigo-700 hover:underline">{{ __('shop_order.admin.seller_orders') }}</a></p>@endallowed @endif
 
     <section class="card mb-4">
         <p class="text-sm text-gray-500">{{ __($account->balance_paisa < 0 ? 'seller_dues.credit' : 'seller_dues.balance') }}</p>

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\AccountSecurity\Models\DeletionRequest;
 use App\Modules\AccountSecurity\Support\AccountDeletion;
 use App\Modules\DataExports\Support\ExportSets;
+use App\Modules\Sellers\Support\SellerSettings;
 use App\Modules\ServiceCatalog\Database\Seeders\ServiceCatalogSeeder;
 use App\Modules\ServiceCatalog\Models\ServiceItem;
 use App\Modules\ServiceCatalog\Support\Catalog;
@@ -22,6 +23,7 @@ use App\Support\Display;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** M81.02, M81.05 A provider at the admin and in public, how to join, the end of an account, the copy of the data and the demo. Added by hand (batch 22). */
@@ -247,6 +249,8 @@ class ProviderPagesTest extends TestCase
 
     public function test_the_demo_runs_twice_and_every_service_of_the_list_can_be_priced(): void
     {
+        // M81.10: the demo draws its pictures.
+        Storage::fake((string) SellerSettings::get('paper_disk'));
         $this->seed(ServiceCatalogSeeder::class);
         $this->signInAdmin();
         User::factory()->create(['mobile' => '+8801711000009']);

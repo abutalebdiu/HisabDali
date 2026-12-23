@@ -1,4 +1,4 @@
-{{-- M81.02 The provider's services and prices (/panel/service_prices): one form for all of them, then the list of labour and parts. Needs $provider (or null), $groups (services by kind), $offers (by service), $rates, $blank. Added by hand (batch 22). --}}
+{{-- M81.02 The provider's services and prices (/panel/service_prices): one form for all of them, then the list of labour and parts. Needs $provider (or null), $groups (services by kind), $offers (by service), $kinds (checks of its kinds, M81.10), $rates, $blank. Added by hand (batch 22). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\ServiceCatalog\Support\PriceLimits; use App\Modules\ServiceProviders\Models\ServiceRate; use App\Support\Access\Access; use App\Support\Display;
     $may = Access::allows('commerce.service.profile.manage');
@@ -40,6 +40,7 @@
                     @endphp
                     <details class="card mb-3" @if ($on > 0 || $wrong || $groups->count() < 3) open @endif>
                         <summary class="cursor-pointer font-semibold"><span aria-hidden="true">{{ $kind->icon }}</span> {{ $kind->label() }}@if ($on > 0) <span class="ml-1 text-sm font-normal text-emerald-700">{{ $t('chosen', ['count' => Display::number($on)]) }}</span>@endif</summary>
+                        @if ($closed = $kinds->get((string) $kind->id)['closed'] ?? null)<p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('service_provider_checks.prices_note.'.$closed) }} <a href="{{ route('panel.service_checks.index') }}" class="font-medium underline">{{ __('service_provider_checks.title') }}</a></p>@endif
                         <div class="mt-3 divide-y divide-gray-100">
                             @foreach ($items as $item)
                                 @php $id = (string) $item->id; $offer = $offers->get($id); $prices = $offer?->prices->keyBy(fn ($p) => (string) $p->service_option_id) ?? collect(); $most = $item->isQuoted() ? PriceLimits::visitMost($item) : null; @endphp

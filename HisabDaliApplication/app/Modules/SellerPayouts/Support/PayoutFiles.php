@@ -18,7 +18,7 @@ final class PayoutFiles
 {
     public static function orders(SellerPayout $payout): StreamedResponse
     {
-        $payout->load(['business', 'account', 'holds.order', 'holds.payment']);
+        $payout->load(['business', 'account', 'holds.order', 'holds.bill', 'holds.payment']);
         self::audit($payout->number, 1);
         $rest = $payout->offset_paisa;
         $rows = [];
@@ -33,7 +33,7 @@ final class PayoutFiles
                 $f['net'] -= $f['offset'];
             }
 
-            $rows[] = [$payout->number, $payout->business?->name, ...self::account($payout), $hold->order?->number, $hold->payment?->number, $hold->payment?->txn_id, self::taka($hold->amount_paisa), self::taka($hold->refund_paisa), self::taka($f['left'] - $f['net']), self::taka($f['net'])];
+            $rows[] = [$payout->number, $payout->business?->name, ...self::account($payout), $hold->number(), $hold->payment?->number, $hold->payment?->txn_id, self::taka($hold->amount_paisa), self::taka($hold->refund_paisa), self::taka($f['left'] - $f['net']), self::taka($f['net'])];
         }
 
         return self::csv($payout->number, 'orders', $rows);

@@ -26,16 +26,17 @@ class AdminComplaintController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
-        $kind = in_array($request->query('kind'), Complaint::KINDS, true) ? (string) $request->query('kind') : null;
+        $about = in_array($request->query('about'), Complaint::ABOUT, true) ? (string) $request->query('about') : null;
+        $kind = in_array($request->query('kind'), [...Complaint::KINDS, ...Complaint::SERVICE_KINDS, ...Complaint::PROVIDER_KINDS], true) ? (string) $request->query('kind') : null;
         $adminId = (string) $request->user('admin')->getKey();
         $tab = in_array($request->query('status'), self::TABS, true) ? (string) $request->query('status') : ($search === '' ? 'support' : 'open');
 
         return view('complaints::admin.index', [
-            'complaints' => $this->of($tab, $adminId)->search($search)->when($kind !== null, fn ($q) => $q->where('kind', $kind))->with(['order', 'business', 'taker'])
+            'complaints' => $this->of($tab, $adminId, $about)->search($search)->when($kind !== null, fn ($q) => $q->where('kind', $kind))->with(['order', 'business', 'taker', 'booking'])
                 ->orderBy($tab === 'closed' ? 'closed_at' : 'due_by', $tab === 'closed' ? 'desc' : 'asc')->orderBy('id')
                 ->paginate((int) ComplaintSettings::get('per_page'))->withQueryString(),
-            'tab' => $tab, 'search' => $search, 'kind' => $kind,
-            'counts' => collect(self::TABS)->mapWithKeys(fn (string $t) => [$t => $this->of($t, $adminId)->count()])->all(),
+            'tab' => $tab, 'search' => $search, 'kind' => $kind, 'about' => $about,
+            'counts' => collect(self::TABS)->mapWithKeys(fn (string $t) => [$t => $this->of($t, $adminId, $about)->count()])->all(),
         ]);
     }
 
@@ -46,7 +47,8 @@ class AdminComplaintController extends Controller
         return view('complaints::admin.show', [
             'complaint' => $row,
             'messages' => $row->messages()->with(['photos', 'writer'])->get(),
-            'others' => $row->seller_order_id === null ? collect() : Complaint::query()->where('seller_order_id', $row->seller_order_id)->whereKeyNot($row->getKey())->orderByDesc('opened_at')->get(),
+            'others' => $row->seller_order_id === null && ! $row->isService() ? collect() : Complaint::query()
+                ->when($row->isService(), fn ($q) => $q->where('service_booking_id', $row->service_booking_id), fn ($q) => $q->where('seller_order_id', $row->seller_order_id))->whereKeyNot($row->getKey())->orderByDesc('opened_at')->get(),
         ]);
     }
 
@@ -92,22 +94,23 @@ class AdminComplaintController extends Controller
         return redirect()->route('admin.complaints.settings')->with('success', __('complaint.settings.saved'));
     }
 
-    private function of(string $tab, string $adminId)
+    private function of(string $tab, string $adminId, ?string $about = null)
     {
-        $open = Complaint::query()->where('state', Complaint::OPEN);
+        $all = fn () => Complaint::query()->when($about !== null, fn ($q) => $q->about($about));
+        $open = $all()->where('state', Complaint::OPEN);
 
         return match ($tab) {
             'support' => $open->where('waits_on', Complaint::SUPPORT),
             'mine' => $open->where('taken_by', $adminId),
             'late' => $open->where('due_by', '<=', now()),
-            'closed' => Complaint::query()->where('state', '!=', Complaint::OPEN),
+            'closed' => $all()->where('state', '!=', Complaint::OPEN),
             default => $open,
         };
     }
 
     private function find(string $number): Complaint
     {
-        return Complaint::query()->where('number', $number)->with(['order.shopOrder', 'order.lines.unit', 'business', 'taker'])->firstOrFail();
+        return Complaint::query()->where('number', $number)->with(['order.shopOrder', 'order.lines.unit', 'business', 'taker', 'booking'])->firstOrFail();
     }
 
     private function act(string $number, string $done, Closure $step): RedirectResponse

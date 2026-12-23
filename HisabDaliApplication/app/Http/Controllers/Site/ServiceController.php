@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Addresses\Support\Addresses;
-use App\Modules\ServiceBookings\Support\BookingRules;
 use App\Modules\ServiceCatalog\Models\ServiceItem;
 use App\Modules\ServiceCatalog\Models\ServiceOption;
 use App\Modules\ServiceCatalog\Support\Areas;
 use App\Modules\ServiceCatalog\Support\Catalog;
 use App\Modules\ServiceCatalog\Support\Popular;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
+use App\Modules\ServiceChanges\Support\PolicyWords;
 use App\Modules\ServiceProviders\Support\Offers;
 use App\Modules\SiteMessages\Models\SiteMessage;
 use App\Modules\SiteMessages\Requests\ServiceAskRequest;
@@ -85,8 +85,7 @@ class ServiceController extends Controller
     /** M81 What holds for a booking, in plain words and only what is true now. */
     public function policy(): View
     {
-        return view('service_catalog::public.policy', ['rules' => ['minutes' => (int) ServiceSettings::get('confirm_minutes'), 'days' => (int) ServiceSettings::get('warranty_days'),
-            'from' => (int) BookingRules::get('answer_from'), 'to' => (int) BookingRules::get('answer_to') % 12 ?: 12, 'months' => (int) BookingRules::get('photos_months')]]);
+        return view('service_catalog::public.policy', ['parts' => PolicyWords::parts()]);
     }
 
     /** The short form: what is needed and where, without choosing anybody. */

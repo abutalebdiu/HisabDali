@@ -16,13 +16,19 @@ use Throwable;
  * (complaint.for_seller), the one who complained when they have an account
  * (complaint.for_buyer), and HisabDali's admins (complaint.for_support; the
  * one who took it alone). What was written is never in the notice. A notice
- * that fails never undoes anything. Added by hand (batch 15).
+ * that fails never undoes anything. About a service (M81.15, batch 23) the
+ * provider's people who see bookings hear it (complaint.for_provider); one a
+ * provider wrote is told to HisabDali and to the buyer. Added by hand (batch 15).
  */
 final class ComplaintNotices
 {
     public static function opened(Complaint $complaint): void
     {
         $complaint->waits_on === Complaint::SELLER ? self::seller($complaint, 'opened') : self::support($complaint, 'opened');
+
+        if ($complaint->isBy(Complaint::SELLER)) {
+            self::buyer($complaint, 'told', 'opened');
+        }
     }
 
     /** The one who must answer now, and the buyer whenever somebody else wrote. */
@@ -46,12 +52,16 @@ final class ComplaintNotices
     {
         $subject = $complaint->state.$complaint->reopened;
 
-        if ($complaint->business_id !== null) {
-            self::seller($complaint, $complaint->state, $subject);
+        if ($complaint->business_id !== null && $complaint->closed_by !== Complaint::SELLER) {
+            self::seller($complaint, $complaint->closed_by === Complaint::SYSTEM && $complaint->isBy(Complaint::SELLER) ? 'fell_silent' : $complaint->state, $subject);
         }
 
         if ($complaint->closed_by !== Complaint::BUYER) {
-            self::buyer($complaint, $complaint->closed_by === Complaint::SYSTEM ? 'fell_silent' : 'decided', $subject);
+            self::buyer($complaint, match (true) {
+                $complaint->state === Complaint::DECIDED => 'decided',
+                $complaint->isBy(Complaint::SELLER) => 'solved',
+                default => 'fell_silent',
+            }, $subject);
         }
     }
 
@@ -63,7 +73,7 @@ final class ComplaintNotices
 
     private static function seller(Complaint $complaint, string $key, string $subject = ''): void
     {
-        self::send($complaint, $complaint->business()->first(), null, 'complaint.for_seller', 'seller.'.$key, $subject, route('panel.complaints.show', $complaint->number, absolute: false));
+        self::send($complaint, $complaint->business()->first(), null, $complaint->isService() ? 'complaint.for_provider' : 'complaint.for_seller', 'seller.'.$key, $subject, route('panel.complaints.show', $complaint->number, absolute: false));
     }
 
     private static function buyer(Complaint $complaint, string $key, string $subject): void
@@ -98,7 +108,7 @@ final class ComplaintNotices
         foreach (['bn', 'en'] as $locale) {
             $fill = ['number' => $complaint->number, 'kind' => $complaint->kindLabel($locale)];
             foreach (['title', 'body'] as $part) {
-                $texts[$part][$locale] = strtr((string) __('complaint.notice.'.$key.'.'.$part, $fill, $locale), '{}', '()');
+                $texts[$part][$locale] = strtr($complaint->says('notice.'.$key.'.'.$part, $fill, $locale), '{}', '()');
             }
         }
 

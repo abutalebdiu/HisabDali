@@ -11,7 +11,7 @@
     @foreach ($shown as $message)
         <li @class(['rounded-xl px-4 py-3', 'bg-amber-50' => $message->action === ComplaintMessage::NOTE, 'bg-emerald-50' => $message->side === $viewer && $message->action !== ComplaintMessage::NOTE, 'bg-gray-50' => $message->side !== $viewer])>
             <p class="flex flex-wrap justify-between gap-2">
-                <span><span class="font-medium text-gray-900">{{ $message->side === 'system' ? '' : ($message->side === $viewer && $viewer !== 'support' ? __('complaint.you') : __('complaint.sides.'.$message->side)) }}@if ($viewer === 'support' && $message->side === 'support' && $message->writer) ({{ $message->writer->name }})@endif</span> <span class="text-gray-600">{{ __('complaint.actions.'.$message->action) }}</span></span>
+                <span><span class="font-medium text-gray-900">{{ $message->side === 'system' ? '' : ($message->side === $viewer && $viewer !== 'support' ? __('complaint.you') : $complaint->says('sides.'.$message->side)) }}@if ($viewer === 'support' && $message->side === 'support' && $message->writer) ({{ $message->writer->name }})@endif</span> <span class="text-gray-600">{{ $complaint->says('actions.'.$message->action) }}</span></span>
                 <span class="text-xs text-gray-500">{{ $time($message->created_at) }}</span>
             </p>
             @if (filled($message->body))<p class="mt-1 whitespace-pre-line break-words text-gray-900">{{ $message->body }}</p>@endif

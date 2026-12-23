@@ -2,7 +2,6 @@
 
 namespace App\Modules\ServiceProviders\Support;
 
-use App\Modules\IdentityChecks\Support\Identity;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\ServiceCatalog\Models\ServiceItem;
 use App\Modules\ServiceCatalog\Models\ServiceOption;
@@ -40,7 +39,7 @@ final class Offers
      */
     public static function quote(Provider $p, ServiceItem $item, ?ServiceOption $option, int $quantity): ?array
     {
-        $offer = ServiceOffer::query()->where('service_provider_id', $p->getKey())->where('service_item_id', $item->getKey())->with('prices')->first();
+        $offer = ServiceOffer::query()->where('service_provider_id', $p->getKey())->where('service_item_id', $item->getKey())->open()->with('prices')->first();
 
         return $offer === null ? null : self::price($p, $offer, $item, $option, $quantity);
     }
@@ -58,7 +57,7 @@ final class Offers
             return collect();
         }
 
-        $offers = ServiceOffer::query()->where('service_item_id', $item->getKey())->where('is_on', true)
+        $offers = ServiceOffer::query()->where('service_item_id', $item->getKey())->open()
             ->whereHas('provider', fn (Builder $q) => self::worksIn($q->bookable(), $district, $upazila))
             ->with(['prices', 'provider.areas'])->get();
         $rows = [];
@@ -74,12 +73,12 @@ final class Offers
         $providers = array_map(fn (array $r) => $r[0]->provider, $rows);
         $look = Availability::look($providers, $day, $slot);
         $rows = array_values(array_filter($rows, fn (array $r) => $look[(string) $r[0]->service_provider_id]['free']));
-        $verified = $rows === [] ? [] : Identity::businessesVerified(array_values(array_unique(array_map(fn (array $r) => (string) $r[0]->provider->business_id, $rows))));
+        $marks = ProviderChecks::marksOf(array_map(fn (array $r) => $r[0]->provider, $rows), (string) $item->service_category_id);
 
         $cards = collect($rows)->map(fn (array $r) => new ProviderCard(
             provider: $r[0]->provider, offer: $r[0], unit: $r[1]['unit_paisa'], visit: $r[1]['visit_paisa'], estimate: $r[1]['estimate_paisa'],
-            verified: (bool) ($verified[(string) $r[0]->provider->business_id] ?? false), near: self::near($r[0]->provider, $district, $upazila), next: $look[(string) $r[0]->service_provider_id]['next'],
-            from: $option === null && ! $item->isQuoted() && $r[0]->prices->count() > 1, option: $option, quantity: $quantity, day: $day, slot: $slot,
+            verified: ($m = $marks[(string) $r[0]->service_provider_id])['identity'] && $m['skill'], near: self::near($r[0]->provider, $district, $upazila), next: $look[(string) $r[0]->service_provider_id]['next'],
+            from: $option === null && ! $item->isQuoted() && $r[0]->prices->count() > 1, option: $option, quantity: $quantity, day: $day, slot: $slot, policeOn: $m['police_on'],
         ));
 
         return self::sorted($cards, $sort)->take((int) ProviderRules::get('cards_max'))->values();
@@ -103,15 +102,15 @@ final class Offers
         return DB::table('service_offers as o')->join('service_items as i', 'i.id', '=', 'o.service_item_id')->join('service_providers as p', 'p.id', '=', 'o.service_provider_id')
             ->leftJoin('service_prices as pr', 'pr.service_offer_id', '=', 'o.id')
             ->leftJoin('service_options as op', fn ($j) => $j->on('op.id', '=', 'pr.service_option_id')->where('op.is_active', true))
-            ->whereIn('o.service_item_id', $itemIds)->where('o.is_on', true)->whereIn('o.service_provider_id', $providers)->groupBy('o.service_item_id')
+            ->whereIn('o.service_item_id', $itemIds)->where('o.is_on', true)->whereIn('o.service_provider_id', $providers)->tap(fn ($q) => ProviderGate::offers($q, 'o'))->groupBy('o.service_item_id')
             ->selectRaw("o.service_item_id as id, min(case when i.price_type = 'visit_quote' then coalesce(o.visit_paisa, p.visit_paisa) when op.id is not null then pr.price_paisa end) as least")
             ->get()->whereNotNull('least')->mapWithKeys(fn ($r) => [(string) $r->id => (int) $r->least])->all();
     }
 
-    /** What stands on the provider's own page: every open service with a price, in the order of the catalogue. offer->item has its active options. @return Collection<int, ServiceOffer> */
-    public static function shown(Provider $p): Collection
+    /** What stands on the provider's own page: every open service with a price, in the order of the catalogue. offer->item has its active options. $all: also kinds that wait for their check, for the provider and the admin. @return Collection<int, ServiceOffer> */
+    public static function shown(Provider $p, bool $all = false): Collection
     {
-        $offers = ServiceOffer::query()->where('service_provider_id', $p->getKey())->where('is_on', true)->with('prices')->get()->keyBy(fn (ServiceOffer $o) => (string) $o->service_item_id);
+        $offers = ServiceOffer::query()->where('service_provider_id', $p->getKey())->when($all, fn (Builder $q) => $q->where('is_on', true), fn (Builder $q) => $q->open())->with('prices')->get()->keyBy(fn (ServiceOffer $o) => (string) $o->service_item_id);
 
         return $offers->isEmpty() ? collect() : Catalog::items()->filter(fn (ServiceItem $i) => $offers->has((string) $i->getKey()))
             ->map(fn (ServiceItem $i) => $offers[(string) $i->getKey()]->setRelation('item', $i))
@@ -180,6 +179,7 @@ final class Offers
             $p = Provider::query()->whereKey($provider->getKey())->lockForUpdate()->firstOrFail();
             $have = ServiceOffer::query()->where('service_provider_id', $p->getKey())->with('prices')->get()->keyBy(fn (ServiceOffer $o) => (string) $o->service_item_id);
             $show = fn (?int $paisa) => $paisa === null ? null : Money::toTaka($paisa);
+            $before = $have->where('is_on', true)->keys()->all();
             $changes = [];
 
             foreach ($items as $item) {
@@ -221,6 +221,7 @@ final class Offers
             }
 
             if ($changes !== []) {
+                self::newKinds($p, $before, $rows);
                 Audit::record('commerce.service_provider.prices', $p, summary: __('service_providers.audit.prices', ['number' => $p->number, 'count' => Display::number(count($changes))], 'bn'), changes: $changes, business: (string) $p->business_id);
             }
 
@@ -267,6 +268,16 @@ final class Offers
     }
 
     // -------------------------------------------------------------- inside
+
+    /** M81.10 (batch 23): one that works already offers something new: an admin hears of it when a kind of it waits for its check. @param list<string> $before services that were on before @param array<string, array{on: bool}> $rows */
+    private static function newKinds(Provider $p, array $before, array $rows): void
+    {
+        $new = array_diff(array_keys(array_filter($rows, fn (array $r) => $r['on'])), $before);
+
+        if ($new !== [] && $p->isActive() && ProviderChecks::kinds($p)->contains(fn (array $k) => $k['closed'] === 'waiting')) {
+            DB::afterCommit(fn () => ProviderNotices::toCheck($p));
+        }
+    }
 
     /** @return array{unit_paisa: ?int, visit_paisa: ?int, estimate_paisa: ?int}|null */
     private static function price(Provider $p, ServiceOffer $offer, ServiceItem $item, ?ServiceOption $option, int $quantity): ?array

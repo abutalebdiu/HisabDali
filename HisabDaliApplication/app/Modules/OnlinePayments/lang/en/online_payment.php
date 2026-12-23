@@ -18,7 +18,7 @@ return [
         'gateway_keys' => 'The keys of the gateway are not right.',
         'gateway_off' => 'The gateway is off.',
     ],
-    'purposes' => ['order' => 'Order', 'invoice' => 'Monthly fee', 'sms' => 'SMS', 'ai_credit' => 'AI credit', 'ad' => 'Lifting an ad', 'ad_package' => 'Package of ads'],
+    'purposes' => ['order' => 'Order', 'invoice' => 'Monthly fee', 'sms' => 'SMS', 'ai_credit' => 'AI credit', 'ad' => 'Lifting an ad', 'ad_package' => 'Package of ads', 'service_bill' => 'Bill of a service'],
     'search' => 'Payment, order or transaction number',
     'search_holds' => 'Order, seller or reference',
     'empty' => 'No payments here.',

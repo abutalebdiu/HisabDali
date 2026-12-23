@@ -25,7 +25,7 @@ class CommissionInvoice extends Model
     {
         return [
             'period' => 'date:Y-m-d', 'issued_on' => 'date:Y-m-d', 'due_on' => 'date:Y-m-d', 'orders' => 'integer', 'sales_paisa' => 'integer',
-            'commission_paisa' => 'integer', 'vat_paisa' => 'integer', 'tax_paisa' => 'integer', 'other_paisa' => 'integer', 'total_paisa' => 'integer', 'unpaid_paisa' => 'integer',
+            'commission_paisa' => 'integer', 'vat_paisa' => 'integer', 'tax_paisa' => 'integer', 'other_paisa' => 'integer', 'fees_paisa' => 'integer', 'jobs' => 'integer', 'jobs_paisa' => 'integer', 'total_paisa' => 'integer', 'unpaid_paisa' => 'integer',
             'paid_at' => 'datetime', 'reminded_at' => 'datetime', 'issuer' => JsonObject::class, 'seller' => JsonObject::class,
         ];
     }

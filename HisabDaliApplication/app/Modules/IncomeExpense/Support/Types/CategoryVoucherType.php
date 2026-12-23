@@ -188,7 +188,8 @@ abstract class CategoryVoucherType extends BaseVoucherType
             if (! $op) {
                 throw new VoucherException('operation_not_found', __('income_expense.errors.operation_not_found'));
             }
-            if ($online && in_array($op->status, OperationSettings::finalStatuses(), true)) {
+            // Batch 23 (M81.11): the cost of a service job is often written after it is over.
+            if ($online && $op->operation_type !== 'job_card' && in_array($op->status, OperationSettings::finalStatuses(), true)) {
                 throw new VoucherException('operation_closed', __('income_expense.errors.operation_closed', ['cycle' => $op->optionLabel()]));
             }
         }

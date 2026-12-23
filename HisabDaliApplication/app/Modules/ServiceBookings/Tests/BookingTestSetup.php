@@ -57,7 +57,7 @@ trait BookingTestSetup
     private function fields(array $over = []): array
     {
         return array_replace([
-            'option' => (string) $this->item->options[0]->getKey(), 'quantity' => '1', 'district' => 'dhaka', 'upazila' => 'সাভার', 'address' => 'বাড়ি ১২, কলেজ রোড, ৩ তলা', 'day' => '2026-12-28', 'slot' => '11-13',
+            'option' => $this->item->options->first()?->id, 'quantity' => '1', 'district' => 'dhaka', 'upazila' => 'সাভার', 'address' => 'বাড়ি ১২, কলেজ রোড, ৩ তলা', 'day' => '2026-12-28', 'slot' => '11-13',
             'provider' => $this->cool->slug, 'seen' => [$this->cool->slug => '50000-x-50000', $this->cold->slug => '60000-x-60000'], 'problem' => 'ঠান্ডা হয় না', 'name' => 'মো. করিম উদ্দিন', 'mobile' => '০১৭৫৫৬৬৭৭৮৮', 'payment' => 'cash', 'form_key' => (string) Str::uuid(),
         ], $over);
     }

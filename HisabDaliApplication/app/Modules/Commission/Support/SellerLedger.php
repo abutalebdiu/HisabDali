@@ -9,6 +9,7 @@ use App\Modules\Commission\Models\SellerPayment;
 use App\Modules\OrderReturns\Models\OrderReturn;
 use App\Modules\OrderReturns\Models\OrderReturnLine;
 use App\Modules\SellerOrders\Models\SellerOrder;
+use App\Modules\ServiceBills\Models\ServiceBill;
 use App\Modules\Stock\Support\Num;
 use App\Support\Audit\Audit;
 use Illuminate\Support\Carbon;
@@ -31,6 +32,9 @@ use Illuminate\Support\Facades\DB;
  *  - withheld(): commission kept out of money paid online (Holds, M18.04);
  *  - offset(): other dues kept out of a payout (Payouts, M18.11);
  *  - coupon(), couponBack(): what HisabDali's own coupon took off (M21.01);
+ *  - service(), monthly(): of a provider of services (M81, batch 23), who has
+ *    the buyer's money in hand like a seller: commission of a bill with VAT,
+ *    the buyer's fee, the fee for the job, and the fee of a month;
  *  - adjust(): the admin, with a reason; also the way to put a mistake right.
  *
  * Entries are only added, under the lock of the seller's account; the limit
@@ -125,6 +129,12 @@ final class SellerLedger
         self::write((string) $order->business_id, [['kind' => Entry::WITHHELD, 'amount_paisa' => -$paisa, 'seller_order_id' => $order->getKey()]], $adminId);
     }
 
+    /** What was kept out of the online money of a service bill when it went to the provider, inside that transaction (M81.09, batch 23). */
+    public static function withheldOfBill(ServiceBill $bill, int $paisa, ?string $adminId): void
+    {
+        self::write((string) $bill->business_id, [['kind' => Entry::WITHHELD, 'amount_paisa' => -$paisa, 'service_bill_id' => $bill->getKey(), 'note' => $bill->number]], $adminId);
+    }
+
     /** Other dues of the seller kept out of a payout, inside its transaction (M18.11, batch 16). */
     public static function offset(string $businessId, int $paisa, string $payoutNumber, ?string $adminId): void
     {
@@ -141,6 +151,28 @@ final class SellerLedger
     public static function couponBack(SellerOrder $order, OrderReturn $return, int $paisa, string $code): void
     {
         self::write((string) $order->business_id, [['kind' => Entry::COUPON_BACK, 'amount_paisa' => $paisa, 'seller_order_id' => $order->getKey(), 'order_return_id' => $return->getKey(), 'note' => $code]]);
+    }
+
+    /** M81.09, M81.14 (batch 23): what HisabDali gets of the bill of a job, once, inside the transaction that makes the bill. */
+    public static function service(ServiceBill $bill): void
+    {
+        if ($bill->business_id === null || Entry::query()->where('service_bill_id', $bill->getKey())->exists()) {
+            return;
+        }
+
+        $own = $bill->total_paisa - $bill->service_fee_paisa;
+        self::write((string) $bill->business_id, array_map(fn (array $e) => ['kind' => $e[0], 'amount_paisa' => $e[1], 'base_paisa' => $e[2], 'rate_bp' => $e[3], 'service_bill_id' => $bill->getKey(), 'note' => $bill->number], [
+            [Entry::COMMISSION, $bill->commission_paisa, $bill->commission_base_paisa, $bill->commission_bp],
+            [Entry::VAT, $bill->vat_paisa, $bill->commission_paisa, CommissionSettings::bp('vat_percent')],
+            [Entry::SERVICE_FEE, $bill->service_fee_paisa, $own, null],
+            [Entry::JOB_FEE, $bill->job_fee_paisa, $own, null],
+        ]));
+    }
+
+    /** M81.14 (batch 23): the fee of a provider for a month that begins, inside the transaction of its row (MonthlyFees). @param string $month "01-2027" */
+    public static function monthly(string $businessId, int $paisa, string $month): void
+    {
+        self::write($businessId, [['kind' => Entry::MONTHLY_FEE, 'amount_paisa' => $paisa, 'note' => $month]]);
     }
 
     /** The admin puts something right: plus = the seller owes more. */

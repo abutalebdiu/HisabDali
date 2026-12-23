@@ -5,6 +5,7 @@ namespace App\Modules\ServiceProviders\Support;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
 use App\Modules\ServiceCatalog\Support\Slots;
+use App\Modules\ServiceChanges\Models\ServiceMove;
 use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Models\ProviderDayOff;
 use Carbon\CarbonImmutable;
@@ -68,7 +69,24 @@ final class Availability
     public static function hasRoom(Provider $p, string $day, string $slot, ?string $except = null): bool
     {
         return ServiceBooking::query()->holding()->where('service_provider_id', $p->getKey())->whereDate('day', $day)->where('slot', $slot)
-            ->when($except !== null, fn ($q) => $q->whereKeyNot($except))->count() < $p->at_once;
+            ->when($except !== null, fn ($q) => $q->whereKeyNot($except))->count()
+            // M81.08 (batch 23): a new time that waits for a yes is taken too.
+            + ServiceMove::query()->open()->where('service_provider_id', $p->getKey())->where('to_day', $day)->where('to_slot', $slot)->when($except !== null, fn ($q) => $q->where('service_booking_id', '!=', $except))->count() < $p->at_once;
+    }
+
+    /** The free slots of every day of these, in three queries (M81.08, batch 23). @return array<string, list<string>> only days with one */
+    public static function freeDays(Provider $p): array
+    {
+        $facts = self::facts([$p], self::firstDay(), $last = self::lastDay());
+        $out = [];
+
+        for ($day = CarbonImmutable::parse(self::firstDay(), 'Asia/Dhaka'); ($at = $day->toDateString()) <= $last; $day = $day->addDay()) {
+            if (($slots = self::slots($p, $at, $facts)) !== []) {
+                $out[$at] = $slots;
+            }
+        }
+
+        return $out;
     }
 
     public static function firstDay(): string
@@ -110,6 +128,10 @@ final class Availability
                 ->select(['service_provider_id', 'day', 'slot', DB::raw('count(*) as n')])->groupBy('service_provider_id', 'day', 'slot')->get();
             foreach ($rows as $row) {
                 $held[$row->service_provider_id.'|'.substr((string) $row->day, 0, 10).'|'.$row->slot] = (int) $row->n;
+            }
+            // M81.08 (batch 23): new times that wait for a yes.
+            foreach (ServiceMove::held($ids, $from, $to) as $key => $n) {
+                $held[$key] = ($held[$key] ?? 0) + $n;
             }
         }
 

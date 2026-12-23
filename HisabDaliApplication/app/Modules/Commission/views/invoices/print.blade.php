@@ -57,10 +57,17 @@
         @if (filled($to['bin'] ?? null))<p class="text-sm text-gray-600">{{ __('platform_invoices.bin') }}: {{ Display::digits((string) $to['bin']) }}</p>@endif
 
         <dl class="mt-4 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
-            <dt class="text-gray-600">{{ __('seller_dues.invoices.orders') }}</dt><dd class="text-right">{{ Display::number($invoice->orders) }}</dd>
-            <dt class="text-gray-600">{{ __('seller_dues.invoices.sales') }}</dt><dd class="text-right">{{ $show($invoice->sales_paisa) }}</dd>
+            {{-- Jobs of a provider of services (M81.09, batch 23); one who only does those has no orders. --}}
+            @if ($invoice->jobs === 0 || $invoice->orders > 0 || $invoice->sales_paisa !== 0)
+                <dt class="text-gray-600">{{ __('seller_dues.invoices.orders') }}</dt><dd class="text-right">{{ Display::number($invoice->orders) }}</dd>
+                <dt class="text-gray-600">{{ __('seller_dues.invoices.sales') }}</dt><dd class="text-right">{{ $show($invoice->sales_paisa) }}</dd>
+            @endif
+            @if ($invoice->jobs > 0)
+                <dt class="text-gray-600">{{ __('seller_dues.invoices.jobs') }}</dt><dd class="text-right">{{ Display::number($invoice->jobs) }}</dd>
+                <dt class="text-gray-600">{{ __('seller_dues.invoices.jobs_total') }}</dt><dd class="text-right">{{ $show($invoice->jobs_paisa) }}</dd>
+            @endif
             <dt class="border-t border-gray-200 pt-1">{{ __('seller_dues.invoices.commission') }}</dt><dd class="border-t border-gray-200 pt-1 text-right">{{ $show($invoice->commission_paisa) }}</dd>
-            @foreach (['vat', 'tax', 'other'] as $part)
+            @foreach (['vat', 'tax', 'fees', 'other'] as $part)
                 @if ($invoice->{$part.'_paisa'} !== 0)
                     <dt>{{ __('seller_dues.invoices.'.$part) }}</dt><dd class="text-right">{{ $show($invoice->{$part.'_paisa'}) }}</dd>
                 @endif

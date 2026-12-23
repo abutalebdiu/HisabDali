@@ -3,13 +3,14 @@
 namespace App\Modules\SellerPayouts\Support;
 
 use App\Models\Business;
+use App\Modules\Commission\Support\CommissionNotices;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Notifications\Support\Notify;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-/** M18.11 Tells the seller's people about a payout or their account (type commission.dues). One that fails undoes nothing. Added by hand (batch 16). */
+/** M18.11 Tells the seller's people about a payout or their account (type commission.dues; service.dues for a provider of services without a shop, batch 23). One that fails undoes nothing. Added by hand (batch 16). */
 final class PayoutNotices
 {
     /** @param string $key lang seller_payout.notice.<key> @param string $subject what makes it another notice of the same kind @param array<string, int|string> $values an int is paisa */
@@ -34,7 +35,7 @@ final class PayoutNotices
                     }
                 }
 
-                Notify::send($business, null, 'commission.dues', $texts + ['_dedupe' => 'payout.'.$key.':'.md5($business->getKey().$subject)], route('panel.seller_payouts.index', absolute: false));
+                Notify::send($business, null, CommissionNotices::type($business), $texts + ['_dedupe' => 'payout.'.$key.':'.md5($business->getKey().$subject)], route('panel.seller_payouts.index', absolute: false));
             } catch (Throwable $e) {
                 Log::warning('payouts.notice failed', ['business_id' => $business->getKey(), 'error' => $e->getMessage()]);
             } finally {

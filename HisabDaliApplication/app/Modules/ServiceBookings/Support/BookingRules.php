@@ -20,6 +20,22 @@ final class BookingRules
         'kept_hours' => 3,
         'per_page' => 20,
         'purge_time' => '04:25',
+        // M81.06 (batch 23). "On my way" so many hours before the slot at the earliest; the start code shows so many minutes before it when nobody pressed that.
+        'depart_hours' => 3,
+        'code_minutes' => 60,
+        // The buyer may say "nobody came" so many minutes after the slot began, and then has so many days to pick another time.
+        'no_show_minutes' => 60,
+        'pick_days' => 3,
+        // Nobody wrote anything: both are reminded so many hours after the slot's end, and it is closed after so many days.
+        'remind_hours' => 2,
+        'close_days' => 3,
+        // Name, mobile and address after the work, in days; the warranty counts when it is longer.
+        'contact_days' => 7,
+        // M81.07 Lines of a quote, quotes of a job.
+        'quote_lines' => 30,
+        'quotes_max' => 20,
+        // The most a quote can come to, in paisa (one crore taka): a slip of the finger stops here.
+        'quote_most' => 1000000000,
     ];
 
     /** Why a provider says no, why it calls off, why a buyer cancels: words in lang service_booking.reasons. */

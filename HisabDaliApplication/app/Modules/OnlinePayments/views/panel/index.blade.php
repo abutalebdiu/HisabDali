@@ -1,14 +1,14 @@
-{{-- M18.04 The seller's money paid online (/panel/seller/online_money). Needs $summary, $holds, $canWrite, $categories, $accounts. Added by hand (batch 15). --}}
+{{-- M18.04 The seller's money paid online (/panel/seller/online_money). Needs $parts (DuesParts), $summary, $holds, $canWrite, $categories, $accounts. Added by hand (batch 15). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\OnlinePayments\Models\PaymentHold; use App\Modules\OnlinePayments\Support\Holds; use App\Support\Display;
     $day = fn ($at) => $at ? Display::digits($at->copy()->timezone('Asia/Dhaka')->format('d-m-Y')) : '—';
 @endphp
 <x-layouts.panel :title="__('online_payment.seller.title')">
     <h1 class="text-xl font-semibold">{{ __('online_payment.seller.title') }}</h1>
-    <p class="mb-4 mt-1 max-w-2xl text-sm text-gray-600">{{ __('online_payment.seller.intro') }} <a href="{{ route('panel.seller_payouts.index') }}" class="underline">{{ __('seller_payout.panel.title') }}</a></p>
+    <p class="mb-4 mt-1 max-w-2xl text-sm text-gray-600">@if ($parts['shop']){{ __('online_payment.seller.intro') }}@endif @if ($parts['service']){{ __('service_online.panel.money_intro') }}@endif <a href="{{ route('panel.seller_payouts.index') }}" class="underline">{{ __('seller_payout.panel.title') }}</a></p>
     <dl class="mb-4 grid gap-3 sm:grid-cols-3">
         @foreach ($summary as $key => $row)
-            <div class="card"><dt class="text-sm text-gray-600">{{ __('online_payment.seller.sums.'.$key) }}</dt><dd class="text-xl font-semibold">{{ Money::show($row['paisa']) }}</dd><dd class="text-xs text-gray-500">{{ __('cod.orders', ['count' => Display::number($row['n'])]) }}</dd></div>
+            <div class="card"><dt class="text-sm text-gray-600">{{ __('online_payment.seller.sums.'.$key) }}</dt><dd class="text-xl font-semibold">{{ Money::show($row['paisa']) }}</dd><dd class="text-xs text-gray-500">{{ __($parts['service'] ? 'service_online.panel.count' : 'cod.orders', ['count' => Display::number($row['n'])]) }}</dd></div>
         @endforeach
     </dl>
     @if ($holds->isEmpty())
@@ -18,7 +18,7 @@
             @foreach ($holds as $hold)
                 <li class="card text-sm">
                     <div class="flex flex-wrap justify-between gap-2">
-                        <span><a href="{{ route('panel.seller_orders.show', $hold->seller_order_id) }}" class="btn-link !px-0 font-mono">{{ $hold->order->number }}</a> · {{ $hold->payment->gatewayLabel() }} · {{ __('online_payment.hold_states.'.$hold->state) }}</span>
+                        <span>@if ($url = $hold->panelUrl())<a href="{{ $url }}" class="btn-link !px-0 font-mono">{{ $hold->number() }}</a>@else<span class="font-mono">{{ $hold->number() }}</span>@endif · {{ $hold->payment->gatewayLabel() }} · {{ __('online_payment.hold_states.'.$hold->state) }}</span>
                         <span class="font-semibold">{{ Money::show($hold->state === PaymentHold::RELEASED ? $hold->released_paisa : $hold->left()) }}</span>
                     </div>
                     @if ($hold->state === PaymentHold::HELD)

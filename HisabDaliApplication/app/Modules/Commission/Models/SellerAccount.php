@@ -5,6 +5,7 @@ namespace App\Modules\Commission\Models;
 use App\Models\Business;
 use App\Modules\Commission\Support\CommissionSettings;
 use App\Modules\Sellers\Models\SellerProfile;
+use App\Modules\ServiceProviders\Models\Provider;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -43,7 +44,13 @@ class SellerAccount extends Model
         return $this->belongsTo(SellerProfile::class, 'business_id', 'business_id');
     }
 
-    /** By the business's name or the seller's number. */
+    /** M81.09 (batch 23): a provider of services owes in the same ledger. */
+    public function provider(): BelongsTo
+    {
+        return $this->belongsTo(Provider::class, 'business_id', 'business_id');
+    }
+
+    /** By the business's name, or the number of the seller or of the provider. */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);
@@ -55,7 +62,8 @@ class SellerAccount extends Model
         $like = '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
 
         return $query->where(fn (Builder $q) => $q->whereHas('business', fn (Builder $b) => $b->whereRaw('lower(name) like ?', [$like]))
-            ->orWhereHas('profile', fn (Builder $p) => $p->whereRaw('lower(application_no) like ?', [$like])));
+            ->orWhereHas('profile', fn (Builder $p) => $p->whereRaw('lower(application_no) like ?', [$like]))
+            ->orWhereHas('provider', fn (Builder $p) => $p->whereRaw('lower(number) like ?', [$like])));
     }
 
     /** The limit that counts for this seller, paisa; 0 = none. */

@@ -116,6 +116,10 @@ class PlatformRoles
             'admin.service.update' => ['সেবার তালিকা, এলাকা ও দামের সীমা বদল', 'Change services, their areas and price limits', ['super', 'operations']],
             'admin.service_provider.view' => ['সেবাদাতাদের তালিকা দেখা', 'View providers of services', ['super', 'operations', 'verification', 'support']],
             'admin.service_provider.decide' => ['সেবাদাতাকে চালু, থামানো বা বাতিল', 'Let a provider in, pause or refuse them', ['super', 'operations', 'verification']],
+            // Batch 23: papers, skill and police clearance of a provider (M81.10); every booking and what is late (M81.15).
+            'admin.service_provider.check' => ['সেবাদাতার কাগজ, দক্ষতা ও পুলিশ ক্লিয়ারেন্স যাচাই', 'Check papers, skill and police clearance of providers', ['super', 'verification']],
+            'admin.service_booking.view' => ['সেবার সব বুকিং ও দেরি দেখা', 'View all service bookings and what is late', ['super', 'operations', 'support']],
+            'admin.service_booking.act' => ['সেবার বুকিংয়ে ক্রেতা বা সেবাদাতাকে সাহায্য করা, বাতিল করা', 'Help with a service booking or cancel it', ['super', 'operations', 'support']],
             // What people write from the contact page and the service pages (batch 20).
             'admin.site_message.view' => ['ওয়েবসাইট থেকে আসা মেসেজ ও সেবার অনুরোধ দেখা', 'View messages and service requests from the website', ['super', 'operations', 'support']],
             'admin.site_message.update' => ['ওয়েবসাইটের মেসেজ ও সেবার অনুরোধের অবস্থা বদল', 'Work on messages and service requests from the website', ['super', 'operations', 'support']],

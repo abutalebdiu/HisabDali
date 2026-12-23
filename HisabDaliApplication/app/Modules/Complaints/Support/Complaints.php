@@ -7,6 +7,8 @@ use App\Modules\Complaints\Models\Complaint;
 use App\Modules\Complaints\Models\ComplaintMessage;
 use App\Modules\Disputes\Support\Disputes;
 use App\Modules\SellerOrders\Models\SellerOrder;
+use App\Modules\ServiceBookings\Models\ServiceBooking;
+use App\Modules\ServiceCatalog\Support\ServiceSettings;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Closure;
@@ -35,8 +37,16 @@ use Throwable;
  * It moves no goods and no money: a return is OrderReturns, and what is to
  * be paid back is decided in a dispute (Disputes, M20.02), which closes the
  * complaint it came from. While one of the two is open, holds() keeps the
- * money paid online for that order where it is (M18.04). Added by hand
- * (batch 15).
+ * money paid online for that order where it is (M18.04).
+ *
+ * Batch 23 (M81.15): a booking of a service in the same way, the provider in
+ * the seller's place, settled in complaint_hours of /admin/settings/services
+ * (48). A provider can write to HisabDali about a buyer: that one waits on
+ * HisabDali at once, both read it, and only the provider says it is settled.
+ * It is decided in words: no money and no free return visit (M81.13).
+ * Who may complain about which booking and until when is ServiceComplaints.
+ * While a buyer's complaint is open, holdsService() keeps the money paid
+ * online for that booking. Added by hand (batch 15).
  */
 final class Complaints
 {
@@ -44,6 +54,18 @@ final class Complaints
     public static function holds(SellerOrder $order): bool
     {
         return self::isOpenFor($order) || Disputes::waits($order);
+    }
+
+    /**
+     * The same for a booking of a service (M81.15): is a complaint of the buyer
+     * about the provider that has the booking still open? What a provider wrote
+     * about the buyer, and one about a provider that was there before, hold
+     * nothing. One small query; also under a lock.
+     */
+    public static function holdsService(string $bookingId): bool
+    {
+        return Complaint::query()->where('service_booking_id', $bookingId)->where('by_side', Complaint::BUYER)->where('state', Complaint::OPEN)
+            ->whereIn('business_id', ServiceBooking::query()->whereKey($bookingId)->whereNotNull('business_id')->select('business_id'))->exists();
     }
 
     private static function isOpenFor(SellerOrder $order): bool
@@ -81,6 +103,29 @@ final class Complaints
             'business_id' => $order->business_id, 'seller_order_id' => $order->getKey(), 'user_id' => $order->buyer_user_id,
             'person_name' => (string) $order->buyer_name, 'person_mobile' => (string) $order->buyer_mobile, 'kind' => $kind, 'waits_on' => Complaint::SELLER,
         ], $body, $photos, $userId);
+    }
+
+    /** The buyer about a service: about the provider that has or had the booking. @param list<UploadedFile> $photos @throws ComplaintException */
+    public static function openForService(ServiceBooking $booking, string $kind, string $body, array $photos, ?string $userId, ?string $businessId = null): Complaint
+    {
+        $ask = ServiceComplaints::ask($booking, $businessId);
+        ServiceComplaints::mustBeAble($booking, $ask, Complaint::BUYER);
+
+        return self::open(self::aboutBooking($booking, (string) $ask->business_id) + ['kind' => $kind, 'waits_on' => Complaint::SELLER], $body, $photos, $userId);
+    }
+
+    /** The provider about the buyer: HisabDali looks at it at once, the buyer reads it too. @param list<UploadedFile> $photos @throws ComplaintException */
+    public static function openByProvider(ServiceBooking $booking, string $businessId, string $kind, string $body, array $photos, ?string $userId): Complaint
+    {
+        ServiceComplaints::mustBeAble($booking, ServiceComplaints::ask($booking, $businessId), Complaint::SELLER);
+
+        return self::open(self::aboutBooking($booking, $businessId) + ['by_side' => Complaint::SELLER, 'kind' => $kind, 'waits_on' => Complaint::SUPPORT, 'support_since' => now()], $body, $photos, $userId);
+    }
+
+    /** @return array<string, mixed> */
+    private static function aboutBooking(ServiceBooking $booking, string $businessId): array
+    {
+        return ['business_id' => $businessId, 'service_booking_id' => $booking->getKey(), 'user_id' => $booking->user_id, 'person_name' => mb_substr((string) $booking->buyer_name, 0, 100), 'person_mobile' => mb_substr((string) $booking->buyer_mobile, 0, 20)];
     }
 
     /** About HisabDali itself, an account, a fee, a shop or an ad. @param list<UploadedFile> $photos @throws ComplaintException */
@@ -189,12 +234,13 @@ final class Complaints
         });
     }
 
-    /** The buyer says it is settled. */
-    public static function solve(Complaint $complaint, ?string $userId): Complaint
+    /** The one who made it says it is settled. @param string $side buyer, or seller for what a provider wrote about a buyer */
+    public static function solve(Complaint $complaint, ?string $userId, string $side = Complaint::BUYER): Complaint
     {
-        return self::move($complaint, function (Complaint $row) use ($userId) {
-            self::close($row, Complaint::SOLVED, Complaint::BUYER);
-            self::say($row, Complaint::BUYER, 'solved', null, $userId);
+        return self::move($complaint, function (Complaint $row) use ($userId, $side) {
+            $row->isBy($side) || throw new ComplaintException('not_yours');
+            self::close($row, Complaint::SOLVED, $side);
+            self::say($row, $side, 'solved', null, $userId);
             self::audit($row, 'solved');
             DB::afterCommit(fn () => ComplaintNotices::over($row));
         });
@@ -205,7 +251,7 @@ final class Complaints
         return ! $complaint->isOpen() && ($complaint->result !== 'dispute' || $complaint->order === null || ! Disputes::waits($complaint->order)) && $complaint->closed_at->copy()->addDays((int) ComplaintSettings::get('reopen_days'))->isFuture();
     }
 
-    /** Not settled after all: it goes to HisabDali and gets a new time limit. @param string $side buyer or support */
+    /** Not settled after all: it goes to HisabDali and gets a new time limit. @param string $side the one who made it, or support */
     public static function reopen(Complaint $complaint, string $side, string $body, ?string $userId): Complaint
     {
         try {
@@ -220,13 +266,17 @@ final class Complaints
                     throw new ComplaintException('dispute');
                 }
 
-                if ($side === Complaint::BUYER && ! self::mayReopen($row)) {
+                if ($side !== Complaint::SUPPORT && ! $row->isBy($side)) {
+                    throw new ComplaintException('not_yours');
+                }
+
+                if ($side !== Complaint::SUPPORT && ! self::mayReopen($row)) {
                     throw new ComplaintException('reopen_late', ['days' => Display::number((int) ComplaintSettings::get('reopen_days'))]);
                 }
 
                 $row->forceFill([
                     'state' => Complaint::OPEN, 'result' => null, 'result_note' => null, 'closed_at' => null, 'closed_by' => null, 'late_at' => null,
-                    'reopened' => $row->reopened + 1, 'due_by' => now()->addHours((int) ComplaintSettings::get('due_hours')), 'support_since' => $row->support_since ?? now(),
+                    'reopened' => $row->reopened + 1, 'due_by' => now()->addHours(self::dueHours($row->isService())), 'support_since' => $row->support_since ?? now(),
                 ]);
                 self::waitOn($row, Complaint::SUPPORT);
                 self::say($row, $side, 'reopened', $body, $userId);
@@ -236,8 +286,8 @@ final class Complaints
                 return $row->refresh();
             });
         } catch (UniqueConstraintViolationException) {
-            // A new complaint about the same order is open meanwhile.
-            throw new ComplaintException('one_at_a_time');
+            // A new complaint about the same order or booking is open meanwhile.
+            throw new ComplaintException($complaint->isService() ? 'service_open' : 'one_at_a_time');
         }
     }
 
@@ -253,7 +303,10 @@ final class Complaints
         $done = ['passed_on' => 0, 'late' => 0, 'silent' => 0];
 
         $done['passed_on'] = self::each(
-            fn ($q) => $q->where('waits_on', Complaint::SELLER)->where('waits_since', '<=', now()->subHours((int) ComplaintSettings::get('seller_hours'))),
+            // The one it is about must answer: the seller, or the buyer when a provider wrote about them.
+            fn ($q) => $q->whereRaw("waits_on = case when by_side = 'seller' then 'buyer' else 'seller' end")->where(fn ($w) => $w
+                ->where(fn ($o) => $o->whereNull('service_booking_id')->where('waits_since', '<=', now()->subHours(self::answerHours(false))))
+                ->orWhere(fn ($s) => $s->whereNotNull('service_booking_id')->where('waits_since', '<=', now()->subHours(self::answerHours(true))))),
             function (Complaint $row) {
                 self::toSupport($row);
                 self::say($row, Complaint::SYSTEM, 'passed_on', null, null);
@@ -267,7 +320,7 @@ final class Complaints
         });
 
         $done['silent'] = self::each(
-            fn ($q) => $q->where('waits_on', Complaint::BUYER)->where('waits_since', '<=', now()->subDays((int) ComplaintSettings::get('silent_days'))),
+            fn ($q) => $q->whereColumn('waits_on', 'by_side')->where('waits_since', '<=', now()->subDays((int) ComplaintSettings::get('silent_days'))),
             function (Complaint $row) {
                 self::close($row, Complaint::SOLVED, Complaint::SYSTEM);
                 self::say($row, Complaint::SYSTEM, 'fell_silent', null, null);
@@ -280,6 +333,20 @@ final class Complaints
 
     // -------------------------------------------------------------- inside
 
+    /** Hours in which it has to be settled; services have their own (M81.15). */
+    public static function dueHours(bool $service): int
+    {
+        return max(1, (int) ($service ? ServiceSettings::get('complaint_hours') : ComplaintSettings::get('due_hours')));
+    }
+
+    /** Hours the other side has to answer before HisabDali looks at it; for a service at most half of the whole time. */
+    public static function answerHours(bool $service): int
+    {
+        $hours = (int) ComplaintSettings::get('seller_hours');
+
+        return $service ? max(1, min($hours, intdiv(self::dueHours(true), 2))) : $hours;
+    }
+
     /** @param array<string, mixed> $fields @param list<UploadedFile> $photos */
     private static function open(array $fields, string $body, array $photos, ?string $userId): Complaint
     {
@@ -289,25 +356,37 @@ final class Complaints
                 $row = new Complaint;
                 $row->forceFill($fields + [
                     'number' => self::nextNumber(), 'state' => Complaint::OPEN, 'waits_since' => now(), 'opened_at' => now(),
-                    'due_by' => now()->addHours((int) ComplaintSettings::get('due_hours')),
+                    'due_by' => now()->addHours(self::dueHours(isset($fields['service_booking_id']))),
                 ])->save();
-                self::say($row, Complaint::BUYER, 'opened', $body, $userId, $paths);
+                self::say($row, $row->by_side, 'opened', $body, $userId, $paths);
                 self::audit($row, 'opened');
                 DB::afterCommit(fn () => ComplaintNotices::opened($row));
 
                 return $row->refresh();
             }));
         } catch (UniqueConstraintViolationException) {
-            throw new ComplaintException('one_at_a_time');
+            throw new ComplaintException(isset($fields['service_booking_id']) ? 'service_open' : 'one_at_a_time');
         }
     }
 
     /** One person cannot flood the list. @param array<string, mixed> $fields */
     private static function notTooMany(array $fields): void
     {
-        DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['complaints.mobile.'.$fields['person_mobile']]);
         $max = (int) ComplaintSettings::get('max_open');
-        $open = Complaint::query()->where('state', Complaint::OPEN)->where(fn ($q) => $q->where('person_mobile', $fields['person_mobile'])
+
+        if (($fields['by_side'] ?? null) === Complaint::SELLER) {
+            DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['complaints.business.'.$fields['business_id']]);
+
+            if (Complaint::query()->where('state', Complaint::OPEN)->where('by_side', Complaint::SELLER)->where('business_id', $fields['business_id'])->count() >= $max) {
+                throw new ComplaintException('too_many', ['max' => Display::number($max)]);
+            }
+
+            return;
+        }
+
+        DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['complaints.mobile.'.$fields['person_mobile']]);
+        // What a provider wrote about this person is not theirs to answer for here.
+        $open = Complaint::query()->where('state', Complaint::OPEN)->where('by_side', Complaint::BUYER)->where(fn ($q) => $q->where('person_mobile', $fields['person_mobile'])
             ->when($fields['user_id'] !== null, fn ($w) => $w->orWhere('user_id', $fields['user_id'])))->count();
 
         if ($open >= $max) {
@@ -404,7 +483,7 @@ final class Complaints
     /** @param array<string, mixed> $meta */
     private static function audit(Complaint $row, string $action, array $meta = []): void
     {
-        Audit::record('commerce.complaint.'.$action, $row, summary: __('complaint.audit.'.$action, ['number' => $row->number], 'bn'),
+        Audit::record('commerce.complaint.'.$action, $row, summary: $row->says('audit.'.$action, ['number' => $row->number], 'bn'),
             meta: $meta + ['kind' => $row->kind], business: $row->business_id === null ? false : (string) $row->business_id);
     }
 

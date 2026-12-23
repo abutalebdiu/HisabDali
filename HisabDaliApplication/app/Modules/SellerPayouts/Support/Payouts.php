@@ -29,7 +29,8 @@ use Throwable;
  * The figures of a draft are looked at again at every step: an order with a
  * return, a complaint or a dispute meanwhile falls out, and a payout that
  * is not what was agreed to goes back to draft. Orders are locked before
- * their holds, the seller's account last. Added by hand (batch 16).
+ * their holds, the seller's account last. Added by hand (batch 16). Bills of
+ * services paid online go the same way (M81.09, batch 23).
  */
 final class Payouts
 {
@@ -109,7 +110,7 @@ final class Payouts
             $reference = blank($reference) ? $row->number : (string) $reference;
             $rest = $row->offset_paisa;
 
-            foreach ($row->holds()->with('order')->get() as $hold) {
+            foreach ($row->holds()->with(['order', 'bill.booking'])->get() as $hold) {
                 $offset = min($rest, Holds::figures($hold)['net']);
                 $rest -= $offset;
                 Holds::release($hold, $reference, $sentOn, $adminId, $offset, (string) $row->getKey());
@@ -163,7 +164,7 @@ final class Payouts
                 return 'no_account';
             }
 
-            $holds = Holds::ready()->where('business_id', $businessId)->whereNull('payout_id')->whereHas('payment', fn ($q) => $q->where('gateway', $gateway)->where('sandbox', Gateways::row($gateway)->sandbox))->with('order')->orderBy('release_from')->orderBy('id')->lockForUpdate()->get()
+            $holds = Holds::ready()->where('business_id', $businessId)->whereNull('payout_id')->whereHas('payment', fn ($q) => $q->where('gateway', $gateway)->where('sandbox', Gateways::row($gateway)->sandbox))->with(['order', 'bill.booking'])->orderBy('release_from')->orderBy('id')->lockForUpdate()->get()
                 ->filter(fn (PaymentHold $h) => Holds::whyNot($h) === null)->values();
             $f = self::figures($businessId, $holds);
 
@@ -203,7 +204,7 @@ final class Payouts
     /** Orders that may not go any more fall out, the figures and the account are those of now. True when something is not as it was. */
     private static function refresh(SellerPayout $row): bool
     {
-        $holds = $row->holds()->with('order')->get();
+        $holds = $row->holds()->with(['order', 'bill.booking'])->get();
         [$go, $stay] = $holds->partition(fn (PaymentHold $h) => Holds::whyNot($h) === null);
 
         if ($stay->isNotEmpty()) {
@@ -247,6 +248,8 @@ final class Payouts
     {
         return DB::transaction(function () use ($payout, $from, $do) {
             DB::table('seller_orders')->whereIn('id', PaymentHold::query()->withoutGlobalScope('business')->where('payout_id', $payout->getKey())->select('seller_order_id'))->orderBy('id')->lockForUpdate()->pluck('id');
+            // Bills of services in it (M81.09, batch 23).
+            DB::table('service_bills')->whereIn('id', PaymentHold::query()->withoutGlobalScope('business')->where('payout_id', $payout->getKey())->select('service_bill_id'))->orderBy('id')->lockForUpdate()->pluck('id');
             $row = SellerPayout::query()->lockForUpdate()->findOrFail($payout->getKey());
 
             if (! in_array($row->state, $from, true)) {

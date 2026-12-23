@@ -3,6 +3,8 @@
 namespace App\Modules\ServiceProviders\Models;
 
 use App\Modules\ServiceCatalog\Models\ServiceItem;
+use App\Modules\ServiceProviders\Support\ProviderGate;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +24,12 @@ class ServiceOffer extends Model
     protected function casts(): array
     {
         return ['is_on' => 'boolean', 'visit_paisa' => 'integer'];
+    }
+
+    /** Switched on, and its kind of service passed the checks (M81.10); whether the provider takes bookings at all is Provider::bookable(). */
+    public function scopeOpen(Builder $query): Builder
+    {
+        return ProviderGate::offers($query->where('service_offers.is_on', true));
     }
 
     public function provider(): BelongsTo

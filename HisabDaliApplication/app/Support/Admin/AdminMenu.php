@@ -81,6 +81,8 @@ class AdminMenu
                 ['identity_checks', 'admin.identity_checks.index', 'admin.identity.review', 'shield'],
                 ['services', 'admin.service_items.index', 'admin.service.view', 'cog'],
                 ['service_providers', 'admin.service_providers.index', 'admin.service_provider.view', 'users'],
+                // Batch 23: the board of bookings (M81.15).
+                ['service_board', 'admin.service_board.index', 'admin.service_booking.view', 'calendar'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).
