@@ -149,7 +149,8 @@ class AssetRegister
     public static function uses(Asset $asset): array
     {
         // M30.02 (batch 25): an animal that is alive is closed on its own page.
-        $uses = \App\Modules\Livestock\Support\Units::holding($asset);
+        // M50.01 (batch 31): a flat in use on the page of flats.
+        $uses = [...\App\Modules\Livestock\Support\Units::holding($asset), ...\App\Modules\Flats\Support\Flats::holding($asset)];
         $id = (string) $asset->getKey();
 
         if (Schema::hasTable('operations') && Schema::hasColumn('operations', 'asset_id')) {
@@ -162,7 +163,7 @@ class AssetRegister
         if (Schema::hasTable('schedules') && Schema::hasColumn('schedules', 'asset_id')) {
             $open = (array) config('hisabdali.assets.open_schedule_statuses');
             // Batch 21: service dates (M33.03) stop with the asset, they do not hold it back.
-            $count = DB::table('schedules')->where('asset_id', $id)->whereIn('status', $open)->where('schedule_type', '!=', 'asset_service')->count();
+            $count = DB::table('schedules')->where('asset_id', $id)->whereIn('status', $open)->whereNotIn('schedule_type', ['asset_service', ...\App\Modules\RegularDues\Support\DuePlans::BY_ASSET])->count();
             if ($count > 0) {
                 $uses[] = __('assets.uses.schedules', ['n' => Display::number($count)]);
             }

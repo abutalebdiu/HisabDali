@@ -5,6 +5,7 @@ namespace App\Modules\Ledger\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\JournalEntry;
+use App\Modules\ClubGifts\Models\ClubGift;
 use App\Modules\Ledger\Requests\ManualJournalRequest;
 use App\Modules\Ledger\Requests\ReverseEntryRequest;
 use App\Modules\Ledger\Support\LedgerReport;
@@ -96,8 +97,8 @@ class JournalController extends Controller
         }
 
         return view('ledger::journal.create', [
-            // Accounts that need a party (receivable, payable, loans) are posted by their own forms.
-            'accounts' => Account::query()->pickable()->where('requires_party', false)->orderBy('code')->get()
+            // Accounts that need a party (receivable, payable, loans) and money from abroad (batch 31) are posted by their own forms.
+            'accounts' => Account::query()->pickable()->where('requires_party', false)->where('code', '!=', ClubGift::FOREIGN_ACCOUNT)->orderBy('code')->get()
                 ->mapWithKeys(fn (Account $a) => [$a->id => $a->optionLabel()])->all(),
             'rows' => max(2, min(6, (int) LedgerSettings::get('manual_lines_max'))),
             'maxRows' => (int) LedgerSettings::get('manual_lines_max'),

@@ -5,8 +5,10 @@ namespace App\Modules\Funds\Support\Types;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\Funds\Support\FundMoves;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Vouchers\Support\BaseVoucherType;
 use App\Modules\Vouchers\Support\VoucherException;
+use App\Support\Access\CurrentBusiness;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,7 +27,9 @@ final class FundMoveType extends BaseVoucherType
 
     public function auditPrefix(): string
     {
-        return 'community.mosque.fund.move';
+        $business = CurrentBusiness::get();
+
+        return ($business === null ? 'community.mosque' : Funds::area($business)).'.fund.move';
     }
 
     public function subtotalMode(): string

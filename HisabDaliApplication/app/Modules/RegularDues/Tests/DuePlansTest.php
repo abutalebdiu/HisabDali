@@ -4,6 +4,7 @@ namespace App\Modules\RegularDues\Tests;
 
 use App\Models\Business;
 use App\Models\Schedule;
+use App\Modules\Assets\Support\AssetRegister;
 use App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder;
 use App\Modules\Operations\Support\ScheduleEngine;
 use App\Modules\Operations\Support\ScheduleRules;
@@ -134,5 +135,35 @@ class DuePlansTest extends TestCase
     {
         $this->assertSame(0, ScheduleEngine::generate($this->start(100, 'monthly', '2026-12-25')));
         $this->assertSame([], collect(ScheduleEngine::dueItems((string) $this->business->getKey(), '2026-12-01', '2027-06-30'))->all());
+    }
+
+    /** Batch 31: begun on a wrong day, ended on the day before it began (the words of the savings page say so). */
+    public function test_an_agreement_can_end_before_its_first_day(): void
+    {
+        $plan = $this->start(100, 'monthly', '2026-12-01');
+        DuePlans::stop($plan, '2026-11-30');
+        $this->start(100, 'monthly', '2026-12-05');
+        $this->assertSame(10000, $this->state(0)['owed']);
+    }
+
+    /** Batch 31 (M50.02): the due of a flat belongs to the flat; single dues lie between the months. */
+    public function test_dues_of_a_flat_and_single_dues(): void
+    {
+        $flat = AssetRegister::create('building', ['name' => 'A1'], [], $this->business);
+        $charge = DuePlans::start($this->business, DuePlans::CHARGE, $flat, 200000, 'monthly', '2026-10-01');
+        $this->assertSame([(string) $flat->getKey(), null], [(string) $charge->asset_id, $charge->party_id]);
+        $lift = DuePlans::once($this->business, DuePlans::EXTRA, $flat, 50000, '2026-11-15', 'লিফট মেরামত');
+        DuePlans::once($this->business, DuePlans::EXTRA, $flat, 10000, '2027-01-15', 'রং');
+        $all = fn () => DuePlans::of($this->business, DuePlans::CHARGE, [(string) $flat->getKey()])->concat(DuePlans::of($this->business, DuePlans::EXTRA, [(string) $flat->getKey()]));
+
+        $state = DuePlans::state($all(), 420000, '2026-12-23');
+        $this->assertSame([650000, 230000, '2026-11-01'], [$state['due'], $state['owed'], $state['paid_until']]);
+        $this->assertSame([['2026-11-15', 30000, 'লিফট মেরামত'], ['2026-12-01', 200000, null]], array_map(fn (array $u) => [$u['day'], $u['left'], $u['title']], $state['unpaid']));
+        $this->assertSame(['day' => '2027-01-15', 'left' => 10000], DuePlans::state($all(), 850000, '2026-12-23')['next'], 'the month first, then the single due');
+
+        $this->assertTrue(DuePlans::isOnce($lift));
+        DuePlans::cancel($lift);
+        $this->assertSame(180000, DuePlans::state($all(), 420000, '2026-12-23')['owed']);
+        $this->assertSame([], collect(ScheduleEngine::dueItems((string) $this->business->getKey(), '2026-10-01', '2027-06-30'))->all());
     }
 }

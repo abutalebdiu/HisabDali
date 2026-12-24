@@ -1,5 +1,5 @@
 {{-- M48.05 One fund, or the general one: every entry with a running sum. Needs what FundController::show() gives. Added by hand (batch 30). --}}
-@php use App\Modules\Ledger\Support\Money; use App\Support\Display; use Illuminate\Support\Carbon; $name = $fund?->name ?? __('funds.general'); $at = route('panel.funds.show', $fund ?? 'general'); @endphp
+@php use App\Modules\Funds\Support\Funds; use App\Modules\Ledger\Support\Money; use App\Support\Display; use Illuminate\Support\Carbon; $name = $fund?->name ?? __('funds.general'); $at = route('panel.funds.show', $fund ?? 'general'); @endphp
 <x-layouts.panel :title="$name">
     <p class="mb-2 text-sm"><a href="{{ route('panel.funds.index') }}" class="btn-link !px-0">← {{ __('funds.title') }}</a></p>
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -32,7 +32,7 @@
     @if ($may && $fund)
         <div class="mt-4 max-w-2xl space-y-3">
             @if ($fund->active)
-                @if ($fund->closed)<details class="card" @if ($errors->has('why')) open @endif><summary class="cursor-pointer font-semibold">{{ __('funds.open.title') }}</summary><p class="help">{{ __('funds.open.help') }}</p>
+                @if ($fund->closed)<details class="card" @if ($errors->has('why')) open @endif><summary class="cursor-pointer font-semibold">{{ __('funds.open.title') }}</summary><p class="help">{{ Funds::say('open.help') }}</p>
                     <form method="POST" action="{{ route('panel.funds.closed', $fund) }}" class="mt-3 space-y-3" novalidate>@csrf<input type="hidden" name="closed" value="0"><x-form.text name="why" :label="__('funds.fields.why')" maxlength="250" required /><button type="submit" class="btn-danger">{{ __('funds.open.button') }}</button></form></details>
                 @else<form method="POST" action="{{ route('panel.funds.closed', $fund) }}">@csrf<input type="hidden" name="closed" value="1"><button type="submit" class="btn-secondary">{{ __('funds.close.button') }}</button><p class="help">{{ __('funds.close.help') }}</p></form>@endif
             @endif

@@ -326,10 +326,31 @@ class AccountDeletion
                 \App\Modules\CoopLoans\Support\MemberLoans::forget((string) $user->getKey());
             }
 
+            // M49.05 (batch 31): the words over the shared profit of such an association; the sums are books and stay.
+            if (Schema::hasTable('coop_profit_shares')) {
+                \App\Modules\CoopProfit\Support\ProfitShares::forget((string) $user->getKey());
+            }
+
             // M49.01, M49.04 (batch 30): what was written of the members of this owner's closed association, and who got the account by SMS; the books stay.
             if (Schema::hasTable('coop_members')) {
                 \App\Modules\CoopMembers\Support\Members::forget((string) $user->getKey());
                 \App\Modules\CoopPassbook\Support\Statements::forget((string) $user->getKey());
+            }
+
+            // M49.06 (batch 31): who was called to a meeting of such a business and who came, what was said and decided; that there was a meeting stays.
+            if (Schema::hasTable('meetings')) {
+                \App\Modules\Meetings\Support\Meetings::forget((string) $user->getKey());
+            }
+
+            // M50.05 (batch 31): notices of a closed building of this owner, who got an SMS, and which flats owed; the sums of the months stay.
+            if (Schema::hasTable('flat_messages')) {
+                \App\Modules\FlatNotices\Support\BuildingSms::forget((string) $user->getKey());
+            }
+
+            // M50.01, M50.02 (batch 31): who owned or rented a flat of such a building, and the words on receipts; the books stay.
+            if (Schema::hasTable('flat_people')) {
+                \App\Modules\FlatCharges\Support\Taking::forget((string) $user->getKey());
+                \App\Modules\Flats\Support\FlatPeople::forget((string) $user->getKey());
             }
 
             // M48.01 (batch 29): who belonged to a mosque of this owner or gave to it, that is closed now, goes with every note.
@@ -340,6 +361,11 @@ class AccountDeletion
             // M48.02 (batch 30): gifts in kind, agreed subscriptions and names of who counted a box of such a mosque go; the books stay.
             if (Schema::hasTable('mosque_donations')) {
                 \App\Modules\MosqueDonations\Support\Donations::forget((string) $user->getKey());
+            }
+
+            // M51.02 (batch 31): gifts in kind, terms of grants and agreed subscriptions of a club of this owner, that is closed now, go; the books stay.
+            if (Schema::hasTable('club_gifts')) {
+                \App\Modules\ClubGifts\Support\Gifts::forget((string) $user->getKey());
             }
 
             // M48.06 (batch 30): who gave goes from every version of the public accounts of such a mosque.

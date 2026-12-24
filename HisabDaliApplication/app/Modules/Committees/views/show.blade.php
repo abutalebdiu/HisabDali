@@ -1,4 +1,4 @@
-{{-- M48.01 One committee: who holds which post, who left, what comes next. Needs $committee, $sitting, $left, $today, $mobiles, $may, $usual. Added by hand (batch 29). --}}
+{{-- M48.01 One committee: who holds which post, who left, what comes next. Needs $committee, $sitting, $left, $today, $mobiles, $may, $usual, $years. Added by hand (batch 29). --}}
 @php use App\Modules\CommunityPeople\Support\PeopleList; use App\Support\Access\Access; use App\Support\Display; $c = $committee; $w = fn (string $k, array $v = []) => __('committees.'.$k, $v); $open = $c->isOpen(); @endphp
 <x-layouts.panel :title="$c->name">
     <p class="mb-2 text-sm"><a href="{{ route('panel.committees.index') }}" class="btn-link !px-0">← {{ $w('back') }}</a></p>
@@ -26,6 +26,7 @@
     @if ($sitting->isNotEmpty())<p class="mb-4 flex flex-wrap gap-x-4 text-sm"><a href="{{ route('panel.committees.print', $c) }}" class="underline">{{ $w('print') }}</a>@if ($mobiles)<a href="{{ route('panel.committees.print', ['committee' => $c, 'mobiles' => 1]) }}" class="underline">{{ $w('print_mobiles') }}</a>@endif</p>@endif
     <p class="help max-w-3xl">{{ $w('rights') }} @if (Access::allows('core.business.member.view'))<a href="{{ route('panel.staff.index') }}" class="underline">{{ $w('rights_link') }}</a>@endif</p>
     @if ($usual !== null && $open)<p class="help max-w-3xl">{{ $w('hint', ['n' => Display::number($usual)]) }}</p>@endif
+    @if ($years !== null && $open)<p class="help max-w-3xl">{{ $w('years', ['n' => Display::number($years)]) }}</p>@endif
     @if ($may)
         <div class="mt-4 max-w-3xl space-y-3">
             @if ($open)

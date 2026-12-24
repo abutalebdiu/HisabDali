@@ -41,6 +41,8 @@ class SmsController extends Controller
             ->when($filters['q'] !== '' && \App\Modules\Payroll\Support\SalaryVeil::isOn(), fn ($q) => $q->where('purpose', '<>', 'payslip'))
             // Batch 30 (M49.04): nor what a member of an association has.
             ->when($filters['q'] !== '' && \App\Modules\CoopPassbook\Support\Statements::veiled(), fn ($q) => $q->where('purpose', '<>', 'coop_statement'))
+            // Batch 31 (M50.05): nor what a flat owes.
+            ->when($filters['q'] !== '' && \App\Modules\FlatNotices\Support\BuildingSms::veiled(), fn ($q) => $q->where('purpose', '<>', 'flat_dues'))
             ->when($filters['q'] !== '' && \App\Modules\CoopSavings\Support\DuesSms::veiled(), fn ($q) => $q->where(fn ($w) => $w->whereNull('ref_type')->orWhere('ref_type', '<>', (new \App\Modules\CoopSavings\Models\CoopSavingReminder)->getMorphClass())))
             ->when($filters['purpose'] !== '', fn ($q) => $q->where('purpose', $filters['purpose']))
             ->when($filters['status'] !== '', fn ($q) => $q->where('status', $filters['status']))
@@ -49,6 +51,7 @@ class SmsController extends Controller
             ->latest()
             ->paginate((int) SmsSettings::get('per_page'))->withQueryString();
 
+        $messages->getCollection()->each->veiled();
         $business = CurrentBusiness::get();
 
         return view('sms::sms.index', [
@@ -69,7 +72,7 @@ class SmsController extends Controller
             ->orderBy('created_at')->get();
 
         return view('sms::sms.show', [
-            'sms' => $smsMessage,
+            'sms' => $smsMessage->veiled(),
             'entries' => $entries,
             'open' => in_array($smsMessage->status, [SmsMessage::QUEUED, SmsMessage::SENT], true),
             'refundable' => $smsMessage->charged && ! $smsMessage->wasRefunded() && BusinessSms::withinRefundWindow($smsMessage),

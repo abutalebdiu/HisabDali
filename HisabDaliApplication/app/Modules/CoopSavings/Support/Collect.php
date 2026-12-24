@@ -142,6 +142,12 @@ final class Collect
         });
     }
 
+    /** Batch 31 (M49.05): shared profit put into the main saving; the voucher (coop_profit_pay) is made by CoopProfit\Support\Payouts. It pays no due day of an agreement. */
+    public static function fromProfit(Voucher $voucher, Party $party, int $paisa, string $day): void
+    {
+        (new CoopSavingRow)->forceFill(['business_id' => $voucher->business_id, 'party_id' => $party->getKey(), 'voucher_id' => $voucher->getKey(), 'series' => Savings::MAIN, 'way' => CoopSavingRow::IN, 'day' => $day, 'saving_paisa' => $paisa, 'loose' => true])->save();
+    }
+
     // ------------------------------------------------------------------ steps
 
     /** @param array<string, mixed> $form @param \Closure(CoopSavingSheet): void $write */

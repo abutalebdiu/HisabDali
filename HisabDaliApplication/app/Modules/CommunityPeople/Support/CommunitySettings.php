@@ -82,7 +82,7 @@ final class CommunitySettings
             $changes = Audit::compare($old, self::of($row));
 
             if ($changes !== []) {
-                Audit::record('community.mosque.settings.updated', $row, summary: __('committees.audit.settings', ['count' => Display::number(count($changes))], 'bn'), changes: $changes, business: $row);
+                Audit::record(CommunityAccess::start($row).'.settings.updated', $row, summary: __('committees.audit.settings', ['count' => Display::number(count($changes))], 'bn'), changes: $changes, business: $row);
             }
         });
     }

@@ -134,14 +134,20 @@ final class Costs
             return array_key_exists((string) $asked, self::headings()) ? (string) $asked : throw new CommunityException('heading', [], 'heading_id', 'mosque_costs');
         }
 
-        foreach (self::KINDS[$kind] as $code) {
-            $account = in_array($code, self::SYSTEM, true) ? SystemAccounts::ensure($business, $code) : Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('code', $code)->first();
+        return self::firstOf($business, self::KINDS[$kind], self::SYSTEM) ?? throw new CommunityException('heading', [], 'heading_id', 'mosque_costs');
+    }
+
+    /** The first of these headings that costs may be written on; the codes in $system are made when they are not there. @param list<string> $codes @param list<string> $system */
+    public static function firstOf(Business $business, array $codes, array $system): ?string
+    {
+        foreach ($codes as $code) {
+            $account = in_array($code, $system, true) ? SystemAccounts::ensure($business, $code) : Account::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('code', $code)->first();
 
             if ($account !== null && $account->isActive() && $account->is_category && ! in_array($account->code, IncomeExpenseSettings::codes('not_offered.expense'), true)) {
                 return (string) $account->getKey();
             }
         }
 
-        throw new CommunityException('heading', [], 'heading_id', 'mosque_costs');
+        return null;
     }
 }

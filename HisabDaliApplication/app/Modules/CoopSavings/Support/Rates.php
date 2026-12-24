@@ -155,7 +155,7 @@ final class Rates
     /** Members of now without an agreement, by number. @return Collection<int, Party> */
     public static function without(Business $business, string $day): Collection
     {
-        $have = DuePlans::of($business, DuePlans::SAVING, null, Savings::MAIN)->filter(fn (Schedule $s) => $s->ends_on === null || $s->ends_on->toDateString() >= $day)->pluck('party_id')->map(strval(...))->flip();
+        $have = DuePlans::of($business, DuePlans::SAVING, null, Savings::MAIN)->filter(fn (Schedule $s) => DuePlans::runs($s, $day))->pluck('party_id')->map(strval(...))->flip();
 
         return Members::active($business)->reject(fn (Party $p) => $have->has((string) $p->getKey()))->values();
     }

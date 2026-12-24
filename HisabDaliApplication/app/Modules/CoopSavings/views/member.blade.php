@@ -73,10 +73,10 @@
     <h2 class="mb-2 mt-5 font-semibold">{{ __('coop_savings.member.entries') }}</h2>
     @if ($entries->isEmpty())<p class="card max-w-3xl text-sm text-gray-600">{{ __('coop_savings.member.none') }}</p>@else
         <ul class="card max-w-3xl divide-y divide-gray-100 !p-0 text-sm">@foreach ($entries as $e) @php $stands = $e->stands(); @endphp
-            <li class="px-4 py-3"><div class="flex justify-between gap-3"><span class="min-w-0"><span class="block font-medium">{{ Display::date($e->day) }} · {{ __('coop_savings.lines.'.$e->way) }}@if ($e->series === Savings::SECOND) ({{ $states['second']['name'] ?? Savings::name('second') }})@endif</span>
+            <li class="px-4 py-3"><div class="flex justify-between gap-3"><span class="min-w-0"><span class="block font-medium">{{ Display::date($e->day) }} · {{ __('coop_savings.lines.'.($e->voucher?->voucher_type === 'coop_profit_pay' ? 'profit' : $e->way)) }}@if ($e->series === Savings::SECOND) ({{ $states['second']['name'] ?? Savings::name('second') }})@endif</span>
                 @if ($e->fine_paisa > 0)<span class="block text-gray-600">{{ __('coop_savings.sheets.with_fine', ['sum' => SheetList::sum($e->fine_paisa)]) }}</span>@endif
                 @if (! $stands)<span class="block text-red-700">{{ __('coop_savings.undone') }}: {{ $e->voucher?->reversal_reason }}</span>@endif</span>
-                <span class="shrink-0 text-right"><span @class(['font-semibold tabular-nums', 'line-through' => ! $stands])>{{ $e->way === CoopSavingRow::OUT ? '−' : '' }}{{ SheetList::sum($e->saving_paisa + $e->fine_paisa) }}</span>@if ($e->way === CoopSavingRow::IN && $stands)<a href="{{ route('panel.coop_savings.receipt', $e) }}" class="block text-xs underline">{{ __('coop_savings.buttons.receipt') }}</a>@endif</span></div>
+                <span class="shrink-0 text-right"><span @class(['font-semibold tabular-nums', 'line-through' => ! $stands])>{{ $e->way === CoopSavingRow::OUT ? '−' : '' }}{{ SheetList::sum($e->saving_paisa + $e->fine_paisa) }}</span>@if ($e->way === CoopSavingRow::IN && $stands && $e->sheet_id)<a href="{{ route('panel.coop_savings.receipt', $e) }}" class="block text-xs underline">{{ __('coop_savings.buttons.receipt') }}</a>@endif</span></div>
                 @if ($stands && $mayUndo && $e->sheet_id)@include('coop_savings::partials.undo', ['action' => route('panel.coop_savings.row.undo', $e), 'title' => __('coop_savings.buttons.undo'), 'id' => $e->getKey(), 'one' => true])@endif</li>
         @endforeach</ul>
         <div class="mt-3">{{ $entries->links() }}</div>

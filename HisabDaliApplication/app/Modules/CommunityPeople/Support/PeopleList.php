@@ -90,7 +90,7 @@ final class PeopleList
     /** Written down when a list leaves the page: how many people, with mobiles or not. */
     public static function left(Business $business, string $kind, string $how, bool $mobiles, int $people): void
     {
-        Audit::record('community.mosque.'.$kind.'.'.$how, $business, summary: __('community_people.audit.'.$how.'.'.($mobiles ? 'mobiles' : 'plain'), ['list' => __('community_people.titles.'.$kind, [], 'bn'), 'n' => Display::number($people)], 'bn'), meta: ['people' => $people, 'mobiles' => $mobiles], business: $business);
+        Audit::record(People::auditStart((string) $business->getKey()).'.'.$kind.'.'.$how, $business, summary: __('community_people.audit.'.$how.'.'.($mobiles ? 'mobiles' : 'plain'), ['list' => __('community_people.titles.'.$kind, [], 'bn'), 'n' => Display::number($people)], 'bn'), meta: ['people' => $people, 'mobiles' => $mobiles], business: $business);
     }
 
     public static function excel(Business $business, User $user, string $kind, bool $mobiles): Response

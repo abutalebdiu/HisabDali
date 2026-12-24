@@ -1,0 +1,45 @@
+<?php
+
+// M51.02 Foreign grants: why they are shut and which papers open them. By hand (batch 31). Nothing here is a legal promise; the sources are to be confirmed by a lawyer.
+return [
+    'title' => 'Foreign grants',
+    'intro' => 'Money or goods from a foreign government, organisation or person. Money of a Bangladeshi living abroad may count as foreign too.',
+    'shut_title' => 'It cannot be written now',
+    'why' => [
+        'module' => 'The part for clubs, NGOs and trusts is not on in this business.',
+        'platform' => 'Foreign grants have a law of their own. Until a lawyer has looked at this part and given an opinion it is shut for everybody. You will see it here when it is open.',
+        'none' => 'First write your registration at the NGO Affairs Bureau and the bank account you keep for this money.',
+        'ended' => 'The registration has run out. Write the paper of the new one and it opens again.',
+        'bank' => 'The bank account kept for this money is not in use any more. Choose another one on the page of the registration.',
+    ],
+    'actions' => ['take' => 'Write a foreign grant'],
+    'fields' => ['given_by' => 'Lawyer or firm who gave the opinion', 'number' => 'Number or name of the opinion', 'issued_on' => 'Date of the paper', 'words' => 'What it says, in short', 'reason' => 'Why you shut it',
+        'reg_number' => 'Registration number', 'registered_on' => 'Registered on', 'valid_until' => 'Valid until', 'account_id' => 'Bank account', 'donor' => 'Donor', 'approval_no' => 'Approval number of the project', 'approval_on' => 'Date of the approval'],
+    'paper' => ['title' => 'Our registration', 'none' => 'Nothing is written yet.', 'write' => 'Write the registration', 'new' => 'Write a new paper', 'past' => 'Papers before', 'help' => 'Write it from the paper of the NGO Affairs Bureau. The software does not check it.', 'bank_help' => 'Foreign grants can only be written into this one account.', 'no_bank' => 'There is no bank account in use in your books. Add one first.', 'renew' => 'The registration runs out before long. The act speaks of applying for renewal 6 months before the end; please ask your lawyer.'],
+    'rules' => ['title' => 'What you should know', 'lines' => [
+        'Before money or goods are taken from a foreign government, organisation or citizen for voluntary work, a registration at the NGO Affairs Bureau is needed. Money of a Bangladeshi living abroad may count as foreign too.',
+        'The project is approved before the money is taken, and all of it comes into one bank account.',
+        'At most 20 percent of a project for administration, yearly accounts to the Bureau, and papers kept for 5 years.',
+        'According to the news (November 2025), up to Tk 50 lakh a year needs no approval any more. We have not seen that ordinance and do not know whether it still holds, so the software asks for the approval.',
+    ], 'source' => 'Sources: Foreign Donations (Voluntary Activities) Regulation Act 2016; Dhaka Tribune and Prothom Alo, 29 November 2025. This is no legal advice, please confirm it with a lawyer.'],
+    'go' => 'Write it on the page of foreign grants.',
+    'list' => 'What has come',
+    'report' => 'List of the year and Excel',
+    'report_help' => 'It helps with the yearly accounts to the Bureau. Please ask the Bureau or your accountant which form they want.',
+    'report_note' => 'Entries that were taken back do not count. Goods have no sum beside them.',
+    'into' => 'The money goes into this account: :bank',
+    'no_donor' => 'No donor from abroad is on the list. First write on the page of the donor where the money comes from.',
+    'new_donor' => 'Write a new donor',
+    'replaced' => 'A new opinion was written',
+    'done' => ['opened' => 'The opinion is written, this part is open.', 'shut' => 'Shut.', 'registered' => 'The registration is written.'],
+    'admin' => ['title' => 'Opening foreign grants', 'intro' => 'Here it is decided whether clubs, NGOs and trusts can write down foreign grants. At the start it is shut for everybody. After the written opinion of a lawyer stands here, each organisation has to write its own registration and bank account before it opens for them.',
+        'switch' => 'The whole platform', 'open' => 'open', 'shut' => 'shut', 'none' => 'No legal opinion is written, so nobody can write down a foreign grant.', 'clubs' => ':n organisations have this part, :m have written a registration.', 'form' => 'Write the legal opinion and open it', 'form_new' => 'Write a new opinion (in place of this one)', 'words_help' => 'For whom and on which terms, in short. No personal data of anybody.', 'button' => 'Write and open',
+        'shut_title' => 'Shut it', 'shut_help' => 'Then nobody can write down a new foreign grant. What is written stays, and a mistake can still be taken back.', 'shut_button' => 'Shut it now', 'past' => 'All opinions before', 'was_opened' => ':time, opened by :who', 'was_shut' => ':time, shut by :who: :why', 'somebody' => 'an admin'],
+    'errors' => [
+        'by_hand' => 'Foreign grants cannot be written as a manual entry. Use the page "Foreign grants".',
+        'shut' => 'Foreign grants cannot be written now. :why', 'local' => ':name gives from abroad, so this cannot be written as a donation or subscription of the country. :why', 'not_foreign' => 'The page of :name does not say that this donor gives from abroad. Put that right first.', 'nameless' => 'A foreign grant needs the name of the donor.', 'country' => 'First write on the page of :name which country and what kind of donor it is.',
+        'project' => 'A foreign grant needs a project.', 'account' => 'This money can only come into the bank account of the registration: :bank.', 'before' => 'The date is before the registration, which is of :day.', 'approval' => 'Write the number and the date of the approval of the project.', 'approval_late' => 'The approval cannot be later than the money.', 'turned' => 'Foreign grants are written for this donor, so "From Bangladesh" is not possible.',
+        'needed' => '":field" is needed. It cannot be opened without it.', 'future' => 'The date of the paper cannot lie ahead.', 'over' => 'This paper has run out already.', 'bank' => 'Choose a bank account in use from your books.', 'reason' => 'Write why you shut it, with at least 5 letters.', 'not_you' => 'Only a super admin can do this.',
+    ],
+    'audit' => ['opened' => 'Foreign grants opened', 'shut' => 'Foreign grants shut', 'registered' => 'Registration and bank account for foreign grants written'],
+];

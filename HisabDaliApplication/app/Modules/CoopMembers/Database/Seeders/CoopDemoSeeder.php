@@ -12,6 +12,7 @@ use App\Modules\CoopMembers\Support\Groups;
 use App\Modules\CoopMembers\Support\Members;
 use App\Modules\CoopMembers\Support\Shares;
 use App\Modules\CoopSavings\Database\Seeders\CoopSavingDemo;
+use App\Modules\Meetings\Database\Seeders\MeetingDemo;
 use App\Modules\Sales\Support\SalesBook;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
@@ -60,6 +61,8 @@ class CoopDemoSeeder extends Seeder
             CoopSavingDemo::fill($business, (string) $owner->getKey());
             // Batch 30 (M49.03).
             CoopLoanDemo::fill($business, (string) $owner->getKey());
+            // Batch 31 (M49.06).
+            MeetingDemo::fill($business, (string) $owner->getKey());
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

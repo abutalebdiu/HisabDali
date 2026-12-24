@@ -10,7 +10,6 @@ use App\Modules\Funds\Support\FundEntries;
 use App\Modules\Funds\Support\FundReport;
 use App\Modules\Funds\Support\Funds;
 use App\Modules\Reports\Support\ReportPeriod;
-use App\Support\Access\Access;
 use App\Support\BanglaInput;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +34,7 @@ class FundController extends Controller
         [$month, $year] = array_map(fn (string $from) => collect(FundReport::month($business, $from, $today->toDateString()))->keyBy(fn (array $r) => (string) $r['fund_id']), [$today->startOfMonth()->toDateString(), $today->startOfYear()->toDateString()]);
 
         return view('funds::index', [
-            'money' => Funds::moneys((string) $business->getKey()), 'collected' => FundReport::collected((string) $business->getKey()), 'month' => $month, 'year' => $year, 'may' => Access::allows('community.mosque.fund.manage'),
+            'money' => Funds::moneys((string) $business->getKey()), 'collected' => FundReport::collected((string) $business->getKey()), 'month' => $month, 'year' => $year, 'may' => Funds::allows('fund.manage'), 'kinds' => Funds::kinds($business),
             'funds' => Fund::query()->where('active', true)->orderBy('sort')->orderBy('name')->get(), 'away' => Fund::query()->where('active', false)->orderBy('name')->get(),
         ]);
     }
@@ -48,19 +47,19 @@ class FundController extends Controller
         $period = ReportPeriod::fromRequest($request, 'this_month');
         [$from, $until] = [$period->from->toDateString(), $period->to->toDateString()];
         $list = FundEntries::between($business, $row?->getKey(), $from, $until);
-        $page = max(1, (int) BanglaInput::digits((string) $request->query('page', '1')));
+        $page = max(1, (int) BanglaInput::digits(is_string($request->query('page')) ? $request->query('page') : '1'));
 
         return view('funds::show', [
-            'fund' => $row, 'period' => $period, 'opening' => $list['opening'], 'closing' => $list['closing'], 'now' => Funds::money((string) $business->getKey(), $row?->getKey()), 'may' => Access::allows('community.mosque.fund.manage'),
+            'fund' => $row, 'period' => $period, 'opening' => $list['opening'], 'closing' => $list['closing'], 'now' => Funds::money((string) $business->getKey(), $row?->getKey()), 'may' => Funds::allows('fund.manage'),
             'entries' => (new LengthAwarePaginator(array_slice($list['rows'], ($page - 1) * 100, 100), count($list['rows']), 100, $page, ['path' => $request->url()]))->withQueryString(),
         ]);
     }
 
     public function create(Request $request): View
     {
-        $kind = in_array($request->query('kind'), Fund::KINDS, true) ? (string) $request->query('kind') : null;
+        $kind = in_array($request->query('kind'), $kinds = Funds::kinds(self::business()), true) ? (string) $request->query('kind') : null;
 
-        return view('funds::form', ['fund' => new Fund(['kind' => $kind, 'name' => $kind === null || $kind === Fund::OTHER ? null : (string) __('funds.kinds.'.$kind)]), 'key' => (string) old('form_key', Str::uuid())]);
+        return view('funds::form', ['kinds' => $kinds, 'fund' => new Fund(['kind' => $kind, 'name' => $kind === null || $kind === Fund::OTHER ? null : (string) __('funds.kinds.'.$kind)]), 'key' => (string) old('form_key', Str::uuid())]);
     }
 
     public function store(FundRequest $request): RedirectResponse
@@ -74,7 +73,7 @@ class FundController extends Controller
 
     public function edit(Fund $fund): View
     {
-        return view('funds::form', ['fund' => $fund, 'key' => null]);
+        return view('funds::form', ['kinds' => [], 'fund' => $fund, 'key' => null]);
     }
 
     public function update(FundRequest $request, Fund $fund): RedirectResponse

@@ -78,7 +78,22 @@ class SmsMessage extends Model
             return (string) __('coop_passbook.hidden');
         }
 
+        // Batch 31 (M50.05): what a flat owes, only for who may see charges.
+        if ($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) {
+            return (string) __('flat_notices.hidden');
+        }
+
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
+    }
+
+    /** Batch 31 (M50.05): that somebody was reminded says that he owes, so who may not see charges is not told whom it went to. Only the model in hand changes. */
+    public function veiled(): self
+    {
+        if ($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) {
+            $this->setRelation('party', (new Party)->forceFill(['name' => __('payroll.hidden_person')]))->setAttribute('mobile', '');
+        }
+
+        return $this;
     }
 
     public function creator(): BelongsTo

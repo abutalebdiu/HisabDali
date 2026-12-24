@@ -3,14 +3,19 @@
 namespace App\Modules\CommunityPeople\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\ClubGifts\Support\Foreign;
+use App\Modules\ClubPeople\Support\ClubDues;
+use App\Modules\ClubPeople\Support\ClubException;
 use App\Modules\Committees\Support\Seats;
 use App\Modules\CommunityPeople\Models\CommunityPerson;
 use App\Modules\CommunityPeople\Requests\PersonRequest;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\CommunityPeople\Support\CommunityException;
 use App\Modules\CommunityPeople\Support\CommunitySettings;
 use App\Modules\CommunityPeople\Support\ManyPeople;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityPeople\Support\PeopleList;
+use App\Modules\CommunityPeople\Support\PeoplePages;
 use App\Modules\Parties\Models\Party;
 use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Support\Access\Access;
@@ -29,7 +34,8 @@ use Symfony\Component\HttpFoundation\Response;
  * M48.01 Members (/panel/mosque_members) and donors (/panel/mosque_donors) of
  * a mosque: the same pages with their own permissions; which list it is
  * follows from the route. Mobiles only for whoever may see people in M10.
- * Added by hand (batch 29).
+ * Added by hand (batch 29). Batch 31: the same pages for a club (M51,
+ * /panel/club_members, /panel/club_donors), see Support\PeoplePages.
  */
 class PeopleController extends Controller
 {
@@ -64,7 +70,7 @@ class PeopleController extends Controller
             $party = DB::transaction(function () use ($request, $business, $kind, $other, $user) {
                 $party = People::add($business, $kind, $request->values(), $user);
 
-                if ($request->boolean('both') && Access::allows('community.mosque.'.$other.'.manage') && ! People::isNow($party, People::row($party), $other)) {
+                if ($request->boolean('both') && Access::allows(PeoplePages::permission(PeoplePages::house($request), $other, 'manage')) && ! People::isNow($party, People::row($party), $other)) {
                     People::add($business, $other, ['party_id' => (string) $party->getKey(), 'since' => $request->validated('since')], $user);
                 }
 
@@ -97,8 +103,8 @@ class PeopleController extends Controller
         return view('community_people::show', $this->page($kind) + [
             'party' => $party, 'row' => $row->loadMissing('consentWriter'), 'now' => People::isNow($party, $row, $kind), 'other' => $other, 'today' => CommunitySettings::today(),
             // Whether the person is on the other list only for whoever may see that one.
-            'also' => Access::allows('community.mosque.'.$other.'.view') ? People::isNow($party, $row, $other) : null,
-            'seats' => Access::allows('community.mosque.committee.view') ? Seats::of($party) : collect(),
+            'also' => Access::allows(PeoplePages::permission(PeoplePages::house($request), $other, 'view')) ? People::isNow($party, $row, $other) : null,
+            'seats' => CommunityAccess::allows('committee.view') ? Seats::of($party) : collect(),
         ]);
     }
 
@@ -115,6 +121,8 @@ class PeopleController extends Controller
         $this->on($party, $kind);
 
         return $this->trying(function () use ($request, $party, $kind) {
+            // Batch 31: who gave from abroad is not turned into a donor of the country.
+            $kind === People::DONOR && Foreign::mayTurn($party, $request->values());
             $party = People::update(CurrentBusiness::get(), $kind, $party, $request->values(), (string) $request->user()->getKey());
 
             return redirect()->route($this->name($kind, 'show'), $party)->with('success', __('ui.updated', ['item' => $party->name]));
@@ -128,7 +136,11 @@ class PeopleController extends Controller
         $data = $request->validate(['day' => ['required', ...FieldRules::businessDate()], 'reason' => ['nullable', ...FieldRules::shortText(200)]], attributes: (array) __('community_people.fields'));
 
         return $this->trying(function () use ($party, $kind, $data) {
-            People::end(CurrentBusiness::get(), $kind, $party, $data['day'], $data['reason'] ?? null);
+            DB::transaction(function () use ($party, $kind, $data) {
+                People::end(CurrentBusiness::get(), $kind, $party, $data['day'], $data['reason'] ?? null);
+                // Batch 31: whoever leaves a club owes no subscription after the last day.
+                $kind === People::MEMBER && request()->routeIs('panel.club_members.*') && ClubDues::left(CurrentBusiness::get(), $party, $data['day']);
+            });
 
             return redirect()->route($this->name($kind, 'show'), $party)->with('success', __('community_people.done.ended.'.$kind, ['name' => $party->name]));
         });
@@ -172,9 +184,9 @@ class PeopleController extends Controller
         });
     }
 
-    public function numbers(): RedirectResponse
+    public function numbers(Request $request): RedirectResponse
     {
-        return redirect()->route('panel.mosque_members.index')->with('success', __('community_people.done.numbers', ['n' => Display::number(People::giveNumbers(CurrentBusiness::get()))]));
+        return redirect()->route(PeoplePages::route(PeoplePages::house($request), People::MEMBER, 'index'))->with('success', __('community_people.done.numbers', ['n' => Display::number(People::giveNumbers(CurrentBusiness::get()))]));
     }
 
     /** The list on paper; ?mobiles=1 with mobiles, ?export=xlsx the file. */
@@ -201,7 +213,7 @@ class PeopleController extends Controller
 
     private function kind(Request $request): string
     {
-        return $request->routeIs('panel.mosque_donors.*') ? People::DONOR : People::MEMBER;
+        return PeoplePages::kind($request);
     }
 
     private function other(string $kind): string
@@ -211,7 +223,7 @@ class PeopleController extends Controller
 
     private function name(string $kind, string $page): string
     {
-        return 'panel.mosque_'.$kind.'s.'.$page;
+        return PeoplePages::route(PeoplePages::house(request()), $kind, $page);
     }
 
     private function mobiles(): bool
@@ -222,7 +234,9 @@ class PeopleController extends Controller
     /** @return array<string, mixed> what every page needs */
     private function page(string $kind): array
     {
-        return ['kind' => $kind, 'to' => fn (string $page, mixed $with = []) => route($this->name($kind, $page), $with), 'mobiles' => $this->mobiles(), 'may' => Access::allows('community.mosque.'.$kind.'.manage')];
+        $house = PeoplePages::house(request());
+
+        return ['house' => $house, 'kind' => $kind, 'to' => fn (string $page, mixed $with = []) => route($this->name($kind, $page), $with), 'mobiles' => $this->mobiles(), 'may' => Access::allows(PeoplePages::permission($house, $kind, 'manage'))];
     }
 
     /** What is written beside a person who is or was on this list; anybody else is not found here. */
@@ -239,7 +253,7 @@ class PeopleController extends Controller
     {
         try {
             return $do();
-        } catch (CommunityException $e) {
+        } catch (CommunityException|ClubException $e) {
             // A yes that is needed: the form comes back with a box to tick.
             $ask = ['mobile_other' => 'same', 'same_name' => 'again'][$e->reason] ?? null;
 

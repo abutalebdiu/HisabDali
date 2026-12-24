@@ -21,9 +21,12 @@ class Fund extends Model
 
     public const ORPHAN = 'orphan';
 
+    /** The reserve fund of a building (M50.04, batch 31). */
+    public const RESERVE = 'reserve';
+
     public const OTHER = 'other';
 
-    public const KINDS = [self::BUILDING, self::ZAKAT, self::ORPHAN, self::OTHER];
+    public const KINDS = [self::BUILDING, self::ZAKAT, self::ORPHAN, self::RESERVE, self::OTHER];
 
     protected $table = 'funds';
 

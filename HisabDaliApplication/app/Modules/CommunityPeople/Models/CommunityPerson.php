@@ -46,6 +46,12 @@ class CommunityPerson extends Model
         return $this->belongsTo(User::class, 'show_name_by');
     }
 
+    /** "আজীবন সদস্য", or the club's own word (batch 31). */
+    public function kindLabel(?string $locale = null): string
+    {
+        return $this->member_kind === null ? '' : (filled($this->member_kind_words) ? (string) $this->member_kind_words : (string) __('club_people.kinds.'.$this->member_kind, [], $locale));
+    }
+
     /** The name on a page that everybody can open: only with the consent. */
     public function publicName(?string $locale = null): string
     {

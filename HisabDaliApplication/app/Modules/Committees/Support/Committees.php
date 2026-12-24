@@ -4,9 +4,10 @@ namespace App\Modules\Committees\Support;
 
 use App\Models\Business;
 use App\Modules\Committees\Models\Committee;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\CommunityPeople\Support\CommunityException;
-use App\Modules\CommunityPeople\Support\CommunitySettings;
 use App\Modules\CommunityPeople\Support\People;
+use App\Modules\CoopMembers\Support\CoopSettings;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Builder;
@@ -103,6 +104,18 @@ final class Committees
         return self::query($business)->where('kind', Committee::MANAGING)->whereNull('ended_on')->first();
     }
 
+    /** Words that are only right for a mosque. */
+    public static function mosque(Business $business): bool
+    {
+        return CommunityAccess::start($business) === CommunityAccess::MODULES['M48'];
+    }
+
+    /** Section 18 of the cooperative law: how many years a managing committee has, only for a registered cooperative; a proposal and a hint, never a check (M49.06). */
+    public static function years(Business $business, string $kind): ?int
+    {
+        return $kind === Committee::MANAGING && in_array('M49', $business->enabledModules(), true) && CoopSettings::registered($business) ? (int) config('hisabdali.meetings.committee_years', 3) : null;
+    }
+
     public static function query(Business $business): Builder
     {
         return Committee::query()->withoutGlobalScope('business')->where('business_id', $business->getKey());
@@ -123,7 +136,7 @@ final class Committees
     /** @param array<string, mixed> $changes */
     public static function log(string $what, Committee $row, array $changes = []): void
     {
-        Audit::record('community.mosque.committee.'.$what, $row, summary: __('committees.audit.'.$what, ['name' => $row->name], 'bn'), changes: $changes, business: (string) $row->business_id);
+        Audit::record(CommunityAccess::start(Business::query()->findOrFail($row->business_id)).'.committee.'.$what, $row, summary: __('committees.audit.'.$what, ['name' => $row->name], 'bn'), changes: $changes, business: (string) $row->business_id);
     }
 
     // ------------------------------------------------------------------ steps

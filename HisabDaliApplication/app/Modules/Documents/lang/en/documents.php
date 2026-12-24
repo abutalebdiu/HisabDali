@@ -82,6 +82,7 @@ return [
         'operation' => 'Work',
         'employee' => 'Employee',
         'traveller' => 'Traveller',
+        'meeting' => 'Meeting',
     ],
 
     'created' => '":title" has been saved (:owner)',

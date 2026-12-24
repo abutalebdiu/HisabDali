@@ -61,6 +61,11 @@ use Illuminate\Support\Facades\DB;
  *   5978 যাকাত ও সাহায্য দেওয়া, 5979 মসজিদ নির্মাণ ও সংস্কার, 5984 মাহফিল ও অনুষ্ঠান   headings of the expense form (M48.04). Pay of the imam, muazzin and khadem stays on 5140 and 2020 (M48.03).
  *   2200 সদস্যদের সঞ্চয়   what an association owes its members (M49.02), by party; 3060 সদস্যদের শেয়ার   their shares (M49.01), by party
  *   4976 সদস্যদের ঋণের সার্ভিস চার্জ (M49.03), 4977 ভর্তি ফি (M49.01), 4978 জরিমানা (M49.02)
+ *   2210 লভ্যাংশ দেওয়ার বাকি   profit shared out to members and not paid yet (M49.05, batch 31), by party; 2220 সমবায় উন্নয়ন তহবিলে জমা দিতে হবে   the part a registered cooperative owes that fund
+ *   3070 সংরক্ষিত তহবিল, 3080 কুঋণের তহবিল, 3090 উপ-আইনের অন্য তহবিল   parts of the profit an association keeps back (M49.05)
+ *   4979 ফ্ল্যাটের সার্ভিস চার্জ, 4981 ফ্ল্যাট থেকে অন্য আদায়, 4982 রিজার্ভ ফান্ডের চাঁদা   what flats pay (M50.02, M50.04), with the flat as asset
+ *   4983 অনুদান, 4984 বিদেশি অনুদান   grants to a club, NGO or trust (M51.02); its gifts and subscriptions stand on 4971 and 4972
+ *   5967 গার্ড ও পরিচ্ছন্নতা, 5968 লিফট ও জেনারেটর, 5969 ভবনের বড় মেরামত (M50.03, M50.04), 5971 অনুষ্ঠান ও কর্মসূচি, 5972 কর্মসূচিতে দেওয়া সাহায্য ও উপকরণ (M51.03)   headings of the expense form
  *   5980 পশু ও মাছ কেনা, 5981 পশু ও মাছের খাবার, 5982 পশু ও মাছের চিকিৎসা   their costs (M30.02); headings of the expense form too
  *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
@@ -87,6 +92,11 @@ final class SystemAccounts
         '1190' => ['মার্কেটপ্লেস ও অনলাইন ওয়ালেটের টাকা', 'Money at marketplaces and online wallets', 'asset', 'advance', false, '1185'],
         '2190' => ['কাজের আগাম (ক্লায়েন্টের টাকা)', 'Advances of clients for work', 'liability', 'payable', true, '2180'],
         '2200' => ['সদস্যদের সঞ্চয়', 'Savings of members', 'liability', 'payable', true, '2190'],
+        '2210' => ['লভ্যাংশ দেওয়ার বাকি', 'Shared profit to be paid', 'liability', 'payable', true, '2200'],
+        '2220' => ['সমবায় উন্নয়ন তহবিলে জমা দিতে হবে', 'Owed to the cooperative development fund', 'liability', 'payable', false, '2210'],
+        '3070' => ['সংরক্ষিত তহবিল', 'Reserve fund of the association', 'equity', 'equity', false, '3060'],
+        '3080' => ['কুঋণের তহবিল', 'Fund for bad debts', 'equity', 'equity', false, '3070'],
+        '3090' => ['উপ-আইনের অন্য তহবিল', 'Other funds of the bye-laws', 'equity', 'equity', false, '3080'],
         '3050' => ['ফান্ডের মধ্যে টাকা সরানো', 'Moved between funds', 'equity', 'equity', false, '3040'],
         '3060' => ['সদস্যদের শেয়ার', 'Shares of members', 'equity', 'equity', true, '3050'],
         '1490' => ['জমা অবচয়', 'Accumulated depreciation', 'asset', 'fixed_asset', false, '1400'],
@@ -112,6 +122,11 @@ final class SystemAccounts
         '4976' => ['সদস্যদের ঋণের সার্ভিস চার্জ', 'Service charge on loans of members', 'income', 'income', false, '4090'],
         '4977' => ['ভর্তি ফি', 'Admission fees', 'income', 'income', false, '4976'],
         '4978' => ['জরিমানা', 'Fines', 'income', 'income', false, '4977'],
+        '4979' => ['ফ্ল্যাটের সার্ভিস চার্জ', 'Service charge of flats', 'income', 'income', false, '4978'],
+        '4981' => ['ফ্ল্যাট থেকে অন্য আদায়', 'Other dues of flats', 'income', 'income', false, '4979'],
+        '4982' => ['রিজার্ভ ফান্ডের চাঁদা', 'Paid into the reserve fund', 'income', 'income', false, '4981'],
+        '4983' => ['অনুদান', 'Grants', 'income', 'income', false, '4982'],
+        '4984' => ['বিদেশি অনুদান', 'Foreign grants', 'income', 'income', false, '4983'],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
         '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '4980' => ['সম্পদ বিক্রির লাভ', 'Gain on sale of assets', 'income', 'income', false, '4090'],
@@ -149,6 +164,11 @@ final class SystemAccounts
         '5978' => ['যাকাত ও সাহায্য দেওয়া', 'Zakat and help given', 'expense', 'expense', false, '5160', true],
         '5979' => ['মসজিদ নির্মাণ ও সংস্কার', 'Building and repair of the mosque', 'expense', 'expense', false, '5978', true],
         '5984' => ['মাহফিল ও অনুষ্ঠান', 'Gatherings and events', 'expense', 'expense', false, '5979', true],
+        '5967' => ['গার্ড ও পরিচ্ছন্নতা', 'Guards and cleaning', 'expense', 'expense', false, '5984', true],
+        '5968' => ['লিফট ও জেনারেটর', 'Lift and generator', 'expense', 'expense', false, '5967', true],
+        '5969' => ['ভবনের বড় মেরামত', 'Big repairs of the building', 'expense', 'expense', false, '5968', true],
+        '5971' => ['অনুষ্ঠান ও কর্মসূচি', 'Events and programmes', 'expense', 'expense', false, '5969', true],
+        '5972' => ['কর্মসূচিতে দেওয়া সাহায্য ও উপকরণ', 'Help and goods given in programmes', 'expense', 'expense', false, '5971', true],
         '5965' => ['বাইরে করানো ছাপার কাজ', 'Printing work done outside', 'expense', 'expense', false, '5130'],
         '5966' => ['ছাপায় লাগা কাগজ ও কালি', 'Paper and ink used in printing', 'expense', 'expense', false, '5965'],
     ];

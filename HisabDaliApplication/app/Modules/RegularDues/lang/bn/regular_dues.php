@@ -2,7 +2,7 @@
 
 // M41.03 Regular dues: subscriptions (M48.02) and savings (M49.02). Batch 30.
 return [
-    'titles' => ['subscription' => 'মাসিক চাঁদা', 'saving' => 'সদস্যের সঞ্চয়'],
+    'titles' => ['subscription' => 'মাসিক চাঁদা', 'saving' => 'সদস্যের সঞ্চয়', 'flat_charge' => 'সার্ভিস চার্জ', 'flat_reserve' => 'রিজার্ভ ফান্ড', 'flat_extra' => 'বাড়তি পাওনা'],
     'freqs' => ['weekly' => 'প্রতি সপ্তাহে', 'monthly' => 'প্রতি মাসে', 'yearly' => 'প্রতি বছরে'],
     'errors' => [
         'amount' => 'টাকার অঙ্ক লিখুন।',

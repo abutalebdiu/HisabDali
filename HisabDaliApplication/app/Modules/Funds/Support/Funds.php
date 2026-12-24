@@ -5,12 +5,15 @@ namespace App\Modules\Funds\Support;
 use App\Models\Business;
 use App\Models\JournalEntry;
 use App\Models\Voucher;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\Funds\Models\Fund;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Vouchers\Support\VoucherException;
+use App\Support\Access\CurrentBusiness;
 use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
 /**
@@ -25,12 +28,18 @@ use Illuminate\Support\Str;
  * header (fund_id, null for the general one), or the form that is being sent
  * has the field fund_id (partial funds::partials.pick) and the voucher type
  * is one of config('hisabdali.funds.forms'). Money posted without a voucher
- * goes through posting(). Only a mosque (M48 on) has funds.
+ * goes through posting(). Only a mosque (M48) or a building (M50) has funds.
  *
  * Added by hand (batch 30).
  */
 final class Funds
 {
+    /** Who keeps funds apart: a mosque (M48.05) and a building (reserve fund, M50.04, batch 31). */
+    public const MODULES = ['M48', 'M50'];
+
+    /** Kinds of fund a module offers (batch 31): zakat and orphans are for a mosque, the reserve for a building. */
+    private const KINDS = ['M48' => [Fund::BUILDING, Fund::ZAKAT, Fund::ORPHAN], 'M50' => [Fund::RESERVE]];
+
     /** How the row of a fund is locked. */
     public const LOCK = 'for no key update';
 
@@ -39,7 +48,44 @@ final class Funds
 
     public static function on(Business $business): bool
     {
-        return in_array('M48', $business->enabledModules(), true);
+        return array_intersect(self::MODULES, $business->enabledModules()) !== [];
+    }
+
+    /** Kinds that a new fund of this business may have. @return list<string> */
+    public static function kinds(Business $business): array
+    {
+        return [...array_merge([], ...array_values(array_intersect_key(self::KINDS, array_flip($business->enabledModules())))), Fund::OTHER];
+    }
+
+    /** Where the permissions of its funds begin: those of the mosque, or of the building. */
+    public static function area(Business $business): string
+    {
+        $modules = $business->enabledModules();
+
+        return CommunityAccess::MODULES[in_array('M48', $modules, true) || ! in_array('M50', $modules, true) ? 'M48' : 'M50'];
+    }
+
+    /** May the reader do it here: fund.view, fund.manage. */
+    public static function allows(string $ending): bool
+    {
+        return CommunityAccess::allows($ending, self::MODULES);
+    }
+
+    /** The permission that counts in the open business, for vouchers and links. */
+    public static function key(string $ending): string
+    {
+        $key = CommunityAccess::key($ending, self::MODULES);
+
+        return $key === 'community.none' ? CommunityAccess::MODULES['M48'].'.'.$ending : $key;
+    }
+
+    /** Words of the pages: a building has its own where those of a mosque do not fit (lang funds.for_building). @param array<string, string|int> $values */
+    public static function say(string $key, array $values = []): string
+    {
+        $business = CurrentBusiness::get();
+        $own = 'funds.for_building.'.$key;
+
+        return (string) __($business !== null && self::area($business) === CommunityAccess::MODULES['M50'] && Lang::has($own) ? $own : 'funds.'.$key, $values);
     }
 
     /** Funds in use, in their order. @return Collection<int, Fund> */

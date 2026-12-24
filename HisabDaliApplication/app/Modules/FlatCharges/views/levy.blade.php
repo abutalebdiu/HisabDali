@@ -1,0 +1,14 @@
+{{-- M50.02 One single due: who has paid. Needs $levy, $flats, $order, $fund. Added by hand (batch 31). --}}
+@php use App\Modules\CoopSavings\Support\SheetList; use App\Modules\Flats\Support\Flats; use App\Support\Display; @endphp
+<x-layouts.panel :title="$levy->title">
+    <h1 class="text-xl font-semibold sm:text-2xl">{{ $levy->title }}</h1><p class="mb-3 mt-1 text-sm text-gray-600">{{ SheetList::date($levy->day) }}@if ($fund) · {{ $fund }}@endif</p>
+    @include('flat_charges::partials.nav')
+    @error('reason')<p class="alert-error mb-3 max-w-3xl" role="alert">{{ $message }}</p>@enderror
+    <dl class="card mb-4 grid max-w-3xl grid-cols-3 gap-3 text-center">@foreach (['asked', 'came', 'left'] as $k)<div><dt class="text-xs text-gray-600">{{ __('flat_charges.levies.'.$k) }}</dt><dd class="text-lg font-semibold tabular-nums">{{ SheetList::sum($levy->$k) }}</dd></div>@endforeach</dl>
+    <ul class="card max-w-3xl divide-y divide-gray-100 !p-0 text-sm">@foreach ($levy->rows->sortBy(fn ($r) => $order[$r->flat_id] ?? 999) as $r) @php $flat = $flats->get($r->flat_id); @endphp
+        <li class="flex items-center gap-3 px-4 py-3"><a href="{{ route('panel.flat_charges.flat', $r->flat_id) }}" class="min-w-0 flex-1"><strong class="text-base text-emerald-800">{{ $flat?->label() }}</strong> <span class="text-gray-600">{{ $flat ? Flats::payer($flat)?->name : '' }}</span>@if ($r->off !== null)<span class="block text-xs text-gray-600">{{ __('flat_charges.levies.off') }}: {{ $r->off }}</span>@endif</a>
+            <span class="shrink-0 text-right tabular-nums">{{ SheetList::sum($r->amount) }}@if ($r->left > 0)<span class="block text-xs text-amber-800">{{ __('flat_charges.levies.left') }} {{ SheetList::sum($r->left) }}</span>@endif</span></li>@endforeach</ul>
+    @if ($may['manage'])<details class="mt-4 max-w-3xl"><summary class="cursor-pointer text-sm text-red-700">{{ __('flat_charges.levies.cancel') }}</summary><p class="help mt-1">{{ __('flat_charges.levies.cancel_help') }}</p>
+        <form method="POST" action="{{ route('panel.flat_charges.levy.cancel', $levy->id) }}" class="mt-2 flex flex-wrap items-end gap-2" novalidate>@csrf<div><label class="label" for="cancel_flat">{{ __('flat_charges.fields.rows') }}</label><select id="cancel_flat" name="flat" class="input"><option value="">{{ __('flat_charges.all_flats') }}</option>@foreach ($order as $id => $n)<option value="{{ $id }}">{{ $flats[$id]->label() }}</option>@endforeach</select></div>
+            <div class="min-w-0 flex-1"><label class="label" for="cancel_reason">{{ __('flat_charges.fields.reason') }}</label><input id="cancel_reason" name="reason" class="input" maxlength="200" required></div><button type="submit" class="btn-danger">{{ __('flat_charges.levies.cancel') }}</button></form></details>@endif
+</x-layouts.panel>

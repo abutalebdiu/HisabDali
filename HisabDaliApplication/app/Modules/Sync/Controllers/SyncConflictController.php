@@ -186,7 +186,7 @@ class SyncConflictController extends Controller
 
         return LookAlike::flagged($business)->filter(function (Model $m) use ($viewKeys) {
             return match (LookAlike::kindOf($m)) {
-                'voucher' => Access::allows($viewKeys[$m->voucher_type] ?? 'core.ledger.account.view'),
+                'voucher' => $m->voucher_type === 'fund_move' ? \App\Modules\Funds\Support\Funds::allows('fund.view') : Access::allows($viewKeys[$m->voucher_type] ?? 'core.ledger.account.view'),
                 'activity' => Access::allows('agri.crop_cycle.activity.view'),
                 'party' => Access::allows('core.party.party.view'),
                 default => false,

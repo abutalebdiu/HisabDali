@@ -84,6 +84,9 @@ final class SyncEntities
 {
     public const ACTIONS = ['create', 'update', 'archive', 'delete', 'reverse', 'transition'];
 
+    /** A voucher type of two modules: the second one, with its view key (batch 31: funds of a building). */
+    private const ALSO = ['fund_move' => ['community.building', 'community.building.fund.view']];
+
     /** Voucher types: module, view key, create key (null = not pushed), reverse key. */
     public const VOUCHER_TYPES = [
         'sale' => ['core.sales', 'core.sales.sale.view', 'core.sales.sale.create', 'core.sales.sale.reverse'],
@@ -177,6 +180,11 @@ final class SyncEntities
         'coop_saving' => ['community.association', 'community.association.saving.view', null, null],
         'coop_saving_back' => ['community.association', 'community.association.saving.view', null, null],
         'coop_loan_let' => ['community.association', 'community.association.loan.view', null, null],
+        // Batch 31 (M49.05, M50.02, M51.01, M51.02): written on the web only.
+        'coop_profit' => ['community.association', 'community.association.profit.view', null, null],
+        'coop_profit_pay' => ['community.association', 'community.association.profit.view', null, null],
+        'flat_charge' => ['community.building', 'community.building.charge.view', null, null],
+        'club_gift' => ['community.club', 'community.club.gift.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
@@ -515,7 +523,7 @@ final class SyncEntities
     /** @return list<string> every view key of a voucher type (any one lets the entity through). */
     public static function voucherViewKeys(): array
     {
-        $keys = array_column(self::VOUCHER_TYPES, 1);
+        $keys = [...array_column(self::VOUCHER_TYPES, 1), ...array_column(self::ALSO, 1)];
 
         foreach (self::voucherTypeKeys() as $type) {
             $keys[] = VoucherAccess::viewKey($type);
@@ -543,7 +551,7 @@ final class SyncEntities
             $module = self::VOUCHER_TYPES[$type][0] ?? 'core.ledger';
             $view = self::VOUCHER_TYPES[$type][1] ?? VoucherAccess::viewKey($type);
 
-            if (in_array($view, $keys, true) && SyncGate::moduleOn($b, $module)) {
+            if ((in_array($view, $keys, true) && SyncGate::moduleOn($b, $module)) || (isset(self::ALSO[$type]) && in_array(self::ALSO[$type][1], $keys, true) && SyncGate::moduleOn($b, self::ALSO[$type][0]))) {
                 $seen[] = $type;
             }
         }

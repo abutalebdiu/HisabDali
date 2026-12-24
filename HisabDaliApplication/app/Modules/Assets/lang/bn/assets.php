@@ -94,6 +94,7 @@ return [
         'building' => 'ঘর',
         'store' => 'গুদাম ঘর',
         'animal' => 'পশু',
+        'flat' => 'ফ্ল্যাট',
         'animal_group' => 'পশুর দল',
         'equipment' => 'সরঞ্জাম',
         'other' => 'অন্যান্য',

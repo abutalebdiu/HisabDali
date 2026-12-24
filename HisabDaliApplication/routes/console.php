@@ -178,6 +178,8 @@ Schedule::call(fn () => \App\Modules\LaundryTrips\Support\Trips::purge())->daily
 Schedule::call(fn () => \App\Modules\LaundrySms\Support\ReadySms::run())->everyFiveMinutes()->name('laundry-sms')->withoutOverlapping();
 // Batch 30 (M49.04): the account of every member who agreed, by SMS once a month, where an association switched it on.
 Schedule::call(fn () => \App\Modules\CoopPassbook\Support\Statements::run())->hourly()->name('coop-statements')->withoutOverlapping();
+// Batch 31 (M50.05): once a month, only for buildings that switched it on.
+Schedule::call(fn () => \App\Modules\FlatNotices\Support\Reminders::run())->hourly()->name('flat-dues')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundrySms\Support\Told::purge())->dailyAt('03:30')->timezone('Asia/Dhaka')->name('laundry-sms-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())->dailyAt('03:35')->timezone('Asia/Dhaka')->name('laundry-claims-purge')->withoutOverlapping();
 // Batch 22 (M38.03): the notice of the evening; each business has its own hour.
@@ -199,6 +201,8 @@ Schedule::call(fn () => \App\Modules\TravelReminders\Support\TellSms::run())->ev
 Schedule::call(fn () => \App\Modules\TravelReminders\Support\Told::purge())->dailyAt('03:40')->timezone('Asia/Dhaka')->name('travel-reminders-purge')->withoutOverlapping();
 // M48.01 (batch 29): the planned end of a committee is near, one notice in the morning, no names.
 Schedule::call(fn () => \App\Modules\Committees\Support\CommitteeEnd::run())->hourlyAt(14)->name('committee-end')->withoutOverlapping();
+// M49.06 (batch 31): decisions of meetings whose last day has come, one notice in the morning, only how many.
+Schedule::call(fn () => \App\Modules\Meetings\Support\DecisionNews::run())->hourlyAt(19)->name('meeting-decisions')->withoutOverlapping();
 
 // M46.01 (batch 28): jobs of a printing press to hand over today and late ones, one notice in the morning.
 Schedule::call(fn () => \App\Modules\PressJobs\Support\PressDay::run())->hourlyAt(9)->name('press-day')->withoutOverlapping();

@@ -4,6 +4,7 @@ namespace App\Modules\Funds\Controllers;
 
 use App\Models\Business;
 use App\Modules\CommunityPeople\Support\CommunityException;
+use App\Modules\Flats\Support\FlatException;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
@@ -27,9 +28,10 @@ trait SaysNo
     {
         try {
             return $do();
-        } catch (CommunityException|VoucherException|PostingException $e) {
-            $words = $e instanceof CommunityException ? $e->userMessage() : (string) Vouchers::message($e);
-            $at = $e instanceof CommunityException ? $e->field : ($e instanceof VoucherException ? ($e->field() ?? $else) : $else);
+        } catch (CommunityException|FlatException|VoucherException|PostingException $e) {
+            $own = $e instanceof CommunityException || $e instanceof FlatException;
+            $words = $own ? $e->userMessage() : (string) Vouchers::message($e);
+            $at = $own ? $e->field : ($e instanceof VoucherException ? ($e->field() ?? $else) : $else);
 
             return back()->withInput()->withErrors([$boxes[$at] ?? $at => $words])->with('error', $words);
         }

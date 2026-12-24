@@ -140,6 +140,9 @@ class PlatformRoles
             // Batch 30 (M49.03): loans of an association to its members, shut until a legal check is written down.
             'admin.coop_loan.view' => ['সমিতির ঋণ অংশ কার জন্য চালু তা দেখা', 'View which associations may give loans', ['super', 'operations', 'support']],
             'admin.coop_loan.update' => ['আইনি যাচাই লিখে সমিতির ঋণ অংশ চালু বা বন্ধ করা', 'Write down the legal check and open or shut loans of associations', ['super']],
+            // Batch 31 (M51.02): foreign grants of a club, NGO or trust, shut until a legal check is written down.
+            'admin.club_foreign.view' => ['বিদেশি অনুদানের অংশ চালু আছে কি না দেখা', 'View whether foreign grants are open', ['super', 'operations', 'support']],
+            'admin.club_foreign.update' => ['আইনি যাচাই লিখে বিদেশি অনুদানের অংশ চালু বা বন্ধ করা', 'Write down the legal check and open or shut foreign grants', ['super']],
             // What people write from the contact page and the service pages (batch 20).
             'admin.site_message.view' => ['ওয়েবসাইট থেকে আসা মেসেজ ও সেবার অনুরোধ দেখা', 'View messages and service requests from the website', ['super', 'operations', 'support']],
             'admin.site_message.update' => ['ওয়েবসাইটের মেসেজ ও সেবার অনুরোধের অবস্থা বদল', 'Work on messages and service requests from the website', ['super', 'operations', 'support']],

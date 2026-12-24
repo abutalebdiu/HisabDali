@@ -3,6 +3,7 @@
 // M48.01 Members and donors. Labels in English; fields and titles began with "php artisan hisab:crud community_people", the rest by hand (batch 29).
 
 return [
+    'nav' => 'Lists of people',
     'titles' => ['member' => 'Members', 'donor' => 'Donors'],
     'intro' => [
         'member' => 'Members of the mosque. They are people of your "Parties" list; nobody is written twice.',

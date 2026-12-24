@@ -8,6 +8,7 @@ use App\Modules\CoopLoans\Support\LoanFigures;
 use App\Modules\CoopMembers\Models\CoopShareMove;
 use App\Modules\CoopMembers\Support\CoopBooks;
 use App\Modules\CoopMembers\Support\MemberList;
+use App\Modules\CoopProfit\Support\ProfitPlan;
 use App\Modules\Loans\Support\LoanSettings;
 use App\Modules\Parties\Models\Party;
 use App\Support\Display;
@@ -17,7 +18,8 @@ use Illuminate\Support\Collection;
 /**
  * M49.04 The account of one member with the society, read from the ledger:
  * savings (2200), shares (3060), fee (4977), fine (4978) and, for whoever may
- * see loans, loans (1120) with their service charge (4976). One line for one
+ * see loans, loans (1120) with their service charge (4976); for whoever may see
+ * shared profit, what of it is still to get (2210, batch 31). One line for one
  * entry of the books, with what is held and owed after it. Something written
  * and taken back on the same day is not shown at all, as the balance never
  * changed. Added by hand (batch 30).
@@ -30,29 +32,29 @@ final class Passbook
     /**
      * Lines of a period, by day, and what stood before it.
      *
-     * @return array{lines: Collection<int, object>, before: array{saving: int, share: int, loan: int}, after: array{saving: int, share: int, loan: int}, last: ?string}
+     * @return array{lines: Collection<int, object>, before: array{saving: int, share: int, loan: int, profit?: int}, after: array{saving: int, share: int, loan: int, profit?: int}, last: ?string}
      */
-    public static function of(Party $party, string $from, string $until, bool $loans): array
+    public static function of(Party $party, string $from, string $until, bool $loans, bool $profit = false): array
     {
-        $rows = self::entries($party, $loans);
+        $rows = self::entries($party, $loans, $profit);
         $pairs = self::pairs($rows, fn (object $a, object $b) => $a->day === $b->day);
 
-        return self::cut($rows->sortBy([fn ($a, $b) => $a->day <=> $b->day, fn ($a, $b) => $a->at <=> $b->at])->values(), $pairs, fn (object $r) => $r->day < $from ? -1 : ($r->day > $until ? 1 : 0));
+        return self::cut($rows->sortBy([fn ($a, $b) => $a->day <=> $b->day, fn ($a, $b) => $a->at <=> $b->at])->values(), $pairs, fn (object $r) => $r->day < $from ? -1 : ($r->day > $until ? 1 : 0), $profit);
     }
 
     /**
      * What was written since the last print, in the order it was written, so
      * the page goes on where the last one ended. null = never printed.
      *
-     * @return array{lines: Collection<int, object>, before: array{saving: int, share: int, loan: int}, after: array{saving: int, share: int, loan: int}, last: ?string}
+     * @return array{lines: Collection<int, object>, before: array{saving: int, share: int, loan: int, profit?: int}, after: array{saving: int, share: int, loan: int, profit?: int}, last: ?string}
      */
-    public static function since(Party $party, ?Carbon $printed, bool $loans): array
+    public static function since(Party $party, ?Carbon $printed, bool $loans, bool $profit = false): array
     {
-        $rows = self::entries($party, $loans);
+        $rows = self::entries($party, $loans, $profit);
         $new = fn (object $r) => $printed === null || Carbon::parse($r->at)->gt($printed);
         $pairs = self::pairs($rows, fn (object $a, object $b) => $a->day === $b->day && $new($a) && $new($b));
 
-        return self::cut($rows, $pairs, fn (object $r) => $new($r) ? 0 : -1);
+        return self::cut($rows, $pairs, fn (object $r) => $new($r) ? 0 : -1, $profit);
     }
 
     /** @return array{saving: int, share: int, loan: int} what stands in the books now; loan without the service charge that is still to come */
@@ -78,12 +80,12 @@ final class Passbook
     // ------------------------------------------------------------------ steps
 
     /** Every entry of the member as it was written. @return Collection<int, object> */
-    private static function entries(Party $party, bool $loans): Collection
+    private static function entries(Party $party, bool $loans, bool $profit): Collection
     {
         $loan = self::loanCode();
         // Income of a loan: the charge of M49.03, or interest of a loan written in M13.05 before.
         $income = [LoanFigures::CHARGE, (string) LoanSettings::get('interest_income_account')];
-        $own = [CoopBooks::SAVINGS, CoopBooks::SHARES, CoopBooks::FEES, CoopBooks::FINES];
+        $own = [CoopBooks::SAVINGS, CoopBooks::SHARES, CoopBooks::FEES, CoopBooks::FINES, ...($profit ? [ProfitPlan::MEMBERS] : [])];
         $rows = CoopBooks::lines((string) $party->business_id, $loans ? [...$own, $loan, ...$income] : $own)->where('l.party_id', $party->getKey())
             ->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->leftJoin('vouchers as v', 'v.id', '=', 'e.voucher_id')->leftJoin('loans as n', 'n.operation_id', '=', 'l.operation_id')
             ->where(fn ($q) => $q->whereNotIn('a.code', $income)->orWhereNotNull('n.id'))
@@ -103,7 +105,7 @@ final class Passbook
             return (object) [
                 'id' => $id, 'reverses' => $first->reverses_entry_id, 'day' => substr((string) $first->entry_date, 0, 10), 'at' => (string) $first->posted_at, 'voucher_id' => $first->voucher_id === null ? null : (string) $first->voucher_id, 'number' => Display::digits((string) $first->number),
                 'words' => $first->entry_kind === JournalEntry::REVERSAL ? (string) __('coop_passbook.undone', ['what' => $what]) : $what,
-                'saving_in' => max(0, $saving), 'saving_out' => max(0, -$saving), 'share' => $sum([CoopBooks::SHARES]), 'fee' => $sum([CoopBooks::FEES]), 'fine' => $sum([CoopBooks::FINES]),
+                'saving_in' => max(0, $saving), 'saving_out' => max(0, -$saving), 'share' => $sum([CoopBooks::SHARES]), 'fee' => $sum([CoopBooks::FEES]), 'fine' => $sum([CoopBooks::FINES]), 'profit' => $sum([ProfitPlan::MEMBERS]),
                 // Given, and what came back of loan and charge together.
                 'loan_out' => max(0, $principal - $charge), 'loan_in' => max(0, $charge - $principal), 'principal' => $principal,
             ];
@@ -140,23 +142,23 @@ final class Passbook
      * @param  Collection<int, object>  $rows
      * @param  array<string, true>  $hidden
      * @param  \Closure(object): int  $place  -1 before, 0 in it, 1 after
-     * @return array{lines: Collection<int, object>, before: array{saving: int, share: int, loan: int}, after: array{saving: int, share: int, loan: int}, last: ?string}
+     * @return array{lines: Collection<int, object>, before: array{saving: int, share: int, loan: int, profit?: int}, after: array{saving: int, share: int, loan: int, profit?: int}, last: ?string}
      */
-    private static function cut(Collection $rows, array $hidden, \Closure $place): array
+    private static function cut(Collection $rows, array $hidden, \Closure $place, bool $profit): array
     {
-        $now = $before = $after = ['saving' => 0, 'share' => 0, 'loan' => 0];
+        $now = $before = $after = ['saving' => 0, 'share' => 0, 'loan' => 0] + ($profit ? ['profit' => 0] : []);
         $lines = collect();
         $last = null;
 
         foreach ($rows as $row) {
-            $now = ['saving' => $now['saving'] + $row->saving_in - $row->saving_out, 'share' => $now['share'] + $row->share, 'loan' => $now['loan'] + $row->principal];
+            $now = ['saving' => $now['saving'] + $row->saving_in - $row->saving_out, 'share' => $now['share'] + $row->share, 'loan' => $now['loan'] + $row->principal] + ($profit ? ['profit' => $now['profit'] + $row->profit] : []);
             $where = $place($row);
             $where < 0 && $before = $now;
             $where <= 0 && $after = $now;
 
             if ($where === 0) {
                 $last = $last === null ? $row->at : max($last, $row->at);
-                isset($hidden[$row->id]) || $lines->push((object) ((array) $row + ['saving' => $now['saving'], 'shares' => $now['share'], 'loan' => $now['loan']]));
+                isset($hidden[$row->id]) || $lines->push((object) ((array) $row + ['saving' => $now['saving'], 'shares' => $now['share'], 'loan' => $now['loan'], 'profit_left' => $now['profit'] ?? 0]));
             }
         }
 

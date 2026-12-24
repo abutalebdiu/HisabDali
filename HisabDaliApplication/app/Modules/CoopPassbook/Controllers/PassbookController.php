@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityPeople\Support\PeopleList;
 use App\Modules\CoopMembers\Controllers\CoopPages;
+use App\Modules\CoopMembers\Support\CoopBooks;
 use App\Modules\CoopMembers\Support\CoopSettings;
 use App\Modules\CoopMembers\Support\Groups;
 use App\Modules\CoopMembers\Support\Members;
 use App\Modules\CoopPassbook\Support\Passbook;
 use App\Modules\CoopPassbook\Support\Statements;
+use App\Modules\CoopProfit\Support\Payouts;
+use App\Modules\CoopProfit\Support\ProfitPlan;
 use App\Modules\Parties\Models\Party;
 use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Modules\Reports\Support\ReportPeriod;
@@ -42,8 +45,8 @@ class PassbookController extends Controller
         $period = ReportPeriod::fromRequest($request, 'this_year');
         $row = Members::row($party);
 
-        return view('coop_passbook::show', ['party' => $party, 'number' => Members::number($party), 'period' => $period, 'loans' => self::loans(), 'now' => Passbook::now($party, self::loans()), 'printed' => $row->passbook_printed_at,
-            'book' => $period->error ? null : Passbook::of($party, $period->from->toDateString(), $period->to->toDateString(), self::loans())]);
+        return view('coop_passbook::show', ['party' => $party, 'number' => Members::number($party), 'period' => $period, 'loans' => self::loans(), 'profit' => self::profit() ? Payouts::of($party) : null, 'now' => Passbook::now($party, self::loans()), 'printed' => $row->passbook_printed_at,
+            'book' => $period->error ? null : Passbook::of($party, $period->from->toDateString(), $period->to->toDateString(), self::loans(), self::profit())]);
     }
 
     /** The page of the passbook: a period, or with ?new=1 what was written since the last print. */
@@ -60,19 +63,19 @@ class PassbookController extends Controller
 
         $paper = $request->query('paper') === 'a4' ? 'a4' : 'a5';
         $layout = ['show_signature' => false] + PrintLayout::for(self::business(), 'receipt', null, $paper);
-        $book = $new ? Passbook::since($party, $row->passbook_printed_at, self::loans()) : Passbook::of($party, $period->from->toDateString(), $period->to->toDateString(), self::loans());
+        $book = $new ? Passbook::since($party, $row->passbook_printed_at, self::loans(), self::profit()) : Passbook::of($party, $period->from->toDateString(), $period->to->toDateString(), self::loans(), self::profit());
 
         return view('coop_passbook::print.page', ['layout' => $layout, 'title' => __('coop_passbook.paper.title', [], $layout['language']), 'docNumber' => '', 'docDate' => PrintLayout::date($layout, now('Asia/Dhaka')),
             'party' => $party, 'row' => $row->loadMissing('group'), 'number' => Members::number($party), 'book' => $book, 'new' => $new, 'loans' => self::loans(), 'period' => $period, 'query' => $new ? ['new' => 1] : array_filter($request->only(['period', 'from', 'to']), 'is_string'),
-            // Without the right to see loans the page is not whole, so it cannot be ticked off as printed.
-            'mark' => $new && self::loans() && $book['last'] !== null]);
+            // Without the right to see loans or shared profit the page is not whole, so it cannot be ticked off as printed.
+            'mark' => $new && self::whole($party) && $book['last'] !== null]);
     }
 
     /** The page came out of the printer: the next print goes on after it. */
     public function printed(Request $request, Party $party): RedirectResponse
     {
         $party = self::member($party);
-        abort_unless(self::loans(), 403);
+        abort_unless(self::whole($party), 403);
         $data = $request->validate(['until' => ['required', 'date', 'before_or_equal:now']]);
         Members::printed($party, Carbon::parse($data['until']));
 
@@ -122,5 +125,17 @@ class PassbookController extends Controller
     private static function loans(): bool
     {
         return Access::allows('community.association.loan.view');
+    }
+
+    /** Batch 31 (M49.05): shared profit is only for whoever may see it. */
+    private static function profit(): bool
+    {
+        return Access::allows('community.association.profit.view');
+    }
+
+    /** Does the page show everything there is of the member? */
+    private static function whole(Party $party): bool
+    {
+        return self::loans() && (self::profit() || ! CoopBooks::lines((string) $party->business_id, [ProfitPlan::MEMBERS])->where('l.party_id', $party->getKey())->exists());
     }
 }

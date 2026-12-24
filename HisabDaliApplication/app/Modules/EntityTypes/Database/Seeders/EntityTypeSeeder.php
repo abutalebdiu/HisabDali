@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51',
     ];
 
     private int $added = 0;
@@ -221,6 +221,19 @@ class EntityTypeSeeder extends Seeder
                 'final' => ['completed', 'cancelled'],
                 'system_only' => true,
             ]],
+            // Batch 31 (M50.04, M51.03).
+            ['operation', 'building_work', 'ভবনের বড় মেরামত', 'Big repair of a building', 'community.building', [
+                'statuses' => ['planned', 'active', 'paused', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'paused'], ['paused', 'active'], ['active', 'completed'], ['paused', 'completed'], ['completed', 'active'], ['planned', 'cancelled'], ['active', 'cancelled'], ['paused', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            ['operation', 'club_program', 'প্রকল্প বা অনুষ্ঠান', 'Project or event', 'community.club', [
+                'statuses' => ['planned', 'active', 'paused', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'paused'], ['paused', 'active'], ['active', 'completed'], ['paused', 'completed'], ['completed', 'active'], ['planned', 'cancelled'], ['active', 'cancelled'], ['paused', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],
             ['operation', 'dadan_taken', 'নেওয়া দাদন', 'Dadan taken', 'core.ledger', $loan + ['prefix' => 'DN']],
             ['operation', 'lending', 'দেওয়া ঋণ বা দাদন', 'Loan or dadan given', 'core.ledger', $loan + ['prefix' => 'LD']],
@@ -240,6 +253,10 @@ class EntityTypeSeeder extends Seeder
             ['schedule', 'subscription', 'মাসিক চাঁদা', 'Regular subscription', 'community.mosque', $schedule],
             ['schedule', 'saving', 'সদস্যের সঞ্চয়', 'Savings of a member', 'community.association', $schedule],
             ['schedule', 'member_loan', 'সদস্যের ঋণের কিস্তি', 'Instalments of a member\'s loan', 'community.association', $schedule],
+            // Batch 31 (M50.02, M50.04): what a flat pays.
+            ['schedule', 'flat_charge', 'ফ্ল্যাটের সার্ভিস চার্জ', 'Service charge of a flat', 'community.building', $schedule],
+            ['schedule', 'flat_reserve', 'রিজার্ভ ফান্ডের চাঁদা', 'Reserve fund of a flat', 'community.building', $schedule],
+            ['schedule', 'flat_extra', 'ফ্ল্যাটের বাড়তি পাওনা', 'Extra due of a flat', 'community.building', $schedule],
             ['schedule', 'travel_due', 'যাত্রার কিস্তি', 'Instalment for a journey', 'service.travel', $schedule],
 
             // Documents (M34); none is sensitive in R1

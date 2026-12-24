@@ -24,6 +24,8 @@ class AdminMenu
                 ['businesses', 'admin.businesses.index', 'admin.business.view', 'shop'],
                 // Batch 30: loans of associations to their members, opened after a legal check (M49.03).
                 ['coop_loans', 'admin.coop_loans.index', 'admin.coop_loan.view', 'shield'],
+                // Batch 31: foreign grants of clubs, NGOs and trusts, opened after a legal check (M51.02).
+                ['club_foreign', 'admin.club_foreign.index', 'admin.club_foreign.view', 'shield'],
                 // Batch 18: QR codes and their public pages (M35).
                 ['qr_codes', 'admin.qr_codes.index', 'admin.qr.view', 'grid'],
                 ['number_recovery', 'admin.number_recovery.index', 'admin.user.update', 'key'],

@@ -108,6 +108,24 @@ class PanelMenu
             if (in_array('M49', CustomFields::modulesOn($business), true)) {
                 $items[] = self::item('coop_passbook', __('panel.menu.coop_passbook'), 'doc', 'community.association.passbook.view', route: 'panel.coop_passbook.index');
                 $items[] = self::item('coop_loans', __('panel.menu.coop_loans'), 'cash', 'community.association.loan.view', route: 'panel.coop_loans.index');
+                // Batch 31: its committee (M49.06).
+                $items[] = self::item('committees', __('panel.menu.committees'), 'shield', 'community.association.committee.view', route: 'panel.committees.index');
+            }
+            // Batch 31: meetings of a mosque; reserve fund, big repairs, committee and meetings of a building (M50); donors, subscriptions, committee and meetings of a club (M51).
+            if (in_array('M48', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('meetings', __('panel.menu.meetings'), 'calendar', 'community.mosque.meeting.view', route: 'panel.meetings.index');
+            }
+            if (in_array('M50', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('funds', __('panel.menu.building_funds'), 'tag', 'community.building.fund.view', route: 'panel.funds.index');
+                $items[] = self::item('building_works', __('panel.menu.building_works'), 'check', 'community.building.cost.view', route: 'panel.building_works.index');
+                $items[] = self::item('committees', __('panel.menu.committees'), 'shield', 'community.building.committee.view', route: 'panel.committees.index');
+                $items[] = self::item('meetings', __('panel.menu.meetings'), 'calendar', 'community.building.meeting.view', route: 'panel.meetings.index');
+            }
+            if (in_array('M51', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('club_donors', __('panel.menu.club_donors'), 'heart', 'community.club.donor.view', route: 'panel.club_donors.index');
+                $items[] = self::item('club_dues', __('panel.menu.club_dues'), 'cash', 'community.club.member.view', route: 'panel.club_dues.index');
+                $items[] = self::item('committees', __('panel.menu.committees'), 'shield', 'community.club.committee.view', route: 'panel.committees.index');
+                $items[] = self::item('meetings', __('panel.menu.meetings'), 'calendar', 'community.club.meeting.view', route: 'panel.meetings.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -404,6 +422,18 @@ class PanelMenu
         'cooperative:Contributions' => ['coop_savings', 'cash', 'community.association.saving.view', 'panel.coop_savings.index'],
         'cooperative:Dues' => ['coop_dues', 'clock', 'community.association.saving.view', 'panel.coop_savings.dues'],
         'cooperative:Fund reports' => ['coop_report', 'chart', 'community.association.passbook.view', 'panel.coop_report.index'],
+        // Batch 31: profit and meetings of an association (M49.05, M49.06), a building (M50), a club (M51; fund accounts and the annual report are still to come).
+        'cooperative:Meetings' => ['meetings', 'calendar', 'community.association.meeting.view', 'panel.meetings.index'],
+        'cooperative:Profit sharing' => ['coop_profit', 'chart', 'community.association.profit.view', 'panel.coop_profit.index'],
+        'apartment:Units' => ['flats', 'home', 'community.building.flat.view', 'panel.flats.index'],
+        'apartment:Owners' => ['flat_people', 'users', 'community.building.flat.view', 'panel.flats.people'],
+        'apartment:Service charges' => ['flat_charges', 'cash', 'community.building.charge.view', 'panel.flat_charges.index'],
+        'apartment:Maintenance' => ['flat_costs', 'doc', 'community.building.cost.view', 'panel.flat_costs.index'],
+        'apartment:Collections' => ['flat_dues', 'clock', 'community.building.charge.view', 'panel.flat_charges.dues'],
+        'apartment:Notices and visitor book' => ['flat_notices', 'bell', 'community.building.notice.view', 'panel.flat_notices.index'],
+        'club:Members' => ['club_members', 'users', 'community.club.member.view', 'panel.club_members.index'],
+        'club:Donations' => ['club_gifts', 'heart', 'community.club.gift.view', 'panel.club_gifts.index'],
+        'club:Programmes' => ['club_programs', 'calendar', 'community.club.program.view', 'panel.club_programs.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

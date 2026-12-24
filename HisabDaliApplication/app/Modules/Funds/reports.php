@@ -2,7 +2,7 @@
 
 /*
  * M48.05 The accounts by fund in the list of reports (module key
- * community.mosque). Read by App\Modules\Reports\Support\ReportRegistry with
+ * community.mosque; that of a building stands in FlatCosts/reports.php). Read by App\Modules\Reports\Support\ReportRegistry with
  * every other module's reports.php. Added by hand (batch 30).
  */
 

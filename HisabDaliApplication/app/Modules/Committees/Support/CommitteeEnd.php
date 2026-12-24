@@ -4,6 +4,7 @@ namespace App\Modules\Committees\Support;
 
 use App\Models\Business;
 use App\Modules\Committees\Models\Committee;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\CommunityPeople\Support\CommunitySettings;
 use App\Modules\Notifications\Support\Notify;
 use App\Support\Display;
@@ -50,7 +51,7 @@ final class CommitteeEnd
         $business = Business::query()->whereNotIn('status', ['suspended', 'closed'])->find($committee->business_id);
         $left = (int) $committee->daysLeft($today);
 
-        if ($business === null || ! in_array('M48', $business->enabledModules(), true)) {
+        if ($business === null || ! CommunityAccess::on($business)) {
             return false;
         }
 
@@ -74,7 +75,7 @@ final class CommitteeEnd
         }
 
         $until = $committee->until_on->toDateString();
-        $sent = Notify::send($business, null, 'community.committee_end', $texts + ['_dedupe' => $committee->getKey().':'.$until, '_push_dedupe' => $committee->getKey().':committee_end:'.$until], route('panel.committees.index', absolute: false)) > 0;
+        $sent = Notify::send($business, null, Committees::mosque($business) ? 'community.committee_end' : CommunityAccess::start($business).'.committee_end', $texts + ['_dedupe' => $committee->getKey().':'.$until, '_push_dedupe' => $committee->getKey().':committee_end:'.$until], route('panel.committees.index', absolute: false)) > 0;
         // Only this mark, not the day of the last change.
         $sent && Committee::query()->withoutGlobalScope('business')->whereKey($committee->getKey())->toBase()->update(['told_until' => $until]);
 

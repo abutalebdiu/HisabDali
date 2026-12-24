@@ -32,6 +32,7 @@ final class Things
 
             // Without a name nobody has to stand behind it here: there is no voucher that wants a giver.
             $party = ($data['who'] ?? null) === 'nameless' ? null : Donations::giver($business, $data, $userId);
+            Donations::notAbroad($party);
             $thing = new MosqueThing;
             $thing->forceFill(array_intersect_key($data, array_flip(['got_on', 'what', 'how_much', 'worth_words', 'note', 'form_key'])) + [
                 'business_id' => $business->getKey(), 'number' => 1 + (int) $rows()->max('number'), 'party_id' => $party?->getKey(), 'hide_name' => $party === null || ($data['hide_name'] ?? false), 'created_by' => $userId,

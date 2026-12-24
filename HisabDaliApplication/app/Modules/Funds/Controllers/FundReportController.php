@@ -4,6 +4,7 @@ namespace App\Modules\Funds\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Funds\Support\FundReport;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Funds\Support\FundSheet;
 use App\Modules\Reports\Support\ReportExport;
 use App\Modules\Reports\Support\ReportPeriod;
@@ -17,19 +18,21 @@ class FundReportController extends Controller
 {
     use SaysNo;
 
-    public const KEY = 'community.mosque.funds';
+    /** The entry in the list of reports: one for a mosque, one for a building (Funds\reports.php, FlatCosts\reports.php). */
+    public const KEY = '.funds';
 
     public function __invoke(Request $request): View|Response
     {
         $period = ReportPeriod::fromRequest($request, 'this_month');
         $rows = FundReport::month(self::business(), $period->from->toDateString(), $period->to->toDateString());
         $sheet = FundSheet::of($rows);
+        $entry = ReportRegistry::find(Funds::area(self::business()).self::KEY);
         $format = $request->query('export');
 
         if (is_string($format) && $format !== '' && $period->error === null) {
-            return ReportExport::respond(self::business(), $request->user(), ReportRegistry::find(self::KEY), $period, $sheet['columns'], $sheet['rows'], $sheet['totals'], $format, true);
+            return ReportExport::respond(self::business(), $request->user(), $entry, $period, $sheet['columns'], $sheet['rows'], $sheet['totals'], $format, true);
         }
 
-        return view('funds::report', ['entry' => ReportRegistry::find(self::KEY), 'period' => $period, 'funds' => $rows, 'whole' => FundReport::whole($rows)] + $sheet);
+        return view('funds::report', ['entry' => $entry, 'period' => $period, 'funds' => $rows, 'whole' => FundReport::whole($rows)] + $sheet);
     }
 }

@@ -34,6 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.access' => \App\Http\Middleware\AdminAccess::class,
             // M31.04 / M25: module switch, sync API guard, web idempotency key.
             'module' => \App\Modules\Sync\Middleware\RequireModule::class,
+            // Batch 31: pages shared by a mosque, an association, a building and a club.
+            'community' => \App\Modules\CommunityPeople\Middleware\CommunityPermission::class,
             'sync.api' => \App\Modules\Sync\Middleware\SyncApiGuard::class,
             // M01.01 (batch 19): the account's number is proved by a code.
             'mobile.proved' => \App\Http\Middleware\MobileProved::class,

@@ -3,7 +3,9 @@
 namespace App\Modules\Documents\Support;
 
 use App\Models\Asset;
+use App\Models\Business;
 use App\Models\Membership;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\Parties\Models\Party;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +48,10 @@ final class DocumentVisibility
         if ($holds('service.travel.traveller.view')) {
             $types[] = 'traveller';
         }
+        // Batch 31 (M49.06).
+        if (array_filter(CommunityAccess::MODULES, fn (string $start) => $holds($start.'.meeting.view')) !== []) {
+            $types[] = 'meeting';
+        }
 
         return $types;
     }
@@ -54,6 +60,13 @@ final class DocumentVisibility
     public static function limit(Builder $query, Closure $holds, string $businessId): Builder
     {
         $types = self::types($holds);
+
+        // Batch 31 (M49.06): roles hold the keys of all four kinds of business, but only the one of a module that is on counts.
+        if (in_array('meeting', $types, true)) {
+            $on = array_intersect_key(CommunityAccess::MODULES, array_flip(Business::query()->find($businessId)?->enabledModules() ?? []));
+            array_filter($on, fn (string $start) => $holds($start.'.meeting.view')) === [] && $types = array_values(array_diff($types, ['meeting']));
+        }
+
         $query->whereIn('documentable_type', $types === [] ? ['-'] : $types);
 
         $land = $holds('agri.farm.plot.view');

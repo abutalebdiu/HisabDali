@@ -1,6 +1,6 @@
 {{-- M48.05 Money from one fund to another (/panel/funds/move). Needs what FundMoveController::create() gives. Added by hand (batch 30). --}}
 @php
-    use App\Modules\Ledger\Support\Money; use App\Support\Display;
+    use App\Modules\Funds\Support\Funds; use App\Modules\Ledger\Support\Money; use App\Support\Display;
     $show = fn (string $id, string $name) => $name.' ('.Money::signed($money[$id] ?? 0).')';
     $from = old('from_fund', $from ?? ''); $to = old('to_fund', $to ?? '');
 @endphp
@@ -22,7 +22,7 @@
                 <x-form.number name="amount" :label="__('funds.fields.amount')" class="text-lg" required />
                 <x-form.date name="day" :label="__('funds.fields.day')" :value="$today" :max="$today" required />
             </div>
-            <x-form.text name="why" :label="__('funds.fields.why')" maxlength="200" :help="__('funds.move.why_help')" required />
+            <x-form.text name="why" :label="__('funds.fields.why')" maxlength="200" :help="Funds::say('move.why_help')" required />
             <button type="submit" class="btn-primary w-full sm:w-auto">{{ __('funds.move.button') }}</button>
         </form>
     @endif

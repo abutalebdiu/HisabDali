@@ -58,11 +58,15 @@
     @includeWhen(in_array($voucher->voucher_type, ['free_team', 'free_team_pay'], true), 'free_team::partials.voucher_mark')
     {{-- Batch 30 (M49.02): the member and the sheet of savings. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_saving', 'coop_saving_back'], true), 'coop_savings::partials.voucher_mark')
+    @includeWhen($voucher->voucher_type === 'flat_charge', 'flat_charges::partials.voucher_mark')
+    {{-- Batch 31 (M49.05): the shared profit of a year, or what a member got of it. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['coop_profit', 'coop_profit_pay'], true), 'coop_profit::partials.voucher_mark')
     {{-- Batch 30 (M49.01): the member of an association a fee or share is of. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_join', 'coop_share_back'], true), 'coop_members::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['loan_given', 'loan_collected', 'coop_loan_let'], true), 'coop_loans::partials.voucher_mark')
     {{-- Batch 30 (M48.02): the gift to a mosque, with its receipt. --}}
     @includeWhen($voucher->voucher_type === 'mosque_donation', 'mosque_donations::partials.voucher_mark')
+    @includeWhen($voucher->voucher_type === 'club_gift', 'club_gifts::partials.voucher_mark')
     {{-- Batch 30 (M48.03): pay at a mosque, or money given for it. --}}
     @includeWhen(in_array($voucher->voucher_type, ['mosque_wage', 'mosque_wage_pay'], true), 'mosque_pay::partials.voucher_mark')
     {{-- Batch 29 (M47.03): the wallet of a freelancer it moved. --}}

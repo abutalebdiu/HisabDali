@@ -273,6 +273,9 @@ final class Time
     /** @param array{membership_id: ?string, party_id: ?string} $who @throws FreeException */
     private static function check(int $minutes, string $day, array $who, ?string $but = null): void
     {
+        // Batch 31: one person who writes on two projects at the same moment waits here, so a day cannot pass 24 hours.
+        DB::select('select pg_advisory_xact_lock(hashtext(?))', ['free.time:'.($who['membership_id'] ?? $who['party_id'] ?? '')]);
+
         if ($minutes < 1 || $minutes > 1440) {
             throw new FreeException('minutes', [], 'hours', 'free_time');
         }

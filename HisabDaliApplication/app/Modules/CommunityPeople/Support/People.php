@@ -25,7 +25,7 @@ use Illuminate\Support\Str;
  *
  * That somebody belongs to a mosque or gives to it is private: the change log
  * holds the name and which fields changed, never what is in them. Added by
- * hand (batch 29).
+ * hand (batch 29); batch 31: a club (M51) uses the same lists.
  */
 final class People
 {
@@ -39,7 +39,7 @@ final class People
      * Put somebody on a list: a person of M10 (party_id), or a name with or
      * without a mobile. A form sent twice (form_key) does it once.
      *
-     * @param  array<string, mixed>  $data  party_id or name, mobile, village, address; number, since, note, show_name; same (the mobile is this person), again (another person of the same name), form_key
+     * @param  array<string, mixed>  $data  party_id or name, mobile, village, address; number, since, note, show_name, member_kind, member_kind_words, donor_from, donor_country; same (the mobile is this person), again (another person of the same name), form_key
      *
      * @throws CommunityException party, mobile_other, same_name, there, number_used
      */
@@ -66,6 +66,11 @@ final class People
 
             PartyRoles::open($party, $kind);
             $row->forceFill([$kind.'_since' => $data['since'] ?? $row->{$kind.'_since'} ?? CommunitySettings::today(), $kind.'_until' => null, $kind.'_end_reason' => null]);
+            // Who came back is not made a donor of the country by an empty box; that is changed on the page of the person, where Foreign::mayTurn() looks at what was given (batch 31).
+            if ($row->exists && blank($data['donor_from'] ?? null)) {
+                unset($data['donor_from'], $data['donor_country']);
+            }
+
             // The last form counts: a member who becomes a donor has the key of an older one.
             $key !== null && $row->form_key = $key;
             self::fields($business, $row, $kind, $data, $userId);
@@ -186,7 +191,7 @@ final class People
                 $n++;
             }
 
-            $n > 0 && Audit::record('community.mosque.member.numbered', $business, summary: __('community_people.audit.numbered', ['n' => Display::number($n)], 'bn'), business: $business);
+            $n > 0 && Audit::record(self::auditStart((string) $business->getKey()).'.member.numbered', $business, summary: __('community_people.audit.numbered', ['n' => Display::number($n)], 'bn'), business: $business);
 
             return $n;
         });
@@ -241,6 +246,14 @@ final class People
     public static function lock(Business $business): void
     {
         DB::select('select pg_advisory_xact_lock(hashtext(?))', ['community.people:'.$business->getKey()]);
+    }
+
+    /** Where the lines of the change log begin: the first of M48 to M51 that is on. Batch 31. */
+    public static function auditStart(string $businessId): string
+    {
+        $on = array_flip(Business::query()->find($businessId)?->enabledModules() ?? []);
+
+        return array_values(array_intersect_key(CommunityAccess::MODULES, $on))[0] ?? 'community.mosque';
     }
 
     /** Letters only, for "is that the same name". */
@@ -325,6 +338,11 @@ final class People
             $row->number ??= self::nextNumber($business);
         }
 
+        // Batch 31 (M51): the kind of a member of a club, and that a donor gives from abroad.
+        foreach ($kind === self::MEMBER ? ['member_kind', 'member_kind_words'] : ['donor_from', 'donor_country'] as $key) {
+            array_key_exists($key, $data) && $row->$key = filled($data[$key]) ? $data[$key] : null;
+        }
+
         // Consent is a word of the giver: who wrote it down and when is kept, also when it is taken back.
         if ($kind === self::DONOR && array_key_exists('show_name', $data) && (bool) $data['show_name'] !== $row->show_name) {
             $row->forceFill(['show_name' => (bool) $data['show_name'], 'show_name_on' => CommunitySettings::today(), 'show_name_by' => $userId]);
@@ -345,6 +363,6 @@ final class People
     /** @param array<string, mixed> $meta */
     private static function log(string $kind, string $what, Party $party, array $meta = []): void
     {
-        Audit::record('community.mosque.'.$kind.'.'.$what, $party, summary: __('community_people.audit.'.$kind.'.'.$what, ['name' => $party->name], 'bn'), meta: $meta, business: (string) $party->business_id);
+        Audit::record(self::auditStart((string) $party->business_id).'.'.$kind.'.'.$what, $party, summary: __('community_people.audit.'.$kind.'.'.$what, ['name' => $party->name], 'bn'), meta: $meta, business: (string) $party->business_id);
     }
 }

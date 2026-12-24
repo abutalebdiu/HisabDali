@@ -2,6 +2,7 @@
 
 namespace App\Modules\RegularDues\Support;
 
+use App\Models\Asset;
 use App\Models\Business;
 use App\Models\Schedule;
 use App\Modules\Parties\Models\Party;
@@ -26,6 +27,12 @@ use Illuminate\Support\Facades\DB;
  * schedules.attributes: series (a member may save in two ways), opening_paisa
  * (owed from before HisabDali), let_off (day => why it need not be paid).
  *
+ * Batch 31: what a flat pays (M50.02, M50.04) belongs to the flat and not to
+ * who lives there now, so those types (BY_ASSET) hang on the asset and have no
+ * party; and once() writes one single due (a levy for the lift): an agreement
+ * with one day. Several of those may stand side by side, so state() takes them
+ * together and lays the money over all days by date.
+ *
  * The type is one of OperationSettings schedule.no_days: no list of tasks, no
  * morning notice and no phone gets it, since it tells what somebody gives.
  *
@@ -37,17 +44,27 @@ final class DuePlans
 
     public const SAVING = 'saving';
 
+    /** What a flat pays: the service charge, its part of the reserve fund, single dues. */
+    public const CHARGE = 'flat_charge';
+
+    public const RESERVE = 'flat_reserve';
+
+    public const EXTRA = 'flat_extra';
+
+    /** These belong to an asset, not to a person. */
+    public const BY_ASSET = [self::CHARGE, self::RESERVE, self::EXTRA];
+
     public const FREQS = ['weekly', 'monthly', 'yearly'];
 
     /** Days worked out at most for one agreement (100 years of weeks). */
     private const MAX_DAYS = 5200;
 
-    /** @return Collection<int, Schedule> the agreements of a business, oldest first; of some parties when given */
-    public static function of(Business|string $business, string $type, ?array $partyIds = null, ?string $series = null): Collection
+    /** @return Collection<int, Schedule> the agreements of a business, oldest first; of some parties (or assets, for the types BY_ASSET) when given */
+    public static function of(Business|string $business, string $type, ?array $ids = null, ?string $series = null): Collection
     {
         return Schedule::query()->withoutGlobalScope('business')->where('business_id', $business instanceof Business ? $business->getKey() : $business)
             ->where('schedule_type', $type)->where('status', '!=', Schedule::CANCELLED)
-            ->when($partyIds !== null, fn ($q) => $q->whereIn('party_id', $partyIds))
+            ->when($ids !== null, fn ($q) => $q->whereIn(self::column($type), $ids))
             ->orderBy('starts_on')->orderBy('created_at')->orderBy('id')->get()
             ->when($series !== null, fn (Collection $c) => $c->filter(fn (Schedule $s) => self::series($s) === $series)->values());
     }
@@ -60,34 +77,75 @@ final class DuePlans
     /** The agreement that counts on a day, or the next one to begin. @param Collection<int, Schedule> $plans of one party and series */
     public static function now(Collection $plans, string $day): ?Schedule
     {
-        return $plans->first(fn (Schedule $s) => $s->ends_on === null || $s->ends_on->toDateString() >= $day);
+        return $plans->first(fn (Schedule $s) => self::runs($s, $day));
+    }
+
+    /** Does it count on the day or later? One that was ended before it began (stop()) never does. */
+    public static function runs(Schedule $plan, string $day): bool
+    {
+        return $plan->ends_on === null || $plan->ends_on->toDateString() >= max($day, $plan->starts_on->toDateString());
     }
 
     /**
-     * A new agreement. One at a time for a party, type and series.
+     * A new agreement. One at a time for a party (or an asset), type and series.
      *
      * @param  array{series?: string, opening_paisa?: int, notes?: ?string, title?: ?string}  $more
      *
      * @throws DuesException amount, freq, there
      */
-    public static function start(Business $business, string $type, Party $party, int $amount, string $freq, string $from, ?string $userId = null, array $more = []): Schedule
+    public static function start(Business $business, string $type, Party|Asset $who, int $amount, string $freq, string $from, ?string $userId = null, array $more = []): Schedule
     {
         $amount > 0 || throw new DuesException('amount', [], 'amount');
         in_array($freq, self::FREQS, true) || throw new DuesException('freq', [], 'freq');
         $series = (string) ($more['series'] ?? 'main');
 
-        return DB::transaction(function () use ($business, $type, $party, $amount, $freq, $from, $userId, $more, $series) {
-            self::lock($business, $party, $type);
-            $have = self::of($business, $type, [(string) $party->getKey()], $series);
+        return DB::transaction(function () use ($business, $type, $who, $amount, $freq, $from, $userId, $more, $series) {
+            self::lock($business, $who, $type);
+            $have = self::of($business, $type, [(string) $who->getKey()], $series);
 
-            if ($have->contains(fn (Schedule $s) => $s->ends_on === null || $s->ends_on->toDateString() >= $from)) {
-                throw new DuesException('there', [], 'party_id');
+            if ($have->contains(fn (Schedule $s) => self::runs($s, $from))) {
+                throw new DuesException('there', [], self::column($type));
             }
 
-            return self::make((string) $business->getKey(), $type, (string) $party->getKey(), $amount, $freq, $from, $userId, array_filter([
+            return self::make((string) $business->getKey(), $type, (string) $who->getKey(), $amount, $freq, $from, $userId, array_filter([
                 'series' => $series, 'opening_paisa' => max(0, (int) ($more['opening_paisa'] ?? 0)) ?: null,
             ], fn ($v) => $v !== null), $more['title'] ?? null, $more['notes'] ?? null);
         });
+    }
+
+    /**
+     * One single due on one day. Others of the same series may stand beside it.
+     *
+     * @param  array{series?: string, notes?: ?string}  $more
+     *
+     * @throws DuesException amount
+     */
+    public static function once(Business $business, string $type, Party|Asset $who, int $amount, string $day, string $title, ?string $userId = null, array $more = []): Schedule
+    {
+        $amount > 0 || throw new DuesException('amount', [], 'amount');
+
+        return DB::transaction(function () use ($business, $type, $who, $amount, $day, $title, $userId, $more) {
+            self::lock($business, $who, $type);
+
+            return self::make((string) $business->getKey(), $type, (string) $who->getKey(), $amount, 'monthly', $day, $userId, ['series' => (string) ($more['series'] ?? 'main'), 'once' => true], $title, $more['notes'] ?? null, $day);
+        });
+    }
+
+    /** Written by mistake: it never was. The caller looks first that no money was meant for it. */
+    public static function cancel(Schedule $plan): Schedule
+    {
+        return DB::transaction(function () use ($plan) {
+            $plan = self::fresh($plan);
+            $plan->forceFill(['status' => Schedule::CANCELLED])->save();
+
+            return $plan;
+        });
+    }
+
+    /** A single due, not a regular one. */
+    public static function isOnce(Schedule $plan): bool
+    {
+        return (bool) (self::more($plan)['once'] ?? false);
     }
 
     /**
@@ -125,7 +183,7 @@ final class DuePlans
             self::put($plan, ['let_off' => $before ?: null], ['ends_on' => CarbonImmutable::parse($first)->subDay()->toDateString(), 'status' => Schedule::COMPLETED]);
 
             // The day of the month stays that of the old one, also when this month is shorter (31 → 28).
-            return self::make((string) $plan->business_id, $plan->schedule_type, (string) $plan->party_id, $amount, $freq, $first, $userId,
+            return self::make((string) $plan->business_id, $plan->schedule_type, self::whose($plan), $amount, $freq, $first, $userId,
                 array_filter(['series' => $more['series'] ?? 'main', 'day' => $freq === self::freq($plan) ? self::day($plan) : null, 'let_off' => $later ?: null], fn ($v) => $v !== null), $plan->title, $plan->notes, $ends);
         });
     }
@@ -177,8 +235,8 @@ final class DuePlans
      * Every due day up to $until, oldest first, and what was owed from before
      * HisabDali on the day the first agreement began.
      *
-     * @param  Collection<int, Schedule>  $plans  of one party, type and series, oldest first
-     * @return list<array{day: string, amount: int, plan: string, off: ?string, opening: bool}>
+     * @param  Collection<int, Schedule>  $plans  of one party (or flat), oldest first; single dues may stand between
+     * @return list<array{day: string, amount: int, plan: string, off: ?string, opening: bool, title: ?string}> title of a single due, else null
      */
     public static function days(Collection $plans, string $until): array
     {
@@ -186,17 +244,21 @@ final class DuePlans
 
         foreach ($plans as $plan) {
             $more = self::more($plan);
+            $title = ($more['once'] ?? false) ? (string) $plan->title : null;
             $off = (array) ($more['let_off'] ?? []);
             $start = $plan->starts_on->toDateString();
 
             if (($more['opening_paisa'] ?? 0) > 0 && $start <= $until) {
-                $out[] = ['day' => $start, 'amount' => (int) $more['opening_paisa'], 'plan' => (string) $plan->getKey(), 'off' => null, 'opening' => true];
+                $out[] = ['day' => $start, 'amount' => (int) $more['opening_paisa'], 'plan' => (string) $plan->getKey(), 'off' => null, 'opening' => true, 'title' => $title];
             }
 
             foreach (self::daysOf($plan, $until) as $day) {
-                $out[] = ['day' => $day, 'amount' => (int) $plan->amount_paisa, 'plan' => (string) $plan->getKey(), 'off' => $off[$day] ?? null, 'opening' => false];
+                $out[] = ['day' => $day, 'amount' => (int) $plan->amount_paisa, 'plan' => (string) $plan->getKey(), 'off' => $off[$day] ?? null, 'opening' => false, 'title' => $title];
             }
         }
+
+        // Agreements of one series follow each other; single dues lie between them. The sort keeps the order of one day.
+        usort($out, fn (array $a, array $b) => $a['day'] <=> $b['day']);
 
         return $out;
     }
@@ -211,7 +273,7 @@ final class DuePlans
      * with something to pay.
      *
      * @param  Collection<int, Schedule>  $plans  of one party, type and series, oldest first
-     * @return array{due: int, paid: int, owed: int, ahead: int, unpaid: list<array{day: string, amount: int, left: int, opening: bool}>, paid_until: ?string, next: ?array{day: string, left: int}}
+     * @return array{due: int, paid: int, owed: int, ahead: int, unpaid: list<array{day: string, amount: int, left: int, opening: bool, title: ?string, plan: string}>, paid_until: ?string, next: ?array{day: string, left: int}}
      */
     public static function state(Collection $plans, int $paid, string $today): array
     {
@@ -230,7 +292,7 @@ final class DuePlans
             $left -= $take;
 
             if ($take < $row['amount']) {
-                $unpaid[] = ['day' => $row['day'], 'amount' => $row['amount'], 'left' => $row['amount'] - $take, 'opening' => $row['opening']];
+                $unpaid[] = ['day' => $row['day'], 'amount' => $row['amount'], 'left' => $row['amount'] - $take, 'opening' => $row['opening'], 'title' => $row['title'], 'plan' => $row['plan']];
             } elseif ($unpaid === []) {
                 $until = $row['day'];
             }
@@ -279,10 +341,10 @@ final class DuePlans
         return $out;
     }
 
-    /** Two forms at once for one person wait for each other; inside the caller's transaction. */
-    public static function lock(Business|string $business, Party|string $party, string $type): void
+    /** Two forms at once for one person or flat wait for each other; inside the caller's transaction. */
+    public static function lock(Business|string $business, Party|Asset|string $who, string $type): void
     {
-        $id = $party instanceof Party ? $party->getKey() : $party;
+        $id = is_string($who) ? $who : $who->getKey();
         DB::select('select pg_advisory_xact_lock(hashtext(?))', ['regular.dues:'.$type.':'.$id]);
     }
 
@@ -332,36 +394,61 @@ final class DuePlans
         return null;
     }
 
-    /** Due days after today, one by one, over all agreements. @return \Generator<int, array{0: string, 1: int}> */
+    /** Due days after today, one by one, over all agreements, the earliest first. @return \Generator<int, array{0: string, 1: int}> */
     private static function coming(Collection $plans, string $today): \Generator
     {
-        foreach ($plans as $plan) {
-            $off = (array) (self::more($plan)['let_off'] ?? []);
+        $rows = $plans->map(fn (Schedule $plan) => self::later($plan, $today))->filter(fn (\Generator $g) => $g->valid())->all();
 
-            if ($plan->ends_on !== null && $plan->ends_on->toDateString() <= $today) {
-                continue;
-            }
+        while ($rows !== []) {
+            $first = array_reduce(array_keys($rows), fn ($best, $k) => $best === null || $rows[$k]->current()[0] < $rows[$best]->current()[0] ? $k : $best);
+            yield $rows[$first]->current();
+            $rows[$first]->next();
 
-            for ($i = 0; $i < self::MAX_DAYS; $i++) {
-                $day = self::nth($plan, $i);
-
-                if ($plan->ends_on !== null && $day > $plan->ends_on->toDateString()) {
-                    break;
-                }
-
-                if ($day > $today && ! isset($off[$day])) {
-                    yield [$day, (int) $plan->amount_paisa];
-                }
+            if (! $rows[$first]->valid()) {
+                unset($rows[$first]);
             }
         }
     }
 
+    /** Due days of one agreement after today. @return \Generator<int, array{0: string, 1: int}> */
+    private static function later(Schedule $plan, string $today): \Generator
+    {
+        $off = (array) (self::more($plan)['let_off'] ?? []);
+
+        if ($plan->ends_on !== null && $plan->ends_on->toDateString() <= $today) {
+            return;
+        }
+
+        for ($i = 0; $i < self::MAX_DAYS; $i++) {
+            $day = self::nth($plan, $i);
+
+            if ($plan->ends_on !== null && $day > $plan->ends_on->toDateString()) {
+                break;
+            }
+
+            if ($day > $today && ! isset($off[$day])) {
+                yield [$day, (int) $plan->amount_paisa];
+            }
+        }
+    }
+
+    private static function column(string $type): string
+    {
+        return in_array($type, self::BY_ASSET, true) ? 'asset_id' : 'party_id';
+    }
+
+    /** The party or the asset of an agreement. */
+    private static function whose(Schedule $plan): string
+    {
+        return (string) $plan->getAttribute(self::column((string) $plan->schedule_type));
+    }
+
     /** @param array<string, mixed> $more */
-    private static function make(string $businessId, string $type, string $partyId, int $amount, string $freq, string $from, ?string $userId, array $more, ?string $title, ?string $notes, ?string $ends = null): Schedule
+    private static function make(string $businessId, string $type, string $whoId, int $amount, string $freq, string $from, ?string $userId, array $more, ?string $title, ?string $notes, ?string $ends = null): Schedule
     {
         $plan = new Schedule;
         $plan->forceFill([
-            'business_id' => $businessId, 'schedule_type' => $type, 'party_id' => $partyId, 'title' => mb_substr($title ?: (string) __('regular_dues.titles.'.$type, [], 'bn'), 0, 120),
+            'business_id' => $businessId, 'schedule_type' => $type, self::column($type) => $whoId, 'title' => mb_substr($title ?: (string) __('regular_dues.titles.'.$type, [], 'bn'), 0, 120),
             'amount_paisa' => $amount, 'rule' => self::rule($freq, $from), 'starts_on' => $from, 'ends_on' => $ends, 'status' => Schedule::ACTIVE,
             'attributes' => $more === [] ? new \stdClass : $more, 'notes' => $notes, 'created_by' => $userId,
         ])->save();
@@ -392,7 +479,7 @@ final class DuePlans
 
     private static function fresh(Schedule $plan): Schedule
     {
-        self::lock((string) $plan->business_id, (string) $plan->party_id, (string) $plan->schedule_type);
+        self::lock((string) $plan->business_id, self::whose($plan), (string) $plan->schedule_type);
 
         return Schedule::query()->withoutGlobalScope('business')->whereKey($plan->getKey())->lockForUpdate()->firstOrFail();
     }

@@ -7,6 +7,7 @@ use App\Modules\Committees\Models\Committee;
 use App\Modules\Committees\Requests\CommitteeRequest;
 use App\Modules\Committees\Support\Committees;
 use App\Modules\Committees\Support\Seats;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\CommunityPeople\Support\CommunitySettings;
 use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Support\Access\Access;
@@ -15,6 +16,7 @@ use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Display;
 use App\Support\FieldRules;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -45,13 +47,21 @@ class CommitteeController extends Controller
     {
         $copy = Str::isUuid($id = old('copy', $request->query('copy'))) ? Committee::query()->with('seats.party')->find($id) : null;
 
-        return view('committees::form', ['committee' => (new Committee)->fill($copy?->only(['kind', 'kind_words', 'name']) ?? []), 'copy' => $copy, 'seats' => $copy === null ? collect() : Seats::now($copy)->filter(fn ($s) => $s->party !== null), 'key' => (string) old('form_key', Str::uuid())]);
+        return view('committees::form', ['committee' => (new Committee)->fill($copy?->only(['kind', 'kind_words', 'name']) ?? []), 'copy' => $copy, 'seats' => $copy === null ? collect() : Seats::now($copy)->filter(fn ($s) => $s->party !== null), 'key' => (string) old('form_key', Str::uuid()), 'years' => Committees::years(CurrentBusiness::get(), 'managing')]);
     }
 
     public function store(CommitteeRequest $request): RedirectResponse
     {
         return $this->trying(function () use ($request) {
-            $committee = Committees::save(CurrentBusiness::get(), null, $request->values(), (string) $request->user()->getKey());
+            $values = $request->values();
+            $years = Committees::years(CurrentBusiness::get(), $values['kind']);
+
+            // The page says so beside the box: an elected committee of a registered cooperative gets its usual last day (batch 31).
+            if ($years !== null && blank($values['until_on'] ?? null) && blank($values['ended_on'] ?? null)) {
+                $values['until_on'] = CarbonImmutable::parse($values['from_on'])->addYears($years)->subDay()->toDateString();
+            }
+
+            $committee = Committees::save(CurrentBusiness::get(), null, $values, (string) $request->user()->getKey());
 
             return redirect()->route('panel.committees.show', $committee)->with('success', __('ui.saved', ['item' => $committee->name]));
         });
@@ -63,13 +73,14 @@ class CommitteeController extends Controller
 
         return view('committees::show', [
             'committee' => $committee, 'sitting' => Seats::now($committee), 'left' => Seats::left($committee), 'today' => CommunitySettings::today(), 'mobiles' => Access::allows('core.party.party.view'),
-            'may' => Access::allows('community.mosque.committee.manage'), 'usual' => $committee->kind === Committee::MANAGING ? CommunitySettings::get('usual_people') : null,
+            'may' => CommunityAccess::allows('committee.manage'), // The policy of 2025 is one for mosques; three years are for a registered cooperative (batch 31).
+            'usual' => $committee->kind === Committee::MANAGING && Committees::mosque(CurrentBusiness::get()) ? CommunitySettings::get('usual_people') : null, 'years' => Committees::years(CurrentBusiness::get(), $committee->kind),
         ]);
     }
 
     public function edit(Committee $committee): View
     {
-        return view('committees::form', ['committee' => $committee, 'copy' => null, 'seats' => collect(), 'key' => null]);
+        return view('committees::form', ['committee' => $committee, 'copy' => null, 'seats' => collect(), 'key' => null, 'years' => Committees::years(CurrentBusiness::get(), $committee->kind)]);
     }
 
     public function update(CommitteeRequest $request, Committee $committee): RedirectResponse
@@ -116,7 +127,7 @@ class CommitteeController extends Controller
         $mobiles = $request->boolean('mobiles');
         abort_if($mobiles && ! Access::allows('core.party.party.view'), 403);
         $seats = Seats::now($committee);
-        $mobiles && Audit::record('community.mosque.committee.printed', $committee, summary: __('committees.audit.printed', ['name' => $committee->name, 'n' => Display::number($seats->count())], 'bn'), meta: ['people' => $seats->count()]);
+        $mobiles && Audit::record(CommunityAccess::start(CurrentBusiness::get()).'.committee.printed', $committee, summary: __('committees.audit.printed', ['name' => $committee->name, 'n' => Display::number($seats->count())], 'bn'), meta: ['people' => $seats->count()]);
         $layout = PrintLayout::for(CurrentBusiness::get(), 'invoice', paper: 'a4');
 
         return view('committees::print', ['layout' => ['show_signature' => false, 'language' => app()->getLocale()] + $layout, 'title' => $committee->name, 'docNumber' => '', 'docDate' => Display::date(now('Asia/Dhaka')), 'committee' => $committee, 'seats' => $seats, 'mobiles' => $mobiles]);

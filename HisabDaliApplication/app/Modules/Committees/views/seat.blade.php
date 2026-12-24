@@ -11,7 +11,7 @@
         @csrf @unless ($new) @method('PUT') @endunless
         @if ($new)
             @if ($people !== [])<x-form.select name="party_id" :label="$w('from_list')" :options="$people" :value="count($people) === 1 && $words !== '' ? array_key_first($people) : null" />
-            @else<p class="text-sm text-gray-600">{{ $w('no_list') }}</p>@error('party_id')<p class="error">{{ $message }}</p>@enderror @endif
+            @else<p class="text-sm text-gray-600">{{ $w('no_list') }}@if (! $mayAdd && App\Modules\CommunityPeople\Support\CommunityAccess::on(App\Support\Access\CurrentBusiness::get(), ['M49', 'M50'])) {{ $w('first_a_member') }}@endif</p>@error('party_id')<p class="error">{{ $message }}</p>@enderror @endif
             @if ($mayAdd)
                 <details @if ($people === [] || $errors->hasAny(['name', 'mobile']) || filled(old('name'))) open @endif><summary class="cursor-pointer text-emerald-800">{{ $w('or_new') }}</summary><p class="help">{{ $w('help.new_person') }}</p>
                     <div class="mt-2 grid gap-4 sm:grid-cols-2"><x-form.text name="name" :label="$w('fields.person')" maxlength="100" /><x-form.mobile name="mobile" :label="$w('fields.mobile')" /></div>

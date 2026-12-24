@@ -3,6 +3,7 @@
 // M48.01 সদস্য ও দাতা। Labels in Bangla; fields and titles began with "php artisan hisab:crud community_people", the rest by hand (batch 29).
 
 return [
+    'nav' => 'মানুষের তালিকা',
     'titles' => ['member' => 'সদস্য', 'donor' => 'দাতা'],
     'intro' => [
         'member' => 'মসজিদের সদস্যদের তালিকা। এঁরা আপনার "পার্টি" তালিকারই মানুষ, আলাদা করে দুবার লিখতে হয় না।',

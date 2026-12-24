@@ -3,8 +3,10 @@
 namespace App\Modules\CommunityPeople\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\ClubPeople\Support\ClubSettings;
 use App\Modules\CommunityPeople\Support\CommunitySettings;
 use App\Modules\CommunityPeople\Support\People;
+use App\Modules\CommunityPeople\Support\PeoplePages;
 use App\Support\Access\Access;
 use App\Support\FieldRules;
 use Illuminate\Validation\Rule;
@@ -23,7 +25,13 @@ class PersonRequest extends FormRequest
 
     public function kind(): string
     {
-        return $this->routeIs('panel.mosque_donors.*') ? People::DONOR : People::MEMBER;
+        return PeoplePages::kind($this);
+    }
+
+    /** A club asks a little more: the kind of a member, and whether a donor gives from abroad (batch 31). */
+    private function club(string $kind): bool
+    {
+        return $this->kind() === $kind && PeoplePages::house($this) === PeoplePages::CLUB && ! $this->picked();
     }
 
     protected function numericFields(): array
@@ -38,7 +46,7 @@ class PersonRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['name', 'village', 'address', 'note'];
+        return ['name', 'village', 'address', 'note', 'member_kind_words', 'donor_country'];
     }
 
     protected function prepareForValidation(): void
@@ -72,6 +80,10 @@ class PersonRequest extends FormRequest
             'number' => $member ? ['nullable', ...FieldRules::count(1, (int) CommunitySettings::get('number_max'))] : ['exclude'],
             'since' => ['nullable', ...FieldRules::businessDate()],
             'note' => ['nullable', ...FieldRules::longText(500)],
+            'member_kind' => $this->club(People::MEMBER) ? ['nullable', Rule::in(ClubSettings::KINDS)] : ['exclude'],
+            'member_kind_words' => $this->club(People::MEMBER) && $this->input('member_kind') === ClubSettings::OWN ? ['required', ...FieldRules::shortText(60)] : ['exclude'],
+            'donor_from' => $this->club(People::DONOR) ? ['nullable', Rule::in(ClubSettings::ABROAD)] : ['exclude'],
+            'donor_country' => $this->club(People::DONOR) && $this->filled('donor_from') ? ['required', ...FieldRules::shortText(60), fn (string $a, mixed $v, \Closure $no) => is_string($v) && ClubSettings::isHome($v) && $no(__('club_people.errors.home_country'))] : ['exclude'],
             'show_name' => $member ? ['exclude'] : ['nullable', 'boolean'],
             'same' => ['nullable', 'boolean'],
             'again' => ['nullable', 'boolean'],
@@ -82,7 +94,7 @@ class PersonRequest extends FormRequest
 
     public function attributes(): array
     {
-        return (array) __('community_people.fields');
+        return (array) __('club_people.fields') + (array) __('community_people.fields');
     }
 
     /** @return array<string, mixed> */
@@ -91,6 +103,11 @@ class PersonRequest extends FormRequest
         $v = $this->validated();
         // An unticked box sends nothing; somebody picked from M10 was not asked.
         $this->kind() === People::DONOR && ! $this->picked() && $v['show_name'] = $this->boolean('show_name');
+
+
+        // What is no longer chosen is emptied too.
+        $this->club(People::MEMBER) && $v += ['member_kind' => null, 'member_kind_words' => null];
+        $this->club(People::DONOR) && $v += ['donor_from' => null, 'donor_country' => null];
 
         return array_diff_key($v, ['both' => 1]);
     }

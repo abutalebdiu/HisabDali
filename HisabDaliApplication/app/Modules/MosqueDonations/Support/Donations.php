@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\ClubGifts\Support\Foreign;
 use App\Modules\CommunityPeople\Support\CommunityException;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityPeople\Support\PeopleList;
@@ -283,9 +284,16 @@ final class Donations
         return $own;
     }
 
+    /** In a business that is a club too (M51): what somebody gives from abroad is no gift of the country, on no page (batch 31). @throws DonationException abroad */
+    public static function notAbroad(?Party $party): void
+    {
+        $party !== null && Foreign::isFrom($party) && throw new DonationException('abroad', ['name' => (string) $party->name], 'party_id');
+    }
+
     /** @param array<string, mixed> $more columns of the row */
     private static function write(Business $business, string $kind, ?Party $party, int $paisa, string $accountId, string $day, ?Fund $fund, ?string $project, ?string $words, array $more, string $userId): MosqueDonation
     {
+        self::notAbroad($party);
         SystemAccounts::ensure($business, MosqueDonation::ACCOUNTS[$kind]);
         $voucher = Vouchers::create($business, 'mosque_donation', [
             'voucher_date' => $day, 'party_id' => $party?->getKey(), 'operation_id' => $project, 'fund_id' => $fund?->getKey(), 'notes' => $words, 'meta' => ['kind' => $kind],

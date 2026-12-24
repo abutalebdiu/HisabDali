@@ -14,12 +14,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * M48.05 The only writer of funds: add, change, order, put away and take out
  * again, and the switch "closed" (nothing may be moved out of it to another
- * fund). A fund of zakat or for orphans starts closed. Added by hand (batch 30).
+ * fund). A fund of zakat, for orphans or the
+ * reserve of a building (batch 31) starts closed. Added by hand (batch 30).
  */
 final class FundBook
 {
     /** Kinds that start closed. */
-    public const CLOSED = [Fund::ZAKAT, Fund::ORPHAN];
+    public const CLOSED = [Fund::ZAKAT, Fund::ORPHAN, Fund::RESERVE];
 
     /**
      * @param  array<string, mixed>  $data  name, kind, target_paisa, note, form_key
@@ -49,9 +50,37 @@ final class FundBook
                 'business_id' => $business->getKey(), 'kind' => $data['kind'], 'closed' => in_array($data['kind'], self::CLOSED, true), 'sort' => (int) self::all($business)->max('sort') + 1, 'form_key' => $data['form_key'] ?? null, 'created_by' => $userId,
             ]);
             $fund->save();
-            Audit::record('community.mosque.fund.created', $fund, summary: __('funds.audit.created', ['name' => $fund->name], 'bn'), changes: Audit::compare([], self::facts($fund)), business: $business);
+            Audit::record(Funds::area($business).'.fund.created', $fund, summary: __('funds.audit.created', ['name' => $fund->name], 'bn'), changes: Audit::compare([], self::facts($fund)), business: $business);
 
             return $fund;
+        });
+    }
+
+    /**
+     * M50.04 The reserve fund of a building: the first one in use; one put away is
+     * taken out again, and without any it is made now.
+     *
+     * @throws VoucherException off, too_many
+     */
+    public static function reserve(Business $business, string $userId): Fund
+    {
+        return DB::transaction(function () use ($business, $userId) {
+            // Not the row of the business: a fund is locked before it (see lock()).
+            DB::select('select pg_advisory_xact_lock(hashtext(?))', ['funds.reserve:'.$business->getKey()]);
+            $fund = self::all($business)->where('kind', Fund::RESERVE)->orderByDesc('active')->orderBy('sort')->orderBy('created_at')->first();
+
+            if ($fund !== null) {
+                return $fund->active ? $fund : self::use($fund, true);
+            }
+
+            $name = (string) __('funds.kinds.reserve', [], 'bn');
+            $taken = self::all($business)->pluck('name')->all();
+
+            for ($i = 2; in_array($name, $taken, true); $i++) {
+                $name = __('funds.kinds.reserve', [], 'bn').' '.mb_substr('০১২৩৪৫৬৭৮৯', $i % 10, 1);
+            }
+
+            return self::add($business, ['name' => $name, 'kind' => Fund::RESERVE], $userId);
         });
     }
 
@@ -130,7 +159,7 @@ final class FundBook
         $changes = Audit::compare($before, self::facts($row));
 
         if ($changes !== []) {
-            Audit::record('community.mosque.fund.'.$event, $row, summary: __('funds.audit.'.$event, ['name' => $row->name], 'bn'), changes: $changes, meta: $meta, business: $business);
+            Audit::record(Funds::area($business).'.fund.'.$event, $row, summary: __('funds.audit.'.$event, ['name' => $row->name], 'bn'), changes: $changes, meta: $meta, business: $business);
         }
 
         return $row;

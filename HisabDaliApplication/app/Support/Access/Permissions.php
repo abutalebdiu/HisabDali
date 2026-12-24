@@ -649,6 +649,9 @@ class Permissions
                 'community.mosque.public.approve' => [['কমিটির অনুমোদন লিখে মাসের হিসাব প্রকাশ করা', 'Write down the approval of the committee and publish the accounts'], false],
                 'community.mosque.asset.view' => [['মসজিদের সম্পদ ও ওয়াকফ জমি দেখা', 'View assets and waqf land'], false],
                 'community.mosque.asset.manage' => [['মসজিদের সম্পদ ও ওয়াকফ জমি লেখা', 'Record assets and waqf land'], false],
+                // Batch 31: meetings, shared with M49 to M51.
+                'community.mosque.meeting.view' => [['সভা ও সিদ্ধান্ত দেখা', 'View meetings and decisions'], false],
+                'community.mosque.meeting.manage' => [['সভা ডাকা, উপস্থিতি ও সিদ্ধান্ত লেখা', 'Call meetings, record who came and what was decided'], false],
             ]],
             // Batch 30 (M49): an association or a cooperative.
             'community.association' => [['সমিতি ও সমবায়', 'Association and cooperative'], 'M49', [
@@ -665,6 +668,49 @@ class Permissions
                 'community.association.loan.manage' => [['ঋণের নিয়ম, টাকা দেওয়া ও বাতিল', 'Set rules of loans, pay them out and undo'], false],
                 'community.association.passbook.view' => [['সদস্যের খাতা ও পাসবই দেখা', 'View accounts and passbooks of members'], false],
                 'community.association.passbook.sms' => [['সদস্যকে SMS-এ হিসাব পাঠানো', 'Send statements to members by SMS'], false],
+                // Batch 31 (M49.05, M49.06).
+                'community.association.committee.view' => [['কমিটি দেখা', 'View the committee'], false],
+                'community.association.committee.manage' => [['কমিটি ও পদ ঠিক করা', 'Set the committee and its posts'], false],
+                'community.association.meeting.view' => [['সভা ও সিদ্ধান্ত দেখা', 'View meetings and decisions'], false],
+                'community.association.meeting.manage' => [['সভা ডাকা, উপস্থিতি ও সিদ্ধান্ত লেখা', 'Call meetings, record who came and what was decided'], false],
+                'community.association.profit.view' => [['মুনাফা বণ্টন দেখা', 'View how profit is shared'], false],
+                'community.association.profit.manage' => [['মুনাফা বণ্টন ঠিক করা, লভ্যাংশ দেওয়া ও বাতিল', 'Share profit, pay it out and undo'], false],
+            ]],
+            // Batch 31 (M50): the association of the owners of a building.
+            'community.building' => [['ফ্ল্যাট মালিক সমিতি', 'Flat owners\' association'], 'M50', [
+                'community.building.flat.view' => [['ফ্ল্যাট, মালিক ও ভাড়াটিয়া দেখা', 'View flats, owners and tenants'], false],
+                'community.building.flat.manage' => [['ফ্ল্যাট, মালিক ও ভাড়াটিয়া লেখা ও বদল', 'Record and change flats, owners and tenants'], false],
+                'community.building.charge.view' => [['সার্ভিস চার্জ ও বাকি দেখা', 'View service charges and dues'], false],
+                'community.building.charge.record' => [['সার্ভিস চার্জ ও জরিমানা জমা নেওয়া', 'Take service charges and fines'], false],
+                'community.building.charge.manage' => [['সার্ভিস চার্জের হার, জরিমানা, মাফ ও বাতিল', 'Set charges and fines, let off and undo'], false],
+                'community.building.cost.view' => [['ভবনের খরচ ও মেরামত দেখা', 'View costs and repairs'], false],
+                'community.building.cost.record' => [['ভবনের খরচ লেখা', 'Record costs'], false],
+                'community.building.cost.manage' => [['বড় মেরামত ঠিক করা ও খরচ বাতিল', 'Set big repairs and take back costs'], false],
+                'community.building.fund.view' => [['রিজার্ভ ও অন্য ফান্ড দেখা', 'View the reserve and other funds'], false],
+                'community.building.fund.manage' => [['ফান্ড ঠিক করা ও টাকা সরানো', 'Set funds and move money between them'], false],
+                'community.building.notice.view' => [['নোটিশ ও মাসের হিসাব দেখা', 'View notices and monthly accounts'], false],
+                'community.building.notice.send' => [['নোটিশ লেখা, SMS ও মাসের হিসাব পাঠানো', 'Write notices, send SMS and monthly accounts'], false],
+                'community.building.committee.view' => [['কমিটি দেখা', 'View the committee'], false],
+                'community.building.committee.manage' => [['কমিটি ও পদ ঠিক করা', 'Set the committee and its posts'], false],
+                'community.building.meeting.view' => [['সভা ও সিদ্ধান্ত দেখা', 'View meetings and decisions'], false],
+                'community.building.meeting.manage' => [['সভা ডাকা, উপস্থিতি ও সিদ্ধান্ত লেখা', 'Call meetings, record who came and what was decided'], false],
+            ]],
+            // Batch 31 (M51): a club, an NGO or a trust.
+            'community.club' => [['ক্লাব, এনজিও ও ট্রাস্ট', 'Club, NGO and trust'], 'M51', [
+                'community.club.member.view' => [['সদস্যের তালিকা ও চাঁদা দেখা', 'View members and subscriptions'], false],
+                'community.club.member.manage' => [['সদস্য ও চাঁদার হার লেখা ও বদল', 'Record members and set subscriptions'], false],
+                'community.club.donor.view' => [['দাতার তালিকা দেখা', 'View donors'], false],
+                'community.club.donor.manage' => [['দাতা লেখা ও বদল', 'Record and change donors'], false],
+                'community.club.gift.view' => [['দান ও অনুদান দেখা', 'View donations and grants'], false],
+                'community.club.gift.record' => [['চাঁদা, দান ও অনুদান নেওয়া, রসিদ দেওয়া', 'Take subscriptions, donations and grants, give receipts'], false],
+                'community.club.gift.manage' => [['অনুদানের শর্ত ঠিক করা, দান বাতিল', 'Set terms of grants and take back donations'], false],
+                'community.club.program.view' => [['প্রকল্প, অনুষ্ঠান ও খরচ দেখা', 'View projects, events and costs'], false],
+                'community.club.program.record' => [['প্রকল্প ও অনুষ্ঠানের খরচ লেখা', 'Record costs of projects and events'], false],
+                'community.club.program.manage' => [['প্রকল্প ও অনুষ্ঠান ঠিক করা, খরচ বাতিল', 'Set projects and events and take back costs'], false],
+                'community.club.committee.view' => [['কমিটি দেখা', 'View the committee'], false],
+                'community.club.committee.manage' => [['কমিটি ও পদ ঠিক করা', 'Set the committee and its posts'], false],
+                'community.club.meeting.view' => [['সভা ও সিদ্ধান্ত দেখা', 'View meetings and decisions'], false],
+                'community.club.meeting.manage' => [['সভা ডাকা, উপস্থিতি ও সিদ্ধান্ত লেখা', 'Call meetings, record who came and what was decided'], false],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -732,7 +778,9 @@ class Permissions
                 // Batch 22: giving up what a driver owes, only when the owner gives it.
                 'transport.collection.write_off.create',
                 // Batch 30: the word of the committee for the public accounts, and approving a loan, only when the owner gives it.
-                'community.mosque.public.approve', 'community.association.loan.approve'])),
+                'community.mosque.public.approve', 'community.association.loan.approve',
+                // Batch 31: sharing out the profit of a year.
+                'community.association.profit.manage'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -818,10 +866,14 @@ class Permissions
                 // Batch 30: the box, receipts and bills of a mosque, collecting at an association; pay, funds, publishing, loans and undoing stay with the manager.
                 'community.mosque.donation.view', 'community.mosque.donation.record', 'community.mosque.cost.view', 'community.mosque.cost.record', 'community.mosque.fund.view', 'community.mosque.asset.view',
                 'community.association.member.view', 'community.association.member.manage', 'community.association.share.record', 'community.association.saving.view', 'community.association.saving.record', 'community.association.passbook.view',
+                // Batch 31: the counter of a building and of a club; rates, funds, sharing profit, terms of grants and undoing stay with the manager.
+                'community.mosque.meeting.view', 'community.association.committee.view', 'community.association.meeting.view',
+                'community.building.flat.view', 'community.building.flat.manage', 'community.building.charge.view', 'community.building.charge.record', 'community.building.cost.view', 'community.building.cost.record', 'community.building.fund.view', 'community.building.notice.view', 'community.building.committee.view', 'community.building.meeting.view',
+                'community.club.member.view', 'community.club.member.manage', 'community.club.donor.view', 'community.club.donor.manage', 'community.club.gift.view', 'community.club.gift.record', 'community.club.program.view', 'community.club.program.record', 'community.club.committee.view', 'community.club.meeting.view',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

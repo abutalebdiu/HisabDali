@@ -83,6 +83,7 @@ return [
         'operation' => 'কাজ',
         'employee' => 'কর্মচারী',
         'traveller' => 'যাত্রী',
+        'meeting' => 'সভা',
     ],
 
     // Messages (MSG-M34.01-01..10, MSG-M05.04-06, -11).

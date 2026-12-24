@@ -28,8 +28,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class RequireModule
 {
-    public function handle(Request $request, Closure $next, string $moduleKey): Response
+    public function handle(Request $request, Closure $next, string ...$moduleKeys): Response
     {
+        // Batch 31: pages used by more than one module (module:M48,M49) open when any of them is on.
+        $moduleKey = $moduleKeys[0];
         $business = CurrentBusiness::get();
 
         if ($business === null) {
@@ -38,7 +40,7 @@ class RequireModule
 
         $code = null;
 
-        if (! SyncGate::moduleOn($business, $moduleKey)) {
+        if (array_filter($moduleKeys, fn (string $key) => SyncGate::moduleOn($business, $key)) === []) {
             $code = SyncErrors::MODULE_DISABLED;
             self::auditBlocked($business, $request, $moduleKey);
         } elseif (! $request->isMethodSafe() && in_array($business->status, ['suspended', 'closed'], true)) {

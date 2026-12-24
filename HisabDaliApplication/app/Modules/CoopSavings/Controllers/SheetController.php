@@ -93,7 +93,8 @@ class SheetController extends Controller
     /** The receipt of one member: small slip or A5. */
     public function receipt(Request $request, CoopSavingRow $row): View
     {
-        abort_unless($row->way === CoopSavingRow::IN, 404);
+        // Shared profit put into the savings has no sheet; its receipt is that of CoopProfit.
+        abort_unless($row->way === CoopSavingRow::IN && $row->sheet_id !== null, 404);
         $row->load(['party', 'voucher', 'sheet.account', 'sheet.creator']);
         $paper = $request->query('paper') === 'a5' ? 'a5' : 'thermal80';
         $layout = PrintLayout::for(self::business(), 'receipt', null, $paper);

@@ -30,6 +30,8 @@ return [
         'M47' => 'Clients, projects, hours, invoices in dollars or taka, marketplace fees, payments to the team, domain and hosting renewals and profit of each project.',
         'M48' => 'Committee, members and donors, donations, subscriptions and receipts, pay of the imam, muazzin and khadem, costs and building work, separate funds, the accounts of a month on the QR page, waqf land and assets.',
         'M49' => 'Members, admission fees, shares, weekly or monthly savings, dues and fines, and the passbook of each member. Loans to members open only after a legal check.',
+        'M50' => 'Flats, owners and tenants, the monthly service charge, dues and fines, common costs, the reserve fund and big repairs, notices, SMS and the accounts of a month to everybody.',
+        'M51' => 'Members and subscriptions, donations and grants by donor, costs by project or event. The part on foreign grants opens after a legal check.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

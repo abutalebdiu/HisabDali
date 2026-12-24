@@ -3,7 +3,7 @@
     use App\Modules\CommunityPeople\Support\PeopleList; use App\Modules\Ledger\Support\Money; use App\Support\Access\Access; use App\Support\Display; use Illuminate\Support\Facades\Route;
     $p = fn (string $k, array $v = []) => __('community_people.'.$k, $v); $w = fn (string $k, array $v = []) => __('coop_members.'.$k, $v); $until = $beside->member_until;
     $nominee = implode(', ', array_filter([$row->nominee_name, $row->nominee_relation, $row->nominee_share]));
-    $ways = ['savings' => ['panel.coop_savings.back', 'saving.manage'], 'shares' => ['panel.coop_members.hand', 'share.manage'], 'loan' => ['panel.coop_loans.index', 'loan.view'], 'plan' => ['panel.coop_savings.member', 'saving.view']];
+    $ways = ['savings' => ['panel.coop_savings.back', 'saving.manage'], 'shares' => ['panel.coop_members.hand', 'share.manage'], 'loan' => ['panel.coop_loans.index', 'loan.view'], 'plan' => ['panel.coop_savings.member', 'saving.view'], 'profit' => ['panel.coop_profit.pay', 'profit.manage']];
 @endphp
 <x-layouts.panel :title="$party->name">
     <p class="mb-2 text-sm"><a href="{{ route('panel.coop_members.index') }}" class="btn-link !px-0">← {{ $p('back.member') }}</a></p>
@@ -36,6 +36,7 @@
     </section>
     @allowed('community.association.saving.view')@includeIf('coop_savings::partials.member', ['party' => $party])@endallowed
     @allowed('community.association.loan.view')@includeIf('coop_loans::partials.member', ['party' => $party])@endallowed
+    @allowed('community.association.profit.view')@includeIf('coop_profit::partials.member', ['party' => $party])@endallowed
     <section class="card mb-4 max-w-3xl">
         <dl class="grid gap-3 text-sm sm:grid-cols-2">
             @if ($mobiles)<div><dt class="text-gray-600">{{ $p('fields.mobile') }}</dt><dd class="font-medium">@if ($party->mobile)<a href="tel:{{ $party->mobile }}" class="underline">{{ PeopleList::mobile($party->mobile) }}</a>@else{{ $p('not_written') }}@endif</dd></div>@endif
@@ -51,7 +52,7 @@
         <details class="card max-w-3xl" @if ($errors->hasAny(['day', 'reason', 'end'])) open @endif><summary class="cursor-pointer font-semibold">{{ $w('leave.title') }}</summary>
             @if ($open !== [])
                 <p class="mt-2 text-sm text-gray-700">{{ $w('leave.open') }}</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">@foreach (array_keys($open) as $what)<li>@if (Route::has($ways[$what][0]) && Access::allows('community.association.'.$ways[$what][1]))<a href="{{ $what === 'loan' ? route($ways[$what][0]) : route($ways[$what][0], $party) }}" class="underline">{{ $w('leave.ways.'.$what) }}</a>@else{{ $w('leave.ways.'.$what) }}@endif</li>@endforeach</ul>
+                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">@foreach (array_keys($open) as $what)<li>@if (Route::has($ways[$what][0]) && Access::allows('community.association.'.$ways[$what][1]))<a href="{{ match ($what) { 'loan' => route($ways[$what][0]), 'profit' => route($ways[$what][0], ['party' => $party->getKey()]), default => route($ways[$what][0], $party) } }}" class="underline">{{ $w('leave.ways.'.$what) }}</a>@else{{ $w('leave.ways.'.$what) }}@endif</li>@endforeach</ul>
             @else
                 <p class="mt-2 text-sm text-gray-700">{{ $w('leave.help') }}</p>
                 <form method="POST" action="{{ route('panel.coop_members.end', $party) }}" class="mt-3 space-y-3" novalidate>@csrf

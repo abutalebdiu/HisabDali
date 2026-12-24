@@ -4,6 +4,7 @@ namespace App\Modules\Vouchers\Support;
 
 use App\Models\Business;
 use App\Models\Voucher;
+use App\Modules\Funds\Support\Funds;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
@@ -24,6 +25,11 @@ final class VoucherAccess
 {
     public static function viewKey(string $type): string
     {
+        // Batch 31: funds belong to a mosque or to a building, each with its own permissions.
+        if ($type === 'fund_move') {
+            return Funds::key('fund.view');
+        }
+
         return (string) (VoucherSettings::get('view_keys.'.$type) ?? 'core.ledger.account.view');
     }
 
@@ -93,7 +99,7 @@ final class VoucherAccess
             return __('vouchers.no_reverse_right');
         }
 
-        $ownerKey = VoucherSettings::get('owner_types.'.$voucher->voucher_type);
+        $ownerKey = $voucher->voucher_type === 'fund_move' ? Funds::key('fund.manage') : VoucherSettings::get('owner_types.'.$voucher->voucher_type);
         if ($ownerKey !== null && ! Access::allows((string) $ownerKey)) {
             return __('vouchers.no_reverse_right');
         }

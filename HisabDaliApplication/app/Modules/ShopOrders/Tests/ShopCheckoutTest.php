@@ -233,7 +233,7 @@ class ShopCheckoutTest extends TestCase
 
         // The next checkout is filled in already.
         $this->add('1');
-        $this->get(route('shop.checkout'))->assertOk()->assertSee('বাসা ৫, কলেজ রোড')->assertSee('value="'.$buyer->name.'"', false);
+        $this->get(route('shop.checkout'))->assertOk()->assertSee('বাসা ৫, কলেজ রোড')->assertSee('value="'.e($buyer->name).'"', false);
 
         // Nobody else sees it, not even with its number.
         $this->asBuyer();

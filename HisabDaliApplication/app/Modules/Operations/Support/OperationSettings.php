@@ -25,8 +25,8 @@ final class OperationSettings
             // Batch 21: dates settled on their own page; types that are nobody's task; which news a due date sends (ReminderJob).
             'own_page' => ['loan_due', 'instalment_due', 'asset_service', 'animal_care', 'travel_due'],
             'own_news' => ['travel_due'],
-            'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan'],
-            'no_days' => ['subscription', 'saving', 'member_loan'],
+            'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],
+            'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],
             'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
         ],
         // M06.01 (BR-M06.01-02, -06; BR-M06.02-04)

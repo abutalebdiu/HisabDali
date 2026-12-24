@@ -164,6 +164,7 @@ final class Savings
                 $r->voucher_type === 'coop_saving' && (((array) json_decode((string) $r->meta, true))['old'] ?? false) => 'old',
                 $r->voucher_type === 'coop_saving' => 'in',
                 $r->voucher_type === 'coop_saving_back' => 'out',
+                $r->voucher_type === 'coop_profit_pay' => 'profit', // batch 31 (M49.05)
                 default => 'other',
             };
 

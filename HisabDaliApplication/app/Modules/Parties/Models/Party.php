@@ -39,7 +39,7 @@ class Party extends Model
     public const ROLES = ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor'];
 
     /** Roles that follow a module: worker with labour (M07), HR (M79) or a salon (M42), landlord with farm and land (M05). */
-    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49'], 'donor' => ['M48'], 'landlord' => ['M05']];
+    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49', 'M50', 'M51'], 'donor' => ['M48', 'M51'], 'landlord' => ['M05']];
 
     protected $fillable = ['name', 'mobile', 'village', 'address', 'notes', 'trade_name'];
 
@@ -121,7 +121,7 @@ class Party extends Model
     }
 
     /** Roles that tell something private of a person (belongs to a mosque or an association, gives to it): only for whoever may see that list (M48.01, M49.01). role => [module => permission] */
-    public const PRIVATE_ROLES = ['member' => ['M48' => 'community.mosque.member.view', 'M49' => 'community.association.member.view'], 'donor' => ['M48' => 'community.mosque.donor.view']];
+    public const PRIVATE_ROLES = ['member' => ['M48' => 'community.mosque.member.view', 'M49' => 'community.association.member.view', 'M50' => 'community.building.flat.view', 'M51' => 'community.club.member.view'], 'donor' => ['M48' => 'community.mosque.donor.view', 'M51' => 'community.club.donor.view']];
 
     /**
      * Private roles the person who is signed in, or who holds these keys, may

@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Modules\Committees\Models\Committee;
 use App\Modules\Committees\Models\CommitteePerson;
 use App\Modules\CommunityPeople\Models\CommunityPerson;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\CommunityPeople\Support\CommunityException;
 use App\Modules\CommunityPeople\Support\CommunitySettings;
 use App\Modules\CommunityPeople\Support\People;
@@ -176,7 +177,7 @@ final class Seats
 
     private static function log(string $what, Committee $row, CommitteePerson $seat): void
     {
-        Audit::record('community.mosque.committee.'.$what, $row, summary: __('committees.audit.'.$what, ['name' => $seat->name('bn'), 'post' => $seat->postLabel('bn'), 'committee' => $row->name], 'bn'), business: (string) $row->business_id);
+        Audit::record(CommunityAccess::start(Business::query()->findOrFail($row->business_id)).'.committee.'.$what, $row, summary: __('committees.audit.'.$what, ['name' => $seat->name('bn'), 'post' => $seat->postLabel('bn'), 'committee' => $row->name], 'bn'), business: (string) $row->business_id);
     }
 
     private static function under(Committee $committee, Closure $do): mixed

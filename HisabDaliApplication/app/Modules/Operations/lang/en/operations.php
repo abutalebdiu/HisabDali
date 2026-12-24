@@ -16,6 +16,8 @@ return [
         // Batch 29 (M47.01).
         'freelance_project' => ['planned' => 'Being agreed', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Handed over', 'cancelled' => 'Cancelled'],
         'mosque_project' => ['planned' => 'Planned', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Finished', 'cancelled' => 'Cancelled'],
+        'building_work' => ['planned' => 'Planned', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Finished', 'cancelled' => 'Cancelled'],
+        'club_program' => ['planned' => 'Planned', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Finished', 'cancelled' => 'Cancelled'],
         'crop_cycle' => [
             'planned' => 'Planned',
             'active' => 'Active',

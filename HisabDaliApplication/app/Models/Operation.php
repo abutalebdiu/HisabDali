@@ -72,6 +72,11 @@ class Operation extends Model
     /** Batch 30: building or repair of a mosque (M48.04). */
     public const MOSQUE = 'mosque_project';
 
+    /** Batch 31: a big repair of a building (M50.04) and a project or event of a club (M51.03): App\Modules\CommunityWorks. */
+    public const BUILDING_WORK = 'building_work';
+
+    public const PROGRAM = 'club_program';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 

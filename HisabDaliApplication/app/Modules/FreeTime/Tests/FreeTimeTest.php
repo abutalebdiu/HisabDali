@@ -258,4 +258,17 @@ class FreeTimeTest extends TestCase
         $keys = fn (string $l) => array_keys(Arr::dot(require app_path("Modules/FreeTime/lang/{$l}/free_time.php")));
         $this->assertSame($keys('bn'), $keys('en'));
     }
+
+    /** Batch 31: hours of one person wait for each other, also on two projects, before the day is added up. */
+    public function test_the_hours_of_one_person_wait_for_each_other(): void
+    {
+        $asked = [];
+        \Illuminate\Support\Facades\DB::listen(function ($q) use (&$asked) {
+            str_contains($q->sql, 'pg_advisory_xact_lock') && $asked[] = $q->bindings[0];
+            str_contains($q->sql, 'sum("minutes")') && $asked[] = 'sum';
+        });
+        $member = (string) \App\Support\Access\CurrentBusiness::membership()->getKey();
+        Time::add($this->support, ['membership_id' => $member, 'on_day' => '2026-12-20', 'minutes' => 60], $this->freeUserId);
+        $this->assertSame(['free.time:'.$member, 'sum'], $asked);
+    }
 }

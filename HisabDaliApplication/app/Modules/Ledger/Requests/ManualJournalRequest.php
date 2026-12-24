@@ -4,6 +4,7 @@ namespace App\Modules\Ledger\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Models\Account;
+use App\Modules\ClubGifts\Models\ClubGift;
 use App\Modules\Ledger\Support\LedgerSettings;
 use App\Modules\Ledger\Support\Money;
 use App\Support\FieldRules;
@@ -88,6 +89,13 @@ class ManualJournalRequest extends FormRequest
 
                 if ($this->accounts[$account]->requires_party) {
                     $validator->errors()->add("lines.$i.account_id", __('ledger.manual.party_needed', ['account' => $this->accounts[$account]->label()]));
+
+                    continue;
+                }
+
+                // Batch 31 (M51.02): money from abroad has its own page, with the papers it needs.
+                if ($this->accounts[$account]->code === ClubGift::FOREIGN_ACCOUNT) {
+                    $validator->errors()->add("lines.$i.account_id", __('club_foreign.errors.by_hand'));
 
                     continue;
                 }

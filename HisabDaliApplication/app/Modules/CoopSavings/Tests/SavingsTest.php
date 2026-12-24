@@ -2,6 +2,7 @@
 
 namespace App\Modules\CoopSavings\Tests;
 
+use App\Modules\CoopMembers\Support\Leaving;
 use App\Modules\CoopMembers\Support\Members;
 use App\Modules\CoopSavings\Models\CoopSavingBack;
 use App\Modules\CoopSavings\Models\CoopSavingRow;
@@ -58,6 +59,22 @@ class SavingsTest extends TestCase
         // Nothing owed is written down, and no sum stands in the change log.
         $this->assertSame(0, DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('a.code', '1100')->count());
         $this->assertSame(0, DB::table('audit_logs')->where('event', 'like', 'community.association%')->whereRaw("(coalesce(summary, '') || coalesce(meta::text, '')) ~ '(80000|100000|৮০০|১,০০০)'")->count());
+    }
+
+    /** Batch 31: an agreement for next month, ended before it began, is in nobody's way. */
+    public function test_an_agreement_ended_before_it_began_holds_nobody(): void
+    {
+        $member = $this->members[1];
+        $from = fn (string $day, string $freq = 'monthly') => Rates::one($this->coop, $member, 'main', ['sum' => 500_00, 'freq' => $freq, 'from' => $day], $this->coopUserId);
+        $from('2027-01-20');
+        Rates::stop($this->coop, $member, 'main', '2026-12-23');
+        $this->assertNull(Savings::state($member)['next']);
+        $this->assertTrue(Rates::without($this->coop, '2026-12-23')->contains(fn (Party $p) => $p->is($member)));
+        $this->assertArrayNotHasKey('plan', Leaving::open($member));
+        // Written anew from an earlier day, in another rhythm: it runs.
+        $from('2026-12-24', 'weekly');
+        $this->assertSame(['day' => '2026-12-24', 'left' => 500_00], Savings::state($member)['next']);
+        $this->assertArrayHasKey('plan', Leaving::open($member));
     }
 
     public function test_a_form_sent_twice_and_the_cash_that_was_counted(): void

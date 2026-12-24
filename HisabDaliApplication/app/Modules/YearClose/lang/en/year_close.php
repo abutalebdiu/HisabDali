@@ -113,6 +113,7 @@ return [
         'reason' => 'Write the reason in :min to :max letters.',
         'not_closed' => 'This year is not closed.',
         'later_first' => 'Open the fiscal year :year first, because it was closed later.',
+        'shared' => 'The profit of year :year has been shared among the members. First take that back on the page "Profit sharing", then open the year.',
         'month_fixed' => 'A year is closed, so the first month cannot be changed.',
         'lock' => 'A fiscal year is closed up to :date. The lock date cannot go before it; open the year again first.',
         'nothing' => 'Nothing was written in the books of this year, so there is nothing to close.',

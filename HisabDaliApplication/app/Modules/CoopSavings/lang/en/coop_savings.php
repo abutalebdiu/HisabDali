@@ -9,7 +9,7 @@ return [
     'rate' => ['weekly' => ':sum every week', 'monthly' => ':sum every month', 'yearly' => ':sum every year'],
     'no_rate' => 'No rate set yet', 'all_groups' => 'Everybody', 'no_group' => 'In no group', 'search' => 'Name or member number', 'undone' => 'Taken back',
     'licence' => 'Taking savings from members may need a registration or a licence (Cooperative Societies Act 2001, Microcredit Regulatory Authority Act 2006). Ask a lawyer what your society needs. HisabDali only keeps the accounts and holds nobody\'s money.',
-    'profit_later' => 'Sharing profit on savings is not built yet, so there is no rate of profit here.',
+    'profit_later' => 'There is no rate of profit set beforehand on savings. When a closed year has a profit, it can be shared among the members on the page "Profit sharing".',
     'state' => ['owed' => ':sum has not come yet, since :date', 'ahead' => 'Paid until :date', 'clear' => 'All paid'],
     'sheet' => [
         'title' => 'Take savings', 'help' => 'Tick the sum of who paid in full. Write another sum in the box beside it. Leave who did not come empty. One press at the end makes all receipts.',
@@ -49,7 +49,7 @@ return [
     ],
     'report' => ['by' => ['month' => 'By month', 'group' => 'By group', 'member' => 'By member'], 'total' => 'The books hold :sum of savings of all members now.', 'note' => 'What was taken back is not in it. The group is the one a member is in now.'],
     'columns' => ['month' => 'Month', 'group' => 'Group', 'member' => 'Member', 'in' => 'Taken', 'old' => 'Earlier savings', 'out' => 'Paid back', 'net' => 'More in all', 'fine' => 'Fines', 'balance' => 'Held on the last day'],
-    'lines' => ['in' => 'Savings', 'old' => 'Earlier savings', 'out' => 'Savings paid back', 'fine' => 'Fine', 'undone' => 'An earlier entry taken back', 'other' => 'Other entry'],
+    'lines' => ['in' => 'Savings', 'old' => 'Earlier savings', 'out' => 'Savings paid back', 'profit' => 'Shared profit into the savings', 'fine' => 'Fine', 'undone' => 'An earlier entry taken back', 'other' => 'Other entry'],
     'papers' => ['thermal80' => 'Small slip', 'a5' => 'A5 paper'],
     'paper' => ['title' => 'Collecting list of savings', 'number' => 'No.', 'name' => 'Name', 'ask' => 'To pay', 'fine' => 'Fine', 'came' => 'Paid', 'sign' => 'Signature', 'nobody' => 'There are no members.', 'total' => ':n members, to pay :sum in all', 'collector' => 'Collector', 'treasurer' => 'Treasurer', 'day' => 'Date', 'what' => 'What', 'in' => 'In', 'out' => 'Out', 'left' => 'Balance', 'none' => 'Nothing is written yet.', 'member' => 'Member'],
     'receipt' => ['title' => 'Receipt of savings', 'member' => 'Member', 'saving' => 'Savings', 'fine' => 'Fine', 'total' => 'Received in all', 'way' => 'Way', 'balance' => 'All savings now', 'by' => 'Money taken by :name', 'undone' => 'Cancelled'],

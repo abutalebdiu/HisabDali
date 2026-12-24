@@ -1,13 +1,13 @@
-{{-- M48.01 Members or donors: search, now and before, cards that read on a phone. Needs $kind, $to, $people, $beside, $former, $words, $counts, $unnumbered, $mobiles, $may. Added by hand (batch 29). --}}
+{{-- M48.01 Members or donors: search, now and before, cards that read on a phone. Needs $house (mosque, club), $kind, $to, $people, $beside, $former, $words, $counts, $unnumbered, $mobiles, $may. Added by hand (batch 29). --}}
 @php use App\Modules\CommunityPeople\Support\PeopleList; use App\Support\Access\Access; use App\Support\Display; @endphp
 <x-layouts.panel :title="__('community_people.titles.'.$kind)">
     <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div><h1 class="text-xl font-semibold sm:text-2xl">{{ __('community_people.titles.'.$kind) }}</h1><p class="mt-1 max-w-3xl text-sm text-gray-600">{{ __('community_people.intro.'.$kind) }}</p></div>
+        <div><h1 class="text-xl font-semibold sm:text-2xl">{{ __('community_people.titles.'.$kind) }}</h1><p class="mt-1 max-w-3xl text-sm text-gray-600">{{ __($house === 'club' ? 'club_people.intro.'.$kind : 'community_people.intro.'.$kind) }}</p></div>
         @if ($may)<div class="flex flex-wrap gap-2"><a href="{{ $to('create') }}" class="btn-primary">+ {{ __('community_people.new.'.$kind) }}</a><a href="{{ $to('many') }}" class="btn-secondary">{{ __('community_people.actions.many') }}</a>@if ($mobiles)<a href="{{ $to('pick') }}" class="btn-secondary">{{ __('community_people.actions.pick') }}</a>@endif</div>@endif
     </div>
     @include('community_people::partials.nav', ['at' => $kind.'s'])
     @if ($unnumbered > 0 && $may)
-        <form method="POST" action="{{ route('panel.mosque_members.numbers') }}" class="mb-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">@csrf<span>{{ __('community_people.unnumbered', ['n' => Display::number($unnumbered)]) }}</span><button type="submit" class="btn-secondary">{{ __('community_people.give_numbers') }}</button></form>
+        <form method="POST" action="{{ $to('numbers') }}" class="mb-3 flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">@csrf<span>{{ __('community_people.unnumbered', ['n' => Display::number($unnumbered)]) }}</span><button type="submit" class="btn-secondary">{{ __('community_people.give_numbers') }}</button></form>
     @endif
     @if ($counts['now'] + $counts['former'] === 0)
         <p class="card text-gray-600">{{ __('community_people.none.'.$kind) }}</p>
@@ -26,6 +26,8 @@
                         <span class="shrink-0 text-right text-xs text-gray-700">
                             @if ($kind === 'member')<span class="block text-sm font-semibold">{{ $row?->number ? Display::number($row->number) : __('community_people.no_number') }}</span>@endif
                             @if ($until)<span class="block">{{ __('community_people.until', ['date' => Display::date($until)]) }}</span>@elseif ($row?->{$kind.'_since'})<span class="block">{{ __('community_people.since', ['date' => Display::date($row->{$kind.'_since'})]) }}</span>@endif
+                            @if ($kind === 'member' && $row?->member_kind)<span class="block">{{ $row->kindLabel() }}</span>@endif
+                            @if ($kind === 'donor' && $row?->donor_country)<span class="block">{{ $row->donor_country }}</span>@endif
                             @if ($kind === 'donor' && $row?->show_name)<span class="block text-emerald-800">{{ __('community_people.may_show') }}</span>@endif
                         </span></a></li>
                 @endforeach
@@ -41,5 +43,6 @@
             </p>
         @endif
     @endif
-    @allowed('community.mosque.donation.view')<p class="mt-4 text-sm"><a href="{{ route('panel.mosque_donations.index') }}" class="underline">{{ __('mosque_donations.title') }}</a></p>@endallowed
+    @if ($house === 'club')<p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">@if ($kind === 'member')<a href="{{ route('panel.club_dues.index') }}" class="underline">{{ __('club_people.dues.title') }}</a>@endif @allowed('community.club.gift.view')<a href="{{ route('panel.club_gifts.index') }}" class="underline">{{ __('club_gifts.title') }}</a>@endallowed</p>
+    @else @allowed('community.mosque.donation.view')<p class="mt-4 text-sm"><a href="{{ route('panel.mosque_donations.index') }}" class="underline">{{ __('mosque_donations.title') }}</a></p>@endallowed @endif
 </x-layouts.panel>

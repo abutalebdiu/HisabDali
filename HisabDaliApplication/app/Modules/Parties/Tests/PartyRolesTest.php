@@ -210,4 +210,14 @@ class PartyRolesTest extends TestCase
         $this->assertCount(0, DuesAge::list((string) $this->business->id, $this->day(0), ['61_90'])['rows']);
         $this->get(route('panel.parties.dues_age', ['bucket' => ['over_90']]))->assertOk()->assertSee('করিম মিয়া');
     }
+
+    /** Batch 31 (M49.05): shared profit that was not paid out yet holds a member as his savings do. */
+    public function test_a_member_with_shared_profit_to_be_paid_stays_a_member(): void
+    {
+        \App\Modules\Ledger\Support\SystemAccounts::ensure($this->business, '2210');
+        $karim = $this->party('করিম মিয়া', ['member', 'customer']);
+        $this->assertNull(PartyRoles::closeRefusal($karim, 'member'));
+        Posting::post($this->business, '2026-07-01', [['account' => '3010', 'debit' => 500_00], ['account' => '2210', 'credit' => 500_00, 'party_id' => (string) $karim->getKey()]], ['type' => 'test', 'id' => uniqid()], memo: 'পরীক্ষা');
+        $this->assertNotNull(PartyRoles::closeRefusal($karim->fresh(), 'member'));
+    }
 }

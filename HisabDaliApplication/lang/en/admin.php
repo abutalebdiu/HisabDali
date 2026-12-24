@@ -23,6 +23,7 @@ return [
         'users' => 'Users',
         'businesses' => 'Businesses',
         'coop_loans' => 'Loans of associations',
+        'club_foreign' => 'Foreign grants of clubs and NGOs',
         'qr_codes' => 'QR codes',
         'locations' => 'Districts, upazilas, unions',
         'villages' => 'Village proposals',

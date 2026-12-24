@@ -279,6 +279,8 @@ class ProfitLossController extends Controller
         return match ($asset->asset_type) {
             'land', 'pond' => 'agri.farm.plot.view',
             'machine', 'vehicle', 'equipment' => 'agri.labor.machine.view',
+            // Batch 31 (M50.02): what came in for a flat is what its people paid.
+            'flat' => 'community.building.charge.view',
             default => 'core.asset.asset.view',
         };
     }

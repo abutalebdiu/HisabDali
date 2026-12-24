@@ -1,4 +1,4 @@
-{{-- M48.01 Write or change one member or donor. Needs $kind, $to, $party, $row, $next, $key, $mobiles. Added by hand (batch 29). --}}
+{{-- M48.01 Write or change one member or donor. Needs $house, $kind, $to, $party, $row, $next, $key, $mobiles. Added by hand (batch 29). --}}
 @php
     use App\Modules\CommunityPeople\Support\CommunitySettings; use App\Support\Access\Access; use App\Support\Display; use App\Support\TickBox;
     $new = $party === null; $title = $new ? __('community_people.new.'.$kind) : __('community_people.edit_title', ['name' => $party->name]); $f = fn (string $k) => __('community_people.fields.'.$k); $h = fn (string $k, array $v = []) => __('community_people.help.'.$k, $v);
@@ -21,8 +21,9 @@
             <x-form.date name="since" :label="$f('since')" :value="$new ? CommunitySettings::today() : $row?->{$kind.'_since'}?->toDateString()" :help="$new ? $h('since') : null" />
         </div>
         @if ($kind === 'donor')<x-form.checkbox name="show_name" :label="$f('show_name')" :checked="(bool) $row?->show_name" :help="$h('show_name')" />@endif
+        @if ($house === 'club') @include('club_people::partials.fields') @endif
         <x-form.textarea name="note" :label="$f('note')" :value="$row?->{$kind.'_note'}" maxlength="500" :help="$h('note.'.$kind)" />
-        @if ($new && Access::allows('community.mosque.'.$other.'.manage'))<label class="flex items-center gap-2 text-sm">{{ TickBox::mark('both') }}<input type="checkbox" name="both" value="1" class="h-4 w-4 rounded border-gray-300" @checked(TickBox::on('both'))> {{ __('community_people.both.'.$kind) }}</label>@endif
+        @if ($new && Access::allows('community.'.$house.'.'.$other.'.manage'))<label class="flex items-center gap-2 text-sm">{{ TickBox::mark('both') }}<input type="checkbox" name="both" value="1" class="h-4 w-4 rounded border-gray-300" @checked(TickBox::on('both'))> {{ __('community_people.both.'.$kind) }}</label>@endif
         <div class="flex flex-wrap gap-2"><button type="submit" class="btn-primary">{{ __('ui.save') }}</button>@if ($new)<button type="submit" name="next" value="1" class="btn-secondary">{{ __('community_people.actions.save_next') }}</button>@endif<a href="{{ $new ? $to('index') : $to('show', $party) }}" class="btn-secondary">{{ __('ui.cancel') }}</a></div>
     </form>
 </x-layouts.panel>

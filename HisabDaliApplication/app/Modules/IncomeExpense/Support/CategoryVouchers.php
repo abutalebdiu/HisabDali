@@ -70,6 +70,10 @@ final class CategoryVouchers
             'linked_activity_id' => ($input['activity_id'] ?? '') !== '' ? (string) $input['activity_id'] : null,
             // Batch 30 (M48.04): the button of the page of a mosque's costs it was written with.
             'mosque_cost' => $input['mosque_cost'] ?? null,
+            // Batch 31 (M50.03): the same for the costs of a building.
+            'flat_cost' => $input['flat_cost'] ?? null,
+            // Batch 31 (M50.04, M51.03): and for the costs of a big repair, a project or an event.
+            'work_cost' => $input['work_cost'] ?? null,
         ]);
 
         $header = [
@@ -251,6 +255,8 @@ final class CategoryVouchers
                 + Operation::options(Operation::FREELANCE, $keepOperation)
                 // Batch 30 (M48.04): building and repair of a mosque.
                 + Operation::options(Operation::MOSQUE, $keepOperation)
+                // Batch 31 (M50.04, M51.03).
+                + Operation::options(Operation::BUILDING_WORK, $keepOperation) + Operation::options(Operation::PROGRAM, $keepOperation)
                 // Batch 29 (M46.05): what else a printing job cost.
                 + Operation::options(Operation::PRESS_JOB, $keepOperation),
             'assets' => Asset::options(),

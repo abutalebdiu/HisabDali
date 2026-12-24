@@ -1,0 +1,6 @@
+{{-- M49.06 One meeting in a list. Needs $meeting, $today. Added by hand (batch 31). --}}
+@php use App\Support\Display; $m = $meeting; $w = fn (string $k, array $v = []) => __('meetings.'.$k, $v); $day = $m->day->toDateString(); @endphp
+<a href="{{ route('panel.meetings.show', $m) }}" class="block px-4 py-3 hover:bg-gray-50"><span class="flex flex-wrap items-baseline justify-between gap-x-3"><span class="font-semibold text-emerald-800">{{ $m->label() }}</span><span class="text-sm text-gray-600">{{ $m->state === 'planned' ? ($day === $today ? $w('today') : ($day < $today ? $w('day_over') : $w('states.planned'))) : $w('states.'.$m->state) }}</span></span>
+    <span class="block text-sm text-gray-700">{{ $m->whenLabel() }}@if ($m->place) · {{ $m->place }}@endif</span>
+    @if ($m->wasHeld())<span class="block text-sm text-gray-600">@if ($m->came_count !== null){{ $w('came_n', ['n' => Display::number($m->came_count)]) }} · @endif{{ $w('decisions_n', ['n' => Display::number($m->decisions_count)]) }}@if ($m->open_count > 0) ({{ $w('open_n', ['n' => Display::number($m->open_count)]) }})@endif</span>@endif
+    @if ($m->state === 'cancelled' && $m->cancel_words)<span class="block text-sm text-gray-600">{{ $m->cancel_words }}</span>@endif</a>

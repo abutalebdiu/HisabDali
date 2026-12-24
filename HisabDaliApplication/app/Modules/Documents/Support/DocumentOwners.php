@@ -42,6 +42,8 @@ class DocumentOwners
             $owner instanceof Business => ['core.business.profile.view', 'agri.farm.farm.view'],
             $owner instanceof \App\Modules\Hr\Models\Employee => ['hr.employee.view'],
             $owner instanceof Traveller => ['service.travel.traveller.view'],
+            // Batch 31 (M49.06): signed minutes.
+            $owner instanceof \App\Modules\Meetings\Models\Meeting => [\App\Modules\CommunityPeople\Support\CommunityAccess::key('meeting.view')],
             // Batch 28 (M45.01): the contract and the drawings of a contractor's project.
             $owner instanceof \App\Models\Operation && $owner->operation_type === \App\Models\Operation::PROJECT => ['service.contractor.project.view'],
             default => ['core.document.document.view'],
@@ -68,7 +70,8 @@ class DocumentOwners
     /** May the signed-in person add, change or remove papers of this record, besides the right on documents? (batch 27) */
     public static function canChange(?Model $owner): bool
     {
-        return ! $owner instanceof Traveller || Access::allows('service.travel.traveller.manage');
+        return (! $owner instanceof Traveller || Access::allows('service.travel.traveller.manage'))
+            && (! $owner instanceof \App\Modules\Meetings\Models\Meeting || \App\Modules\CommunityPeople\Support\CommunityAccess::allows('meeting.manage'));
     }
 
     /** May papers be added to it now? Not to an archived, sold or retired record (BR-M34.01-02, MSG-M34.01-10). */
@@ -80,6 +83,7 @@ class DocumentOwners
             $owner instanceof Membership => $owner->status !== Membership::REMOVED,
             $owner instanceof \App\Modules\Hr\Models\Employee => ! $owner->isLeft(),
             $owner instanceof Traveller => $owner->active,
+            $owner instanceof \App\Modules\Meetings\Models\Meeting => $owner->wasHeld(),
             default => true,
         };
     }
@@ -92,6 +96,7 @@ class DocumentOwners
             $owner instanceof Asset => $owner->name.' ('.$owner->code.')',
             $owner instanceof Business, $owner instanceof Party, $owner instanceof Membership => (string) $owner->name,
             $owner instanceof \App\Modules\Hr\Models\Employee, $owner instanceof Traveller => $owner->displayName(),
+            $owner instanceof \App\Modules\Meetings\Models\Meeting => $owner->label(),
             default => (string) ($owner->getAttribute('title') ?? $owner->getAttribute('name') ?? $owner->getKey()),
         };
     }
@@ -118,6 +123,7 @@ class DocumentOwners
             $owner instanceof Membership => 'panel.staff.show',
             $owner instanceof \App\Modules\Hr\Models\Employee => 'panel.employees.show',
             $owner instanceof Traveller => 'panel.travellers.show',
+            $owner instanceof \App\Modules\Meetings\Models\Meeting => 'panel.meetings.show',
             $owner instanceof \App\Models\Operation && $owner->operation_type === \App\Models\Operation::PROJECT => 'panel.con_projects.show',
             $owner instanceof Business => Route::has('panel.farm.show') && $owner->type === 'farm' ? 'panel.farm.show' : 'panel.business.show',
             default => null,

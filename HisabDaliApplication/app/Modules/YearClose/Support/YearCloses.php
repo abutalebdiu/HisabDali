@@ -4,6 +4,7 @@ namespace App\Modules\YearClose\Support;
 
 use App\Models\Business;
 use App\Models\JournalEntry;
+use App\Modules\CoopProfit\Support\ProfitShares;
 use App\Modules\Ledger\Support\BusinessBooks;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
@@ -134,6 +135,11 @@ final class YearCloses
 
             if ($later !== null) {
                 throw new YearCloseException('later_first', ['year' => Display::digits((string) $later)]);
+            }
+
+            // Batch 31 (M49.05): an association has shared the profit of this year; that is taken back first.
+            if (ProfitShares::standing($row)) {
+                throw new YearCloseException('shared', ['year' => Display::digits($row->name)]);
             }
 
             $row->forceFill(['state' => YearClose::REOPENED, 'reopened_by' => $userId, 'reopened_at' => now(), 'reopen_reason' => $reason])->save();

@@ -7,6 +7,7 @@ use App\Modules\Committees\Models\Committee;
 use App\Modules\Committees\Models\CommitteePerson;
 use App\Modules\Committees\Requests\SeatRequest;
 use App\Modules\Committees\Support\Seats;
+use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\CommunityPeople\Support\CommunitySettings;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityPeople\Support\PeopleList;
@@ -28,13 +29,13 @@ class CommitteePeopleController extends Controller
     {
         $words = mb_substr(trim(is_string($request->query('q')) ? $request->query('q') : ''), 0, 60);
 
-        return view('committees::seat', ['committee' => $committee, 'seat' => null, 'words' => $words, 'people' => $this->people($committee, $words), 'mayAdd' => Access::allows('community.mosque.member.manage')]);
+        return view('committees::seat', ['committee' => $committee, 'seat' => null, 'words' => $words, 'people' => $this->people($committee, $words), 'mayAdd' => self::mayAdd()]);
     }
 
     public function store(SeatRequest $request, Committee $committee): RedirectResponse
     {
-        // Whoever is typed becomes a member of the mosque.
-        abort_if($request->isNotFilled('party_id') && $request->filled('name') && ! Access::allows('community.mosque.member.manage'), 403);
+        // Whoever is typed becomes a member.
+        abort_if($request->isNotFilled('party_id') && $request->filled('name') && ! self::mayAdd(), 403);
 
         return $this->trying(function () use ($request, $committee) {
             $seat = Seats::add($committee, $request->validated(), (string) $request->user()->getKey());
@@ -84,6 +85,12 @@ class CommitteePeopleController extends Controller
         });
     }
 
+    /** A new name only where a member needs nothing more: an association asks for fee and shares, a building for the flat (batch 31). */
+    private static function mayAdd(): bool
+    {
+        return CommunityAccess::allows('member.manage', ['M48', 'M51']);
+    }
+
     /** Whom one may pick: members for whoever may see them, all people of M10 for whoever may see those. @return array<string, string> */
     private function people(Committee $committee, string $words): array
     {
@@ -93,7 +100,7 @@ class CommitteePeopleController extends Controller
         $mobiles = Access::allows('core.party.party.view');
         $out = [];
 
-        if (Access::allows('community.mosque.member.view')) {
+        if (CommunityAccess::allows('member.view', ['M48', 'M49', 'M51']) || CommunityAccess::allows('flat.view', ['M50'])) {
             $members = PeopleList::search(PeopleList::query($business, People::MEMBER), People::MEMBER, $words, $mobiles)->whereNotIn('parties.id', $seated)->addSelect('community_people.number as member_number')->limit($max)->get();
 
             foreach ($members as $p) {

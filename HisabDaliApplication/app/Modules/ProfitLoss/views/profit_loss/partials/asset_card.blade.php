@@ -5,9 +5,10 @@
 
         @include('profit_loss::profit_loss.partials.asset_card', ['asset' => $plot])
 
-    Shown only to holders of core.ledger.profit.view (FR-M33.02-11). Added by hand.
+    Shown only to holders of core.ledger.profit.view (FR-M33.02-11) who may see this kind of asset. Added by hand.
 --}}
 @allowed('core.ledger.profit.view')
+@allowed(\App\Modules\ProfitLoss\Controllers\ProfitLossController::assetViewKey($asset))
 @php
     $plPeriod = \App\Modules\ProfitLoss\Support\ProfitPeriod::resolve('this_fy');
     $plWear = \App\Modules\ProfitLoss\Support\ProfitService::wear((string) $asset->business_id, $plPeriod['from'], $plPeriod['to'], ['asset' => $asset]);
@@ -25,4 +26,5 @@
     </div>
     @if ($plWear['depreciation'] !== 0)<p class="mt-2 text-xs text-gray-600">{{ __('profit_loss.asset.card_wear', ['amount' => \App\Modules\ProfitLoss\Support\ProfitFormat::money($plWear['depreciation'])]) }}</p>@endif
 </section>
+@endallowed
 @endallowed

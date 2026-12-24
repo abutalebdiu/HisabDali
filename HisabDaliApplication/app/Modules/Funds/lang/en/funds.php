@@ -8,8 +8,8 @@ return [
     'pick' => 'Which fund',
     'pick_help' => 'Choose the fund when this is zakat or building money. Otherwise it is the general fund.',
     'sure' => 'Yes, I know, and it is paid from this fund',
-    'nav' => ['index' => 'All funds', 'move' => 'From one fund to another', 'report' => 'Accounts by fund'],
-    'kinds' => ['building' => 'Building', 'zakat' => 'Zakat', 'orphan' => 'Orphans', 'other' => 'Other'],
+    'nav' => ['index' => 'All funds', 'reserve' => 'Reserve fund', 'move' => 'From one fund to another', 'report' => 'Accounts by fund'],
+    'kinds' => ['building' => 'Building', 'zakat' => 'Zakat', 'orphan' => 'Orphans', 'reserve' => 'Reserve fund', 'other' => 'Other'],
     'fields' => [
         'name' => 'Name of the fund', 'kind' => 'What it is for', 'target' => 'How much is needed', 'note' => 'Anything else', 'why' => 'Why', 'undo_why' => 'Why you take it back',
         'from_fund' => 'From which fund', 'to_fund' => 'To which fund', 'amount' => 'How much', 'day' => 'Date', 'closed' => 'Kept apart',
@@ -51,6 +51,24 @@ return [
             '1120' => ['in' => 'Loans paid back to us', 'out' => 'Lent'], '2100' => ['in' => 'Borrowed', 'out' => 'Loans paid back'],
         ],
     ],
+    // M50.04 The reserve fund of a building (/panel/funds/reserve; batch 31).
+    'reserve' => [
+        'intro' => 'Money kept apart for big repairs: how much there is, what came in and went out each year, and what it was spent on.',
+        'none' => 'There is no reserve fund yet. It opens by itself when you begin to take a part for the reserve with the service charge; you can also open it now.',
+        'holds' => 'In it now', 'years' => 'Year by year', 'year' => 'Year', 'end' => 'At the end of the year', 'end_now' => 'Now',
+        'works' => 'What it was spent on', 'other' => 'Other costs, not written on a work', 'no_works' => 'No cost was written on this fund yet.', 'print' => 'Print', 'entries' => 'See every entry', 'as_of' => 'Up to :date',
+        'works_note' => 'Costs on credit count here too, so the sum may differ from what went out.',
+    ],
+    // Words of a building where those of a mosque do not fit (Funds::say; batch 31).
+    'for_building' => [
+        'intro' => 'Money meant for a purpose of its own, such as the reserve for big repairs, is kept apart here. All other money belongs to the general fund.',
+        'pick_help' => 'Choose the reserve fund when it pays this cost. Otherwise it is the general fund.',
+        'help' => ['name' => 'For example: reserve fund, community hall', 'kind' => 'The reserve fund is kept apart from the start: before money can be moved from it to another fund, somebody opens it and writes why. What a fund is for cannot be changed later.'],
+        'ready' => 'The fund a building often needs',
+        'start_help' => 'Write down once how much of the money in hand belongs to the reserve: move it from the general fund to the reserve fund.',
+        'open' => ['help' => 'Money of this fund is kept apart. Ask the committee and the owners first whether it may be used for something else. The reason stays in the log.'],
+        'move' => ['why_help' => 'For example: reserve money in hand at the start'],
+    ],
     'done' => [
         'moved' => 'The money was moved. Number :number.', 'undone' => 'The move was taken back; the money is in its old fund again.', 'closed' => ':fund is kept apart now.', 'opened' => 'Money can now be moved from :fund to another fund.',
         'put_away' => ':fund was put away.', 'taken_out' => ':fund is in use again.',
@@ -62,7 +80,7 @@ return [
         'same' => 'The same fund was chosen twice. Choose another one.',
         'closed' => ':fund is kept apart; nothing can be moved from it to another fund.',
         'sides' => 'The two funds of this move do not fit together.',
-        'off' => 'The mosque part is not on for this business.',
+        'off' => 'Funds are not on for this business.',
         'name_taken' => 'There is already a fund called ":name".',
         'too_many' => 'At most :max funds can be kept.',
         'reason' => 'Write in a few words why you allow it.',
