@@ -38,7 +38,7 @@ class PeoplePagesTest extends TestCase
         $this->post(route('panel.mosque_members.store'), ['name' => 'মো: আব্দুল করিম', 'mobile' => '০১৭১১-০০০৯০১', 'village' => 'উত্তর পাড়া', 'number' => '১২', 'since' => '2020-01-05', 'both' => '1', 'form_key' => (string) Str::uuid()])->assertSessionHasNoErrors();
         $party = Party::query()->sole();
         $this->assertSame(['মোঃ আব্দুল করিম', '+8801711000901', ['member', 'donor'], 12], [$party->name, $party->mobile, $party->roleKeys(), People::row($party)->number]);
-        $this->get(route('panel.mosque_members.show', $party))->assertOk()->assertSee('সদস্য নম্বর ১২')->assertSee('০১৭১১০০০৯০১')->assertSee('দাতার তালিকায়ও আছেন')->assertSee('মাসিক চাঁদা, দান আর রসিদ');
+        $this->get(route('panel.mosque_members.show', $party))->assertOk()->assertSee('সদস্য নম্বর ১২')->assertSee('০১৭১১০০০৯০১')->assertSee('দাতার তালিকায়ও আছেন')->assertSee('এখনো কোনো দান লেখা নেই');
         $this->post(route('panel.mosque_members.store'), ['name' => '', 'mobile' => '123', 'number' => '0', 'since' => '2030-01-01'])->assertSessionHasErrors(['name', 'mobile', 'number', 'since']);
         $this->get(route('panel.mosque_members.edit', $party))->assertOk();
         $this->put(route('panel.mosque_members.update', $party), ['name' => 'মোঃ আব্দুল করিম', 'mobile' => '০১৭১১০০০৯০২', 'number' => '১৫', 'note' => 'মুয়াজ্জিনের ভাই'])->assertSessionHasNoErrors();

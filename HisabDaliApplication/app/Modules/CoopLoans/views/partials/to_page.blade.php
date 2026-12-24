@@ -1,0 +1,2 @@
+{{-- M49.03 On the forms of M13.05: a loan to a member of an association begins on the page of members' loans. Shown after LoanController refused one. Added by hand (batch 30). --}}
+@if (session('member_loans'))<p class="mb-4 max-w-2xl rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ session('member_loans') }} @allowed('community.association.loan.view')<a href="{{ route('panel.coop_loans.index') }}" class="underline">{{ __('coop_loans.to_page') }}</a>@endallowed</p>@endif

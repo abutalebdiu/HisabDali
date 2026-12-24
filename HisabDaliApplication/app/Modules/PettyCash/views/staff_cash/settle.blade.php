@@ -28,6 +28,7 @@
 
     <form method="POST" action="{{ route('panel.staff_cash.settle.store', $advance) }}" class="card space-y-4 max-w-3xl" data-settle data-open="{{ $openTaka }}">
         @csrf
+        @error('fund_id')<p class="error" role="alert">{{ $message }}</p>@enderror
         <fieldset>
             <legend class="font-semibold mb-1">{{ __('petty_cash.settle.lines') }}</legend>
             <p class="text-xs text-gray-500 mb-2">{{ __('petty_cash.settle.lines_help') }}</p>

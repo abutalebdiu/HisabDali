@@ -36,6 +36,7 @@ class ExpenseReportController extends CoreReportController
         $result = ProfitService::snapshot(fn () => ExpenseReport::build($bid, $from, $to, $f) + [
             'check' => ExpenseReport::check($bid, $from, $to, $f),
             'late' => ProfitService::lateEntries($bid, $from, $to),
+            'left_out' => ExpenseReport::leavesOut($bid, $from, $to, $f['scope']),
         ]);
 
         $columns = ExpenseReport::columns($f['group_by'], $f['scope']);
@@ -54,6 +55,7 @@ class ExpenseReportController extends CoreReportController
                 'sections' => $result['sections'],
                 'check' => $result['check'],
                 'late' => $result['late'],
+                'leftOut' => $result['left_out'],
                 'empty' => $result['rows'] === [],
                 'accountOptions' => array_map(fn ($a) => trim($a['code'].' '.$a['name']), ExpenseReport::accounts($bid, $f['scope'])),
                 'cycles' => Operation::withoutGlobalScope('business')->where('business_id', $bid)
@@ -61,7 +63,7 @@ class ExpenseReportController extends CoreReportController
                     ->mapWithKeys(fn (Operation $o) => [(string) $o->id => $o->optionLabel()])->all(),
                 'assets' => Asset::withoutGlobalScope('business')->where('business_id', $bid)->orderBy('code')->limit(300)->get()
                     ->mapWithKeys(fn (Asset $a) => [(string) $a->id => $a->label()])->all(),
-                'parties' => Party::withoutGlobalScope('business')->where('business_id', $bid)->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
+                'parties' => Party::withoutGlobalScope('business')->where('business_id', $bid)->shown()->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
             ]);
     }
 }

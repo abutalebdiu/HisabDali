@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Modules\Funds\Support;
+
+use App\Models\Business;
+use App\Modules\Funds\Models\Fund;
+use App\Modules\Ledger\Support\Money;
+use App\Modules\Vouchers\Support\VoucherException;
+use App\Support\Audit\Audit;
+use App\Support\Display;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * M48.05 The only writer of funds: add, change, order, put away and take out
+ * again, and the switch "closed" (nothing may be moved out of it to another
+ * fund). A fund of zakat or for orphans starts closed. Added by hand (batch 30).
+ */
+final class FundBook
+{
+    /** Kinds that start closed. */
+    public const CLOSED = [Fund::ZAKAT, Fund::ORPHAN];
+
+    /**
+     * @param  array<string, mixed>  $data  name, kind, target_paisa, note, form_key
+     *
+     * @throws VoucherException off, name_taken, too_many
+     */
+    public static function add(Business $business, array $data, string $userId): Fund
+    {
+        return DB::transaction(function () use ($business, $data, $userId) {
+            $business = Business::query()->whereKey($business->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! Funds::on($business)) {
+                self::refuse('off', [], 'name');
+            }
+
+            if (filled($data['form_key'] ?? null) && ($old = self::all($business)->where('form_key', $data['form_key'])->first()) !== null) {
+                return $old;
+            }
+
+            self::free($business, (string) $data['name']);
+
+            if (self::all($business)->count() >= ($max = (int) config('hisabdali.funds.max', 30))) {
+                self::refuse('too_many', ['max' => Display::number($max)], 'name');
+            }
+
+            $fund = (new Fund)->forceFill(self::columns($data) + [
+                'business_id' => $business->getKey(), 'kind' => $data['kind'], 'closed' => in_array($data['kind'], self::CLOSED, true), 'sort' => (int) self::all($business)->max('sort') + 1, 'form_key' => $data['form_key'] ?? null, 'created_by' => $userId,
+            ]);
+            $fund->save();
+            Audit::record('community.mosque.fund.created', $fund, summary: __('funds.audit.created', ['name' => $fund->name], 'bn'), changes: Audit::compare([], self::facts($fund)), business: $business);
+
+            return $fund;
+        });
+    }
+
+    /** Name, target and note; the kind stays. @param array<string, mixed> $data @throws VoucherException name_taken */
+    public static function change(Fund $fund, array $data): Fund
+    {
+        return DB::transaction(function () use ($fund, $data) {
+            [$row, $business] = self::lock($fund);
+            self::free($business, (string) $data['name'], (string) $row->getKey());
+
+            return self::write($row, self::columns($data), 'updated', $business);
+        });
+    }
+
+    /** May money be moved out of it to another fund? Opening it says why. @throws VoucherException reason */
+    public static function close(Fund $fund, bool $closed, ?string $why = null): Fund
+    {
+        return DB::transaction(function () use ($fund, $closed, $why) {
+            [$row, $business] = self::lock($fund);
+            $why = trim((string) $why);
+
+            if (! $closed && $row->closed && mb_strlen($why) < 5) {
+                self::refuse('reason', [], 'why');
+            }
+
+            return self::write($row, ['closed' => $closed], $closed ? 'closed' : 'opened', $business, array_filter(['reason' => mb_substr($why, 0, 250)]));
+        });
+    }
+
+    /** Put away, only when nothing stands in it; or into use again. @throws VoucherException not_empty */
+    public static function use(Fund $fund, bool $active): Fund
+    {
+        return DB::transaction(function () use ($fund, $active) {
+            [$row, $business] = self::lock($fund);
+
+            if (! $active && ($has = Funds::money((string) $row->business_id, (string) $row->getKey())) !== 0) {
+                self::refuse('not_empty', ['fund' => $row->name, 'sum' => Money::show($has)], 'fund');
+            }
+
+            return self::write($row, ['active' => $active], $active ? 'taken_out' : 'put_away', $business);
+        });
+    }
+
+    /** One place up in the list. */
+    public static function up(Fund $fund): void
+    {
+        DB::transaction(function () use ($fund) {
+            [$row, $business] = self::lock($fund);
+            $rows = self::all($business)->where('active', $row->active)->orderBy('sort')->orderBy('name')->get()->values();
+            $at = $rows->search(fn (Fund $f) => $f->is($row));
+
+            if ($at === false || $at === 0) {
+                return;
+            }
+
+            $rows->splice($at, 1);
+            $rows->splice($at - 1, 0, [$row]);
+            $rows->each(fn (Fund $f, int $i) => $f->sort === $i + 1 || $f->forceFill(['sort' => $i + 1])->save());
+        });
+    }
+
+    /** @return array{0: Fund, 1: Business} */
+    private static function lock(Fund $fund): array
+    {
+        // In the order of a voucher: first the fund, then the business.
+        $row = Fund::query()->withoutGlobalScope('business')->whereKey($fund->getKey())->lock(Funds::LOCK)->firstOrFail();
+
+        return [$row, Business::query()->whereKey($fund->business_id)->lockForUpdate()->firstOrFail()];
+    }
+
+    /** @param array<string, mixed> $values @param array<string, mixed> $meta */
+    private static function write(Fund $row, array $values, string $event, Business $business, array $meta = []): Fund
+    {
+        $before = self::facts($row);
+        $row->forceFill($values)->save();
+        $changes = Audit::compare($before, self::facts($row));
+
+        if ($changes !== []) {
+            Audit::record('community.mosque.fund.'.$event, $row, summary: __('funds.audit.'.$event, ['name' => $row->name], 'bn'), changes: $changes, meta: $meta, business: $business);
+        }
+
+        return $row;
+    }
+
+    private static function free(Business $business, string $name, ?string $but = null): void
+    {
+        $same = fn (string $a, string $b): bool => mb_strtolower(trim($a)) === mb_strtolower(trim($b));
+
+        if (self::all($business)->when($but, fn ($q) => $q->whereKeyNot($but))->pluck('name')->contains(fn (string $n) => $same($n, $name)) || $same($name, __('funds.general', [], 'bn')) || $same($name, __('funds.general', [], 'en'))) {
+            self::refuse('name_taken', ['name' => $name], 'name');
+        }
+    }
+
+    private static function all(Business $business): Builder
+    {
+        return Fund::query()->withoutGlobalScope('business')->where('business_id', $business->getKey());
+    }
+
+    /** @param array<string, mixed> $data @return array<string, mixed> */
+    private static function columns(array $data): array
+    {
+        return ['name' => trim((string) $data['name']), 'target_paisa' => filled($data['target_paisa'] ?? null) ? (int) $data['target_paisa'] : null, 'note' => filled($data['note'] ?? null) ? $data['note'] : null];
+    }
+
+    /** @return array<string, mixed> */
+    private static function facts(Fund $f): array
+    {
+        return ['name' => $f->name, 'kind' => $f->kind, 'target_taka' => $f->target_paisa === null ? null : Money::toTaka($f->target_paisa), 'note' => $f->note, 'closed' => (bool) $f->closed, 'active' => (bool) $f->active];
+    }
+
+    /** @param array<string, string|int> $values */
+    private static function refuse(string $reason, array $values, string $field): never
+    {
+        throw new VoucherException('fund_'.$reason, (string) __('funds.errors.'.$reason, $values), ['field' => $field]);
+    }
+}

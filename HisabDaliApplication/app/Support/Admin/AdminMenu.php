@@ -22,6 +22,8 @@ class AdminMenu
             ['users', [
                 ['users', 'admin.users.index', 'admin.user.view', 'users'],
                 ['businesses', 'admin.businesses.index', 'admin.business.view', 'shop'],
+                // Batch 30: loans of associations to their members, opened after a legal check (M49.03).
+                ['coop_loans', 'admin.coop_loans.index', 'admin.coop_loan.view', 'shield'],
                 // Batch 18: QR codes and their public pages (M35).
                 ['qr_codes', 'admin.qr_codes.index', 'admin.qr.view', 'grid'],
                 ['number_recovery', 'admin.number_recovery.index', 'admin.user.update', 'key'],

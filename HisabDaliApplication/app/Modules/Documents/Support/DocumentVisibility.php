@@ -28,7 +28,8 @@ final class DocumentVisibility
         if ($holds('core.business.profile.view') || $holds('agri.farm.farm.view')) {
             $types[] = 'business';
         }
-        if ($holds('agri.farm.plot.view') || $holds('core.asset.asset.view')) {
+        // Batch 30 (M48.07): the land of a mosque has a key of its own; limit() says which assets.
+        if ($holds('agri.farm.plot.view') || $holds('core.asset.asset.view') || $holds('community.mosque.asset.view')) {
             $types[] = 'asset';
         }
         if ($holds('core.party.party.view')) {
@@ -58,15 +59,19 @@ final class DocumentVisibility
         $land = $holds('agri.farm.plot.view');
         $other = $holds('core.asset.asset.view');
 
+        // Batch 30 (M48.07): the papers of the land and buildings of a mosque follow the key of its assets.
+        [$kinds, $land] = \App\Modules\MosqueAssets\Support\AssetPapers::on($businessId)
+            ? [\App\Modules\MosqueAssets\Models\MosqueAsset::PLACES, $holds(\App\Modules\MosqueAssets\Support\AssetPapers::KEY)] : [['land'], $land];
+
         if (! in_array('asset', $types, true) || ($land && $other)) {
             return $query;
         }
 
         // Only plots, or only other assets.
-        return $query->where(function (Builder $q) use ($land, $businessId) {
-            $q->where('documentable_type', '!=', 'asset')
-                ->orWhereIn('documentable_id', Asset::query()->withoutGlobalScope('business')->select('id')->where('business_id', $businessId)
-                    ->when($land, fn ($a) => $a->where('asset_type', 'land'), fn ($a) => $a->where('asset_type', '!=', 'land')));
+        return $query->where(function (Builder $q) use ($land, $other, $kinds, $businessId) {
+            $q->where('documentable_type', '!=', 'asset');
+            ($land || $other) && $q->orWhereIn('documentable_id', Asset::query()->withoutGlobalScope('business')->select('id')->where('business_id', $businessId)
+                ->when($land, fn ($a) => $a->whereIn('asset_type', $kinds), fn ($a) => $a->whereNotIn('asset_type', $kinds)));
         });
     }
 

@@ -174,7 +174,7 @@ class FillController extends Controller
     {
         $pumps = FuelFill::query()->standing()->whereNotNull('party_id')->groupBy('party_id')->selectRaw('party_id, count(*) as n')->pluck('n', 'party_id');
 
-        return Party::query()->where('status', Party::ACTIVE)->orderBy('name')->limit(500)->get(['id', 'name', 'mobile'])->sortByDesc(fn (Party $p) => (int) ($pumps[$p->getKey()] ?? 0))
+        return Party::query()->pickable()->orderBy('name')->limit(500)->get(['id', 'name', 'mobile'])->sortByDesc(fn (Party $p) => (int) ($pumps[$p->getKey()] ?? 0))
             ->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobile ? ' · '.Display::digits((string) $p->mobileLast4()) : '')])->all();
     }
 

@@ -90,7 +90,7 @@ class SiteCostController extends Controller
 
         return view('con_costs::create', [
             'projects' => $projects, 'chosen' => $chosen, 'kind' => old('kind', $kind), 'headings' => array_diff_key(CategoryVouchers::categoryOptions('expense'), $this->ownHeadings()), 'accounts' => SalesBook::paymentAccounts($business), 'cash' => (string) SalesBook::cashAccountId($business),
-            'parties' => Party::query()->where('status', Party::ACTIVE)->orderBy('name')->limit((int) ProjectSettings::get('items_max') * 4)->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => (string) $n])->all(),
+            'parties' => Party::query()->pickable()->orderBy('name')->limit((int) ProjectSettings::get('items_max') * 4)->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => (string) $n])->all(),
             'machines' => in_array('M33', CustomFields::modulesOn($business), true) ? Asset::options(IncomeExpenseSettings::codes('machine_types')) : [], 'pers' => (array) ProjectSettings::get('machine_per'), 'today' => ProjectSettings::today(), 'key' => (string) old('form_key', Str::uuid()),
             'latest' => $chosen === null ? collect() : CostBook::page(Projects::seen($business)->findOrFail($chosen), ['from' => null, 'to' => null, 'kind' => null, 'party' => null], 5)->getCollection(),
         ]);

@@ -322,7 +322,9 @@ return [
             'own_page' => ['loan_due', 'instalment_due', 'asset_service', 'animal_care', 'travel_due'],
             // Batch 27: these have a notice of their own (TravelBookings\Support\DueNews), so the morning job leaves them out.
             'own_news' => ['travel_due'],
-            'quiet_types' => ['daily_target'],
+            // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
+            'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan'],
+            'no_days' => ['subscription', 'saving', 'member_loan'],
             // Which news a due date sends in the morning (ReminderJob); types not named here are counted in one line a day.
             'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
         ],
@@ -362,6 +364,8 @@ return [
             'press_job' => 'JB',
             // Batch 29.
             'freelance_project' => 'FP',
+            // Batch 30 (M48.04).
+            'mosque_project' => 'MJ',
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -417,6 +421,7 @@ return [
             'contract_project' => 'service.contractor.project',
             'press_job' => 'service.press.job',
             'freelance_project' => 'service.freelance.project',
+            'mosque_project' => 'community.mosque.cost',
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -593,12 +598,26 @@ return [
             // Batch 29 (M47.04): work of the team of a freelancer, and money given for it.
             'free_team' => 'App\\Modules\\FreeTeam\\Support\\Types\\FreeTeamType',
             'free_team_pay' => 'App\\Modules\\FreeTeam\\Support\\Types\\FreeTeamPayType',
+            // Batch 30 (M48.03).
+            'mosque_wage' => 'App\\Modules\\MosquePay\\Support\\Types\\MosqueWageType',
+            'mosque_wage_pay' => 'App\\Modules\\MosquePay\\Support\\Types\\MosqueWagePayType',
+            // Batch 30 (M49.01): admission fee and shares of a member of an association.
+            'coop_join' => 'App\\Modules\\CoopMembers\\Support\\Types\\CoopJoinType',
+            'coop_share_back' => 'App\\Modules\\CoopMembers\\Support\\Types\\CoopShareBackType',
+            'coop_loan_let' => 'App\\Modules\\CoopLoans\\Support\\Types\\CoopLoanLetType', // batch 30 (M49.03)
+            // Batch 30 (M49.02): savings of the members of an association, taken and paid back.
+            'coop_saving' => 'App\\Modules\\CoopSavings\\Support\\Types\\CoopSavingType',
+            'coop_saving_back' => 'App\\Modules\\CoopSavings\\Support\\Types\\CoopSavingBackType',
             // Batch 29 (M47.02): invoices of a freelancer and the money of the clients.
             'free_invoice' => 'App\\Modules\\FreeInvoices\\Support\\Types\\FreeInvoiceType',
             'free_receipt' => 'App\\Modules\\FreeInvoices\\Support\\Types\\FreeReceiptType',
             // Batch 29 (M47.03): money out of a wallet of a freelancer, its fees and corrections.
             'free_withdraw' => 'App\\Modules\\FreeMoney\\Support\\Types\\FreeWithdrawType',
             'free_wallet' => 'App\\Modules\\FreeMoney\\Support\\Types\\FreeWalletType',
+            // Batch 30 (M48.05): money of one fund of a mosque becomes money of another.
+            'fund_move' => 'App\\Modules\\Funds\\Support\\Types\\FundMoveType',
+            // Batch 30 (M48.02): money given to a mosque.
+            'mosque_donation' => 'App\\Modules\\MosqueDonations\\Support\\Types\\MosqueDonationType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
@@ -689,8 +708,14 @@ return [
             'con_bill' => 'WB', 'con_receipt' => 'WR', 'con_security' => 'WS', 'con_settle' => 'WT',
             'press_use' => 'WU', 'press_outside' => 'WO', // batch 29 (M46.04, M46.05)
             'free_team' => 'FT', 'free_team_pay' => 'FE',
+            'mosque_wage' => 'MW', 'mosque_wage_pay' => 'MP', // batch 30 (M48.03)
+            'coop_join' => 'GJ', 'coop_share_back' => 'GB', // batch 30 (M49.01)
+            'coop_loan_let' => 'GX', // batch 30 (M49.03)
+            'coop_saving' => 'GS', 'coop_saving_back' => 'GW', // batch 30 (M49.02)
             'free_invoice' => 'FV', 'free_receipt' => 'FR',
             'free_withdraw' => 'FW', 'free_wallet' => 'FX',
+            'fund_move' => 'MV',
+            'mosque_donation' => 'MD', // batch 30 (M48.02)
             'livestock_use' => 'LU',
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
@@ -758,8 +783,14 @@ return [
             'con_bill' => 'service.contractor.bill.view', 'con_receipt' => 'service.contractor.bill.view', 'con_security' => 'service.contractor.bill.view', 'con_settle' => 'service.contractor.bill.view',
             'press_use' => 'service.press.estimate.cost', 'press_outside' => 'service.press.outside.bill', // batch 29 (M46.04, M46.05)
             'free_team' => 'service.freelance.team.view', 'free_team_pay' => 'service.freelance.team.view',
+            'mosque_wage' => 'community.mosque.pay.view', 'mosque_wage_pay' => 'community.mosque.pay.view', // batch 30 (M48.03)
+            'coop_join' => 'community.association.member.view', 'coop_share_back' => 'community.association.member.view', // batch 30 (M49.01)
+            'coop_loan_let' => 'community.association.loan.view', // batch 30 (M49.03)
+            'coop_saving' => 'community.association.saving.view', 'coop_saving_back' => 'community.association.saving.view', // batch 30 (M49.02)
             'free_invoice' => 'service.freelance.invoice.view', 'free_receipt' => 'service.freelance.invoice.view',
             'free_withdraw' => 'service.freelance.wallet.view', 'free_wallet' => 'service.freelance.wallet.view',
+            'fund_move' => 'community.mosque.fund.view',
+            'mosque_donation' => 'community.mosque.donation.view', // batch 30 (M48.02)
             'daily_waiver' => 'transport.collection.deposit.view',
             'daily_write_off' => 'transport.collection.deposit.view',
             'incident_cost' => 'transport.vehicle.incident.view',
@@ -1391,7 +1422,7 @@ return [
     'parties' => [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor'],
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48'], 'donor' => ['M48'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49'], 'donor' => ['M48'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1405,6 +1436,8 @@ return [
             // Batch 24 (M39.04): not while he still has road money.
             'driver' => ['2020', '1110', '1130'],
             'guarantor' => [],
+            // Batch 30 (M49.01): a member of an association while the society holds his savings or shares.
+            'member' => ['2200', '3060'],
         ],
         'credit' => [
             'account' => '1100',
@@ -1521,7 +1554,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'travel_reminder'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'travel_reminder', 'coop_statement'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1795,6 +1828,7 @@ return [
             'service.press' => 'M46',
             'service.freelance' => 'M47',
             'community.mosque' => 'M48',
+            'community.association' => 'M49',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -2318,6 +2352,8 @@ return [
             // Batch 27 (M43.03): in the morning, how many orders are to be ready today and how many are over their day.
             // Batch 27 (M43.06): the SMS of a laundry are used up, so nobody is told by SMS that the clothes are ready.
             'laundry.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.laundry.sms.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 30 (M49.04): the SMS of an association are used up, so the monthly accounts of its members stand still.
+            'coop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'community.association.passbook.sms', 'module' => 'community.association', 'urgent' => false, 'push' => true, 'push_template' => null],
             'laundry.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.laundry.work.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
@@ -4991,6 +5027,12 @@ return [
 
     // Batch 29 (M47.04): the team of a freelancer (FreeTeam\Support\TeamSettings). No rate is proposed. The most of an hour and of a sum are in taka.
     'free_team' => ['per_page' => 30, 'pay_max' => 100, 'rows_on_page' => 30, 'max_hour' => 100000, 'max_sum' => 100000000],
+    // Batch 30 (M48.02): donations of a mosque (MosqueDonations\Support\DonationSettings). Fewer names than counters_wanted under a counted box are asked back once.
+    'mosque_donations' => ['per_page' => 50, 'sheet_max' => 100, 'pick_max' => 300, 'boxes_max' => 20, 'counters_wanted' => 2, 'counters_max' => 4, 'papers' => ['thermal80', 'a5']],
+    // Batch 30 (M48.03): pay at a mosque without M79 (MosquePay\Support\PaySettings). No pay is proposed. The most of a month is in taka; grades_hint false = no hint on grades.
+    'mosque_pay' => ['per_page' => 30, 'pay_max' => 100, 'rows_on_page' => 36, 'max_month' => 1000000, 'months_back' => 24, 'grades_hint' => true],
+    // Batch 30 (M48.07): assets and waqf land of a mosque (MosqueAssets\Support\AssetsSettings). max_sum in taka; look_months: a thing not looked at for so long is told on the page.
+    'mosque_assets' => ['per_page' => 50, 'look_max' => 300, 'incomes_on_page' => 12, 'max_sum' => 100000000, 'look_months' => 12],
     // Batch 29 (M47.05): renewals of clients (FreeRenewals\Support\RenewalSettings). Words of the kinds: lang free_renewals.kinds. The days of the reminder are a setting of the business (freelance.defaults).
     'free_renewals' => [
         'kinds' => ['domain', 'hosting', 'ssl', 'email', 'maintenance', 'software', 'other'],
@@ -5182,6 +5224,48 @@ return [
         'single_posts' => ['president', 'secretary', 'treasurer'],
         // A hint on the page of a managing committee, never a check: BSS of 21 January 2026 on the policy of 2025 (gazette 19 January 2026); the text itself was not seen, to be confirmed. null = no hint.
         'usual_people' => 15,
+    ],
+
+    // Batch 30 (M48.06): the accounts of a mosque behind its QR code (MosquePublic). Months strangers can choose besides the newest one, months offered in the panel, and openings from one network address in a minute.
+    'mosque_public' => ['earlier_months' => 12, 'panel_months' => 24, 'web_per_minute' => 60],
+
+    // An association or cooperative (M49, batch 30). "defaults" is where its own settings start (businesses.settings "association",
+    // App\Modules\CoopMembers\Support\CoopSettings); a key that is not here is not kept. What costs a member money starts empty (null).
+    'association' => [
+        'defaults' => [
+            // M49.01: kind of society (registered, unregistered, licence), admission fee and shares (paisa; share_prices: [{from, paisa}]).
+            'kind' => null, 'reg_number' => null, 'reg_on' => null, 'licence_words' => null,
+            'fee_paisa' => null, 'share_prices' => [], 'shares_least' => null, 'shares_most' => null, 'share_parts' => false,
+            // M49.04: the account by SMS once a month to every member who agreed; paid from the business's own SMS balance.
+            'sms_monthly' => false,
+            // M49.02 (CoopSavings), paisa: the usual saving; the fine (kind day or month, days late before it, a most, a reason when it is left out); above which sum another login must say yes to paying back; SMS about what has not come, paid by the business. All off at the start.
+            'saving_usual_paisa' => null, 'saving_freq' => null,
+            'fine_kind' => null, 'fine_paisa' => null, 'fine_after' => 0, 'fine_most_paisa' => null, 'fine_reason' => false,
+            'back_approve_paisa' => null, 'remind_sms' => false,
+        ],
+        'per_page' => 50,
+        'groups_max' => 60,
+        'shares_max' => 100000,
+        // Taka that can be typed for one fee or one share.
+        'money_max' => 10000000,
+        // Section 15 of the Cooperative Societies Act 2001: nobody holds more than a fifth of all shares. A warning only; to be confirmed by a lawyer.
+        'fifth' => 5,
+        // M49.04: members one press can send to; the day of the month and the hours of the monthly SMS.
+        'sms_max' => 500,
+        'sms_day' => 1,
+        'sms_hours' => [9, 20],
+    ],
+
+    // Batch 30 (M48.05): funds a mosque keeps apart (Funds\Support\Funds). "forms" are the voucher types and postings whose web form may carry the field fund_id.
+    'funds' => [
+        'forms' => ['expense', 'income', 'account_transfer', 'asset_purchase', 'asset_cost', 'supplier_payment', 'purchase', 'collection', 'staff_payment', 'staff_advance_pay', 'staff_advance', 'asset_instalment', 'mosque_wage_pay'],
+        // Types that stand on the fund of the voucher they answer, when their form names none.
+        'follows' => ['staff_settlement', 'purchase_return'],
+        // Forms that ask for their own yes when a zakat fund pays.
+        'own_yes' => ['mosque_wage_pay'],
+        // The heading zakat is meant for: no question there.
+        'zakat_heads' => ['5978'],
+        'max' => 30,
     ],
 
     // Batch 28 (M45.03): labour of a contractor (ConLabour\Support\ConLabourSettings). No wage and no hour is proposed. The words of the trades: lang con_labour.trades.

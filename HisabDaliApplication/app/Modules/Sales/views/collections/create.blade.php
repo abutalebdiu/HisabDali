@@ -52,6 +52,7 @@
                         <x-form.number name="payments[{{ $p }}][amount]" :label="$p === 0 ? __('collections.fields.amount') : null" :value="$oldPayments[$p]['amount'] ?? ($p === 0 && $owed > 0 ? Num::taka($owed) : null)" :decimals="2" />
                     </div>
                 @endfor
+                @include('funds::partials.pick', ['box' => 'sm:col-span-2'])
                 @if ($paymentRows > 1)
                     <button type="button" class="btn-link !px-0 justify-self-start" onclick="const n=this.form.querySelector('[data-more-payment][hidden]'); if(n) n.hidden=false; if(!this.form.querySelector('[data-more-payment][hidden]')) this.hidden=true;">+ {{ __('sales.another_account') }}</button>
                 @endif

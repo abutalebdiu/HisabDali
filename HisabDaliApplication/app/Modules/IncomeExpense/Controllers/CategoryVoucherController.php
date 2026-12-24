@@ -13,6 +13,7 @@ use App\Modules\IncomeExpense\Support\IncomeExpenseSettings;
 use App\Modules\Ledger\Support\LedgerReport;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Vouchers\Support\VoucherAccess;
+use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Display;
 use App\Support\Access\CurrentBusiness;
@@ -92,7 +93,12 @@ abstract class CategoryVoucherController extends Controller
                 throw $e;
             }
 
-            return back()->withInput()->with('error', $message);
+            // Batch 30 (M48.05): a fund that is short, or zakat for something else, is told at the fund.
+            $at = $e instanceof VoucherException && in_array($e->field(), ['fund_id', 'fund_sure'], true) ? [$e->field() => $message] : [];
+
+            $back = back()->withInput()->with('error', $message);
+
+            return $at === [] ? $back : $back->withErrors($at);
         }
 
         return redirect()->route('panel.'.$this->name().'.show', $voucher)

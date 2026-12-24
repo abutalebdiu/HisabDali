@@ -52,6 +52,8 @@ class DuesController extends Controller
         $business = CurrentBusiness::get();
         $asOf = LedgerReport::pickDate($request->query('as_of'), LedgerReport::today());
         $rows = DuesBook::forParty((string) $business->getKey(), (string) $party->getKey(), $asOf);
+        // Batch 30 (M48.01): that somebody is a donor or a member is told only to who may see that list; whoever owes something stands in the list of dues anyway.
+        abort_if($rows === [] && Party::query()->shown()->whereKey($party->getKey())->doesntExist(), 404);
         $reminderGroups = (array) ReceivablesSettings::get('reminder_groups');
 
         // FR-M13.04-08: the reminder text for a পাবো row of a customer or a loan given.

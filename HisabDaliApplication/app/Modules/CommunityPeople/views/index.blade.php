@@ -41,5 +41,5 @@
             </p>
         @endif
     @endif
-    <p class="help mt-4">{{ __('community_people.later') }}</p>
+    @allowed('community.mosque.donation.view')<p class="mt-4 text-sm"><a href="{{ route('panel.mosque_donations.index') }}" class="underline">{{ __('mosque_donations.title') }}</a></p>@endallowed
 </x-layouts.panel>

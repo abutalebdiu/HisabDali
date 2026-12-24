@@ -7,6 +7,7 @@ use App\Models\Unit;
 use App\Modules\ConMaterials\Support\Materials;
 use App\Modules\ConProjects\Support\Projects;
 use App\Modules\ConProjects\Support\ProjectSettings;
+use App\Modules\CoreReports\Support\StockReport;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Items\Models\Item;
 use App\Modules\Stock\Support\ItemUnits;
@@ -66,6 +67,41 @@ class OwnSitesTest extends TestCase
         $this->assertCount(1, Stores::options($this->contractor));
         $this->get(route('panel.purchases.correct', $bought))->assertOk()->assertSee('value="'.$house.'" selected', false);
         $this->get(route('panel.purchases.return_create', $bought))->assertOk()->assertSee('value="'.$house.'" selected', false);
+    }
+
+    /** Batch 30: the stock report, its print and its files too. */
+    public function test_the_stock_report_names_no_other_site(): void
+    {
+        [$school, $house] = [(string) Projects::store($this->school)->getKey(), (string) Projects::store($this->house)->getKey()];
+        foreach ([[$school, 10], [$house, 7]] as [$store, $qty]) {
+            $this->buy([['item_id' => $this->cement->id, 'qty' => $qty, 'unit_id' => $this->cement->base_unit_id, 'rate' => 500]], $store)->assertSessionHasNoErrors();
+        }
+        $item = (string) $this->cement->getKey();
+        $pages = [['group_by' => 'store'], ['filter' => ['store_id' => $house]], ['view' => 'movement'], ['view' => 'movement', 'filter' => ['item_id' => $item]], []];
+        $report = fn (array $q) => $this->get(route('panel.reports.stock', $q));
+
+        // Everybody else: both, as before.
+        $report($pages[0])->assertOk()->assertSee('স্কুল ভবন')->assertSee('আনিস ভাইয়ের বাড়ি')->assertSee('১৭');
+        $report($pages[1])->assertOk()->assertSee('আনিস ভাইয়ের বাড়ি');
+        ProjectSettings::save($this->contractor, ['own_sites' => true]);
+        $report($pages[0])->assertOk()->assertSee('আনিস ভাইয়ের বাড়ি');
+
+        \App\Models\Role::query()->where('business_id', $this->contractor->id)->where('key', 'data_entry')->firstOrFail()->permissions()->firstOrCreate(['permission' => \App\Modules\Reports\Support\ReportRegistry::find('core.report.stock')['permission']]);
+        $this->asSiteStaff();
+        foreach ($pages as $page) {
+            $report($page)->assertOk()->assertDontSee('আনিস ভাইয়ের বাড়ি')->assertDontSee('১৭ ')->assertDontSee($house, false);
+        }
+        $report($pages[0])->assertSee('স্কুল ভবন')->assertSee('১০');
+        $this->get(route('panel.stores.show', $house))->assertNotFound();
+        $this->get(route('panel.stores.show', $school))->assertOk();
+
+        // The sums: the seven bags of the other site are left out, at the same average.
+        $f = StockReport::filters(request());
+        $all = StockReport::items($this->contractor, '2026-12-23');
+        $mine = StockReport::inStores($all, StockReport::ownStores($this->contractor));
+        $total = fn (array $items) => StockReport::balanceRows($this->contractor, $items, $f)['total'];
+        $this->assertArrayNotHasKey($house, $mine[$item]['stores']);
+        $this->assertSame([$all[$item]['qty'] - 7000, $total($all) - 7 * 50000], [$mine[$item]['qty'], $total($mine)]);
     }
 
     public function test_a_forged_form_cannot_name_another_site(): void

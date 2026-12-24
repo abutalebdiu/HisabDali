@@ -8,7 +8,6 @@ return [
         'member' => 'Members of the mosque. They are people of your "Parties" list; nobody is written twice.',
         'donor' => 'Who gives donations or subscriptions. Only people with the permission see who gives.',
     ],
-    'later' => 'Monthly subscriptions, donations and receipts will come here later.',
     'nameless' => 'Name not given',
     'nameless_donor' => 'Donor without a name',
     'new' => ['member' => 'New member', 'donor' => 'New donor'],

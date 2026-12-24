@@ -225,7 +225,7 @@ class WorkerController extends Controller
     {
         $workers = Worker::query()->pluck('party_id')->all();
 
-        return Party::query()->where('status', Party::ACTIVE)
+        return Party::query()->pickable()
             ->whereNotIn('id', $workers)
             ->orderBy('name')->limit(500)->get()
             ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->mobile ? ' · '.substr($p->mobile, -4) : '').($p->village ? ' · '.$p->village : '')])

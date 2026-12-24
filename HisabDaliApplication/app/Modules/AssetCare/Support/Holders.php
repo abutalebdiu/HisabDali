@@ -181,7 +181,7 @@ final class Holders
         $most = (int) AssetCareSettings::get('people_max');
         $employees = Employee::withoutGlobalScope('business')->where('business_id', $businessId)->with('party')->get();
         $working = $employees->reject(fn (Employee $e) => $e->isLeft());
-        $party = fn (?string $role, array $without) => Party::withoutGlobalScope('business')->where('business_id', $businessId)->where('status', Party::ACTIVE)->whereNotIn('id', $without)
+        $party = fn (?string $role, array $without) => Party::withoutGlobalScope('business')->where('business_id', $businessId)->pickable()->whereNotIn('id', $without)
             ->when($role, fn (Builder $q) => $q->whereHas('roles', fn (Builder $r) => $r->where('role_key', $role)))->orderBy('name')->limit($most)->get(['id', 'name', 'mobile']);
         $label = fn (Party $p) => $p->name.($p->mobile ? ' · '.Display::digits((string) $p->mobileLast4()) : '');
         // Those who left are offered by nobody.

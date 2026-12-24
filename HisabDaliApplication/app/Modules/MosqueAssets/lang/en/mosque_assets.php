@@ -1,0 +1,42 @@
+<?php
+
+// M48.07 Assets and waqf land of a mosque. Added by hand (batch 30).
+return [
+    'title' => 'Assets and waqf land',
+    'intro' => 'Land, buildings and things of the mosque: how they came, where the papers are, who uses them and what they bring in. Numbers of deeds are seen only by people with the permission; they never go on the QR page or anywhere outside.',
+    'nav' => ['places' => 'Land and buildings', 'things' => 'Things', 'look' => 'Yearly look-over', 'report' => 'List and income'],
+    'counts' => ':places pieces of land and buildings, :things kinds of things',
+    'search' => ['places' => 'Name, mouza, dag, khatian or deed number', 'things' => 'Name or where it is'],
+    'none' => ['places' => 'No land or building was written yet.', 'things' => 'No thing was written yet.'],
+    'not_found' => 'Nothing was found.', 'show_gone' => 'Show what was put away', 'show_here' => 'Show the list of now', 'nothing_written' => 'Nothing was written yet. Press "Write or change".', 'has_dispute' => 'A dispute or case is written', 'link' => 'See it on the page of the mosque', 'look_again' => 'Look at some of the fields again; it says below which.',
+    'pick' => 'What do you want to add?', 'change' => ':name: change',
+    'types' => ['land' => 'Land', 'building' => 'Building, room or shop', 'equipment' => 'Things', 'other' => 'Something else'],
+    'type_help' => ['land' => 'Ground of the mosque, graveyard, waqf land', 'building' => 'The mosque, a maktab, a shop let out', 'equipment' => 'Fans, mats, microphone, IPS, cupboards', 'other' => 'Books, trees, whatever fits nowhere else'],
+    'new' => ['land' => 'New land', 'building' => 'New building or room', 'equipment' => 'New thing', 'other' => 'New asset'],
+    'came' => ['waqf' => 'Waqf', 'bought' => 'Bought', 'gift' => 'Given', 'other' => 'Another way'],
+    'uses' => ['mosque' => 'Mosque', 'graveyard' => 'Graveyard', 'madrasa' => 'Madrasa or maktab', 'rent' => 'Let out', 'farming' => 'Farming', 'empty' => 'Empty', 'other' => 'Something else'],
+    'conditions' => ['good' => 'Good', 'repair' => 'Needs repair', 'broken' => 'Broken', 'not_found' => 'Cannot be found now'],
+    'per' => ['month' => 'a month', 'year' => 'a year'],
+    'rent' => ['month' => ':sum a month', 'year' => ':sum a year', 'from' => 'since :date'],
+    'short' => ['mouza' => 'mouza :v', 'dag' => 'dag :v', 'pieces' => ':n pieces'],
+    'sections' => ['came' => 'How it came', 'papers' => 'Deed and khatian', 'rent' => 'Rent and income', 'dispute' => 'Dispute or case'],
+    'help' => [
+        'address' => 'Leave it empty when it is on the ground of the mosque.', 'came_by' => 'Who made it waqf or gave it, or who it was bought from.', 'cost' => 'Only when bought. To remember; no cost is written in the books by this.', 'papers' => 'Write what you have at hand; the rest can come later.', 'delete' => 'Delete it if it was added by mistake. With papers or entries it cannot be deleted; put it away instead.',
+    ],
+    'examples' => ['land' => 'e.g. Ground of the mosque', 'building' => 'e.g. Shop no. 1', 'equipment' => 'e.g. Ceiling fan', 'other' => 'e.g. Books', 'kept_at' => 'e.g. ground floor', 'words' => 'e.g. rent for November'],
+    'papers' => ['title' => 'Which papers are here, which are not', 'help' => 'A photo or a scan helps when the paper itself cannot be found.', 'there' => 'Kept here', 'missing' => 'Not kept here yet', 'absent' => 'We do not have it', 'missing_n' => ':n papers still to be kept'],
+    'income' => ['this_year' => 'Income this year', 'in_year' => 'Came in :year', 'agreed' => 'To come this year', 'help' => 'It is written under "Income of waqf property". A mistake is taken back on the page of the entry. "To come" is the rent of now for the whole year.'],
+    'look' => ['help' => 'Print the list, go round, then tick what you saw and put the numbers right.', 'last' => 'last seen :date', 'never' => 'not looked at yet', 'waiting' => ':n kinds of things were not looked at within a year.'],
+    'away' => 'Put it away', 'back' => 'Bring it back to the list',
+    'paper' => ['look' => 'Things to look over', 'list' => 'Assets of the mosque', 'who' => 'Looked at by', 'day' => 'Day', 'private' => 'This paper names deeds; keep it for the work of the committee only.'],
+    'report_note' => '"Income" is that of the time you chose, "To come" is the rent of now for this whole year.',
+    'columns' => ['code' => 'Code', 'name' => 'Name', 'type' => 'Kind', 'came' => 'How it came', 'mouza' => 'Mouza', 'dag' => 'Dag', 'khatian' => 'Khatian', 'area' => 'Area', 'deed' => 'Deed', 'waqf_no' => 'Waqf no.', 'use' => 'Used for, by', 'pieces' => 'Pieces', 'kept_at' => 'Where', 'condition' => 'State', 'agreed' => 'To come', 'income' => 'Income', 'tick' => 'Tick', 'counted' => 'Counted', 'words' => 'Remarks', 'looked_on' => 'Last seen'],
+    'fields' => [
+        'type' => 'Kind', 'name' => 'Name', 'address' => 'Where', 'notes' => 'Note', 'area_value' => 'Area', 'area_unit' => 'Unit', 'came' => 'How it came', 'came_by' => 'Given by', 'came_on' => 'When', 'cost' => 'Price paid (taka)', 'mouza' => 'Mouza', 'dag' => 'Dag no.', 'khatian' => 'Khatian no.', 'deed_no' => 'Deed no.', 'deed_on' => 'Day of the deed', 'waqf_no' => 'No. at the Waqf administration', 'mutawalli' => 'Mutawalli',
+        'used_for' => 'Used for', 'used_by' => 'Used by', 'rent' => 'Rent (taka)', 'rent_per' => 'A month or a year', 'rent_from' => 'This rent since', 'rent_words' => 'About the rent', 'dispute' => 'About what, with whom, where it stands', 'pieces' => 'How many', 'kept_at' => 'Where it is', 'condition' => 'State', 'looked_on' => 'Last looked at', 'rows' => 'Things', 'day' => 'Day', 'amount' => 'How much came', 'account_id' => 'Where it was put', 'fund_id' => 'Fund', 'words' => 'What for', 'reason' => 'Why', 'kind' => 'Paper', 'absent' => 'Paper', 'form_key' => 'Form',
+    ],
+    'buttons' => ['add' => 'Add', 'keep' => 'Save', 'change' => 'Write or change', 'paper' => 'Print the list', 'look_paper' => 'Print on paper', 'look_keep' => 'The ticked ones were seen', 'paper_add' => 'Keep the paper', 'see' => 'See', 'absent' => 'We do not have this paper', 'not_absent' => 'We have this paper', 'income' => 'Write rent or income', 'income_keep' => 'Money received', 'away' => 'Put away', 'back' => 'Bring back', 'delete' => 'Delete', 'more' => 'Days of service, who has it'],
+    'done' => ['added' => ':name was added.', 'saved' => 'Saved.', 'deleted' => ':name was deleted.', 'paper' => 'Noted: :paper.', 'income' => ':sum written as received.', 'looked' => ':count kinds of things written as seen.'],
+    'audit' => ['saved' => 'Details of :code :name of the mosque written', 'looked' => ':count kinds of things of the mosque looked over, :date'],
+    'errors' => ['type' => 'This kind of asset cannot be added here.', 'gone' => ':name was put away. Bring it back first.', 'nothing_ticked' => 'Tick the things you saw.', 'not_here' => 'Some things are no longer on the list. Open the page again.', 'unit' => 'The size of this unit is not set for your area; pick another unit.'],
+];

@@ -108,7 +108,8 @@ class AccountController extends Controller
             'to' => $to,
             'rangeError' => $rangeError,
             'statement' => LedgerReport::statement($account, $from, $to, max(1, (int) $request->query('page', 1))),
-            'balance' => $account->balance($today),
+            // Batch 30 (M44.04): the balance of one air ticket alone would tell what it cost.
+            'balance' => in_array((string) $account->code, \App\Modules\AirTickets\Support\TicketVeil::ACCOUNTS, true) && \App\Modules\AirTickets\Support\TicketVeil::lone((string) $account->business_id, null, $today) ? null : $account->balance($today),
         ]);
     }
 

@@ -22,6 +22,7 @@ return [
         'home' => 'Dashboard',
         'users' => 'Users',
         'businesses' => 'Businesses',
+        'coop_loans' => 'Loans of associations',
         'qr_codes' => 'QR codes',
         'locations' => 'Districts, upazilas, unions',
         'villages' => 'Village proposals',

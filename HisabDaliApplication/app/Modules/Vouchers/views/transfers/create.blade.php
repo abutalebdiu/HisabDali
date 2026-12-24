@@ -20,6 +20,7 @@
                 <x-form.number name="amount" :label="__('transfers.fields.amount')" required :decimals="2" />
                 <x-form.select name="from_account_id" :label="__('transfers.fields.from_account_id')" required :options="$accountOptions" />
                 <x-form.select name="to_account_id" :label="__('transfers.fields.to_account_id')" required :options="$accountOptions" />
+                @include('funds::partials.pick')
                 @if ($hasCharges)
                     <x-form.number name="charge_amount" :label="__('transfers.fields.charge_amount')" :help="__('transfers.help.charge_amount')" :decimals="2" />
                     <x-form.select name="charge_paid_from_account_id" :label="__('transfers.fields.charge_paid_from_account_id')" :help="__('transfers.help.charge_paid_from_account_id')" :options="$accountOptions" />

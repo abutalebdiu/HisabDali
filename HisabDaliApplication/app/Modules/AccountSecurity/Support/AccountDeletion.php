@@ -316,9 +316,35 @@ class AccountDeletion
                 \App\Modules\SalonReminders\Support\Reminders::forget((string) $user->getKey());
             }
 
+            // M49.02 (batch 30): notes beside the savings of a closed association of this owner, and who was reminded; the books stay.
+            if (Schema::hasTable('coop_saving_rows')) {
+                \App\Modules\CoopSavings\Support\DuesSms::forget((string) $user->getKey());
+            }
+
+            // M49.03 (batch 30): what members of such an association wanted a loan for, who stood surety, and the words of the committee; the books stay.
+            if (Schema::hasTable('coop_loans')) {
+                \App\Modules\CoopLoans\Support\MemberLoans::forget((string) $user->getKey());
+            }
+
+            // M49.01, M49.04 (batch 30): what was written of the members of this owner's closed association, and who got the account by SMS; the books stay.
+            if (Schema::hasTable('coop_members')) {
+                \App\Modules\CoopMembers\Support\Members::forget((string) $user->getKey());
+                \App\Modules\CoopPassbook\Support\Statements::forget((string) $user->getKey());
+            }
+
             // M48.01 (batch 29): who belonged to a mosque of this owner or gave to it, that is closed now, goes with every note.
             if (Schema::hasTable('community_people')) {
                 \App\Modules\CommunityPeople\Support\People::forget((string) $user->getKey());
+            }
+
+            // M48.02 (batch 30): gifts in kind, agreed subscriptions and names of who counted a box of such a mosque go; the books stay.
+            if (Schema::hasTable('mosque_donations')) {
+                \App\Modules\MosqueDonations\Support\Donations::forget((string) $user->getKey());
+            }
+
+            // M48.06 (batch 30): who gave goes from every version of the public accounts of such a mosque.
+            if (Schema::hasTable('mosque_public_accounts')) {
+                \App\Modules\MosquePublic\Support\PublicAccounts::forget((string) $user->getKey());
             }
 
             // M47.01 (batch 29): addresses, e-mails and phones of the clients of this owner's closed agencies, and what was written about hours of work.

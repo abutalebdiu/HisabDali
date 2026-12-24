@@ -100,6 +100,14 @@ class PanelMenu
             }
             if (in_array('M48', CustomFields::modulesOn($business), true)) {
                 $items[] = self::item('mosque_members', __('panel.menu.mosque_members'), 'users', 'community.mosque.member.view', route: 'panel.mosque_members.index');
+                // Batch 30: costs and building work (M48.04), assets and waqf land (M48.07).
+                $items[] = self::item('mosque_costs', __('panel.menu.mosque_costs'), 'doc', 'community.mosque.cost.view', route: 'panel.mosque_costs.index');
+                $items[] = self::item('mosque_assets', __('panel.menu.mosque_assets'), 'home', 'community.mosque.asset.view', route: 'panel.mosque_assets.index');
+            }
+            // Batch 30: passbooks (M49.04) and loans (M49.03) of an association.
+            if (in_array('M49', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('coop_passbook', __('panel.menu.coop_passbook'), 'doc', 'community.association.passbook.view', route: 'panel.coop_passbook.index');
+                $items[] = self::item('coop_loans', __('panel.menu.coop_loans'), 'cash', 'community.association.loan.view', route: 'panel.coop_loans.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -375,7 +383,7 @@ class PanelMenu
         'construction:Contractor bills' => ['con_bills', 'cash', 'service.contractor.bill.view', 'panel.con_bills.index'],
         'printing:Print quotations' => ['press_estimates', 'doc', 'service.press.estimate.view', 'panel.press_estimates.index'],
         'printing:Job orders' => ['press_jobs', 'bag', 'service.press.job.view', 'panel.press_jobs.index'],
-        // Batch 29: steps, stock and delivery of a press (M46.03, M46.04), a freelancer (M47), a mosque (M48; donations and accounts are still to come).
+        // Batch 29: steps, stock and delivery of a press (M46.03, M46.04), a freelancer (M47), a mosque (M48).
         'printing:Production stages' => ['press_steps', 'check', 'service.press.job.view', 'panel.press_steps.index'],
         'printing:Paper and ink stock' => ['press_stock', 'box', 'service.press.stock.view', 'panel.press_stock.index'],
         'printing:Delivery' => ['press_deliveries', 'truck', 'service.press.job.view', 'panel.press_deliveries.index'],
@@ -387,6 +395,15 @@ class PanelMenu
         'freelancer:Domain and hosting renewals' => ['free_renewals', 'calendar', 'service.freelance.renewal.view', 'panel.free_renewals.index'],
         'mosque:Donors' => ['mosque_donors', 'heart', 'community.mosque.donor.view', 'panel.mosque_donors.index'],
         'mosque:Committee' => ['committees', 'shield', 'community.mosque.committee.view', 'panel.committees.index'],
+        // Batch 30: the rest of a mosque (M48.02 to M48.06), an association (M49.01, M49.02, M49.04; meetings and sharing profit are still to come).
+        'mosque:Donations' => ['mosque_donations', 'cash', 'community.mosque.donation.view', 'panel.mosque_donations.index'],
+        'mosque:Expense funds' => ['funds', 'tag', 'community.mosque.fund.view', 'panel.funds.index'],
+        'mosque:Imam and muazzin pay' => ['mosque_pay', 'users', 'community.mosque.pay.view', 'panel.mosque_pay.index'],
+        'mosque:Public accounts' => ['mosque_public', 'grid', 'community.mosque.public.prepare', 'panel.mosque_public.index'],
+        'cooperative:Members' => ['coop_members', 'users', 'community.association.member.view', 'panel.coop_members.index'],
+        'cooperative:Contributions' => ['coop_savings', 'cash', 'community.association.saving.view', 'panel.coop_savings.index'],
+        'cooperative:Dues' => ['coop_dues', 'clock', 'community.association.saving.view', 'panel.coop_savings.dues'],
+        'cooperative:Fund reports' => ['coop_report', 'chart', 'community.association.passbook.view', 'panel.coop_report.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

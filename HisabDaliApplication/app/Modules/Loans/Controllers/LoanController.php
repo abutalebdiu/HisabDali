@@ -4,6 +4,7 @@ namespace App\Modules\Loans\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Voucher;
+use App\Modules\CoopLoans\Models\CoopLoan;
 use App\Modules\Harvests\Support\HarvestUnits;
 use App\Modules\Items\Models\Item;
 use App\Modules\Loans\Models\Loan;
@@ -20,6 +21,7 @@ use App\Modules\Stock\Support\Num;
 use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
+use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
 use App\Support\Display;
@@ -58,7 +60,7 @@ class LoanController extends Controller
         $loans = Loan::query()
             ->ofKind(LoanSettings::tabKinds($tab))
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
-            ->search($search)
+            ->search($search)->shown()
             ->with(['party', 'item'])
             ->orderByDesc('started_on')->orderByDesc('created_at')
             ->paginate((int) LoanSettings::get('per_page'))
@@ -74,7 +76,7 @@ class LoanController extends Controller
     /** Σ balance of open loans: taken (2100 + 2110) and given (1120). @return array{taken: int, given: int, overdue: int} */
     private function totals(): array
     {
-        $open = Loan::query()->active()->get();
+        $open = Loan::query()->active()->shown()->get();
         $balances = Loans::balances($open);
         $out = ['taken' => 0, 'given' => 0, 'overdue' => 0];
 
@@ -100,7 +102,7 @@ class LoanController extends Controller
         $soon = now('Asia/Dhaka')->addDays((int) LoanSettings::get('due_soon_days'))->toDateString();
         $rows = [];
 
-        $loans = Loan::query()->active()->search($search)->with('party')->get();
+        $loans = Loan::query()->active()->shown()->search($search)->with('party')->get();
         $balances = Loans::balances($loans);
 
         foreach ($loans as $loan) {
@@ -163,8 +165,25 @@ class LoanController extends Controller
             ->with('success', __('loans.msg.saved', ['code' => $loan->code, 'amount' => Display::money($loan->principal_paisa / 100)]));
     }
 
-    public function show(Loan $loan): View
+    /** Batch 30 (M49.03): a loan an association gave to its member has a page of its own, for who may see such loans. */
+    private static function memberPage(Loan $loan): ?RedirectResponse
     {
+        if (! $loan->isMemberLoan()) {
+            return null;
+        }
+
+        abort_unless(Access::allows('community.association.loan.view'), 404);
+        $id = CoopLoan::query()->where('loan_id', $loan->getKey())->value('id');
+
+        return $id === null ? null : redirect()->route('panel.coop_loans.show', $id);
+    }
+
+    public function show(Loan $loan): View|RedirectResponse
+    {
+        if ($page = self::memberPage($loan)) {
+            return $page;
+        }
+
         $loan->load(['party', 'item', 'plannedUnit', 'operation', 'creator', 'firstVoucher']);
         $balance = Loans::balance($loan);
         $statement = Loans::statement($loan);
@@ -198,6 +217,10 @@ class LoanController extends Controller
 
     public function money(Request $request, Loan $loan): View|RedirectResponse
     {
+        if ($page = self::memberPage($loan)) {
+            return $page;
+        }
+
         $action = $request->query('action') === 'more' ? 'more' : 'back';
 
         if ($loan->isSettled()) {
@@ -235,8 +258,12 @@ class LoanController extends Controller
         return redirect()->route('panel.loans.show', $loan)->with('success', $message);
     }
 
-    public function terms(Loan $loan): View
+    public function terms(Loan $loan): View|RedirectResponse
     {
+        if ($page = self::memberPage($loan)) {
+            return $page;
+        }
+
         $business = CurrentBusiness::get();
 
         return view('loans::loans.terms', [
@@ -263,6 +290,7 @@ class LoanController extends Controller
             return $no;
         }
 
+        abort_if($loan->isMemberLoan() && ! Access::allows('community.association.loan.manage'), 404);
         $voucher = Voucher::query()->findOrFail($request->input('voucher_id'));
 
         try {
@@ -280,6 +308,7 @@ class LoanController extends Controller
     /** Statement of one loan as CSV (FR-M13.05-16). */
     public function export(Loan $loan): StreamedResponse
     {
+        abort_if($loan->isMemberLoan() && ! Access::allows('community.association.loan.view'), 404);
         $rows = array_slice(Loans::statement($loan), 0, (int) LoanSettings::get('export_max_rows'));
 
         Audit::record('core.ledger.loan.exported', $loan, $loan->optionLabel(), [], ['rows' => count($rows)]);
@@ -311,7 +340,7 @@ class LoanController extends Controller
     public function exportList(Request $request): StreamedResponse
     {
         $tab = in_array($request->query('tab'), ['taken', 'dadan', 'given'], true) ? (string) $request->query('tab') : 'taken';
-        $loans = Loan::query()->ofKind(LoanSettings::tabKinds($tab))->with('party')
+        $loans = Loan::query()->ofKind(LoanSettings::tabKinds($tab))->shown()->with('party')
             ->orderByDesc('started_on')->limit((int) LoanSettings::get('export_max_rows'))->get();
         $balances = Loans::balances($loans);
 
@@ -340,7 +369,7 @@ class LoanController extends Controller
 
         return [
             'kindOptions' => collect($kinds)->mapWithKeys(fn (string $k) => [$k => __('loans.options.loan_kind.'.$k)])->all(),
-            'parties' => Party::query()->where('status', Party::ACTIVE)->orderBy('name')->get()
+            'parties' => Party::query()->pickable()->orderBy('name')->get()
                 ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->mobileLast4() ? ' (…'.$p->mobileLast4().')' : '')])->all(),
             'accounts' => LoanRequest::paymentAccounts(),
             'items' => Item::query()->where('status', Item::ACTIVE)->where('item_type', 'goods')->orderBy('name')->pluck('name', 'id')
@@ -361,6 +390,13 @@ class LoanController extends Controller
     /** A refused save: the person's message on the right field, else at the top; other errors are thrown on. */
     private function failed(\Throwable $e, string $field): RedirectResponse
     {
+        // Batch 30 (M49.03): a loan to a member of an association begins on its own page; the form shows the way there.
+        if (($e instanceof LoanException && str_starts_with($e->key, 'coop_loans.')) || ($e instanceof VoucherException && str_starts_with($e->codeKey, 'coop_loans_'))) {
+            $words = $e instanceof LoanException ? $e->userMessage() : (string) Vouchers::message($e);
+
+            return back()->withInput()->withErrors([($e->field() ?? $field) => $words])->with('member_loans', $words);
+        }
+
         if ($e instanceof LoanException) {
             return back()->withInput()->withErrors([$e->field() => $e->userMessage()]);
         }

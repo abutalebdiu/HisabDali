@@ -50,6 +50,8 @@ class BookRequest extends FormRequest
             'account_id' => $way === AssetBook::TAGGED ? ['exclude'] : ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('subtype', 'fixed_asset')->whereNot('code', '1490')],
             'cost' => $way === AssetBook::TAGGED ? ['exclude'] : ['required', ...FieldRules::money()],
             'bought_on' => ['required', ...FieldRules::businessDate()],
+            // Batch 30 (M48.05): kept over the page that asks for a yes; read by Funds.
+            'fund_id' => ['nullable', 'uuid'], 'fund_sure' => ['nullable', 'boolean'],
             'used_from' => ['required', ...FieldRules::businessDate(), 'after_or_equal:bought_on'],
             'paid' => $way === AssetBook::NOW ? ['nullable', ...FieldRules::moneyOrZero(), 'lte:cost'] : ['exclude'],
             'payment_account_id' => $way === AssetBook::NOW ? ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('is_payment_account', true)] : ['exclude'],

@@ -55,9 +55,9 @@ final class SalesForms
      *
      * @return array<string, string>
      */
-    public static function partyOptions(): array
+    public static function partyOptions(?string $keep = null): array
     {
-        $parties = Party::query()->where('status', Party::ACTIVE)->with('roles')->orderBy('name')->get();
+        $parties = Party::query()->pickable($keep)->with('roles')->orderBy('name')->get();
         [$customers, $others] = $parties->partition(fn (Party $p) => in_array('customer', $p->roleKeys(), true));
 
         return $customers->concat($others)

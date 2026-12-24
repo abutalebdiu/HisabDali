@@ -3,6 +3,7 @@
 namespace App\Modules\StaffMoney\Support;
 
 use App\Models\Business;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Hr\Models\Employee;
 use App\Modules\Hr\Support\Employees;
 use App\Modules\Hr\Support\MonthClose;
@@ -294,7 +295,8 @@ final class Advances
             $entry = new StaffAdvanceEntry;
             $entry->forceFill(['business_id' => $row->business_id, 'staff_advance_id' => $row->getKey(), 'employee_id' => $row->employee_id, 'kind' => StaffAdvanceEntry::MONEY, 'amount_paisa' => $amount, 'day' => $day, 'account_id' => $accountId, 'form_key' => $key, 'created_by' => $userId])->save();
             Posting::post(
-                business: (string) $row->business_id, date: $day,
+                // Batch 30 (M48.05): back into the fund it came from.
+                business: (string) $row->business_id, date: $day, dimensions: ['fund_id' => Posting::find((string) $row->business_id, $row)?->lines->first()?->fund_id],
                 lines: [['account' => $accountId, 'debit' => $amount], ['account' => (string) StaffMoneySettings::get('accounts.advance'), 'credit' => $amount, 'party_id' => (string) $row->party_id]],
                 source: $entry, memo: __('staff_advances.memo.back', ['number' => $row->number], 'bn'), rule: 'staff_advance_back.v1', userId: $userId,
             );
@@ -308,7 +310,9 @@ final class Advances
         return self::under($advance, function (StaffAdvance $row) use ($entryId, $reason, $userId) {
             $entry = StaffAdvanceEntry::query()->withoutGlobalScope('business')->where('staff_advance_id', $row->getKey())->where('kind', StaffAdvanceEntry::MONEY)->where('live', true)->whereKey($entryId)->lockForUpdate()->first()
                 ?? throw new StaffMoneyException('entry_gone');
-            Posting::reverse(Posting::find((string) $row->business_id, $entry) ?? throw new StaffMoneyException('entry_gone'), $reason, userId: $userId);
+            $undone = Posting::reverse(Posting::find((string) $row->business_id, $entry) ?? throw new StaffMoneyException('entry_gone'), $reason, userId: $userId);
+            // Batch 30 (M48.05): the fund may have spent it.
+            ($fund = $undone->lines()->value('fund_id')) === null || Funds::stillHolds((string) $row->business_id, (string) $fund);
             $entry->forceFill(['live' => false, 'undone_by' => $userId, 'undone_at' => now(), 'undone_reason' => $reason])->save();
             self::audit($row, 'back_undone', ['reason' => $reason]);
         });
@@ -434,12 +438,13 @@ final class Advances
     {
         self::mustBeAccount($row, $accountId);
         $row->forceFill(['state' => StaffAdvance::GIVEN, 'given_on' => $day, 'account_id' => $accountId, 'decided_by' => $userId, 'decided_at' => now(), 'decision_note' => $note])->save();
-        Posting::post(
-            business: (string) $row->business_id, date: $day,
+        // Batch 30 (M48.05): out of the fund the form names.
+        Funds::posting(Business::query()->findOrFail($row->business_id), 'staff_advance_pay', fn (array $fund) => Posting::post(
+            business: (string) $row->business_id, date: $day, dimensions: $fund,
             lines: [['account' => (string) StaffMoneySettings::get('accounts.advance'), 'debit' => $row->amount_paisa, 'party_id' => (string) $row->party_id], ['account' => $accountId, 'credit' => $row->amount_paisa]],
             // No name: the cash book is read by more people than may see salaries.
             source: $row, memo: __('staff_advances.memo.given', ['number' => $row->number], 'bn'), rule: 'staff_advance.v1', userId: $userId,
-        );
+        ));
         self::audit($row, 'given');
         DB::afterCommit(fn () => StaffMoneyNotices::advance($row, 'given', $userId));
 

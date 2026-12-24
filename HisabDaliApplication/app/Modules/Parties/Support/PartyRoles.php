@@ -242,6 +242,13 @@ final class PartyRoles
             $uses[] = __('drivers.parts.guarantors');
         }
 
+        // Batch 30 (M49.01): a member of an association with savings, shares, a loan or a saving that runs, as on its own page.
+        if ($role === 'member') {
+            foreach (array_keys(\App\Modules\CoopMembers\Support\Leaving::open($party)) as $what) {
+                $uses[] = (string) __('coop_members.open.'.$what);
+            }
+        }
+
         return array_values(array_unique($uses));
     }
 

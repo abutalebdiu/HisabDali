@@ -22,6 +22,9 @@ trait Refuses
         } catch (DepreciationException|VoucherException|PostingException|AssetRuleException $e) {
             $to = $back === null ? back() : redirect()->to($back);
 
+            // Batch 30 (M48.05): a fund that is short is told at the fund.
+            $field = $e instanceof VoucherException && in_array($e->field(), ['fund_id', 'fund_sure'], true) ? $e->field() : $field;
+
             return $to->withInput()->withErrors([$e instanceof DepreciationException && $e->field !== 'book' ? $e->field : $field => self::words($e)]);
         }
     }

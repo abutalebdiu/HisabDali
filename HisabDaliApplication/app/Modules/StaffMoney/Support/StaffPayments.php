@@ -3,6 +3,7 @@
 namespace App\Modules\StaffMoney\Support;
 
 use App\Models\Business;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Hr\Models\Employee;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
@@ -212,12 +213,13 @@ final class StaffPayments
             (new StaffPaymentRun)->forceFill(['business_id' => $row->business_id, 'staff_payment_id' => $row->getKey(), 'employee_id' => $employee->getKey(), 'run_id' => $runId, 'amount_paisa' => $paisa, 'created_at' => now()])->save();
         }
 
-        Posting::post(
-            business: (string) $row->business_id, date: $data['day'],
+        // Batch 30 (M48.05): out of the fund the form names.
+        Funds::posting(Business::query()->findOrFail($row->business_id), 'staff_payment', fn (array $fund) => Posting::post(
+            business: (string) $row->business_id, date: $data['day'], dimensions: $fund,
             lines: [['account' => (string) StaffMoneySettings::get('accounts.owed'), 'debit' => $amount, 'party_id' => (string) $row->party_id], ['account' => $data['account_id'], 'credit' => $amount]],
             // No name: the cash book is read by more people than may see salaries.
             source: $row, memo: __('staff_payments.memo', ['number' => $row->number], 'bn'), rule: 'staff_payment.v1', userId: $userId,
-        );
+        ));
         Audit::record('hr.salary.paid', $row, summary: __('staff_payments.audit.paid', ['number' => $row->number, 'name' => $employee->auditLabel()], 'bn'), business: (string) $row->business_id);
         DB::afterCommit(fn () => StaffMoneyNotices::payment($row, 'paid', $userId));
 

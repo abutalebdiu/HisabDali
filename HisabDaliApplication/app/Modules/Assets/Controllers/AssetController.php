@@ -208,7 +208,7 @@ class AssetController extends Controller
     private function partyOptions(string $type, Asset $asset): array
     {
         $parties = Party::query()->with('roles')
-            ->where(fn ($q) => $q->where('status', Party::ACTIVE)->when($asset->owner_party_id, fn ($q2) => $q2->orWhere('id', $asset->owner_party_id)))
+            ->pickable($asset->owner_party_id)
             ->orderBy('name')->limit(500)->get();
 
         $roles = array_values(array_filter(array_map(fn ($o) => AssetTypes::counterpartyRole($o), AssetTypes::ownerships($type))));

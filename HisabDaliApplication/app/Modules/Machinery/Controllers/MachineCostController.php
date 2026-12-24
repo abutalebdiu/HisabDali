@@ -65,7 +65,7 @@ class MachineCostController extends Controller
             'cost' => $cost,
             'machines' => FarmLinks::assets(['machine']),
             'cycles' => FarmLinks::openCycles(),
-            'parties' => Party::query()->where('status', Party::ACTIVE)->orderBy('name')->limit(1000)->get()
+            'parties' => Party::query()->pickable()->orderBy('name')->limit(1000)->get()
                 ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->village ? ' · '.$p->village : '')])->all(),
             'accounts' => $accounts,
             'defaultAccount' => WageBook::defaultPaymentAccount($accounts),

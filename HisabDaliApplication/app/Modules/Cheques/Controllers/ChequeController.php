@@ -121,7 +121,7 @@ class ChequeController extends Controller
             return redirect()->route('panel.cheques.show', $cheque)->with('error', __('cheques.errors.not_editable', ['status' => __('cheques.status.'.$cheque->status)]));
         }
 
-        return view('cheques::cheques.edit', ['cheque' => $cheque, ...$this->pickers()]);
+        return view('cheques::cheques.edit', ['cheque' => $cheque, ...$this->pickers($cheque->party_id)]);
     }
 
     public function update(ChequeRequest $request, Cheque $cheque): RedirectResponse
@@ -170,10 +170,10 @@ class ChequeController extends Controller
         ], 'inline');
     }
 
-    /** Parties (not archived) and the allowed bank accounts. */
-    private function pickers(): array
+    /** Parties (not archived; $keep = the one the cheque has) and the allowed bank accounts. */
+    private function pickers(?string $keep = null): array
     {
-        $parties = Party::query()->where('status', '<>', Party::ARCHIVED)->orderBy('name')
+        $parties = Party::query()->pickable($keep)->orderBy('name')
             ->limit(1000)->get(['id', 'name', 'mobile'])
             ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->mobile ? ' · '.$p->mobile : '')])->all();
 

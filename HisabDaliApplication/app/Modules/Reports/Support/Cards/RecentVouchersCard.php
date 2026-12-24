@@ -37,6 +37,8 @@ final class RecentVouchersCard implements CardProvider
         $vouchers = Voucher::query()->withoutGlobalScope('business')
             ->where('business_id', $b->getKey())
             ->whereIn('voucher_type', $types)
+            // Batch 30 (M49.03): what an association lent to a member only for who may see such loans.
+            ->tap(fn ($q) => VoucherAccess::withoutMemberLoans($q, ReportAccess::holds($b, $u, 'community.association.loan.view')))
             ->with(['party' => fn ($q) => $q->withoutGlobalScope('business')->select('id', 'name')])
             ->orderByDesc('created_at')->orderByDesc('number')
             ->limit((int) ReportSettings::get('dashboard.recent_max'))

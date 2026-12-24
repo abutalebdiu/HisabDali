@@ -5,7 +5,9 @@ namespace App\Modules\AirTickets\Support;
 use App\Models\JournalLine;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * M44.04 What an airline or a consolidator takes for a ticket stands in the
@@ -34,6 +36,27 @@ final class TicketVeil
     public static function hides(?string $rule, ?string $code = null): bool
     {
         return in_array($rule, self::RULES, true) && ($code === null || in_array($code, self::ACCOUNTS, true)) && self::isOn();
+    }
+
+    /** Would a sum of these days on an account of tickets be that of one ticket alone, for a reader who may not see what it cost (batch 30)? $from null = since the start. */
+    public static function lone(string $businessId, ?string $from, string $to): bool
+    {
+        if (! self::isOn()) {
+            return false;
+        }
+
+        $vouchers = fn (Builder $q) => $q->select('voucher_id')->from('ledger_entries')->where('business_id', $businessId)->whereIn('posting_rule', self::RULES)
+            ->when($from !== null, fn (Builder $d) => $d->where('entry_date', '>=', $from))->where('entry_date', '<=', $to);
+        $changed = DB::table('air_ticket_events')->where('business_id', $businessId)->whereIn('voucher_id', $vouchers)->select('ticket_id');
+
+        return DB::table('air_tickets')->join('air_ticket_sales', 'air_ticket_sales.id', '=', 'air_tickets.sale_id')->where('air_ticket_sales.business_id', $businessId)->whereIn('air_ticket_sales.voucher_id', $vouchers)
+            ->select('air_tickets.id')->union($changed)->limit(2)->get()->count() === 1;
+    }
+
+    /** Leaves the lines of tickets out of a sum for that reader (batch 30). @param Builder $query over ledger_entries as e and accounts as a */
+    public static function without(Builder $query): Builder
+    {
+        return self::isOn() ? $query->where(fn (Builder $q) => $q->whereNull('e.posting_rule')->orWhereNotIn('e.posting_rule', self::RULES)->orWhereNotIn('a.code', self::ACCOUNTS)) : $query;
     }
 
     /** A line of a statement: there, without a sum; only the model in hand changes. */

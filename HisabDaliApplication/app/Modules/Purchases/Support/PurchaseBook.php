@@ -5,6 +5,7 @@ namespace App\Modules\Purchases\Support;
 use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Items\Models\Item;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Stock\Support\ItemUnits;
@@ -227,6 +228,8 @@ final class PurchaseBook
             $party = self::partyFor($business, $data);
             $built = self::build($business, $data, $party?->id);
             $built['header']['meta'] += $extraMeta;
+            // Batch 30 (M48.05): the fund of the purchase that is being corrected; else the engine reads the form.
+            array_key_exists('fund_id', $data) && $built['header']['fund_id'] = $data['fund_id'];
 
             $voucher = Vouchers::create($business, 'purchase', $built['header'], $built['lines'], $userId, $origin, $channel);
 
@@ -251,8 +254,9 @@ final class PurchaseBook
     {
         self::assertReversible($old);
 
-        return DB::transaction(function () use ($business, $old, $data, $reason, $userId) {
-            $new = self::purchase($business, $data, $userId, ['corrects_voucher_id' => $old->id, 'corrects_number' => $old->number]);
+        // Batch 30 (M48.05): it keeps its fund, which is asked when both halves are done.
+        return DB::transaction(fn () => Funds::correcting((string) $old->business_id, function () use ($business, $old, $data, $reason, $userId) {
+            $new = self::purchase($business, $data + Funds::keep($old), $userId, ['corrects_voucher_id' => $old->id, 'corrects_number' => $old->number]);
             $old = Vouchers::reverse($old, $reason, $userId);
 
             Audit::record('core.purchase.purchase.corrected', $new,
@@ -260,7 +264,7 @@ final class PurchaseBook
                 meta: ['old_id' => $old->id, 'new_id' => $new->id, 'reason' => $reason]);
 
             return [$old, $new];
-        });
+        }));
     }
 
     /** A purchase may be reversed: posted and no unreversed return of it (FR-M11.01-11, MSG-M11.01-08). */

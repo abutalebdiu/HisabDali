@@ -315,10 +315,13 @@ class DocumentController extends Controller
 
         $land = Access::allows('agri.farm.plot.view');
         $other = Access::allows('core.asset.asset.view');
+        // Batch 30 (M48.07): land and buildings of a mosque.
+        [$places, $land] = \App\Modules\MosqueAssets\Support\AssetPapers::on((string) $business->getKey())
+            ? [\App\Modules\MosqueAssets\Models\MosqueAsset::PLACES, Access::allows(\App\Modules\MosqueAssets\Support\AssetPapers::KEY)] : [['land'], $land];
         if ($land || $other) {
             Asset::query()->active()
-                ->when(! $land, fn ($q) => $q->where('asset_type', '!=', 'land'))
-                ->when(! $other, fn ($q) => $q->where('asset_type', 'land'))
+                ->when(! $land, fn ($q) => $q->whereNotIn('asset_type', $places))
+                ->when(! $other, fn ($q) => $q->whereIn('asset_type', $places))
                 ->orderBy('asset_type')->orderBy('code')->limit(300)->get()
                 ->each(function (Asset $asset) use (&$choices) {
                     $choices['asset:'.$asset->id] = $asset->typeLabel().': '.DocumentOwners::label($asset);
@@ -326,7 +329,7 @@ class DocumentController extends Controller
         }
 
         if (Access::allows('core.party.party.view')) {
-            \App\Modules\Parties\Models\Party::query()->where('status', \App\Modules\Parties\Models\Party::ACTIVE)
+            \App\Modules\Parties\Models\Party::query()->pickable()
                 ->orderBy('name')->limit(300)->get()
                 ->each(function ($party) use (&$choices) {
                     $choices['party:'.$party->id] = __('documents.owner_types.party').': '.$party->name;

@@ -56,6 +56,11 @@ use Illuminate\Support\Facades\DB;
  *   5998 মার্কেটপ্লেসের ফি, 5999 টাকা তোলার ও পাঠানোর ফি   apart from each other (M47.03), by project where there is one
  *   5976 টিম ও সাব-কন্ট্রাক্টরের পারিশ্রমিক   (M47.04), by project; 5977 ডোমেইন, হোস্টিং ও সফটওয়্যার   a heading of the expense form too (M47.05)
  *   5965 বাইরে করানো ছাপার কাজ (M46.05), 5966 ছাপায় লাগা কাগজ ও কালি (M46.04)   by job
+ *   3050 ফান্ডের মধ্যে টাকা সরানো   between two funds of a mosque (M48.05, batch 30): both sides stand here, each with its fund, so the whole is always 0 and no cash account moves
+ *   4971 দান, 4972 মাসিক চাঁদা, 4973 দানবাক্স, 4974 যাকাত ও ফিতরা   given to a mosque (M48.02), by fund; 4975 ওয়াকফ সম্পত্তির আয়   a heading of the income form (M48.07)
+ *   5978 যাকাত ও সাহায্য দেওয়া, 5979 মসজিদ নির্মাণ ও সংস্কার, 5984 মাহফিল ও অনুষ্ঠান   headings of the expense form (M48.04). Pay of the imam, muazzin and khadem stays on 5140 and 2020 (M48.03).
+ *   2200 সদস্যদের সঞ্চয়   what an association owes its members (M49.02), by party; 3060 সদস্যদের শেয়ার   their shares (M49.01), by party
+ *   4976 সদস্যদের ঋণের সার্ভিস চার্জ (M49.03), 4977 ভর্তি ফি (M49.01), 4978 জরিমানা (M49.02)
  *   5980 পশু ও মাছ কেনা, 5981 পশু ও মাছের খাবার, 5982 পশু ও মাছের চিকিৎসা   their costs (M30.02); headings of the expense form too
  *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
@@ -81,6 +86,9 @@ final class SystemAccounts
         '1185' => ['বিল থেকে কাটা আয়কর (AIT)', 'Income tax taken off bills (AIT)', 'asset', 'advance', false, '1180'],
         '1190' => ['মার্কেটপ্লেস ও অনলাইন ওয়ালেটের টাকা', 'Money at marketplaces and online wallets', 'asset', 'advance', false, '1185'],
         '2190' => ['কাজের আগাম (ক্লায়েন্টের টাকা)', 'Advances of clients for work', 'liability', 'payable', true, '2180'],
+        '2200' => ['সদস্যদের সঞ্চয়', 'Savings of members', 'liability', 'payable', true, '2190'],
+        '3050' => ['ফান্ডের মধ্যে টাকা সরানো', 'Moved between funds', 'equity', 'equity', false, '3040'],
+        '3060' => ['সদস্যদের শেয়ার', 'Shares of members', 'equity', 'equity', true, '3050'],
         '1490' => ['জমা অবচয়', 'Accumulated depreciation', 'asset', 'fixed_asset', false, '1400'],
         '4950' => ['গাড়ির দৈনিক জমা', 'Daily deposits of vehicles', 'income', 'income', false, '4090'],
         '4951' => ['গাড়ি ভাড়ার আয়', 'Vehicle rent', 'income', 'income', false, '4950'],
@@ -96,6 +104,14 @@ final class SystemAccounts
         '4962' => ['প্রকল্প ও ফ্রিল্যান্স কাজের আয়', 'Projects and freelance work', 'income', 'income', false, '4090'],
         '4963' => ['ডলারের দরে লাভ', 'Gained on exchange rates', 'income', 'income', false, '4962'],
         '4964' => ['বিদেশি আয়ের প্রণোদনা', 'Cash incentive on foreign earnings', 'income', 'income', false, '4963', true],
+        '4971' => ['দান', 'Donations', 'income', 'income', false, '4020'],
+        '4972' => ['মাসিক চাঁদা', 'Monthly subscriptions', 'income', 'income', false, '4971'],
+        '4973' => ['দানবাক্স', 'Donation boxes', 'income', 'income', false, '4972'],
+        '4974' => ['যাকাত ও ফিতরা', 'Zakat and fitra received', 'income', 'income', false, '4973'],
+        '4975' => ['ওয়াকফ সম্পত্তির আয়', 'Income of waqf property', 'income', 'income', false, '4974', true],
+        '4976' => ['সদস্যদের ঋণের সার্ভিস চার্জ', 'Service charge on loans of members', 'income', 'income', false, '4090'],
+        '4977' => ['ভর্তি ফি', 'Admission fees', 'income', 'income', false, '4976'],
+        '4978' => ['জরিমানা', 'Fines', 'income', 'income', false, '4977'],
         '4960' => ['গাড়ির জমায় ছাড়', 'Daily deposits let off', 'income', 'contra_income', false, '4900'],
         '4970' => ['সেবার বিলে ছাড়', 'Service bills let off', 'income', 'contra_income', false, '4900'],
         '4980' => ['সম্পদ বিক্রির লাভ', 'Gain on sale of assets', 'income', 'income', false, '4090'],
@@ -130,6 +146,9 @@ final class SystemAccounts
         '5999' => ['টাকা তোলা ও পাঠানোর ফি', 'Withdrawal and transfer fees', 'expense', 'expense', false, '5998'],
         '5976' => ['টিম ও সাব-কন্ট্রাক্টরের পারিশ্রমিক', 'Paid to team and subcontractors', 'expense', 'expense', false, '5140'],
         '5977' => ['ডোমেইন, হোস্টিং ও সফটওয়্যার', 'Domains, hosting and software', 'expense', 'expense', false, '5976', true],
+        '5978' => ['যাকাত ও সাহায্য দেওয়া', 'Zakat and help given', 'expense', 'expense', false, '5160', true],
+        '5979' => ['মসজিদ নির্মাণ ও সংস্কার', 'Building and repair of the mosque', 'expense', 'expense', false, '5978', true],
+        '5984' => ['মাহফিল ও অনুষ্ঠান', 'Gatherings and events', 'expense', 'expense', false, '5979', true],
         '5965' => ['বাইরে করানো ছাপার কাজ', 'Printing work done outside', 'expense', 'expense', false, '5130'],
         '5966' => ['ছাপায় লাগা কাগজ ও কালি', 'Paper and ink used in printing', 'expense', 'expense', false, '5965'],
     ];

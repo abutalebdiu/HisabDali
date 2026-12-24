@@ -77,7 +77,8 @@ final class QuestionNames
     private static function names(Business $b, string $kind): array
     {
         return match ($kind) {
-            'party' => Party::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->orderBy('name')->pluck('name', 'id')->all(),
+            // Batch 30: no name of a donor or member to who may not see that list.
+            'party' => Party::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->shown()->orderBy('name')->pluck('name', 'id')->all(),
             'item' => Item::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->orderBy('name')->pluck('name', 'id')->all(),
             'heading' => Account::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('account_type', 'expense')->orderBy('code')->get(['id', 'name_bn', 'name_en'])
                 ->mapWithKeys(fn (Account $a) => [(string) $a->id => implode('|', array_filter([$a->name_bn, $a->name_en]))])->all(),

@@ -68,6 +68,8 @@ final class CategoryVouchers
             'receipt_no' => ($input['receipt_no'] ?? '') !== '' ? (string) $input['receipt_no'] : null,
             // The optional link to a farm activity (not the M07.04 activity_id that locks a voucher).
             'linked_activity_id' => ($input['activity_id'] ?? '') !== '' ? (string) $input['activity_id'] : null,
+            // Batch 30 (M48.04): the button of the page of a mosque's costs it was written with.
+            'mosque_cost' => $input['mosque_cost'] ?? null,
         ]);
 
         $header = [
@@ -80,6 +82,8 @@ final class CategoryVouchers
             'meta' => $meta,
             // Batch 23 (M81.11): a form sent twice gives the first voucher back.
             'client_uuid' => ($input['client_uuid'] ?? '') !== '' ? $input['client_uuid'] : null,
+            // Batch 30 (M48.05): the fund of a mosque, when the caller names it (null = the general one); else the engine reads the form.
+            ...(array_key_exists('fund_id', $input) ? ['fund_id' => $input['fund_id']] : []),
         ];
 
         return DB::transaction(function () use ($business, $type, $header, $lines, $userId, $origin, $channel) {
@@ -239,12 +243,14 @@ final class CategoryVouchers
         return [
             'categories' => self::categoryOptions($type),
             'payments' => \App\Modules\Cashbook\Support\MoneyAccounts::options(),
-            'parties' => Party::query()->where('status', Party::ACTIVE)->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => $n])->all(),
+            'parties' => Party::query()->pickable()->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => $n])->all(),
             // Batch 25 (M30.02): wages, electricity and the like of a flock or a pond too.
             // Batch 28 (M45.02): the projects of a contractor (the page of costs of sites uses the same writer).
             'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation) + \App\Modules\LivestockBooks\Support\Books::operationOptions() + Operation::options(Operation::PROJECT, $keepOperation)
                 // Batch 29 (M47): the projects of a freelancer.
                 + Operation::options(Operation::FREELANCE, $keepOperation)
+                // Batch 30 (M48.04): building and repair of a mosque.
+                + Operation::options(Operation::MOSQUE, $keepOperation)
                 // Batch 29 (M46.05): what else a printing job cost.
                 + Operation::options(Operation::PRESS_JOB, $keepOperation),
             'assets' => Asset::options(),

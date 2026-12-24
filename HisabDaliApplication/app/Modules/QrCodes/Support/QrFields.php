@@ -16,7 +16,7 @@ final class QrFields
 {
     /** kind => field => shown before the owner decides. */
     public const FIELDS = [
-        QrCode::BUSINESS => ['kind' => true, 'area' => true, 'since' => true, 'shop' => true, 'papers' => false, 'papers_day' => false, 'mobile' => false, 'address' => false, self::SALON_PRICES => false],
+        QrCode::BUSINESS => ['kind' => true, 'area' => true, 'since' => true, 'shop' => true, 'papers' => false, 'papers_day' => false, 'mobile' => false, 'address' => false, self::SALON_PRICES => false, self::MOSQUE_ACCOUNTS => false],
         QrCode::ASSET => ['kind' => true, 'owner' => true, 'area' => false, 'papers' => true, 'papers_day' => false, 'mobile' => false],
         QrCode::LOT => ['variety' => true, 'grade' => true, 'area' => true, 'harvest' => true, 'pesticide' => false, 'farm_name' => false],
     ];
@@ -29,6 +29,9 @@ final class QrFields
 
     /** Batch 26 (M42.01): services and prices of a salon; only offered while M42 is on. */
     public const SALON_PRICES = 'salon_prices';
+
+    /** Batch 30 (M48.06): the accounts of a mosque by month; only offered while M48 is on. */
+    public const MOSQUE_ACCOUNTS = 'mosque_accounts';
 
     /** @return array<string, bool> */
     public static function starts(string $kind): array

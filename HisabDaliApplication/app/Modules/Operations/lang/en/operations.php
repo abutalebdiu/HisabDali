@@ -15,6 +15,7 @@ return [
         'contract_project' => ['planned' => 'Not started', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Handed over', 'closed' => 'Finished', 'cancelled' => 'Cancelled'],
         // Batch 29 (M47.01).
         'freelance_project' => ['planned' => 'Being agreed', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Handed over', 'cancelled' => 'Cancelled'],
+        'mosque_project' => ['planned' => 'Planned', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Finished', 'cancelled' => 'Cancelled'],
         'crop_cycle' => [
             'planned' => 'Planned',
             'active' => 'Active',

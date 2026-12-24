@@ -69,6 +69,9 @@ class Operation extends Model
     /** Batch 29: a project of a freelancer or an IT agency (M47.01). */
     public const FREELANCE = 'freelance_project';
 
+    /** Batch 30: building or repair of a mosque (M48.04). */
+    public const MOSQUE = 'mosque_project';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 

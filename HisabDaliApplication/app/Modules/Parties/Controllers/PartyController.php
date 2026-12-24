@@ -164,7 +164,7 @@ class PartyController extends Controller
         try {
             DB::transaction(function () use ($party, $data) {
                 $party->fill($data)->forceFill(self::creditAndSms($data, $party))->save();
-                PartyRoles::sync($party, PartyRoles::wanted($data['roles'], $party));
+                PartyRoles::sync($party, PartyRoles::wanted($data['roles'] ?? [], $party));
             });
         } catch (PartyRoleException $e) {
             return back()->withInput()->withErrors(['roles' => $e->getMessage()]);
@@ -251,7 +251,8 @@ class PartyController extends Controller
     /** "বন্ধ করুন": leaves the list and pickers, history stays. Refused while a due is open (FR-M07.01-08). */
     public function archive(Party $party): RedirectResponse
     {
-        if (abs($party->balance()) > 0) {
+        // Batch 30 (M49.01): nor a member of an association with savings, shares or a loan.
+        if (abs($party->balance()) > 0 || ($party->roles()->where('role_key', 'member')->exists() && \App\Modules\CoopMembers\Support\Leaving::open($party) !== [])) {
             return back()->with('error', __('parties.archive_due', ['name' => $party->name]));
         }
 

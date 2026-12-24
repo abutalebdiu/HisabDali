@@ -7,6 +7,7 @@ use App\Models\Business;
 use App\Models\JournalEntry;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
@@ -55,7 +56,7 @@ use Illuminate\Support\Str;
  *     (source = the voucher) and puts the rows in $voucher->movements, so
  *     ledgerLines() can read their costs;
  *  7. posts the type's ledgerLines() through Posting::post (source = the
- *     voucher, voucherId, dimensions operation_id and asset_id of the
+ *     voucher, voucherId, dimensions operation_id, asset_id and fund_id of the
  *     header; a line on an account that needs a party and names none gets
  *     the voucher's party_id) and stores journal_entry_id;
  *  8. writes the audit event <type auditPrefix>.created.
@@ -79,7 +80,7 @@ final class Vouchers
 {
     /** Header keys a caller may give. */
     public const HEADER = [
-        'voucher_date', 'party_id', 'operation_id', 'asset_id', 'ref_voucher_id', 'discount_paisa', 'notes', 'meta',
+        'voucher_date', 'party_id', 'operation_id', 'asset_id', 'fund_id', 'ref_voucher_id', 'discount_paisa', 'notes', 'meta',
         'flags', 'counterpart_business_id', 'pair_id', 'number', 'client_uuid', 'id',
     ];
 
@@ -119,6 +120,8 @@ final class Vouchers
                 'party_id' => self::blankToNull($header['party_id'] ?? null),
                 'operation_id' => self::blankToNull($header['operation_id'] ?? null),
                 'asset_id' => self::blankToNull($header['asset_id'] ?? null),
+                // Batch 30 (M48.05): the fund a mosque keeps apart; null = the general fund, and always null elsewhere.
+                'fund_id' => Funds::forVoucher($business, $type, $header),
                 'ref_voucher_id' => self::blankToNull($header['ref_voucher_id'] ?? null),
                 'counterpart_business_id' => self::blankToNull($header['counterpart_business_id'] ?? null),
                 'pair_id' => self::blankToNull($header['pair_id'] ?? null),
@@ -169,7 +172,7 @@ final class Vouchers
                     date: $date,
                     lines: self::withParty($business, $ledger, $voucher->party_id),
                     source: $voucher,
-                    dimensions: array_filter(['operation_id' => $voucher->operation_id, 'asset_id' => $voucher->asset_id]),
+                    dimensions: array_filter(['operation_id' => $voucher->operation_id, 'asset_id' => $voucher->asset_id, 'fund_id' => $voucher->fund_id]),
                     memo: method_exists($handler, 'memo') ? $handler->memo($voucher) : null,
                     channel: $channel,
                     rule: method_exists($handler, 'postingRule') ? $handler->postingRule($voucher) : $type.'.v1',
@@ -186,6 +189,9 @@ final class Vouchers
                     $voucher->setRelation('journalEntry', $entry);
                 }
             }
+
+            // Batch 30: no fund but the general one goes below zero.
+            Funds::guard($voucher);
 
             // Batch 26: a type whose sum is somebody's private matter (zakat, tax, pay) has auditsSum() say no.
             $sum = ! method_exists($handler, 'auditsSum') || $handler->auditsSum();
@@ -247,18 +253,19 @@ final class Vouchers
      */
     public static function correct(Voucher $old, string $reason, array $header, array $lines, ?string $userId = null, string $origin = 'web'): Voucher
     {
-        return DB::transaction(function () use ($old, $reason, $header, $lines, $userId, $origin) {
+        // Batch 30: the fund of a mosque is asked when both halves are done.
+        return DB::transaction(fn () => Funds::correcting((string) $old->business_id, function () use ($old, $reason, $header, $lines, $userId, $origin) {
             $business = Business::query()->findOrFail($old->business_id);
             self::reverse($old, $reason, $userId);
 
-            $new = self::create($business, $old->voucher_type, ['ref_voucher_id' => $old->getKey()] + $header, $lines, $userId, $origin);
+            $new = self::create($business, $old->voucher_type, ['ref_voucher_id' => $old->getKey()] + $header + Funds::keep($old), $lines, $userId, $origin);
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),
                 meta: ['old_id' => $old->getKey(), 'new_id' => $new->getKey(), 'reason' => $reason], business: $business);
 
             return $new;
-        });
+        }));
     }
 
     /** The handler of a voucher type: config('hisabdali.vouchers.types')[$key] ?? VoucherSettings::DEFAULTS['types'][$key]. */

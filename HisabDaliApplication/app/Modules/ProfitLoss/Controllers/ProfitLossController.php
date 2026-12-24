@@ -7,6 +7,7 @@ use App\Models\Asset;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\Operation;
+use App\Modules\AirTickets\Support\TicketVeil;
 use App\Modules\ProfitLoss\Support\ProfitPeriod;
 use App\Modules\ProfitLoss\Support\ProfitService;
 use App\Modules\ProfitLoss\Support\ProfitSettings;
@@ -40,6 +41,7 @@ class ProfitLossController extends Controller
         $preset = $this->preset($request, $cycle ? 'life' : (string) ProfitSettings::get('default_preset'), $cycle ? ['life'] : []);
         $period = ProfitPeriod::resolve($preset, $request->query('from'), $request->query('to'), $cycle ? ProfitService::firstLine($bid, $filter) : null);
 
+        $period = $this->loneTicket($bid, $period);
         $data = ['totals' => null, 'sections' => [], 'rows' => [], 'labels' => [], 'stock' => [], 'late' => 0];
 
         if ($period['error'] === null) {
@@ -185,6 +187,7 @@ class ProfitLossController extends Controller
         $preset = $this->preset($request, $cycle ? 'life' : (string) ProfitSettings::get('default_preset'), $cycle ? ['life'] : []);
         $period = ProfitPeriod::resolve($preset, $request->query('from'), $request->query('to'), $cycle ? ProfitService::firstLine($bid, $filter) : null);
 
+        $period = $this->loneTicket($bid, $period);
         abort_if($period['error'] !== null, 422, __('profit_loss.msg.'.$period['error'], ['years' => ProfitSettings::get('max_years')]));
 
         [$totals, $sections, $rows, $labels] = ProfitService::snapshot(function () use ($bid, $period, $groupBy, $filter) {
@@ -239,6 +242,12 @@ class ProfitLossController extends Controller
 
             fclose($out);
         }, 'profit-loss-'.$period['from'].'-'.$period['to'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Batch 30 (M44.04): one air ticket alone in these days and a reader who may not see what it cost: the profit would tell it, so other days are to be chosen. */
+    private function loneTicket(string $businessId, array $period): array
+    {
+        return $period['error'] === null && TicketVeil::lone($businessId, $period['from'], $period['to']) ? ['error' => 'one_ticket'] + $period : $period;
     }
 
     /** The preset asked for, else the default; $extra adds life/all; $only limits the list. */

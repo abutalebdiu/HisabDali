@@ -39,7 +39,7 @@ class Party extends Model
     public const ROLES = ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor'];
 
     /** Roles that follow a module: worker with labour (M07), HR (M79) or a salon (M42), landlord with farm and land (M05). */
-    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48'], 'donor' => ['M48'], 'landlord' => ['M05']];
+    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49'], 'donor' => ['M48'], 'landlord' => ['M05']];
 
     protected $fillable = ['name', 'mobile', 'village', 'address', 'notes', 'trade_name'];
 
@@ -120,22 +120,44 @@ class Party extends Model
         }));
     }
 
-    /** Roles that tell something private of a person (belongs to a mosque, gives to it): only for whoever may see that list (batch 29, M48.01). */
-    public const PRIVATE_ROLES = ['member' => 'community.mosque.member.view', 'donor' => 'community.mosque.donor.view'];
+    /** Roles that tell something private of a person (belongs to a mosque or an association, gives to it): only for whoever may see that list (M48.01, M49.01). role => [module => permission] */
+    public const PRIVATE_ROLES = ['member' => ['M48' => 'community.mosque.member.view', 'M49' => 'community.association.member.view'], 'donor' => ['M48' => 'community.mosque.donor.view']];
 
-    /** Private roles the person who is signed in, or who holds these keys, may not see. @param list<string>|null $keys @return list<string> */
-    public static function hiddenRoles(?array $keys = null): array
+    /**
+     * Private roles the person who is signed in, or who holds these keys, may
+     * not see. Only the permission of a module that is on in the business
+     * counts: the one of an association opens nothing in a mosque.
+     *
+     * @param  list<string>|null  $keys
+     * @return list<string>
+     */
+    public static function hiddenRoles(?array $keys = null, ?Business $business = null): array
     {
-        return array_keys(array_filter(self::PRIVATE_ROLES, fn (string $key) => $keys === null ? ! \App\Support\Access\Access::allows($key) : ! in_array($key, $keys, true)));
+        $business ??= \App\Support\Access\CurrentBusiness::get();
+        $on = $business === null ? [] : array_flip(\App\Support\Fields\CustomFields::modulesOn($business));
+
+        return array_keys(array_filter(self::PRIVATE_ROLES, function (array $any) use ($keys, $on) {
+            $any = array_intersect_key($any, $on) ?: $any;
+
+            return $keys === null ? array_filter($any, fn (string $key) => \App\Support\Access\Access::allows($key)) === [] : array_intersect($any, $keys) === [];
+        }));
     }
 
     /** Leaves out the giver without a name (M48.01), and whoever is here only for a role the reader may not see. */
-    public function scopeShown(Builder $query, ?array $keys = null): Builder
+    public function scopeShown(Builder $query, ?array $keys = null, ?Business $business = null): Builder
     {
-        $hidden = self::hiddenRoles($keys);
+        $hidden = self::hiddenRoles($keys, $business);
 
         return $query->whereNotIn('parties.id', fn ($q) => $q->select('party_id')->from('community_people')->where('nameless', true))
             ->when($hidden !== [], fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereDoesntHave('allRoles')->orWhereHas('allRoles', fn ($r) => $r->whereNotIn('role_key', $hidden))));
+    }
+
+    /** For the lists to pick from of every form (batch 30): active and to be shown to the reader, and the one a record has already ($keep: from the record, never from the address). @param string|array<int, string|null>|null $keep */
+    public function scopePickable(Builder $query, string|array|null $keep = null): Builder
+    {
+        $keep = array_values(array_filter((array) $keep));
+
+        return $query->where(fn (Builder $w) => $w->where(fn (Builder $q) => $q->shown()->where('parties.status', self::ACTIVE))->when($keep !== [], fn (Builder $q) => $q->orWhereIn('parties.id', $keep)));
     }
 
     /** The credit limit in paisa, or null for no limit (M10.06). */

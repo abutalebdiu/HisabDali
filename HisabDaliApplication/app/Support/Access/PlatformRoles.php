@@ -137,6 +137,9 @@ class PlatformRoles
             'admin.market_price.view' => ['বাজার দর ও হাটের তালিকা দেখা', 'View market prices and markets', ['super', 'operations', 'content', 'support']],
             'admin.market_price.update' => ['হাট ও বাজার দর যোগ, বদল, ফাইল থেকে তোলা', 'Add and change markets and prices, import a file', ['super', 'operations', 'content']],
             'admin.market_price.approve' => ['কৃষকের জানানো দাম যাচাই', 'Check prices reported by people', ['super', 'operations', 'content']],
+            // Batch 30 (M49.03): loans of an association to its members, shut until a legal check is written down.
+            'admin.coop_loan.view' => ['সমিতির ঋণ অংশ কার জন্য চালু তা দেখা', 'View which associations may give loans', ['super', 'operations', 'support']],
+            'admin.coop_loan.update' => ['আইনি যাচাই লিখে সমিতির ঋণ অংশ চালু বা বন্ধ করা', 'Write down the legal check and open or shut loans of associations', ['super']],
             // What people write from the contact page and the service pages (batch 20).
             'admin.site_message.view' => ['ওয়েবসাইট থেকে আসা মেসেজ ও সেবার অনুরোধ দেখা', 'View messages and service requests from the website', ['super', 'operations', 'support']],
             'admin.site_message.update' => ['ওয়েবসাইটের মেসেজ ও সেবার অনুরোধের অবস্থা বদল', 'Work on messages and service requests from the website', ['super', 'operations', 'support']],

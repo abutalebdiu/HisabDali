@@ -137,6 +137,11 @@ final class ExpenseReport
             return null;
         }
 
+        // Batch 30 (M44.04): the loss on tickets is left out for who may not see what they cost, so nothing to compare with.
+        if (self::leavesOut($businessId, $from, $to, $f['scope'])) {
+            return null;
+        }
+
         $filter = $f['operation_id'] ? ['operation_id' => $f['operation_id']] : [];
         $sections = ProfitService::sections($businessId, $from, $to, $filter);
 
@@ -145,6 +150,13 @@ final class ExpenseReport
         }
 
         return array_sum(array_map(fn ($s) => (int) ($sections[$s]['total'] ?? 0), ['cogs', 'running', 'moved_to_stock', 'share_loss_count']));
+    }
+
+    /** Is there a loss on air tickets in these days that this reader is not shown (batch 30)? */
+    public static function leavesOut(string $businessId, string $from, string $to, string $scope): bool
+    {
+        return \App\Modules\AirTickets\Support\TicketVeil::isOn() && in_array(\App\Modules\AirTickets\Support\TicketMoney::LOSS, array_column(self::accounts($businessId, $scope), 'code'), true) && DB::table('ledger_lines as ll')->join('ledger_entries as e', 'e.id', '=', 'll.entry_id')->join('accounts as a', 'a.id', '=', 'll.account_id')
+            ->where('ll.business_id', $businessId)->whereBetween('ll.entry_date', [$from, $to])->where('a.code', \App\Modules\AirTickets\Support\TicketMoney::LOSS)->whereIn('e.posting_rule', \App\Modules\AirTickets\Support\TicketVeil::RULES)->exists();
     }
 
     // ------------------------------------------------------------------ query parts
@@ -160,7 +172,8 @@ final class ExpenseReport
             ->where('ll.business_id', $businessId)
             ->whereIn('ll.account_id', $accountIds)
             ->where('ll.is_closing', false) // the closing of a year is no expense (M13.20)
-            ->whereBetween('ll.entry_date', [$from, $to]);
+            ->whereBetween('ll.entry_date', [$from, $to])
+            ->tap(fn (Builder $b) => \App\Modules\AirTickets\Support\TicketVeil::without($b)); // batch 30 (M44.04)
 
         foreach (['operation_id' => 'operation', 'asset_id' => 'asset', 'party_id' => 'party'] as $field => $group) {
             if ($f[$field] === 'none') {
@@ -270,6 +283,7 @@ final class ExpenseReport
             $party = $lines->pluck('party_id')->filter()->first() ?? $e?->party_id;
             // Batch 19 (M79.05): a salary sheet is of many people.
             \App\Modules\Payroll\Support\SalaryVeil::isSalary($e?->posting_rule) && $party = null;
+            \App\Modules\Payroll\Support\SalaryVeil::hides($e?->posting_rule) && $party = null;
             $names = $lines->pluck('account_id')->unique()->map(fn ($id) => $accounts[(string) $id]['name'] ?? '—')->sort()->values()->all();
 
             $r += [

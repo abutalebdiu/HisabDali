@@ -58,7 +58,7 @@ final class LedgerExports
      * Every line of the statement (all pages of LedgerReport::statement),
      * with the voucher number of each line.
      *
-     * @return array{opening: int, closing: int, money_in: int, money_out: int, lines: list<array<string, mixed>>}
+     * @return array{opening: ?int, closing: ?int, money_in: ?int, money_out: ?int, lines: list<array<string, mixed>>}
      */
     public static function statement(Account $account, string $from, string $to): array
     {
@@ -100,6 +100,12 @@ final class LedgerExports
         ];
     }
 
+    /** A sum of the statement, or that this reader may not see it (batch 30, M44.04). */
+    public static function sum(?int $paisa): string
+    {
+        return $paisa === null ? __('ledger.ticket_hidden.sum') : Fmt::money($paisa);
+    }
+
     public static function statementColumns(): array
     {
         $c = fn (string $key, string $align = 'left') => ['key' => $key, 'label' => __('core_reports.statement.cols.'.$key), 'money' => false, 'align' => $align];
@@ -112,7 +118,7 @@ final class LedgerExports
     {
         $out = [[
             'date' => '', 'number' => '', 'description' => __('core_reports.statement.opening'),
-            'debit' => '', 'credit' => '', 'balance' => Fmt::money($s['opening']),
+            'debit' => '', 'credit' => '', 'balance' => self::sum($s['opening']),
         ]];
 
         foreach ($s['lines'] as $l) {

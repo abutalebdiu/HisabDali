@@ -21,6 +21,7 @@ use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Vouchers\Support\VoucherAccess;
+use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -243,7 +244,7 @@ class AssetServiceController extends Controller
     /** Active parties, and the one a plan has already. @return array<string, string> */
     private function parties(?string $keep): array
     {
-        return Party::query()->where(fn ($q) => $q->where('status', Party::ACTIVE)->when($keep, fn ($k) => $k->orWhere('id', $keep)))->orderBy('name')->limit(500)->get(['id', 'name', 'mobile'])
+        return Party::query()->pickable($keep)->orderBy('name')->limit(500)->get(['id', 'name', 'mobile'])
             ->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobile ? ' · '.Display::digits((string) $p->mobileLast4()) : '')])->all();
     }
 
@@ -267,7 +268,12 @@ class AssetServiceController extends Controller
                 throw $e;
             }
 
-            return back()->withInput(request()->except('paper'))->with('error', $message);
+            // Batch 30 (M48.05): a fund that is short is told at the fund.
+            $at = $e instanceof VoucherException && in_array($e->field(), ['fund_id', 'fund_sure'], true) ? [$e->field() => $message] : [];
+
+            $back = back()->withInput(request()->except('paper'))->with('error', $message);
+
+            return $at === [] ? $back : $back->withErrors($at);
         }
     }
 }

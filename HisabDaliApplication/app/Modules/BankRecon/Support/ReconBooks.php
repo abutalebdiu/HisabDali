@@ -193,7 +193,7 @@ final class ReconBooks
     private static function rows(BankRecon $recon, \Illuminate\Database\Query\Builder $query): Collection
     {
         $lines = $query->orderBy('l.entry_date')->orderBy('j.posted_at')->orderBy('l.line_no')
-            ->get(['l.id', 'l.entry_date', 'l.debit', 'l.credit', 'l.party_id', 'l.description as line_text', 'j.description', 'j.voucher_id', 'j.source_type', 'j.source_id', 'j.reverses_entry_id']);
+            ->get(['l.id', 'l.entry_date', 'l.debit', 'l.credit', 'l.party_id', 'l.description as line_text', 'j.description', 'j.voucher_id', 'j.source_type', 'j.source_id', 'j.reverses_entry_id', 'j.posting_rule']);
         $morph = (new Voucher)->getMorphClass();
         $voucherOf = fn ($l) => $l->voucher_id ?: ($l->source_type === $morph ? $l->source_id : null);
         $vouchers = Voucher::query()->withoutGlobalScope('business')->where('business_id', $recon->business_id)
@@ -205,6 +205,11 @@ final class ReconBooks
             $voucher = $vouchers->get((string) $voucherOf($l));
             $party = $parties[$l->party_id ?? ''] ?? $parties[$voucher?->party_id ?? ''] ?? null;
             $words = [$voucher?->notes, $l->line_text ?: $l->description, isset($voucher?->meta['receipt_no']) ? (string) $voucher->meta['receipt_no'] : null, $cheques[$voucher?->meta['cheque_id'] ?? ''] ?? null];
+
+            // Batch 30: whose pay, saving or loan it is only for who may see it; the sum stays.
+            if (\App\Modules\Payroll\Support\SalaryVeil::hides($l->posting_rule)) {
+                [$party, $words] = [null, [__('payroll.hidden_person')]];
+            }
 
             return [(string) $l->id => [
                 'id' => (string) $l->id,

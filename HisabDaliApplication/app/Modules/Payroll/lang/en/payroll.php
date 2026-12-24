@@ -80,6 +80,7 @@ return [
     'sms_text' => ':business: your :title is ready. To pay: :net.',
     'notice' => ['title' => 'Your payslip is ready', 'body' => ':title is approved. Open your payslip to see it.'],
     'hidden' => 'Employee\'s salary',
+    'hidden_person' => 'A private matter, you may not see whose',
     'done' => [
         'structure' => 'The pay of :name counts from :day.', 'taken_back' => 'It is taken back.', 'copied' => ':count people have this pay now.', 'copy_left_out' => ':count left as they were: :names', 'drafted' => 'The draft of ":title" is made. Look through it.', 'worked' => 'Everything is worked out again.', 'typed' => 'Saved and worked out.', 'changed' => 'Saved and worked out.',
         'checked' => 'Marked as checked. Now it can be approved.', 'approved' => '":title" is approved and in the books.', 'reversed' => '":title" is taken back.', 'dropped' => 'The draft is removed.', 'bonus_added' => 'The bonus ":name" is written.', 'bonus_changed' => 'The bonus is changed.', 'bonus_cancelled' => 'The bonus ":name" is cancelled.', 'settings' => 'The rules are saved. Work out open drafts again.', 'sms' => ':sent sent, :not_sent not sent.',

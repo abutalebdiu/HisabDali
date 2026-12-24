@@ -185,6 +185,7 @@
                 </div>
             @endfor
         </div>
+        @include('funds::partials.pick', ['selected' => ($isCorrect ?? false) ? $purchase->fund_id : null])
         <x-form.textarea name="notes" :label="__('purchases.fields.notes')" :value="$v('notes')" maxlength="500" rows="2" />
         @if ($isCorrect ?? false)
             <x-form.textarea name="reason" :label="__('purchases.fields.reason')" :value="old('reason')" required minlength="10" maxlength="250" rows="2" />

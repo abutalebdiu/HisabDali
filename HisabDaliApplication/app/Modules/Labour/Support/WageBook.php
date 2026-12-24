@@ -66,16 +66,19 @@ class WageBook
     {
         $all = self::owed($businessId, $partyIds);
 
-        if (! \App\Modules\Payroll\Support\SalaryVeil::isOn() || $all === []) {
+        // Batch 30: with the pay of a team (M47) or a mosque (M48), as far as the reader may not see it.
+        $kept = \App\Modules\Payroll\Support\SalaryVeil::rules();
+
+        if ($kept === [] || $all === []) {
             return $all;
         }
 
         $farm = DB::table('ledger_lines as l')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->where('l.business_id', $businessId)
             ->where('l.account_id', self::accountId($businessId, LabourSettings::account('wages_payable')))->whereIn('l.party_id', array_keys($all))
-            ->whereNotIn('e.posting_rule', \App\Modules\Payroll\Support\SalaryVeil::RULES)->groupBy('l.party_id')
+            ->whereNotIn('e.posting_rule', $kept)->groupBy('l.party_id')
             ->selectRaw('l.party_id, COALESCE(SUM(l.credit), 0) - COALESCE(SUM(l.debit), 0) AS owed')->pluck('owed', 'party_id');
         $paid = DB::table('ledger_lines as l')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->where('l.business_id', $businessId)->whereIn('l.party_id', array_keys($all))
-            ->whereIn('e.posting_rule', \App\Modules\Payroll\Support\SalaryVeil::RULES)->distinct()->pluck('l.party_id')->flip();
+            ->whereIn('e.posting_rule', $kept)->distinct()->pluck('l.party_id')->flip();
 
         return array_map(fn (string $id) => isset($paid[$id]) ? max(0, min((int) ($farm[$id] ?? 0), $all[$id])) : $all[$id], array_combine(array_keys($all), array_map(strval(...), array_keys($all))));
     }
@@ -107,7 +110,7 @@ class WageBook
             ->where('ledger_lines.party_id', $partyId)
             ->join('ledger_entries', 'ledger_entries.id', '=', 'ledger_lines.entry_id')
             // Batch 19 (M79): salary lines only for who may see salaries.
-            ->when(\App\Modules\Payroll\Support\SalaryVeil::isOn(), fn ($q) => $q->whereNotIn('ledger_entries.posting_rule', \App\Modules\Payroll\Support\SalaryVeil::RULES))
+            ->when(($kept = \App\Modules\Payroll\Support\SalaryVeil::rules()) !== [], fn ($q) => $q->whereNotIn('ledger_entries.posting_rule', $kept))
             ->orderBy('ledger_lines.entry_date')->orderBy('ledger_entries.posted_at')->orderBy('ledger_lines.line_no')
             ->get(['ledger_lines.entry_date', 'ledger_lines.debit', 'ledger_lines.credit', 'ledger_entries.entry_kind', 'ledger_entries.description', 'ledger_entries.source_type', 'ledger_entries.source_id']);
 

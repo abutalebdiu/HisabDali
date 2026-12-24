@@ -49,13 +49,16 @@ final class Projects
     public static function seen(Business $business): Builder
     {
         $query = FreeProject::query()->withoutGlobalScope('business')->where('free_projects.business_id', $business->getKey());
+
+        return self::limited($business) ? $query->whereIn('free_projects.id', FreeProjectPerson::query()->withoutGlobalScope('business')->where('membership_id', CurrentBusiness::membership()?->getKey())->select('project_id')) : $query;
+    }
+
+    /** Is the signed in member one of those who see only their own projects? */
+    public static function limited(Business $business): bool
+    {
         $member = CurrentBusiness::membership();
 
-        if ($member === null || (string) $member->business_id !== (string) $business->getKey() || ! FreeSettings::of($business)['own_projects'] || $member->isOwner() || Access::allows(self::MANAGE)) {
-            return $query;
-        }
-
-        return $query->whereIn('free_projects.id', FreeProjectPerson::query()->withoutGlobalScope('business')->where('membership_id', $member->getKey())->select('project_id'));
+        return $member !== null && (string) $member->business_id === (string) $business->getKey() && FreeSettings::of($business)['own_projects'] && ! $member->isOwner() && ! Access::allows(self::MANAGE);
     }
 
     /** For the pickers of other modules (Operation::options): who sees only the own projects does not meet the others there. @param Builder<Operation> $query */

@@ -11,6 +11,7 @@
             <x-form.select name="employee_id" :label="__('staff_advances.fields.employee_id')" :options="$employees" :value="$employee?->id" required />
             <x-form.number name="amount" :label="__('staff_advances.fields.amount')" required />
             <x-form.select name="account_id" :label="__('staff_advances.fields.account_id')" :options="$accounts" :value="$account" required />
+            @include('funds::partials.pick')
             <x-form.date name="day" :label="__('staff_advances.fields.day')" :value="$today" :max="$today" required />
             @include('staff_money::partials.plan_fields', ['values' => ['months' => 1]])
             <x-form.textarea name="reason" :label="__('staff_advances.fields.reason')" maxlength="200" :help="__('staff_advances.help.reason')" />

@@ -16,6 +16,7 @@
                 <x-form.select name="party_id" :label="__('petty_cash.advance.party_id')" :value="$party" :options="['' => __('ui.select_one')] + $staff" required />
                 <x-form.number name="amount" :label="__('petty_cash.advance.amount')" required />
                 <x-form.select name="from_account_id" :label="__('petty_cash.advance.from_account_id')" :value="$defaultSource" :options="$sources" required />
+                @include('funds::partials.pick')
                 <x-form.date name="given_on" :label="__('petty_cash.advance.given_on')" :value="$today" required />
             </div>
             <x-form.text name="purpose" :label="__('petty_cash.advance.purpose')" maxlength="200" required />

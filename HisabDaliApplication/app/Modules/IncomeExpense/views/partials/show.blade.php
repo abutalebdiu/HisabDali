@@ -28,6 +28,8 @@
         <span @class(['rounded-full px-3 py-1 text-sm', 'bg-emerald-100 text-emerald-800' => $voucher->status === 'posted', 'bg-gray-200 text-gray-700' => $voucher->status !== 'posted'])>{{ __('income_expense.statuses.'.$voucher->status) }}</span>
     </div>
 
+    {{-- Batch 30 (M48.05): the fund of a mosque it stands on. --}}
+    @include('funds::partials.voucher_mark')
     {{-- Batch 24 (M37.05): the repair of a vehicle it belongs to. --}}
     @includeWhen($type === 'expense', 'vehicle_costs::partials.voucher_mark')
     @includeWhen($type === 'expense', 'fuel_logs::partials.voucher_mark')

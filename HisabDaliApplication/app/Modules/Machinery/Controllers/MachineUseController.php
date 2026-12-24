@@ -338,7 +338,7 @@ class MachineUseController extends Controller
                 'work_kind' => $this->workKindFor($m),
                 'owner' => $m->owner_party_id,
             ]])->all(),
-            'parties' => Party::query()->where(fn ($q) => $q->where('status', Party::ACTIVE)->when($use->party_id, fn ($q2) => $q2->orWhere('id', $use->party_id)))
+            'parties' => Party::query()->pickable($use->party_id)
                 ->orderBy('name')->limit(1000)->get()
                 ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->village ? ' · '.$p->village : '')])->all(),
             'cycles' => FarmLinks::openCycles($use->operation_id),

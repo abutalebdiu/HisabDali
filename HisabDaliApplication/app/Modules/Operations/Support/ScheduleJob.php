@@ -32,6 +32,7 @@ final class ScheduleJob
         try {
             Schedule::withoutGlobalScope('business')
                 ->where('status', Schedule::ACTIVE)
+                ->whereNotIn('schedule_type', (array) OperationSettings::get('schedule.no_days'))
                 ->orderBy('id')
                 ->chunkById(200, function ($schedules) use (&$counts, $today) {
                     foreach ($schedules as $schedule) {

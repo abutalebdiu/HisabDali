@@ -8,6 +8,7 @@ use App\Models\JournalLine;
 use App\Models\Operation;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\CoopLoans\Support\LoanGate;
 use App\Modules\Loans\Models\Loan;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Models\PartyRole;
@@ -72,6 +73,8 @@ final class Loans
 
         return DB::transaction(function () use ($business, $data, $kind, $amount, $fee, $userId, $origin) {
             $party = Party::withoutGlobalScope('business')->where('business_id', $business->getKey())->findOrFail($data['party_id']);
+            // Batch 30 (M49.03): an association lends to its members only once its legal check is written down, and then by request and approval.
+            LoanSettings::isTaken($kind) || LoanGate::guard($business, $party, ! empty($data['charge_account']) || ! empty($data['is_opening']));
             $loanAccount = self::loanAccount($business, $kind);
             $startedOn = (string) $data['started_on'];
             $name = trim((string) ($data['name'] ?? '')) ?: self::defaultName($party->name, $kind, $startedOn);
@@ -121,6 +124,8 @@ final class Loans
                 'planned_unit_id' => LoanSettings::hasCrop($kind) ? ($data['planned_unit_id'] ?? null) : null,
                 'agreed_rate' => LoanSettings::hasCrop($kind) ? ($data['agreed_rate'] ?? null) : null,
                 'notes' => self::blank($data['notes'] ?? null),
+                // Set by MemberLoans (M49.03) only: where the service charge of a member's loan goes.
+                'charge_account' => LoanSettings::isTaken($kind) ? null : ($data['charge_account'] ?? null),
                 'created_by' => $userId,
             ]);
 
@@ -130,7 +135,8 @@ final class Loans
 
             $loan->save();
 
-            self::addRole($party, (string) LoanSettings::kind($kind)['role']);
+            // Batch 30: a member who borrows from an association stays only a member, so that no list of borrowers names one.
+            $loan->isMemberLoan() || self::addRole($party, (string) LoanSettings::kind($kind)['role']);
 
             $voucher = $loan->is_opening
                 ? Vouchers::create($business, 'opening_balance', [
@@ -164,11 +170,9 @@ final class Loans
 
             $loan->save();
 
-            Audit::record('core.ledger.loan.created', $loan, $loan->optionLabel().': '.Display::money($amount / 100), [], [
+            Audit::record('core.ledger.loan.created', $loan, $loan->auditLabel().($loan->isMemberLoan() ? '' : ': '.Display::money($amount / 100)), [], [
                 'kind' => $kind,
-                'party_id' => $party->getKey(),
-                'amount_paisa' => $amount,
-                'fee_paisa' => $fee,
+                ...($loan->isMemberLoan() ? [] : ['party_id' => $party->getKey(), 'amount_paisa' => $amount, 'fee_paisa' => $fee]),
                 'opening' => $loan->is_opening,
                 'voucher' => $voucher->number,
             ], $business);
@@ -191,6 +195,11 @@ final class Loans
     {
         return DB::transaction(function () use ($loan, $data, $userId) {
             $fresh = Loan::withoutGlobalScope('business')->whereKey($loan->getKey())->lockForUpdate()->firstOrFail();
+
+            // Batch 30 (M49.03): what a member agreed to is not changed behind the approval.
+            if ($fresh->isMemberLoan()) {
+                throw new LoanException('coop_loans.own_page', ['code' => $fresh->code], 'name');
+            }
 
             if (isset($data['version']) && (int) $data['version'] !== (int) $fresh->version) {
                 throw new LoanException('loans.msg.changed_elsewhere', [], 'name');
@@ -269,6 +278,12 @@ final class Loans
         return DB::transaction(function () use ($loan, $action, $data, $userId, $origin) {
             $loan = Loan::withoutGlobalScope('business')->whereKey($loan->getKey())->lockForUpdate()->firstOrFail();
             $business = Business::query()->findOrFail($loan->business_id);
+
+            // Batch 30 (M49.03): the instalment of a member's loan is shared between loan and charge on its own page, and no more money goes onto it.
+            if ($loan->isMemberLoan() && ($action === 'more' || empty($data['member_loan']))) {
+                throw new LoanException('coop_loans.own_page', ['code' => $loan->code], 'principal');
+            }
+
             $loanAccount = self::loanAccount($business, $loan->loan_kind);
             $principal = (int) ($data['principal_paisa'] ?? 0);
             $interest = (int) ($data['interest_paisa'] ?? 0);
@@ -313,6 +328,7 @@ final class Loans
                 'operation_id' => $loan->operation_id,
                 'notes' => self::blank($data['notes'] ?? null),
                 'meta' => array_filter(['loan_id' => $loan->getKey(), 'occurrence_id' => $data['occurrence_id'] ?? null]),
+                'client_uuid' => $data['client_uuid'] ?? null,
             ], $lines, $userId, $origin);
 
             self::refreshStatus($loan, $voucher->voucher_date?->toDateString());
@@ -366,7 +382,7 @@ final class Loans
 
         // LC: interest received is a 4090 line of the same voucher; money in covers both.
         if ($interest > 0) {
-            $lines[] = ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => self::accountId($loan->business_id, (string) LoanSettings::get('interest_income_account')),
+            $lines[] = ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => self::accountId($loan->business_id, LoanSettings::incomeAccount($loan)),
                 'amount_paisa' => $interest, 'side' => 'credit', 'party_id' => $loan->party_id, 'operation_id' => $loan->operation_id,
                 'description' => __('loans.lines.interest_received', [], 'bn')];
         }
@@ -533,7 +549,7 @@ final class Loans
                 LoanSchedule::complete($loan);
             }
 
-            Audit::record('core.ledger.loan.'.$changed, $loan, $loan->optionLabel(), ['status' => [$changed === 'settled' ? Loan::ACTIVE : Loan::SETTLED, $loan->status]], ['balance_paisa' => $balance], $loan->business_id, actorType: 'system');
+            Audit::record('core.ledger.loan.'.$changed, $loan, $loan->auditLabel(), ['status' => [$changed === 'settled' ? Loan::ACTIVE : Loan::SETTLED, $loan->status]], $loan->isMemberLoan() ? [] : ['balance_paisa' => $balance], $loan->business_id, actorType: 'system');
         }
 
         return $changed;
@@ -693,7 +709,7 @@ final class Loans
 
         if ($last) {
             $lines = VoucherLine::withoutGlobalScope('business')->where('voucher_id', $last->getKey())->get();
-            $interestAccount = self::accountId($loan->business_id, (string) LoanSettings::get($loan->isTaken() ? 'interest_expense_account' : 'interest_income_account'));
+            $interestAccount = self::accountId($loan->business_id, $loan->isTaken() ? (string) LoanSettings::get('interest_expense_account') : LoanSettings::incomeAccount($loan));
             $value = (int) $lines->filter(fn (VoucherLine $l) => $l->account_id === $interestAccount)->sum('amount_paisa');
 
             if ($value > 0) {

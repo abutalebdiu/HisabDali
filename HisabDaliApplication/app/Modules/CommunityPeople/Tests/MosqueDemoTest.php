@@ -26,5 +26,9 @@ class MosqueDemoTest extends TestCase
         $this->assertNotNull(MosqueDemoSeeder::business());
         $this->assertSame([10, 3, 13], [CommunityPerson::query()->withoutGlobalScopes()->count(), Committee::query()->withoutGlobalScopes()->count(), CommitteePerson::query()->withoutGlobalScopes()->count()]);
         $this->assertSame(1, CommunityPerson::query()->withoutGlobalScopes()->where('show_name', true)->count());
+        // Batch 30: the funds hold together, and nothing is below zero but perhaps the general one.
+        $money = \App\Modules\Funds\Support\Funds::moneys((string) MosqueDemoSeeder::business()->getKey());
+        $this->assertSame([3, 1], [count($money), \App\Modules\MosqueCosts\Models\MosqueProject::query()->withoutGlobalScopes()->count()]);
+        $this->assertGreaterThanOrEqual(0, min($money));
     }
 }

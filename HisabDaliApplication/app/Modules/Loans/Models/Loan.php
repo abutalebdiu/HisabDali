@@ -112,6 +112,18 @@ class Loan extends Model
         return $this->status === self::SETTLED;
     }
 
+    /** Given by an association to a member after its own request and approval (M49.03, batch 30): charge_account says where its service charge goes, and everything about it is done on /panel/coop_loans. */
+    public function isMemberLoan(): bool
+    {
+        return $this->charge_account !== null;
+    }
+
+    /** Who borrowed from an association is private: such loans only for who may see them (batch 30). */
+    public function scopeShown(Builder $query): Builder
+    {
+        return \App\Support\Access\Access::allows('community.association.loan.view') ? $query : $query->whereNull($this->qualifyColumn('charge_account'));
+    }
+
     /** Money went out of the business ("given") or came in ("taken"). */
     public function isTaken(): bool
     {
@@ -192,6 +204,7 @@ class Loan extends Model
 
     public function auditLabel(): string
     {
-        return $this->optionLabel();
+        // Who borrowed from an association is private (batch 30).
+        return $this->isMemberLoan() ? $this->code : $this->optionLabel();
     }
 }

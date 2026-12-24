@@ -160,4 +160,11 @@ class OutsidePagesTest extends TestCase
             $this->get(route('panel.press_outside.report', ['export' => $format]))->assertOk();
         }
     }
+
+    /** Batch 30: a made up row of the form is refused in words, not with an error of the server. */
+    public function test_a_made_up_row_of_a_bill_is_refused_in_words(): void
+    {
+        $this->post(route('panel.press_outside.bills.store'), ['form_key' => $this->key(), 'party_id' => (string) $this->given()->party_id, 'day' => '2026-12-23', 'rows' => ['x' => '5']])->assertSessionHasErrors(['rows' => __('press_outside.errors.row_gone')]);
+        $this->assertSame(0, \App\Modules\PressOutside\Models\PressOutsideBill::query()->count());
+    }
 }

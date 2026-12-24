@@ -25,6 +25,7 @@
                     <x-form.select name="account_id" :label="__('asset_care.fields.account_id')" :options="$headings" :value="$heading" />
                     <div><span class="label">{{ __('asset_care.fields.pay') }}</span><div class="flex flex-wrap gap-4 py-2 text-sm">@foreach (['now', 'due'] as $pay)<label class="flex items-center gap-2"><input type="radio" name="pay" value="{{ $pay }}" class="h-5 w-5" @checked(old('pay', 'now') === $pay)> {{ __('asset_care.pays.'.$pay) }}</label>@endforeach</div>@error('pay')<p class="error">{{ $message }}</p>@enderror</div>
                     <x-form.select name="payment_account_id" :label="__('asset_care.fields.payment_account_id')" :options="$payments" :value="$payment" />
+                    @include('funds::partials.pick')
                 </div>
             </fieldset>
         @endif

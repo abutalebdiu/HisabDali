@@ -167,7 +167,7 @@ class TradeController extends Controller
     /** @return array<string, string> */
     private function parties(): array
     {
-        return Party::query()->where('status', Party::ACTIVE)->orderBy('name')->limit((int) LivestockBooksSettings::get('parties_max'))->get(['id', 'name', 'mobile'])
+        return Party::query()->pickable()->orderBy('name')->limit((int) LivestockBooksSettings::get('parties_max'))->get(['id', 'name', 'mobile'])
             ->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobile ? ' · '.Display::digits((string) $p->mobileLast4()) : '')])->all();
     }
 }

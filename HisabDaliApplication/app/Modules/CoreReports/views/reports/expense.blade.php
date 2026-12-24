@@ -25,6 +25,9 @@
     if ($late > 0) {
         $notes[] = ['tone' => 'info', 'text' => __('core_reports.late_entries', ['count' => Fmt::count($late)])];
     }
+    if ($leftOut) {
+        $notes[] = ['tone' => 'info', 'text' => __('ledger.ticket_hidden.left_out')];
+    }
     if ($check !== null && ! $empty) {
         $notes[] = $check === (int) $total
             ? ['tone' => 'ok', 'text' => __('core_reports.check.matched')]

@@ -50,6 +50,17 @@ class MosqueDemoSeeder extends Seeder
         try {
             CommunityPerson::query()->exists() || $this->people($business, (string) $owner->getKey());
             Committee::query()->exists() || $this->committees($business, (string) $owner->getKey());
+            // Batch 30 (M48.05): the funds first, the donations go into them.
+            \App\Modules\Funds\Database\Seeders\FundDemo::fill($business, (string) $owner->getKey());
+            // Batch 30 (M48.02).
+            \App\Modules\MosqueDonations\Database\Seeders\DonationDemo::fill($business, (string) $owner->getKey());
+            // Batch 30 (M48.04).
+            \App\Modules\MosqueCosts\Database\Seeders\MosqueCostDemo::fill($business, (string) $owner->getKey());
+            // Batch 30 (M48.03, M48.07).
+            \App\Modules\MosquePay\Database\Seeders\MosquePayDemo::fill($business, (string) $owner->getKey());
+            \App\Modules\MosqueAssets\Database\Seeders\MosqueAssetsDemo::fill($business, (string) $owner->getKey());
+            // Batch 30 (M48.06): last of all, when donations and costs are there.
+            \App\Modules\MosquePublic\Database\Seeders\MosquePublicDemoSeeder::fill($business, (string) $owner->getKey());
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

@@ -89,7 +89,7 @@ class ChargingVehicleController extends Controller
 
         return view('charging_garage::charging_vehicles.'.($vehicle->exists ? 'edit' : 'create'), [
             'vehicle' => $vehicle, 'whose' => $whose, 'today' => ChargingSettings::today(), 'locked' => $vehicle->exists && $vehicle->logs()->exists(),
-            'parties' => $whose === 'own' ? [] : Party::query()->where(fn ($q) => $q->where('status', Party::ACTIVE)->when($vehicle->party_id, fn ($w) => $w->orWhere('id', $vehicle->party_id)))->orderBy('name')->get()->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobileLast4() ? ' …'.$p->mobileLast4() : '')])->all(),
+            'parties' => $whose === 'own' ? [] : Party::query()->pickable($vehicle->party_id)->orderBy('name')->get()->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobileLast4() ? ' …'.$p->mobileLast4() : '')])->all(),
             'assets' => $vehicle->exists || $whose !== 'own' ? [] : Vehicles::query($business)->whereNotIn('assets.id', $taken)->orderBy('name')->orderBy('code')->get()->mapWithKeys(fn (Asset $a) => [(string) $a->getKey() => Vehicles::label($a)])->all(),
         ]);
     }

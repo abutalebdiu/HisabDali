@@ -72,6 +72,7 @@
                 <x-form.number name="price" :label="__('instalments.fields.price').($mayOpen ? ' / '.__('instalments.fields.price_opening') : '')" required />
                 <div data-opening="no"><x-form.number name="down" :label="__('instalments.fields.down')" :help="__('instalments.help.down')" /></div>
                 <div data-opening="no"><x-form.select name="pay_account_id" :label="__('instalments.fields.pay_account_id')" :options="$accounts" :value="$defaultAccount" /></div>
+                <div data-opening="no">@include('funds::partials.pick')</div>
                 @if (count($assetAccounts) > 1)<div data-opening="no"><x-form.select name="account_id" :label="__('instalments.fields.account_id')" :options="$assetAccounts" :help="__('instalments.help.account_id')" /></div>@endif
             </div>
         </section>

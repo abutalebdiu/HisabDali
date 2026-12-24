@@ -71,6 +71,8 @@ return [
         'entry' => 'The lines with the buying price and profit of tickets are not shown here. The owner can give the right to see them.',
         'statement' => 'Some lines are shown without their sum, because it is the buying price or profit of a ticket. The totals and balances include them.',
         'line' => 'sum not shown',
+        'sum' => 'You may not see this',
+        'left_out' => 'The loss on air tickets is left out here, because you may not see what tickets cost.',
         'dues' => 'Only the total is shown, not each item, because it includes the buying price of air tickets.',
     ],
     'statement' => [

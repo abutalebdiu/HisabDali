@@ -21,6 +21,7 @@ use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * M46.05 Bills of suppliers for work done outside; the only writer of
@@ -59,6 +60,8 @@ final class OutsideBills
             (string) $data['day'] > PressSettings::today() && throw new OutsideException('day_ahead', [], 'day');
             $sums = array_filter(array_map(intval(...), $data['rows'] ?? []), fn (int $p) => $p !== 0);
             $sums === [] && throw new OutsideException('no_sum', [], 'rows');
+            // Batch 30: a made up key is a row that is not there, not an error of the server.
+            collect($sums)->every(fn (int $paisa, string|int $id) => Str::isUuid((string) $id)) || throw new OutsideException('row_gone', [], 'rows');
             $number = Outside::text($data['bill_no'] ?? null, 40);
 
             if ($number !== null && $all()->where('party_id', $party->getKey())->where('state', PressOutsideBill::DONE)->whereRaw('lower(bill_no) = ?', [mb_strtolower($number)])->exists()) {

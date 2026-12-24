@@ -276,7 +276,7 @@ class ActivityController extends Controller
             'dimension' => $dimension,
             'units' => $this->unitOptions($dimension),
             'plots' => $type === 'seedbed' && $business ? CropCycleService::plotOptions($business, $activity->asset_id) : null,
-            'parties' => Party::query()->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
+            'parties' => Party::query()->pickable($activity->exists ? $activity->party_id : null)->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
             'paymentAccounts' => $business ? ActivityRecorder::paymentAccounts($business) : [],
             'expenseAccounts' => $business ? ActivityRecorder::expenseAccounts($business) : [],
             'defaultExpense' => $activity->expense_account_id ?? $expense?->getKey(),

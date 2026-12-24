@@ -92,6 +92,7 @@ return [
         'stock_note' => ':qty still in stock, :value at cost; it counts in profit only when sold',
         'cost_moved_help' => 'At harvest the growing cost moves into stock; when the crop is sold it comes back as "cost of goods sold"',
         'to_before_from' => 'The end date cannot be before the start date',
+        'one_ticket' => 'There is one air ticket alone in these days, and you may not see what tickets cost. Choose more days, or ask the owner for the right.',
         'span_too_long' => 'Profit and loss can be shown for at most :years years at a time',
         'future' => 'The date cannot be after today',
         'own_total' => 'Profit of your :count own businesses together: :amount',

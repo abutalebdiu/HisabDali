@@ -366,7 +366,7 @@ class CropCycleController extends Controller
             'areaUnits' => collect(AreaUnits::options($business))->map(fn ($u) => $u['label'])->all(),
             'qtyUnits' => Unit::query()->whereIn('dimension', ['mass', 'count'])->orderBy('dimension')->orderBy('sort')->get()
                 ->mapWithKeys(fn (Unit $u) => [$u->key => app()->getLocale() === 'en' ? $u->name_en : $u->name_bn])->all(),
-            'parties' => Party::query()->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
+            'parties' => Party::query()->pickable($cycle->exists ? $cycle->party_id : null)->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
             'share' => $share,
             'defs' => CropCycleRequest::customFields(),
             'template' => $template,

@@ -176,6 +176,8 @@ Schedule::call(fn () => \App\Modules\LaundryWork\Support\DayNews::run())->hourly
 Schedule::call(fn () => \App\Modules\LaundryTrips\Support\Trips::purge())->dailyAt('03:25')->timezone('Asia/Dhaka')->name('laundry-trips-purge')->withoutOverlapping();
 // M43.06 (batch 27): "your clothes are ready" by SMS, from 9 AM to 9 PM, off until the laundry switches it on; at night old rows go. M43.05: pictures of claims closed a year ago.
 Schedule::call(fn () => \App\Modules\LaundrySms\Support\ReadySms::run())->everyFiveMinutes()->name('laundry-sms')->withoutOverlapping();
+// Batch 30 (M49.04): the account of every member who agreed, by SMS once a month, where an association switched it on.
+Schedule::call(fn () => \App\Modules\CoopPassbook\Support\Statements::run())->hourly()->name('coop-statements')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundrySms\Support\Told::purge())->dailyAt('03:30')->timezone('Asia/Dhaka')->name('laundry-sms-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())->dailyAt('03:35')->timezone('Asia/Dhaka')->name('laundry-claims-purge')->withoutOverlapping();
 // Batch 22 (M38.03): the notice of the evening; each business has its own hour.

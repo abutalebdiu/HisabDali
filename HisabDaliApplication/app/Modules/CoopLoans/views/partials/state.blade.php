@@ -1,0 +1,2 @@
+{{-- M49.03 Where a request or loan stands, as a small mark. Needs $state (LoanList::state). Added by hand (batch 30). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs', 'bg-emerald-50 text-emerald-800' => $state === 'closed', 'bg-sky-50 text-sky-800' => in_array($state, ['approved', 'running'], true), 'bg-amber-50 text-amber-900' => $state === 'requested', 'bg-gray-100 text-gray-700' => in_array($state, ['refused', 'withdrawn', 'undone'], true)])>{{ __('coop_loans.status.'.$state) }}</span>

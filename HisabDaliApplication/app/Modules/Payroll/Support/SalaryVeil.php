@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payroll\Support;
 
+use App\Models\JournalEntry;
 use App\Models\JournalLine;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -13,6 +14,10 @@ use App\Support\Access\CurrentBusiness;
  * person: the sums stay right, only "whose" is not told. Asked by the pages
  * of the ledger, the expense report and the list of dues.
  *
+ * Batch 30: the same for who earned in a team, gave to a mosque, or saved in
+ * an association (OTHERS) or borrowed from it (MEMBER_LOANS): each asks the
+ * permission that opens the voucher.
+ *
  * Farm wages (M07) are not touched: they have their own right. Added by hand
  * (batch 19).
  */
@@ -20,6 +25,36 @@ final class SalaryVeil
 {
     /** Posting rules of salaries, bonuses, their payment and advances to employees (Payroll, StaffMoney). */
     public const RULES = ['payroll.v1', 'bonus.v1', 'staff_payment.v1', 'staff_advance.v1', 'staff_advance_back.v1', 'salon_commission.v1', 'salon_commission_paid.v1', 'staff_fund_in.v1', 'staff_fund_out.v1', 'gratuity_set.v1', 'staff_leaving.v1'];
+
+    /** Voucher types that tell what one person earned, gave or saved: nobody is named without the permission of config vouchers.view_keys (batch 30). */
+    public const OTHERS = ['free_team', 'free_team_pay', 'mosque_donation', 'mosque_wage', 'mosque_wage_pay', 'coop_join', 'coop_share_back', 'coop_saving', 'coop_saving_back', 'coop_loan_let'];
+
+    /** Loans of an association to its members (M49.03, batch 30): the vouchers are those of M13.05, the posting rule is their own (LoanVoucherType::postingRule), so other loans keep their names. rule without ".v1" => permission */
+    private const MEMBER_LOANS = ['coop_loan_given' => 'community.association.loan.view', 'coop_loan_collected' => 'community.association.loan.view'];
+
+    /** Is the person of an entry with this posting rule kept back from the reader? */
+    public static function hides(?string $rule): bool
+    {
+        if (self::isSalary($rule)) {
+            return self::isOn();
+        }
+
+        $type = $rule === null || ! str_ends_with($rule, '.v1') ? '' : substr($rule, 0, -3);
+
+        if (! (isset(self::MEMBER_LOANS[$type]) || in_array($type, self::OTHERS, true)) || ! auth()->check() || CurrentBusiness::id() === null) {
+            return false;
+        }
+
+        $key = self::MEMBER_LOANS[$type] ?? config('hisabdali.vouchers.view_keys.'.$type);
+
+        return is_string($key) && ! Access::allows($key);
+    }
+
+    /** All posting rules whose person is kept back from the reader. @return list<string> */
+    public static function rules(): array
+    {
+        return array_values(array_filter([...self::RULES, ...array_map(fn (string $type) => $type.'.v1', [...self::OTHERS, ...array_keys(self::MEMBER_LOANS)])], self::hides(...)));
+    }
 
     /** Is somebody reading the open business who may not see salaries? Jobs and the owner's list of businesses are not asked. */
     public static function isOn(): bool
@@ -32,21 +67,34 @@ final class SalaryVeil
         return in_array($rule, self::RULES, true);
     }
 
+    /** The words over an entry are often those somebody typed about the person (batch 30); those of salaries stay as they were. Only the model in hand changes. */
+    public static function entry(JournalEntry $entry): JournalEntry
+    {
+        if (! self::isSalary($entry->posting_rule) && self::hides($entry->posting_rule)) {
+            $entry->setAttribute('description', __('payroll.hidden_person'));
+            $entry->reason === null || $entry->setAttribute('reason', __('payroll.hidden_person'));
+        }
+
+        return $entry;
+    }
+
     /** A line to be shown; only the model in hand changes, never the books. */
     public static function line(JournalLine $line, ?string $rule): JournalLine
     {
-        if (self::isSalary($rule) && self::isOn()) {
+        if (self::hides($rule)) {
             $line->setRelation('party', null);
             $line->setAttribute('party_id', null);
-            $line->setAttribute('description', __('payroll.hidden'));
+            $line->setAttribute('description', self::isSalary($rule) ? __('payroll.hidden') : __('payroll.hidden_person'));
         }
 
         return $line;
     }
 
-    /** The party of a line in SQL, nobody for a salary while it is hidden. @param string $expr the party @param string $rule column of the posting rule */
+    /** The party of a line in SQL, nobody where it is kept back. @param string $expr the party @param string $rule column of the posting rule */
     public static function partySql(string $expr, string $rule): string
     {
-        return self::isOn() ? "CASE WHEN {$rule} IN ('".implode("', '", self::RULES)."') THEN NULL ELSE {$expr} END" : $expr;
+        $hidden = self::rules();
+
+        return $hidden === [] ? $expr : "CASE WHEN {$rule} IN ('".implode("', '", $hidden)."') THEN NULL ELSE {$expr} END";
     }
 }

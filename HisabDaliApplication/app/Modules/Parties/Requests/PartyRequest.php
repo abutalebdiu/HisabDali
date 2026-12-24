@@ -78,7 +78,8 @@ class PartyRequest extends FormRequest
             'notes' => ['nullable', ...FieldRules::longText(500)],
             'trade_name' => ['nullable', ...FieldRules::shortText(100)],
             // M10.04: at least one role; a role already on the party stays allowed even if its module is now off.
-            'roles' => ['required', 'array', 'min:1'],
+            // Batch 30 (M48.03): the imam or khadem of a mosque stands here without a role and may stay so.
+            'roles' => $party !== null && $party->roleKeys() === [] ? ['nullable', 'array'] : ['required', 'array', 'min:1'],
             'roles.*' => ['distinct', Rule::in(array_unique([...$offered, ...($party?->roleKeys() ?? [])]))],
             // M10.01 আগের হিসাব (BN-09: kept on the party until the ledger exists). Only on create.
             'opening_amount' => $this->creating() ? ['nullable', ...FieldRules::moneyOrZero()] : ['exclude'],

@@ -37,6 +37,20 @@ use Illuminate\Support\Collection;
  */
 abstract class LoanVoucherType extends BaseVoucherType
 {
+    /** Batch 30: what a member borrowed from an association stands in its books, never in the change log. */
+    private bool $quiet = false;
+
+    public function auditsSum(): bool
+    {
+        return ! $this->quiet;
+    }
+
+    /** Batch 30 (M49.03): a rule of its own for loans of members, so that the pages of the books can keep back who borrowed (SalaryVeil). */
+    public function postingRule(Voucher $voucher): string
+    {
+        return ($this->quiet ? 'coop_' : '').parent::postingRule($voucher);
+    }
+
     /** "taken" types (LR, LP) or "given" types (LG, LC). */
     abstract protected function direction(): string;
 
@@ -60,6 +74,7 @@ abstract class LoanVoucherType extends BaseVoucherType
     public function check(Voucher $voucher, Collection $lines): void
     {
         $loan = $this->loanOf($voucher);
+        $this->quiet = $loan->isMemberLoan();
         $this->requireKinds($lines, $this->kinds());
         $this->requirePositive($lines);
 
@@ -76,7 +91,7 @@ abstract class LoanVoucherType extends BaseVoucherType
 
             if ($account->getKey() === $loanAccount->getKey()) {
                 $principal += (int) $line->amount_paisa;
-            } elseif ($this->direction() === 'given' && $this->paysDown() && $account->code === (string) LoanSettings::get('interest_income_account')) {
+            } elseif ($this->direction() === 'given' && $this->paysDown() && $account->code === LoanSettings::incomeAccount($loan)) {
                 $interest += (int) $line->amount_paisa;
             } else {
                 throw new VoucherException('account_not_allowed', __('loans.errors.account_not_allowed'));
@@ -198,7 +213,7 @@ abstract class LoanVoucherType extends BaseVoucherType
         }
 
         if ($interestIncome > 0) {
-            $rows[] = ['account' => (string) LoanSettings::get('interest_income_account'), 'credit' => $interestIncome, 'party_id' => $loan->party_id, 'operation_id' => $op, 'asset_id' => null];
+            $rows[] = ['account' => LoanSettings::incomeAccount($loan), 'credit' => $interestIncome, 'party_id' => $loan->party_id, 'operation_id' => $op, 'asset_id' => null];
         }
 
         return $rows;

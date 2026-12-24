@@ -155,4 +155,34 @@ class TeamPagesTest extends TestCase
 
         $this->assertSame($keys['bn'], $keys['en']);
     }
+
+    /** Batch 30: the books, the cash book, the list of dues and the costs tell nobody whose pay it is who may not see the team. */
+    public function test_the_books_name_nobody_without_the_right_to_the_team(): void
+    {
+        $this->earned($this->tania, $this->website, ['amount' => 1234_00]);
+        $this->earned($this->roni, $this->website, ['amount' => 777_00]);
+        $this->paid([(string) $this->tania->getKey() => 500]);
+        $role = \App\Models\Role::query()->where('business_id', $this->agency->getKey())->where('key', 'data_entry')->firstOrFail();
+        array_map(fn (string $key) => $role->permissions()->firstOrCreate(['permission' => $key]), ['core.ledger.ledger.view', 'core.ledger.account.view', 'core.ledger.dues.view', 'core.report.expense.view', 'core.ledger.cashbook.view']);
+        $account = fn (string $code) => (string) \App\Models\Account::query()->withoutGlobalScope('business')->where('business_id', $this->agency->getKey())->where('code', $code)->value('id');
+        $days = ['from' => '2026-12-01', 'to' => '2026-12-23'];
+        $entry = \App\Models\JournalEntry::query()->withoutGlobalScope('business')->where('voucher_id', FreeTeamPayment::query()->sole()->voucher_id)->sole();
+        $pages = [route('panel.accounts.show', [$account('2020')] + $days), route('panel.accounts.show', [$account('2010')] + $days), route('panel.journal.show', $entry), route('panel.dues.index'),
+            route('panel.reports.account_statement', ['account_id' => $account('2020'), 'period' => 'custom'] + $days), route('panel.reports.expense', ['group_by' => 'voucher', 'scope' => 'all', 'period' => 'custom'] + $days), route('panel.cashbook.index', ['date' => '2026-12-22'])];
+
+        // Who may see the team reads the names.
+        foreach (array_slice($pages, 0, 3) as $page) {
+            $this->assertMatchesRegularExpression('/তানিয়া|রনি ডিজাইন/u', (string) $this->get($page)->assertOk()->getContent());
+        }
+
+        $this->asFreeStaff();
+        foreach ($pages as $page) {
+            // The list to pick a person from names everybody of M10, that is no secret.
+            $this->assertDoesNotMatchRegularExpression('/তানিয়া|রনি ডিজাইন/u', (string) preg_replace('/<option.*?<\/option>/su', '', (string) $this->get($page)->assertOk()->getContent()));
+        }
+        $this->get($pages[0])->assertSee(__('payroll.hidden_person'))->assertSee('১,২৩৪');
+        $this->get(end($pages))->assertSee(__('payroll.hidden_person'))->assertSee('৫০০');
+        app()->setLocale('en');
+        $this->get($pages[0])->assertOk()->assertDontSee('payroll.hidden');
+    }
 }

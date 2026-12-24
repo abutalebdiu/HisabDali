@@ -29,6 +29,7 @@ return [
             'crop_alert' => 'ফসলের সতর্কতা', // batch 25 (M28.02)
             'salon_reminder' => 'গ্রাহককে মনে করানো', // batch 26 (M42.06)
             'laundry_ready' => 'কাপড় প্রস্তুত', // batch 27 (M43.06)
+            'coop_statement' => 'সদস্যের হিসাব', // batch 30 (M49.04)
             'travel_reminder' => 'যাত্রার কথা মনে করানো',
         ],
         'status' => [

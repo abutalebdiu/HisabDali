@@ -14,6 +14,7 @@
     <a href="{{ route('panel.loans.index') }}" class="btn-link !px-0">← {{ __('loans.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-2 mb-1">{{ __('loans.new') }}</h1>
     <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('loans.new_intro') }}</p>
+    @include('coop_loans::partials.to_page')
 
     <form method="POST" action="{{ route('panel.loans.store') }}" class="card space-y-4 max-w-3xl" id="loan-form"
           data-taken='@json($takenKinds)' data-crop-kinds='@json($cropKinds)'>

@@ -29,7 +29,8 @@ final class ScheduleEngine
     /** Make the schedule's occurrences up to the horizon; returns how many rows were added. */
     public static function generate(Schedule $schedule, ?string $today = null): int
     {
-        if ($schedule->status !== Schedule::ACTIVE) {
+        // Batch 30: regular dues work their days out themselves.
+        if ($schedule->status !== Schedule::ACTIVE || in_array($schedule->schedule_type, (array) OperationSettings::get('schedule.no_days'), true)) {
             return 0;
         }
 

@@ -70,6 +70,8 @@ class StockLocationController extends Controller
     public function show(StockLocation $stockLocation): View
     {
         $business = CurrentBusiness::get();
+        // Batch 30 (M45.01): the page of another site's store is not there either.
+        abort_unless(\App\Modules\ConProjects\Support\OwnSites::stores(StockLocation::query(), (string) $business->id)->whereKey($stockLocation->id)->exists(), 404);
 
         $balances = StockBalance::query()
             ->where('stock_location_id', $stockLocation->id)

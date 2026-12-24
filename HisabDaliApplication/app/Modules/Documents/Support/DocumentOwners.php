@@ -34,6 +34,8 @@ class DocumentOwners
     public static function viewKeys(Model $owner): array
     {
         return match (true) {
+            // Batch 30 (M48.07): the deeds of a mosque's land and buildings.
+            $owner instanceof Asset && \App\Modules\MosqueAssets\Support\AssetPapers::covers($owner) => [\App\Modules\MosqueAssets\Support\AssetPapers::KEY],
             $owner instanceof Asset => [AssetTypes::permission($owner->asset_type, 'view')],
             $owner instanceof Party => ['core.party.party.view'],
             $owner instanceof Membership => ['core.business.member.view'],
@@ -110,6 +112,7 @@ class DocumentOwners
     public static function url(?Model $owner): ?string
     {
         $route = match (true) {
+            $owner instanceof Asset && \App\Modules\MosqueAssets\Support\AssetPapers::covers($owner) => 'panel.mosque_assets.show',
             $owner instanceof Asset => $owner->isLand() ? 'panel.plots.show' : 'panel.assets.show',
             $owner instanceof Party => 'panel.parties.show',
             $owner instanceof Membership => 'panel.staff.show',

@@ -169,6 +169,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
             <x-form.select name="party_id" :label="__('income_expense.fields.party_id.'.$type)" :options="$pickers['parties']" :value="$defaults['party_id']" :help="__('income_expense.party_help')" />
+            @include('funds::partials.pick')
         </div>
     </section>
 

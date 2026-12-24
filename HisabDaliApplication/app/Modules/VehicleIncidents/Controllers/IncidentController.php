@@ -102,7 +102,7 @@ class IncidentController extends Controller
             'photos' => $incident->photos->filter(fn (VehicleIncidentPhoto $p) => $manage || $p->kind === VehicleIncidentPhoto::SCENE)->values(), 'most' => (int) IncidentSettings::get('photos'),
             'papers' => VehiclePapers::states(CurrentBusiness::get(), [$incident->vehicle], $incident->day->toDateString())[(string) $incident->asset_id],
             'accounts' => $accounts, 'cash' => $manage ? (string) (Account::query()->pickable()->where('code', '1010')->value('id') ?? array_key_first($accounts)) : null,
-            'parties' => $manage ? Party::query()->where('status', Party::ACTIVE)->orderBy('name')->limit(500)->get(['id', 'name', 'mobile'])->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobile ? ' · '.Display::digits((string) $p->mobileLast4()) : '')])->all() : [],
+            'parties' => $manage ? Party::query()->pickable()->orderBy('name')->limit(500)->get(['id', 'name', 'mobile'])->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobile ? ' · '.Display::digits((string) $p->mobileLast4()) : '')])->all() : [],
             'blocked' => VoucherAccess::ownerOnlyReverse() && ! VoucherAccess::isOwner() ? __('vouchers.owner_must_reverse') : null,
         ]);
     }

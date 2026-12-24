@@ -1,0 +1,3 @@
+{{-- M48.02 Search among the names of the list, above the form (a form of its own). Needs $action, $words, $keep (query values to hold). Added by hand (batch 30). --}}
+<form method="GET" action="{{ $action }}" class="mb-3 flex max-w-2xl gap-2" role="search">@foreach ($keep ?? [] as $name => $value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endforeach
+    <input type="search" name="q" value="{{ $words }}" class="input" placeholder="{{ __('mosque_donations.who.find') }}" aria-label="{{ __('mosque_donations.who.find') }}"><button type="submit" class="btn-secondary">{{ __('ui.search') }}</button></form>

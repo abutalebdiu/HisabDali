@@ -57,8 +57,8 @@ final class DuesBook
         }
 
         // Batch 19 (M79.05): what an employee is owed as salary is only for who may see salaries.
-        if (\App\Modules\Payroll\Support\SalaryVeil::isOn()) {
-            $streams = array_filter($streams, fn ($s) => collect($s['lines'])->doesntContain(fn ($l) => \App\Modules\Payroll\Support\SalaryVeil::isSalary($l->posting_rule)));
+        if (($kept = \App\Modules\Payroll\Support\SalaryVeil::rules()) !== []) {
+            $streams = array_filter($streams, fn ($s) => collect($s['lines'])->doesntContain(fn ($l) => in_array($l->posting_rule, $kept, true)));
         }
 
         $parties = Party::withoutGlobalScope('business')->whereIn('id', array_unique(array_column($streams, 'party_id')))
@@ -247,6 +247,9 @@ final class DuesBook
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('ledger_entries AS r')
                 ->whereColumn('r.reverses_entry_id', 'ledger_entries.id')
                 ->where('r.entry_date', '<=', $asOf))
+            // Batch 30 (M49.03): what an association lent to a member only for who may see such loans.
+            ->when(! \App\Support\Access\Access::allows('community.association.loan.view'), fn ($q) => $q->where(fn ($w) => $w->whereNull('ledger_lines.operation_id')
+                ->orWhereNotIn('ledger_lines.operation_id', DB::table('loans')->where('business_id', $businessId)->whereNotNull('charge_account')->select('operation_id'))))
             ->orderBy('ledger_lines.entry_date')->orderBy('ledger_entries.posted_at')->orderBy('ledger_lines.line_no')
             ->get([
                 'ledger_lines.entry_date', 'ledger_lines.line_no', 'ledger_lines.account_id', 'ledger_lines.party_id',

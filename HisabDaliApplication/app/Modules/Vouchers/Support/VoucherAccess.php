@@ -32,6 +32,18 @@ final class VoucherAccess
         return Access::allows(self::viewKey($type));
     }
 
+    /** Batch 30 (M49.03): vouchers on what an association lent to a member, for who may not see such loans. $sees: when it was asked already. */
+    public static function withoutMemberLoans(\Illuminate\Database\Eloquent\Builder $query, ?bool $sees = null): \Illuminate\Database\Eloquent\Builder
+    {
+        return $sees ?? Access::allows('community.association.loan.view') ? $query : $query->whereNotExists(fn ($q) => $q->selectRaw('1')->from('loans')->whereColumn('loans.operation_id', 'vouchers.operation_id')->whereNotNull('loans.charge_account'));
+    }
+
+    /** May this member see this voucher: its type, and that it is not a member's loan he may not see (batch 30). */
+    public static function canSee(Voucher $voucher): bool
+    {
+        return self::canView($voucher->voucher_type) && self::withoutMemberLoans(Voucher::query()->withoutGlobalScope('business')->whereKey($voucher->getKey()))->exists();
+    }
+
     /** @return list<string> types this member may see */
     public static function visibleTypes(): array
     {
@@ -83,6 +95,12 @@ final class VoucherAccess
 
         $ownerKey = VoucherSettings::get('owner_types.'.$voucher->voucher_type);
         if ($ownerKey !== null && ! Access::allows((string) $ownerKey)) {
+            return __('vouchers.no_reverse_right');
+        }
+
+        // Batch 30 (M49.03): the money of a member's loan is undone only by who may do so on its own page.
+        if (in_array($voucher->voucher_type, ['loan_given', 'loan_collected'], true) && ! Access::allows('community.association.loan.manage')
+            && \Illuminate\Support\Facades\DB::table('loans')->where('operation_id', $voucher->operation_id)->whereNotNull('charge_account')->exists()) {
             return __('vouchers.no_reverse_right');
         }
 

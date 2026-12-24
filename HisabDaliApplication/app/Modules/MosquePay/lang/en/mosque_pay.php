@@ -1,0 +1,65 @@
+<?php
+
+// M48.03 Pay of the khatib, imam, muazzin and khadem of a mosque. Added by hand (batch 30).
+return [
+    'title' => 'Pay of the imam, muazzin and khadem',
+    'intro' => 'Who gets how much, which months are written, what was given and what is still owed. Only who has the permission sees this page.',
+    'nav' => ['index' => 'People', 'sheet' => 'Pay of a month', 'pay' => 'Give money', 'payments' => 'Money given', 'report' => 'By year'],
+    'posts' => ['khatib' => 'Khatib', 'imam' => 'Imam', 'muazzin' => 'Muazzin', 'khadem' => 'Khadem', 'other' => 'Other'],
+    'owed' => 'Owed', 'owed_all' => 'Owed to all of them', 'nothing_owed' => 'Nothing owed', 'per_month' => ':sum a month', 'on_day' => 'due on day :n of the month', 'no_rate' => 'No pay is set yet.', 'undone' => 'Taken back', 'total' => 'Total',
+    'days' => ':n of :of days', 'since' => 'Since :from', 'there' => ':from to :until',
+    'grades' => 'For information: the mosque policy of 2025 names grade 9 of the National Pay Scale 2015 for an imam, 11 for a muazzin and 16 for a khadem, and a contract for a khatib; a mosque that cannot pays by its means. Source: UNB and The Business Standard, 21 January 2026; see the gazette itself to be sure.',
+    'books_more' => 'The books show :sum more owed to this person, written on another page (for instance a salary). Pay it from that page.',
+    'books_less' => 'Money was given to this person from another page too, so less is owed.',
+    'hr' => [
+        'title' => 'Pay is now on the pages of employees',
+        'text' => 'This mosque has "Employees and pay" switched on. Pay is written there, and nothing new can be written here. What was written before is below.',
+        'step_people' => 'Add everybody on the page of employees. With the same mobile it is the same person.',
+        'step_month' => 'The last month written here is :month. Start there with the month after it, so no month is there twice.',
+        'step_none' => 'No month was written here, so any month can be the first one there.',
+        'step_owed' => 'What is still owed for months written here can be given from this page.',
+        'button' => 'Go to employees',
+    ],
+    'people' => [
+        'here' => 'Here now', 'left' => 'Here before', 'none' => 'Nobody was added yet.', 'same' => 'Yes, it is the same person', 'change' => 'Change the details', 'leave' => 'Has left or will leave', 'back' => 'Is here again',
+        'post_help' => 'In your own words if you like, for instance "Imam and khatib". Needed for "Other".', 'pay_day_help' => 'Day of the month the pay is to be given (1 to 31). May be left empty.', 'rate_help' => 'The day this pay begins. To start your accounts now, keep the first of this month.',
+        'leave_help' => 'The last day. In the middle of a month the pay is reckoned by days.',
+    ],
+    'figures' => ['earned' => 'Pay written', 'paid' => 'Given', 'owed' => 'Owed now'],
+    'rates' => ['title' => 'Pay of a month', 'from' => 'From :date', 'help' => 'Months that are written stay as they are. To change one, take it back and write it again.'],
+    'months' => ['title' => 'By month', 'none' => 'No month was written yet.'],
+    'sheet' => [
+        'title' => 'Pay for :month', 'paper' => 'List of pay: :month', 'written' => 'Written', 'open' => 'Not written yet', 'nobody' => 'Nobody was here in this month.', 'none_written' => 'The pay of this month was not written yet.',
+        'help' => 'Look it over and press the button below. This only writes what is owed; giving the money is on the next page. When somebody came, left or got other pay within the month, it is reckoned by days, in whole taka.',
+        'more' => 'Eid bonus, more or less', 'add_example' => 'e.g. Eid bonus', 'less_example' => 'e.g. 3 days off', 'day_help' => 'The day it stands on in the books.', 'in_hr' => 'The pay of this month is written on the pages of employees.', 'private' => 'This paper is only for those of the committee who need it.',
+    ],
+    'pay' => [
+        'title' => 'Give the pay', 'help' => 'Keep the tick for whoever got money and check the sum. If you give less, the rest stays owed.', 'none' => 'Nothing is owed to anybody.', 'everybody' => 'Show everybody', 'pick' => 'Paid :name',
+        'zakat_yes' => 'Yes, we asked a scholar', 'zakat_source' => 'Source: islamqa.info; scholars may differ. The decision is yours.',
+        'advance' => 'More than is owed cannot be written here. For money before the month is over, write the pay of the month first, or write it as money lent on the page of loans.',
+    ],
+    'payments' => ['title' => 'Money given', 'one' => 'Money given at one time', 'none' => 'No money was given yet.', 'more' => 'and :n more', 'undo_help' => 'If it was a mistake, take it back: the money is in the account again and still owed.'],
+    'slip' => ['title' => 'Receipt of pay', 'to' => 'Given to', 'way' => 'How', 'fund' => 'Fund', 'reference' => 'Transaction no.', 'note' => 'Note', 'sum' => 'Sum', 'got' => 'Received by', 'gave' => 'Given by', 'undone' => 'Taken back', 'copy' => 'Copy these words into a message if you like (the software sends nothing)',
+        'text' => 'Assalamu alaikum :name, :business gave you :sum on :date, :way.', 'text_ref' => 'Transaction no. :ref.', 'text_number' => 'Receipt :number.'],
+    'report' => ['by' => ['person' => 'By person', 'month' => 'By month'], 'all' => 'Everybody', 'note' => 'What was taken back is not in it. Pay counts for its month, money for the day it was given. "Owed now" is as of today.'],
+    'columns' => ['person' => 'Person', 'month' => 'Month', 'post' => 'Post', 'pay' => 'Pay', 'add' => 'More', 'less' => 'Less', 'total' => 'Total', 'paid' => 'Given', 'owed' => 'Owed now', 'sign' => 'Signature'],
+    'fields' => [
+        'name' => 'Name', 'mobile' => 'Mobile', 'post' => 'Post', 'post_words' => 'Post in your own words', 'from' => 'Here since', 'until' => 'Last day', 'back' => 'Again since', 'monthly' => 'Pay of a month (taka)', 'rate_from' => 'This pay since', 'pay_day' => 'Day of the pay', 'note' => 'Note', 'same' => 'Same person',
+        'add' => 'More (taka)', 'add_words' => 'What for', 'less' => 'Less (taka)', 'less_words' => 'Why less', 'written_on' => 'Day in the books', 'day' => 'Day', 'month' => 'Month', 'rows' => 'People', 'pay' => 'People', 'amount' => 'Sum', 'account_id' => 'From which account', 'fund_id' => 'Fund', 'zakat_yes' => 'Zakat fund', 'paid_on' => 'Given on', 'reference' => 'Transaction no.', 'reason' => 'Reason', 'form_key' => 'Form',
+    ],
+    'buttons' => ['add_person' => 'New person', 'add' => 'Add', 'keep' => 'Save', 'rate' => 'Set the pay', 'write_month' => 'Write the pay for :month', 'write' => 'Write the pay', 'pay' => 'Give money', 'pay_now' => 'Money given', 'paper' => 'Print on paper', 'slip' => 'Receipt', 'show' => 'Show', 'year' => 'By year', 'leave' => 'Write the last day', 'back' => 'Is here again', 'undo_wage' => 'Take back the pay of this month', 'undo_pay' => 'Take back this payment', 'undo_all' => 'Take back all of these payments', 'loan' => 'Page of loans'],
+    'done' => ['person' => ':name was added.', 'saved' => 'Saved.', 'written' => 'Pay for :month written: :count people, :sum.', 'wage_undone' => 'The pay of the month was taken back. You can write it again.', 'paid' => ':sum written as given to :count people.', 'payment_undone' => 'The payment was taken back.'],
+    'audit' => [
+        'person_added' => ':name (:post) added to the pay list of the mosque', 'person_changed' => 'Details of :name changed', 'rate_changed' => 'Pay of :name set', 'person_left' => 'Last day of :name written', 'person_back' => ':name is here again',
+        'written' => 'Pay of :name for :month written', 'wage_undone' => 'Pay of :name for :month taken back', 'paid' => 'Pay given to :count people of the mosque, :date', 'payment_undone' => 'Payment to :name taken back',
+    ],
+    'errors' => [
+        'hr_on' => 'This mosque has "Employees and pay" switched on; write the pay there.', 'already_here' => ':name is on the list.', 'mobile_taken' => 'This mobile belongs to :name already. Tick the box if it is the same person.', 'mobile_taken_other' => 'This mobile belongs to somebody else: :name.', 'post_words' => 'Write the name of the post.',
+        'until_before' => 'This day does not go with the other days. Look at the first and the last day again.', 'wage_after' => 'The pay for :month is written. Take it back first, then write the last day.', 'sum_missing' => 'Write how much.',
+        'month_ahead' => 'This month has not come yet.', 'month_old' => 'This month is too long ago to be written here.', 'day_month' => 'The day in the books cannot be before the month.', 'nobody' => 'Tick at least one person.', 'person' => 'This person was not found on this list.',
+        'written' => 'The pay of :name for :month is written already.', 'in_hr' => 'The pay of :name for :month is written on the pages of employees.', 'rate_missing' => 'No pay is set for :name in :month.', 'changed' => 'The pay of :name changed in the meantime. Look at the new sum and press again.',
+        'words_missing' => ':name: write what the sum added or taken off is for.', 'less_too_much' => ':name: nothing is left after what is taken off. If there is no pay this month, take the tick away.', 'nobody_paid' => 'Tick at least one person and write a sum.', 'more_than_owed' => ':name is owed :owed now; more cannot be written here.',
+        'fund' => 'This fund was not found or is closed.', 'zakat_yes' => 'You picked a zakat fund. Many scholars say that zakat is not the pay of an imam or muazzin; he may get it when he himself is poor or in debt, as such. Ask a scholar.',
+        'undone' => 'This was taken back already.', 'paid_first' => 'This pay was given to :name already. Take the payment back first.', 'voucher_parts' => 'The entry of the pay is not right.',
+    ],
+];

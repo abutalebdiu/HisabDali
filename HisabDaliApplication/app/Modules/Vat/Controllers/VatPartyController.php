@@ -26,7 +26,7 @@ class VatPartyController extends Controller
         $search = (string) $request->query('q', '');
 
         $parties = Party::query()
-            ->where('status', Party::ACTIVE)
+            ->pickable()
             ->search($search)
             ->orderBy('name')
             ->paginate((int) VatSettings::get('items_per_page'))

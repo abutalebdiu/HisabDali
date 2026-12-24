@@ -59,7 +59,7 @@ class SalesReportController extends CoreReportController
                 'ledger' => $result['ledger'],
                 'late' => $result['late'],
                 'empty' => $result['rows'] === [],
-                'parties' => Party::withoutGlobalScope('business')->where('business_id', $bid)->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
+                'parties' => Party::withoutGlobalScope('business')->where('business_id', $bid)->shown()->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
                 'items' => Item::withoutGlobalScope('business')->where('business_id', $bid)->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
                 'cycles' => Operation::withoutGlobalScope('business')->where('business_id', $bid)
                     ->where('operation_type', (string) ProfitSettings::get('cycle_type'))->orderByDesc('starts_on')->limit(200)->get()

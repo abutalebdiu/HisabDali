@@ -54,6 +54,7 @@
                         <input type="hidden" name="key" value="{{ (string) \Illuminate\Support\Str::uuid7() }}">
                         <x-form.number name="amount" :label="__('instalments.fields.amount')" :value="$next ? Money::toTaka($next['left']) : null" :help="__('instalments.help.amount')" required />
                         <x-form.select name="account_id" :label="__('instalments.fields.pay_account_id')" :options="$accounts" :value="$defaultAccount" required />
+                        @include('funds::partials.pick', ['selected' => $plan->firstVoucher?->fund_id])
                         <x-form.date name="voucher_date" :label="__('instalments.fields.voucher_date')" :value="$today" :max="$today" required />
                         <x-form.text name="notes" :label="__('instalments.fields.notes')" maxlength="500" />
                         <div class="sm:col-span-2"><button type="submit" class="btn-primary">{{ __('instalments.pay.button') }}</button></div>
@@ -64,6 +65,7 @@
                         <form method="POST" action="{{ route('panel.instalments.settle', $plan) }}" class="mt-3 grid gap-4 sm:grid-cols-2" novalidate>
                             @csrf
                             <input type="hidden" name="settle_key" value="{{ (string) \Illuminate\Support\Str::uuid7() }}">
+                            @if ($plan->firstVoucher?->fund_id)<input type="hidden" name="fund_id" value="{{ $plan->firstVoucher->fund_id }}">@if ($errors->has('fund_sure'))<label class="flex items-center gap-2 text-sm font-medium sm:col-span-2"><input type="checkbox" name="fund_sure" value="1" class="h-5 w-5"> {{ __('funds.sure') }}</label>@endif @endif
                             <x-form.number name="settle_amount" :label="__('instalments.fields.settle_amount')" :value="Money::toTaka($early['fair'])" required />
                             <x-form.select name="settle_account_id" :label="__('instalments.fields.pay_account_id')" :options="$accounts" :value="$defaultAccount" required />
                             <x-form.date name="settle_voucher_date" :label="__('instalments.fields.voucher_date')" :value="$today" :max="$today" required />

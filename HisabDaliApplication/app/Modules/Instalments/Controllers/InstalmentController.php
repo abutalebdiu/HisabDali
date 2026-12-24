@@ -274,7 +274,7 @@ class InstalmentController extends Controller
     /** @return array<string, string> */
     private function parties(): array
     {
-        return Party::query()->where('status', Party::ACTIVE)->orderBy('name')->get()->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->mobileLast4() ? ' (…'.$p->mobileLast4().')' : '')])->all();
+        return Party::query()->pickable()->orderBy('name')->get()->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->mobileLast4() ? ' (…'.$p->mobileLast4().')' : '')])->all();
     }
 
     private function defaultAccount(): ?string

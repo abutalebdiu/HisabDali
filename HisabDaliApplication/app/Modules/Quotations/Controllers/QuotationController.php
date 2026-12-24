@@ -174,7 +174,7 @@ class QuotationController extends Controller
         return [
             'business' => $business,
             'items' => SalesForms::itemChoices($business),
-            'parties' => SalesForms::partyOptions(),
+            'parties' => SalesForms::partyOptions($quotation->exists ? $quotation->party_id : null),
             'rows' => max((int) QuotationSettings::get('form_item_rows'), count($old), $lines->count()),
             'maxRows' => (int) QuotationSettings::get('max_item_lines'),
             'lines' => $lines,

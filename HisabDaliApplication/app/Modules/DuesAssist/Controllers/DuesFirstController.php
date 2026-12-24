@@ -46,7 +46,7 @@ class DuesFirstController extends Controller
         $row = DuesOrder::of($business, (string) $party->getKey());
 
         if ($row === null) {
-            return redirect()->route('panel.dues_first.index')->with('error', __('dues_assist.no_due', ['name' => $party->name]));
+            return $this->noDue($party);
         }
 
         $draft = session('dues_draft');
@@ -72,7 +72,7 @@ class DuesFirstController extends Controller
         $row = DuesOrder::of($business, (string) $party->getKey());
 
         if ($row === null) {
-            return redirect()->route('panel.dues_first.index')->with('error', __('dues_assist.no_due', ['name' => $party->name]));
+            return $this->noDue($party);
         }
 
         /** @var User $user */
@@ -133,11 +133,19 @@ class DuesFirstController extends Controller
         return redirect()->route('panel.dues_first.show', $party)->with('success', __('dues_assist.promise.dropped'));
     }
 
+    /** Nothing is owed. A donor or member is named only to who may see that list (batch 30, M48.01). */
+    private function noDue(Party $party): RedirectResponse
+    {
+        abort_if(Party::query()->shown()->whereKey($party->getKey())->doesntExist(), 404);
+
+        return redirect()->route('panel.dues_first.index')->with('error', __('dues_assist.no_due', ['name' => $party->name]));
+    }
+
     /** Why this message cannot go now; null when it can. */
     private function refusal(DuesSendRequest $request, Party $party, ?array $row): ?RedirectResponse
     {
         if ($row === null) {
-            return redirect()->route('panel.dues_first.index')->with('error', __('dues_assist.no_due', ['name' => $party->name]));
+            return $this->noDue($party);
         }
 
         $to = redirect()->route('panel.dues_first.show', $party)->withInput();

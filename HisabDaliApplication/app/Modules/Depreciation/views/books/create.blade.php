@@ -38,6 +38,7 @@
                 <div class="grid gap-4 rounded-lg bg-gray-50 p-3 sm:grid-cols-3" data-show-for="now">
                     <x-form.number name="paid" :label="__('depreciation.fields.paid')" :help="__('depreciation.help.paid')" />
                     <x-form.select name="payment_account_id" :label="__('depreciation.fields.payment_account_id')" :options="$money" :value="array_key_first($money)" />
+                    @include('funds::partials.pick')
                     <x-form.select name="party_id" :label="__('depreciation.fields.seller')" :options="$parties" :help="__('depreciation.help.seller')" />
                 </div>
             @endunless

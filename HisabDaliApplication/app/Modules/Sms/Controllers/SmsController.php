@@ -39,6 +39,9 @@ class SmsController extends Controller
             ->search($filters['q'])
             // Batch 19: nor can the sum of a payslip be searched for.
             ->when($filters['q'] !== '' && \App\Modules\Payroll\Support\SalaryVeil::isOn(), fn ($q) => $q->where('purpose', '<>', 'payslip'))
+            // Batch 30 (M49.04): nor what a member of an association has.
+            ->when($filters['q'] !== '' && \App\Modules\CoopPassbook\Support\Statements::veiled(), fn ($q) => $q->where('purpose', '<>', 'coop_statement'))
+            ->when($filters['q'] !== '' && \App\Modules\CoopSavings\Support\DuesSms::veiled(), fn ($q) => $q->where(fn ($w) => $w->whereNull('ref_type')->orWhere('ref_type', '<>', (new \App\Modules\CoopSavings\Models\CoopSavingReminder)->getMorphClass())))
             ->when($filters['purpose'] !== '', fn ($q) => $q->where('purpose', $filters['purpose']))
             ->when($filters['status'] !== '', fn ($q) => $q->where('status', $filters['status']))
             ->when($filters['from'] !== '', fn ($q) => $q->where('created_at', '>=', Carbon::parse($filters['from'], 'Asia/Dhaka')->startOfDay()->utc()))

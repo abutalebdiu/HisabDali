@@ -41,6 +41,7 @@
                 @endif
                 @include('vehicles::partials.asset_link', ['asset' => $asset])
                 @include('livestock::partials.asset_link', ['asset' => $asset])
+                @include('mosque_assets::partials.asset_link', ['asset' => $asset]) {{-- batch 30 (M48.07) --}}
             </section>
 
             @if ($uses !== [])

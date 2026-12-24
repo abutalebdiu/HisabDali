@@ -70,9 +70,9 @@ class LedgerReportController extends CoreReportController
             LedgerExports::statementPresent($s),
             [
                 'description' => __('core_reports.statement.closing'),
-                'debit' => Fmt::money($s['money_in']),
-                'credit' => Fmt::money($s['money_out']),
-                'balance' => Fmt::money($s['closing']),
+                'debit' => LedgerExports::sum($s['money_in']),
+                'credit' => LedgerExports::sum($s['money_out']),
+                'balance' => LedgerExports::sum($s['closing']),
             ],
             $money,
             [__('core_reports.filters.account') => $chosen->optionLabel()],

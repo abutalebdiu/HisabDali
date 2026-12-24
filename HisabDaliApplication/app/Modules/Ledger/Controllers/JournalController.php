@@ -53,11 +53,14 @@ class JournalController extends Controller
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
                 ->where('description', 'ilike', '%'.addcslashes($search, '%_\\').'%')
                 ->orWhere('reason', 'ilike', '%'.addcslashes($search, '%_\\').'%')))
+            // Batch 30: words about a person that are kept back are not found either.
+            ->when($search !== '' && ($kept = array_diff(\App\Modules\Payroll\Support\SalaryVeil::rules(), \App\Modules\Payroll\Support\SalaryVeil::RULES)) !== [], fn ($q) => $q->where(fn ($w) => $w->whereNull('posting_rule')->orWhereNotIn('posting_rule', $kept)))
             ->with(['reversal:id,reverses_entry_id', 'poster:id,name'])
             ->withCount('lines')
             ->orderByDesc('entry_date')->orderByDesc('posted_at')
             ->paginate((int) LedgerSettings::get('journal_per_page'))
             ->withQueryString();
+        $entries->getCollection()->each(\App\Modules\Payroll\Support\SalaryVeil::entry(...));
 
         return view('ledger::journal.index', [
             'entries' => $entries,
@@ -74,6 +77,7 @@ class JournalController extends Controller
         $entry->load(['lines.account', 'lines.party', 'reverses', 'reversal', 'poster:id,name']);
         // Batch 19 (M79.05): whose salary it is only for who may see salaries.
         $entry->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $entry->posting_rule));
+        \App\Modules\Payroll\Support\SalaryVeil::entry($entry);
         // Batch 28 (M44.04): what an airline takes only for who may see it.
         $all = $entry->lines;
         $entry->setRelation('lines', \App\Modules\AirTickets\Support\TicketVeil::lines($all, $entry->posting_rule));

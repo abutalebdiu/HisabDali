@@ -40,7 +40,7 @@ use Illuminate\Support\Str;
  *
  * Lines are keyed by account code ("1010") or account id, and say
  * ['debit' => paisa] or ['credit' => paisa] with optional party_id,
- * asset_id, operation_id, branch_id and description. A plain int is a
+ * asset_id, operation_id, branch_id, fund_id (M48.05, batch 30) and description. A plain int is a
  * short form: positive = debit, negative = credit ('1010' => 400000). To
  * use one account twice (two workers on 5140), pass a list instead:
  * [['account' => '5140', 'debit' => 50000, 'party_id' => …], …].
@@ -82,7 +82,7 @@ final class Posting
     public const SYSTEM = 'system';
 
     /** Dimension columns a line may carry (MOD M13 rule: columns, never JSON). */
-    public const DIMENSIONS = ['party_id', 'asset_id', 'operation_id', 'branch_id'];
+    public const DIMENSIONS = ['party_id', 'asset_id', 'operation_id', 'branch_id', 'fund_id'];
 
     /**
      * Post one balanced entry. Returns the entry (wasRecentlyCreated false
@@ -199,6 +199,7 @@ final class Posting
                 'asset_id' => $l->asset_id,
                 'operation_id' => $l->operation_id,
                 'branch_id' => $l->branch_id,
+                'fund_id' => $l->fund_id,
                 'description' => $l->description,
                 'is_closing' => $l->is_closing,
             ])->all();
@@ -444,7 +445,7 @@ final class Posting
                 throw new PostingException(PostingException::FOREIGN_REFERENCE, [], 'party of another business');
             }
 
-            foreach (['asset_id', 'operation_id', 'branch_id'] as $dim) {
+            foreach (['asset_id', 'operation_id', 'branch_id', 'fund_id'] as $dim) {
                 // Their tables are not built yet: only the shape is checked.
                 if ($row[$dim] !== null && ! Str::isUuid($row[$dim])) {
                     throw new PostingException(PostingException::FOREIGN_REFERENCE, [], "bad {$dim}");
@@ -479,8 +480,8 @@ final class Posting
     /** The already posted entry when its lines are the same (FR-M13.11-04). */
     private static function same(JournalEntry $existing, array $rows): JournalEntry
     {
-        $key = fn (array $r) => implode('|', [$r['account_id'], $r['debit'], $r['credit'], $r['party_id'] ?? '', $r['asset_id'] ?? '', $r['operation_id'] ?? '', $r['branch_id'] ?? '']);
-        $old = $existing->lines->map(fn (JournalLine $l) => $key($l->only(['account_id', 'debit', 'credit', 'party_id', 'asset_id', 'operation_id', 'branch_id'])))->all();
+        $key = fn (array $r) => implode('|', [$r['account_id'], $r['debit'], $r['credit'], $r['party_id'] ?? '', $r['asset_id'] ?? '', $r['operation_id'] ?? '', $r['branch_id'] ?? '', $r['fund_id'] ?? '']);
+        $old = $existing->lines->map(fn (JournalLine $l) => $key($l->only(['account_id', 'debit', 'credit', 'party_id', 'asset_id', 'operation_id', 'branch_id', 'fund_id'])))->all();
         $new = array_map($key, $rows);
 
         if ($old !== $new) {
@@ -510,6 +511,7 @@ final class Posting
                 'asset_id' => $row['asset_id'] ?? null,
                 'operation_id' => $row['operation_id'] ?? null,
                 'branch_id' => $row['branch_id'] ?? null,
+                'fund_id' => $row['fund_id'] ?? null,
                 'description' => $row['description'] ?? null,
                 'is_closing' => (bool) ($row['is_closing'] ?? false),
             ])->save();

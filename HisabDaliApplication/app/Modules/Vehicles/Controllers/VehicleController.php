@@ -114,7 +114,7 @@ class VehicleController extends Controller
     {
         return [
             'vehicle' => $vehicle, 'detail' => $detail, 'kinds' => Vehicles::kinds(),
-            'parties' => Party::query()->where(fn ($q) => $q->where('status', Party::ACTIVE)->when($vehicle->owner_party_id, fn ($k, $id) => $k->orWhere('id', $id)))->orderBy('name')->limit(500)->get()
+            'parties' => Party::query()->pickable($vehicle->owner_party_id)->orderBy('name')->limit(500)->get()
                 ->mapWithKeys(fn (Party $p) => [(string) $p->getKey() => $p->name.($p->mobile ? ' · '.\App\Support\Display::digits(substr((string) $p->mobile, -4)) : '')])->all(),
         ];
     }

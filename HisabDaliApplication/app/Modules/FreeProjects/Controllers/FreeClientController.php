@@ -26,7 +26,7 @@ class FreeClientController extends Controller
     {
         $business = CurrentBusiness::get();
         $search = trim((string) (is_string($request->query('q')) ? $request->query('q') : ''));
-        $clients = Clients::query($business)->when($search !== '', fn ($q) => $q->search($search))->orderBy('name')->orderBy('id')->paginate((int) FreeSettings::get('per_page'))->withQueryString();
+        $clients = Clients::seen($business)->when($search !== '', fn ($q) => $q->search($search))->orderBy('name')->orderBy('id')->paginate((int) FreeSettings::get('per_page'))->withQueryString();
         $ids = collect($clients->items())->map(fn (Party $p) => (string) $p->getKey())->all();
         $counts = Projects::seen($business)->whereIn('party_id', $ids)->groupBy('party_id')->toBase()->selectRaw("party_id, count(*) as every, count(*) filter (where state in ('planned', 'active', 'paused')) as running")->get()->keyBy('party_id');
 
@@ -91,7 +91,7 @@ class FreeClientController extends Controller
     /** A customer of M10 of this business; another one is no client here until a project or a row is written. */
     private static function mine(Party $party): void
     {
-        abort_unless(Clients::query(CurrentBusiness::get())->whereKey($party->getKey())->exists(), 404);
+        abort_unless(Clients::seen(CurrentBusiness::get())->whereKey($party->getKey())->exists(), 404);
     }
 
     private function form(Party $party, FreeClient $client): View

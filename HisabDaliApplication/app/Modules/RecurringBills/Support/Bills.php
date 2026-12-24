@@ -333,7 +333,7 @@ final class Bills
             'accounts' => Account::query()->pickable()->headings('expense')->get()
                 ->mapWithKeys(fn (Account $a) => [(string) $a->id => $a->optionLabel()])->all(),
             'payments' => \App\Modules\Cashbook\Support\MoneyAccounts::options(),
-            'parties' => Party::query()->where('status', Party::ACTIVE)
+            'parties' => Party::query()->pickable()
                 ->whereHas('roles', fn ($q) => $q->whereIn('role_key', $roles))
                 ->orderBy('name')->get()
                 ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name])->all(),

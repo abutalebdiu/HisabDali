@@ -240,4 +240,24 @@ class FreeProjectPagesTest extends TestCase
         $keys = fn (string $l) => array_keys(Arr::dot(require app_path("Modules/FreeProjects/lang/{$l}/free_projects.php")));
         $this->assertSame($keys('bn'), $keys('en'));
     }
+
+    /** Batch 30: with "own projects only" a member meets no phone, e-mail or tax number of the clients of others. */
+    public function test_with_the_setting_the_clients_of_others_are_not_shown(): void
+    {
+        // The member works on "Support" for Bright Pixel.
+        $this->asFreeStaff();
+        $this->get(route('panel.free_clients.index'))->assertOk()->assertSee('শাপলা স্কুল')->assertSee('Bright Pixel LLC');
+        $this->asFreeOwner();
+        $this->freeSet(['own_projects' => true]);
+        $this->get(route('panel.free_clients.index'))->assertOk()->assertSee('শাপলা স্কুল');
+
+        $this->asFreeStaff();
+        $this->get(route('panel.free_clients.index'))->assertOk()->assertDontSee('শাপলা স্কুল')->assertSee('Bright Pixel LLC');
+        $this->get(route('panel.free_clients.index', ['q' => 'শাপলা']))->assertOk()->assertDontSee('শাপলা স্কুল');
+        $this->get(route('panel.free_clients.show', $this->shapla))->assertNotFound();
+        $this->get(route('panel.free_clients.show', $this->bright))->assertOk();
+        // Who may change projects sees all of them.
+        $this->asNewFreeStaff('manager');
+        $this->get(route('panel.free_clients.show', $this->shapla))->assertOk();
+    }
 }

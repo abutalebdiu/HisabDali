@@ -40,6 +40,9 @@ final class Books
     /** Lock the business: everything of this module goes one after the other. */
     public static function lock(Business $business): Business
     {
+        // Batch 30 (M48.05): the funds of a mosque come before the business, as for every payment.
+        \App\Modules\Funds\Support\Funds::lockAll((string) $business->getKey());
+
         return Business::query()->whereKey($business->getKey())->lockForUpdate()->firstOrFail();
     }
 

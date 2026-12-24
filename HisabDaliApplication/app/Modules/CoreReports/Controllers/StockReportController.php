@@ -31,15 +31,18 @@ class StockReportController extends CoreReportController
         $from = $period->from->toDateString();
         $to = $period->to->toDateString();
         $f = StockReport::filters($request);
+        // Batch 30 (M45.01): who sees only the own sites meets no other store, in the filter, the rows, the print and the files.
+        $only = StockReport::ownStores($business);
+        $f['store_id'] = $only === null || in_array($f['store_id'], $only, true) ? $f['store_id'] : null;
         $query = $this->query($request);
         $data = ['f' => $f, 'asOf' => $to, 'accounts' => [], 'tooMany' => false, 'total' => null];
 
         if ($f['view'] === 'balance') {
-            $result = ProfitService::snapshot(function () use ($business, $to, $f) {
+            $result = ProfitService::snapshot(function () use ($business, $to, $f, $only) {
                 $items = StockReport::items($business, $to);
 
-                return StockReport::balanceRows($business, StockReport::filterItems($items, $f), $f) + [
-                    'accounts' => StockReport::accounts($business, $items, $to),
+                return StockReport::balanceRows($business, StockReport::filterItems(StockReport::inStores($items, $only), $f), $f) + [
+                    'accounts' => $only === null ? StockReport::accounts($business, $items, $to) : [],
                 ];
             });
             $rows = StockReport::presentBalance($result['rows'], $f, $query);
@@ -49,7 +52,7 @@ class StockReportController extends CoreReportController
             $data['total'] = $result['total'];
             $data['empty'] = $result['rows'] === [];
         } else {
-            $result = ProfitService::snapshot(fn () => StockReport::movement($business, $from, $to, $f));
+            $result = ProfitService::snapshot(fn () => StockReport::movement($business, $from, $to, $f, $only));
             $rows = StockReport::presentMovement($result['rows'], $f);
             $totals = null;
             $data['tooMany'] = $result['too_many'];

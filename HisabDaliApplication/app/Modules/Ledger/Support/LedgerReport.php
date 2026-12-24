@@ -125,7 +125,7 @@ class LedgerReport
      * time and line number with a running balance, and the closing balance.
      * Paged by config hisabdali.ledger.statement_per_page.
      *
-     * @return array{opening: int, closing: int, money_in: int, money_out: int, lines: LengthAwarePaginator, hidden: bool} hidden = some lines are shown without their sum
+     * @return array{opening: ?int, closing: ?int, money_in: ?int, money_out: ?int, lines: LengthAwarePaginator, hidden: bool} hidden = some lines are shown without their sum; a null sum is not to be seen by this reader
      */
     public static function statement(Account $account, string $from, string $to, int $page = 1): array
     {
@@ -176,11 +176,16 @@ class LedgerReport
             return \App\Modules\Payroll\Support\SalaryVeil::line($line, $line->entry?->posting_rule);
         });
 
+        // Batch 30 (M44.04): a sum that is of one ticket alone would tell its buying price too: null, "not to be seen" on the page.
+        $veiled = in_array($code, TicketVeil::ACCOUNTS, true) && TicketVeil::isOn();
+        $lone = fn (?string $first, string $last): bool => $veiled && TicketVeil::lone((string) $account->business_id, $first, $last);
+        $one = $lone($from, $to);
+
         return [
-            'opening' => $opening,
-            'closing' => $opening + $sign * ($moneyIn - $moneyOut),
-            'money_in' => $moneyIn,
-            'money_out' => $moneyOut,
+            'opening' => $lone(null, Carbon::parse($from)->subDay()->toDateString()) ? null : $opening,
+            'closing' => $one || $lone(null, $to) ? null : $opening + $sign * ($moneyIn - $moneyOut),
+            'money_in' => $one ? null : $moneyIn,
+            'money_out' => $one ? null : $moneyOut,
             'lines' => $paginator,
             'hidden' => $hidden,
         ];

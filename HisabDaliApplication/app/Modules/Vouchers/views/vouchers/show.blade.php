@@ -39,6 +39,8 @@
         <p class="mb-4 text-sm text-amber-800">{{ __('vouchers.show.posted_late') }}</p>
     @endif
 
+    {{-- Batch 30 (M48.05): the fund of a mosque it stands on. --}}
+    @include('funds::partials.voucher_mark')
     {{-- Batch 22 (M38.05): a daily deposit written later than its day. --}}
     @includeWhen(str_starts_with($voucher->voucher_type, 'daily_'), 'daily_deposits::partials.voucher_mark')
     {{-- Batch 24 (M37.05): the repair of a vehicle it belongs to. --}}
@@ -54,6 +56,15 @@
     @includeWhen(in_array($voucher->voucher_type, ['con_bill', 'con_receipt', 'con_security', 'con_settle'], true), 'con_bills::partials.voucher_mark')
     {{-- Batch 29 (M47.04): work of the team of a freelancer, or money given for it. --}}
     @includeWhen(in_array($voucher->voucher_type, ['free_team', 'free_team_pay'], true), 'free_team::partials.voucher_mark')
+    {{-- Batch 30 (M49.02): the member and the sheet of savings. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['coop_saving', 'coop_saving_back'], true), 'coop_savings::partials.voucher_mark')
+    {{-- Batch 30 (M49.01): the member of an association a fee or share is of. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['coop_join', 'coop_share_back'], true), 'coop_members::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['loan_given', 'loan_collected', 'coop_loan_let'], true), 'coop_loans::partials.voucher_mark')
+    {{-- Batch 30 (M48.02): the gift to a mosque, with its receipt. --}}
+    @includeWhen($voucher->voucher_type === 'mosque_donation', 'mosque_donations::partials.voucher_mark')
+    {{-- Batch 30 (M48.03): pay at a mosque, or money given for it. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['mosque_wage', 'mosque_wage_pay'], true), 'mosque_pay::partials.voucher_mark')
     {{-- Batch 29 (M47.03): the wallet of a freelancer it moved. --}}
     @includeWhen(in_array($voucher->voucher_type, ['free_withdraw', 'free_wallet'], true), 'free_money::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['free_invoice', 'free_receipt'], true), 'free_invoices::partials.voucher_mark')

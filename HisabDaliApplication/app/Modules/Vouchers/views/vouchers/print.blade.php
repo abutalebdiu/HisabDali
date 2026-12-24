@@ -62,6 +62,8 @@
                 <div class="col-span-2 text-red-700">{{ __('vouchers.show.reversed_note', ['date' => Display::date($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</div>
             @endif
         </dl>
+        {{-- Batch 30 (M48.05): the fund of a mosque it stands on. --}}
+        @include('funds::partials.voucher_mark', ['plain' => true])
 
         @include('vouchers::vouchers._lines')
 

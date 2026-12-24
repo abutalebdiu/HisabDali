@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\ProductCategory;
 use App\Models\Voucher;
+use App\Modules\ConProjects\Support\OwnSites;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\LedgerReport;
 use App\Modules\Stock\Models\StockEntry;
@@ -74,6 +75,38 @@ final class StockReport
         }
 
         return DB::table('accounts')->where('business_id', $businessId)->whereIn('code', array_unique($codes))->orderBy('code')->pluck('code')->all();
+    }
+
+    /** Batch 30 (M45.01): stores of a contractor's reader who sees only the own sites, null = all. Added by hand. @return list<string>|null */
+    public static function ownStores(Business $business): ?array
+    {
+        $bid = (string) $business->getKey();
+
+        return OwnSites::only($bid)
+            ? OwnSites::stores(StockLocation::withoutGlobalScope('business')->where('business_id', $bid), $bid)->pluck('id')->map(strval(...))->all()
+            : null;
+    }
+
+    /** Batch 30: what lies in these stores alone, each at the average of the whole item. @param array<string, array<string, mixed>> $items @param list<string>|null $only @return array<string, array<string, mixed>> */
+    public static function inStores(array $items, ?array $only): array
+    {
+        if ($only === null) {
+            return $items;
+        }
+
+        foreach ($items as $id => $i) {
+            $stores = array_intersect_key($i['stores'], array_flip($only));
+
+            if ($stores === []) {
+                unset($items[$id]);
+
+                continue;
+            }
+
+            $items[$id] = ['stores' => $stores, 'qty' => array_sum($stores), 'value' => $i['avg'] === null ? 0 : array_sum(array_map(fn (int $qty) => Num::amount($qty, $i['avg']), $stores))] + $i;
+        }
+
+        return $items;
     }
 
     // ------------------------------------------------------------------ balance
@@ -261,19 +294,21 @@ final class StockReport
     /**
      * FR-M23.02-10. With no item chosen: per item, opening, one line per
      * movement type and closing. With an item: every movement and cost
-     * adjustment with its running balance.
+     * adjustment with its running balance. $only = the stores the reader may
+     * see (batch 30); adjustments belong to no store and are left out then.
      *
      * @return array{too_many: bool, rows: list<array<string, mixed>>, items: int}
      */
-    public static function movement(Business $business, string $from, string $to, array $f): array
+    public static function movement(Business $business, string $from, string $to, array $f, ?array $only = null): array
     {
         $bid = (string) $business->getKey();
         $kinds = (array) CoreReportsSettings::get('item_types');
         $base = fn () => DB::table('stock_movements')->where('business_id', $bid)
             ->when($f['store_id'], fn ($q) => $q->where('stock_location_id', $f['store_id']))
+            ->when($only !== null, fn ($q) => $q->whereIn('stock_location_id', $only))
             ->when($f['item_id'], fn ($q) => $q->where('item_id', $f['item_id']));
 
-        $adjustIn = $f['store_id'] ? [] : self::adjustmentLines($bid, $f['item_id'], $to);
+        $adjustIn = $f['store_id'] || $only !== null ? [] : self::adjustmentLines($bid, $f['item_id'], $to);
         $movedIds = $base()->whereBetween('occurred_on', [$from, $to])->distinct()->pluck('item_id')->map(fn ($v) => (string) $v)->all();
         $ids = $f['item_id'] ? [$f['item_id']] : array_values(array_unique([...$movedIds, ...array_column(array_filter($adjustIn, fn ($a) => $a['date'] >= $from), 'item_id')]));
         $items = Item::withoutGlobalScope('business')->where('business_id', $bid)->whereIn('id', $ids)->with('baseUnit')->orderBy('name')->get()->keyBy('id');

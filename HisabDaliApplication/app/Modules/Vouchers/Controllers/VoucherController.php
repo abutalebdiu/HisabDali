@@ -61,7 +61,7 @@ class VoucherController extends Controller
             'date_to' => $to,
         ];
 
-        $base = Voucher::query()
+        $base = VoucherAccess::withoutMemberLoans(Voucher::query())
             ->whereIn('voucher_type', $filters['type'] ? [$filters['type']] : $visible)
             ->whereBetween('voucher_date', [$from, $to])
             ->when($filters['party_id'], fn (Builder $q, string $id) => $q->where('party_id', $id))
@@ -97,7 +97,7 @@ class VoucherController extends Controller
             'filters' => $filters,
             'totals' => $totals,
             'typeOptions' => collect($visible)->mapWithKeys(fn (string $t) => [$t => Vouchers::label($t)])->all(),
-            'partyOptions' => Party::query()->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
+            'partyOptions' => Party::query()->shown()->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
             'accountOptions' => Account::options(),
             'today' => $today,
         ]);
@@ -105,7 +105,7 @@ class VoucherController extends Controller
 
     public function show(Voucher $voucher): View
     {
-        abort_unless(VoucherAccess::canView($voucher->voucher_type), 403);
+        abort_unless(VoucherAccess::canSee($voucher), 403);
 
         return view('vouchers::vouchers.show', $this->details($voucher) + [
             'reverseBlock' => VoucherAccess::reverseBlock($voucher),
@@ -115,7 +115,7 @@ class VoucherController extends Controller
 
     public function print(Voucher $voucher): View
     {
-        abort_unless(VoucherAccess::canView($voucher->voucher_type), 403);
+        abort_unless(VoucherAccess::canSee($voucher), 403);
 
         return view('vouchers::vouchers.print', $this->details($voucher) + [
             'business' => \App\Support\Access\CurrentBusiness::get(),
@@ -125,7 +125,7 @@ class VoucherController extends Controller
 
     public function reverse(VoucherReverseRequest $request, Voucher $voucher): RedirectResponse
     {
-        abort_unless(VoucherAccess::canView($voucher->voucher_type), 403);
+        abort_unless(VoucherAccess::canSee($voucher), 403);
 
         if ($block = VoucherAccess::reverseBlock($voucher)) {
             return back()->with('error', $block);

@@ -242,7 +242,7 @@ class CropUseController extends Controller
             'share' => $share,
             'kinds' => (array) __('crop_uses.kinds'),
             'cycles' => $this->cycleOptions(false),
-            'parties' => Party::query()->where('status', 'active')->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
+            'parties' => Party::query()->pickable($correcting?->party_id)->orderBy('name')->limit(500)->pluck('name', 'id')->all(),
             'itemOptions' => $crops->mapWithKeys(fn (Item $i) => [(string) $i->id => $i->name.' — '.StockQty::text($i, Num::format(StockService::onHand((string) $i->id), 3), $business)])->all(),
             'lotOptions' => $lotOptions,
             'storeOptions' => Stores::options($business),

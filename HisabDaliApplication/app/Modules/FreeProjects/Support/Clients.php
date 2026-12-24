@@ -30,6 +30,12 @@ final class Clients
                 ->orWhereIn('parties.id', FreeProject::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->select('party_id')));
     }
 
+    /** Batch 30: those the signed in member may see: with the setting own_projects only the clients of the own projects, as nobody else's phone, e-mail or tax number is needed for the work. */
+    public static function seen(Business $business): Builder
+    {
+        return self::query($business)->when(Projects::limited($business), fn (Builder $q) => $q->whereIn('parties.id', Projects::seen($business)->select('free_projects.party_id')));
+    }
+
     /** For a picker: every customer of M10, clients of projects among them. @return array<string, string> */
     public static function options(Business $business, ?string $keep = null): array
     {

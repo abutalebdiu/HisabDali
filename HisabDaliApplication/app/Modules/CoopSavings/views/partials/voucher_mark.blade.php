@@ -1,0 +1,3 @@
+{{-- M49.02 On the page of a voucher: the member it is about, and the sheet. Needs $voucher. Added by hand (batch 30). --}}
+@php $savingRow = \App\Modules\CoopSavings\Support\SavingKeeper::rows($voucher)->first(); @endphp
+@if ($savingRow)@allowed('community.association.saving.view')<p class="mb-4 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm"><a href="{{ route('panel.coop_savings.member', $savingRow->party_id) }}" class="underline">{{ $savingRow->party?->name }}: {{ __('coop_savings.title') }}</a>@if ($savingRow->sheet_id)<a href="{{ route('panel.coop_savings.sheet', $savingRow->sheet_id) }}" class="underline">{{ __('coop_savings.sheets.open') }}</a>@endif</p>@endallowed @endif

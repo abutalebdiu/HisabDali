@@ -68,6 +68,16 @@ class SmsMessage extends Model
     /** Batch 19 (M79.07): a payslip SMS says what somebody earns; only for who may see salaries. */
     public function shownBody(): string
     {
+        // Batch 30 (M49.04): what a member saved and owes, only for who may see passbooks and loans.
+        if ($this->purpose === 'coop_statement' && \App\Modules\CoopPassbook\Support\Statements::veiled()) {
+            return (string) __('coop_passbook.hidden');
+        }
+
+        // The same for what a member has not brought yet (M49.02): a reminder of its own kind among those of customers.
+        if ($this->purpose === 'dues_reminder' && $this->ref_type === (new \App\Modules\CoopSavings\Models\CoopSavingReminder)->getMorphClass() && \App\Modules\CoopSavings\Support\DuesSms::veiled()) {
+            return (string) __('coop_passbook.hidden');
+        }
+
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
     }
 

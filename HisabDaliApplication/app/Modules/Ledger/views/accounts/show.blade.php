@@ -26,7 +26,7 @@
         </div>
         <div class="text-right">
             <p class="text-xs text-gray-500">{{ __('ledger.balance') }}</p>
-            <p @class(['text-xl font-semibold', 'text-rose-700' => $balance < 0, 'text-emerald-700' => $balance >= 0])>{{ Money::signed($balance) }}</p>
+            <p @class(['text-xl font-semibold', 'text-rose-700' => $balance < 0, 'text-emerald-700' => $balance >= 0])>{{ $balance === null ? __('ledger.ticket_hidden.sum') : Money::signed($balance) }}</p>
         </div>
     </div>
 
@@ -69,10 +69,10 @@
         @endif
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3 text-sm">
-            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.opening') }}</p><p class="font-semibold">{{ Money::signed($statement['opening']) }}</p></div>
-            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.money_in') }}</p><p class="font-semibold">{{ Money::show($statement['money_in']) }}</p></div>
-            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.money_out') }}</p><p class="font-semibold">{{ Money::show($statement['money_out']) }}</p></div>
-            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.closing') }}</p><p class="font-semibold">{{ Money::signed($statement['closing']) }}</p></div>
+            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.opening') }}</p><p class="font-semibold">{{ $statement['opening'] === null ? __('ledger.ticket_hidden.sum') : Money::signed($statement['opening']) }}</p></div>
+            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.money_in') }}</p><p class="font-semibold">{{ $statement['money_in'] === null ? __('ledger.ticket_hidden.sum') : Money::show($statement['money_in']) }}</p></div>
+            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.money_out') }}</p><p class="font-semibold">{{ $statement['money_out'] === null ? __('ledger.ticket_hidden.sum') : Money::show($statement['money_out']) }}</p></div>
+            <div><p class="text-xs text-gray-500">{{ __('ledger.statement.closing') }}</p><p class="font-semibold">{{ $statement['closing'] === null ? __('ledger.ticket_hidden.sum') : Money::signed($statement['closing']) }}</p></div>
         </div>
         <p class="text-xs text-gray-500 mb-3">{{ $account->isDebitNormal() ? __('ledger.statement.normal_debit') : __('ledger.statement.normal_credit') }}</p>
 

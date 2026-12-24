@@ -379,7 +379,7 @@ class PlotController extends Controller
             'fields' => AssetTypes::fields('land', $business),
             'ownerships' => AssetTypes::ownerships('land'),
             'parties' => Party::query()->with('roles')
-                ->where(fn ($q) => $q->where('status', Party::ACTIVE)->when($plot->owner_party_id, fn ($q2) => $q2->orWhere('id', $plot->owner_party_id)))
+                ->pickable($plot->owner_party_id)
                 ->orderBy('name')->limit(500)->get()
                 ->sortBy(fn (Party $p) => in_array('landlord', $p->roleKeys(), true) ? 0 : 1)
                 ->mapWithKeys(fn (Party $p) => [$p->id => $p->name])->all(),

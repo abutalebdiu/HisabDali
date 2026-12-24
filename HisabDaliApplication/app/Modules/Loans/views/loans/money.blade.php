@@ -15,6 +15,7 @@
     <a href="{{ route('panel.loans.show', $loan) }}" class="btn-link !px-0">← {{ $loan->code }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-2">{{ __('loans.money.'.$key) }}</h1>
     <p class="text-sm text-gray-600 mb-4">{{ $loan->party?->name }} · {{ $loan->name }}</p>
+    @include('coop_loans::partials.to_page')
 
     <div class="grid grid-cols-2 gap-3 mb-4 max-w-xl">
         <div class="card !p-4">

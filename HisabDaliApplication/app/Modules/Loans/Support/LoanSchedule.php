@@ -60,7 +60,7 @@ final class LoanSchedule
         $schedule = new Schedule;
         $schedule->forceFill([
             'business_id' => $loan->business_id,
-            'schedule_type' => (string) LoanSettings::get('schedule_type'),
+            'schedule_type' => $loan->isMemberLoan() ? 'member_loan' : (string) LoanSettings::get('schedule_type'), // batch 30: quiet, no list of tasks and no notice names who borrowed
             'title' => mb_substr(__('loans.plan.schedule_title', ['code' => $loan->code, 'name' => $loan->name], 'bn'), 0, 120),
             'operation_id' => $loan->operation_id,
             'party_id' => $loan->party_id,

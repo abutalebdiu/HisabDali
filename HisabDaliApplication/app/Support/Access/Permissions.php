@@ -634,6 +634,37 @@ class Permissions
                 'community.mosque.member.manage' => [['সদস্য লেখা ও বদল', 'Record and change members'], false],
                 'community.mosque.donor.view' => [['দাতার তালিকা দেখা', 'View donors'], false],
                 'community.mosque.donor.manage' => [['দাতা লেখা, বদল ও নাম দেখানোর সম্মতি', 'Record and change donors and their consent to be named'], false],
+                // Batch 30 (M48.02 to M48.07).
+                'community.mosque.donation.view' => [['দান ও চাঁদা দেখা', 'View donations and subscriptions'], false],
+                'community.mosque.donation.record' => [['দান, চাঁদা ও দানবাক্স লেখা, রসিদ দেওয়া', 'Record donations, subscriptions and boxes, give receipts'], false],
+                'community.mosque.donation.manage' => [['দান বাতিল ও চাঁদার হার ঠিক করা', 'Take back donations and set subscriptions'], false],
+                'community.mosque.pay.view' => [['ইমাম, মুয়াজ্জিন ও খাদেমের বেতন দেখা', 'View pay of the imam, muazzin and khadem'], false],
+                'community.mosque.pay.manage' => [['বেতন ঠিক করা, মাসের বেতন লেখা ও দেওয়া', 'Set pay, write the pay of a month and pay it'], false],
+                'community.mosque.cost.view' => [['মসজিদের খরচ ও নির্মাণ কাজ দেখা', 'View costs and building work'], false],
+                'community.mosque.cost.record' => [['মসজিদের খরচ লেখা', 'Record costs'], false],
+                'community.mosque.cost.manage' => [['নির্মাণ ও সংস্কারের কাজ ঠিক করা, খরচ বাতিল', 'Set building work and take back costs'], false],
+                'community.mosque.fund.view' => [['ফান্ডের হিসাব দেখা', 'View the funds'], false],
+                'community.mosque.fund.manage' => [['ফান্ড ঠিক করা ও এক ফান্ড থেকে অন্য ফান্ডে টাকা সরানো', 'Set funds and move money between them'], false],
+                'community.mosque.public.prepare' => [['QR পাতার জন্য মাসের হিসাব তৈরি করা', 'Prepare the accounts of a month for the QR page'], false],
+                'community.mosque.public.approve' => [['কমিটির অনুমোদন লিখে মাসের হিসাব প্রকাশ করা', 'Write down the approval of the committee and publish the accounts'], false],
+                'community.mosque.asset.view' => [['মসজিদের সম্পদ ও ওয়াকফ জমি দেখা', 'View assets and waqf land'], false],
+                'community.mosque.asset.manage' => [['মসজিদের সম্পদ ও ওয়াকফ জমি লেখা', 'Record assets and waqf land'], false],
+            ]],
+            // Batch 30 (M49): an association or a cooperative.
+            'community.association' => [['সমিতি ও সমবায়', 'Association and cooperative'], 'M49', [
+                'community.association.member.view' => [['সমিতির সদস্য ও শেয়ার দেখা', 'View members and shares'], false],
+                'community.association.member.manage' => [['সদস্য লেখা, বদল ও বিদায়', 'Record, change and end members'], false],
+                'community.association.share.record' => [['ভর্তি ফি ও শেয়ারের টাকা নেওয়া', 'Take admission fees and money for shares'], false],
+                'community.association.share.manage' => [['ফি ও শেয়ারের নিয়ম, শেয়ার হস্তান্তর ও ফেরত', 'Set fees and shares, transfer and take back shares'], false],
+                'community.association.saving.view' => [['সদস্যদের সঞ্চয় ও বাকি দেখা', 'View savings and dues of members'], false],
+                'community.association.saving.record' => [['সঞ্চয় ও জরিমানা জমা নেওয়া', 'Take savings and fines'], false],
+                'community.association.saving.manage' => [['সঞ্চয়ের হার, জরিমানা, ফেরত ও বাতিল', 'Set savings and fines, pay savings back and undo'], false],
+                'community.association.loan.view' => [['সদস্যদের ঋণ দেখা', 'View loans of members'], false],
+                'community.association.loan.record' => [['ঋণের আবেদন ও কিস্তি লেখা', 'Record loan requests and instalments'], false],
+                'community.association.loan.approve' => [['ঋণ অনুমোদন', 'Approve loans'], false],
+                'community.association.loan.manage' => [['ঋণের নিয়ম, টাকা দেওয়া ও বাতিল', 'Set rules of loans, pay them out and undo'], false],
+                'community.association.passbook.view' => [['সদস্যের খাতা ও পাসবই দেখা', 'View accounts and passbooks of members'], false],
+                'community.association.passbook.sms' => [['সদস্যকে SMS-এ হিসাব পাঠানো', 'Send statements to members by SMS'], false],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -699,7 +730,9 @@ class Permissions
                 // Batch 21: closing a year and the whole papers of a driver, only when the owner gives it.
                 'core.ledger.year.close', 'core.ledger.year.reopen', 'transport.vehicle.driver.kyc',
                 // Batch 22: giving up what a driver owes, only when the owner gives it.
-                'transport.collection.write_off.create'])),
+                'transport.collection.write_off.create',
+                // Batch 30: the word of the committee for the public accounts, and approving a loan, only when the owner gives it.
+                'community.mosque.public.approve', 'community.association.loan.approve'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -782,10 +815,13 @@ class Permissions
                 'service.press.step.manage', 'service.press.proof.manage', 'service.press.delivery.create', 'service.press.stock.view', 'service.press.stock.record', 'service.press.outside.view', 'service.press.outside.create',
                 'service.freelance.project.view', 'service.freelance.time.record', 'service.freelance.renewal.view',
                 'community.mosque.committee.view', 'community.mosque.member.view', 'community.mosque.member.manage', 'community.mosque.donor.view', 'community.mosque.donor.manage',
+                // Batch 30: the box, receipts and bills of a mosque, collecting at an association; pay, funds, publishing, loans and undoing stay with the manager.
+                'community.mosque.donation.view', 'community.mosque.donation.record', 'community.mosque.cost.view', 'community.mosque.cost.record', 'community.mosque.fund.view', 'community.mosque.asset.view',
+                'community.association.member.view', 'community.association.member.manage', 'community.association.share.record', 'community.association.saving.view', 'community.association.saving.record', 'community.association.passbook.view',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

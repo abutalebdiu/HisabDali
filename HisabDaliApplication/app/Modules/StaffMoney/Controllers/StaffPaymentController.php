@@ -19,6 +19,7 @@ use App\Modules\StaffMoney\Support\StaffMoneyException;
 use App\Modules\StaffMoney\Support\StaffPayments;
 use App\Modules\StaffMoney\Support\StatementDays;
 use App\Modules\Vouchers\Support\VoucherAccess;
+use App\Modules\Vouchers\Support\VoucherException;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Illuminate\Http\RedirectResponse;
@@ -90,6 +91,9 @@ class StaffPaymentController extends Controller
             return back()->withInput()->withErrors([$e->field => $e->userMessage()]);
         } catch (PostingException $e) {
             return back()->withInput()->withErrors(['day' => $e->message()]);
+        } catch (VoucherException $e) {
+            // Batch 30 (M48.05): the fund of a mosque is short, or it is zakat money.
+            return back()->withInput()->withErrors([$e->field() ?? 'fund_id' => $e->getMessage()]);
         }
 
         [$payments, $advance] = [$done['payments'], $done['advance']];

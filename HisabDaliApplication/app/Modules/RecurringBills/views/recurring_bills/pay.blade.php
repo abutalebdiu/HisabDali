@@ -33,6 +33,7 @@
             <x-form.number name="amount" :label="__('recurring_bills.pay.amount')" :value="$defaultAmount" required :decimals="2" :help="$run->isPayable() ? __('recurring_bills.help.pay_payable') : null" />
             <x-form.date name="paid_on" :label="__('recurring_bills.pay.paid_on')" :value="$today" required />
             <x-form.select name="payment_account_id" :label="__('recurring_bills.pay.payment_account_id')" :value="$defaultAccount" required :options="$payments" />
+            @include('funds::partials.pick')
         </div>
         <x-form.text name="note" :label="__('recurring_bills.pay.note')" maxlength="200" />
 

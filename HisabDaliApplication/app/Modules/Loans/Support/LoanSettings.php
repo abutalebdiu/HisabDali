@@ -61,6 +61,12 @@ final class LoanSettings
         return config('hisabdali.loans.'.$key, data_get(self::DEFAULTS, $key, $default));
     }
 
+    /** Account code of the interest or charge received on a loan given: 4090, or the loan's own (M49.03, batch 30). */
+    public static function incomeAccount(\App\Modules\Loans\Models\Loan $loan): string
+    {
+        return (string) ($loan->charge_account ?? self::get('interest_income_account'));
+    }
+
     /** @return array{0: int, 1: int} */
     public static function range(string $key): array
     {

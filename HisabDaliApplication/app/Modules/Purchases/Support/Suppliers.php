@@ -38,7 +38,7 @@ final class Suppliers
     public static function options(?string $keepId = null): array
     {
         $parties = Party::query()
-            ->where(fn ($q) => $q->where('status', Party::ACTIVE)->when($keepId, fn ($w) => $w->orWhere('id', $keepId)))
+            ->pickable($keepId)
             ->with('roles')->orderBy('name')->get();
 
         $suppliers = [];

@@ -80,6 +80,7 @@
                         <x-form.number name="payments[{{ $i }}][amount]" :label="__('supplier_payments.fields.amount')" :value="old('payments.'.$i.'.amount', $i === 0 && $owed > 0 && ! old('payments') ? \App\Modules\Purchases\Support\PurchaseText::plain(Num::taka($owed)) : null)" />
                     </div>
                 @endfor
+                @include('funds::partials.pick')
                 @if ($isCustomer && $receivable > 0)
                     <x-form.number name="setoff_amount" :label="__('supplier_payments.fields.setoff_amount')" :value="old('setoff_amount')" :help="__('supplier_payments.help.setoff', ['amount' => $money($receivable)])" />
                 @endif

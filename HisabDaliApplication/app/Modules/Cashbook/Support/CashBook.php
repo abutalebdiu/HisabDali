@@ -140,7 +140,7 @@ final class CashBook
                 'ledger_lines.entry_id', 'ledger_lines.entry_date', 'ledger_lines.line_no', 'ledger_lines.account_id',
                 'ledger_lines.debit', 'ledger_lines.credit', 'ledger_lines.party_id', 'ledger_lines.description AS line_description',
                 'ledger_entries.entry_kind', 'ledger_entries.source_type', 'ledger_entries.source_id', 'ledger_entries.voucher_id',
-                'ledger_entries.description', 'ledger_entries.posted_late', 'ledger_entries.posted_at',
+                'ledger_entries.description', 'ledger_entries.posted_late', 'ledger_entries.posted_at', 'ledger_entries.posting_rule',
             ]);
 
         if ($lines->isEmpty()) {
@@ -202,6 +202,8 @@ final class CashBook
         $voucher = $vouchers[(string) $line->entry_id] ?? null;
         $type = $voucher['voucher_type'] ?? null;
         $hidden = ! $isOwner && $type !== null && in_array($type, (array) CashbookSettings::get('owner_only_types'), true);
+        // Batch 30: whose pay, gift or saving it is only for who may see it; the sum stays in the book.
+        $person = \App\Modules\Payroll\Support\SalaryVeil::hides($line->posting_rule);
         $partyId = $voucher['party_id'] ?? $lines->pluck('party_id')->filter()->first();
 
         return [
@@ -212,8 +214,8 @@ final class CashBook
             'voucher_id' => $hidden ? null : ($voucher['id'] ?? null),
             'voucher_type' => $type,
             'voucher_date' => $voucher['voucher_date'] ?? null,
-            'party' => $hidden || ! $partyId ? null : $parties->get($partyId),
-            'description' => $hidden ? null : ($line->description ?: $line->line_description),
+            'party' => $hidden || $person || ! $partyId ? null : $parties->get($partyId),
+            'description' => $hidden ? null : ($person ? __('payroll.hidden_person') : ($line->description ?: $line->line_description)),
             'owner_only' => $hidden,
             'reversal' => $line->entry_kind === JournalEntry::REVERSAL,
             'late' => (bool) $line->posted_late,

@@ -103,7 +103,7 @@ final class InstalmentBook
     /** Loans that are not settled, for people who may see loans. @return Collection<int, Loan> */
     public static function openLoans(): Collection
     {
-        return Access::allows('core.ledger.loan.view') ? Loan::query()->active()->with('party')->orderBy('started_on')->get() : collect();
+        return Access::allows('core.ledger.loan.view') ? Loan::query()->active()->shown()->with('party')->orderBy('started_on')->get() : collect();
     }
 
     /**

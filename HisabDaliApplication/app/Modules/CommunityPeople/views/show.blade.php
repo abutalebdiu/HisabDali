@@ -21,7 +21,7 @@
         <section class="card mb-4 max-w-3xl"><h2 class="font-semibold">{{ $w('seats') }}</h2>
             <ul class="mt-2 space-y-1 text-sm">@foreach ($seats as $seat)<li><a href="{{ route('panel.committees.show', $seat->committee) }}" class="text-emerald-800 underline">{{ $seat->committee->name }}</a>: {{ $seat->postLabel() }}, {{ $w('since', ['date' => Display::date($seat->from_on)]) }}@if ($end = $seat->until_on ?? $seat->committee->ended_on) {{ $w('until', ['date' => Display::date($end)]) }}@endif</li>@endforeach</ul></section>
     @endif
-    <p class="help mb-4">{{ $w('later') }}</p>
+    @allowed('community.mosque.donation.view') @include('mosque_donations::partials.donor', ['party' => $party]) @endallowed
     @if ($may && $now)
         <details class="card max-w-3xl" @if ($errors->hasAny(['day', 'reason'])) open @endif><summary class="cursor-pointer font-semibold">{{ $w('end.title.'.$kind) }}</summary>
             <p class="mt-2 text-sm text-gray-700">{{ $w('end.help.'.$kind) }}</p>

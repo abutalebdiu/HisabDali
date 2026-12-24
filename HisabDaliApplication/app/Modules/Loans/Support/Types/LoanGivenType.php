@@ -2,7 +2,10 @@
 
 namespace App\Modules\Loans\Support\Types;
 
+use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\CoopLoans\Support\LoanGate;
+use Illuminate\Support\Collection;
 
 /**
  * LG · loan_given (loan_given.v1, BR-M13.05-02, -07): money lent, or দাদন
@@ -24,6 +27,13 @@ final class LoanGivenType extends LoanVoucherType
     protected function loanSide(): string
     {
         return 'debit';
+    }
+
+    /** Batch 30 (M49.03): an association lends to its members only once its legal check is written down and by request and approval, whoever makes the voucher. */
+    public function check(Voucher $voucher, Collection $lines): void
+    {
+        LoanGate::guardVoucher((string) $voucher->business_id, $voucher->party_id, $voucher->operation_id);
+        parent::check($voucher, $lines);
     }
 
     protected function kinds(): array

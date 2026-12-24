@@ -8,6 +8,7 @@ use App\Models\Document;
 use App\Modules\Documents\Support\DocumentSettings;
 use App\Modules\Documents\Support\DocumentTypes;
 use App\Modules\Lots\Models\Lot;
+use App\Modules\MosquePublic\Support\PublicPage;
 use App\Modules\QrCodes\Models\QrCode;
 use App\Modules\Sellers\Models\SellerProfile;
 use App\Modules\Sellers\Support\Sellers;
@@ -58,7 +59,7 @@ final class QrPage
         $rows = $notes = [];
 
         if ($record instanceof Business) {
-            $rows = self::business($record, $shows);
+            $rows = self::business($record, $shows, $code);
         } elseif ($record instanceof Asset) {
             $rows = self::asset($record, Business::query()->findOrFail($code->business_id), $shows);
         } elseif ($record instanceof Lot) {
@@ -82,7 +83,7 @@ final class QrPage
     // ---------------------------------------------------------------- kinds
 
     /** @return list<array<string, mixed>> */
-    private static function business(Business $business, array $shows): array
+    private static function business(Business $business, array $shows, QrCode $code): array
     {
         $type = BusinessGuide::find((string) $business->type);
         $profile = Sellers::for($business);
@@ -103,6 +104,8 @@ final class QrPage
             self::row('address', $shows, $business->address),
             // Batch 26 (M42.01): the price list of a salon, for the owner's live look and when it is switched on.
             ...(\App\Modules\SalonServices\Support\Services::hasPublicList($business) ? [self::row(QrFields::SALON_PRICES, $shows, \App\Modules\SalonServices\Support\Services::publicList($business))] : []),
+            // Batch 30 (M48.06): the way to the published accounts of a mosque; a month only once the committee approved it.
+            ...(PublicPage::offered($business) ? [self::row(QrFields::MOSQUE_ACCOUNTS, $shows, PublicPage::newest($business), url: route('qr.accounts', $code->token))] : []),
         ];
     }
 

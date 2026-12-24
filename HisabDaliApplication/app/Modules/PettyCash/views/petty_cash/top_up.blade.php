@@ -13,6 +13,7 @@
         @csrf
         <div class="grid gap-4 sm:grid-cols-2">
             <x-form.select name="from_account_id" :label="__('petty_cash.top_up.from_account_id')" :value="$defaultSource" :options="$sources" required />
+            @include('funds::partials.pick')
             <x-form.number name="amount" :label="__('petty_cash.top_up.amount')" :value="$defaultAmount" required />
             <x-form.date name="date" :label="__('petty_cash.top_up.date')" :value="$today" required />
         </div>

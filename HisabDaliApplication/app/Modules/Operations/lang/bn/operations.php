@@ -15,6 +15,7 @@ return [
         'contract_project' => ['planned' => 'শুরু হয়নি', 'active' => 'চলছে', 'paused' => 'থেমে আছে', 'completed' => 'হস্তান্তর হয়েছে', 'closed' => 'শেষ', 'cancelled' => 'বাতিল'],
         // Batch 29 (M47.01).
         'freelance_project' => ['planned' => 'কথা চলছে', 'active' => 'চলছে', 'paused' => 'থেমে আছে', 'completed' => 'হস্তান্তর হয়েছে', 'cancelled' => 'বাতিল'],
+        'mosque_project' => ['planned' => 'পরিকল্পনা', 'active' => 'চলছে', 'paused' => 'থেমে আছে', 'completed' => 'শেষ হয়েছে', 'cancelled' => 'বাতিল'],
         'crop_cycle' => [
             'planned' => 'পরিকল্পনা',
             'active' => 'চলছে',

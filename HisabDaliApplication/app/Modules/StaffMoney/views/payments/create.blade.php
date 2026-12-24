@@ -36,6 +36,7 @@
             </table></div>
             <section class="card grid gap-4 sm:grid-cols-2">
                 <x-form.select name="account_id" :label="__('staff_payments.fields.account_id')" :options="$accounts" :value="$account" required />
+                @include('funds::partials.pick')
                 <x-form.date name="day" :label="__('staff_payments.fields.day')" :value="$today" :max="$today" required />
                 <x-form.text name="reference" :label="__('staff_payments.fields.reference')" maxlength="60" :help="__('staff_payments.help.reference')" />
                 <x-form.text name="note" :label="__('staff_payments.fields.note')" maxlength="200" />

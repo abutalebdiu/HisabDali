@@ -127,6 +127,6 @@ class BookController extends Controller
     /** @return array<string, string> */
     public static function parties(): array
     {
-        return Party::query()->orderBy('name')->limit(2000)->pluck('name', 'id')->mapWithKeys(fn ($name, $id) => [(string) $id => (string) $name])->all();
+        return Party::query()->shown()->orderBy('name')->limit(2000)->pluck('name', 'id')->mapWithKeys(fn ($name, $id) => [(string) $id => (string) $name])->all();
     }
 }

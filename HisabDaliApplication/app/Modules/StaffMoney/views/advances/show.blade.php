@@ -32,6 +32,7 @@
                         <form method="POST" action="{{ route('panel.staff_advances.approve', $advance) }}" class="mt-3 grid gap-4 sm:grid-cols-2" novalidate>@csrf
                             <x-form.number name="amount" :label="__('staff_advances.fields.amount')" :value="Money::toTaka($advance->amount_paisa)" required />
                             <x-form.select name="account_id" :label="__('staff_advances.fields.account_id')" :options="$accounts" :value="$account" required />
+                            @include('funds::partials.pick')
                             <x-form.date name="day" :label="__('staff_advances.fields.day')" :value="$today" :max="$today" required />
                             <x-form.text name="note" :label="__('staff_advances.fields.note')" maxlength="200" />
                             @include('staff_money::partials.plan_fields', ['values' => ['instalment' => Money::toTaka($advance->instalment_paisa), 'first_month' => $advance->first_month]])

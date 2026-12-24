@@ -167,6 +167,16 @@ final class SyncEntities
         'free_wallet' => ['service.freelance', 'service.freelance.wallet.view', null, null],
         'free_team' => ['service.freelance', 'service.freelance.team.view', null, null],
         'free_team_pay' => ['service.freelance', 'service.freelance.team.view', null, null],
+        // Batch 30 (M48.02 to M48.05; M49.01, M49.02): written on the web only.
+        'mosque_donation' => ['community.mosque', 'community.mosque.donation.view', null, null],
+        'fund_move' => ['community.mosque', 'community.mosque.fund.view', null, null],
+        'mosque_wage' => ['community.mosque', 'community.mosque.pay.view', null, null],
+        'mosque_wage_pay' => ['community.mosque', 'community.mosque.pay.view', null, null],
+        'coop_join' => ['community.association', 'community.association.member.view', null, null],
+        'coop_share_back' => ['community.association', 'community.association.member.view', null, null],
+        'coop_saving' => ['community.association', 'community.association.saving.view', null, null],
+        'coop_saving_back' => ['community.association', 'community.association.saving.view', null, null],
+        'coop_loan_let' => ['community.association', 'community.association.loan.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
@@ -359,7 +369,7 @@ final class SyncEntities
                 'model' => Party::class, 'module_key' => 'core.party', 'view' => 'core.party.party.view', 'tier' => 1,
                 'with' => ['allRoles'], 'writer' => PartyWriter::class,
                 // Batch 29 (M48.01): that somebody belongs to a mosque or gives to it goes only to the phone of whoever may see that list.
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->shown($keys)->afterQuery(fn ($rows) => $rows->each(fn ($p) => $p instanceof Party && $p->relationLoaded('allRoles') && $p->setRelation('allRoles', $p->allRoles->whereNotIn('role_key', Party::hiddenRoles($keys))->values()))),
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->shown($keys, $b)->afterQuery(fn ($rows) => $rows->each(fn ($p) => $p instanceof Party && $p->relationLoaded('allRoles') && $p->setRelation('allRoles', $p->allRoles->whereNotIn('role_key', Party::hiddenRoles($keys, $b))->values()))),
                 'actions' => ['create' => 'core.party.party.create', 'update' => 'core.party.party.update', 'archive' => 'core.party.party.update'],
             ],
             'item' => [
@@ -400,7 +410,8 @@ final class SyncEntities
             'operation' => [
                 'model' => Operation::class, 'module_key' => 'core.operation', 'tier' => 2, 'writer' => OperationWriter::class,
                 'view' => self::operationKeys('view'),
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereIn('operation_type', self::operationTypesSeen($b, $keys)),
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereIn('operation_type', self::operationTypesSeen($b, $keys))
+                    ->unless(self::seesMemberLoans($b, $u, $keys), fn ($w) => $w->whereNotIn('id', self::memberLoanOperations($b))),
                 // Open ones in full, closed ones for the history window (BR-M25.05-01).
                 'history_filter' => fn (Builder $q, string $from) => $q->where(fn ($w) => $w
                     ->whereNotIn('status', self::finalOperationStatuses())
@@ -439,14 +450,17 @@ final class SyncEntities
                     ->when(! in_array('hr.employee.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'employee'))
                     ->when(! in_array('service.travel.traveller.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'traveller')),
             ],
-            'loan' => ['model' => Loan::class, 'module_key' => 'core.ledger', 'view' => 'core.ledger.loan.view', 'tier' => 2],
+            // Batch 30 (M49.03): what an association lent to a member only for who may see such loans; the same for the operation and the vouchers of it.
+            'loan' => ['model' => Loan::class, 'module_key' => 'core.ledger', 'view' => 'core.ledger.loan.view', 'tier' => 2,
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => self::seesMemberLoans($b, $u, $keys) ? $q : $q->whereNull('charge_account')],
 
             // Tier 3: history, the last sync.history_days days.
             'voucher' => [
                 'model' => Voucher::class, 'module_key' => 'core.ledger', 'tier' => 3, 'history' => 'voucher_date',
                 'with' => ['lines'], 'writer' => VoucherWriter::class,
                 'view' => self::voucherViewKeys(),
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereIn('voucher_type', self::voucherTypesSeen($b, $keys)),
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereIn('voucher_type', self::voucherTypesSeen($b, $keys))
+                    ->unless(self::seesMemberLoans($b, $u, $keys), fn ($w) => $w->where(fn ($o) => $o->whereNull('operation_id')->orWhereNotIn('operation_id', self::memberLoanOperations($b)))),
                 'module_for' => fn (array $data) => self::VOUCHER_TYPES[(string) ($data['voucher_type'] ?? '')][0] ?? null,
                 'permission_for' => fn (array $data, string $action) => self::voucherKey((string) ($data['voucher_type'] ?? ''), $action),
                 'actions' => ['create' => null, 'reverse' => null],
@@ -455,8 +469,9 @@ final class SyncEntities
                 'model' => JournalEntry::class, 'module_key' => 'core.ledger', 'view' => 'core.ledger.ledger.view', 'tier' => 3,
                 'cursor' => 'posted_at', 'history' => 'entry_date', 'with' => ['lines'],
                 // FR-M13.09-04 stand-in: owner money and inter-business entries reach only the owner.
+                // Batch 30: whose pay, gift, saving or loan it is only for who may see it (SalaryVeil), as on the pages of the books.
                 'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) ? $q
-                    : $q->where(fn ($w) => $w->whereNull('voucher_id')->orWhereNotIn('voucher_id', Voucher::withoutGlobalScopes()
+                    : $q->afterQuery(fn ($rows) => $rows->each(fn ($e) => $e instanceof JournalEntry && $e->relationLoaded('lines') && \App\Modules\Payroll\Support\SalaryVeil::entry($e)->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $e->posting_rule))))->where(fn ($w) => $w->whereNull('voucher_id')->orWhereNotIn('voucher_id', Voucher::withoutGlobalScopes()
                         ->select('id')->where('business_id', $b->getKey())->whereIn('voucher_type', ['owner_money', 'inter_business']))),
             ],
             'stock_movement' => [
@@ -610,5 +625,16 @@ final class SyncEntities
         } catch (Throwable) {
             return ['completed', 'abandoned', 'cancelled', 'closed'];
         }
+    }
+
+    /** Batch 30 (M49.03). @param list<string> $keys */
+    private static function seesMemberLoans(Business $business, User $user, array $keys): bool
+    {
+        return in_array('community.association.loan.view', $keys, true) || SyncGate::isOwner($business, $user);
+    }
+
+    private static function memberLoanOperations(Business $business): \Illuminate\Database\Query\Builder
+    {
+        return \Illuminate\Support\Facades\DB::table('loans')->where('business_id', $business->getKey())->whereNotNull('charge_account')->select('operation_id');
     }
 }
