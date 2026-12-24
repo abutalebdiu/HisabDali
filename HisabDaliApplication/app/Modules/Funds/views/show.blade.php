@@ -5,10 +5,20 @@
     <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div><h1 class="text-xl font-semibold sm:text-2xl">{{ $name }}</h1>
             <p @class(['text-2xl font-semibold tabular-nums', 'text-amber-800' => $now < 0])>{{ Money::signed($now) }}</p>
+            @if ($fund?->kind === 'purpose')
+                <dl class="mt-1 max-w-2xl space-y-1 text-sm">
+                    @if ($fund->what_for)<div><dt class="text-gray-600">{{ __('funds.fields.what_for') }}</dt><dd class="whitespace-pre-line">{{ $fund->what_for }}</dd></div>@endif
+                    @if ($donor)<div><dt class="inline text-gray-600">{{ __('funds.given_by') }}:</dt> <dd class="inline">{{ $donor->name }}</dd></div>@endif
+                    @if ($fund->until_on)<div><dt class="inline text-gray-600">{{ __('funds.until_day') }}:</dt> <dd class="inline">{{ Display::date($fund->until_on) }}</dd></div>@endif
+                </dl>
+            @endif
             @if ($fund?->note)<p class="max-w-2xl whitespace-pre-line text-sm text-gray-700">{{ $fund->note }}</p>@endif
             @if ($fund && ! $fund->active)<p class="text-sm text-gray-600">{{ __('funds.is_away') }}</p>@endif</div>
-        @if ($may && ($fund === null || $fund->active))<div class="flex flex-wrap gap-2"><a href="{{ route('panel.funds.move', array_filter([$fund === null || ! $fund->closed ? 'from' : 'to' => $fund?->getKey()])) }}" class="btn-secondary">{{ __('funds.nav.move') }}</a>@if ($fund)<a href="{{ route('panel.funds.edit', $fund) }}" class="btn-secondary">{{ __('ui.edit') }}</a>@endif</div>@endif
+        <div class="flex flex-wrap gap-2">@if ($fund)<a href="{{ route('panel.funds.statement', [$fund] + $period->query()) }}" class="btn-secondary">{{ __('funds.statement.title') }}</a>@endif
+        @if ($may && ($fund === null || $fund->active))<a href="{{ route('panel.funds.move', array_filter([$fund === null || ! $fund->closed ? 'from' : 'to' => $fund?->getKey()])) }}" class="btn-secondary">{{ __('funds.nav.move') }}</a>@if ($fund)<a href="{{ route('panel.funds.edit', $fund) }}" class="btn-secondary">{{ __('ui.edit') }}</a>@endif @endif</div>
     </div>
+    @if ($fund?->isOver($today) && $now > 0)<p class="card mb-3 max-w-3xl !border-amber-300 bg-amber-50 text-sm text-amber-900" role="status">{{ __('funds.time_over', ['fund' => $fund->name, 'date' => Display::date($fund->until_on), 'sum' => Money::show($now)]) }}</p>@endif
+    @if ($below)<p class="card mb-3 max-w-3xl !border-amber-300 bg-amber-50 text-sm text-amber-900" role="status">{{ __('funds.below_on', ['date' => Display::date(Carbon::parse($below['day'])), 'sum' => Money::show($below['paisa'])]) }}</p>@endif
     @foreach (['form', 'fund', 'why'] as $box)@error($box)<p class="error mb-3" role="alert">{{ $message }}</p>@enderror @endforeach
     <div class="mb-2 flex flex-wrap gap-2 text-sm">@foreach (['this_month', 'last_month', 'this_year'] as $key)<a href="{{ $at.'?period='.$key }}" @class(['rounded-full border px-3 py-1.5', 'border-emerald-600 bg-emerald-50 font-medium text-emerald-800' => $period->preset === $key, 'border-gray-200 bg-white text-gray-600' => $period->preset !== $key])>{{ __('reports.presets.'.$key) }}</a>@endforeach</div>
     <form method="GET" action="{{ $at }}" class="mb-4 flex flex-wrap items-end gap-3"><input type="hidden" name="period" value="custom">

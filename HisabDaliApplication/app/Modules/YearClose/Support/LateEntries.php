@@ -9,6 +9,7 @@ use App\Modules\YearClose\Models\YearClose;
 use App\Support\Display;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -41,6 +42,13 @@ final class LateEntries
 
                 return $r;
             });
+    }
+
+    /** All of them as rows for a file (the export for an audit, M51.05), the oldest first. Batch 32. @param array{starts_on: string, ends_on: string} $year */
+    public static function rows(string $businessId, array $year): Collection
+    {
+        return self::query($businessId, $year['starts_on'], $year['ends_on'])->leftJoin('users as u', 'u.id', '=', 'e.posted_by')->orderBy('e.posted_at')->orderBy('e.id')
+            ->select(['e.entry_date', 'e.entry_kind', 'e.posted_at', 'e.total', 'v.number', 'v.voucher_type', 's.seen_at', 'u.name as by_name'])->selectRaw(self::WRITTEN.' AS written')->get();
     }
 
     /** @param array{starts_on: string, ends_on: string} $year @return array{all: int, unseen: int} */

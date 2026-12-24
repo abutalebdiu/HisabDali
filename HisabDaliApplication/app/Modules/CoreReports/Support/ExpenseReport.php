@@ -289,7 +289,7 @@ final class ExpenseReport
             $r += [
                 'date' => substr((string) $e?->entry_date, 0, 10),
                 'posted_at' => (string) $e?->posted_at,
-                'number' => $e?->number ?: (string) ($e?->description ?? '—'),
+                'number' => $e?->number ?: (string) (\App\Modules\Home\Support\HomeWords::show($e?->description) ?? '—'), // batch 32: words of a home are kept hidden
                 'voucher_id' => $e?->voucher_id ? (string) $e->voucher_id : null,
                 'reversal' => $e?->entry_kind === 'reversal',
                 'label' => implode(', ', $names),

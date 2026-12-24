@@ -24,12 +24,17 @@ final class ScheduleLinks
         'animal_care' => ['panel.livestock.records.show', 'livestock_record_id'],
         // Batch 27 (M44.03): the instalments of a journey.
         'travel_due' => ['panel.travel_bookings.show', 'booking_id'],
+        // Batch 32 (M52.03): savings of a home.
+        'home_saving_pay' => ['panel.home_savings.show', 'saving_id'],
+        'home_saving_end' => ['panel.home_savings.show', 'saving_id'],
     ];
 
     /** Path of the page (no host), or null when there is none. */
     public static function url(Schedule $schedule): ?string
     {
         [$route, $key] = self::PAGES[$schedule->schedule_type] ?? ['panel.schedules.show', false];
+        // Batch 32 (M52.04): a home has pages of its own for money lent and borrowed.
+        $schedule->schedule_type === 'loan_due' && \App\Modules\Home\Support\Home::is((string) $schedule->business_id) && $route = 'panel.home_lending.show';
         $id = match ($key) {
             false => $schedule->getKey(),
             null => $schedule->asset_id,

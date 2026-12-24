@@ -61,13 +61,14 @@ final class LoanSchedule
         $schedule->forceFill([
             'business_id' => $loan->business_id,
             'schedule_type' => $loan->isMemberLoan() ? 'member_loan' : (string) LoanSettings::get('schedule_type'), // batch 30: quiet, no list of tasks and no notice names who borrowed
-            'title' => mb_substr(__('loans.plan.schedule_title', ['code' => $loan->code, 'name' => $loan->name], 'bn'), 0, 120),
+            // Batch 32: at home neither the name nor the sum stands open here.
+            'title' => mb_substr(__('loans.plan.schedule_title', ['code' => $loan->code, 'name' => $loan->isAtHome() ? __('loans.kind_short.'.$loan->loan_kind, [], 'bn') : $loan->name], 'bn'), 0, 120),
             'operation_id' => $loan->operation_id,
             'party_id' => $loan->party_id,
             'rule' => self::rule($freq, $count),
             'starts_on' => $first,
             'remind_before_days' => $remind,
-            'amount_paisa' => $amount > 0 ? $amount : null,
+            'amount_paisa' => $amount > 0 && ! $loan->isAtHome() ? $amount : null,
             // Instalments dated before today are made too, so an older loan's plan shows them (ScheduleEngine starts at generate_from).
             'attributes' => ['generate_from' => $first, 'loan_id' => $loan->getKey()],
             'status' => Schedule::ACTIVE,

@@ -13,6 +13,7 @@
     <section class="card mb-4"><dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div><dt class="text-gray-600">{{ $w('spent') }}</dt><dd class="text-xl font-semibold tabular-nums">{{ Money::signed($spent) }}</dd></div>
         <div><dt class="text-gray-600">{{ $w('given') }}</dt><dd class="text-lg font-semibold tabular-nums text-emerald-800">{{ Money::signed($given) }}</dd></div>
+        @if ($flats > 0)<div><dt class="text-gray-600">{{ $w('from_flats') }}</dt><dd class="text-lg font-semibold tabular-nums text-emerald-800">{{ Money::signed($flats) }}</dd></div>@endif
         @if ($left !== null)<div><dt class="text-gray-600">{{ $w($left < 0 ? 'over' : 'left', ['budget' => Money::show($p->budget_paisa)]) }}</dt><dd @class(['text-lg font-semibold tabular-nums', 'text-amber-800' => $left < 0])>{{ Money::show($left) }}</dd></div>@endif
         @if ($fundHas !== null)<div><dt class="text-gray-600">{{ $w('in_fund', ['fund' => $fundName]) }}</dt><dd @class(['text-lg font-semibold tabular-nums', 'text-amber-800' => $fundHas < 0])>{{ Money::signed($fundHas) }}</dd></div>@endif
     </dl>

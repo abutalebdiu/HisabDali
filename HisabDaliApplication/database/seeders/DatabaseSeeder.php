@@ -150,6 +150,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Flats\Database\Seeders\BuildingDemoSeeder::class);
             // Batch 31: members, subscriptions, gifts, a grant and two projects of "নমুনা ক্লাব ও পাঠাগার" (M51).
             $this->call(\App\Modules\ClubPeople\Database\Seeders\ClubDemoSeeder::class);
+            // Batch 32: "নমুনা নিজের হিসাব" (M52): entries, accounts, a budget, savings, lending and a tax list.
+            $this->call(\App\Modules\Home\Database\Seeders\HomeDemoSeeder::class);
+            // Batch 32: "নমুনা পরিবার" (M53): members, common and own costs, money given.
+            $this->call(\App\Modules\Family\Database\Seeders\FamilyDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).

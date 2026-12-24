@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53',
     ];
 
     private int $added = 0;
@@ -234,6 +234,13 @@ class EntityTypeSeeder extends Seeder
                 'final' => ['completed', 'cancelled'],
                 'system_only' => true,
             ]],
+            // Batch 32 (M52.03): a DPS, FDR, savings certificate or a goal somebody saves for.
+            ['operation', 'home_saving', 'সঞ্চয় বা লক্ষ্য', 'Savings or a goal', 'home.personal', [
+                'statuses' => ['active', 'completed', 'cancelled'],
+                'transitions' => [['active', 'completed'], ['completed', 'active'], ['active', 'cancelled'], ['cancelled', 'active']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
             ['operation', 'borrowing', 'নেওয়া ঋণ', 'Loan taken', 'core.ledger', $loan + ['prefix' => 'LN']],
             ['operation', 'dadan_taken', 'নেওয়া দাদন', 'Dadan taken', 'core.ledger', $loan + ['prefix' => 'DN']],
             ['operation', 'lending', 'দেওয়া ঋণ বা দাদন', 'Loan or dadan given', 'core.ledger', $loan + ['prefix' => 'LD']],
@@ -257,6 +264,9 @@ class EntityTypeSeeder extends Seeder
             ['schedule', 'flat_charge', 'ফ্ল্যাটের সার্ভিস চার্জ', 'Service charge of a flat', 'community.building', $schedule],
             ['schedule', 'flat_reserve', 'রিজার্ভ ফান্ডের চাঁদা', 'Reserve fund of a flat', 'community.building', $schedule],
             ['schedule', 'flat_extra', 'ফ্ল্যাটের বাড়তি পাওনা', 'Extra due of a flat', 'community.building', $schedule],
+            // Batch 32 (M52.03): the day to pay in, and the day a DPS, FDR or certificate ends.
+            ['schedule', 'home_saving_pay', 'সঞ্চয়ের কিস্তি', 'Instalment of savings', 'home.personal', $schedule],
+            ['schedule', 'home_saving_end', 'সঞ্চয়ের মেয়াদ শেষ', 'End of savings', 'home.personal', $schedule],
             ['schedule', 'travel_due', 'যাত্রার কিস্তি', 'Instalment for a journey', 'service.travel', $schedule],
 
             // Documents (M34); none is sensitive in R1

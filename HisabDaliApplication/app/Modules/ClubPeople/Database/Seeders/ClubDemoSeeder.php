@@ -11,6 +11,7 @@ use App\Modules\ClubGifts\Support\Grants;
 use App\Modules\ClubGifts\Support\Things;
 use App\Modules\ClubPeople\Support\ClubDues;
 use App\Modules\ClubPeople\Support\ClubSettings;
+use App\Modules\ClubYear\Database\Seeders\ClubYearDemo;
 use App\Modules\CommunityPeople\Models\CommunityPerson;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityWorks\Support\Works;
@@ -53,6 +54,8 @@ class ClubDemoSeeder extends Seeder
 
         try {
             CommunityPerson::query()->exists() || $this->fill($business, (string) $owner->getKey());
+            // M51.04, M51.05 (batch 32): a fund for one purpose and a draft annual report.
+            ClubYearDemo::fill($business, (string) $owner->getKey());
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

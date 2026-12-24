@@ -1,4 +1,4 @@
-{{-- M51.01 The collecting sheet: many people, one press. Needs $rows, $words, $accounts, $today, $key, $saved (key of the sheet just written). Added by hand (batch 31). --}}
+{{-- M51.01 The collecting sheet: many people, one press. Needs $rows, $words, $accounts, $funds, $today, $key, $saved (key of the sheet just written). Added by hand (batch 31). --}}
 @php use App\Modules\Ledger\Support\Money; use App\Modules\MosqueDonations\Support\Subscriptions; use App\Support\Display; $w = fn (string $k, array $v = []) => __('club_people.dues.'.$k, $v); @endphp
 <x-layouts.panel :title="$w('sheet_title')">
     <p class="mb-2 text-sm"><a href="{{ route('panel.club_dues.index') }}" class="btn-link !px-0">← {{ $w('title') }}</a></p>
@@ -23,7 +23,7 @@
                     </li>
                 @endforeach
             </ul>
-            <div class="card">@include('mosque_donations::partials.money', ['funds' => [], 'day' => $today, 'auto' => false])
+            <div class="card">@include('mosque_donations::partials.money', ['day' => $today, 'auto' => false])
                 @if ($rows->hasPages())<p class="help mt-3">{{ $w('page_hint') }}</p>@endif
                 <button type="submit" class="btn-primary mt-4 !px-8 !py-3 text-base">{{ __('ui.save') }}</button></div>
         </form>

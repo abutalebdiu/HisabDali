@@ -204,7 +204,7 @@ class FundFormsTest extends TestCase
     public function test_a_thing_bought_on_instalments_from_a_fund(): void
     {
         $shop = $this->person('জেনারেটরের দোকান', null, ['supplier']);
-        $data = ['asset_mode' => 'new', 'asset_type' => 'machine', 'asset_name' => 'জেনারেটর', 'party_id' => (string) $shop->getKey(), 'bought_on' => '2026-12-20', 'price' => '৫০০০', 'down' => '১০০০', 'pay_account_id' => $this->account('1010'), 'instalment' => '১০০০', 'count' => '৪', 'freq' => 'monthly', 'every' => '1', 'first_due_on' => '2027-01-20', 'remind_before_days' => '5', 'key' => (string) Str::uuid7(), 'fund_id' => (string) $this->building->getKey()];
+        $data = ['asset_mode' => 'new', 'asset_type' => 'equipment', 'asset_name' => 'জেনারেটর', 'party_id' => (string) $shop->getKey(), 'bought_on' => '2026-12-20', 'price' => '৫০০০', 'down' => '১০০০', 'pay_account_id' => $this->account('1010'), 'instalment' => '১০০০', 'count' => '৪', 'freq' => 'monthly', 'every' => '1', 'first_due_on' => '2027-01-20', 'remind_before_days' => '5', 'key' => (string) Str::uuid7(), 'fund_id' => (string) $this->building->getKey()];
         $send = fn (array $more) => $this->from(route('panel.instalments.create'))->post(route('panel.instalments.store'), $more + $data);
         $seen = $send(['step' => 'look'])->assertSessionHasNoErrors()->getSession()->get('quote');
         $send(['step' => 'save', 'seen' => $seen['sign']])->assertSessionHasNoErrors();

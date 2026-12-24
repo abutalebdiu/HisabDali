@@ -3,6 +3,7 @@
 namespace App\Modules\Funds\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\Funds\Models\Fund;
 use App\Modules\Funds\Support\Funds;
 use App\Modules\Ledger\Support\Money;
 use App\Support\Access\CurrentBusiness;
@@ -23,18 +24,24 @@ class FundRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['name', 'note'];
+        return ['name', 'note', 'what_for'];
     }
 
     public function rules(): array
     {
         $new = $this->isMethod('POST');
+        $fund = $this->route('fund');
+        // Only a fund for one purpose has these (M51.04, batch 32).
+        $purpose = ($new ? $this->input('kind') : ($fund instanceof Fund ? $fund->kind : null)) === Fund::PURPOSE;
 
         return [
             'name' => ['required', ...FieldRules::shortText(80), 'min:2'],
             'kind' => $new ? ['required', ...FieldRules::oneOf(Funds::kinds(CurrentBusiness::get()))] : ['exclude'],
             'target' => ['nullable', ...FieldRules::money()],
             'note' => ['nullable', ...FieldRules::longText(500)],
+            'what_for' => $purpose ? ['required', ...FieldRules::longText(500), 'min:3'] : ['exclude'],
+            'donor_id' => $purpose && Funds::seesGivers(CurrentBusiness::get()) ? ['nullable', 'uuid'] : ['exclude'],
+            'until_on' => $purpose ? ['nullable', ...FieldRules::planDate()] : ['exclude'],
             'form_key' => $new ? ['required', 'uuid'] : ['exclude'],
         ];
     }

@@ -3,6 +3,9 @@
 namespace App\Modules\Funds\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\ClubGifts\Support\Foreign;
+use App\Modules\ClubGifts\Support\Gifts;
+use App\Modules\CommunityPeople\Support\People;
 use App\Modules\Funds\Models\Fund;
 use App\Modules\Funds\Requests\FundRequest;
 use App\Modules\Funds\Support\FundBook;
@@ -34,7 +37,7 @@ class FundController extends Controller
         [$month, $year] = array_map(fn (string $from) => collect(FundReport::month($business, $from, $today->toDateString()))->keyBy(fn (array $r) => (string) $r['fund_id']), [$today->startOfMonth()->toDateString(), $today->startOfYear()->toDateString()]);
 
         return view('funds::index', [
-            'money' => Funds::moneys((string) $business->getKey()), 'collected' => FundReport::collected((string) $business->getKey()), 'month' => $month, 'year' => $year, 'may' => Funds::allows('fund.manage'), 'kinds' => Funds::kinds($business),
+            'money' => Funds::moneys((string) $business->getKey()), 'collected' => FundReport::collected((string) $business->getKey()), 'month' => $month, 'year' => $year, 'may' => Funds::allows('fund.manage'), 'kinds' => Funds::kinds($business), 'today' => $today->toDateString(),
             'funds' => Fund::query()->where('active', true)->orderBy('sort')->orderBy('name')->get(), 'away' => Fund::query()->where('active', false)->orderBy('name')->get(),
         ]);
     }
@@ -50,6 +53,8 @@ class FundController extends Controller
         $page = max(1, (int) BanglaInput::digits(is_string($request->query('page')) ? $request->query('page') : '1'));
 
         return view('funds::show', [
+            // M51.04 (batch 32): who gave it, for whoever may know, and a day on which a cost stood before the money.
+            'donor' => $row?->donor_id !== null && Funds::seesGivers($business) ? $row->donor : null, 'below' => $row === null ? null : (Funds::belowOnDays((string) $business->getKey(), (string) $row->getKey())[(string) $row->getKey()] ?? null), 'today' => CarbonImmutable::now('Asia/Dhaka')->toDateString(),
             'fund' => $row, 'period' => $period, 'opening' => $list['opening'], 'closing' => $list['closing'], 'now' => Funds::money((string) $business->getKey(), $row?->getKey()), 'may' => Funds::allows('fund.manage'),
             'entries' => (new LengthAwarePaginator(array_slice($list['rows'], ($page - 1) * 100, 100), count($list['rows']), 100, $page, ['path' => $request->url()]))->withQueryString(),
         ]);
@@ -57,9 +62,11 @@ class FundController extends Controller
 
     public function create(Request $request): View
     {
-        $kind = in_array($request->query('kind'), $kinds = Funds::kinds(self::business()), true) ? (string) $request->query('kind') : null;
+        $kinds = Funds::kinds(self::business());
+        // A club has only one kind beside "other": it is proposed.
+        $kind = in_array($request->query('kind'), $kinds, true) ? (string) $request->query('kind') : ($kinds[0] === Fund::PURPOSE ? Fund::PURPOSE : null);
 
-        return view('funds::form', ['kinds' => $kinds, 'fund' => new Fund(['kind' => $kind, 'name' => $kind === null || $kind === Fund::OTHER ? null : (string) __('funds.kinds.'.$kind)]), 'key' => (string) old('form_key', Str::uuid())]);
+        return view('funds::form', self::donors($request) + ['kinds' => $kinds, 'fund' => new Fund(['kind' => $kind, 'name' => $kind === null || in_array($kind, [Fund::OTHER, Fund::PURPOSE], true) ? null : (string) __('funds.kinds.'.$kind)]), 'key' => (string) old('form_key', Str::uuid())]);
     }
 
     public function store(FundRequest $request): RedirectResponse
@@ -71,9 +78,9 @@ class FundController extends Controller
         });
     }
 
-    public function edit(Fund $fund): View
+    public function edit(Request $request, Fund $fund): View
     {
-        return view('funds::form', ['kinds' => [], 'fund' => $fund, 'key' => null]);
+        return view('funds::form', self::donors($request, $fund) + ['kinds' => [], 'fund' => $fund, 'key' => null]);
     }
 
     public function update(FundRequest $request, Fund $fund): RedirectResponse
@@ -83,6 +90,21 @@ class FundController extends Controller
 
             return redirect()->route('panel.funds.show', $row)->with('success', __('ui.updated', ['item' => $row->name]));
         });
+    }
+
+    /** Givers to pick for a purpose fund (M51.04, batch 32): only for whoever may see them, those from abroad only while that part is open. @return array{donors: ?array<string, string>, words: string} */
+    private static function donors(Request $request, ?Fund $fund = null): array
+    {
+        $business = self::business();
+
+        if (! Funds::seesGivers($business) || ($fund !== null && $fund->kind !== Fund::PURPOSE)) {
+            return ['donors' => null, 'words' => ''];
+        }
+
+        $words = mb_substr(trim(is_string($request->query('q')) ? $request->query('q') : ''), 0, 60);
+        $keep = (string) old('donor_id', $fund?->donor_id);
+
+        return ['words' => $words, 'donors' => Gifts::givers($business, [People::DONOR], $words, false, $keep === '' ? null : $keep, Foreign::open($business) ? null : 'here')];
     }
 
     /** May money be moved out of it to another fund? */

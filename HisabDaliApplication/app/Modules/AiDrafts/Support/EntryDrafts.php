@@ -62,6 +62,9 @@ final class EntryDrafts
         if (! DraftKinds::moduleOn($b)) {
             return $fail('module_off');
         }
+        if (! \App\Modules\Home\Support\HomeAi::allowed($b)) {
+            return $fail('home_off'); // batch 32
+        }
         if (! Consents::allowsAi($u)) {
             return $fail('consent_required');
         }
@@ -238,6 +241,10 @@ final class EntryDrafts
 
             if (! DraftKinds::moduleOn($b)) {
                 throw new DraftException('module_off');
+            }
+            // Batch 32: like a consent taken back, a switch turned off again stops what AI read before.
+            if (! \App\Modules\Home\Support\HomeAi::allowed($b)) {
+                throw new DraftException('home_off');
             }
             if (! Consents::allowsAi($u)) {
                 throw new DraftException('consent_required');

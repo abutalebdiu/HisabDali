@@ -5,6 +5,8 @@ namespace App\Modules\Reports\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Membership;
 use App\Models\Voucher;
+use App\Models\VoucherLine;
+use App\Modules\Home\Support\Home;
 use App\Modules\Parties\Models\Party;
 use App\Modules\ProfitLoss\Support\ProfitService;
 use App\Modules\Reports\Support\CardProvider;
@@ -42,9 +44,15 @@ use Throwable;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|\Illuminate\Http\RedirectResponse
     {
         $business = CurrentBusiness::get();
+
+        // Batch 32 (M53.01): a member of a family who may see only a part of the costs begins on that page.
+        if (\App\Modules\Family\Support\FamilyRights::only($business)) {
+            return redirect()->route('panel.family_costs.index');
+        }
+
         $user = $request->user();
         $period = ReportPeriod::fromRequest($request, (string) ReportSettings::get('dashboard.default_preset'));
 
@@ -102,7 +110,12 @@ class DashboardController extends Controller
     /** Quick actions: each needs its page to exist, its key and its module. */
     private static function quick($business, $user): array
     {
-        $rows = [
+        // Batch 32 (M52): a person's or a family's own book has no sales.
+        $rows = Home::is($business) ? [
+            ['label' => __('home_money.write.expense'), 'icon' => 'minus', 'route' => 'panel.home_money.create', 'key' => 'home.personal.money.record', 'module' => 'home.personal'],
+            ['label' => __('home_money.write.income'), 'icon' => 'plus', 'route' => 'panel.home_money.create', 'with' => ['kind' => 'income'], 'key' => 'home.personal.money.record', 'module' => 'home.personal'],
+            ['label' => __('home_money.write.move'), 'icon' => 'cash', 'route' => 'panel.home_accounts.move', 'key' => 'home.personal.money.record', 'module' => 'home.personal'],
+        ] : [
             ['label' => __('panel.dashboard.q_sale'), 'icon' => 'bag', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
             ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
             ['label' => __('panel.dashboard.q_collect'), 'icon' => 'cash', 'route' => 'panel.collections.create', 'key' => 'core.sales.collection.create', 'module' => 'core.sales'],
@@ -110,7 +123,7 @@ class DashboardController extends Controller
             ['label' => __('panel.dashboard.q_staff'), 'icon' => 'users', 'route' => 'panel.staff.create', 'key' => 'core.business.member.create', 'module' => 'core.business'],
         ];
 
-        return array_values(array_map(fn ($r) => $r + ['url' => route($r['route'])], array_filter($rows, fn ($r) => Route::has($r['route'])
+        return array_values(array_map(fn ($r) => $r + ['url' => route($r['route'], $r['with'] ?? [])], array_filter($rows, fn ($r) => Route::has($r['route'])
             && ReportAccess::holds($business, $user, $r['key']) && ModuleSwitch::on($business, $r['module']))));
     }
 
@@ -118,6 +131,15 @@ class DashboardController extends Controller
     private static function steps($business, $user, int $team, bool $hasEntries): array
     {
         $url = fn (string $route, string $key) => Route::has($route) && ReportAccess::holds($business, $user, $key) ? route($route) : null;
+
+        if (Home::is($business)) {
+            return [
+                ['label' => __('home_money.first.start'), 'done' => VoucherLine::query()->whereIn('voucher_id', Voucher::query()->select('id')->ofType('opening_balance')->posted())->exists(), 'url' => $url('panel.home_accounts.start', 'home.personal.money.manage')],
+                ['label' => __('home_money.first.write'), 'done' => Voucher::query()->ofType(['expense', 'income'])->exists(), 'url' => $url('panel.home_money.create', 'home.personal.money.record')],
+                ['label' => __('home_money.budget.make'), 'done' => DB::table('budgets')->where('business_id', $business->getKey())->exists(), 'url' => $url('panel.home_money.first_budget', 'core.report.budget.manage')],
+            ];
+        }
+
         $hasParty = class_exists(Party::class) ? Party::query()->exists() : false;
         $hasSale = Voucher::query()->where('voucher_type', 'sale')->exists();
 

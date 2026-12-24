@@ -40,9 +40,12 @@ abstract class LoanVoucherType extends BaseVoucherType
     /** Batch 30: what a member borrowed from an association stands in its books, never in the change log. */
     private bool $quiet = false;
 
+    /** Batch 32 (M52.04): money lent or borrowed at home: the sum stays out of the change log. */
+    private bool $atHome = false;
+
     public function auditsSum(): bool
     {
-        return ! $this->quiet;
+        return ! $this->quiet && ! $this->atHome;
     }
 
     /** Batch 30 (M49.03): a rule of its own for loans of members, so that the pages of the books can keep back who borrowed (SalaryVeil). */
@@ -75,6 +78,7 @@ abstract class LoanVoucherType extends BaseVoucherType
     {
         $loan = $this->loanOf($voucher);
         $this->quiet = $loan->isMemberLoan();
+        $this->atHome = $loan->isAtHome();
         $this->requireKinds($lines, $this->kinds());
         $this->requirePositive($lines);
 

@@ -35,6 +35,8 @@ return [
     'guess_title' => 'By the end of the month',
     'guess_help' => 'The amount for the end of the month is only a guess: if spending goes on as it did so far. A heading with costs on one or two days a month (such as rent) is not stretched.',
     'source' => 'Spending comes from the entries in your books, by the date of the voucher. Reversed vouchers do not count.',
+    'source_home' => 'Costs come from what you wrote, by the day of the cost. What was removed does not count.',
+    'quick' => 'Make one in two minutes',
     'source_goods' => 'The purchase price of goods sold, spoiled goods and differences of a stock count are not part of the budget.',
     'more_than_whole' => 'The headings come to :headings together, but the budget for all costs is :whole. Better change one of them.',
     'no_months' => 'No month has a budget yet.',
@@ -67,6 +69,7 @@ return [
         'title_over' => ':name: over the budget',
         'left' => ':month: :used spent of :limit, :left left.',
         'over' => ':month: the budget was :limit, :used is spent. :left too much.',
+        'home' => ':month: see how much it came to and what is left on the budget page.',
     ],
 
     'settings' => [

@@ -4,7 +4,7 @@ namespace App\Modules\Staff\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Support\FieldRules;
-use App\Models\Membership;
+use App\Modules\Staff\Support\StaffInvites;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -55,11 +55,11 @@ class MembershipRequest extends FormRequest
             'name' => ['required', ...FieldRules::personName()],
             // Hand-edited: a stopped person can be invited again on the same row,
             // so only active and invited rows count (FR-M02.02-02, -04).
-            'mobile' => $this->creating() ? ['required', ...FieldRules::mobile(), Rule::unique('memberships', 'mobile')->where('business_id', CurrentBusiness::id())->whereIn('status', [Membership::ACTIVE, Membership::INVITED])] : ['exclude'],
+            'mobile' => $this->creating() ? ['required', ...StaffInvites::mobileRules(CurrentBusiness::id())] : ['exclude'],
             'role_id' => ['required', Rule::in(array_map('strval', array_keys(\App\Models\Role::options())))],
             // BN-08: only for a number with no account; the controller ignores both for an existing account.
             'access' => $this->creating() ? ['nullable', Rule::in(['password', 'invite'])] : ['exclude'],
-            'temp_password' => $this->creating() ? ['exclude_unless:access,password', 'required', 'string', 'min:8', 'max:64', 'confirmed'] : ['exclude'],
+            'temp_password' => $this->creating() ? ['exclude_unless:access,password', 'required', ...StaffInvites::passwordRules()] : ['exclude'],
         ];
     }
 
@@ -72,11 +72,7 @@ class MembershipRequest extends FormRequest
                     return;
                 }
 
-                $sentToday = Membership::query()
-                    ->where('invite_expires_at', '>=', now('Asia/Dhaka')->startOfDay()->addDays(config('hisabdali.staff.invite_days'))->utc())
-                    ->count();
-
-                if ($sentToday >= config('hisabdali.staff.daily_invites')) {
+                if (StaffInvites::dayIsFull()) {
                     $validator->errors()->add('mobile', __('staff.daily_limit', ['max' => config('hisabdali.staff.daily_invites')]));
                 }
             },

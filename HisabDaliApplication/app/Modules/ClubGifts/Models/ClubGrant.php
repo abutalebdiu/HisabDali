@@ -4,6 +4,7 @@ namespace App\Modules\ClubGifts\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
 use App\Modules\CommunityWorks\Models\CommunityWork;
+use App\Modules\Funds\Models\Fund;
 use App\Modules\Parties\Models\Party;
 use App\Support\BanglaInput;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,6 +54,12 @@ class ClubGrant extends Model
     public function work(): BelongsTo
     {
         return $this->belongsTo(CommunityWork::class, 'operation_id')->withoutGlobalScope('business');
+    }
+
+    /** The fund its money is kept in (M51.04, batch 32). */
+    public function fund(): BelongsTo
+    {
+        return $this->belongsTo(Fund::class)->withoutGlobalScope('business');
     }
 
     /** By name, donor or number (AN-3), Bangla digits too. */

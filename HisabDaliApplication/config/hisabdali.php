@@ -131,6 +131,7 @@ return [
             'freelancer' => 'service', 'garage' => 'service', 'repair' => 'service', 'catering' => 'service',
             'hotel' => 'service', 'restaurant' => 'service', 'school' => 'service', 'coaching' => 'service',
             'tutor' => 'service', 'doctor' => 'service', 'diagnostic' => 'service', 'vet' => 'service',
+            'personal' => 'home', 'family' => 'home', // batch 32 (M52, M53)
         ], // any other type uses default_template
         'default_template' => 'general',
         'custom_ranges' => ['cash' => [1011, 1019], 'bank' => [1021, 1029], 'mobile_wallet' => [1032, 1039], 'income' => [4100, 4899], 'expense' => [5300, 5899]],
@@ -319,14 +320,14 @@ return [
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
-            'own_page' => ['loan_due', 'instalment_due', 'asset_service', 'animal_care', 'travel_due'],
+            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'travel_due'],
             // Batch 27: these have a notice of their own (TravelBookings\Support\DueNews), so the morning job leaves them out.
             'own_news' => ['travel_due'],
             // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
             'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],
             'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],
             // Which news a due date sends in the morning (ReminderJob); types not named here are counted in one line a day.
-            'news' => ['loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
+            'news' => ['home_saving_pay' => 'home.saving_pay', 'home_saving_end' => 'home.saving_end', 'loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
         ],
         'crop_cycle' => [
             'season_windows' => [
@@ -369,6 +370,7 @@ return [
             // Batch 31 (M50.04, M51.03).
             'building_work' => 'BW',
             'club_program' => 'KP',
+            'home_saving' => 'HS', // batch 32 (M52.03)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -427,6 +429,7 @@ return [
             'mosque_project' => 'community.mosque.cost',
             'building_work' => 'community.building.cost',
             'club_program' => 'community.club.program',
+            'home_saving' => 'home.personal.saving', // batch 32 (M52.03)
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -545,6 +548,10 @@ return [
             'daily_deposit' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyDepositType',
             // Batch 22: what a driver is let off, and what will never come (M38.04).
             'daily_waiver' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWaiverType',
+            // Batch 32 (M52.03).
+            'home_saving' => 'App\\Modules\\HomeSavings\\Support\\Types\\HomeSavingType',
+            'home_saving_back' => 'App\\Modules\\HomeSavings\\Support\\Types\\HomeSavingBackType',
+            'loan_let_off' => 'App\\Modules\\HomeLending\\Support\\Types\\LoanLetOffType',
             'daily_write_off' => 'App\\Modules\\DailyDeposits\\Support\\Types\\DailyWriteOffType',
             // Batch 24 (M37.06): what an accident or a fine costs, the driver's part, and money from an insurer or the other side.
             'incident_cost' => 'App\\Modules\\VehicleIncidents\\Support\\Types\\IncidentCostType',
@@ -629,6 +636,8 @@ return [
             // Batch 30 (M48.02): money given to a mosque.
             'mosque_donation' => 'App\\Modules\\MosqueDonations\\Support\\Types\\MosqueDonationType',
             'club_gift' => 'App\\Modules\\ClubGifts\\Support\\Types\\ClubGiftType', // batch 31 (M51.02)
+            'family_cost' => 'App\\Modules\\Family\\Support\\Types\\FamilyCostType', // batch 32 (M53.02)
+            'family_give' => 'App\\Modules\\Family\\Support\\Types\\FamilyGiveType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
@@ -682,6 +691,7 @@ return [
             'daily_due' => 'DD',
             'daily_deposit' => 'DP',
             'daily_waiver' => 'DW',
+            'home_saving' => 'HJ', 'home_saving_back' => 'HO', 'loan_let_off' => 'LW', // batch 32 (M52.03, M52.04)
             'daily_write_off' => 'DB',
             'incident_cost' => 'VI',
             'incident_share' => 'VS',
@@ -730,6 +740,8 @@ return [
             'fund_move' => 'MV',
             'mosque_donation' => 'MD', // batch 30 (M48.02)
             'club_gift' => 'NC', // batch 31 (M51.02)
+            'family_cost' => 'FA', // batch 32 (M53.02)
+            'family_give' => 'FG',
             'livestock_use' => 'LU',
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
@@ -808,7 +820,11 @@ return [
             'fund_move' => 'community.mosque.fund.view',
             'mosque_donation' => 'community.mosque.donation.view', // batch 30 (M48.02)
             'club_gift' => 'community.club.gift.view', // batch 31 (M51.02)
+            // Batch 32 (M53.02): with the books, not with home.family.spend.view, which a member who sees only the own costs holds too.
+            'family_cost' => 'home.personal.money.view',
+            'family_give' => 'home.personal.money.view',
             'daily_waiver' => 'transport.collection.deposit.view',
+            'home_saving' => 'home.personal.saving.view', 'home_saving_back' => 'home.personal.saving.view', 'loan_let_off' => 'home.personal.lending.view', // batch 32 (M52.03, M52.04)
             'daily_write_off' => 'transport.collection.deposit.view',
             'incident_cost' => 'transport.vehicle.incident.view',
             'incident_share' => 'transport.vehicle.incident.view',
@@ -1848,6 +1864,9 @@ return [
             'community.association' => 'M49',
             'community.building' => 'M50',
             'community.club' => 'M51',
+            // Batch 32.
+            'home.personal' => 'M52',
+            'home.family' => 'M53',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -2408,6 +2427,10 @@ return [
             'community.club.decision_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'community.club.meeting.manage', 'module' => 'community.club', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 29 (M47.01): the own clock runs since more than 12 hours; for that person only.
             'freelance.clock_open' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.freelance.time.record', 'module' => 'service.freelance', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 32 (M52.03, M52.04): days of savings and of money lent or borrowed at home; never a name, a bank or a sum.
+            'home.saving_pay' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.personal.saving.view', 'module' => 'home.personal', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'home.saving_end' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.personal.saving.view', 'module' => 'home.personal', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'home.loan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.personal.lending.view', 'module' => 'home.personal', 'urgent' => false, 'push' => true, 'push_template' => null],
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
             // Batch 28 (M44.06): groups that leave soon and how many papers are not in order; no SMS left for the reminders to customers.
@@ -2760,7 +2783,7 @@ return [
         ],
         'reveal' => [
             'personal' => ['users.mobile', 'zakat_sheets.data', 'zakat_payments.data'],
-            'business' => ['parties.mobile', 'accounts.account_ref', 'zakat_sheets.data', 'zakat_payments.data'],
+            'business' => ['parties.mobile', 'accounts.account_ref', 'zakat_sheets.data', 'zakat_payments.data', 'home_savings.data', 'home_tax_sheets.data'],
         ],
         'never_columns' => [
             'password',
@@ -3390,6 +3413,10 @@ return [
             // Batch 26 (M13.19): every figure of a sheet of zakat, and what was given to whom.
             'zakat_sheets' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'zakat_payments' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 32 (M52.03): name, bank, number, sums and words of a saving of a home.
+            'home_savings' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 32 (M52.06): everything a person writes for the income tax return.
+            'home_tax_sheets' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 26 (M42.06): what a salon has to take care of with a customer (health data).
             'salon_customers' => ['care' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 27 (M44.02): who travels with an agency: numbers of passport, visa and hajj, birth day, mobiles, vaccine, health.
@@ -5335,7 +5362,9 @@ return [
 
     // Batch 30 (M48.05): funds a mosque keeps apart (Funds\Support\Funds). "forms" are the voucher types and postings whose web form may carry the field fund_id.
     'funds' => [
-        'forms' => ['expense', 'income', 'account_transfer', 'asset_purchase', 'asset_cost', 'supplier_payment', 'purchase', 'collection', 'staff_payment', 'staff_advance_pay', 'staff_advance', 'asset_instalment', 'mosque_wage_pay'],
+        'forms' => ['expense', 'income', 'account_transfer', 'asset_purchase', 'asset_cost', 'supplier_payment', 'purchase', 'collection', 'staff_payment', 'staff_advance_pay', 'staff_advance', 'asset_instalment', 'mosque_wage_pay',
+            // Batch 32: loans (M13.05); a cheque that is cleared (M13.15) is a collection or supplier_payment.
+            'loan_given', 'loan_received', 'loan_collected', 'loan_repayment'],
         // Types that stand on the fund of the voucher they answer, when their form names none.
         'follows' => ['staff_settlement', 'purchase_return'],
         // Forms that ask for their own yes when a zakat fund pays.
@@ -5356,6 +5385,47 @@ return [
         'max_overtime_hours' => 16,
         'per_page' => 30,
         'pay_max' => 200,
+    ],
+
+    // M53: most people of one family.
+    'family' => ['members_max' => 30],
+
+    // Batch 32 (M52.01, M52.02, M52.05): the pages of the own book (HomeMoney\Support\HomeMoneySettings has all of them): headings shown as big tiles and how many days "most used"
+    // looks back; more rows of a shopping list; entries and days ahead on the first page; pictures of receipts; names offered for a new wallet; rows of a first budget.
+    'home_money' => ['tiles' => 8, 'tile_days' => 90, 'more_lines' => 9, 'recent' => 15, 'soon_days' => 14, 'soon_max' => 6, 'per_page' => 50, 'export_max' => 5000, 'photo_kb' => 8192, 'photo_side' => 1600,
+        'wallet_names' => ['Rocket', 'Upay', 'Tap', 'CellFin'], 'budget_rows' => 8],
+
+    // Batch 32 (M52, M53): a person's own book and a family's (Home\Support\Home). "types" are the types of business that are a home: their words are kept encrypted
+    // (Home\Support\HomeWords) and AI reads nothing of them until the owner says yes (Home\Support\HomeAi).
+    'home' => [
+        'types' => ['personal', 'family'],
+        // Entries looked through when somebody searches for a word in the notes, which are encrypted and cannot be searched by the database.
+        'search_max' => 5000,
+    ],
+
+    // Batch 32 (M52.03): savings of a home (HomeSavings\Support\SavingDays): notices this many days before the last day, and on the day itself; before a day to pay in;
+    // months looked ahead on the page; instalments not written yet that the page shows at most.
+    'home_savings' => ['remind_days' => [30, 7], 'pay_remind_days' => 1, 'soon_months' => 12, 'missing_max' => 12],
+
+    // Batch 32 (M52.04): money lent and borrowed at home, over the loans of M13.05 (HomeLending\Support\Lending).
+    'home_lending' => ['remind_before_days' => 3, 'parts_max' => 36],
+
+    // Batch 32 (M52.06): lists for the income tax return of a person (HomeTax\Support\TaxForm). Lines are those of NBR's form "IT-11GA (2023)" with IT-10BB and
+    // IT-10B; the map only proposes a line for a heading by its code, the person can choose another. No tax, rate or limit stands here.
+    'home_tax' => [
+        // Years before the running one that can be opened.
+        'back_years' => 6,
+        // Things typed by hand in one list, and empty rows offered for new ones.
+        'things_max' => 100,
+        'blank_rows' => 3,
+        'tax_head' => '5973',
+        'income' => ['4030' => '1', '4050' => '2', '4060' => '3', '4040' => '4', '4987' => '6', '4070' => 'ask', '4080' => 'ask', '4988' => 'ask', '4989' => 'ask', 'other' => '7'],
+        // out = line 4b of IT-10B: losses that are not in IT-10BB.
+        'costs' => ['5130' => '1', '5200' => '1', '5140' => '1', '5170' => '1', '5100' => '2', '5120' => '3', '5180' => '3', '5110' => '4', '5150' => '4', '5190' => '5', '5260' => '6', '5250' => '7', '5270' => '7',
+            '5973' => '8', '5210' => '9', '5974' => 'out', 'other' => '1'],
+        // Group of Wealth::of(), with the kind after the dot where it matters.
+        'assets' => ['money.bank' => 'k1', 'money.cash' => 'k2', 'money' => 'k3', 'savings.dps' => 'f2', 'savings.certificate' => 'f2', 'savings.fdr' => 'f4', 'savings' => 'f6', 'lent' => 'f3', 'other' => 'j'],
+        'debts' => ['borrowed' => 'db', 'other' => 'dc'],
     ],
 
 ];

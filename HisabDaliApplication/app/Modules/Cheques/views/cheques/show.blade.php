@@ -114,6 +114,8 @@
                                     @if (in_array($step, ['deposit', 'clear'], true))
                                         <x-form.select name="money_account_id" :id="'acc_'.$step" :label="__('cheques.fields.money_account_id')" :value="$cheque->money_account_id" :options="['' => '—'] + $accounts" />
                                     @endif
+                                    {{-- Batch 32: the money moves now, so now its fund is named; only where funds are kept apart. --}}
+                                    @if ($step === 'clear')@include('funds::partials.pick')@endif
                                     @if (in_array($step, ['bounce', 'cancel', 'return', 'deposit'], true))
                                         <x-form.textarea name="reason" :id="'reason_'.$step" :label="__('cheques.action_form.reason')" maxlength="250" />
                                     @endif

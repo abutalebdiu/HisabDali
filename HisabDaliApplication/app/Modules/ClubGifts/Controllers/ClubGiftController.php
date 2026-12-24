@@ -12,6 +12,7 @@ use App\Modules\ClubPeople\Controllers\ClubPages;
 use App\Modules\ClubPeople\Support\ClubSettings;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityWorks\Support\Works;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherSettings;
@@ -58,7 +59,7 @@ class ClubGiftController extends Controller
             // One hit is the one that was looked for.
             'givers' => $givers, 'party' => $party === '' && $words !== '' && count($givers) === 1 ? (string) array_key_first($givers) : $party, 'words' => $words, 'kind' => $grant === null ? $kind : ClubGift::GRANT,
             'grants' => Grants::options($business, false, $grant), 'grant' => (string) $grant, 'accounts' => Gifts::accounts($business), 'project' => is_string($request->query('project')) ? $request->query('project') : '',
-            'projects' => Works::options($business, Works::PROGRAM), 'amount' => $kind === ClubGift::ADMISSION ? $set['fee_paisa'] : null, 'today' => ClubSettings::today(), 'key' => (string) old('form_key', Str::uuid()),
+            'projects' => Works::options($business, Works::PROGRAM), 'funds' => Funds::options($business), 'amount' => $kind === ClubGift::ADMISSION ? $set['fee_paisa'] : null, 'today' => ClubSettings::today(), 'key' => (string) old('form_key', Str::uuid()),
         ]);
     }
 
@@ -77,7 +78,7 @@ class ClubGiftController extends Controller
 
         return view('club_gifts::show', [
             'g' => $gift, 'v' => $gift->voucher, 'papers' => ClubSettings::get('papers'), 'text' => GiftList::thanks(self::business(), $gift), 'project' => GiftList::projectName($gift->voucher->operation_id),
-            'nameless' => People::row($gift->voucher->party)->nameless, 'blocked' => VoucherAccess::ownerOnlyReverse() && ! VoucherAccess::isOwner() ? __('vouchers.owner_must_reverse') : null, 'reason' => VoucherSettings::range('reason'),
+            'fund' => $gift->voucher->fund_id === null ? null : Funds::name($gift->voucher->fund_id), 'nameless' => People::row($gift->voucher->party)->nameless, 'blocked' => VoucherAccess::ownerOnlyReverse() && ! VoucherAccess::isOwner() ? __('vouchers.owner_must_reverse') : null, 'reason' => VoucherSettings::range('reason'),
         ]);
     }
 

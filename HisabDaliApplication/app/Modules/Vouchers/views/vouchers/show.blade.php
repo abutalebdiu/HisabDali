@@ -58,6 +58,11 @@
     @includeWhen(in_array($voucher->voucher_type, ['free_team', 'free_team_pay'], true), 'free_team::partials.voucher_mark')
     {{-- Batch 30 (M49.02): the member and the sheet of savings. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_saving', 'coop_saving_back'], true), 'coop_savings::partials.voucher_mark')
+    {{-- Batch 32 (M52.03). --}}
+    @includeWhen(in_array($voucher->voucher_type, ['home_saving', 'home_saving_back'], true), 'home_savings::partials.voucher_mark')
+    @includeWhen($voucher->voucher_type === 'loan_let_off', 'home_lending::partials.voucher_mark')
+    {{-- Batch 32 (M53.02): whose cost of a family it is, who paid or gave. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['expense', 'family_cost', 'family_give'], true), 'family::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'flat_charge', 'flat_charges::partials.voucher_mark')
     {{-- Batch 31 (M49.05): the shared profit of a year, or what a member got of it. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_profit', 'coop_profit_pay'], true), 'coop_profit::partials.voucher_mark')

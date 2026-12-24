@@ -23,7 +23,7 @@ return [
     'order_by' => ['template_key' => 'asc', 'code' => 'asc'],
 
     'fields' => [
-        'template_key' => ['type' => 'select', 'required' => true, 'options' => ['farm', 'shop', 'service', 'general'], 'default' => 'farm', 'editable' => false, 'help' => true],
+        'template_key' => ['type' => 'select', 'required' => true, 'options' => ['farm', 'shop', 'service', 'general', 'home'], 'default' => 'farm', 'editable' => false, 'help' => true],
         'account_type' => ['type' => 'select', 'required' => true, 'options' => ['expense', 'income'], 'default' => 'expense', 'editable' => false],
         'code' => ['type' => 'code', 'max' => 4, 'required' => true, 'editable' => false, 'searchable' => true, 'help' => true],
         'name_bn' => ['type' => 'text', 'min' => 2, 'max' => 80, 'required' => true, 'searchable' => true],
@@ -38,7 +38,7 @@ return [
             'singular' => 'খাত',
             'fields' => ['template_key' => 'কোন ছাঁচ', 'account_type' => 'আয় না খরচ', 'code' => 'কোড', 'name_bn' => 'বাংলা নাম', 'name_en' => 'ইংরেজি নাম', 'sort' => 'ক্রম', 'status' => 'অবস্থা'],
             'options' => [
-                'template_key' => ['farm' => 'কৃষি ও খামার', 'shop' => 'দোকান ও বেচাকেনা', 'service' => 'সেবা ব্যবসা', 'general' => 'সাধারণ'],
+                'template_key' => ['farm' => 'কৃষি ও খামার', 'shop' => 'দোকান ও বেচাকেনা', 'service' => 'সেবা ব্যবসা', 'general' => 'সাধারণ', 'home' => 'ব্যক্তিগত ও পরিবার'],
                 'account_type' => ['expense' => 'খরচ', 'income' => 'আয়'],
                 'status' => ['active' => 'চালু', 'retired' => 'বাদ'],
             ],
@@ -52,7 +52,7 @@ return [
             'singular' => 'Heading',
             'fields' => ['template_key' => 'Template', 'account_type' => 'Income or expense', 'code' => 'Code', 'name_bn' => 'Bangla name', 'name_en' => 'English name', 'sort' => 'Order', 'status' => 'Status'],
             'options' => [
-                'template_key' => ['farm' => 'Farming', 'shop' => 'Shops and trade', 'service' => 'Services', 'general' => 'General'],
+                'template_key' => ['farm' => 'Farming', 'shop' => 'Shops and trade', 'service' => 'Services', 'general' => 'General', 'home' => 'Personal and family'],
                 'account_type' => ['expense' => 'Expense', 'income' => 'Income'],
                 'status' => ['active' => 'Active', 'retired' => 'Retired'],
             ],

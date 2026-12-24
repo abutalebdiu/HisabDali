@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\Membership;
 use App\Models\Operation;
 use App\Modules\AirTickets\Support\TicketVeil;
+use App\Modules\Home\Support\Home;
 use App\Modules\ProfitLoss\Support\ProfitPeriod;
 use App\Modules\ProfitLoss\Support\ProfitService;
 use App\Modules\ProfitLoss\Support\ProfitSettings;
@@ -123,7 +124,9 @@ class ProfitLossController extends Controller
     /**
      * PG-A14 "সব ব্যবসা মিলিয়ে" (FR-M13.06-13, -14): every business where the
      * person is an active member; figures where they may see this report
-     * there; the total adds only the businesses they own.
+     * there; the total adds only the businesses they own. A person's or a
+     * family's own book is no business (batch 32): it stands apart, under its
+     * own heading, and is never added into the profit.
      */
     public function combined(Request $request): View
     {
@@ -136,19 +139,30 @@ class ProfitLossController extends Controller
         $businesses = Business::query()->whereIn('id', $memberships->pluck('business_id'))->where('status', 'active')->orderBy('name')->get();
 
         $rows = [];
+        $homes = [];
         $owned = [];
+        $ownHomes = [];
         $total = ['income' => 0, 'expense' => 0, 'profit' => 0];
         $inter = ['difference' => 0, 'pairs' => []];
 
         if ($period['error'] === null) {
-            ProfitService::snapshot(function () use ($memberships, $businesses, $user, $period, &$rows, &$owned, &$total, &$inter) {
+            ProfitService::snapshot(function () use ($memberships, $businesses, $user, $period, &$rows, &$homes, &$owned, &$ownHomes, &$total, &$inter) {
                 foreach ($businesses as $business) {
                     $membership = $memberships->firstWhere('business_id', $business->getKey());
                     $isOwner = (string) $business->owner_id === (string) $user->getKey();
                     $canSee = $isOwner || in_array('core.ledger.profit.view', (array) ($membership?->role?->permissionKeys() ?? []), true);
                     $figures = $canSee ? ProfitService::totals((string) $business->getKey(), $period['from'], $period['to']) : null;
 
-                    $rows[] = ['business' => $business, 'role' => $membership?->role, 'owner' => $isOwner, 'figures' => $figures];
+                    $row = ['business' => $business, 'role' => $membership?->role, 'owner' => $isOwner, 'figures' => $figures];
+
+                    if (Home::is($business)) {
+                        $homes[] = $row;
+                        $isOwner && $ownHomes[] = (string) $business->getKey();
+
+                        continue;
+                    }
+
+                    $rows[] = $row;
 
                     if ($isOwner && $figures) {
                         $owned[] = (string) $business->getKey();
@@ -159,7 +173,7 @@ class ProfitLossController extends Controller
                     }
                 }
 
-                $inter = ProfitService::interBusiness($owned, $period['to']);
+                $inter = ProfitService::interBusiness([...$owned, ...$ownHomes], $period['to']);
             });
         }
 
@@ -167,6 +181,9 @@ class ProfitLossController extends Controller
             'period' => $period,
             'presets' => (array) ProfitSettings::get('combined_presets'),
             'rows' => $rows,
+            'homes' => $homes,
+            // Money that went between a business and the own book is checked too.
+            'checked' => count($owned) + count($ownHomes),
             'ownedCount' => count($owned),
             'total' => $total,
             'inter' => $inter,

@@ -60,6 +60,7 @@ return [
     'errors' => [
         'paused' => 'Asking the AI is switched off right now. All figures are on the reports page.',
         'module_disabled' => 'The AI assistant is not switched on for this business. The owner can switch it on under modules.',
+        'home_off' => 'AI may not read this book. Its owner can allow it on the page "Privacy and AI".',
         'forbidden' => 'You do not have permission to ask the AI in this business.',
         'consent_required' => 'To ask questions, your consent to AI is needed first.',
         'input_empty' => 'Please write your question first.',

@@ -76,6 +76,18 @@ class Audit
         $changes = Mask::changes($changes, $encrypted);
         $meta = Mask::meta($meta);
 
+        $label = $subject ? self::subjectLabel($subject) : null;
+
+        // Batch 32: the log of a person's or a family's own book says what was done, never a sum, a name or their words.
+        if ($businessId !== null && \App\Modules\Home\Support\Home::is((string) $businessId)) {
+            $said = [...self::namesOf($subject), ...Mask::spoken($changes), ...Mask::spoken($meta)];
+            usort($said, fn (string $a, string $b) => mb_strlen($b) <=> mb_strlen($a));
+            $summary = $summary === null ? null : Mask::sentence($summary, $said);
+            $label = $label === null ? null : Mask::sentence($label, $said);
+            $changes = Mask::quiet($changes);
+            $meta = Mask::quiet($meta);
+        }
+
         $log = new AuditLog;
         $log->forceFill([
             'business_id' => $businessId,
@@ -85,7 +97,7 @@ class Audit
             'event' => Str::limit($event, 80, ''),
             'subject_type' => $subject ? self::subjectType($subject) : null,
             'subject_id' => $subject ? (string) $subject->getKey() : null,
-            'subject_label' => $subject ? self::subjectLabel($subject) : null,
+            'subject_label' => $label,
             'summary' => $summary !== null ? Str::limit($summary, 497) : null,
             'changes' => $changes === [] ? null : $changes,
             'meta' => $meta === [] ? null : $meta,
@@ -190,6 +202,33 @@ class Audit
         }
 
         return $label === null || $label === '' ? null : Str::limit((string) $label, 147);
+    }
+
+    /**
+     * Names and words a record of a home and what is loaded with it carry. The business itself and its roles are nothing private.
+     *
+     * @return list<string>
+     */
+    private static function namesOf(?Model $subject, int $deep = 1): array
+    {
+        if ($subject === null || $subject instanceof Business || $subject instanceof \App\Models\Role) {
+            return [];
+        }
+
+        $values = [];
+
+        foreach (array_keys($subject->getAttributes()) as $field) {
+            // Of what is loaded with it only the names: the words of an entry begin with its type and number, and these may stay.
+            Mask::isOwn($field, $deep > 0) && is_string($value = $subject->getAttribute($field)) && $values[$field] = $value;
+        }
+
+        $out = Mask::spoken($values);
+
+        foreach ($deep > 0 ? $subject->getRelations() : [] as $related) {
+            $related instanceof Model && $out = [...$out, ...self::namesOf($related, $deep - 1)];
+        }
+
+        return $out;
     }
 
     /** @return list<string> fields the model stores encrypted */

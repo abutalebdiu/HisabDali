@@ -6,6 +6,7 @@ return [
     'errors' => [
         'paused' => 'AI entry is switched off right now. Please make the entry by hand.',
         'module_disabled' => 'AI entry is not switched on for this business.',
+        'home_off' => 'AI may not read this book. Its owner can allow it on the page "Privacy and AI".',
         'forbidden' => 'You do not have permission to use AI here.',
         'consent_required' => 'To use AI entry, first allow AI processing in your privacy settings.',
         'input_empty' => 'Please say or type something first.',

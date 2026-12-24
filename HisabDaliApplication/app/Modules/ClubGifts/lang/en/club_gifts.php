@@ -20,11 +20,11 @@ return [
     'nameless_many' => 'Given without a name',
     'taken_back' => 'Taken back',
     'papers' => ['thermal80' => 'Small slip', 'a5' => 'Half a sheet (A5)'],
-    'fields' => [
+    'fields' => ['fund_id' => 'Fund',
         'who' => 'Who gives', 'party_id' => 'Name from the list', 'name' => 'Name', 'mobile' => 'Mobile', 'village' => 'Area', 'kind' => 'What for', 'grant_id' => 'Which grant', 'amount' => 'Amount in taka', 'account_id' => 'Where the money came in', 'operation_id' => 'For which project or event',
         'day' => 'Date', 'words' => 'Anything to note', 'hide_name' => 'Do not write the name on the receipt', 'reason' => 'Why', 'got_on' => 'Date', 'what' => 'What was given', 'how_much' => 'How much', 'worth_words' => 'Rough value, in your own words', 'note' => 'Anything to note',
     ],
-    'gift' => ['title' => 'Write a donation or grant', 'kind_help' => 'Subscriptions and admission fees are written for a member only. The subscription has to be set first.', 'no_grant' => 'Not a grant with written terms', 'grant_help' => 'When you choose one, donor and project come from it.', 'foreign' => 'The money came from abroad? It cannot be written here, see the rules'],
+    'gift' => ['fund_auto' => 'The one set for the grant or project (else the general fund)', 'fund_help' => 'When it is given for one purpose choose that fund, so the money is kept apart from the start.', 'title' => 'Write a donation or grant', 'kind_help' => 'Subscriptions and admission fees are written for a member only. The subscription has to be set first.', 'no_grant' => 'Not a grant with written terms', 'grant_help' => 'When you choose one, donor and project come from it.', 'foreign' => 'The money came from abroad? It cannot be written here, see the rules'],
     'one' => ['title' => 'Receipt :number', 'by' => 'Written by', 'came' => 'Money came into', 'text' => 'A thank-you text', 'text_help' => 'You may copy it and send it from your own phone. The software sends nothing by itself.', 'voucher' => 'See it in the books', 'giver_page' => 'Everything given in one year', 'hidden' => 'The receipt does not say the name', 'reversed' => 'This entry was taken back and does not count. Reason: :reason'],
     'undo' => ['title' => 'It was a mistake, take it back', 'help' => 'The entry stays in the list, struck out, and the money leaves the books. Then write it again as it should be.', 'reason_help' => 'Write at least :n letters.'],
     'thanks' => 'Dear :name, on :day we received your :kind of :sum for :club. Receipt number :number. Thank you for standing by us.',
@@ -38,7 +38,7 @@ return [
         'columns' => ['month' => 'Month', 'kind' => 'Kind', 'project' => 'Project', 'account' => 'Account', 'n' => 'Entries', 'paisa' => 'Taka', 'giver' => 'Given by', 'total' => 'Total', 'day' => 'Date', 'number' => 'Receipt', 'foreign_from' => 'Kind of donor', 'country' => 'Country', 'approval' => 'Approval of the project', 'what' => 'Goods']],
     'statement' => ['title' => 'Statement for :year', 'for' => 'Given by', 'none' => 'Nothing is written for this year.', 'day' => 'Date', 'number' => 'Receipt', 'kind' => 'For', 'project' => 'Project', 'sum' => 'Amount', 'total' => 'Total', 'words' => 'In words'],
     'done' => ['taken' => 'Written. You can give the receipt now.', 'reversed' => 'Taken back.', 'thing' => 'Written. You can give the receipt now.', 'thing_cancelled' => 'Struck out.'],
-    'errors' => [
+    'errors' => ['fund' => 'This fund was not found or is not in use.',
         'parts' => 'This entry is not complete. Open the page again and write it.', 'kind' => 'Choose what the money is for.', 'who' => 'Choose the name from the list.', 'name_needed' => 'Only a plain donation can be written without a name.', 'member_only' => 'Choose a member from the list for a subscription or an admission fee.', 'no_plan' => 'No subscription of :name is set yet. Set it first, or choose "Donation".',
         'project' => 'This project was not found or is cancelled.', 'grant' => 'This grant was not found or has ended.', 'grant_kind' => 'Write money of a grant with terms as "Grant".', 'cancelled' => 'This is struck out already.',
     ],

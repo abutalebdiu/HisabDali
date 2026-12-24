@@ -71,11 +71,11 @@ final class Works
         return self::manyFigures((string) $project->business_id, [(string) $project->getKey()])[(string) $project->getKey()];
     }
 
-    /** The same for a list, with one question. @param list<string> $ids @return array<string, array{spent: int, given: int}> */
-    public static function manyFigures(string $businessId, array $ids): array
+    /** The same for a list, with one question; $until = only up to this day (batch 32). @param list<string> $ids @return array<string, array{spent: int, given: int}> */
+    public static function manyFigures(string $businessId, array $ids, ?string $until = null): array
     {
         $rows = DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $businessId)->whereIn('l.operation_id', $ids)
-            ->whereIn('a.account_type', ['expense', 'income'])->where('l.is_closing', false)->groupBy('l.operation_id', 'a.account_type')
+            ->whereIn('a.account_type', ['expense', 'income'])->where('l.is_closing', false)->when($until !== null, fn ($q) => $q->where('l.entry_date', '<=', $until))->groupBy('l.operation_id', 'a.account_type')
             ->selectRaw('l.operation_id, a.account_type as side, sum(l.debit - l.credit) as paisa')->get();
         $out = array_fill_keys($ids, ['spent' => 0, 'given' => 0]);
 

@@ -9,6 +9,8 @@ use App\Modules\ClubPeople\Support\ClubException;
 use App\Modules\ClubPeople\Support\ClubSettings;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityWorks\Support\Works;
+use App\Modules\Funds\Models\Fund;
+use App\Modules\Funds\Support\FundBook;
 use App\Modules\Ledger\Support\Money;
 use App\Support\Audit\Audit;
 use Carbon\CarbonImmutable;
@@ -86,6 +88,32 @@ final class Grants
         });
     }
 
+    /**
+     * M51.04 A fund of its own for the money of this grant, made in one press:
+     * what it is for, who gave it and until when come from the terms. What
+     * comes with the grant from now on goes there; what came before is moved
+     * by a person, with a reason. Pressed twice it is made once. Batch 32.
+     *
+     * @throws ClubException over|VoucherException name_taken, too_many, donor_abroad
+     */
+    public static function giveFund(Business $business, ClubGrant $grant, ?string $name, string $userId): Fund
+    {
+        return DB::transaction(function () use ($business, $grant, $name, $userId) {
+            $row = self::query($business)->whereKey($grant->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($row->fund_id !== null) {
+                return $row->fund()->firstOrFail();
+            }
+
+            $row->state === ClubGrant::OPEN || throw self::no('over', 'name');
+            $fund = FundBook::add($business, ['kind' => Fund::PURPOSE, 'name' => filled($name) ? $name : FundBook::freeName($business, (string) $row->name), 'what_for' => $row->purpose, 'donor_id' => Gifts::known($business, (string) $row->party_id, [People::DONOR])?->getKey(), 'until_on' => $row->until_on?->toDateString()], $userId);
+            $row->forceFill(['fund_id' => $fund->getKey()])->save();
+            self::log('updated', $row, ['fields' => ['fund_id']]);
+
+            return $fund;
+        });
+    }
+
     /** Done, ended before it was done (with a reason), or open again. @throws ClubException reason */
     public static function move(ClubGrant $grant, string $to, ?string $words = null): ClubGrant
     {
@@ -111,14 +139,15 @@ final class Grants
      * its project (null without one). left = came less spent.
      *
      * @param  iterable<ClubGrant>  $grants  of one business
+     * @param  ?string  $until  only what the books say up to this day (batch 32)
      * @return array<string, array{came: int, open: int, spent: ?int, left: ?int, project_came: ?int}> by id, in paisa
      */
-    public static function figures(Business $business, iterable $grants): array
+    public static function figures(Business $business, iterable $grants, ?string $until = null): array
     {
         $grants = collect($grants);
-        $came = $grants->isEmpty() ? collect() : Gifts::ledger($business)->where('a.is_payment_account', true)->whereIn('g.grant_id', $grants->map(fn (ClubGrant $g) => $g->getKey())->all())->groupBy('g.grant_id')->selectRaw('g.grant_id, sum(l.debit) - sum(l.credit) as paisa')->pluck('paisa', 'grant_id');
+        $came = $grants->isEmpty() ? collect() : Gifts::ledger($business, null, $until)->where('a.is_payment_account', true)->whereIn('g.grant_id', $grants->map(fn (ClubGrant $g) => $g->getKey())->all())->groupBy('g.grant_id')->selectRaw('g.grant_id, sum(l.debit) - sum(l.credit) as paisa')->pluck('paisa', 'grant_id');
         $projects = $grants->pluck('operation_id')->filter()->unique()->values()->all();
-        $spent = $projects === [] ? [] : Works::manyFigures((string) $business->getKey(), $projects);
+        $spent = $projects === [] ? [] : Works::manyFigures((string) $business->getKey(), $projects, $until);
 
         return $grants->mapWithKeys(function (ClubGrant $g) use ($came, $spent) {
             $in = (int) ($came[$g->getKey()] ?? 0);

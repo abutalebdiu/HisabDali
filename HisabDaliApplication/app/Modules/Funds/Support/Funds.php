@@ -9,6 +9,7 @@ use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\Funds\Models\Fund;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Vouchers\Support\VoucherException;
+use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use Closure;
 use Illuminate\Support\Collection;
@@ -28,17 +29,20 @@ use Illuminate\Support\Str;
  * header (fund_id, null for the general one), or the form that is being sent
  * has the field fund_id (partial funds::partials.pick) and the voucher type
  * is one of config('hisabdali.funds.forms'). Money posted without a voucher
- * goes through posting(). Only a mosque (M48) or a building (M50) has funds.
+ * goes through posting(). Only a mosque (M48), a building (M50) or a club (M51) has funds.
  *
  * Added by hand (batch 30).
  */
 final class Funds
 {
-    /** Who keeps funds apart: a mosque (M48.05) and a building (reserve fund, M50.04, batch 31). */
-    public const MODULES = ['M48', 'M50'];
+    /** Who keeps funds apart: a mosque (M48.05) and a building (reserve fund, M50.04, batch 31) and a club, NGO or trust (M51.04, batch 32). */
+    public const MODULES = ['M48', 'M50', 'M51'];
 
-    /** Kinds of fund a module offers (batch 31): zakat and orphans are for a mosque, the reserve for a building. */
-    private const KINDS = ['M48' => [Fund::BUILDING, Fund::ZAKAT, Fund::ORPHAN], 'M50' => [Fund::RESERVE]];
+    /** Kinds of fund a module offers (batch 31): zakat and orphans are for a mosque, the reserve for a building, one purpose for a club (batch 32). */
+    private const KINDS = ['M48' => [Fund::BUILDING, Fund::ZAKAT, Fund::ORPHAN], 'M50' => [Fund::RESERVE], 'M51' => [Fund::PURPOSE]];
+
+    /** module => where its own words stand in lang funds; those of a mosque are the usual ones. */
+    private const WORDS = ['community.building' => 'for_building', 'community.club' => 'for_club'];
 
     /** How the row of a fund is locked. */
     public const LOCK = 'for no key update';
@@ -57,12 +61,16 @@ final class Funds
         return [...array_merge([], ...array_values(array_intersect_key(self::KINDS, array_flip($business->enabledModules())))), Fund::OTHER];
     }
 
-    /** Where the permissions of its funds begin: those of the mosque, or of the building. */
+    /** Where the permissions of its funds begin: those of the mosque, of the building or of the club, the first one that is on. */
     public static function area(Business $business): string
     {
-        $modules = $business->enabledModules();
+        return CommunityAccess::MODULES[array_values(array_intersect(self::MODULES, $business->enabledModules()))[0] ?? 'M48'];
+    }
 
-        return CommunityAccess::MODULES[in_array('M48', $modules, true) || ! in_array('M50', $modules, true) ? 'M48' : 'M50'];
+    /** May the reader see who gave money of a fund? Only a club keeps givers beside its funds; there it takes the right to see donors and what they gave (batch 32). */
+    public static function seesGivers(Business $business): bool
+    {
+        return in_array('M51', $business->enabledModules(), true) && Access::allows('community.club.donor.view') && Access::allows('community.club.gift.view');
     }
 
     /** May the reader do it here: fund.view, fund.manage. */
@@ -79,13 +87,13 @@ final class Funds
         return $key === 'community.none' ? CommunityAccess::MODULES['M48'].'.'.$ending : $key;
     }
 
-    /** Words of the pages: a building has its own where those of a mosque do not fit (lang funds.for_building). @param array<string, string|int> $values */
+    /** Words of the pages: a building and a club have their own where those of a mosque do not fit (lang funds.for_building, funds.for_club). @param array<string, string|int> $values */
     public static function say(string $key, array $values = []): string
     {
         $business = CurrentBusiness::get();
-        $own = 'funds.for_building.'.$key;
+        $words = $business === null ? null : self::WORDS[self::area($business)] ?? null;
 
-        return (string) __($business !== null && self::area($business) === CommunityAccess::MODULES['M50'] && Lang::has($own) ? $own : 'funds.'.$key, $values);
+        return (string) __($words !== null && Lang::has($own = 'funds.'.$words.'.'.$key) ? $own : 'funds.'.$key, $values);
     }
 
     /** Funds in use, in their order. @return Collection<int, Fund> */
@@ -279,6 +287,34 @@ final class Funds
             ->groupBy('l.fund_id')
             ->selectRaw('l.fund_id, sum(case when a.is_payment_account then l.debit - l.credit else l.credit - l.debit end) as sum')
             ->get()->mapWithKeys(fn ($r) => [(string) $r->fund_id => (int) $r->sum])->all();
+    }
+
+    /**
+     * Funds that held less than nothing on a past day, because a cost was
+     * dated before the money came: the engine only asks what a fund holds in
+     * all. The general fund is left out (batch 32).
+     *
+     * @return array<string, array{day: string, paisa: int, until: ?string}> fund id => the first such day, how much was missing at most, and the day it was whole again
+     */
+    public static function belowOnDays(string $businessId, ?string $fundId = null): array
+    {
+        $days = DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $businessId)->whereNotNull('l.fund_id')->when($fundId !== null, fn ($q) => $q->where('l.fund_id', $fundId))
+            ->where(fn ($q) => $q->where('a.is_payment_account', true)->orWhere('a.code', FundMoves::ACCOUNT))->groupBy('l.fund_id', 'l.entry_date')->orderBy('l.fund_id')->orderBy('l.entry_date')
+            ->selectRaw('l.fund_id, l.entry_date as day, sum(sum(case when a.is_payment_account then l.debit - l.credit else l.credit - l.debit end)) over (partition by l.fund_id order by l.entry_date) as has')->get();
+        $out = [];
+
+        foreach ($days as $row) {
+            $id = (string) $row->fund_id;
+            $day = substr((string) $row->day, 0, 10);
+
+            if ((int) $row->has < 0) {
+                $out[$id] = ['day' => $out[$id]['day'] ?? $day, 'paisa' => max($out[$id]['paisa'] ?? 0, -(int) $row->has), 'until' => null];
+            } elseif (isset($out[$id]) && $out[$id]['until'] === null) {
+                $out[$id]['until'] = $day;
+            }
+        }
+
+        return $out;
     }
 
     /** The field of the form that is being sent, for the types that take it. */

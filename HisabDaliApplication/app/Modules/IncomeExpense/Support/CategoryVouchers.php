@@ -37,6 +37,26 @@ final class CategoryVouchers
      */
     public static function record(Business $business, string $type, array $input, ?string $userId, string $origin = 'web', ?string $channel = null): Voucher
     {
+        [$header, $lines] = self::build($type, $input);
+
+        return DB::transaction(function () use ($business, $type, $header, $lines, $userId, $origin, $channel) {
+            $voucher = Vouchers::create($business, $type, $header, $lines, $userId, $origin, $channel);
+
+            if ((int) $voucher->total_paisa > (int) $voucher->paid_paisa && $voucher->party_id) {
+                self::giveRole((string) $voucher->party_id, (string) IncomeExpenseSettings::get('due_role.'.$type));
+            }
+
+            return $voucher;
+        });
+    }
+
+    /**
+     * Header and lines for the engine from the input of record(); apart since batch 32, so that a correction (Vouchers::correct) is built the same way.
+     *
+     * @return array{0: array<string, mixed>, 1: list<array<string, mixed>>}
+     */
+    public static function build(string $type, array $input): array
+    {
         if (! in_array($type, self::TYPES, true)) {
             throw new \InvalidArgumentException("Not an income or expense type: {$type}");
         }
@@ -90,15 +110,7 @@ final class CategoryVouchers
             ...(array_key_exists('fund_id', $input) ? ['fund_id' => $input['fund_id']] : []),
         ];
 
-        return DB::transaction(function () use ($business, $type, $header, $lines, $userId, $origin, $channel) {
-            $voucher = Vouchers::create($business, $type, $header, $lines, $userId, $origin, $channel);
-
-            if ((int) $voucher->total_paisa > (int) $voucher->paid_paisa && $voucher->party_id) {
-                self::giveRole((string) $voucher->party_id, (string) IncomeExpenseSettings::get('due_role.'.$type));
-            }
-
-            return $voucher;
-        });
+        return [$header, $lines];
     }
 
     /** FR-M13.03-04: the party gets supplier (expense) or customer (income) if it lacks it. */
@@ -140,7 +152,10 @@ final class CategoryVouchers
         }
         if (! empty($filters['q'])) {
             $like = '%'.addcslashes(mb_strtolower((string) $filters['q']), '%_\\').'%';
-            $query->where(fn (Builder $q) => $q->whereRaw('lower("number") like ?', [$like])->orWhereRaw('lower(coalesce("notes", \'\')) like ?', [$like]));
+            // Batch 32: notes of a home are encrypted; they are looked through here.
+            $hidden = \App\Modules\Home\Support\HomeWords::found(\App\Support\Access\CurrentBusiness::id(), (string) $filters['q']);
+            $query->where(fn (Builder $q) => $q->whereRaw('lower("number") like ?', [$like])
+                ->when($hidden === null, fn (Builder $n) => $n->orWhereRaw('lower(coalesce("notes", \'\')) like ?', [$like]), fn (Builder $n) => $n->orWhereIn('id', $hidden)));
         }
 
         return $query;

@@ -39,7 +39,7 @@ class RoleController extends Controller
     public function create(Request $request): View
     {
         // "Copy from" a template: start the checklist from that role's keys.
-        $from = $request->query('from') ? Role::query()->find($request->query('from')) : null;
+        $from = \Illuminate\Support\Str::isUuid($request->query('from')) ? Role::query()->find($request->query('from')) : null;
 
         return view('staff::roles.create', [
             'role' => new Role,

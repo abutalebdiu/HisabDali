@@ -10,7 +10,7 @@ return [
     'none' => 'No terms of a grant are written yet.',
     'none_here' => 'Nothing is here.',
     'new_donor' => 'The donor is not on the list? Write a new one',
-    'fields' => ['party_id' => 'Donor', 'name' => 'Name or number of the paper', 'agreed_on' => 'Agreed on', 'promised' => 'Sum promised', 'purpose' => 'What it is for', 'operation_id' => 'Project or event', 'from_on' => 'Work begins', 'until_on' => 'Work ends', 'parts' => 'What comes when', 'report_on' => 'Report to the donor due on', 'reported_on' => 'Report given on', 'note' => 'Anything else', 'state' => 'State', 'state_words' => 'Why it ends'],
+    'fields' => ['fund_name' => 'Name of the fund', 'party_id' => 'Donor', 'name' => 'Name or number of the paper', 'agreed_on' => 'Agreed on', 'promised' => 'Sum promised', 'purpose' => 'What it is for', 'operation_id' => 'Project or event', 'from_on' => 'Work begins', 'until_on' => 'Work ends', 'parts' => 'What comes when', 'report_on' => 'Report to the donor due on', 'reported_on' => 'Report given on', 'note' => 'Anything else', 'state' => 'State', 'state_words' => 'Why it ends'],
     'help' => ['name' => 'For example: Winter clothes 2026, or the number of a letter', 'purpose' => 'The work the donor gives it for, in your own words.', 'report_on' => 'Leave it empty when nothing was set.', 'no_donor' => 'No donor was found on the list.'],
     'parts' => ['title' => 'What comes when', 'help' => 'If it comes in parts. Empty lines do not count.', 'day' => 'Date', 'sum' => 'Amount in taka', 'came' => 'Has come', 'open' => 'Still to come: :sum', 'late' => 'The day is over, still to come: :sum'],
     'states' => ['open' => 'Running', 'done' => 'Work done', 'ended' => 'Ended early'],
@@ -29,7 +29,9 @@ return [
     'open_button' => 'Open it again',
     'end_title' => 'End it early',
     'end_help' => 'When the donor gives no more or the work is not done. What has come stays in the books.',
-    'done' => ['done' => 'Written down as done.', 'ended' => 'Written down as ended.', 'open' => 'It runs again.'],
+    // M51.04 (batch 32).
+    'fund' => ['title' => 'A fund of its own for this grant', 'goes' => 'Money of this grant goes to this fund by itself. Choose this fund when you write costs of the project.', 'none' => 'To keep this money from mixing with the rest you may open a fund for it.', 'name' => 'Name of the fund', 'button' => 'Open a fund', 'before' => 'The :sum that came before stays in the fund where it is. You can move it to this fund later, with a reason.'],
+    'done' => ['fund' => ':fund was opened. Money of this grant goes there from now on.', 'done' => 'Written down as done.', 'ended' => 'Written down as ended.', 'open' => 'It runs again.'],
     'errors' => ['who' => 'Choose the donor from the list.', 'donor_fixed' => 'Money is written for this grant, so the donor cannot be changed any more.', 'project' => 'This project was not found or is cancelled.', 'days' => 'The work cannot end before it begins.', 'parts_sum' => 'The parts add up to more than the whole sum.', 'over' => 'This grant is done or ended. Open it again before you change it.', 'state' => 'Choose a state.', 'reason' => 'Write why it ends.'],
     'audit' => ['created' => 'Terms of a grant written: :number', 'updated' => 'Terms of a grant changed: :number', 'done' => 'Work of a grant done: :number', 'ended' => 'Grant ended early: :number', 'open' => 'Grant opened again: :number'],
 ];

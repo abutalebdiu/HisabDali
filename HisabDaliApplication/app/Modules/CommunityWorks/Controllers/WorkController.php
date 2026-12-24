@@ -13,6 +13,7 @@ use App\Modules\CommunityWorks\Support\WorkCosts;
 use App\Modules\CommunityWorks\Support\WorkReport;
 use App\Modules\CommunityWorks\Support\Works;
 use App\Modules\Funds\Controllers\SaysNo;
+use App\Modules\FlatCosts\Support\FlatAsks;
 use App\Modules\Funds\Support\Funds;
 use App\Modules\Labour\Support\WageBook;
 use App\Modules\Ledger\Support\Money;
@@ -219,6 +220,8 @@ class WorkController extends Controller
         $work->load(['operation', 'fund']);
         $funds = Funds::on(self::business());
 
-        return ['work' => $work, 'heads' => Works::spentByHead($work), 'fundHas' => $funds ? Funds::money((string) $work->business_id, $work->fund_id) : null, 'fundName' => $funds ? Funds::name($work->fund_id) : ''] + Works::figures($work);
+        return ['work' => $work, 'heads' => Works::spentByHead($work), 'fundHas' => $funds ? Funds::money((string) $work->business_id, $work->fund_id) : null, 'fundName' => $funds ? Funds::name($work->fund_id) : '',
+            // Batch 32: what the flats paid when they were asked for it. It stands beside "given": an income of flats is not written on a work.
+            'flats' => $work->type === Works::BUILDING ? (int) FlatAsks::ofWork($work)->sum('came') : 0] + Works::figures($work);
     }
 }

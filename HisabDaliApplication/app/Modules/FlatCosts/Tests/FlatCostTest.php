@@ -8,6 +8,7 @@ use App\Modules\CommunityWorks\Models\CommunityWork;
 use App\Modules\CommunityWorks\Support\Works;
 use App\Modules\FlatCharges\Support\Charges;
 use App\Modules\FlatCharges\Support\Levies;
+use App\Modules\FlatCharges\Support\Taking;
 use App\Modules\FlatCosts\Models\FlatAsk;
 use App\Modules\FlatCosts\Support\BuildingCosts;
 use App\Modules\FlatCosts\Support\FlatAsks;
@@ -156,6 +157,20 @@ class FlatCostTest extends TestCase
         $this->assertStringContainsString(route('panel.flat_costs.ask', ['work' => $work->getKey()]), $html);
         $this->asBuildingStaff('data_entry');
         $this->assertStringNotContainsString(route('panel.flat_costs.ask'), Blade::render("@include('flat_costs::partials.work', ['work' => \$work])", ['work' => $work]));
+    }
+
+    /** Batch 32: what the flats paid for a repair is seen on its page. */
+    public function test_what_the_flats_paid_stands_on_the_page_of_the_work(): void
+    {
+        $work = $this->work('ছাদ মেরামত', null);
+        $this->get(route('panel.building_works.show', $work))->assertOk()->assertDontSee('ফ্ল্যাটগুলো দিয়েছে');
+        $form = ['form_key' => (string) Str::uuid(), 'work_id' => (string) $work->getKey(), 'title' => 'ছাদের চাঁদা', 'amount' => '4000', 'way' => 'equal', 'day' => '2026-12-20', 'fund_id' => '', 'yes' => '1'];
+        $this->post(route('panel.flat_costs.ask.store'), $form)->assertSessionHasNoErrors();
+        Taking::take($this->building, [(string) $this->flats['A1']->getKey() => ['sum' => 1000_00]], ['account_id' => $this->buildingCash, 'day' => '2026-12-22', 'key' => (string) Str::uuid()], $this->buildingUserId);
+
+        foreach (['show', 'print'] as $page) {
+            $this->get(route('panel.building_works.'.$page, $work))->assertOk()->assertSee('ফ্ল্যাটগুলো দিয়েছে')->assertSee('৳১,০০০.০০');
+        }
     }
 
     public function test_asking_refuses_what_cannot_be_shared(): void

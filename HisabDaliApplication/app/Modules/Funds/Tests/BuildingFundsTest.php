@@ -59,6 +59,16 @@ class BuildingFundsTest extends TestCase
         return CategoryVouchers::record($this->building, $type, $more + ['voucher_date' => $day, 'lines' => [['account_id' => $this->account($heading), 'amount_paisa' => $taka * 100]], 'payments' => [['account_id' => $this->account('1010'), 'amount_paisa' => $taka * 100]], 'fund_id' => $fund?->getKey()], $this->buildingUserId);
     }
 
+    /** M51.04 (batch 32): the statement of a fund is for a building too, with no word of a donor. */
+    public function test_the_statement_of_the_reserve_fund(): void
+    {
+        $fund = FundBook::reserve($this->building, $this->buildingUserId);
+        $this->write('income', 700, $fund, '4090', '2026-12-10');
+        $this->write('expense', 200, $fund, '5110', '2026-12-12');
+        $page = $this->complete($this->get(route('panel.funds.statement', [$fund, 'period' => 'this_month'])))->assertSee('৳৭০০.০০')->assertSee('৳৫০০.০০');
+        $this->assertSame(0, preg_match('/যাকাত|মসজিদ|দাতা/u', $this->main($page)));
+    }
+
     public function test_only_kinds_of_a_building_are_offered_and_no_word_of_a_mosque(): void
     {
         $this->assertSame(['reserve', 'other'], Funds::kinds($this->building));

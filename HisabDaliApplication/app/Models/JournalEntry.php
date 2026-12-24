@@ -23,6 +23,7 @@ class JournalEntry extends Model
 {
     use BelongsToBusiness;
     use HasUuids;
+    use \App\Modules\Home\Support\KeepsHomeWords; // batch 32: the words of a home are encrypted
 
     public const ORIGINAL = 'original';
 

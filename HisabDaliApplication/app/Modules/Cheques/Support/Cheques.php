@@ -342,7 +342,8 @@ final class Cheques
                 throw $e;
             }
 
-            throw new ChequeException('post_failed', ['message' => $message], 'on_date');
+            // Batch 32: a fund that cannot pay is said at its own box.
+            throw new ChequeException('post_failed', ['message' => $message], $e instanceof \App\Modules\Vouchers\Support\VoucherException && $e->field() === 'fund_id' ? 'fund_id' : 'on_date');
         }
     }
 

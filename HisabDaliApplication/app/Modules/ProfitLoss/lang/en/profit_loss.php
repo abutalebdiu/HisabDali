@@ -85,6 +85,10 @@ return [
         'owner' => 'Owner',
         'own_total' => 'Your own businesses together',
         'inter_ok' => 'Dealings between your own businesses match.',
+        // Batch 32: a person's or a family's own book.
+        'homes' => 'Own and family books',
+        'homes_help' => 'These are no business, so they are not added into the profit above.',
+        'came_in' => 'Income', 'went_out' => 'Expenses', 'left' => 'Left',
     ],
     'msg' => [
         'no_lines' => 'No income or expense in this period',

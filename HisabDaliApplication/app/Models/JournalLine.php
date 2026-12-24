@@ -19,6 +19,7 @@ class JournalLine extends Model
 {
     use BelongsToBusiness;
     use HasUuids;
+    use \App\Modules\Home\Support\KeepsHomeWords; // batch 32: the words of a home are encrypted
 
     protected $table = 'ledger_lines';
 

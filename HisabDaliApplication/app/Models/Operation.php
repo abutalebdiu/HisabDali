@@ -77,6 +77,9 @@ class Operation extends Model
 
     public const PROGRAM = 'club_program';
 
+    /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
+    public const HOME_SAVING = 'home_saving';
+
     /** Operation types of the contract (R1 builds crop_cycle). */
     public const TYPES = ['crop_cycle', 'trip', 'rental_booking', 'job_card'];
 

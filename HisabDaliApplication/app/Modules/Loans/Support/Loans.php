@@ -9,6 +9,7 @@ use App\Models\Operation;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\CoopLoans\Support\LoanGate;
+use App\Modules\Home\Support\Home;
 use App\Modules\Loans\Models\Loan;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Models\PartyRole;
@@ -78,6 +79,7 @@ final class Loans
             $loanAccount = self::loanAccount($business, $kind);
             $startedOn = (string) $data['started_on'];
             $name = trim((string) ($data['name'] ?? '')) ?: self::defaultName($party->name, $kind, $startedOn);
+            $atHome = Home::is($business); // batch 32: words of a home stand nowhere open
             $code = LoanCodes::next($business, $kind, $startedOn);
 
             $operation = new Operation;
@@ -85,7 +87,7 @@ final class Loans
                 'business_id' => $business->getKey(),
                 'operation_type' => $kind,
                 'code' => $code,
-                'title' => mb_substr($name, 0, 120),
+                'title' => $atHome ? __('loans.kind_short.'.$kind, [], 'bn') : mb_substr($name, 0, 120),
                 'status' => Loan::ACTIVE,
                 'starts_on' => $startedOn,
                 'planned_start_on' => $startedOn,
@@ -93,7 +95,7 @@ final class Loans
                 'party_id' => $party->getKey(),
                 'planned_qty' => $data['planned_qty'] ?? null,
                 'attributes' => array_filter([
-                    'interest_terms' => $data['interest_terms'] ?? null,
+                    'interest_terms' => $atHome ? null : ($data['interest_terms'] ?? null),
                     'agreed_rate' => $data['agreed_rate'] ?? null,
                     'agreed_rate_unit_id' => $data['planned_unit_id'] ?? null,
                 ], fn ($v) => $v !== null && $v !== ''),
@@ -170,9 +172,10 @@ final class Loans
 
             $loan->save();
 
-            Audit::record('core.ledger.loan.created', $loan, $loan->auditLabel().($loan->isMemberLoan() ? '' : ': '.Display::money($amount / 100)), [], [
+            $quiet = $loan->isMemberLoan() || $atHome;
+            Audit::record('core.ledger.loan.created', $loan, $loan->auditLabel().($quiet ? '' : ': '.Display::money($amount / 100)), [], [
                 'kind' => $kind,
-                ...($loan->isMemberLoan() ? [] : ['party_id' => $party->getKey(), 'amount_paisa' => $amount, 'fee_paisa' => $fee]),
+                ...($quiet ? [] : ['party_id' => $party->getKey(), 'amount_paisa' => $amount, 'fee_paisa' => $fee]),
                 'opening' => $loan->is_opening,
                 'voucher' => $voucher->number,
             ], $business);
@@ -223,7 +226,7 @@ final class Loans
             ])->save();
 
             Operation::withoutGlobalScope('business')->whereKey($fresh->operation_id)->update([
-                'title' => $fresh->name,
+                'title' => $fresh->isAtHome() ? __('loans.kind_short.'.$fresh->loan_kind, [], 'bn') : $fresh->name,
                 'planned_end_on' => $fresh->due_on?->toDateString(),
                 'planned_qty' => $fresh->planned_qty,
             ]);
@@ -253,8 +256,12 @@ final class Loans
                 }
             }
 
+            if ($fresh->isAtHome()) {
+                unset($changes['name'], $changes['instalment_paisa'], $changes['charge_per_instalment_paisa'], $changes['agreed_rate']);
+            }
+
             if ($changes !== []) {
-                Audit::record('core.ledger.loan.updated', $fresh, $fresh->optionLabel(), $changes, [], $fresh->business_id);
+                Audit::record('core.ledger.loan.updated', $fresh, $fresh->auditLabel(), $changes, [], $fresh->business_id);
             }
 
             return $fresh;
@@ -549,7 +556,7 @@ final class Loans
                 LoanSchedule::complete($loan);
             }
 
-            Audit::record('core.ledger.loan.'.$changed, $loan, $loan->auditLabel(), ['status' => [$changed === 'settled' ? Loan::ACTIVE : Loan::SETTLED, $loan->status]], $loan->isMemberLoan() ? [] : ['balance_paisa' => $balance], $loan->business_id, actorType: 'system');
+            Audit::record('core.ledger.loan.'.$changed, $loan, $loan->auditLabel(), ['status' => [$changed === 'settled' ? Loan::ACTIVE : Loan::SETTLED, $loan->status]], $loan->isMemberLoan() || $loan->isAtHome() ? [] : ['balance_paisa' => $balance], $loan->business_id, actorType: 'system');
         }
 
         return $changed;

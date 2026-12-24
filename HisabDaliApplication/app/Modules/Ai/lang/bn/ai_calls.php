@@ -62,6 +62,7 @@ return [
         'error' => [
             'paused' => 'AI বন্ধ',
             'module_disabled' => 'মডিউল বন্ধ',
+            'home_off' => 'নিজের হিসাবে AI বন্ধ',
             'forbidden' => 'অনুমতি নেই',
             'consent_required' => 'সম্মতি নেই',
             'input_empty' => 'খালি লেখা',

@@ -138,6 +138,7 @@ return [
     'messages' => [
         'module_off' => 'Entry by AI is not turned on for this business. The owner can turn it on in the business settings.',
         'consent_required' => 'Your consent is needed before you can make entries with AI.',
+        'home_off' => 'AI may not read this book. Its owner can allow it on the page "Privacy and AI".',
         'no_kinds' => 'You are not allowed to make any entry with AI',
         'input_empty' => 'Write what happened.',
         'input_too_long' => 'The text is too long. Keep it within :max characters.',
@@ -167,6 +168,7 @@ return [
         'module_disabled' => 'Entry by AI is not turned on for this business.',
         'forbidden' => 'You are not allowed to make this entry.',
         'consent_required' => 'Your consent is needed before you can make entries with AI.',
+        'home_off' => 'AI may not read this book. Its owner can allow it on the page "Privacy and AI".',
         'input_empty' => 'Write what happened.',
         'input_too_long' => 'The text is too long.',
         'user_minute_limit' => 'Wait a moment and try again.',

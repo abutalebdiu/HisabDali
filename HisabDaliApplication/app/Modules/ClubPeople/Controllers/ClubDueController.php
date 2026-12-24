@@ -11,6 +11,7 @@ use App\Modules\ClubPeople\Support\ClubDues;
 use App\Modules\ClubPeople\Support\ClubSettings;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityPeople\Support\PeopleList;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\MosqueDonations\Requests\SheetRequest;
 use App\Modules\MosqueDonations\Support\Subscriptions;
@@ -143,7 +144,7 @@ class ClubDueController extends Controller
         $words = self::words($request);
 
         return view('club_people::dues.sheet', [
-            'rows' => $this->page($request, Subscriptions::search($this->open(), $words, self::mobiles()), (int) ClubSettings::get('sheet_max')), 'words' => $words, 'accounts' => Gifts::accounts(self::business()),
+            'rows' => $this->page($request, Subscriptions::search($this->open(), $words, self::mobiles()), (int) ClubSettings::get('sheet_max')), 'words' => $words, 'accounts' => Gifts::accounts(self::business()), 'funds' => Funds::options(self::business()),
             'today' => ClubSettings::today(), 'key' => (string) old('form_key', Str::uuid()), 'saved' => (array) session('sheet_saved', []),
         ]);
     }
@@ -153,7 +154,7 @@ class ClubDueController extends Controller
     {
         $people = $request->people();
         $key = (string) $request->validated('form_key');
-        ['saved' => $saved, 'errors' => $errors] = ClubDues::collect(self::business(), $people, (string) $request->validated('account_id'), (string) $request->validated('day'), $key, (string) $request->user()->getKey());
+        ['saved' => $saved, 'errors' => $errors] = ClubDues::collect(self::business(), $people, (string) $request->validated('account_id'), (string) $request->validated('day'), $key, (string) $request->user()->getKey(), $request->validated('fund_id'));
         $said = $saved === [] ? null : __('club_people.done.sheet', ['n' => Display::number(count($saved)), 'sum' => Money::show((int) array_sum(array_map(fn ($g) => (int) $g->voucher->total_paisa, $saved)))]);
         $done = redirect()->to(route('panel.club_dues.sheet', array_filter(['q' => $request->query('q'), 'page' => $request->query('page')])))->with('success', $said)->with('sheet_saved', $saved === [] ? [] : [$key]);
 
@@ -164,7 +165,7 @@ class ClubDueController extends Controller
         // Another key: what was written keeps the old one, what is typed again is a new sheet.
         return $done->with('error', count($errors) === 1 ? reset($errors) : __('club_people.errors.sheet_some', ['n' => Display::number(count($errors))]))
             ->withErrors(collect($errors)->mapWithKeys(fn (string $e, $id) => ['amount.'.$id => $e])->all())
-            ->withInput(['form_key' => (string) Str::uuid(), 'amount' => array_map(fn (array $r) => Money::toTaka($r['paisa']), array_intersect_key($people, $errors)), 'account_id' => $request->validated('account_id'), 'day' => $request->validated('day')]);
+            ->withInput(['form_key' => (string) Str::uuid(), 'amount' => array_map(fn (array $r) => Money::toTaka($r['paisa']), array_intersect_key($people, $errors)), 'account_id' => $request->validated('account_id'), 'fund_id' => $request->validated('fund_id'), 'day' => $request->validated('day')]);
     }
 
     /** The paper list for the collector; no mobiles. */

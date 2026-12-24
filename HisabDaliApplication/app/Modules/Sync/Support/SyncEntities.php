@@ -185,6 +185,13 @@ final class SyncEntities
         'coop_profit_pay' => ['community.association', 'community.association.profit.view', null, null],
         'flat_charge' => ['community.building', 'community.building.charge.view', null, null],
         'club_gift' => ['community.club', 'community.club.gift.view', null, null],
+        // Batch 32 (M52.03, M52.04, M53.02): written on the web only.
+        'home_saving' => ['home.personal', 'home.personal.saving.view', null, null],
+        'home_saving_back' => ['home.personal', 'home.personal.saving.view', null, null],
+        'loan_let_off' => ['home.personal', 'home.personal.lending.view', null, null],
+        // With the books (home.personal.money.view): who sees only the own costs of a family holds home.family.spend.view too.
+        'family_cost' => ['home.family', 'home.personal.money.view', null, null],
+        'family_give' => ['home.family', 'home.personal.money.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
@@ -367,6 +374,8 @@ final class SyncEntities
             'member' => [
                 'model' => Membership::class, 'module_key' => 'core.business', 'tier' => 0,
                 'columns' => ['id', 'business_id', 'user_id', 'role_id', 'name', 'status', 'joined_at', 'removed_at', 'updated_at'],
+                // Batch 32 (M53.01): in a family, who may not open the list of its members gets the own row alone.
+                'filter' => fn ($q, Business $b, User $u, array $keys) => \App\Modules\Family\Support\Family::on($b) && ! in_array('home.family.member.view', $keys, true) ? $q->where('user_id', $u->getKey()) : $q,
             ],
             'entity_type' => ['model' => EntityType::class, 'module_key' => 'core.registry', 'scope' => 'global_or_business', 'tier' => 0],
             'field_definition' => ['model' => FieldDefinition::class, 'module_key' => 'core.registry', 'scope' => 'global_or_business', 'tier' => 0],

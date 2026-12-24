@@ -194,7 +194,8 @@ final class Vouchers
             Funds::guard($voucher);
 
             // Batch 26: a type whose sum is somebody's private matter (zakat, tax, pay) has auditsSum() say no.
-            $sum = ! method_exists($handler, 'auditsSum') || $handler->auditsSum();
+            // Batch 32: so is every sum of a person's or a family's own book.
+            $sum = (! method_exists($handler, 'auditsSum') || $handler->auditsSum()) && ! \App\Modules\Home\Support\Home::is($business);
 
             Audit::record(self::auditPrefix($handler).'.created', $voucher,
                 summary: __($sum ? 'vouchers.audit.created' : 'vouchers.audit.created_quiet', ['type' => __('vouchers.types.'.$type, [], 'bn'), 'number' => $voucher->number, 'total' => self::taka($voucher->total_paisa)], 'bn'),
@@ -259,6 +260,9 @@ final class Vouchers
             self::reverse($old, $reason, $userId);
 
             $new = self::create($business, $old->voucher_type, ['ref_voucher_id' => $old->getKey()] + $header + Funds::keep($old), $lines, $userId, $origin);
+
+            // Batch 32 (M53.02): whose cost it is in a family stays with the corrected entry.
+            \App\Modules\Family\Support\FamilyCosts::follow($old, $new);
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),
@@ -461,6 +465,11 @@ final class Vouchers
 
         if ($mode === 'debit_side') {
             $base = $base->filter(fn (VoucherLine $l) => $l->line_kind === VoucherLine::ITEM || $l->side === 'debit');
+        }
+
+        // Batch 32: a voucher whose sum is what it gives back (home_saving_back: principal and profit).
+        if ($mode === 'credit_side') {
+            $base = $base->filter(fn (VoucherLine $l) => $l->line_kind === VoucherLine::ITEM || $l->side === 'credit');
         }
 
         $paid = (int) $lines->where('line_kind', VoucherLine::PAYMENT)->sum('amount_paisa');

@@ -7,6 +7,7 @@ use App\Models\Business;
 use App\Models\JournalEntry;
 use App\Modules\Budgets\Models\Budget;
 use App\Modules\Budgets\Models\BudgetAlert;
+use App\Modules\Home\Support\Home;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Notifications\Support\Notify;
 use App\Support\Display;
@@ -193,7 +194,7 @@ final class Alerts
 
             $asset = $assetId === null ? null : Asset::withoutGlobalScope('business')->find($assetId)?->label();
 
-            Notify::send($business, null, 'budget.over', self::words($month, $headings, $accountId, $asset, $percent, $limit, $used) + [
+            Notify::send($business, null, 'budget.over', self::words($month, $headings, $accountId, $asset, $percent, $limit, $used, Home::is($business)) + [
                 '_dedupe' => $id,
                 // Several headings on one day are several lines in the app, but one push.
                 '_push_dedupe' => $business->getKey().':budget:'.Months::today()->toDateString(),
@@ -204,7 +205,7 @@ final class Alerts
     }
 
     /** @return array{title: array<string, string>, body: array<string, string>} */
-    private static function words(string $month, Headings $headings, ?string $accountId, ?string $asset, int $percent, int $limit, int $used): array
+    private static function words(string $month, Headings $headings, ?string $accountId, ?string $asset, int $percent, int $limit, int $used, bool $home): array
     {
         $texts = [];
         $now = app()->getLocale();
@@ -214,7 +215,8 @@ final class Alerts
                 app()->setLocale($locale);
                 $name = $headings->name($accountId).($asset === null ? '' : ' ('.$asset.')');
                 $texts['title'][$locale] = __($used > $limit ? 'budgets.notice.title_over' : 'budgets.notice.title', ['name' => $name, 'percent' => Display::number($percent)]);
-                $texts['body'][$locale] = __($used > $limit ? 'budgets.notice.over' : 'budgets.notice.left', [
+                // Batch 32: how much a home spends stays in its book; the notice names no sum.
+                $texts['body'][$locale] = $home ? __('budgets.notice.home', ['month' => Months::label($month)]) : __($used > $limit ? 'budgets.notice.over' : 'budgets.notice.left', [
                     'month' => Months::label($month), 'limit' => Money::show($limit), 'used' => Money::show($used), 'left' => Money::show(abs($limit - $used)),
                 ]);
             }

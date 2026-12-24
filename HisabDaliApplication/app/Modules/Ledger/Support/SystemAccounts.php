@@ -68,6 +68,10 @@ use Illuminate\Support\Facades\DB;
  *   5967 গার্ড ও পরিচ্ছন্নতা, 5968 লিফট ও জেনারেটর, 5969 ভবনের বড় মেরামত (M50.03, M50.04), 5971 অনুষ্ঠান ও কর্মসূচি, 5972 কর্মসূচিতে দেওয়া সাহায্য ও উপকরণ (M51.03)   headings of the expense form
  *   5980 পশু ও মাছ কেনা, 5981 পশু ও মাছের খাবার, 5982 পশু ও মাছের চিকিৎসা   their costs (M30.02); headings of the expense form too
  *
+ *   1510 জমানো টাকা (DPS, FDR, সঞ্চয়পত্র)   what a person or family has put away (M52.03, batch 32), by operation; 4987 সঞ্চয়ের মুনাফা   what it earned; 5973 আয়কর ও উৎসে কর   tax kept back from it or paid
+ *   4988 পরিবারের সদস্যের দেওয়া টাকা   what a member of a family put into the common purse, or paid from the own pocket (M53.02), by party when known
+ *   4989 মাফ পাওয়া ধার, 5974 ফেরত না পাওয়া ধার   money borrowed that need not be given back, money lent that will not come back (M52.04)
+ *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
  * headings, so they can never meet one. [To confirm with the accountant, G4.]
  * Added by hand (batch 21).
@@ -169,6 +173,12 @@ final class SystemAccounts
         '5969' => ['ভবনের বড় মেরামত', 'Big repairs of the building', 'expense', 'expense', false, '5968', true],
         '5971' => ['অনুষ্ঠান ও কর্মসূচি', 'Events and programmes', 'expense', 'expense', false, '5969', true],
         '5972' => ['কর্মসূচিতে দেওয়া সাহায্য ও উপকরণ', 'Help and goods given in programmes', 'expense', 'expense', false, '5971', true],
+        '1510' => ['জমানো টাকা (DPS, FDR, সঞ্চয়পত্র)', 'Savings (DPS, FDR, savings certificates)', 'asset', 'advance', false, '1400'],
+        '4987' => ['সঞ্চয়ের মুনাফা', 'Profit on savings', 'income', 'income', false, '4090', true],
+        '4988' => ['পরিবারের সদস্যের দেওয়া টাকা', 'Given by members of the family', 'income', 'income', false, '4987', true],
+        '4989' => ['মাফ পাওয়া ধার', 'Borrowed money let off', 'income', 'income', false, '4988'],
+        '5973' => ['আয়কর ও উৎসে কর', 'Income tax and tax at source', 'expense', 'expense', false, '5290', true],
+        '5974' => ['ফেরত না পাওয়া ধার', 'Money lent that will not come back', 'expense', 'expense', false, '5973'],
         '5965' => ['বাইরে করানো ছাপার কাজ', 'Printing work done outside', 'expense', 'expense', false, '5130'],
         '5966' => ['ছাপায় লাগা কাগজ ও কালি', 'Paper and ink used in printing', 'expense', 'expense', false, '5965'],
     ];

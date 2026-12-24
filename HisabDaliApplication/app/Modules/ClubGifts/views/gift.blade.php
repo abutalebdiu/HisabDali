@@ -1,4 +1,4 @@
-{{-- M51.01, M51.02 Money somebody of the country gives. Needs $givers, $party, $words, $kind, $grants (id => name), $grant, $accounts, $projects, $project, $amount (paisa or null), $today, $key. Added by hand (batch 31). --}}
+{{-- M51.01, M51.02 Money somebody of the country gives. Needs $givers, $party, $words, $kind, $grants (id => name), $grant, $accounts, $projects, $project, $funds, $amount (paisa or null), $today, $key. Added by hand (batch 31). --}}
 @php
     use App\Modules\ClubGifts\Models\ClubGift; use App\Modules\Ledger\Support\Money;
     $w = fn (string $k, array $v = []) => __('club_gifts.'.$k, $v); $f = fn (string $k) => __('club_gifts.fields.'.$k); $now = (string) old('kind', $kind); $terms = (string) old('grant_id', $grant); $terms = isset($grants[$terms]) ? $terms : '';
@@ -18,7 +18,7 @@
         @endif
         <div data-giver class="space-y-5">@include('mosque_donations::partials.who', ['nameless' => true]) @include('club_gifts::partials.project')</div>
         <x-form.number name="amount" :label="$f('amount')" :value="$amount === null ? null : Money::toTaka($amount)" required class="text-xl" />
-        @include('mosque_donations::partials.money', ['funds' => [], 'day' => $today])
+        @include('mosque_donations::partials.money', ['day' => $today, 'auto' => true, 'autoWords' => $w('gift.fund_auto'), 'fundHelp' => $w('gift.fund_help')])
         <x-form.text name="words" :label="$f('words')" maxlength="200" />
         <x-form.checkbox name="hide_name" :label="$f('hide_name')" />
         <div class="flex flex-wrap gap-2"><button type="submit" class="btn-primary !px-8 !py-3 text-base">{{ $w('actions.save') }}</button><a href="{{ route('panel.club_gifts.index') }}" class="btn-secondary">{{ __('ui.cancel') }}</a></div>

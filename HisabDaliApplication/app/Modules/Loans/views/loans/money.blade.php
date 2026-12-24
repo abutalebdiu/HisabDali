@@ -37,6 +37,8 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <x-form.date name="voucher_date" :label="__('loans.fields.voucher_date')" :value="\App\Modules\Loans\Support\LoanSettings::today()" required />
             <x-form.select name="account_id" :label="__('loans.money.account_'.($action === 'more' ? ($loan->isTaken() ? 'in' : 'out') : ($loan->isTaken() ? 'out' : 'in')))" :value="$defaultAccount" required :options="$accounts" />
+            {{-- Batch 32: only where funds are kept apart. --}}
+            @include('funds::partials.pick')
             <x-form.number name="principal" :label="__('loans.fields.principal')" :value="$action === 'back' && $next ? Num::taka(min(max(0, $balance), max(0, $next['amount'] - $next['paid'] - $suggestedInterest))) : null" :decimals="2" :help="$action === 'back' ? __('loans.help.principal_back') : null" />
             @if ($action === 'back')
                 <x-form.number name="interest" :label="__($loan->isTaken() ? 'loans.fields.interest' : 'loans.fields.interest_received')" :value="$suggestedInterest ? Num::taka($suggestedInterest) : null" :decimals="2" :help="__('loans.help.interest')" />

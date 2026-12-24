@@ -62,6 +62,7 @@ return [
         'error' => [
             'paused' => 'AI switched off',
             'module_disabled' => 'Module off',
+            'home_off' => 'Off in a personal book',
             'forbidden' => 'No permission',
             'consent_required' => 'No consent',
             'input_empty' => 'Empty input',

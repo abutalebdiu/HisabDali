@@ -12,6 +12,8 @@ use App\Modules\ClubPeople\Controllers\ClubPages;
 use App\Modules\ClubPeople\Support\ClubSettings;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityWorks\Support\Works;
+use App\Modules\Funds\Support\FundBook;
+use App\Modules\Funds\Support\Funds;
 use App\Support\Access\Access;
 use App\Support\BanglaInput;
 use App\Support\FieldRules;
@@ -59,11 +61,13 @@ class ClubGrantController extends Controller
     public function show(ClubGrant $clubGrant): View
     {
         $business = self::business();
-        $clubGrant->load(['party', 'work']);
+        $clubGrant->load(['party', 'work', 'fund']);
         $figures = Grants::figures($business, [$clubGrant])[(string) $clubGrant->getKey()];
         $abroad = Foreign::isFrom($clubGrant->party);
 
         return view('club_gifts::club_grants.show', ['clubGrant' => $clubGrant, 'f' => $figures, 'parts' => Grants::parts($clubGrant, $figures['came']), 'today' => ClubSettings::today(), 'abroad' => $abroad, 'may' => Access::allows('community.club.gift.manage'),
+            // M51.04 (batch 32): a fund of its own, for whoever sets funds.
+            'mayFund' => $clubGrant->state === ClubGrant::OPEN && $clubGrant->fund_id === null && Funds::allows('fund.manage'), 'fundName' => Funds::allows('fund.manage') ? FundBook::freeName($business, (string) $clubGrant->name) : '', 'seesFund' => Funds::allows('fund.view'),
             'shut' => $abroad ? Foreign::why($business) : '', 'gifts' => Gifts::rows($business)->where('grant_id', $clubGrant->getKey())->with('voucher')->get()->sortByDesc(fn ($g) => $g->voucher->voucher_date->toDateString())]);
     }
 
@@ -83,6 +87,19 @@ class ClubGrantController extends Controller
 
             return redirect()->route('panel.club_grants.show', $clubGrant)->with('success', __('ui.updated', ['item' => __('club_grants.singular')]));
         });
+    }
+
+    /** M51.04 A fund of its own for the money of this grant, in one press (batch 32). */
+    public function fund(Request $request, ClubGrant $clubGrant): RedirectResponse
+    {
+        $request->merge(['fund_name' => BanglaInput::text($request->input('fund_name'))]);
+        $data = $request->validate(['fund_name' => ['nullable', ...FieldRules::shortText(80), 'min:2']], attributes: (array) __('club_grants.fields'));
+
+        return $this->trying(function () use ($request, $clubGrant, $data) {
+            $fund = Grants::giveFund(self::business(), $clubGrant, $data['fund_name'] ?? null, (string) $request->user()->getKey());
+
+            return redirect()->route('panel.club_grants.show', $clubGrant)->with('success', __('club_grants.done.fund', ['fund' => $fund->name]));
+        }, ['name' => 'fund_name', 'donor_id' => 'fund_name']);
     }
 
     /** Done, ended with a reason, or open again. */

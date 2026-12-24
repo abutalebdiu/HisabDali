@@ -31,7 +31,7 @@ trait MosqueSetup
         $this->withoutVite();
         Http::preventStrayRequests();
         Carbon::setTestNow(Carbon::parse('2026-12-23 11:00', 'Asia/Dhaka')->utc());
-        $this->seed([PlatformModuleSeeder::class, EntityTypeSeeder::class]);
+        $this->seed([PlatformModuleSeeder::class, EntityTypeSeeder::class, \App\Modules\Assets\Database\Seeders\AssetTypeSeeder::class]);
         ModuleCatalog::flush();
         ['user' => $this->mosqueOwner, 'business' => $this->mosque] = $this->signInOwner('mosque');
         $this->mosqueUserId = (string) $this->mosqueOwner->getKey();

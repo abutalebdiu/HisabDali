@@ -177,6 +177,7 @@ final class PhotoDrafts
         return match (true) {
             ! DraftKinds::moduleOn($b) => 'module_off',
             ! self::on() => 'photo_off',
+            ! \App\Modules\Home\Support\HomeAi::allowed($b) => 'home_off', // batch 32
             ! Consents::allowsAi($u) => 'consent_required',
             self::kinds($b, $paper) === [] => 'no_kinds',
             default => null,

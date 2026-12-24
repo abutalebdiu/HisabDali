@@ -4,6 +4,7 @@ namespace App\Modules\Budgets\Support;
 
 use App\Models\Business;
 use App\Modules\Budgets\Models\Budget;
+use App\Modules\Home\Support\Home;
 use App\Modules\Ledger\Support\Money;
 use App\Support\Audit\Audit;
 use Illuminate\Database\Eloquent\Builder;
@@ -124,6 +125,11 @@ final class Budgets
 
         foreach ($changed as $key => [$from, $to]) {
             $words[$headings->name($key === self::WHOLE ? null : (string) $key, 'bn')] = array_map(fn (?int $p) => $p === null ? null : Money::toTaka($p), [$from, $to]);
+        }
+
+        // Batch 32: the budget of a home is private; the log says which headings were changed, not how much.
+        if (Home::is($business)) {
+            $words = array_map(fn () => ['•••', '•••'], $words);
         }
 
         Audit::record('core.report.budget.updated', summary: __('budgets.audit.updated', ['month' => $month, 'count' => (string) count($changed)], 'bn'),

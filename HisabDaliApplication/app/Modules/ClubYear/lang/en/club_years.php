@@ -1,0 +1,75 @@
+<?php
+
+// M51.05 Annual report and the file for the audit. Labels in English; fields began with "php artisan hisab:crud club_years", the rest by hand (batch 32).
+return [
+    'title' => 'Annual report',
+    'singular' => 'Annual report',
+    'of' => 'Annual report :year',
+    'intro' => 'Income, expenses, members, meetings and work of a year in one report for the meeting. The figures come from the books by themselves; you only write a few lines.',
+    'fields' => [
+        'starts_on' => 'First day of the year', 'registration' => 'About the registration (if you wish)', 'did' => 'What was done this year', 'plans' => 'Plans for next year', 'thanks' => 'Thanks to',
+        'decisions' => 'Decisions of meetings to print', 'show_names' => 'Print the names of those who gave money', 'reason' => 'Why it is opened again',
+    ],
+    'help' => [
+        'registration' => 'Write it as it should be printed. Left empty, nothing is printed.', 'did' => 'Tell the big things in a few lines. The figures come by themselves.',
+        'decisions' => 'Those you tick are printed word for word. The others only count.', 'show_names' => 'Only those who are written down as agreeing are named, and never how much anybody gave.',
+    ],
+    'org' => 'Organisation', 'year' => 'Year', 'state' => 'State', 'states' => ['draft' => 'Draft', 'final' => 'Final'], 'registration' => 'Registration', 'total' => 'Total',
+    'days' => ':from to :until', 'running' => 'Year is running', 'final_on' => 'Final since :date', 'final_by' => 'Made final on :date by :name', 'has_draft' => 'There is a draft', 'no_words' => 'Nothing written yet, the figures can be seen',
+    'stale' => 'The books changed since it was made final', 'stale_help' => 'Something changed in the books of this year since this report was made final. It still shows the figures of then. For the new ones open it again with a reason, then make it final.',
+    'draft_follows' => 'Draft: when the books change, it changes too.', 'draft_mark' => 'Draft, not final yet',
+    'look' => 'Look', 'edit' => 'Change the words', 'write' => 'Write the words of the report', 'write_help' => 'You need not fill every box. What you leave empty is not printed.', 'print' => 'Print (A4)', 'excel' => 'Download Excel', 'for_audit' => 'File for the audit',
+    'finish_title' => 'Has the committee seen it?', 'finish_help' => 'Once final, words and figures stay as they are, with who did it and when. To change it later it has to be opened with a reason.', 'finish' => 'Make it final',
+    'reopen' => 'Open again', 'reopen_help' => 'The report becomes a draft again and its figures come from the books anew. The reason is written in the change log.',
+    'nothing' => 'There is nothing in the books of this year yet.', 'decisions' => 'Decisions of the meetings', 'decision' => 'Decision :number',
+    'about_audit' => 'Audit', 'no_audit' => 'These accounts have not been audited. They are made from the books of the organisation itself.', 'auditor_decides' => 'What the audit needs is for the auditor to decide.',
+    'about_books' => 'Books of the year', 'closed' => 'The books of this year are closed.', 'not_closed' => 'The books of this year are not closed yet, so the figures may still change.', 'so_far' => 'Accounts up to :date',
+    'signatures' => ['Treasurer', 'General secretary', 'President'],
+    'parts' => [
+        'committee' => 'Committee', 'members' => 'Members', 'meetings' => 'Meetings', 'income' => 'Income', 'expense' => 'Expenses', 'receipts' => 'Receipts and payments', 'funds' => 'By fund', 'works' => 'By project and event', 'grants' => 'Grants with terms',
+        'gave' => 'Given by members and donors in all', 'things' => 'Goods received', 'sheet' => 'Balance sheet',
+    ],
+    'notes' => [
+        'receipts' => 'Money moved from one own account to another is not counted as coming in or going out here.', 'works' => 'Costs written on credit are counted too.',
+        'grants' => 'A promise is no income; it stands in the books when the money comes. "So far" means up to the last day of the year. Spent is every cost written on the project.', 'things' => 'The value of goods is not in the books.',
+        'members' => 'Where nobody wrote since when somebody is a member, they are counted from the start.',
+    ],
+    'named' => 'Agree to be named: :names', 'own_fund' => 'Own accumulated fund', 'surplus' => 'Income less expenses',
+    'members' => ['start' => 'At the start of the year', 'joined' => 'Joined', 'left' => 'Left', 'end' => 'At the end'], 'meetings' => ['decided' => 'Decisions taken'],
+    'receipts' => ['opening' => 'At the start', 'opening_total' => 'In all at the start', 'in' => 'Came in', 'in_total' => 'Came in, in all', 'out' => 'Went out', 'out_total' => 'Went out, in all', 'closing' => 'At the end', 'closing_total' => 'In all at the end'],
+    'sheet' => ['money' => 'Cash, bank and wallets', 'asset' => 'Other things owned or owed to us', 'has' => 'Assets in all', 'liability' => 'What is owed', 'equity' => 'Funds of the organisation', 'from' => 'Owed and own funds in all'],
+    'gave' => ['subscription' => 'Subscriptions', 'admission' => 'Admission fees', 'donation' => 'Donations', 'grant' => 'Grants', 'foreign' => 'Foreign grants'],
+    'columns' => [
+        'what' => 'Details', 'words' => 'Words', 'count' => 'Number', 'sum' => 'Taka', 'post' => 'Post', 'name' => 'Name', 'committee' => 'Committee', 'head' => 'Heading', 'this_year' => 'This year', 'year_before' => 'Year before', 'fund' => 'Fund', 'opening' => 'At the start', 'in_total' => 'Came in', 'out_total' => 'Went out',
+        'moved_in' => 'From other funds', 'moved_out' => 'To other funds', 'closing' => 'At the end', 'work' => 'Project or event', 'budget' => 'Budget', 'given' => 'Came for it', 'spent' => 'Spent', 'grant' => 'Grant', 'promised' => 'Promised', 'came_year' => 'Came this year', 'came' => 'Came so far', 'left' => 'Left',
+        'day' => 'Day', 'thing' => 'Goods', 'much' => 'How much', 'rows' => 'Lines', 'code' => 'Code', 'opening_dr' => 'Opening Dr', 'opening_cr' => 'Opening Cr', 'dr' => 'Debit', 'cr' => 'Credit', 'closing_dr' => 'Closing Dr', 'closing_cr' => 'Closing Cr',
+        'number' => 'Number', 'entry' => 'Kind of entry', 'party' => 'Person or firm', 'by' => 'Written by', 'undone_on' => 'Undone on', 'first_day' => 'First day', 'reason' => 'Reason', 'written_on' => 'Day written', 'posted_on' => 'In the books on', 'looked' => 'Looked at',
+        'receipt' => 'Receipt number', 'kind' => 'Kind', 'giver' => 'Given by', 'counts' => 'In the books', 'asset' => 'Asset', 'cost' => 'Cost', 'lost' => 'Depreciation', 'value' => 'Book value', 'account' => 'Account', 'in_books' => 'In the books', 'statement_until' => 'Statement up to', 'statement_says' => 'Statement says', 'not_explained' => 'Not explained', 'state' => 'State',
+        'cheque_day' => 'Date on the cheque', 'cheque_no' => 'Cheque number', 'bank' => 'Bank', 'direction' => 'Received or given',
+    ],
+    'sheets' => [
+        'first' => 'What is in this file', 'trial' => 'Trial balance', 'entries' => 'Every entry of the year', 'undone' => 'Entries undone', 'late' => 'Written after closing', 'gifts' => 'Subscriptions and gifts', 'assets' => 'Value of assets', 'banks' => 'Bank reconciliation', 'cheques' => 'Open cheques', 'papers' => 'Entries without a picture',
+    ],
+    'kinds' => ['original' => 'Entry in the books', 'reversal' => 'Undone', 'closing' => 'Closing of the year'],
+    'recon' => ['none' => 'No statement was compared', 'open' => 'Comparing has begun and is not done', 'before' => 'Not compared up to the last day of the year', 'done' => 'Compared'],
+    'hidden' => 'Kept back', 'unnamed' => 'Without a name', 'taken_back' => 'Taken back', 'no_asset' => 'Not written on any asset',
+    'about_names' => 'Names', 'with_names' => 'People are named in this file. Give it only to whoever needs it.', 'without_names' => 'Donors, members and shops have no column of their own in this file. A name somebody typed into the words of an entry may still be there.',
+    'how_to_read' => 'How to read it', 'inside' => 'What is inside', 'agree' => 'Do the sums agree', 'agrees' => 'Agrees', 'differs' => 'Differs, look at the books',
+    'read' => ['sums' => 'Sums are numbers and can be added up. An empty box is zero.', 'trial' => 'The trial balance leaves out the entry that closes the year, so the headings of income and expenses can be seen.', 'money' => 'Receipts and payments hold only money that came to or left cash, bank and wallets; income and expenses hold what was written on credit too.'],
+    'checks' => [
+        'trial' => 'Trial balance: debit and credit', 'entries' => 'Debit of all entries and of the trial balance', 'entries_cr' => 'Credit of all entries and of the trial balance', 'result' => 'Income less expenses and the trial balance', 'receipts' => 'Start + came - went and the end',
+        'money' => 'Money at the end and in the trial balance', 'funds' => 'All funds together and money at the end', 'sheet' => 'Assets and owed + own funds',
+    ],
+    'audit_page' => [
+        'title' => 'File for the audit :year', 'intro' => 'Most of what an auditor may ask for, in one Excel file. Look at the points below first, then nobody has to search for papers later.',
+        'first' => 'Look at this before you give the file', 'papers' => 'Entries without a picture of a paper: :n. See whether the papers are in the folder; the list is in the Excel file.', 'cheques' => 'Cheques still open at the end of the year: :n.', 'late' => 'Entries that came after closing: :n.', 'undone' => 'Entries undone: :n. They are listed with the reason.',
+        'inside' => 'What the file holds', 'list' => 'Trial balance, income and expenses, receipts and payments, balance sheet, every entry of the year, entries undone, entries after closing, funds, grants with terms, subscriptions and gifts, value of assets, bank reconciliation, open cheques, and entries without a picture of a paper.',
+        'names' => 'With names of people', 'names_help' => 'Then the file also says who gave how much. Tick it only when the auditor asks.', 'button' => 'Download the Excel file', 'logged' => 'Who downloaded the file and when is written down.',
+    ],
+    'done' => ['saved' => 'Your words were saved.', 'final' => 'The report is final.', 'reopened' => 'The report is open again, it is a draft now.'],
+    'errors' => ['final' => 'The report is final. Open it again before you change it.', 'not_final' => 'The report is not final.', 'not_over' => 'The report can be made final when the year is over.', 'reason' => 'Say in a few words why it is opened again.'],
+    'audit' => [
+        'saved' => 'Words of the annual report written: :year', 'final' => 'Annual report made final: :year', 'reopened' => 'Annual report opened again: :year', 'exported' => 'Annual report downloaded as Excel: :year',
+        'file' => 'File for the audit downloaded (without names): :year', 'file_names' => 'File for the audit downloaded (with names): :year',
+    ],
+];

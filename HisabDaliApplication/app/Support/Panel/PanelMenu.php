@@ -128,6 +128,17 @@ class PanelMenu
                 $items[] = self::item('meetings', __('panel.menu.meetings'), 'calendar', 'community.club.meeting.view', route: 'panel.meetings.index');
             }
 
+            // Batch 32: the rest of a person's or a family's own book (M52).
+            if (in_array('M52', CustomFields::modulesOn($business), true)) {
+                array_unshift($items, self::item('home_money', __('panel.menu.home_money'), 'home', 'home.personal.money.view', route: 'panel.home_money.index'));
+                $items[] = self::item('home_accounts', __('panel.menu.home_accounts'), 'cash', 'home.personal.money.view', route: 'panel.home_accounts.index');
+                $items[] = self::item('home_savings', __('panel.menu.home_savings'), 'heart', 'home.personal.saving.view', route: 'panel.home_savings.index');
+                $items[] = self::item('home_lending', __('panel.menu.home_lending'), 'users', 'home.personal.lending.view', route: 'panel.home_lending.index');
+                $items[] = self::item('home_reports', __('panel.menu.home_reports'), 'chart', 'home.personal.report.view', route: 'panel.home_reports.index');
+                $items[] = self::item('home_tax', __('panel.menu.home_tax'), 'doc', 'home.personal.tax.view', route: 'panel.home_tax.index');
+                $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.personal.privacy.manage', route: 'panel.home_privacy.edit');
+            }
+
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
 
@@ -341,6 +352,16 @@ class PanelMenu
             self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update', route: 'panel.modules.index'),
         ]];
 
+        // Batch 32: a home does not need the words of a shop. The pages stay where they are; the menu leaves them out.
+        if (\App\Modules\Home\Support\Home::is($business)) {
+            // While AI may not read the book, its pages have nothing to offer.
+            $hide = [...self::NOT_AT_HOME, ...(\App\Modules\Home\Support\HomeAi::allowed($business) ? [] : ['ai_drafts', 'ai_photos', 'ai_questions'])];
+
+            foreach ($groups as $i => $group) {
+                $groups[$i]['items'] = array_values(array_filter($group['items'], fn ($item) => $item === null || ! in_array($item['key'], $hide, true)));
+            }
+        }
+
         $seen = [];
         foreach ($groups as $i => $group) {
             // A page shows once: the first group that has it keeps it.
@@ -355,6 +376,13 @@ class PanelMenu
 
         return array_values(array_filter($groups, fn ($g) => $g['items'] !== []));
     }
+
+    /** Entries of the common groups that a person's or a family's menu leaves out (batch 32). */
+    private const NOT_AT_HOME = [
+        'dues_age', 'dues_first', 'dues_sms', 'money_accounts', 'cashbook', 'expenses', 'incomes', 'transfers', 'cheques_pdc', 'petty_cash', 'staff_cash', 'loans', 'profit_loss', 'vat', 'owner_money',
+        'cash', 'asset_services', 'depreciation', 'asset_holders', 'sales_settings', 'print_templates', 'quotation_settings', 'vat_settings', 'villages', 'staff_devices', 'sales', 'collections',
+        'sale_returns', 'quotations', 'sales_orders', 'challans', 'purchases', 'supplier_payments', 'discounts', 'price_lists',
+    ];
 
     /**
      * Type menus (English label) that have their own page now:
@@ -434,6 +462,19 @@ class PanelMenu
         'club:Members' => ['club_members', 'users', 'community.club.member.view', 'panel.club_members.index'],
         'club:Donations' => ['club_gifts', 'heart', 'community.club.gift.view', 'panel.club_gifts.index'],
         'club:Programmes' => ['club_programs', 'calendar', 'community.club.program.view', 'panel.club_programs.index'],
+        // Batch 32: fund accounts and the annual report of a club (M51.04, M51.05), a person's own book (M52), a family (M53).
+        'club:Fund accounting' => ['funds', 'tag', 'community.club.fund.view', 'panel.funds.index'],
+        'club:Annual report' => ['club_year', 'chart', 'community.club.report.view', 'panel.club_year.index'],
+        'personal:Income' => ['home_incomes', 'cash', 'home.personal.money.view', 'panel.home_money.incomes'],
+        'personal:Expenses' => ['home_expenses', 'doc', 'home.personal.money.view', 'panel.home_money.expenses'],
+        'personal:Personal accounts' => ['home_accounts', 'cash', 'home.personal.money.view', 'panel.home_accounts.index'],
+        'personal:Budget' => ['budgets', 'check', 'core.report.budget.view', 'panel.budgets.index'],
+        'personal:Savings goals' => ['home_savings', 'heart', 'home.personal.saving.view', 'panel.home_savings.index'],
+        'personal:Money lent and borrowed' => ['home_lending', 'users', 'home.personal.lending.view', 'panel.home_lending.index'],
+        'family:Family members' => ['family_members', 'users', 'home.family.member.view', 'panel.family_members.index'],
+        'family:Shared budget' => ['budgets', 'check', 'core.report.budget.view', 'panel.budgets.index'],
+        'family:Expense split' => ['family_costs', 'doc', 'home.family.spend.view', 'panel.family_costs.index'],
+        'family:Reports' => ['home_reports', 'chart', 'home.personal.report.view', 'panel.home_reports.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

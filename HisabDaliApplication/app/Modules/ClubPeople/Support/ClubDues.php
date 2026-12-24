@@ -136,7 +136,7 @@ final class ClubDues
      * @param  array<string, array{paisa: int, seen: int}>  $rows  by party id; seen = what this member had paid when the sheet was opened
      * @return array{saved: list<ClubGift>, errors: array<string, string>}
      */
-    public static function collect(Business $business, array $rows, string $accountId, string $day, string $sheetKey, string $userId): array
+    public static function collect(Business $business, array $rows, string $accountId, string $day, string $sheetKey, string $userId, ?string $fundId = null): array
     {
         $out = ['saved' => [], 'errors' => []];
         $parties = Party::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereIn('id', array_keys($rows))->get()->keyBy(fn (Party $p) => (string) $p->getKey());
@@ -146,7 +146,7 @@ final class ClubDues
 
             try {
                 $party ?? throw new ClubException('no_plan_row', [], 'form', 'club_people');
-                $out['saved'][] = DB::transaction(function () use ($business, $party, $row, $accountId, $day, $sheetKey, $userId) {
+                $out['saved'][] = DB::transaction(function () use ($business, $party, $row, $accountId, $day, $sheetKey, $userId, $fundId) {
                     DuePlans::lock($business, $party, DuePlans::SUBSCRIPTION);
                     $id = (string) $party->getKey();
                     $key = Uuid::uuid5($sheetKey, $id)->toString();
@@ -155,7 +155,7 @@ final class ClubDues
                         throw new ClubException('changed_meanwhile', [], 'form', 'club_people');
                     }
 
-                    return Gifts::take($business, ['kind' => ClubGift::SUBSCRIPTION, 'who' => 'known', 'party_id' => $id, 'paisa' => $row['paisa'], 'account_id' => $accountId, 'day' => $day, 'form_key' => $key, 'sheet_key' => $sheetKey], $userId);
+                    return Gifts::take($business, ['kind' => ClubGift::SUBSCRIPTION, 'who' => 'known', 'party_id' => $id, 'paisa' => $row['paisa'], 'account_id' => $accountId, 'fund_id' => (string) $fundId, 'day' => $day, 'form_key' => $key, 'sheet_key' => $sheetKey], $userId);
                 });
             } catch (ClubException $e) {
                 $out['errors'][(string) $id] = $e->userMessage();

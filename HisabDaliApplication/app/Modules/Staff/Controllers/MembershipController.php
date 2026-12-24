@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Modules\Staff\Requests\MembershipRequest;
 use App\Models\Membership;
 use App\Models\Role;
-use App\Models\User;
+use App\Modules\Staff\Support\StaffInvites;
+use App\Support\Access\CurrentBusiness;
 use App\Support\Access\Permissions;
 use App\Support\Access\StaffAccounts;
 use App\Support\Display;
@@ -73,38 +74,12 @@ class MembershipController extends Controller
     public function store(MembershipRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $lookup = StaffAccounts::lookup($data['mobile']);
-        $user = $lookup === StaffAccounts::ACCOUNT ? User::query()->where('mobile', $data['mobile'])->first() : null;
-        $withPassword = $lookup === StaffAccounts::NONE && ($data['access'] ?? null) === 'password';
-
-        $membership = Membership::query()->where('mobile', $data['mobile'])->where('status', Membership::REMOVED)->first()
-            ?? new Membership(['mobile' => $data['mobile']]);
-
-        $membership->fill(['name' => $data['name'], 'role_id' => $data['role_id']]);
-        $membership->forceFill([
-            'status' => Membership::INVITED,
-            'user_id' => $user?->getKey(),
-            'invited_by' => $request->user()->getKey(),
-            'invite_expires_at' => now()->addDays(config('hisabdali.staff.invite_days')),
-            'invite_resend_count' => 0,
-            'joined_at' => null,
-            'removed_at' => null,
-            'removed_reason' => null,
-        ]);
-
-        if ($withPassword) {
-            // A new account with the owner's temporary password; the person must change it at first log in.
-            $staff = new User(['name' => $data['name'], 'mobile' => $data['mobile'], 'password' => $data['temp_password'], 'locale' => app()->getLocale()]);
-            $staff->forceFill(['must_change_password' => true, 'added_by' => $request->user()->getKey()])->save();
-
-            $membership->forceFill(['status' => Membership::ACTIVE, 'user_id' => $staff->getKey(), 'joined_at' => now(), 'invite_expires_at' => null]);
-        }
-
-        $membership->save();
+        // Batch 32: the core is Support\StaffInvites, which a family uses too (M53.01).
+        [$membership, $how] = StaffInvites::add(CurrentBusiness::get(), $request->user(), $data['name'], $data['mobile'], (string) $data['role_id'], $data['access'] ?? null, $data['temp_password'] ?? null);
 
         $message = match (true) {
-            $withPassword => __('staff.added_with_password', ['name' => $membership->name, 'mobile' => Display::number($membership->localMobile())]),
-            $user !== null => __('staff.invited_account', ['name' => $membership->name, 'days' => Display::number(config('hisabdali.staff.invite_days'))]),
+            $how === StaffInvites::PASSWORD => __('staff.added_with_password', ['name' => $membership->name, 'mobile' => Display::number($membership->localMobile())]),
+            $how === StaffInvites::ACCOUNT => __('staff.invited_account', ['name' => $membership->name, 'days' => Display::number(config('hisabdali.staff.invite_days'))]),
             default => __('staff.invited_waiting', ['name' => $membership->name, 'days' => Display::number(config('hisabdali.staff.invite_days'))]),
         };
 
@@ -152,19 +127,11 @@ class MembershipController extends Controller
             return $blocked;
         }
 
-        if ($membership->status === Membership::INVITED) {
-            $membership->delete();
+        $membership->status === Membership::INVITED || $request->validate(['reason' => ['nullable', 'string', 'max:250']]);
 
+        if (StaffInvites::stop($membership, $request->input('reason'))) {
             return redirect()->route('panel.staff.index')->with('success', __('staff.invite_cancelled', ['name' => $membership->name]));
         }
-
-        $request->validate(['reason' => ['nullable', 'string', 'max:250']]);
-
-        $membership->forceFill([
-            'status' => Membership::REMOVED,
-            'removed_at' => now(),
-            'removed_reason' => $request->input('reason'),
-        ])->save();
 
         return redirect()->route('panel.staff.show', $membership)->with('success', __('staff.stopped', ['name' => $membership->name]));
     }
@@ -174,14 +141,9 @@ class MembershipController extends Controller
     {
         abort_unless($membership->status === Membership::INVITED, 404);
 
-        if ($membership->invite_resend_count >= config('hisabdali.staff.max_resends')) {
+        if (! StaffInvites::resend($membership)) {
             return back()->with('error', __('staff.resend_limit', ['max' => \App\Support\Display::number(config('hisabdali.staff.max_resends'))]));
         }
-
-        $membership->forceFill([
-            'invite_resend_count' => $membership->invite_resend_count + 1,
-            'invite_expires_at' => now()->addDays(config('hisabdali.staff.invite_days')),
-        ])->save();
 
         return back()->with('success', __('staff.resent', ['name' => $membership->name]));
     }
@@ -191,14 +153,7 @@ class MembershipController extends Controller
     {
         abort_unless($membership->status === Membership::REMOVED, 404);
 
-        $membership->forceFill([
-            'status' => Membership::INVITED,
-            'invited_by' => $request->user()->getKey(),
-            'invite_expires_at' => now()->addDays(config('hisabdali.staff.invite_days')),
-            'invite_resend_count' => 0,
-            'removed_at' => null,
-            'removed_reason' => null,
-        ])->save();
+        StaffInvites::restore($membership, $request->user());
 
         return back()->with('success', __('staff.invited', ['name' => $membership->name, 'days' => \App\Support\Display::number(config('hisabdali.staff.invite_days'))]));
     }

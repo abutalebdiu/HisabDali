@@ -5,6 +5,7 @@ namespace App\Modules\Ai\Support;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
+use App\Modules\Home\Support\HomeAi;
 use App\Modules\Ai\Models\AiCall;
 use App\Modules\Ai\Models\AiPrompt;
 use App\Modules\Parties\Models\Party;
@@ -46,7 +47,7 @@ use Throwable;
  *  - timeout (int): seconds for a call with pictures.
  *
  * Order (BR-M36.01-01): 1 switches (paused) · 2 module ai.assistant on
- * (module_disabled) · 3 member and permission (forbidden) · 4 ai_processing
+ * (module_disabled; home_off when the owner of a personal or family book has not said yes) · 3 member and permission (forbidden) · 4 ai_processing
  * consent (consent_required) · 5 input size (input_empty, input_too_long) and
  * pictures (pictures_off, pictures_invalid) — no row, nothing counted · 6 replay · 7 user minute (no row) and day limits
  * · 8 platform budget · 9 business month (reserve one request) · 10 active
@@ -65,7 +66,7 @@ final class AiGateway
 {
     /** Error codes of AiResult::$error, with whether a limit refused the call. */
     public const ERRORS = [
-        'paused' => false, 'module_disabled' => false, 'forbidden' => false, 'consent_required' => false,
+        'paused' => false, 'module_disabled' => false, 'home_off' => false, 'forbidden' => false, 'consent_required' => false,
         'input_empty' => false, 'input_too_long' => false, 'pictures_off' => false, 'pictures_invalid' => false,
         'user_minute_limit' => true, 'user_day_limit' => true, 'platform_budget' => true, 'business_limit' => true,
         'provider_down' => false, 'timeout' => false, 'provider_error' => false, 'invalid_output' => false, 'masking_failed' => false,
@@ -89,6 +90,11 @@ final class AiGateway
         // 2. Module ai.assistant on for the business (M31.04).
         if (! AiUsage::moduleOn($b)) {
             return self::refuse('module_disabled');
+        }
+
+        // 2b. The book of a person or a family: nothing goes out until its owner said yes (M52, batch 32).
+        if (! HomeAi::allowed($b)) {
+            return self::refuse('home_off');
         }
 
         // 3. The user is an active member holding the feature's permission.

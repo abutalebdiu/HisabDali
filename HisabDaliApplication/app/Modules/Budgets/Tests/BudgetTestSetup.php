@@ -14,12 +14,12 @@ use Carbon\Carbon;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Support\Facades\DB;
 
-/** A household on 20 December 2026, and expenses written the way the software writes them. */
+/** A household (a mess: it reads the words of a home and has the general chart; a person's and a family's own book has its own since batch 32) on 20 December 2026, and expenses written the way the software writes them. */
 trait BudgetTestSetup
 {
     private Business $business;
 
-    protected function open(string $type = 'family', string $now = '2026-12-20 12:00:00'): void
+    protected function open(string $type = 'mess', string $now = '2026-12-20 12:00:00'): void
     {
         $this->withoutVite();
         Carbon::setTestNow(Carbon::parse($now, 'Asia/Dhaka'));

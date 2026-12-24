@@ -18,6 +18,7 @@ return [
         'mosque_project' => ['planned' => 'পরিকল্পনা', 'active' => 'চলছে', 'paused' => 'থেমে আছে', 'completed' => 'শেষ হয়েছে', 'cancelled' => 'বাতিল'],
         'building_work' => ['planned' => 'পরিকল্পনা', 'active' => 'চলছে', 'paused' => 'থেমে আছে', 'completed' => 'শেষ হয়েছে', 'cancelled' => 'বাতিল'],
         'club_program' => ['planned' => 'পরিকল্পনা', 'active' => 'চলছে', 'paused' => 'থেমে আছে', 'completed' => 'শেষ হয়েছে', 'cancelled' => 'বাতিল'],
+        'home_saving' => ['active' => 'চলছে', 'completed' => 'শেষ হয়েছে', 'cancelled' => 'বাদ'],
         'crop_cycle' => [
             'planned' => 'পরিকল্পনা',
             'active' => 'চলছে',

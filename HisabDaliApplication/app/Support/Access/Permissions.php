@@ -707,10 +707,37 @@ class Permissions
                 'community.club.program.view' => [['প্রকল্প, অনুষ্ঠান ও খরচ দেখা', 'View projects, events and costs'], false],
                 'community.club.program.record' => [['প্রকল্প ও অনুষ্ঠানের খরচ লেখা', 'Record costs of projects and events'], false],
                 'community.club.program.manage' => [['প্রকল্প ও অনুষ্ঠান ঠিক করা, খরচ বাতিল', 'Set projects and events and take back costs'], false],
+                // Batch 32 (M51.04, M51.05).
+                'community.club.fund.view' => [['ফান্ড ও ফান্ডের হিসাব দেখা', 'View funds and their accounts'], false],
+                'community.club.fund.manage' => [['ফান্ড ঠিক করা ও টাকা সরানো', 'Set funds and move money between them'], false],
+                'community.club.report.view' => [['বার্ষিক প্রতিবেদন দেখা', 'View the annual report'], false],
+                'community.club.report.manage' => [['বার্ষিক প্রতিবেদন লেখা ও অডিটের ফাইল নামানো', 'Write the annual report and download the files for the auditor'], false],
                 'community.club.committee.view' => [['কমিটি দেখা', 'View the committee'], false],
                 'community.club.committee.manage' => [['কমিটি ও পদ ঠিক করা', 'Set the committee and its posts'], false],
                 'community.club.meeting.view' => [['সভা ও সিদ্ধান্ত দেখা', 'View meetings and decisions'], false],
                 'community.club.meeting.manage' => [['সভা ডাকা, উপস্থিতি ও সিদ্ধান্ত লেখা', 'Call meetings, record who came and what was decided'], false],
+            ]],
+            // Batch 32 (M52): the own book of a person; a family uses it too.
+            'home.personal' => [['নিজের হিসাব', 'Personal finance'], 'M52', [
+                'home.personal.money.view' => [['আয়, খরচ ও কোথায় কত টাকা দেখা', 'View income, expenses and balances'], false],
+                'home.personal.money.record' => [['আয়, খরচ ও টাকা সরানো লেখা', 'Record income, expenses and transfers'], false],
+                'home.personal.money.manage' => [['লেখা বাতিল, টাকার জায়গা ও বাজেট ঠিক করা', 'Undo entries, set accounts and the budget'], false],
+                'home.personal.saving.view' => [['সঞ্চয় ও লক্ষ্য দেখা', 'View savings and goals'], false],
+                'home.personal.saving.manage' => [['সঞ্চয় ও লক্ষ্য লেখা, জমা ও ভাঙানো', 'Record savings and goals, pay in and cash in'], false],
+                'home.personal.lending.view' => [['ধার দেওয়া-নেওয়া দেখা', 'View money lent and borrowed'], false],
+                'home.personal.lending.manage' => [['ধার দেওয়া-নেওয়া লেখা, ফেরত ও মাফ', 'Record money lent and borrowed, returns and letting off'], false],
+                'home.personal.report.view' => [['মাস ও বছরের রিপোর্ট দেখা', 'View reports of months and years'], false],
+                'home.personal.tax.view' => [['আয়কর রিটার্নের তালিকা দেখা ও নামানো', 'View and download the lists for the tax return'], false],
+                'home.personal.tax.manage' => [['আয়কর রিটার্নের তালিকা সাজানো', 'Arrange the lists for the tax return'], false],
+                'home.personal.privacy.manage' => [['গোপনীয়তা: AI-কে হিসাব দেখতে দেওয়া বা বন্ধ', 'Privacy: let AI read the book or not'], true],
+            ]],
+            // Batch 32 (M53): a family. What a member sees and writes is set for each one (Family\Support\FamilyRights).
+            'home.family' => [['পরিবার', 'Family'], 'M53', [
+                'home.family.member.view' => [['পরিবারের সদস্য দেখা', 'View members of the family'], false],
+                'home.family.member.manage' => [['সদস্য যোগ, কে কী দেখবে ও লিখবে ঠিক করা', 'Add members and set who sees and writes what'], true],
+                'home.family.spend.view' => [['পরিবারের খরচের পাতা খোলা (যার যতটুকু)', 'Open the costs of the family (as far as the member may)'], false],
+                'home.family.spend.record' => [['পরিবারের খরচ ও দেওয়া টাকা লেখা', 'Record costs of the family and money given'], false],
+                'home.family.spend.manage' => [['যে কারো লেখা খরচ বদল ও বাতিল', 'Change and undo what anybody wrote'], false],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -780,7 +807,9 @@ class Permissions
                 // Batch 30: the word of the committee for the public accounts, and approving a loan, only when the owner gives it.
                 'community.mosque.public.approve', 'community.association.loan.approve',
                 // Batch 31: sharing out the profit of a year.
-                'community.association.profit.manage'])),
+                'community.association.profit.manage',
+                // Batch 32: the tax papers of a person, only when the owner gives them.
+                'home.personal.tax.view', 'home.personal.tax.manage'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -870,10 +899,12 @@ class Permissions
                 'community.mosque.meeting.view', 'community.association.committee.view', 'community.association.meeting.view',
                 'community.building.flat.view', 'community.building.flat.manage', 'community.building.charge.view', 'community.building.charge.record', 'community.building.cost.view', 'community.building.cost.record', 'community.building.fund.view', 'community.building.notice.view', 'community.building.committee.view', 'community.building.meeting.view',
                 'community.club.member.view', 'community.club.member.manage', 'community.club.donor.view', 'community.club.donor.manage', 'community.club.gift.view', 'community.club.gift.record', 'community.club.program.view', 'community.club.program.record', 'community.club.committee.view', 'community.club.meeting.view',
+                // Batch 32: the funds of a club; its annual report stays with the manager. A home gets its own roles (M53.01).
+                'community.club.fund.view',
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

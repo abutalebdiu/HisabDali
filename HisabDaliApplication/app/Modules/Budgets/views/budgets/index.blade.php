@@ -9,11 +9,13 @@
     use App\Support\Display;
 
     $manage = Access::allows('core.report.budget.manage');
+    // Batch 32: a person's or a family's own book has its own list of expenses, and a first budget in two minutes.
+    $own = $asset === null && \App\Modules\Home\Support\Home::is(\App\Support\Access\CurrentBusiness::get()) && Access::allows('home.personal.money.view');
     $now = Months::now();
     $to = $month === $now ? Months::today()->toDateString() : Months::last($month);
-    $entries = $month <= $now && Access::allows('core.report.expense.view')
+    $entries = $own && $month <= $now ? fn (?string $id) => route('panel.home_money.expenses', array_filter(['month' => $month, 'heading' => $id])) : ($month <= $now && Access::allows('core.report.expense.view')
         ? fn (?string $id) => route('panel.reports.expense', ['period' => 'custom', 'from' => Months::first($month), 'to' => $to, 'group_by' => 'voucher', 'filter' => array_filter(['account_ids' => $id === null ? null : [$id], 'asset_id' => $asset?->getKey()])])
-        : fn (?string $id) => null;
+        : fn (?string $id) => null);
     $go = fn (string $m) => route('panel.budgets.index', array_filter(['month' => $m, 'asset' => $asset?->getKey()]));
     $top = $sheet->top();
 @endphp
@@ -53,7 +55,8 @@
             <p class="mt-1 text-sm text-gray-600">{{ __($manage ? 'budgets.empty' : 'budgets.empty_viewer') }}</p>
             @if ($manage)
                 <div class="mt-3 flex flex-wrap gap-2">
-                    <a href="{{ route('panel.budgets.edit', $query) }}" class="btn-primary">{{ __('budgets.make') }}</a>
+                    @if ($own && $month === $now)<a href="{{ route('panel.home_money.first_budget') }}" class="btn-primary">{{ __('budgets.quick') }}</a>@endif
+                    <a href="{{ route('panel.budgets.edit', $query) }}" class="{{ $own && $month === $now ? 'btn-secondary' : 'btn-primary' }}">{{ __('budgets.make') }}</a>
                     @if ($copy)
                         <form method="POST" action="{{ route('panel.budgets.save') }}">
                             @csrf @method('PUT')
@@ -105,7 +108,7 @@
 
     <div class="mb-4 space-y-1 text-xs text-gray-500">
         @if ($sheet->likely !== null && ! $sheet->isEmpty())<p>{{ __('budgets.guess_help') }}</p>@endif
-        <p>{{ __('budgets.source') }}@if (! $home) {{ __('budgets.source_goods') }}@endif</p>
+        <p>{{ __($home ? 'budgets.source_home' : 'budgets.source') }}@if (! $home) {{ __('budgets.source_goods') }}@endif</p>
     </div>
 
     @if ($formats !== [])

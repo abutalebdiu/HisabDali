@@ -4,6 +4,7 @@ namespace App\Modules\RecurringBills\Support;
 
 use App\Models\Business;
 use App\Modules\Billing\Support\Subscriptions;
+use App\Modules\Home\Support\Home;
 use App\Modules\Notifications\Support\Notify;
 use App\Modules\RecurringBills\Models\RecurringBill;
 use App\Modules\RecurringBills\Models\RecurringBillRun;
@@ -197,9 +198,12 @@ final class BillScheduler
             return;
         }
 
+        // Batch 32: at home the name of a bill can say "hospital" or "loan of Rahim"; the notice says only the day.
+        $home = Home::is($business);
+
         Notify::send($business, null, 'bill.due', [
-            'title_key' => 'recurring_bills.msg.title', 'body_key' => $key,
-            'name' => $run->name, 'date' => $run->last_date,
+            'title_key' => 'recurring_bills.msg.title', 'body_key' => $home ? $key.'_home' : $key,
+            ...($home ? [] : ['name' => $run->name]), 'date' => $run->last_date,
             '_dedupe' => $run->getKey().':'.($key === 'recurring_bills.msg.overdue' ? 'late' : ($run->last_date->toDateString() === $today ? 'today' : 'before')),
             '_push_dedupe' => $run->business_id.':bills:'.$today,
             '_subject_type' => 'recurring_bill_run',

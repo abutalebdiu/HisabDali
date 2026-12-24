@@ -7,6 +7,7 @@ use App\Models\Membership;
 use App\Models\PlatformAdmin;
 use App\Modules\AiDrafts\Models\AiDraft;
 use App\Modules\AiDrafts\Models\AiReviewItem;
+use App\Modules\Home\Support\HomeAi;
 use App\Support\Audit\Audit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -39,7 +40,9 @@ final class Reviews
     public static function view(AiReviewItem $item): array
     {
         $d = $item->draft;
-        $draft = (array) ($d?->draft ?? []);
+        // Batch 32: taken for a review before the owner of a home turned AI off: only how it went, none of its words.
+        $shut = ! HomeAi::allowed(Business::query()->findOrFail($item->business_id));
+        $draft = $shut ? [] : (array) ($d?->draft ?? []);
         $fields = [];
         foreach ((array) ($draft['original']['fields'] ?? $draft['fields'] ?? []) as $path => $f) {
             // States, reasons and the masked words only: never candidate ids or names.
@@ -49,8 +52,8 @@ final class Reviews
         return [
             'business' => $item->businessTag(),
             'role' => $d ? self::role($d) : null,
-            'text' => $d?->input_text_masked,
-            'cleared' => $d === null || $d->text_cleared_at !== null,
+            'text' => $shut ? null : $d?->input_text_masked,
+            'cleared' => $shut || $d === null || $d->text_cleared_at !== null,
             'kind' => $d?->draft_kind,
             'status' => $d?->status,
             'error_code' => $d?->error_code,
@@ -66,7 +69,7 @@ final class Reviews
             'resolved_fields' => (array) ($d?->resolved_fields ?? []),
             'fields' => $fields,
             'unhandled' => (array) ($draft['unhandled'] ?? []),
-            'ai_json' => $d?->ai_json,
+            'ai_json' => $shut ? null : $d?->ai_json,
         ];
     }
 

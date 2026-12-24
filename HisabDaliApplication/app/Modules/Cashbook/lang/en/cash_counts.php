@@ -67,6 +67,7 @@ return [
     ],
     'audit' => [
         'counted' => '":account" was counted, difference :difference',
+        'counted_quiet' => 'The cash was counted and compared',
         'reversed' => 'The cash count difference :number was reversed',
     ],
 ];

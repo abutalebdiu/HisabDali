@@ -59,6 +59,7 @@ return [
             'shop' => 'Shop and trading',
             'service' => 'Service business',
             'general' => 'General',
+            'home' => 'Personal and family',
         ],
         'account_type' => [
             'expense' => 'Expense',

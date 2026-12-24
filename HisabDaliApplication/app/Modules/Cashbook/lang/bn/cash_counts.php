@@ -68,6 +68,7 @@ return [
     ],
     'audit' => [
         'counted' => '":account" মেলানো হয়েছে, পার্থক্য :difference',
+        'counted_quiet' => 'হাতের টাকা গুনে মেলানো হয়েছে',
         'reversed' => 'ক্যাশ মেলানোর পার্থক্য :number বাতিল হয়েছে',
     ],
 ];

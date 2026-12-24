@@ -230,7 +230,7 @@ final class PettyBoxes
             ->where('ledger_lines.business_id', $box->business_id)->where('ledger_lines.account_id', $box->account_id)
             ->orderByDesc('ledger_lines.entry_date')->orderByDesc('ledger_entries.posted_at')->limit($limit)
             ->get(['ledger_lines.entry_date', 'ledger_lines.debit', 'ledger_lines.credit', 'ledger_entries.description AS memo', 'ledger_entries.entry_kind', 'vouchers.id AS voucher_id', 'vouchers.number', 'vouchers.voucher_type'])
-            ->map(fn ($r) => ['date' => $r->entry_date, 'in' => (int) $r->debit, 'out' => (int) $r->credit, 'memo' => $r->memo, 'reversal' => $r->entry_kind === 'reversal',
+            ->map(fn ($r) => ['date' => $r->entry_date, 'in' => (int) $r->debit, 'out' => (int) $r->credit, 'memo' => \App\Modules\Home\Support\HomeWords::show($r->memo), 'reversal' => $r->entry_kind === 'reversal',
                 'voucher_id' => $r->voucher_id, 'number' => $r->number, 'type' => $r->voucher_type])
             ->all();
     }

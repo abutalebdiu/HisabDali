@@ -29,6 +29,8 @@
             </div>
             <div data-not-opening class="{{ old('is_opening') ? 'hidden' : '' }}">
                 <x-form.select name="account_id" :label="__('loans.fields.account_id')" :value="$defaultAccount" :options="$accounts" :help="__('loans.help.account_id')" />
+                {{-- Batch 32: only where funds are kept apart. --}}
+                @include('funds::partials.pick', ['box' => 'mt-4'])
             </div>
             <x-form.text name="name" :label="__('loans.fields.name')" maxlength="120" :help="__('loans.help.name')" />
         </div>

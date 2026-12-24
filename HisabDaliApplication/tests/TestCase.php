@@ -8,6 +8,7 @@ use App\Models\Membership;
 use App\Models\PlatformAdmin;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\Assets\Support\AssetTypes;
 use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\ModuleRegistry\Support\ModuleCatalog;
 use App\Support\Access\Access;
@@ -24,6 +25,7 @@ abstract class TestCase extends BaseTestCase
 
         BusinessTypeCatalog::flush();
         ModuleCatalog::flush();
+        AssetTypes::flush();
     }
 
     /**

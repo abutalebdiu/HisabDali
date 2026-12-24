@@ -5,6 +5,8 @@ namespace App\Modules\Operations\Support;
 use App\Models\Business;
 use App\Models\Schedule;
 use App\Models\ScheduleOccurrence;
+use App\Modules\Home\Support\Home;
+use App\Modules\HomeSavings\Support\SavingDays;
 use App\Modules\Loans\Models\Loan;
 use App\Modules\Notifications\Support\Notify;
 use App\Modules\Operations\Models\JobRun;
@@ -105,6 +107,13 @@ final class ReminderJob
                 continue;
             }
 
+            // Batch 32 (M52.03, M52.04): what a home saves, lends or owes is private, so its notice names nobody, no bank and no sum.
+            if (Home::is($business) && ! in_array($schedule->schedule_type, ['asset_service', 'animal_care'], true)) {
+                self::tellHome($business, $schedule, (string) $o->id, $due, $stage, $today);
+
+                continue;
+            }
+
             Notify::send($business, null, $news[$o->schedule_type], [
                 'title_key' => 'schedules.news.'.self::kind($schedule).'_title',
                 'body_key' => 'schedules.news.'.self::kind($schedule).'_'.$stage,
@@ -118,6 +127,21 @@ final class ReminderJob
                 '_subject_id' => (string) $schedule->getKey(),
             ], ScheduleLinks::url($schedule));
         }
+    }
+
+    /** The last day of a saving is told more than once before it comes (SavingDays::step). */
+    private static function tellHome(Business $business, Schedule $schedule, string $occurrence, string $due, string $stage, string $today): void
+    {
+        $loan = $schedule->schedule_type === 'loan_due';
+        $type = $loan ? 'home.loan_due' : (string) (((array) OperationSettings::get('schedule.news'))[$schedule->schedule_type]);
+        $words = 'schedules.news.'.($loan ? 'home_'.self::kind($schedule) : (str_starts_with($schedule->schedule_type, 'home_') ? $schedule->schedule_type : 'home_due'));
+        $step = $schedule->schedule_type === 'home_saving_end' && $stage === 'before' ? (string) SavingDays::step((int) CarbonImmutable::parse($today)->diffInDays(CarbonImmutable::parse($due))) : '';
+
+        Notify::send($business, null, $type, [
+            'title_key' => $words.'_title', 'body_key' => $words.'_'.$stage, 'date' => CarbonImmutable::parse($due),
+            '_dedupe' => $occurrence.':'.$stage.$step, '_push_dedupe' => $business->getKey().':'.$type.':'.$today,
+            '_subject_type' => 'schedule', '_subject_id' => (string) $schedule->getKey(),
+        ], ScheduleLinks::url($schedule));
     }
 
     /** pay (money to give), get (money to come), service. */

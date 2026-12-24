@@ -50,6 +50,8 @@ class GiftRequest extends FormRequest
             'amount' => ['required', ...FieldRules::money()],
             'account_id' => ['required', 'uuid'],
             'operation_id' => ['nullable', 'uuid'],
+            // A fund, "auto" (that of the grant or the project) or empty for the general one (M51.04, batch 32).
+            'fund_id' => $this->input('fund_id') === 'auto' ? ['string'] : ['nullable', 'uuid'],
             'day' => ['required', ...FieldRules::businessDate()],
             'words' => ['nullable', ...FieldRules::shortText(200)],
             'hide_name' => ['nullable', 'boolean'],
@@ -65,6 +67,6 @@ class GiftRequest extends FormRequest
     /** @return array<string, mixed> */
     public function values(): array
     {
-        return ['paisa' => Money::toPaisa((string) $this->validated('amount'))] + $this->safe()->except(['amount']);
+        return ['paisa' => Money::toPaisa((string) $this->validated('amount'))] + ($this->has('fund_id') ? ['fund_id' => (string) $this->validated('fund_id')] : []) + $this->safe()->except(['amount', 'fund_id']);
     }
 }

@@ -12,13 +12,18 @@
     @include('funds::partials.nav', ['at' => 'index'])
     @error('fund')<p class="error mb-3" role="alert">{{ $message }}</p>@enderror
     @if ($general < 0)<p class="card mb-4 !border-amber-300 bg-amber-50 text-amber-900" role="status">{{ __('funds.below', ['sum' => Money::show(-$general)]) }}</p>@endif
+    @foreach ($funds->filter(fn ($f) => $f->isOver($today) && ($money[(string) $f->getKey()] ?? 0) > 0) as $f)
+        <p class="card mb-3 !border-amber-300 bg-amber-50 text-sm text-amber-900" role="status">{{ __('funds.time_over', ['fund' => $f->name, 'date' => Display::date($f->until_on), 'sum' => Money::show($money[(string) $f->getKey()])]) }} <a href="{{ route('panel.funds.show', $f) }}" class="underline">{{ __('funds.look') }}</a></p>
+    @endforeach
     <p class="mb-3 text-sm text-gray-700">{{ __('funds.all_money') }} <strong class="text-lg tabular-nums">{{ Money::show($all) }}</strong></p>
     <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach ($cards as $fund)
         @php $id = (string) $fund?->getKey(); $has = $money[$id] ?? 0; $m = $month->get($id); $y = $year->get($id); @endphp
         <section class="card flex flex-col">
             <a href="{{ route('panel.funds.show', $fund ?? 'general') }}" class="block"><span class="block font-semibold text-emerald-800">{{ $fund?->name ?? __('funds.general') }}</span>
                 <span @class(['block text-2xl font-semibold tabular-nums', 'text-amber-800' => $has < 0])>{{ Money::signed($has) }}</span></a>
+            @if ($fund?->what_for)<p class="line-clamp-2 text-sm text-gray-700">{{ $fund->what_for }}</p>@endif
             @if ($fund?->closed)<p class="text-sm text-gray-600">{{ __('funds.is_closed') }}</p>@endif
+            @if ($fund?->until_on)<p @class(['text-sm', 'text-gray-600' => ! $fund->isOver($today), 'text-amber-800' => $fund->isOver($today)])>{{ __($fund->isOver($today) ? 'funds.was_until' : 'funds.is_until', ['date' => Display::date($fund->until_on)]) }}</p>@endif
             @if ($fund?->target_paisa)
                 @php $got = max(0, $collected[$id] ?? 0); $far = min(100, intdiv($got * 100, $fund->target_paisa)); @endphp
                 <div class="mt-2 h-2 rounded-full bg-gray-100" aria-hidden="true"><div class="h-2 rounded-full bg-emerald-600" style="width: {{ $far }}%"></div></div>

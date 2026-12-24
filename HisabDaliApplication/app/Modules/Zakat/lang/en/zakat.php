@@ -81,6 +81,7 @@ return [
         'dues_old' => 'Older than :days days. Tick it if you think it will come.',
         'dues_none' => 'You chose not to count dues.',
         'lent' => 'Taken as coming back. Take the tick off if it will not.',
+        'savings_book' => 'What the book says was put away. You may write what you would get for it today. Ask your scholar if you are not sure whether it counts.',
         'advance' => 'Paid ahead, to be settled with work or goods. Ask your scholar whether it counts.',
         'not_for_sale' => 'Not for sale, so not counted. If some of it is kept for sale, write it below on a line of its own.',
         'ask' => 'The method says nothing about this. Ask your scholar.',

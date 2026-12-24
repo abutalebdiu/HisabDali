@@ -40,11 +40,31 @@
             <h2 class="font-semibold">{{ __('profit_loss.combined.own_total') }}</h2>
             <p class="text-sm mt-1">{{ __('profit_loss.msg.own_total', ['count' => Display::number($ownedCount), 'amount' => \App\Modules\ProfitLoss\Support\ProfitFormat::money((int) ($total['profit']))]) }}</p>
             <p class="text-xs text-gray-500">{{ __('profit_loss.cards.income') }} {{ \App\Modules\ProfitLoss\Support\ProfitFormat::money((int) ($total['income'])) }} · {{ __('profit_loss.cards.expense') }} {{ \App\Modules\ProfitLoss\Support\ProfitFormat::money((int) ($total['expense'])) }}</p>
-            @if ($ownedCount > 1)
+            @if ($checked > 1)
                 <p @class(['mt-2 text-sm', 'text-emerald-700' => $inter['difference'] === 0 && $inter['pairs'] === [], 'text-amber-800' => $inter['pairs'] !== []])>
                     {{ $inter['pairs'] === [] ? __('profit_loss.combined.inter_ok') : __('profit_loss.msg.inter_business_mismatch', ['amount' => \App\Modules\ProfitLoss\Support\ProfitFormat::money((int) (abs($inter['difference'])))]) }}
                 </p>
             @endif
         </section>
+
+        {{-- Batch 32: the own book of a person or a family; no profit, and in no total of the businesses. --}}
+        @if ($homes !== [])
+            <h2 class="mt-6 font-semibold">{{ __('profit_loss.combined.homes') }}</h2>
+            <p class="mb-3 text-sm text-gray-600">{{ __('profit_loss.combined.homes_help') }}</p>
+            <ul class="grid gap-3 sm:grid-cols-2">
+                @foreach ($homes as $row)
+                    <li class="card !p-4">
+                        <p class="font-medium truncate">{{ $row['business']->name }}</p>
+                        @if ($row['figures'])
+                            <dl class="mt-1 grid grid-cols-3 gap-2 text-sm">
+                                @foreach (['income' => 'came_in', 'expense' => 'went_out', 'profit' => 'left'] as $key => $label)<div><dt class="text-gray-600">{{ __('profit_loss.combined.'.$label) }}</dt><dd class="font-semibold tabular-nums">{{ \App\Modules\Ledger\Support\Money::signed((int) $row['figures'][$key]) }}</dd></div>@endforeach
+                            </dl>
+                        @else
+                            <p class="mt-1 text-sm text-gray-500">—</p>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     @endunless
 </x-layouts.panel>

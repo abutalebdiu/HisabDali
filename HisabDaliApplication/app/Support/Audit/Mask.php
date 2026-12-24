@@ -19,6 +19,12 @@ class Mask
     /** Field names whose values are never written. */
     private const SECRET = '/(^|_)(password|passwd|pin|otp|token|secret|recovery|api_key|card_number|cvv)(s?_|s?$)/i';
 
+    /** Field names that hold what somebody wrote in words (words()). */
+    private const WORDS = '/(^|_)(notes?|words|description|reason|terms|memo|text)$/i';
+
+    /** Field names that hold a sum of money, or the name of a person, a bank, an account or a thing (quiet()). */
+    private const OWN = '/_paisa$|(^|_)(names?|name_bn|name_en|title|title_bn|title_en|label|bank|bank_name|branch|address|last4|value|amounts?|total|sum|limit|balance|difference|debit|credit|cost|price|filters|search|q)$/i';
+
     /** Field names that hold a phone number. */
     private const PHONE = '/(^|_)(mobile|phone)(_|$)/i';
 
@@ -103,6 +109,86 @@ class Mask
         }
 
         return $clean;
+    }
+
+    /**
+     * Words somebody wrote, as dots: for the book of a person or a family (M52, batch 32), where even
+     * "went to the doctor" is private. Values that are no text, and states or codes under other names, stay.
+     *
+     * @param  array<int|string, mixed>  $values
+     * @return array<int|string, mixed>
+     */
+    public static function words(array $values): array
+    {
+        return self::dots($values, [self::WORDS]);
+    }
+
+    /** words(), and the sums and names too: nothing of what a home has, owes or pays stands in the log. @param array<int|string, mixed> $values @return array<int|string, mixed> */
+    public static function quiet(array $values): array
+    {
+        return self::dots($values, [self::WORDS, self::OWN]);
+    }
+
+    /** The texts that quiet() would hide, longest first, to take them out of a summary too. @param array<int|string, mixed> $values @return list<string> */
+    public static function spoken(array $values): array
+    {
+        $out = [];
+        $walk = function (array $values, bool $hide) use (&$walk, &$out) {
+            foreach ($values as $key => $value) {
+                $private = $hide || (is_string($key) && self::matches($key, [self::WORDS, self::OWN]));
+
+                if (is_array($value)) {
+                    $walk($value, $private);
+                } elseif ($private && is_string($value) && mb_strlen(trim($value)) > 1) {
+                    $out[] = $value;
+                }
+            }
+        };
+        $walk($values, false);
+        usort($out, fn (string $a, string $b) => mb_strlen($b) <=> mb_strlen($a));
+
+        return $out;
+    }
+
+    /** A summary without these texts and without any sum in taka. @param list<string> $said */
+    public static function sentence(string $summary, array $said): string
+    {
+        return (string) preg_replace('/[-−+]?৳\s?[0-9০-৯][0-9০-৯,]*(\.[0-9০-৯]+)?/u', self::DOTS, str_replace($said, self::DOTS, $summary));
+    }
+
+    /** True when a field with this name holds a name or a sum, or words too (quiet()). */
+    public static function isOwn(string $field, bool $words = true): bool
+    {
+        return self::matches($field, $words ? [self::WORDS, self::OWN] : [self::OWN]);
+    }
+
+    /** @param array<int|string, mixed> $values @param list<string> $patterns @return array<int|string, mixed> */
+    private static function dots(array $values, array $patterns, bool $hide = false): array
+    {
+        $out = [];
+
+        foreach ($values as $key => $value) {
+            $private = $hide || (is_string($key) && self::matches($key, $patterns));
+            $out[$key] = match (true) {
+                is_array($value) => self::dots($value, $patterns, $private),
+                $private && $value !== null && $value !== '' && ! is_bool($value) => self::DOTS,
+                default => $value,
+            };
+        }
+
+        return $out;
+    }
+
+    /** @param list<string> $patterns */
+    private static function matches(string $key, array $patterns): bool
+    {
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $key) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function value(string $field, mixed $value): mixed

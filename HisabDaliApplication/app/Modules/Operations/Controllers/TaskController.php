@@ -37,6 +37,8 @@ class TaskController extends Controller
         'asset_service' => 'core.asset.service.view',
         'animal_care' => 'agri.livestock.unit.view',
         'travel_due' => 'service.travel.booking.view',
+        'home_saving_pay' => 'home.personal.saving.view',
+        'home_saving_end' => 'home.personal.saving.view',
     ];
 
     /** Schedule type => key to act on its dates. */
@@ -49,6 +51,8 @@ class TaskController extends Controller
         'asset_service' => 'core.asset.service.record',
         'animal_care' => 'agri.livestock.record.create',
         'travel_due' => 'service.travel.money.receive',
+        'home_saving_pay' => 'home.personal.saving.manage',
+        'home_saving_end' => 'home.personal.saving.manage',
     ];
 
     public function index(Request $request): View

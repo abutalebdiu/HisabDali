@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\DB;
 final class BusinessBooks
 {
     /** Accounts read through a list of their own below. */
-    private const APART = ['1100', '1150', '1490', '2010', '2020', '2050', '2100', '2110', '2120', '2170'];
+    private const APART = ['1100', '1510', '1150', '1490', '2010', '2020', '2050', '2100', '2110', '2120', '2170'];
 
     /** Owed, but not money to be paid now: deposits held, packages paid ahead, funds of employees. */
     private const LATER = ['2140', '2160', '2175', '2180'];
@@ -50,6 +50,7 @@ final class BusinessBooks
 
         return array_values(array_filter([
             ...self::money($accounts),
+            ...self::savings($accounts),
             ...self::stock((string) $business->getKey(), $day, $choices['stock']),
             ...self::owedToUs($accounts, $dues, $choices['dues']),
             ...self::notForSale($accounts),
@@ -83,6 +84,14 @@ final class BusinessBooks
     {
         return $accounts->filter(fn (object $a) => $a->type === 'asset' && self::isMoney($a) && $a->net > 0)
             ->map(fn (object $a) => Lines::make('acc:'.$a->code, 'asset', 'money', $a->net, true, ['name' => $a->name]))->values()->all();
+    }
+
+    /** What a home has put away (1510: DPS, FDR, certificates; M52.03, batch 32). As on a person's own sheet (OwnThings) it is counted until the person takes the tick off or writes what it is worth today. @return list<?array<string, mixed>> */
+    private static function savings(Collection $accounts): array
+    {
+        $sum = (int) ($accounts->get('1510')?->net ?? 0);
+
+        return [$sum > 0 ? Lines::make('acc:1510', 'asset', 'money', $sum, true, ['key' => 'savings', 'note' => 'savings_book']) : null];
     }
 
     /** @return list<?array<string, mixed>> */

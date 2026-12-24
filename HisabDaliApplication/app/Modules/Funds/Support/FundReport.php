@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\JournalEntry;
 use App\Modules\Funds\Models\Fund;
+use App\Modules\Stock\Support\Num;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 
@@ -62,6 +63,30 @@ final class FundReport
         return $out;
     }
 
+    /**
+     * M51.04 One fund: what came by heading and giver, what went by heading
+     * and project. The givers stand here as ids; whether a name is shown is
+     * asked by the page. Batch 32.
+     *
+     * @return array{in: array<string, array<string, int>>, out: array<string, array<string, int>>} heading => id of the party or of the work ('' = none) => paisa
+     */
+    public static function split(Business $business, string $fundId, string $from, string $until): array
+    {
+        $id = (string) $business->getKey();
+        $out = [];
+
+        foreach (['in' => 'party_id', 'out' => 'operation_id'] as $side => $column) {
+            $out[$side] = [];
+
+            foreach (self::sums($id, $from, $until, $fundId, $column)[$fundId][$side] ?? [] as $key => $paisa) {
+                [$head, $of] = explode('|', $key);
+                $paisa === 0 || $out[$side][$head][$of] = ($out[$side][$head][$of] ?? 0) + $paisa;
+            }
+        }
+
+        return $out;
+    }
+
     /** What came together for a fund since it began, spent or not: money in, and moved to it less moved away. @return array<string, int> fund id => paisa */
     public static function collected(string $businessId): array
     {
@@ -94,12 +119,15 @@ final class FundReport
         return $out;
     }
 
-    /** fund ('' = general) => in|out => heading (an account id, or "pay") => paisa. @return array<string, array<string, array<string, int>>> */
-    private static function sums(string $id, string $from, string $until): array
+    /** fund ('' = general) => in|out => heading (an account id, or "pay") => paisa; with $split the key is "heading|id" of that column. @return array<string, array<string, array<string, int>>> */
+    private static function sums(string $id, string $from, string $until, ?string $fund = null, ?string $split = null): array
     {
         $lines = DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')
             ->where('l.business_id', $id)->whereBetween('l.entry_date', [$from, $until])
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('ledger_lines as p')->join('accounts as pa', 'pa.id', '=', 'p.account_id')->whereColumn('p.entry_id', 'l.entry_id')->where('pa.is_payment_account', true))
+            ->when($fund !== null, fn ($q) => $q->where('l.fund_id', $fund))
+            // Only a heading of income says who gave it; what is owed to or by somebody is nobody's gift.
+            ->when($split !== null, fn ($q) => $q->selectRaw(($of = $split === 'party_id' ? "case when a.account_type = 'income' then l.party_id end" : 'l.operation_id').' as split_id')->groupByRaw($of))
             ->groupBy('l.entry_id', 'l.fund_id', 'l.account_id', 'a.code', 'a.is_payment_account', 'e.entry_kind')
             ->selectRaw('l.entry_id, l.fund_id, l.account_id, a.code, a.is_payment_account as money, e.entry_kind, sum(l.credit - l.debit) as paisa')
             ->orderBy('l.entry_id')->orderBy('l.account_id')->cursor();
@@ -116,6 +144,7 @@ final class FundReport
             $part = &$group[$key];
             $part ??= ['fund' => (string) $line->fund_id, 'back' => $line->entry_kind === JournalEntry::REVERSAL, 'money' => 0, 'heads' => []];
             $head = in_array((string) $line->code, self::PAY, true) ? 'pay' : (string) $line->account_id;
+            $split === null || $head .= '|'.($head === 'pay' ? '' : $line->split_id);
 
             if ($line->money) {
                 // Credit minus debit: what left a money account is plus here.
@@ -156,7 +185,8 @@ final class FundReport
 
             foreach ($heads as $head => $paisa) {
                 if ($head !== $first) {
-                    $got = (int) floor($total * ($paisa / $all));
+                    // Whole paisa all the way: a fraction made 6,999 of 7,000. Paid in full = the sum of the heading itself.
+                    $got = $total === $all ? $paisa : min($left, Num::mulDiv($total, $paisa, $all));
                     $left -= $got;
                     $sums[$part['fund']][$side][$head] = ($sums[$part['fund']][$side][$head] ?? 0) + $got * $count;
                 }
@@ -176,7 +206,7 @@ final class FundReport
     }
 
     /** heading => code and the words for in and out. @return array<string, array{code: ?string, in: string, out: string}> */
-    private static function names(string $id, array $sums): array
+    public static function names(string $id, array $sums): array
     {
         $keys = array_values(array_unique(array_merge(...array_map(fn (array $s) => array_merge(...array_values(array_map(fn (array $h) => array_map('strval', array_keys($h)), $s))), array_values($sums)) ?: [[]])));
         $names = ['pay' => ['code' => null, 'in' => (string) __('funds.report.pay'), 'out' => (string) __('funds.report.pay')]];

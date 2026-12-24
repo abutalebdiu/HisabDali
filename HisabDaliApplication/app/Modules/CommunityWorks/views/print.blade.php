@@ -7,6 +7,7 @@
     <table class="grid"><tbody>
         @if ($p->budget_paisa)<tr><td>{{ $w('fields.budget') }}</td><td style="text-align:right">{{ Money::show($p->budget_paisa) }}</td></tr>@endif
         <tr><td>{{ $w('given') }}</td><td style="text-align:right">{{ Money::signed($given) }}</td></tr>
+        @if ($flats > 0)<tr><td>{{ $w('from_flats') }}</td><td style="text-align:right">{{ Money::signed($flats) }}</td></tr>@endif
         <tr><td>{{ $w('spent') }}</td><td style="text-align:right">{{ Money::signed($spent) }}</td></tr>
         @if ($fundHas !== null)<tr><td>{{ $w('in_fund', ['fund' => $fundName]) }}</td><td style="text-align:right">{{ Money::signed($fundHas) }}</td></tr>@endif
     </tbody></table>

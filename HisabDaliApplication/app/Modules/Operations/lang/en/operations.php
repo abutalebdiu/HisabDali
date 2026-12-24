@@ -18,6 +18,7 @@ return [
         'mosque_project' => ['planned' => 'Planned', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Finished', 'cancelled' => 'Cancelled'],
         'building_work' => ['planned' => 'Planned', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Finished', 'cancelled' => 'Cancelled'],
         'club_program' => ['planned' => 'Planned', 'active' => 'Running', 'paused' => 'Paused', 'completed' => 'Finished', 'cancelled' => 'Cancelled'],
+        'home_saving' => ['active' => 'Running', 'completed' => 'Finished', 'cancelled' => 'Dropped'],
         'crop_cycle' => [
             'planned' => 'Planned',
             'active' => 'Active',

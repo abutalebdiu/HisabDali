@@ -97,9 +97,11 @@ final class CashCounts
                 $count->setRelation('voucher', $voucher);
             }
 
+            // Batch 32: in the log of a home stands that it was counted, not how much there was.
+            $quiet = \App\Modules\Home\Support\Home::is($business);
             Audit::record('core.ledger.cashbook.counted', $count,
-                summary: __('cash_counts.audit.counted', ['account' => $locked->name_bn, 'difference' => Money::signed($difference)], 'bn'),
-                meta: ['status' => $status, 'book_paisa' => $book, 'counted_paisa' => $countedPaisa, 'difference_paisa' => $difference],
+                summary: __($quiet ? 'cash_counts.audit.counted_quiet' : 'cash_counts.audit.counted', ['account' => $locked->name_bn, 'difference' => Money::signed($difference)], 'bn'),
+                meta: ['status' => $status] + ($quiet ? [] : ['book_paisa' => $book, 'counted_paisa' => $countedPaisa, 'difference_paisa' => $difference]),
                 business: $business);
 
             return $count;

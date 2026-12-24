@@ -17,7 +17,8 @@ class Money
     {
         $taka = trim((string) $taka);
 
-        if (! preg_match('/^(\d{1,12})(?:\.(\d{1,2}))?$/', $taka, $m)) {
+        // Batch 32: ".50", "5." and "+5" pass the rules of a form (FieldRules::money), so they are sums here as well.
+        if (! preg_match('/^\+?0*(\d{0,12})(?:\.(\d{0,2}))?$/', $taka, $m) || ! preg_match('/\d/', $taka)) {
             throw new InvalidArgumentException("Not a taka amount: {$taka}");
         }
 

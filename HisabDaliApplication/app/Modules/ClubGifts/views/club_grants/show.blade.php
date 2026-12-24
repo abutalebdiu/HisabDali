@@ -20,6 +20,17 @@
         @if ($clubGrant->work)<div><dt class="text-gray-600">{{ $l('operation_id') }}</dt><dd>@if (\Illuminate\Support\Facades\Route::has('panel.club_programs.show') && \App\Support\Access\Access::allows('community.club.program.view'))<a href="{{ route('panel.club_programs.show', $clubGrant->operation_id) }}" class="underline">{{ $clubGrant->work->name }}</a>@else{{ $clubGrant->work->name }}@endif</dd></div>@endif
         @foreach (['from_on', 'until_on', 'report_on', 'reported_on'] as $key)@if ($clubGrant->$key)<div><dt class="text-gray-600">{{ $l($key) }}</dt><dd>{{ Display::date($clubGrant->$key) }}@if ($key === 'report_on' && $late && $clubGrant->report_on->toDateString() < $today) <span class="text-amber-800">({{ $w('report_late') }})</span>@endif</dd></div>@endif @endforeach
         @if ($clubGrant->note)<div class="sm:col-span-2"><dt class="text-gray-600">{{ $l('note') }}</dt><dd class="whitespace-pre-line">{{ $clubGrant->note }}</dd></div>@endif</dl></section>
+    @if ($clubGrant->fund || $mayFund)
+        {{-- M51.04 (batch 32): its money kept apart. --}}
+        <section class="card mb-4 max-w-3xl text-sm"><h2 class="text-base font-semibold">{{ $w('fund.title') }}</h2>
+            @if ($clubGrant->fund)
+                <p class="mt-1">@if ($seesFund)<a href="{{ route('panel.funds.show', $clubGrant->fund_id) }}" class="underline">{{ $clubGrant->fund->name }}</a>@else{{ $clubGrant->fund->name }}@endif</p><p class="help">{{ $w('fund.goes') }}</p>
+            @else
+                <p class="mt-1 text-gray-700">{{ $w('fund.none') }}</p>
+                <form method="POST" action="{{ route('panel.club_grants.fund', $clubGrant) }}" class="mt-3 flex flex-wrap items-end gap-2" novalidate>@csrf<x-form.text name="fund_name" :label="$w('fund.name')" :value="$fundName" maxlength="80" /><button type="submit" class="btn-primary">{{ $w('fund.button') }}</button></form>
+                @if ($f['came'] > 0)<p class="help">{{ $w('fund.before', ['sum' => Money::show($f['came'])]) }}</p>@endif
+            @endif</section>
+    @endif
     <div class="grid max-w-3xl gap-4 sm:grid-cols-2">
         @if ($parts !== [])<section class="card"><h2 class="font-semibold">{{ $w('parts.title') }}</h2><ul class="mt-2 divide-y divide-gray-100 text-sm">@foreach ($parts as $part)<li class="flex justify-between gap-3 py-2"><span>{{ Fmt::date($part['day']) }}<span class="block text-xs text-gray-600">{{ Money::show($part['paisa']) }}</span></span><span @class(['text-right', 'text-emerald-800' => $part['left'] === 0, 'text-amber-800' => $part['late']])>{{ $part['left'] === 0 ? $w('parts.came') : $w($part['late'] ? 'parts.late' : 'parts.open', ['sum' => Money::show($part['left'])]) }}</span></li>@endforeach</ul></section>@endif
         <section class="card"><h2 class="font-semibold">{{ $w('gifts') }}</h2>@if ($gifts->isEmpty())<p class="mt-2 text-sm text-gray-600">{{ $w('no_gifts') }}</p>@else<ul class="mt-2 divide-y divide-gray-100 text-sm">@foreach ($gifts as $gift)<li class="flex justify-between gap-3 py-2"><a href="{{ route('panel.club_gifts.show', $gift) }}" class="underline">{{ Fmt::date($gift->voucher->voucher_date->toDateString()) }}</a><span @class(['font-medium', 'line-through text-gray-500' => ! $gift->counts()])>{{ Money::show((int) $gift->voucher->total_paisa) }}</span></li>@endforeach</ul>@endif</section>

@@ -31,6 +31,7 @@ class Loan extends Model
     use BelongsToBusiness;
     use HasClientId;
     use HasUuids;
+    use \App\Modules\Home\Support\KeepsHomeWords; // batch 32: name, terms and notes of a loan of a home are encrypted
 
     public const ACTIVE = 'active';
 
@@ -124,6 +125,12 @@ class Loan extends Model
         return \App\Support\Access\Access::allows('community.association.loan.view') ? $query : $query->whereNull($this->qualifyColumn('charge_account'));
     }
 
+    /** Money lent or borrowed by a person or a family (M52.04, batch 32): neither who nor how much goes into the change log, a schedule or a notice. */
+    public function isAtHome(): bool
+    {
+        return \App\Modules\Home\Support\Home::is((string) $this->business_id);
+    }
+
     /** Money went out of the business ("given") or came in ("taken"). */
     public function isTaken(): bool
     {
@@ -190,9 +197,14 @@ class Loan extends Model
         $like = '%'.addcslashes(mb_strtolower($term), '%_\\').'%';
         $digits = '%'.addcslashes(mb_strtolower(strtr($term, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9'])), '%_\\').'%';
 
-        return $query->where(function (Builder $q) use ($like, $digits) {
+        // Batch 32: names of loans of a home are encrypted; the few there are looked through here.
+        $home = \App\Support\Access\CurrentBusiness::get();
+        $hidden = \App\Modules\Home\Support\Home::is($home)
+            ? self::query()->withoutGlobalScope('business')->where('business_id', $home->getKey())->get(['id', 'business_id', 'name'])->filter(fn (self $l) => str_contains(mb_strtolower((string) $l->name), mb_strtolower($term)))->modelKeys() : null;
+
+        return $query->where(function (Builder $q) use ($like, $digits, $hidden) {
             $q->whereRaw('lower(loans.code) like ?', [$digits])
-                ->orWhereRaw('lower(loans.name) like ?', [$like])
+                ->when($hidden === null, fn (Builder $n) => $n->orWhereRaw('lower(loans.name) like ?', [$like]), fn (Builder $n) => $n->orWhereIn('loans.id', $hidden))
                 ->orWhereHas('party', fn (Builder $p) => $p->whereRaw('lower(name) like ?', [$like]));
         });
     }
@@ -204,7 +216,7 @@ class Loan extends Model
 
     public function auditLabel(): string
     {
-        // Who borrowed from an association is private (batch 30).
-        return $this->isMemberLoan() ? $this->code : $this->optionLabel();
+        // Who borrowed from an association is private (batch 30), and who lent to or borrowed from a home (batch 32).
+        return $this->isMemberLoan() || $this->isAtHome() ? $this->code : $this->optionLabel();
     }
 }

@@ -3,7 +3,7 @@
 // M50.04 Big repairs of a building, M51.03 projects and events of a club (batch 31).
 return [
     'event' => 'Event', 'project' => 'Project',
-    'given' => 'Came in for it', 'spent' => 'Spent', 'left' => 'Left of the budget of :budget', 'over' => 'More than the budget of :budget',
+    'given' => 'Came in for it', 'from_flats' => 'Paid by the flats', 'spent' => 'Spent', 'left' => 'Left of the budget of :budget', 'over' => 'More than the budget of :budget',
     'by_heads' => 'By heading', 'list' => 'Costs written down', 'undo' => 'Take it back', 'taken_back' => 'taken back',
     'no_name' => 'Do not write the name of a person you helped. How many people and what for is enough, for example: blankets for 40 people.',
     'fields' => ['amount' => 'How much', 'day' => 'Date', 'account_id' => 'Paid from', 'fund_id' => 'Out of which fund', 'heading_id' => 'Which heading', 'words' => 'What for', 'party_id' => 'Shop or craftsman (if you like)', 'why' => 'Why you take it back', 'name' => 'Name', 'is_event' => 'Kind', 'place' => 'Where (if you like)', 'budget' => 'Budget', 'starts_on' => 'Begins on', 'ends_on' => 'Planned to end on', 'notes' => 'Anything else', 'started' => 'It has begun', 'on' => 'Date', 'reason' => 'Why', 'to' => 'Step'],

@@ -9,15 +9,19 @@ return [
     'pick_help' => 'Choose the fund when this is zakat or building money. Otherwise it is the general fund.',
     'sure' => 'Yes, I know, and it is paid from this fund',
     'nav' => ['index' => 'All funds', 'reserve' => 'Reserve fund', 'move' => 'From one fund to another', 'report' => 'Accounts by fund'],
-    'kinds' => ['building' => 'Building', 'zakat' => 'Zakat', 'orphan' => 'Orphans', 'reserve' => 'Reserve fund', 'other' => 'Other'],
+    'kinds' => ['building' => 'Building', 'zakat' => 'Zakat', 'orphan' => 'Orphans', 'reserve' => 'Reserve fund', 'purpose' => 'Money given for one purpose', 'other' => 'Other'],
     'fields' => [
         'name' => 'Name of the fund', 'kind' => 'What it is for', 'target' => 'How much is needed', 'note' => 'Anything else', 'why' => 'Why', 'undo_why' => 'Why you take it back',
         'from_fund' => 'From which fund', 'to_fund' => 'To which fund', 'amount' => 'How much', 'day' => 'Date', 'closed' => 'Kept apart',
+        'what_for' => 'What the money is for', 'donor_id' => 'Who gave it (if you wish)', 'until_on' => 'To be spent by (if you wish)',
     ],
     'help' => [
         'name' => 'For example: building the minaret',
         'kind' => 'A fund for zakat or orphans is kept apart from the start: money cannot be moved from it to another fund. What a fund is for cannot be changed later.',
         'target' => 'Leave it empty when nothing was set.',
+        'what_for' => 'For example: blankets for the winter, books for the library. Write what the givers said.',
+        'donor_id' => 'Choose one when a single donor gave it. Leave it empty when many gave. The name is seen only by those who may see donors and gifts.',
+        'until_on' => 'When the day has passed and money is left, the page of funds reminds you.',
     ],
     'new' => 'New fund', 'edit_title' => 'Change :name',
     'all_money' => 'In hand and in the bank, all funds together',
@@ -32,6 +36,17 @@ return [
     'away' => 'Funds put away', 'take_out' => 'Use it again', 'put_away' => 'Put this fund away', 'put_away_help' => 'A fund can be put away when no money stands in it. Its old accounts stay.',
     'open' => ['title' => 'Allow money to be moved to another fund', 'help' => 'Money of this fund is kept apart. Ask a scholar and the committee first whether it may be used for something else. The reason stays in the log.', 'button' => 'Allow it'],
     'close' => ['button' => 'Keep it apart', 'help' => 'After this no money can be moved from this fund to another.'],
+    // M51.04 Money for one purpose (batch 32).
+    'no_donor' => 'Nobody by name', 'given_by' => 'Given by', 'until_day' => 'To be spent by', 'is_until' => 'To be spent by :date', 'was_until' => 'Was to be spent by :date',
+    'time_over' => ':fund: it was to be spent by :date and :sum is left. Talk to those who gave it and settle what to do.',
+    'below_on' => 'On :date this fund was short of :sum: a cost is dated before the day the money came. Please look at the dates once more.',
+    'statement' => [
+        'title' => 'Statement of the fund', 'of' => 'Statement: :fund', 'intro' => 'What this fund had, where money came from, what it was spent on, and what is left.',
+        'in' => 'What came in', 'out' => 'What was spent', 'nothing_in' => 'Nothing came in this time.', 'nothing_out' => 'Nothing was spent in this time.', 'nameless' => 'Without a name', 'no_work' => 'On no project',
+        'private' => 'It says who gave how much. Mind who gets this paper.',
+        'columns' => ['what' => 'Details', 'detail' => 'Of which', 'in' => 'Came in', 'out' => 'Went out', 'left' => 'Left'],
+    ],
+    'side_by_side' => 'All funds side by side', 'agrees' => 'All funds together are what there is in cash, at the bank and in mobile wallets.',
     'from' => 'From', 'until' => 'Until', 'look' => 'Show',
     'none_between' => 'Nothing was written in these days.', 'taken_back' => 'taken back', 'left' => 'Left', 'entry' => 'Entry in the books',
     'move' => [
@@ -69,6 +84,16 @@ return [
         'open' => ['help' => 'Money of this fund is kept apart. Ask the committee and the owners first whether it may be used for something else. The reason stays in the log.'],
         'move' => ['why_help' => 'For example: reserve money in hand at the start'],
     ],
+    // Words of a club, NGO or trust (batch 32).
+    'for_club' => [
+        'intro' => 'Money somebody gave for one purpose is kept apart here. All other money is in the general fund.',
+        'pick_help' => 'Choose the fund when the money was given for that purpose. Without a choice it is the general fund.',
+        'help' => ['name' => 'For example: winter clothes, books for the library', 'kind' => 'Money given for one purpose is kept apart from the start: before it can be moved to another fund it has to be opened, with a reason. What a fund is for cannot be changed later.'],
+        'ready' => 'Did somebody give money for one purpose?', 'ready_help' => 'Then open a fund in the name of that work. If not, there is nothing to do.',
+        'start_help' => 'Say once how much of the money in hand was given for a purpose: move it from the general fund to that fund.',
+        'open' => ['help' => 'This money was given for one purpose. Before it is used for something else, ask those who gave it and the committee. The reason stays in the change log.'],
+        'move' => ['why_help' => 'For example: money for winter clothes that was in hand before'],
+    ],
     'done' => [
         'moved' => 'The money was moved. Number :number.', 'undone' => 'The move was taken back; the money is in its old fund again.', 'closed' => ':fund is kept apart now.', 'opened' => 'Money can now be moved from :fund to another fund.',
         'put_away' => ':fund was put away.', 'taken_out' => ':fund is in use again.',
@@ -83,6 +108,7 @@ return [
         'off' => 'Funds are not on for this business.',
         'name_taken' => 'There is already a fund called ":name".',
         'too_many' => 'At most :max funds can be kept.',
+        'donor' => 'This donor is not on the list.', 'donor_abroad' => 'Taking money from donors abroad is shut now, so no fund can stand in the name of this donor.',
         'reason' => 'Write in a few words why you allow it.',
         'not_empty' => ':fund still holds :sum. Spend it or move it to another fund first, then put it away.',
     ],

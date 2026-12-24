@@ -29,6 +29,7 @@ class Voucher extends Model
     use BelongsToBusiness;
     use HasClientId;
     use HasUuids;
+    use \App\Modules\Home\Support\KeepsHomeWords; // batch 32: the words of a home are encrypted
 
     public const POSTED = 'posted';
 
@@ -170,9 +171,12 @@ class Voucher extends Model
         $ascii = strtr($term, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
         $like = '%'.mb_strtolower($ascii).'%';
 
-        return $query->where(function (Builder $q) use ($like, $term) {
+        // Batch 32: notes of a home are encrypted; they are looked through here.
+        $hidden = \App\Modules\Home\Support\HomeWords::found(\App\Support\Access\CurrentBusiness::id(), $term);
+
+        return $query->where(function (Builder $q) use ($like, $term, $hidden) {
             $q->whereRaw('LOWER(vouchers.number) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(vouchers.notes) LIKE ?', ['%'.mb_strtolower($term).'%'])
+                ->when($hidden === null, fn (Builder $n) => $n->orWhereRaw('LOWER(vouchers.notes) LIKE ?', ['%'.mb_strtolower($term).'%']), fn (Builder $n) => $n->orWhereIn('vouchers.id', $hidden))
                 ->orWhereHas('party', fn (Builder $p) => $p->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($term).'%']));
         });
     }

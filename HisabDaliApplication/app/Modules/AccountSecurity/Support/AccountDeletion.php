@@ -353,6 +353,11 @@ class AccountDeletion
                 \App\Modules\Flats\Support\FlatPeople::forget((string) $user->getKey());
             }
 
+            // M53.01 (batch 32): the name in the lists of families, and every name of the families that closed with this owner; the books stay.
+            if (Schema::hasTable('family_members')) {
+                \App\Modules\Family\Support\Members::forget((string) $user->getKey());
+            }
+
             // M48.01 (batch 29): who belonged to a mosque of this owner or gave to it, that is closed now, goes with every note.
             if (Schema::hasTable('community_people')) {
                 \App\Modules\CommunityPeople\Support\People::forget((string) $user->getKey());
@@ -366,6 +371,11 @@ class AccountDeletion
             // M51.02 (batch 31): gifts in kind, terms of grants and agreed subscriptions of a club of this owner, that is closed now, go; the books stay.
             if (Schema::hasTable('club_gifts')) {
                 \App\Modules\ClubGifts\Support\Gifts::forget((string) $user->getKey());
+            }
+
+            // M51.05 (batch 32): the words, committee and givers of the annual reports of such a club go; the sums stay.
+            if (Schema::hasTable('club_years')) {
+                \App\Modules\ClubYear\Support\YearReports::forget((string) $user->getKey());
             }
 
             // M48.06 (batch 30): who gave goes from every version of the public accounts of such a mosque.
@@ -418,6 +428,11 @@ class AccountDeletion
             if (Schema::hasTable('farm_cases')) {
                 \App\Modules\FarmCases\Support\Cases::forget((string) $user->getKey());
                 \App\Modules\CropPhotos\Support\PlantLooks::forget((string) $user->getKey());
+            }
+
+            // M52.01 (batch 32): pictures of receipts of this owner's own book.
+            if (Schema::hasTable('home_receipts')) {
+                \App\Modules\HomeMoney\Support\Receipts::forget((string) $user->getKey());
             }
 
             // M43.01 (batch 27): pictures of clothes of this owner's businesses.
@@ -479,6 +494,11 @@ class AccountDeletion
             // M80.12 (batch 22): open orders of packages end, and the pages of their shops go.
             if (Schema::hasTable('ad_package_orders')) {
                 \App\Modules\AdPackages\Support\AdPackageOrders::forget((string) $user->getKey());
+            }
+
+            // M52.03 (batch 32): names, banks, numbers and words of the savings in this owner's own book.
+            if (Schema::hasTable('home_savings')) {
+                \App\Modules\HomeSavings\Support\Savings::forget((string) $user->getKey());
             }
 
             // M13.19 (batch 26): their own sheets of zakat go; those of the closed businesses lose to whom something was given.

@@ -311,7 +311,7 @@ class LoanController extends Controller
         abort_if($loan->isMemberLoan() && ! Access::allows('community.association.loan.view'), 404);
         $rows = array_slice(Loans::statement($loan), 0, (int) LoanSettings::get('export_max_rows'));
 
-        Audit::record('core.ledger.loan.exported', $loan, $loan->optionLabel(), [], ['rows' => count($rows)]);
+        Audit::record('core.ledger.loan.exported', $loan, $loan->auditLabel(), [], ['rows' => count($rows)]);
 
         return response()->streamDownload(function () use ($loan, $rows) {
             $out = fopen('php://output', 'w');

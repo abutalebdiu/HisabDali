@@ -9,7 +9,7 @@ use App\Support\Site\BusinessGuide;
  * M04.06 Chart of accounts templates by business type (SRS R1 Part 2a
  * M04.06, Part 1 §5.6 "Chart of accounts template for farm").
  *
- *     ChartTemplates::keys();                 // ['farm', 'shop', 'service', 'general']
+ *     ChartTemplates::keys();                 // ['farm', 'shop', 'service', 'general', 'home']
  *     ChartTemplates::accounts('farm');       // 46 rows, as in the SRS
  *     ChartTemplates::templateFor('poultry'); // 'farm'
  *
@@ -36,7 +36,7 @@ use App\Support\Site\BusinessGuide;
 class ChartTemplates
 {
     /** Template keys, in list order. */
-    public const KEYS = ['farm', 'shop', 'service', 'general'];
+    public const KEYS = ['farm', 'shop', 'service', 'general', 'home'];
 
     /** Flags in the compact rows: P payment, Cat heading (খাত), Sys system, Pty party required. */
     private const FLAGS = ['P' => 'is_payment_account', 'Cat' => 'is_category', 'Sys' => 'is_system', 'Pty' => 'requires_party'];
@@ -90,6 +90,7 @@ class ChartTemplates
             'shop' => self::shop(),
             'service' => self::service(),
             'general' => self::general(),
+            'home' => self::home(),
             default => throw new \InvalidArgumentException("Unknown chart template: {$key}"),
         };
 
@@ -328,6 +329,54 @@ class ChartTemplates
             ['5160', 'মেরামত', 'Repairs', 'expense', 'expense', 'Cat', null],
             ['5180', 'জ্বালানি', 'Fuel', 'expense', 'expense', 'Cat', null],
             ['5210', 'ঋণের সুদ ও খরচ', 'Loan interest and charges', 'expense', 'expense', 'Cat', null],
+            ...self::closingExpenses(),
+        ];
+    }
+
+    /**
+     * A person's own book and a family's (M52, M53; batch 32) [build draft]. The codes mean the same as in
+     * the general chart, so everything that knows that one works here; what a home needs besides has its own.
+     */
+    private static function home(): array
+    {
+        return [
+            ...self::money(),
+            ['1100', 'পাওনা', 'Receivable', 'asset', 'receivable', 'Sys Pty', null],
+            ['1110', 'অগ্রিম দেওয়া', 'Advances given', 'asset', 'advance', 'Sys Pty', null],
+            ['1120', 'ধার দিয়েছি', 'Money lent', 'asset', 'loan_given', 'Sys Pty', null],
+            ['1130', 'কারো হাতে দেওয়া টাকা', 'Money handed to somebody', 'asset', 'advance', 'Sys Pty', null],
+            ['1200', 'মজুদ', 'Stock', 'asset', 'inventory', 'Sys', null],
+            ['1400', 'জিনিসপত্র ও সম্পদ', 'Things and assets', 'asset', 'fixed_asset', '', null],
+            ...self::liabilities('গৃহকর্মীর বাকি বেতন', 'Wages payable'),
+            ['3010', 'শুরুর জমা', 'What there was at the start', 'equity', 'equity', 'Sys', null],
+            ['3020', 'নিজের জন্য তোলা', 'Taken for oneself', 'equity', 'drawings', 'Sys', null],
+            ['3030', 'শুরুর হিসাবের সমন্বয়', 'Opening balance equity', 'equity', 'opening_equity', 'Sys', null],
+            ['3040', 'নিজের অন্য হিসাবের সাথে', 'With my other books', 'equity', 'inter_business', 'Sys', null],
+            ['4010', 'কাজ ও বিক্রির আয়', 'Income from work and sales', 'income', 'income', 'Cat Sys', null],
+            ['4030', 'বেতন ও ভাতা', 'Salary and allowances', 'income', 'income', 'Cat', null],
+            ['4040', 'ব্যবসা বা পেশার আয়', 'Income from business or profession', 'income', 'income', 'Cat', null],
+            ['4050', 'বাড়িভাড়া পাওয়া', 'Rent received', 'income', 'income', 'Cat', null],
+            ['4060', 'কৃষি আয়', 'Income from farming', 'income', 'income', 'Cat', null],
+            ['4070', 'বিদেশ থেকে পাঠানো টাকা', 'Money sent from abroad', 'income', 'income', 'Cat', null],
+            ['4080', 'উপহার ও সাহায্য পাওয়া', 'Gifts and help received', 'income', 'income', 'Cat', null],
+            ['4090', 'অন্যান্য আয়', 'Other income', 'income', 'income', 'Cat', null],
+            ['4900', 'বিক্রি ফেরত', 'Sales returns', 'income', 'contra_income', 'Sys', null],
+            ['5010', 'বিক্রিত পণ্যের খরচ', 'Cost of goods sold', 'expense', 'cogs', 'Sys', null],
+            ['5100', 'বাসাভাড়া', 'House rent', 'expense', 'expense', 'Cat', null],
+            ['5110', 'বিদ্যুৎ, গ্যাস ও পানি', 'Utilities', 'expense', 'expense', 'Cat', null],
+            ['5120', 'যাতায়াত', 'Transport', 'expense', 'expense', 'Cat', null],
+            ['5130', 'বাজার ও খাবার', 'Groceries and food', 'expense', 'expense', 'Cat', null],
+            ['5140', 'গৃহকর্মী ও মজুরি', 'Household help and wages', 'expense', 'expense', 'Cat Sys', null],
+            ['5150', 'মোবাইল ও ইন্টারনেট', 'Mobile and internet', 'expense', 'expense', 'Cat', null],
+            ['5160', 'মেরামত', 'Repairs', 'expense', 'expense', 'Cat', null],
+            ['5170', 'চিকিৎসা', 'Medical care', 'expense', 'expense', 'Cat', null],
+            ['5180', 'জ্বালানি ও গাড়ি', 'Fuel and vehicle', 'expense', 'expense', 'Cat', null],
+            ['5190', 'শিক্ষা', 'Education', 'expense', 'expense', 'Cat', null],
+            ['5200', 'কাপড় ও নিজের জিনিস', 'Clothes and personal things', 'expense', 'expense', 'Cat', null],
+            ['5210', 'ঋণের সুদ ও খরচ', 'Loan interest and charges', 'expense', 'expense', 'Cat', null],
+            ['5250', 'উৎসব ও দাওয়াত', 'Festivals and invitations', 'expense', 'expense', 'Cat', null],
+            ['5260', 'বেড়ানো', 'Travel and holidays', 'expense', 'expense', 'Cat', null],
+            ['5270', 'দান ও উপহার', 'Charity and gifts', 'expense', 'expense', 'Cat', null],
             ...self::closingExpenses(),
         ];
     }

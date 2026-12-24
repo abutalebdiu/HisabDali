@@ -23,6 +23,8 @@ Route::middleware(['module:M51', 'permission:community.club.gift.view'])->whereU
         Route::get('/{clubGrant}/edit', 'edit')->name('edit')->middleware($manage);
         Route::put('/{clubGrant}', 'update')->name('update')->middleware($manage);
         Route::post('/{clubGrant}/state', 'state')->name('state')->middleware($manage);
+        // M51.04 (batch 32): its own fund, only for whoever sets funds.
+        Route::post('/{clubGrant}/fund', 'fund')->name('fund')->middleware([$manage, 'permission:community.club.fund.manage']);
     });
 
     Route::prefix('club_gifts')->name('club_gifts.')->group(function () use ($record, $manage) {

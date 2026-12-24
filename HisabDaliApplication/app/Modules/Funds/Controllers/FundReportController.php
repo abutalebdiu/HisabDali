@@ -18,7 +18,7 @@ class FundReportController extends Controller
 {
     use SaysNo;
 
-    /** The entry in the list of reports: one for a mosque, one for a building (Funds\reports.php, FlatCosts\reports.php). */
+    /** The entry in the list of reports: one for a mosque, one for a building, one for a club (Funds\reports.php, FlatCosts\reports.php, ClubYear\reports.php). */
     public const KEY = '.funds';
 
     public function __invoke(Request $request): View|Response

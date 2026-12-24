@@ -128,6 +128,8 @@ return [
         'title' => 'A bill is due',
         'due_soon' => 'The :name bill is due by :date',
         'overdue' => 'The :name bill was due on :date',
+        'due_soon_home' => 'A bill is due by :date',
+        'overdue_home' => 'A bill was due on :date. Write it down if you paid it.',
         'need_party' => 'Choose who is paid to keep it as a payable',
     ],
     'errors' => [

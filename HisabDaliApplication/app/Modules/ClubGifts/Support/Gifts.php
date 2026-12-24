@@ -14,6 +14,8 @@ use App\Modules\CommunityPeople\Support\CommunityException;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\CommunityPeople\Support\PeopleList;
 use App\Modules\CommunityWorks\Support\Works;
+use App\Modules\Funds\Models\Fund;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Parties\Models\Party;
@@ -43,7 +45,7 @@ final class Gifts
      * Money somebody gives. A form sent twice (form_key) writes it once.
      *
      * @param  array<string, mixed>  $data  kind; who (known, new, nameless), party_id or name, mobile, village, same, again; paisa, account_id, day, words, hide_name,
-     *                                      operation_id (project), grant_id (giver and project follow from it), approval_no, approval_on (from abroad), form_key, sheet_key
+     *                                      operation_id (project), grant_id (giver and project follow from it), fund_id (a fund, '' = the general one; left out or "auto": that of the grant, else the usual one of the project; batch 32), approval_no, approval_on (from abroad), form_key, sheet_key
      *
      * @throws ClubException|CommunityException|VoucherException|PostingException
      */
@@ -62,11 +64,12 @@ final class Gifts
             $party = $grant?->party ?? self::giver($business, $kind, $data, $userId);
             $project = self::project($business, $grant?->operation_id ?? $data['operation_id'] ?? null);
             $approval = $kind === ClubGift::FOREIGN ? ['approval_no' => $data['approval_no'] ?? null, 'approval_on' => $data['approval_on'] ?? null] : ['approval_no' => null, 'approval_on' => null];
+            $fund = self::fund($business, $data['fund_id'] ?? 'auto', $grant, $project);
             Foreign::check($business, $kind, $party, ['project' => $project, 'account' => (string) $data['account_id'], 'day' => (string) $data['day']] + $approval);
             SystemAccounts::ensure($business, ClubGift::ACCOUNTS[$kind]);
 
             $voucher = Vouchers::create($business, 'club_gift', [
-                'voucher_date' => $data['day'], 'party_id' => $party->getKey(), 'operation_id' => $project, 'notes' => $data['words'] ?? null, 'meta' => ['kind' => $kind] + array_filter($approval),
+                'voucher_date' => $data['day'], 'party_id' => $party->getKey(), 'operation_id' => $project, 'fund_id' => $fund, 'notes' => $data['words'] ?? null, 'meta' => ['kind' => $kind] + array_filter($approval),
             ], [['line_kind' => VoucherLine::PAYMENT, 'account_id' => $data['account_id'], 'amount_paisa' => (int) $data['paisa']]], $userId);
 
             $row = new ClubGift;
@@ -162,6 +165,8 @@ final class Gifts
         $closed = fn () => DB::table('businesses')->where('owner_id', $userId)->where('status', 'closed')->select('id');
         DB::table('club_things')->whereIn('business_id', $closed())->delete();
         DB::table('club_grants')->whereIn('business_id', $closed())->update(['name' => '-', 'purpose' => '-', 'note' => null, 'state_words' => null, 'updated_at' => now()]);
+        // M51.04 (batch 32): what a fund was for and who gave it.
+        DB::table('funds')->whereIn('business_id', $closed())->where('kind', Fund::PURPOSE)->update(['name' => DB::raw("'-' || sort"), 'what_for' => null, 'donor_id' => null, 'note' => null, 'updated_at' => now()]);
         DB::table('schedules')->whereIn('business_id', $closed())->where('schedule_type', DuePlans::SUBSCRIPTION)->delete();
     }
 
@@ -221,6 +226,26 @@ final class Gifts
     private static function project(Business $business, ?string $id): ?string
     {
         return blank($id) ? null : (Works::takes($business, Works::PROGRAM, (string) $id) ? (string) $id : throw new ClubException('project', [], 'operation_id'));
+    }
+
+    /**
+     * M51.04 The fund the money stands on from the start (null = the general
+     * one): the one that was chosen, or that of the terms or of the project.
+     * Batch 32.
+     *
+     * @throws ClubException fund
+     */
+    private static function fund(Business $business, string $asked, ?ClubGrant $grant, ?string $project): ?string
+    {
+        $funds = Funds::active($business)->keyBy(fn (Fund $f) => (string) $f->getKey());
+
+        if ($asked === 'auto') {
+            $usual = (string) ($grant?->fund_id ?? ($project === null ? null : Works::query($business, Works::PROGRAM)->whereKey($project)->value('fund_id')));
+
+            return $funds->has($usual) ? $usual : null;
+        }
+
+        return $asked === '' ? null : ($funds->has($asked) ? $asked : throw new ClubException('fund', [], 'fund_id'));
     }
 
     /** The terms this money belongs to; only while they run. @throws ClubException grant, grant_kind */

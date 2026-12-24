@@ -1,4 +1,4 @@
-{{-- M51.02 One entry of money given: what was written, the receipt, a text to copy, taking back. Needs $g, $v, $papers, $text, $project, $nameless, $blocked, $reason. Added by hand (batch 31). --}}
+{{-- M51.02 One entry of money given: what was written, the receipt, a text to copy, taking back. Needs $g, $v, $papers, $text, $project, $fund, $nameless, $blocked, $reason. Added by hand (batch 31). --}}
 @php
     use App\Modules\ClubGifts\Support\GiftList; use App\Modules\CoreReports\Support\Fmt; use App\Modules\Ledger\Support\Money; use App\Support\Access\Access; use App\Support\Display;
     $w = fn (string $k, array $x = []) => __('club_gifts.'.$k, $x); $title = $w('one.title', ['number' => $v->number]);
@@ -14,6 +14,7 @@
             <div><dt class="text-gray-600">{{ $w('fields.day') }}</dt><dd class="font-medium">{{ Fmt::date($v->voucher_date->toDateString()) }}</dd></div>
             <div><dt class="text-gray-600">{{ $w('one.came') }}</dt><dd class="font-medium">{{ GiftList::account($v) }}</dd></div>
             @if ($project)<div><dt class="text-gray-600">{{ $w('fields.operation_id') }}</dt><dd class="font-medium">{{ $project }}</dd></div>@endif
+            @if ($fund)<div><dt class="text-gray-600">{{ $w('fields.fund_id') }}</dt><dd class="font-medium">{{ $fund }}</dd></div>@endif
             @if ($g->grant)<div><dt class="text-gray-600">{{ $w('fields.grant_id') }}</dt><dd><a href="{{ route('panel.club_grants.show', $g->grant) }}" class="underline">{{ $g->grant->name }}</a></dd></div>@endif
             @if ($g->foreign_from)<div><dt class="text-gray-600">{{ __('club_people.fields.donor_from') }}</dt><dd>{{ __('club_people.abroad.'.$g->foreign_from) }}, {{ $g->foreign_country }}</dd></div><div><dt class="text-gray-600">{{ __('club_foreign.fields.approval_no') }}</dt><dd>{{ $g->approval_no }}, {{ Display::date($g->approval_on) }}</dd></div>@endif
             @if ($v->notes)<div class="sm:col-span-2"><dt class="text-gray-600">{{ $w('fields.words') }}</dt><dd>{{ $v->notes }}</dd></div>@endif
