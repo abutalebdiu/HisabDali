@@ -184,9 +184,11 @@ class RenewalTest extends TestCase
         $html = view('free_renewals::partials.client', ['party' => $this->bright])->render().view('free_renewals::partials.project', ['project' => $this->website])->render();
         $this->assertSame(2, substr_count($html, '>bright-pixel.example<'));
 
+        // The sign belongs to it: the bare digits can stand in anybody's mobile number.
+        $this->get(route('panel.free_renewals.show', $this->domain))->assertOk()->assertSee('৳৯৮৭');
         $this->asFreeStaff();
         $this->get(route('panel.free_renewals.index', ['view' => 'all']))->assertOk()->assertSee('bright-pixel.example');
-        $this->get(route('panel.free_renewals.show', $this->domain))->assertOk()->assertDontSee('৯৮৭')->assertDontSee('$25')->assertDontSee('$২৫');
+        $this->get(route('panel.free_renewals.show', $this->domain))->assertOk()->assertDontSee('৳৯৮৭')->assertDontSee('$25')->assertDontSee('$২৫');
         $this->get(route('panel.free_renewals.create'))->assertForbidden();
         $this->post(route('panel.free_renewals.renew', $this->domain), $this->renewed())->assertForbidden();
         // With "own projects only" what belongs to another project is not there.

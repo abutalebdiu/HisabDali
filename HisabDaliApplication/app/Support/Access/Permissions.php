@@ -738,6 +738,38 @@ class Permissions
                 'home.family.spend.view' => [['পরিবারের খরচের পাতা খোলা (যার যতটুকু)', 'Open the costs of the family (as far as the member may)'], false],
                 'home.family.spend.record' => [['পরিবারের খরচ ও দেওয়া টাকা লেখা', 'Record costs of the family and money given'], false],
                 'home.family.spend.manage' => [['যে কারো লেখা খরচ বদল ও বাতিল', 'Change and undo what anybody wrote'], false],
+                // Batch 33 (M53.03 to M53.05).
+                'home.family.year.view' => [['বছরের বাজেট দেখা', 'View the budget of the year'], false],
+                'home.family.year.manage' => [['বছরের বাজেট ঠিক করা', 'Set the budget of the year'], false],
+                'home.family.remit.view' => [['বিদেশ থেকে আসা টাকা ও তার খরচ দেখা', 'View money sent from abroad and how it is spent'], false],
+                'home.family.remit.record' => [['বিদেশ থেকে আসা টাকা ও তার খরচ লেখা', 'Record money sent from abroad and how it is spent'], false],
+                'home.family.remit.manage' => [['বিদেশ থেকে আসা টাকার লেখা বদল ও বাতিল', 'Change and undo money sent from abroad'], false],
+                'home.family.summary.view' => [['মাস শেষের পরিবারের হিসাব দেখা (যার যতটুকু)', 'View the family summary of a month (as far as the member may)'], false],
+            ]],
+            // Batch 33 (M54): a mess. A member with a login holds only the two "own" keys (Mess\Support\MessRoles).
+            'home.mess' => [['মেস', 'Mess'], 'M54', [
+                'home.mess.own.view' => [['নিজের মিল ও নিজের হিসাব দেখা', 'View own meals and own account'], false],
+                'home.mess.own.record' => [['নিজের মিল লেখা', 'Record own meals'], false],
+                'home.mess.member.view' => [['সদস্য, রুম ও সিট দেখা', 'View members, rooms and seats'], false],
+                'home.mess.member.manage' => [['সদস্য, রুম ও সিট লেখা ও বদল', 'Record and change members, rooms and seats'], false],
+                'home.mess.meal.view' => [['সবার মিল ও বাজারের পালা দেখা', 'View meals of everybody and bazar turns'], false],
+                'home.mess.meal.record' => [['সবার মিল ও বাজারের পালা লেখা', 'Record meals of everybody and bazar turns'], false],
+                'home.mess.cost.view' => [['বাজার, অন্য খরচ ও কে কত জমা দিল দেখা', 'View bazar, other costs and who gave how much'], false],
+                'home.mess.cost.record' => [['বাজার, অন্য খরচ ও সদস্যের জমা লেখা', 'Record bazar, other costs and money given by members'], false],
+                'home.mess.cost.manage' => [['লেখা খরচ ও জমা বদল বা বাতিল', 'Change or undo costs and money given'], false],
+                'home.mess.account.view' => [['মিল রেট ও সবার হিসাব দেখা', 'View the meal rate and the accounts of everybody'], false],
+                'home.mess.account.manage' => [['খরচ ভাগের নিয়ম, মাস শেষ করা, টাকা ফেরত ও হিসাব পাঠানো', 'Set how costs are shared, close a month, pay back and send accounts'], false],
+                'home.mess.manager.change' => [['ম্যানেজার বদল ও হিসাব বুঝিয়ে দেওয়া', 'Change the manager and hand over the accounts'], false],
+                'home.mess.privacy.manage' => [['গোপনীয়তা: AI-কে হিসাব দেখতে দেওয়া বা বন্ধ', 'Privacy: let AI read the book or not'], true],
+            ]],
+            // Batch 33 (M55): a landlord. The papers of a tenant only when the owner gives that key.
+            'home.rent' => [['বাড়িভাড়া', 'Rented houses'], 'M55', [
+                'home.rent.unit.view' => [['বাড়ি, ফ্ল্যাট ও দোকান দেখা', 'View houses, flats and shops'], false],
+                'home.rent.unit.manage' => [['বাড়ি, ফ্ল্যাট ও দোকান লেখা ও বদল', 'Record and change houses, flats and shops'], false],
+                'home.rent.tenant.view' => [['ভাড়াটিয়ার নাম ও মোবাইল দেখা', 'View names and mobiles of tenants'], false],
+                'home.rent.tenant.manage' => [['ভাড়াটিয়া লেখা, বদল ও চলে যাওয়া', 'Record and change tenants and their leaving'], false],
+                'home.rent.tenant.papers' => [['ভাড়াটিয়ার NID ও ছবি দেখা ও রাখা', 'View and keep NID and picture of tenants'], false],
+                'home.rent.privacy.manage' => [['গোপনীয়তা: AI-কে হিসাব দেখতে দেওয়া বা বন্ধ', 'Privacy: let AI read the book or not'], true],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -809,7 +841,9 @@ class Permissions
                 // Batch 31: sharing out the profit of a year.
                 'community.association.profit.manage',
                 // Batch 32: the tax papers of a person, only when the owner gives them.
-                'home.personal.tax.view', 'home.personal.tax.manage'])),
+                'home.personal.tax.view', 'home.personal.tax.manage',
+                // Batch 33: NID and picture of a tenant.
+                'home.rent.tenant.papers'])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -904,7 +938,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

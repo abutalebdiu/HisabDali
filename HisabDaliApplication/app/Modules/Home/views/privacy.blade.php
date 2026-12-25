@@ -1,11 +1,11 @@
-{{-- M52 What is kept hidden, and the AI switch of a home (/panel/home_privacy). Needs $state, $moduleOn, $consent, $family. Added by hand (batch 32). --}}
-@php use App\Support\Display; $w = fn (string $k, array $v = []) => __('home.privacy.'.$k, $v); @endphp
+{{-- M52 What is kept hidden, and the AI switch of a home (/panel/home_privacy). Needs $state, $moduleOn, $consent, $family, $type (a mess and a landlord read words of their own, batch 33). Added by hand (batch 32). --}}
+@php use App\Support\Display; $w = fn (string $k, array $v = []) => __((\Illuminate\Support\Facades\Lang::has('home.privacy_'.$type.'.'.$k) ? 'home.privacy_'.$type : 'home.privacy').'.'.$k, $v); @endphp
 <x-layouts.panel :title="$w('title')">
     <h1 class="mb-1 text-xl font-semibold sm:text-2xl">{{ $w('title') }}</h1>
     <p class="mb-4 max-w-2xl text-sm text-gray-600">{{ $w('intro') }}</p>
     <section class="card mb-4 max-w-2xl">
         <h2 class="font-semibold">{{ $w('hidden') }}</h2>
-        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">@foreach ((array) __('home.privacy.hidden_list') as $line)<li>{{ $line }}</li>@endforeach</ul>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">@foreach ((array) $w('hidden_list') as $line)<li>{{ $line }}</li>@endforeach</ul>
         <h2 class="mt-4 font-semibold">{{ $w('open') }}</h2>
         <p class="mt-1 text-sm">{{ $w('open_text') }}</p>
     </section>

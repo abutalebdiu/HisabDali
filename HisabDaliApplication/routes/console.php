@@ -246,7 +246,13 @@ Schedule::call(fn () => \App\Modules\ServiceWarranty\Support\Goods::purge())->da
 // Batch 26 (M13.19): the day somebody chose for zakat has come.
 Schedule::call(fn () => \App\Modules\Zakat\Support\Reminders::run())->dailyAt((string) \App\Modules\Zakat\Support\ZakatSettings::get('job_time'))->timezone('Asia/Dhaka')->name('zakat-reminders')->withoutOverlapping();
 // Batch 23 (M23.07): budgets of the month that are nearly or fully spent, in case the look after an entry missed one.
+// M54.03 (batch 33): the evening before a bazar turn, one notice in the app; looks every half hour of the evening and tells once.
+Schedule::call(fn () => \App\Modules\MessMeals\Support\TurnNews::run())->everyThirtyMinutes()->timezone('Asia/Dhaka')->between(...(array) \App\Modules\Mess\Support\MessSettings::get('turn_news'))->name('mess-turn-news')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Budgets\Support\Alerts::run())->dailyAt((string) \App\Modules\Budgets\Support\BudgetSettings::get('job_time'))->timezone('Asia/Dhaka')->name('budget-alerts')->withoutOverlapping();
+// Batch 33 (M53.03): budgets of a year of a family that are nearly or fully used, in case the look after an entry missed one.
+Schedule::call(fn () => \App\Modules\FamilyYear\Support\YearAlerts::run())->dailyAt((string) config('hisabdali.family.year_job_time', '20:40'))->timezone('Asia/Dhaka')->name('family-year-alerts')->withoutOverlapping();
+// Batch 33 (M53.05): on the 1st, in the app only: the summary of last month of a family is ready; once for a month and person.
+Schedule::call(fn () => \App\Modules\FamilySummary\Support\SummaryNews::run())->monthlyOn(1, (string) config('hisabdali.family.summary_time', '09:10'))->timezone('Asia/Dhaka')->name('family-summary-news')->withoutOverlapping();
 // Batch 25 (M33.05): a period is over and its depreciation is not written. Only a notice; nobody posts but a person.
 Schedule::call(fn () => \App\Modules\Depreciation\Support\PeriodNews::run())->dailyAt((string) \App\Modules\Depreciation\Support\DepreciationSettings::get('news_time'))->timezone('Asia/Dhaka')->name('depreciation-news')->withoutOverlapping();
 // Batch 26 (M79.10): the last day to deposit tax kept from salaries.

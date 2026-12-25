@@ -102,6 +102,10 @@ class PartyWriter extends BaseWriter
         if (abs($record->balance()) > 0) {
             throw SyncWriteException::invalid(['status' => __('parties.archive_due', ['name' => $record->name])]);
         }
+        // Batch 33 (M54.01): nor somebody who lives in the mess now.
+        if (\App\Modules\MessPeople\Support\Members::lives((string) $record->getKey())) {
+            throw SyncWriteException::invalid(['status' => __('mess_people.errors.party_here', ['name' => $record->name])]);
+        }
 
         $record->forceFill(['status' => Party::ARCHIVED, 'archived_at' => now()])->save();
 

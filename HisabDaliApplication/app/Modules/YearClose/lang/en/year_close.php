@@ -45,6 +45,7 @@ return [
         'earlier' => ['ok' => 'No earlier year is open', 'no' => 'The year before is not closed yet. Close that one first.'],
         'shifts' => ['ok' => 'No POS shift is open', 'no' => 'POS shifts of this year still open: :count. Close them first.'],
         'pay_runs' => ['ok' => 'No salary sheet waits for approval', 'no' => 'Salary sheets of this year not approved: :count. Approve or drop them.'],
+        'mess_months' => ['ok' => 'All months of the mess are closed', 'no' => 'Months of the mess not closed yet: :count. Close them first, or the parts of the members cannot be written any more.'],
     ],
     'look_title' => 'What to look at once',
     'look_help' => 'The year can be closed with these. Look at each one and tick it.',

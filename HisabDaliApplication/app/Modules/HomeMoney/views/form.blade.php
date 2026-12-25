@@ -71,7 +71,7 @@
                 @error('other_day')<p class="error">{{ $message }}</p>@enderror
             </fieldset>
 
-            @if ($kind === 'expense')@includeIf('family::partials.whose', ['forId' => $was['member'] ?? null])@endif
+            @if ($kind === 'expense')@includeIf('family::partials.whose', ['forId' => $was['member'] ?? null]) @includeIf('family_remits::partials.tick', ['tickVoucher' => $voucher])@endif
 
             <x-form.text name="words" :label="$w('fields.words')" :value="$was['words'] ?? null" :help="$w('form.words_help')" maxlength="300" />
         </section>

@@ -128,7 +128,7 @@ final class Budgets
         }
 
         // Batch 32: the budget of a home is private; the log says which headings were changed, not how much.
-        if (Home::is($business)) {
+        if (Home::isPrivate($business)) {
             $words = array_map(fn () => ['•••', '•••'], $words);
         }
 

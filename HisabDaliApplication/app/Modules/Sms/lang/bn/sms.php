@@ -32,6 +32,7 @@ return [
             'coop_statement' => 'সদস্যের হিসাব', // batch 30 (M49.04)
             'flat_notice' => 'ভবনের নোটিশ ও হিসাব', 'flat_dues' => 'ফ্ল্যাটের বাকির কথা', // batch 31 (M50.05)
             'meeting_notice' => 'সভার খবর', // batch 31 (M49.06)
+            'mess_account' => 'মেসের হিসাব', // batch 33 (M54.06)
             'travel_reminder' => 'যাত্রার কথা মনে করানো',
         ],
         'status' => [

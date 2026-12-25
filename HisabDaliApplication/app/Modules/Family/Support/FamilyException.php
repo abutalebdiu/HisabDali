@@ -4,7 +4,7 @@ namespace App\Modules\Family\Support;
 
 use RuntimeException;
 
-/** M53 Something the pages of a family refuse; the words are lang family.errors.<reason>. Added by hand (batch 32). */
+/** M53 Something the pages of a family refuse; the words are lang family.errors.<reason>, or those of a full key of another part ("family_year.errors.overlap", batch 33). Added by hand (batch 32). */
 final class FamilyException extends RuntimeException
 {
     /** @param array<string, string|int> $values */
@@ -15,6 +15,6 @@ final class FamilyException extends RuntimeException
 
     public function userMessage(): string
     {
-        return (string) __('family.errors.'.$this->reason, $this->values);
+        return (string) __(str_contains($this->reason, '.') ? $this->reason : 'family.errors.'.$this->reason, $this->values);
     }
 }

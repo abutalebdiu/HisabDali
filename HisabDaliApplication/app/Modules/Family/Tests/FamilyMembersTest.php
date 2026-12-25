@@ -78,7 +78,7 @@ class FamilyMembersTest extends TestCase
         $this->assertSame([Membership::INVITED, (string) $user->id, Levels::OWN_SHARED], [$login->status, (string) $login->user_id, $login->role->key]);
         // The password of an account that exists is never touched.
         $this->assertFalse(\Illuminate\Support\Facades\Hash::check('abcd1234', $user->refresh()->password));
-        $this->assertSame(['home.family.spend.record', 'home.family.spend.view'], collect($login->role->permissionKeys())->sort()->values()->all());
+        $this->assertSame(['home.family.spend.record', 'home.family.spend.view', 'home.family.summary.view'], collect($login->role->permissionKeys())->sort()->values()->all());
         $this->assertTrue($login->role->is_system);
         $this->get(route('panel.family_members.index'))->assertOk()->assertSee('আমন্ত্রণ পাঠানো');
         // The number is shown to the head on the page of the member alone, and stands in no log.

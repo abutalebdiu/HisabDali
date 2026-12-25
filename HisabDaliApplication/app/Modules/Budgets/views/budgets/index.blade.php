@@ -118,4 +118,6 @@
             @endforeach
         </div>
     @endif
+    {{-- Batch 33 (M53.03): a family has a budget of the year beside it. --}}
+    @includeIf('family_year::partials.from_budget')
 </x-layouts.panel>

@@ -79,7 +79,7 @@ final class Loans
             $loanAccount = self::loanAccount($business, $kind);
             $startedOn = (string) $data['started_on'];
             $name = trim((string) ($data['name'] ?? '')) ?: self::defaultName($party->name, $kind, $startedOn);
-            $atHome = Home::is($business); // batch 32: words of a home stand nowhere open
+            $atHome = Home::isPrivate($business); // batch 32: words of a home stand nowhere open
             $code = LoanCodes::next($business, $kind, $startedOn);
 
             $operation = new Operation;

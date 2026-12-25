@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55',
     ];
 
     private int $added = 0;

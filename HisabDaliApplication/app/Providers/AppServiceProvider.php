@@ -39,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
         \App\Modules\YearClose\Support\YearCloses::watch();
         // M23.07 (batch 23): after an entry of the ledger, and after the answer has gone, a look at the month's budget.
         \App\Modules\Budgets\Support\Alerts::watch();
+        // M53.03 (batch 33): the same for the year's budget of a family.
+        \App\Modules\FamilyYear\Support\YearAlerts::watch();
 
         // @allowed('core.business.member.create') ... @endallowed: show a button
         // only to people who may use it. The route check is the protection;

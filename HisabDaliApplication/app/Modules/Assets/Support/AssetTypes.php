@@ -92,7 +92,8 @@ class AssetTypes
     /** Ownerships allowed for a type (BR-M33.01-02): entity_types.rules.ownerships, else config. @return list<string> */
     public static function ownerships(string $type): array
     {
-        $fromRules = self::all()[$type]?->rule('ownerships');
+        // A type that is made on the page of its own module (a flat, a unit to let) has no row here.
+        $fromRules = (self::all()[$type] ?? null)?->rule('ownerships');
 
         if (is_array($fromRules) && $fromRules !== []) {
             return array_values(array_intersect($fromRules, Asset::OWNERSHIPS));

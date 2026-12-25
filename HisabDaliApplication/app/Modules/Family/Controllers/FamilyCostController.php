@@ -52,11 +52,12 @@ class FamilyCostController extends Controller
 
         return $this->trying(function () use ($request, $rights, $values) {
             $voucher = FamilyCosts::cost(self::business(), $rights, $values, (string) $request->user()->getKey());
+            \App\Modules\FamilyRemits\Support\RemitUses::fromForm($request, $voucher);
             // What is left of a budget is told only to who sees the budget.
             $hint = $rights->seesAll() ? ExpenseHints::of(self::business())['lines'][$values['head']] ?? null : null;
 
             return ($request->boolean('again') ? redirect()->route('panel.family_costs.create') : redirect()->route('panel.family_costs.index', ['month' => substr($values['day'], 0, 7)]))
-                ->with('success', trim(__('family.done.cost', ['sum' => Money::show((int) $voucher->total_paisa)]).' '.($hint['text'] ?? '')));
+                ->with('success', trim(__('family.done.cost', ['sum' => Money::show((int) $voucher->total_paisa)]).' '.($hint['text'] ?? '').' '.implode(' ', \App\Modules\FamilyYear\Support\YearSheet::after(self::business(), $voucher))));
         });
     }
 
@@ -107,7 +108,7 @@ class FamilyCostController extends Controller
         $data = $gives ? app(FamilyGiveRequest::class)->values() : app(FamilyCostRequest::class)->values(FamilyCosts::readFor($request, $mark?->member_id));
 
         return $this->trying(function () use ($request, $rights, $voucher, $data) {
-            FamilyCosts::correct(self::business(), $rights, $voucher, $data, (string) $request->user()->getKey());
+            \App\Modules\FamilyRemits\Support\RemitUses::fromForm($request, FamilyCosts::correct(self::business(), $rights, $voucher, $data, (string) $request->user()->getKey()));
 
             return redirect()->route('panel.family_costs.index', ['month' => substr($data['day'], 0, 7)])->with('success', __('family.done.corrected'));
         });

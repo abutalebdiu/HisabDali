@@ -79,7 +79,7 @@ class Audit
         $label = $subject ? self::subjectLabel($subject) : null;
 
         // Batch 32: the log of a person's or a family's own book says what was done, never a sum, a name or their words.
-        if ($businessId !== null && \App\Modules\Home\Support\Home::is((string) $businessId)) {
+        if ($businessId !== null && \App\Modules\Home\Support\Home::isPrivate((string) $businessId)) {
             $said = [...self::namesOf($subject), ...Mask::spoken($changes), ...Mask::spoken($meta)];
             usort($said, fn (string $a, string $b) => mb_strlen($b) <=> mb_strlen($a));
             $summary = $summary === null ? null : Mask::sentence($summary, $said);

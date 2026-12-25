@@ -72,6 +72,9 @@ use Illuminate\Support\Facades\DB;
  *   4988 পরিবারের সদস্যের দেওয়া টাকা   what a member of a family put into the common purse, or paid from the own pocket (M53.02), by party when known
  *   4989 মাফ পাওয়া ধার, 5974 ফেরত না পাওয়া ধার   money borrowed that need not be given back, money lent that will not come back (M52.04)
  *
+ *   2230 মেসের সদস্যদের হিসাব   the one account of each member with the mess (M54.04, batch 33), by party: what he put in or paid from his own pocket stands to his credit,
+ *        his part of the month is taken off; below zero he owes the mess. 4991 সদস্যদের ভাগ   the other side of those parts: as large as the costs of the month, so a mess has no profit
+ *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
  * headings, so they can never meet one. [To confirm with the accountant, G4.]
  * Added by hand (batch 21).
@@ -179,6 +182,8 @@ final class SystemAccounts
         '4989' => ['মাফ পাওয়া ধার', 'Borrowed money let off', 'income', 'income', false, '4988'],
         '5973' => ['আয়কর ও উৎসে কর', 'Income tax and tax at source', 'expense', 'expense', false, '5290', true],
         '5974' => ['ফেরত না পাওয়া ধার', 'Money lent that will not come back', 'expense', 'expense', false, '5973'],
+        '2230' => ['মেসের সদস্যদের হিসাব', 'Accounts of the members of the mess', 'liability', 'payable', true, '2220'],
+        '4991' => ['মেসের খরচে সদস্যদের ভাগ', 'Parts of members in the costs of the mess', 'income', 'income', false, '4989'],
         '5965' => ['বাইরে করানো ছাপার কাজ', 'Printing work done outside', 'expense', 'expense', false, '5130'],
         '5966' => ['ছাপায় লাগা কাগজ ও কালি', 'Paper and ink used in printing', 'expense', 'expense', false, '5965'],
     ];

@@ -123,6 +123,25 @@ class DashboardController extends Controller
             ['label' => __('panel.dashboard.q_staff'), 'icon' => 'users', 'route' => 'panel.staff.create', 'key' => 'core.business.member.create', 'module' => 'core.business'],
         ];
 
+        // Batch 33 (M54): in a mess the bazar, the money of the members and the meals are written; a member with a login has the own page.
+        if ($business->type === 'mess') {
+            $rows = [
+                ['label' => __('mess_money.costs.bazar'), 'icon' => 'bag', 'route' => 'panel.mess_costs.create', 'key' => 'home.mess.cost.record', 'module' => 'home.mess'],
+                ['label' => __('mess_money.money.give'), 'icon' => 'cash', 'route' => 'panel.mess_money.give', 'key' => 'home.mess.cost.record', 'module' => 'home.mess'],
+                ['label' => __('panel.menu.mess_meals'), 'icon' => 'check', 'route' => 'panel.mess_meals.index', 'key' => 'home.mess.meal.record', 'module' => 'home.mess'],
+                ['label' => __('panel.menu.my_mess'), 'icon' => 'home', 'route' => 'panel.my_mess.index', 'key' => 'home.mess.own.view', 'module' => 'home.mess'],
+            ];
+        }
+
+        // Batch 33 (M55): a landlord writes tenants, units and costs.
+        if ($business->type === 'landlord') {
+            $rows = [
+                ['label' => __('rent_tenants.form.new'), 'icon' => 'users', 'route' => 'panel.rent_tenants.create', 'key' => 'home.rent.tenant.manage', 'module' => 'home.rent'],
+                ['label' => __('rent_units.form.new'), 'icon' => 'key', 'route' => 'panel.rent_units.create', 'key' => 'home.rent.unit.manage', 'module' => 'home.rent'],
+                ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
+            ];
+        }
+
         return array_values(array_map(fn ($r) => $r + ['url' => route($r['route'], $r['with'] ?? [])], array_filter($rows, fn ($r) => Route::has($r['route'])
             && ReportAccess::holds($business, $user, $r['key']) && ModuleSwitch::on($business, $r['module']))));
     }
@@ -138,6 +157,16 @@ class DashboardController extends Controller
                 ['label' => __('home_money.first.write'), 'done' => Voucher::query()->ofType(['expense', 'income'])->exists(), 'url' => $url('panel.home_money.create', 'home.personal.money.record')],
                 ['label' => __('home_money.budget.make'), 'done' => DB::table('budgets')->where('business_id', $business->getKey())->exists(), 'url' => $url('panel.home_money.first_budget', 'core.report.budget.manage')],
             ];
+        }
+
+        // Batch 33 (M54, M55): a mess and a landlord have nothing to sell.
+        $first = [
+            'mess' => [['mess_members', 'panel.mess_members.create', 'home.mess.member.manage'], ['mess_meals', 'panel.mess_meals.index', 'home.mess.meal.record'], ['mess_costs', 'panel.mess_costs.create', 'home.mess.cost.record'], ['mess_costs_all', 'panel.mess_months.index', 'home.mess.account.view', 'mess_months']],
+            'landlord' => [['rent_houses', 'panel.rent_houses.create', 'home.rent.unit.manage'], ['rent_units', 'panel.rent_units.many', 'home.rent.unit.manage'], ['rent_tenancies', 'panel.rent_tenants.create', 'home.rent.tenant.manage']],
+        ][$business->type] ?? null;
+
+        if ($first !== null) {
+            return array_map(fn (array $s) => ['label' => __('panel.dashboard.first.'.$s[0]), 'done' => DB::table($s[3] ?? $s[0])->where('business_id', $business->getKey())->exists(), 'url' => $url($s[1], $s[2])], $first);
         }
 
         $hasParty = class_exists(Party::class) ? Party::query()->exists() : false;

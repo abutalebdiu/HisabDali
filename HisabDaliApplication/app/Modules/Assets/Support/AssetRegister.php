@@ -150,7 +150,9 @@ class AssetRegister
     {
         // M30.02 (batch 25): an animal that is alive is closed on its own page.
         // M50.01 (batch 31): a flat in use on the page of flats.
-        $uses = [...\App\Modules\Livestock\Support\Units::holding($asset), ...\App\Modules\Flats\Support\Flats::holding($asset)];
+        $uses = [...\App\Modules\Livestock\Support\Units::holding($asset), ...\App\Modules\Flats\Support\Flats::holding($asset),
+            // M55.01 (batch 33): a house or unit of a landlord on its own page too.
+            ...\App\Modules\Properties\Support\Houses::holding($asset)];
         $id = (string) $asset->getKey();
 
         if (Schema::hasTable('operations') && Schema::hasColumn('operations', 'asset_id')) {

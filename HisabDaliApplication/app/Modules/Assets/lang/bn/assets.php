@@ -95,6 +95,8 @@ return [
         'store' => 'গুদাম ঘর',
         'animal' => 'পশু',
         'flat' => 'ফ্ল্যাট',
+        'rent_house' => 'ভাড়ার বাড়ি',
+        'rent_unit' => 'ভাড়ার ফ্ল্যাট বা ইউনিট',
         'animal_group' => 'পশুর দল',
         'equipment' => 'সরঞ্জাম',
         'other' => 'অন্যান্য',

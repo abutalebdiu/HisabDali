@@ -21,11 +21,11 @@
 
     @if (count($sums) > 1 || $rights->seesShared())
         <section class="card mb-4 max-w-2xl">
-            <p class="text-sm text-gray-600">{{ $w('total_all') }}</p><p class="text-2xl font-semibold">{{ Money::show($total) }}</p>
+            <p class="text-sm text-gray-600">{{ $w('total_all') }}</p><p class="text-2xl font-semibold">{{ Money::signed($total) }}</p>
             <h2 class="mt-3 font-semibold">{{ $w('who') }}</h2>
             <ul class="mt-1 divide-y divide-gray-100">
                 @foreach ($sums as $id => $paisa)
-                    <li><a href="{{ route('panel.family_costs.index', ['month' => $month, 'for' => $id]) }}" @class(['flex justify-between gap-3 py-2', 'font-semibold' => $only === (string) $id])><span>{{ $id === FamilyCosts::COMMON ? $w('common_long') : ($names[$id] ?? '') }}</span><span>{{ Money::show($paisa) }}</span></a></li>
+                    <li><a href="{{ route('panel.family_costs.index', ['month' => $month, 'for' => $id]) }}" @class(['flex justify-between gap-3 py-2', 'font-semibold' => $only === (string) $id])><span>{{ $id === FamilyCosts::COMMON ? $w('common_long') : ($names[$id] ?? '') }}</span><span>{{ Money::signed($paisa) }}</span></a></li>
                 @endforeach
             </ul>
             @if ($only !== null)<a class="btn-link !px-0" href="{{ route('panel.family_costs.index', ['month' => $month]) }}">{{ $w('all') }}</a>@endif
@@ -41,7 +41,7 @@
 
     @if ($heads !== [])
         <section class="card mb-4 max-w-2xl"><h2 class="font-semibold">{{ $w('heads') }}@if ($only !== null) · {{ $whose($only === FamilyCosts::COMMON ? null : $only) }}@endif</h2>
-            <ul class="mt-2 space-y-2">@foreach ($heads as $h)<li><span class="flex justify-between gap-3 text-sm"><span>{{ $h['name'] }}</span><span>{{ Money::show($h['paisa']) }}</span></span><span class="mt-1 block h-2 rounded bg-emerald-600" style="width: {{ max(1, min(100, (int) round(max(0, $h['paisa']) * 100 / $most))) }}%"></span></li>@endforeach</ul></section>
+            <ul class="mt-2 space-y-2">@foreach ($heads as $h)<li><span class="flex justify-between gap-3 text-sm"><span>{{ $h['name'] }}</span><span>{{ Money::signed($h['paisa']) }}</span></span><span class="mt-1 block h-2 rounded bg-emerald-600" style="width: {{ max(1, min(100, (int) round(max(0, $h['paisa']) * 100 / $most))) }}%"></span></li>@endforeach</ul></section>
     @endif
 
     <section class="card mb-4 max-w-2xl">
@@ -51,7 +51,7 @@
         <ul class="mt-1 divide-y divide-gray-100">
             @foreach ($rows as $r)
                 <li class="py-2">
-                    <span class="flex justify-between gap-3"><span class="font-medium">{{ $r['heads'] }}</span><span class="font-semibold">{{ Money::show($r['paisa']) }}</span></span>
+                    <span class="flex justify-between gap-3"><span class="font-medium">{{ $r['heads'] }}</span><span class="font-semibold">{{ Money::signed($r['paisa']) }}</span></span>
                     <span class="block text-sm text-gray-600">{{ Display::date($r['day']) }} · {{ $rights->seesAll() && ! $r['marked'] ? $w('unmarked') : $whose($r['member_id']) }}@if ($r['words'] !== null && $r['words'] !== '') · {{ $r['words'] }}@endif</span>
                     @if ($r['paid_by'] !== null)<span class="block text-xs text-gray-500">{{ $rights->seesAll() ? $w('paid_by', ['name' => $names[$r['paid_by']] ?? '']) : $w('paid_by_me') }}</span>@endif
                     @if ($r['id'] !== null && $r['plain'] && ($rights->manages() || ($rights->writes() && $r['created_by'] === $userId)))<a class="btn-link !px-0 text-sm" href="{{ route('panel.family_costs.edit', $r['id']) }}">{{ $w('fix') }}</a>@endif
@@ -61,6 +61,7 @@
     </section>
 
     <section class="card mb-4 max-w-2xl"><h2 class="font-semibold">{{ $w($rights->seesAll() ? 'given' : 'given_mine') }}</h2><p class="help">{{ $w('given_help') }}</p>
+        @if ($rights->seesAll())@allowed('home.family.remit.view')<p class="help">{{ __('family_remits.given_apart') }} <a class="btn-link !px-0" href="{{ route('panel.family_remits.index') }}">{{ __('family_remits.title') }}</a></p>@endallowed @endif
         @if ($given === [])<p class="mt-1 text-gray-600">{{ $rights->seesAll() ? $w('given_none') : Money::show(0) }}</p>@endif
         <ul class="mt-1 divide-y divide-gray-100">@foreach ($given as $id => $paisa)<li class="flex justify-between gap-3 py-2"><span>{{ $id === '' ? $w('given_nobody') : ($names[$id] ?? '') }}</span><span class="font-semibold">{{ Money::show($paisa) }}</span></li>@endforeach</ul>
         @if ($gifts !== [])

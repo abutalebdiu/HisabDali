@@ -69,6 +69,14 @@ final class FamilyBook
             ->filter(fn ($r) => (int) $r->paisa !== 0)->map(fn ($r) => ['name' => (string) $r->name, 'paisa' => (int) $r->paisa])->values()->all();
     }
 
+    /** Sums by heading, by whose cost it is and by month, for the budget of a year and the summary of a month (batch 33). @return list<array{account_id: string, member_id: ?string, month: string, paisa: int}> */
+    public static function table(Business $business, FamilyRights $rights, string $from, string $until): array
+    {
+        return self::base($business, $rights, $from, $until)->groupBy('a.id', 'm.member_id')->groupByRaw("to_char(l.entry_date, 'YYYY-MM')")
+            ->selectRaw("a.id as account_id, m.member_id, to_char(l.entry_date, 'YYYY-MM') as month, sum(l.debit - l.credit) as paisa")->get()->filter(fn ($r) => (int) $r->paisa !== 0)
+            ->map(fn ($r) => ['account_id' => (string) $r->account_id, 'member_id' => $r->member_id === null ? null : (string) $r->member_id, 'month' => (string) $r->month, 'paisa' => (int) $r->paisa])->values()->all();
+    }
+
     /** What each member put in: into the purse, or paid from the own pocket. Only the own for who does not see everything; '' = nobody was named. @return array<string, int> */
     public static function given(Business $business, FamilyRights $rights, string $from, string $until): array
     {

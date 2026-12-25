@@ -34,6 +34,8 @@ return [
         'M51' => 'Members and subscriptions, donations and grants by donor, costs by project or event. The part on foreign grants opens after a legal check.',
         'M52' => 'Own income and expenses, the budget of a month, DPS, FDR and savings certificates, money lent and borrowed, how much is where, reports of a month and a year, and lists for the income tax return.',
         'M53' => 'Members of the family, who sees and writes what, common costs apart from those of each member.',
+        'M54' => 'Members of the mess, rooms and seats, meals of each day, bazar turns and costs, the meal rate, sharing of rent and bills, who gets back or owes how much, and the change of manager.',
+        'M55' => 'Houses, flats, rooms or shops, which ones are empty, and the tenants. NID and picture are kept encrypted.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

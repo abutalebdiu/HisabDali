@@ -48,6 +48,11 @@ class FamilyPrivacyTest extends TestCase
         ];
         $this->cost['pocket'] = FamilyCosts::cost($this->home, FamilyRights::mine(), ['head' => $this->homeAccount('5170'), 'paisa' => 899_99, 'day' => '2026-12-24', 'words' => 'পকেট-গোপন', 'from' => 'pocket', 'pocket_of' => (string) $this->member[Levels::FULL]->id, 'for' => (string) $this->head->id], $this->homeUserId);
         $this->cost['give'] = FamilyCosts::give($this->home, FamilyRights::mine(), ['account' => $this->homeAccount('1010'), 'paisa' => 1755_55, 'day' => '2026-12-24', 'words' => 'দেওয়া-গোপন', 'by' => (string) $this->member[Levels::FULL]->id], $this->homeUserId);
+        // Batch 33: money from abroad, a budget of the year and a tick on a common cost.
+        $remit = \App\Modules\FamilyRemits\Support\Remits::record($this->home, FamilyRights::mine(), ['day' => '2026-12-02', 'account' => $this->homeAccount('1020'), 'paisa' => 4321_09, 'incentive_paisa' => null, 'member_id' => (string) $this->member[Levels::LOOK]->id, 'party_id' => null, 'words' => 'বিদেশের-গোপন', 'country' => 'দেশ-গোপন'], $this->homeUserId);
+        \App\Modules\FamilyRemits\Support\RemitUses::tick($this->home, (string) $this->cost['common']->id, $this->homeUserId);
+        $this->cost['abroad'] = $remit->voucher;
+        \App\Modules\FamilyYear\Support\YearPlans::save($this->home, null, ['starts_on' => '2026-01-01', 'words' => 'বছরের-গোপন', 'lines' => [['account_id' => $this->homeAccount('5170'), 'member_id' => null, 'paisa' => 8642_00, 'months' => [], 'words' => null]]], $this->homeUserId);
         $this->party = (string) $this->homeParty('গোপন-মহাজন', '+8801711000977')->getKey();
     }
 
@@ -55,12 +60,12 @@ class FamilyPrivacyTest extends TestCase
 
     public function test_no_page_tells_the_lowest_level_anything_but_the_own_costs(): void
     {
-        $this->crawl(Levels::OWN, ['common', 'unmarked', 'head', 'full', 'shared', 'child', 'income', 'pocket', 'give'], ['ঝুমঝুমি', 'সোহেল', 'গোপন-মহাজন', '01711000977', '1711000977']);
+        $this->crawl(Levels::OWN, ['common', 'unmarked', 'head', 'full', 'shared', 'child', 'income', 'pocket', 'give', 'abroad'], ['বছরের-গোপন', 'দেশ-গোপন', '8,642', '৮,৬৪২', 'ঝুমঝুমি', 'সোহেল', 'গোপন-মহাজন', '01711000977', '1711000977']);
     }
 
     public function test_no_page_tells_the_common_level_what_is_not_common_or_own(): void
     {
-        $this->crawl(Levels::OWN_SHARED, ['head', 'full', 'own', 'child', 'income', 'pocket', 'give'], ['ঝুমঝুমি', 'মিতালি', 'গোপন-মহাজন', '01711000977', '1711000977']);
+        $this->crawl(Levels::OWN_SHARED, ['head', 'full', 'own', 'child', 'income', 'pocket', 'give', 'abroad'], ['বছরের-গোপন', 'দেশ-গোপন', '8,642', '৮,৬৪২', 'ঝুমঝুমি', 'মিতালি', 'গোপন-মহাজন', '01711000977', '1711000977']);
     }
 
     public function test_the_two_upper_levels_open_the_books(): void
@@ -184,6 +189,10 @@ class FamilyPrivacyTest extends TestCase
         $asked = 0;
 
         foreach (array_keys((array) config('hisabdali.notifications.types')) as $type) {
+            // Batch 33 (M53.05): "the summary of last month is ready" is meant for every member; it names no sum and nobody.
+            if ($type === 'family.summary') {
+                continue;
+            }
             $entry = \App\Modules\Notifications\Support\NotifySettings::type($type) ?? null;
 
             if ($entry !== null && ($entry['permission'] ?? null) !== null) {
@@ -292,6 +301,8 @@ class FamilyPrivacyTest extends TestCase
 
     /** What a member of a lower level can open at all: the costs of the family, help, the own notices, places, and pages that list only what the person's own rights open. */
     private const OPEN_PAGES = ['panel.api_menu', 'panel.family_costs.index', 'panel.family_costs.print', 'panel.family_costs.export', 'panel.family_costs.create', 'panel.family_costs.give', 'panel.family_members.rights',
+        // Batch 33 (M53.05): the summary of a month holds only the reader's part (FamilySummary\Tests).
+        'panel.family_summary.index', 'panel.family_summary.print', 'panel.family_summary.export',
         'panel.api_forms.index', 'panel.help.index', 'panel.feedback.index', 'panel.feedback.create', 'panel.api_help.bundle', 'panel.api_help.feedback', 'panel.locations.api_search', 'panel.notifications.index', 'panel.notifications.preferences',
         'panel.api_notifications.index', 'panel.api_notifications.preferences', 'panel.tasks.index', 'panel.profit_loss.combined', 'panel.reports.index', 'panel.api_sync_pull', 'panel.api_sync_status'];
 

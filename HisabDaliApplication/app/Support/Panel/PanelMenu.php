@@ -139,6 +139,24 @@ class PanelMenu
                 $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.personal.privacy.manage', route: 'panel.home_privacy.edit');
             }
 
+            // Batch 33: the rest of a family (M53.03 to M53.05), a mess (M54) and a landlord (M55).
+            if (in_array('M53', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('family_year', __('panel.menu.family_year'), 'calendar', 'home.family.year.view', route: 'panel.family_year.index');
+                $items[] = self::item('family_remits', __('panel.menu.family_remits'), 'arrow', 'home.family.remit.view', route: 'panel.family_remits.index');
+                $items[] = self::item('family_summary', __('panel.menu.family_summary'), 'chart', 'home.family.summary.view', route: 'panel.family_summary.index');
+            }
+            if (in_array('M54', CustomFields::modulesOn($business), true)) {
+                array_unshift($items, self::item('my_mess', __('panel.menu.my_mess'), 'home', 'home.mess.own.view', route: 'panel.my_mess.index'));
+                $items[] = self::item('mess_money', __('panel.menu.mess_money'), 'cash', 'home.mess.cost.view', route: 'panel.mess_money.index');
+                $items[] = self::item('mess_turns', __('panel.menu.mess_turns'), 'clock', 'home.mess.meal.view', route: 'panel.mess_turns.index');
+                $items[] = self::item('mess_rooms', __('panel.menu.mess_rooms'), 'key', 'home.mess.member.view', route: 'panel.mess_rooms.index');
+                $items[] = self::item('mess_manager', __('panel.menu.mess_manager'), 'shield', 'home.mess.member.view', route: 'panel.mess_manager.index');
+                $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.mess.privacy.manage', route: 'panel.home_privacy.edit');
+            }
+            if (in_array('M55', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.rent.privacy.manage', route: 'panel.home_privacy.edit');
+            }
+
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
 
@@ -353,9 +371,9 @@ class PanelMenu
         ]];
 
         // Batch 32: a home does not need the words of a shop. The pages stay where they are; the menu leaves them out.
-        if (\App\Modules\Home\Support\Home::is($business)) {
+        if (\App\Modules\Home\Support\Home::isPrivate($business)) {
             // While AI may not read the book, its pages have nothing to offer.
-            $hide = [...self::NOT_AT_HOME, ...(\App\Modules\Home\Support\HomeAi::allowed($business) ? [] : ['ai_drafts', 'ai_photos', 'ai_questions'])];
+            $hide = [...(self::NOT_THERE[$business->type] ?? self::NOT_AT_HOME), ...(\App\Modules\Home\Support\HomeAi::allowed($business) ? [] : ['ai_drafts', 'ai_photos', 'ai_questions'])];
 
             foreach ($groups as $i => $group) {
                 $groups[$i]['items'] = array_values(array_filter($group['items'], fn ($item) => $item === null || ! in_array($item['key'], $hide, true)));
@@ -376,6 +394,15 @@ class PanelMenu
 
         return array_values(array_filter($groups, fn ($g) => $g['items'] !== []));
     }
+
+    /** The same for a mess (its own pages hold costs and money of members) and a landlord, who has no shop (batch 33). */
+    private const NOT_THERE = [
+        'mess' => ['dues', 'dues_age', 'dues_first', 'dues_sms', 'expenses', 'incomes', 'cheques_pdc', 'petty_cash', 'staff_cash', 'loans', 'instalments', 'profit_loss', 'vat', 'owner_money', 'zakat', 'cash', 'asset_services',
+            'depreciation', 'asset_holders', 'sales_settings', 'print_templates', 'quotation_settings', 'vat_settings', 'villages', 'staff_devices', 'sales', 'collections', 'sale_returns', 'quotations', 'sales_orders', 'challans',
+            'purchases', 'supplier_payments', 'discounts', 'price_lists'],
+        'landlord' => ['staff_cash', 'petty_cash', 'vat', 'depreciation', 'asset_holders', 'sales_settings', 'print_templates', 'quotation_settings', 'vat_settings', 'villages', 'staff_devices', 'sales', 'collections',
+            'sale_returns', 'quotations', 'sales_orders', 'challans', 'purchases', 'supplier_payments', 'discounts', 'price_lists'],
+    ];
 
     /** Entries of the common groups that a person's or a family's menu leaves out (batch 32). */
     private const NOT_AT_HOME = [
@@ -475,6 +502,15 @@ class PanelMenu
         'family:Shared budget' => ['budgets', 'check', 'core.report.budget.view', 'panel.budgets.index'],
         'family:Expense split' => ['family_costs', 'doc', 'home.family.spend.view', 'panel.family_costs.index'],
         'family:Reports' => ['home_reports', 'chart', 'home.personal.report.view', 'panel.home_reports.index'],
+        // Batch 33: a mess (M54), a landlord (M55; rent, collections and bills are still to come).
+        'mess:Members' => ['mess_members', 'users', 'home.mess.member.view', 'panel.mess_members.index'],
+        'mess:Meal entry' => ['mess_meals', 'check', 'home.mess.meal.view', 'panel.mess_meals.index'],
+        'mess:Bazar' => ['mess_costs', 'bag', 'home.mess.cost.view', 'panel.mess_costs.index'],
+        'mess:Meal rate' => ['mess_rate', 'chart', 'home.mess.account.view', 'panel.mess_rate.index'],
+        'mess:Monthly settlement' => ['mess_months', 'calendar', 'home.mess.account.view', 'panel.mess_months.index'],
+        'landlord:Properties' => ['rent_houses', 'home', 'home.rent.unit.view', 'panel.rent_houses.index'],
+        'landlord:Units' => ['rent_units', 'key', 'home.rent.unit.view', 'panel.rent_units.index'],
+        'landlord:Tenants' => ['rent_tenants', 'users', 'home.rent.tenant.view', 'panel.rent_tenants.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

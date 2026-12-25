@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Modules\MessPeople\Tests;
+
+use App\Modules\Mess\Models\MessRoom;
+use App\Modules\Mess\Models\MessSeat;
+use App\Modules\Mess\Models\MessStay;
+use App\Modules\Mess\Support\Mess;
+use App\Modules\Mess\Tests\MessSetup;
+use App\Modules\MessPeople\Support\Stays;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** M54.01 Rooms, seats and who has which. Added by hand (batch 33). */
+class RoomsTest extends TestCase
+{
+    use MessSetup;
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setUpMess();
+    }
+
+    public function test_a_room_comes_with_its_seats(): void
+    {
+        $this->post(route('panel.mess_rooms.store'), ['name' => 'রুম ৩', 'floor' => '৩য় তলা', 'seats' => '৩', 'rent' => '২,৫০০'])->assertSessionHasNoErrors();
+        $room = MessRoom::query()->where('name', 'রুম ৩')->sole();
+        $this->assertSame(['সিট ক', 'সিট খ', 'সিট গ'], $room->seats()->orderBy('label')->pluck('label')->all());
+        $this->assertSame([2500_00], $room->seats()->pluck('rent_paisa')->unique()->values()->all());
+        $this->get(route('panel.mess_rooms.index'))->assertOk()->assertSee('খালি সিট ৩ টি')->assertSee('করিম');
+        $post = fn (array $more) => $this->post(route('panel.mess_rooms.store'), $more + ['name' => 'রুম ৪', 'seats' => '2']);
+        $post(['name' => 'রুম ৩'])->assertSessionHasErrors('name');
+        $post(['seats' => '13'])->assertSessionHasErrors('seats');
+        $post(['seats' => '0'])->assertSessionHasErrors('seats');
+        $this->post(route('panel.mess_rooms.seats', $room), ['seats' => '10'])->assertSessionHasErrors('seats');
+        $this->post(route('panel.mess_rooms.seats', $room), ['seats' => '১', 'rent' => ''])->assertSessionHasNoErrors();
+        $this->assertSame('সিট ঘ', $room->seats()->whereNull('rent_paisa')->value('label'));
+        $this->put(route('panel.mess_rooms.update', $room), ['name' => 'দক্ষিণের ঘর'])->assertSessionHasNoErrors();
+        $seat = $room->seats()->where('label', 'সিট ক')->first();
+        $this->post(route('panel.mess_rooms.seat', [$room, $seat]), ['label' => 'সিট খ', 'rent' => '100'])->assertSessionHasErrors('label');
+        $this->post(route('panel.mess_rooms.seat', [$room, $seat]), ['label' => 'জানালার পাশে', 'rent' => '৩০০০'])->assertSessionHasNoErrors();
+        $this->assertSame(['জানালার পাশে', 3000_00], [$seat->refresh()->label, $seat->rent_paisa]);
+        // A seat of another room is not found under this one.
+        $this->post(route('panel.mess_rooms.seat', [$room, $this->seat['1a']]), ['label' => 'x'])->assertNotFound();
+        // Nobody ever lived there.
+        $this->delete(route('panel.mess_rooms.destroy', $room))->assertRedirect(route('panel.mess_rooms.index'));
+        $this->assertSame(4, MessSeat::query()->count());
+    }
+
+    public function test_a_room_with_people_stays(): void
+    {
+        $room = $this->seat['2a']->room;
+        $this->post(route('panel.mess_rooms.away', $room))->assertSessionHasErrors('form');
+        $this->delete(route('panel.mess_rooms.destroy', $room))->assertSessionHasErrors('form');
+        $this->post(route('panel.mess_rooms.seat_away', [$room, $this->seat['2a']]))->assertSessionHasErrors('form');
+        Stays::put($this->mess, $this->mate['tuhin'], null, '2026-12-20', $this->messUserId);
+        $this->post(route('panel.mess_rooms.seat_away', [$room, $this->seat['2b']]))->assertSessionHasNoErrors();
+        $this->assertSame([], Stays::freeSeats($this->mess));
+        $this->messClock('2026-12-24 11:05');
+        Stays::put($this->mess, $this->mate['sohel'], null, '2026-12-20', $this->messUserId);
+        $this->post(route('panel.mess_rooms.away', $room))->assertSessionHasNoErrors();
+        $this->get(route('panel.mess_rooms.index'))->assertOk()->assertDontSee('রুম 2');
+        $this->get(route('panel.mess_rooms.index', ['away' => 1]))->assertOk()->assertSee('রুম 2');
+        $this->get(route('panel.mess_rooms.show', $room))->assertOk()->assertSee('আগে ছিলেন');
+        // Used again: the seat that was away on its own stays away.
+        $this->post(route('panel.mess_rooms.away', $room), ['back' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame([$this->seat['2a']->getKey()], array_keys(Stays::freeSeats($this->mess)));
+        $this->post(route('panel.mess_rooms.seat_away', [$room, $this->seat['2b']]), ['back' => '1'])->assertSessionHasNoErrors();
+        $this->assertCount(2, Stays::freeSeats($this->mess));
+    }
+
+    public function test_he_moves_from_a_day_on(): void
+    {
+        $karim = $this->mate['karim'];
+        $move = fn (?string $seat, string $from) => $this->post(route('panel.mess_members.seat', $karim), ['seat_id' => $seat === null ? '' : $this->seat[$seat]->getKey(), 'from' => $from]);
+        $move('2a', '2026-12-16')->assertSessionHasErrors('seat_id');
+        $move('2a', '2026-12-25')->assertSessionHasErrors('from');
+        $move(null, '2026-10-31')->assertSessionHasErrors('from');
+        Stays::put($this->mess, $this->mate['tuhin'], null, '2026-12-16', $this->messUserId);
+        $move('2b', '2026-12-15')->assertSessionHasErrors('seat_id');
+        $move('2b', '2026-12-16')->assertSessionHasNoErrors();
+        $this->assertSame([['2026-11-01', '2026-12-15'], ['2026-12-16', null]], $karim->stays()->orderBy('from_on')->get()->map(fn (MessStay $s) => [$s->from_on->toDateString(), $s->until_on?->toDateString()])->all());
+        $this->assertSame([15, 16], array_column(Mess::seats($this->mess, '2026-12-01', '2026-12-31')[$karim->getKey()], 'days'));
+        // An earlier day would run into what was written after it.
+        $move(null, '2026-12-10')->assertSessionHasErrors('from');
+        // The same day again: the row of that day is a slip.
+        $move('1b', '2026-12-16')->assertSessionHasNoErrors();
+        $this->assertSame(2, $karim->stays()->count());
+        $move(null, '2026-12-20')->assertSessionHasNoErrors();
+        $this->get(route('panel.mess_rooms.index'))->assertSee('যাঁদের সিট ঠিক হয়নি');
+    }
+
+    /** What the lock should hold already, the index holds too. */
+    public function test_a_seat_has_one_person_in_the_database(): void
+    {
+        $this->expectException(QueryException::class);
+        tap(new MessStay, fn (MessStay $s) => $s->forceFill(['business_id' => $this->mess->getKey(), 'seat_id' => $this->seat['1a']->getKey(), 'member_id' => $this->mate['tuhin']->getKey(), 'from_on' => '2026-12-24'])->save());
+    }
+}

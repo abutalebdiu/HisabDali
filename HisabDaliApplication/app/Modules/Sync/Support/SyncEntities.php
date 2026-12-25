@@ -192,6 +192,12 @@ final class SyncEntities
         // With the books (home.personal.money.view): who sees only the own costs of a family holds home.family.spend.view too.
         'family_cost' => ['home.family', 'home.personal.money.view', null, null],
         'family_give' => ['home.family', 'home.personal.money.view', null, null],
+        // Batch 33 (M54): written on the web only.
+        'mess_give' => ['home.mess', 'home.mess.cost.view', null, null],
+        'mess_own_cost' => ['home.mess', 'home.mess.cost.view', null, null],
+        'mess_back' => ['home.mess', 'home.mess.account.view', null, null],
+        'mess_share' => ['home.mess', 'home.mess.account.view', null, null],
+        'mess_start' => ['home.mess', 'home.mess.account.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],

@@ -66,7 +66,7 @@ final class HomeWords
      */
     public static function found(?string $businessId, string $term): ?array
     {
-        if ($businessId === null || ! Home::is($businessId)) {
+        if ($businessId === null || ! Home::isPrivate($businessId)) {
             return null;
         }
 
@@ -89,10 +89,11 @@ final class HomeWords
      * the transaction of the migration: words only, never a sum or a day.
      *
      * @param  list<string>|null  $tables  only these tables of COLUMNS (a migration names its own); null = all
+     * @param  list<string>|null  $types  only businesses of these types (batch 33); null = the homes, or everybody when words are shown again
      */
-    public static function convert(bool $hide, ?array $tables = null): int
+    public static function convert(bool $hide, ?array $tables = null, ?array $types = null): int
     {
-        $homes = DB::table('businesses')->when($hide, fn ($q) => $q->whereIn('type', Home::types()))->pluck('id')->all();
+        $homes = DB::table('businesses')->when($types !== null || $hide, fn ($q) => $q->whereIn('type', $types ?? Home::types()))->pluck('id')->all();
         $done = 0;
         // Checks that wait for the end of a transaction would stand in the way of ALTER TABLE.
         DB::getDriverName() === 'pgsql' && DB::statement('SET CONSTRAINTS ALL IMMEDIATE');

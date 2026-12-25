@@ -1,0 +1,62 @@
+<?php
+
+// M54.02 Meals of a mess, in English. Added by hand (batch 33).
+
+return [
+    'title' => 'Meals of today',
+    'title_day' => 'Meals of a day', 'sheet_link' => 'Meals of today',
+    'weekdays' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    'hours' => ['night' => ':n at night', 'morning' => ':n in the morning', 'noon' => ':n in the afternoon', 'afternoon' => ':n in the afternoon', 'evening' => ':n in the evening'],
+    'fields' => ['day' => 'Day'],
+    'step' => ['less' => ':kind: half a meal less', 'more' => ':kind: half a meal more'],
+    'sheet' => [
+        'intro' => 'Everybody\'s meals are filled in already. Change only who is different, then press the button below.',
+        'ok' => 'All is right', 'save_again' => 'Keep the change',
+        'before' => 'Day before', 'after' => 'Day after', 'go' => 'Show',
+        'checked' => 'The meals of this day are checked (:name, :time).', 'checked_nobody' => 'The meals of this day are checked.',
+        'not_checked' => 'Nobody has checked the meals of this day yet. They count only when checked.',
+        'closed' => 'The accounts of this month are closed, so its meals cannot be changed. To change them, open the month again on the page "Close the month" first.',
+        'old' => 'Meals of a day so long ago cannot be written any more.',
+        'by_self' => 'Written by the member', 'by_usual' => 'Ordinary meals', 'by_sheet' => 'Written by the manager',
+        'usual_is' => 'Usually :line',
+        'guests' => 'Guest meals', 'others' => 'Who does not eat here (:n)', 'others_help' => 'If somebody eats here for a day, write the meals here.',
+        'totals' => 'Together', 'total_meals' => 'Meals that count', 'guests_in' => 'guests :n',
+        'counts_help' => 'Each counts as: :list.', 'count_one' => ':kind :n',
+        'nobody' => 'Nobody eats in the mess on this day.', 'nobody_yet' => 'Write the members of the mess first, then their meals can be written here.', 'to_members' => 'Write members',
+        'dot' => ['open' => 'not checked yet', 'checked' => 'checked', 'none' => 'nothing'],
+    ],
+    'open_days' => [
+        'title' => 'Days not checked', 'link' => 'Meals of :n days are not checked yet',
+        'intro' => 'For these days what members wrote themselves is taken, else their ordinary meals. Keep the tick on the days that are right.',
+        'meals' => ':n meals', 'who' => 'Who had what', 'guest' => 'guests :n', 'take' => 'The ticked days are right', 'look' => 'Open',
+        'none' => 'The meals of all days are checked.',
+    ],
+    'grid' => [
+        'title' => 'Meals of the month', 'link' => 'Meals of the month', 'week' => 'Seven days together', 'week_link' => 'Write seven days together',
+        'week_intro' => 'Write own meals here, guest meals on the page of the day. Ticked days count as checked, and so does any day you change.',
+        'week_long' => 'There are many members, so seven days do not fit on one page. Write day by day.',
+        'day_ok' => 'Checked', 'save' => 'Save',
+        'name' => 'Name', 'own' => 'Own', 'guest' => 'Guests', 'units' => 'Total', 'total' => 'Total',
+        'help' => 'The numbers are meals as they count (with guests). Pale days are not checked yet and are not in the totals.',
+        'print' => 'Print', 'excel' => 'Excel', 'paper' => 'Meals, :month', 'none' => 'No members in this month.', 'prev' => 'Before', 'next' => 'After',
+        'open_note' => 'These days are not checked and not in the totals: :days',
+    ],
+    'settings' => [
+        'title' => 'Rules for meals', 'link' => 'Rules for meals',
+        'counts' => 'What each meal counts', 'counts_help' => 'Choose "none" for a meal the mess does not cook.', 'no_meal' => 'None',
+        'now' => 'This month: :list.', 'from' => 'A change counts from :month. Months before it do not move.',
+        'own' => 'Members write their own meals', 'own_help' => 'Only members with a login, each for the own meals.',
+        'own_until' => 'Until when a member may write', 'own_until_any' => 'Until the manager has checked the day', 'own_until_hour' => 'Until :hour of the day before', 'save' => 'Save',
+    ],
+    'done' => ['checked' => 'Meals of :day are saved.', 'days' => 'Meals of :n days are saved.', 'settings' => 'The rules are saved. What a meal counts holds from :month.'],
+    'errors' => [
+        'meals' => 'Meals of :name must be from 0 to :max, by halves.', 'halves' => 'Write :attribute by halves, like ½, 1, 1½.', 'counts' => 'At least one meal of the day must count.',
+        'day_later' => 'A day after today cannot be checked yet.', 'day_old' => 'Meals of more than :days days ago cannot be written.',
+        'closed' => 'The accounts of that month are closed. To change its meals, open the month again on the page "Close the month" first.',
+        'no_day' => 'Tick at least one day.', 'form_long' => 'There are many members and the page did not arrive whole. Nothing was saved.',
+        'until_before' => 'The last day cannot be before the first.',
+        'own_off' => 'In this mess the manager writes the meals. Please tell the manager.', 'own_past' => 'Meals of days gone by cannot be changed here. Please tell the manager.', 'own_far' => 'You can write up to :days days ahead.',
+        'own_checked' => 'The manager has checked the meals of this day. Please tell the manager.', 'own_late' => 'The time to write this day yourself is over. Please tell the manager.',
+    ],
+    'audit' => ['checked' => 'Meals of :day checked (:n people)', 'changed' => 'Checked meals of :day changed (:n people)', 'counts' => 'What a meal counts was changed (from :month)', 'exported' => 'Meals exported as :format (:month)'],
+];

@@ -132,6 +132,7 @@ return [
             'hotel' => 'service', 'restaurant' => 'service', 'school' => 'service', 'coaching' => 'service',
             'tutor' => 'service', 'doctor' => 'service', 'diagnostic' => 'service', 'vet' => 'service',
             'personal' => 'home', 'family' => 'home', // batch 32 (M52, M53)
+            'mess' => 'home', 'landlord' => 'home', // batch 33 (M54, M55)
         ], // any other type uses default_template
         'default_template' => 'general',
         'custom_ranges' => ['cash' => [1011, 1019], 'bank' => [1021, 1029], 'mobile_wallet' => [1032, 1039], 'income' => [4100, 4899], 'expense' => [5300, 5899]],
@@ -187,7 +188,7 @@ return [
     'assets' => [
         'per_page' => 20,
         'code_digits' => 3,
-        'code_prefixes' => ['land' => 'PL', 'pond' => 'PD', 'machine' => 'MC', 'vehicle' => 'VH', 'building' => 'BL', 'animal' => 'AN', 'animal_group' => 'AG', 'equipment' => 'EQ', 'flat' => 'FL', '*' => 'AS'],
+        'code_prefixes' => ['land' => 'PL', 'pond' => 'PD', 'machine' => 'MC', 'vehicle' => 'VH', 'building' => 'BL', 'animal' => 'AN', 'animal_group' => 'AG', 'equipment' => 'EQ', 'flat' => 'FL', 'rent_house' => 'BH', 'rent_unit' => 'BU', '*' => 'AS'],
         'ownerships' => ['land' => ['own', 'lease', 'borga'], 'pond' => ['own', 'lease'], '*' => ['own', 'hired']],
         'counterparty_roles' => ['lease' => 'landlord', 'borga' => 'landlord', 'hired' => 'supplier'],
         'reason_required' => ['sold', 'retired'],
@@ -638,6 +639,12 @@ return [
             'club_gift' => 'App\\Modules\\ClubGifts\\Support\\Types\\ClubGiftType', // batch 31 (M51.02)
             'family_cost' => 'App\\Modules\\Family\\Support\\Types\\FamilyCostType', // batch 32 (M53.02)
             'family_give' => 'App\\Modules\\Family\\Support\\Types\\FamilyGiveType',
+            // Batch 33 (M54): the accounts of the members of a mess.
+            'mess_give' => 'App\\Modules\\MessMoney\\Support\\Types\\MessGiveType',
+            'mess_own_cost' => 'App\\Modules\\MessMoney\\Support\\Types\\MessOwnCostType',
+            'mess_back' => 'App\\Modules\\MessMoney\\Support\\Types\\MessBackType',
+            'mess_share' => 'App\\Modules\\MessMoney\\Support\\Types\\MessShareType',
+            'mess_start' => 'App\\Modules\\MessMoney\\Support\\Types\\MessStartType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
@@ -742,6 +749,7 @@ return [
             'club_gift' => 'NC', // batch 31 (M51.02)
             'family_cost' => 'FA', // batch 32 (M53.02)
             'family_give' => 'FG',
+            'mess_give' => 'EG', 'mess_own_cost' => 'EO', 'mess_back' => 'EB', 'mess_share' => 'EH', 'mess_start' => 'ET', // batch 33 (M54)
             'livestock_use' => 'LU',
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
@@ -823,6 +831,7 @@ return [
             // Batch 32 (M53.02): with the books, not with home.family.spend.view, which a member who sees only the own costs holds too.
             'family_cost' => 'home.personal.money.view',
             'family_give' => 'home.personal.money.view',
+            'mess_give' => 'home.mess.cost.view', 'mess_own_cost' => 'home.mess.cost.view', 'mess_back' => 'home.mess.account.view', 'mess_share' => 'home.mess.account.view', 'mess_start' => 'home.mess.account.view', // batch 33 (M54)
             'daily_waiver' => 'transport.collection.deposit.view',
             'home_saving' => 'home.personal.saving.view', 'home_saving_back' => 'home.personal.saving.view', 'loan_let_off' => 'home.personal.lending.view', // batch 32 (M52.03, M52.04)
             'daily_write_off' => 'transport.collection.deposit.view',
@@ -1453,9 +1462,9 @@ return [
 
     // Batch 5 (MS3): party roles, credit and dues SMS, recurring bills, petty cash, business SMS, SMS packs and purchases, imports.
     'parties' => [
-        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor'],
+        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant'],
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49', 'M50', 'M51'], 'donor' => ['M48', 'M51'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1470,7 +1479,8 @@ return [
             'driver' => ['2020', '1110', '1130'],
             'guarantor' => [],
             // Batch 30 (M49.01): a member of an association while the society holds his savings or shares.
-            'member' => ['2200', '3060', '2210'], // 2210 shared profit not paid out yet (batch 31)
+            'member' => ['2200', '3060', '2210', '2230'], // 2210 shared profit not paid out yet (batch 31), 2230 the account with a mess (batch 33)
+            'tenant' => ['1100', '2140'], // batch 33 (M55)
         ],
         'credit' => [
             'account' => '1100',
@@ -1587,7 +1597,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1867,6 +1877,9 @@ return [
             // Batch 32.
             'home.personal' => 'M52',
             'home.family' => 'M53',
+            // Batch 33.
+            'home.mess' => 'M54',
+            'home.rent' => 'M55',
             'ai.assistant' => 'M36',
         ],
     ],
@@ -2395,6 +2408,8 @@ return [
             // Batch 31 (M50.05): the monthly reminder about dues of flats stopped for want of SMS.
             'building.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'community.building.notice.send', 'module' => 'community.building', 'urgent' => false, 'push' => true, 'push_template' => null],
             'laundry.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.laundry.work.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 33 (M54.06): a member's account of a finished month, for the member alone; no sum in it.
+            'mess.month_ready' => ['ntf' => null, 'group' => 'system', 'permission' => 'home.mess.own.view', 'module' => 'home.mess', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2430,7 +2445,14 @@ return [
             // Batch 32 (M52.03, M52.04): days of savings and of money lent or borrowed at home; never a name, a bank or a sum.
             'home.saving_pay' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.personal.saving.view', 'module' => 'home.personal', 'urgent' => false, 'push' => true, 'push_template' => null],
             'home.saving_end' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.personal.saving.view', 'module' => 'home.personal', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 33 (M54.03): the evening before a bazar turn, to who has it; names nobody else.
+            'mess.turn' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.mess.own.view', 'module' => 'home.mess', 'urgent' => false, 'push' => true, 'push_template' => null],
             'home.loan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.personal.lending.view', 'module' => 'home.personal', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 33 (M54.06): somebody runs the mess from now on; to that person only, without a name or a sum.
+            'mess.manager' => ['ntf' => null, 'group' => 'system', 'permission' => 'home.mess.own.view', 'module' => 'home.mess', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 33 (M53.03, M53.05): a family; without a sum, a heading or a name.
+            'family.year' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.family.year.view', 'module' => 'home.family', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'family.summary' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.family.summary.view', 'module' => 'home.family', 'urgent' => false, 'push' => true, 'push_template' => null],
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
             // Batch 28 (M44.06): groups that leave soon and how many papers are not in order; no SMS left for the reminders to customers.
@@ -2783,7 +2805,7 @@ return [
         ],
         'reveal' => [
             'personal' => ['users.mobile', 'zakat_sheets.data', 'zakat_payments.data'],
-            'business' => ['parties.mobile', 'accounts.account_ref', 'zakat_sheets.data', 'zakat_payments.data', 'home_savings.data', 'home_tax_sheets.data'],
+            'business' => ['parties.mobile', 'accounts.account_ref', 'zakat_sheets.data', 'zakat_payments.data', 'home_savings.data', 'home_tax_sheets.data', 'family_year_plans.data', 'family_remits.data', 'family_month_words.data', 'mess_managers.data', 'rent_houses.data', 'rent_units.data', 'rent_tenancies.data'],
         ],
         'never_columns' => [
             'password',
@@ -3415,8 +3437,23 @@ return [
             'zakat_payments' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 32 (M52.03): name, bank, number, sums and words of a saving of a home.
             'home_savings' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 33 (M54.06): the paper of a change of manager of a mess: sums, names and words.
+            'mess_managers' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 33 (M53.03 to M53.05): the lines of a year's budget, what is known of money from abroad, the word of the head for a month.
+            'family_year_plans' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'family_remits' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'family_month_words' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 32 (M52.06): everything a person writes for the income tax return.
             'home_tax_sheets' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 33 (M55.01): address, rent asked for, meters and words of what is let; words about a tenant; NID and who to call.
+            'rent_houses' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'rent_units' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'rent_tenancies' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'rent_tenant_papers' => [
+                'nid' => ['kind' => 'nid', 'hash' => false, 'last4' => true, 'export' => 'drop'],
+                'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
+                'data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'],
+            ],
             // Batch 26 (M42.06): what a salon has to take care of with a customer (health data).
             'salon_customers' => ['care' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 27 (M44.02): who travels with an agency: numbers of passport, visa and hajj, birth day, mobiles, vaccine, health.
@@ -5388,7 +5425,11 @@ return [
     ],
 
     // M53: most people of one family.
-    'family' => ['members_max' => 30],
+    // Batch 33: lines of a year's budget at most, the levels it warns at (percent); time on the 1st at which members hear that last month's summary is there; purposes
+    // of money from abroad at most, and the hint about the government's incentive: words and source only, nothing is worked out with it.
+    'family' => ['members_max' => 30, 'year_lines_max' => 40, 'year_warn' => ['first' => 80, 'second' => 100], 'year_job_time' => '20:40', 'summary_time' => '09:10', 'remit_purposes_max' => 8,
+        'remit_currencies' => ['SAR', 'AED', 'QAR', 'KWD', 'OMR', 'BHD', 'MYR', 'SGD', 'USD', 'EUR', 'GBP', 'JPY', 'KRW'],
+        'remit_incentive_hint' => ['percent' => '2.5', 'day' => '2026-06-11']],
 
     // Batch 32 (M52.01, M52.02, M52.05): the pages of the own book (HomeMoney\Support\HomeMoneySettings has all of them): headings shown as big tiles and how many days "most used"
     // looks back; more rows of a shopping list; entries and days ahead on the first page; pictures of receipts; names offered for a new wallet; rows of a first budget.
@@ -5399,6 +5440,8 @@ return [
     // (Home\Support\HomeWords) and AI reads nothing of them until the owner says yes (Home\Support\HomeAi).
     'home' => [
         'types' => ['personal', 'family'],
+        // Batch 33: a mess (M54) and a landlord (M55) keep the same promise about words and AI, with menus of their own.
+        'private_types' => ['personal', 'family', 'mess', 'landlord'],
         // Entries looked through when somebody searches for a word in the notes, which are encrypted and cannot be searched by the database.
         'search_max' => 5000,
     ],
@@ -5427,5 +5470,12 @@ return [
         'assets' => ['money.bank' => 'k1', 'money.cash' => 'k2', 'money' => 'k3', 'savings.dps' => 'f2', 'savings.certificate' => 'f2', 'savings.fdr' => 'f4', 'savings' => 'f6', 'lent' => 'f3', 'other' => 'j'],
         'debts' => ['borrowed' => 'db', 'other' => 'dc'],
     ],
+
+    // Batch 33 (M54): limits of a mess (Mess\Support\MessSettings has all of them): people, rooms, seats of a room, taka that can be typed at once, most meals of one kind for one person on a day (hundredths), days back that can be written.
+    'mess' => ['members_max' => 200, 'rooms_max' => 100, 'seats_max' => 12, 'money_max' => 10000000, 'per_page' => 50, 'meals_max' => 1000, 'back_days' => 62, 'turn_news' => ['19:00', '22:30'], 'sms_hours' => [9, 20]], // sms_hours: hours of the day in which accounts go by SMS (M54.06)
+
+    // Batch 33 (M55): limits of a landlord (Properties\Support\RentSettings has all of them): houses, units, tenants at a time in a unit that is shared, days ahead a tenant may be written,
+    // taka that can be typed as rent asked for; papers of a tenant: digits of an NID, size of a picture (KB, longest side).
+    'rent' => ['per_page' => 50, 'houses_max' => 100, 'units_max' => 500, 'shared_max' => 12, 'ahead_days' => 60, 'rent_max' => 10000000, 'nid_lengths' => [10, 13, 17], 'photo_kb' => 8192, 'photo_side' => 1600],
 
 ];

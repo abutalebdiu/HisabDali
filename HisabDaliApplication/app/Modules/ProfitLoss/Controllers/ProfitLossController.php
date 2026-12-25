@@ -155,7 +155,8 @@ class ProfitLossController extends Controller
 
                     $row = ['business' => $business, 'role' => $membership?->role, 'owner' => $isOwner, 'figures' => $figures];
 
-                    if (Home::is($business)) {
+                    // Batch 33: a mess stands apart like a home; its costs belong to its members.
+                    if (Home::is($business) || $business->type === \App\Modules\Mess\Support\Mess::TYPE) {
                         $homes[] = $row;
                         $isOwner && $ownHomes[] = (string) $business->getKey();
 

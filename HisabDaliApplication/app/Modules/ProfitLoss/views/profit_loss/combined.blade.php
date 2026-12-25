@@ -49,7 +49,7 @@
 
         {{-- Batch 32: the own book of a person or a family; no profit, and in no total of the businesses. --}}
         @if ($homes !== [])
-            <h2 class="mt-6 font-semibold">{{ __('profit_loss.combined.homes') }}</h2>
+            <h2 class="mt-6 font-semibold">{{ __(collect($homes)->contains(fn ($r) => $r['business']->type === 'mess') ? 'profit_loss.combined.homes_mess' : 'profit_loss.combined.homes') }}</h2>
             <p class="mb-3 text-sm text-gray-600">{{ __('profit_loss.combined.homes_help') }}</p>
             <ul class="grid gap-3 sm:grid-cols-2">
                 @foreach ($homes as $row)
@@ -57,7 +57,7 @@
                         <p class="font-medium truncate">{{ $row['business']->name }}</p>
                         @if ($row['figures'])
                             <dl class="mt-1 grid grid-cols-3 gap-2 text-sm">
-                                @foreach (['income' => 'came_in', 'expense' => 'went_out', 'profit' => 'left'] as $key => $label)<div><dt class="text-gray-600">{{ __('profit_loss.combined.'.$label) }}</dt><dd class="font-semibold tabular-nums">{{ \App\Modules\Ledger\Support\Money::signed((int) $row['figures'][$key]) }}</dd></div>@endforeach
+                                @foreach ($row['business']->type === 'mess' ? ['expense' => 'went_out'] : ['income' => 'came_in', 'expense' => 'went_out', 'profit' => 'left'] as $key => $label)<div><dt class="text-gray-600">{{ __('profit_loss.combined.'.$label) }}</dt><dd class="font-semibold tabular-nums">{{ \App\Modules\Ledger\Support\Money::signed((int) $row['figures'][$key]) }}</dd></div>@endforeach
                             </dl>
                         @else
                             <p class="mt-1 text-sm text-gray-500">—</p>

@@ -32,6 +32,7 @@
                 <p class="help">{{ $w('pocket_help') }}</p>
                 @if ($members !== [])<div class="mt-2 max-w-xs"><x-form.select name="pocket_of" :label="$w('pocket_of')" :value="$old['pocket_of']" :options="$members" /></div>@endif
                 @error('from')<p class="error">{{ $message }}</p>@enderror</fieldset>
+            @includeIf('family_remits::partials.tick', ['tickVoucher' => $voucher])
             <div class="mb-4 grid gap-4 sm:grid-cols-2"><x-form.date name="day" :label="$w('day')" :value="$old['day']" :max="$today" required /><x-form.text name="words" :label="$w('words')" :value="$voucher?->notes" maxlength="200" /></div>
             <div class="flex flex-wrap gap-2"><button type="submit" class="btn-primary">{{ $w('save') }}</button>@if ($voucher === null)<button type="submit" name="again" value="1" class="btn-secondary">{{ $w('save_again') }}</button>@endif<a href="{{ route('panel.family_costs.index') }}" class="btn-secondary">{{ __('ui.cancel') }}</a></div>
         </form>

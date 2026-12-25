@@ -83,6 +83,11 @@ class SmsMessage extends Model
             return (string) __('flat_notices.hidden');
         }
 
+        // Batch 33 (M54.06): what a member of a mess gets or owes, only for who may see the accounts.
+        if ($this->purpose === 'mess_account' && \App\Modules\MessMoney\Support\AccountSms::veiled()) {
+            return (string) __('mess_money.sms.hidden');
+        }
+
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
     }
 

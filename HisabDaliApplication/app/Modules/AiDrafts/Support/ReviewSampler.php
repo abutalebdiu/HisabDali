@@ -104,7 +104,7 @@ final class ReviewSampler
             ->whereNotExists(fn ($s) => $s->from('ai_review_items')->whereColumn('ai_review_items.ai_draft_id', 'ai_drafts.id'))
             // Batch 32: what somebody wrote in the book of a person or a family is read by nobody here while its switch for AI is off (HomeAi).
             ->whereNotExists(fn ($s) => $s->from('businesses')->whereColumn('businesses.id', 'ai_drafts.business_id')
-                ->whereIn('businesses.type', Home::types())->whereRaw("COALESCE(businesses.settings->'home_ai'->>'on', 'false') <> 'true'"));
+                ->whereIn('businesses.type', Home::privateTypes())->whereRaw("COALESCE(businesses.settings->'home_ai'->>'on', 'false') <> 'true'"));
 
         match ($stratum) {
             'discarded' => $q->where('status', AiDraft::DISCARDED)

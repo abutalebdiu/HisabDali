@@ -18,15 +18,15 @@ class HomePrivacyController extends Controller
     public function edit(Request $request): View
     {
         $business = CurrentBusiness::get();
-        abort_unless(Home::is($business), 404);
+        abort_unless(Home::isPrivate($business), 404);
 
-        return view('home::privacy', ['state' => HomeAi::state($business), 'moduleOn' => AiUsage::moduleOn($business), 'consent' => Consents::allowsAi($request->user()), 'family' => Home::isFamily($business)]);
+        return view('home::privacy', ['state' => HomeAi::state($business), 'moduleOn' => AiUsage::moduleOn($business), 'consent' => Consents::allowsAi($request->user()), 'family' => Home::isFamily($business), 'type' => (string) $business->type]);
     }
 
     public function update(Request $request): RedirectResponse
     {
         $business = CurrentBusiness::get();
-        abort_unless(Home::is($business), 404);
+        abort_unless(Home::isPrivate($business), 404);
         $on = $request->validate(['on' => ['required', 'boolean']])['on'];
         HomeAi::set($business, (bool) $on, $request->user());
 

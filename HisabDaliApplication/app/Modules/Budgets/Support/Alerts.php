@@ -194,7 +194,7 @@ final class Alerts
 
             $asset = $assetId === null ? null : Asset::withoutGlobalScope('business')->find($assetId)?->label();
 
-            Notify::send($business, null, 'budget.over', self::words($month, $headings, $accountId, $asset, $percent, $limit, $used, Home::is($business)) + [
+            Notify::send($business, null, 'budget.over', self::words($month, $headings, $accountId, $asset, $percent, $limit, $used, Home::isPrivate($business)) + [
                 '_dedupe' => $id,
                 // Several headings on one day are several lines in the app, but one push.
                 '_push_dedupe' => $business->getKey().':budget:'.Months::today()->toDateString(),

@@ -80,12 +80,13 @@ class HomeMoneyController extends Controller
             return $this->refused($e);
         }
 
+        $new && $request->kind() === Entries::EXPENSE && \App\Modules\FamilyRemits\Support\RemitUses::fromForm($request, $voucher);
         $day = $voucher->voucher_date->format('Y-m-d');
         $back = array_filter(['kind' => $request->kind(), 'account' => $request->validated('account_id')] + ($request->validated('day') === 'today' ? [] : ['day' => $request->validated('day'), 'on' => $day]));
 
         return redirect()->route('panel.home_money.create', $back)
             ->with('success', __($new ? 'home_money.done.'.$request->kind() : 'home_money.done.twice', ['amount' => Money::show((int) $voucher->total_paisa), 'day' => EntryList::dayLabel($day)]))
-            ->with('home_written', ['id' => (string) $voucher->getKey(), 'budget' => BudgetWords::after($business, $voucher), 'below' => $this->below((string) $request->validated('account_id'))]);
+            ->with('home_written', ['id' => (string) $voucher->getKey(), 'budget' => [...BudgetWords::after($business, $voucher), ...self::yearBudget($voucher)], 'below' => $this->below((string) $request->validated('account_id'))]);
     }
 
     public function incomes(Request $request): View|Response
@@ -135,6 +136,8 @@ class HomeMoneyController extends Controller
             return $this->refused($e);
         }
 
+        $request->kind() === Entries::EXPENSE && \App\Modules\FamilyRemits\Support\RemitUses::fromForm($request, $new);
+
         return redirect()->route('panel.home_money.show', $new)->with('success', __('home_money.done.changed'));
     }
 
@@ -157,6 +160,12 @@ class HomeMoneyController extends Controller
     }
 
     // ------------------------------------------------------------------ inside
+
+    /** Batch 33 (M53.03): what the entry did to the year's budget of a family. @return list<array{text: string, bad: bool}> */
+    private static function yearBudget(Voucher $voucher): array
+    {
+        return array_map(fn (string $text) => ['text' => $text, 'bad' => true], \App\Modules\FamilyYear\Support\YearSheet::after(CurrentBusiness::get(), $voucher));
+    }
 
     private function form(string $kind, array $was, ?Voucher $voucher): View
     {

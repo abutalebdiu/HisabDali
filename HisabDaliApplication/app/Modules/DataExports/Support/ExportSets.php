@@ -560,6 +560,36 @@ final class ExportSets
         $add(['key' => 'family_marks', 'bn' => 'কার খরচ, কে দিয়েছেন', 'en' => 'Whose cost it was and who paid', 'table' => 'family_marks', 'module' => 'home.family', 'columns' => ['voucher_id', 'member_id', 'paid_by', 'created_at'],
             'query' => DB::table('family_marks')->where('business_id', $id)->orderBy('created_at')->orderBy('voucher_id')->select(['voucher_id', 'member_id', 'paid_by', 'created_at', 'voucher_id as id'])]);
 
+        // M53.03 to M53.05 (batch 33): budgets of a year, money from abroad and what it went to, the head's words of a month; encrypted details for the owner's own copy.
+        foreach ([['family_year_plans', 'বছরের বাজেট', 'Budgets of a year', ['starts_on', 'data_enc', 'created_at', 'updated_at'], 'starts_on'], ['family_remits', 'বিদেশ থেকে আসা টাকা', 'Money from abroad', ['voucher_id', 'member_id', 'party_id', 'data_enc', 'created_at', 'updated_at'], 'created_at'],
+            ['family_remit_uses', 'বিদেশ থেকে আসা টাকা কোথায় গেল', 'What the money from abroad went to', ['remit_id', 'voucher_id', 'paisa', 'created_at'], 'created_at'], ['family_month_words', 'মাসের কথা', 'Words of a month', ['month', 'data_enc', 'created_at', 'updated_at'], 'month']] as [$table, $bn, $en, $columns, $order]) {
+            $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => 'home.family', 'columns' => $columns, 'query' => DB::table($table)->where('business_id', $id)->orderBy($order)->orderBy('id')->select([...$columns, 'id'])]);
+        }
+
+        // M55.01 (batch 33): houses, units and tenants of a landlord, with the encrypted notes in the owner's own copy; of the papers only that there are some.
+        foreach ([['rent_houses', 'ভাড়ার বাড়ি', 'Houses to let', ['asset_id', 'name', 'kind', 'district', 'upazila', 'floors', 'data_enc', 'archived_at', 'created_at'], 'asset_id'], ['rent_units', 'ভাড়ার ফ্ল্যাট ও ইউনিট', 'Flats and units to let', ['asset_id', 'house_id', 'number', 'kind', 'floor', 'sq_ft', 'rooms', 'use', 'use_on', 'shared', 'data_enc', 'archived_at', 'created_at'], 'asset_id'],
+            ['rent_tenancies', 'ভাড়াটিয়া কোথায় কবে', 'Tenants, where and when', ['unit_id', 'party_id', 'from_on', 'until_on', 'people', 'data_enc', 'created_at'], 'id'], ['rent_tenant_papers', 'যে ভাড়াটিয়ার কাগজ রাখা আছে', 'Tenants whose papers are kept', ['party_id', 'nid_last4', 'created_at'], 'id']] as [$table, $bn, $en, $columns, $key]) {
+            $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => 'home.rent', 'columns' => $columns, 'query' => DB::table($table)->where('business_id', $id)->orderBy('created_at')->orderBy($key)->select([...$columns, $key.' as id'])]);
+        }
+
+        // M54.02, M54.03 (batch 33): days checked, meals of each member, what a meal counts, bazar turns.
+        $add(['key' => 'mess_days', 'bn' => 'মিল দেখা হয়েছে যে দিনগুলোর', 'en' => 'Days whose meals are checked', 'table' => 'mess_days', 'module' => 'home.mess', 'drop' => ['checked_by']]);
+        $add(['key' => 'mess_meals', 'bn' => 'প্রতিদিনের মিল', 'en' => 'Meals of each day', 'table' => 'mess_meals', 'module' => 'home.mess', 'drop' => ['written_by']]);
+        $add(['key' => 'mess_day_counts', 'bn' => 'কোন বেলা কয় মিল', 'en' => 'What a meal counts', 'table' => 'mess_day_counts', 'module' => 'home.mess', 'drop' => ['created_by']]);
+        $add(['key' => 'mess_turns', 'bn' => 'বাজারের পালা', 'en' => 'Bazar turns', 'table' => 'mess_turns', 'module' => 'home.mess', 'drop' => ['created_by', 'done_by', 'told_at']]);
+        // M54.01, M54.06 (batch 33): who lives or lived in the mess, on which seat, and who ran it with the paper of each handover (encrypted, shown in the owner's own copy).
+        $add(['key' => 'mess_members', 'bn' => 'মেসের সদস্য', 'en' => 'Members of the mess', 'table' => 'mess_members', 'module' => 'home.mess', 'columns' => ['id', 'party_id', 'joined_on', 'left_on', 'eats', 'usual', 'sms_ok', 'sms_ok_on', 'created_at']]);
+        $add(['key' => 'mess_rooms', 'bn' => 'মেসের রুম', 'en' => 'Rooms of the mess', 'table' => 'mess_rooms', 'module' => 'home.mess', 'drop' => ['created_by']]);
+        // M54.03, M54.05, M54.06 (batch 33): who did the shopping, the figures a month was closed with, and who got the account by SMS.
+        $add(['key' => 'mess_costs', 'bn' => 'কে বাজার করেছেন', 'en' => 'Who did the shopping', 'table' => 'mess_costs', 'module' => 'home.mess', 'columns' => ['voucher_id', 'member_id', 'created_at'],
+            'query' => DB::table('mess_costs')->where('business_id', $id)->orderBy('created_at')->orderBy('voucher_id')->select(['voucher_id', 'member_id', 'created_at', 'voucher_id as id'])]);
+        $add(['key' => 'mess_months', 'bn' => 'মেসের শেষ করা মাস', 'en' => 'Closed months of the mess', 'table' => 'mess_months', 'module' => 'home.mess', 'drop' => ['closed_by', 'opened_by']]);
+        $add(['key' => 'mess_messages', 'bn' => 'SMS-এ পাঠানো মেসের হিসাব', 'en' => 'Accounts of the mess sent by SMS', 'table' => 'mess_messages', 'module' => 'home.mess', 'drop' => ['created_by', 'sms_message_id']]);
+        $add(['key' => 'mess_seats', 'bn' => 'মেসের সিট', 'en' => 'Seats of the mess', 'table' => 'mess_seats', 'module' => 'home.mess']);
+        $add(['key' => 'mess_stays', 'bn' => 'কে কোন সিটে, কবে থেকে কবে', 'en' => 'Who had which seat', 'table' => 'mess_stays', 'module' => 'home.mess', 'drop' => ['created_by']]);
+        $add(['key' => 'mess_managers', 'bn' => 'মেসের ম্যানেজার বদল', 'en' => 'Changes of manager of the mess', 'table' => 'mess_managers', 'module' => 'home.mess', 'columns' => ['member_id', 'from_member_id', 'from_on', 'until_on', 'accepted_at', 'data_enc', 'created_at'],
+            'query' => DB::table('mess_managers')->where('business_id', $id)->orderBy('from_on')->orderBy('id')->select(['member_id', 'from_member_id', 'from_on', 'until_on', 'accepted_at', 'data_enc', 'created_at', 'id'])]);
+
         // M52.06 (batch 32): what the person wrote for the income tax return, year by year.
         // M52.03 (batch 32): savings of a home, with their encrypted details for the owner's own copy; the money stands in the set of vouchers.
         $add(['key' => 'home_savings', 'bn' => 'সঞ্চয় ও লক্ষ্য', 'en' => 'Savings and goals', 'table' => 'home_savings', 'module' => 'home.personal', 'columns' => ['kind', 'from_on', 'until_on', 'pay_freq', 'pay_from', 'data_enc', 'created_at', 'updated_at'],
@@ -869,6 +899,19 @@ final class ExportSets
             'query' => DB::table('salon_staff')->where(fn ($q) => $q->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))
                 ->orWhereIn('employee_id', DB::table('employees')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id')))->orderBy('created_at')->orderBy('id')]);
         // M53.01 (batch 32): where I stand in the list of a family; nobody else of it, and no cost.
+        // M54.02, M54.03 (batch 33): the own meals and turns in a mess; nothing of anybody else.
+        $inMess = fn () => DB::table('mess_members')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id');
+        $add(['key' => 'mess_meals', 'bn' => 'মেসে আমার মিল', 'en' => 'My meals in a mess', 'table' => 'mess_meals', 'columns' => ['day', 'breakfast', 'lunch', 'dinner', 'guest_breakfast', 'guest_lunch', 'guest_dinner', 'by_self'],
+            'query' => DB::table('mess_meals')->whereIn('member_id', $inMess())->orderBy('day')->orderBy('id')]);
+        $add(['key' => 'mess_turns', 'bn' => 'আমার বাজারের পালা', 'en' => 'My bazar turns', 'table' => 'mess_turns', 'columns' => ['from_on', 'until_on', 'done_at'],
+            'query' => DB::table('mess_turns')->whereIn('member_id', $inMess())->orderBy('from_on')->orderBy('id')]);
+        // M54.01 (batch 33): the own times in a mess, with the login of this person; nothing of anybody else.
+        $add(['key' => 'mess_members', 'bn' => 'মেসে আমি', 'en' => 'Me in a mess', 'table' => 'mess_members', 'columns' => ['joined_on', 'left_on', 'eats', 'usual', 'sms_ok', 'sms_ok_on', 'created_at'],
+            'query' => DB::table('mess_members')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->orderBy('joined_on')->orderBy('id')->select(['joined_on', 'left_on', 'eats', 'usual', 'sms_ok', 'sms_ok_on', 'created_at', 'id'])]);
+        // M54.04 (batch 33): what this person gave to a mess, paid from the own pocket or got back; no words, nothing of anybody else.
+        $add(['key' => 'mess_money', 'bn' => 'মেসে আমার দেওয়া ও ফেরত পাওয়া টাকা', 'en' => 'Money I gave to a mess and got back', 'table' => 'vouchers', 'columns' => ['voucher_date', 'voucher_type', 'total_paisa'],
+            'query' => DB::table('vouchers')->whereIn('voucher_type', ['mess_give', 'mess_own_cost', 'mess_back'])->where('status', 'posted')->whereExists(fn ($q) => $q->selectRaw('1')->from('mess_members')->whereColumn('mess_members.party_id', 'vouchers.party_id')
+                ->whereIn('mess_members.membership_id', DB::table('memberships')->where('user_id', $id)->select('id')))->orderBy('voucher_date')->orderBy('id')->select(['voucher_date', 'voucher_type', 'total_paisa', 'id'])]);
         $add(['key' => 'family_members', 'bn' => 'পরিবারের তালিকায় আমি', 'en' => 'Me in the list of a family', 'table' => 'family_members', 'columns' => ['name', 'relation', 'relation_words', 'stopped_at', 'created_at'],
             'query' => DB::table('family_members')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->orderBy('created_at')->orderBy('id')]);
         // M43.04 (batch 27): where I went to fetch or bring clothes; nothing about the customers.

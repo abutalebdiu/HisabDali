@@ -184,8 +184,12 @@ return [
     'mark' => ['paid' => ':name paid from the own pocket', 'gave' => 'Given by :name', 'for' => 'Cost: :name'],
     'months' => [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     'audit' => [
+        'setting' => 'A setting of the family: :what (:state)',
         'added' => 'A member was added to the family', 'changed' => 'A member of the family was changed', 'login' => 'A member got a login: :level', 'level' => 'How much a member sees was changed: :level',
         'level_made' => 'The role of a level was made: :level', 'stopped' => 'A member of the family was stopped', 'back' => 'A member of the family was brought back', 'deleted' => 'A member added by mistake was deleted',
         'marked' => 'Whose cost it is was set for :n costs', 'exported' => 'The list of family costs was downloaded (:format)', 'shares_on' => 'Sharing in the family switched on', 'shares_off' => 'Sharing in the family switched off',
     ],
+
+    // Batch 33: switches of the head.
+    'settings' => ['remit_tick' => '"From the money from abroad" is ticked already', 'summary_news' => 'News on the 1st of a month that the summary is ready', 'on' => 'on', 'off' => 'off'],
 ];

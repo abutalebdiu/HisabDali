@@ -199,7 +199,7 @@ final class BillScheduler
         }
 
         // Batch 32: at home the name of a bill can say "hospital" or "loan of Rahim"; the notice says only the day.
-        $home = Home::is($business);
+        $home = Home::isPrivate($business);
 
         Notify::send($business, null, 'bill.due', [
             'title_key' => 'recurring_bills.msg.title', 'body_key' => $home ? $key.'_home' : $key,

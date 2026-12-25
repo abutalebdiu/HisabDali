@@ -94,6 +94,8 @@ return [
         'store' => 'Store building',
         'animal' => 'Animal',
         'flat' => 'Flat',
+        'rent_house' => 'House to let',
+        'rent_unit' => 'Flat or unit to let',
         'animal_group' => 'Animal group',
         'equipment' => 'Equipment',
         'other' => 'Other',

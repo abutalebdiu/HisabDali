@@ -15,7 +15,7 @@ trait KeepsHomeWords
             foreach (HomeWords::COLUMNS[$row->getTable()] ?? [] as $column) {
                 $raw = $row->getAttributes()[$column] ?? null;
 
-                if (is_string($raw) && $raw !== '' && $row->isDirty($column) && Home::is((string) $row->business_id) && ! HomeWords::isHidden($raw)) {
+                if (is_string($raw) && $raw !== '' && $row->isDirty($column) && Home::isPrivate((string) $row->business_id) && ! HomeWords::isHidden($raw)) {
                     // The same words again: keep what stands there.
                     $before = $row->getRawOriginal($column);
                     $row->setRawAttributes([$column => is_string($before) && HomeWords::show($before) === $raw && HomeWords::isHidden($before) ? $before : HomeWords::hide($raw)] + $row->getAttributes());

@@ -22,7 +22,7 @@ final class HomeAi
     /** True for every business that is no home. */
     public static function allowed(Business $business): bool
     {
-        return ! Home::is($business) || self::state($business)['on'];
+        return ! Home::isPrivate($business) || self::state($business)['on'];
     }
 
     /** @return array{on: bool, at: ?string, by: ?string} */

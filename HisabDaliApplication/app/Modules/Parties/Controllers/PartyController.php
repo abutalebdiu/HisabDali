@@ -256,6 +256,11 @@ class PartyController extends Controller
             return back()->with('error', __('parties.archive_due', ['name' => $party->name]));
         }
 
+        // Batch 33 (M54.01): nor somebody who lives in the mess now.
+        if (\App\Modules\MessPeople\Support\Members::lives((string) $party->getKey())) {
+            return back()->with('error', __('mess_people.errors.party_here', ['name' => $party->name]));
+        }
+
         $party->forceFill(['status' => Party::ARCHIVED, 'archived_at' => now()])->save();
 
         return redirect()->route('panel.parties.index')->with('success', __('parties.archived', ['name' => $party->name]));
@@ -283,7 +288,16 @@ class PartyController extends Controller
             return back()->with('error', __('parties.in_use'));
         }
 
-        $party->delete();
+        try {
+            \Illuminate\Support\Facades\DB::transaction(fn () => $party->delete());
+        } catch (\Illuminate\Database\QueryException $e) {
+            // 23503: something else still points to this person, such as a time in a mess (batch 33).
+            if ($e->getCode() === '23503') {
+                return back()->with('error', __('parties.in_use'));
+            }
+
+            throw $e;
+        }
 
         return redirect()->route('panel.parties.index')->with('success', __('parties.deleted', ['name' => $party->name]));
     }

@@ -108,7 +108,7 @@ final class ReminderJob
             }
 
             // Batch 32 (M52.03, M52.04): what a home saves, lends or owes is private, so its notice names nobody, no bank and no sum.
-            if (Home::is($business) && ! in_array($schedule->schedule_type, ['asset_service', 'animal_care'], true)) {
+            if (Home::isPrivate($business) && ! in_array($schedule->schedule_type, ['asset_service', 'animal_care'], true)) {
                 self::tellHome($business, $schedule, (string) $o->id, $due, $stage, $today);
 
                 continue;
@@ -133,7 +133,8 @@ final class ReminderJob
     private static function tellHome(Business $business, Schedule $schedule, string $occurrence, string $due, string $stage, string $today): void
     {
         $loan = $schedule->schedule_type === 'loan_due';
-        $type = $loan ? 'home.loan_due' : (string) (((array) OperationSettings::get('schedule.news'))[$schedule->schedule_type]);
+        // Batch 33: a mess and a landlord have the common page of loans, so the notice is of the common type, with the same quiet words.
+        $type = $loan && Home::is($business) ? 'home.loan_due' : (string) (((array) OperationSettings::get('schedule.news'))[$schedule->schedule_type]);
         $words = 'schedules.news.'.($loan ? 'home_'.self::kind($schedule) : (str_starts_with($schedule->schedule_type, 'home_') ? $schedule->schedule_type : 'home_due'));
         $step = $schedule->schedule_type === 'home_saving_end' && $stage === 'before' ? (string) SavingDays::step((int) CarbonImmutable::parse($today)->diffInDays(CarbonImmutable::parse($due))) : '';
 

@@ -195,7 +195,7 @@ final class Vouchers
 
             // Batch 26: a type whose sum is somebody's private matter (zakat, tax, pay) has auditsSum() say no.
             // Batch 32: so is every sum of a person's or a family's own book.
-            $sum = (! method_exists($handler, 'auditsSum') || $handler->auditsSum()) && ! \App\Modules\Home\Support\Home::is($business);
+            $sum = (! method_exists($handler, 'auditsSum') || $handler->auditsSum()) && ! \App\Modules\Home\Support\Home::isPrivate($business);
 
             Audit::record(self::auditPrefix($handler).'.created', $voucher,
                 summary: __($sum ? 'vouchers.audit.created' : 'vouchers.audit.created_quiet', ['type' => __('vouchers.types.'.$type, [], 'bn'), 'number' => $voucher->number, 'total' => self::taka($voucher->total_paisa)], 'bn'),
@@ -263,6 +263,8 @@ final class Vouchers
 
             // Batch 32 (M53.02): whose cost it is in a family stays with the corrected entry.
             \App\Modules\Family\Support\FamilyCosts::follow($old, $new);
+            // Batch 33 (M54.03): so does who did the shopping of a mess.
+            \App\Modules\MessMoney\Support\MessCosts::follow($old, $new);
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),

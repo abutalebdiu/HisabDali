@@ -31,6 +31,7 @@ return [
         'landlord' => 'Landowner', 'lender' => 'Lender', 'borrower' => 'Borrower',
         'driver' => 'Driver', 'guarantor' => 'Guarantor',
         'member' => 'Member', 'donor' => 'Donor',
+        'tenant' => 'Tenant',
     ],
     'role_help' => [
         'customer' => 'Buys from you',
@@ -41,8 +42,9 @@ return [
         'borrower' => 'You lent them money',
         'driver' => 'Drives your vehicle or machine',
         'guarantor' => 'Stands guarantee for someone else\'s loan or due',
-        'member' => 'Member of the mosque or association',
+        'member' => 'Member of the mosque, association or mess',
         'donor' => 'Gives donations or subscriptions',
+        'tenant' => 'Rents your house, flat or shop',
     ],
     'side_help' => [
         'receive' => 'The party will pay you',

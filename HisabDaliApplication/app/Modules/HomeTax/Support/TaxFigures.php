@@ -75,7 +75,7 @@ final class TaxFigures
         }
         [$from, $to] = TaxForm::days($year);
 
-        return Business::query()->where('owner_id', $user->getKey())->where('status', 'active')->whereNotIn('type', Home::types())->orderBy('name')->get()
+        return Business::query()->where('owner_id', $user->getKey())->where('status', 'active')->whereNotIn('type', Home::privateTypes())->orderBy('name')->get()
             ->map(fn (Business $b) => ['name' => (string) $b->name] + ProfitService::totals((string) $b->getKey(), $from, $to))->all();
     }
 

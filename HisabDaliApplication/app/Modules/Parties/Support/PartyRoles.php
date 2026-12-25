@@ -247,6 +247,16 @@ final class PartyRoles
             foreach (array_keys(\App\Modules\CoopMembers\Support\Leaving::open($party)) as $what) {
                 $uses[] = (string) __('coop_members.open.'.$what);
             }
+
+            // Batch 33 (M54.01): somebody who lives in the mess now.
+            if (\App\Modules\MessPeople\Support\Members::lives($partyId)) {
+                $uses[] = (string) __('mess_people.members.now');
+            }
+        }
+
+        // Batch 33 (M55.01): a tenant who lives in a unit now.
+        if ($role === 'tenant' && Schema::hasTable('rent_tenancies')) {
+            $uses = [...$uses, ...\App\Modules\Tenants\Support\Tenancies::holding($businessId, $partyId)];
         }
 
         return array_values(array_unique($uses));

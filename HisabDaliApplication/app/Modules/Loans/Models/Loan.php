@@ -128,7 +128,7 @@ class Loan extends Model
     /** Money lent or borrowed by a person or a family (M52.04, batch 32): neither who nor how much goes into the change log, a schedule or a notice. */
     public function isAtHome(): bool
     {
-        return \App\Modules\Home\Support\Home::is((string) $this->business_id);
+        return \App\Modules\Home\Support\Home::isPrivate((string) $this->business_id);
     }
 
     /** Money went out of the business ("given") or came in ("taken"). */
@@ -199,7 +199,7 @@ class Loan extends Model
 
         // Batch 32: names of loans of a home are encrypted; the few there are looked through here.
         $home = \App\Support\Access\CurrentBusiness::get();
-        $hidden = \App\Modules\Home\Support\Home::is($home)
+        $hidden = \App\Modules\Home\Support\Home::isPrivate($home)
             ? self::query()->withoutGlobalScope('business')->where('business_id', $home->getKey())->get(['id', 'business_id', 'name'])->filter(fn (self $l) => str_contains(mb_strtolower((string) $l->name), mb_strtolower($term)))->modelKeys() : null;
 
         return $query->where(function (Builder $q) use ($like, $digits, $hidden) {

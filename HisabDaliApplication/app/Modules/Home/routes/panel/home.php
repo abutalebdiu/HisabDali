@@ -5,7 +5,8 @@
 use App\Modules\Home\Controllers\HomePrivacyController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['module:M52', 'permission:home.personal.privacy.manage'])->controller(HomePrivacyController::class)->group(function () {
+// Batch 33: a mess (M54) and a landlord (M55) have the page too; each owner has the key of the own module.
+Route::middleware(['module:M52,M54,M55', 'permission:home.personal.privacy.manage,home.mess.privacy.manage,home.rent.privacy.manage'])->controller(HomePrivacyController::class)->group(function () {
     Route::get('home_privacy', 'edit')->name('home_privacy.edit');
     Route::put('home_privacy', 'update')->name('home_privacy.update');
 });

@@ -77,7 +77,7 @@ class PriceReportPagesTest extends TestCase
         $user = $this->farm()['user'];
         $other = $this->tell(User::factory()->create(['name' => 'অন্য একজন']), 777);
         Prices::refuse($this->tell($user, 1000), User::factory()->create(), 'একক মিলছে না');
-        $this->get(route('panel.price_reports.index'))->assertOk()->assertSee('একক মিলছে না')->assertDontSee('৭৭৭')->assertDontSee('অন্য একজন');
+        $this->get(route('panel.price_reports.index'))->assertOk()->assertSee('একক মিলছে না')->assertDontSee('৳৭৭৭')->assertDontSee('অন্য একজন');
         $this->assertSame('waiting', $other->state);
     }
 

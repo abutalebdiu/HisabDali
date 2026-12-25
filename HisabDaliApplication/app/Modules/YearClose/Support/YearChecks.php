@@ -68,6 +68,12 @@ final class YearChecks
             ->whereBetween('month', [substr($year['starts_on'], 0, 7), substr($year['ends_on'], 0, 7)])->with('bonus')->orderBy('month')->get()->map(fn (PayRun $r) => (string) $r->title())->all();
         $must['pay_runs'] = self::must('pay_runs', $runs === [], ['count' => self::n(count($runs))], $runs, ['panel.payroll.index', 'hr.salary.view', []]);
 
+        // Batch 33 (M54.05): after the year is closed the parts of the members could not be written any more.
+        if (\App\Modules\Mess\Support\Mess::on($business)) {
+            $months = \App\Modules\MessMoney\Support\Months::waiting($business, CarbonImmutable::parse($year['ends_on'])->addDay()->format('Y-m'));
+            $must['mess_months'] = self::must('mess_months', $months === [], ['count' => self::n(count($months))], array_map(\App\Modules\MessMoney\Support\Months::label(...), $months), ['panel.mess_months.index', 'home.mess.account.view', []]);
+        }
+
         return ['must' => $must, 'look' => self::look($id, $year, $balances), 'ready' => collect($must)->every('ok')];
     }
 

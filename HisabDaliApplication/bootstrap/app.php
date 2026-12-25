@@ -57,6 +57,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Never keep a password in the session's old input, the owner's temporary one included.
         $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'temp_password', 'temp_password_confirmation', 'nid', 'nid_no', 'api_key', 'care_text', 'passport', 'visa', 'hajj_prereg', 'hajj_tracking', 'health_note']);
 
+        // A list sent for a single box, or a word for a list, does not come back into the form (batch 33).
+        $exceptions->render(fn (\Illuminate\Validation\ValidationException $e, Request $request) => \App\Support\OldInput::tidy($e, $request));
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

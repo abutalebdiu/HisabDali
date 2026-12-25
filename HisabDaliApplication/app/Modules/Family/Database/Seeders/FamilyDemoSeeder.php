@@ -6,11 +6,16 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
+use App\Models\Voucher;
 use App\Modules\Family\Models\FamilyMark;
 use App\Modules\Family\Support\Family;
 use App\Modules\Family\Support\FamilyCosts;
 use App\Modules\Family\Support\FamilyRights;
 use App\Modules\Family\Support\Members;
+use App\Modules\FamilyRemits\Support\Remits;
+use App\Modules\FamilyRemits\Support\RemitUses;
+use App\Modules\FamilySummary\Support\MonthWords;
+use App\Modules\FamilyYear\Support\YearPlans;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
@@ -24,7 +29,8 @@ use Illuminate\Support\Facades\Auth;
  * and a son without a login, and the costs of a month: common ones, own ones,
  * one paid from the own pocket, money given. Every name and sum is invented
  * and marked নমুনা. Nobody gets a login or a message. Safe to run again. Added
- * by hand (batch 32).
+ * by hand (batch 32). Batch 33: a budget of the year, money from abroad with
+ * what it went to, and a word of the head.
  */
 class FamilyDemoSeeder extends Seeder
 {
@@ -45,6 +51,7 @@ class FamilyDemoSeeder extends Seeder
 
         try {
             FamilyMark::query()->exists() || $this->fill($business, $owner);
+            YearPlans::query($business)->exists() || $this->more($business, $owner);
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();
@@ -55,6 +62,30 @@ class FamilyDemoSeeder extends Seeder
     public static function business(): ?Business
     {
         return Business::query()->where('name', self::BUSINESS)->where('status', 'active')->whereIn('owner_id', User::query()->where('mobile', '+8801711000001')->select('id'))->first();
+    }
+
+    /** M53.03 to M53.05: a plan with three lines, two sums from abroad with uses, a word to all. */
+    private function more(Business $business, User $owner): void
+    {
+        $by = (string) $owner->getKey();
+        $rights = FamilyRights::mine();
+        $account = fn (string $code) => (string) Account::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('code', $code)->value('id');
+        $today = CarbonImmutable::parse(Family::today());
+        $son = Members::query($business)->where('relation', 'son')->value('id');
+        $brother = Members::query($business)->where('relation', 'brother')->value('id');
+        $line = fn (string $code, ?string $for, int $taka, array $months, string $words) => ['account_id' => $account($code), 'member_id' => $for, 'paisa' => $taka * 100, 'months' => $months, 'words' => $words];
+
+        YearPlans::save($business, null, ['starts_on' => $today->startOfYear()->toDateString(), 'words' => 'নমুনা: বছরের শুরুতে ভেবে রাখা', 'lines' => [
+            $line('5190', $son === null ? null : (string) $son, 36000, [1, 7], 'নমুনা: ভর্তি, বই ও বেতন'), $line('5170', null, 20000, [], 'নমুনা: ডাক্তার ও ওষুধ'), $line('5250', null, 45000, [3, 5], 'নমুনা: দুই ঈদ')]], $by);
+
+        foreach ([[26, 30000, 750, ['member_id' => $brother === null ? null : (string) $brother, 'new_name' => $brother === null ? 'নমুনা: করিম' : null, 'country' => 'নমুনা দেশ', 'way' => 'bank', 'purposes' => [['name' => 'বাজার', 'paisa' => 12000_00], ['name' => 'স্কুলের খরচ', 'paisa' => 5000_00]]]],
+            [9, 15000, null, ['new_name' => 'নমুনা: বিদেশের মামা', 'way' => 'wallet']]] as [$back, $taka, $more, $rest]) {
+            Remits::record($business, $rights, $rest + ['day' => $today->subDays($back)->toDateString(), 'account' => $account('1020'), 'paisa' => $taka * 100, 'incentive_paisa' => $more === null ? null : $more * 100, 'member_id' => null, 'party_id' => null, 'new_name' => null, 'words' => 'নমুনা: সংসারের জন্য'], $by);
+        }
+
+        // The rent, the market of the month and the school were paid from it.
+        RemitUses::tickMany($business, Voucher::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('voucher_type', 'expense')->where('status', Voucher::POSTED)->whereBetween('voucher_date', [$today->subDays(26)->toDateString(), $today->subDays(10)->toDateString()])->pluck('id')->map(strval(...))->all(), $by);
+        MonthWords::save($business, $today->format('Y-m'), 'নমুনা: সবাই মিলে খরচ সামলে চলায় ধন্যবাদ।', $by);
     }
 
     private function fill(Business $business, User $owner): void

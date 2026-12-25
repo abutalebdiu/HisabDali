@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Full and look follow the keys of the manager for money, dues, reports,
  * reminders, papers and the own book (M52); never the tax papers, members,
- * roles, the change log or whatever is the head's alone.
+ * roles, the change log or whatever is the head's alone. Batch 33: the year's
+ * budget, money from abroad and the summary of a month too; the two lower
+ * levels open that summary, which shows them their own part.
  *
  * Added by hand (batch 32).
  */
@@ -33,7 +35,7 @@ final class Levels
 
     public const ALL = [self::FULL, self::LOOK, self::OWN_SHARED, self::OWN];
 
-    private const PARTS = ['core.ledger.', 'core.report.', 'core.party.', 'core.operation.', 'core.document.', 'home.'];
+    private const PARTS = ['core.ledger.', 'core.report.', 'core.party.', 'core.operation.', 'core.document.', 'home.personal.', 'home.family.'];
 
     /** @return list<string> */
     public static function keys(string $level): array
@@ -51,7 +53,7 @@ final class Levels
         return match ($level) {
             self::FULL => $full,
             self::LOOK => array_values(array_filter($full, fn (string $key) => str_ends_with($key, '.view') || str_ends_with($key, '.export'))),
-            self::OWN_SHARED, self::OWN => ['home.family.spend.view', 'home.family.spend.record'],
+            self::OWN_SHARED, self::OWN => ['home.family.spend.view', 'home.family.spend.record', 'home.family.summary.view'],
             default => throw new \InvalidArgumentException("No level {$level}"),
         };
     }

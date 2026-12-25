@@ -62,6 +62,9 @@ final class FamilyCosts
     /** The mark follows a corrected voucher (Vouchers::correct), whatever page corrected it. */
     public static function follow(Voucher $old, Voucher $new): void
     {
+        // Batch 33 (M53.04): so does what is known of money from abroad, and what was ticked as paid from it.
+        \App\Modules\FamilyRemits\Support\Remits::follow($old, $new);
+        \App\Modules\FamilyRemits\Support\RemitUses::follow($old, $new);
         $mark = FamilyMark::query()->withoutGlobalScope('business')->find($old->getKey());
 
         if ($mark !== null && ! FamilyMark::query()->withoutGlobalScope('business')->whereKey($new->getKey())->exists()) {

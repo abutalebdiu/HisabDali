@@ -358,6 +358,31 @@ class AccountDeletion
                 \App\Modules\Family\Support\Members::forget((string) $user->getKey());
             }
 
+            // M53.03 to M53.05 (batch 33): budgets of a year, what is known of money from abroad and the words of a month, in the families that closed with this owner.
+            if (Schema::hasTable('family_year_plans')) {
+                \App\Modules\FamilyYear\Support\YearPlans::forget((string) $user->getKey());
+            }
+            if (Schema::hasTable('family_remits')) {
+                \App\Modules\FamilyRemits\Support\Remits::forget((string) $user->getKey());
+            }
+            if (Schema::hasTable('family_month_words')) {
+                \App\Modules\FamilySummary\Support\MonthWords::forget((string) $user->getKey());
+            }
+
+            // M54.01, M54.06 (batch 33): who lived in a mess of this owner that is closed now, and the papers of handovers; the books stay.
+            if (Schema::hasTable('mess_managers')) {
+                \App\Modules\MessPeople\Support\Members::forget((string) $user->getKey());
+            }
+            // M54.05, M54.06 (batch 33): names in the kept figures of its months, and who got the account by SMS.
+            if (Schema::hasTable('mess_months')) {
+                \App\Modules\MessMoney\Support\AccountSms::forget((string) $user->getKey());
+            }
+
+            // M55.01 (batch 33): who lived where in the houses of this owner, NID and pictures, addresses and notes; the books stay.
+            if (Schema::hasTable('rent_tenancies')) {
+                \App\Modules\Tenants\Support\Tenancies::forget((string) $user->getKey());
+            }
+
             // M48.01 (batch 29): who belonged to a mosque of this owner or gave to it, that is closed now, goes with every note.
             if (Schema::hasTable('community_people')) {
                 \App\Modules\CommunityPeople\Support\People::forget((string) $user->getKey());
