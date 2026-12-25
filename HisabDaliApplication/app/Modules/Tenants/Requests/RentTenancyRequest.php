@@ -49,7 +49,7 @@ class RentTenancyRequest extends FormRequest
             $this->routeIs('panel.rent_tenants.store') => $facts + ['unit_id' => ['required', 'uuid'], 'party_id' => ['nullable', 'uuid'], 'name' => $picked ? ['exclude'] : ['required', ...FieldRules::personName()], 'mobile' => $picked ? ['exclude'] : ['nullable', ...FieldRules::mobile()],
                 'from' => ['required', ...FieldRules::planDate()], 'same' => ['nullable', 'boolean'], 'again' => ['nullable', 'boolean'], 'form_key' => ['required', 'uuid']],
             $this->routeIs('panel.rent_tenants.leave.store') => ['day' => ['required', ...FieldRules::businessDate()], 'words' => ['nullable', ...FieldRules::shortText(200)]],
-            $this->routeIs('panel.rent_tenants.move.store') => ['unit_id' => ['required', 'uuid'], 'from' => ['required', ...FieldRules::businessDate()]],
+            $this->routeIs('panel.rent_tenants.move.store') => ['unit_id' => ['required', 'uuid'], 'from' => ['required', ...FieldRules::businessDate()], 'carry' => ['nullable', 'boolean']],
             default => $facts + ['name' => ['required', ...FieldRules::personName()], 'mobile' => ['nullable', ...FieldRules::mobile()], 'from' => ['required', ...FieldRules::planDate()]],
         };
     }

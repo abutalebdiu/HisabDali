@@ -13,6 +13,7 @@ use App\Modules\Documents\Support\DocumentTypes;
 use App\Modules\Documents\Support\DocumentVisibility;
 use App\Modules\Documents\Support\LicencePapers;
 use App\Modules\Documents\Support\Renewals;
+use App\Modules\RentTerms\Support\Deeds;
 use App\Modules\Farm\Support\PaperChecklist;
 use App\Modules\Travellers\Support\TravellerPapers;
 use App\Support\Access\Access;
@@ -105,7 +106,8 @@ class DocumentController extends Controller
         $kinds = DocumentTypes::offered($owner, CurrentBusiness::get(), $asked);
 
         return view('documents::documents.create', [
-            'document' => new Document(['kind' => $asked ?? 'other']),
+            // Batch 34 (M55.02): ?until= is a last day the page before knows already.
+            'document' => new Document(['kind' => $asked ?? 'other'] + (is_string($request->query('until')) && preg_match('/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/', $request->query('until')) ? ['expires_on' => $request->query('until')] : [])),
             'owner' => $owner,
             'ownerChoices' => $owner ? [] : $this->ownerChoices(),
             'kinds' => $kinds,
@@ -283,7 +285,7 @@ class DocumentController extends Controller
         $owner = $document->owner();
 
         if ($owner !== null) {
-            abort_unless(DocumentOwners::canView($owner) && (! $change || DocumentOwners::canChange($owner)), 404);
+            abort_unless(DocumentOwners::canView($owner) && (! $change || DocumentOwners::canChange($owner)) && Deeds::mayOpen($document, $this->holds()), 404);
         } else {
             // Owner record gone: only someone who may see every owner kind sees the left-over paper.
             abort_unless(Access::allows('core.document.document.view') && Access::allows('core.business.profile.view'), 404);

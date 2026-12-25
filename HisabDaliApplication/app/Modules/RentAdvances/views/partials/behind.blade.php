@@ -1,0 +1,4 @@
+{{-- M55.05 The account that still stands on the unit a tenant came from. Needs $behind, $tenancy. Added by hand (batch 34). --}}
+@php use App\Modules\RentTerms\Support\TermWords; @endphp
+<section class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"><p>{{ __('rent_advances.carry.text', ['unit' => $behind->tenancy->unit->fullLabel()]) }} {{ implode(', ', array_filter([$behind->held > 0 ? __('rent_advances.open.held', ['sum' => TermWords::sum($behind->held)]) : null, $behind->due !== 0 ? __('rent_advances.open.'.($behind->due > 0 ? 'due' : 'ahead'), ['sum' => TermWords::sum(abs($behind->due))]) : null])) }}</p>
+    <form method="POST" action="{{ route('panel.rent_advances.carry', $tenancy) }}" class="mt-2">@csrf<button type="submit" class="btn-primary">{{ __('rent_advances.carry.button') }}</button></form></section>

@@ -83,6 +83,7 @@ return [
         'employee' => 'Employee',
         'traveller' => 'Traveller',
         'meeting' => 'Meeting',
+        'my_paper' => 'Own paper',
     ],
 
     'created' => '":title" has been saved (:owner)',
@@ -160,6 +161,7 @@ return [
             'soon' => ':paper ends on :date.',
             'ended' => ':paper ended on :date.',
             'more' => ':n more papers.',
+            'home_paper' => 'One of your papers',
         ],
         'sms_status' => [
             'sent' => 'SMS sent',
@@ -172,6 +174,9 @@ return [
             'soon' => ':paper (:owner): ends on :date, :days days left.',
             'today' => ':paper (:owner): today, :date, is the last day.',
             'ended' => ':paper (:owner): ended on :date.',
+            'home_soon' => 'One of your papers ends on :date, :days days left. Open it to see which one.',
+            'home_today' => 'Today, :date, is the last day of one of your papers. Open it to see which one.',
+            'home_ended' => 'One of your papers ended on :date. Open it to see which one.',
         ],
         'mail' => [
             'subject' => ':business: paper expiry',

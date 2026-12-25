@@ -45,7 +45,8 @@ class CollectionController extends Controller
             ->withQueryString();
 
         $debtors = SalesBook::debtors($businessId);
-        $names = Party::query()->whereIn('id', array_keys($debtors))->get()->keyBy('id');
+        // Batch 34 (M55.01): who owes only as a tenant is shown to nobody who may not see the tenants.
+        $names = Party::query()->shown()->whereIn('id', array_keys($debtors))->get()->keyBy('id');
 
         return view('sales::collections.index', [
             'collections' => $collections,
@@ -54,14 +55,14 @@ class CollectionController extends Controller
             'total' => (int) (clone $base)->where('status', SalesBook::POSTED)->sum('total_paisa'),
             'debtors' => collect($debtors)->map(fn (int $owed, string $id) => ['party' => $names->get($id), 'owed' => $owed])
                 ->filter(fn ($row) => $row['party'] !== null)->values(),
-            'owedTotal' => array_sum($debtors),
+            'owedTotal' => array_sum(array_intersect_key($debtors, $names->all())),
         ]);
     }
 
     public function create(Request $request): View
     {
         $business = CurrentBusiness::get();
-        $party = $request->query('party') ? Party::query()->find($request->query('party')) : null;
+        $party = is_string($request->query('party')) && \Illuminate\Support\Str::isUuid($request->query('party')) ? Party::query()->shown()->find($request->query('party')) : null;
 
         return view('sales::collections.create', [
             'parties' => SalesForms::partyOptions(),

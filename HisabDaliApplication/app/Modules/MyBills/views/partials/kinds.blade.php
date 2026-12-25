@@ -1,0 +1,2 @@
+{{-- M56.01 A big button for each kind of bill. Added by hand (batch 34). --}}
+<div class="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">@foreach (\App\Modules\MyBills\Support\MyBills::KINDS as $kind)<a href="{{ route('panel.my_bills.create', ['kind' => $kind]) }}" class="flex min-h-16 items-center justify-center rounded-xl border border-gray-300 bg-white px-3 py-4 text-center font-medium hover:border-emerald-600 hover:bg-emerald-50">{{ __('my_bills.kinds.'.$kind) }}</a>@endforeach</div>

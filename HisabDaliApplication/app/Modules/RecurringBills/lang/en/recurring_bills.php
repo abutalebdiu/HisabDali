@@ -60,6 +60,7 @@ return [
         'remind_before_days' => 'Remind before (days)',
         'auto_create' => 'What to make',
         'payment_account_id' => 'Usually paid from',
+        'asset_id' => 'For which house', // batch 34 (M55.04)
         'active' => 'Active',
     ],
     'options' => [
@@ -71,6 +72,9 @@ return [
             'internet' => 'Internet',
             'mobile' => 'Mobile',
             'service_charge' => 'Service charge',
+            'school' => 'School fee',
+            'instalment' => 'Instalment',
+            'card' => 'Card bill',
             'other' => 'Other',
         ],
         'frequency' => [
@@ -102,6 +106,7 @@ return [
         'day_of_month' => '1 to 28; every month has this day.',
         'ends_on' => 'Leave empty to keep the bill going.',
         'remind_before_days' => 'Not more than the days it is due within.',
+        'asset_id' => 'The cost then stands on the account of that house.',
         'estimated_amount' => 'If the amount changes each time, give an estimate; type the real amount when you pay.',
         'active' => 'When off, no new bills are made; old ones stay.',
         'pay_payable' => 'You cannot pay more than is still due.',

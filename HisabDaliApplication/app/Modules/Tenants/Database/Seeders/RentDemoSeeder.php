@@ -9,6 +9,7 @@ use App\Modules\Properties\Models\RentHouse;
 use App\Modules\Properties\Support\Houses;
 use App\Modules\Properties\Support\RentSettings;
 use App\Modules\Properties\Support\Units;
+use App\Modules\RentRepairs\Database\Seeders\RentRepairsDemo;
 use App\Modules\Tenants\Support\Tenancies;
 use App\Modules\Tenants\Support\TenantPapers;
 use App\Support\Access\CurrentBusiness;
@@ -41,6 +42,11 @@ class RentDemoSeeder extends Seeder
 
         try {
             RentHouse::query()->exists() || $this->fill($business, (string) $owner->getKey());
+
+            // Batch 34: agreements and advances first, then what the other parts add.
+            foreach (['App\\Modules\\RentTerms\\Database\\Seeders\\RentTermsDemo', 'App\\Modules\\RentBills\\Database\\Seeders\\RentBillsDemo'] as $more) {
+                class_exists($more) && $more::fill($business, (string) $owner->getKey());
+            }
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();
@@ -75,5 +81,8 @@ class RentDemoSeeder extends Seeder
         foreach ([['A1', 'নমুনা: মোঃ সাইফুল ইসলাম', '+8801911000863', 14, 4], ['B1', 'নমুনা: তাহমিনা আক্তার', '+8801911000864', 8, 3], ['দোকান ১', 'নমুনা: পলাশ দে', '+8801911000865', 26, null], ['রুম ২', 'নমুনা: আরিফ হোসেন', '+8801911000866', 5, 1], ['রুম ২', 'নমুনা: শামীম রেজা', null, 3, 1]] as [$unit, $name, $mobile, $months, $people]) {
             Tenancies::moveIn($units[$unit], ['name' => $name, 'mobile' => $mobile, 'from' => $ago($months), 'people' => $people], $by);
         }
+
+        // Batch 34 (M55.06): repairs, costs of a house, holding tax.
+        class_exists(RentRepairsDemo::class) && RentRepairsDemo::fill($business, $by);
     }
 }

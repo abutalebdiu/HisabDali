@@ -239,6 +239,11 @@ final class MeterReadings
                 throw new MeterException('meters.errors.only_last', [], 'reading');
             }
 
+            // Batch 34 (M55.04): its units stand on the bill of a tenant, and would be charged a second time.
+            if (\App\Modules\RentBills\Support\RentBills::holdsReading((string) $reading->business_id, (string) $reading->getKey())) {
+                throw new MeterException('rent_charges.errors.reading_billed', [], 'reading');
+            }
+
             $label = $reading->reading_on->toDateString();
             Audit::record('core.ledger.meter.reading_deleted', $reading,
                 summary: __('meters.audit.deleted', ['name' => $meter->name, 'date' => $label, 'value' => (string) $reading->reading_value], 'bn'),

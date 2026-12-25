@@ -1,0 +1,2 @@
+{{-- M55.02 What the law says, as a calm line with its source; nothing is refused because of it. Needs $hints (keys of rent_agreements.law). Added by hand (batch 34). --}}
+@if ($hints !== [])<div class="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">@foreach ($hints as $hint)<p>{{ __('rent_agreements.law.'.$hint) }}</p>@endforeach<p class="mt-1 text-xs">{{ __('rent_agreements.law.source') }}</p></div>@endif

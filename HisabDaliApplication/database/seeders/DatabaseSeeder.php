@@ -158,6 +158,8 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\Mess\Database\Seeders\MessDemoSeeder::class);
             // Batch 33: "নমুনা বাড়িওয়ালা" (M55): two houses, seven units, tenants of now and one who left.
             $this->call(\App\Modules\Tenants\Database\Seeders\RentDemoSeeder::class);
+            // Batch 34: "নমুনা সহকারী" (M56): bills, papers, special days and tasks of one person.
+            $this->call(\App\Modules\MyBills\Database\Seeders\MyDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).

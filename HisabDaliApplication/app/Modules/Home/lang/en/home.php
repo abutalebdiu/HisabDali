@@ -35,8 +35,14 @@ return [
     ],
     'privacy_landlord' => [
         'intro' => 'The accounts of your rent and what you know of your tenants are in your care. See here what is kept encrypted, and decide whether AI may read this book.',
-        'hidden_list' => ['NID number, picture and pictures of the NID of a tenant', 'Emergency contact of a tenant and words written about them', 'Words written beside income, expenses and loans', 'Numbers of bank, bKash and Nagad accounts (the last 4 digits show)'],
-        'open_text' => 'Every sum and day, names of houses and flats, and names and mobile numbers of tenants. Only you and those you allow see them.',
+        'hidden_list' => ['NID number (the last 4 digits show), picture and pictures of the NID of a tenant', 'Emergency contact of a tenant and words written about them', 'Sums and terms of rent agreements, and each line of a monthly bill', 'Words and pictures of repairs, pictures of receipts, and holding numbers', 'Words written beside income, expenses and loans', 'Numbers of bank, bKash and Nagad accounts (the last 4 digits show)'],
+        'open_text' => 'The sum of every entry and bill, days, names of houses and flats, names and mobile numbers of tenants, names of regular bills, the text of an SMS that was sent, and pictures kept under "Documents", such as the paper of an agreement. Only you and those you allow see them.',
+    ],
+    // Batch 34: a personal assistant (M56).
+    'privacy_assistant' => [
+        'intro' => 'What you write here is yours alone. See what is kept hidden, and decide whether AI may read this book.',
+        'hidden_list' => ['Pictures and numbers of papers (the last 4 digits show), whose they are, and notes', 'Names, years and notes of birthdays and special days', 'What you write in the to-do list', 'Words written beside costs and income', 'Numbers of bank, bKash and Nagad accounts (the last 4 digits show)'],
+        'open_text' => 'Names and sums of regular bills, every sum and day of income and costs, which paper it is and its last day, the date of a special day, the day and time of a task, and names and mobile numbers of people. They have to be read to remind you in time and to add up. A message holds no name, no sum and no paper.',
     ],
     'done' => ['ai_on' => 'AI may read this book now.', 'ai_off' => 'Turned off. Nothing of this book goes to AI any more.'],
     'audit' => ['ai_on' => 'AI was allowed to read the own book', 'ai_off' => 'AI was shut out of the own book'],

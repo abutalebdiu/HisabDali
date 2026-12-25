@@ -154,7 +154,19 @@ class PanelMenu
                 $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.mess.privacy.manage', route: 'panel.home_privacy.edit');
             }
             if (in_array('M55', CustomFields::modulesOn($business), true)) {
+                // Batch 34 (M55.03 to M55.06).
+                $items[] = self::item('rent_dues', __('panel.menu.rent_dues'), 'clock', 'home.rent.bill.view', route: 'panel.rent_dues.index');
+                $items[] = self::item('rent_charges', __('panel.menu.rent_charges'), 'tag', 'home.rent.bill.view', route: 'panel.rent_charges.index');
+                $items[] = self::item('rent_advances', __('panel.menu.rent_advances'), 'key', 'home.rent.advance.view', route: 'panel.rent_advances.index');
+                $items[] = self::item('rent_profit', __('panel.menu.rent_profit'), 'chart', 'home.rent.report.view', route: 'panel.rent_profit.index');
+                $items[] = self::item('rent_taxes', __('panel.menu.rent_taxes'), 'calendar', 'home.rent.tax.view', route: 'panel.rent_taxes.index');
                 $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.rent.privacy.manage', route: 'panel.home_privacy.edit');
+            }
+            // Batch 34: a personal assistant (M56); today's page first.
+            if (in_array('M56', CustomFields::modulesOn($business), true)) {
+                array_unshift($items, self::item('my_day', __('panel.menu.my_day'), 'home', 'home.assistant.task.view', route: 'panel.my_day.index'),
+                    self::item('my_voice', __('panel.menu.my_voice'), 'sparkle', 'home.assistant.voice.use', route: 'panel.my_voice.create'));
+                $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.assistant.privacy.manage', route: 'panel.home_privacy.edit');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -402,6 +414,9 @@ class PanelMenu
             'purchases', 'supplier_payments', 'discounts', 'price_lists'],
         'landlord' => ['staff_cash', 'petty_cash', 'vat', 'depreciation', 'asset_holders', 'sales_settings', 'print_templates', 'quotation_settings', 'vat_settings', 'villages', 'staff_devices', 'sales', 'collections',
             'sale_returns', 'quotations', 'sales_orders', 'challans', 'purchases', 'supplier_payments', 'discounts', 'price_lists'],
+        // Batch 34 (M56).
+        'assistant' => ['dues_age', 'dues_first', 'dues_sms', 'cheques_pdc', 'petty_cash', 'staff_cash', 'profit_loss', 'vat', 'owner_money', 'cash', 'asset_services', 'depreciation', 'asset_holders', 'sales_settings', 'print_templates', 'quotation_settings',
+            'vat_settings', 'villages', 'staff_devices', 'sales', 'collections', 'sale_returns', 'quotations', 'sales_orders', 'challans', 'purchases', 'supplier_payments', 'discounts', 'price_lists'],
     ];
 
     /** Entries of the common groups that a person's or a family's menu leaves out (batch 32). */
@@ -511,6 +526,14 @@ class PanelMenu
         'landlord:Properties' => ['rent_houses', 'home', 'home.rent.unit.view', 'panel.rent_houses.index'],
         'landlord:Units' => ['rent_units', 'key', 'home.rent.unit.view', 'panel.rent_units.index'],
         'landlord:Tenants' => ['rent_tenants', 'users', 'home.rent.tenant.view', 'panel.rent_tenants.index'],
+        // Batch 34: the rest of a landlord, and a personal assistant (M56).
+        'landlord:Rent schedule' => ['rent_agreements', 'doc', 'home.rent.agreement.view', 'panel.rent_agreements.index'],
+        'landlord:Collections' => ['rent_bills', 'cash', 'home.rent.bill.view', 'panel.rent_bills.index'],
+        'landlord:Utilities and repairs' => ['rent_repairs', 'check', 'home.rent.repair.view', 'panel.rent_repairs.index'],
+        'assistant:Tasks' => ['my_tasks', 'check', 'home.assistant.task.view', 'panel.my_tasks.index'],
+        'assistant:Bill dates' => ['my_bills', 'cash', 'home.assistant.bill.view', 'panel.my_bills.index'],
+        'assistant:Documents' => ['my_papers', 'doc', 'home.assistant.paper.view', 'panel.my_papers.index'],
+        'assistant:Birthdays and calendar' => ['my_days', 'calendar', 'home.assistant.day.view', 'panel.my_days.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

@@ -3,6 +3,7 @@
 namespace App\Modules\Tenants\Support;
 
 use App\Models\Business;
+use App\Models\Voucher;
 use App\Modules\CommunityPeople\Support\People;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Support\PartyRoles;
@@ -10,6 +11,7 @@ use App\Modules\Properties\Models\RentUnit;
 use App\Modules\Properties\Support\Houses;
 use App\Modules\Properties\Support\RentException;
 use App\Modules\Properties\Support\RentSettings;
+use App\Modules\RentMoney\Support\RentEntries;
 use App\Modules\Tenants\Models\RentTenancy;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
@@ -26,8 +28,8 @@ use Illuminate\Support\Str;
  * one for a mobile. Nobody is taken away: a last day ends it and the history
  * stays.
  *
- * It writes nothing into the books. The advance is money to be given back;
- * it comes with the agreement (M55.02) and must never be written as income.
+ * It writes nothing into the books: rent, bills and the advance are written
+ * by RentMoney\Support\RentEntries (batch 34).
  * The change log holds the unit, never a name, mobile or word. Added by hand
  * (batch 33).
  */
@@ -180,6 +182,8 @@ final class Tenancies
     {
         DB::transaction(function () use ($tenancy) {
             [$business, $row] = self::fresh($tenancy);
+            // Batch 34: money or bills written for it stay in the books, so the name stays too.
+            self::hasAccount($row) && throw self::no('has_account');
             self::log('removed', $row);
             $party = $row->party;
             $row->delete();
@@ -188,6 +192,16 @@ final class Tenancies
                 TenantPapers::clear($business, $party, 'mistake');
             }
         });
+    }
+
+    /** Do entries of the books that stand belong to this tenancy (batch 34)? */
+    public static function hasAccount(RentTenancy $tenancy): bool
+    {
+        $entries = Voucher::query()->withoutGlobalScope('business')->where('business_id', $tenancy->business_id)->whereIn('voucher_type', RentEntries::TYPES)->where('status', Voucher::POSTED);
+        // The account belongs to a person in a unit; with another tenancy of both only the entries that name this one count.
+        $alone = RentTenancy::query()->withoutGlobalScope('business')->whereKeyNot($tenancy->getKey())->where('unit_id', $tenancy->unit_id)->where('party_id', $tenancy->party_id)->doesntExist();
+
+        return (clone $entries)->where('meta->tenancy_id', (string) $tenancy->getKey())->exists() || ($alone && $entries->where('party_id', $tenancy->party_id)->where('asset_id', $tenancy->unit_id)->exists());
     }
 
     /** M01.05: the owner's account is deleted and the business closed with it: who lived where goes, with papers and pictures. */

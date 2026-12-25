@@ -21,7 +21,7 @@ return [
     'until' => 'was here until :date',
     'between' => ':from to :until',
     'people_n' => ':n people live there',
-    'advance' => 'An advance or deposit has to be given back one day, so it is not your income. Do not write it as income. The pages for rent and advance come later with the agreement; no money is counted here.',
+    'advance' => 'An advance or deposit has to be given back one day, so it is not your income. Do not write it as income. You can write the agreement and the advance right after saving.',
     'unit_first' => 'Write the house and its flats or shops first, then the tenant.',
     'form' => [
         'new' => 'New tenant', 'edit' => ':name: change details',
@@ -37,11 +37,12 @@ return [
     ],
     'leave' => [
         'title' => ':name leaves', 'day' => 'The last day here.', 'button' => 'Write it down',
-        'empty' => 'From the next day on it shows as empty.', 'advance' => 'If you took an advance, settle what is given back or kept. The software does not keep that yet.', 'papers' => 'If NID or pictures are kept, they are shown for removal under "Old papers" after :n days.',
+        'empty' => 'From the next day on it shows as empty.', 'advance' => 'The last account comes next: how much rent is owed, how much advance you hold, and who gets what.', 'papers' => 'If NID or pictures are kept, they are shown for removal under "Old papers" after :n days.',
     ],
     'move' => ['title' => ':name: to another flat', 'now' => 'Lives now in :unit', 'to' => 'Moves to', 'from' => 'Since', 'help' => 'The old one ends the day before.', 'button' => 'Write the move'],
     'done' => ['in' => ':unit: the tenant is written.', 'changed' => 'Changed.', 'left' => 'Written down. :unit is empty now.', 'moved' => 'The move to :unit is written.', 'back' => 'The tenant is "here now" again.', 'removed' => 'Deleted.'],
     'errors' => [
+        'has_account' => 'Rent, bills or an advance are written for this tenant, so the entry cannot be deleted. Press "Leaves" if the tenant left. If it was all a mistake, undo those entries first.',
         'unit' => 'Choose the flat or shop.', 'away' => ':unit is put away.', 'taken' => 'A tenant lives in :unit now. Write first that this tenant leaves.', 'full' => 'No more than :n tenants can be written in one place at a time.',
         'person_there' => ':name is written here already.', 'from_later' => 'A day after :date cannot be written now.', 'from_before' => 'The tenant before was here until :date. Give that day or a later one.',
         'until_first' => 'The first day cannot be after the last day (:date).', 'before_from' => 'The last day cannot be before the first day (:date).', 'move_before' => 'This tenant came on :date. Give a day after that.',

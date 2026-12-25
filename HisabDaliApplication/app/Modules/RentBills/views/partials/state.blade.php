@@ -1,0 +1,2 @@
+{{-- M55.03 How a bill stands. Needs $state (waits, needs, paid, part, open). Added by hand (batch 34). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs', 'bg-emerald-50 text-emerald-800' => $state === 'paid', 'bg-amber-50 text-amber-900' => in_array($state, ['part', 'open'], true), 'bg-gray-100 text-gray-700' => in_array($state, ['waits', 'needs'], true)])>{{ __('rent_bills.state.'.$state) }}</span>

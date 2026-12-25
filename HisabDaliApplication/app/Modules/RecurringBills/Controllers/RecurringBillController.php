@@ -97,6 +97,11 @@ class RecurringBillController extends Controller
         $bill->expense_account_id = Bills::defaultAccountId($business, 'rent');
         $bill->payment_account_id = Account::query()->where('code', (string) BillSettings::get('payment_account_default'))->value('id');
 
+        // Batch 34 (M55.04): from the page of a landlord's houses: a bill of this house, usually the electricity.
+        if (is_string(request()->query('asset')) && ($house = \App\Modules\Properties\Support\Houses::find($business, request()->query('asset'))) !== null) {
+            $bill->forceFill(['asset_id' => (string) $house->getKey(), 'bill_kind' => 'electricity', 'amount_kind' => 'variable', 'expense_account_id' => Bills::defaultAccountId($business, 'electricity')]);
+        }
+
         return view('recurring_bills::recurring_bills.create', ['bill' => $bill, ...Bills::pickers(), 'kindAccounts' => $this->kindAccounts()]);
     }
 

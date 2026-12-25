@@ -1,0 +1,16 @@
+{{-- M55.05 Advances of the tenants. Needs what RentAdvanceController::index gives. Added by hand (batch 34). --}}
+@php use App\Modules\RentTerms\Support\TermWords; use App\Support\Display; @endphp
+<x-layouts.panel :title="__('rent_advances.title')">
+    <h1 class="mb-3 text-xl font-semibold sm:text-2xl">{{ __('rent_advances.title') }}</h1>
+    @include('properties::partials.nav', ['at' => 'advances'])
+    <div class="max-w-3xl space-y-5">
+        <section class="rounded-lg border border-gray-200 bg-white px-4 py-3"><p class="text-sm text-gray-600">{{ __('rent_advances.held_all') }}</p><p class="text-2xl font-semibold">{{ TermWords::sum($total) }}</p><p class="mt-1 text-sm text-gray-700">{{ __('rent_advances.not_income') }}</p></section>
+        @if ($open->isNotEmpty())<section><h2 class="mb-2 font-semibold">{{ __('rent_advances.open.title') }}</h2><ul class="space-y-2">@foreach ($open as $r)<li><a href="{{ route('panel.rent_advances.settle', $r->tenancy) }}" class="block rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 hover:border-amber-300"><strong>{{ $r->tenancy->party?->name }}</strong> · {{ $r->tenancy->unit->fullLabel() }}<span class="block text-sm text-gray-700">{{ __('rent_tenants.until', ['date' => Display::date($r->tenancy->until_on)]) }}@if ($r->held > 0). {{ __('rent_advances.open.held', ['sum' => TermWords::sum($r->held)]) }}@endif @if ($r->due !== 0). {{ __('rent_advances.open.'.($r->due > 0 ? 'due' : 'ahead'), ['sum' => TermWords::sum(abs($r->due))]) }}@endif</span></a></li>@endforeach</ul></section>@endif
+        @if (! $any)<p class="card text-gray-700">{{ __('rent_advances.none') }}</p>@else
+        <section><form method="GET" action="{{ route('panel.rent_advances.index') }}" class="mb-3 flex gap-2" role="search"><input type="search" name="q" value="{{ $words }}" maxlength="60" placeholder="{{ __('rent_agreements.search') }}" aria-label="{{ __('rent_agreements.search') }}" class="input max-w-xs"><button type="submit" class="btn-secondary">{{ __('ui.search') }}</button></form>
+            @if ($found === 0)<p class="card">{{ __('ui.no_match') }}</p>@else
+            <ul class="card divide-y divide-gray-100 !p-0">@foreach ($rows as $r)<li><a href="{{ route('panel.rent_advances.show', $r->tenancy) }}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50"><span class="min-w-0"><strong class="block">{{ $r->tenancy->unit->fullLabel() }}</strong><span class="block text-sm text-gray-600">{{ $r->tenancy->party?->name }}</span>@if ($r->left > 0)<span class="block text-sm text-amber-800">{{ __('rent_advances.left', ['sum' => TermWords::sum($r->left)]) }}</span>@endif</span><span class="shrink-0 text-right"><span class="block text-xs text-gray-600">{{ __('rent_advances.held') }}</span><strong>{{ TermWords::sum($r->held) }}</strong></span></a></li>@endforeach</ul>
+            <div class="mt-3">{{ $rows->links() }}</div>
+            <p class="mt-3 flex flex-wrap gap-2"><a href="{{ route('panel.rent_advances.print') }}" class="btn-secondary">{{ __('rent_houses.print') }}</a>@if ($may['excel'])<a href="{{ route('panel.rent_advances.print', ['export' => 'xlsx']) }}" class="btn-secondary">Excel</a>@endif</p>@endif</section>@endif
+    </div>
+</x-layouts.panel>

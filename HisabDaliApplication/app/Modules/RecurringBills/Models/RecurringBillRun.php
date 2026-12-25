@@ -93,6 +93,18 @@ class RecurringBillRun extends Model
         return $this->amount_paisa === null ? null : max(0, (int) $this->amount_paisa - (int) $this->paid_paisa);
     }
 
+    /**
+     * The first day it can be marked as paid: the day of the bill. Batch 34 (M56.01): when its date is the last day to pay, so
+     * that it was made before that date, people pay it earlier too.
+     */
+    public function firstPayDay(): string
+    {
+        $date = $this->bill_date->toDateString();
+
+        return (int) $this->bill?->ahead_days > 0 || ($this->created_at !== null && $this->created_at->timezone('Asia/Dhaka')->toDateString() < $date)
+            ? $this->bill_date->subDays((int) config('hisabdali.my_bills.early_pay_days', 62))->toDateString() : $date;
+    }
+
     /** "দোকান ভাড়া · ০৫/০১/২০২৭" for pickers and messages. */
     public function optionLabel(): string
     {

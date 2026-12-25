@@ -113,7 +113,8 @@ final class SpokenNumbers
         $part = substr(str_pad($part, 3, '0'), 0, 3);
         $v = ((int) $whole) * 1000 + (int) $part;
 
-        return str_starts_with($clean, '-') ? -$v : $v;
+        // Batch 34: longer than any sum (a whole line of digits) is no number either.
+        return ! is_int($v) ? null : (str_starts_with($clean, '-') ? -$v : $v);
     }
 
     /** Thousandths to "6500" / "2.5". */
@@ -255,7 +256,12 @@ final class SpokenNumbers
             $word = self::lookup('words', $t);
 
             if ($word !== null || preg_match('/^\d+(\.\d+)?$/', $t)) {
-                $n = $word !== null ? $word * 1000 : (int) self::thousandths($t);
+                $n = $word !== null ? $word * 1000 : self::thousandths($t);
+
+                if ($n === null) {
+                    return null;
+                }
+
                 $current += $n + $modifier;
                 $modifier = 0;
                 $seenNumber = true;
@@ -277,6 +283,6 @@ final class SpokenNumbers
             }
         }
 
-        return $seenNumber ? $total + $current : null;
+        return $seenNumber && is_int($total + $current) ? $total + $current : null;
     }
 }

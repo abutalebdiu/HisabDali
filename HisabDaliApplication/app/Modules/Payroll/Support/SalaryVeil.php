@@ -27,7 +27,7 @@ final class SalaryVeil
     public const RULES = ['payroll.v1', 'bonus.v1', 'staff_payment.v1', 'staff_advance.v1', 'staff_advance_back.v1', 'salon_commission.v1', 'salon_commission_paid.v1', 'staff_fund_in.v1', 'staff_fund_out.v1', 'gratuity_set.v1', 'staff_leaving.v1'];
 
     /** Voucher types that tell what one person earned, gave or saved: nobody is named without the permission of config vouchers.view_keys (batch 30). */
-    public const OTHERS = ['free_team', 'free_team_pay', 'mosque_donation', 'mosque_wage', 'mosque_wage_pay', 'coop_join', 'coop_share_back', 'coop_saving', 'coop_saving_back', 'coop_loan_let', 'coop_profit', 'coop_profit_pay', 'flat_charge', 'club_gift', 'family_cost', 'family_give', 'home_saving', 'home_saving_back', 'loan_let_off', 'mess_give', 'mess_own_cost', 'mess_back', 'mess_share', 'mess_start'];
+    public const OTHERS = ['free_team', 'free_team_pay', 'mosque_donation', 'mosque_wage', 'mosque_wage_pay', 'coop_join', 'coop_share_back', 'coop_saving', 'coop_saving_back', 'coop_loan_let', 'coop_profit', 'coop_profit_pay', 'flat_charge', 'club_gift', 'family_cost', 'family_give', 'home_saving', 'home_saving_back', 'loan_let_off', 'mess_give', 'mess_own_cost', 'mess_back', 'mess_share', 'mess_start', 'rent_bill', 'rent_take', 'rent_advance', 'rent_advance_back', 'rent_set_off', 'rent_let_off', 'rent_back', 'rent_start', 'rent_move'];
 
     /** Loans of an association to its members (M49.03, batch 30): the vouchers are those of M13.05, the posting rule is their own (LoanVoucherType::postingRule), so other loans keep their names. rule without ".v1" => permission */
     private const MEMBER_LOANS = ['coop_loan_given' => 'community.association.loan.view', 'coop_loan_collected' => 'community.association.loan.view'];

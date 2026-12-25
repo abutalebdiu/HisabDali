@@ -1,0 +1,4 @@
+{{-- M55.05 What was settled. Needs $done. Added by hand (batch 34). --}}
+@php use App\Modules\RentTerms\Support\TermWords; use App\Support\Display; use Carbon\CarbonImmutable; @endphp
+<h2 class="font-semibold">{{ __('rent_advances.settle.done', ['date' => Display::date(CarbonImmutable::parse($done['day']))]) }}</h2>
+<dl class="mt-2 divide-y divide-gray-100 text-sm">@foreach (['held' => $done['held'], ($done['due'] < 0 ? 'ahead' : 'due') => abs($done['due']), 'use' => $done['used'], 'given' => $done['back'], 'taken' => $done['taken'], 'rest_back' => $done['held_after'] + max(0, -$done['due_after']), 'rest_more' => max(0, $done['due_after'])] as $k => $p)@if ($p > 0)<div class="flex justify-between gap-3 py-1.5"><dt>{{ __('rent_advances.settle.'.$k) }}</dt><dd class="font-medium">{{ TermWords::sum($p) }}</dd></div>@endif @endforeach</dl>

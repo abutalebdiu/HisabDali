@@ -94,6 +94,7 @@ return [
         'travel_due' => 'Instalment for a journey',
         'home_saving_pay' => 'Instalment of savings',
         'home_saving_end' => 'End of savings',
+        'my_task' => 'Regular work',
     ],
     'freqs' => [
         'once' => 'Once',

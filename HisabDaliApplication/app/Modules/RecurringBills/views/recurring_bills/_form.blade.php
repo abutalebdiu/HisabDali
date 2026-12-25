@@ -20,6 +20,9 @@
     <x-form.select name="payment_account_id" :label="__('recurring_bills.fields.payment_account_id')" :value="$bill->payment_account_id" :options="$payments" />
 </div>
 
+{{-- Batch 34 (M55.04): the house a landlord pays this for. --}}
+@if (($houses ?? []) !== [])<div class="grid gap-4 sm:grid-cols-2"><x-form.select name="asset_id" :label="__('recurring_bills.fields.asset_id')" :value="$bill->asset_id" :options="$houses" :help="__('recurring_bills.help.asset_id')" /></div>@endif
+
 <fieldset class="grid gap-4 sm:grid-cols-2 rounded-xl bg-gray-50 p-3">
     <legend class="text-sm font-semibold text-gray-700 px-1">{{ __('recurring_bills.sections.schedule') }}</legend>
     <x-form.select name="frequency" :label="__('recurring_bills.fields.frequency')" :value="$bill->frequency" required :options="__('recurring_bills.options.frequency')" />

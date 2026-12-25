@@ -7,6 +7,7 @@ use App\Models\Business;
 use App\Models\Membership;
 use App\Modules\CommunityPeople\Support\CommunityAccess;
 use App\Modules\Parties\Models\Party;
+use App\Modules\RentTerms\Support\Deeds;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -68,6 +69,7 @@ final class DocumentVisibility
         }
 
         $query->whereIn('documentable_type', $types === [] ? ['-'] : $types);
+        in_array('party', $types, true) && self::limitParties($query, $holds, $businessId);
 
         $land = $holds('agri.farm.plot.view');
         $other = $holds('core.asset.asset.view');
@@ -86,6 +88,31 @@ final class DocumentVisibility
             ($land || $other) && $q->orWhereIn('documentable_id', Asset::query()->withoutGlobalScope('business')->select('id')->where('business_id', $businessId)
                 ->when($land, fn ($a) => $a->whereIn('asset_type', $kinds), fn ($a) => $a->whereNotIn('asset_type', $kinds)));
         });
+    }
+
+    /**
+     * Batch 34 (M55.01, M55.02): papers of people who are here only for a role the reader may not see (Party::PRIVATE_ROLES), and the scan of
+     * an agreement with a tenant for who may not see agreements, are left out.
+     *
+     * @param  Closure(string): bool  $holds
+     */
+    public static function limitParties(Builder $query, Closure $holds, string $businessId): Builder
+    {
+        $keys = self::partyKeys($holds);
+        $business = Business::query()->find($businessId);
+
+        if (Party::hiddenRoles($keys, $business) !== []) {
+            $query->where(fn (Builder $q) => $q->where('documentable_type', '!=', 'party')
+                ->orWhereIn('documentable_id', Party::query()->withoutGlobalScope('business')->select('parties.id')->where('parties.business_id', $businessId)->shown($keys, $business)));
+        }
+
+        return Deeds::limit($query, $holds);
+    }
+
+    /** The keys of private roles this person holds, for Party::shown(). @param  Closure(string): bool  $holds @return list<string> */
+    public static function partyKeys(Closure $holds): array
+    {
+        return array_values(array_filter(array_unique(array_merge(...array_map(array_values(...), array_values(Party::PRIVATE_ROLES)))), $holds));
     }
 
     /** Leave out papers of a sold or archived asset, an archived party or a staff member who left: nobody renews them. */

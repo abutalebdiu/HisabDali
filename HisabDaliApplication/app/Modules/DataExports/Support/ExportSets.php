@@ -566,10 +566,32 @@ final class ExportSets
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => 'home.family', 'columns' => $columns, 'query' => DB::table($table)->where('business_id', $id)->orderBy($order)->orderBy('id')->select([...$columns, 'id'])]);
         }
 
+        // M56.03 (batch 34): the to-do list, with its words in the owner's own copy.
+        $add(['key' => 'my_tasks', 'bn' => 'কাজের তালিকা', 'en' => 'To-do list', 'table' => 'my_tasks', 'module' => 'home.assistant', 'columns' => $mine = ['day', 'time', 'priority', 'state', 'rule', 'data_enc', 'closed_at', 'created_at'],
+            'query' => DB::table('my_tasks')->where('business_id', $id)->orderBy('created_at')->orderBy('id')->select([...$mine, 'id'])]);
+
+        // M56.02, M56.04 (batch 34): the own papers without whose they are and without a number; special days with their names in the owner's own copy.
+        foreach ([['my_papers', 'নিজের কাগজ ও মেয়াদ', 'Own papers and last days', ['kind', 'expires_on', 'remind_days', 'watch', 'created_at']], ['my_days', 'জন্মদিন ও বিশেষ দিন', 'Birthdays and special days', ['kind', 'month', 'day', 'remind', 'data_enc', 'created_at']]] as [$table, $bn, $en, $columns]) {
+            $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => 'home.assistant', 'columns' => $columns, 'query' => DB::table($table)->where('business_id', $id)->orderBy('created_at')->orderBy('id')->select([...$columns, 'id'])]);
+        }
+
         // M55.01 (batch 33): houses, units and tenants of a landlord, with the encrypted notes in the owner's own copy; of the papers only that there are some.
         foreach ([['rent_houses', 'ভাড়ার বাড়ি', 'Houses to let', ['asset_id', 'name', 'kind', 'district', 'upazila', 'floors', 'data_enc', 'archived_at', 'created_at'], 'asset_id'], ['rent_units', 'ভাড়ার ফ্ল্যাট ও ইউনিট', 'Flats and units to let', ['asset_id', 'house_id', 'number', 'kind', 'floor', 'sq_ft', 'rooms', 'use', 'use_on', 'shared', 'data_enc', 'archived_at', 'created_at'], 'asset_id'],
-            ['rent_tenancies', 'ভাড়াটিয়া কোথায় কবে', 'Tenants, where and when', ['unit_id', 'party_id', 'from_on', 'until_on', 'people', 'data_enc', 'created_at'], 'id'], ['rent_tenant_papers', 'যে ভাড়াটিয়ার কাগজ রাখা আছে', 'Tenants whose papers are kept', ['party_id', 'nid_last4', 'created_at'], 'id']] as [$table, $bn, $en, $columns, $key]) {
+            ['rent_tenancies', 'ভাড়াটিয়া কোথায় কবে', 'Tenants, where and when', ['unit_id', 'party_id', 'from_on', 'until_on', 'people', 'data_enc', 'created_at'], 'id'], ['rent_agreements', 'ভাড়ার চুক্তি', 'Rent agreements', ['tenancy_id', 'status', 'starts_on', 'ends_on', 'closed_on', 'rise_on', 'data_enc', 'created_at'], 'id'], ['rent_agreement_rents', 'ভাড়া কবে কত', 'Rents from a month on', ['agreement_id', 'from_month', 'skipped', 'data_enc', 'created_at'], 'id'], // batch 34 (M55.02)
+            ['rent_tenant_papers', 'যে ভাড়াটিয়ার কাগজ রাখা আছে', 'Tenants whose papers are kept', ['party_id', 'nid_last4', 'created_at'], 'id']] as [$table, $bn, $en, $columns, $key]) {
             $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => 'home.rent', 'columns' => $columns, 'query' => DB::table($table)->where('business_id', $id)->orderBy('created_at')->orderBy($key)->select([...$columns, $key.' as id'])]);
+        }
+
+        // M55.06 (batch 34): repairs and taxes of the houses, with the encrypted details in the owner's own copy; which cost belongs to which repair; pictures are not in the file.
+        foreach ([['rent_repairs', 'মেরামত', 'Repairs', ['house_id', 'unit_id', 'kind', 'asked_on', 'state', 'done_on', 'payer', 'tenancy_id', 'data_enc', 'created_at'], 'id'], ['rent_repair_costs', 'কোন খরচ কোন মেরামতের', 'Which cost belongs to which repair', ['voucher_id', 'repair_id', 'created_at'], 'voucher_id'],
+            ['rent_taxes', 'হোল্ডিং ট্যাক্স ও খাজনা', 'Holding tax and land tax', ['house_id', 'kind', 'year', 'data_enc', 'created_at'], 'id'], ['rent_tax_parts', 'ট্যাক্সের কিস্তি', 'Parts of the taxes', ['tax_id', 'no', 'due_on', 'voucher_id', 'data_enc', 'created_at'], 'id']] as [$table, $bn, $en, $columns, $key]) {
+            $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => 'home.rent', 'columns' => $columns, 'query' => DB::table($table)->where('business_id', $id)->orderBy('created_at')->orderBy($key)->select([...$columns, $key.' as id'])]);
+        }
+
+        // M55.03, M55.04 (batch 34): bills to tenants and what is charged, with the encrypted lines in the owner's own copy; who agreed to SMS and got some.
+        foreach ([['rent_charges', 'ভাড়ার সঙ্গে নেওয়া বিল', 'What is charged beside the rent', ['unit_id', 'kind', 'way', 'meter_id', 'split', 'from_month', 'until_month', 'data_enc', 'created_at']], ['rent_bills', 'ভাড়াটিয়ার বিল', 'Bills to tenants', ['tenancy_id', 'month', 'kind', 'voucher_id', 'due_on', 'undone_at', 'data_enc', 'created_at']],
+            ['rent_sms_yes', 'SMS পেতে রাজি ভাড়াটিয়া', 'Tenants who agreed to SMS', ['party_id', 'agreed_on', 'created_at']], ['rent_messages', 'ভাড়াটিয়াকে পাঠানো SMS', 'SMS sent to tenants', ['party_id', 'kind', 'day', 'state', 'created_at']]] as [$table, $bn, $en, $columns]) {
+            $add(['key' => $table, 'bn' => $bn, 'en' => $en, 'table' => $table, 'module' => 'home.rent', 'columns' => $columns, 'query' => DB::table($table)->where('business_id', $id)->orderBy('created_at')->orderBy('id')->select([...$columns, 'id'])]);
         }
 
         // M54.02, M54.03 (batch 33): days checked, meals of each member, what a meal counts, bazar turns.

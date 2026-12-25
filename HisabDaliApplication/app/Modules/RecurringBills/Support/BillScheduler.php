@@ -44,7 +44,8 @@ final class BillScheduler
         $counts = ['runs' => 0, 'bills_posted' => 0, 'failed' => 0, 'reminders' => 0, 'overdue' => 0];
 
         RecurringBill::withoutGlobalScope('business')->where('active', true)
-            ->where('starts_on', '<=', $today)
+            // Batch 34: a bill that is made ahead of its date (ahead_days) comes before that day.
+            ->whereRaw('starts_on <= ?::date + ahead_days', [$today])
             // Batch 11 (M32.06): no new entries for a limited business; its latest bills are made the morning after it pays.
             ->whereNotIn('business_id', Subscriptions::limitedIds())
             ->orderBy('business_id')->orderBy('id')
@@ -83,7 +84,7 @@ final class BillScheduler
 
         $last = RecurringBillRun::withoutGlobalScope('business')->where('recurring_bill_id', $bill->getKey())->max('bill_date');
         $last = $last ? CarbonImmutable::parse((string) $last)->toDateString() : null;
-        $dates = BillDates::between(self::schedule($bill), $last, $today);
+        $dates = BillDates::between(self::schedule($bill), $last, CarbonImmutable::parse($today)->addDays((int) $bill->ahead_days)->toDateString());
         $dates = array_slice($dates, -max(1, (int) BillSettings::get('catch_up_max')));
 
         foreach ($dates as $date) {
@@ -107,7 +108,7 @@ final class BillScheduler
                         'auto_create' => $bill->auto_create,
                         'bill_date' => $date,
                         'last_date' => $lastDate->toDateString(),
-                        'remind_on' => $lastDate->subDays((int) $bill->remind_before_days)->toDateString(),
+                        'remind_on' => $lastDate->subDays((int) $bill->remind_before_days + (int) $bill->ahead_days)->toDateString(),
                         'amount_paisa' => $bill->runAmount(),
                         'status' => RecurringBillRun::DUE,
                         'meta' => array_filter(['estimated_paisa' => $bill->estimated_paisa, 'template_version' => $bill->version]),
@@ -208,7 +209,8 @@ final class BillScheduler
             '_push_dedupe' => $run->business_id.':bills:'.$today,
             '_subject_type' => 'recurring_bill_run',
             '_subject_id' => (string) $run->getKey(),
-        ], route('panel.recurring_bills.show', $run->recurring_bill_id, false));
+        ], $business->type === 'assistant' // batch 34 (M56.01): the simple page
+            ? route('panel.my_bills.show', $run->recurring_bill_id, false) : route('panel.recurring_bills.show', $run->recurring_bill_id, false));
     }
 
     /** The schedule fields BillDates reads. */

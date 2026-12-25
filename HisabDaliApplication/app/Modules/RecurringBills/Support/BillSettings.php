@@ -38,6 +38,8 @@ final class BillSettings
             'farm' => ['rent' => '5170', '*' => '5290'],
             'shop' => ['rent' => '5100', 'electricity' => '5110', 'internet' => '5150', 'mobile' => '5150', '*' => '5290'],
             'service' => ['rent' => '5100', 'electricity' => '5110', 'gas' => '5110', 'internet' => '5150', 'mobile' => '5150', '*' => '5290'],
+            // Batch 34 (M56.01): a home; school 5190, an instalment 5210.
+            'home' => ['rent' => '5100', 'electricity' => '5110', 'gas' => '5110', 'water' => '5110', 'internet' => '5150', 'mobile' => '5150', 'school' => '5190', 'instalment' => '5210', '*' => '5290'],
             'general' => ['rent' => '5100', 'electricity' => '5110', 'gas' => '5110', 'water' => '5110', 'internet' => '5150', 'mobile' => '5150', '*' => '5290'],
         ],
         // A bill started in the past makes at most this many runs at once (the latest ones); older dates are skipped.

@@ -88,6 +88,11 @@ class SmsMessage extends Model
             return (string) __('mess_money.sms.hidden');
         }
 
+        // Batch 34 (M55.03): what a tenant paid or owes, only for who may see bills.
+        if ($this->purpose === 'rent_account' && \App\Modules\RentBills\Support\RentSms::veiled()) {
+            return (string) __('rent_bills.sms.hidden');
+        }
+
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
     }
 

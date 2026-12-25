@@ -5,6 +5,7 @@ namespace App\Support;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\In;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 final class OldInput
 {
     /** Rules that ask for one value. */
-    private const ONE = ['string', 'numeric', 'integer', 'boolean', 'uuid', 'date'];
+    private const ONE = ['string', 'numeric', 'integer', 'boolean', 'uuid', 'date', 'in'];
 
     /** For Exceptions::render(): changes only what is kept, so it answers null and the usual answer follows. */
     public static function tidy(ValidationException $e, Request $request): null
@@ -31,10 +32,12 @@ final class OldInput
 
         foreach ($e->validator->getRules() as $field => $rules) {
             $value = Arr::get($input, $field);
-            $rules = array_filter((array) $rules, is_string(...));
+            // Batch 34: a choice (Rule::in) is one value too.
+            $rules = array_map(fn ($r) => $r instanceof In ? 'in' : $r, (array) $rules);
+            $rules = array_filter($rules, is_string(...));
             $list = array_filter($rules, fn (string $r) => $r === 'array' || str_starts_with($r, 'array:')) !== [];
 
-            if (is_array($value) ? ! $list && array_filter($rules, fn (string $r) => in_array($r, self::ONE, true) || Str::startsWith($r, ['decimal:', 'date_format:'])) !== [] : $list && $value !== null) {
+            if (is_array($value) ? ! $list && array_filter($rules, fn (string $r) => in_array($r, self::ONE, true) || Str::startsWith($r, ['decimal:', 'date_format:', 'in:'])) !== [] : $list && $value !== null) {
                 Arr::forget($input, $field);
             }
         }

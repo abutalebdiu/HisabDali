@@ -22,7 +22,7 @@
     $only = $only ?? null;
     $canSee = isset($owner) && $owner && Document::ownerTypeOf($owner) !== null && DocumentOwners::canView($owner);
     if ($canSee) {
-        $all = Document::forOwner($owner)->current()->latest()->get();
+        $all = \App\Modules\RentTerms\Support\Deeds::limit(Document::forOwner($owner), \App\Support\Access\Access::allows(...))->current()->latest()->get();
         $photos = $all->where('kind', Document::PHOTO)->values();
         $papers = $all->where('kind', '!=', Document::PHOTO)->whereNull('page_of_id')->values();
         $pageCounts = $all->whereNotNull('page_of_id')->countBy('page_of_id');

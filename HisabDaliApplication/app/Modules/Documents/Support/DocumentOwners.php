@@ -53,7 +53,10 @@ class DocumentOwners
     /** May the signed-in person see this owner's documents? */
     public static function canView(Model $owner): bool
     {
-        return Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner))
+        // Batch 34 (M56.02): the pictures of the own papers are seen, added and removed on their own page only.
+        return ! $owner instanceof \App\Modules\MyPapers\Models\MyPaper && Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner))
+            // Batch 34 (M55.01): nor of somebody who is here only for a role the reader may not see.
+            && (! $owner instanceof Party || Party::query()->shown()->whereKey($owner->getKey())->exists())
             // Batch 28 (M45.01): who sees only the own sites sees no papers of another one.
             && (! $owner instanceof \App\Models\Operation || $owner->operation_type !== \App\Models\Operation::PROJECT || \App\Modules\ConProjects\Support\Projects::ofOperation((string) $owner->getKey()) !== null);
     }

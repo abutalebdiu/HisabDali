@@ -63,6 +63,8 @@ class Document extends Model
         'employee' => \App\Modules\Hr\Models\Employee::class,
         // Batch 27 (M44.02): papers of a traveller, seen with service.travel.traveller.view; the file is sealed and opens with .reveal.
         'traveller' => \App\Modules\Travellers\Models\Traveller::class,
+        // Batch 34 (M56.02): pictures of the own papers of a person; sealed, and seen on the page of that paper only.
+        'my_paper' => \App\Modules\MyPapers\Models\MyPaper::class,
         // Batch 31 (M49.06): the signed minutes of a meeting, seen with ...meeting.view.
         'meeting' => \App\Modules\Meetings\Models\Meeting::class,
     ];

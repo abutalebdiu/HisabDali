@@ -265,6 +265,9 @@ final class Vouchers
             \App\Modules\Family\Support\FamilyCosts::follow($old, $new);
             // Batch 33 (M54.03): so does who did the shopping of a mess.
             \App\Modules\MessMoney\Support\MessCosts::follow($old, $new);
+            // Batch 34 (M55.06): the repair or the part of a tax it was paid for.
+            \App\Modules\RentRepairs\Support\Costs::follow($old, $new);
+            \App\Modules\RentTaxes\Support\Taxes::follow($old, $new);
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),

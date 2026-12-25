@@ -27,6 +27,8 @@ final class ScheduleLinks
         // Batch 32 (M52.03): savings of a home.
         'home_saving_pay' => ['panel.home_savings.show', 'saving_id'],
         'home_saving_end' => ['panel.home_savings.show', 'saving_id'],
+        // Batch 34 (M56.03): regular work of the to-do list.
+        'my_task' => ['panel.my_tasks.show', 'my_task_id'],
     ];
 
     /** Path of the page (no host), or null when there is none. */

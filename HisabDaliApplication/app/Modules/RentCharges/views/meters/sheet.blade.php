@@ -1,0 +1,25 @@
+{{-- M55.04 All meters read on one page (/panel/rent_charges/meters). Needs what RentMeterController::sheet gives. Added by hand (batch 34). --}}
+@php use App\Modules\CoopSavings\Support\SheetList; use App\Modules\RentCharges\Support\MeterSheet; use App\Support\Access\Access; use App\Support\Display; $edit = Access::allows('core.ledger.meter.update'); $parts = ['0' => $rows->where('main', false), '1' => $rows->where('main', true)]; @endphp
+<x-layouts.panel :title="__('rent_charges.sheet.title')">
+    <h1 class="text-xl font-semibold sm:text-2xl">{{ __('rent_charges.sheet.title') }}</h1><p class="mb-3 mt-1 max-w-2xl text-sm text-gray-600">{{ __('rent_charges.sheet.help') }}</p>
+    @include('rent_bills::partials.nav', ['at' => 'meters'])
+    @if ($rows->isEmpty())<p class="card max-w-2xl text-gray-600">{{ __('rent_charges.sheet.none') }} @if ($may['bill_manage'])<a href="{{ route('panel.rent_charges.index') }}" class="underline">{{ __('rent_charges.title') }}</a>@endif</p>@else
+        @foreach ($compared as $c)<p @class(['mb-2 max-w-2xl rounded-lg px-3 py-2 text-sm', 'bg-amber-50 text-amber-900' => $c['over'], 'bg-gray-50 text-gray-700' => ! $c['over']])>{{ __('rent_charges.sheet.compare', ['name' => $c['name'], 'main' => $c['main'], 'subs' => $c['subs']]) }} @if ($c['over']){{ __('rent_charges.sheet.compare_over') }}@endif</p>@endforeach
+        @error('now')<p class="alert-error mb-3 max-w-2xl" role="alert">{{ $message }}</p>@enderror
+        <form id="round" method="POST" action="{{ route('panel.rent_charges.meters.store') }}" class="max-w-2xl" novalidate>@csrf<div class="card mb-3"><x-form.date name="day" :label="__('rent_charges.fields.reading_on')" :value="$today" required /></div></form>
+        @foreach ($parts as $main => $list)@if ($list->isNotEmpty())
+            @if ($main)<h2 class="mb-1 mt-4 font-semibold">{{ __('rent_charges.sheet.mains') }}</h2>@endif
+            <ul class="card max-w-2xl divide-y divide-gray-100 !p-0 text-sm">@foreach ($list as $r)@php $id = (string) $r->meter->getKey(); $last = $r->last; @endphp
+                <li class="px-4 py-3"><div class="flex items-start gap-3"><label for="now_{{ $id }}" class="min-w-0 flex-1"><strong class="text-base text-emerald-800">{{ $r->charge ? $r->charge->unit->fullLabel() : $r->meter->name }}</strong> @if ($r->charge){{ __('rent_charges.options.kind.'.$r->charge->kind) }}@endif
+                        <span class="block text-gray-600">{{ $last ? __('rent_charges.sheet.last', ['value' => MeterSheet::units((string) $last->reading_value), 'date' => Display::date($last->reading_on)]) : __('rent_charges.sheet.never') }}</span>
+                        @if ($last?->units_used !== null)<span class="block text-xs text-gray-600">{{ $last->estimate_paisa === null ? __('rent_charges.sheet.used_units', ['units' => MeterSheet::units((string) $last->units_used)]) : __('rent_charges.sheet.used', ['units' => MeterSheet::units((string) $last->units_used), 'sum' => SheetList::sum((int) $last->estimate_paisa)]) }}</span>@endif
+                        @if (! $r->main && $r->meter->unit_price === null)<span class="block text-xs text-amber-800">{{ __('rent_charges.sheet.price') }} @if ($edit)<a href="{{ route('panel.meters.edit', $r->meter) }}" class="underline">{{ __('rent_charges.sheet.price_link') }}</a>@endif</span>@endif</label>
+                    <span class="shrink-0"><input form="round" id="now_{{ $id }}" name="now[{{ $id }}]" value="{{ old('now.'.$id) }}" inputmode="decimal" autocomplete="off" class="input w-32 text-right !text-lg" placeholder="{{ __('rent_charges.fields.now') }}"></span></div>
+                    @error('now.'.$id)<p class="error" role="alert">{{ $message }}</p>@enderror
+                    @if (in_array($id, $ask, true))<label class="mt-1 flex items-center gap-2"><input form="round" type="checkbox" name="sure[]" value="{{ $id }}" class="h-5 w-5 rounded border-gray-300 text-emerald-600"> {{ __('rent_charges.sheet.sure') }}</label>@endif
+                    @if ($last)<details class="mt-1" @if (in_array($id, (array) old('reset'), true)) open @endif><summary class="cursor-pointer text-xs text-gray-600">{{ __('rent_charges.sheet.reset') }}</summary><label class="mt-1 flex items-center gap-2"><input form="round" type="checkbox" name="reset[]" value="{{ $id }}" class="h-5 w-5 rounded border-gray-300 text-emerald-600" @checked(in_array($id, (array) old('reset'), true))> {{ __('rent_charges.sheet.reset') }}</label>
+                        @if ($may['bill_manage'])<form method="POST" action="{{ route('panel.rent_charges.meters.undo', $last) }}" class="mt-1">@csrf<button type="submit" class="btn-link !px-0 text-xs text-red-700">{{ __('rent_charges.sheet.undo') }}</button></form>@endif</details>@endif</li>
+            @endforeach</ul>@endif @endforeach
+        <p class="mt-4 flex flex-wrap gap-2"><button type="submit" form="round" class="btn-primary !px-6 !py-3 !text-base">{{ __('rent_charges.buttons.save') }}</button><a href="{{ route('panel.rent_bills.index') }}" class="btn-secondary">{{ __('rent_charges.sheet.to_bills') }}</a></p>
+    @endif
+</x-layouts.panel>

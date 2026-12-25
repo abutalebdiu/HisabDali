@@ -14,8 +14,8 @@ class OldInputTest extends TestCase
 {
     public function test_only_values_no_form_can_show_are_left_out(): void
     {
-        $typed = ['name' => ['x' => 'y'], 'kind' => ['z'], 'day' => '2026-02-31', 'sum' => '৫০a', 'tags' => ['a', 'b'], 'rows' => [['n' => 'ক', 'sum' => ['x']], ['n' => 'খ', 'sum' => '5']], 'list' => 'zzz', 'free' => ['kept'], 'empty' => null];
-        $rules = ['name' => ['required', 'string'], 'kind' => ['nullable', 'string', Rule::in(['a'])], 'day' => ['date_format:Y-m-d'], 'sum' => 'required|numeric', 'tags' => ['array'], 'tags.*' => ['string'], 'rows' => ['array', 'max:1'], 'rows.*.n' => ['string'], 'rows.*.sum' => ['numeric'], 'list' => ['array'], 'empty' => ['nullable', 'array']];
+        $typed = ['name' => ['x' => 'y'], 'kind' => ['z'], 'day' => '2026-02-31', 'sum' => '৫০a', 'tags' => ['a', 'b'], 'rows' => [['n' => 'ক', 'sum' => ['x']], ['n' => 'খ', 'sum' => '5']], 'list' => 'zzz', 'free' => ['kept'], 'empty' => null, 'choice' => ['z'], 'choices' => ['z']];
+        $rules = ['name' => ['required', 'string'], 'kind' => ['nullable', 'string', Rule::in(['a'])], 'day' => ['date_format:Y-m-d'], 'sum' => 'required|numeric', 'tags' => ['array'], 'tags.*' => ['string'], 'rows' => ['array', 'max:1'], 'rows.*.n' => ['string'], 'rows.*.sum' => ['numeric'], 'list' => ['array'], 'empty' => ['nullable', 'array'], 'choice' => ['nullable', Rule::in(['a'])], 'choices' => ['array', Rule::in(['a'])]];
         $request = Request::create('/x', 'POST', $typed);
 
         try {
@@ -25,7 +25,7 @@ class OldInputTest extends TestCase
             $this->assertNull(OldInput::tidy($e, $request));
         }
 
-        $this->assertSame(['day' => '2026-02-31', 'sum' => '৫০a', 'tags' => ['a', 'b'], 'rows' => [['n' => 'ক'], ['n' => 'খ', 'sum' => '5']], 'free' => ['kept'], 'empty' => null], $request->input());
+        $this->assertSame(['day' => '2026-02-31', 'sum' => '৫০a', 'tags' => ['a', 'b'], 'rows' => [['n' => 'ক'], ['n' => 'খ', 'sum' => '5']], 'free' => ['kept'], 'empty' => null, 'choices' => ['z']], $request->input());
     }
 
     public function test_a_refusal_without_rules_keeps_what_was_typed(): void

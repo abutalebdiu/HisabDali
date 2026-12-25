@@ -14,14 +14,19 @@ use Carbon\Carbon;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Support\Facades\DB;
 
-/** A household (a personal assistant: it reads the words of a home and has the general chart; the own book of a person or a family has its own since batch 32, a mess since batch 33) on 20 December 2026, and expenses written the way the software writes them. */
+/**
+ * A household on 20 December 2026, and expenses written the way the software writes them. Every type that reads the words of a home
+ * is private and has a chart of its own by now (the last one, a personal assistant, since batch 34), so a club stands in for it here: a
+ * plain business with the general chart that is told to use the words of a home.
+ */
 trait BudgetTestSetup
 {
     private Business $business;
 
-    protected function open(string $type = 'assistant', string $now = '2026-12-20 12:00:00'): void
+    protected function open(string $type = 'club', string $now = '2026-12-20 12:00:00'): void
     {
         $this->withoutVite();
+        config(['hisabdali.budgets.home_types' => ['personal', 'family', 'mess', 'assistant', 'club']]);
         Carbon::setTestNow(Carbon::parse($now, 'Asia/Dhaka'));
         $this->seed(UnitSeeder::class);
         $this->business = $this->signInOwner($type)['business'];

@@ -29,6 +29,12 @@ class PrivateTypesQuietTest extends TestCase
         $this->quiet('landlord');
     }
 
+    /** Batch 34 (M56). */
+    public function test_an_assistant(): void
+    {
+        $this->quiet('assistant');
+    }
+
     private function quiet(string $type): void
     {
         $this->setUpHome($type);
@@ -51,7 +57,7 @@ class PrivateTypesQuietTest extends TestCase
             $this->get(url((string) $rows->firstWhere('channel', 'in_app')->url))->assertOk();
         }
         foreach (['notifications', 'schedules', 'audit_logs'] as $table) {
-            $all = json_encode(DB::table($table)->where('business_id', $this->home->getKey())->get(), JSON_UNESCAPED_UNICODE);
+            $all = Ids::without(json_encode(DB::table($table)->where('business_id', $this->home->getKey())->get(), JSON_UNESCAPED_UNICODE));
 
             foreach (['কিডনি', 'জমিরুদ্দিন', 'হৃদরোগ', '7531', '৭,৫৩১', '7,531', '7642', '৭,৬৪২', '7,642', '5432', '৫,৪৩২', '9876', '৯,৮৭৬', '৳ ', 'schedules.news', 'budgets.notice'] as $word) {
                 $this->assertStringNotContainsString($word, $all, $table.': '.$word);

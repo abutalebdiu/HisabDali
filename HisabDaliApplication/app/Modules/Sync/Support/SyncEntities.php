@@ -198,6 +198,16 @@ final class SyncEntities
         'mess_back' => ['home.mess', 'home.mess.account.view', null, null],
         'mess_share' => ['home.mess', 'home.mess.account.view', null, null],
         'mess_start' => ['home.mess', 'home.mess.account.view', null, null],
+        // Batch 34 (M55): written on the web only.
+        'rent_bill' => ['home.rent', 'home.rent.bill.view', null, null],
+        'rent_take' => ['home.rent', 'home.rent.bill.view', null, null],
+        'rent_advance' => ['home.rent', 'home.rent.advance.view', null, null],
+        'rent_advance_back' => ['home.rent', 'home.rent.advance.view', null, null],
+        'rent_set_off' => ['home.rent', 'home.rent.advance.view', null, null],
+        'rent_let_off' => ['home.rent', 'home.rent.bill.view', null, null],
+        'rent_back' => ['home.rent', 'home.rent.advance.view', null, null],
+        'rent_start' => ['home.rent', 'home.rent.advance.view', null, null],
+        'rent_move' => ['home.rent', 'home.rent.advance.view', null, null],
         // Batch 24 (M39.03): the money of rented vehicles, written on the web only.
         'rental_receipt' => ['transport.rental', 'transport.rental.booking.view', null, null],
         'rental_deposit' => ['transport.rental', 'transport.rental.booking.view', null, null],
@@ -469,9 +479,12 @@ final class SyncEntities
                 'hidden' => ['file_path', 'purged_at'],
                 // Batch 18 (M79.01): papers of an employee only for who may see employees.
                 // Batch 27 (M44.02): the same for papers of a traveller.
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) ? $q : $q
+                // Batch 34 (M56.02): pictures of the own papers never go to the phone.
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) ? $q->where('documentable_type', '!=', 'my_paper') : $q->where('documentable_type', '!=', 'my_paper')
                     ->when(! in_array('hr.employee.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'employee'))
-                    ->when(! in_array('service.travel.traveller.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'traveller')),
+                    ->when(! in_array('service.travel.traveller.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'traveller'))
+                    // Batch 34 (M55.01, M55.02): papers of a tenant, and the agreement among them.
+                    ->tap(fn ($w) => \App\Modules\Documents\Support\DocumentVisibility::limitParties($w, fn (string $key) => in_array($key, $keys, true), (string) $b->getKey())),
             ],
             // Batch 30 (M49.03): what an association lent to a member only for who may see such loans; the same for the operation and the vouchers of it.
             'loan' => ['model' => Loan::class, 'module_key' => 'core.ledger', 'view' => 'core.ledger.loan.view', 'tier' => 2,

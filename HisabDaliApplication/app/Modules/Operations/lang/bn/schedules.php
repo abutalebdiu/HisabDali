@@ -94,6 +94,7 @@ return [
         'travel_due' => 'যাত্রার কিস্তি',
         'home_saving_pay' => 'সঞ্চয়ের কিস্তি',
         'home_saving_end' => 'সঞ্চয়ের মেয়াদ শেষ',
+        'my_task' => 'নিয়মিত কাজ',
     ],
     'freqs' => [
         'once' => 'একবার',

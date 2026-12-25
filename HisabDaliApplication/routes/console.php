@@ -249,18 +249,29 @@ Schedule::call(fn () => \App\Modules\Zakat\Support\Reminders::run())->dailyAt((s
 // M54.03 (batch 33): the evening before a bazar turn, one notice in the app; looks every half hour of the evening and tells once.
 Schedule::call(fn () => \App\Modules\MessMeals\Support\TurnNews::run())->everyThirtyMinutes()->timezone('Asia/Dhaka')->between(...(array) \App\Modules\Mess\Support\MessSettings::get('turn_news'))->name('mess-turn-news')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Budgets\Support\Alerts::run())->dailyAt((string) \App\Modules\Budgets\Support\BudgetSettings::get('job_time'))->timezone('Asia/Dhaka')->name('budget-alerts')->withoutOverlapping();
+// Batch 34 (M55.03): time to make the bills of the month, and rent that is late; in the app only, once a month each.
+Schedule::call(fn () => \App\Modules\RentBills\Support\BillNotices::run())->dailyAt((string) config('hisabdali.rent.bill_notice_time', '09:05'))->timezone('Asia/Dhaka')->name('rent-bill-notices')->withoutOverlapping();
 // Batch 33 (M53.03): budgets of a year of a family that are nearly or fully used, in case the look after an entry missed one.
 Schedule::call(fn () => \App\Modules\FamilyYear\Support\YearAlerts::run())->dailyAt((string) config('hisabdali.family.year_job_time', '20:40'))->timezone('Asia/Dhaka')->name('family-year-alerts')->withoutOverlapping();
 // Batch 33 (M53.05): on the 1st, in the app only: the summary of last month of a family is ready; once for a month and person.
 Schedule::call(fn () => \App\Modules\FamilySummary\Support\SummaryNews::run())->monthlyOn(1, (string) config('hisabdali.family.summary_time', '09:10'))->timezone('Asia/Dhaka')->name('family-summary-news')->withoutOverlapping();
+// Batch 34 (M55.02): rent agreements whose term ends and rents that may rise; in the app only, once each.
+Schedule::call(fn () => \App\Modules\RentTerms\Support\TermNews::run())->dailyAt((string) config('hisabdali.rent.term_news_time', '09:20'))->timezone('Asia/Dhaka')->name('rent-term-news')->withoutOverlapping();
+// Batch 34 (M55.06): days of holding tax and land tax of a landlord, 15 and 3 days before and the day after, each once, in the app only.
+Schedule::call(fn () => \App\Modules\RentTaxes\Support\TaxNews::run())->dailyAt((string) config('hisabdali.rent.tax_time', '09:20'))->timezone('Asia/Dhaka')->name('rent-tax-news')->withoutOverlapping();
 // Batch 25 (M33.05): a period is over and its depreciation is not written. Only a notice; nobody posts but a person.
 Schedule::call(fn () => \App\Modules\Depreciation\Support\PeriodNews::run())->dailyAt((string) \App\Modules\Depreciation\Support\DepreciationSettings::get('news_time'))->timezone('Asia/Dhaka')->name('depreciation-news')->withoutOverlapping();
+// Batch 34 (M56.02, M56.04): papers that come to their last day and special days, in the app only, each step once.
+Schedule::call(fn () => \App\Modules\MyPapers\Support\PaperNews::run())->dailyAt((string) \App\Modules\MyPapers\Support\Papers::get('job_time'))->timezone('Asia/Dhaka')->name('my-paper-news')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\MyDays\Support\DayNews::run())->dailyAt((string) \App\Modules\MyDays\Support\Days::get('job_time'))->timezone('Asia/Dhaka')->name('my-day-news')->withoutOverlapping();
 // Batch 26 (M79.10): the last day to deposit tax kept from salaries.
 Schedule::call(fn () => \App\Modules\StaffFunds\Support\TaxNews::run())->dailyAt((string) \App\Modules\StaffFunds\Support\FundSettings::get('news_time'))->timezone('Asia/Dhaka')->name('staff-tax-news')->withoutOverlapping();
 // Batch 26 (M79.11): the last day to pay somebody who left comes near or is over.
 Schedule::call(fn () => \App\Modules\StaffLeaving\Support\LeavingNews::run())->dailyAt((string) \App\Modules\StaffLeaving\Support\LeavingSettings::get('job_time'))->timezone('Asia/Dhaka')->name('staff-leaving-news')->withoutOverlapping();
 // Batch 24 (M36.06): what looks unusual in the books; every ten minutes of the night a piece, each business once and only when something was written since.
 Schedule::call(fn () => \App\Modules\BookWarnings\Support\Looks::run())->everyTenMinutes()->timezone('Asia/Dhaka')->between((string) \App\Modules\BookWarnings\Support\WarningSettings::get('job_from'), (string) \App\Modules\BookWarnings\Support\WarningSettings::get('job_until'))->name('book-warnings')->withoutOverlapping();
+// Batch 34 (M56.03): a task of the to-do list whose time has come.
+Schedule::call(fn () => \App\Modules\MyTasks\Support\Reminders::run())->everyFiveMinutes()->name('my-tasks-reminders')->withoutOverlapping();
 // Batch 23 (M81.11): job cards and entries in the books of providers that could not be written at once.
 Schedule::call(fn () => \App\Modules\ServiceBooks\Support\JobBooks::run())->everyMinute()->name('service-books')->withoutOverlapping();
 // Batch 11 (M32.07): AI credit orders nobody paid.

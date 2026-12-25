@@ -43,6 +43,8 @@ class SmsController extends Controller
             ->when($filters['q'] !== '' && \App\Modules\CoopPassbook\Support\Statements::veiled(), fn ($q) => $q->where('purpose', '<>', 'coop_statement'))
             // Batch 33 (M54.06): nor what a member of a mess gets or owes.
             ->when($filters['q'] !== '' && \App\Modules\MessMoney\Support\AccountSms::veiled(), fn ($q) => $q->where('purpose', '<>', 'mess_account'))
+            // Batch 34 (M55.03): nor what a tenant paid or owes.
+            ->when($filters['q'] !== '' && \App\Modules\RentBills\Support\RentSms::veiled(), fn ($q) => $q->where('purpose', '<>', 'rent_account'))
             // Batch 31 (M50.05): nor what a flat owes.
             ->when($filters['q'] !== '' && \App\Modules\FlatNotices\Support\BuildingSms::veiled(), fn ($q) => $q->where('purpose', '<>', 'flat_dues'))
             ->when($filters['q'] !== '' && \App\Modules\CoopSavings\Support\DuesSms::veiled(), fn ($q) => $q->where(fn ($w) => $w->whereNull('ref_type')->orWhere('ref_type', '<>', (new \App\Modules\CoopSavings\Models\CoopSavingReminder)->getMorphClass())))

@@ -71,7 +71,11 @@ final class Bills
                 'due_after_days' => (int) $data['due_after_days'],
                 'remind_before_days' => (int) $data['remind_before_days'],
                 'auto_create' => $data['auto_create'],
+                // Batch 34 (M56.01): kept as it is by the page of M13.13, which does not ask for it.
+                'ahead_days' => (int) ($data['ahead_days'] ?? $bill->ahead_days ?? 0),
                 'payment_account_id' => $data['payment_account_id'] ?? null,
+                // Batch 34 (M55.04): the house of a landlord; a page that does not ask for it leaves it.
+                'asset_id' => array_key_exists('asset_id', $data) ? $data['asset_id'] : $bill->asset_id,
                 'active' => (bool) ($data['active'] ?? true),
             ]);
 
@@ -127,6 +131,7 @@ final class Bills
             $voucher = CategoryVouchers::record($business, 'expense', [
                 'voucher_date' => $run->bill_date->toDateString(),
                 'party_id' => $bill->party_id,
+                'asset_id' => $bill->asset_id,
                 'notes' => self::note($run),
                 'lines' => [['account_id' => $bill->expense_account_id, 'amount_paisa' => $amountPaisa, 'description' => $run->name]],
                 'payments' => [],
@@ -162,8 +167,8 @@ final class Bills
             if ($amount <= 0) {
                 throw new BillException('recurring_bills.errors.amount', [], 'amount');
             }
-            if ($paidOn < $run->bill_date->toDateString()) {
-                throw new BillException('recurring_bills.errors.paid_before_bill', ['date' => \App\Support\Display::date($run->bill_date)], 'paid_on');
+            if ($paidOn < $run->firstPayDay()) {
+                throw new BillException('recurring_bills.errors.paid_before_bill', ['date' => \App\Support\Display::date(\Carbon\CarbonImmutable::parse($run->firstPayDay()))], 'paid_on');
             }
 
             $business = Business::query()->findOrFail($run->business_id);
@@ -173,6 +178,7 @@ final class Bills
                 $voucher = CategoryVouchers::record($business, 'expense', [
                     'voucher_date' => $paidOn,
                     'party_id' => $bill->party_id,
+                    'asset_id' => $bill->asset_id,
                     'notes' => $note,
                     'lines' => [['account_id' => $bill->expense_account_id, 'amount_paisa' => $amount, 'description' => $run->name]],
                     'payments' => [['account_id' => $data['payment_account_id'], 'amount_paisa' => $amount]],
@@ -337,6 +343,8 @@ final class Bills
                 ->whereHas('roles', fn ($q) => $q->whereIn('role_key', $roles))
                 ->orderBy('name')->get()
                 ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name])->all(),
+            // Batch 34 (M55.04): the houses of a landlord; nobody else is asked.
+            'houses' => ($b = \App\Support\Access\CurrentBusiness::get())?->type === 'landlord' ? \App\Modules\Properties\Support\Houses::options($b) : [],
         ];
     }
 

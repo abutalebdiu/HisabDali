@@ -1,4 +1,4 @@
-{{-- M55.01 A tenant moves to another unit. Needs $tenancy, $units, $today. Added by hand (batch 33). --}}
+{{-- M55.01 A tenant moves to another unit. Needs $tenancy, $units, $today, $carry (offer to take the account along). Added by hand (batch 33). --}}
 @php $title = __('rent_tenants.move.title', ['name' => $tenancy->party?->name]); @endphp
 <x-layouts.panel :title="$title">
     <p class="mb-2 text-sm"><a href="{{ route('panel.rent_tenants.show', $tenancy) }}" class="btn-link !px-0">← {{ $tenancy->party?->name }}</a></p>
@@ -8,6 +8,7 @@
     <form method="POST" action="{{ route('panel.rent_tenants.move.store', $tenancy) }}" class="card max-w-2xl space-y-4" novalidate>@csrf
         <x-form.select name="unit_id" :label="__('rent_tenants.move.to')" required :options="$units" />
         <x-form.date name="from" :label="__('rent_tenants.move.from')" :value="$today" :help="__('rent_tenants.move.help')" required />
+        @if ($carry)<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="carry" value="1" class="h-5 w-5 rounded border-gray-300 text-emerald-600" @checked(old('_token') === null || old('carry'))> {{ __('rent_advances.carry.tick') }}</label>@endif
         <div class="flex flex-wrap gap-2"><button type="submit" class="btn-primary">{{ __('rent_tenants.move.button') }}</button><a href="{{ route('panel.rent_tenants.show', $tenancy) }}" class="btn-secondary">{{ __('ui.cancel') }}</a></div>
     </form>@endif
 </x-layouts.panel>

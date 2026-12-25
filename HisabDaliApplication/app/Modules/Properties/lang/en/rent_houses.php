@@ -6,7 +6,7 @@ return [
     'title' => 'Houses',
     'singular' => 'House',
     'help' => 'Your houses, buildings or markets, and what is let and what is empty in them.',
-    'nav' => ['houses' => 'Houses', 'units' => 'Flats and units', 'tenants' => 'Tenants', 'many' => 'Many units at once', 'papers' => 'Old papers', 'away' => 'Put away'],
+    'nav' => ['houses' => 'Houses', 'units' => 'Flats and units', 'tenants' => 'Tenants', 'agreements' => 'Agreements', 'advances' => 'Advances', 'many' => 'Many units at once', 'papers' => 'Old papers', 'away' => 'Put away'],
     'fields' => ['name' => 'Name of the house', 'kind' => 'What it is', 'district' => 'District', 'upazila' => 'Upazila or thana', 'address' => 'Address', 'floors' => 'Floors', 'words' => 'Note'],
     'options' => ['kind' => ['house' => 'House', 'building' => 'Building', 'market' => 'Market', 'tinshed' => 'Tin shed', 'store' => 'Garage or store', 'other' => 'Something else']],
     'form' => [

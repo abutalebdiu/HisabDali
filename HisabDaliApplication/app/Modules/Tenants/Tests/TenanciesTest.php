@@ -57,7 +57,7 @@ class TenanciesTest extends TestCase
         // Sent twice: once.
         $this->post('/panel/rent_tenants', $form)->assertRedirect('/panel/rent_tenants/'.$row->getKey());
         $this->assertSame([2, 2], [RentTenancy::query()->count(), Party::query()->count()]);
-        $this->get('/panel/rent_tenants/'.$row->getKey())->assertOk()->assertSee('হারুন অর রশিদ')->assertSee('দুই মাস থাকবেন')->assertSee(__('rent_tenants.advance'))->assertSee(__('rent_papers.write'));
+        $this->get('/panel/rent_tenants/'.$row->getKey())->assertOk()->assertSee('হারুন অর রশিদ')->assertSee('দুই মাস থাকবেন')->assertSee(__('rent_agreements.write'))->assertSee(__('rent_advances.take.short'))->assertSee(__('rent_papers.write'));
         $this->get('/panel/rent_tenants')->assertOk()->assertSee('হারুন')->assertSee('মালেকা')->assertDontSee('দুই মাস থাকবেন');
         $this->get('/panel/rent_tenants?q=০৮২২')->assertOk()->assertSee('হারুন')->assertDontSee('মালেকা');
         $this->get('/panel/rent_tenants?q=a1')->assertOk()->assertSee('মালেকা')->assertDontSee('হারুন');

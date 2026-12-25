@@ -8,6 +8,7 @@ use App\Modules\Properties\Support\RentSettings;
 use App\Modules\Tenants\Models\TenantPaper;
 use App\Support\Display;
 use App\Support\FieldRules;
+use App\Support\OldInput;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
@@ -83,6 +84,9 @@ class TenantPaperRequest extends FormRequest
 
     protected function failedValidation(Validator $validator): void
     {
+        // A list sent for a single box cannot stand in the form that comes back.
+        OldInput::tidy(new ValidationException($validator), $this);
+
         throw new ValidationException($validator, redirect()->to($this->getRedirectUrl())->withInput($this->except(self::SECRET))->withErrors($validator->errors()));
     }
 }

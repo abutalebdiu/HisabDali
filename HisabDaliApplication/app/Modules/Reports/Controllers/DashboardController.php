@@ -136,9 +136,24 @@ class DashboardController extends Controller
         // Batch 33 (M55): a landlord writes tenants, units and costs.
         if ($business->type === 'landlord') {
             $rows = [
+                // Batch 34 (M55.03).
+                ['label' => __('rent_bills.take.title'), 'icon' => 'cash', 'route' => 'panel.rent_bills.take', 'key' => 'home.rent.bill.record', 'module' => 'home.rent'],
+                ['label' => __('rent_bills.title'), 'icon' => 'doc', 'route' => 'panel.rent_bills.index', 'key' => 'home.rent.bill.view', 'module' => 'home.rent'],
                 ['label' => __('rent_tenants.form.new'), 'icon' => 'users', 'route' => 'panel.rent_tenants.create', 'key' => 'home.rent.tenant.manage', 'module' => 'home.rent'],
                 ['label' => __('rent_units.form.new'), 'icon' => 'key', 'route' => 'panel.rent_units.create', 'key' => 'home.rent.unit.manage', 'module' => 'home.rent'],
-                ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
+                // Batch 34 (M55.06): the short form with the house on it.
+                ['label' => __('rent_costs.title'), 'icon' => 'doc', 'route' => 'panel.rent_costs.create', 'key' => 'home.rent.repair.record', 'module' => 'home.rent'],
+            ];
+        }
+
+        // Batch 34 (M56): a personal assistant: today, speaking, and what is to remember.
+        if ($business->type === 'assistant') {
+            $rows = [
+                ['label' => __('panel.menu.my_day'), 'icon' => 'home', 'route' => 'panel.my_day.index', 'key' => 'home.assistant.task.view', 'module' => 'home.assistant'],
+                ['label' => __('panel.menu.my_voice'), 'icon' => 'sparkle', 'route' => 'panel.my_voice.create', 'key' => 'home.assistant.voice.use', 'module' => 'home.assistant'],
+                ['label' => __('my_bills.title'), 'icon' => 'cash', 'route' => 'panel.my_bills.index', 'key' => 'home.assistant.bill.view', 'module' => 'home.assistant'],
+                ['label' => __('my_papers.form.new'), 'icon' => 'doc', 'route' => 'panel.my_papers.create', 'key' => 'home.assistant.paper.manage', 'module' => 'home.assistant'],
+                ['label' => __('my_days.calendar.title'), 'icon' => 'calendar', 'route' => 'panel.my_days.calendar', 'key' => 'home.assistant.day.view', 'module' => 'home.assistant'],
             ];
         }
 
@@ -162,7 +177,10 @@ class DashboardController extends Controller
         // Batch 33 (M54, M55): a mess and a landlord have nothing to sell.
         $first = [
             'mess' => [['mess_members', 'panel.mess_members.create', 'home.mess.member.manage'], ['mess_meals', 'panel.mess_meals.index', 'home.mess.meal.record'], ['mess_costs', 'panel.mess_costs.create', 'home.mess.cost.record'], ['mess_costs_all', 'panel.mess_months.index', 'home.mess.account.view', 'mess_months']],
-            'landlord' => [['rent_houses', 'panel.rent_houses.create', 'home.rent.unit.manage'], ['rent_units', 'panel.rent_units.many', 'home.rent.unit.manage'], ['rent_tenancies', 'panel.rent_tenants.create', 'home.rent.tenant.manage']],
+            'landlord' => [['rent_houses', 'panel.rent_houses.create', 'home.rent.unit.manage'], ['rent_units', 'panel.rent_units.many', 'home.rent.unit.manage'], ['rent_tenancies', 'panel.rent_tenants.create', 'home.rent.tenant.manage'],
+                ['rent_agreements', 'panel.rent_agreements.index', 'home.rent.agreement.manage'], ['rent_bills', 'panel.rent_bills.index', 'home.rent.bill.record']], // batch 34
+            // Batch 34 (M56).
+            'assistant' => [['my_tasks', 'panel.my_tasks.index', 'home.assistant.task.manage'], ['my_bills', 'panel.my_bills.create', 'home.assistant.bill.manage', 'recurring_bills'], ['my_papers', 'panel.my_papers.create', 'home.assistant.paper.manage'], ['my_days', 'panel.my_days.create', 'home.assistant.day.manage']],
         ][$business->type] ?? null;
 
         if ($first !== null) {

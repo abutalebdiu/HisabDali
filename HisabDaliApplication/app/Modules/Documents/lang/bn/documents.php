@@ -84,6 +84,7 @@ return [
         'employee' => 'কর্মচারী',
         'traveller' => 'যাত্রী',
         'meeting' => 'সভা',
+        'my_paper' => 'নিজের কাগজ',
     ],
 
     // Messages (MSG-M34.01-01..10, MSG-M05.04-06, -11).
@@ -162,6 +163,7 @@ return [
             'soon' => ':paper-এর মেয়াদ শেষ :date।',
             'ended' => ':paper-এর মেয়াদ :date শেষ হয়েছে।',
             'more' => 'আরও :nটা কাগজ আছে।',
+            'home_paper' => 'আপনার একটা কাগজ',
         ],
         'sms_status' => [
             'sent' => 'SMS গেছে',
@@ -174,6 +176,9 @@ return [
             'soon' => ':paper (:owner): মেয়াদ শেষ :date, আর :days দিন বাকি।',
             'today' => ':paper (:owner): আজ :date মেয়াদের শেষ দিন।',
             'ended' => ':paper (:owner): মেয়াদ :date শেষ হয়ে গেছে।',
+            'home_soon' => 'আপনার একটা কাগজের মেয়াদ শেষ :date, আর :days দিন বাকি। কোনটা, খুলে দেখুন।',
+            'home_today' => 'আজ :date আপনার একটা কাগজের মেয়াদের শেষ দিন। কোনটা, খুলে দেখুন।',
+            'home_ended' => 'আপনার একটা কাগজের মেয়াদ :date শেষ হয়ে গেছে। কোনটা, খুলে দেখুন।',
         ],
         'mail' => [
             'subject' => ':business: কাগজের মেয়াদ',

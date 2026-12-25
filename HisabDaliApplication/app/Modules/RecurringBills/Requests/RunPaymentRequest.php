@@ -55,9 +55,9 @@ class RunPaymentRequest extends FormRequest
         $validator->after(function (Validator $v) {
             $run = $this->route('run');
 
-            if ($v->errors()->isEmpty() && $run && $this->filled('paid_on') && $this->input('paid_on') < $run->bill_date->toDateString()) {
+            if ($v->errors()->isEmpty() && $run && $this->filled('paid_on') && $this->input('paid_on') < $run->firstPayDay()) {
                 $v->errors()->add('paid_on', __('validation.not_before_field', [
-                    'attribute' => __('recurring_bills.pay.paid_on'), 'date' => \App\Support\Display::date($run->bill_date),
+                    'attribute' => __('recurring_bills.pay.paid_on'), 'date' => \App\Support\Display::date(\Carbon\CarbonImmutable::parse($run->firstPayDay())),
                 ]));
             }
         });

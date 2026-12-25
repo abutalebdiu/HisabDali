@@ -82,6 +82,8 @@ class RecurringBillRequest extends FormRequest
             'payment_account_id' => ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)
                 ->where('status', 'active')->where('is_payment_account', true)->where('is_hidden', false)],
             'active' => ['required', 'boolean'],
+            // Batch 34 (M55.04): only the form of a landlord asks for the house.
+            'asset_id' => ['nullable', 'uuid', Rule::exists('rent_houses', 'asset_id')->where('business_id', $business)],
         ];
     }
 
@@ -141,7 +143,7 @@ class RecurringBillRequest extends FormRequest
         return collect([
             'name', 'bill_kind', 'expense_account_id', 'party_id', 'frequency', 'interval_days', 'day_of_month', 'month_of_year',
             'starts_on', 'ends_on', 'amount_kind', 'amount', 'estimated_amount', 'due_after_days', 'remind_before_days',
-            'auto_create', 'payment_account_id', 'active',
+            'auto_create', 'payment_account_id', 'active', 'asset_id',
         ])->mapWithKeys(fn (string $f) => [$f => __('recurring_bills.fields.'.$f)])->all();
     }
 
@@ -170,6 +172,6 @@ class RecurringBillRequest extends FormRequest
             'auto_create' => $v['auto_create'],
             'payment_account_id' => ($v['payment_account_id'] ?? '') !== '' ? $v['payment_account_id'] : null,
             'active' => (bool) $v['active'],
-        ];
+        ] + ($this->has('asset_id') ? ['asset_id' => ($v['asset_id'] ?? '') !== '' ? $v['asset_id'] : null] : []);
     }
 }

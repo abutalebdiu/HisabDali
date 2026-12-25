@@ -769,7 +769,33 @@ class Permissions
                 'home.rent.tenant.view' => [['ভাড়াটিয়ার নাম ও মোবাইল দেখা', 'View names and mobiles of tenants'], false],
                 'home.rent.tenant.manage' => [['ভাড়াটিয়া লেখা, বদল ও চলে যাওয়া', 'Record and change tenants and their leaving'], false],
                 'home.rent.tenant.papers' => [['ভাড়াটিয়ার NID ও ছবি দেখা ও রাখা', 'View and keep NID and picture of tenants'], false],
+                // Batch 34 (M55.02 to M55.06).
+                'home.rent.agreement.view' => [['ভাড়ার চুক্তি দেখা', 'View rent agreements'], false],
+                'home.rent.agreement.manage' => [['ভাড়ার চুক্তি লেখা, বদল ও ভাড়া বাড়ানো', 'Record and change rent agreements and raise the rent'], false],
+                'home.rent.bill.view' => [['ভাড়া ও বিল, কার কত বাকি দেখা', 'View rent, bills and who owes how much'], false],
+                'home.rent.bill.record' => [['মাসের বিল তৈরি, মিটার লেখা ও টাকা নেওয়া', 'Make monthly bills, read meters and take money'], false],
+                'home.rent.bill.manage' => [['বিল ও টাকা নেওয়া বদল, বাতিল ও মাফ', 'Change, undo or let off bills and money taken'], false],
+                'home.rent.advance.view' => [['ভাড়াটিয়ার অগ্রিম দেখা', 'View advances of tenants'], false],
+                'home.rent.advance.manage' => [['অগ্রিম নেওয়া, ফেরত ও সমন্বয়', 'Take, give back and set off advances'], false],
+                'home.rent.repair.view' => [['মেরামত ও বাড়ির খরচ দেখা', 'View repairs and costs of houses'], false],
+                'home.rent.repair.record' => [['মেরামত ও বাড়ির খরচ লেখা', 'Record repairs and costs of houses'], false],
+                'home.rent.report.view' => [['বাড়ি ধরে লাভ-ক্ষতি দেখা', 'View profit and loss by house'], false],
+                'home.rent.tax.view' => [['হোল্ডিং ট্যাক্স ও খাজনার তারিখ দেখা', 'View holding tax and land tax dates'], false],
+                'home.rent.tax.manage' => [['হোল্ডিং ট্যাক্স ও খাজনা লেখা', 'Record holding tax and land tax'], false],
                 'home.rent.privacy.manage' => [['গোপনীয়তা: AI-কে হিসাব দেখতে দেওয়া বা বন্ধ', 'Privacy: let AI read the book or not'], true],
+            ]],
+            // Batch 34 (M56): a personal assistant. All of it is one person's own; another role gets a key only when the owner gives it.
+            'home.assistant' => [['ব্যক্তিগত সহকারী', 'Personal assistant'], 'M56', [
+                'home.assistant.bill.view' => [['বিলের তারিখ দেখা', 'View bill dates'], false],
+                'home.assistant.bill.manage' => [['বিলের তারিখ লেখা ও বিল দেওয়া', 'Record bill dates and pay bills'], false],
+                'home.assistant.paper.view' => [['নিজের কাগজ ও মেয়াদ দেখা', 'View own papers and their last days'], false],
+                'home.assistant.paper.manage' => [['নিজের কাগজ ও মেয়াদ রাখা', 'Keep own papers and their last days'], false],
+                'home.assistant.task.view' => [['কাজের তালিকা দেখা', 'View the to-do list'], false],
+                'home.assistant.task.manage' => [['কাজের তালিকা লেখা', 'Write the to-do list'], false],
+                'home.assistant.day.view' => [['জন্মদিন ও বিশেষ দিন দেখা', 'View birthdays and special days'], false],
+                'home.assistant.day.manage' => [['জন্মদিন ও বিশেষ দিন লেখা', 'Write birthdays and special days'], false],
+                'home.assistant.voice.use' => [['বলে লেখা', 'Write by speaking'], false],
+                'home.assistant.privacy.manage' => [['গোপনীয়তা: AI-কে হিসাব দেখতে দেওয়া বা বন্ধ', 'Privacy: let AI read the book or not'], true],
             ]],
             // Batch 25 (M27): advice on crops, first from the checked entries, then from a picture, then from an expert.
             'agri.advice' => [['ফসলের পরামর্শ', 'Advice on crops'], 'M27', [
@@ -843,7 +869,9 @@ class Permissions
                 // Batch 32: the tax papers of a person, only when the owner gives them.
                 'home.personal.tax.view', 'home.personal.tax.manage',
                 // Batch 33: NID and picture of a tenant.
-                'home.rent.tenant.papers'])),
+                'home.rent.tenant.papers',
+                // Batch 34 (M56): somebody's own bills, papers, tasks and days.
+                ...array_filter($all, fn (string $k) => str_starts_with($k, 'home.assistant.'))])),
             'data_entry' => [
                 'core.business.profile.view', 'core.report.dashboard.view',
                 'core.party.party.view', 'core.party.party.create',
@@ -938,7 +966,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

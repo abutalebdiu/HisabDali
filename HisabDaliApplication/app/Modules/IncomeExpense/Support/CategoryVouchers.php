@@ -94,6 +94,8 @@ final class CategoryVouchers
             'flat_cost' => $input['flat_cost'] ?? null,
             // Batch 31 (M50.04, M51.03): and for the costs of a big repair, a project or an event.
             'work_cost' => $input['work_cost'] ?? null,
+            // Batch 34 (M55.06): the button of the page of a landlord's costs.
+            'rent_cost' => $input['rent_cost'] ?? null,
         ]);
 
         $header = [

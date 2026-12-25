@@ -1,0 +1,30 @@
+<?php
+
+// M55.03 Who owes how much. Added by hand (batch 34).
+return [
+    'title' => 'Who owes how much',
+    'help' => 'By house, who owes longest comes first.',
+    'none' => 'Nobody owes anything.',
+    'none_late' => 'Nothing is late.',
+    'total' => ':n owe :sum in all',
+    'since' => 'owed since :date',
+    'until' => 'to be paid until :date',
+    'before' => 'Some is from before HisabDali',
+    'days' => ':n days late',
+    'months' => ':n months',
+    'left' => 'has left',
+    'show' => ['all' => 'Everything owed', 'late' => 'Only what is late'],
+    'take' => 'Take money',
+    'words' => 'Words to remind',
+    'sms' => 'Remind by SMS',
+    'print' => 'Print',
+    'excel' => 'Excel',
+    'columns' => ['no' => '#', 'unit' => 'Unit', 'name' => 'Tenant', 'since' => 'Since', 'months' => 'Months', 'due' => 'Owed'],
+    'text' => ':name, I hope you are well. :sum is still open for :unit (:months). Please pay when it suits you. Thank you. :business',
+    'loose_some' => 'Money of :n tenants was written on a general page without a unit. Open their account to see.',
+    'loose_taken' => ':sum was written as received on a general page, without a unit, so it does not lower what is owed here. To put it right, take that entry back and take the money here.',
+    'loose_owed' => ':sum was written as owed on a general page, without a unit, so it is not counted here.',
+    'loose_see' => 'See that page',
+    'let_off' => ['title' => 'Let off what is owed', 'help' => 'Write what you will not take any more. It is no longer owed and stands in the account as let off.', 'button' => 'Let it off', 'link' => 'Let some of it off?', 'undo' => 'Take this back'],
+    'audit' => ['exported' => 'List of dues exported to Excel', 'printed' => 'List of dues printed'],
+];

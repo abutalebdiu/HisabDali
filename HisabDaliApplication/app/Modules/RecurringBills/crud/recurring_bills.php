@@ -24,7 +24,7 @@ return [
 
     'fields' => [
         'name' => ['type' => 'text', 'min' => 2, 'max' => 80, 'required' => true, 'searchable' => true],
-        'bill_kind' => ['type' => 'select', 'options' => ['rent', 'electricity', 'gas', 'water', 'internet', 'mobile', 'service_charge', 'other'], 'required' => true, 'default' => 'rent'],
+        'bill_kind' => ['type' => 'select', 'options' => ['rent', 'electricity', 'gas', 'water', 'internet', 'mobile', 'service_charge', 'school', 'instalment', 'card', 'other'], 'required' => true, 'default' => 'rent'],
         'expense_account_id' => ['type' => 'relation', 'model' => 'Account', 'table' => 'accounts', 'label' => 'name_bn', 'required' => true],
         'party_id' => ['type' => 'relation', 'model' => 'Party', 'table' => 'parties', 'label' => 'name'],
         'frequency' => ['type' => 'select', 'options' => ['monthly', 'quarterly', 'yearly', 'every_n_days'], 'required' => true, 'default' => 'monthly'],
@@ -68,7 +68,7 @@ return [
                 'active' => 'চালু',
             ],
             'options' => [
-                'bill_kind' => ['rent' => 'ভাড়া', 'electricity' => 'বিদ্যুৎ', 'gas' => 'গ্যাস', 'water' => 'পানি', 'internet' => 'ইন্টারনেট', 'mobile' => 'মোবাইল', 'service_charge' => 'সার্ভিস চার্জ', 'other' => 'অন্যান্য'],
+                'bill_kind' => ['rent' => 'ভাড়া', 'electricity' => 'বিদ্যুৎ', 'gas' => 'গ্যাস', 'water' => 'পানি', 'internet' => 'ইন্টারনেট', 'mobile' => 'মোবাইল', 'service_charge' => 'সার্ভিস চার্জ', 'school' => 'স্কুলের বেতন', 'instalment' => 'কিস্তি', 'card' => 'কার্ডের বিল', 'other' => 'অন্যান্য'],
                 'frequency' => ['monthly' => 'মাসে একবার', 'quarterly' => 'তিন মাসে একবার', 'yearly' => 'বছরে একবার', 'every_n_days' => 'নির্দিষ্ট দিন পর পর'],
                 'amount_kind' => ['fixed' => 'প্রতিবার একই', 'variable' => 'প্রতিবার বদলায়'],
                 'auto_create' => ['draft' => 'খরচের খসড়া', 'payable' => 'পাওনাদারের কাছে দেনা'],
@@ -98,7 +98,7 @@ return [
                 'active' => 'Active',
             ],
             'options' => [
-                'bill_kind' => ['rent' => 'Rent', 'electricity' => 'Electricity', 'gas' => 'Gas', 'water' => 'Water', 'internet' => 'Internet', 'mobile' => 'Mobile', 'service_charge' => 'Service charge', 'other' => 'Other'],
+                'bill_kind' => ['rent' => 'Rent', 'electricity' => 'Electricity', 'gas' => 'Gas', 'water' => 'Water', 'internet' => 'Internet', 'mobile' => 'Mobile', 'service_charge' => 'Service charge', 'school' => 'School fee', 'instalment' => 'Instalment', 'card' => 'Card bill', 'other' => 'Other'],
                 'frequency' => ['monthly' => 'Monthly', 'quarterly' => 'Quarterly', 'yearly' => 'Yearly', 'every_n_days' => 'Every N days'],
                 'amount_kind' => ['fixed' => 'Same each time', 'variable' => 'Changes each time'],
                 'auto_create' => ['draft' => 'Expense draft', 'payable' => 'Payable to the party'],

@@ -33,6 +33,7 @@ return [
             'flat_notice' => 'Notice or account of a building', 'flat_dues' => 'Dues of a flat', // batch 31 (M50.05)
             'meeting_notice' => 'Call to a meeting', // batch 31 (M49.06)
             'mess_account' => 'Account of the mess', // batch 33 (M54.06)
+            'rent_account' => 'Account of a tenant', // batch 34 (M55.03)
             'travel_reminder' => 'Reminder of a journey',
         ],
         'status' => [

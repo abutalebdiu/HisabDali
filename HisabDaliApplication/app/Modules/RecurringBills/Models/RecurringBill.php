@@ -25,7 +25,7 @@ class RecurringBill extends Model
     use HasClientId;
     use HasUuids;
 
-    public const KINDS = ['rent', 'electricity', 'gas', 'water', 'internet', 'mobile', 'service_charge', 'other'];
+    public const KINDS = ['rent', 'electricity', 'gas', 'water', 'internet', 'mobile', 'service_charge', 'school', 'instalment', 'card', 'other']; // school, instalment, card: batch 34 (M56.01)
 
     public const FREQUENCIES = ['monthly', 'quarterly', 'yearly', 'every_n_days'];
 
@@ -59,6 +59,7 @@ class RecurringBill extends Model
             'estimated_paisa' => 'integer',
             'due_after_days' => 'integer',
             'remind_before_days' => 'integer',
+            'ahead_days' => 'integer',
             'active' => 'boolean',
             'version' => 'integer',
         ];

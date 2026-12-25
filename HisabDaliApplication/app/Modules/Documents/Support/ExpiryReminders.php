@@ -7,8 +7,11 @@ use App\Models\Document;
 use App\Models\Membership;
 use App\Models\User;
 use App\Modules\Documents\Models\DocumentReminder;
+use App\Modules\Home\Support\Home;
 use App\Modules\Notifications\Support\Notify;
 use App\Modules\Notifications\Support\Render;
+use App\Modules\Parties\Models\Party;
+use App\Modules\RentTerms\Support\Deeds;
 use App\Modules\Reports\Support\ReportAccess;
 use App\Modules\Sms\Models\SmsMessage;
 use App\Modules\Sms\Support\BusinessSms;
@@ -96,7 +99,7 @@ final class ExpiryReminders
                 continue;
             }
 
-            $ids = self::whoSees($business, $people, $owner);
+            $ids = self::whoSees($business, $people, $owner, $item['document']);
 
             try {
                 self::notify($business, $item, $owner, $ids, $today);
@@ -142,6 +145,8 @@ final class ExpiryReminders
         DocumentVisibility::openOwners($query, $id);
         LicencePapers::withoutReplaced($query, $id);
         LicencePapers::withoutReminded($query, $business);
+        // Batch 34 (M55.02): the end of a rent agreement is told by the landlord's own notice.
+        Deeds::withoutReminded($query, $business);
 
         $out = [];
         $same = [];
@@ -207,11 +212,18 @@ final class ExpiryReminders
     }
 
     /** Those who may also see the record the paper belongs to. @param  array<string, User>  $people @return list<string> */
-    private static function whoSees(Business $business, array $people, Model $owner): array
+    private static function whoSees(Business $business, array $people, Model $owner, Document $document): array
     {
         $keys = DocumentOwners::viewKeys($owner);
 
-        return array_values(array_map('strval', array_keys(array_filter($people, function (User $user) use ($business, $keys) {
+        return array_values(array_map('strval', array_keys(array_filter($people, function (User $user) use ($business, $keys, $owner, $document) {
+            // Batch 34 (M55.01, M55.02): a person kept for a private role, and the agreement of a tenant.
+            $holds = fn (string $key) => ReportAccess::holds($business, $user, $key);
+
+            if (! Deeds::mayOpen($document, $holds) || ($owner instanceof Party && ! Party::query()->withoutGlobalScope('business')->shown(DocumentVisibility::partyKeys($holds), $business)->whereKey($owner->getKey())->exists())) {
+                return false;
+            }
+
             foreach ($keys as $key) {
                 if (ReportAccess::holds($business, $user, $key)) {
                     return true;
@@ -259,7 +271,10 @@ final class ExpiryReminders
             default => 'soon',
         };
 
-        return (string) __('documents.expiry.notice.'.$key, [
+        // Batch 34: a notice of a home, a landlord or a personal assistant names no paper and nobody; the page behind it does.
+        $quiet = Home::isPrivate((string) $item['document']->business_id) ? 'home_' : '';
+
+        return (string) __('documents.expiry.notice.'.$quiet.$key, [
             'paper' => $item['document']->displayTitle($locale),
             'owner' => $owner instanceof Business ? (string) $owner->name : DocumentOwners::label($owner),
             'date' => Render::digits($item['document']->expires_on->format('d-m-Y'), $locale),
@@ -321,7 +336,7 @@ final class ExpiryReminders
         $locale = $owner->locale === 'en' ? 'en' : 'bn';
         $max = max(1, (int) DocumentSettings::get('sms_max_papers'));
         $names = array_map(fn ($i) => __('documents.expiry.sms.'.($i['left'] < 0 ? 'ended' : 'soon'), [
-            'paper' => $i['document']->displayTitle($locale),
+            'paper' => Home::isPrivate($business) ? (string) __('documents.expiry.sms.home_paper', [], $locale) : $i['document']->displayTitle($locale),
             'date' => Render::digits($i['document']->expires_on->format('d-m-Y'), $locale),
         ], $locale), array_slice($sent, 0, $max));
         $body = implode(' ', $names);

@@ -378,9 +378,24 @@ class AccountDeletion
                 \App\Modules\MessMoney\Support\AccountSms::forget((string) $user->getKey());
             }
 
+            // M56.02, M56.04 (batch 34): own papers with their pictures, special days.
+            if (Schema::hasTable('my_papers')) {
+                \App\Modules\MyPapers\Support\Papers::forget((string) $user->getKey());
+                \App\Modules\MyDays\Support\Days::forget((string) $user->getKey());
+            }
+
+            // M55.03, M55.04 (batch 34): bills to tenants, what is charged and who got SMS; the books stay.
+            if (Schema::hasTable('rent_bills')) {
+                \App\Modules\RentBills\Support\RentBills::forget((string) $user->getKey());
+            }
+
             // M55.01 (batch 33): who lived where in the houses of this owner, NID and pictures, addresses and notes; the books stay.
             if (Schema::hasTable('rent_tenancies')) {
                 \App\Modules\Tenants\Support\Tenancies::forget((string) $user->getKey());
+                // M55.06 (batch 34): what was mended, with its pictures, and offices, numbers and sums of the taxes of these houses; the books stay.
+                Schema::hasTable('rent_repairs') && \App\Modules\RentRepairs\Support\Repairs::forget((string) $user->getKey());
+                Schema::hasTable('rent_taxes') && \App\Modules\RentTaxes\Support\Taxes::forget((string) $user->getKey());
+                \App\Modules\MyTasks\Support\Tasks::forget((string) $user->getKey());
             }
 
             // M48.01 (batch 29): who belonged to a mosque of this owner or gave to it, that is closed now, goes with every note.

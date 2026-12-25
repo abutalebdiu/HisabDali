@@ -31,7 +31,7 @@ use Illuminate\Support\Str;
 class DocumentStore
 {
     /** Owner types whose files are kept encrypted: the picture of a passport is the number itself (M44.02, batch 27). */
-    public const SEALED = ['traveller'];
+    public const SEALED = ['traveller', 'my_paper'];
 
     public static function disk(): \Illuminate\Contracts\Filesystem\Filesystem
     {
@@ -93,8 +93,8 @@ class DocumentStore
                     'created_by' => auth()->id(),
                 ])->save();
 
-                Audit::record('core.document.document.created', $document, summary: __('documents.audit.created', ['title' => $document->displayTitle()]),
-                    meta: ['owner_type' => $type, 'owner_id' => (string) $owner->getKey(), 'kind' => $document->kind, 'size_bytes' => $size], business: $business);
+                Audit::record('core.document.document.created', $document, summary: __('documents.audit.created', ['title' => self::logged($document)]),
+                    meta: ['owner_type' => $type, 'owner_id' => (string) $owner->getKey(), 'kind' => $type === 'my_paper' ? null : $document->kind, 'size_bytes' => $size], business: $business);
 
                 return $document;
             });
@@ -104,6 +104,12 @@ class DocumentStore
 
             throw $e;
         }
+    }
+
+    /** The name of a paper for the log; which own paper a person keeps (M56.02, batch 34) is not for who may read the log. */
+    private static function logged(Document $document): string
+    {
+        return $document->documentable_type === 'my_paper' ? (string) __('documents.owner_types.my_paper') : $document->displayTitle();
     }
 
     /** What is in the file, opened when it is sealed; null when it is gone. */
@@ -150,7 +156,7 @@ class DocumentStore
         }
 
         $document->forceFill(['status' => Document::ARCHIVED, 'archived_at' => now(), 'archived_by' => auth()->id()])->save();
-        Audit::record('core.document.document.archived', $document, summary: __('documents.archived', ['title' => $document->displayTitle()]),
+        Audit::record('core.document.document.archived', $document, summary: __('documents.archived', ['title' => self::logged($document)]),
             changes: ['status' => [Document::ACTIVE, Document::ARCHIVED]]);
         Renewals::firstPageRemoved($document);
         Renewals::newOneRemoved($document);
@@ -165,7 +171,7 @@ class DocumentStore
         // A page whose first page is gone comes back as a paper of its own.
         $first = $document->page_of_id ? Document::query()->withoutGlobalScope('business')->active()->whereKey($document->page_of_id)->value('id') : null;
         $document->forceFill(['status' => Document::ACTIVE, 'archived_at' => null, 'archived_by' => null, 'page_of_id' => $first])->save();
-        Audit::record('core.document.document.restored', $document, summary: __('documents.restored', ['title' => $document->displayTitle()]),
+        Audit::record('core.document.document.restored', $document, summary: __('documents.restored', ['title' => self::logged($document)]),
             changes: ['status' => [Document::ARCHIVED, Document::ACTIVE]]);
         Renewals::newOneBack($document);
 
@@ -204,7 +210,7 @@ class DocumentStore
                 foreach ($documents as $document) {
                     self::removeFile($document);
                     $document->forceFill(['purged_at' => now()])->save();
-                    Audit::record('core.document.attachment.deleted', $document, summary: __('documents.audit.purged', ['title' => $document->displayTitle()]),
+                    Audit::record('core.document.attachment.deleted', $document, summary: __('documents.audit.purged', ['title' => self::logged($document)]),
                         business: (string) $document->business_id, actorType: 'system');
                     $count++;
                 }
