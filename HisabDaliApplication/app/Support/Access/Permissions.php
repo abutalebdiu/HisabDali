@@ -111,6 +111,13 @@ class Permissions
                 'commerce.pos.stock_conflict.update' => [['মজুদের গরমিল মেটানো', 'Settle stock conflicts'], false],
             ]],
             // Batch 10: seller verification, licences and the store page (M15.01 to M15.03).
+            // Batch 36: a shop of feed and animal medicine (M60); its goods, purchases and sales keep the common keys.
+            'commerce.feed_shop' => [['ফিড ও পশু ওষুধের দোকান', 'Feed and vet medicine shop'], 'M60', [
+                'commerce.feed_shop.credit.view' => [['খামারির বাকি ও আদায়ের তারিখ দেখা', 'View credit to farmers and collection dates'], false],
+                'commerce.feed_shop.credit.manage' => [['খামারি, ব্যাচ ও আদায়ের তারিখ লেখা', 'Record farmers, their batches and collection dates'], false],
+                'commerce.feed_shop.company.view' => [['কোম্পানির দেনা, শর্ত ও টার্গেট দেখা', 'View dues, terms and targets of companies'], false],
+                'commerce.feed_shop.company.manage' => [['কোম্পানির শর্ত, টার্গেট ও কমিশন লেখা', 'Record terms, targets and commission of companies'], false],
+            ]],
             'commerce.seller' => [['অনলাইনে বিক্রি', 'Sell online'], 'M15', [
                 'commerce.seller.profile.view' => [['বিক্রেতা যাচাইয়ের অবস্থা দেখা', 'View seller verification'], false],
                 'commerce.seller.profile.update' => [['বিক্রেতার তথ্য ও এনআইডি দেওয়া', 'Give seller details and NID'], true],
@@ -829,6 +836,10 @@ class Permissions
                 'agri.livestock.plan.manage' => [['টিকা ও ওষুধের তালিকা বানানো ও বদল', 'Make and change plans of vaccines and medicine'], false],
                 'agri.livestock.dealer.view' => [['ফিড ডিলারের বাকি ও দাদন দেখা', 'View dues and dadon with feed dealers'], false],
                 'agri.livestock.dealer.manage' => [['ফিড ডিলারের হিসাব লেখা ও মেলানো', 'Record and settle accounts with feed dealers'], false],
+                // Batch 36 (M58.05): milk of a dairy farm to daily customers; who only delivers sees no price.
+                'agri.livestock.milk.view' => [['দুধের গ্রাহক, দাম ও বিল দেখা', 'View milk customers, prices and bills'], false],
+                'agri.livestock.milk.deliver' => [['রোজ কাকে কত দুধ দেওয়া হলো লেখা', 'Record the milk given to customers each day'], false],
+                'agri.livestock.milk.manage' => [['দুধের গ্রাহক ও দাম ঠিক করা, মাসের বিল করা', 'Set milk customers and prices, make monthly bills'], false],
             ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
@@ -946,6 +957,7 @@ class Permissions
                 'agri.weather.forecast.view', 'agri.market.price.view', 'agri.market.price.create',
                 'agri.livestock.unit.view', 'agri.livestock.record.create',
                 'agri.livestock.plan.view', // batch 35
+                'agri.livestock.milk.deliver', 'commerce.feed_shop.credit.view', // batch 36
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -972,7 +984,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

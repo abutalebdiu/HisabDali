@@ -52,10 +52,10 @@ trait LivestockSetup
 
     protected function livestockOn(Business $business): void
     {
-        BusinessModule::query()->updateOrCreate(['business_id' => $business->id, 'module' => ['poultry' => 'M57', 'dairy' => 'M58'][$business->type] ?? 'M30'], ['enabled' => true]);
+        BusinessModule::query()->updateOrCreate(['business_id' => $business->id, 'module' => ['poultry' => 'M57', 'dairy' => 'M58', 'cattle' => 'M59'][$business->type] ?? 'M30'], ['enabled' => true]);
     }
 
-    /** 'poultry' (M57) or 'dairy' (M58) in the tests of those farms (batch 35), which have no M30. */
+    /** 'poultry' (M57), 'dairy' (M58) or 'cattle' (M59, batch 36) in the tests of those farms (batch 35), which have no M30. */
     protected function farmType(): string
     {
         return 'farm';

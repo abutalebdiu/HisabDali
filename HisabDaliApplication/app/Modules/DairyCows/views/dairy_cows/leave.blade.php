@@ -1,12 +1,12 @@
-{{-- M58.01 A cow leaves: first what happened, then the few fields of that. Needs $cow, $how, $hows, $today, $formKey, $parties, $mayParty, $payments, $payment, $wait. Added by hand (batch 35). --}}
+{{-- M58.01 A cow leaves: first what happened, then the few fields of that. Needs $home (route names of the farm; batch 36), $cow, $how, $hows, $today, $formKey, $parties, $mayParty, $payments, $payment, $wait. Added by hand (batch 35). --}}
 @php use App\Modules\LivestockBooks\Support\Waiting; $name = $cow->asset->name; @endphp
 <x-layouts.panel :title="__('dairy_cows.leave.title')">
-    <a href="{{ route('panel.dairy_cows.show', $cow) }}" class="btn-link !px-0">← {{ $name }}</a>
+    <a href="{{ route($home.'.show', $cow) }}" class="btn-link !px-0">← {{ $name }}</a>
     <h1 class="mb-3 text-xl font-semibold">{{ __('dairy_cows.leave.pick', ['name' => $name]) }}</h1>
-    <nav class="mb-4 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4" aria-label="{{ __('dairy_cows.fields.how') }}">@foreach ($hows as $h)<a href="{{ route('panel.dairy_cows.leave', [$cow, 'how' => $h]) }}" @if ($h === $how) aria-current="true" @endif @class(['flex min-h-12 items-center justify-center rounded-xl border px-2 py-3 text-center text-sm font-medium', 'border-emerald-600 bg-emerald-50 text-emerald-800' => $h === $how, 'border-gray-200 bg-white' => $h !== $how])>{{ __('dairy_cows.leave.hows.'.$h) }}</a>@endforeach</nav>
+    <nav class="mb-4 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4" aria-label="{{ __('dairy_cows.fields.how') }}">@foreach ($hows as $h)<a href="{{ route($home.'.leave', [$cow, 'how' => $h]) }}" @if ($h === $how) aria-current="true" @endif @class(['flex min-h-12 items-center justify-center rounded-xl border px-2 py-3 text-center text-sm font-medium', 'border-emerald-600 bg-emerald-50 text-emerald-800' => $h === $how, 'border-gray-200 bg-white' => $h !== $how])>{{ __('dairy_cows.leave.hows.'.$h) }}</a>@endforeach</nav>
     @if ($how !== null)
         @php $waits = $wait !== [] || $errors->has('wait_ok') || $errors->has('wait_reason') || old('wait_ok'); @endphp
-        <form method="POST" action="{{ route('panel.dairy_cows.leave.store', $cow) }}" class="max-w-3xl space-y-4" novalidate>@csrf
+        <form method="POST" action="{{ route($home.'.leave.store', $cow) }}" class="max-w-3xl space-y-4" novalidate>@csrf
             <input type="hidden" name="form_key" value="{{ old('form_key', $formKey) }}"><input type="hidden" name="how" value="{{ $how }}">
             @foreach (['form', 'form_key', 'how'] as $f)@error($f)<p class="error" role="alert">{{ $message }}</p>@enderror @endforeach
             @if ($waits)<div class="card space-y-3 border-red-300" role="alert"><p class="text-sm text-red-800">{{ $wait !== [] ? __('dairy_cows.leave.wait', ['who' => Waiting::text($wait)]) : $errors->first('wait_ok') }}</p>

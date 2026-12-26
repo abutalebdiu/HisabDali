@@ -94,7 +94,7 @@ final class DuesOrder
 
         return array_values(array_filter([
             $row['promise_state'] === 'broken' ? $say('broken', ['date' => Display::date($row['promise']->promised_on)]) : null,
-            $row['promise_state'] === 'ahead' ? $say('ahead', ['date' => Display::date($row['promise']->promised_on)]) : null,
+            $row['promise_state'] === 'ahead' ? $say($row['promise']->exists ? 'ahead' : 'collect', ['date' => Display::date($row['promise']->promised_on)]) : null,
             $say('age', ['days' => $n($row['oldest_age'])]),
             $row['late'] ? $say('late', ['days' => $n($row['credit_days'])]) : null,
             $row['over'] ? $say('over', ['limit' => Money::show((int) $row['limit'])]) : null,

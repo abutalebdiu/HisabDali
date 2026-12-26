@@ -58,7 +58,7 @@ final class ReportSettings
                 'core.asset' => 'M33', 'core.document' => 'M34', 'core.operation' => 'M41',
                 'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
                 'agri.fish' => 'M30', 'ai.assistant' => 'M36',
-                'agri.advice' => 'M27', 'agri.weather' => 'M28', 'agri.market' => 'M29', 'agri.livestock' => 'M30', 'transport.fleet' => 'M40',
+                'agri.advice' => 'M27', 'agri.weather' => 'M28', 'agri.market' => 'M29', 'agri.livestock' => 'M30', 'commerce.feed_shop' => 'M60', 'transport.fleet' => 'M40',
             ],
         ],
         'dashboard' => [

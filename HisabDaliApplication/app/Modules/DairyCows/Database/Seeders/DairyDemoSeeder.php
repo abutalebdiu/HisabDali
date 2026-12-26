@@ -40,8 +40,8 @@ class DairyDemoSeeder extends Seeder
             $by = (string) $owner->getKey();
             \App\Modules\Livestock\Models\LivestockUnit::query()->exists() || $this->fill($business, $by);
 
-            // Vaccine plans, breeding dates, feed and treatment of the other parts.
-            foreach (['App\\Modules\\CarePlans\\Database\\Seeders\\CarePlansDemo' => 'dairy', 'App\\Modules\\DairyBreeding\\Database\\Seeders\\DairyBreedingDemo' => 'fill', 'App\\Modules\\DairyCosts\\Database\\Seeders\\DairyCostsDemo' => 'fill'] as $more => $do) {
+            // Vaccine plans, breeding dates, feed and treatment, daily customers for milk (batch 36, after the treatment) of the other parts.
+            foreach (['App\\Modules\\CarePlans\\Database\\Seeders\\CarePlansDemo' => 'dairy', 'App\\Modules\\DairyBreeding\\Database\\Seeders\\DairyBreedingDemo' => 'fill', 'App\\Modules\\DairyCosts\\Database\\Seeders\\DairyCostsDemo' => 'fill', 'App\\Modules\\MilkBills\\Database\\Seeders\\MilkDemo' => 'fill'] as $more => $do) {
                 class_exists($more) && method_exists($more, $do) && $more::$do($business, $by);
             }
         } finally {

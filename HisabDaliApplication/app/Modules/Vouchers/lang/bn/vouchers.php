@@ -117,6 +117,8 @@ return [
         'livestock_sale' => 'পশু, মাছ, দুধ বা ডিম বিক্রি',
         'livestock_home_use' => 'পশু, মাছ, দুধ বা ডিম নিজে খাওয়া',
         'party_set_off' => 'দেনা-পাওনা কাটাকাটি',
+        'advance_back' => 'ক্রেতার অগ্রিম ফেরত',
+        'supplier_bonus' => 'কোম্পানির কমিশন ও বোনাস',
         // Batch 23 (M81.11).
         'service_fee' => 'সেবার বিলে HisabDali-র ফি',
         'service_let_off' => 'সেবার বিলে ছাড়',

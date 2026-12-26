@@ -49,6 +49,9 @@ final class Records
     /** Times of day eggs may be picked up at, when a sheet keeps them apart (batch 35). */
     public const EGG_TIMES = ['morning', 'evening'];
 
+    /** How an animal was weighed (batch 36). */
+    public const WEIGHED = ['scale', 'tape', 'eye'];
+
     /** Kinds that may cost something. */
     public const COSTS = ['feed', 'treatment', 'vaccine', 'worming', 'water', 'breeding'];
 
@@ -57,7 +60,7 @@ final class Records
      *  all        form_key, line_no, done_on, note, kind_id (kind of fish)
      *  with cost  name, qty, unit, source (none|stock|bought), item_id, stock_location_id, cost_paisa, pay (now|due), payment_account_id, party_id
      *  treatment, vaccine, worming   seen, dose, by_whom, wait [milk|meat|eggs|fish => days], entry_id, next_on, remind_days, answers (id of the record whose next day this is)
-     *  weight     qty (kg of one), sample (how many were weighed)
+     *  weight     qty (kg of one), sample (how many were weighed), how (scale|tape|eye), girth, length (inches of the tape; batch 36)
      *  death      heads, cause, lost (gone, not dead)
      *  birth      heads (alive), dead_born, answers
      *  breeding   by_whom, name (bull or straw), next_on (expected day)
@@ -469,7 +472,8 @@ final class Records
             // "at" (batch 35, M58.02): the row is of this one time of the day, so a 0 there is a number and the other time is still open.
             'milk' => ['morning' => (float) ($data['morning'] ?? 0), 'evening' => (float) ($data['evening'] ?? 0), 'at' => in_array($data['at'] ?? null, ['morning', 'evening'], true) ? $data['at'] : null],
             'eggs' => ['broken' => ((int) ($data['broken'] ?? 0)) ?: null, 'small' => ((int) ($data['small'] ?? 0)) ?: null, 'time' => in_array($data['time'] ?? null, self::EGG_TIMES, true) ? $data['time'] : null],
-            'weight' => ['sample' => ((int) ($data['sample'] ?? 0)) ?: null],
+            // How it was found and the inches of the tape (batch 36, M59.03): a weight by tape or by eye is an estimate.
+            'weight' => ['sample' => ((int) ($data['sample'] ?? 0)) ?: null, 'how' => in_array($data['how'] ?? null, self::WEIGHED, true) ? $data['how'] : null, 'girth' => ((float) ($data['girth'] ?? 0)) ?: null, 'length' => ((float) ($data['length'] ?? 0)) ?: null],
             'birth' => ['dead_born' => ((int) ($data['dead_born'] ?? 0)) ?: null],
             default => [],
         };

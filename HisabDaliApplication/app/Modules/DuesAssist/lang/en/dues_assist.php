@@ -17,6 +17,7 @@ return [
         'late' => 'had :days days, now over',
         'over' => 'over the credit limit of :limit',
         'broken' => 'promised to pay on :date and did not',
+        'collect' => 'Collection day :date, after the farmer sells the batch', // batch 36
         'ahead' => 'promised to pay on :date',
         'most' => 'owes the most',
         'never' => 'no SMS sent before',

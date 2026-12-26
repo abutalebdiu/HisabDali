@@ -6,6 +6,8 @@ use App\Models\Business;
 use App\Modules\DairyCows\Support\DairySettings;
 use App\Modules\DairyMilk\Models\DairyMilkDay;
 use App\Modules\LivestockBooks\Models\LivestockTrade;
+use App\Modules\LivestockBooks\Support\KeptMilk;
+use App\Modules\MilkRounds\Support\Deliveries;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -75,13 +77,16 @@ final class MilkFigures
     /**
      * Where the milk of the days went: written in dairy_milk_days (calf, home,
      * spoiled) and in the trades (sold; at_home and given are milk that was
-     * written on the page of buying and selling).
+     * written on the page of buying and selling). Milk given on the round
+     * (MilkRounds, batch 36) counts as sold on its day, so the sale of a bill
+     * does not count again; kept is milk of cows after a medicine that was
+     * kept apart and not sold.
      *
-     * @return array<string, array{calf: float, home: float, spoiled: float, sold: float, at_home: float, given: float, note: ?string}> by day, only days with something
+     * @return array<string, array{calf: float, home: float, spoiled: float, sold: float, at_home: float, given: float, kept: float, note: ?string}> by day, only days with something
      */
     public static function went(Business $b, string $from, string $until): array
     {
-        $blank = ['calf' => 0.0, 'home' => 0.0, 'spoiled' => 0.0, 'sold' => 0.0, 'at_home' => 0.0, 'given' => 0.0, 'note' => null];
+        $blank = ['calf' => 0.0, 'home' => 0.0, 'spoiled' => 0.0, 'sold' => 0.0, 'at_home' => 0.0, 'given' => 0.0, 'kept' => 0.0, 'note' => null];
         $out = [];
 
         foreach (DairyMilkDay::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->whereBetween('day', [$from, $until])->get() as $d) {
@@ -89,6 +94,7 @@ final class MilkFigures
         }
 
         foreach (DB::table('livestock_trades as t')->join('livestock_trade_lines as l', 'l.livestock_trade_id', '=', 't.id')->where('t.business_id', $b->getKey())->whereNull('t.undone_at')->where('l.what', 'milk')->whereBetween('t.done_on', [$from, $until])
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('milk_bills as m')->whereColumn('m.livestock_trade_id', 't.id'))
             ->groupBy('t.done_on', 't.kind')->selectRaw('t.done_on, t.kind, sum(l.qty) as qty')->get() as $r) {
             $key = [LivestockTrade::SALE => 'sold', LivestockTrade::HOME => 'at_home', LivestockTrade::GIVE => 'given'][$r->kind] ?? null;
 
@@ -96,6 +102,13 @@ final class MilkFigures
                 $day = substr((string) $r->done_on, 0, 10);
                 $out[$day] ??= $blank;
                 $out[$day][$key] += (float) $r->qty;
+            }
+        }
+
+        foreach (['sold' => Deliveries::given($b, $from, $until), 'kept' => KeptMilk::litres($b, $from, $until)] as $key => $days) {
+            foreach ($days as $day => $litre) {
+                $out[$day] ??= $blank;
+                $out[$day][$key] += $litre;
             }
         }
 
@@ -107,7 +120,7 @@ final class MilkFigures
     /** What is left of the milk of a day; below 0 when more is written as gone. @param array<string, mixed>|null $went one day of went() */
     public static function left(float $total, ?array $went): float
     {
-        return round($total - ($went === null ? 0 : $went['calf'] + $went['home'] + $went['spoiled'] + $went['sold'] + $went['at_home'] + $went['given']), 3);
+        return round($total - ($went === null ? 0 : $went['calf'] + $went['home'] + $went['spoiled'] + $went['sold'] + $went['at_home'] + $went['given'] + $went['kept']), 3);
     }
 
     /**

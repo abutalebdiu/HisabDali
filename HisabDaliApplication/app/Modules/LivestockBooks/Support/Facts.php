@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  *    days between.
  *  - Growth of a batch, up to the last weighing (up to the last one gone when
  *    none is left): kilos sold, eaten and given + alive x average weight -
- *    kilos at the start. The purchase price is not a cost of growth. A few
+ *    kilos at the start. The purchase price (and, of an animal, what buying it cost) is not a cost of growth. A few
  *    eaten or given without a weight count at the average, and that is said.
  *
  * Reads only. Added by hand (batch 25).
@@ -70,7 +70,7 @@ final class Facts
 
         $needs = [];
         $spent = UnitMoney::of($business, $growth['from'], $growth['to'])[$batch !== null ? 'b-'.$batch->getKey() : 'u-'.$unit->getKey()] ?? UnitMoney::NONE;
-        $cost = $spent['cost'] - $spent['bought'];
+        $cost = $spent['cost'] - $spent['bought'] - ($batch === null ? self::buyingCosts($business, $unit, $growth['from'], $growth['to']) : 0);
         $kg = ['kg' => self::number($growth['kg']), 'from' => self::day($growth['from'] ?? $batch->operation->starts_on->toDateString()), 'to' => self::day($growth['to'])];
 
         if ($cost > 0) {
@@ -134,7 +134,14 @@ final class Facts
         // Weighed at buying and selling counts too.
         $trades = LivestockTradeLine::query()->withoutGlobalScope('business')->where('what', LivestockTradeLine::HEADS)->whereNotNull('qty')
             ->join('livestock_trades as t', 't.id', '=', 'livestock_trade_lines.livestock_trade_id')->where('t.livestock_unit_id', $unit->getKey())->whereIn('t.kind', [LivestockTrade::BUY, LivestockTrade::SALE])->whereNull('t.undone_at')
-            ->toBase()->get(['t.done_on', 'livestock_trade_lines.qty'])->map(fn (object $r) => (object) ['day' => substr((string) $r->done_on, 0, 10), 'qty' => (float) $r->qty]);
+            ->toBase()->get(['t.kind', 't.done_on', 'livestock_trade_lines.qty'])->map(fn (object $r) => (object) ['kind' => $r->kind, 'day' => substr((string) $r->done_on, 0, 10), 'qty' => (float) $r->qty]);
+        // Batch 36 (M59.01): a fattening farm keeps the first weight at the animal; it stands in place of the one of buying.
+        $first = DB::table('fat_animals')->where('livestock_unit_id', $unit->getKey())->value('bought_kg');
+
+        if ($first !== null) {
+            $trades = $trades->reject(fn (object $r) => $r->kind === LivestockTrade::BUY)->push((object) ['kind' => LivestockTrade::BUY, 'day' => $unit->got_on->toDateString(), 'qty' => (float) $first]);
+        }
+
         $weights = $rows->where('kind', 'weight')->whereNotNull('qty')->map(fn (object $r) => (object) ['day' => $r->day, 'qty' => $r->qty])->concat($trades)->sortBy('day')->values();
         $first = $weights->first();
         $last = $weights->last();
@@ -232,6 +239,14 @@ final class Facts
             ->selectRaw('sum(l.heads) as heads, sum(l.qty) as qty, count(*) as n, count(l.qty) as weighed')->first();
 
         return (int) $sum->n > 0 && (int) $sum->n === (int) $sum->weighed ? $sum : null;
+    }
+
+    /** Toll, broker and carriage of buying an animal: like its price no cost of growth, so this page and that of fattening say the same (batch 36). */
+    private static function buyingCosts(Business $business, LivestockUnit $unit, string $from, string $to): int
+    {
+        return (int) DB::table('ledger_lines as ll')->join('accounts as a', 'a.id', '=', 'll.account_id')->join('ledger_entries as e', 'e.id', '=', 'll.entry_id')->join('vouchers as v', 'v.id', '=', 'e.voucher_id')
+            ->where('ll.business_id', $business->getKey())->where('ll.asset_id', $unit->asset_id)->whereNull('ll.operation_id')->whereBetween('ll.entry_date', [$from, $to])->where('ll.is_closing', false)
+            ->where('v.voucher_type', 'livestock_purchase')->where('a.account_type', 'expense')->where('a.code', '!=', LivestockBooksSettings::BOUGHT)->selectRaw('coalesce(sum(ll.debit) - sum(ll.credit), 0) as paisa')->value('paisa');
     }
 
     private static function day(string $day): string

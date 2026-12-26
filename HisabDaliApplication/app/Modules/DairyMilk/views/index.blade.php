@@ -1,7 +1,7 @@
 {{-- M58.02 The page at the cow shed: one time of a day, a big field for each cow. Works without javascript; with it the sum moves. Needs what MilkSheet::of gives, $typed, $before, $after, $mayWrite, $maySell. Added by hand (batch 35). --}}
 @php
     use App\Modules\DairyMilk\Support\Milkings; use App\Modules\DairyMilk\Support\MilkSheet; use App\Support\Display; use Carbon\CarbonImmutable;
-    $l = fn ($v) => __('dairy_milk.litre', ['n' => Display::quantity($v)]); $other = $time === 'morning' ? 'evening' : 'morning'; $say = $went ?? ['calf' => 0, 'home' => 0, 'spoiled' => 0, 'sold' => 0, 'at_home' => 0, 'given' => 0, 'note' => null];
+    $l = fn ($v) => __('dairy_milk.litre', ['n' => Display::quantity($v)]); $other = $time === 'morning' ? 'evening' : 'morning'; $say = $went ?? ['calf' => 0, 'home' => 0, 'spoiled' => 0, 'sold' => 0, 'at_home' => 0, 'given' => 0, 'kept' => 0, 'note' => null];
 @endphp
 <x-layouts.panel :title="__('dairy_milk.title')">
     <h1 class="mb-3 text-xl font-semibold">{{ __('dairy_milk.title') }}</h1>
@@ -43,7 +43,7 @@
         @if ($rows !== [] || $went !== null)
             <section class="card space-y-3" aria-labelledby="went"><h2 id="went" class="font-semibold">{{ __('dairy_milk.went.title') }}</h2>
                 <dl class="divide-y divide-gray-100 text-sm">
-                    @foreach (array_filter(['total' => $sum['total'], 'sold' => $say['sold'], 'at_home' => $say['at_home'], 'given' => $say['given']] + ($mayWrite ? [] : ['calf' => $say['calf'], 'home' => $say['home'], 'spoiled' => $say['spoiled']]), fn ($v, $k) => $v > 0 || in_array($k, ['total', 'sold'], true), ARRAY_FILTER_USE_BOTH) as $k => $v)<div class="flex justify-between py-1.5"><dt>{{ __('dairy_milk.went.'.$k) }}</dt><dd class="font-medium">{{ $l($v) }}</dd></div>@endforeach
+                    @foreach (array_filter(['total' => $sum['total'], 'sold' => $say['sold'], 'at_home' => $say['at_home'], 'given' => $say['given'], 'kept' => $say['kept']] + ($mayWrite ? [] : ['calf' => $say['calf'], 'home' => $say['home'], 'spoiled' => $say['spoiled']]), fn ($v, $k) => $v > 0 || in_array($k, ['total', 'sold'], true), ARRAY_FILTER_USE_BOTH) as $k => $v)<div class="flex justify-between py-1.5"><dt>{{ __('dairy_milk.went.'.$k) }}</dt><dd class="font-medium">{{ $l($v) }}</dd></div>@endforeach
                     @if ($sum['blocked'] > 0)<div class="flex justify-between py-1.5 text-red-700"><dt>{{ __('dairy_milk.blocked') }}</dt><dd class="font-semibold">{{ $l($sum['blocked']) }}</dd></div>@endif
                 </dl>
                 @if ($mayWrite)
@@ -56,6 +56,7 @@
                 @elseif ($say['note'])<p class="text-sm text-gray-600">{{ $say['note'] }}</p>@endif
                 @if ($left >= 0)<p class="flex justify-between border-t border-gray-200 pt-2 font-semibold"><span>{{ __('dairy_milk.went.left') }}</span><span>{{ $l($left) }}</span></p>
                 @else<p class="border-t border-gray-200 pt-2 text-sm text-amber-800">{{ __('dairy_milk.went.more', ['n' => Display::quantity(-$left)]) }}</p>@endif
+                @if (\App\Support\Access\Access::allows('agri.livestock.milk.deliver'))<p><a class="btn-link !px-0" href="{{ route('panel.milk_rounds.index', ['day' => $day, 'time' => $time]) }}">{{ __('milk_rounds.title') }}</a></p>@endif
                 @if ($maySell && $may && Route::has('panel.livestock_books.trades.create'))<p><a class="btn-secondary" href="{{ route('panel.livestock_books.trades.create', count($rows) === 1 ? ['kind' => 'sale', 'of' => 'u-'.array_key_first($rows), 'what' => 'milk'] : ['kind' => 'sale', 'of' => 'all-milk', 'what' => 'milk']) }}">{{ __('dairy_milk.went.sell') }}</a></p>@endif
             </section>
         @endif

@@ -61,7 +61,10 @@
 
     <section class="card max-w-2xl">
         <h2 class="font-semibold mb-2">{{ __('dues_assist.promise.title') }}</h2>
-        @if ($row['promise'] !== null)
+        @if ($row['promise'] !== null && ! $row['promise']->exists)
+            {{-- Batch 36 (M60.02): the collection day of a farmer's batch. --}}
+            <p class="text-sm mb-2">{{ __('dues_assist.reasons.collect', ['date' => Display::date($row['promise']->promised_on)]) }}@if (Route::has('panel.farmer_credits.show') && \App\Support\Access\Access::allows('commerce.feed_shop.credit.view')) <a href="{{ route('panel.farmer_credits.show', $party) }}" class="btn-link">{{ __('ui.view') }}</a>@endif</p>
+        @elseif ($row['promise'] !== null)
             <p class="text-sm mb-2">{{ __('dues_assist.promise.is', ['date' => Display::date($row['promise']->promised_on), 'amount' => $row['promise']->amount_paisa === null ? __('dues_assist.promise.all') : Money::show($row['promise']->amount_paisa)]) }}
                 <b>{{ __('dues_assist.promise.states.'.$row['promise_state']) }}</b> {{ $row['promise']->note }}</p>
             <form method="POST" action="{{ route('panel.dues_first.promise_drop', $party) }}" class="mb-3">@csrf @method('DELETE')<button type="submit" class="btn-link !px-0 text-sm">{{ __('dues_assist.promise.drop') }}</button></form>

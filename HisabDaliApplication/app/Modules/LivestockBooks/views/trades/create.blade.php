@@ -45,6 +45,7 @@
 
         @if ($waits)
             <fieldset class="card space-y-3 border-red-300"><legend class="float-left mb-1 w-full font-semibold">{{ __('livestock_books.parts.wait') }}</legend>
+                @if ($unit === null && $what === 'milk')<label class="clear-both flex items-start gap-2 text-sm"><input type="checkbox" name="kept" value="1" class="mt-0.5 h-5 w-5" @checked(old('kept'))> {{ __('livestock_books.fields.kept') }}</label><p class="help">{{ __('livestock_books.help.kept') }}</p>@endif
                 <label class="clear-both flex items-start gap-2 text-sm"><input type="checkbox" name="wait_ok" value="1" class="mt-0.5 h-5 w-5" @checked(old('wait_ok'))> {{ __('livestock_books.fields.wait_ok') }}</label>
                 <x-form.text name="wait_reason" :label="__('livestock_books.fields.wait_reason')" maxlength="200" /></fieldset>
         @endif

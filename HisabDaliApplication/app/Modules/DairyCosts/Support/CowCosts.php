@@ -80,8 +80,8 @@ final class CowCosts
             ->selectRaw('livestock_unit_id as id, sum(cost_paisa)::bigint as paisa')->pluck('paisa', 'id')->map(fn ($p) => (int) $p)->all();
     }
 
-    /** Costs that name no animal, by heading; animals bought without a name apart. @return array{0: Collection<int, object{code: string, name: string, paisa: int}>, 1: int} */
-    private static function loose(Business $b, string $from, string $to): array
+    /** Costs that name no animal, by heading; animals bought without a name apart. Open to the pages of a fattening farm and of profit (batch 36). @return array{0: Collection<int, object{code: string, name: string, paisa: int}>, 1: int} */
+    public static function loose(Business $b, string $from, string $to): array
     {
         $name = app()->getLocale() === 'en' ? 'coalesce(a.name_en, a.name_bn)' : 'a.name_bn';
         $rows = DB::table('ledger_lines as ll')->join('accounts as a', 'a.id', '=', 'll.account_id')

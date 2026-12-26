@@ -42,9 +42,11 @@ return [
         'done_on' => 'Date', 'kind_id' => 'Kind of fish', 'kind_name' => 'Name of a new kind', 'heads' => 'How many', 'weight' => 'Total weight (kg)', 'weight_optional' => 'Total weight (kg), if known',
         'heads_optional' => 'How many, if known', 'qty' => 'Quantity', 'unit' => 'Unit', 'name' => 'What is it', 'rate' => 'Rate (৳)', 'amount' => 'Total price (৳)', 'amount_home' => 'Price, if you want to count one (৳)',
         'counted' => 'Are these counted already?', 'party_id_buy' => 'From whom', 'party_id_sale' => 'To whom', 'party_id' => 'Who', 'party_name' => 'New name', 'pay' => 'Money', 'paid' => 'How much', 'payment_account_id' => 'Which account',
-        'commission' => 'Commission and what was kept back (৳)', 'transport' => 'Carriage I paid (৳)', 'wait_ok' => 'I know this and write it all the same', 'wait_reason' => 'Why', 'note' => 'Note', 'reason' => 'Why take it back', 'form_key' => 'Form', 'of' => 'Of which', 'what' => 'What', 'kind' => 'Kind', 'lines' => 'Quantity',
+        'toll' => 'Toll of the haat', 'broker' => 'Broker', 'before' => 'Paid before the books began', // batch 36
+        'commission' => 'Commission and what was kept back (৳)', 'transport' => 'Carriage I paid (৳)', 'kept' => 'Their milk was kept apart and is not in this sale', 'wait_ok' => 'I know this and write it all the same', 'wait_reason' => 'Why', 'note' => 'Note', 'reason' => 'Why take it back', 'form_key' => 'Form', 'of' => 'Of which', 'what' => 'What', 'kind' => 'Kind', 'lines' => 'Quantity',
     ],
     'help' => [
+        'kept' => 'Then their milk of that day takes no part in the sale. If it was mixed in, tick the box below and write why.',
         'rate' => 'With a rate the total is worked out. The rate is per kg when a weight is written, else for each one.',
         'rate_unit' => 'With a rate the total is worked out.',
         'fish' => 'The weight of fish is enough. When you do not know how many, the number left in the pond stays an estimate.',
@@ -67,15 +69,16 @@ return [
 
     'trade' => [
         'total' => 'Total price', 'paid_buy' => 'Paid', 'paid_sale' => 'Received', 'kept' => 'Kept back', 'due_buy' => 'Still to pay', 'due_sale' => 'Still to receive', 'transport' => 'Carriage', 'no_money' => 'Without money',
-        'home' => 'Written as taken by the owner', 'by' => 'Written by :name', 'voucher' => 'Voucher :number', 'undo' => 'Take back', 'undone' => 'Taken back on :day by :name: :reason', 'cancelled' => 'Taken back',
+        'home' => 'Written as taken by the owner', 'by' => 'Written by :name', 'voucher' => 'Paper number :number', 'undo' => 'Take back', 'undone' => 'Taken back on :day by :name: :reason', 'cancelled' => 'Taken back',
         'waited' => 'The days after a medicine were to end on :day. Reason: :reason', 'again' => 'Write another like this', 'shared' => 'Shared among', 'of_voucher' => 'See this purchase or sale of animals', 'left' => 'There now',
+        'counted' => 'These were counted already; only the money is written here.',
     ],
     'no_trades' => 'Nothing was bought or sold in this time.',
     'all_kinds' => 'All',
 
     'columns' => [
         'name' => 'Name', 'alive' => 'There now', 'bought' => 'Bought', 'feed' => 'Feed', 'care' => 'Treatment', 'other' => 'Other costs', 'cost' => 'Total cost', 'sold' => 'Animals and fish sold', 'produce' => 'Milk, eggs and so on', 'income' => 'Total sold', 'left' => 'Left',
-        'day' => 'Date', 'kind' => 'Kind', 'what' => 'What', 'who' => 'Who', 'total' => 'Price', 'due' => 'Due', 'heading' => 'Heading', 'number' => 'Voucher', 'said' => 'Details', 'in' => 'Income', 'out' => 'Cost',
+        'day' => 'Date', 'kind' => 'Kind', 'what' => 'What', 'who' => 'Who', 'total' => 'Price', 'due' => 'Due', 'heading' => 'Heading', 'number' => 'Paper number', 'said' => 'Details', 'in' => 'Income', 'out' => 'Cost',
     ],
     'short_by' => 'Cost above sales',
     'spent_so_far' => 'Cost above sales so far',
@@ -131,6 +134,8 @@ return [
 
     'done' => ['buy' => 'The purchase is written.', 'sale' => 'The sale is written.', 'home' => 'Written.', 'give' => 'Written.', 'undone' => 'Taken back. Money and number are as before.'],
     'errors' => [
+        'booked' => ':name is booked by :who. Sell it on the page of sales of fattened animals, so that the advance is counted.', // batch 36
+        'before_charges' => 'Carriage or toll of today cannot be written with an animal that was paid for before.', // batch 36
         'unit' => 'Choose which animal or batch.', 'batch' => 'Choose which batch or cycle.', 'gone' => ':name is not on the list any more.', 'buy_heads' => 'Milk, eggs or feed you buy are not written here but as an expense.',
         'lines' => 'Write at least one quantity.', 'heads' => 'Write how many.', 'fish' => 'Write how many kg or how many.', 'qty' => 'Write the quantity.', 'amount' => 'Write the total price or the rate.', 'rate_total' => 'Rate and total do not match (:total by the rate). Leave one of them empty.',
         'bought_already' => 'The money for :name is written already.', 'counted_more' => 'Of those counted before, :n are still without a price. For more, choose "they are being added now" and write them on their own.',

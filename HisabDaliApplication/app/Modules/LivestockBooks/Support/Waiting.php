@@ -18,8 +18,25 @@ use Carbon\CarbonImmutable;
  */
 final class Waiting
 {
-    /** @return list<array{name: string, until: string}> of the animal or batch, or of all of them when nothing is chosen */
-    public static function on(Business $business, ?LivestockUnit $unit, ?LivestockBatch $batch, string $what, string $day): array
+    /**
+     * Animals whose milk may not be sold on a day; their milk can be kept
+     * apart from that of the others (batch 36).
+     *
+     * @return array<string, array{name: string, until: string}> by unit id
+     */
+    public static function milk(Business $business, string $day): array
+    {
+        $holders = Units::holders($business)->filter(fn (object $h) => $h->batch === null && $h->unit->isAnimal());
+        $waits = Records::waitingMany($holders->map(fn (object $h) => (string) $h->unit->getKey())->values()->all(), $day);
+
+        return $holders->filter(fn (object $h) => isset($waits[$h->key]['milk']))->mapWithKeys(fn (object $h) => [(string) $h->unit->getKey() => ['name' => $h->label, 'until' => $waits[$h->key]['milk']['until']]])->all();
+    }
+
+    /**
+     * @param  list<string>  $apart  animals that were kept apart, when nothing is chosen (batch 36)
+     * @return list<array{name: string, until: string}> of the animal or batch, or of all of them when nothing is chosen
+     */
+    public static function on(Business $business, ?LivestockUnit $unit, ?LivestockBatch $batch, string $what, string $day, array $apart = []): array
     {
         $things = match ($what) {
             LivestockTradeLine::HEADS => ['meat', 'fish'],
@@ -34,7 +51,7 @@ final class Waiting
         if ($unit !== null) {
             $rows = [['name' => ($batch ?? $unit)->label(), 'waits' => Records::waiting($unit, $batch, $day)]];
         } else {
-            $holders = Units::holders($business);
+            $holders = Units::holders($business)->reject(fn (object $h) => $h->batch === null && in_array((string) $h->unit->getKey(), $apart, true));
             $waits = Records::waitingMany($holders->map(fn (object $h) => (string) $h->unit->getKey())->unique()->values()->all(), $day);
             $rows = $holders->map(fn (object $h) => ['name' => $h->label, 'waits' => $waits[$h->key] ?? []])->values()->all();
         }

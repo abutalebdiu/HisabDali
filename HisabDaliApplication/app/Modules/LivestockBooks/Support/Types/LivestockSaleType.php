@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  *   Dr commission (animal or group, batch) what the arat kept back: a payment line on that heading, marked meta.kept
  *   Dr 1100 (customer)                     the rest
  *   Cr 4985 or 4986 (animal or group, batch)   the whole price
- *   Dr carriage (animal or group, batch) / Cr payment account   carriage paid by oneself (charge line)
+ *   Dr carriage, commission (animal or group, batch) / Cr payment account   carriage, toll and broker paid by oneself (charge lines)
  *
  * [To confirm with the accountant, G4.] Added by hand (batch 25).
  */
@@ -36,7 +36,7 @@ final class LivestockSaleType extends LivestockType
 
     public function check(Voucher $voucher, Collection $lines): void
     {
-        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, Shares::MOST], VoucherLine::PAYMENT => [0, 2], VoucherLine::CHARGE => [0, 1]]);
+        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, Shares::MOST], VoucherLine::PAYMENT => [0, 2], VoucherLine::CHARGE => [0, 3]]);
         $this->common($voucher, $lines);
 
         foreach ($this->ofKind($lines, VoucherLine::PAYMENT) as $line) {

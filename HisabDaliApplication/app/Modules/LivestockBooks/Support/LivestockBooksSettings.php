@@ -4,6 +4,7 @@ namespace App\Modules\LivestockBooks\Support;
 
 use App\Models\Business;
 use App\Modules\Ledger\Support\ChartTemplates;
+use App\Modules\MilkBills\Support\BillFollower;
 use Carbon\CarbonImmutable;
 
 /** M30.02 Values of the money of animals and fish; config('hisabdali.livestock_books.…') wins over these. Added by hand (batch 25). */
@@ -21,6 +22,9 @@ final class LivestockBooksSettings
     public const PRODUCE = '4986';
 
     public const DRAWINGS = '3020';
+
+    /** Paid before the books began (batch 36; opening balance). */
+    public const OPENING = '3030';
 
     public const DUE_IN = '1100';
 
@@ -43,6 +47,8 @@ final class LivestockBooksSettings
         // A weighing within so many days of the start tells the weight they began with.
         'start_days' => 7,
         'last_lines' => 50,
+        // Classes with released(LivestockTrade $trade, string $reason, ?string $userId): called when a trade is taken back (batch 36).
+        'followers' => [BillFollower::class],
     ];
 
     public static function get(string $key): mixed

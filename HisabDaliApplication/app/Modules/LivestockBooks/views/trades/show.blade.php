@@ -18,9 +18,10 @@
             @if ($trade->total_paisa > 0)<li class="flex justify-between gap-3 py-2 font-semibold"><span>{{ __('livestock_books.trade.total') }}</span><span @class(['line-through' => $trade->isUndone()])>{{ Money::show($trade->total_paisa) }}</span></li>@endif
             @if ($money && ! $trade->isUndone())
                 @if ($trade->commission_paisa > 0)<li class="flex justify-between gap-3 py-2"><span>{{ __('livestock_books.trade.kept') }}</span><span>{{ Money::show($trade->commission_paisa) }}</span></li>@endif
-                <li class="flex justify-between gap-3 py-2"><span>{{ __('livestock_books.trade.paid_'.$side) }}</span><span>{{ Money::show((int) $voucher->paid_paisa - $trade->commission_paisa) }}</span></li>
+                <li class="flex justify-between gap-3 py-2"><span>{{ $voucher->lines->contains(fn ($l) => (bool) data_get($l->meta, 'before')) ? __('livestock_books.fields.before') : __('livestock_books.trade.paid_'.$side) }}</span><span>{{ Money::show((int) $voucher->paid_paisa - $trade->commission_paisa) }}</span></li>
                 @if ($voucher->duePaisa() > 0)<li class="flex justify-between gap-3 py-2 text-amber-800"><span>{{ __('livestock_books.trade.due_'.$side) }}</span><span>{{ Money::show($voucher->duePaisa()) }}</span></li>@endif
                 @if ($trade->transport_paisa > 0)<li class="flex justify-between gap-3 py-2"><span>{{ __('livestock_books.trade.transport') }}</span><span>{{ Money::show($trade->transport_paisa) }}</span></li>@endif
+                @foreach (['toll', 'broker'] as $cost)@if ($trade->{$cost.'_paisa'} > 0)<li class="flex justify-between gap-3 py-2"><span>{{ __('livestock_books.fields.'.$cost) }}</span><span>{{ Money::show($trade->{$cost.'_paisa'}) }}</span></li>@endif @endforeach
             @endif
         </ul>
         @if ($voucher && $trade->kind === LivestockTrade::HOME)<p class="mt-2 text-gray-600">{{ __('livestock_books.trade.home') }}</p>@endif

@@ -66,7 +66,7 @@ trait CareRefuses
     {
         $flocks = ModuleSwitch::on($business, 'M57') || ModuleSwitch::on($business, 'M30') ? Flocks::running($business)->mapWithKeys(fn (LivestockBatch $b) => ['b-'.$b->getKey() => Flocks::name($b)])->all() : [];
 
-        return ['flocks' => $flocks, 'animals' => ModuleSwitch::on($business, 'M58') ? Cows::all($business) : collect()];
+        return ['flocks' => $flocks, 'animals' => ModuleSwitch::on($business, 'M58') || ModuleSwitch::on($business, 'M59') ? Cows::all($business) : collect()];
     }
 
     /** @return array{0: LivestockUnit, 1: ?LivestockBatch}|null the flock or the one animal behind "b-<id>" or "u-<id>" */

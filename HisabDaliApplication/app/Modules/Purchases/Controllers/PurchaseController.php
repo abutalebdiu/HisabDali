@@ -199,8 +199,8 @@ class PurchaseController extends Controller
         $movements = $purchase->movements()->with(['item.baseUnit', 'store'])->get();
 
         $returns = Voucher::query()->ofType('purchase_return')->where('ref_voucher_id', $purchase->id)->orderBy('voucher_date')->get();
-        // Batch 35: a setting off (M57.06) closes a purchase as a payment does.
-        $payments = Voucher::query()->ofType(['supplier_payment', 'party_set_off'])->posted()
+        // Batch 35: a setting off (M57.06) closes a purchase as a payment does. Batch 36: so does a commission of the company (M60.03).
+        $payments = Voucher::query()->ofType(['supplier_payment', 'party_set_off', 'supplier_bonus'])->posted()
             ->whereJsonContains('meta->allocations', [['voucher_id' => (string) $purchase->id]])->orderBy('voucher_date')->get()
             ->map(function (Voucher $p) use ($purchase) {
                 $p->setAttribute('allocated_paisa', (int) collect((array) data_get($p->meta, 'allocations', []))->where('voucher_id', (string) $purchase->id)->sum('amount_paisa'));

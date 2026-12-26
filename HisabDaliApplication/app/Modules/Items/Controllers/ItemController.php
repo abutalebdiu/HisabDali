@@ -5,6 +5,7 @@ namespace App\Modules\Items\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Items\Requests\ItemRequest;
 use App\Modules\Items\Models\Item;
+use App\Modules\Items\Support\ItemBook;
 use App\Models\ProductCategory;
 use App\Models\Unit;
 use App\Modules\Stock\Support\StockBackfill;
@@ -97,23 +98,7 @@ class ItemController extends Controller
     {
         $data = $request->validated();
 
-        $item = new Item($this->fields($data));
-        $item->is_restricted = (bool) ProductCategory::find($data['category_id'])?->is_restricted;
-
-        // BN-11: opening stock on the item, priced at the given rate or the buying price.
-        if ($item->track_stock && (float) ($data['opening_qty'] ?? 0) > 0) {
-            $item->forceFill([
-                'opening_qty' => $data['opening_qty'],
-                'opening_rate' => $data['opening_rate'] ?? $data['buy_price'] ?? 0,
-                'opening_date' => $data['opening_date'] ?? now('Asia/Dhaka')->toDateString(),
-            ]);
-        }
-        // Added by hand (batch 3, Stock): the opening stock becomes an opening paper in the main store
-        // (movement, item_costs, Dr stock / Cr 3030), in the same transaction as the item.
-        DB::transaction(function () use ($item) {
-            $item->save();
-            StockBackfill::forItem($item);
-        });
+        $item = ItemBook::create($data);
 
         return redirect()->route('panel.items.show', $item)->with('success', __('items.saved', ['name' => $item->name]));
     }
@@ -133,7 +118,7 @@ class ItemController extends Controller
     public function update(ItemRequest $request, Item $item): RedirectResponse
     {
         $data = $request->validated();
-        $item->fill($this->fields($data, $item));
+        $item->fill(ItemBook::fields($data, $item));
         // FR-M04.02-03: the restricted mark follows the category.
         $item->is_restricted = (bool) ProductCategory::find($data['category_id'])?->is_restricted;
         // Added by hand (batch 3, Stock): the opening stock becomes an opening paper in the main store
@@ -165,31 +150,6 @@ class ItemController extends Controller
         $item->forceFill(['status' => Item::ACTIVE, 'archived_at' => null])->save();
 
         return redirect()->route('panel.items.show', $item)->with('success', __('items.restored', ['name' => $item->name]));
-    }
-
-    /** Form fields from validated data; brand and pack size go into details. */
-    private function fields(array $data, ?Item $item = null): array
-    {
-        $fields = collect($data)->only([
-            'item_type', 'name', 'name_en', 'category_id', 'code', 'base_unit_id', 'pack_unit_id', 'pack_factor',
-            'buy_price', 'sell_price', 'track_stock', 'low_stock_qty', 'registration_no',
-        ])->all();
-
-        $fields['details'] = array_filter([
-            'brand' => $data['brand'] ?? null,
-            'pack_size' => $data['pack_size'] ?? null,
-        ], fn ($v) => $v !== null && $v !== '') ?: null;
-
-        if (empty($fields['pack_unit_id'])) {
-            $fields['pack_unit_id'] = null;
-            $fields['pack_factor'] = null;
-        }
-        if (($fields['item_type'] ?? $item?->item_type) === 'service') {
-            $fields['track_stock'] = false;
-            $fields['low_stock_qty'] = null;
-        }
-
-        return $fields;
     }
 
     private function formData(Item $item): array

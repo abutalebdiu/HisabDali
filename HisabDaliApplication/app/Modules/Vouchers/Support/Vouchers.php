@@ -268,6 +268,8 @@ final class Vouchers
             // Batch 34 (M55.06): the repair or the part of a tax it was paid for.
             \App\Modules\RentRepairs\Support\Costs::follow($old, $new);
             \App\Modules\RentTaxes\Support\Taxes::follow($old, $new);
+            // Batch 36 (M60.03): the target of a company its commission was for.
+            \App\Modules\CompanyDues\Support\Bonuses::follow($old, $new);
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),

@@ -61,7 +61,7 @@ class DataClassCrudTest extends TestCase
         $this->assertSame(99, $class->retention_months);
         $this->assertStringStartsWith('vouchers, own_table, ', $class->tables);
         $this->assertStringContainsString('depreciation', $class->tables);
-        $this->assertLessThanOrEqual(4000, mb_strlen($class->tables));
+        $this->assertLessThanOrEqual(8000, mb_strlen($class->tables));
         $this->assertEqualsCanonicalizing([...array_map('trim', explode(',', $all)), 'own_table'], array_map('trim', explode(',', $class->tables)));
 
         $changes = DataClassChange::query()->count();

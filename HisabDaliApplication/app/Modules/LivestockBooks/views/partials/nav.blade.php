@@ -1,7 +1,8 @@
 {{-- M30.02 Links between the pages of money and the animals. Needs $at (books, trades). A poultry or dairy farm without M30 sees the tabs of its own farm here (batch 35). Added by hand (batch 25). --}}
 @php use App\Modules\Reports\Support\ModuleSwitch; use App\Support\Access\Access; use App\Support\Access\CurrentBusiness; @endphp
 @if (! ModuleSwitch::on(CurrentBusiness::get(), 'M30') && ModuleSwitch::on(CurrentBusiness::get(), 'agri.livestock'))
-    @include('care_plans::partials.farm', ['at' => $at === 'trades' && ModuleSwitch::on(CurrentBusiness::get(), 'M58') ? 'sales' : null])
+    @include('care_plans::partials.farm', ['at' => $at === 'trades' && (ModuleSwitch::on(CurrentBusiness::get(), 'M58') || ModuleSwitch::on(CurrentBusiness::get(), 'M59')) ? 'sales' : null])
+    @if ($at === 'trades' && ModuleSwitch::on(CurrentBusiness::get(), 'M58'))@include('milk_rounds::partials.links', ['at' => 'trades'])@endif
 @else
 @php $may = ['books' => Access::allows('agri.livestock.profit.view'), 'trades' => true]; @endphp
 <nav class="mb-4 flex flex-wrap gap-2 text-sm print:hidden" aria-label="{{ __('livestock_books.title') }}">

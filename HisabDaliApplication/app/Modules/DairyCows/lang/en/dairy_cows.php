@@ -19,7 +19,7 @@ return [
     'sexes' => ['female' => 'Female', 'male' => 'Male'],
     'kinds' => ['cow' => 'Cow', 'buffalo' => 'Buffalo'],
     'gots' => ['had' => 'Was here before', 'bought' => 'Bought', 'born' => 'Born here'],
-    'nav' => ['label' => 'Pages of the dairy farm', 'cows' => 'Cows', 'milk' => 'Milk', 'feed' => 'Feed', 'health' => 'Treatment', 'plans' => 'Vaccines and medicine', 'breeding' => 'Breeding', 'sales' => 'Buying and selling', 'costs' => 'Costs', 'settings' => 'Settings', 'gone' => 'Cows that are gone', 'here' => 'List of now'],
+    'nav' => ['label' => 'Pages of the dairy farm', 'cows' => 'Cows', 'milk' => 'Milk', 'feed' => 'Feed', 'health' => 'Treatment', 'plans' => 'Vaccines and medicine', 'breeding' => 'Breeding', 'sales' => 'Buying and selling', 'costs' => 'Costs', 'profit' => 'Profit', 'settings' => 'Settings', 'gone' => 'Cows that are gone', 'here' => 'List of now'],
     'parts' => ['pay' => 'Price', 'more' => 'More facts (can wait)', 'photos' => 'Pictures'],
     'fields' => [
         'name' => 'Name or number',

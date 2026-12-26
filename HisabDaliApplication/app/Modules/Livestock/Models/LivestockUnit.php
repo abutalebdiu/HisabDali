@@ -73,6 +73,12 @@ class LivestockUnit extends Model
         return $this->hasOne(\App\Modules\DairyCows\Models\DairyCow::class, 'livestock_unit_id')->withoutGlobalScope('business');
     }
 
+    /** M59.01 Lot, haat, first weight (batch 36); null for an animal no fattening page has touched. */
+    public function fat(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Modules\FatCattle\Models\FatAnimal::class, 'livestock_unit_id')->withoutGlobalScope('business');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

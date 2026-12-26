@@ -21,7 +21,8 @@ use Illuminate\Support\Facades\DB;
  * FR-M09.01-03).
  *
  * Lines: ['item_id', 'store_id', 'qty' (in the entered unit), 'unit_id',
- * 'rate' (price per entered unit)]. warnings() finds MSG-M09.01-06 (the
+ * 'rate' (price per entered unit), and 'new_lot' ['lot_no', 'expires_on'] when
+ * known (batch 36)]. warnings() finds MSG-M09.01-06 (the
  * same item and store already has opening stock) and MSG-M09.01-07 (zero
  * price); the form asks for a tick before create() is called.
  */
@@ -130,7 +131,7 @@ final class OpeningStock
                 $moves[] = [
                     'item' => $item, 'store' => $store, 'type' => 'opening', 'qty_base' => $qtyBase,
                     'qty' => Num::format($qty, 3), 'unit_id' => $line['unit_id'], 'factor' => $factor, 'total_paisa' => $amount,
-                ];
+                ] + (isset($line['new_lot']) ? ['new_lot' => $line['new_lot']] : []); // batch 36 (M60.01): the lot number and expiry it came with
 
                 $code = StockAccounts::stockAccount($business, $item);
                 $byAccount[$code] = ($byAccount[$code] ?? 0) + $amount;

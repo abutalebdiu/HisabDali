@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\JournalLine;
 use App\Modules\DuesAssist\Models\DuesPromise;
+use App\Modules\FarmerCredits\Support\CollectDays;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Support\PartiesSettings;
 use App\Support\Audit\Audit;
@@ -36,7 +37,7 @@ final class DuesPromises
 
     /**
      * Promises that count, by customer, with how they stand: ahead (the day is not over), kept (what they said was paid
-     * since) or broken.
+     * since) or broken. A row that is not saved (exists = false) is the collection day of a farmer's batch (M60.02).
      *
      * @return Collection<string, array{promise: DuesPromise, state: string}>
      */
@@ -44,7 +45,10 @@ final class DuesPromises
     {
         $promises = self::open($business)->get()->keyBy(fn (DuesPromise $p) => (string) $p->party_id);
 
-        if ($promises->isEmpty()) {
+        // Batch 36 (M60.02): the collection days of farmers count like a promise; they are read there and not copied here.
+        $days = CollectDays::ahead($business, $today);
+
+        if ($promises->isEmpty() && $days === []) {
             return collect();
         }
 
@@ -56,11 +60,22 @@ final class DuesPromises
             ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('ledger_entries as r')->whereColumn('r.reverses_entry_id', 'e.id'))
             ->groupBy('ledger_lines.party_id')->selectRaw('ledger_lines.party_id, sum(ledger_lines.credit) as paisa')->pluck('paisa', 'party_id');
 
-        return $promises->map(fn (DuesPromise $p, string $partyId) => ['promise' => $p, 'state' => match (true) {
+        $standing = $promises->map(fn (DuesPromise $p, string $partyId) => ['promise' => $p, 'state' => match (true) {
             $p->amount_paisa !== null && (int) ($paid[$partyId] ?? 0) >= $p->amount_paisa => 'kept',
             $p->promised_on->toDateString() >= $today => 'ahead',
             default => 'broken',
         }]);
+
+        foreach ($days as $partyId => $day) {
+            // What the customer said last counts: a promise stands until it is kept, or its day went by and a newer day was set for the batch.
+            $said = $standing->get($partyId);
+
+            if ($said === null || $said['state'] === 'kept' || ($said['state'] === 'broken' && (string) $said['promise']->created_at < $day['set_at'])) {
+                $standing->put($partyId, ['promise' => (new DuesPromise)->forceFill(['business_id' => $business->getKey(), 'party_id' => $partyId, 'promised_on' => $day['day']]), 'state' => 'ahead']);
+            }
+        }
+
+        return $standing;
     }
 
     private static function open(Business $business): \Illuminate\Database\Eloquent\Builder

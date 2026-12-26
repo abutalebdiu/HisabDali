@@ -21,6 +21,9 @@ class DairyCowPhotoController extends Controller
 {
     use RefusesDairy;
 
+    /** Route names of the farm: a fattening farm has its own (FatCattle's FatPhotoController, batch 36). */
+    protected const HOME = 'panel.dairy_cows';
+
     public function store(Request $request, string $cow): RedirectResponse
     {
         $unit = $this->cow($cow);
@@ -60,7 +63,7 @@ class DairyCowPhotoController extends Controller
     {
         Audit::record('agri.livestock.unit.photos', $cow, summary: (string) __('dairy_cows.audit.photos', ['who' => $cow->label()], 'bn'), business: (string) $cow->business_id);
 
-        return redirect()->to(route('panel.dairy_cows.show', $cow).'#photos')->with('success', __('dairy_cows.done.'.$words));
+        return redirect()->to(route(static::HOME.'.show', $cow).'#photos')->with('success', __('dairy_cows.done.'.$words));
     }
 
     private function cow(string $id): LivestockUnit

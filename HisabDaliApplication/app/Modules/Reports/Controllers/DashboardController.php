@@ -173,9 +173,31 @@ class DashboardController extends Controller
             $rows = [
                 ['label' => __('dairy_cows.show.write_milk'), 'icon' => 'check', 'route' => 'panel.dairy_milk.index', 'key' => 'agri.livestock.record.create', 'module' => 'M58'],
                 ['label' => __('dairy_cows.nav.feed'), 'icon' => 'bag', 'route' => 'panel.dairy_feed.index', 'key' => 'agri.livestock.record.create', 'module' => 'M58'],
-                ['label' => __('dairy_milk.went.sell'), 'icon' => 'cash', 'route' => 'panel.livestock_books.trades.create', 'with' => ['kind' => 'sale', 'of' => 'all-milk', 'what' => 'milk'], 'key' => 'agri.livestock.money.create', 'module' => 'M58'],
+                ['label' => __('milk_rounds.title'), 'icon' => 'cash', 'route' => 'panel.milk_rounds.index', 'key' => 'agri.livestock.milk.deliver', 'module' => 'M58'], // batch 36: milk to daily customers
                 ['label' => __('dairy_cows.title'), 'icon' => 'heart', 'route' => 'panel.dairy_cows.index', 'key' => 'agri.livestock.unit.view', 'module' => 'M58'],
                 ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
+            ];
+        }
+
+        // Batch 36 (M59): a fattening farm: feed, weights, animals bought and sold.
+        if ($business->type === 'cattle') {
+            $rows = [
+                ['label' => __('dairy_cows.nav.feed'), 'icon' => 'bag', 'route' => 'panel.fat_costs.index', 'key' => 'agri.livestock.record.create', 'module' => 'M59'],
+                ['label' => __('fat_weights.write'), 'icon' => 'chart', 'route' => 'panel.fat_weights.index', 'key' => 'agri.livestock.record.create', 'module' => 'M59'],
+                ['label' => __('fat_buys.new'), 'icon' => 'plus', 'route' => 'panel.fat_buys.create', 'key' => 'agri.livestock.money.create', 'module' => 'M59'],
+                ['label' => __('fat_cattle.nav.sales'), 'icon' => 'cash', 'route' => 'panel.fat_sales.index', 'key' => 'agri.livestock.money.create', 'module' => 'M59'],
+                ['label' => __('fat_cattle.title'), 'icon' => 'heart', 'route' => 'panel.fat_cattle.index', 'key' => 'agri.livestock.unit.view', 'module' => 'M59'],
+            ];
+        }
+
+        // Batch 36 (M60): a feed and vet medicine shop: selling, goods that came, farmers and companies.
+        if ($business->type === 'feed') {
+            $rows = [
+                ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+                ['label' => __('feed_goods.arrived'), 'icon' => 'bag', 'route' => 'panel.purchases.create', 'key' => 'core.purchase.purchase.create', 'module' => 'core.purchase'],
+                ['label' => __('feed_goods.nav.credits'), 'icon' => 'users', 'route' => 'panel.farmer_credits.index', 'key' => 'commerce.feed_shop.credit.view', 'module' => 'commerce.feed_shop'],
+                ['label' => __('feed_goods.lots.title'), 'icon' => 'tag', 'route' => 'panel.feed_goods.lots', 'key' => 'core.inventory.item.view', 'module' => 'commerce.feed_shop'],
+                ['label' => __('feed_goods.nav.companies'), 'icon' => 'doc', 'route' => 'panel.company_dues.index', 'key' => 'commerce.feed_shop.company.view', 'module' => 'commerce.feed_shop'],
             ];
         }
 
@@ -209,6 +231,11 @@ class DashboardController extends Controller
             // Batch 35 (M58).
             'dairy' => [['dairy_cows', 'panel.dairy_cows.create', 'agri.livestock.unit.manage'], ['dairy_milk', 'panel.dairy_milk.index', 'agri.livestock.record.create', 'livestock_records', 'milk'], ['dairy_plans', 'panel.care_plans.index', 'agri.livestock.plan.manage', 'care_plans'],
                 ['dairy_sales', 'panel.livestock_books.trades.index', 'agri.livestock.money.create', 'livestock_trades', 'sale']],
+            // Batch 36 (M59).
+            'cattle' => [['fat_cattle', 'panel.fat_buys.create', 'agri.livestock.money.create', 'livestock_units'], ['fat_costs', 'panel.fat_costs.index', 'agri.livestock.record.create', 'livestock_records', 'feed'], ['fat_weights', 'panel.fat_weights.index', 'agri.livestock.record.create', 'livestock_records', 'weight'],
+                ['fat_sales', 'panel.fat_sales.index', 'agri.livestock.money.create', 'livestock_trades', 'sale']],
+            // Batch 36 (M60).
+            'feed' => [['feed_goods', 'panel.feed_goods.create', 'core.inventory.item.create'], ['company_terms', 'panel.company_dues.create', 'commerce.feed_shop.company.manage'], ['farmer_farms', 'panel.farmer_credits.index', 'commerce.feed_shop.credit.manage']],
         ][$business->type] ?? null;
 
         if ($first !== null) {

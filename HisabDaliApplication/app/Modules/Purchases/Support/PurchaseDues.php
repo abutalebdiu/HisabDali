@@ -56,8 +56,14 @@ final class PurchaseDues
     /** Posted purchases of a supplier with something still open, oldest first. */
     public static function openPurchases(string $businessId, string $partyId): Collection
     {
+        return self::openPurchasesOf($businessId, [$partyId]);
+    }
+
+    /** The same of several suppliers in as many queries as for one (batch 36, M60.03). @param list<string> $partyIds */
+    public static function openPurchasesOf(string $businessId, array $partyIds): Collection
+    {
         $purchases = Voucher::withoutGlobalScope('business')->where('business_id', $businessId)
-            ->ofType('purchase')->posted()->where('party_id', $partyId)
+            ->ofType('purchase')->posted()->whereIn('party_id', $partyIds)
             ->whereRaw('total_paisa > paid_paisa')
             ->orderBy('voucher_date')->orderBy('created_at')->get();
 
@@ -142,7 +148,7 @@ final class PurchaseDues
         $out = [];
 
         Voucher::withoutGlobalScope('business')->where('business_id', $businessId)
-            ->whereIn('voucher_type', ['supplier_payment', 'party_set_off'])->posted()->whereIn('party_id', $partyIds) // batch 35: and what was set off against what they owe
+            ->whereIn('voucher_type', ['supplier_payment', 'party_set_off', 'supplier_bonus'])->posted()->whereIn('party_id', $partyIds) // batch 35: and what was set off against what they owe; batch 36: and a commission of a company (M60.03)
             ->get(['id', 'meta'])
             ->each(function (Voucher $v) use (&$out) {
                 foreach ((array) data_get($v->meta, 'allocations', []) as $a) {

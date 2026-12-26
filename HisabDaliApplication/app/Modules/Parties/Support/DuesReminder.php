@@ -104,6 +104,9 @@ final class DuesReminder
                 || Carbon::parse($d['oldest'])->diffInDays($now->copy()->startOfDay()) >= $reminder['min_age_days'];
         });
 
+        // Batch 36 (M60.02): no SMS to a farmer whose collection day is still to come.
+        $dues = $dues === [] ? [] : array_diff_key($dues, \App\Modules\FarmerCredits\Support\CollectDays::ahead($business, $today));
+
         if ($dues === []) {
             return [];
         }

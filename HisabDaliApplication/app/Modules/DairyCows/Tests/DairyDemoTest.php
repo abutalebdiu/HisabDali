@@ -7,6 +7,7 @@ use App\Modules\DairyCows\Database\Seeders\DairyDemoSeeder;
 use App\Modules\DairyCows\Support\Cows;
 use App\Modules\DairyMilk\Support\MilkFigures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** M58 The demo farm stands once, the first page of a dairy farm, and the data of the farm in the export. Added by hand (batch 35). */
@@ -49,5 +50,28 @@ class DairyDemoTest extends TestCase
         $this->clean($this->get(route('panel.home')))->assertSee('আজকের দুধ')->assertSee('৫.৫ লিটার')->assertSee(__('dairy_milk.card.open'));
         $this->language('en');
         $this->clean($this->get(route('panel.home')))->assertSee('5.5 litres');
+    }
+
+    /** The migrations of batch 36 taken back and made again: the bill of the sweet shop is still in the books. */
+    public function test_new_tables_of_milk_customers_do_not_bill_the_same_milk_twice(): void
+    {
+        $this->user->forceFill(['mobile' => '+8801711000001'])->save();
+        $this->seed(DairyDemoSeeder::class);
+        $farm = DairyDemoSeeder::business();
+        $state = fn () => array_map(fn (string $table) => DB::table($table)->where('business_id', $farm->id)->count(), ['vouchers', 'livestock_trades', 'parties', 'milk_customers']);
+        $before = $state();
+        $this->assertSame([1, 5], [DB::table('milk_bills')->where('business_id', $farm->id)->count(), $before[3]]);
+        $billed = (string) DB::table('milk_bills')->where('business_id', $farm->id)->value('to_on');
+
+        DB::table('milk_deliveries')->delete();
+
+        foreach (['livestock_milk_kept', 'milk_bills', 'milk_round_days', 'milk_pauses', 'milk_prices', 'milk_customers'] as $table) {
+            DB::table($table)->delete();
+        }
+
+        $this->seed(DairyDemoSeeder::class);
+        $this->assertSame($before, $state());
+        // What was billed is not given a second time.
+        $this->assertGreaterThan(substr($billed, 0, 10), substr((string) DB::table('milk_deliveries')->where('business_id', $farm->id)->min('day'), 0, 10));
     }
 }

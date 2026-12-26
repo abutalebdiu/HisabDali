@@ -9,7 +9,7 @@
     $rows = array_slice(array_merge($rows, array_fill(0, max((int) CareSettings::get('blank_rows'), 6 - count($rows)), [])), 0, $most);
     $kinds = (array) __('care_plans.kinds'); $ageUnits = (array) __('care_plans.units'); $everyUnits = array_diff_key($ageUnits, ['week' => 1]);
     // Only what this farm keeps, and what the plan is for already.
-    $birds = ModuleSwitch::on(CurrentBusiness::get(), 'M57'); $cows = ModuleSwitch::on(CurrentBusiness::get(), 'M58'); $fors = array_filter((array) __('care_plans.options.used_for'), fn ($k) => $k === 'other' || $k === $values['used_for'] || (in_array($k, CarePlan::ANIMAL, true) ? $cows : $birds), ARRAY_FILTER_USE_KEY);
+    $birds = ModuleSwitch::on(CurrentBusiness::get(), 'M57'); $cows = ModuleSwitch::on(CurrentBusiness::get(), 'M58') || ModuleSwitch::on(CurrentBusiness::get(), 'M59'); $fors = array_filter((array) __('care_plans.options.used_for'), fn ($k) => $k === 'other' || $k === $values['used_for'] || (in_array($k, CarePlan::ANIMAL, true) ? $cows : $birds), ARRAY_FILTER_USE_KEY);
     // The rows were put in order again above, so an error of row 7 is looked up by its place in what was sent.
     $sent = array_keys((array) old('steps', []));
 @endphp

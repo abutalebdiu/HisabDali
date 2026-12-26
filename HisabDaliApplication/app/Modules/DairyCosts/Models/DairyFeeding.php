@@ -21,6 +21,9 @@ class DairyFeeding extends Model
 
     public const WHO = ['all', 'milking', 'chosen'];
 
+    /** All of one lot of a fattening farm (batch 36). */
+    public const LOT = 'lot';
+
     protected $table = 'dairy_feedings';
 
     protected $guarded = ['*'];
@@ -29,7 +32,7 @@ class DairyFeeding extends Model
 
     protected function casts(): array
     {
-        return ['done_on' => 'date:Y-m-d', 'qty' => 'float', 'paid_paisa' => 'integer', 'shares' => 'array', 'alike' => 'boolean'];
+        return ['done_on' => 'date:Y-m-d', 'qty' => 'float', 'paid_paisa' => 'integer', 'shares' => 'array', 'alike' => 'boolean', 'by_weight' => 'boolean'];
     }
 
     /** What each cow got; the same form_key, and only of the open business. */

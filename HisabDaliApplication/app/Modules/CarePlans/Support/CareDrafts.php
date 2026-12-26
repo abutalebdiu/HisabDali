@@ -46,7 +46,7 @@ final class CareDrafts
         $out = [];
 
         foreach (self::ALL as $key => [$for]) {
-            ModuleSwitch::on($business, in_array($for, ['cow', 'calf'], true) ? 'M58' : 'M57') && $out[$key] = (string) __('care_plans.drafts.names.'.$key);
+            (in_array($for, ['cow', 'calf'], true) ? ModuleSwitch::on($business, 'M58') || ModuleSwitch::on($business, 'M59') : ModuleSwitch::on($business, 'M57')) && $out[$key] = (string) __('care_plans.drafts.names.'.$key);
         }
 
         return $out;

@@ -36,6 +36,7 @@
     $autoPay = old('auto_pay', '1') ? '1' : '0';
 @endphp
 <x-layouts.panel :title="__('pos.title').' · '.$outlet->name">
+    @include('feed_goods::partials.sale_note') {{-- batch 36 (M60.01) --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl sm:text-2xl font-semibold">{{ __('pos.title') }}</h1>

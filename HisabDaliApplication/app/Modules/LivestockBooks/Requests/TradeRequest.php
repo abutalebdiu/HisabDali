@@ -82,6 +82,7 @@ class TradeRequest extends FormRequest
             'commission' => $kind === LivestockTrade::SALE ? ['nullable', ...FieldRules::moneyOrZero()] : ['exclude'],
             'transport' => $money ? ['nullable', ...FieldRules::moneyOrZero()] : ['exclude'],
             'wait_ok' => ['nullable', 'boolean'],
+            'kept' => $this->input('of') === 'all-milk' ? ['nullable', 'boolean'] : ['exclude'], // batch 36
             'wait_reason' => ['nullable', ...FieldRules::shortText(200)],
             'note' => ['nullable', ...FieldRules::shortText(300)],
         ];
@@ -141,7 +142,7 @@ class TradeRequest extends FormRequest
                 'qty' => blank($l['qty'] ?? null) ? null : (string) $l['qty'], 'amount_paisa' => blank($l['amount'] ?? null) ? (int) self::byRate($l) : $paisa($l['amount']),
             ], (array) ($v['lines'] ?? [])),
             'party_id' => ($v['party_id'] ?? '') ?: null, 'party_name' => $v['party_name'] ?? null, 'pay' => $v['pay'] ?? 'now', 'paid_paisa' => $paisa($v['paid'] ?? null), 'payment_account_id' => ($v['payment_account_id'] ?? '') ?: null,
-            'commission_paisa' => $paisa($v['commission'] ?? null), 'transport_paisa' => $paisa($v['transport'] ?? null), 'wait_ok' => (bool) ($v['wait_ok'] ?? false), 'wait_reason' => ($v['wait_reason'] ?? '') ?: null, 'note' => ($v['note'] ?? '') ?: null,
+            'commission_paisa' => $paisa($v['commission'] ?? null), 'transport_paisa' => $paisa($v['transport'] ?? null), 'wait_ok' => (bool) ($v['wait_ok'] ?? false), 'kept' => (bool) ($v['kept'] ?? false), 'wait_reason' => ($v['wait_reason'] ?? '') ?: null, 'note' => ($v['note'] ?? '') ?: null,
         ];
     }
 

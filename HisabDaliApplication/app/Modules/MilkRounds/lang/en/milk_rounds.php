@@ -1,0 +1,48 @@
+<?php
+
+// M58.05 The milk given each day, in English. Added by hand (batch 36).
+
+return [
+    'title' => 'Daily milk round',
+    'nav' => ['rounds' => 'Daily round', 'customers' => 'Customers and prices', 'bills' => 'Monthly bills', 'trades' => 'Other sales and purchases'],
+    'none' => 'There are no milk customers yet. Add once the people who get milk every day, and their names stand here.',
+    'none_today' => 'Nobody gets milk on this day.',
+    'old' => 'Milk given so long ago can only be looked at now.',
+    'given' => ':n litres given',
+    'usual' => 'usually :n litres',
+    'per_litre' => ':sum a litre',
+    'paused' => 'No milk these days',
+    'not_yet' => 'Not written yet',
+    'billed' => 'On a bill, so it is closed',
+    'rests' => 'Take none at this time (:n)',
+    'price' => 'A price for this milk alone',
+    'own_price' => 'This milk costs :sum a litre',
+    'price_help' => 'If it is paid by the fat, write the price of that day here. Left empty, the usual price of this customer counts.',
+    'sums' => ['label' => 'Milk of this time', 'milk' => 'Milk at this time', 'apart' => 'Of it not to be sold', 'to_give' => 'May be given', 'given' => 'Given to customers', 'will' => 'Will be given to customers', 'left' => 'Left'],
+    'over' => 'More was given than the milk that is written. This happens when earlier milk was given; otherwise please check.',
+    'wait' => [
+        'title' => 'The milk of this cow may not be sold now',
+        'cow' => ':name, until :day',
+        'no_litre' => 'milk not written',
+        'kept' => 'It was kept apart',
+        'kept_help' => 'It is not in the milk of the customers. No money of the sale is put to this cow either.',
+        'mixed' => 'It was mixed in; I know this and write it',
+        'mixed_help' => 'Milk drunk before the days on the packet or the vet\'s paper are over can harm people. Write below why it was given.',
+        'said_kept' => 'It is written that it was kept apart.',
+        'said_mixed' => 'It is written that it was mixed in.',
+        'nobody' => 'It is not written whether it was kept apart.',
+        'why' => 'Reason: :reason',
+    ],
+    'fields' => ['day' => 'Day', 'time' => 'Time of day', 'milk' => 'Milk (litres)', 'price' => 'A litre (৳)', 'price_note' => 'Why (such as fat 4.2)', 'wait' => 'Kept apart or mixed in', 'wait_reason' => 'If mixed in: why it was given all the same'],
+    'help' => 'The usual amount stands in every field. Change only who took more or less; write 0 for who took none.',
+    'save' => 'Everybody got the milk',
+    'save_again' => 'Save the changes',
+    'gate' => 'Milk sold for cash at the farm does not belong here.',
+    'gate_link' => 'Write a cash sale of milk',
+    'done' => ['saved' => 'Saved: :time, milk of :n customers. In all :sum litres were given at this time.', 'same' => 'Saved; no litres were changed.'],
+    'audit' => [
+        'written' => 'Milk round of :day, :time written or put right: :n customers, :sum litres in all',
+        'wait_kept' => 'Milk of the days after a medicine was kept apart: :who (:day, :time)',
+        'wait_mixed' => 'Milk of the days after a medicine was mixed in and given: :who (:day, :time)',
+    ],
+];

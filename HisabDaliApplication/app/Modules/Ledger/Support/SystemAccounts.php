@@ -79,6 +79,8 @@ use Illuminate\Support\Facades\DB;
  *        2140 holds the advance of a tenant too (M55.05), by party and unit: owed back, never income. 5950 is also a rent that will never come
  *   5983 হোল্ডিং ট্যাক্স ও খাজনা   a heading of the expense form too (M55.06, batch 34), by house
  *
+ *   4993 কোম্পানির কমিশন ও বোনাস   what a company gives its dealer for the goods bought (M60.03, batch 36), by nobody; the company stands on the other side
+ *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
  * headings, so they can never meet one. [To confirm with the accountant, G4.]
  * Added by hand (batch 21).
@@ -189,6 +191,7 @@ final class SystemAccounts
         '2230' => ['মেসের সদস্যদের হিসাব', 'Accounts of the members of the mess', 'liability', 'payable', true, '2220'],
         '4991' => ['মেসের খরচে সদস্যদের ভাগ', 'Parts of members in the costs of the mess', 'income', 'income', false, '4989'],
         '4992' => ['ভাড়াটিয়ার কাছ থেকে বিলের টাকা', 'Bills collected from tenants', 'income', 'income', false, '4050'],
+        '4993' => ['কোম্পানির কমিশন ও বোনাস', 'Commission and bonus of companies', 'income', 'income', false, '4020', true],
         '5983' => ['হোল্ডিং ট্যাক্স ও খাজনা', 'Holding tax and land tax', 'expense', 'expense', false, '5160', true],
         '5965' => ['বাইরে করানো ছাপার কাজ', 'Printing work done outside', 'expense', 'expense', false, '5130'],
         '5966' => ['ছাপায় লাগা কাগজ ও কালি', 'Paper and ink used in printing', 'expense', 'expense', false, '5965'],

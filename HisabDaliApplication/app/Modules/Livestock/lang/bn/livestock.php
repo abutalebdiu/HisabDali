@@ -124,7 +124,7 @@ return [
     'cancel_record' => 'লেখাটা বাতিল করুন',
     'cancelled' => 'বাতিল: :day, :name। কারণ: :reason',
     'by' => 'লিখেছেন :name',
-    'voucher' => 'ভাউচার :number',
+    'voucher' => 'কাগজ নম্বর :number',
     'voucher_of' => 'এটা পশু ও মাছের খাতার লেখা: :who, :kind',
     'answered' => 'এই তারিখের কাজ হয়ে গেছে',
     'dropped' => 'তারিখটা আর লাগবে না বলে সরানো হয়েছে',

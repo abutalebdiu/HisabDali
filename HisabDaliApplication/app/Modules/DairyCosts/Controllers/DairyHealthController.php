@@ -21,10 +21,15 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Ramsey\Uuid\Uuid;
 
-/** M58.04 Cows that are treated, whose milk may not be sold, vaccines that are due, and what was given before. Added by hand (batch 35). */
+/** M58.04 Cows that are treated, whose milk may not be sold, vaccines that are due, and what was given before. Added by hand (batch 35); FatCosts uses it with its own routes and pages (batch 36). */
 class DairyHealthController extends Controller
 {
     use CareRefuses;
+
+    /** Names of the routes and folder of the views. */
+    protected const PAGE = 'panel.dairy_health';
+
+    protected const VIEWS = 'dairy_costs::health';
 
     public const KINDS = ['treatment', 'vaccine', 'worming'];
 
@@ -39,7 +44,7 @@ class DairyHealthController extends Controller
         $all = LivestockRecord::query()->standing()->whereIn('kind', self::KINDS)->whereNull('livestock_batch_id')->with(['unitRow.asset'])->orderByDesc('done_on')->orderByDesc('created_at');
         $seesPlan = Access::allows('agri.livestock.plan.view');
 
-        return view('dairy_costs::health.index', [
+        return view(static::VIEWS.'.index', [
             'cows' => $cows, 'cow' => $cow, 'kind' => $kind, 'today' => $today, 'waiting' => $cow === null ? Records::waitingMany($cows->map(fn (LivestockUnit $u) => (string) $u->getKey())->all()) : [],
             'ill' => $cow !== null ? collect() : (clone $all)->where('kind', 'treatment')->where('done_on', '>=', CareWords::after($today, -(int) DairyCostSettings::get('ill_days'), 'day'))->whereIn('livestock_unit_id', $cows->map(fn (LivestockUnit $u) => $u->getKey()))->get()->unique('livestock_unit_id')->values(),
             'due' => $seesPlan && $cow === null ? CareTasks::due($business, CareWords::after($today, (int) CareSettings::get('week_days') - 1, 'day')) : collect(),
@@ -53,7 +58,7 @@ class DairyHealthController extends Controller
         $cows = Cows::all($business);
         $id = old('cow', $request->query('cow'));
 
-        return view('dairy_costs::health.create', ['cows' => $cows->mapWithKeys(fn (LivestockUnit $u) => [(string) $u->getKey() => $u->label()])->all(), 'cow' => is_string($id) && $cows->contains(fn (LivestockUnit $u) => (string) $u->getKey() === $id) ? $id : null, 'today' => DairyCostSettings::today(), 'formKey' => (string) Str::uuid()] + $this->costOptions($business));
+        return view(static::VIEWS.'.create', ['cows' => $cows->mapWithKeys(fn (LivestockUnit $u) => [(string) $u->getKey() => $u->label()])->all(), 'cow' => is_string($id) && $cows->contains(fn (LivestockUnit $u) => (string) $u->getKey() === $id) ? $id : null, 'today' => DairyCostSettings::today(), 'formKey' => (string) Str::uuid()] + $this->costOptions($business));
     }
 
     public function store(TreatmentRequest $request): RedirectResponse
@@ -72,7 +77,7 @@ class DairyHealthController extends Controller
                 filled($request->validated('visit_on')) && CareTasks::add(collect([$cow]), null, ['form_key' => $key('visit'), 'kind' => 'other', 'name' => (string) __('dairy_costs.health.visit_task', [], 'bn'), 'due_on' => $request->validated('visit_on')], $by);
             });
 
-            return redirect()->route('panel.dairy_health.index', ['cow' => $cow->getKey()])->with('success', __('dairy_costs.health.saved'));
+            return redirect()->route(static::PAGE.'.index', ['cow' => $cow->getKey()])->with('success', __('dairy_costs.health.saved'));
         });
     }
 }

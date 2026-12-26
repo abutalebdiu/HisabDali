@@ -11,7 +11,7 @@
 
         <form method="POST" action="{{ route('ads.store') }}" class="mt-6 space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" novalidate>
             @csrf
-            <x-form.text name="title" :label="__('classifieds.fields.title')" required minlength="10" maxlength="70" class="h-12" :help="__('classifieds.help.title')" />
+            <x-form.text name="title" :label="__('classifieds.fields.title')" :value="$title ?? null" required minlength="10" maxlength="70" class="h-12" :help="__('classifieds.help.title')" />
             <div>
                 <label for="category" class="label">{{ __('classifieds.fields.category') }}</label>
                 <select id="category" name="category" @class(['input h-12', 'input-error' => $errors->has('category')])>

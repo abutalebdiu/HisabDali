@@ -106,7 +106,7 @@ final class MilkSheet
 
         uasort($rows, fn (array $a, array $c) => [$a['cow']->asset->name, (string) $a['cow']->getKey()] <=> [$c['cow']->asset->name, (string) $c['cow']->getKey()]);
         $went = MilkFigures::went($b, $from, $last);
-        $sums = ['calf' => 0.0, 'home' => 0.0, 'spoiled' => 0.0, 'sold' => 0.0, 'at_home' => 0.0, 'given' => 0.0];
+        $sums = ['calf' => 0.0, 'home' => 0.0, 'spoiled' => 0.0, 'sold' => 0.0, 'at_home' => 0.0, 'given' => 0.0, 'kept' => 0.0];
 
         foreach ($went as $w) {
             foreach ($sums as $k => $v) {

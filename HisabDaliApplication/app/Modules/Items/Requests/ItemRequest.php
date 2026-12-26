@@ -60,7 +60,8 @@ class ItemRequest extends FormRequest
     {
         $item = $this->route('item');
 
-        return $item instanceof Item && $item->exists && (float) $item->opening_qty > 0;
+        // Batch 36: also when it only has movements (a purchase), as the form says; the unit could still be changed by a request.
+        return $item instanceof Item && $item->exists && ((float) $item->opening_qty > 0 || \Illuminate\Support\Facades\DB::table('stock_movements')->where('item_id', $item->getKey())->exists());
     }
 
     public function rules(): array

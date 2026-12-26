@@ -59,8 +59,8 @@ class AssetTypes
         foreach (self::all() as $key => $type) {
             $module = $type?->module_key;
 
-            // An animal is of M30, and of M57 and M58, which stand on it (batch 35).
-            if ($business === null || $module === null || $module === 'M33' || in_array($module, $on, true) || ($module === 'M30' && array_intersect(['M57', 'M58'], $on) !== [])) {
+            // An animal is of M30, and of M57, M58 and M59, which stand on it (batches 35, 36).
+            if ($business === null || $module === null || $module === 'M33' || in_array($module, $on, true) || ($module === 'M30' && array_intersect(['M57', 'M58', 'M59'], $on) !== [])) {
                 $keys[(string) $key] = self::label((string) $key);
             }
         }

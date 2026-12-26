@@ -9,7 +9,7 @@ use App\Modules\Livestock\Controllers\RecordController;
 use App\Modules\Livestock\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('livestock')->name('livestock.')->middleware(['module:M30,M57,M58', 'permission:agri.livestock.unit.view'])->group(function () {
+Route::prefix('livestock')->name('livestock.')->middleware(['module:M30,M57,M58,M59', 'permission:agri.livestock.unit.view'])->group(function () {
     Route::prefix('daily')->name('daily.')->controller(DailySheetController::class)->middleware('permission:agri.livestock.record.create')->group(function () {
         Route::get('/', 'create')->name('create');
         Route::post('/', 'store')->name('store');

@@ -300,6 +300,13 @@ Artisan::command('hisab:payment-check {--lang= : bn or en}', function () {
 
 // Batch 35 (M57.03): one notice a day to a farm about vaccines and medicine that are due.
 Schedule::call(fn () => \App\Modules\CarePlans\Support\CareNews::run())->dailyAt((string) \App\Modules\CarePlans\Support\CareSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('care-plans')->withoutOverlapping();
+// Batch 36 (M60.03): purchases that come to their last day to pay a company in so many days, one notice in the app for all.
+Schedule::call(fn () => \App\Modules\CompanyDues\Support\CompanyNews::run())->dailyAt((string) \App\Modules\CompanyDues\Support\CompanySettings::get('notice_time'))->timezone('Asia/Dhaka')->name('company-dues')->withoutOverlapping();
+// Batch 36 (M60.02, M59.04): collection days of farmers in the morning, and booked animals that are taken tomorrow; one notice each for all.
+Schedule::call(fn () => \App\Modules\FarmerCredits\Support\CollectDays::run())->dailyAt((string) \App\Modules\FarmerCredits\Support\FarmerSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('farmer-collect-days')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\BuyerAdvances\Support\BookingNews::run())->dailyAt((string) \App\Modules\FatSales\Support\FatSaleSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('buyer-advances-tomorrow')->withoutOverlapping();
+// Batch 36 (M59.03): a fattening farm that weighed nobody for so many days, in the app only, once after each weighing.
+Schedule::call(fn () => \App\Modules\FatWeights\Support\WeighNews::run())->dailyAt((string) \App\Modules\FatCattle\Support\FatSettings::get('news_time'))->timezone('Asia/Dhaka')->name('fat-weigh')->withoutOverlapping();
 // Batch 35 (M58.03): days of cows that come (heat, check, stopping the milk, calving), one notice each.
 Schedule::call(fn () => \App\Modules\DairyBreeding\Support\BreedingNews::run())->dailyAt(sprintf('%02d:10', (int) \App\Modules\DairyBreeding\Support\BreedingSettings::get('news_hour')))->timezone('Asia/Dhaka')->name('dairy-breeding')->withoutOverlapping();
 

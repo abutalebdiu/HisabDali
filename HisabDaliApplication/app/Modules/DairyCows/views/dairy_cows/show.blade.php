@@ -56,24 +56,7 @@
         </section>
     @endif
 
-    <section id="photos" class="card mb-4" aria-labelledby="photo-title"><h2 id="photo-title" class="font-semibold">{{ __('dairy_cows.parts.photos') }}</h2>
-        @if ($photos->isNotEmpty() || $cow->photo_path)
-            <ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                @if ($cow->photo_path)<li><img src="{{ route('panel.livestock.photo', $cow) }}" alt="{{ __('dairy_cows.photos.alt', ['name' => $asset->name]) }}" loading="lazy" class="aspect-square w-full rounded-lg object-cover"><p class="text-xs text-gray-600">{{ __('dairy_cows.photos.cover') }}</p>
-                    @allowed('agri.livestock.unit.manage')<form method="POST" action="{{ route('panel.dairy_cows.photos.remove', $cow) }}">@csrf<button class="btn-link !px-0 text-xs text-red-700">{{ __('dairy_cows.photos.remove') }}</button></form>@endallowed</li>@endif
-                @foreach ($photos as $p)<li><img src="{{ route('panel.dairy_cows.photos.show', [$cow, $p]) }}" alt="{{ __('dairy_cows.photos.alt', ['name' => $asset->name]) }}" loading="lazy" class="aspect-square w-full rounded-lg object-cover">
-                    @allowed('agri.livestock.unit.manage')<form method="POST" action="{{ route('panel.dairy_cows.photos.first', [$cow, $p]) }}">@csrf<button class="btn-link !px-0 text-xs">{{ __('dairy_cows.photos.first') }}</button></form><form method="POST" action="{{ route('panel.dairy_cows.photos.remove', $cow) }}">@csrf<input type="hidden" name="photo" value="{{ $p->getKey() }}"><button class="btn-link !px-0 text-xs text-red-700">{{ __('dairy_cows.photos.remove') }}</button></form>@endallowed</li>@endforeach
-            </ul>
-        @endif
-        @php $most = Display::number((int) \App\Modules\DairyCows\Support\DairySettings::get('photos')); @endphp
-        @allowed('agri.livestock.unit.manage')
-            @if ($room > 0)<form method="POST" action="{{ route('panel.dairy_cows.photos.store', $cow) }}" enctype="multipart/form-data" class="mt-3 max-w-md space-y-2">@csrf
-                <label class="label" for="photos-new">{{ __('dairy_cows.photos.add') }}</label><input id="photos-new" type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="input"><p class="help">{{ __('dairy_cows.help.photo', ['n' => $most]) }}</p>
-                @foreach (['photos', 'photos.0', 'photo'] as $f)@error($f)<p class="error">{{ $message }}</p>@enderror @endforeach
-                <button class="btn-secondary">{{ __('dairy_cows.photos.add') }}</button></form>
-            @else<p class="help mt-2">{{ __('dairy_cows.photos.full', ['n' => $most]) }}</p>@endif
-        @endallowed
-    </section>
+    @include('dairy_cows::partials.photos', ['home' => 'panel.dairy_cows'])
 
     @if ($records->isNotEmpty())<section class="card mb-4" aria-labelledby="last"><h2 id="last" class="font-semibold">{{ __('dairy_cows.show.records') }}</h2>
         <ul class="divide-y divide-gray-100 text-sm">@foreach ($records as $r)<li @class(['flex justify-between gap-3 py-2', 'text-gray-500' => $r->isCancelled()])><a class="min-w-0 hover:underline" href="{{ route('panel.livestock.records.show', $r) }}"><span class="font-medium">{{ __('livestock.records.'.$r->kind) }}</span> @include('livestock::partials.what')@if ($r->isCancelled()) ({{ __('dairy_cows.show.cancelled') }})@endif</a><span class="shrink-0 text-gray-600">{{ Display::date($r->done_on) }}</span></li>@endforeach</ul>

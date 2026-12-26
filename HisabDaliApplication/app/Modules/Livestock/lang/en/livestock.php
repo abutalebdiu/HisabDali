@@ -124,7 +124,7 @@ return [
     'cancel_record' => 'Cancel this record',
     'cancelled' => 'Cancelled on :day by :name. Reason: :reason',
     'by' => 'Written by :name',
-    'voucher' => 'Voucher :number',
+    'voucher' => 'Paper number :number',
     'voucher_of' => 'This belongs to a record of animals and fish: :who, :kind',
     'answered' => 'What was due on this date is done',
     'dropped' => 'The date was taken away as not needed',

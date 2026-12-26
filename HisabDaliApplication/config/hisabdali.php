@@ -661,6 +661,8 @@ return [
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
             'party_set_off' => 'App\\Modules\\SetOffs\\Support\\PartySetOffType', // batch 35 (M57.06, M13.05)
+            'advance_back' => 'App\\Modules\\BuyerAdvances\\Support\\AdvanceBackType', // batch 36 (M59.04)
+            'supplier_bonus' => 'App\\Modules\\CompanyDues\\Support\\SupplierBonusType', // batch 36 (M60.03)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -767,6 +769,7 @@ return [
             'rent_bill' => 'BR', 'rent_take' => 'BK', 'rent_advance' => 'BA', 'rent_advance_back' => 'BF', 'rent_set_off' => 'BS', 'rent_let_off' => 'BN', 'rent_back' => 'BG', 'rent_start' => 'BT', 'rent_move' => 'BM', // batch 34 (M55)
             'livestock_use' => 'LU',
             'party_set_off' => 'KT', // batch 35
+            'advance_back' => 'KF', 'supplier_bonus' => 'KB', // batch 36
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -879,6 +882,7 @@ return [
             'charge_bill' => 'transport.charging.log.view',
             'livestock_use' => 'agri.livestock.unit.view',
             'party_set_off' => 'core.ledger.loan.view', // batch 35
+            'advance_back' => 'core.sales.collection.view', 'supplier_bonus' => 'core.purchase.purchase.view', // batch 36
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1881,6 +1885,7 @@ return [
             'agri.weather' => 'M28',
             'agri.market' => 'M29',
             'agri.livestock' => 'M30',
+            'commerce.feed_shop' => 'M60', // batch 36
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2436,8 +2441,15 @@ return [
             'my.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.assistant.day.view', 'module' => 'home.assistant', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 35 (M57.02): a running flock without a line of today, in the evening.
             'poultry.evening' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 36 (M60.02): farmers whose collection day is today; (M59.04): the day before a buyer takes a booked animal.
+            // Batch 36 (M60.03): purchases come to their last day to pay a company, once a day for all.
+            'company.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.company.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'feed_shop.collect' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.credit.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'cattle.booking' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.money.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 35 (M58.02): the milk of a time of the day is not written, in the evening.
             'dairy.milk' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 36 (M59.03): so many days since the last weighing of a fattening farm, once after each weighing.
+            'fat.weigh' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -5586,6 +5598,12 @@ return [
     // Batch 35 (M58.04): feed and treatment of a dairy farm (DairyCosts\Support\DairyCostSettings has all of them): days back that can be written on the sheet of feed, days a treatment stays on the page of ill cows.
     'dairy_costs' => ['back_days' => 60, 'ill_days' => 30],
 
+    // Batch 36 (M60.02): days after a farmer's own sale the money is expected, days of "this week" on the list, lines of the small sale form, the morning notice of a collection day and its hour (FarmerCredits\Support\FarmerSettings has all of them).
+    'farmer_credits' => ['collect_days' => 7, 'week_days' => 7, 'lines' => 6, 'notice' => 1, 'notice_time' => '08:10'],
+
+    // Batch 36 (M59.04): animals on one sale, and the hour of the notice the day before a booked animal is taken (FatSales\Support\FatSaleSettings has all of them).
+    'fat_sales' => ['animals_max' => 20, 'notice' => 1, 'notice_time' => '18:10'],
+
     // Batch 35 (M57.06): days after the end of a flock that the list of feed dealers says the account is still open, and kilos in a bag to begin with.
     'feed_dealers' => ['remind_days' => 30, 'bag_kg' => 50],
 
@@ -5596,8 +5614,26 @@ return [
     // (in the app; these three a farm may change), pictures of a cow, most litres of a cow at one time, days back that milk may be written, days of her own average and how many of them must be written, days of her line, hour of the notice.
     'dairy' => ['heifer_months' => 12, 'drop_pct' => 25, 'notice' => 1, 'photos' => 6, 'litre_max' => 60, 'back_days' => 60, 'own_days' => 7, 'own_least' => 3, 'curve_days' => 60, 'news_time' => '21:00'],
 
+    // Batch 36 (M59.01, M59.03): a fattening farm (FatCattle\Support\FatSettings has all of them): the notice in the app when so many days have passed since the last weighing (these two a farm may change)
+    // and its hour, animals on one buying form (at once, at most), kilos and inches above which a figure is a slip of the finger, days back a weight may be written, and when the page
+    // says that one grew less than the others: days between the two weighings, animals of a kind, percent of the average of the others.
+    'fat_cattle' => ['weigh_notice' => 1, 'weigh_days' => 30, 'news_time' => '08:20', 'rows' => 3, 'rows_max' => 20, 'kg_max' => 2000, 'inch_max' => 150, 'back_days' => 365, 'judge_days' => 14, 'judge_least' => 3, 'slow_pct' => 50],
+
+    // Batch 36 (M58.05): daily milk customers, rounds and bills (MilkCustomers\Support\MilkSettings says what each means).
+    'milk_customers' => ['litre_max' => 5000, 'back_days' => 60, 'customers_max' => 500, 'bill_days' => 92],
+
     // Batch 33 (M55): limits of a landlord (Properties\Support\RentSettings has all of them): houses, units, tenants at a time in a unit that is shared, days ahead a tenant may be written,
     // taka that can be typed as rent asked for; papers of a tenant: digits of an NID, size of a picture (KB, longest side).
     'rent' => ['per_page' => 50, 'houses_max' => 100, 'units_max' => 500, 'shared_max' => 12, 'ahead_days' => 60, 'agree_ahead_days' => 180, 'term_steps' => [60, 30, 7], 'rise_days' => 30, 'term_news_time' => '09:20', 'rent_max' => 10000000, 'nid_lengths' => [10, 13, 17], 'photo_kb' => 8192, 'photo_side' => 1600],
+
+    // Batch 36 (M59.02, M59.05, M58.06): costs of fattening (FatCosts\Support\FatCostSettings): most days a wage or bill is shared over. Profit of fattening (FatProfit\Support\FatProfitSettings): the accounts
+    // shown as labour, by chart of accounts. Profit by cow (CowProfit\Support\CowProfitSettings): whole months in milk in a row in which a cow cost more than she brought in, before the page says so.
+    'fat_costs' => ['share_days_max' => 366],
+    'fat_profit' => ['labour' => ['farm' => ['5140'], 'general' => ['5140']]],
+    'cow_profit' => ['hint_months' => 3],
+
+    // Batch 36 (M60.03): companies of a feed shop (CompanyDues\Support\CompanySettings has all of them): the notice in the app so many days before the last day to pay a purchase and its hour,
+    // most days to pay that can be typed, days of the longest target.
+    'company_dues' => ['notice_on' => true, 'notice_days' => 3, 'notice_time' => '09:25', 'pay_days_max' => 365, 'target_days_max' => 366],
 
 ];

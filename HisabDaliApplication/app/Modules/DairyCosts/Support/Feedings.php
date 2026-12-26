@@ -16,7 +16,8 @@ use Illuminate\Support\Str;
 
 /**
  * M58.04 Feeding the cows of a farm: one form for all of them, those in milk
- * or chosen ones, shared alike or by a share he gives. The only writer of
+ * or chosen ones, shared alike or by a share he gives. A fattening farm
+ * (batch 36, FatCosts\Support\FatFeedings) feeds a lot or by weight too. The only writer of
  * dairy_feedings; what each cow got, stock and money are Records::writeMany().
  * Added by hand (batch 35).
  */
@@ -25,8 +26,9 @@ final class Feedings
     /**
      * $data as Records::writeMany() (form_key, done_on, name, qty, unit,
      * source, item_id, stock_location_id, cost_paisa, pay, payment_account_id,
-     * party_id), and who (all|milking|chosen), units (ids, when chosen),
-     * shares (unit id => share in thousandths, or empty: alike).
+     * party_id), and who (all|milking|chosen|lot), units (ids, when chosen or a
+     * lot), shares (unit id => share in thousandths, or empty: alike); of a
+     * fattening farm also fat_lot_id and by_weight (the shares are weights).
      *
      * @param  array<string, mixed>  $data
      *
@@ -44,7 +46,7 @@ final class Feedings
             }
 
             $shares = array_filter((array) ($data['shares'] ?? []), fn ($s) => (int) $s > 0);
-            $chosen = $data['who'] === 'chosen';
+            $chosen = in_array($data['who'], ['chosen', DairyFeeding::LOT], true);
             $ids = $chosen ? array_values(array_unique(array_map('strval', (array) ($data['units'] ?? [])))) : [];
             $units = self::units($b, $data['who'], $ids, (string) $data['done_on']);
             $shares = array_intersect_key($shares, $units->keyBy(fn (LivestockUnit $u) => (string) $u->getKey())->all());
@@ -59,6 +61,7 @@ final class Feedings
                 'business_id' => $b->getKey(), 'done_on' => $data['done_on'], 'name' => $data['name'], 'source' => $data['source'], 'qty' => ($data['qty'] ?? null) ?: null, 'unit' => $data['source'] === 'stock' ? null : (($data['unit'] ?? null) ?: null),
                 'item_id' => $data['item_id'] ?? null, 'stock_location_id' => $data['stock_location_id'] ?? null, 'paid_paisa' => $bought ? (int) $data['cost_paisa'] : null, 'pay' => $bought ? $data['pay'] : null, 'payment_account_id' => $data['payment_account_id'] ?? null, 'party_id' => $data['party_id'] ?? null,
                 'who' => $data['who'], 'alike' => $shares === [], 'shares' => $shares !== [] ? $shares : ($chosen ? array_fill_keys($ids, 1) : null), 'form_key' => $data['form_key'], 'created_by' => $userId,
+                'fat_lot_id' => $data['who'] === DairyFeeding::LOT ? $data['fat_lot_id'] : null, 'by_weight' => (bool) ($data['by_weight'] ?? false),
             ])->save();
             $records = Records::writeMany($units, 'feed', $data, $shares === [] ? null : $shares, $userId);
             // Out of the store the unit is the item's.
@@ -114,7 +117,7 @@ final class Feedings
     /** @param list<string> $ids @return Collection<int, LivestockUnit> */
     private static function units(Business $b, string $who, array $ids, string $day): Collection
     {
-        if ($who === 'chosen') {
+        if ($who === 'chosen' || $who === DairyFeeding::LOT) {
             $all = Cows::all($b)->keyBy(fn (LivestockUnit $u) => (string) $u->getKey());
 
             // Of a feeding that is written again, those who have left are simply not there.

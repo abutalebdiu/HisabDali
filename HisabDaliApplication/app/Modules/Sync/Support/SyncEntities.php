@@ -130,6 +130,8 @@ final class SyncEntities
         'salon_commission_paid' => ['service.salon', 'service.salon.commission.view', null, null],
         'salon_use' => ['service.salon', 'service.salon.supply.view', null, null],
         'party_set_off' => ['core.ledger', 'core.ledger.loan.view', null, null], // batch 35: written on the web only
+        'advance_back' => ['core.sales', 'core.sales.collection.view', null, null], // batch 36: these two too
+        'supplier_bonus' => ['core.purchase', 'core.purchase.purchase.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],

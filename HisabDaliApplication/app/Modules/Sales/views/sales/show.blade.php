@@ -41,6 +41,7 @@
                 {{-- Batch 26 (M42.03): the bill of a salon it belongs to. --}}
                 @include('salon_bills::partials.voucher_mark', ['voucher' => $sale])
                 @include('laundry_bills::partials.voucher_mark', ['voucher' => $sale])
+                @include('feed_goods::partials.to_say', ['items' => $items->pluck('item_id')->all()]) {{-- batch 36 (M60.01) --}}
             </section>
 
             {{-- Lines: cards on phones, a table on wider screens --}}

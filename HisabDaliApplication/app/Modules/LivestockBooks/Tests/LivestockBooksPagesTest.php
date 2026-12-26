@@ -226,6 +226,13 @@ class LivestockBooksPagesTest extends TestCase
         $this->get(route('panel.livestock_books.one', 'b-'.LivestockTrade::query()->where('kind', 'home')->value('livestock_batch_id')))->assertOk()->assertSee('এক কেজি বাড়াতে খাবার');
     }
 
+    /** The page of heads that were counted before says so in words (batch 36, review: the words were missing). */
+    public function test_the_page_of_heads_that_were_counted_before_has_its_words(): void
+    {
+        $trade = $this->trade('buy', $this->hens(100, ['why' => 'bought']), ['heads' => 100, 'amount_paisa' => 500000], ['counted' => true]);
+        $this->get(route('panel.livestock_books.trades.show', $trade))->assertOk()->assertSee('এগুলো আগেই গোনা ছিল')->assertDontSee('livestock_books.trade.')->assertSee('কাগজ নম্বর '.$trade->voucher->number);
+    }
+
     /** @param array<string, mixed> $data */
     private function send(array $data): TestResponse
     {

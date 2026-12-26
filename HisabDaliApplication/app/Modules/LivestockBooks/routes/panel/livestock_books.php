@@ -7,7 +7,7 @@ use App\Modules\LivestockBooks\Controllers\BooksController;
 use App\Modules\LivestockBooks\Controllers\TradeController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('livestock_books')->name('livestock_books.')->middleware(['module:M30,M57,M58'])->group(function () {
+Route::prefix('livestock_books')->name('livestock_books.')->middleware(['module:M30,M57,M58,M59'])->group(function () {
     Route::controller(BooksController::class)->group(function () {
         Route::middleware('permission:agri.livestock.profit.view')->group(function () {
             Route::get('/', 'index')->name('index');

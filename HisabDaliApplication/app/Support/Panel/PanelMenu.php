@@ -179,6 +179,21 @@ class PanelMenu
                 $items[] = self::item('dairy_breeding', __('panel.menu.dairy_breeding'), 'calendar', 'agri.livestock.unit.view', route: 'panel.dairy_breeding.index');
                 $items[] = self::item('care_plans', __('panel.menu.care_plans'), 'calendar', 'agri.livestock.plan.view', route: 'panel.care_plans.index');
                 $items[] = self::item('dairy_costs', __('panel.menu.dairy_costs'), 'chart', 'agri.livestock.profit.view', route: 'panel.dairy_costs.index');
+                // Batch 36 (M58.05, M58.06).
+                $items[] = self::item('milk_customers', __('panel.menu.milk_customers'), 'users', 'agri.livestock.milk.view', route: 'panel.milk_customers.index');
+                $items[] = self::item('milk_bills', __('panel.menu.milk_bills'), 'doc', 'agri.livestock.milk.view', route: 'panel.milk_bills.index');
+                $items[] = self::item('cow_profit', __('panel.menu.cow_profit'), 'chart', 'agri.livestock.profit.view', route: 'panel.cow_profit.index');
+            }
+            // Batch 36: the rest of cattle fattening (M59) and of a feed shop (M60).
+            if (in_array('M59', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('buyer_advances', __('panel.menu.buyer_advances'), 'key', 'agri.livestock.money.create', route: 'panel.buyer_advances.index');
+                $items[] = self::item('care_plans', __('panel.menu.care_plans'), 'calendar', 'agri.livestock.plan.view', route: 'panel.care_plans.index');
+                $items[] = self::item('fat_profit', __('panel.menu.fat_profit'), 'chart', 'agri.livestock.profit.view', route: 'panel.fat_profit.index');
+            }
+            if (in_array('M60', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('items', __('panel.menu.feed_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+                $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -546,7 +561,7 @@ class PanelMenu
         'assistant:Bill dates' => ['my_bills', 'cash', 'home.assistant.bill.view', 'panel.my_bills.index'],
         'assistant:Documents' => ['my_papers', 'doc', 'home.assistant.paper.view', 'panel.my_papers.index'],
         'assistant:Birthdays and calendar' => ['my_days', 'calendar', 'home.assistant.day.view', 'panel.my_days.index'],
-        // Batch 35: a poultry farm (M57) and a dairy farm (M58; the page of milk sales is the common one until M58.05).
+        // Batch 35: a poultry farm (M57) and a dairy farm (M58).
         'poultry:Flocks' => ['poultry_flocks', 'heart', 'agri.livestock.unit.view', 'panel.poultry_flocks.index'],
         'poultry:Feed' => ['poultry_daily', 'check', 'agri.livestock.unit.view', 'panel.poultry_daily.index'],
         'poultry:Mortality' => ['poultry_deaths', 'chart', 'agri.livestock.unit.view', 'panel.poultry_deaths.index'],
@@ -556,7 +571,16 @@ class PanelMenu
         'dairy:Milk production' => ['dairy_milk', 'check', 'agri.livestock.unit.view', 'panel.dairy_milk.index'],
         'dairy:Feed' => ['dairy_feed', 'bag', 'agri.livestock.unit.view', 'panel.dairy_feed.index'],
         'dairy:Health' => ['dairy_health', 'shield', 'agri.livestock.unit.view', 'panel.dairy_health.index'],
-        'dairy:Milk sales' => ['livestock_trades', 'cash', 'agri.livestock.money.create', 'panel.livestock_books.trades.index'],
+        'dairy:Milk sales' => ['milk_rounds', 'cash', 'agri.livestock.milk.deliver', 'panel.milk_rounds.index'], // batch 36 (M58.05)
+        // Batch 36: cattle fattening (M59), a feed and vet medicine shop (M60; its licence is M60.05).
+        'cattle:Animal batches' => ['fat_cattle', 'heart', 'agri.livestock.unit.view', 'panel.fat_cattle.index'],
+        'cattle:Purchase' => ['fat_buys', 'bag', 'agri.livestock.money.create', 'panel.fat_buys.index'],
+        'cattle:Feed cost' => ['fat_costs', 'doc', 'agri.livestock.unit.view', 'panel.fat_costs.index'],
+        'cattle:Weight' => ['fat_weights', 'chart', 'agri.livestock.unit.view', 'panel.fat_weights.index'],
+        'cattle:Sales' => ['fat_sales', 'cash', 'agri.livestock.money.create', 'panel.fat_sales.index'],
+        'feed:Batch and expiry' => ['feed_goods', 'tag', 'core.inventory.item.view', 'panel.feed_goods.index'],
+        'feed:Credit to farmers' => ['farmer_credits', 'users', 'commerce.feed_shop.credit.view', 'panel.farmer_credits.index'],
+        'feed:Company dues' => ['company_dues', 'cash', 'commerce.feed_shop.company.view', 'panel.company_dues.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

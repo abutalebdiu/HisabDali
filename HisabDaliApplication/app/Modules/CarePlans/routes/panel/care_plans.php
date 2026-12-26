@@ -7,7 +7,7 @@ use App\Modules\CarePlans\Controllers\CarePlanController;
 use App\Modules\CarePlans\Controllers\CareTaskController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('care_plans')->name('care_plans.')->middleware(['module:M57,M58', 'permission:agri.livestock.plan.view'])->group(function () {
+Route::prefix('care_plans')->name('care_plans.')->middleware(['module:M57,M58,M59', 'permission:agri.livestock.plan.view'])->group(function () {
     Route::controller(CareTaskController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/of/{key}', 'of')->name('of')->where('key', '[ub]-[0-9a-f-]{36}');

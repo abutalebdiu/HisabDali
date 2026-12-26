@@ -69,7 +69,7 @@ class DataClassRequest extends FormRequest
             'name_bn' => ['required', ...FieldRules::shortText(80)],
             'name_en' => ['required', ...FieldRules::shortText(80)],
             'sensitivity' => ['required', ...FieldRules::oneOf(DataClass::SENSITIVITIES)],
-            'tables' => ['nullable', ...FieldRules::shortText(4000), 'regex:/^[a-z][a-z0-9_]*(, [a-z][a-z0-9_]*)*$/'],
+            'tables' => ['nullable', ...FieldRules::shortText(8000), 'regex:/^[a-z][a-z0-9_]*(, [a-z][a-z0-9_]*)*$/'],
             'hosting_location' => ['required', ...FieldRules::shortText(150)],
             'retention_months' => ['nullable', ...FieldRules::count(1, $max)],
             'end_action' => ['required', ...FieldRules::oneOf(DataClass::END_ACTIONS)],

@@ -50,6 +50,8 @@ class PostAdController extends Controller
         return $this->own(view('classifieds::site.start', [
             'options' => AdTree::options(),
             'selected' => AdTree::pick($request->query('category'))?->getKey(),
+            // Batch 36 (M59.04): a page of the farm may bring a title to begin with; the person reads and sends it.
+            'title' => is_string($request->query('title')) ? mb_substr(trim($request->query('title')), 0, 70) : null,
             'drafts' => Ad::query()->where('user_id', $user->getKey())->where('state', Ad::DRAFT)->with(['category', 'photos'])->orderByDesc('touched_at')->limit((int) AdSettings::get('max_drafts'))->get(),
         ]));
     }
