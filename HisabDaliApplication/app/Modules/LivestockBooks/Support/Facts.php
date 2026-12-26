@@ -24,14 +24,15 @@ use Illuminate\Support\Facades\DB;
  *    days between.
  *  - Growth of a batch, up to the last weighing (up to the last one gone when
  *    none is left): kilos sold, eaten and given + alive x average weight -
- *    kilos at the start. The purchase price is not a cost of growth.
+ *    kilos at the start. The purchase price is not a cost of growth. A few
+ *    eaten or given without a weight count at the average, and that is said.
  *
  * Reads only. Added by hand (batch 25).
  */
 final class Facts
 {
     /** Kilos in one of these units; feed in others cannot be added up. */
-    private const KILOS = ['kg' => 1.0, 'কেজি' => 1.0, 'g' => 0.001, 'gm' => 0.001, 'gram' => 0.001, 'গ্রাম' => 0.001, 'maund' => 40.0, 'মণ' => 40.0, 'ton' => 1000.0, 'টন' => 1000.0, 'quintal' => 100.0];
+    private const KILOS = ['kg' => 1.0, 'কেজি' => 1.0, 'g' => 0.001, 'gm' => 0.001, 'gram' => 0.001, 'গ্রাম' => 0.001, 'maund' => 40.0, 'মণ' => 40.0, 'ton' => 1000.0, 'টন' => 1000.0, 'quintal' => 100.0, 'কুই' => 100.0];
 
     /**
      * @param  array<string, int>  $money  of UnitMoney for the same days
@@ -81,9 +82,9 @@ final class Facts
         $known = true;
 
         foreach ($feed as $row) {
-            $one = self::KILOS[mb_strtolower(trim((string) $row->unit))] ?? null;
-            $known = $known && $one !== null && $row->qty !== null;
-            $kilos += (float) $row->qty * (float) $one;
+            $one = self::kilos($row->unit, $row->qty);
+            $known = $known && $one !== null;
+            $kilos += (float) $one;
         }
 
         if ($feed->isEmpty() || ! $known || $kilos <= 0) {
@@ -93,6 +94,36 @@ final class Facts
         }
 
         return ['facts' => $facts, 'needs' => $needs];
+    }
+
+    /**
+     * Birds or animals of a group that were eaten or given away without a
+     * weight count at the average of those sold by weight, else at the last
+     * weighing; the page says so. A sale without a weight stays without one.
+     *
+     * @param  Collection<int, object>  $gone  records 'out' with why, heads and qty
+     * @return array{rows: Collection<int, object>, n: int, avg: float} n: how many were counted that way
+     */
+    public static function withoutWeight(Collection $gone, ?float $last): array
+    {
+        $sold = $gone->filter(fn (object $r) => $r->why === 'sold' && (float) $r->qty > 0);
+        $heads = abs((int) $sold->sum('heads'));
+        $avg = (float) ($heads > 0 ? $sold->sum('qty') / $heads : $last);
+        $bare = $gone->filter(fn (object $r) => $r->qty === null && $r->why !== 'sold');
+
+        if ($avg <= 0 || $bare->isEmpty()) {
+            return ['rows' => $gone, 'n' => 0, 'avg' => 0.0];
+        }
+
+        return ['rows' => $gone->map(fn (object $r) => $r->qty === null && $r->why !== 'sold' ? (object) (['qty' => abs((int) $r->heads) * $avg] + (array) $r) : $r), 'n' => abs((int) $bare->sum('heads')), 'avg' => $avg];
+    }
+
+    /** So much of this unit in kilos; null when it is not a weight or not known. */
+    public static function kilos(?string $unit, string|float|null $qty): ?float
+    {
+        $one = self::KILOS[mb_strtolower(trim((string) $unit))] ?? null;
+
+        return $one === null || $qty === null ? null : (float) $qty * $one;
     }
 
     // ------------------------------------------------------------------ steps
@@ -129,6 +160,8 @@ final class Facts
 
         $rows = $rows->filter(fn (object $r) => $r->day <= $to);
         $gone = $rows->where('kind', 'out')->whereIn('why', ['sold', 'home', 'given']);
+        $filled = $unit->isPond() ? ['rows' => $gone, 'n' => 0, 'avg' => 0.0] : self::withoutWeight($gone, $rows->where('kind', 'weight')->whereNotNull('qty')->last()?->qty);
+        $gone = $filled['rows'];
 
         if ($gone->contains(fn (object $r) => $r->qty === null)) {
             return ['need' => 'out_kg'];
@@ -189,7 +222,7 @@ final class Facts
             ? self::said('growth_batch', ['day' => self::day($to), 'out' => self::number($out), 'now' => self::number($now), 'n' => Display::number($alive), 'avg' => self::number($now / $alive), 'start' => self::number($start)])
             : self::said('growth_out', ['out' => self::number($out), 'start' => self::number($start)]);
 
-        return ['kg' => $kg, 'from' => null, 'to' => $to, 'said' => array_values(array_filter([$said, $unit->isPond() && $alive > 0 ? self::said('estimate') : null]))];
+        return ['kg' => $kg, 'from' => null, 'to' => $to, 'said' => array_values(array_filter([$said, $filled['n'] > 0 ? self::said('no_weight', ['n' => Display::number($filled['n']), 'avg' => self::number($filled['avg'])]) : null, $unit->isPond() && $alive > 0 ? self::said('estimate') : null]))];
     }
 
     /** Heads and kilos of purchases of heads that were in the number already; null when a weight is missing. */

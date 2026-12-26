@@ -49,7 +49,7 @@ class UnitController extends Controller
     public function create(Request $request): View
     {
         $form = old('form', $request->query('form'));
-        $form = in_array($form, LivestockUnit::FORMS, true) ? $form : null;
+        $form = in_array($form, LivestockSettings::forms(), true) ? $form : null;
 
         if ($form === null) {
             return view('livestock::units.pick');

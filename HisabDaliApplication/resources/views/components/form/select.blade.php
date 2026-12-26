@@ -14,7 +14,7 @@
 @php
     $id = $attributes->get('id', str_replace(['.', '[', ']'], '_', $name));
     $errorKey = str_replace(['[', ']'], ['.', ''], $name);
-    $selected = (string) old($errorKey, $value);
+    $selected = is_array($selected = old($errorKey, $value)) ? '' : (string) $selected; // batch 35: a list is no choice
 @endphp
 
 <div>

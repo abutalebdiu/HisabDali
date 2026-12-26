@@ -31,7 +31,7 @@ class LivestockRecord extends Model
     public const COUNT = 'count';
 
     /** Kinds the farmer writes on the record form. */
-    public const WRITTEN = ['feed', 'treatment', 'vaccine', 'worming', 'weight', 'death', 'birth', 'breeding', 'milk', 'eggs', 'water', 'note'];
+    public const WRITTEN = ['feed', 'treatment', 'vaccine', 'worming', 'weight', 'death', 'birth', 'breeding', 'milk', 'eggs', 'drink', 'water', 'note'];
 
     protected $table = 'livestock_records';
 

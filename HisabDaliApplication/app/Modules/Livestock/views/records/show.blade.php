@@ -11,7 +11,7 @@
     <section class="card mb-4 max-w-2xl space-y-1 text-sm">
         <p class="text-base font-medium">@include('livestock::partials.what', ['r' => $record])</p>
         @foreach (['seen', 'by_whom'] as $k)@if ($record->detail($k))<p><span class="text-gray-600">{{ __('livestock.fields.'.$k) }}:</span> {{ $record->detail($k) }}</p>@endif @endforeach
-        @if ($record->cost_paisa)<p><span class="text-gray-600">{{ __('livestock.fields.cost') }}:</span> {{ Money::show($record->cost_paisa) }}</p>@endif
+        @if ($record->cost_paisa && \App\Modules\Livestock\Support\StockPick::seesCost())<p><span class="text-gray-600">{{ __('livestock.fields.cost') }}:</span> {{ Money::show($record->cost_paisa) }}</p>@endif
         @foreach ((array) $record->detail('wait', []) as $what => $until)<p @class(['text-red-700' => ! $record->isCancelled()])>{{ __('livestock.waiting', ['what' => __('livestock.waits.'.$what), 'day' => Display::date(CarbonImmutable::parse($until)), 'medicine' => (string) $record->detail('name', '')]) }}</p>@endforeach
         @if ($record->kind !== 'note' && $record->detail('note'))<p class="whitespace-pre-line text-gray-700">{{ $record->detail('note') }}</p>@endif
         @if ($record->voucher && VoucherAccess::canView($record->voucher->voucher_type))<p><a href="{{ route('panel.vouchers.show', $record->voucher) }}" class="btn-link !px-0">{{ __('livestock.voucher', ['number' => $record->voucher->number]) }}</a></p>@endif
@@ -33,6 +33,7 @@
         </section>
     @endif
     @if ($mayCancel)
+        @if ($record->detail('group') > 1)<p class="mb-2 max-w-2xl text-sm text-gray-600">{{ __('livestock.together', ['n' => Display::number($record->detail('group'))]) }}</p>@endif
         <details class="card max-w-2xl" @if ($errors->any() || session('error')) open @endif><summary class="cursor-pointer font-medium text-red-700">{{ __('livestock.cancel_record') }}</summary>
             <form method="POST" action="{{ route('panel.livestock.records.cancel', $record) }}" class="mt-3 space-y-3" novalidate>@csrf
                 <x-form.textarea name="reason" :label="__('livestock.fields.reason')" required minlength="{{ $least }}" maxlength="200" :help="__('livestock.help.cancel')" />

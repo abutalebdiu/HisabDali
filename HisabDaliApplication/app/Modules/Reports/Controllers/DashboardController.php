@@ -157,6 +157,28 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 35 (M57): a poultry farm: the sheet of the evening, chicks, birds sold and eggs.
+        if ($business->type === 'poultry') {
+            $rows = [
+                ['label' => __('poultry_daily.title'), 'icon' => 'check', 'route' => 'panel.poultry_daily.index', 'key' => 'agri.livestock.record.create', 'module' => 'M57'],
+                ['label' => __('poultry_flocks.nav.eggs'), 'icon' => 'sparkle', 'route' => 'panel.poultry_eggs.index', 'key' => 'agri.livestock.record.create', 'module' => 'M57'],
+                ['label' => __('poultry_flocks.nav.sales'), 'icon' => 'cash', 'route' => 'panel.poultry_sales.index', 'key' => 'agri.livestock.money.create', 'module' => 'M57'],
+                ['label' => __('poultry_flocks.new'), 'icon' => 'plus', 'route' => 'panel.poultry_flocks.create', 'key' => 'agri.livestock.unit.manage', 'module' => 'M57'],
+                ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
+            ];
+        }
+
+        // Batch 35 (M58): a dairy farm: milk, feed, a cow that is ill, milk sold.
+        if ($business->type === 'dairy') {
+            $rows = [
+                ['label' => __('dairy_cows.show.write_milk'), 'icon' => 'check', 'route' => 'panel.dairy_milk.index', 'key' => 'agri.livestock.record.create', 'module' => 'M58'],
+                ['label' => __('dairy_cows.nav.feed'), 'icon' => 'bag', 'route' => 'panel.dairy_feed.index', 'key' => 'agri.livestock.record.create', 'module' => 'M58'],
+                ['label' => __('dairy_milk.went.sell'), 'icon' => 'cash', 'route' => 'panel.livestock_books.trades.create', 'with' => ['kind' => 'sale', 'of' => 'all-milk', 'what' => 'milk'], 'key' => 'agri.livestock.money.create', 'module' => 'M58'],
+                ['label' => __('dairy_cows.title'), 'icon' => 'heart', 'route' => 'panel.dairy_cows.index', 'key' => 'agri.livestock.unit.view', 'module' => 'M58'],
+                ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
+            ];
+        }
+
         return array_values(array_map(fn ($r) => $r + ['url' => route($r['route'], $r['with'] ?? [])], array_filter($rows, fn ($r) => Route::has($r['route'])
             && ReportAccess::holds($business, $user, $r['key']) && ModuleSwitch::on($business, $r['module']))));
     }
@@ -181,10 +203,16 @@ class DashboardController extends Controller
                 ['rent_agreements', 'panel.rent_agreements.index', 'home.rent.agreement.manage'], ['rent_bills', 'panel.rent_bills.index', 'home.rent.bill.record']], // batch 34
             // Batch 34 (M56).
             'assistant' => [['my_tasks', 'panel.my_tasks.index', 'home.assistant.task.manage'], ['my_bills', 'panel.my_bills.create', 'home.assistant.bill.manage', 'recurring_bills'], ['my_papers', 'panel.my_papers.create', 'home.assistant.paper.manage'], ['my_days', 'panel.my_days.create', 'home.assistant.day.manage']],
+            // Batch 35 (M57): the last word says of what kind the rows have to be.
+            'poultry' => [['poultry_flocks', 'panel.poultry_flocks.create', 'agri.livestock.unit.manage'], ['poultry_daily', 'panel.poultry_daily.index', 'agri.livestock.record.create', 'livestock_records', 'feed'], ['care_plans', 'panel.care_plans.index', 'agri.livestock.plan.manage'],
+                ['poultry_sales', 'panel.poultry_sales.index', 'agri.livestock.money.create', 'livestock_trades', 'sale']],
+            // Batch 35 (M58).
+            'dairy' => [['dairy_cows', 'panel.dairy_cows.create', 'agri.livestock.unit.manage'], ['dairy_milk', 'panel.dairy_milk.index', 'agri.livestock.record.create', 'livestock_records', 'milk'], ['dairy_plans', 'panel.care_plans.index', 'agri.livestock.plan.manage', 'care_plans'],
+                ['dairy_sales', 'panel.livestock_books.trades.index', 'agri.livestock.money.create', 'livestock_trades', 'sale']],
         ][$business->type] ?? null;
 
         if ($first !== null) {
-            return array_map(fn (array $s) => ['label' => __('panel.dashboard.first.'.$s[0]), 'done' => DB::table($s[3] ?? $s[0])->where('business_id', $business->getKey())->exists(), 'url' => $url($s[1], $s[2])], $first);
+            return array_map(fn (array $s) => ['label' => __('panel.dashboard.first.'.$s[0]), 'done' => DB::table($s[3] ?? $s[0])->where('business_id', $business->getKey())->when(isset($s[4]), fn ($q) => $q->where('kind', $s[4]))->exists(), 'url' => $url($s[1], $s[2])], $first);
         }
 
         $hasParty = class_exists(Party::class) ? Party::query()->exists() : false;

@@ -53,6 +53,9 @@ class RecordRequest extends FormRequest
     {
         parent::prepareForValidation();
 
+        // Batch 35: breeding may cost something, but mostly nothing is said of it.
+        $this->input('kind') === 'breeding' && ! $this->filled('source') && $this->merge(['source' => 'none']);
+
         foreach (['done_on', 'next_on'] as $day) {
             is_string($this->input($day)) && $this->merge([$day => trim((string) BanglaInput::digits($this->input($day)))]);
         }
@@ -102,6 +105,7 @@ class RecordRequest extends FormRequest
             'breeding' => ['name' => $words(100), 'by_whom' => $words(100)],
             'milk' => ['morning' => ['nullable', 'required_without:evening', ...FieldRules::quantity(), 'max:10000'], 'evening' => ['nullable', ...FieldRules::quantity(), 'max:10000']],
             'eggs' => ['qty' => ['required', ...FieldRules::count(0, 1000000)], 'broken' => ['nullable', ...FieldRules::count(0, 1000000)]],
+            'drink' => ['qty' => ['required', ...array_slice($qty, 1)]],
             'water' => ['work' => ['required', ...FieldRules::oneOf(array_keys((array) __('livestock.works')))], 'name' => $words(100)],
             default => [],
         };
@@ -136,7 +140,7 @@ class RecordRequest extends FormRequest
         $words['name'] = match ($kind) {
             'feed' => $words['feed_name'], 'treatment', 'worming' => $words['medicine'], 'vaccine' => $words['vaccine_name'], 'water' => $words['material'], 'breeding' => $words['bull'], default => $words['name'],
         };
-        $words['qty'] = ['weight' => $words['weight'], 'eggs' => $words['good']][$kind] ?? $words['qty'];
+        $words['qty'] = ['weight' => $words['weight'], 'eggs' => $words['good'], 'drink' => $words['drunk']][$kind] ?? $words['qty'];
         $words['heads'] = ['death' => $words['dead'], 'birth' => $words['born_alive']][$kind] ?? $words['heads'];
         $words['next_on'] = $kind === 'breeding' ? $words['expected_on'] : $words['next_on'];
 

@@ -32,7 +32,7 @@ final class LivestockBooksSettings
         'transport' => ['farm' => '5200', 'shop' => '5120', 'service' => '5290', 'general' => '5120'],
         // What animals give, and the unit it is told in.
         'produce' => ['milk' => 'litre', 'eggs' => 'piece', 'dung' => 'kg', 'wool' => 'kg', 'other' => null],
-        'units' => ['kg', 'litre', 'piece', 'maund', 'trip'],
+        'units' => ['kg', 'litre', 'piece', 'maund', 'trip', 'bag'],
         // Kinds of fish on one form: shown at once, and at most.
         'fish_rows' => 3,
         'fish_rows_max' => 8,

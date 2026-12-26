@@ -1,0 +1,19 @@
+{{-- M58.02 The milk of a month: cows by day, sums and averages, where it went. Needs what MilkSheet::month gives, $before, $after. Added by hand (batch 35). --}}
+@php use App\Modules\DairyMilk\Support\MilkSheet; use App\Support\Display; $label = MilkSheet::monthName($month); $q = fn ($v) => $v === null ? '' : Display::quantity($v); $l = fn ($v) => __('dairy_milk.litre', ['n' => Display::quantity($v)]); @endphp
+<x-layouts.panel :title="__('dairy_milk.month.title')">
+    <h1 class="mb-3 text-xl font-semibold">{{ __('dairy_milk.month.title') }}</h1>
+    @include('dairy_milk::partials.nav', ['at' => 'month'])
+    <nav class="mb-4 flex items-center gap-2" aria-label="{{ $label }}"><a class="btn-secondary" href="{{ route('panel.dairy_milk.month', ['month' => $before]) }}" aria-label="{{ __('dairy_milk.month.prev') }}">←</a><span class="min-w-32 text-center font-semibold">{{ $label }}</span>@if ($after)<a class="btn-secondary" href="{{ route('panel.dairy_milk.month', ['month' => $after]) }}" aria-label="{{ __('dairy_milk.month.next') }}">→</a>@endif</nav>
+    @if ($rows === [])<p class="card max-w-xl text-gray-600">{{ __('dairy_milk.month.none') }}</p>
+    @else
+        <dl class="mb-4 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">@foreach (array_filter(['total' => $litre, 'sold' => $went['sold'], 'home' => $went['home'] + $went['at_home'], 'calf' => $went['calf'], 'spoiled' => $went['spoiled'], 'given' => $went['given'], 'left' => max(0, $left)], fn ($v, $k) => $v > 0 || $k === 'total', ARRAY_FILTER_USE_BOTH) as $k => $v)<div class="card !p-3"><dt class="text-xs text-gray-600">{{ __('dairy_milk.went.'.$k) }}</dt><dd class="font-semibold">{{ $l($v) }}</dd></div>@endforeach</dl>
+        @if ($left < 0)<p class="mb-3 max-w-3xl text-sm text-amber-800">{{ __('dairy_milk.went.more', ['n' => Display::quantity(-$left)]) }}</p>@endif
+        <p class="mb-2 flex gap-4"><a class="btn-link !px-0" href="{{ route('panel.dairy_milk.print', ['month' => $month]) }}">{{ __('dairy_milk.month.print') }}</a>@if (\App\Support\Access\Access::allows('core.report.report.export'))<a class="btn-link !px-0" href="{{ route('panel.dairy_milk.export', ['month' => $month]) }}">{{ __('dairy_milk.month.excel') }}</a>@endif </p>
+        <div class="card overflow-x-auto p-0"><table class="table text-sm">
+            <thead><tr><th class="sticky left-0 bg-white">{{ __('dairy_milk.cow') }}</th><th>{{ __('dairy_milk.month.litre') }}</th><th>{{ __('dairy_milk.month.average') }}</th><th>{{ __('dairy_milk.month.days') }}</th><th>{{ __('dairy_milk.month.in_milk') }}</th>@foreach ($days as $d => $info)<th class="!px-1 text-center">@if ($info['later']){{ Display::number((int) substr($d, 8)) }}@else<a class="btn-link !px-1" href="{{ route('panel.dairy_milk.index', ['day' => $d]) }}">{{ Display::number((int) substr($d, 8)) }}</a>@endif</th>@endforeach</tr></thead>
+            <tbody>@foreach ($rows as $row)<tr><td class="sticky left-0 whitespace-nowrap bg-white"><a class="hover:underline" href="{{ route('panel.dairy_cows.show', $row['cow']) }}">{{ $row['cow']->asset->name }}</a></td><td class="font-semibold">{{ $q($row['litre']) }}</td><td>{{ $q($row['average']) }}</td><td>{{ Display::number($row['days']) }}</td><td>{{ $row['in_milk'] === null ? '' : Display::number($row['in_milk']) }}</td>@foreach ($days as $d => $info)<td class="!px-1 text-center">{{ $q($row['cells'][$d] ?? null) }}</td>@endforeach</tr>@endforeach</tbody>
+            <tfoot><tr><th class="sticky left-0 bg-white">{{ __('dairy_milk.month.total') }}</th><th>{{ $q($litre) }}</th><th></th><th></th><th></th>@foreach ($days as $info)<th class="!px-1 text-center">{{ $info['cows'] > 0 ? $q($info['litre']) : '' }}</th>@endforeach</tr></tfoot>
+        </table></div>
+        <p class="help mt-2">{{ __('dairy_milk.month.help') }}</p>
+    @endif
+</x-layouts.panel>

@@ -15,6 +15,7 @@
 @php
     $id = $attributes->get('id', str_replace(['.', '[', ']'], '_', $name));
     $errorKey = str_replace(['[', ']'], ['.', ''], $name);
+    $typed = is_array($typed = old($errorKey, $value)) ? '' : $typed; // batch 35: a list is no text
     $describedBy = trim(($help ? $id.'_help ' : '').($errors->has($errorKey) ? $id.'_error' : ''));
 @endphp
 
@@ -27,7 +28,7 @@
         type="{{ $type }}"
         id="{{ $id }}"
         name="{{ $name }}"
-        value="{{ old($errorKey, $value) }}"
+        value="{{ $typed }}"
         @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
         @error($errorKey) aria-invalid="true" @enderror
         {{ $attributes->except('id')->class(['input', 'input-error' => $errors->has($errorKey)]) }}

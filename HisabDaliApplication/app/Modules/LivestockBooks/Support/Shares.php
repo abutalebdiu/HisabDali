@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\DB;
  * M30.02 Milk or eggs of several animals sold together: the price is shared
  * by what was written down for each that day (litres, good eggs). Whole
  * paisa; the largest share takes the rest. Nothing written down that day:
- * nothing is shared. Reads only. Added by hand (batch 25).
+ * nothing is shared. With $from, what was written from that day on (eggs of
+ * several days sold at once, batch 35). Reads only. Added by hand (batch 25).
  */
 final class Shares
 {
@@ -18,7 +19,7 @@ final class Shares
     public const MOST = 400;
 
     /** @return list<array{asset_id: string, operation_id: ?string, name: string, paisa: int}> */
-    public static function of(Business $business, string $what, string $day, int $total): array
+    public static function of(Business $business, string $what, string $day, int $total, ?string $from = null): array
     {
         if (! in_array($what, ['milk', 'eggs'], true) || $total <= 0) {
             return [];
@@ -26,7 +27,7 @@ final class Shares
 
         $rows = DB::table('livestock_records as r')->join('livestock_units as u', 'u.id', '=', 'r.livestock_unit_id')->join('assets as s', 's.id', '=', 'u.asset_id')
             ->leftJoin('livestock_batches as b', 'b.id', '=', 'r.livestock_batch_id')->leftJoin('operations as o', 'o.id', '=', 'b.operation_id')
-            ->where('r.business_id', $business->getKey())->whereNull('r.cancelled_at')->where('r.kind', $what)->where('r.done_on', $day)->where('r.qty', '>', 0)
+            ->where('r.business_id', $business->getKey())->whereNull('r.cancelled_at')->where('r.kind', $what)->when($from !== null && $from < $day, fn ($q) => $q->whereBetween('r.done_on', [$from, $day]), fn ($q) => $q->where('r.done_on', $day))->where('r.qty', '>', 0)
             ->groupBy('u.asset_id', 's.name', 's.code', 'b.operation_id', 'o.title')->orderByRaw('sum(r.qty) desc, s.code')
             ->selectRaw('u.asset_id, b.operation_id, s.name, s.code, o.title, sum(r.qty) as qty')->get();
         if ($rows->count() > self::MOST) {

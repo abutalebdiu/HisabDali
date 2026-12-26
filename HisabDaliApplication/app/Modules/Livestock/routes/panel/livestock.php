@@ -1,7 +1,7 @@
 <?php
 
 // M30.02 Animals, groups and ponds (/panel/livestock). Added by hand (batch 25). Loaded by routes/panel.php inside its group.
-// Only while M30 is on for the business (/panel/modules).
+// Only while M30 is on for the business (/panel/modules), or M57 or M58, which stand on it (batch 35).
 
 use App\Modules\Livestock\Controllers\BatchController;
 use App\Modules\Livestock\Controllers\DailySheetController;
@@ -9,7 +9,7 @@ use App\Modules\Livestock\Controllers\RecordController;
 use App\Modules\Livestock\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('livestock')->name('livestock.')->middleware(['module:M30', 'permission:agri.livestock.unit.view'])->group(function () {
+Route::prefix('livestock')->name('livestock.')->middleware(['module:M30,M57,M58', 'permission:agri.livestock.unit.view'])->group(function () {
     Route::prefix('daily')->name('daily.')->controller(DailySheetController::class)->middleware('permission:agri.livestock.record.create')->group(function () {
         Route::get('/', 'create')->name('create');
         Route::post('/', 'store')->name('store');

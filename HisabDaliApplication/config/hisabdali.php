@@ -322,9 +322,11 @@ return [
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
-            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'travel_due'],
+            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due'],
             // Batch 27: these have a notice of their own (TravelBookings\Support\DueNews), so the morning job leaves them out.
-            'own_news' => ['travel_due'],
+            // Batch 35: care_task (days of a vaccine plan, CarePlans\Support\CareNews): one notice for all of a farm.
+            // Batch 35: dairy_breeding (heat, check, dry off and calving of a cow, DairyBreeding\Support\BreedingNews).
+            'own_news' => ['travel_due', 'care_task', 'dairy_breeding'],
             // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
             'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task'],
             'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],
@@ -658,6 +660,7 @@ return [
             'rent_move' => 'App\\Modules\\RentMoney\\Support\\Types\\RentMoveType',
             // Batch 25 (M30.02): feed, medicine or lime out of the own stock for animals and fish.
             'livestock_use' => 'App\\Modules\\Livestock\\Support\\LivestockUseType',
+            'party_set_off' => 'App\\Modules\\SetOffs\\Support\\PartySetOffType', // batch 35 (M57.06, M13.05)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -763,6 +766,7 @@ return [
             'mess_give' => 'EG', 'mess_own_cost' => 'EO', 'mess_back' => 'EB', 'mess_share' => 'EH', 'mess_start' => 'ET', // batch 33 (M54)
             'rent_bill' => 'BR', 'rent_take' => 'BK', 'rent_advance' => 'BA', 'rent_advance_back' => 'BF', 'rent_set_off' => 'BS', 'rent_let_off' => 'BN', 'rent_back' => 'BG', 'rent_start' => 'BT', 'rent_move' => 'BM', // batch 34 (M55)
             'livestock_use' => 'LU',
+            'party_set_off' => 'KT', // batch 35
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -874,6 +878,7 @@ return [
             'bus_owner_pay' => 'transport.city_bus.share.view',
             'charge_bill' => 'transport.charging.log.view',
             'livestock_use' => 'agri.livestock.unit.view',
+            'party_set_off' => 'core.ledger.loan.view', // batch 35
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -2429,6 +2434,10 @@ return [
             // Batch 34 (M56.02, M56.04): a paper of a person comes to its last day, a special day comes; without a name.
             'my.paper' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.assistant.paper.view', 'module' => 'home.assistant', 'urgent' => false, 'push' => true, 'push_template' => null],
             'my.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.assistant.day.view', 'module' => 'home.assistant', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 35 (M57.02): a running flock without a line of today, in the evening.
+            'poultry.evening' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 35 (M58.02): the milk of a time of the day is not written, in the evening.
+            'dairy.milk' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -4277,7 +4286,7 @@ return [
     // M30.02 Animals, groups and ponds (batch 25). The rest and what the keys mean: App\Modules\Livestock\Support\LivestockSettings.
     'livestock' => [
         // Headings of the books by kind of record.
-        'accounts' => ['feed' => '5981', 'treatment' => '5982', 'vaccine' => '5982', 'worming' => '5982', 'water' => '5982'],
+        'accounts' => ['feed' => '5981', 'treatment' => '5982', 'vaccine' => '5982', 'worming' => '5982', 'water' => '5982', 'breeding' => '5982'],
         // Deaths of one day of so many percent, of a flock of so many or more: the page says to tell the livestock office.
         'deaths' => ['pct' => 2, 'least' => 50],
         // How many days before a vaccine or a birth the first news comes, when the person says nothing else.
@@ -5561,6 +5570,31 @@ return [
 
     // Batch 33 (M54): limits of a mess (Mess\Support\MessSettings has all of them): people, rooms, seats of a room, taka that can be typed at once, most meals of one kind for one person on a day (hundredths), days back that can be written.
     'mess' => ['members_max' => 200, 'rooms_max' => 100, 'seats_max' => 12, 'money_max' => 10000000, 'per_page' => 50, 'meals_max' => 1000, 'back_days' => 62, 'turn_news' => ['19:00', '22:30'], 'sms_hours' => [9, 20]], // sms_hours: hours of the day in which accounts go by SMS (M54.06)
+
+    // Batch 35 (M57.01, M57.02): a poultry farm (PoultryFlocks\Support\PoultrySettings has all of them): days back that the evening sheet takes, kilos in a bag until the farm says its own,
+    // percent below the day before at which feed or water of a bird is called low, and the evening notice of a day not written (in the app; a farm can switch it off).
+    'poultry' => ['back_days' => 7, 'bag_kg' => 50, 'drop_pct' => 25, 'sheet_max' => 40, 'table_days' => 60, 'blank_days' => 31, 'notice_on' => true, 'notice_time' => '20:00'],
+
+    // Batch 35 (M57.04, M57.05): eggs, sales and profit of a poultry farm (PoultryEggs\Support\EggSettings has all of them): pieces in the measures eggs are counted and
+    // priced in, days back that the sheet of eggs takes, how far back eggs sold at once are shared over the flocks, flocks side by side.
+    'poultry_eggs' => ['units' => ['tray' => 30, 'dozen' => 12, 'hali' => 4, 'hundred' => 100, 'piece' => 1], 'back_days' => 7, 'shared_days' => 30, 'compared' => 6],
+
+    // Batch 35 (M57.03): plans of vaccines (CarePlans\Support\CareSettings has all of them): lines of a plan, days the page of what is due looks ahead, days of one course of medicine,
+    // and how many days ahead an open day of the same name counts as given; the hour of the one notice a day.
+    'care_plans' => ['steps_max' => 40, 'ahead_days' => 30, 'course_max' => 30, 'answer_ahead_days' => 30, 'remind_days' => 1, 'notice_time' => '07:05'],
+
+    // Batch 35 (M58.04): feed and treatment of a dairy farm (DairyCosts\Support\DairyCostSettings has all of them): days back that can be written on the sheet of feed, days a treatment stays on the page of ill cows.
+    'dairy_costs' => ['back_days' => 60, 'ill_days' => 30],
+
+    // Batch 35 (M57.06): days after the end of a flock that the list of feed dealers says the account is still open, and kilos in a bag to begin with.
+    'feed_dealers' => ['remind_days' => 30, 'bag_kg' => 50],
+
+    // Batch 35 (M58.03): days of a cow (DairyBreeding\Support\BreedingSettings says what each means and where it is from).
+    'dairy_breeding' => ['heat_days' => 21, 'heat_from' => 18, 'heat_to' => 24, 'check_days' => 35, 'due_days' => 282, 'due_spread' => 10, 'dry_days' => 60, 'rest_days' => 60, 'news_days' => [15, 3], 'news_hour' => 7],
+
+    // Batch 35 (M58.01, M58.02): a dairy farm (DairyCows\Support\DairySettings has all of them): months of a calf, percent below her own average at which the page says "less today", the evening notice of milk not written
+    // (in the app; these three a farm may change), pictures of a cow, most litres of a cow at one time, days back that milk may be written, days of her own average and how many of them must be written, days of her line, hour of the notice.
+    'dairy' => ['heifer_months' => 12, 'drop_pct' => 25, 'notice' => 1, 'photos' => 6, 'litre_max' => 60, 'back_days' => 60, 'own_days' => 7, 'own_least' => 3, 'curve_days' => 60, 'news_time' => '21:00'],
 
     // Batch 33 (M55): limits of a landlord (Properties\Support\RentSettings has all of them): houses, units, tenants at a time in a unit that is shared, days ahead a tenant may be written,
     // taka that can be typed as rent asked for; papers of a tenant: digits of an NID, size of a picture (KB, longest side).

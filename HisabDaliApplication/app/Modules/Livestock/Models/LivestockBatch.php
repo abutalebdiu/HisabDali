@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * M30.02 One batch of a group (operation flock) or one cycle of a pond
@@ -40,6 +41,12 @@ class LivestockBatch extends Model
     public function kinds(): HasMany
     {
         return $this->hasMany(LivestockBatchKind::class)->withoutGlobalScope('business')->orderBy('sort')->orderBy('created_at');
+    }
+
+    /** What a poultry farm (M57) knows of it; empty elsewhere. */
+    public function flock(): HasOne
+    {
+        return $this->hasOne(\App\Modules\PoultryFlocks\Models\PoultryFlock::class)->withoutGlobalScope('business');
     }
 
     public function creator(): BelongsTo

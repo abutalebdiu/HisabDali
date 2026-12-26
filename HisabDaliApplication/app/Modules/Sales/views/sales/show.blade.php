@@ -140,7 +140,7 @@
                     @endforeach
                     @foreach ($collections as $row)
                         <p class="flex justify-between gap-2">
-                            <a href="{{ route('panel.collections.show', $row['voucher']) }}" class="text-emerald-700 underline">{{ __('collections.singular') }} {{ $row['voucher']->number }}</a>
+                            @if ($row['voucher']->voucher_type === 'party_set_off')<span>{{ __('vouchers.types.party_set_off') }} @if (\App\Support\Access\Access::allows('core.ledger.loan.view'))<a href="{{ route('panel.set_offs.show', $row['voucher']) }}" class="text-emerald-700 underline">{{ $row['voucher']->number }}</a>@else{{ $row['voucher']->number }}@endif</span>@else<a href="{{ route('panel.collections.show', $row['voucher']) }}" class="text-emerald-700 underline">{{ __('collections.singular') }} {{ $row['voucher']->number }}</a>@endif
                             <span @class(['line-through text-gray-400' => $row['voucher']->isReversed()])>{{ Display::date($row['voucher']->voucher_date) }} · {{ $money($row['amount']) }}</span>
                         </p>
                     @endforeach

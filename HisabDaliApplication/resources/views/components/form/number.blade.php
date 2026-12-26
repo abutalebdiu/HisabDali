@@ -17,6 +17,8 @@
 @php
     $id = $attributes->get('id', str_replace(['.', '[', ']'], '_', $name));
     $errorKey = str_replace(['[', ']'], ['.', ''], $name);
+    // A list sent for this one box is no value (a request made by hand); batch 35.
+    $typed = is_array($typed = old($errorKey, \App\Support\Display::number($value))) ? '' : $typed;
 @endphp
 
 <div>
@@ -28,7 +30,7 @@
         type="text"
         id="{{ $id }}"
         name="{{ $name }}"
-        value="{{ old($errorKey, \App\Support\Display::number($value)) }}"
+        value="{{ $typed }}"
         inputmode="{{ $decimals > 0 ? 'decimal' : 'numeric' }}"
         autocomplete="off"
         pattern="[0-9০-৯.,\s]*"

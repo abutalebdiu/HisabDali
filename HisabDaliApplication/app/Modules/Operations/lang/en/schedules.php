@@ -90,6 +90,8 @@ return [
         'instalment_due' => 'Purchase instalment due',
         'asset_service' => 'Service of an asset',
         'animal_care' => 'Vaccine and care of animals',
+        'care_task' => 'Vaccine and medicine',
+        'dairy_breeding' => 'Breeding and calving of cows',
         'daily_target' => 'Daily deposit of a driver',
         'travel_due' => 'Instalment for a journey',
         'home_saving_pay' => 'Instalment of savings',

@@ -198,7 +198,7 @@
                     <ul class="space-y-1">
                         @foreach ($payments as $p)
                             <li class="flex justify-between gap-2">
-                                <a href="{{ route('panel.supplier_payments.show', $p) }}" class="btn-link !px-0">{{ $p->number }} · {{ Display::date($p->voucher_date) }}</a>
+                                @if ($p->voucher_type === 'party_set_off')<span>{{ __('vouchers.types.party_set_off') }} @if (\App\Support\Access\Access::allows('core.ledger.loan.view'))<a href="{{ route('panel.set_offs.show', $p) }}" class="btn-link !px-0">{{ $p->number }}</a>@else{{ $p->number }}@endif · {{ Display::date($p->voucher_date) }}</span>@else<a href="{{ route('panel.supplier_payments.show', $p) }}" class="btn-link !px-0">{{ $p->number }} · {{ Display::date($p->voucher_date) }}</a>@endif
                                 <span>{{ Display::money(Num::taka($p->allocated_paisa)) }}</span>
                             </li>
                         @endforeach

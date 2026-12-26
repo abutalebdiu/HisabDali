@@ -129,6 +129,7 @@ final class UnitFigures
         return (string) match (true) {
             $months < 2 => __('livestock.now.days', ['n' => $n($days)]),
             $months < 24 => __('livestock.now.months', ['n' => $n($months)]),
+            $months % 12 === 0 => __('livestock.now.years_only', ['y' => $n(intdiv($months, 12))]),
             default => __('livestock.now.years', ['y' => $n(intdiv($months, 12)), 'm' => $n($months % 12)]),
         };
     }

@@ -67,6 +67,12 @@ class LivestockUnit extends Model
         return $this->hasMany(LivestockRecord::class)->withoutGlobalScope('business')->orderByDesc('done_on')->orderByDesc('created_at');
     }
 
+    /** M58.01 In milk or dry, calvings before, father (batch 35); null for an animal no dairy page has touched. */
+    public function dairy(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Modules\DairyCows\Models\DairyCow::class, 'livestock_unit_id')->withoutGlobalScope('business');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -82,10 +88,12 @@ class LivestockUnit extends Model
         return $this->form === self::POND;
     }
 
-    /** "লালী · AN-001". Needs asset. */
+    /** "লালী · N-01" with the tag in the ear when it has one, else "লালী · AN-001". Needs asset. */
     public function label(): string
     {
-        return $this->asset->name.' · '.$this->asset->code;
+        $tag = trim((string) ($this->getAttributes()['tag'] ?? ''));
+
+        return $this->asset->name.' · '.($tag === '' || $tag === $this->asset->name ? $this->asset->code : $tag);
     }
 
     /** "গরু", "মুরগি", "মাছ" in the page language. */

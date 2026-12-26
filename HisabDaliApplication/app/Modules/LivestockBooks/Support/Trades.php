@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\DB;
  *  - The voucher first: an animal that is gone takes no voucher any more.
  *  - undo() takes money and heads back together, and so does reversing the
  *    voucher from its own page (TradeKeeper).
- *  - Lock order: the unit (or, with none, the business), then the rest.
+ *  - Lock order: the business, the unit when there is one, then the rest.
  *
  * Added by hand (batch 25).
  */
@@ -48,7 +48,9 @@ final class Trades
      * counted (buying: they are in the number already), lines (list of
      * kind_id, kind_name, heads, qty, unit, name, amount_paisa), party_id or
      * party_name, pay (now|part|due), paid_paisa, payment_account_id,
-     * commission_paisa, transport_paisa, wait_ok, wait_reason, note.
+     * commission_paisa, transport_paisa, wait_ok, wait_reason, note,
+     * shared_from (batch 35: eggs or milk of several days sold at once are
+     * shared by what was written from this day to done_on).
      *
      * @param  LivestockUnit|LivestockBatch|null  $of  null: milk or eggs of several together
      * @param  array<string, mixed>  $data
@@ -225,11 +227,19 @@ final class Trades
 
             $out[] = [
                 'what' => $what, 'name' => ($line['name'] ?? '') ?: (($line['kind_name'] ?? '') ?: null), 'livestock_batch_kind_id' => ($line['kind_id'] ?? '') ?: null, 'kind_name' => ($line['kind_name'] ?? '') ?: null,
-                'heads' => $heads && $n > 0 ? $n : null, 'qty' => $qty, 'unit' => $qty === null ? null : ($heads ? 'kg' : (LivestockBooksSettings::get('produce')[$what] ?? null) ?? (($line['unit'] ?? '') ?: 'kg')), 'amount_paisa' => $amount,
+                'heads' => $heads && $n > 0 ? $n : null, 'qty' => $qty, 'unit' => $qty === null ? null : ($heads ? 'kg' : self::unitOf($what, ($line['unit'] ?? '') ?: null)), 'amount_paisa' => $amount,
             ];
         }
 
         return $out === [] ? throw new LivestockBooksException('lines', [], 'lines') : $out;
+    }
+
+    /** Milk and eggs are told in one unit; dung goes by the bag or the trip too (batch 35), and the rest in the unit of its line. */
+    private static function unitOf(string $what, ?string $said): string
+    {
+        $usual = LivestockBooksSettings::get('produce')[$what] ?? null;
+
+        return $usual === null || ($what === 'dung' && in_array($said, (array) LivestockBooksSettings::get('units'), true)) ? ($said ?? $usual ?? 'kg') : $usual;
     }
 
     /**
@@ -315,7 +325,7 @@ final class Trades
         $rows = [];
 
         // Milk or eggs of several together: shared by what was written down for each that day.
-        $shares = $unit === null ? Shares::of($business, $what, (string) $data['done_on'], $total) : [];
+        $shares = $unit === null ? Shares::of($business, $what, (string) $data['done_on'], $total, ($data['shared_from'] ?? null) ?: null) : [];
 
         foreach ($shares as $share) {
             $rows[] = ['line_kind' => 'account', 'account_id' => $account, 'amount_paisa' => $share['paisa'], 'asset_id' => $share['asset_id'], 'operation_id' => $share['operation_id'], 'description' => $share['name']];

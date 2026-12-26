@@ -77,7 +77,7 @@ final class Audience
     }
 
     /** User ids of active members holding the key; the owner alone when the key is null. @return list<string> */
-    private static function holders(Business $business, ?string $permission): array
+    public static function holders(Business $business, ?string $permission): array
     {
         $memberships = Membership::withoutGlobalScopes()->where('business_id', $business->getKey())->where('status', Membership::ACTIVE)
             ->whereNotNull('user_id')->with('role')->get(['id', 'user_id', 'role_id']);

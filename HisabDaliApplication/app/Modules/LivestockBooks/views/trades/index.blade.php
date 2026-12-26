@@ -10,7 +10,7 @@
     <p class="mb-3 mt-1 max-w-2xl text-sm text-gray-600">{{ $of ? ($of[1] ? $of[0]->asset->name.': '.$of[1]->operation->title : $of[0]->label()) : __('livestock_books.trades_intro') }}</p>
     @include('livestock_books::partials.nav', ['at' => 'trades'])
     @if ($mayTrade)
-        <div class="mb-4 grid grid-cols-2 gap-2 sm:flex">@foreach (LivestockTrade::KINDS as $k)<a href="{{ route('panel.livestock_books.trades.create', array_filter(['kind' => $k, 'of' => $ofKey])) }}" @class(['text-center', 'btn-primary' => in_array($k, ['buy', 'sale'], true), 'btn-secondary' => ! in_array($k, ['buy', 'sale'], true)])>{{ __('livestock_books.new.'.$k) }}</a>@endforeach</div>
+        <div class="mb-4 grid grid-cols-2 gap-2 sm:flex">@foreach (LivestockTrade::KINDS as $k)<a href="{{ route('panel.livestock_books.trades.create', array_filter(['kind' => $k, 'of' => $ofKey])) }}" @class(['justify-center', 'btn-primary' => in_array($k, ['buy', 'sale'], true), 'btn-secondary' => ! in_array($k, ['buy', 'sale'], true)])>{{ __('livestock_books.new.'.$k) }}</a>@endforeach</div>
     @endif
     @include('livestock_books::partials.period', ['url' => $url, 'keep' => $keep])
     <nav class="mb-3 flex flex-wrap gap-2 text-sm" aria-label="{{ __('livestock_books.columns.kind') }}">

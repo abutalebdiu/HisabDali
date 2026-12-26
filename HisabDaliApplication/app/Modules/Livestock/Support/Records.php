@@ -5,6 +5,8 @@ namespace App\Modules\Livestock\Support;
 use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\CarePlans\Support\CareTasks;
+use App\Modules\DairyBreeding\Support\Breeding;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\InputUse\Support\OutCosts;
 use App\Modules\Items\Models\Item;
@@ -17,7 +19,9 @@ use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockAccounts;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Audit\Audit;
+use App\Support\Display;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -33,7 +37,7 @@ use Illuminate\Support\Facades\DB;
  *    waiting(). Nothing is proposed or worked out here.
  *  - A wrong record is cancelled with a reason; its voucher is reversed with
  *    it, and only with it (RecordKeeper).
- *  - Lock order: unit, then stock and books.
+ *  - Lock order: business, unit (Heads::lock), then stock and books.
  *
  * Added by hand (batch 25).
  */
@@ -42,8 +46,11 @@ final class Records
     /** What may not be sold while the days after a medicine run. */
     public const WAIT = ['milk', 'meat', 'eggs', 'fish'];
 
+    /** Times of day eggs may be picked up at, when a sheet keeps them apart (batch 35). */
+    public const EGG_TIMES = ['morning', 'evening'];
+
     /** Kinds that may cost something. */
-    public const COSTS = ['feed', 'treatment', 'vaccine', 'worming', 'water'];
+    public const COSTS = ['feed', 'treatment', 'vaccine', 'worming', 'water', 'breeding'];
 
     /**
      * $data by kind:
@@ -54,9 +61,10 @@ final class Records
      *  death      heads, cause, lost (gone, not dead)
      *  birth      heads (alive), dead_born, answers
      *  breeding   by_whom, name (bull or straw), next_on (expected day)
-     *  milk       morning, evening (litres)
-     *  eggs       qty (good), broken
-     *  water      work (lime|fertilizer|change|other)
+     *  milk       morning, evening (litres), at (morning|evening: the row is of this time only)
+     *  eggs       qty (good), broken, small (how many of the good are small or odd), time (morning|evening; a sheet that keeps them apart)
+     *  drink      qty (litres of water that birds drank; batch 35)
+     *  water      work on a pond (lime|fertilizer|change|other)
      *
      * @param  array<string, mixed>  $data
      *
@@ -72,7 +80,8 @@ final class Records
             $again = LivestockRecord::query()->withoutGlobalScope('business')->where('business_id', $row->business_id)->where('form_key', $data['form_key'])->where('line_no', $line)->first();
 
             if ($again !== null) {
-                return $again;
+                // The page of a form whose record was taken back since: nothing is written, and he is told so.
+                return $again->isCancelled() ? throw new LivestockException('cancelled', [], 'done_on') : $again;
             }
             if (! in_array($kind, self::kindsFor($row, $batch), true)) {
                 throw new LivestockException('kind_here', [], 'kind');
@@ -112,7 +121,7 @@ final class Records
                     default => filled($data['qty'] ?? null) ? $data['qty'] : null,
                 },
                 'unit' => match ($kind) {
-                    'milk' => 'litre',
+                    'milk', 'drink' => 'litre',
                     'weight' => 'kg',
                     'eggs', 'birth' => 'piece',
                     default => ($data['source'] ?? null) === 'stock' ? StockPick::unitOf($data['item_id'] ?? null) : (($data['unit'] ?? null) ?: null),
@@ -131,19 +140,120 @@ final class Records
             self::answer($record, $data['answers'] ?? null);
             Care::plan($record);
             // Milk, eggs and feed come every day; the log keeps what changes money or what may be sold.
-            ($voucher === null && $until === [] && in_array($kind, ['feed', 'milk', 'eggs', 'weight', 'note'], true)) || Audit::record('agri.livestock.record.created', $record, summary: self::said('record', $record), meta: array_filter(['day' => $day, 'cost_paisa' => $record->cost_paisa, 'voucher' => $voucher?->number]), business: (string) $row->business_id);
+            ($voucher === null && $until === [] && in_array($kind, ['feed', 'drink', 'milk', 'eggs', 'weight', 'note'], true)) || Audit::record('agri.livestock.record.created', $record, summary: self::said('record', $record), meta: array_filter(['day' => $day, 'cost_paisa' => $record->cost_paisa, 'voucher' => $voucher?->number]), business: (string) $row->business_id);
 
             return $record;
         });
     }
 
     /**
+     * One feeding, vaccine or worming of several animals at once (batch 35):
+     * a record for each, and ONE voucher with a line for each when it cost
+     * something. The amount and the cost are shared by $shares (unit id =>
+     * weight), alike without them; whole paisa, what is left over goes to the
+     * first. $data as write(), without answers. The records carry the
+     * form_key of $data and the detail "group" (how many there are); cancel()
+     * of one of them takes all of them back. The same form twice gives the
+     * first records again.
+     *
+     * @param  iterable<LivestockUnit>  $units  animals of one business
+     * @param  array<string, mixed>  $data
+     * @param  array<string, int>|null  $shares
+     * @return Collection<int, LivestockRecord>
+     *
+     * @throws LivestockException and those of Vouchers, Stock and Lots
+     */
+    public static function writeMany(iterable $units, string $kind, array $data, ?array $shares, ?string $userId): Collection
+    {
+        in_array($kind, ['feed', 'treatment', 'vaccine', 'worming', 'note'], true) || throw new \InvalidArgumentException("Not for many: {$kind}");
+        $ids = collect($units)->map(fn (LivestockUnit $u) => (string) $u->getKey())->unique()->sort()->values();
+
+        if ($ids->isEmpty() || $ids->count() > (int) LivestockSettings::get('group_max')) {
+            throw new LivestockException($ids->isEmpty() ? 'unit' : 'group_max', ['n' => Display::number((int) LivestockSettings::get('group_max'))], 'units');
+        }
+
+        return DB::transaction(function () use ($ids, $kind, $data, $shares, $userId) {
+            // Always in the same order, so that two people at once wait and do not block each other.
+            $rows = $ids->map(fn (string $id) => Heads::lock(LivestockUnit::query()->withoutGlobalScope('business')->findOrFail($id))->load('asset'));
+            $businessId = (string) $rows[0]->business_id;
+            $again = LivestockRecord::query()->withoutGlobalScope('business')->where('business_id', $businessId)->where('form_key', $data['form_key'])->orderBy('line_no')->get();
+
+            if ($again->isNotEmpty()) {
+                return $again[0]->isCancelled() ? throw new LivestockException('cancelled', [], 'done_on') : $again;
+            }
+
+            $day = (string) $data['done_on'];
+            $alive = Heads::many('livestock_unit_id', $ids->all());
+
+            foreach ($rows as $row) {
+                if ((string) $row->business_id !== $businessId || ! $row->isAnimal() || ! in_array($kind, self::kindsFor($row), true)) {
+                    throw new LivestockException('kind_here', [], 'units');
+                }
+                if (($alive[(string) $row->getKey()] ?? null)?->alive < 1) {
+                    throw new LivestockException('gone_one', ['who' => $row->label()], 'units');
+                }
+
+                try {
+                    Heads::checkDay($row, null, $day);
+                } catch (LivestockException $e) {
+                    throw $e->reason === 'day_before' ? new LivestockException('sheet', ['who' => $row->label(), 'why' => $e->userMessage()], 'done_on') : $e;
+                }
+            }
+
+            $weights = $shares === null ? $rows->map(fn () => 1)->all() : $rows->map(fn (LivestockUnit $u) => max(0, (int) ($shares[(string) $u->getKey()] ?? 0)))->all();
+            $rows = $rows->filter(fn (LivestockUnit $u, int $i) => $weights[$i] > 0)->values();
+            $weights = array_values(array_filter($weights));
+
+            if ($rows->isEmpty()) {
+                throw new LivestockException('share', [], 'units');
+            }
+
+            $qty = filled($data['qty'] ?? null) ? self::split(Num::parse((string) $data['qty'], Num::QTY), $weights) : null;
+            [$voucher, $costs] = in_array($kind, self::COSTS, true) ? self::groupVoucher($rows, $kind, $data, $weights, $qty, $userId) : [null, null];
+            $details = self::details($kind, $data) + ['group' => $rows->count()];
+            $until = array_values((array) ($details['wait'] ?? []));
+            $unitOf = ($data['source'] ?? null) === 'stock' ? StockPick::unitOf($data['item_id'] ?? null) : (($data['unit'] ?? null) ?: null);
+            $out = collect();
+
+            foreach ($rows as $i => $row) {
+                $record = new LivestockRecord;
+                $record->forceFill([
+                    'business_id' => $businessId, 'livestock_unit_id' => $row->getKey(), 'kind' => $kind, 'done_on' => $day, 'qty' => $qty === null ? null : Num::format($qty[$i], Num::QTY), 'unit' => $kind === 'note' ? null : $unitOf,
+                    'cost_paisa' => $costs[$i] ?? null, 'voucher_id' => $voucher?->getKey(), 'wait_until' => $until === [] ? null : max($until), 'details' => $details, 'form_key' => $data['form_key'], 'line_no' => $i, 'created_by' => $userId,
+                ])->save();
+                $out->push($record->setRelation('unitRow', $row)->setRelation('batch', null));
+            }
+
+            ($voucher === null && $until === [] && in_array($kind, ['feed', 'note'], true)) || Audit::record('agri.livestock.record.created', $out[0], summary: (string) __('livestock.audit.group', ['n' => $out->count(), 'what' => __('livestock.records.'.$kind, [], 'bn')], 'bn'), meta: array_filter(['day' => $day, 'cost_paisa' => $costs === null ? null : array_sum($costs), 'voucher' => $voucher?->number]), business: $businessId);
+
+            return $out;
+        });
+    }
+
+    /** Whole numbers that add up to $total, by weight; what is left over goes to the first. @param list<int> $weights @return list<int> */
+    public static function split(int $total, array $weights): array
+    {
+        $sum = array_sum($weights);
+        $out = array_map(fn (int $w) => intdiv($total * $w, $sum), array_values($weights));
+        $out[0] += $total - array_sum($out);
+
+        return $out;
+    }
+
+    /**
      * Written wrongly: stock, money, heads and reminders go back as they were.
+     * A record of writeMany() goes with all of its group.
      *
      * @throws LivestockException cancelled, from_books, batch_closed, start_row, too_many, and those of Vouchers
      */
     public static function cancel(LivestockRecord $record, string $reason, ?string $userId): void
     {
+        if ($record->detail('group') !== null) {
+            self::cancelGroup($record, $reason, $userId);
+
+            return;
+        }
+
         DB::transaction(function () use ($record, $reason, $userId) {
             $unit = Heads::lock($record->unitRow);
             $row = LivestockRecord::query()->withoutGlobalScope('business')->whereKey($record->getKey())->lockForUpdate()->firstOrFail();
@@ -153,6 +263,10 @@ final class Records
             }
             if ($row->detail('owner') !== null) {
                 throw new LivestockException('from_books', [], 'reason');
+            }
+            // Batch 35 (M58.03): a service or a calving goes back on the page of breeding, with the cow and the calf.
+            if (in_array($row->kind, ['breeding', 'birth'], true) && Breeding::holds((string) $row->getKey())) {
+                throw new LivestockException('from_breeding', [], 'reason');
             }
             if ($row->detail('finish') !== null || ($unit->isAnimal() && $row->kind === LivestockRecord::IN)) {
                 throw new LivestockException('start_row', [], 'reason');
@@ -182,7 +296,28 @@ final class Records
                 Care::plan($first);
             }
 
+            CareTasks::undone([(string) $row->getKey()]);
             $record->setRawAttributes($row->fresh()->getAttributes(), true);
+        });
+    }
+
+    private static function cancelGroup(LivestockRecord $record, string $reason, ?string $userId): void
+    {
+        DB::transaction(function () use ($record, $reason, $userId) {
+            $mine = fn () => LivestockRecord::query()->withoutGlobalScope('business')->where('business_id', $record->business_id)->where('form_key', $record->form_key);
+            $mine()->orderBy('livestock_unit_id')->with('unitRow')->get()->each(fn (LivestockRecord $r) => Heads::lock($r->unitRow));
+            $rows = $mine()->standing()->orderBy('line_no')->lockForUpdate()->get();
+
+            if ($rows->isEmpty()) {
+                throw new LivestockException('cancelled', [], 'reason');
+            }
+
+            $rows->each(fn (LivestockRecord $r) => $r->forceFill(['cancelled_at' => now(), 'cancelled_by' => $userId, 'cancel_reason' => mb_substr($reason, 0, 200)])->save());
+            $voucher = $rows[0]->voucher;
+            $voucher?->status === Voucher::POSTED && Vouchers::reverse($voucher, $reason, $userId);
+            CareTasks::undone($rows->modelKeys());
+            Audit::record('agri.livestock.record.cancelled', $rows[0], summary: (string) __('livestock.audit.group_cancelled', ['n' => $rows->count(), 'what' => __('livestock.records.'.$rows[0]->kind, [], 'bn')], 'bn'), meta: array_filter(['reason' => $reason, 'day' => $rows[0]->done_on->toDateString(), 'voucher' => $voucher?->number]), business: (string) $rows[0]->business_id);
+            $record->setRawAttributes($record->fresh()->getAttributes(), true);
         });
     }
 
@@ -266,7 +401,7 @@ final class Records
             return ['feed', ...$milk, 'treatment', 'vaccine', 'worming', 'weight', ...($unit->sex === 'male' ? [] : ['breeding', 'birth']), 'death', 'note'];
         }
 
-        return $batch === null ? ['note'] : ['feed', ...(LivestockSettings::givesEggs($unit->kind) ? ['eggs'] : []), ...$milk, 'death', 'treatment', 'vaccine', 'worming', 'weight', 'birth', 'note'];
+        return $batch === null ? ['note'] : ['feed', ...(LivestockSettings::givesEggs($unit->kind) ? ['drink', 'eggs'] : []), ...$milk, 'death', 'treatment', 'vaccine', 'worming', 'weight', 'birth', 'note'];
     }
 
     /** What has to wait after a medicine here. @return list<string> */
@@ -331,8 +466,9 @@ final class Records
         }
 
         $out += match ($kind) {
-            'milk' => ['morning' => (float) ($data['morning'] ?? 0), 'evening' => (float) ($data['evening'] ?? 0)],
-            'eggs' => ['broken' => ((int) ($data['broken'] ?? 0)) ?: null],
+            // "at" (batch 35, M58.02): the row is of this one time of the day, so a 0 there is a number and the other time is still open.
+            'milk' => ['morning' => (float) ($data['morning'] ?? 0), 'evening' => (float) ($data['evening'] ?? 0), 'at' => in_array($data['at'] ?? null, ['morning', 'evening'], true) ? $data['at'] : null],
+            'eggs' => ['broken' => ((int) ($data['broken'] ?? 0)) ?: null, 'small' => ((int) ($data['small'] ?? 0)) ?: null, 'time' => in_array($data['time'] ?? null, self::EGG_TIMES, true) ? $data['time'] : null],
             'weight' => ['sample' => ((int) ($data['sample'] ?? 0)) ?: null],
             'birth' => ['dead_born' => ((int) ($data['dead_born'] ?? 0)) ?: null],
             default => [],
@@ -443,6 +579,86 @@ final class Records
             'qty' => Num::format($size, Num::QTY), 'unit_id' => $item->base_unit_id, 'factor' => Num::format(Num::parse('1', Num::FACTOR), Num::FACTOR), 'qty_base' => Num::format($size, Num::QTY), 'amount_paisa' => $cost, 'rate_paisa' => OutCosts::rate($cost, $size),
             'meta' => ['expense_code' => $code, 'confirm_expired' => true],
         ]], $userId);
+    }
+
+    /**
+     * The one voucher of writeMany(), and what each animal's part cost.
+     *
+     * @param  Collection<int, LivestockUnit>  $units
+     * @param  array<string, mixed>  $data
+     * @param  list<int>  $weights
+     * @param  list<int>|null  $qty  in units of Num::QTY
+     * @return array{0: ?Voucher, 1: list<int>|null}
+     */
+    private static function groupVoucher(Collection $units, string $kind, array $data, array $weights, ?array $qty, ?string $userId): array
+    {
+        $source = $data['source'] ?? 'none';
+
+        if ($source === 'none') {
+            return [null, null];
+        }
+
+        $business = Business::query()->findOrFail($units[0]->business_id);
+        $code = (string) LivestockSettings::heading($kind);
+        $heading = SystemAccounts::ensure($business, $code);
+        $what = filled($data['name'] ?? null) ? (string) $data['name'] : (string) __('livestock.records.'.$kind, [], 'bn');
+        $note = mb_substr((string) __('livestock.voucher_note', ['what' => $what, 'who' => __('livestock.many', ['n' => strtr((string) $units->count(), ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'])], 'bn')], 'bn'), 0, 500);
+
+        if ($source === 'bought') {
+            $total = (int) ($data['cost_paisa'] ?? 0);
+
+            if ($total < $units->count()) {
+                throw new LivestockException('cost', [], 'cost');
+            }
+
+            $due = ($data['pay'] ?? 'now') === 'due';
+
+            if ($due && blank($data['party_id'] ?? null)) {
+                throw new LivestockException('due_party', [], 'party_id');
+            }
+
+            $costs = self::split($total, $weights);
+            $lines = [];
+
+            foreach ($units as $i => $unit) {
+                $costs[$i] <= 0 || $lines[] = ['account_id' => (string) $heading->getKey(), 'amount_paisa' => $costs[$i], 'asset_id' => (string) $unit->asset_id, 'description' => mb_substr($unit->asset->name.': '.$what, 0, 200)];
+            }
+
+            return [CategoryVouchers::record($business, 'expense', [
+                'voucher_date' => $data['done_on'], 'party_id' => ($data['party_id'] ?? null) ?: null, 'notes' => $note, 'lines' => $lines, 'herd' => count($lines),
+                'payments' => $due ? [] : [['account_id' => (string) $data['payment_account_id'], 'amount_paisa' => $total]],
+            ], $userId), $costs];
+        }
+
+        $item = Item::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->find($data['item_id'] ?? null);
+
+        if ($item === null || $item->item_type === 'service' || ! $item->track_stock) {
+            throw new LivestockException('item', [], 'item_id');
+        }
+        if (! StockLocation::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereKey($data['stock_location_id'] ?? null)->active()->exists()) {
+            throw new LivestockException('store', [], 'stock_location_id');
+        }
+        if ($qty === null || min($qty) <= 0) {
+            throw new LivestockException('stock_line', [], 'qty');
+        }
+
+        StockAccounts::ensureBooks($business);
+        $guess = OutCosts::preview($business, array_map(fn (int $q) => ['item_id' => (string) $item->getKey(), 'qty_base' => $q], $qty));
+        $lines = [];
+
+        foreach ($units as $i => $unit) {
+            $size = Num::format($qty[$i], Num::QTY);
+            $lines[] = [
+                'line_kind' => VoucherLine::ITEM, 'item_id' => (string) $item->getKey(), 'stock_location_id' => (string) $data['stock_location_id'], 'asset_id' => (string) $unit->asset_id,
+                'qty' => $size, 'unit_id' => $item->base_unit_id, 'factor' => Num::format(Num::parse('1', Num::FACTOR), Num::FACTOR), 'qty_base' => $size, 'amount_paisa' => $guess[$i], 'rate_paisa' => OutCosts::rate($guess[$i], $qty[$i]),
+                'meta' => ['expense_code' => $code, 'confirm_expired' => true],
+            ];
+        }
+
+        $voucher = Vouchers::create($business, 'livestock_use', ['voucher_date' => $data['done_on'], 'notes' => $note], $lines, $userId);
+
+        // What each part cost is what the stock says.
+        return [$voucher, collect($voucher->getRelation('movements'))->values()->map(fn ($m) => abs((int) $m->total_cost_paisa))->all()];
     }
 
     private static function said(string $what, LivestockRecord $record): string

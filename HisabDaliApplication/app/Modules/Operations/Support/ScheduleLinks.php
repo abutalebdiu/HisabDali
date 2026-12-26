@@ -22,6 +22,10 @@ final class ScheduleLinks
         'lease_due' => ['panel.plots.show', null],
         // Batch 25 (M30.02): the record that named the next day.
         'animal_care' => ['panel.livestock.records.show', 'livestock_record_id'],
+        // Batch 35 (M57.03): a day of a vaccine plan.
+        'care_task' => ['panel.care_plans.tasks.show', 'care_task_id'],
+        // Batch 35 (M58.03): the days of a cow.
+        'dairy_breeding' => ['panel.dairy_breeding.show', 'livestock_unit_id'],
         // Batch 27 (M44.03): the instalments of a journey.
         'travel_due' => ['panel.travel_bookings.show', 'booking_id'],
         // Batch 32 (M52.03): savings of a home.

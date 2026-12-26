@@ -4,6 +4,8 @@ namespace App\Modules\Livestock\Support;
 
 use App\Models\Schedule;
 use App\Models\ScheduleOccurrence;
+use App\Modules\CarePlans\Support\CareTasks;
+use App\Modules\DairyBreeding\Support\Breeding;
 use App\Modules\Livestock\Models\LivestockBatch;
 use App\Modules\Livestock\Models\LivestockRecord;
 use App\Modules\Livestock\Models\LivestockUnit;
@@ -105,6 +107,10 @@ final class Care
     private static function all(LivestockUnit|LivestockBatch $of): void
     {
         self::due()->where($of instanceof LivestockUnit ? 'livestock_unit_id' : 'livestock_batch_id', $of->getKey())->with(['unitRow', 'batch'])->get()->each(fn (LivestockRecord $r) => self::plan($r));
+        // Batch 35 (M57.03): days of its plan of vaccines rest and come back with it.
+        CareTasks::refresh($of);
+        // Batch 35 (M58.03): and those of the breeding of a cow.
+        Breeding::refresh($of);
     }
 
     /** Is the animal still there, or does the batch still run? */

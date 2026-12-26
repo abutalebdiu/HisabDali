@@ -13,6 +13,7 @@
 @php
     $id = $attributes->get('id', str_replace(['.', '[', ']'], '_', $name));
     $errorKey = str_replace(['[', ']'], ['.', ''], $name);
+    $typed = is_array($typed = old($errorKey, $value)) ? '' : $typed; // batch 35: a list is no text
 @endphp
 
 <div class="sm:col-span-2">
@@ -26,7 +27,7 @@
         rows="3"
         @error($errorKey) aria-invalid="true" aria-describedby="{{ $id }}_error" @enderror
         {{ $attributes->except('id')->class(['input', 'input-error' => $errors->has($errorKey)]) }}
-    >{{ old($errorKey, $value) }}</textarea>
+    >{{ $typed }}</textarea>
 
     @if ($help)
         <p class="help">{{ $help }}</p>

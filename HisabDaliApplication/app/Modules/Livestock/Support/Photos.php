@@ -43,7 +43,8 @@ final class Photos
         $path === null || DB::afterCommit(fn () => SellerStores::disk()->delete($path));
     }
 
-    private static function store(UploadedFile $file, string $businessId): string
+    /** Path of the smaller copy. Also for more pictures of a cow (DairyCows, batch 35). @throws LivestockException photo */
+    public static function store(UploadedFile $file, string $businessId): string
     {
         $small = SellerStores::redraw((string) file_get_contents($file->getRealPath()), (int) LivestockSettings::get('photo_side'));
         $path = 'businesses/'.$businessId.'/livestock/'.Str::uuid7().'.jpg';

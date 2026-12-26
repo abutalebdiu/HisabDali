@@ -47,6 +47,8 @@
     @includeWhen(in_array($voucher->voucher_type, ['expense', 'vehicle_parts'], true), 'vehicle_costs::partials.voucher_mark')
     {{-- Batch 25 (M33.05): the asset or the period it is about. --}}
     @includeWhen(in_array($voucher->voucher_type, ['asset_cost', 'depreciation', 'asset_disposal'], true), 'depreciation::partials.voucher_mark')
+    {{-- Batch 35 (M57.06): dues set off against each other. --}}
+    @includeWhen($voucher->voucher_type === 'party_set_off', 'set_offs::partials.voucher_mark')
     {{-- Batch 26 (M40.03): the day of a bus, a sharing or an owner it belongs to. --}}
     @includeWhen(str_starts_with($voucher->voucher_type, 'bus_'), 'city_bus::partials.voucher_mark')
     {{-- Batch 27 (M44.03): the booking of a traveller it belongs to. --}}

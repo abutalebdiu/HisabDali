@@ -53,7 +53,7 @@ abstract class CategoryVoucherType extends BaseVoucherType
             throw new VoucherException('line_kind_not_allowed', __('income_expense.errors.line_kind'));
         }
 
-        $max = (int) IncomeExpenseSettings::get('max_lines');
+        $max = max((int) IncomeExpenseSettings::get('max_lines'), (int) data_get($voucher->meta, 'herd', 0));
         if ($categories->isEmpty()) {
             throw new VoucherException('lines_required', __('income_expense.errors.no_lines'));
         }

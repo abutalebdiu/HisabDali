@@ -45,14 +45,20 @@ trait LivestockSetup
         $this->clockAt('2026-12-22 12:00');
         $this->seed([UnitSeeder::class, ProductCategorySeeder::class, EntityTypeSeeder::class]);
         StatusFlow::flush();
-        [$this->user, $this->business] = $this->owner('farm');
+        [$this->user, $this->business] = $this->owner($this->farmType());
         BusinessBooks::setUp($this->business);
         $this->livestockOn($this->business);
     }
 
     protected function livestockOn(Business $business): void
     {
-        BusinessModule::query()->updateOrCreate(['business_id' => $business->id, 'module' => 'M30'], ['enabled' => true]);
+        BusinessModule::query()->updateOrCreate(['business_id' => $business->id, 'module' => ['poultry' => 'M57', 'dairy' => 'M58'][$business->type] ?? 'M30'], ['enabled' => true]);
+    }
+
+    /** 'poultry' (M57) or 'dairy' (M58) in the tests of those farms (batch 35), which have no M30. */
+    protected function farmType(): string
+    {
+        return 'farm';
     }
 
     /** @param array<string, mixed> $data */

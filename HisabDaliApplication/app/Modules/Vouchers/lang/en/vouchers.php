@@ -112,6 +112,7 @@ return [
         'livestock_purchase' => 'Animals, chicks or fry bought',
         'livestock_sale' => 'Animals, fish, milk or eggs sold',
         'livestock_home_use' => 'Animals, fish, milk or eggs eaten at home',
+        'party_set_off' => 'Dues set off against each other',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',
         'service_let_off' => 'Service bill let off',

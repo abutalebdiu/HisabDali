@@ -824,6 +824,11 @@ class Permissions
                 'agri.livestock.money.create' => [['পশু ও মাছ কেনা-বেচা লেখা', 'Record buying and selling animals and fish'], false],
                 'agri.livestock.money.reverse' => [['পশু ও মাছ কেনা-বেচা বাতিল', 'Reverse buying and selling of animals and fish'], false],
                 'agri.livestock.profit.view' => [['পশু ও মাছের খরচ ও লাভ দেখা', 'View cost and profit of animals and fish'], false],
+                // Batch 35 (M57, M58): these two farms use the keys above too.
+                'agri.livestock.plan.view' => [['টিকা ও ওষুধের তালিকা দেখা', 'View plans of vaccines and medicine'], false],
+                'agri.livestock.plan.manage' => [['টিকা ও ওষুধের তালিকা বানানো ও বদল', 'Make and change plans of vaccines and medicine'], false],
+                'agri.livestock.dealer.view' => [['ফিড ডিলারের বাকি ও দাদন দেখা', 'View dues and dadon with feed dealers'], false],
+                'agri.livestock.dealer.manage' => [['ফিড ডিলারের হিসাব লেখা ও মেলানো', 'Record and settle accounts with feed dealers'], false],
             ]],
             'agri.harvest' => [['ফসল তোলা', 'Harvest'], 'M08', [
                 'agri.harvest.harvest.view' => [['ফসল তোলা দেখা', 'View harvests'], false],
@@ -940,6 +945,7 @@ class Permissions
                 'agri.advice.knowledge.view', 'agri.advice.photo.create', 'agri.advice.case.view', 'agri.advice.case.create',
                 'agri.weather.forecast.view', 'agri.market.price.view', 'agri.market.price.create',
                 'agri.livestock.unit.view', 'agri.livestock.record.create',
+                'agri.livestock.plan.view', // batch 35
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -966,7 +972,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

@@ -30,7 +30,7 @@ return [
     'whys' => ['had' => 'Was here before', 'bought' => 'Bought', 'born' => 'Born or hatched', 'sold' => 'Sold', 'given' => 'Given away', 'home' => 'Eaten at home', 'other' => 'Not accounted for', 'dead' => 'Died', 'lost' => 'Lost'],
     'closed' => ['sold' => 'Sold', 'wrong' => 'Was added by mistake', 'dead' => 'Died', 'lost' => 'Lost', 'given' => 'Given away', 'home' => 'Eaten at home', 'other' => 'No longer here'],
     'records' => [
-        'in' => 'Number added', 'out' => 'Number less', 'count' => 'Counted', 'feed' => 'Feed', 'treatment' => 'Treatment', 'vaccine' => 'Vaccine', 'worming' => 'Worming', 'weight' => 'Weight', 'death' => 'Death or loss',
+        'in' => 'Number added', 'out' => 'Number less', 'count' => 'Counted', 'feed' => 'Feed', 'drink' => 'Water drunk', 'treatment' => 'Treatment', 'vaccine' => 'Vaccine', 'worming' => 'Worming', 'weight' => 'Weight', 'death' => 'Death or loss',
         'birth' => 'Birth', 'breeding' => 'Breeding', 'milk' => 'Milk', 'eggs' => 'Eggs', 'water' => 'Work on the pond', 'note' => 'Note',
     ],
     'care' => ['vaccine' => 'Vaccine day: :name', 'worming' => 'Worming day: :name', 'breeding' => 'Expected day of birth'],
@@ -45,7 +45,7 @@ return [
         'water_area' => 'Water area (decimals)', 'depth_ft' => 'Average depth (feet)', 'notes' => 'Note', 'photo' => 'Picture', 'heads' => 'How many', 'age_days' => 'Age in days on the first day', 'title' => 'Name of the batch', 'starts_on' => 'Started on', 'source' => 'Where from',
         'why' => 'How they came', 'kg' => 'Total weight (kg)', 'per_kg' => 'How many in a kg', 'fish_name' => 'Name of the fish', 'rows' => 'Fish', 'done_on' => 'Date', 'note' => 'Note', 'qty' => 'How much', 'unit' => 'Unit', 'feed_name' => 'Which feed', 'item_id' => 'Which item of the stock',
         'stock_location_id' => 'Which store', 'cost' => 'Amount in taka', 'pay' => 'Payment', 'payment_account_id' => 'Paid from', 'party_id' => 'From whom', 'seen' => 'What you saw', 'medicine' => 'Name of the medicine', 'vaccine_name' => 'Name of the vaccine', 'dose' => 'How much was given',
-        'by_whom' => 'Who gave it', 'wait' => 'Days in which it must not be sold or eaten', 'next_on' => 'Next date', 'expected_on' => 'Expected day of birth', 'remind_days' => 'Remind me how many days before', 'weight' => 'Weight of one (kg)', 'weight_average' => 'Average weight of one (kg)',
+        'by_whom' => 'Who gave it', 'wait' => 'Days in which it must not be sold or eaten', 'next_on' => 'Next date', 'expected_on' => 'Expected day of birth', 'remind_days' => 'Remind me how many days before', 'drunk' => 'Litres of water drunk', 'weight' => 'Weight of one (kg)', 'weight_average' => 'Average weight of one (kg)',
         'sample' => 'How many you weighed', 'dead' => 'How many', 'cause' => 'Cause, if known', 'lost' => 'Not dead: lost or stolen', 'born_alive' => 'Born alive', 'dead_born' => 'Born dead', 'bull' => 'Which bull or semen', 'morning' => 'Morning (litres)',
         'evening' => 'Evening (litres)', 'good' => 'Good eggs', 'broken' => 'Broken eggs', 'work' => 'Which work', 'material' => 'What was put in', 'kind_id' => 'Which fish', 'reason' => 'Reason', 'on' => 'Ended on', 'left_reason' => 'What became of the rest', 'found' => 'How many you counted',
         'entry_id' => 'Entry of the knowledge base', 'answers' => 'Earlier date',
@@ -78,8 +78,8 @@ return [
     ],
     'parts' => ['what' => 'Which one', 'facts' => 'More details', 'cost' => 'Where from, how much money', 'after' => 'Days after the medicine', 'next' => 'Next date', 'first' => 'How many there are now'],
     'now' => [
-        'alive' => 'Here now', 'alive_fish' => 'In the pond, estimated', 'heads' => ':n', 'about' => 'about :n', 'age' => 'Age', 'days' => ':n days', 'months' => ':n months', 'years' => ':y years :m months', 'about_age' => 'about :age', 'weight' => 'Last weight', 'weight_one' => 'Average weight of one',
-        'milk_week' => 'Milk in 7 days', 'eggs_week' => 'Eggs in 7 days', 'feed_month' => 'Feed in 30 days', 'dead' => 'Died', 'sold' => 'Sold', 'cost' => 'Cost so far', 'day' => 'day :n', 'broken' => ':n broken', 'kg' => ':n kg', 'litre' => ':n litres', 'area' => ':n decimals', 'depth' => ':n feet deep',
+        'alive' => 'Here now', 'alive_fish' => 'In the pond, estimated', 'heads' => ':n', 'about' => 'about :n', 'age' => 'Age', 'days' => ':n days', 'months' => ':n months', 'years' => ':y years :m months', 'years_only' => ':y years', 'about_age' => 'about :age', 'weight' => 'Last weight', 'weight_one' => 'Average weight of one',
+        'small' => ':n small or odd', 'morning' => 'morning', 'evening' => 'evening', 'milk_week' => 'Milk in 7 days', 'eggs_week' => 'Eggs in 7 days', 'feed_month' => 'Feed in 30 days', 'dead' => 'Died', 'sold' => 'Sold', 'cost' => 'Cost so far', 'day' => 'day :n', 'broken' => ':n broken', 'kg' => ':n kg', 'litre' => ':n litres', 'area' => ':n decimals', 'depth' => ':n feet deep',
         'lease' => 'leased until :day', 'lease_open' => 'leased', 'no_batch' => 'No batch is running now.', 'no_cycle' => 'No fish are being counted in this pond now.', 'gone' => 'No longer here: :why',
     ],
     'waiting' => ':what must not be sold or eaten until :day (after :medicine).',
@@ -151,8 +151,12 @@ return [
     'audit' => [
         'created' => ':who was added', 'updated' => ':who was changed', 'batch_opened' => ':who was started', 'batch_updated' => ':who was changed', 'in_bought' => ':who: :n bought', 'in_had' => ':who: :n were there before', 'in_born' => ':who: :n born', 'out_sold' => ':who: :n sold',
         'out_given' => ':who: :n given away', 'out_home' => ':who: :n eaten at home', 'out_other' => ':who: :n not accounted for', 'death_dead' => ':who: :n died', 'death_lost' => ':who: :n lost', 'birth' => ':who: :n young', 'count' => ':who: counted, :n different', 'back' => ':who: record of :n cancelled',
+        'group' => ':n animals: :what written together', 'group_cancelled' => ':n animals: :what cancelled together',
         'record' => ':who: :what written', 'record_cancelled' => ':who: :what cancelled',
     ],
+    // Batch 35: one entry for several animals.
+    'many' => ':n animals',
+    'together' => 'Written for :n animals together. Cancelling takes back all of them.',
     'errors' => [
         'kind_of' => 'This kind does not fit here. Choose one from the list.',
         'day_future' => 'A date in the future is not possible.',
@@ -177,6 +181,7 @@ return [
         'asset' => 'The list of assets could not be changed: :why',
         'has_records' => 'More is written for it, so it cannot be taken away. If it was sold or died, write that.',
         'from_books' => 'This was written from the page of buying and selling. Cancel it there.',
+        'from_breeding' => 'This was written on the page of breeding. Take it back there, on the page of that cow.',
         'from_record' => 'This voucher belongs to a record of animals and fish. Cancel the record and the voucher goes back with it.',
         'start_row' => 'This record cannot be cancelled on its own.',
         'kind_here' => 'This record does not fit here.',
@@ -194,5 +199,8 @@ return [
         'fish_heads' => 'Write the number, or the total weight and how many go in a kg.',
         'entry' => 'The entry of the knowledge base is not available any more.',
         'sheet' => ':who: :why',
+        'group_max' => 'One entry can be for at most :n animals.',
+        'gone_one' => ':who is not there any more, so leave it out.',
+        'share' => 'Write the share of at least one animal.',
     ],
 ];

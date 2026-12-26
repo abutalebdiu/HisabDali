@@ -7,6 +7,7 @@ use App\Modules\Items\Models\Item;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\Stock\Support\StockQty;
 use App\Support\Access\Access;
+use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use Illuminate\Support\Facades\DB;
 
@@ -16,6 +17,18 @@ final class StockPick
     public static function on(Business $business): bool
     {
         return Access::allows('core.inventory.item.view') && ModuleSwitch::on($business, 'M09');
+    }
+
+    /**
+     * May this person see what a record cost? On a poultry or dairy farm
+     * (batch 35) only with the right to see cost and profit: a helper who
+     * writes the day sees no sums. With M30 it stays as it was.
+     */
+    public static function seesCost(): bool
+    {
+        $business = CurrentBusiness::get();
+
+        return Access::allows('agri.livestock.profit.view') || ($business !== null && ModuleSwitch::on($business, 'M30'));
     }
 
     /** @return array<string, string> item => "ভুসি (আছে ৮৭ কেজি)" */

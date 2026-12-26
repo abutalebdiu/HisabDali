@@ -52,6 +52,8 @@
                             <a href="{{ $settleLink }}" class="btn-secondary">@include('site.partials.icon', ['name' => 'bag', 'class' => 'h-4 w-4']) {{ __('loans.crop.settle') }}</a>
                         @endif
                     @endunless
+                    {{-- Batch 35 (M57.06): what the giver of a dadon owes for goods, set off against it. --}}
+                    @includeWhen($loan->loan_kind === 'dadan_taken' && ! $loan->isSettled(), 'set_offs::partials.loan')
                     @endallowed
                     @allowed('core.ledger.loan.update')
                     <a href="{{ route('panel.loans.terms', $loan) }}" class="btn-secondary">{{ __('loans.terms.title') }}</a>

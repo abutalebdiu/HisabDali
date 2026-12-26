@@ -23,7 +23,7 @@ final class OperationSettings
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: dates settled on their own page; types that are nobody's task; which news a due date sends (ReminderJob).
-            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'travel_due'],
+            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due'],
             'own_news' => ['travel_due'],
             'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task'],
             'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],

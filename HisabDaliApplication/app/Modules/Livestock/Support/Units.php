@@ -118,6 +118,13 @@ final class Units
         });
     }
 
+    /** Another picture on the list, or none; the file itself is the caller's (DairyCows\Support\CowPhotos, batch 35). */
+    public static function cover(LivestockUnit $unit, ?string $path): void
+    {
+        DB::transaction(fn () => Heads::lock($unit)->forceFill(['photo_path' => $path])->save());
+        $unit->setRawAttributes(['photo_path' => $path] + $unit->getAttributes(), true);
+    }
+
     /**
      * What can take feed, a cost or a sale now: each animal that is alive and
      * each running batch or cycle. "key" goes into a form and back to resolve().
@@ -225,7 +232,8 @@ final class Units
             if (! $row->isAnimal() || $records->count() !== 1 || $records->first()->kind !== LivestockRecord::IN) {
                 throw new LivestockException('has_records', [], 'reason');
             }
-            if ($records->first()->detail('owner') !== null) {
+            // Batch 35: nor while the money it was bought for stands in the books.
+            if ($records->first()->detail('owner') !== null || DB::table('livestock_trades')->where('livestock_unit_id', $row->getKey())->whereNull('undone_at')->exists()) {
                 throw new LivestockException('from_books', [], 'reason');
             }
 

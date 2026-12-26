@@ -154,7 +154,7 @@ class BusinessGuide
                 'M05 M09 M33 M41', 'M15 M36 M79'],
             'dairy' => ['farm', 'M58', ['গাভী, দুধ উৎপাদন, খাবার, চিকিৎসা আর দুধ বিক্রির হিসাব।', 'Cows, milk yield, feed, health and milk sales.'],
                 ['গরু|দুধ উৎপাদন|খাবার|চিকিৎসা|দুধ বিক্রি', 'Animals|Milk production|Feed|Health|Milk sales'],
-                ['প্রতিটা গরুর তথ্য যোগ করুন|সকাল-বিকাল দুধের পরিমাণ লিখুন|খাবার আর চিকিৎসার খরচ লিখুন|দুধ বিক্রি আর বাকি দেখুন, গরু ধরে লাভ', 'Add each cow\'s details|Record morning and evening milk|Record feed and vet costs|See milk sales, dues and profit per cow'],
+                ['প্রতিটা গরুর তথ্য যোগ করুন|সকাল-বিকাল দুধের পরিমাণ লিখুন|খাবার আর চিকিৎসার খরচ লিখুন|দুধ বেচে কে কত বাকি রাখল দেখুন, গরু ধরে খরচও', 'Add each cow\'s details|Record morning and evening milk|Record feed and vet costs|See milk sales, who still owes you, and the cost of each cow'],
                 'M05 M09 M33 M41', 'M15 M36 M79'],
             'fish' => ['farm', 'M85', ['পুকুর বা ঘের ধরে পোনা, খাবার, ঔষধ, মাছ ধরা আর বিক্রির হিসাব। হ্যাচারিতে রেণু আর পোনা উৎপাদনও।', 'Fry, feed, treatment, harvest and sales for each pond or gher, plus spawn and fry for hatcheries.'],
                 ['পুকুর / ঘের|চাষের চক্র|খাবার ও ঔষধ|মাছ ধরা ও বিক্রি|হ্যাচারি|চক্রের লাভ', 'Ponds|Culture cycles|Feed and treatment|Harvest and sales|Hatchery|Cycle profit'],

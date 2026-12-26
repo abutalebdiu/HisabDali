@@ -65,7 +65,7 @@ class UnitRequest extends FormRequest
         if ($new) {
             $rules += [
                 'form_key' => ['required', 'uuid'],
-                'form' => ['required', ...FieldRules::oneOf(LivestockUnit::FORMS)],
+                'form' => ['required', ...FieldRules::oneOf(LivestockSettings::forms())],
                 'kind' => ['required', ...FieldRules::oneOf(LivestockSettings::kinds($form))],
                 'asset_id' => ['nullable', 'uuid'],
                 'got' => ['required', ...FieldRules::oneOf(Heads::IN)],

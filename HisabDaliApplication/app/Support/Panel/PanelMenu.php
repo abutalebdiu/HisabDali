@@ -169,6 +169,18 @@ class PanelMenu
                 $items[] = self::item('home_privacy', __('panel.menu.home_privacy'), 'shield', 'home.assistant.privacy.manage', route: 'panel.home_privacy.edit');
             }
 
+            // Batch 35: the rest of a poultry farm (M57) and a dairy farm (M58).
+            if (in_array('M57', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('poultry_eggs', __('panel.menu.poultry_eggs'), 'sparkle', 'agri.livestock.unit.view', route: 'panel.poultry_eggs.index');
+                $items[] = self::item('poultry_profit', __('panel.menu.poultry_profit'), 'chart', 'agri.livestock.profit.view', route: 'panel.poultry_profit.index');
+                $items[] = self::item('feed_dealers', __('panel.menu.feed_dealers'), 'users', 'agri.livestock.dealer.view', route: 'panel.feed_dealers.index');
+            }
+            if (in_array('M58', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('dairy_breeding', __('panel.menu.dairy_breeding'), 'calendar', 'agri.livestock.unit.view', route: 'panel.dairy_breeding.index');
+                $items[] = self::item('care_plans', __('panel.menu.care_plans'), 'calendar', 'agri.livestock.plan.view', route: 'panel.care_plans.index');
+                $items[] = self::item('dairy_costs', __('panel.menu.dairy_costs'), 'chart', 'agri.livestock.profit.view', route: 'panel.dairy_costs.index');
+            }
+
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
 
@@ -534,6 +546,17 @@ class PanelMenu
         'assistant:Bill dates' => ['my_bills', 'cash', 'home.assistant.bill.view', 'panel.my_bills.index'],
         'assistant:Documents' => ['my_papers', 'doc', 'home.assistant.paper.view', 'panel.my_papers.index'],
         'assistant:Birthdays and calendar' => ['my_days', 'calendar', 'home.assistant.day.view', 'panel.my_days.index'],
+        // Batch 35: a poultry farm (M57) and a dairy farm (M58; the page of milk sales is the common one until M58.05).
+        'poultry:Flocks' => ['poultry_flocks', 'heart', 'agri.livestock.unit.view', 'panel.poultry_flocks.index'],
+        'poultry:Feed' => ['poultry_daily', 'check', 'agri.livestock.unit.view', 'panel.poultry_daily.index'],
+        'poultry:Mortality' => ['poultry_deaths', 'chart', 'agri.livestock.unit.view', 'panel.poultry_deaths.index'],
+        'poultry:Vaccination' => ['care_plans', 'calendar', 'agri.livestock.plan.view', 'panel.care_plans.index'],
+        'poultry:Egg and bird sales' => ['poultry_sales', 'cash', 'agri.livestock.money.create', 'panel.poultry_sales.index'],
+        'dairy:Animals' => ['dairy_cows', 'heart', 'agri.livestock.unit.view', 'panel.dairy_cows.index'],
+        'dairy:Milk production' => ['dairy_milk', 'check', 'agri.livestock.unit.view', 'panel.dairy_milk.index'],
+        'dairy:Feed' => ['dairy_feed', 'bag', 'agri.livestock.unit.view', 'panel.dairy_feed.index'],
+        'dairy:Health' => ['dairy_health', 'shield', 'agri.livestock.unit.view', 'panel.dairy_health.index'],
+        'dairy:Milk sales' => ['livestock_trades', 'cash', 'agri.livestock.money.create', 'panel.livestock_books.trades.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

@@ -254,6 +254,9 @@ class EntityTypeSeeder extends Seeder
             ['schedule', 'instalment_due', 'কেনার কিস্তি', 'Purchase instalment due', 'core.ledger', $schedule],
             ['schedule', 'asset_service', 'সম্পদের সার্ভিস', 'Service of an asset', 'core.asset', $schedule],
             ['schedule', 'animal_care', 'পশু ও মাছের টিকা ও যত্ন', 'Vaccine and care of animals', 'agri.livestock', $schedule],
+            // Batch 35 (M57.03).
+            ['schedule', 'care_task', 'টিকা ও ওষুধের তালিকার দিন', 'Day of a vaccine or medicine plan', 'agri.livestock', $schedule],
+            ['schedule', 'dairy_breeding', 'গাভীর প্রজনন ও বাচ্চার দিন', 'Breeding and calving days of cows', 'agri.livestock', $schedule],
             ['schedule', 'daily_target', 'চালকের দৈনিক জমা', 'Daily deposit of a driver', 'transport.collection', $schedule],
             // Batch 27 (M44.03).
             // Batch 30 (M48.02, M49.02): regular dues.

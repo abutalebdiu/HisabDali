@@ -261,6 +261,10 @@ Schedule::call(fn () => \App\Modules\RentTerms\Support\TermNews::run())->dailyAt
 Schedule::call(fn () => \App\Modules\RentTaxes\Support\TaxNews::run())->dailyAt((string) config('hisabdali.rent.tax_time', '09:20'))->timezone('Asia/Dhaka')->name('rent-tax-news')->withoutOverlapping();
 // Batch 25 (M33.05): a period is over and its depreciation is not written. Only a notice; nobody posts but a person.
 Schedule::call(fn () => \App\Modules\Depreciation\Support\PeriodNews::run())->dailyAt((string) \App\Modules\Depreciation\Support\DepreciationSettings::get('news_time'))->timezone('Asia/Dhaka')->name('depreciation-news')->withoutOverlapping();
+// Batch 35 (M57.02): a flock of a poultry farm without a line of today, in the app only, once.
+Schedule::call(fn () => \App\Modules\PoultryDaily\Support\EveningNotice::run())->dailyAt((string) \App\Modules\PoultryFlocks\Support\PoultrySettings::get('notice_time'))->timezone('Asia/Dhaka')->name('poultry-evening')->withoutOverlapping();
+// Batch 35 (M58.02): the milk of this morning or evening is not written yet, in the app only, once a day.
+Schedule::call(fn () => \App\Modules\DairyMilk\Support\MilkNews::run())->dailyAt((string) \App\Modules\DairyCows\Support\DairySettings::get('news_time'))->timezone('Asia/Dhaka')->name('dairy-milk-news')->withoutOverlapping();
 // Batch 34 (M56.02, M56.04): papers that come to their last day and special days, in the app only, each step once.
 Schedule::call(fn () => \App\Modules\MyPapers\Support\PaperNews::run())->dailyAt((string) \App\Modules\MyPapers\Support\Papers::get('job_time'))->timezone('Asia/Dhaka')->name('my-paper-news')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\MyDays\Support\DayNews::run())->dailyAt((string) \App\Modules\MyDays\Support\Days::get('job_time'))->timezone('Asia/Dhaka')->name('my-day-news')->withoutOverlapping();
@@ -293,6 +297,11 @@ Artisan::command('hisab:payment-check {--lang= : bn or en}', function () {
 
     return $run->passed ? 0 : 1;
 })->purpose('Run the security test before taking real money online');
+
+// Batch 35 (M57.03): one notice a day to a farm about vaccines and medicine that are due.
+Schedule::call(fn () => \App\Modules\CarePlans\Support\CareNews::run())->dailyAt((string) \App\Modules\CarePlans\Support\CareSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('care-plans')->withoutOverlapping();
+// Batch 35 (M58.03): days of cows that come (heat, check, stopping the milk, calving), one notice each.
+Schedule::call(fn () => \App\Modules\DairyBreeding\Support\BreedingNews::run())->dailyAt(sprintf('%02d:10', (int) \App\Modules\DairyBreeding\Support\BreedingSettings::get('news_hour')))->timezone('Asia/Dhaka')->name('dairy-breeding')->withoutOverlapping();
 
 // M26.02: run the configured backup command once (off until hisabdali.system_health.backup_command is set),
 // or record a backup that the hosting made.

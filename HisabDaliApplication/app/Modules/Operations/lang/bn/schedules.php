@@ -90,6 +90,8 @@ return [
         'instalment_due' => 'কেনার কিস্তি',
         'asset_service' => 'সম্পদের সার্ভিস',
         'animal_care' => 'পশুর টিকা ও যত্ন',
+        'care_task' => 'টিকা ও ওষুধ',
+        'dairy_breeding' => 'গাভীর প্রজনন ও বাচ্চা',
         'daily_target' => 'চালকের দৈনিক জমা',
         'travel_due' => 'যাত্রার কিস্তি',
         'home_saving_pay' => 'সঞ্চয়ের কিস্তি',

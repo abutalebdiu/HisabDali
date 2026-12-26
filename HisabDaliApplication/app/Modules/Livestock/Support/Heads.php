@@ -141,9 +141,16 @@ final class Heads
             ->orderBy('created_at')->orderBy('line_no')->pluck('id')->map(fn ($id) => (string) $id)->all();
     }
 
-    /** Hold the unit; every change of its heads and records goes through here first. */
+    /**
+     * Hold the unit; every change of its heads and records goes through here
+     * first. The business before it (batch 35): every voucher takes that row
+     * for its number, and so do the pages that sell eggs or take a flock in,
+     * so two people at once wait for each other and never block each other.
+     */
     public static function lock(LivestockUnit $unit): LivestockUnit
     {
+        DB::table('businesses')->where('id', $unit->business_id)->lockForUpdate()->value('id');
+
         return LivestockUnit::query()->withoutGlobalScope('business')->whereKey($unit->getKey())->lockForUpdate()->firstOrFail();
     }
 

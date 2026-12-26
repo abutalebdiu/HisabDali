@@ -25,6 +25,9 @@ use Throwable;
  */
 final class ModuleSwitch
 {
+    /** Parts used by more than one module (batch 35): the records of animals (M30) carry a poultry farm (M57) and a dairy farm (M58) too. */
+    private const ALSO = ['agri.livestock' => ['M57', 'M58']];
+
     public static function on(Business $b, string $moduleKey): bool
     {
         $code = self::code($moduleKey);
@@ -37,7 +40,7 @@ final class ModuleSwitch
             return true;
         }
 
-        return in_array($code, self::enabled($b), true);
+        return array_intersect([$code, ...(self::ALSO[$moduleKey] ?? [])], self::enabled($b)) !== [];
     }
 
     /** All of the keys are on. */

@@ -9,7 +9,7 @@
     use App\Support\Display;
     $who = $batch ? $unit->asset->name.': '.$batch->operation->title : $unit->label();
     $medicine = in_array($kind, ['treatment', 'vaccine', 'worming'], true); $next = in_array($kind, ['vaccine', 'worming', 'breeding'], true);
-    $units = collect((array) __('livestock.units'))->only($kind === 'feed' ? ['kg', 'maund', 'bag', 'bundle', 'litre'] : ($kind === 'water' ? ['kg', 'gram', 'litre', 'ml', 'bag'] : ['ml', 'gram', 'piece', 'litre', 'kg']))->all();
+    $units = collect((array) __('livestock.units'))->only($kind === 'feed' ? ['kg', 'maund', 'bag', 'bundle', 'litre'] : ($kind === 'water' ? ['kg', 'gram', 'litre', 'ml', 'bag'] : ($kind === 'breeding' ? ['piece', 'ml'] : ['ml', 'gram', 'piece', 'litre', 'kg'])))->all();
     $back = $batch ? route('panel.livestock.batches.show', $batch) : route('panel.livestock.show', $unit);
 @endphp
 <x-layouts.panel :title="__('livestock.records.'.$kind)">
@@ -44,6 +44,7 @@
                 @if ($batch)<x-form.number name="sample" :label="__('livestock.fields.sample')" :decimals="0" />@endif
             @endif
             @if ($kind === 'milk')<x-form.number name="morning" :label="__('livestock.fields.morning')" /><x-form.number name="evening" :label="__('livestock.fields.evening')" />@endif
+            @if ($kind === 'drink')<x-form.number name="qty" :label="__('livestock.fields.drunk')" required />@endif
             @if ($kind === 'eggs')<x-form.number name="qty" :label="__('livestock.fields.good')" :decimals="0" required /><x-form.number name="broken" :label="__('livestock.fields.broken')" :decimals="0" />@endif
             @if ($kind === 'death')
                 @if ($batch)<x-form.number name="heads" :label="__('livestock.fields.dead')" :decimals="0" required />@else<input type="hidden" name="heads" value="1">@error('heads')<p class="error">{{ $message }}</p>@enderror @endif

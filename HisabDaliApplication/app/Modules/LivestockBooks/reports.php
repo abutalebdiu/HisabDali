@@ -14,7 +14,7 @@ return [
             'description_bn' => 'কোন পশু, ব্যাচ বা পুকুরে কেনা, খাবার ও চিকিৎসায় কত গেল, কত বিক্রি হলো, কত থাকল।',
             'description_en' => 'What buying, feed and treatment of each animal, batch or pond cost, what was sold, and what is left.',
             'route_web' => 'panel.livestock_books.index', 'sort' => 75,
-            'kind' => 'report', 'scope' => 'business', 'group' => 'money', 'requires_modules' => ['agri.livestock'],
+            'kind' => 'report', 'scope' => 'business', 'group' => 'money', 'requires_modules' => ['agri.livestock', 'agri.fish'], // batch 35: only with M30 itself; a poultry or dairy farm has its own
             'permission' => 'agri.livestock.profit.view', 'money_permission' => null, 'export_permission' => 'core.report.report.export',
             'formats' => ['pdf', 'xlsx', 'csv'], 'offline' => 'none',
         ],

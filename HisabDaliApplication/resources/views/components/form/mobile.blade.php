@@ -25,7 +25,7 @@
         type="tel"
         id="{{ $id }}"
         name="{{ $name }}"
-        value="{{ old($errorKey, $value) }}"
+        value="{{ is_array(old($errorKey)) ? '' : old($errorKey, $value) }}"
         inputmode="tel"
         autocomplete="tel"
         maxlength="20"

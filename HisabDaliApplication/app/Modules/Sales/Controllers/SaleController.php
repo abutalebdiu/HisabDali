@@ -127,7 +127,8 @@ class SaleController extends Controller
         $costs = $seeCost ? SaleCosts::saleLineUnitCosts($sale) : [];
         $returned = SalesBook::returned($lines->where('line_kind', 'item')->pluck('id')->map(fn ($id) => (string) $id)->all());
 
-        $collections = $sale->party_id ? Voucher::query()->ofType('collection')->where('party_id', $sale->party_id)
+        // Batch 35: and what was set off against what is owed to the same person (M57.06, M13.05).
+        $collections = $sale->party_id ? Voucher::query()->ofType(['collection', 'party_set_off'])->where('party_id', $sale->party_id)
             ->orderBy('voucher_date')->get()
             ->filter(fn (Voucher $c) => collect((array) $c->metaValue('allocations', []))->contains(fn ($a) => ($a['voucher_id'] ?? null) === (string) $sale->id))
             ->map(fn (Voucher $c) => [

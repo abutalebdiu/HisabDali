@@ -21,7 +21,7 @@ return [
     'new' => ['buy' => 'Write a purchase', 'sale' => 'Write a sale', 'home' => 'Write home use', 'give' => 'Write a gift'],
     'what' => ['heads' => 'Animals, poultry or fish', 'milk' => 'Milk', 'eggs' => 'Eggs', 'dung' => 'Dung', 'wool' => 'Wool', 'other' => 'Something else'],
     'what_heads' => ['animal' => 'The animal', 'group' => 'Birds or animals', 'pond' => 'Fish'],
-    'units' => ['kg' => 'kg', 'litre' => 'litres', 'piece' => 'pieces', 'maund' => 'maund', 'trip' => 'loads'],
+    'units' => ['kg' => 'kg', 'litre' => 'litres', 'piece' => 'pieces', 'maund' => 'maund', 'trip' => 'loads', 'bag' => 'bags'],
 
     'choose_kind' => 'What do you want to write?',
     'choose_of' => 'Of which one?',
@@ -110,6 +110,7 @@ return [
         'growth_animal' => 'First weight :first kg (:first_day), last weight :last kg (:last_day).',
         'growth_batch' => ':out kg went out until the last weighing (:day), :now kg were there that day (:n, on average :avg kg), :start kg at the start. Dead ones are not counted.',
         'growth_out' => ':out kg went out, :start kg at the start. Dead ones are not counted.',
+        'no_weight' => 'No weight is written for :n that were eaten or given away, so they count at the average of :avg kg.',
         'estimate' => 'The number of fish in a pond is an estimate, so this is one too.',
     ],
     'facts_need' => [

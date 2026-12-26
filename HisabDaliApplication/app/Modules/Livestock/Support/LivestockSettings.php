@@ -2,6 +2,9 @@
 
 namespace App\Modules\Livestock\Support;
 
+use App\Modules\Livestock\Models\LivestockUnit;
+use App\Modules\Reports\Support\ModuleSwitch;
+use App\Support\Access\CurrentBusiness;
 use Illuminate\Support\Carbon;
 
 /** M30.02 Settings from config('hisabdali.livestock.*'), with these values when one is not there. Added by hand (batch 25). */
@@ -18,7 +21,7 @@ final class LivestockSettings
         'milk' => ['cow', 'buffalo', 'goat', 'sheep', 'other'],
         'eggs' => ['chicken', 'duck', 'pigeon', 'other'],
         // Headings of the books by kind of record.
-        'accounts' => ['feed' => '5981', 'treatment' => '5982', 'vaccine' => '5982', 'worming' => '5982', 'water' => '5982'],
+        'accounts' => ['feed' => '5981', 'treatment' => '5982', 'vaccine' => '5982', 'worming' => '5982', 'water' => '5982', 'breeding' => '5982'],
         // Deaths of one day above so much of a flock of so many or more: the page says to tell the livestock office.
         'deaths' => ['pct' => 2, 'least' => 50],
         'remind_days' => 1,
@@ -33,6 +36,8 @@ final class LivestockSettings
         'photo_kb' => 8192,
         'photo_side' => 1200,
         'per_page' => 25,
+        // Most animals one feeding or vaccine is written for at once (Records::writeMany, batch 35).
+        'group_max' => 100,
         'last_records' => 12,
         'reason' => [3, 200],
         // Weights the line is drawn from.
@@ -47,6 +52,14 @@ final class LivestockSettings
     public static function today(): string
     {
         return Carbon::now('Asia/Dhaka')->toDateString();
+    }
+
+    /** What may be added here: a pond only with M30 itself, not on a poultry or dairy farm (batch 35). @return list<string> */
+    public static function forms(): array
+    {
+        $business = CurrentBusiness::get();
+
+        return $business === null || ModuleSwitch::on($business, 'M30') ? LivestockUnit::FORMS : array_values(array_diff(LivestockUnit::FORMS, [LivestockUnit::POND]));
     }
 
     /** @return list<string> */
