@@ -24,6 +24,7 @@
 
     <div class="grid gap-4 lg:grid-cols-3 mt-2">
         <div class="lg:col-span-2 space-y-4">
+            @include('serials::partials.purchase') {{-- batch 38 (M63.01) --}}
             <section class="card">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div class="min-w-0">

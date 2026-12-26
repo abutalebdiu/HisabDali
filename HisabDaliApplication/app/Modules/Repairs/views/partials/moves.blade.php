@@ -1,0 +1,3 @@
+{{-- M63.03 Which step when, by whom. Needs $ticket (moves.maker). Added by hand (batch 38). --}}
+@php use App\Support\Display; @endphp
+@if ($ticket->moves->isNotEmpty())<details class="card text-sm"><summary class="cursor-pointer font-semibold">{{ __('repairs.show.steps') }}</summary><ul class="mt-2 divide-y divide-gray-100">@foreach ($ticket->moves as $move)<li @class(['flex justify-between gap-3 py-2', 'text-gray-500' => $move->undone_at !== null])><span>{{ __('repairs.steps.'.$move->to_step) }}@if ($move->undone_at) ({{ __('repairs.show.undone') }})@endif</span><span class="text-right">{{ Display::digits($move->made_at->setTimezone('Asia/Dhaka')->format('d-m-Y H:i')) }}@if ($move->maker) · {{ $move->maker->name }}@endif</span></li>@endforeach</ul></details>@endif

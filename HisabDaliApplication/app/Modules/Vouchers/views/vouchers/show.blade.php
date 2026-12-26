@@ -58,6 +58,7 @@
     @includeWhen(in_array($voucher->voucher_type, ['con_bill', 'con_receipt', 'con_security', 'con_settle'], true), 'con_bills::partials.voucher_mark')
     {{-- Batch 29 (M47.04): work of the team of a freelancer, or money given for it. --}}
     @includeWhen(in_array($voucher->voucher_type, ['free_team', 'free_team_pay'], true), 'free_team::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['tailor_wage', 'tailor_wage_pay'], true), 'tailor_wages::partials.voucher_mark')
     {{-- Batch 30 (M49.02): the member and the sheet of savings. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_saving', 'coop_saving_back'], true), 'coop_savings::partials.voucher_mark')
     {{-- Batch 32 (M52.03). --}}

@@ -39,7 +39,7 @@ class Party extends Model
     public const ROLES = ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant'];
 
     /** Roles that follow a module: worker with labour (M07), HR (M79) or a salon (M42), landlord with farm and land (M05). */
-    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'], 'landlord' => ['M05']];
+    public const ROLE_MODULES = ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'], 'landlord' => ['M05']];
 
     protected $fillable = ['name', 'mobile', 'village', 'address', 'notes', 'trade_name'];
 

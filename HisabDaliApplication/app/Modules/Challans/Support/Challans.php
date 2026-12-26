@@ -297,6 +297,8 @@ final class Challans
                     'updated_by' => $userId,
                 ])->save();
 
+                \App\Modules\SiteDeliveries\Support\Deliveries::followed($row); // batch 38 (M64.03): the delivery to a site is there too
+
                 Audit::record('core.sales.challan.delivered', $row,
                     summary: __('challans.audit.delivered', ['number' => $row->number], 'bn'),
                     changes: ['status' => [Challan::PREPARED, Challan::DELIVERED]],
@@ -354,6 +356,10 @@ final class Challans
 
             if ($row->status === Challan::CANCELLED) {
                 throw new ChallanException('already_cancelled', [], 'reason');
+            }
+            // Batch 38 (M64.03): a vehicle, its hire or a purchase hangs on it: called off on the page of the delivery.
+            if (\App\Modules\SiteDeliveries\Support\Deliveries::holds($row)) {
+                throw new ChallanException('site_delivery', ['number' => $row->number], 'reason');
             }
 
             $old = $row->status;

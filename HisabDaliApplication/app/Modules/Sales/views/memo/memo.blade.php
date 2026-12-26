@@ -133,6 +133,7 @@
                         @foreach ($rows as $row)
                             <tr>
                                 <td>{{ $row['name'] }}@if ($row['kg_per_maund']) <span class="muted">({{ __('sales.memo.kg_maund', ['kg' => Display::quantity($row['kg_per_maund'])]) }})</span>@endif
+                                    @if (! empty($row['serials']))<br><span class="muted" style="word-break:break-all">{{ implode(', ', $row['serials']) }}</span>@endif {{-- batch 38 (M63.01) --}}
                                     @if ($row['discount'] > 0)<br><span class="muted">{{ __('sales.memo.less', ['amount' => $money($row['discount'])]) }}</span>@endif
                                 </td>
                                 <td class="num">{{ Display::quantity($row['qty']) }} {{ $row['unit'] }}</td>

@@ -31,12 +31,14 @@
                 @endif
             </section>
 
+            @php $serials = \App\Modules\Serials\Support\LineNumbers::of($return); @endphp
             <section class="card text-sm">
                 <ul class="divide-y">
                     @foreach ($items as $line)
                         <li class="py-2 flex justify-between gap-2">
                             <span>
                                 <span class="font-medium">{{ $line->description }}</span>
+                                @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id]) {{-- batch 38 (M63.01) --}}
                                 <span class="block text-gray-600">{{ Display::quantity($line->qty) }} {{ $line->unit?->symbol_bn ?: $line->unit?->name_bn }}@if ($line->store) → {{ $line->store->name }}@endif</span>
                             </span>
                             <span class="font-semibold">{{ $money($line->amount_paisa) }}</span>

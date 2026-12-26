@@ -185,8 +185,17 @@ Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())
 // Batch 37 (M62.02, M62.03): a tailor: "your clothes are ready" by SMS (off until the shop switches it on), trials and deliveries of the day in the morning; at night old rows, and measurements nobody needed for so long, go.
 Schedule::call(fn () => \App\Modules\TailorSms\Support\ReadySms::run())->everyFiveMinutes()->name('tailor-sms')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\TailorWork\Support\DayNews::run())->hourlyAt(9)->name('tailor-day')->withoutOverlapping();
+// Batch 38 (M64.03): deliveries to sites that are due today or late, one line in the app in the morning.
+Schedule::call(fn () => \App\Modules\SiteDeliveries\Support\DeliveryNews::run())->hourlyAt(16)->name('site-delivery-news')->withoutOverlapping();
+// Batch 38 (M62.05): a season of a clothes shop begins tomorrow, or has ended: one line in the app.
+Schedule::call(fn () => \App\Modules\EidSeasons\Support\SeasonNews::run())->hourlyAt(13)->name('eid-season-news')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\TailorSms\Support\Told::purge())->dailyAt('03:36')->timezone('Asia/Dhaka')->name('tailor-sms-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\TailorMeasures\Support\Measures::purge())->dailyAt('03:38')->timezone('Asia/Dhaka')->name('tailor-measures-purge')->withoutOverlapping();
+// Batch 38 (M63.03): repairs: "it is ready" by SMS (off until the shop switches it on), what is due in the morning; at night old rows go and the IMEI of tickets that were closed long ago is cut to its last four.
+Schedule::call(fn () => \App\Modules\RepairSms\Support\ReadySms::run())->everyFiveMinutes()->name('repair-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Repairs\Support\DayNews::run())->hourlyAt(11)->name('repair-day')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\RepairSms\Support\Told::purge())->dailyAt('03:41')->timezone('Asia/Dhaka')->name('repair-sms-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Repairs\Support\Tickets::trim())->dailyAt('03:43')->timezone('Asia/Dhaka')->name('repair-imei-trim')->withoutOverlapping();
 // Batch 22 (M38.03): the notice of the evening; each business has its own hour.
 Schedule::call(fn () => \App\Modules\DailyDeposits\Support\EveningNews::run())->hourly()->name('daily-deposit-evening')->withoutOverlapping();
 // Batch 25 (M29.02): news of followed prices, once an evening at the admin's hour.
@@ -326,3 +335,10 @@ Artisan::command('hisab:backup-record {kind} {label} {--status=ok} {--size=} {--
     $run = \App\Modules\SystemHealth\Support\BackupRuns::record(['kind' => $this->argument('kind'), 'backup_label' => $this->argument('label'), 'status' => $this->option('status'), 'size_bytes' => $this->option('size'), 'checksum' => $this->option('checksum'), 'location_label' => $this->option('location'), 'started_at' => $this->option('started'), 'finished_at' => $this->option('finished'), 'error_code' => $this->option('error'), 'source' => 'hosting']);
     $this->line($run->getKey());
 })->purpose('Record a backup run reported by the hosting');
+
+// Batch 38 (M63.02): things that are long at a service centre, one notice in the app in the morning.
+Schedule::call(fn () => \App\Modules\Warranties\Support\ClaimNews::run())->dailyAt((string) \App\Modules\PhoneGoods\Support\ShopSettings::get('news_time'))->timezone('Asia/Dhaka')->name('warranty-claims')->withoutOverlapping();
+
+// Batch 38 (M63.04): papers of who sold a used phone to a shop, some months after the buying. (M63.05): instalments of customers, how many are due today or late, one notice in the app in the morning.
+Schedule::call(fn () => \App\Modules\UsedPhones\Support\SellerPapers::run())->dailyAt((string) \App\Modules\UsedPhones\Support\UsedSettings::get('job_time'))->timezone('Asia/Dhaka')->name('used-phone-papers-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\SalePlans\Support\PlanNews::run())->dailyAt((string) \App\Modules\SalePlans\Support\PlanSettings::get('news_time'))->timezone('Asia/Dhaka')->name('sale-plan-news')->withoutOverlapping();

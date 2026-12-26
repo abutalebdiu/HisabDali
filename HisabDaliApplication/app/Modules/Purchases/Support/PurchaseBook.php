@@ -341,7 +341,9 @@ final class PurchaseBook
                 'ref_line_id' => $ref->id,
                 'meta' => array_filter(['batch_no' => data_get($ref->meta, 'batch_no'), 'expiry_date' => data_get($ref->meta, 'expiry_date'),
                     // Batch 37 (M60.04): the lot the page was opened for; LotTracker checks that it is this item's and holds so much. Out of date is why it goes back.
-                    'lot_id' => $row['lot_id'] ?? null, 'confirm_expired' => filled($row['lot_id'] ?? null) ? true : null]),
+                    'lot_id' => $row['lot_id'] ?? null, 'confirm_expired' => filled($row['lot_id'] ?? null) ? true : null,
+                    // Batch 38 (M63.01): which pieces go back (ids of serial_units).
+                    'serials' => array_values(array_filter((array) ($row['serials'] ?? []), is_string(...)))]),
             ];
 
             // M13.18 (batch 9, added by hand): the line's input VAT goes back in proportion to the

@@ -60,6 +60,7 @@ class ModuleRolloutTest extends TestCase
         $this->assertSame(['M02', 'M03', 'M04', 'M33'], $this->module('M05')->depends_on);
 
         $this->set('M60', ['rollout' => PlatformModule::ROLLOUT_OFF]); // batch 36: it needs M11
+        $this->set('M64', ['rollout' => PlatformModule::ROLLOUT_OFF]); // batch 38: so does this one
         $this->set('M09', ['rollout' => PlatformModule::ROLLOUT_PILOT, 'pilot_districts' => ['dhaka']]);
         $this->seed(PlatformModuleSeeder::class);
 
@@ -157,6 +158,7 @@ class ModuleRolloutTest extends TestCase
     public function test_dependencies_must_reach_the_same_places(): void
     {
         $this->set('M60', ['rollout' => PlatformModule::ROLLOUT_OFF]); // batch 36: it needs M11
+        $this->set('M64', ['rollout' => PlatformModule::ROLLOUT_OFF]); // batch 38: so does this one
         // M11 (purchase) needs M09, M10, M13. Make it built but off, and M09 a pilot in Dhaka.
         $this->set('M11', ['status' => PlatformModule::BUILT, 'rollout' => PlatformModule::ROLLOUT_OFF]);
         $this->set('M09', ['rollout' => PlatformModule::ROLLOUT_PILOT, 'pilot_districts' => ['dhaka']]);
@@ -178,7 +180,7 @@ class ModuleRolloutTest extends TestCase
     public function test_a_module_cannot_be_narrowed_while_modules_that_need_it_are_on(): void
     {
         // Only M11 needs M09 here: the other modules that need it are off.
-        foreach (['M06', 'M08', 'M12', 'M14', 'M15', 'M35', 'M45', 'M46', 'M57', 'M58', 'M59', 'M60', 'M61', 'M62'] as $code) {
+        foreach (['M06', 'M08', 'M12', 'M14', 'M15', 'M35', 'M45', 'M46', 'M57', 'M58', 'M59', 'M60', 'M61', 'M62', 'M63', 'M64'] as $code) {
             $this->set($code, ['rollout' => PlatformModule::ROLLOUT_OFF]);
         }
         $this->set('M11', ['status' => PlatformModule::BUILT, 'rollout' => PlatformModule::ROLLOUT_PILOT, 'pilot_districts' => ['dhaka', 'gazipur']]);

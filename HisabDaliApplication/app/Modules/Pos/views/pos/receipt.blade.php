@@ -85,6 +85,7 @@
                 <tr>
                     <td>
                         {{ $row['name'] }}
+                        @if (! empty($row['serials']))<div class="sub" style="word-break:break-all">{{ implode(', ', $row['serials']) }}</div>@endif {{-- batch 38 (M63.01) --}}
                         <div class="sub">{{ $qty($row['qty']) }} {{ $row['unit'] }} × {{ $money($row['rate']) }}@if ($row['discount'] > 0) − {{ $money($row['discount']) }}@endif</div>
                     </td>
                     <td class="num hide-80">{{ $qty($row['qty']) }} {{ $row['unit'] }}</td>

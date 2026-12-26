@@ -27,6 +27,7 @@ class UnitConversionSeeder extends Seeder
         // Batch 29 (M46.04).
         'sheet' => '1',
         'ream' => '500',
+        'thousand' => '1000', // batch 38 (M64.01)
         'ml' => '0.001',
         'half_day' => '0.5',
     ];

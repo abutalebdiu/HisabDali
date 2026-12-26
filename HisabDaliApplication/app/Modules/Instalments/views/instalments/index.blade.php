@@ -36,7 +36,7 @@
         @if ($tab === 'due' && $seesLoans)
             <select name="kind" class="input w-full sm:w-48" aria-label="{{ __('instalments.all_kinds') }}" onchange="this.form.submit()">
                 <option value="">{{ __('instalments.all_kinds') }}</option>
-                @foreach (['bought', 'taken', 'given'] as $k)<option value="{{ $k }}" @selected($kind === $k)>{{ __('instalments.kinds.'.$k) }}</option>@endforeach
+                @foreach ($kinds as $k)<option value="{{ $k }}" @selected($kind === $k)>{{ __('instalments.kinds.'.$k) }}</option>@endforeach
             </select>
         @endif
         <button type="submit" class="btn-secondary shrink-0">{{ __('ui.search') }}</button>

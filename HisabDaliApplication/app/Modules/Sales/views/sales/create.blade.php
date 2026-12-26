@@ -18,6 +18,7 @@
     $oldItems = array_values((array) old('items', []));
     $oldPayments = array_values((array) old('payments', []));
     $oldCharges = array_values((array) old('charges', []));
+    $serials = \App\Modules\Serials\Support\PageSale::choices(\App\Support\Access\CurrentBusiness::get()); // batch 38 (M63.01)
     $discountTypes = ['amount' => __('sales.discount_types.amount'), 'percent' => __('sales.discount_types.percent')];
 @endphp
 <x-layouts.panel :title="__('sales.new')">
@@ -54,6 +55,9 @@
                 <p class="help mt-1">{{ __('sales.new_buyer_help') }}</p>
             </details>
         </section>
+
+        @php $sites = \App\Modules\SiteCredits\Support\SaleSite::choices(\App\Support\Access\CurrentBusiness::get()); @endphp
+        @includeWhen($sites->isNotEmpty(), 'site_credits::partials.on_sale_form', ['sites' => $sites]) {{-- batch 38 (M64.02) --}}
 
         {{-- Item lines --}}
         <section class="space-y-3">
@@ -92,6 +96,7 @@
                         <div class="sm:col-span-2">
                             <x-form.number name="items[{{ $i }}][discount_value]" :label="__('sales.fields.discount_value')" :value="$row['discount_value'] ?? null" :decimals="2" data-dvalue />
                         </div>
+                        @includeWhen($serials !== [], 'serials::partials.numbers', ['name' => 'items['.$i.'][numbers]', 'value' => $row['numbers'] ?? '', 'class' => 'col-span-2 sm:col-span-12', 'shown' => isset($serials[$itemId])]) {{-- batch 38 (M63.01) --}}
                         {{-- Added by hand (batch 9): which price list the rate came from. --}}
                         <p class="col-span-2 sm:col-span-12 text-xs text-emerald-700" data-rate-hint hidden></p>
                         <p class="col-span-2 sm:col-span-12 text-sm text-right text-gray-700">{{ __('sales.line_amount') }}: <span class="font-semibold" data-line-amount>—</span></p>
@@ -279,7 +284,7 @@
                 copy.querySelectorAll('[name]').forEach((el) => {
                     el.name = el.name.replace(/items\[\d+\]/, `items[${n}]`);
                     el.id = el.name.replace(/[\[\]\.]/g, '_');
-                    if (el.matches('[data-qty], [data-rate], [data-dvalue]')) el.value = '';
+                    if (el.matches('[data-qty], [data-rate], [data-dvalue], [data-serials]')) el.value = '';
                     if (el.matches('[data-item]')) el.value = '';
                     el.removeAttribute('aria-invalid');
                     el.classList.remove('input-error');
@@ -316,4 +321,6 @@
             recalc();
         })();
     </script>
+    @includeWhen($serials !== [], 'serials::partials.script', ['serials' => $serials]) {{-- batch 38 (M63.01) --}}
+    @include('eid_seasons::partials.fill', ['to' => 'sale']) {{-- batch 38 (M62.05) --}}
 </x-layouts.panel>

@@ -82,6 +82,9 @@ class Operation extends Model
 
     public const TAILOR_ORDER = 'tailor_order';
 
+    /** Batch 38 (M63.03): a phone or appliance taken in for repair: App\Modules\Repairs. */
+    public const REPAIR_TICKET = 'repair_ticket';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

@@ -96,6 +96,7 @@ final class PosOfflineBill
                 }
 
                 $kind = PosSale::kind($outlet, $data);
+                $data['items'] = \App\Modules\Serials\Support\PageSale::loose($business, array_values((array) ($data['items'] ?? []))); // batch 38 (M63.01): IMEI and serial numbers
                 $input = PosSale::input($outlet, $data, $date);
                 $total = PosSale::total($business, $input);
                 $shown = filled($device['device_total'] ?? null) ? Money::toPaisa(SaleBuilder::taka($device['device_total'])) : null;

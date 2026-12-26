@@ -97,6 +97,8 @@ class SaleController extends Controller
         }
 
         try {
+            $data['items'] = \App\Modules\Serials\Support\PageSale::ready($business, $data['items']); // batch 38 (M63.01): IMEI and serial numbers
+            \App\Modules\UsedPhones\Support\NeirAsk::check($business, $data['items']); // batch 38 (M63.04): a used phone, asked once more
             [$sale, $roleAdded] = SalesService::createSale($business, $data, (string) Auth::id());
         } catch (\Throwable $e) {
             return SalesForms::refused($e);

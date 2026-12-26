@@ -44,6 +44,11 @@ class UnitSeeder extends Seeder
             ['cft', 'ঘনফুট (CFT)', 'cubic foot (CFT)', 'ঘনফুট', 'cft', 'package', false],
             // Batch 37 (M62): cloth sold by the yard.
             ['yard', 'গজ', 'yard', 'গজ', 'yd', 'package', false],
+            // Batch 38 (M64.01): bricks by the thousand; rod, tin, pipe and wood by the foot, bundle or box: how much one is, an item says itself.
+            ['thousand', 'হাজার', 'thousand', 'হাজার', 'thousand', 'count', false],
+            ['foot', 'ফুট', 'foot', 'ফুট', 'ft', 'package', false],
+            ['bundle', 'বান্ডিল', 'bundle', 'বান্ডিল', 'bundle', 'package', false],
+            ['box', 'বক্স', 'box', 'বক্স', 'box', 'package', false],
         ];
 
         $sort = [];

@@ -36,7 +36,7 @@ class SaleRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['new_party_name', 'new_party_village', 'notes', 'charges.*.description', 'override_reason'];
+        return ['new_party_name', 'new_party_village', 'notes', 'charges.*.description', 'override_reason', 'site_over'];
     }
 
     protected function prepareForValidation(): void
@@ -76,6 +76,8 @@ class SaleRequest extends FormRequest
             'items.*.discount_type' => ['nullable', ...FieldRules::oneOf(['amount', 'percent'])],
             'items.*.discount_value' => ['nullable', ...FieldRules::moneyOrZero()],
 
+            'items.*.numbers' => ['nullable', 'string', 'max:20000'], // batch 38 (M63.01): IMEI or serial as typed or scanned
+
             'bill_discount_type' => ['nullable', ...FieldRules::oneOf(['amount', 'percent'])],
             'bill_discount_value' => ['nullable', ...FieldRules::moneyOrZero()],
 
@@ -93,6 +95,8 @@ class SaleRequest extends FormRequest
             // M10.06 why a due goes over the buyer's credit limit (length checked by CreditLimit, 3–200).
             'override_reason' => ['nullable', ...FieldRules::shortText(200)],
             ...\App\Modules\ExpiryWatch\Support\Knowingly::rules(), // batch 37 (M60.04)
+            // Batch 38 (M64.02): the site the goods are for, and why more than its limit.
+            'site_id' => ['nullable', 'uuid'], 'site_over' => ['nullable', 'min:3', ...FieldRules::shortText(200)],
         ];
     }
 
@@ -143,6 +147,7 @@ class SaleRequest extends FormRequest
             'charges.*.description' => __('sales.fields.charge_description'),
             'override_reason' => __('parties.credit.override_reason'),
             'expired_note' => __('expiry_watch.knowingly.note'),
+            'site_id' => __('site_credits.site'), 'site_over' => __('site_credits.sale.over'),
         ];
     }
 
@@ -164,7 +169,8 @@ class SaleRequest extends FormRequest
             'payments' => $v['payments'] ?? [],
             'charges' => $v['charges'] ?? [],
             'override_reason' => $v['override_reason'] ?? null,
+            'season_prices' => true, // batch 38 (M62.05): the discount of an Eid season
             'expired_note' => \App\Modules\ExpiryWatch\Support\Knowingly::note($v), // batch 37 (M60.04)
-        ];
+        ] + \App\Modules\SiteCredits\Support\SaleSite::meta($v, CurrentBusiness::get()); // batch 38 (M64.02)
     }
 }

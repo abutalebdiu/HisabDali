@@ -98,6 +98,10 @@ final class CategoryVouchers
             'rent_cost' => $input['rent_cost'] ?? null,
             // Batch 37 (M61.05): the button of the page of costs of a rice mill or cold storage, and which of the two it is for.
             'mill_cost' => $input['mill_cost'] ?? null,
+            // Batch 38 (M64.03): the delivery to a site whose vehicle was paid (id of site_deliveries).
+            'site_hire' => $input['site_hire'] ?? null,
+            // Batch 38 (M63.04): what was put into one used phone.
+            'used_phone' => $input['used_phone'] ?? null,
             // Batch 35 (M58.04): one cost of several animals, a line for each (Livestock\Support\Records::writeMany).
             'herd' => $input['herd'] ?? null,
         ]);

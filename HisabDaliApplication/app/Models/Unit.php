@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Modules\Reports\Support\ModuleSwitch;
+use App\Support\Access\CurrentBusiness;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -34,12 +36,25 @@ class Unit extends Model
     /** Units a product can be kept in: the base units, and those config hisabdali.items.more_bases names. Added by hand (batch 29). */
     public function scopeItemBase(Builder $query): Builder
     {
-        return $query->where(fn (Builder $q) => $q->where('is_base', true)->orWhereIn('key', (array) config('hisabdali.items.more_bases', [])));
+        return $query->where(fn (Builder $q) => $q->where('is_base', true)->orWhereIn('key', self::moreBases()));
     }
 
     public function isItemBase(): bool
     {
-        return $this->is_base || in_array($this->key, (array) config('hisabdali.items.more_bases', []), true);
+        return $this->is_base || in_array($this->key, self::moreBases(), true);
+    }
+
+    /** Batch 38 (M64.01): a shop of building materials also keeps cement by the bag, and pipe and wood by the foot; nobody else is offered these two. @return list<string> */
+    private static function moreBases(): array
+    {
+        $keys = (array) config('hisabdali.items.more_bases', []);
+        $business = CurrentBusiness::get();
+
+        foreach ($business ? (array) config('hisabdali.items.more_bases_of', []) : [] as $module => $more) {
+            $keys = ModuleSwitch::on($business, $module) ? [...$keys, ...$more] : $keys;
+        }
+
+        return $keys;
     }
 
     /** Text search over key, name_bn, name_en. Bangla and English text both match. */

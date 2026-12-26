@@ -225,8 +225,8 @@ final class FarmerBook
         return $out;
     }
 
-    /** The goods in words, or the note. @param Collection<string, Voucher> $vouchers @return array<string, string> */
-    private static function said(Collection $vouchers): array
+    /** The goods in words, or the note; dues by site (M64.02) says it the same way. @param Collection<string, Voucher> $vouchers @return array<string, string> */
+    public static function said(Collection $vouchers): array
     {
         $en = app()->getLocale() === 'en';
         $items = VoucherLine::withoutGlobalScope('business')->whereIn('voucher_id', $vouchers->keys())->where('line_kind', VoucherLine::ITEM)->leftJoin('units as u', 'u.id', '=', 'voucher_lines.unit_id')->orderBy('line_no')

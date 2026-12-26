@@ -49,10 +49,12 @@
             <section class="card !p-0 overflow-hidden">
                 <h2 class="px-4 pt-4 pb-2 font-semibold">{{ __('purchase_returns.lines') }}</h2>
                 <ul class="divide-y divide-gray-100">
+                    @php $serials = \App\Modules\Serials\Support\LineNumbers::of($voucher); @endphp
                     @foreach ($voucher->lines->where('line_kind', VoucherLine::ITEM) as $line)
                         <li class="px-4 py-3 flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="font-medium">{{ $line->item?->name }}</p>
+                                @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id]) {{-- batch 38 (M63.01) --}}
                                 <p class="text-sm text-gray-600">{{ Display::quantity($line->qty) }} {{ $unitName($line->unit) }} · {{ $line->store?->name }}</p>
                             </div>
                             <p class="font-semibold shrink-0">{{ Display::money(Num::taka((int) $line->amount_paisa)) }}</p>

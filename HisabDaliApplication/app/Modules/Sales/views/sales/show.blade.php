@@ -45,6 +45,8 @@
                 @if ($why = $items->map(fn ($l) => data_get($l->meta, 'expired_note'))->filter()->first())<p class="mt-2 text-sm text-amber-900">{{ __('expiry_watch.knowingly.said', ['why' => $why]) }}</p>@endif {{-- batch 37 (M60.04) --}}
             </section>
 
+            @php $serials = \App\Modules\Serials\Support\LineNumbers::of($sale); @endphp
+            @include('serials::partials.sale') {{-- batch 38 (M63.01) --}}
             {{-- Lines: cards on phones, a table on wider screens --}}
             <section class="card p-0">
                 <h2 class="font-semibold px-4 pt-4">{{ __('sales.items') }}</h2>
@@ -54,6 +56,7 @@
                         <li class="px-4 py-3 text-sm">
                             <p class="flex justify-between gap-2"><span class="font-medium">{{ $line->description }}</span><span class="font-semibold">{{ $money($line->amount_paisa - $line->discount_paisa) }}</span></p>
                             <p class="text-gray-600">{{ Display::quantity($line->qty) }} {{ $line->unit?->symbol_bn ?: $line->unit?->name_bn }} × {{ $money($line->rate_paisa) }}@if ($line->discount_paisa > 0) − {{ $money($line->discount_paisa) }}@endif</p>
+                            @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id]) {{-- batch 38 (M63.01) --}}
                             @if ($line->store)<p class="text-xs text-gray-500">{{ $line->store->name }}</p>@endif
                             @if ($done)<p class="text-xs text-amber-700">{{ __('sales.returned_qty', ['qty' => Display::quantity(Num::format($done['qty'], 3))]) }}</p>@endif
                         </li>
@@ -85,6 +88,7 @@
                                 <tr>
                                     <td>
                                         {{ $line->description }}
+                                        @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id])
                                         @if ($line->store)<span class="block text-xs text-gray-500">{{ $line->store->name }}</span>@endif
                                         @if (! empty($line->meta['kg_per_maund']))<span class="block text-xs text-gray-500">{{ __('sales.kg_per_maund_was', ['kg' => Display::quantity($line->meta['kg_per_maund'])]) }}</span>@endif
                                         @if ($done)<span class="block text-xs text-amber-700">{{ __('sales.returned_qty', ['qty' => Display::quantity(Num::format($done['qty'], 3))]) }}</span>@endif
@@ -178,6 +182,8 @@
                 @endif
             </section>
 
+            @includeWhen($sale->party_id && \App\Modules\SiteCredits\Support\SaleSite::on($business), 'site_credits::partials.on_sale') {{-- batch 38 (M64.02) --}}
+
             @if (! $sale->isReversed())
                 <section class="card space-y-2">
                     @if ($sale->party_id && $open > 0)
@@ -191,6 +197,7 @@
                         @endallowed
                     @endif
                 </section>
+                @includeWhen(\App\Modules\Reports\Support\ModuleSwitch::on($business, 'M63'), 'sale_plans::partials.on_sale') {{-- batch 38 (M63.05) --}}
 
                 @allowed('core.sales.sale.reverse')
                 <section class="card">

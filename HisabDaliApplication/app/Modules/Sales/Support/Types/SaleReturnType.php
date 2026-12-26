@@ -78,6 +78,22 @@ class SaleReturnType extends BaseVoucherType
         return Num::mulDiv($net, $q, $sold);
     }
 
+    /**
+     * What goes back into the store, in thousandths of the base unit. Batch 38
+     * (M64.01): the return that closes a line takes the crumb with it that
+     * rounding left (ItemUnits::crumb), so as much comes back as went out.
+     *
+     * @param  array{qty: int, base?: int}  $before
+     */
+    public static function baseFor(VoucherLine $saleLine, int $q, array $before): int
+    {
+        $factor = Num::parse((string) $saleLine->factor, Num::FACTOR);
+        $base = Num::toBase($q, $factor);
+        $rest = Num::parse((string) $saleLine->qty_base, Num::QTY) - ($before['base'] ?? 0);
+
+        return $before['qty'] + $q >= Num::parse((string) $saleLine->qty, Num::QTY) && $rest > 0 && abs($rest - $base) <= \App\Modules\Stock\Support\ItemUnits::crumb($factor) ? $rest : $base;
+    }
+
     public function check(Voucher $voucher, Collection $lines): void
     {
         $sale = $voucher->ref_voucher_id
@@ -134,7 +150,7 @@ class SaleReturnType extends BaseVoucherType
 
             $q = Num::parse((string) data_get($line, 'qty'), Num::QTY);
             $sold = Num::parse((string) $saleLine->qty, Num::QTY);
-            $done = $before[$refId] ?? ['qty' => 0, 'amount' => 0];
+            $done = $before[$refId] ?? ['qty' => 0, 'amount' => 0, 'base' => 0];
             $left = $sold - $done['qty'];
 
             if ($q <= 0 || $q > $left) {
@@ -147,7 +163,7 @@ class SaleReturnType extends BaseVoucherType
                 ]));
             }
 
-            if (Num::toBase($q, Num::parse((string) $saleLine->factor, Num::FACTOR)) !== Num::parse((string) data_get($line, 'qty_base'), Num::QTY)
+            if (self::baseFor($saleLine, $q, $done) !== Num::parse((string) data_get($line, 'qty_base'), Num::QTY)
                 || self::amountFor($saleLine, $q, $done) !== (int) data_get($line, 'amount_paisa')) {
                 throw new VoucherException('server_computed', __('sales.errors.server_computed'));
             }

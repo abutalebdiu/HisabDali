@@ -106,7 +106,8 @@ class SaleType extends BaseVoucherType
             }
 
             // FR-M12.01-02: the server's figures, never the client's.
-            if (Num::toBase($qty, $factor) !== Num::parse((string) data_get($line, 'qty_base'), Num::QTY)
+            // Batch 38 (M64.01): but for the crumb ItemUnits::lastBit puts to the last of an item.
+            if (abs(Num::toBase($qty, $factor) - Num::parse((string) data_get($line, 'qty_base'), Num::QTY)) > \App\Modules\Stock\Support\ItemUnits::crumb($factor)
                 || Num::mulDiv($qty, $rate, 1000) !== $amount) {
                 throw new VoucherException('server_computed', __('sales.errors.server_computed'));
             }
@@ -165,7 +166,8 @@ class SaleType extends BaseVoucherType
         }
 
         try {
-            DiscountLimits::check($business, $voucher->metaValue('discount_by') ?: ($voucher->created_by ?: Auth::id()), $subtotal, $discount, $own);
+            // Batch 38 (M62.05): without the discount of the season, as in SalesService.
+            DiscountLimits::check($business, $voucher->metaValue('discount_by') ?: ($voucher->created_by ?: Auth::id()), ...\App\Modules\EidSeasons\Support\SeasonPrices::aside($business, \Illuminate\Support\Carbon::parse($voucher->voucher_date)->toDateString(), $lines, $subtotal, $discount, $own));
         } catch (SalesException $e) {
             throw new VoucherException($e->reason, $e->userMessage(), ['field' => $e->field]);
         }

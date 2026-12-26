@@ -71,6 +71,8 @@ return [
         // Units that are no base unit of their kind but can be the unit a product is kept in (batch 29): sand and stone by the
         // cubic foot, paper by the sheet. Nothing is worked out into kilos by itself.
         'more_bases' => ['cft', 'sheet', 'yard'],
+        // Batch 38 (M64.01): cement by the bag, pipe and wood by the foot, only where the module is on.
+        'more_bases_of' => ['M64' => ['bag', 'foot']],
     ],
 
     // Unit conversions (M04.03): 1 মণ = ? কেজি, 1 বিঘা = ? শতাংশ ...
@@ -376,6 +378,7 @@ return [
             'club_program' => 'KP',
             'home_saving' => 'HS', // batch 32 (M52.03)
             'mill_run' => 'ML', 'tailor_order' => 'TO', // batch 37 (M61.01, M62.02)
+            'repair_ticket' => 'MR', // batch 38 (M63.03)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -436,6 +439,7 @@ return [
             'club_program' => 'community.club.program',
             'home_saving' => 'home.personal.saving', // batch 32 (M52.03)
             'mill_run' => 'agri.rice_mill.mill', 'tailor_order' => 'commerce.tailoring.order', // batch 37
+            'repair_ticket' => 'commerce.phone_shop.repair', // batch 38 (M63.03)
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -667,6 +671,8 @@ return [
             'supplier_bonus' => 'App\\Modules\\CompanyDues\\Support\\SupplierBonusType', // batch 36 (M60.03)
             'mill_run' => 'App\\Modules\\MillRuns\\Support\\MillRunType', // batch 37 (M61.01)
             'lender_money' => 'App\\Modules\\SackAdvances\\Support\\LenderMoneyType', // batch 37 (M61.04)
+            'tailor_wage' => 'App\\Modules\\TailorWages\\Support\\Types\\TailorWageType', // batch 38 (M62.04)
+            'tailor_wage_pay' => 'App\\Modules\\TailorWages\\Support\\Types\\TailorWagePayType',
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -775,6 +781,7 @@ return [
             'party_set_off' => 'KT', // batch 35
             'advance_back' => 'KF', 'supplier_bonus' => 'KB', // batch 36
             'mill_run' => 'MN', 'lender_money' => 'KL', // batch 37
+            'tailor_wage' => 'DM', 'tailor_wage_pay' => 'DT', // batch 38 (M62.04)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -889,6 +896,7 @@ return [
             'party_set_off' => 'core.ledger.loan.view', // batch 35
             'advance_back' => 'core.sales.collection.view', 'supplier_bonus' => 'core.purchase.purchase.view', // batch 36
             'mill_run' => 'agri.rice_mill.mill.view', 'lender_money' => 'agri.rice_mill.advance.view', // batch 37
+            'tailor_wage' => 'commerce.tailoring.wage.view', 'tailor_wage_pay' => 'commerce.tailoring.wage.view', // batch 38
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1492,7 +1500,7 @@ return [
     'parties' => [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant'],
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1627,7 +1635,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1893,6 +1901,7 @@ return [
             'agri.livestock' => 'M30',
             'commerce.feed_shop' => 'M60', // batch 36
             'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', // batch 37
+            'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', // batch 38
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2437,9 +2446,16 @@ return [
             // Batch 27 (M43.03): in the morning, how many orders are to be ready today and how many are over their day.
             // Batch 27 (M43.06): the SMS of a laundry are used up, so nobody is told by SMS that the clothes are ready.
             'laundry.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.laundry.sms.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 38 (M64.03): deliveries to sites that are due today or late, in the morning; no names.
+            'site_delivery.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.hardware.delivery.view', 'module' => 'commerce.hardware', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 37 (M62.03): how many trials and deliveries a tailor has today; and the SMS of the shop are used up, so nobody is told that the clothes are ready.
             'tailor.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.tailoring.work.manage', 'module' => 'commerce.tailoring', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 38 (M62.05): the day before a season of the shop begins, and the day after it has ended.
+            'tailor.season' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.tailoring.season.manage', 'module' => 'commerce.tailoring', 'urgent' => false, 'push' => true, 'push_template' => null],
             'tailor.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.tailoring.sms.manage', 'module' => 'commerce.tailoring', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 38 (M63.03): how many repairs are due, late or not collected; and the SMS of the shop are used up, so nobody is told that a repair is ready.
+            'repair.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.phone_shop.repair.work', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'repair.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.phone_shop.sms.manage', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 30 (M49.04): the SMS of an association are used up, so the monthly accounts of its members stand still.
             'coop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'community.association.passbook.sms', 'module' => 'community.association', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 31 (M50.05): the monthly reminder about dues of flats stopped for want of SMS.
@@ -2459,7 +2475,10 @@ return [
             'company.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.company.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
             'feed_shop.expiry' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.stock.adjust', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M60.04)
             'feed_shop.collect' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.credit.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'phone_shop.plan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.phone_shop.plan.view', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 38 (M63.05): instalments of customers that are due today or late
             'cold.season' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.rice_mill.storage.view', 'module' => 'agri.rice_mill', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M61.03): the last day of a season of the cold storage
+            'phone_shop.numbers' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.phone_shop.serial.manage', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 38 (M63.01): a sale without its IMEI numbers
+            'phone_shop.claims' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.phone_shop.warranty.view', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 38 (M63.02): long at a service centre
             'cattle.booking' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.money.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 35 (M58.02): the milk of a time of the day is not written, in the evening.
             'dairy.milk' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -3528,6 +3547,8 @@ return [
             'rent_repairs' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_taxes' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_tax_parts' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 38 (M63.04): NID of who sold a used phone to a shop.
+            'used_phone_papers' => ['nid' => ['kind' => 'nid', 'hash' => false, 'last4' => true, 'export' => 'drop']],
             'rent_tenant_papers' => [
                 'nid' => ['kind' => 'nid', 'hash' => false, 'last4' => true, 'export' => 'drop'],
                 'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
@@ -5701,5 +5722,41 @@ return [
     // Batch 37 (M61.01): a rice mill (MillRuns\Support\MillSettings has all of them): kilos and sacks above which a figure is a slip of the finger, highest moisture and days of drying that can be
     // typed, by-products on one form, earlier runs his own average is made of, days ahead a run can be noted. What the business does and the usual allowance are its own (/panel/mill_settings).
     'rice_mill' => ['kg_max' => 10000000, 'sacks_max' => 100000, 'moisture_max' => 60, 'days_max' => 60, 'beside_max' => 12, 'average_of' => 50, 'plan_days' => 60],
+
+    // Batch 38 (M64): a shop of building materials (BuildGoods\Support\BuildSettings has all of them and says what each means). rod_kg_metre: kilos of one metre of rod by size in mm, bar reckoner of
+    // Rahim Super Extreme Ltd (rahimgroup.com.bd/rahim-super-extreme-ltd), seen 26 Dec 2026; a start value that each shop can change for its own goods, like the kilos of a bag of cement.
+    'building_materials' => [
+        'rod_kg_metre' => ['8' => '0.395', '10' => '0.617', '12' => '0.888', '16' => '1.578', '20' => '2.466', '22' => '2.984', '25' => '3.853', '28' => '4.834', '32' => '6.313', '40' => '9.865'],
+        'metre_of_foot' => '0.3048', 'cement_kg_bag' => '50', 'lines' => 8, 'choices_max' => 400, 'untied_max' => 60, 'news_hours' => [7, 11], 'plan_days' => 90, 'per_page' => 50,
+    ],
+
+    // Batch 38 (M62.04): wages of tailors by the piece (TailorWages\Support\WageSettings has all of them): tailors and pieces of one reckoning, the most for one piece and for one sum in taka
+    // (above it a figure is a slip of the finger), pieces shown at once. No wage is proposed.
+    'tailor_wages' => ['per_page' => 30, 'people_max' => 60, 'pieces_max' => 2000, 'max_rate' => 100000, 'max_sum' => 1000000, 'pieces_on_page' => 100],
+
+    // Batch 38 (M62.05): seasons of a clothes shop (EidSeasons\Support\SeasonSettings has all of them): most percent off a price (as promotions of the online shop), longest season in days, most
+    // discounts of one, how far ahead one can be typed, goods in a list, hours of the notice. Days of a festival are typed by the shop, never reckoned.
+    'eid_seasons' => ['max_percent' => 70, 'days_max' => 120, 'discounts_max' => 60, 'ahead_days' => 400, 'per_page' => 20, 'left_max' => 50, 'items_max' => 3000, 'news_hours' => [9, 12]],
+
+    // Batch 38 (M63.04): used phones (UsedPhones\Support\UsedSettings has all of them). defaults: ask_paper null = the shop is asked once whether it wants to keep the NID of who sells a phone to it (nothing is kept until it says yes);
+    // paper_months: after so many months such a paper goes by itself, each night at job_time. Both a shop can set itself. No law or figure of an office is behind the 24.
+    'used_phones' => ['defaults' => ['ask_paper' => null, 'paper_months' => 24], 'paper_months_range' => [1, 60], 'warranty_days_max' => 365, 'photo_kb' => 6144, 'photo_side' => 1400, 'job_time' => '04:50', 'per_page' => 30],
+
+    // Batch 38 (M63.05): selling by instalments (SalePlans\Support\PlanSettings has all of them): most instalments of a plan, goods on one form, days ahead that are shown as coming, when the notice in the app goes. No percent and no price is proposed anywhere.
+    'sale_plans' => ['count_max' => 60, 'lines' => 3, 'soon_days' => 7, 'remind_days' => 1, 'remind_max' => 7, 'news_time' => '08:40', 'per_page' => 30],
+
+    // Batch 38 (M63.03): a repair table (Repairs\Support\RepairSettings has all of them and says what each means). defaults: what a shop may change itself. faults: the chips a new shop
+    // starts with (Bangla, English). sms: SMS when a repair is ready (RepairSms\Support\ReadySettings), off at the start: it costs money.
+    'repairs' => [
+        'defaults' => ['ask_yes' => 1, 'warranty_days' => 0, 'collect_days' => 30, 'terms' => '', 'items' => []],
+        'warranty_days_max' => 730, 'collect_days_max' => 365, 'terms_max' => 1000, 'faults_max' => 40, 'parts_max' => 30, 'due_days_max' => 365, 'price_max_taka' => 9999999,
+        'waits_days' => 7, 'waits_long_days' => 30, 'imei_months' => 24, 'per_page' => 30, 'board_max' => 40, 'news_hours' => [8, 11],
+        'faults' => [['ডিসপ্লে', 'Display'], ['ব্যাটারি', 'Battery'], ['চার্জ হয় না', 'Does not charge'], ['পানি পড়েছে', 'Water got in'], ['সফটওয়্যার', 'Software'], ['অন্য', 'Other']],
+        'sms' => ['sms' => 0, 'sms_day' => 50, 'sms_month' => 1000],
+    ],
+
+    // Batch 38 (M63.01, M63.02): numbers and warranties of a phone shop (PhoneGoods\Support\ShopSettings has all of them): an IMEI or serial has to be given when selling, days at a service centre that count as
+    // late (these two a shop may change); hour of the notice, rows of a list, numbers written at one press, numbers of one good offered to pick from, longest warranty.
+    'phone_goods' => ['ask_number' => 1, 'center_days' => 15, 'news_time' => '09:40', 'per_page' => 50, 'numbers_at_once' => 200, 'list_most' => 300, 'warranty_months_max' => 240, 'replace_days_max' => 365],
 
 ];

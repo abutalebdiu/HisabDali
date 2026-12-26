@@ -18,8 +18,8 @@ use Illuminate\Support\Str;
  */
 final class Customers
 {
-    /** @param array<string, mixed> $data party_id, or name and mobile, same_person @throws TailorException customer, name, same_person, same_name */
-    public static function of(Business $business, array $data): Party
+    /** @param array<string, mixed> $data party_id, or name and mobile, same_person @param string $role that he gets; another module may ask for its own (batch 38) @throws TailorException customer, name, same_person, same_name */
+    public static function of(Business $business, array $data, string $role = 'customer'): Party
     {
         $parties = fn () => Party::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('status', Party::ACTIVE);
 
@@ -45,11 +45,11 @@ final class Customers
 
                 $party = new Party(['name' => $name, 'mobile' => $mobile]);
                 $party->forceFill(['business_id' => $business->getKey()])->save();
-                Audit::record('core.party.party.created', $party, summary: __('tailor_measures.audit.party', ['name' => $party->name], 'bn'), meta: ['roles' => ['customer']], business: $business);
+                Audit::record('core.party.party.created', $party, summary: __('tailor_measures.audit.party', ['name' => $party->name], 'bn'), meta: ['roles' => [$role]], business: $business);
             }
         }
 
-        PartyRoles::open($party, 'customer');
+        PartyRoles::open($party, $role);
 
         return $party;
     }

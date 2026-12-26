@@ -4,7 +4,7 @@
 return [
     'title' => 'Measurements of customers',
     'intro' => 'Write measurements once and the next order starts with them. Only people with the right see them. They are erased by themselves :n months after the last order.',
-    'nav' => ['label' => 'Tailoring', 'orders' => 'Orders', 'work' => 'Steps of work', 'deliveries' => 'Deliveries', 'measures' => 'Measurements', 'garments' => 'Clothes and charges', 'report' => 'Figures', 'sms' => 'Whom to tell', 'settings' => 'Rules'],
+    'nav' => ['label' => 'Tailoring', 'orders' => 'Orders', 'work' => 'Steps of work', 'deliveries' => 'Deliveries', 'measures' => 'Measurements', 'garments' => 'Clothes and charges', 'report' => 'Figures', 'wages' => 'Wages of tailors', 'mine' => 'My wages', 'sms' => 'Whom to tell', 'settings' => 'Rules'],
     'self' => 'Self',
     'search' => 'Name or mobile of the customer',
     'nobody' => 'Nobody found with this name.',

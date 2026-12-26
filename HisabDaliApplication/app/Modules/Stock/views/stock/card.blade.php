@@ -25,6 +25,7 @@
         </div>
     </div>
     <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('stock.card.intro') }}</p>
+    @includeWhen(\App\Modules\Reports\Support\ModuleSwitch::on($business, 'M63'), 'repairs::partials.held')
 
     <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
         <div class="card !p-4">

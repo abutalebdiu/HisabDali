@@ -190,6 +190,11 @@ final class Vouchers
                 }
             }
 
+            // Batch 38: who has to know of every new voucher (VoucherWatcher); one that refuses stops all of it.
+            foreach ((array) VoucherSettings::get('watchers') as $watcher) {
+                $watcher::created($voucher, $origin, $channel);
+            }
+
             // Batch 30: no fund but the general one goes below zero.
             Funds::guard($voucher);
 

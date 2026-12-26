@@ -54,6 +54,11 @@ class ClothShopDemoSeeder extends Seeder
             $made || DB::transaction(fn () => self::fill($business, $by));
             $more = 'App\\Modules\\TailorOrders\\Database\\Seeders\\TailorDemo';
             class_exists($more) && $more::fill($business, $by);
+
+            // Batch 38 (M62.04, M62.05): wages of two tailors, and a season with its discounts.
+            foreach (['App\\Modules\\TailorWages\\Database\\Seeders\\TailorWageDemo', 'App\\Modules\\EidSeasons\\Database\\Seeders\\EidSeasonDemo'] as $also) {
+                class_exists($also) && $also::fill($business, $by);
+            }
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

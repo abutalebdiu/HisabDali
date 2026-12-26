@@ -32,6 +32,8 @@ final class PosForms
         // Batch 11 (M09.05): goods kept for online are not the counter's to sell.
         $open = \App\Modules\OnlineStock\Support\OnlineStock::openForShop($business, (string) $outlet->stock_location_id);
 
+        $serials = \App\Modules\Serials\Support\PageSale::choices($business); // batch 38 (M63.01): goods sold by IMEI or serial
+
         $out = [];
 
         $items = Item::withoutGlobalScope('business')->where('business_id', $business->getKey())
@@ -60,7 +62,7 @@ final class PosForms
                 'sell' => $item->sell_price === null ? null : Money::toPaisa(Num::format(Num::parse((string) $item->sell_price, 2), 2)),
                 'stocked' => $stocked,
                 'on_hand' => $stocked ? ($open[(string) $item->id] ?? $balances[(string) $item->id] ?? '0') : null,
-            ];
+            ] + (isset($serials[(string) $item->id]) ? ['serials' => $serials[(string) $item->id]] : []);
         }
 
         return $out;

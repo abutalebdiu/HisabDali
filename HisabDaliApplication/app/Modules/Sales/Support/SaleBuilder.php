@@ -65,7 +65,7 @@ final class SaleBuilder
         $items = Item::withoutGlobalScope('business')->where('business_id', $businessId)
             ->whereIn('id', array_column($rows, 'item_id'))->with(['baseUnit', 'packUnit'])->get()->keyBy('id');
 
-        $lines = [];
+        $lines = $gone = [];
         $ownDiscounts = [];
 
         foreach ($rows as $i => $row) {
@@ -112,6 +112,11 @@ final class SaleBuilder
             }
 
             $qtyBase = Num::toBase($qty, $factor);
+            // Batch 38 (M64.01): the last foot of a rod: what rounding left goes with it.
+            if ($store !== null) {
+                $qtyBase = ItemUnits::lastBit($qtyBase, $factor, (string) $item->id, (string) $store->id, $gone[$item->id.'|'.$store->id] ?? 0);
+                $gone[$item->id.'|'.$store->id] = ($gone[$item->id.'|'.$store->id] ?? 0) + $qtyBase;
+            }
             $rate = Money::toPaisa(self::taka($row['rate'] ?? '0'));
             $amount = Num::mulDiv($qty, $rate, 1000);
 
@@ -148,12 +153,19 @@ final class SaleBuilder
                     // expired_note (batch 37, M60.04): why feed that is out of date is sold knowingly; for the whole sale.
                     'confirm_expired' => $stocked && (! empty($row['confirm_expired']) || filled($input['expired_note'] ?? null)) ? true : null,
                     'expired_note' => $stocked && filled($input['expired_note'] ?? null) ? mb_substr((string) $input['expired_note'], 0, 200) : null,
+                    // Batch 38 (M63.01): the pieces by IMEI or serial (ids of serial_units); SerialWatcher ties them.
+                    'serials' => $stocked && ! empty($row['serials']) && is_array($row['serials']) ? array_values(array_filter($row['serials'], is_string(...))) : null,
                     // Batch 26 (M42.03): the VAT is inside this one price; no request passes it on.
                     'vat_inside' => ! empty($row['vat_inside']) ? true : null,
                 ], fn ($v) => $v !== null),
             ];
 
             $ownDiscounts[] = ['amount' => $amount, 'discount' => $own, 'name' => (string) $item->name];
+        }
+
+        // Batch 38 (M62.05): how much of a line's own discount is that of the season; only the counter and the common sale form ask.
+        if (! empty($input['season_prices'])) {
+            $lines = \App\Modules\EidSeasons\Support\SeasonPrices::mark($business, $lines, $date);
         }
 
         // Bill discount (M12.05), spread over the lines after their own discount.

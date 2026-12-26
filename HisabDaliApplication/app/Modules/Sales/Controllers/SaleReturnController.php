@@ -94,6 +94,7 @@ class SaleReturnController extends Controller
         $business = CurrentBusiness::get();
 
         try {
+            \App\Modules\Serials\Support\PageSale::checkBack($sale, (array) $request->validated('lines')); // batch 38 (M63.01)
             $return = SalesService::createReturn($business, $sale, $request->serviceData(), (string) Auth::id());
         } catch (\Throwable $e) {
             return SalesForms::refused($e);

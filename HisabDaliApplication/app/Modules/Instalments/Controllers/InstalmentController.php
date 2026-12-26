@@ -62,11 +62,12 @@ class InstalmentController extends Controller
         $search = trim((string) $request->query('q', ''));
         $items = InstalmentBook::open($today);
         $until = CarbonImmutable::parse($today)->addDays((int) InstalmentSettings::get('days_ahead'))->toDateString();
-        $kind = in_array($request->query('kind'), ['bought', 'taken', 'given'], true) ? (string) $request->query('kind') : null;
+        $kinds = ['bought', 'taken', 'given', ...(in_array('sold', array_column($items, 'kind'), true) ? ['sold'] : [])]; // sold: batch 38 (M63.05)
+        $kind = in_array($request->query('kind'), $kinds, true) ? (string) $request->query('kind') : null;
         $shown = array_values(array_filter($items, fn (array $i) => $i['due_on'] <= $until && ($kind === null || $i['kind'] === $kind) && $this->matches($i, $search)));
 
         return [
-            'tab' => $tab, 'tabs' => $tabs, 'search' => $search, 'kind' => $kind, 'today' => $today, 'until' => $until, 'seesLoans' => $seesLoans,
+            'tab' => $tab, 'tabs' => $tabs, 'search' => $search, 'kind' => $kind, 'kinds' => $kinds, 'today' => $today, 'until' => $until, 'seesLoans' => $seesLoans,
             'sums' => InstalmentBook::sums($items, $today),
             'late' => array_values(array_filter($shown, fn (array $i) => $i['state'] === 'late')),
             'soon' => array_values(array_filter($shown, fn (array $i) => $i['state'] !== 'late')),

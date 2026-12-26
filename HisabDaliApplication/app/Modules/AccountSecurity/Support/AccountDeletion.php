@@ -460,6 +460,12 @@ class AccountDeletion
                 \App\Modules\SackAdvances\Support\SackAdvances::forget((string) $user->getKey());
             }
 
+            // M64.02, M64.03 (batch 38): names and places of sites, drivers and vehicles.
+            if (Schema::hasTable('site_deliveries')) {
+                \App\Modules\SiteCredits\Support\Sites::forget((string) $user->getKey());
+                \App\Modules\SiteDeliveries\Support\Deliveries::forget((string) $user->getKey());
+            }
+
             // M44.06 (batch 28): who was told what about a journey, and who agreed to SMS.
             if (Schema::hasTable('travel_messages')) {
                 \App\Modules\TravelReminders\Support\Told::forget((string) $user->getKey());
@@ -502,6 +508,24 @@ class AccountDeletion
                 \App\Modules\TailorMeasures\Support\Measures::forget((string) $user->getKey());
                 \App\Modules\TailorOrders\Support\Orders::forget((string) $user->getKey());
                 \App\Modules\TailorSms\Support\Told::forget((string) $user->getKey());
+                \App\Modules\TailorWages\Support\Reckon::forget((string) $user->getKey()); // batch 38 (M62.04)
+            }
+
+            // M63.04, M63.05 (batch 38): papers of who sold used phones to this owner's closed shops, their words and who bought by instalments with whom; the books stay.
+            if (Schema::hasTable('used_phone_papers')) {
+                \App\Modules\UsedPhones\Support\SellerPapers::forget((string) $user->getKey());
+                \App\Modules\SalePlans\Support\SalePlans::forget((string) $user->getKey());
+            }
+
+            // M63.01, M63.02 (batch 38): things customers of this owner's closed phone shops brought under warranty.
+            if (Schema::hasTable('warranty_claims')) {
+                \App\Modules\Warranties\Support\Claims::forget((string) $user->getKey());
+            }
+
+            // M63.03 (batch 38): things of customers in the closed repair shops of this owner, and who was told that they are ready.
+            if (Schema::hasTable('repair_tickets')) {
+                \App\Modules\Repairs\Support\Tickets::forget((string) $user->getKey());
+                \App\Modules\RepairSms\Support\Told::forget((string) $user->getKey());
             }
 
             // M43.04 (batch 27): trips of a laundry lose the link to this login; addresses of customers of this owner's closed laundries go.

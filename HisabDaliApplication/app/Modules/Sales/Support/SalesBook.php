@@ -27,6 +27,13 @@ final class SalesBook
 
     public const REVERSED = 'reversed';
 
+    /**
+     * Vouchers whose meta "allocations" close sales. Batch 23 (M81.11): what was let off of a service bill closes its sale too; batch 26
+     * (M42.03): so does a use of a package; batch 27 (M43.05): and what a laundry pays for clothes, set against what the customer owes;
+     * batch 35 (M57.06): and what was set off against what we owe them. A list of its own since batch 38 (dues by site, M64.02).
+     */
+    public const CLOSERS = ['collection', 'service_let_off', 'salon_package_use', 'laundry_claim', 'party_set_off'];
+
     /** Account id of a code in a business, or null. */
     public static function accountId(string $businessId, string $code): ?string
     {
@@ -133,7 +140,7 @@ final class SalesBook
      * returned per sale line, from posted returns only (FR-M12.03-03).
      *
      * @param  list<string>  $saleLineIds
-     * @return array<string, array{qty: int, amount: int}>
+     * @return array<string, array{qty: int, amount: int, base: int}>  base: thousandths of the base unit (batch 38)
      */
     public static function returned(array $saleLineIds): array
     {
@@ -146,15 +153,16 @@ final class SalesBook
             ->whereIn('voucher_lines.ref_line_id', $saleLineIds)
             ->where('vouchers.voucher_type', 'sale_return')
             ->where('vouchers.status', self::POSTED)
-            ->get(['voucher_lines.ref_line_id', 'voucher_lines.qty', 'voucher_lines.amount_paisa']);
+            ->get(['voucher_lines.ref_line_id', 'voucher_lines.qty', 'voucher_lines.qty_base', 'voucher_lines.amount_paisa']);
 
         $out = [];
 
         foreach ($rows as $row) {
             $key = (string) $row->ref_line_id;
-            $out[$key] ??= ['qty' => 0, 'amount' => 0];
+            $out[$key] ??= ['qty' => 0, 'amount' => 0, 'base' => 0];
             $out[$key]['qty'] += Num::parse((string) ($row->qty ?? '0'), Num::QTY);
             $out[$key]['amount'] += (int) $row->amount_paisa;
+            $out[$key]['base'] += Num::parse((string) ($row->qty_base ?? '0'), Num::QTY);
         }
 
         return $out;
@@ -170,8 +178,7 @@ final class SalesBook
         $out = [];
 
         $collections = Voucher::withoutGlobalScope('business')->where('business_id', $businessId)
-            // Batch 23 (M81.11): what was let off of a service bill closes its sale too; batch 26 (M42.03): so does a use of a package; batch 27 (M43.05): and what a laundry pays for clothes, set against what the customer owes; batch 35 (M57.06): and what was set off against what we owe them.
-            ->whereIn('voucher_type', ['collection', 'service_let_off', 'salon_package_use', 'laundry_claim', 'party_set_off'])->where('party_id', $partyId)->where('status', self::POSTED)
+            ->whereIn('voucher_type', self::CLOSERS)->where('party_id', $partyId)->where('status', self::POSTED)
             ->get(['id', 'meta']);
 
         foreach ($collections as $c) {

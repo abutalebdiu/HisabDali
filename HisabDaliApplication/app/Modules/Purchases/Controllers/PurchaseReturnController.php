@@ -100,6 +100,7 @@ class PurchaseReturnController extends Controller
         abort_unless($purchase->voucher_type === 'purchase', 404);
 
         try {
+            \App\Modules\Serials\Support\PageSale::checkSentBack($purchase, (array) $request->validated('lines')); // batch 38 (M63.01)
             $return = PurchaseBook::purchaseReturn(CurrentBusiness::get(), $purchase, $request->validated(), $request->user()?->id);
         } catch (\Throwable $e) {
             $message = Vouchers::message($e) ?? throw $e;

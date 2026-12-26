@@ -186,7 +186,7 @@ class BusinessGuide
                 'M09 M12 M41 M81', 'M14 M15 M33 M34 M36 M79'],
             'hardware' => ['shop', 'M64', ['রড, সিমেন্ট, টাইলস আর নির্মাণ সামগ্রীর বড় অর্ডার, ডেলিভারি আর বাকি বিক্রি।', 'Bulk quotes, delivery and credit sales for rod, cement, tiles and building materials.'],
                 ['বড় অর্ডারের কোটেশন|ডেলিভারি|বাকিতে বিক্রি|কোম্পানির দাম বদল', 'Bulk quotes|Delivery|Credit sales|Company price changes'],
-                ['টন, ব্যাগ বা পিস ধরে মাল রাখুন|ঠিকাদারকে কোটেশন দিন, চালানে ডেলিভারি|বাকিতে দিলে ক্রেডিট লিমিট মেনে চলুন|কোম্পানি দাম বদলালে নতুন দাম এক জায়গায় দিন', 'Keep goods by ton, bag or piece|Quote contractors and deliver on a challan|Respect credit limits on credit sales|Update company price changes in one place'],
+                ['টন, ব্যাগ, হাজার বা ফুট ধরে মাল রাখুন|ঠিকাদারকে কোটেশন দিন, চালানে সোজা সাইটে ডেলিভারি|কোন সাইটে কত বাকি দেখুন, ক্রেডিট লিমিট মেনে চলুন|কোম্পানি দাম বদলালে নতুন দাম এক জায়গায় দিন', 'Keep goods by ton, bag, thousand or foot|Quote contractors and deliver straight to the site on a challan|See what is owed by site and respect credit limits|Update company price changes in one place'],
                 'M09 M11 M12 M14', 'M15 M36 M79'],
             'mfs_agent' => ['shop', 'M65', ['bKash, Nagad, রকেট এজেন্টের ফ্লোট, ক্যাশ ইন-আউটের খাতা আর কমিশন। শুধু হিসাব রাখে, টাকা পাঠায় না।', 'Float, cash in and out records and commission for bKash, Nagad and Rocket agents. It only records; it never moves money.'],
                 ['ফ্লোটের খাতা|ক্যাশ ইন / আউট|কমিশন|মিলানো|ফ্লেক্সিলোড ও রিচার্জ', 'Float ledger|Cash in and out|Commissions|Reconciliation|Flexiload and recharge'],

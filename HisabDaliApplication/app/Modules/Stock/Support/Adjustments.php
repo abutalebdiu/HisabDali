@@ -235,6 +235,8 @@ final class Adjustments
                 'reversed_at' => now(),
             ])->save();
 
+            \App\Modules\Serials\Support\SerialBook::entryUndone((string) $entry->getKey()); // batch 38 (M63.01): the piece this paper took off is there again
+
             Audit::record('core.inventory.voucher.reversed', $entry,
                 summary: __('stock.voucher.reversed', ['number' => $entry->number]),
                 meta: ['reason' => $reason, 'amount_paisa' => $entry->total_paisa],

@@ -167,6 +167,7 @@ class PosController extends Controller
         $business = CurrentBusiness::get();
 
         try {
+            \App\Modules\UsedPhones\Support\NeirAsk::check($business, (array) $request->input('items', [])); // batch 38 (M63.04): a used phone, asked once more
             $done = PosSale::create($business, $outlet, $request->serviceData(), (string) Auth::id());
         } catch (PosException $e) {
             return $request->expectsJson() ? self::refusal($e->userMessage(), $e->field())

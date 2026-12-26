@@ -8,6 +8,7 @@ use App\Models\UnitConversion;
 use App\Modules\Items\Models\Item;
 use App\Support\Display;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The units a quantity of an item can be entered in, each with its factor
@@ -51,32 +52,23 @@ final class ItemUnits
         return $options;
     }
 
-    /** Every other unit of the same dimension with a value in force. @return array<string, array{label: string, factor: int, key: string}> */
+    /** Every other unit with a value in force: of the same dimension, and what the item says itself. @return array<string, array{label: string, factor: int, key: string}> */
     private static function others(Item $item, Business $business, ?string $date): array
     {
-        $en = app()->getLocale() === 'en';
+        return self::together($item, self::general($item, $business, $date), self::said($business, [(string) $item->getKey()], $date)->all());
+    }
+
+    /** Units of the same dimension with the value they have for this business, whatever the item. @return array<string, array{label: string, factor: int, key: string}> */
+    private static function general(Item $item, Business $business, ?string $date): array
+    {
         $base = $item->baseUnit;
         $options = [];
 
-        if ($base) {
-            $others = Unit::query()->where('dimension', $base->dimension)->where('is_base', false)->orderBy('sort')->get();
+        foreach ($base ? Unit::query()->where('dimension', $base->dimension)->where('is_base', false)->whereKeyNot($base->id)->orderBy('sort')->get() : [] as $unit) {
+            $row = UnitConversion::resolve($unit, $business, null, $date);
 
-            foreach ($others as $unit) {
-                if ((string) $unit->id === (string) $item->base_unit_id || ((string) $unit->id === (string) $item->pack_unit_id && $item->pack_factor)) {
-                    continue; // One of its own two.
-                }
-
-                $row = UnitConversion::resolve($unit, $business, $item, $date);
-
-                if (! $row || (float) $row->factor <= 0) {
-                    continue;
-                }
-
-                $options[(string) $unit->id] = [
-                    'label' => ($en ? $unit->name_en : $unit->name_bn).' ('.Display::quantity($row->factor).' '.$item->unitSymbol().')',
-                    'factor' => Num::parse((string) $row->factor, Num::FACTOR),
-                    'key' => $unit->key,
-                ];
+            if ($row && (float) $row->factor > 0) {
+                $options[(string) $unit->id] = self::option($item, $unit, $row);
             }
         }
 
@@ -84,22 +76,54 @@ final class ItemUnits
     }
 
     /**
+     * What items say themselves (scope "item"), the latest first. Batch 38
+     * (M64.01): also in a unit of another kind: a foot of rod kept by the kilo,
+     * a kilo of cement kept by the bag, a square foot of tiles.
+     *
+     * @param  list<string>  $itemIds
+     * @return Collection<int, UnitConversion>
+     */
+    private static function said(Business $business, array $itemIds, ?string $date): Collection
+    {
+        return UnitConversion::query()->where('scope', 'item')->where('business_id', $business->getKey())->whereIn('item_id', $itemIds)->whereDate('valid_from', '<=', $date ?? now('Asia/Dhaka')->toDateString())
+            ->with('fromUnit')->orderByDesc('valid_from')->get();
+    }
+
+    /** @param array<string, array{label: string, factor: int, key: string}> $general @param array<int, UnitConversion> $rows @return array<string, array{label: string, factor: int, key: string}> */
+    private static function together(Item $item, array $general, array $rows): array
+    {
+        $rows = collect($rows)->filter(fn (UnitConversion $r) => $r->fromUnit !== null && (string) $r->to_unit_id === (string) $item->base_unit_id)->unique('from_unit_id')->sortBy(fn (UnitConversion $r) => $r->fromUnit->sort);
+
+        foreach ($rows as $row) {
+            $general[(string) $row->from_unit_id] = self::option($item, $row->fromUnit, $row);
+        }
+
+        // Its own two units are told apart (own()).
+        return array_diff_key($general, array_filter([(string) $item->base_unit_id => true, (string) ($item->pack_factor ? $item->pack_unit_id : '') => true]));
+    }
+
+    /** @return array{label: string, factor: int, key: string} */
+    private static function option(Item $item, Unit $unit, UnitConversion $row): array
+    {
+        return ['label' => (app()->getLocale() === 'en' ? $unit->name_en : $unit->name_bn).' ('.Display::quantity($row->factor).' '.$item->unitSymbol().')', 'factor' => Num::parse((string) $row->factor, Num::FACTOR), 'key' => $unit->key];
+    }
+
+    /**
      * Units and first unit of many items, for a form with all of them: the
      * other units are looked up once for a base unit, not once for an item
-     * (batch 37: a shop of clothes has an item for every size and colour).
+     * (batch 37: a shop of clothes has an item for every size and colour), and
+     * what items say themselves all at once (batch 38).
      *
      * @param  Collection<int, Item>  $items  with baseUnit and packUnit
      * @return array<string, array{options: array<string, array{label: string, factor: int, key: string}>, units: array<string, string>, unit: ?string}> by item id
      */
     public static function forMany(Collection $items, Business $business): array
     {
-        $named = UnitConversion::query()->where('scope', 'item')->where('business_id', $business->getKey())->distinct()->pluck('item_id')->flip();
-        $shared = $out = [];
+        $said = self::said($business, $items->map(fn (Item $i) => (string) $i->getKey())->values()->all(), null)->groupBy('item_id');
+        $general = $out = [];
 
         foreach ($items as $item) {
-            // An item with a value or a larger unit of its own is looked up by itself.
-            $alone = $named->has((string) $item->getKey()) || $item->pack_unit_id;
-            $options = self::own($item) + ($alone ? self::others($item, $business, null) : ($shared[(string) $item->base_unit_id] ??= self::others($item, $business, null)));
+            $options = self::own($item) + self::together($item, $general[(string) $item->base_unit_id] ??= self::general($item, $business, null), $said->get((string) $item->getKey())?->all() ?? []);
             $out[(string) $item->getKey()] = ['options' => $options, 'units' => array_map(fn (array $o) => $o['label'], $options), 'unit' => self::first($item, $business, $options)];
         }
 
@@ -129,6 +153,31 @@ final class ItemUnits
         }
 
         return self::options($item, $business, $date)[$unitId]['factor'] ?? null;
+    }
+
+    /**
+     * Batch 38 (M64.01): the last of an item sold in a unit that is no whole
+     * number of thousandths (a foot of rod is 0.270662 kg). Each sale rounds by
+     * less than a gram; when what is asked is as good as all there is, it is
+     * all there is, so goods bought by the foot and sold by the foot end at 0
+     * and the last foot is not refused. Within a twentieth of one unit and never
+     * more than 20 thousandths. $before: what other lines of the same bill take.
+     */
+    public static function lastBit(int $qtyBase, int $factor, string $itemId, string $storeId, int $before = 0): int
+    {
+        if (($crumb = self::crumb($factor)) === 0) {
+            return $qtyBase;
+        }
+
+        $here = Num::parse((string) (DB::table('stock_balances')->where('item_id', $itemId)->where('stock_location_id', $storeId)->value('qty_base') ?? '0'), Num::QTY) - $before;
+
+        return $here > 0 && abs($here - $qtyBase) <= $crumb ? $here : $qtyBase;
+    }
+
+    /** How far rounding may be off with this factor, in thousandths of the base unit; 0 when it never is. */
+    public static function crumb(int $factor): int
+    {
+        return $factor % 1000 === 0 ? 0 : max(1, min(20, intdiv($factor, 20000)));
     }
 
     /** The unit the form starts with: মণ for produce (crop_display_unit), else the base unit (BR-M09.01-04). */

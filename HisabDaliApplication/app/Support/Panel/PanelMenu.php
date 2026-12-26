@@ -211,9 +211,22 @@ class PanelMenu
                 // Who only mills has no sacks of others, who only stores buys no paddy (App\Modules\MillRuns\Support\MillKinds).
                 $items = \App\Modules\MillRuns\Support\MillKinds::menu($business, $items);
             }
-            if (in_array('M62', CustomFields::modulesOn($business), true)) {
+            $on = CustomFields::modulesOn($business); // looked up once for the three below
+            if (in_array('M62', $on, true)) {
                 $items[] = self::item('tailor_sms', __('panel.menu.tailor_sms'), 'chat', 'commerce.tailoring.order.view', route: 'panel.tailor_sms.index');
+                $items[] = self::item('eid_seasons', __('panel.menu.eid_seasons'), 'sparkle', 'core.sales.sale.view', route: 'panel.eid_seasons.index'); // batch 38 (M62.05)
                 $items[] = self::item('items', __('panel.menu.cloth_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            // Batch 38: the rest of a phone shop (M63) and of a building materials shop (M64).
+            if (in_array('M63', $on, true)) {
+                $items[] = self::item('repair_work', __('panel.menu.repair_work'), 'check', 'commerce.phone_shop.repair.work', route: 'panel.repair_work.index');
+                $items[] = self::item('items', __('panel.menu.phone_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            if (in_array('M64', $on, true)) {
+                $items[] = self::item('build_goods', __('panel.menu.build_goods'), 'tag', 'core.inventory.item.view', route: 'panel.build_goods.index');
+                $items[] = self::item('items', __('panel.menu.build_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
 
@@ -616,6 +629,15 @@ class PanelMenu
         'clothing:Tailoring orders' => ['tailor_orders', 'bag', 'commerce.tailoring.order.view', 'panel.tailor_orders.index'],
         'clothing:Fittings' => ['tailor_work', 'check', 'commerce.tailoring.work.manage', 'panel.tailor_work.index'],
         'clothing:Delivery' => ['tailor_deliveries', 'arrow', 'commerce.tailoring.order.view', 'panel.tailor_deliveries.index'],
+        // Batch 38: wages of tailors (M62.04), a phone shop (M63) and a building materials shop (M64; quotes and price changes are M64.04 and M64.05).
+        'clothing:Tailor wages' => ['tailor_wages', 'cash', 'commerce.tailoring.wage.view', 'panel.tailor_wages.index'],
+        'electronics:IMEI and serial' => ['serials', 'tag', 'core.inventory.item.view', 'panel.serials.index'],
+        'electronics:Warranty' => ['warranties', 'shield', 'commerce.phone_shop.warranty.view', 'panel.warranties.index'],
+        'electronics:Repair orders' => ['repairs', 'cog', 'commerce.phone_shop.repair.view', 'panel.repairs.index'],
+        'electronics:Used phones' => ['used_phones', 'bag', 'commerce.phone_shop.used.view', 'panel.used_phones.index'],
+        'electronics:Instalment sales' => ['sale_plans', 'calendar', 'commerce.phone_shop.plan.view', 'panel.sale_plans.index'],
+        'hardware:Delivery' => ['site_deliveries', 'arrow', 'commerce.hardware.delivery.view', 'panel.site_deliveries.index'],
+        'hardware:Credit sales' => ['site_credits', 'users', 'commerce.hardware.site.view', 'panel.site_credits.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

@@ -224,6 +224,38 @@ class DashboardController extends Controller
                 ['label' => __('cloth_goods.nav.work'), 'icon' => 'check', 'route' => 'panel.tailor_work.index', 'key' => 'commerce.tailoring.work.manage', 'module' => 'commerce.tailoring'],
                 ['label' => __('cloth_goods.nav.deliveries'), 'icon' => 'bag', 'route' => 'panel.tailor_deliveries.index', 'key' => 'commerce.tailoring.order.view', 'module' => 'commerce.tailoring'],
             ];
+
+            // Batch 38 (M62.05): the season that runs now.
+            if (($season = \App\Modules\EidSeasons\Support\Seasons::running($business)) !== null) {
+                $rows[] = ['label' => $season->label(), 'icon' => 'sparkle', 'route' => 'panel.eid_seasons.show', 'with' => ['eidSeason' => (string) $season->getKey()], 'key' => 'core.sales.sale.view', 'module' => 'commerce.tailoring'];
+            }
+        }
+
+        // Batch 38 (M63): a phone and electronics shop.
+        if ($business->type === 'electronics') {
+            $rows = [
+                ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+                ['label' => __('phone_goods.arrived'), 'icon' => 'box', 'route' => 'panel.purchases.create', 'key' => 'core.purchase.purchase.create', 'module' => 'core.purchase'],
+                ['label' => __('phone_goods.take_repair'), 'icon' => 'cog', 'route' => 'panel.repairs.create', 'key' => 'commerce.phone_shop.repair.create', 'module' => 'commerce.phone_shop'],
+                ['label' => __('phone_goods.nav.used'), 'icon' => 'bag', 'route' => 'panel.used_phones.index', 'key' => 'commerce.phone_shop.used.view', 'module' => 'commerce.phone_shop'],
+                ['label' => __('serials.look_up'), 'icon' => 'tag', 'route' => 'panel.serials.index', 'key' => 'core.inventory.item.view', 'module' => 'commerce.phone_shop'],
+            ];
+
+            // Numbers that wait to be written come first.
+            if (ReportAccess::holds($business, $user, 'commerce.phone_shop.serial.manage') && ($n = array_sum(array_column(\App\Modules\Serials\Support\StockCount::of($business), 'missing'))) > 0) {
+                array_unshift($rows, ['label' => __('serials.dashboard', ['n' => \App\Support\Display::number($n)]), 'icon' => 'tag', 'route' => 'panel.serials.count', 'key' => 'core.inventory.stock.view', 'module' => 'commerce.phone_shop']);
+            }
+        }
+
+        // Batch 38 (M64): a shop of building materials: selling, goods that came, goods for a site, dues by site, the reckoner.
+        if ($business->type === 'hardware') {
+            $rows = [
+                ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+                ['label' => __('build_goods.arrived'), 'icon' => 'bag', 'route' => 'panel.purchases.create', 'key' => 'core.purchase.purchase.create', 'module' => 'core.purchase'],
+                ['label' => __('build_goods.home.give'), 'icon' => 'arrow', 'route' => 'panel.site_deliveries.create', 'key' => 'commerce.hardware.delivery.manage', 'module' => 'M64'],
+                ['label' => __('build_goods.nav.sites'), 'icon' => 'users', 'route' => 'panel.site_credits.index', 'key' => 'commerce.hardware.site.view', 'module' => 'M64'],
+                ['label' => __('build_goods.nav.reckon'), 'icon' => 'tag', 'route' => 'panel.build_goods.reckon', 'key' => 'core.inventory.item.view', 'module' => 'M64'],
+            ];
         }
 
         return array_values(array_map(fn ($r) => $r + ['url' => route($r['route'], $r['with'] ?? [])], array_filter($rows, fn ($r) => Route::has($r['route'])
@@ -264,8 +296,12 @@ class DashboardController extends Controller
             // Batch 37 (M61): the mill, the storage or both.
             'ricemill' => array_merge(\App\Modules\MillRuns\Support\MillKinds::does($business, 'mill') ? [['mill_goods', 'panel.mill_goods.index', 'core.inventory.item.create'], ['paddy_buys', 'panel.paddy_buys.create', 'core.purchase.purchase.create'], ['mill_runs', 'panel.mill_runs.create', 'agri.rice_mill.mill.record']] : [],
                 \App\Modules\MillRuns\Support\MillKinds::does($business, 'storage') ? array_filter([['cold_rooms', 'panel.cold_rooms.index', 'agri.rice_mill.storage.manage'], ['cold_seasons', 'panel.cold_seasons.index', 'agri.rice_mill.storage.manage'], ['cold_lots', 'panel.cold_lots.index', 'agri.rice_mill.storage.record']], fn ($s) => Route::has($s[1])) : []),
+            // Batch 38 (M64).
+            'hardware' => [['build_goods', 'panel.build_goods.usual', 'core.inventory.item.create'], ['customer_sites', 'panel.customer_sites.create', 'commerce.hardware.site.manage'], ['site_deliveries', 'panel.site_deliveries.index', 'commerce.hardware.delivery.manage']],
             // Batch 37 (M62).
             'clothing' => [['cloth_goods', 'panel.cloth_goods.create', 'core.inventory.item.create'], ['tailor_garments', 'panel.tailor_garments.index', 'commerce.tailoring.order.manage'], ['tailor_orders', 'panel.tailor_orders.create', 'commerce.tailoring.order.create']],
+            // Batch 38 (M63).
+            'electronics' => [['phone_goods', 'panel.phone_goods.create', 'core.inventory.item.create'], ['serial_units', 'panel.serials.index', 'commerce.phone_shop.serial.manage'], ['warranties', 'panel.sales.create', 'core.sales.sale.create']],
         ][$business->type] ?? null;
 
         if ($first !== null) {

@@ -51,6 +51,8 @@ class SaleReturnRequest extends FormRequest
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.qty' => ['required', ...FieldRules::quantity()],
             'lines.*.stock_location_id' => ['nullable', 'uuid'],
+            'lines.*.serials' => ['nullable', 'array', 'max:500'], // batch 38 (M63.01)
+            'lines.*.serials.*' => ['uuid'],
             'refunds' => ['array', 'max:'.(int) SalesSettings::get('max_payment_lines')],
             'refunds.*.account_id' => ['required', 'uuid'],
             'refunds.*.amount' => ['required', ...FieldRules::money()],

@@ -11,6 +11,7 @@
     use App\Modules\Stock\Support\Num;
     $money = fn ($p) => Display::money(Num::taka((int) $p));
     $oldRefunds = array_values((array) old('refunds', []));
+    $serialsOut = \App\Modules\Serials\Support\PageSale::out($sale); // batch 38 (M63.01)
 @endphp
 <x-layouts.panel :title="__('sale_returns.new')">
     <a href="{{ route('panel.sales.show', $sale) }}" class="btn-link !px-0">← {{ __('sales.singular') }} {{ $sale->number }}</a>
@@ -49,6 +50,7 @@
                             <x-form.select name="lines[{{ $id }}][stock_location_id]" :label="__('sale_returns.fields.stock_location_id')" :value="old('lines.'.$id.'.stock_location_id', $line->stock_location_id)" :options="$stores" />
                         </div>
                     @endif
+                    @include('serials::partials.choose', ['units' => $serialsOut[$id] ?? null, 'lineId' => $id]) {{-- batch 38 (M63.01) --}}
                 @endif
             </fieldset>
         @endforeach

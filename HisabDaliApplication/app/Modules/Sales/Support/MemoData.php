@@ -27,6 +27,8 @@ final class MemoData
             ->with(['unit', 'account' => fn ($q) => $q->withoutGlobalScope('business')])->orderBy('line_no')->get();
         $party = $voucher->party_id ? Party::withoutGlobalScope('business')->find($voucher->party_id) : null;
 
+        $serials = \App\Modules\Serials\Support\LineNumbers::of($voucher); // batch 38 (M63.01): IMEI and serial numbers under the line
+
         $items = $lines->where('line_kind', VoucherLine::ITEM)->values()->map(fn (VoucherLine $l) => [
             'name' => (string) $l->description,
             'qty' => (string) $l->qty,
@@ -35,6 +37,7 @@ final class MemoData
             'rate' => (int) $l->rate_paisa,
             'amount' => (int) $l->amount_paisa,
             'discount' => (int) $l->discount_paisa,
+            'serials' => $serials[(string) $l->id] ?? [],
         ]);
 
         $payments = $lines->where('line_kind', VoucherLine::PAYMENT)->values()->map(fn (VoucherLine $l) => [

@@ -172,6 +172,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\MillRuns\Database\Seeders\RiceMillDemoSeeder::class);
             // Batch 37: "নমুনা কাপড় ও টেইলার্স" (M62): two goods with sizes, stock, a sale, and orders of the tailor.
             $this->call(\App\Modules\ClothGoods\Database\Seeders\ClothShopDemoSeeder::class);
+            // Batch 38: "নমুনা মোবাইল কর্নার" (M63): phones with invented IMEIs, two sales with their warranty, one of them at a service centre; repairs, used phones and instalments.
+            $this->call(\App\Modules\PhoneGoods\Database\Seeders\PhoneShopDemoSeeder::class);
+            // Batch 38: "নমুনা হার্ডওয়্যার ও বিল্ডার্স" (M64): rod, cement, bricks and sand, two customers with three sites, a straight delivery and one from the store.
+            $this->call(\App\Modules\BuildGoods\Database\Seeders\HardwareDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).

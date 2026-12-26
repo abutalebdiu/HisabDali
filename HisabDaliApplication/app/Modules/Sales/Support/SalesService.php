@@ -47,9 +47,15 @@ final class SalesService
             [$partyId, $roleAdded] = self::buyer($business, $input);
             $input['party_id'] = $partyId;
 
+            // Batch 38 (M63.01): numbers typed on a phone or by a service; those that are not there stay open. The pages ask first (PageSale::ready).
+            if (array_filter((array) ($input['items'] ?? []), fn ($r) => is_array($r) && filled($r['numbers'] ?? null)) !== []) {
+                $input['items'] = \App\Modules\Serials\Support\PageSale::loose($business, array_values($input['items']));
+            }
+
             $built = SaleBuilder::build($business, $input);
             // Batch 27 (M43.05): a discount agreed when an order was taken counts against who agreed to it; SaleRequest never passes discount_by on.
-            DiscountLimits::check($business, $input['discount_by'] ?? $userId, $built['totals']['subtotal'], $built['totals']['discount'], $built['discounts']);
+            // Batch 38 (M62.05): the season's own discount was agreed to when it was set: only what is given on top of it counts.
+            DiscountLimits::check($business, $input['discount_by'] ?? $userId, ...\App\Modules\EidSeasons\Support\SeasonPrices::aside($business, (string) $input['voucher_date'], $built['lines'], $built['totals']['subtotal'], $built['totals']['discount'], $built['discounts']));
 
             $lines = [];
             foreach ($built['lines'] as $line) {
@@ -98,7 +104,8 @@ final class SalesService
             // M10.06 credit limit (Parties module): on the web form a due over the limit is
             // refused or needs the override key and a reason; other channels only get the flag.
             // Added by hand (batch 9): the POS counter (origin "pos") is a web page too, so it is strict as well.
-            $credit = CreditLimit::check($business, $partyId, CreditLimit::dueOfLines($lines), $userId, $input['override_reason'] ?? null, in_array($origin, ['web', 'pos'], true) && $channel !== \App\Modules\Ledger\Support\Posting::SYNC);
+            // Batch 38 (M63.04): settled_paisa = what an old phone given in exchange pays in the same moment; SaleRequest never passes it on.
+            $credit = CreditLimit::check($business, $partyId, max(0, CreditLimit::dueOfLines($lines) - (int) ($input['settled_paisa'] ?? 0)), $userId, $input['override_reason'] ?? null, in_array($origin, ['web', 'pos'], true) && $channel !== \App\Modules\Ledger\Support\Posting::SYNC);
             if ($credit !== null) {
                 $header['flags'] = [...($header['flags'] ?? []), CreditLimit::FLAG];
                 $header['meta'][CreditLimit::FLAG] = $credit;
@@ -301,7 +308,7 @@ final class SalesService
                 continue;
             }
 
-            $done = $before[(string) $saleLine->id] ?? ['qty' => 0, 'amount' => 0];
+            $done = $before[(string) $saleLine->id] ?? ['qty' => 0, 'amount' => 0, 'base' => 0];
             $left = Num::parse((string) $saleLine->qty, Num::QTY) - $done['qty'];
 
             if ($q > $left) {
@@ -335,12 +342,14 @@ final class SalesService
                 'qty' => Num::format($q, 3),
                 'unit_id' => (string) $saleLine->unit_id,
                 'factor' => Num::format($factor, 6),
-                'qty_base' => Num::format(Num::toBase($q, $factor), 3),
+                'qty_base' => Num::format(SaleReturnType::baseFor($saleLine, $q, $done), 3),
                 'rate_paisa' => (int) $saleLine->rate_paisa,
                 'amount_paisa' => $amount,
                 'discount_paisa' => 0,
                 'operation_id' => $saleLine->operation_id,
                 'asset_id' => $saleLine->asset_id,
+                // Batch 38 (M63.01): which pieces came back (ids of serial_units), as the return page says.
+                'meta' => empty($row['serials']) || ! is_array($row['serials']) ? [] : ['serials' => array_values(array_filter($row['serials'], is_string(...)))],
             ];
 
             // M13.18 (batch 9, added by hand): the sale line's VAT comes back in proportion to the
@@ -348,7 +357,7 @@ final class SalesService
             $vatShare = \App\Modules\Vat\Support\VatLines::returnShare($saleLine, $amount, $saleLine->netPaisa(),
                 $done['qty'] + $q >= Num::parse((string) $saleLine->qty, Num::QTY), (int) ($vatBefore[(string) $saleLine->id] ?? 0));
             if ($vatShare !== null) {
-                $lines[array_key_last($lines)]['meta'] = ['vat' => $vatShare];
+                $lines[array_key_last($lines)]['meta']['vat'] = $vatShare;
                 $vatBack += $vatShare['inclusive'] ? 0 : $vatShare['vat_paisa'];
             }
         }

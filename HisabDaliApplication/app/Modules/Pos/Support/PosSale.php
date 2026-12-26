@@ -71,6 +71,7 @@ final class PosSale
         }
 
         $kind = self::kind($outlet, $data);
+        $data['items'] = \App\Modules\Serials\Support\PageSale::ready($business, array_values((array) ($data['items'] ?? []))); // batch 38 (M63.01): IMEI and serial numbers
         $input = self::input($outlet, $data);
         $total = self::total($business, $input);
 
@@ -166,6 +167,8 @@ final class PosSale
                 'rate' => (string) $row['rate'],
                 'discount_type' => $row['discount_type'] ?? 'amount',
                 'discount_value' => $row['discount_value'] ?? null,
+                // Batch 38 (M63.01): the pieces by IMEI or serial, as PageSale::ready found them.
+                ...(empty($row['serials']) ? [] : ['serials' => $row['serials']]),
                 // Batch 26 (M42.03): only a calling service sets these (a use of a package); no request passes them on.
                 ...(empty($row['vat_inside']) ? [] : ['vat_inside' => true]),
                 // Batch 27 (M43.05): what a line of a laundry's bill is called; a calling service only, as above.
@@ -177,6 +180,7 @@ final class PosSale
             'charges' => [],
             'notes' => $data['notes'] ?? null,
             'override_reason' => $data['override_reason'] ?? null,
+            'season_prices' => true, // batch 38 (M62.05): the discount of an Eid season
             // Batch 27 (M43.05): who agreed to the discount when the order was taken; a calling service only.
             ...(filled($data['discount_by'] ?? null) ? ['discount_by' => (string) $data['discount_by']] : []),
         ];

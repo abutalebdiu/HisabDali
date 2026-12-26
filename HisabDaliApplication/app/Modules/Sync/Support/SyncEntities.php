@@ -134,6 +134,8 @@ final class SyncEntities
         'supplier_bonus' => ['core.purchase', 'core.purchase.purchase.view', null, null],
         'mill_run' => ['agri.rice_mill', 'agri.rice_mill.mill.view', null, null], // batch 37: these two too
         'lender_money' => ['agri.rice_mill', 'agri.rice_mill.advance.view', null, null],
+        'tailor_wage' => ['commerce.tailoring', 'commerce.tailoring.wage.view', null, null], // batch 38
+        'tailor_wage_pay' => ['commerce.tailoring', 'commerce.tailoring.wage.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],

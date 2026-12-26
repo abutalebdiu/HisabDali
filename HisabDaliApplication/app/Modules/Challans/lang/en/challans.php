@@ -92,6 +92,7 @@ return [
         'not_prepared' => 'This challan is already :status.',
         'proof_not_allowed' => 'A signature/photo can be added only to a delivered challan without one.',
         'already_cancelled' => 'This challan is already cancelled.',
+        'site_delivery' => 'Challan :number belongs to a delivery to a site. Call it off on the page of that delivery.', // batch 38 (M64.03)
     ],
     'audit' => [
         'created' => 'Challan :number made from :source',

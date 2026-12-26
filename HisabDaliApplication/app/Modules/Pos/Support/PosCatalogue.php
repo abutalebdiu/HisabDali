@@ -50,6 +50,8 @@ final class PosCatalogue
             'vat_inclusive' => VatBook::enabled($business) && VatBook::inclusive($business),
             // Percent of the bill this person may give; null = no limit (M12.05).
             'discount_limit' => DiscountLimits::limitFor($business, $userId),
+            // Batch 38 (M62.05): discounts of an Eid season, by item and day (SeasonPrices::forPage); null = none.
+            'season' => \App\Modules\EidSeasons\Support\SeasonPrices::forPage($business),
             'max_lines' => (int) PosSettings::get('max_lines'),
             'max_payments' => (int) PosSettings::get('max_payment_lines'),
             'offline' => [

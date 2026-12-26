@@ -24,12 +24,12 @@ final class InstalmentBook
     /**
      * Every instalment that is not paid, the earliest first.
      *
-     * @return list<array{kind: string, pays: bool, what: string, code: string, who: string, no: ?int, of: ?int, due_on: string, left: int, state: string, url: string, pay_url: ?string}> kind: bought, taken, given
+     * @return list<array{kind: string, pays: bool, what: string, code: string, who: string, no: ?int, of: ?int, due_on: string, left: int, state: string, url: string, pay_url: ?string}> kind: bought, taken, given, sold (batch 38)
      */
     public static function open(?string $today = null): array
     {
         $today ??= InstalmentSettings::today();
-        $items = [...self::bought($today), ...self::loans($today)];
+        $items = [...self::bought($today), ...self::loans($today), ...\App\Modules\SalePlans\Support\PlanMoney::toCome($today)]; // batch 38 (M63.05): goods sold by instalments, money to come
 
         usort($items, fn (array $a, array $b) => [$a['due_on'], $a['code'], $a['no']] <=> [$b['due_on'], $b['code'], $b['no']]);
 

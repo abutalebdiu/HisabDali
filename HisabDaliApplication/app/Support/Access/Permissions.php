@@ -127,6 +127,33 @@ class Permissions
                 'commerce.tailoring.order.manage' => [['দর্জির অর্ডার বদল, বাতিল ও দাম ঠিক করা', 'Change and cancel tailoring orders, set prices'], false],
                 'commerce.tailoring.work.manage' => [['কাটা, সেলাই ও ট্রায়ালের ধাপ এগিয়ে নেওয়া', 'Move work through cutting, sewing and trial'], false],
                 'commerce.tailoring.sms.manage' => [['কাপড় তৈরি হলে SMS-এর নিয়ম ঠিক করা', 'Set the SMS that says clothes are ready'], false],
+                // Batch 38 (M62.04, M62.05): what a tailor earns is private; the season sets prices down for all.
+                'commerce.tailoring.wage.view' => [['দর্জির মজুরি ও পাওনা দেখা', 'View wages of tailors and what they are owed'], false],
+                'commerce.tailoring.wage.manage' => [['মজুরির হার ঠিক করা, মজুরি হিসাব ও দেওয়া', 'Set rates, reckon and pay wages of tailors'], false],
+                'commerce.tailoring.season.manage' => [['ঈদ মৌসুম ও তার ছাড় ঠিক করা', 'Set the Eid season and its discounts'], false],
+            ]],
+            // Batch 38: a shop of phones and electronics (M63); goods, purchases, sales and stock keep the common keys. Whoever only repairs sees the work, no price and no mobile. The papers of who sold a used phone have a key of their own.
+            'commerce.phone_shop' => [['মোবাইল ও ইলেকট্রনিক্সের দোকান', 'Mobile and electronics shop'], 'M63', [
+                'commerce.phone_shop.serial.manage' => [['মালের IMEI বা সিরিয়াল লেখা ও ঠিক করা', 'Record and correct IMEI or serial numbers'], false],
+                'commerce.phone_shop.warranty.view' => [['ওয়ারেন্টি ও সার্ভিস সেন্টারের কাজ দেখা', 'View warranties and work at service centres'], false],
+                'commerce.phone_shop.warranty.manage' => [['ওয়ারেন্টির মাল নেওয়া, পাঠানো ও ফেরত দেওয়া', 'Take in, send and give back goods under warranty'], false],
+                'commerce.phone_shop.repair.view' => [['মেরামতের টিকিট, দাম ও বাকি দেখা', 'View repair tickets, prices and dues'], false],
+                'commerce.phone_shop.repair.create' => [['মেরামতের টিকিট, অগ্রিম ও ফেরত দেওয়া লেখা', 'Take repairs, advances and hand things back'], false],
+                'commerce.phone_shop.repair.manage' => [['টিকিট বাতিল, দাম ও নিয়ম ঠিক করা', 'Call off tickets, set prices and rules'], false],
+                'commerce.phone_shop.repair.work' => [['মেরামতের ধাপ ও লাগা পার্টস লেখা', 'Move repairs on and record parts used'], false],
+                'commerce.phone_shop.sms.manage' => [['মেরামত শেষের SMS-এর নিয়ম ঠিক করা', 'Set the SMS that says a repair is ready'], false],
+                'commerce.phone_shop.used.view' => [['পুরোনো ফোনের কেনা দাম ও লাভ দেখা', 'View buying prices and profit of used phones'], false],
+                'commerce.phone_shop.used.manage' => [['পুরোনো ফোন কেনা ও বদল লেখা', 'Buy and exchange used phones'], false],
+                'commerce.phone_shop.used_paper.view' => [['ফোন বিক্রেতার পরিচয়পত্রের তথ্য দেখা', 'View identity papers of who sold a used phone'], false],
+                'commerce.phone_shop.plan.view' => [['কিস্তিতে বিক্রি ও বাকি কিস্তি দেখা', 'View sales by instalments and what is due'], false],
+                'commerce.phone_shop.plan.manage' => [['কিস্তিতে বিক্রি করা, কিস্তি নেওয়া ও বদলানো', 'Sell by instalments, take and change instalments'], false],
+            ]],
+            // Batch 38: a shop of rod, cement and other building materials (M64); goods, purchases, sales and collections keep the common keys.
+            'commerce.hardware' => [['হার্ডওয়্যার ও নির্মাণ সামগ্রী', 'Hardware and building materials'], 'M64', [
+                'commerce.hardware.site.view' => [['সাইট ধরে মাল ও বাকি দেখা', 'View goods and dues by site'], false],
+                'commerce.hardware.site.manage' => [['সাইট যোগ, বদল ও বন্ধ করা', 'Add, change and close sites'], false],
+                'commerce.hardware.delivery.view' => [['সাইটে ডেলিভারি দেখা', 'View deliveries to sites'], false],
+                'commerce.hardware.delivery.manage' => [['সাইটে ডেলিভারি ও গাড়ি ভাড়া লেখা', 'Record deliveries to sites and vehicle hire'], false],
             ]],
             'commerce.seller' => [['অনলাইনে বিক্রি', 'Sell online'], 'M15', [
                 'commerce.seller.profile.view' => [['বিক্রেতা যাচাইয়ের অবস্থা দেখা', 'View seller verification'], false],
@@ -985,6 +1012,9 @@ class Permissions
                 'agri.livestock.milk.deliver', 'commerce.feed_shop.credit.view', // batch 36
                 'agri.rice_mill.mill.view', 'agri.rice_mill.mill.record', 'agri.rice_mill.storage.view', 'agri.rice_mill.storage.record', // batch 37
                 'commerce.tailoring.measure.view', 'commerce.tailoring.measure.manage', 'commerce.tailoring.order.view', 'commerce.tailoring.order.create', 'commerce.tailoring.work.manage',
+                // Batch 38: the counter of a phone shop and of a building materials shop; wages, used phones, instalments, taking back and rules stay with the manager.
+                'commerce.phone_shop.serial.manage', 'commerce.phone_shop.warranty.view', 'commerce.phone_shop.warranty.manage', 'commerce.phone_shop.repair.view', 'commerce.phone_shop.repair.create', 'commerce.phone_shop.repair.work',
+                'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.hardware.delivery.manage',
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -1011,7 +1041,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

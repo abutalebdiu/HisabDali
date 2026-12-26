@@ -117,6 +117,8 @@ return [
         'supplier_bonus' => 'Commission and bonus of a company',
         'mill_run' => 'Paddy dried or milled',
         'lender_money' => 'Money of a lender passed on',
+        'tailor_wage' => 'Wages of a tailor',
+        'tailor_wage_pay' => 'Wages paid to a tailor',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',
         'service_let_off' => 'Service bill let off',

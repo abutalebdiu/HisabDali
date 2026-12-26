@@ -67,6 +67,8 @@ class PosSaleRequest extends FormRequest
             'items.*.discount_type' => ['nullable', ...FieldRules::oneOf(['amount', 'percent'])],
             'items.*.discount_value' => ['nullable', ...FieldRules::moneyOrZero()],
 
+            'items.*.numbers' => ['nullable', 'string', 'max:20000'], // batch 38 (M63.01): IMEI or serial as typed or scanned
+
             'bill_discount_type' => ['nullable', ...FieldRules::oneOf(['amount', 'percent'])],
             'bill_discount_value' => ['nullable', ...FieldRules::moneyOrZero()],
 

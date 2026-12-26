@@ -9,7 +9,7 @@ return [
     'schedule_title' => 'Instalments of :name (:code)',
     'interest_line' => 'Interest or extra price of instalments',
     'tabs' => ['due' => 'Late and next', 'bought' => 'Things bought', 'taken' => 'Loans taken', 'given' => 'Loans given', 'done' => 'Finished'],
-    'kinds' => ['bought' => 'Thing bought', 'taken' => 'Loan taken', 'given' => 'Loan given'],
+    'kinds' => ['bought' => 'Thing bought', 'taken' => 'Loan taken', 'given' => 'Loan given', 'sold' => 'Sold by instalments'],
     'all_kinds' => 'All instalments',
     'search' => 'Search by thing, name or number',
     'sums' => ['late_pay' => 'Late, to pay', 'late_get' => 'Late, to come', 'this_month' => 'Still to pay this month', 'title' => 'By month', 'month' => 'Month', 'pay' => 'To pay', 'get' => 'To come', 'help' => 'Late instalments are not counted in these months; they stand above.'],

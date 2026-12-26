@@ -10,6 +10,7 @@
     use App\Modules\Stock\Support\StockQty;
 
     $biz = \App\Support\Access\CurrentBusiness::get();
+    $serialsHere = \App\Modules\Serials\Support\PageSale::here($purchase); // batch 38 (M63.01)
     $unitName = fn ($unit) => app()->getLocale() === 'en' ? ($unit?->name_en ?? $unit?->name_bn) : $unit?->name_bn;
 @endphp
 <x-layouts.panel :title="__('purchase_returns.new')">
@@ -43,6 +44,7 @@
                     <x-form.number name="lines[{{ $line->id }}][qty]" :label="__('purchase_returns.fields.qty_in', ['unit' => $unitName($line->unit)])" :value="old('lines.'.$line->id.'.qty')" :decimals="3" :help="__('purchase_returns.max_help', ['qty' => Display::quantity($row['left_in_unit'])])" data-return-qty />
                     <x-form.select name="lines[{{ $line->id }}][store_id]" :label="__('purchase_returns.fields.store_id')" :value="old('lines.'.$line->id.'.store_id', $line->stock_location_id)" :options="$stores" />
                     <p class="col-span-2 text-sm text-right self-end">{{ __('purchase_returns.value') }}: <span data-return-value>—</span></p>
+                    @include('serials::partials.choose', ['units' => $serialsHere[(string) $line->item_id] ?? null, 'lineId' => $line->id]) {{-- batch 38 (M63.01) --}}
                 @else
                     <p class="col-span-2 sm:col-span-4 text-sm text-gray-500">{{ __('purchase_returns.all_returned') }}</p>
                 @endif

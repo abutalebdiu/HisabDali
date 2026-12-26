@@ -1,0 +1,3 @@
+{{-- M63.03 Where a ticket is, as a small mark. Needs $ticket. Added by hand (batch 38). --}}
+@php $failed = $ticket->failed() && $ticket->state !== 'cancelled'; @endphp
+<span @class(['inline-block shrink-0 rounded-full px-2.5 py-1 text-xs font-medium', 'bg-gray-100 text-gray-800' => in_array($ticket->state, ['planned', 'cancelled'], true), 'bg-sky-50 text-sky-800' => $ticket->state === 'active', 'bg-amber-50 text-amber-900' => $failed, 'bg-emerald-50 text-emerald-800' => $ticket->state === 'ready' && ! $failed, 'bg-emerald-600 text-white' => $ticket->state === 'delivered' && ! $failed])>{{ __($failed ? 'repairs.states.failed_'.$ticket->state : ($ticket->state === 'active' ? 'repairs.steps.'.$ticket->step : 'repairs.states.'.$ticket->state)) }}</span>

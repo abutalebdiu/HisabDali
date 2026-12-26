@@ -38,6 +38,7 @@
 <x-layouts.panel :title="__('pos.title').' · '.$outlet->name">
     @include('feed_goods::partials.sale_note') {{-- batch 36 (M60.01) --}}
     @include('cloth_goods::partials.pick', ['to' => 'pos']) {{-- batch 37 (M62.01) --}}
+    @include('serials::partials.pos') {{-- batch 38 (M63.01) --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl sm:text-2xl font-semibold">{{ __('pos.title') }}</h1>
@@ -366,6 +367,7 @@
                 const amount = el('p', { class: 'col-span-3 sm:col-span-2 text-right font-semibold self-center', 'data-amount': '' }, '—');
 
                 line.append(unitBox, qtyBox, rateBox, discBox, amount);
+                window.HisabSerials?.add(line, info, row); // batch 38 (M63.01)
                 box.appendChild(line);
                 renumber();
                 if (rate.dataset.auto !== undefined || rate.value === '') fetchRate(line);
@@ -436,6 +438,9 @@
                     e.preventDefault();
                     const q = norm(search.value);
                     if (q === '') return;
+                    // Batch 38 (M63.01): the IMEI or serial of a piece puts that piece on the bill.
+                    const piece = window.HisabSerials?.find(items, q);
+                    if (piece) { window.HisabSerials.scan(box, piece, () => addLine({ item_id: piece.id }, false)); search.value = ''; closeResults(); renumber(); recalc(); return; }
                     // A scanner types the exact code: that item first.
                     const exact = Object.keys(items).find((id) => items[id].code !== '' && items[id].code.toLowerCase() === q);
                     if (exact) { pick(exact); return; }
@@ -642,16 +647,17 @@
                         items: lines.map((line) => ({
                             item_id: value(line, 'item_id'), unit_id: value(line, 'unit_id'), qty: digits(value(line, 'qty')), rate: digits(value(line, 'rate')),
                             list_rate: listRate(line) || value(line, 'list_rate') || null, discount_type: value(line, 'discount_type'), discount_value: digits(value(line, 'discount_value')) || null,
+                            ...(line.querySelector('[data-serials]')?.value ? { numbers: line.querySelector('[data-serials]').value } : {}), // batch 38 (M63.01)
                         })),
                         bill_discount_type: form.querySelector('[data-bill-dtype]').value, bill_discount_value: digits(form.querySelector('[data-bill-dvalue]').value) || null,
                         payments, auto_pay: autoPayInput.value === '1',
                     },
                     view: {
-                        party: party ? (partyNames[party] || '') : '', subtotal: f.subtotal, discount: f.discount, vat: f.vat,
+                        party: party ? (partyNames[party] || '') : '', subtotal: f.subtotal, discount: f.discount, vat: f.vat, season: window.HisabSeason?.given() ?? 0, // season: batch 38 (M62.05)
                         paid, change: Math.max(0, paid - f.total), due: Math.max(0, f.total - paid),
                         money: payments.map((p) => [accountNames[p.account_id] || '', paisa(p.amount)]),
                         lines: lines.map((line, i) => ({
-                            name: items[line.dataset.item]?.name || '', qty: num(value(line, 'qty')), unit: items[line.dataset.item]?.units[value(line, 'unit_id')]?.label || '',
+                            name: (items[line.dataset.item]?.name || '') + (line.querySelector('[data-serials]')?.value.trim() ? ' (' + line.querySelector('[data-serials]').value.trim().split(/[\s,]+/).join(', ') + ')' : ''), qty: num(value(line, 'qty')), unit: items[line.dataset.item]?.units[value(line, 'unit_id')]?.label || '',
                             rate: paisa(value(line, 'rate')), amount: f.lines[i],
                         })),
                     },
@@ -662,7 +668,7 @@
             const offlineProblem = (bill) => {
                 if (bill.data.items.some((r) => num(r.qty) <= 0)) return t.badQty;
                 if (!bill.data.party_id && bill.view.paid < bill.total) return t.walkIn;
-                if (limit !== null && bill.view.subtotal > 0 && bill.view.discount * 10000 > bill.view.subtotal * Math.round(limit * 100)) return t.overLimit;
+                if (limit !== null && bill.view.subtotal > 0 && (bill.view.discount - (bill.view.season ?? 0)) * 10000 > (bill.view.subtotal - (bill.view.season ?? 0)) * Math.round(limit * 100)) return t.overLimit;
                 if (queue.list().length >= offline.queue_max) return t.full;
                 return null;
             };
@@ -827,4 +833,5 @@
             readCatalogue(false).then(() => { if (queue.list().some((b) => b.state === 'waiting')) send(); }, () => { online = navigator.onLine && online; }).then(draw);
         })();
     </script>
+    @include('eid_seasons::partials.fill', ['to' => 'pos']) {{-- batch 38 (M62.05) --}}
 </x-layouts.panel>
