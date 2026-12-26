@@ -1,0 +1,35 @@
+<?php
+
+/** The usual papers of a feed shop, rice mill or cold storage (M60.05, M61.05). What a source says is looked up on 26 December 2026; nothing here is legal advice. Written by hand (batch 37). */
+return [
+    'title' => 'Licences and papers',
+    'intro' => 'Papers that work like yours usually has. Keep the picture and the last day, and the app reminds you in time.',
+    'states' => ['ok' => 'There', 'soon' => 'Ends soon', 'ended' => 'Has ended', 'no_date' => 'No last day written', 'missing' => 'Not kept yet', 'not_needed' => 'Not needed'],
+    'number' => 'Number',
+    'until' => 'Good until',
+    'left' => ':n days left',
+    'over' => 'ended :n days ago',
+    'today' => 'today is the last day',
+    'no_date' => 'The last day is not written. Write it on the page of the paper and you will be reminded.',
+    'renew_from' => 'Renewal can be asked for from :day.',
+    'open' => 'See the paper',
+    'add' => 'Add',
+    'renew' => 'Renew',
+    'not_needed' => 'I do not need it',
+    'need_it' => 'I need it',
+    'away' => 'Those you said you do not need',
+    'put_away' => ':paper is no longer shown. You can bring it back from the list below.',
+    'needed_again' => ':paper is on the list again.',
+    'reminders' => 'The app sends a word before a paper ends.',
+    'all_papers' => 'Last days of all papers',
+    'confirm' => 'Source: bdlaws.minlaw.gov.bd and the government rules, looked up on 26 December 2026. Please ask a lawyer or the office what the rule means for you.',
+    'law' => [
+        'drug_license' => ['feed' => 'Drugs and Cosmetics Act 2023 (sections 2, 14, 15): it speaks of a licence for selling medicine, keeping it for sale or showing it; medicine for animals, birds, fish and bees is medicine too. A licence runs two years, and renewal can be asked for from 90 days before the end.'],
+        'feed_license' => ['feed' => 'Fish Feed and Animal Feed Act 2010 (section 4) and Animal Feed Rules 2013: a licence of the feed trade runs one year from the day it is given. Which kind a small retail shop needs, please ask at the Upazila Livestock Office.'],
+        'agri_market_license' => [
+            'mill' => 'Agricultural Marketing Act 2018 (section 7): it speaks of a licence for millers; a miller in this act is a mill with at least 10 workers. How long it runs and what it costs, please ask at the office of the Department of Agricultural Marketing.',
+            'storage' => 'Agricultural Marketing Act 2018 (sections 6, 13): it speaks of a licence for running a store or cold storage as a business, asked for from the Director General of the Department of Agricultural Marketing, and shown at an inspection. How long it runs and what it costs, please ask at the office.',
+        ],
+    ],
+    'audit' => ['not_needed' => 'Said that a paper is not needed: :paper', 'needed' => 'A paper is on the list again: :paper'],
+];

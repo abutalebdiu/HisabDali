@@ -479,6 +479,11 @@ final class Vouchers
             $base = $base->filter(fn (VoucherLine $l) => $l->line_kind === VoucherLine::ITEM || $l->side === 'credit');
         }
 
+        // Batch 37: goods made out of goods (mill_run): the same worth goes in and comes out, counted once.
+        if ($mode === 'in_side') {
+            $base = $base->filter(fn (VoucherLine $l) => data_get($l->meta, 'side') === 'in');
+        }
+
         $paid = (int) $lines->where('line_kind', VoucherLine::PAYMENT)->sum('amount_paisa');
         $onlyPayments = $lines->every(fn (VoucherLine $l) => in_array($l->line_kind, [VoucherLine::PAYMENT, VoucherLine::CHARGE], true));
         $subtotal = $onlyPayments ? $paid : (int) $base->sum('amount_paisa');

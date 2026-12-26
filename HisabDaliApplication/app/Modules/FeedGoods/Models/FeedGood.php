@@ -39,7 +39,7 @@ class FeedGood extends Model
 
     protected function casts(): array
     {
-        return ['animals' => 'array', 'keep_cool' => 'boolean'];
+        return ['animals' => 'array', 'keep_cool' => 'boolean', 'expiry_days' => 'integer'];
     }
 
     public function item(): BelongsTo

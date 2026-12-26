@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\ProductCategory;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\ExpiryWatch\Support\SaleStops;
 use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\Items\Models\Item;
 use App\Modules\Items\Support\ItemBook;
@@ -89,7 +90,7 @@ final class Goods
     /**
      * A new item with what the shop has to know of it, in one go. $item is
      * what ItemBook takes; $good: kind, animals, company_party_id,
-     * company_name, keep_cool, after_days, note; $opening: null, or qty,
+     * company_name, keep_cool, after_days, note, expiry_days; $opening: null, or qty,
      * unit_id, rate (taka of that unit), date, lot_no, expires_on.
      *
      * @param  array<string, mixed>  $item
@@ -137,10 +138,11 @@ final class Goods
         });
     }
 
-    /** @param array<string, mixed> $good */
+    /** @param array<string, mixed> $good @throws FeedGoodException old_stock */
     public static function change(Business $b, FeedGood $row, array $good, ?string $userId): void
     {
         DB::transaction(function () use ($b, $row, $good, $userId) {
+            SaleStops::loosens((string) $row->item_id, (string) $row->kind, (string) $good['kind']) && throw new FeedGoodException('old_stock', ['name' => $row->item->name], 'kind'); // batch 37 (M60.04)
             $row->forceFill(self::words($b, $good));
             $changed = array_keys($row->getDirty());
             $row->save();
@@ -149,9 +151,10 @@ final class Goods
         });
     }
 
-    /** Off this list; the item, its stock and its lots stay. */
+    /** Off this list; the item, its stock and its lots stay. @throws FeedGoodException old_stock */
     public static function remove(Business $b, FeedGood $row): void
     {
+        SaleStops::loosens((string) $row->item_id, (string) $row->kind, null) && throw new FeedGoodException('old_stock', ['name' => $row->item->name], 'kind'); // batch 37 (M60.04)
         $row->delete();
         Audit::record('commerce.feed_shop.good.removed', $row, summary: (string) __('feed_goods.audit.removed', ['name' => $row->item->name], 'bn'), business: $b);
     }
@@ -295,6 +298,7 @@ final class Goods
         return [
             'kind' => $good['kind'], 'animals' => array_values((array) ($good['animals'] ?? [])) ?: null, 'company_party_id' => $company?->getKey(), 'company_name' => $company !== null ? null : (($good['company_name'] ?? null) ?: null),
             'keep_cool' => (bool) ($good['keep_cool'] ?? false), 'after_days' => ($good['after_days'] ?? null) ?: null, 'note' => ($good['note'] ?? null) ?: null,
+            'expiry_days' => filled($good['expiry_days'] ?? null) ? (int) $good['expiry_days'] : null, // batch 37 (M60.04)
         ];
     }
 }

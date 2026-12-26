@@ -182,6 +182,11 @@ Schedule::call(fn () => \App\Modules\CoopPassbook\Support\Statements::run())->ho
 Schedule::call(fn () => \App\Modules\FlatNotices\Support\Reminders::run())->hourly()->name('flat-dues')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundrySms\Support\Told::purge())->dailyAt('03:30')->timezone('Asia/Dhaka')->name('laundry-sms-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())->dailyAt('03:35')->timezone('Asia/Dhaka')->name('laundry-claims-purge')->withoutOverlapping();
+// Batch 37 (M62.02, M62.03): a tailor: "your clothes are ready" by SMS (off until the shop switches it on), trials and deliveries of the day in the morning; at night old rows, and measurements nobody needed for so long, go.
+Schedule::call(fn () => \App\Modules\TailorSms\Support\ReadySms::run())->everyFiveMinutes()->name('tailor-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\TailorWork\Support\DayNews::run())->hourlyAt(9)->name('tailor-day')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\TailorSms\Support\Told::purge())->dailyAt('03:36')->timezone('Asia/Dhaka')->name('tailor-sms-purge')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\TailorMeasures\Support\Measures::purge())->dailyAt('03:38')->timezone('Asia/Dhaka')->name('tailor-measures-purge')->withoutOverlapping();
 // Batch 22 (M38.03): the notice of the evening; each business has its own hour.
 Schedule::call(fn () => \App\Modules\DailyDeposits\Support\EveningNews::run())->hourly()->name('daily-deposit-evening')->withoutOverlapping();
 // Batch 25 (M29.02): news of followed prices, once an evening at the admin's hour.
@@ -300,11 +305,15 @@ Artisan::command('hisab:payment-check {--lang= : bn or en}', function () {
 
 // Batch 35 (M57.03): one notice a day to a farm about vaccines and medicine that are due.
 Schedule::call(fn () => \App\Modules\CarePlans\Support\CareNews::run())->dailyAt((string) \App\Modules\CarePlans\Support\CareSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('care-plans')->withoutOverlapping();
+// Batch 37 (M61.04): the day before advances against sacks are to be paid back, one notice in the app for all.
+Schedule::call(fn () => \App\Modules\SackAdvances\Support\AdvanceNews::run())->dailyAt((string) \App\Modules\SackAdvances\Support\AdvanceSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('sack-advances')->withoutOverlapping();
 // Batch 36 (M60.03): purchases that come to their last day to pay a company in so many days, one notice in the app for all.
 Schedule::call(fn () => \App\Modules\CompanyDues\Support\CompanyNews::run())->dailyAt((string) \App\Modules\CompanyDues\Support\CompanySettings::get('notice_time'))->timezone('Asia/Dhaka')->name('company-dues')->withoutOverlapping();
 // Batch 36 (M60.02, M59.04): collection days of farmers in the morning, and booked animals that are taken tomorrow; one notice each for all.
 Schedule::call(fn () => \App\Modules\FarmerCredits\Support\CollectDays::run())->dailyAt((string) \App\Modules\FarmerCredits\Support\FarmerSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('farmer-collect-days')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\BuyerAdvances\Support\BookingNews::run())->dailyAt((string) \App\Modules\FatSales\Support\FatSaleSettings::get('notice_time'))->timezone('Asia/Dhaka')->name('buyer-advances-tomorrow')->withoutOverlapping();
+// Batch 37 (M61.03): the last day of a season of a cold storage comes or has gone, and sacks are still there; one notice for all.
+Schedule::call(fn () => \App\Modules\ColdLots\Support\SeasonNews::run())->dailyAt((string) \App\Modules\ColdRooms\Support\ColdSettings::get('news_time'))->timezone('Asia/Dhaka')->name('cold-season')->withoutOverlapping();
 // Batch 36 (M59.03): a fattening farm that weighed nobody for so many days, in the app only, once after each weighing.
 Schedule::call(fn () => \App\Modules\FatWeights\Support\WeighNews::run())->dailyAt((string) \App\Modules\FatCattle\Support\FatSettings::get('news_time'))->timezone('Asia/Dhaka')->name('fat-weigh')->withoutOverlapping();
 // Batch 35 (M58.03): days of cows that come (heat, check, stopping the milk, calving), one notice each.

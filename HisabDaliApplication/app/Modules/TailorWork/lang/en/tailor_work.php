@@ -1,0 +1,36 @@
+<?php
+
+// M62.03 The steps of the work and deliveries of a tailor. Added by hand (batch 37).
+return [
+    'title' => 'Sewing work',
+    'deliveries' => 'Deliveries',
+    'by_step' => 'By step',
+    'all' => 'All',
+    'at' => ['new' => 'Taken', 'cut' => 'Cut', 'sew' => 'Sewn', 'trial' => 'Waits for the trial', 'fix' => 'To be changed', 'done' => 'Ready', 'given' => 'Handed over'],
+    'next' => ['cut' => 'It is cut', 'sew' => 'It is sewn', 'trial' => 'Ready for the trial', 'done' => 'It is ready', 'fits' => 'It fits, ready', 'write_trial' => 'Write the trial'],
+    'groups' => ['ready' => 'Ready', 'trial_late' => 'Trial day is over', 'trial_today' => 'Trial today', 'late' => 'Delivery day is over', 'today' => 'Delivery today', 'tomorrow' => 'Delivery tomorrow', 'later' => 'Later'],
+    'delivery_groups' => ['late' => 'Day is over', 'today' => 'Today', 'tomorrow' => 'Tomorrow', 'ready' => 'Ready and not collected'],
+    'none' => 'There is no work at hand now.',
+    'no_deliveries' => 'No deliveries today or tomorrow.',
+    'more' => ':n more orders.',
+    'pieces' => 'Clothes',
+    'ticked' => 'Move the ticked ones one step on',
+    'ready_of' => ':n of :all ready',
+    'no_charge' => 'no new charge',
+    'paid_help' => 'If less is paid the rest stays on the account of the customer.',
+    'give_save' => 'Handed over',
+    'figures_hidden' => 'There are measurements, you may not see them.',
+    'worker' => ['name' => 'Who does it', 'save' => 'Write the name', 'help' => 'Tick the clothes first. Wages are not worked out here.'],
+    'trial' => ['title' => 'Trial: :tag', 'what' => 'What has to be changed', 'fits' => 'It fits, ready', 'change' => 'Has to be changed'],
+    'back' => ['title' => 'Pressed by mistake?', 'help' => 'Take back the last step.', 'button' => 'one step back'],
+    'fitting' => ['title' => 'Came back for a fitting', 'what' => 'What has to be mended', 'save' => 'Take it in'],
+    'slip' => ['title' => 'Sewing slip', 'button' => 'Print the slip with measurements'],
+    'receipt' => ['title' => 'Delivery receipt', 'now' => 'Charge for this delivery', 'whole' => 'The whole order'],
+    'news' => ['title' => 'Sewing work of today', 'trials' => 'Trials today: :n.', 'due' => 'Deliveries today: :n.', 'late' => 'Over their day: :n.'],
+    'done' => ['step' => ':n pieces moved one step on.', 'ready' => 'Order :order is ready.', 'back' => ':tag went one step back.', 'fits' => ':tag fits and is ready.', 'fix' => ':tag has to be changed; it is written down.', 'worker' => 'The name is written.', 'given' => ':n pieces handed over.', 'undone' => 'The delivery is taken back. The clothes are ready again.', 'fitting' => ':tag is in the list of clothes to be mended. There is no new charge.'],
+    'errors' => [
+        'no_pieces' => 'Choose the clothes.', 'moved' => 'This has changed meanwhile. Look at the page again.', 'not_trial' => ':tag has no trial now.', 'what' => 'Write what has to be changed.', 'nothing_back' => ':tag has no step to take back.',
+        'not_given' => ':tag is not handed over yet.', 'fitting_late' => 'More than :n days since the delivery. Take a new order.', 'fitting_off' => 'Your rules say that nothing is taken back for a fitting.', 'none_ready' => 'There are no clothes ready to be handed over.',
+    ],
+    'audit' => ['fitting' => 'Piece :tag came back for a fitting'],
+];

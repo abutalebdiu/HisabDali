@@ -53,6 +53,10 @@ class PanelMenu
                 // The same word can mean another page in another type ("Delivery"): "type:label" goes first (batch 27).
                 if (($built = self::BUILT[$business->type.':'.$menu['en']] ?? self::BUILT[$menu['en']] ?? null) !== null) {
                     [$key, $icon, $permission, $route] = $built;
+                    // The papers of the business itself (batch 37) also need the key of its details.
+                    if ($key === 'licences' && ! Access::allows('core.business.profile.view')) {
+                        continue;
+                    }
                     $items[] = self::item($key, $en ? $menu['en'] : $menu['bn'], $icon, $permission, route: $route);
 
                     continue;
@@ -191,9 +195,26 @@ class PanelMenu
                 $items[] = self::item('fat_profit', __('panel.menu.fat_profit'), 'chart', 'agri.livestock.profit.view', route: 'panel.fat_profit.index');
             }
             if (in_array('M60', CustomFields::modulesOn($business), true)) {
+                // Batch 37 (M60.04): what will soon be out of date.
+                $items[] = self::item('expiry_watch', __('panel.menu.expiry_watch'), 'bell', 'core.inventory.lot.view', route: 'panel.expiry_watch.index');
                 $items[] = self::item('items', __('panel.menu.feed_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
                 $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
+            }
+
+            // Batch 37: the rest of a rice mill and cold storage (M61) and of a clothing shop (M62).
+            if (in_array('M61', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('sack_advances', __('panel.menu.sack_advances'), 'key', 'agri.rice_mill.advance.view', route: 'panel.sack_advances.index');
+                $items[] = self::item('items', __('panel.menu.mill_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+                $items[] = self::item('mill_settings', __('mill_runs.settings.title'), 'cog', 'agri.rice_mill.mill.manage', route: 'panel.mill_settings.edit');
+                // Who only mills has no sacks of others, who only stores buys no paddy (App\Modules\MillRuns\Support\MillKinds).
+                $items = \App\Modules\MillRuns\Support\MillKinds::menu($business, $items);
+            }
+            if (in_array('M62', CustomFields::modulesOn($business), true)) {
+                $items[] = self::item('tailor_sms', __('panel.menu.tailor_sms'), 'chat', 'commerce.tailoring.order.view', route: 'panel.tailor_sms.index');
+                $items[] = self::item('items', __('panel.menu.cloth_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -581,6 +602,20 @@ class PanelMenu
         'feed:Batch and expiry' => ['feed_goods', 'tag', 'core.inventory.item.view', 'panel.feed_goods.index'],
         'feed:Credit to farmers' => ['farmer_credits', 'users', 'commerce.feed_shop.credit.view', 'panel.farmer_credits.index'],
         'feed:Company dues' => ['company_dues', 'cash', 'commerce.feed_shop.company.view', 'panel.company_dues.index'],
+        // Batch 37: the licence of a feed shop (M60.05); a rice mill and a cold storage (M61); a clothing shop and tailor (M62; wages of tailors are M62.04).
+        'feed:Licence' => ['licences', 'shield', 'core.document.document.view', 'panel.licences.index'],
+        'ricemill:Paddy buying' => ['paddy_buys', 'bag', 'agri.rice_mill.mill.view', 'panel.paddy_buys.index'],
+        'ricemill:Milling' => ['mill_runs', 'cog', 'agri.rice_mill.mill.view', 'panel.mill_runs.index'],
+        'ricemill:Sacks in storage' => ['cold_lots', 'box', 'agri.rice_mill.storage.view', 'panel.cold_lots.index'],
+        'ricemill:Sacks out' => ['cold_outs', 'arrow', 'agri.rice_mill.storage.view', 'panel.cold_outs.index'],
+        'ricemill:Sack rent' => ['cold_rents', 'cash', 'agri.rice_mill.rent.view', 'panel.cold_rents.index'],
+        'ricemill:Mill and storage costs' => ['mill_costs', 'doc', 'agri.rice_mill.cost.view', 'panel.mill_costs.index'],
+        'ricemill:Licence' => ['licences', 'shield', 'core.document.document.view', 'panel.licences.index'],
+        'clothing:Variants and sizes' => ['cloth_goods', 'tag', 'core.inventory.item.view', 'panel.cloth_goods.index'],
+        'clothing:Measurements' => ['tailor_measures', 'users', 'commerce.tailoring.measure.view', 'panel.tailor_measures.index'],
+        'clothing:Tailoring orders' => ['tailor_orders', 'bag', 'commerce.tailoring.order.view', 'panel.tailor_orders.index'],
+        'clothing:Fittings' => ['tailor_work', 'check', 'commerce.tailoring.work.manage', 'panel.tailor_work.index'],
+        'clothing:Delivery' => ['tailor_deliveries', 'arrow', 'commerce.tailoring.order.view', 'panel.tailor_deliveries.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

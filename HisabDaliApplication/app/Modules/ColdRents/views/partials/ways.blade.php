@@ -1,0 +1,2 @@
+{{-- M61.03 The three pages of the rent. Needs $on (index, advances, report). Added by hand (batch 37). --}}
+<p class="mb-4 flex flex-wrap gap-2 text-sm">@foreach (['index', 'advances', 'report'] as $k)<a href="{{ route('panel.cold_rents.'.$k) }}" @if ($on === $k) aria-current="true" @endif @class(['rounded-full border px-3 py-1.5', 'border-emerald-600 bg-emerald-50 font-medium text-emerald-800' => $on === $k, 'border-gray-200 bg-white text-gray-600' => $on !== $k])>{{ __('cold_rents.ways.'.$k) }}</a>@endforeach</p>

@@ -47,16 +47,19 @@ final class PurchaseForm
         $last = self::lastRates($business);
         $out = [];
 
-        foreach (Item::query()->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get() as $item) {
+        $items = Item::query()->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get();
+        $many = ItemUnits::forMany($items, $business);
+
+        foreach ($items as $item) {
             $stocked = (bool) $item->track_stock && $item->item_type !== 'service';
-            $units = ItemUnits::labels($item, $business);
+            $units = $many[(string) $item->id]['units'];
             $lastRow = $last[$item->id] ?? null;
 
             $out[$item->id] = [
                 'name' => $item->name.($stocked ? '' : ' · '.__('purchases.no_stock_mark')),
                 'stocked' => $stocked,
                 'units' => $units === [] && $item->base_unit_id ? [$item->base_unit_id => $item->unitSymbol()] : $units,
-                'unit' => $lastRow && isset($units[$lastRow['unit_id']]) ? $lastRow['unit_id'] : ItemUnits::defaultUnit($item, $business),
+                'unit' => $lastRow && isset($units[$lastRow['unit_id']]) ? $lastRow['unit_id'] : $many[(string) $item->id]['unit'],
                 'rate' => $lastRow ? $lastRow['rate'] : ($item->buy_price === null ? '' : PurchaseText::plain((string) $item->buy_price)),
             ];
         }

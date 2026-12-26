@@ -77,6 +77,11 @@ class Operation extends Model
 
     public const PROGRAM = 'club_program';
 
+    /** Batch 37: paddy dried or milled (M61.01): App\Modules\MillRuns; an order of a tailor (M62.02): App\Modules\TailorOrders. */
+    public const MILL_RUN = 'mill_run';
+
+    public const TAILOR_ORDER = 'tailor_order';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

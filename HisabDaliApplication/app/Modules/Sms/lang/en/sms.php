@@ -29,6 +29,7 @@ return [
             'crop_alert' => 'Crop alert', // batch 25 (M28.02)
             'salon_reminder' => 'Customer reminder', // batch 26 (M42.06)
             'laundry_ready' => 'Clothes are ready', // batch 27 (M43.06)
+            'tailor_ready' => 'Sewn clothes are ready', // batch 37 (M62.03)
             'coop_statement' => 'Account of a member', // batch 30 (M49.04)
             'flat_notice' => 'Notice or account of a building', 'flat_dues' => 'Dues of a flat', // batch 31 (M50.05)
             'meeting_notice' => 'Call to a meeting', // batch 31 (M49.06)

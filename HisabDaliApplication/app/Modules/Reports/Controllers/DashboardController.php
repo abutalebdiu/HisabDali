@@ -196,8 +196,33 @@ class DashboardController extends Controller
                 ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
                 ['label' => __('feed_goods.arrived'), 'icon' => 'bag', 'route' => 'panel.purchases.create', 'key' => 'core.purchase.purchase.create', 'module' => 'core.purchase'],
                 ['label' => __('feed_goods.nav.credits'), 'icon' => 'users', 'route' => 'panel.farmer_credits.index', 'key' => 'commerce.feed_shop.credit.view', 'module' => 'commerce.feed_shop'],
-                ['label' => __('feed_goods.lots.title'), 'icon' => 'tag', 'route' => 'panel.feed_goods.lots', 'key' => 'core.inventory.item.view', 'module' => 'commerce.feed_shop'],
+                ['label' => __('expiry_watch.title'), 'icon' => 'bell', 'route' => 'panel.expiry_watch.index', 'key' => 'core.inventory.lot.view', 'module' => 'commerce.feed_shop'], // batch 37
                 ['label' => __('feed_goods.nav.companies'), 'icon' => 'doc', 'route' => 'panel.company_dues.index', 'key' => 'commerce.feed_shop.company.view', 'module' => 'commerce.feed_shop'],
+            ];
+        }
+
+        // Batch 37 (M61): a rice mill, a cold storage or both: only what it does (MillKinds).
+        if ($business->type === 'ricemill') {
+            $rows = array_merge(\App\Modules\MillRuns\Support\MillKinds::does($business, 'mill') ? [
+                ['label' => __('paddy_buys.new'), 'icon' => 'bag', 'route' => 'panel.paddy_buys.create', 'key' => 'core.purchase.purchase.create', 'module' => 'M61'],
+                ['label' => __('mill_runs.new.mill'), 'icon' => 'cog', 'route' => 'panel.mill_runs.create', 'key' => 'agri.rice_mill.mill.record', 'module' => 'M61'],
+            ] : [], \App\Modules\MillRuns\Support\MillKinds::does($business, 'storage') ? [
+                ['label' => __('panel.dashboard.q_sacks_in'), 'icon' => 'box', 'route' => 'panel.cold_lots.create', 'key' => 'agri.rice_mill.storage.record', 'module' => 'M61'],
+                ['label' => __('panel.dashboard.q_sacks_out'), 'icon' => 'arrow', 'route' => 'panel.cold_outs.index', 'key' => 'agri.rice_mill.storage.record', 'module' => 'M61'],
+            ] : [], [
+                ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'M61'],
+                ['label' => __('panel.dashboard.q_mill_cost'), 'icon' => 'doc', 'route' => 'panel.mill_costs.index', 'key' => 'agri.rice_mill.cost.record', 'module' => 'M61'],
+            ]);
+        }
+
+        // Batch 37 (M62): a shop of clothes with a tailor: selling, goods that came, sizes, orders and what is due.
+        if ($business->type === 'clothing') {
+            $rows = [
+                ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+                ['label' => __('cloth_goods.title'), 'icon' => 'tag', 'route' => 'panel.cloth_goods.index', 'key' => 'core.inventory.item.view', 'module' => 'commerce.tailoring'],
+                ['label' => __('cloth_goods.nav.orders'), 'icon' => 'plus', 'route' => 'panel.tailor_orders.create', 'key' => 'commerce.tailoring.order.create', 'module' => 'commerce.tailoring'],
+                ['label' => __('cloth_goods.nav.work'), 'icon' => 'check', 'route' => 'panel.tailor_work.index', 'key' => 'commerce.tailoring.work.manage', 'module' => 'commerce.tailoring'],
+                ['label' => __('cloth_goods.nav.deliveries'), 'icon' => 'bag', 'route' => 'panel.tailor_deliveries.index', 'key' => 'commerce.tailoring.order.view', 'module' => 'commerce.tailoring'],
             ];
         }
 
@@ -236,6 +261,11 @@ class DashboardController extends Controller
                 ['fat_sales', 'panel.fat_sales.index', 'agri.livestock.money.create', 'livestock_trades', 'sale']],
             // Batch 36 (M60).
             'feed' => [['feed_goods', 'panel.feed_goods.create', 'core.inventory.item.create'], ['company_terms', 'panel.company_dues.create', 'commerce.feed_shop.company.manage'], ['farmer_farms', 'panel.farmer_credits.index', 'commerce.feed_shop.credit.manage']],
+            // Batch 37 (M61): the mill, the storage or both.
+            'ricemill' => array_merge(\App\Modules\MillRuns\Support\MillKinds::does($business, 'mill') ? [['mill_goods', 'panel.mill_goods.index', 'core.inventory.item.create'], ['paddy_buys', 'panel.paddy_buys.create', 'core.purchase.purchase.create'], ['mill_runs', 'panel.mill_runs.create', 'agri.rice_mill.mill.record']] : [],
+                \App\Modules\MillRuns\Support\MillKinds::does($business, 'storage') ? array_filter([['cold_rooms', 'panel.cold_rooms.index', 'agri.rice_mill.storage.manage'], ['cold_seasons', 'panel.cold_seasons.index', 'agri.rice_mill.storage.manage'], ['cold_lots', 'panel.cold_lots.index', 'agri.rice_mill.storage.record']], fn ($s) => Route::has($s[1])) : []),
+            // Batch 37 (M62).
+            'clothing' => [['cloth_goods', 'panel.cloth_goods.create', 'core.inventory.item.create'], ['tailor_garments', 'panel.tailor_garments.index', 'commerce.tailoring.order.manage'], ['tailor_orders', 'panel.tailor_orders.create', 'commerce.tailoring.order.create']],
         ][$business->type] ?? null;
 
         if ($first !== null) {

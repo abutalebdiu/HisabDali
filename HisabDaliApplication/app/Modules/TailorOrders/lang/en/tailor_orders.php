@@ -1,0 +1,63 @@
+<?php
+
+// M62.02, M62.03 Orders of a tailor and their money. Added by hand (batch 37).
+return [
+    'title' => 'Tailoring orders',
+    'new' => 'New order',
+    'one' => 'Order :n',
+    'change' => 'Change order :n',
+    'search' => 'Order number, name or mobile',
+    'found' => 'Found for ":q"',
+    'none' => 'No orders here.',
+    'tabs' => ['open' => 'In work', 'ready' => 'Ready', 'today' => 'Taken today', 'delivered' => 'Handed over', 'cancelled' => 'Cancelled'],
+    'states' => ['planned' => 'Taken', 'active' => 'In work', 'ready' => 'Ready', 'delivered' => 'Handed over', 'cancelled' => 'Cancelled'],
+    'due_day' => 'Delivery :day',
+    'trial_day' => 'Trial :day',
+    'urgent' => 'Urgent',
+    'left' => 'Left :sum',
+    'n_pieces' => ':n pcs',
+    'cloth' => ['own' => "Customer's own", 'shop' => 'From the shop'],
+    'discount_types' => ['amount' => 'Taka', 'percent' => 'Percent'],
+    'fields' => [
+        'name' => 'Name of the customer', 'mobile' => 'Mobile', 'garment_id' => 'What to sew', 'pieces' => 'How many', 'for_whom' => 'For whom', 'price' => 'Charge (one)', 'model' => 'Model or wishes', 'figures' => 'Measurements', 'sit' => 'How it should sit',
+        'cloth' => 'Cloth', 'cloth_words' => 'Colour and yards of the cloth', 'swatch' => 'A small piece of the cloth is kept', 'cloth_item_id' => 'Which cloth of the shop', 'cloth_qty' => 'How much', 'cloth_rate' => 'Price (per unit)',
+        'due_on' => 'Delivery day', 'trial_on' => 'Trial day', 'urgent' => 'Urgent work', 'urgent_sum' => 'Extra for urgent work', 'discount_value' => 'Discount', 'discount_type' => 'Kind of discount', 'notes' => 'Anything else',
+        'paid' => 'Money received', 'account_id' => 'Where', 'override_reason' => 'Reason for a due over the limit', 'reason' => 'Reason', 'charge' => 'Charge for the work done', 'back' => 'Given back', 'cloth_back' => 'Cloth returned', 'form_key' => 'Form',
+    ],
+    'form' => [
+        'customer' => 'Customer', 'other' => 'Somebody else', 'find' => 'Find an earlier customer', 'nobody' => 'Nobody yet. Write the name below.', 'has' => 'Measurements kept: :list. They are used when you write no new ones.', 'same' => 'Yes, this is that customer',
+        'clothes' => 'What to sew', 'choose' => 'Choose', 'more' => 'More clothes', 'boxes' => 'Show the boxes for measurements', 'cloth_model' => 'Model and cloth', 'cloth_help' => 'Such as blue, two and a half yards.', 'rate_help' => 'Empty: the price of the product.', 'no_rate' => 'no price',
+        'when' => 'When', 'due_help' => 'Left empty it is filled in.', 'trial_help' => 'Leave empty when no trial is needed.', 'busy' => 'Deliveries already agreed: :list', 'discount_note' => 'Discount and anything else', 'discount_help' => 'The discount is on the sewing only.',
+        'money' => 'Advance', 'money_help' => 'It pays the cloth first, the rest is an advance on the sewing. It is taken off by itself when the clothes are handed over.', 'sum' => 'Total :sum', 'save' => 'Keep the order',
+        'change_help' => 'Clothes that are not cut can be made fewer; 0 takes them off. For cloth from the shop write a return of the sale. For more clothes take another order.', 'change_billed' => 'Some clothes are handed over, so their charge, the urgent extra and the discount cannot be changed any more.',
+    ],
+    'figures' => ['cloth' => 'Cloth from the shop', 'sewing' => 'Sewing', 'discount' => 'Discount', 'total' => 'Total', 'paid' => 'Received', 'due' => 'Left to pay', 'over' => 'Money of the customer still here'],
+    'show' => [
+        'give' => 'Hand over clothes', 'work' => 'Steps of work', 'memo' => 'Memo', 'change' => 'Change', 'cancelled' => 'Cancelled: :reason', 'swatch' => 'a small piece is kept', 'no_figures' => 'No measurements written', 'figures' => 'Show measurements',
+        'pay' => 'Take money', 'pay_save' => 'Money received', 'over' => 'Money of the customer is still here', 'over_help' => 'Give it back or, when that is agreed with the customer, keep it as income of the shop.', 'back_save' => 'Given back', 'keep_save' => 'Kept as income of the shop',
+        'pieces' => 'Where each piece is', 'papers' => 'What happened when', 'cloth_sale' => 'Sale of cloth :number', 'gone' => 'taken back', 'bill_delivery' => ':n handed over', 'bill_work' => 'Charge for work on the cancelled order', 'receipt' => 'Receipt', 'undo' => 'A mistake, take back', 'money_in' => 'Money received', 'money_back' => 'Money given back',
+        'text' => 'Text for the customer', 'by' => 'Taken on :day by :name', 'customer' => 'Account of the customer',
+    ],
+    'cancel' => [
+        'title' => 'Cancel the order', 'uncut' => 'Nothing is cut yet.', 'cut' => 'The cloth has been cut.', 'paid' => 'The customer paid :sum.', 'cloth_back' => 'The cloth of the shop (:sum) came back', 'cloth_cut' => 'Cut cloth does not go back into stock. Its price stays on the account of the customer.',
+        'charge_help' => 'If some work was done you decide what to charge. Leave empty for nothing.', 'back_help' => 'Leave empty if you give nothing back now; it can be done later on the page of the order.', 'keep' => 'The rest stays with the shop as income', 'keep_help' => 'Without the tick the money stays in the name of the customer.', 'save' => 'Cancel the order',
+    ],
+    'memo' => ['title' => 'Order memo', 'customer' => 'Customer', 'papers' => ['a5' => 'A5 paper', 'thermal80' => 'Small receipt']],
+    'words' => ['order' => 'Order :n, :name', 'cloth' => 'Cloth: :sum', 'urgent' => 'Urgent extra: :sum', 'discount' => 'Discount: :sum', 'total' => 'Total: :sum', 'paid' => 'Received: :sum', 'due' => 'Left: :sum', 'trial' => 'Trial: :day', 'delivery' => 'Delivery: :day'],
+    'papers' => ['undone' => 'Delivery of tailoring order :n taken back', 'money' => 'Money for tailoring order :n', 'cloth' => 'Cloth for tailoring order :n', 'delivery' => 'Sewing of tailoring order :n', 'work' => 'Work on cancelled order :n', 'back' => 'Money given back for tailoring order :n', 'kept' => 'Money kept of cancelled order :n', 'kept_line' => 'Money of a cancelled order', 'cloth_back' => 'Tailoring order :n cancelled'],
+    'report' => [
+        'title' => 'Figures of the tailoring', 'by_word' => 'By', 'by' => ['day' => 'Day', 'garment' => 'Garment', 'state' => 'State'],
+        'cols' => ['orders' => 'Orders', 'pieces' => 'Pieces taken', 'given' => 'Pieces handed over', 'income' => 'Sewing income', 'money' => 'Money received', 'sewing' => 'Sewing charge'],
+        'help' => ['day' => 'Income counts on the day of the delivery. An advance is not income.', 'garment' => 'Income less discount and returns.', 'state' => 'Where the orders taken in this time are now.'], 'other' => 'Urgent extra and work on cancelled orders', 'owed' => 'Handed over and not paid', 'nobody' => 'Nobody owes anything.', 'more' => ':n more.',
+    ],
+    'done' => ['created' => 'Order :n is kept.', 'changed' => 'The order is changed.', 'paid' => ':sum received and written down.', 'cancelled' => 'Order :n is cancelled.', 'back' => 'The money given back is written down.', 'kept' => 'The money is written as income of the shop.'],
+    'errors' => [
+        'form' => 'The form is too old. Open the page again.', 'empty' => 'Write at least one garment.', 'many_lines' => 'At most :n kinds of clothes in one order.', 'many_pieces' => 'At most :n pieces in one order.', 'garment' => 'Choose the garment.', 'qty' => 'Write how many :name.',
+        'no_price' => 'There is no charge for :name yet. Ask the owner to set it on the page "Clothes and charges".', 'no_price_own' => 'Write the charge for :name.', 'price_right' => 'You may not change the charge for :name.',
+        'cloth_item' => 'Choose the cloth of the shop.', 'cloth_qty' => 'Write how much :name.', 'cloth_rate' => 'Write the price of :name.', 'discount_over' => 'The discount is more than the charge.',
+        'due_past' => 'The delivery day cannot be earlier.', 'due_far' => 'The delivery day can be at most :n days ahead.', 'trial_late' => 'The trial has to be before the delivery.', 'state' => 'The order is ":state" now, so this cannot be done.', 'billed' => 'The clothes are handed over and billed, so this cannot be changed any more.', 'piece_cut' => ':name has been cut, so it cannot be made fewer.',
+        'given' => 'Some clothes are handed over. Take that delivery back first.', 'reason' => 'Write the reason.', 'cut' => 'The cloth is cut and does not go back into stock.', 'amount' => 'Write how much money.', 'over_left' => 'That much is not owed. At most :left can be taken.',
+        'no_pieces' => 'Choose what you hand over.', 'not_ready' => ':tag is not ready yet.', 'reversed' => 'This was taken back already.', 'nothing_left' => 'There is no money of the customer left.', 'back_over' => 'At most :left can be given back or kept.', 'given_back' => 'Some of this money was given back to the customer or kept as income. Take that back first.',
+    ],
+    'audit' => ['created' => 'Tailoring order :code: :n pieces, sewing ৳:total', 'changed' => 'Tailoring order :code changed', 'cancelled' => 'Tailoring order :code cancelled', 'given' => 'Tailoring order :code: :n pieces handed over', 'undone' => 'Tailoring order :code: a delivery taken back', 'given_back' => 'Tailoring order :code: ৳:sum given back', 'kept' => 'Tailoring order :code: ৳:sum kept as income'],
+];

@@ -61,7 +61,7 @@ final class CreditSales
             }
 
             [$sale] = SalesService::createSale($b, [
-                'voucher_date' => $data['done_on'], 'party_id' => (string) $batch->farm->party_id, 'items' => self::items($b, $data['lines']), 'notes' => ($data['note'] ?? null) ?: null, 'override_reason' => ($data['override_reason'] ?? null) ?: null,
+                'voucher_date' => $data['done_on'], 'party_id' => (string) $batch->farm->party_id, 'items' => self::items($b, $data['lines']), 'notes' => ($data['note'] ?? null) ?: null, 'override_reason' => ($data['override_reason'] ?? null) ?: null, 'expired_note' => \App\Modules\ExpiryWatch\Support\Knowingly::note($data),
                 'payments' => $paid > 0 ? [['account_id' => $account, 'amount' => (string) $data['paid']]] : [],
                 // The shop's own cost of bringing it, not something the farmer owes.
                 'charges' => $carriage > 0 ? [['account_id' => SalesBook::accountId((string) $b->getKey(), LivestockBooksSettings::account($b, 'transport')), 'paid_from_account_id' => $account, 'amount' => (string) $data['carriage'], 'description' => (string) __('farmer_credits.give.fields.carriage', [], 'bn')]] : [],

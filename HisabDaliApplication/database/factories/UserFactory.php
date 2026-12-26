@@ -21,7 +21,8 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             // 017 followed by 8 random digits, stored the way the forms store it.
-            'mobile' => '+88017'.fake()->unique()->numerify('########'),
+            // Only 3, 6 and 8: the pages show this number, and tests look for sums and secrets like 345 on them.
+            'mobile' => '+88017'.fake()->unique()->regexify('[368]{8}'),
             'mobile_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'district' => 'dhaka',

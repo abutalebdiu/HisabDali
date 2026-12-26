@@ -23,6 +23,7 @@ return [
         'users' => 'ব্যবহারকারী',
         'businesses' => 'ব্যবসা',
         'coop_loans' => 'সমিতির ঋণ চালু করা',
+        'sack_advances' => 'বস্তার বিপরীতে অগ্রিম',
         'club_foreign' => 'বিদেশি অনুদান চালু করা',
         'qr_codes' => 'QR কোড',
         'locations' => 'জেলা, উপজেলা, ইউনিয়ন',

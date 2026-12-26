@@ -70,7 +70,7 @@ return [
         'pack_default_range' => [0.001, 1000],
         // Units that are no base unit of their kind but can be the unit a product is kept in (batch 29): sand and stone by the
         // cubic foot, paper by the sheet. Nothing is worked out into kilos by itself.
-        'more_bases' => ['cft', 'sheet'],
+        'more_bases' => ['cft', 'sheet', 'yard'],
     ],
 
     // Unit conversions (M04.03): 1 মণ = ? কেজি, 1 বিঘা = ? শতাংশ ...
@@ -375,6 +375,7 @@ return [
             'building_work' => 'BW',
             'club_program' => 'KP',
             'home_saving' => 'HS', // batch 32 (M52.03)
+            'mill_run' => 'ML', 'tailor_order' => 'TO', // batch 37 (M61.01, M62.02)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -434,6 +435,7 @@ return [
             'building_work' => 'community.building.cost',
             'club_program' => 'community.club.program',
             'home_saving' => 'home.personal.saving', // batch 32 (M52.03)
+            'mill_run' => 'agri.rice_mill.mill', 'tailor_order' => 'commerce.tailoring.order', // batch 37
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -663,6 +665,8 @@ return [
             'party_set_off' => 'App\\Modules\\SetOffs\\Support\\PartySetOffType', // batch 35 (M57.06, M13.05)
             'advance_back' => 'App\\Modules\\BuyerAdvances\\Support\\AdvanceBackType', // batch 36 (M59.04)
             'supplier_bonus' => 'App\\Modules\\CompanyDues\\Support\\SupplierBonusType', // batch 36 (M60.03)
+            'mill_run' => 'App\\Modules\\MillRuns\\Support\\MillRunType', // batch 37 (M61.01)
+            'lender_money' => 'App\\Modules\\SackAdvances\\Support\\LenderMoneyType', // batch 37 (M61.04)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -770,6 +774,7 @@ return [
             'livestock_use' => 'LU',
             'party_set_off' => 'KT', // batch 35
             'advance_back' => 'KF', 'supplier_bonus' => 'KB', // batch 36
+            'mill_run' => 'MN', 'lender_money' => 'KL', // batch 37
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -883,6 +888,7 @@ return [
             'livestock_use' => 'agri.livestock.unit.view',
             'party_set_off' => 'core.ledger.loan.view', // batch 35
             'advance_back' => 'core.sales.collection.view', 'supplier_bonus' => 'core.purchase.purchase.view', // batch 36
+            'mill_run' => 'agri.rice_mill.mill.view', 'lender_money' => 'agri.rice_mill.advance.view', // batch 37
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1495,7 +1501,7 @@ return [
             'supplier' => ['2010', '2120'],
             'worker' => ['2020', '1110'],
             'landlord' => ['2010'],
-            'lender' => ['2100', '2110', '2120'],
+            'lender' => ['2100', '2110', '2120', '2240'], // 2240 his money passed on by a cold storage (batch 37)
             'borrower' => ['1120'],
             // Batch 24 (M39.04): not while he still has road money.
             'driver' => ['2020', '1110', '1130'],
@@ -1621,7 +1627,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1886,6 +1892,7 @@ return [
             'agri.market' => 'M29',
             'agri.livestock' => 'M30',
             'commerce.feed_shop' => 'M60', // batch 36
+            'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', // batch 37
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2205,7 +2212,7 @@ return [
             'lot_expired' => 'stock.lot_expired',
             'low_stock' => 'stock.low',
         ],
-        'new_lot_types' => ['opening', 'harvest_in', 'purchase_in', 'adjust_in', 'sale_return_in', 'seed_keep_in'],
+        'new_lot_types' => ['opening', 'harvest_in', 'purchase_in', 'adjust_in', 'sale_return_in', 'seed_keep_in', 'process_in'],
         'sources' => [
             'harvest_in' => 'harvest',
             'purchase_in' => 'purchase',
@@ -2213,6 +2220,7 @@ return [
             'adjust_in' => 'adjust',
             'sale_return_in' => 'return',
             'seed_keep_in' => 'other',
+            'process_in' => 'other', // batch 37
         ],
         'grades' => ['a', 'b', 'c'],
         'moisture' => [0, 100],
@@ -2429,6 +2437,9 @@ return [
             // Batch 27 (M43.03): in the morning, how many orders are to be ready today and how many are over their day.
             // Batch 27 (M43.06): the SMS of a laundry are used up, so nobody is told by SMS that the clothes are ready.
             'laundry.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.laundry.sms.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 37 (M62.03): how many trials and deliveries a tailor has today; and the SMS of the shop are used up, so nobody is told that the clothes are ready.
+            'tailor.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.tailoring.work.manage', 'module' => 'commerce.tailoring', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'tailor.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'commerce.tailoring.sms.manage', 'module' => 'commerce.tailoring', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 30 (M49.04): the SMS of an association are used up, so the monthly accounts of its members stand still.
             'coop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'community.association.passbook.sms', 'module' => 'community.association', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 31 (M50.05): the monthly reminder about dues of flats stopped for want of SMS.
@@ -2442,9 +2453,13 @@ return [
             // Batch 35 (M57.02): a running flock without a line of today, in the evening.
             'poultry.evening' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 36 (M60.02): farmers whose collection day is today; (M59.04): the day before a buyer takes a booked animal.
+            // Batch 37 (M61.04): advances against sacks to pay back tomorrow, once for all.
+            'sack_advance.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.rice_mill.advance.view', 'module' => 'agri.rice_mill', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 36 (M60.03): purchases come to their last day to pay a company, once a day for all.
             'company.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.company.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'feed_shop.expiry' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.stock.adjust', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M60.04)
             'feed_shop.collect' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.credit.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'cold.season' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.rice_mill.storage.view', 'module' => 'agri.rice_mill', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M61.03): the last day of a season of the cold storage
             'cattle.booking' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.money.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 35 (M58.02): the milk of a time of the day is not written, in the evening.
             'dairy.milk' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -5635,5 +5650,56 @@ return [
     // Batch 36 (M60.03): companies of a feed shop (CompanyDues\Support\CompanySettings has all of them): the notice in the app so many days before the last day to pay a purchase and its hour,
     // most days to pay that can be typed, days of the longest target.
     'company_dues' => ['notice_on' => true, 'notice_days' => 3, 'notice_time' => '09:25', 'pay_days_max' => 365, 'target_days_max' => 366],
+
+    // Batch 37 (M62.01): clothes with sizes (ClothGoods\Support\ClothSettings has all of them): sizes to tick on the form, most items made at one press, days without a sale after which one is called slow.
+    'cloth_goods' => ['sizes' => ['letters' => ['S', 'M', 'L', 'XL', 'XXL'], 'numbers' => ['38', '40', '42', '44', '46'], 'kids' => ['20', '22', '24', '26', '28', '30', '32', '34', '36']], 'most_at_once' => 60, 'slow_days' => 60],
+
+    // Batch 37 (M61.04): advances of licensed lenders against sacks (SackAdvances\Support\AdvanceSettings has all of them): the notice in the app so many days before the day to pay back, and its hour;
+    // days ahead and back a day may be written. Whether it is open at all stands in sack_advance_permits, never here.
+    'sack_advances' => ['notice_days' => 1, 'notice_time' => '09:35', 'ahead_days' => 730, 'back_days' => 730],
+
+    // Batch 37 (M61.02, M61.03): a cold storage (ColdRooms\Support\ColdSettings has all of them): rent before the sacks leave, the notice in the app so many days before the last day of a season and on the day after it (these three a storage
+    // may change), its hour, sacks on one form, days back that can be written, farmers billed at one press. rent_ceiling: the highest rent of a kilo in paisa with its last day; source: Prothom Alo, 12 September 2026
+    // (prothomalo.com/business/economics/kkbol0cvjr), notice of the Department of Agricultural Marketing of 31 August 2026; the words are lang cold_seasons.ceiling. After its last day nothing is shown; put the next one here.
+    'cold_storage' => ['rent_first' => 1, 'notice' => 1, 'notice_days' => 15, 'news_time' => '08:35', 'per_page' => 50, 'sacks_max' => 100000, 'back_days' => 365, 'bills_at_once' => 100,
+        'rent_ceiling' => ['goods' => ['আলু', 'potato'], 'paisa' => 600, 'until' => '2026-12-31']],
+
+    // Batch 37 (M62.02, M62.03): a tailor (TailorMeasures\Support\TailorSettings has all of them and says what each means). defaults: what a shop may change itself. garments: the starting
+    // list with the places to measure (words: lang tailor_measures.places), never a price. sms: SMS when clothes are ready (TailorSms\Support\ReadySettings), off at the start: it costs money.
+    'tailoring' => [
+        'defaults' => ['measure_months' => 24, 'closed_days' => [], 'day_orders' => 0, 'fitting_days' => 15, 'terms' => '', 'items' => []],
+        'keep_measures' => 5, 'lines_max' => 15, 'pieces_max' => 100, 'due_days_max' => 365, 'news_hours' => [8, 11],
+        'garments' => [
+            'panjabi' => ['bn' => 'পাঞ্জাবি', 'en' => 'Panjabi', 'days' => 7, 'places' => ['length', 'chest', 'belly', 'shoulder', 'sleeve', 'sleeve_open', 'collar', 'hem']],
+            'pyjama' => ['bn' => 'পায়জামা', 'en' => 'Pyjama', 'days' => 5, 'places' => ['length', 'waist', 'hip', 'thigh', 'leg_open', 'rise']],
+            'shirt' => ['bn' => 'শার্ট', 'en' => 'Shirt', 'days' => 5, 'places' => ['length', 'chest', 'belly', 'shoulder', 'sleeve', 'sleeve_open', 'collar']],
+            'pants' => ['bn' => 'প্যান্ট', 'en' => 'Trousers', 'days' => 7, 'places' => ['length', 'waist', 'hip', 'thigh', 'knee', 'leg_open', 'rise']],
+            'salwar' => ['bn' => 'সালোয়ার', 'en' => 'Salwar', 'days' => 5, 'places' => ['length', 'waist', 'hip', 'leg_open', 'rise']],
+            'kameez' => ['bn' => 'কামিজ', 'en' => 'Kameez', 'days' => 7, 'places' => ['length', 'chest', 'waist', 'hip', 'shoulder', 'sleeve', 'sleeve_open', 'armhole', 'neck_front', 'neck_back', 'hem', 'slit']],
+            'blouse' => ['bn' => 'ব্লাউজ', 'en' => 'Blouse', 'days' => 5, 'places' => ['length', 'chest', 'under_bust', 'waist', 'shoulder', 'sleeve', 'sleeve_open', 'armhole', 'neck_front', 'neck_back']],
+            'borka' => ['bn' => 'বোরকা', 'en' => 'Borka', 'days' => 7, 'places' => ['length', 'chest', 'waist', 'hip', 'shoulder', 'sleeve', 'sleeve_open', 'hem', 'cap']],
+        ],
+        'sms' => ['sms' => 0, 'sms_day' => 50, 'sms_month' => 1000],
+    ],
+
+    // Batch 37 (M60.04): a feed shop hears of goods that go out of date (ExpiryWatch\Support\WatchSettings): days before the day on the packet by kind of good, where a shop
+    // starts (it may change them), one more word shortly before the end, most days that can be typed, tabs of the list.
+    'expiry_watch' => ['days' => ['feed' => 15, 'medicine' => 60, 'vaccine' => 60, 'supplement' => 60], 'again_days' => 7, 'days_max' => 365, 'within' => [30, 60, 90], 'per_page' => 50],
+
+    // Batch 37 (M60.05, M61.05): the papers a shop, mill or cold storage usually has, by what it does (kinds of document_types, in the order of the page), and how many days before the
+    // end renewal may be asked for where a source says it (Licences\Support\LicenceList). What the sources say is in lang licences.law.
+    'licences' => [
+        'papers' => [
+            'feed' => ['drug_license', 'feed_license', 'trade_license'],
+            'mill' => ['agri_market_license', 'food_grain_license', 'trade_license', 'fire_license', 'boiler_certificate', 'environment_clearance'],
+            'storage' => ['agri_market_license', 'trade_license', 'fire_license', 'environment_clearance'],
+        ],
+        'renew_from_days' => ['drug_license' => 90],
+        'law' => ['drug_license' => ['feed'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage']],
+    ],
+
+    // Batch 37 (M61.01): a rice mill (MillRuns\Support\MillSettings has all of them): kilos and sacks above which a figure is a slip of the finger, highest moisture and days of drying that can be
+    // typed, by-products on one form, earlier runs his own average is made of, days ahead a run can be noted. What the business does and the usual allowance are its own (/panel/mill_settings).
+    'rice_mill' => ['kg_max' => 10000000, 'sacks_max' => 100000, 'moisture_max' => 60, 'days_max' => 60, 'beside_max' => 12, 'average_of' => 50, 'plan_days' => 60],
 
 ];

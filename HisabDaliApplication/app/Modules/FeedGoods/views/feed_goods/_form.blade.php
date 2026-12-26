@@ -6,5 +6,6 @@
     <x-form.checkboxes name="animals" :label="__('feed_goods.fields.animals')" :options="(array) __('feed_goods.options.animals')" :value="$feedGood->animals ?? []" />
     <x-form.checkbox name="keep_cool" :label="__('feed_goods.fields.keep_cool')" :checked="(bool) $feedGood->keep_cool" />
     <x-form.text name="after_days" :label="__('feed_goods.fields.after_days')" :value="$feedGood->after_days" maxlength="200" :help="__('feed_goods.help.after_days')" />
+    <x-form.number name="expiry_days" :label="__('feed_goods.fields.expiry_days')" :value="$feedGood->expiry_days" :decimals="0" :help="__('feed_goods.help.expiry_days')" />
     <x-form.textarea name="note" :label="__('feed_goods.fields.note')" :value="$feedGood->note" maxlength="500" />
 </div>

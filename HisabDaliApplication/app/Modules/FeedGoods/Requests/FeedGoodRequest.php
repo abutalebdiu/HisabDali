@@ -21,6 +21,11 @@ class FeedGoodRequest extends FormRequest
         return true;
     }
 
+    protected function numericFields(): array
+    {
+        return ['expiry_days'];
+    }
+
     protected function textFields(): array
     {
         return ['company_name', 'after_days', 'note'];

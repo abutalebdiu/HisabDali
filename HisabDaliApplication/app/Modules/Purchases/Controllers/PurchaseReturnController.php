@@ -22,6 +22,7 @@ use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -42,7 +43,7 @@ class PurchaseReturnController extends Controller
         return view('purchases::purchase_returns.index', ['returns' => $returns, 'search' => $q]);
     }
 
-    public function create(Voucher $purchase): View|RedirectResponse
+    public function create(Request $request, Voucher $purchase): View|RedirectResponse
     {
         abort_unless($purchase->voucher_type === 'purchase', 404);
 
@@ -75,7 +76,16 @@ class PurchaseReturnController extends Controller
             return redirect()->route('panel.purchases.show', $purchase)->with('error', __('purchase_returns.messages.nothing_left'));
         }
 
+        // Batch 37 (M60.04): opened from the list of lots that go out of date, that lot goes back and no other.
+        $lotId = old('lines') === null ? $request->query('lot') : collect((array) old('lines'))->pluck('lot_id')->filter()->first();
+
+        $lot = is_string($lotId) && Str::isUuid($lotId) ? \App\Modules\Lots\Models\Lot::query()->where('source_ref_id', $purchase->getKey())->where('qty_balance', '>', 0)->find($lotId) : null;
+        $same = $lot === null ? collect() : $rows->pluck('line')->filter(fn (VoucherLine $l) => (string) $l->item_id === (string) $lot->item_id);
+        $lotLine = $same->count() < 2 ? $same->first() : $same->first(fn (VoucherLine $l) => data_get($l->meta, 'expiry_date') === $lot->expires_on?->toDateString());
+
         return view('purchases::purchase_returns.create', [
+            'lot' => $lotLine === null ? null : $lot,
+            'lotLine' => (string) $lotLine?->id,
             'purchase' => $purchase,
             'rows' => $rows,
             'stores' => PurchaseForm::stores($business, $rows->map(fn ($r) => $r['line']->stock_location_id)->all()),

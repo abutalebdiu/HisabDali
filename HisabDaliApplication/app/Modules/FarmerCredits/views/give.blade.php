@@ -11,6 +11,7 @@
         <form method="POST" action="{{ route('panel.farmer_credits.give.store', $party) }}" class="max-w-2xl space-y-4" novalidate data-give>
             @csrf
             <input type="hidden" name="form_key" value="{{ old('form_key', $formKey) }}">
+            @include('expiry_watch::partials.knowingly') {{-- batch 37 (M60.04) --}}
             <section class="card grid gap-3 sm:grid-cols-2">
                 <x-form.select name="batch_id" :label="__('farmer_credits.give.fields.batch_id')" :options="$batches" :value="$batch" required />
                 <x-form.date name="done_on" :label="__('farmer_credits.give.fields.done_on')" :value="$today" :max="$today" required />

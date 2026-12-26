@@ -2,6 +2,7 @@
 
 namespace App\Modules\FeedGoods\Requests;
 
+use App\Modules\ExpiryWatch\Support\WatchSettings;
 use App\Modules\FeedGoods\Models\FeedGood;
 use App\Support\Access\CurrentBusiness;
 use App\Support\FieldRules;
@@ -22,12 +23,13 @@ trait GoodRules
             'keep_cool' => ['required', 'boolean'],
             'after_days' => ['nullable', ...FieldRules::shortText(200)],
             'note' => ['nullable', ...FieldRules::longText(500)],
+            'expiry_days' => ['nullable', ...FieldRules::count(0, (int) WatchSettings::get('days_max'))], // batch 37 (M60.04)
         ];
     }
 
     /** @return array<string, mixed> as Goods takes it */
     public function good(): array
     {
-        return array_intersect_key($this->validated(), array_flip(['kind', 'animals', 'company_party_id', 'company_name', 'keep_cool', 'after_days', 'note']));
+        return array_intersect_key($this->validated(), array_flip(['kind', 'animals', 'company_party_id', 'company_name', 'keep_cool', 'after_days', 'note', 'expiry_days']));
     }
 }

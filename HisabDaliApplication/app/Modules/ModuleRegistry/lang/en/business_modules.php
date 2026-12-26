@@ -41,6 +41,8 @@ return [
         'M58' => 'A book of cows and calves, milk in the morning and evening, daily customers and a monthly milk bill, breeding, cost of feed and treatment, vaccine plans, and profit by cow.',
         'M59' => 'Cattle bought at the market with price, weight and picture, cost of feed, treatment and labour by animal, monthly weight and growth, sales and advances of buyers, and profit by animal.',
         'M60' => 'Lots, expiry and company of feed and animal medicine, credit to farmers with a collection date, and dues to companies with targets.',
+        'M61' => 'Paddy bought and dried, rice, bran and broken rice out of paddy, sacks of farmers in cold storage by lot, room and slip, rent for the sacks, advances of a licensed lender, and costs of electricity, labour and repairs.',
+        'M62' => 'Stock by size, colour and design, measurements of customers, tailoring orders, advances, trials and deliveries, and an SMS when the clothes are ready.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

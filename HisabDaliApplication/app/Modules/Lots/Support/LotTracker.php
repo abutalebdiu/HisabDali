@@ -3,6 +3,7 @@
 namespace App\Modules\Lots\Support;
 
 use App\Models\Business;
+use App\Modules\ExpiryWatch\Support\SaleStops;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Lots\Models\Lot;
@@ -34,6 +35,7 @@ use Illuminate\Support\Str;
  *     'new_lot'         => ['id' => uuid?, 'lot_no' => 'CB-2611'?, 'expires_on' => 'Y-m-d'?, 'made_on' => ?,
  *                           'attributes' => ['grade' => 'a', 'moisture_pct' => '14.0']?, 'operation_id' => ?, 'party_id' => ?,
  *                           'source_type' => 'harvest'?]   in-lines only: make a lot (FR-M09.03-03)
+ *     'expired_note'    => '…'    why feed that is out of date is sold knowingly (M60.04, batch 37)
  *     'no_lot'          => true   out-line: take the "লট ছাড়া" stock (FR-M09.03-19)
  *     'confirm_expired' => true   the user confirmed an expired lot (MSG-M09.03-01)
  *     'no_repick'       => true   never re-pick (the transfer_out of a lot split, FR-M08.02-11)
@@ -54,6 +56,9 @@ use Illuminate\Support\Str;
  *    lot date, expired lots last; never refused for its lot. Stand-in for
  *    MSG-M09.03-14 (lot_split_required): the web forms of batch 4 have no
  *    lot picker yet, so the server splits the movement over lots itself.
+ *  - a feed shop (M60.04, batch 37): what goes to a buyer never comes from a
+ *    lot that is out of date (ExpiryWatch\Support\SaleStops); one that was
+ *    sold already is kept and the owner is told.
  *  - transfer: the transfer_in takes the same lots as its transfer_out,
  *    unless it names its own (a lot split).
  *  - reversal: the exact opposite of the original movement's allocations.
@@ -118,6 +123,7 @@ final class LotTracker
         $orig = $l['reverses'] ?? null;
         $group = $l['transfer_group_id'] ?? null;
         $named = $l['lot_id'] ?? null;
+        $sale = $in ? ['stop' => null, 'tell' => false] : SaleStops::forLine($business, $l, $channel); // batch 37 (M60.04)
 
         if ($orig) {
             // The exact opposite of the original (FR-M09.03-03 "reversal").
@@ -150,6 +156,7 @@ final class LotTracker
             if ($in) {
                 $allocs[] = ['lot' => $lot, 'qty' => $q, 'repicked' => false, 'expired' => false, 'shortage' => false];
             } else {
+                $sale['stop'] === null || SaleStops::named($sale['stop'], $lot, $date, $l);
                 // Moving an expired lot to another store uses nothing up, so it needs no tick.
                 $confirmed = (bool) ($l['confirm_expired'] ?? false) || (string) $l['type'] === 'transfer_out';
                 $allocs = self::takeNamed($business, $item, $store, $lot, $q, $date, $strict, $confirmed, (bool) ($l['no_repick'] ?? false), $flags);
@@ -172,7 +179,17 @@ final class LotTracker
                 $lot = self::makeLot($business, $item, [], (string) $l['type'], $sourceType, $sourceId, $date, $operationId, $userId, false, $flags);
                 $allocs[] = ['lot' => $lot, 'qty' => $q, 'repicked' => false, 'expired' => false, 'shortage' => false];
             } elseif (! $in) {
-                foreach (self::pick($item, $store, $q, $date, $storeBefore, includeExpired: true) as $p) {
+                $picked = self::pick($item, $store, $q, $date, $storeBefore, includeExpired: $sale['stop'] === null);
+
+                if ($sale['stop'] !== null && ($covered = array_sum(array_column($picked, 'qty'))) < $q) {
+                    if (SaleStops::knowingly($sale['stop'], $l)) {
+                        $picked = self::pick($item, $store, $q, $date, $storeBefore, includeExpired: true);
+                    } else {
+                        SaleStops::short($sale['stop'], $business, $item, $store, $date, $covered);
+                    }
+                }
+
+                foreach ($picked as $p) {
                     if ($p['lot'] === null) {
                         continue; // "লট ছাড়া" stock: no allocation.
                     }
@@ -187,6 +204,10 @@ final class LotTracker
 
         if (! $in && $group !== null && ! $orig) {
             $state['lot_transfer'][$group] = $allocs;
+        }
+
+        if ($sale['tell'] && ($old = array_filter($allocs, fn ($a) => $a['expired'])) !== []) {
+            SaleStops::tell($business, (string) $item->id, (string) reset($old)['lot']->lot_no, $sourceId);
         }
 
         $lots = array_values(array_unique(array_map(fn ($a) => (string) $a['lot']->id, $allocs)));

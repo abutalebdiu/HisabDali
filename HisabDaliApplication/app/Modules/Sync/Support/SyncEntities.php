@@ -132,6 +132,8 @@ final class SyncEntities
         'party_set_off' => ['core.ledger', 'core.ledger.loan.view', null, null], // batch 35: written on the web only
         'advance_back' => ['core.sales', 'core.sales.collection.view', null, null], // batch 36: these two too
         'supplier_bonus' => ['core.purchase', 'core.purchase.purchase.view', null, null],
+        'mill_run' => ['agri.rice_mill', 'agri.rice_mill.mill.view', null, null], // batch 37: these two too
+        'lender_money' => ['agri.rice_mill', 'agri.rice_mill.advance.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],

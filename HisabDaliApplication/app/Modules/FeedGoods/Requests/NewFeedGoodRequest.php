@@ -25,6 +25,11 @@ class NewFeedGoodRequest extends ItemRequest
         return true;
     }
 
+    protected function numericFields(): array
+    {
+        return [...parent::numericFields(), 'expiry_days'];
+    }
+
     protected function textFields(): array
     {
         return [...parent::textFields(), 'company_name', 'after_days', 'note', 'lot_no'];

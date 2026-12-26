@@ -42,6 +42,7 @@
                 @include('salon_bills::partials.voucher_mark', ['voucher' => $sale])
                 @include('laundry_bills::partials.voucher_mark', ['voucher' => $sale])
                 @include('feed_goods::partials.to_say', ['items' => $items->pluck('item_id')->all()]) {{-- batch 36 (M60.01) --}}
+                @if ($why = $items->map(fn ($l) => data_get($l->meta, 'expired_note'))->filter()->first())<p class="mt-2 text-sm text-amber-900">{{ __('expiry_watch.knowingly.said', ['why' => $why]) }}</p>@endif {{-- batch 37 (M60.04) --}}
             </section>
 
             {{-- Lines: cards on phones, a table on wider screens --}}

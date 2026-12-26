@@ -119,6 +119,8 @@ return [
         'party_set_off' => 'দেনা-পাওনা কাটাকাটি',
         'advance_back' => 'ক্রেতার অগ্রিম ফেরত',
         'supplier_bonus' => 'কোম্পানির কমিশন ও বোনাস',
+        'mill_run' => 'ধান শুকানো ও ভাঙানো',
+        'lender_money' => 'ঋণদাতার টাকা নেওয়া ও দেওয়া',
         // Batch 23 (M81.11).
         'service_fee' => 'সেবার বিলে HisabDali-র ফি',
         'service_let_off' => 'সেবার বিলে ছাড়',

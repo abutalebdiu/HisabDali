@@ -145,7 +145,9 @@ final class SaleBuilder
                     'item_kind' => $stocked ? null : 'no_stock',
                     // M09.03 (batch 7, added by hand): a lot the form or the app named; empty = the pick order.
                     'lot_id' => $stocked && filled($row['lot_id'] ?? null) ? (string) $row['lot_id'] : null,
-                    'confirm_expired' => $stocked && ! empty($row['confirm_expired']) ? true : null,
+                    // expired_note (batch 37, M60.04): why feed that is out of date is sold knowingly; for the whole sale.
+                    'confirm_expired' => $stocked && (! empty($row['confirm_expired']) || filled($input['expired_note'] ?? null)) ? true : null,
+                    'expired_note' => $stocked && filled($input['expired_note'] ?? null) ? mb_substr((string) $input['expired_note'], 0, 200) : null,
                     // Batch 26 (M42.03): the VAT is inside this one price; no request passes it on.
                     'vat_inside' => ! empty($row['vat_inside']) ? true : null,
                 ], fn ($v) => $v !== null),

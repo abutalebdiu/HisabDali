@@ -4,7 +4,7 @@
 return [
     'title' => 'Feed and medicine',
     'singular' => 'Feed or medicine',
-    'nav' => ['label' => 'Feed and medicine shop', 'goods' => 'Feed and medicine', 'credits' => 'Credit to farmers', 'companies' => 'Accounts of companies'],
+    'nav' => ['label' => 'Feed and medicine shop', 'goods' => 'Feed and medicine', 'credits' => 'Credit to farmers', 'companies' => 'Accounts of companies', 'expiry' => 'Soon out of date', 'licences' => 'Licence'],
     'none' => 'No feed or medicine is written yet. Add the first: its name, price, how much there is and the expiry on the packet.',
     'cool' => 'Keep it cool',
     'all' => 'All',
@@ -38,20 +38,21 @@ return [
     'fields' => [
         'item_id' => 'Product of the shop', 'name' => 'Name', 'kind' => 'What it is', 'animals' => 'For which animals', 'company_party_id' => 'Company', 'company_name' => 'Name of the company (if not on the list)', 'keep_cool' => 'Keep it cool',
         'after_days' => 'After how many days meat, milk or eggs may be sold', 'note' => 'Note', 'base_unit_id' => 'Counted in', 'pack_unit_id' => 'Larger measure', 'pack_factor' => 'How many in it', 'buy_price' => 'Buying price', 'sell_price' => 'Selling price',
-        'low_stock_qty' => 'Tell me when less than', 'code' => 'Barcode or code', 'opening_qty' => 'How much there is', 'opening_date' => 'As of the day', 'lot_no' => 'Lot number', 'expires_on' => 'Expiry date', 'per' => 'Price and amount',
+        'low_stock_qty' => 'Tell me when less than', 'code' => 'Barcode or code', 'opening_qty' => 'How much there is', 'opening_date' => 'As of the day', 'lot_no' => 'Lot number', 'expires_on' => 'Expiry date', 'expiry_days' => 'Tell me how many days before the expiry', 'per' => 'Price and amount',
     ],
-    'help' => ['after_days' => 'Write just what the packet says, such as "meat 7 days, milk 3 days". It is shown at the sale.', 'pack_factor' => 'Such as 50 kilos in a bag', 'company_party_id' => 'Whom you buy it from', 'lot_no' => 'If it is on the packet', 'expires_on' => 'Write it if it is on the packet'],
+    'help' => ['expiry_days' => 'Empty: what is set for this kind of goods', 'after_days' => 'Write just what the packet says, such as "meat 7 days, milk 3 days". It is shown at the sale.', 'pack_factor' => 'Such as 50 kilos in a bag', 'company_party_id' => 'Whom you buy it from', 'lot_no' => 'If it is on the packet', 'expires_on' => 'Write it if it is on the packet'],
     'options' => [
         'kind' => ['feed' => 'Feed', 'medicine' => 'Medicine', 'vaccine' => 'Vaccine', 'supplement' => 'Vitamins and minerals', 'tool' => 'Tools'],
         'animals' => ['poultry' => 'Chickens and ducks', 'dairy' => 'Dairy cows', 'cattle' => 'Beef cattle', 'fish' => 'Fish', 'goat' => 'Goats and sheep', 'pets' => 'Pets'],
     ],
     'lots' => [
-        'title' => 'Lots by expiry', 'intro' => 'What expires first goes out first.', 'over' => 'Past expiry: please do not sell, keep apart', 'over_help' => 'When you throw them away, write it on the page that corrects the stock.', 'over_short' => 'Past expiry', 'good' => 'What goes out first', 'no_day' => 'No expiry written',
-        'none' => 'There is nothing in the shop by lot.', 'here' => 'What is in the shop', 'used' => 'Lots that are used up', 'lot' => 'Lot :no', 'left' => ':qty left', 'from' => ':source', 'adjust' => 'Write goods thrown away', 'days_left' => ':n days left', 'without' => 'Without a lot: :qty',
+        'title' => 'Lots by expiry', 'intro' => 'What expires first goes out first.', 'over' => 'Past expiry: please do not sell, keep apart', 'over_help' => 'Medicine, vaccines and vitamins that are out of date can no longer be sold; for feed a reason has to be written.', 'over_short' => 'Past expiry', 'good' => 'What goes out first', 'no_day' => 'No expiry written',
+        'none' => 'There is nothing in the shop by lot.', 'here' => 'What is in the shop', 'used' => 'Lots that are used up', 'lot' => 'Lot :no', 'left' => ':qty left', 'from' => ':source', 'adjust' => 'Write goods given back or thrown away', 'days_left' => ':n days left', 'without' => 'Without a lot: :qty',
     ],
     'sold' => ['title' => 'Sales', 'sum' => 'Sold in the last :n days (less returns): :qty, :sum', 'none' => 'Not sold yet.'],
     'columns' => ['name' => 'Name', 'kind' => 'What it is', 'company' => 'Company', 'stock' => 'In the shop', 'expiry' => 'Expiry', 'price' => 'Selling price', 'after_days' => 'Days on the packet', 'state' => 'State', 'lot' => 'Lot', 'left' => 'Left', 'source' => 'Came from'],
     'errors' => [
+        'old_stock' => 'There are pieces of :name in the shop that are out of date. Give them back or throw them away first, then change the kind or take it off the list.',
         'item' => 'This product cannot be taken here: choose one of which stock is kept.', 'already' => ':name is on this list already.', 'company' => 'The company cannot be found.', 'name_taken' => 'There is a product called :name already. Take it from the products of the shop.',
         'pack' => 'Write how much a bag or carton holds.', 'buy_price' => 'Write the buying price when there are goods in the shop, or the profit will be wrong.',
     ],

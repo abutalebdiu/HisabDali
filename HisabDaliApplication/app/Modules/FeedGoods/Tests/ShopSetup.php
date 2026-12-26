@@ -127,7 +127,7 @@ trait ShopSetup
     protected function clean(TestResponse $page): TestResponse
     {
         $page->assertOk();
-        $this->assertSame(0, preg_match('/(?<![\w.\/])(feed_goods|company_dues|dairy_cows|items|lots)\.[a-z_]+(\.[a-z_0-9]+)*(?![\w(\/])/', (string) $page->getContent(), $m), $m[0] ?? '');
+        $this->assertSame(0, preg_match('/(?<![\w.\/])(feed_goods|company_dues|dairy_cows|items|lots|expiry_watch|licences)\.[a-z_]+(\.[a-z_0-9]+)*(?![\w(\/])/', (string) $page->getContent(), $m), $m[0] ?? '');
 
         return $page;
     }

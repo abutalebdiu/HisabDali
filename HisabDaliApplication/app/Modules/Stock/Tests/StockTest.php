@@ -5,6 +5,7 @@ namespace App\Modules\Stock\Tests;
 use App\Models\Business;
 use App\Models\ProductCategory;
 use App\Models\Unit;
+use App\Models\UnitConversion;
 use App\Modules\Categories\Database\Seeders\ProductCategorySeeder;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\BusinessBooks;
@@ -13,6 +14,7 @@ use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Models\StockLocation;
 use App\Modules\Stock\Models\StockMovement;
 use App\Modules\Stock\Support\Adjustments;
+use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\OpeningStock;
 use App\Modules\Stock\Support\StockException;
 use App\Modules\Stock\Support\StockService;
@@ -342,5 +344,31 @@ class StockTest extends TestCase
         $this->signInOwner('retail');
 
         $this->get(route('panel.stores.show', $store))->assertNotFound();
+    }
+
+    /** Batch 37: a form with all items says the same as one item at a time, without asking again for every item. */
+    public function test_units_of_many_items_are_those_of_each_item(): void
+    {
+        $own = $this->item('নিজের মণ');
+        UnitConversion::query()->forceCreate(['from_unit_id' => Unit::where('key', 'maund')->value('id'), 'to_unit_id' => $this->kg(), 'factor' => 37.32, 'scope' => 'item', 'business_id' => $this->business->id, 'item_id' => $own->id, 'valid_from' => '2020-01-01']);
+        $sack = $this->item('বস্তার চাল');
+        $sack->forceFill(['pack_unit_id' => Unit::where('key', 'bag')->orWhere('key', 'sack')->value('id'), 'pack_factor' => 50])->save();
+        $all = collect([$own, $sack, ...array_map(fn (int $n) => $this->item('পণ্য '.$n), range(1, 5))])->map(fn (Item $i) => $i->fresh(['baseUnit', 'packUnit']));
+
+        $many = ItemUnits::forMany($all, $this->business);
+
+        foreach ($all as $item) {
+            $this->assertSame(ItemUnits::labels($item, $this->business), $many[$item->id]['units']);
+            $this->assertSame(ItemUnits::defaultUnit($item, $this->business), $many[$item->id]['unit']);
+        }
+
+        $asked = function (int $n) use ($all): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            ItemUnits::forMany($all->slice(2, $n), $this->business);
+
+            return count(DB::getQueryLog());
+        };
+        $this->assertSame($asked(1), $asked(5));
     }
 }

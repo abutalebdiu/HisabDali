@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Modules\Licences\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Documents\Support\DocumentTypes;
+use App\Modules\Licences\Support\LicenceList;
+use App\Modules\MillRuns\Support\MillKinds;
+use App\Modules\Reports\Support\ModuleSwitch;
+use App\Support\Access\CurrentBusiness;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** M60.05, M61.05 The papers a shop, mill or cold storage usually has. Written by hand (batch 37): the papers are those of Documents, so there is no table to generate. */
+class LicenceController extends Controller
+{
+    public function index(): View
+    {
+        $business = CurrentBusiness::get();
+        abort_unless(LicenceList::maySee($business), 403);
+        $rows = collect(LicenceList::rows($business));
+
+        return view('licences::licences.index', [
+            'business' => $business, 'rows' => $rows->where('state', '!=', 'not_needed')->values(), 'not' => $rows->where('state', 'not_needed')->values(),
+            'nav' => ModuleSwitch::on($business, 'M60') ? 'feed_goods' : (MillKinds::does($business, MillKinds::MILL) ? 'mill_runs' : 'cold_lots'),
+        ]);
+    }
+
+    /** "আমার লাগে না", and back again. */
+    public function need(Request $request, string $kind): RedirectResponse
+    {
+        $business = CurrentBusiness::get();
+        abort_unless(LicenceList::maySee($business) && in_array($kind, LicenceList::kinds($business), true), 404);
+        $needed = $request->boolean('needed');
+        LicenceList::need($business, $kind, $needed);
+
+        return redirect()->route('panel.licences.index')->with('success', __('licences.'.($needed ? 'needed_again' : 'put_away'), ['paper' => DocumentTypes::label($kind)]));
+    }
+}

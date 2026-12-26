@@ -58,7 +58,7 @@ use Illuminate\Support\Str;
  */
 final class StockService
 {
-    public const IN_TYPES = ['opening', 'harvest_in', 'transfer_in', 'adjust_in', 'purchase_in', 'sale_return_in', 'seed_keep_in'];
+    public const IN_TYPES = ['opening', 'harvest_in', 'transfer_in', 'adjust_in', 'purchase_in', 'sale_return_in', 'seed_keep_in', 'process_in'];
 
     /**
      * @param  list<array<string, mixed>>  $lines
@@ -302,6 +302,7 @@ final class StockService
             'new_lot' => $line['new_lot'] ?? null,
             'no_lot' => (bool) ($line['no_lot'] ?? false),
             'confirm_expired' => (bool) ($line['confirm_expired'] ?? false),
+            'expired_note' => $line['expired_note'] ?? null, // batch 37 (M60.04)
             'no_repick' => (bool) ($line['no_repick'] ?? false),
         ];
     }

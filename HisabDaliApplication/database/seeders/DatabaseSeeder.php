@@ -168,6 +168,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\FatCattle\Database\Seeders\FatDemoSeeder::class);
             // Batch 36: "নমুনা ফিড ও ভেট দোকান" (M60): goods of two companies by lot, dues and a target, farmers on credit.
             $this->call(\App\Modules\FeedGoods\Database\Seeders\FeedShopDemoSeeder::class);
+            // Batch 37: "নমুনা রাইস মিল ও হিমাগার" (M61): paddy bought, dried and milled, costs, sacks of farmers in two rooms.
+            $this->call(\App\Modules\MillRuns\Database\Seeders\RiceMillDemoSeeder::class);
+            // Batch 37: "নমুনা কাপড় ও টেইলার্স" (M62): two goods with sizes, stock, a sale, and orders of the tailor.
+            $this->call(\App\Modules\ClothGoods\Database\Seeders\ClothShopDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).

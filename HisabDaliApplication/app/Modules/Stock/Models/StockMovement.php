@@ -26,6 +26,7 @@ class StockMovement extends Model
         'opening', 'harvest_in', 'transfer_in', 'transfer_out', 'adjust_in', 'adjust_out', 'damage_out', 'reversal',
         'purchase_in', 'purchase_return_out', 'sale_out', 'sale_return_in', 'consume_out',
         'own_use_out', 'seed_keep_out', 'seed_keep_in', 'landlord_share_out', 'donation_out',
+        'process_out', 'process_in', // batch 37: goods made out of other goods (paddy dried or milled, M61.01)
     ];
 
     public const UPDATED_AT = null;

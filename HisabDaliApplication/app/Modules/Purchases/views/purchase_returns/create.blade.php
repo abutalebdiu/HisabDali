@@ -39,6 +39,7 @@
                     ]) }}
                 </p>
                 @if ($row['left'] > 0)
+                    @if ($lot !== null && $lotLine === (string) $line->id)<input type="hidden" name="lines[{{ $line->id }}][lot_id]" value="{{ $lot->id }}"><p class="col-span-2 sm:col-span-4 text-sm text-gray-700">{{ __('expiry_watch.this_lot', ['no' => $lot->lot_no, 'qty' => StockQty::text($line->item, $lot->qty_balance, $biz)]) }}</p>@endif {{-- batch 37 (M60.04) --}}
                     <x-form.number name="lines[{{ $line->id }}][qty]" :label="__('purchase_returns.fields.qty_in', ['unit' => $unitName($line->unit)])" :value="old('lines.'.$line->id.'.qty')" :decimals="3" :help="__('purchase_returns.max_help', ['qty' => Display::quantity($row['left_in_unit'])])" data-return-qty />
                     <x-form.select name="lines[{{ $line->id }}][store_id]" :label="__('purchase_returns.fields.store_id')" :value="old('lines.'.$line->id.'.store_id', $line->stock_location_id)" :options="$stores" />
                     <p class="col-span-2 text-sm text-right self-end">{{ __('purchase_returns.value') }}: <span data-return-value>—</span></p>

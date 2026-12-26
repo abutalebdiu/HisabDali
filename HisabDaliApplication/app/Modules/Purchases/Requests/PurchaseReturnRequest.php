@@ -56,6 +56,7 @@ class PurchaseReturnRequest extends FormRequest
             'lines' => ['required', 'array', 'min:1'],
             'lines.*.qty' => ['required', ...FieldRules::quantity()],
             'lines.*.store_id' => ['nullable', 'uuid', Rule::exists('stock_locations', 'id')->where('business_id', $business)->where('status', StockLocation::ACTIVE), OwnSites::storeRule($this->route('purchase')->lines()->pluck('stock_location_id'))],
+            'lines.*.lot_id' => ['nullable', 'uuid'], // batch 37 (M60.04)
             'settle_due' => ['nullable', ...FieldRules::moneyOrZero()],
             'refund_account_id' => ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('is_payment_account', true)->where('status', Account::ACTIVE)],
             'reason' => ['required', 'string', "min:{$min}", "max:{$max}"],

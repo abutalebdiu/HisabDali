@@ -69,6 +69,8 @@ return [
         'seed_keep_in' => 'বীজ রাখা',
         'landlord_share_out' => 'জমির মালিকের ভাগ',
         'donation_out' => 'দান',
+        'process_out' => 'ভাঙানো বা শুকানোয় গেছে',
+        'process_in' => 'ভাঙানো বা শুকানো থেকে এসেছে',
     ],
     'card' => [
         'title' => ':item: মজুদের হিসাব',

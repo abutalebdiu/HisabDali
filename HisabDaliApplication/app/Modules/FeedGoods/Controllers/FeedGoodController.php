@@ -127,10 +127,12 @@ class FeedGoodController extends Controller
 
     public function destroy(string $good): RedirectResponse
     {
-        $business = CurrentBusiness::get();
-        Goods::remove($business, Goods::find($business, $good));
+        return $this->doing(function () use ($good) {
+            $business = CurrentBusiness::get();
+            Goods::remove($business, Goods::find($business, $good));
 
-        return redirect()->route('panel.feed_goods.index')->with('success', __('feed_goods.removed'));
+            return redirect()->route('panel.feed_goods.index')->with('success', __('feed_goods.removed'));
+        });
     }
 
     /** Suppliers to choose as the company. @return array<string, string> */

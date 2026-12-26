@@ -37,6 +37,7 @@
 @endphp
 <x-layouts.panel :title="__('pos.title').' · '.$outlet->name">
     @include('feed_goods::partials.sale_note') {{-- batch 36 (M60.01) --}}
+    @include('cloth_goods::partials.pick', ['to' => 'pos']) {{-- batch 37 (M62.01) --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl sm:text-2xl font-semibold">{{ __('pos.title') }}</h1>
@@ -402,6 +403,8 @@
             const norm = (s) => digits(s).trim().toLowerCase();
             const closeResults = () => { results.hidden = true; results.innerHTML = ''; found = []; active = -1; };
             const pick = (id) => { addLine({ item_id: id }, true); search.value = ''; closeResults(); search.focus(); };
+            // Batch 37 (M62.01): a size and colour tapped in cloth_goods::partials.pick.
+            document.addEventListener('cloth:pick', (e) => { if (items[e.detail]) pick(e.detail); });
             const drawResults = () => {
                 results.innerHTML = '';
                 found.forEach((id, i) => {

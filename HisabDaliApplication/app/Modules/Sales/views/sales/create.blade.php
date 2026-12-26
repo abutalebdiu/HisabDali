@@ -24,9 +24,11 @@
     <a href="{{ route('panel.sales.index') }}" class="btn-link !px-0">← {{ __('sales.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-1 mb-4">{{ __('sales.new') }}</h1>
     @include('feed_goods::partials.sale_note') {{-- batch 36 (M60.01) --}}
+    @include('cloth_goods::partials.pick', ['to' => 'sale']) {{-- batch 37 (M62.01) --}}
 
     <form method="POST" action="{{ route('panel.sales.store') }}" class="space-y-4 max-w-5xl" novalidate data-sale-form>
         @csrf
+        @include('expiry_watch::partials.knowingly') {{-- batch 37 (M60.04) --}}
 
         @if (session('below_cost'))
             <div class="card border-amber-300 bg-amber-50 space-y-2" role="alert">

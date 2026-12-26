@@ -178,7 +178,7 @@ class ModuleRolloutTest extends TestCase
     public function test_a_module_cannot_be_narrowed_while_modules_that_need_it_are_on(): void
     {
         // Only M11 needs M09 here: the other modules that need it are off.
-        foreach (['M06', 'M08', 'M12', 'M14', 'M15', 'M35', 'M45', 'M46', 'M57', 'M58', 'M59', 'M60'] as $code) {
+        foreach (['M06', 'M08', 'M12', 'M14', 'M15', 'M35', 'M45', 'M46', 'M57', 'M58', 'M59', 'M60', 'M61', 'M62'] as $code) {
             $this->set($code, ['rollout' => PlatformModule::ROLLOUT_OFF]);
         }
         $this->set('M11', ['status' => PlatformModule::BUILT, 'rollout' => PlatformModule::ROLLOUT_PILOT, 'pilot_districts' => ['dhaka', 'gazipur']]);

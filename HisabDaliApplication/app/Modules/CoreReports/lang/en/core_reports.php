@@ -181,6 +181,8 @@ return [
             'seed_keep_in' => 'Kept as seed (in)',
             'landlord_share_out' => 'Landlord share',
             'donation_out' => 'Donation',
+            'process_out' => 'Used in milling or drying',
+            'process_in' => 'Came from milling or drying',
             'harvest_true_up' => 'Harvest cost true-up',
             'shortage_revaluation' => 'Shortage revaluation',
         ],

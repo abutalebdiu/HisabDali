@@ -118,6 +118,16 @@ class Permissions
                 'commerce.feed_shop.company.view' => [['কোম্পানির দেনা, শর্ত ও টার্গেট দেখা', 'View dues, terms and targets of companies'], false],
                 'commerce.feed_shop.company.manage' => [['কোম্পানির শর্ত, টার্গেট ও কমিশন লেখা', 'Record terms, targets and commission of companies'], false],
             ]],
+            // Batch 37: a clothing shop and tailor (M62); goods, stock and sales keep the common keys. Whoever only sews sees the work and the measurements, no price and no mobile.
+            'commerce.tailoring' => [['কাপড় ও টেইলারিং', 'Clothing and tailoring'], 'M62', [
+                'commerce.tailoring.measure.view' => [['গ্রাহকের মাপ দেখা', 'View measurements of customers'], false],
+                'commerce.tailoring.measure.manage' => [['গ্রাহকের মাপ লেখা ও বদল', 'Record and change measurements'], false],
+                'commerce.tailoring.order.view' => [['দর্জির অর্ডার, দাম ও বাকি দেখা', 'View tailoring orders, prices and dues'], false],
+                'commerce.tailoring.order.create' => [['দর্জির অর্ডার নেওয়া, অগ্রিম ও ডেলিভারি লেখা', 'Take tailoring orders, advances and deliveries'], false],
+                'commerce.tailoring.order.manage' => [['দর্জির অর্ডার বদল, বাতিল ও দাম ঠিক করা', 'Change and cancel tailoring orders, set prices'], false],
+                'commerce.tailoring.work.manage' => [['কাটা, সেলাই ও ট্রায়ালের ধাপ এগিয়ে নেওয়া', 'Move work through cutting, sewing and trial'], false],
+                'commerce.tailoring.sms.manage' => [['কাপড় তৈরি হলে SMS-এর নিয়ম ঠিক করা', 'Set the SMS that says clothes are ready'], false],
+            ]],
             'commerce.seller' => [['অনলাইনে বিক্রি', 'Sell online'], 'M15', [
                 'commerce.seller.profile.view' => [['বিক্রেতা যাচাইয়ের অবস্থা দেখা', 'View seller verification'], false],
                 'commerce.seller.profile.update' => [['বিক্রেতার তথ্য ও এনআইডি দেওয়া', 'Give seller details and NID'], true],
@@ -823,6 +833,21 @@ class Permissions
                 'agri.market.watch.manage' => [['নিজের ফসল ও হাট বেছে রাখা, দামের খবর', 'Choose own crops and markets, and news of prices'], false],
             ]],
             // Batch 25 (M30): animals, poultry and ponds.
+            // Batch 37: a rice mill and a cold storage (M61); goods, purchases and sales keep the common keys.
+            'agri.rice_mill' => [['রাইস মিল ও হিমাগার', 'Rice mill and cold storage'], 'M61', [
+                'agri.rice_mill.mill.view' => [['ধান কেনা, শুকানো ও ভাঙানোর হিসাব দেখা', 'View paddy bought, dried and milled'], false],
+                'agri.rice_mill.mill.record' => [['ধান শুকানো ও ভাঙানো লেখা', 'Record drying and milling'], false],
+                'agri.rice_mill.mill.manage' => [['ধান ভাঙানোর লেখা বাতিল, মিলের নিয়ম ঠিক করা', 'Take back milling records, set the mill'], false],
+                'agri.rice_mill.storage.view' => [['হিমাগারের বস্তা, লট ও ঘর দেখা', 'View sacks, lots and rooms of the storage'], false],
+                'agri.rice_mill.storage.record' => [['বস্তা রাখা ও ছাড়া লেখা', 'Record sacks coming in and going out'], false],
+                'agri.rice_mill.storage.manage' => [['ঘর, মৌসুম ও ভাড়ার হার ঠিক করা, বস্তার লেখা বাতিল', 'Set rooms, seasons and rates, take back sack records'], false],
+                'agri.rice_mill.rent.view' => [['বস্তার ভাড়া ও কার কত বাকি দেখা', 'View rent for sacks and who owes'], false],
+                'agri.rice_mill.rent.manage' => [['ভাড়ার বিল করা ও বাতিল', 'Make and take back rent bills'], false],
+                'agri.rice_mill.advance.view' => [['বস্তার বিপরীতে ঋণদাতার অগ্রিম দেখা', 'View advances of lenders against sacks'], false],
+                'agri.rice_mill.advance.manage' => [['বস্তার বিপরীতে ঋণদাতার অগ্রিম লেখা', 'Record advances of lenders against sacks'], false],
+                'agri.rice_mill.cost.view' => [['মিল ও হিমাগারের খরচ দেখা', 'View costs of the mill and the storage'], false],
+                'agri.rice_mill.cost.record' => [['বিদ্যুৎ, শ্রমিক ও মেরামতের খরচ লেখা', 'Record costs of electricity, labour and repairs'], false],
+            ]],
             'agri.livestock' => [['পশু, মুরগি ও মাছ', 'Animals, poultry and fish'], 'M30', [
                 'agri.livestock.unit.view' => [['পশু, পাল ও পুকুর দেখা', 'View animals, flocks and ponds'], false],
                 'agri.livestock.unit.manage' => [['পশু, পাল, পুকুর ও ব্যাচ যোগ, বদল ও শেষ করা', 'Add, change and finish animals, flocks, ponds and batches'], false],
@@ -958,6 +983,8 @@ class Permissions
                 'agri.livestock.unit.view', 'agri.livestock.record.create',
                 'agri.livestock.plan.view', // batch 35
                 'agri.livestock.milk.deliver', 'commerce.feed_shop.credit.view', // batch 36
+                'agri.rice_mill.mill.view', 'agri.rice_mill.mill.record', 'agri.rice_mill.storage.view', 'agri.rice_mill.storage.record', // batch 37
+                'commerce.tailoring.measure.view', 'commerce.tailoring.measure.manage', 'commerce.tailoring.order.view', 'commerce.tailoring.order.create', 'commerce.tailoring.work.manage',
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -984,7 +1011,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

@@ -42,6 +42,8 @@ class UnitSeeder extends Seeder
             ['sheet', 'শিট (তা)', 'sheet', 'শিট', 'sheet', 'count', false],
             ['ream', 'রিম', 'ream', 'রিম', 'ream', 'count', false],
             ['cft', 'ঘনফুট (CFT)', 'cubic foot (CFT)', 'ঘনফুট', 'cft', 'package', false],
+            // Batch 37 (M62): cloth sold by the yard.
+            ['yard', 'গজ', 'yard', 'গজ', 'yd', 'package', false],
         ];
 
         $sort = [];

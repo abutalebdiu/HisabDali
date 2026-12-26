@@ -63,6 +63,10 @@ final class VoucherLots
             $keys['confirm_expired'] = true;
         }
 
+        if ($why = data_get($line, 'meta.expired_note')) { // batch 37 (M60.04): feed that is out of date, sold knowingly
+            $keys['expired_note'] = (string) $why;
+        }
+
         return $keys;
     }
 

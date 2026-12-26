@@ -9,7 +9,7 @@
     @if ($lots['over'] !== [])
         <section class="card mb-4 border-rose-200">
             <h2 class="font-semibold text-rose-800">{{ __('feed_goods.lots.over') }}</h2>
-            <p class="text-sm text-gray-600">{{ __('feed_goods.lots.over_help') }} @allowed('core.inventory.stock.adjust')<a href="{{ route('panel.stock.move_create', ['kind' => 'adjust_out']) }}" class="btn-link !p-0">{{ __('feed_goods.lots.adjust') }}</a>@endallowed</p>
+            <p class="text-sm text-gray-600">{{ __('feed_goods.lots.over_help') }} @allowed('core.inventory.lot.view')<a href="{{ route('panel.expiry_watch.index', ['tab' => 'over']) }}" class="btn-link !p-0">{{ __('feed_goods.lots.adjust') }}</a>@endallowed</p>
             <ul class="divide-y divide-gray-100 text-sm">@foreach ($lots['over'] as $row)@include('feed_goods::partials.lot', $row + ['named' => true])@endforeach</ul>
         </section>
     @endif

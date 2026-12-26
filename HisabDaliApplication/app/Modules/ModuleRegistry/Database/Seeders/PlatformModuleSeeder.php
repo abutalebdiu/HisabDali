@@ -24,7 +24,7 @@ class PlatformModuleSeeder extends Seeder
     public const ALWAYS_ON = ['M01', 'M02', 'M03', 'M04', 'M10', 'M13', 'M22', 'M23', 'M24', 'M25', 'M26', 'M31', 'M32'];
 
     /** Modules with pages in this code base today (batch 1, 13 December 2026). Update as modules are built. */
-    public const BUILT = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M14', 'M15', 'M24', 'M27', 'M28', 'M29', 'M30', 'M31', 'M33', 'M34', 'M35', 'M36', 'M37', 'M38', 'M39', 'M40', 'M41', 'M42', 'M43', 'M44', 'M45', 'M46', 'M47', 'M48', 'M49', 'M50', 'M51', 'M52', 'M53', 'M54', 'M55', 'M56', 'M57', 'M58', 'M59', 'M60', 'M79', 'M80', 'M81'];
+    public const BUILT = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', 'M12', 'M14', 'M15', 'M24', 'M27', 'M28', 'M29', 'M30', 'M31', 'M33', 'M34', 'M35', 'M36', 'M37', 'M38', 'M39', 'M40', 'M41', 'M42', 'M43', 'M44', 'M45', 'M46', 'M47', 'M48', 'M49', 'M50', 'M51', 'M52', 'M53', 'M54', 'M55', 'M56', 'M57', 'M58', 'M59', 'M60', 'M61', 'M62', 'M79', 'M80', 'M81'];
 
     /**
      * code => [name bn, name en, layer, first release, depends on, optional (ঐচ্ছিক)]

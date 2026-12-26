@@ -76,12 +76,15 @@ class OpeningStockController extends Controller
     {
         $out = [];
 
-        foreach (Item::query()->where('status', Item::ACTIVE)->where('track_stock', true)->where('item_type', '!=', 'service')
-            ->with(['baseUnit', 'packUnit'])->orderBy('name')->get() as $item) {
+        $items = Item::query()->where('status', Item::ACTIVE)->where('track_stock', true)->where('item_type', '!=', 'service')
+            ->with(['baseUnit', 'packUnit'])->orderBy('name')->get();
+        $units = ItemUnits::forMany($items, $business);
+
+        foreach ($items as $item) {
             $out[$item->id] = [
                 'name' => $item->name,
-                'units' => ItemUnits::labels($item, $business),
-                'unit' => ItemUnits::defaultUnit($item, $business),
+                'units' => $units[(string) $item->id]['units'],
+                'unit' => $units[(string) $item->id]['unit'],
                 'rate' => $item->buy_price === null ? '' : rtrim(rtrim((string) $item->buy_price, '0'), '.'),
             ];
         }

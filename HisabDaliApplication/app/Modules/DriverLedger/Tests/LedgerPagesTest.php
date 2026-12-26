@@ -149,15 +149,15 @@ class LedgerPagesTest extends TestCase
         StaffCash::advance($business, ['party_id' => (string) $driver->party_id, 'amount_paisa' => 34500, 'from_account_id' => (string) $cash->id, 'given_on' => self::DAY, 'purpose' => 'তেল কেনা'], (string) $owner->id);
         $this->assertSame(['advance' => 34500, 'wages' => 0], DriverBook::apart((string) $business->id, (string) $driver->party_id));
         $this->assertSame(70000, DriverBook::statement($business->fresh(), $driver->party, self::DAY, self::DAY)['closing']);
-        $this->get(route('panel.driver_ledger.show', $driver))->assertOk()->assertSee(__('driver_ledger.apart.title'))->assertSee('৩৪৫');
+        $this->get(route('panel.driver_ledger.show', $driver))->assertOk()->assertSee(__('driver_ledger.apart.title'))->assertSee('৳৩৪৫');
 
         $this->signInStaff($business, 'viewer');
         $page = $this->get(route('panel.driver_ledger.show', $driver))->assertOk();
-        Access::allows('core.ledger.staff.view') ? $page->assertSee('৩৪৫') : $page->assertDontSee('৩৪৫');
+        Access::allows('core.ledger.staff.view') ? $page->assertSee('৳৩৪৫') : $page->assertDontSee('৳৩৪৫');
         $role = DB::table('memberships')->where('business_id', $business->id)->where('user_id', auth()->id())->value('role_id');
         DB::table('role_permissions')->where('role_id', $role)->whereIn('permission', ['core.ledger.staff.view', 'hr.salary.view'])->delete();
         $this->freshAccess();
-        $this->get(route('panel.driver_ledger.show', $driver))->assertOk()->assertDontSee('৩৪৫');
+        $this->get(route('panel.driver_ledger.show', $driver))->assertOk()->assertDontSee('৳৩৪৫');
         DB::table('role_permissions')->where('role_id', $role)->where('permission', 'transport.collection.deposit.view')->delete();
         $this->freshAccess();
         $this->get(route('panel.driver_ledger.index'))->assertForbidden();

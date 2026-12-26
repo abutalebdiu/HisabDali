@@ -3,6 +3,7 @@
 namespace App\Modules\Lots\Support;
 
 use App\Models\Business;
+use App\Modules\ExpiryWatch\Support\AlertDays;
 use App\Modules\Items\Models\Item;
 use App\Modules\Lots\Models\Lot;
 use App\Modules\Lots\Models\StockAlert;
@@ -31,6 +32,10 @@ use Illuminate\Support\Str;
  * App\Modules\Notifications\Support\Notify::send() when that module is there
  * (built by another agent in the same batch). Until then the alerts show on
  * the alerts page (/panel/lots/alerts) and the dashboard card only.
+ * A feed shop (M60.04, batch 37) has days of its own by kind of good and for
+ * one good, a second word shortly before the end, and one notice when many
+ * come on one day: runFor() asks ExpiryWatch\Support\AlertDays, which is null
+ * for every other business.
  * Types and audience come from the Notifications catalogue: NTF-21
  * stock.lot_expiring / stock.lot_expired, NTF-22 stock.low, sent to the
  * holders of core.inventory.stock.adjust (stand-in for the SRS key
@@ -79,8 +84,11 @@ final class StockAlerts
         $days = LotSettings::expiryAlertDays($business);
         $out = ['expiring' => 0, 'expired' => 0, 'low' => 0];
 
-        if ($days > 0) {
-            $until = CarbonImmutable::parse($today)->addDays($days)->toDateString();
+        $own = AlertDays::for($business);
+        $most = $own === null ? $days : $own->most($days);
+
+        if ($most > 0) {
+            $until = CarbonImmutable::parse($today)->addDays($most)->toDateString();
             $lots = Lot::withoutGlobalScope('business')->where('business_id', $business->getKey())
                 ->where('status', Lot::OPEN)->where('qty_balance', '>', 0)->whereNotNull('expires_on')
                 ->where('expires_on', '<=', $until)
@@ -88,9 +96,15 @@ final class StockAlerts
                 ->with('item')->get();
 
             foreach ($lots as $lot) {
+                $step = $own === null ? 'expiring' : $own->step($lot, $days, $today);
+
+                if ($step === null) {
+                    continue; // Its own days have not come yet.
+                }
+
                 $expiry = $lot->expires_on->format('Y-m-d');
                 $kind = $expiry < $today ? 'lot_expired' : 'lot_expiring';
-                $key = $lot->id.':'.$expiry.':'.($kind === 'lot_expired' ? 'expired' : 'expiring');
+                $key = $lot->id.':'.$expiry.':'.($kind === 'lot_expired' ? 'expired' : $step);
                 $data = [
                     'lot_no' => $lot->lot_no,
                     'expires_on' => $expiry,
@@ -98,10 +112,12 @@ final class StockAlerts
                     'qty' => (string) $lot->qty_balance,
                 ];
 
-                if (self::raise($business, $kind, $lot->item, $lot, $key, $data)) {
+                if (self::raise($business, $kind, $lot->item, $lot, $key, $data, $own === null ? null : $own->hold(...))) {
                     $out[$kind === 'lot_expired' ? 'expired' : 'expiring']++;
                 }
             }
+
+            $own?->tell();
         }
 
         $itemIds = Item::withoutGlobalScope('business')->where('business_id', $business->getKey())
@@ -114,9 +130,10 @@ final class StockAlerts
 
     /**
      * Raise one alert unless its dedupe key is already there. Returns
-     * whether it is new. The notice goes out after the commit.
+     * whether it is new. The notice goes out after the commit; $then takes
+     * the alert instead, for who tells several at once (batch 37).
      */
-    public static function raise(Business $business, string $kind, Item $item, ?Lot $lot, string $dedupeKey, array $data): bool
+    public static function raise(Business $business, string $kind, Item $item, ?Lot $lot, string $dedupeKey, array $data, ?callable $then = null): bool
     {
         $id = (string) Str::uuid();
         $inserted = DB::table('stock_alerts')->insertOrIgnore([
@@ -135,7 +152,7 @@ final class StockAlerts
             return false;
         }
 
-        DB::afterCommit(fn () => self::send($business, $id));
+        DB::afterCommit(fn () => $then === null ? self::send($business, $id) : $then($id));
 
         return true;
     }

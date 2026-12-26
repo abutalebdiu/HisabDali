@@ -52,6 +52,7 @@ class GiveGoodsRequest extends FormRequest
             'payment_account_id' => ['nullable', ...FieldRules::oneOf(array_keys(SalesBook::paymentAccounts(CurrentBusiness::get())))],
             'note' => ['nullable', ...FieldRules::shortText(300)],
             'override_reason' => ['nullable', ...FieldRules::shortText(200)],
+            ...\App\Modules\ExpiryWatch\Support\Knowingly::rules(), // batch 37 (M60.04)
         ];
     }
 
@@ -64,6 +65,6 @@ class GiveGoodsRequest extends FormRequest
     {
         $f = array_map(strval(...), (array) __('farmer_credits.give.fields'));
 
-        return $f + ['lines.*.what' => $f['what'], 'lines.*.qty' => $f['qty'], 'lines.*.rate' => $f['rate']];
+        return $f + ['expired_note' => __('expiry_watch.knowingly.note'), 'lines.*.what' => $f['what'], 'lines.*.qty' => $f['qty'], 'lines.*.rate' => $f['rate']];
     }
 }

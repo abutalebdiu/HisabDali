@@ -181,6 +181,8 @@ return [
             'seed_keep_in' => 'বীজ রাখা (এলো)',
             'landlord_share_out' => 'জমির মালিকের ভাগ',
             'donation_out' => 'দান',
+            'process_out' => 'ভাঙানো বা শুকানোয় গেছে',
+            'process_in' => 'ভাঙানো বা শুকানো থেকে এসেছে',
             'harvest_true_up' => 'ফসলের দাম ঠিক করা',
             'shortage_revaluation' => 'ঘাটতির দাম ঠিক করা',
         ],

@@ -449,6 +449,17 @@ class AccountDeletion
                 \App\Modules\PressOutside\Support\Outside::forget((string) $user->getKey());
             }
 
+            // M61.01 (batch 37): notes on paddy that was dried and milled go too.
+            if (Schema::hasTable('mill_runs')) {
+                \App\Modules\MillRuns\Support\Runs::forget((string) $user->getKey());
+            }
+
+            // M61.02 to M61.04 (batch 37): names and words on the sacks of farmers, and on advances against them.
+            if (Schema::hasTable('cold_lots')) {
+                \App\Modules\ColdLots\Support\LotDesk::forget((string) $user->getKey());
+                \App\Modules\SackAdvances\Support\SackAdvances::forget((string) $user->getKey());
+            }
+
             // M44.06 (batch 28): who was told what about a journey, and who agreed to SMS.
             if (Schema::hasTable('travel_messages')) {
                 \App\Modules\TravelReminders\Support\Told::forget((string) $user->getKey());
@@ -484,6 +495,13 @@ class AccountDeletion
             if (Schema::hasTable('laundry_claims')) {
                 \App\Modules\LaundryClaims\Support\ClaimPhotos::forget((string) $user->getKey());
                 \App\Modules\LaundrySms\Support\Told::forget((string) $user->getKey());
+            }
+
+            // M62.02, M62.03 (batch 37): measurements of customers of this owner's closed shops, and who was told that the clothes are ready.
+            if (Schema::hasTable('tailor_measures')) {
+                \App\Modules\TailorMeasures\Support\Measures::forget((string) $user->getKey());
+                \App\Modules\TailorOrders\Support\Orders::forget((string) $user->getKey());
+                \App\Modules\TailorSms\Support\Told::forget((string) $user->getKey());
             }
 
             // M43.04 (batch 27): trips of a laundry lose the link to this login; addresses of customers of this owner's closed laundries go.

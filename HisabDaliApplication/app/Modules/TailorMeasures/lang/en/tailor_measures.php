@@ -1,0 +1,56 @@
+<?php
+
+// M62.02 Measurements of a tailor's customers, and the words all pages of the tailor share. Added by hand (batch 37).
+return [
+    'title' => 'Measurements of customers',
+    'intro' => 'Write measurements once and the next order starts with them. Only people with the right see them. They are erased by themselves :n months after the last order.',
+    'nav' => ['label' => 'Tailoring', 'orders' => 'Orders', 'work' => 'Steps of work', 'deliveries' => 'Deliveries', 'measures' => 'Measurements', 'garments' => 'Clothes and charges', 'report' => 'Figures', 'sms' => 'Whom to tell', 'settings' => 'Rules'],
+    'self' => 'Self',
+    'search' => 'Name or mobile of the customer',
+    'nobody' => 'Nobody found with this name.',
+    'new_customer' => 'New customer',
+    'measure' => 'Write measurements',
+    'none' => 'No measurements are kept yet.',
+    'none_of' => 'No measurements of this customer are kept.',
+    'sets' => ':n sets of measurements',
+    'new' => 'New measurements',
+    'to_order' => 'Take an order',
+    'measured' => 'Measured on :day',
+    'again' => 'Measure again',
+    'drop' => 'A mistake, erase it',
+    'older' => ':n earlier measurements',
+    'which' => 'Which clothes?',
+    'from_last' => 'The last measurements (:day) are filled in. Change only what is different.',
+    'for_whom_help' => 'Leave empty for the customer. For somebody else write who, such as son.',
+    'figures_help' => 'In inches. Halves and quarters: 40.5 or 40½.',
+    'sit_help' => 'Such as loose, fitted, a little longer.',
+    'fields' => ['name' => 'Name', 'mobile' => 'Mobile', 'garment_id' => 'Garment', 'for_whom' => 'For whom', 'measured_on' => 'Day of measuring', 'figures' => 'Measurements', 'sit' => 'How it should sit'],
+    'places' => [
+        'length' => 'Length', 'chest' => 'Chest', 'waist' => 'Waist', 'hip' => 'Hip', 'shoulder' => 'Shoulder', 'sleeve' => 'Sleeve', 'sleeve_open' => 'Sleeve opening', 'armhole' => 'Armhole', 'collar' => 'Neck / collar',
+        'neck_front' => 'Neck front', 'neck_back' => 'Neck back', 'belly' => 'Belly', 'hem' => 'Hem round', 'slit' => 'Slit', 'thigh' => 'Thigh', 'knee' => 'Knee', 'leg_open' => 'Leg opening', 'rise' => 'Rise', 'under_bust' => 'Under bust', 'cap' => 'Cap / hijab',
+    ],
+    'garments' => [
+        'none' => 'No clothes are written down yet.', 'off' => 'out of use', 'start' => 'Start with the usual list', 'start_help' => 'Panjabi, pyjama, shirt, trousers, salwar, kameez, blouse, borka. The charges are empty, you fill them in.',
+        'no_wage' => 'No charge yet', 'days' => 'takes :n days', 'show_on' => 'Show those in use', 'show_off' => ':n out of use', 'turn_off' => 'We do not sew this any more', 'turn_on' => 'Take into use again', 'turn_off_help' => 'Earlier orders and measurements stay.',
+    ],
+    'items' => ['sewing' => 'Sewing: :name', 'urgent' => 'Extra for urgent sewing', 'work' => 'Work on a cancelled order'],
+    'erase' => ['title' => 'Erase measurements', 'help' => 'Erase all measurements when the customer asks for it. This cannot be undone. The copy in an order that is being sewn stays until the clothes are given, then it goes. If you do not erase them they go by themselves :n months after the last order.', 'button' => 'Erase all measurements'],
+    'slip' => ['title' => 'Measurement slip', 'button' => 'Slip for the tailor', 'inches' => 'All measurements in inches.'],
+    'weekdays' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    'settings' => [
+        'title' => 'Rules of the tailoring work',
+        'fields' => ['closed_days' => 'Days the shop is closed', 'day_orders' => 'Orders delivered on one day at most', 'fitting_days' => 'Days after delivery for a free fitting', 'measure_months' => 'Months after the last order to erase measurements', 'terms' => 'Words on the memo'],
+        'closed_help' => 'No delivery day is proposed on a closed day.', 'day_help' => '0 means no limit. When a day is full the next one is proposed.', 'fitting_help' => 'A piece that comes back within these days is mended without a new charge. 0 means it is not taken back.', 'months_help' => '1 to 60 months.', 'terms_help' => 'Such as within how many days clothes have to be collected.',
+    ],
+    'done' => ['saved' => 'The measurements are kept.', 'dropped' => 'That measuring is erased.', 'erased' => 'The measurements of the customer are erased.', 'settings' => 'The rules are kept.', 'started' => ':n garments are in the list. Now set your charges.', 'on' => ':name is in use again.', 'off' => ':name is out of use.'],
+    'errors' => [
+        'figure' => ':place was not understood. Write inches such as 40 or 40.5, at most :most.',
+        'empty' => 'Write at least one measurement.', 'day' => 'The day of measuring cannot be after today.', 'garment' => 'Choose the garment.',
+        'many' => 'At most :n garments can be kept.', 'no_places' => 'Choose at least one thing to measure.', 'many_places' => 'At most :n measurements can be kept.', 'name_used' => ':name is in the list already.',
+        'customer' => 'This customer was not found.', 'name' => 'Write the name of the customer.', 'same_person' => ':name has this mobile number. Choose that customer, or correct the number.', 'same_name' => 'There is somebody called :name. Find and choose them, or give a mobile number for a new customer.',
+    ],
+    'audit' => [
+        'settings' => ':count rules of the tailoring work changed', 'garment_created' => 'Garment added: :name', 'garment_updated' => 'Garment changed: :name', 'garment_on' => 'Garment in use again: :name', 'garment_off' => 'Garment out of use: :name',
+        'party' => 'New customer :name', 'recorded' => ':name: measurements for :garment written', 'dropped' => ':name: a wrong measuring for :garment erased', 'erased' => ':name: all measurements erased', 'expired' => 'Old measurements of :n customers erased after their time',
+    ],
+];

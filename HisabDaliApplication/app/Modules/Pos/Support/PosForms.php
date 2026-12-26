@@ -34,10 +34,13 @@ final class PosForms
 
         $out = [];
 
-        foreach (Item::withoutGlobalScope('business')->where('business_id', $business->getKey())
-            ->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get() as $item) {
+        $items = Item::withoutGlobalScope('business')->where('business_id', $business->getKey())
+            ->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get();
+        $many = ItemUnits::forMany($items, $business);
+
+        foreach ($items as $item) {
             $units = [];
-            foreach (ItemUnits::options($item, $business) as $id => $o) {
+            foreach ($many[(string) $item->id]['options'] as $id => $o) {
                 $units[(string) $id] = ['label' => $o['label'], 'factor' => $o['factor']];
             }
 

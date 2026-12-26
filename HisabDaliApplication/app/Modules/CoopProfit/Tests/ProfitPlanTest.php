@@ -196,8 +196,10 @@ class ProfitPlanTest extends TestCase
         // Neither a sum nor a name of who gets what in the change log.
         $log = AuditLog::query()->where('event', 'like', 'community.association%profit%')->get();
         $this->assertNotEmpty($log);
-        $this->assertStringNotContainsString('750', $log->toJson());
-        $this->assertStringNotContainsString('1000', $log->toJson());
+        // Without the ids: a random one can hold these digits too.
+        $words = (string) preg_replace('/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|"id":\d+/', '', $log->toJson());
+        $this->assertStringNotContainsString('750', $words);
+        $this->assertStringNotContainsString('1000', $words);
         // Late lines cannot come into the shared year either way.
         $this->assertSame('2027-07-10', $voucher->voucher_date->toDateString());
     }

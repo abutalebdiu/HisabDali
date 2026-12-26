@@ -32,11 +32,11 @@ final class LotSettings
         // (the Notifications catalogue: NTF-21 stock.lot_expiring / stock.lot_expired, NTF-22 stock.low).
         'notify_types' => ['lot_expiring' => 'stock.lot_expiring', 'lot_expired' => 'stock.lot_expired', 'low_stock' => 'stock.low'],
         // Movement types that make a new lot when a lot-tracked item's in-line names none (FR-M09.03-03).
-        'new_lot_types' => ['opening', 'harvest_in', 'purchase_in', 'adjust_in', 'sale_return_in', 'seed_keep_in'],
+        'new_lot_types' => ['opening', 'harvest_in', 'purchase_in', 'adjust_in', 'sale_return_in', 'seed_keep_in', 'process_in'],
         // Lot source by movement type.
         'sources' => [
             'harvest_in' => 'harvest', 'purchase_in' => 'purchase', 'opening' => 'opening',
-            'adjust_in' => 'adjust', 'sale_return_in' => 'return', 'seed_keep_in' => 'other',
+            'adjust_in' => 'adjust', 'sale_return_in' => 'return', 'seed_keep_in' => 'other', 'process_in' => 'other',
         ],
         // Lot detail: grade and moisture of a harvest lot (Part 1 §5.6).
         'grades' => ['a', 'b', 'c'],

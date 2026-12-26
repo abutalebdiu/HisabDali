@@ -96,6 +96,8 @@ final class CategoryVouchers
             'work_cost' => $input['work_cost'] ?? null,
             // Batch 34 (M55.06): the button of the page of a landlord's costs.
             'rent_cost' => $input['rent_cost'] ?? null,
+            // Batch 37 (M61.05): the button of the page of costs of a rice mill or cold storage, and which of the two it is for.
+            'mill_cost' => $input['mill_cost'] ?? null,
             // Batch 35 (M58.04): one cost of several animals, a line for each (Livestock\Support\Records::writeMany).
             'herd' => $input['herd'] ?? null,
         ]);

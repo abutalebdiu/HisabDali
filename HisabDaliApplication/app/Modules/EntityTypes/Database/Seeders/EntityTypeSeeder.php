@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
     ];
 
     private int $added = 0;
@@ -202,6 +202,20 @@ class EntityTypeSeeder extends Seeder
             ]],
             // Batch 28 (M46.01): a job of a printing press: planned (order taken), active (being worked on), ready, delivered. The steps of the work are M46.03.
             ['operation', 'press_job', 'ছাপার কাজ', 'Printing job', 'service.press', [
+                'statuses' => ['planned', 'active', 'ready', 'delivered', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['planned', 'ready'], ['active', 'ready'], ['ready', 'active'], ['ready', 'delivered'], ['delivered', 'ready'], ['planned', 'cancelled'], ['active', 'cancelled'], ['ready', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['delivered', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 37 (M61.01): paddy dried or milled, written when it is done; taken back = cancelled.
+            ['operation', 'mill_run', 'ধান শুকানো ও ভাঙানো', 'Drying and milling', 'agri.rice_mill', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'completed'], ['planned', 'completed'], ['planned', 'cancelled'], ['active', 'cancelled'], ['completed', 'cancelled']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 37 (M62.02, M62.03): an order of a tailor: planned (order taken), active (cutting, sewing, trial), ready, delivered.
+            ['operation', 'tailor_order', 'দর্জির অর্ডার', 'Tailoring order', 'commerce.tailoring', [
                 'statuses' => ['planned', 'active', 'ready', 'delivered', 'cancelled'],
                 'transitions' => [['planned', 'active'], ['active', 'planned'], ['planned', 'ready'], ['active', 'ready'], ['ready', 'active'], ['ready', 'delivered'], ['delivered', 'ready'], ['planned', 'cancelled'], ['active', 'cancelled'], ['ready', 'cancelled'], ['cancelled', 'planned']],
                 'final' => ['delivered', 'cancelled'],

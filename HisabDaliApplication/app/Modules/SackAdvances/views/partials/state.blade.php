@@ -1,0 +1,2 @@
+{{-- M61.04 open, late, done or undone, as a small mark. Needs $state. Added by hand (batch 37). --}}
+<span @class(['inline-block rounded-full px-2 py-0.5 text-xs font-normal', 'bg-sky-50 text-sky-900' => $state === 'open', 'bg-amber-50 text-amber-900' => $state === 'late', 'bg-emerald-50 text-emerald-800' => $state === 'done', 'bg-gray-100 text-gray-700' => $state === 'undone'])>{{ __('sack_advances.state.'.$state) }}</span>

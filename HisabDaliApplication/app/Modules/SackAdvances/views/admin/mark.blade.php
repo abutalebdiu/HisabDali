@@ -1,0 +1,2 @@
+{{-- M61.04 open, ended, shut or none, as a small mark. Needs $state. Added by hand (batch 37). --}}
+<span @class(['ml-1 inline-block rounded-full px-2 py-0.5 text-xs font-normal', 'bg-emerald-50 text-emerald-800' => $state === 'open', 'bg-amber-50 text-amber-900' => $state === 'ended', 'bg-gray-100 text-gray-700' => in_array($state, ['shut', 'none'], true)])>{{ __('sack_advance_permits.state.'.$state) }}</span>

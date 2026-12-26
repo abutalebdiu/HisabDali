@@ -5,6 +5,7 @@ namespace App\Modules\FeedGoods\Database\Seeders;
 use App\Models\Account;
 use App\Models\Business;
 use App\Models\BusinessModule;
+use App\Models\Document;
 use App\Models\Membership;
 use App\Models\Unit;
 use App\Models\User;
@@ -13,15 +14,18 @@ use App\Modules\CompanyDues\Models\CompanyTarget;
 use App\Modules\CompanyDues\Models\CompanyTerm;
 use App\Modules\CompanyDues\Support\Companies;
 use App\Modules\CompanyDues\Support\Targets;
+use App\Modules\Documents\Support\DocumentStore;
 use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\FeedGoods\Support\Goods;
 use App\Modules\Items\Models\Item;
+use App\Modules\Lots\Models\Lot;
 use App\Modules\Purchases\Support\PurchaseBook;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -30,7 +34,8 @@ use Illuminate\Support\Str;
  * Local demo for M60: "নমুনা ফিড ও ভেট দোকান" of রহিম উদ্দিন with six goods
  * of two companies by lot, three purchases, one payment and a target; then
  * two farmers on credit (FarmerCreditsDemo). Every name and number is
- * invented and marked নমুনা; no dose and no advice. Safe to run again, also
+ * invented and marked নমুনা; since batch 37 also a lot that is out of date
+ * and a licence; no dose and no advice. Safe to run again, also
  * when only the tables of batch 36 were made anew: what the shop still has
  * (companies, items, purchases) is taken as it is and not written twice.
  * Added by hand (batch 36).
@@ -58,6 +63,7 @@ class FeedShopDemoSeeder extends Seeder
             ($has(FeedGood::class) && $has(CompanyTerm::class)) || DB::transaction(fn () => self::fill($business, $by));
             $more = 'App\\Modules\\FarmerCredits\\Database\\Seeders\\FarmerCreditsDemo';
             class_exists($more) && $more::fill($business, $by);
+            DB::transaction(fn () => self::dated($business, $by)); // batch 37
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();
@@ -99,6 +105,27 @@ class FeedShopDemoSeeder extends Seeder
         if (! CompanyTarget::query()->withoutGlobalScope('business')->where('business_id', $shop->getKey())->exists()) {
             [$from, $to] = Targets::spans()['quarter'];
             Targets::add($shop, $feed, ['form_key' => (string) Str::uuid(), 'from_on' => $from, 'to_on' => $to, 'measure' => 'bags', 'target' => '200', 'reward' => 'বছর শেষে কমিশন (নমুনা)', 'reward_percent' => '2'], $by);
+        }
+    }
+
+    /** Batch 37 (M60.04, M60.05): one lot that is out of date (the vitamin soon will be), and the drug licence of the shop. */
+    private static function dated(Business $shop, string $by): void
+    {
+        $day = fn (int $ago) => CarbonImmutable::now('Asia/Dhaka')->subDays($ago)->toDateString();
+        $worm = Item::query()->withoutGlobalScope('business')->where('business_id', $shop->getKey())->where('status', Item::ACTIVE)->where('name', 'কৃমির ওষুধ (নমুনা)')->first();
+        $vet = Companies::all($shop)->first(fn (CompanyTerm $c) => $c->party->name === 'সবুজ ভেট কোম্পানি (নমুনা)');
+
+        if ($worm !== null && $vet !== null && ! Lot::query()->withoutGlobalScope('business')->where('business_id', $shop->getKey())->where('lot_no', 'WM-08')->exists()) {
+            PurchaseBook::purchase($shop, ['voucher_date' => $day(12), 'party_id' => (string) $vet->party_id, 'pay_mode' => 'none', 'notes' => 'নমুনা', 'lines' => [['item_id' => (string) $worm->id, 'unit_id' => (string) $worm->base_unit_id, 'qty' => '6', 'rate' => '35', 'batch_no' => 'WM-08', 'expiry_date' => $day(3)]]], $by);
+        }
+        if (! Document::query()->withoutGlobalScope('business')->where('business_id', $shop->getKey())->where('kind', 'drug_license')->exists()) {
+            $path = tempnam(sys_get_temp_dir(), 'hd');
+            $image = imagecreatetruecolor(600, 400);
+            imagefill($image, 0, 0, imagecolorallocate($image, 236, 253, 245));
+            imagestring($image, 5, 40, 180, 'SAMPLE', imagecolorallocate($image, 30, 60, 50));
+            imagejpeg($image, $path, 80);
+            DocumentStore::store(new UploadedFile($path, 'sample.jpg', 'image/jpeg', null, true), $shop, ['kind' => 'drug_license', 'number' => 'নমুনা-DL-০১', 'expires_on' => $day(-75), 'notes' => 'নমুনা'], $shop);
+            @unlink($path);
         }
     }
 

@@ -92,6 +92,7 @@ class SaleRequest extends FormRequest
             'confirm_below_cost' => ['boolean'],
             // M10.06 why a due goes over the buyer's credit limit (length checked by CreditLimit, 3–200).
             'override_reason' => ['nullable', ...FieldRules::shortText(200)],
+            ...\App\Modules\ExpiryWatch\Support\Knowingly::rules(), // batch 37 (M60.04)
         ];
     }
 
@@ -141,6 +142,7 @@ class SaleRequest extends FormRequest
             'charges.*.amount' => __('sales.fields.charge_amount'),
             'charges.*.description' => __('sales.fields.charge_description'),
             'override_reason' => __('parties.credit.override_reason'),
+            'expired_note' => __('expiry_watch.knowingly.note'),
         ];
     }
 
@@ -162,6 +164,7 @@ class SaleRequest extends FormRequest
             'payments' => $v['payments'] ?? [],
             'charges' => $v['charges'] ?? [],
             'override_reason' => $v['override_reason'] ?? null,
+            'expired_note' => \App\Modules\ExpiryWatch\Support\Knowingly::note($v), // batch 37 (M60.04)
         ];
     }
 }

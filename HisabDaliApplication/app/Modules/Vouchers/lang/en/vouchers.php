@@ -115,6 +115,8 @@ return [
         'party_set_off' => 'Dues set off against each other',
         'advance_back' => 'Advance given back to a buyer',
         'supplier_bonus' => 'Commission and bonus of a company',
+        'mill_run' => 'Paddy dried or milled',
+        'lender_money' => 'Money of a lender passed on',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',
         'service_let_off' => 'Service bill let off',

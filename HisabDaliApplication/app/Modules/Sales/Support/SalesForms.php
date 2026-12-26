@@ -27,11 +27,14 @@ final class SalesForms
     {
         $out = [];
 
-        foreach (Item::query()->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get() as $item) {
+        $items = Item::query()->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get();
+        $units = ItemUnits::forMany($items, $business);
+
+        foreach ($items as $item) {
             $out[(string) $item->id] = [
                 'name' => (string) $item->name,
-                'units' => ItemUnits::labels($item, $business),
-                'unit' => ItemUnits::defaultUnit($item, $business),
+                'units' => $units[(string) $item->id]['units'],
+                'unit' => $units[(string) $item->id]['unit'],
                 'rate' => $item->sell_price === null ? '' : rtrim(rtrim((string) $item->sell_price, '0'), '.'),
                 'stocked' => $item->item_type !== 'service' && (bool) $item->track_stock,
                 'kg' => $item->baseUnit?->key === 'kg',
@@ -89,6 +92,11 @@ final class SalesForms
 
         if ($e instanceof \App\Modules\Vouchers\Support\VoucherException && $e->field()) {
             return back()->withInput()->withErrors([$e->field() => $e->getMessage()])->with('error', $e->getMessage());
+        }
+
+        // Batch 37 (M60.04): feed that is out of date may be sold knowingly, with a word.
+        if ($e instanceof \App\Modules\ExpiryWatch\Support\ExpiredSaleException && $e->field !== null) {
+            return back()->withInput()->withErrors([$e->field => $e->userMessage()])->with('error', $e->userMessage());
         }
 
         $message = Vouchers::message($e);

@@ -1,0 +1,2 @@
+{{-- M62.02 The state of an order as a small mark. Needs $order. Added by hand (batch 37). --}}
+<span @class(['shrink-0 rounded-full px-2.5 py-1 text-xs font-medium', 'bg-gray-100 text-gray-800' => in_array($order->state, ['planned', 'cancelled'], true), 'bg-sky-50 text-sky-800' => $order->state === 'active', 'bg-emerald-50 text-emerald-800' => $order->state === 'ready', 'bg-emerald-600 text-white' => $order->state === 'delivered'])>{{ __('tailor_orders.states.'.$order->state) }}</span>
