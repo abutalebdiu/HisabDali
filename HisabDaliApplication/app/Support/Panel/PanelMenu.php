@@ -229,6 +229,12 @@ class PanelMenu
                 $items[] = self::item('items', __('panel.menu.build_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
+            // Batch 39 (M66): many small goods at once and their barcodes. Season demand (M66.04) comes later.
+            if (in_array('M66', $on, true)) {
+                $items[] = self::item('small_goods', __('panel.menu.small_goods'), 'sparkle', 'core.inventory.item.view', route: 'panel.small_goods.index');
+                $items[] = self::item('items', __('panel.menu.book_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
@@ -453,6 +459,13 @@ class PanelMenu
             }
         }
 
+        // Batch 39 (M65): an agent at a counter of mobile banking sells no goods, unless he has the sales module (M12) on as well.
+        if ($business->type === 'mfs_agent' && ! in_array('M12', CustomFields::modulesOn($business), true)) {
+            foreach ($groups as $i => $group) {
+                $groups[$i]['items'] = array_values(array_filter($group['items'], fn ($item) => $item === null || ! in_array($item['key'], self::NOT_AT_AGENT, true)));
+            }
+        }
+
         $seen = [];
         foreach ($groups as $i => $group) {
             // A page shows once: the first group that has it keeps it.
@@ -478,6 +491,11 @@ class PanelMenu
         // Batch 34 (M56).
         'assistant' => ['dues_age', 'dues_first', 'dues_sms', 'cheques_pdc', 'petty_cash', 'staff_cash', 'profit_loss', 'vat', 'owner_money', 'cash', 'asset_services', 'depreciation', 'asset_holders', 'sales_settings', 'print_templates', 'quotation_settings',
             'vat_settings', 'villages', 'staff_devices', 'sales', 'collections', 'sale_returns', 'quotations', 'sales_orders', 'challans', 'purchases', 'supplier_payments', 'discounts', 'price_lists'],
+    ];
+
+    /** Pages of selling, buying and dues of customers that an agent of mobile banking has no use for (batch 39). */
+    private const NOT_AT_AGENT = [
+        'sales', 'collections', 'sale_returns', 'quotations', 'sales_orders', 'challans', 'purchases', 'supplier_payments', 'discounts', 'price_lists', 'sales_settings', 'quotation_settings', 'vat', 'vat_settings', 'dues_age', 'dues_first', 'dues_sms', 'villages',
     ];
 
     /** Entries of the common groups that a person's or a family's menu leaves out (batch 32). */
@@ -638,6 +656,16 @@ class PanelMenu
         'electronics:Instalment sales' => ['sale_plans', 'calendar', 'commerce.phone_shop.plan.view', 'panel.sale_plans.index'],
         'hardware:Delivery' => ['site_deliveries', 'arrow', 'commerce.hardware.delivery.view', 'panel.site_deliveries.index'],
         'hardware:Credit sales' => ['site_credits', 'users', 'commerce.hardware.site.view', 'panel.site_credits.index'],
+        // Batch 39: the rest of a building materials shop (M64.04, M64.05), a mobile banking agent (M65), a shop of books and stationery (M66).
+        'hardware:Bulk quotes' => ['build_quotes', 'doc', 'core.sales.quotation.view', 'panel.build_quotes.index'],
+        'hardware:Company price changes' => ['price_changes', 'tag', 'core.inventory.item.view', 'panel.price_changes.index'],
+        'mfs_agent:Float ledger' => ['mfs_floats', 'cash', 'commerce.mfs_agent.float.view', 'panel.mfs_floats.index'],
+        'mfs_agent:Cash in and out' => ['mfs_entries', 'arrow', 'commerce.mfs_agent.entry.create', 'panel.mfs_entries.index'],
+        'mfs_agent:Commissions' => ['mfs_commissions', 'sparkle', 'commerce.mfs_agent.commission.view', 'panel.mfs_commissions.index'],
+        'mfs_agent:Reconciliation' => ['mfs_days', 'check', 'commerce.mfs_agent.day.close', 'panel.mfs_days.index'],
+        'mfs_agent:Flexiload and recharge' => ['mfs_recharges', 'chat', 'commerce.mfs_agent.entry.create', 'panel.mfs_recharges.index'],
+        'books:Titles and SKUs' => ['book_goods', 'tag', 'core.inventory.item.view', 'panel.book_goods.index'],
+        'books:School orders' => ['school_orders', 'users', 'commerce.book_shop.school.view', 'panel.school_orders.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

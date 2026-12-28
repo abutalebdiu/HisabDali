@@ -45,6 +45,12 @@ final class PurchaseForm
     public static function items(Business $business): array
     {
         $last = self::lastRates($business);
+        // Batch 39 (M64.04): the company told a new price since the last purchase: the form starts from that one.
+        foreach (\App\Modules\PriceChanges\Support\PriceNow::toBuyAt($business) as $id => $told) {
+            if (! isset($last[$id]) || $told['day'] >= $last[$id]['day']) {
+                $last[$id] = ['rate' => PurchaseText::plain($told['rate'])] + $told;
+            }
+        }
         $out = [];
 
         $items = Item::query()->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get();
@@ -140,11 +146,12 @@ final class PurchaseForm
             ->where('voucher_lines.line_kind', VoucherLine::ITEM)
             ->orderByDesc('vouchers.voucher_date')->orderByDesc('vouchers.created_at')
             ->limit(500)
-            ->get(['voucher_lines.item_id', 'voucher_lines.unit_id', 'voucher_lines.rate_paisa', 'voucher_lines.meta'])
+            ->get(['voucher_lines.item_id', 'voucher_lines.unit_id', 'voucher_lines.rate_paisa', 'voucher_lines.meta', 'vouchers.voucher_date as day'])
             ->each(function ($row) use (&$out) {
                 if (! isset($out[$row->item_id])) {
                     $out[$row->item_id] = [
                         'unit_id' => (string) $row->unit_id,
+                        'day' => substr((string) $row->getAttribute('day'), 0, 10),
                         'rate' => PurchaseText::plain((string) (data_get($row->meta, 'rate') ?? Num::taka((int) $row->rate_paisa))),
                     ];
                 }

@@ -46,7 +46,7 @@ return [
     'kind_help' => [
         'cash' => 'For example a shop cash box. Codes 1011–1019.',
         'bank' => 'One per bank account. Codes 1021–1029.',
-        'mobile_wallet' => 'A wallet other than bKash or Nagad. Codes 1032–1039.',
+        'mobile_wallet' => 'A wallet other than bKash or Nagad. Codes 1032–1079.',
         'income' => 'Your own income heading. Codes 4100–4899.',
         'expense' => 'Your own expense heading. Codes 5300–5899.',
     ],

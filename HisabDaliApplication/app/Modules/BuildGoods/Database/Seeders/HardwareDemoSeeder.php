@@ -54,6 +54,11 @@ class HardwareDemoSeeder extends Seeder
 
         try {
             DB::transaction(fn () => self::fill($business, (string) $owner->getKey()));
+
+            // Batch 39 (M64.04, M64.05): new prices of companies and quotations for big orders; each fills once.
+            foreach ([\App\Modules\PriceChanges\Database\Seeders\PriceChangeDemo::class, \App\Modules\BuildQuotes\Database\Seeders\BuildQuoteDemo::class] as $more) {
+                class_exists($more) && DB::transaction(fn () => $more::fill($business, (string) $owner->getKey()));
+            }
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

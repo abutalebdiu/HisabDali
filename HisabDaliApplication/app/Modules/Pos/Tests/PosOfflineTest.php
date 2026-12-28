@@ -2,6 +2,7 @@
 
 namespace App\Modules\Pos\Tests;
 
+use App\Models\BusinessModule;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Pos\Models\PosStockConflict;
 use App\Modules\Pos\Support\PosOfflineBill;
@@ -10,6 +11,7 @@ use App\Modules\Pos\Support\PosShifts;
 use App\Modules\Pos\Support\StockConflicts;
 use App\Modules\PriceLists\Support\PriceLists;
 use App\Modules\Stock\Support\StockService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -189,5 +191,26 @@ class PosOfflineTest extends PosTestCase
         $this->get(route('panel.pos.worker'))->assertOk()->assertHeader('Service-Worker-Allowed', '/panel/pos')->assertSee('hisab-pos-v1', false);
         $this->get(route('panel.pos.screen', $this->outlet))->assertOk()->assertSee('HisabPos', false);
         $this->get(route('panel.pos.settings'))->assertOk();
+    }
+
+    /** Batch 39: a shop that sells no books gets the catalogue it had, also when rows of a book shop are left from before. */
+    public function test_a_shop_without_books_sees_nothing_of_them(): void
+    {
+        $id = (string) $this->item->id;
+        $by = ['business_id' => $this->business->id, 'created_at' => now(), 'updated_at' => now()];
+        DB::table('book_goods')->insert($by + ['id' => (string) Str::uuid7(), 'item_id' => $id, 'kind' => 'book', 'year' => 2024, 'isbn' => '9780306406157']);
+        DB::table('small_keys')->insert($by + ['id' => (string) Str::uuid7(), 'item_id' => $id, 'unit_id' => $this->kg(), 'place' => 1, 'colour' => 'gray', 'loose' => false]);
+        $data = $this->getJson(route('panel.pos.catalogue', $this->outlet))->assertOk()->json();
+        $this->assertSame([], $data['keys']);
+        $this->assertSame(['name', 'name_en', 'code', 'units', 'unit', 'sell', 'stocked', 'on_hand', 'vat'], array_keys($data['items'][$id]));
+        $this->assertSame('মসুর ডাল', $data['items'][$id]['name']);
+        $this->get(route('panel.pos.screen', $this->outlet))->assertOk()->assertDontSee('data-small-keys hidden', false)->assertDontSee('9780306406157');
+        $this->get(route('panel.items.show', $id))->assertOk()->assertDontSee('book_goods');
+
+        // With the module on they are there again.
+        BusinessModule::updateOrCreate(['business_id' => $this->business->getKey(), 'module' => 'M66'], ['enabled' => true]);
+        $data = $this->getJson(route('panel.pos.catalogue', $this->outlet))->assertOk()->json();
+        $this->assertSame([1, '9780306406157', 'মসুর ডাল (২০২৪)'], [count($data['keys']), $data['items'][$id]['isbn'], $data['items'][$id]['name']]);
+        $this->get(route('panel.pos.screen', $this->outlet))->assertOk()->assertSee('data-small-keys hidden', false);
     }
 }

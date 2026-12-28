@@ -82,6 +82,8 @@ use Illuminate\Support\Facades\DB;
  *
  *   4993 কোম্পানির কমিশন ও বোনাস   what a company gives its dealer for the goods bought (M60.03, batch 36), by nobody; the company stands on the other side
  *
+ *   4994 এজেন্ট ও রিচার্জের কমিশন   what bKash, Nagad and the like and the phone companies give an agent (M65.03, M65.04, batch 39). What customers put in or take out is never income: float and cash only change places
+ *
  *   2240 ঋণদাতার টাকা (হাতে আছে)   money of a licensed lender that a cold storage only passes on to a farmer, or back to the lender (M61.04, batch 37), by party (the lender): never the storage's own loan or income
  *
  * 4950 to 4999 and 5950 to 5999 lie outside the ranges of own headings and of the admin's default
@@ -195,6 +197,7 @@ final class SystemAccounts
         '4991' => ['মেসের খরচে সদস্যদের ভাগ', 'Parts of members in the costs of the mess', 'income', 'income', false, '4989'],
         '4992' => ['ভাড়াটিয়ার কাছ থেকে বিলের টাকা', 'Bills collected from tenants', 'income', 'income', false, '4050'],
         '4993' => ['কোম্পানির কমিশন ও বোনাস', 'Commission and bonus of companies', 'income', 'income', false, '4020', true],
+        '4994' => ['এজেন্ট ও রিচার্জের কমিশন', 'Commission of an agent and on recharge', 'income', 'income', false, '4090'],
         '2240' => ['ঋণদাতার টাকা (হাতে আছে)', 'Money of lenders held', 'liability', 'payable', true, '2220'],
         '5956' => ['বস্তা, সুতা ও প্যাকেট', 'Sacks, thread and packing', 'expense', 'expense', false, '5160', true],
         '5983' => ['হোল্ডিং ট্যাক্স ও খাজনা', 'Holding tax and land tax', 'expense', 'expense', false, '5160', true],

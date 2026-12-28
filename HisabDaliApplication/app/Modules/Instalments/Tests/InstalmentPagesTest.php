@@ -194,7 +194,7 @@ class InstalmentPagesTest extends TestCase
     {
         $plan = $this->buy(['first_due_on' => '2026-12-24']);
         ReminderJob::run('2026-12-22');
-        $note = DB::table('notifications')->where('type', 'instalment.due')->first();
+        $note = DB::table('notifications')->where('type', 'instalment.due')->where('channel', 'in_app')->first();
         $this->assertNotNull($note);
         $this->assertStringContainsString((string) $plan->id, (string) json_encode($note, JSON_UNESCAPED_SLASHES));
     }

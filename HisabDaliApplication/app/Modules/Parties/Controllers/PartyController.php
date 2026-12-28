@@ -208,8 +208,9 @@ class PartyController extends Controller
         $offered = Party::offeredRoles(CurrentBusiness::get());
         $had = $party->allRoles()->where('role_key', $role)->exists();
 
-        // A role whose module is off can't be given anew (FR-M10.04-02); a closed one can be opened again.
-        if (! $had && ! in_array($role, $offered, true)) {
+        // A role whose module is off can't be given anew (FR-M10.04-02); a closed one can be opened again,
+        // but a worker only while a module that has workers is on (the owner, 29 Dec 2026: in a clothing shop only HR).
+        if ((! $had || $role === 'worker') && ! in_array($role, $offered, true)) {
             return back()->with('error', __('parties.role.module_off', ['role' => PartyRoles::label($role)]));
         }
 

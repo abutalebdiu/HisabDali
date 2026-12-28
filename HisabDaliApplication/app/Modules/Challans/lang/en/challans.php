@@ -82,6 +82,7 @@ return [
     'errors' => [
         'source_missing' => 'That sale or order was not found.',
         'sale_reversed' => 'Sale :number has been reversed; it cannot be delivered.',
+        'order_by_bills' => 'Goods of order :number are sent to the site bill by bill. Bill the rest and send it the same way.',
         'sale_from_order' => 'Sale :number was made from order :order. Make the challan from the order.',
         'not_an_order' => ':number is not a sales order yet.',
         'before_source' => 'The challan date cannot be before :date.',

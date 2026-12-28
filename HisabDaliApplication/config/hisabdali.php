@@ -138,7 +138,7 @@ return [
             'assistant' => 'home', // batch 34 (M56)
         ], // any other type uses default_template
         'default_template' => 'general',
-        'custom_ranges' => ['cash' => [1011, 1019], 'bank' => [1021, 1029], 'mobile_wallet' => [1032, 1039], 'income' => [4100, 4899], 'expense' => [5300, 5899]],
+        'custom_ranges' => ['cash' => [1011, 1019], 'bank' => [1021, 1029], 'mobile_wallet' => [1032, 1079], 'income' => [4100, 4899], 'expense' => [5300, 5899]],
         'head_bands' => ['income' => [4000, 4099], 'expense' => [5000, 5299]],
         'max_lines' => 500,
         'max_amount_paisa' => 99999999999999,
@@ -673,6 +673,9 @@ return [
             'lender_money' => 'App\\Modules\\SackAdvances\\Support\\LenderMoneyType', // batch 37 (M61.04)
             'tailor_wage' => 'App\\Modules\\TailorWages\\Support\\Types\\TailorWageType', // batch 38 (M62.04)
             'tailor_wage_pay' => 'App\\Modules\\TailorWages\\Support\\Types\\TailorWagePayType',
+            'mfs_entry' => 'App\\Modules\\MfsEntries\\Support\\Types\\MfsEntryType', // batch 39 (M65.02, M65.04)
+            'mfs_commission' => 'App\\Modules\\MfsEntries\\Support\\Types\\MfsCommissionType', // batch 39 (M65.03)
+            'recharge_load' => 'App\\Modules\\MfsEntries\\Support\\Types\\RechargeLoadType', // batch 39 (M65.04)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -782,6 +785,7 @@ return [
             'advance_back' => 'KF', 'supplier_bonus' => 'KB', // batch 36
             'mill_run' => 'MN', 'lender_money' => 'KL', // batch 37
             'tailor_wage' => 'DM', 'tailor_wage_pay' => 'DT', // batch 38 (M62.04)
+            'mfs_entry' => 'AE', 'mfs_commission' => 'AK', 'recharge_load' => 'AL', // batch 39 (M65)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -897,6 +901,7 @@ return [
             'advance_back' => 'core.sales.collection.view', 'supplier_bonus' => 'core.purchase.purchase.view', // batch 36
             'mill_run' => 'agri.rice_mill.mill.view', 'lender_money' => 'agri.rice_mill.advance.view', // batch 37
             'tailor_wage' => 'commerce.tailoring.wage.view', 'tailor_wage_pay' => 'commerce.tailoring.wage.view', // batch 38
+            'mfs_entry' => 'commerce.mfs_agent.commission.view', 'mfs_commission' => 'commerce.mfs_agent.commission.view', 'recharge_load' => 'commerce.mfs_agent.commission.view', // batch 39: their lines tell the commission
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1500,7 +1505,7 @@ return [
     'parties' => [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant'],
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1902,6 +1907,7 @@ return [
             'commerce.feed_shop' => 'M60', // batch 36
             'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', // batch 37
             'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', // batch 38
+            'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', // batch 39
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2447,6 +2453,9 @@ return [
             // Batch 27 (M43.06): the SMS of a laundry are used up, so nobody is told by SMS that the clothes are ready.
             'laundry.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.laundry.sms.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 38 (M64.03): deliveries to sites that are due today or late, in the morning; no names.
+            'school_order.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.book_shop.school.view', 'module' => 'commerce.book_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 39 (M66.03)
+            // Batch 39 (M64.04): prices of a company that came into force by themselves this morning.
+            'price_change.applied' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.item.view', 'module' => 'commerce.hardware', 'urgent' => false, 'push' => true, 'push_template' => null],
             'site_delivery.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.hardware.delivery.view', 'module' => 'commerce.hardware', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 37 (M62.03): how many trials and deliveries a tailor has today; and the SMS of the shop are used up, so nobody is told that the clothes are ready.
             'tailor.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.tailoring.work.manage', 'module' => 'commerce.tailoring', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2484,6 +2493,9 @@ return [
             'dairy.milk' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 36 (M59.03): so many days since the last weighing of a fattening farm, once after each weighing.
             'fat.weigh' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 39 (M65.05, M65.02): a float or the drawer of an agent is below its limit; the day has entries and is not matched yet.
+            'mfs.low' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.mfs_agent.float.view', 'module' => 'commerce.mfs_agent', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'mfs.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.mfs_agent.day.close', 'module' => 'commerce.mfs_agent', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -5759,4 +5771,25 @@ return [
     // late (these two a shop may change); hour of the notice, rows of a list, numbers written at one press, numbers of one good offered to pick from, longest warranty.
     'phone_goods' => ['ask_number' => 1, 'center_days' => 15, 'news_time' => '09:40', 'per_page' => 50, 'numbers_at_once' => 200, 'list_most' => 300, 'warranty_months_max' => 240, 'replace_days_max' => 365],
 
+    // Batch 39 (M66.01, M66.02): a shop of books and stationery (BookGoods\Support\BookSettings): days without a sale after which a good is called slow, rows of the sheet for many goods, most quick keys, rows of the list of what sells.
+    'book_shop' => ['slow_days' => 90, 'sheet_rows' => 20, 'keys_max' => 60, 'top_rows' => 100],
+
+    // Batch 39 (M65): an agent of mobile banking (MfsFloats\Support\MfsSettings has all of them, the companies in words too): sums on the buttons, most of one entry and of a total in taka (a guard against a slip of
+    // the finger, no law), minutes in which a person may take back his own last entry, days back a total can be written, and whether and when he is reminded that the day is not matched. No rate and no limit of a company.
+    'mfs_agent' => ['chips' => [500, 1000, 2000, 5000], 'recharge_chips' => [20, 50, 100, 200], 'entry_max' => 500000, 'total_max' => 10000000, 'undo_minutes' => 10, 'back_days' => 31, 'remind' => 1, 'remind_time' => '21:30'],
+
+    // Batch 39 (M66.03): orders of schools (SchoolOrders\Support\SchoolSettings has all of them): goods on one book list, rows the form starts with, rows for goods on no list, goods offered to
+    // choose from, most pupils of a class (against a typing slip), days that count as soon, hours of the morning notice, orders on a page.
+    'school_orders' => ['list_lines' => 60, 'list_rows' => 12, 'free_rows' => 5, 'goods_max' => 3000, 'pupils_max' => 5000, 'soon_days' => 3, 'news_hours' => [7, 11], 'per_page' => 30],
+
+    // Batch 39 (M65.03, M65.04): commission of an agent and recharge (MfsCommissions\Support\CommissionSettings has all of them): highest rate that can be typed in percent, most of one sum that came later and
+    // of one purchase of balance in taka. Guards against a slip of the finger; no rate of a company is proposed anywhere.
+    'mfs_commissions' => ['percent_max' => 20, 'sum_max' => 1000000, 'load_max' => 1000000, 'per_page' => 30],
+
+    // Batch 39 (M64.04): new prices of companies (PriceChanges\Support\ChangeSettings has all of them): most goods on one form, days ahead a price can be planned, hours of the morning notice, quotations shown on one page.
+    'price_changes' => ['rows_max' => 150, 'ahead_days' => 180, 'news_hours' => [7, 11], 'quotes_max' => 50, 'per_page' => 30],
+
+    // Batch 39 (M64.05): quotations for big orders (BuildQuotes\Support\QuoteSettings has all of them): days a price is held when nobody says (a shop can write others on each quotation), longest, days before
+    // the end that count as "soon over", lines of the form at the start, added at one press and at most.
+    'build_quotes' => ['hold_days' => 7, 'hold_days_max' => 90, 'soon_days' => 2, 'lines' => 8, 'lines_more' => 6, 'lines_max' => 40, 'per_page' => 30],
 ];

@@ -24,6 +24,7 @@
                     <div class="min-w-0 flex-1">
                         <h1 class="text-xl sm:text-2xl font-semibold">{{ $item->name }}</h1>
                         @if ($item->name_en)<p class="text-sm text-gray-600">{{ $item->name_en }}</p>@endif
+                        @include('book_goods::partials.line', ['itemId' => $item->id]) {{-- batch 39 (M66.01) --}}
                         <div class="mt-1.5 flex flex-wrap gap-1">
                             <span class="rounded-full bg-indigo-50 text-indigo-700 px-2 py-0.5 text-xs">{{ __('items.types.'.$item->item_type) }}</span>
                             <span class="rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs">{{ $item->category?->label() }}</span>

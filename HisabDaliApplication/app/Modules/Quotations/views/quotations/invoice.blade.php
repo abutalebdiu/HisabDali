@@ -27,6 +27,9 @@
             @endif
         </section>
 
+        {{-- Batch 39 (M64.05): the site of a quotation for a big order. --}}
+        @include('build_quotes::partials.on_invoice')
+
         <section class="card p-0">
             <h2 class="font-semibold px-4 pt-4">{{ __('quotations.items') }}</h2>
             @error('lines')<p class="error px-4">{{ $message }}</p>@enderror

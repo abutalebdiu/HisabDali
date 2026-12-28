@@ -145,7 +145,7 @@ final class OrderMoney
             // Money first, so that the credit limit sees what is really owed.
             $paisa > 0 && self::collect($row, $paisa, $data['account_id'] ?? null, $key, $userId);
             $bill = $fresh->isEmpty() ? null : self::bill($business, $row, $fresh, $key, $data, $userId);
-            TailorPiece::query()->withoutGlobalScope('business')->whereIn('id', $pieces->modelKeys())->update(['step' => TailorPiece::GIVEN, 'given_at' => DB::raw('COALESCE(given_at, now())'), 'updated_at' => now()]);
+            TailorPiece::query()->withoutGlobalScope('business')->whereIn('id', $pieces->modelKeys())->update(['step' => TailorPiece::GIVEN, 'given_at' => DB::raw("COALESCE(given_at, '".now()->utc()->format('Y-m-d H:i:sP')."'::timestamptz)"), 'updated_at' => now()]);
             $bill === null || TailorPiece::query()->withoutGlobalScope('business')->whereIn('id', $fresh->modelKeys())->update(['bill_id' => $bill->getKey()]);
             Work::follow($row);
             self::settle($row);

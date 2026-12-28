@@ -27,7 +27,7 @@ class QuotationInvoiceRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['notes', 'override_reason'];
+        return ['notes', 'override_reason', 'site_over'];
     }
 
     protected function prepareForValidation(): void
@@ -51,6 +51,7 @@ class QuotationInvoiceRequest extends FormRequest
             'payments.*.amount' => ['required', ...FieldRules::money()],
             'notes' => ['nullable', ...FieldRules::longText(500)],
             'override_reason' => ['nullable', ...FieldRules::shortText(200)],
+            'site_over' => ['nullable', 'min:3', ...FieldRules::shortText(200)], // batch 39 (M64.05)
         ];
     }
 
@@ -64,6 +65,7 @@ class QuotationInvoiceRequest extends FormRequest
             'payments.*.amount' => __('quotations.invoice.payment_amount'),
             'notes' => __('quotations.fields.notes'),
             'override_reason' => __('parties.credit.override_reason'),
+            'site_over' => __('site_credits.sale.over'),
         ];
     }
 
@@ -78,6 +80,7 @@ class QuotationInvoiceRequest extends FormRequest
             'payments' => $v['payments'] ?? [],
             'notes' => $v['notes'] ?? null,
             'override_reason' => $v['override_reason'] ?? null,
+            'site_over' => $v['site_over'] ?? null,
         ];
     }
 }

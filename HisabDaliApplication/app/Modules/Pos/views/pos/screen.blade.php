@@ -39,6 +39,7 @@
     @include('feed_goods::partials.sale_note') {{-- batch 36 (M60.01) --}}
     @include('cloth_goods::partials.pick', ['to' => 'pos']) {{-- batch 37 (M62.01) --}}
     @include('serials::partials.pos') {{-- batch 38 (M63.01) --}}
+    @include('small_goods::partials.keys') {{-- batch 39 (M66.02) --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-xl sm:text-2xl font-semibold">{{ __('pos.title') }}</h1>
@@ -403,10 +404,17 @@
             // ---- Search and scan -----------------------------------------
             let found = [], active = -1;
             const norm = (s) => digits(s).trim().toLowerCase();
+            // Batch 39 (M66.01): an ISBN as books keep it; whether the person chose from the list with the arrows.
+            const isbn = (q) => q.replace(/[\s-]/g, '') || '-';
+            let moved = false;
+            search.addEventListener('input', () => { moved = false; });
+            search.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) moved = true; });
             const closeResults = () => { results.hidden = true; results.innerHTML = ''; found = []; active = -1; };
             const pick = (id) => { addLine({ item_id: id }, true); search.value = ''; closeResults(); search.focus(); };
             // Batch 37 (M62.01): a size and colour tapped in cloth_goods::partials.pick.
             document.addEventListener('cloth:pick', (e) => { if (items[e.detail]) pick(e.detail); });
+            // Batch 39 (M66.02): a quick key; one without a name is a line of its own each time, its sum is typed.
+            document.addEventListener('small:pick', (e) => { const line = addLine({ item_id: e.detail.item_id, unit_id: e.detail.unit_id }, !e.detail.loose); if (e.detail.loose) line?.querySelector('[data-rate]')?.focus(); });
             const drawResults = () => {
                 results.innerHTML = '';
                 found.forEach((id, i) => {
@@ -425,7 +433,7 @@
                 if (q === '') { closeResults(); return; }
                 found = Object.keys(items).filter((id) => {
                     const i = items[id];
-                    return i.code.toLowerCase().startsWith(q) || i.name.toLowerCase().includes(q) || i.name_en.toLowerCase().includes(q);
+                    return i.code.toLowerCase().startsWith(q) || (i.isbn ?? '').startsWith(isbn(q)) || i.name.toLowerCase().includes(q) || i.name_en.toLowerCase().includes(q);
                 }).slice(0, 8);
                 active = found.length ? 0 : -1;
                 drawResults();
@@ -444,6 +452,10 @@
                     // A scanner types the exact code: that item first.
                     const exact = Object.keys(items).find((id) => items[id].code !== '' && items[id].code.toLowerCase() === q);
                     if (exact) { pick(exact); return; }
+                    // Batch 39 (M66.01): the ISBN of a book; two editions with one number: choose from the list.
+                    const books = Object.keys(items).filter((id) => items[id].isbn && items[id].isbn === isbn(q).toUpperCase());
+                    if (books.length === 1) { pick(books[0]); return; }
+                    if (books.length > 1 && !moved) { found = books; active = -1; drawResults(); return; }
                     if (active >= 0 && found[active]) { pick(found[active]); return; }
                     searchError.textContent = t.notFound.replace(':text', search.value); searchError.hidden = false;
                     search.select();

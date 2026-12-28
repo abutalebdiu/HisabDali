@@ -185,8 +185,12 @@ Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())
 // Batch 37 (M62.02, M62.03): a tailor: "your clothes are ready" by SMS (off until the shop switches it on), trials and deliveries of the day in the morning; at night old rows, and measurements nobody needed for so long, go.
 Schedule::call(fn () => \App\Modules\TailorSms\Support\ReadySms::run())->everyFiveMinutes()->name('tailor-sms')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\TailorWork\Support\DayNews::run())->hourlyAt(9)->name('tailor-day')->withoutOverlapping();
+// M66.03 (batch 39): orders of schools that are needed soon or late, one line in the morning.
+Schedule::call(fn () => \App\Modules\SchoolOrders\Support\SchoolNews::run())->hourlyAt(21)->name('school-order-news')->withoutOverlapping();
 // Batch 38 (M64.03): deliveries to sites that are due today or late, one line in the app in the morning.
 Schedule::call(fn () => \App\Modules\SiteDeliveries\Support\DeliveryNews::run())->hourlyAt(16)->name('site-delivery-news')->withoutOverlapping();
+// Batch 39 (M64.04): prices of companies planned for today are put on the goods; in the morning one line in the app says so.
+Schedule::call(fn () => \App\Modules\PriceChanges\Support\ChangeNews::run())->hourlyAt(4)->name('price-changes')->withoutOverlapping();
 // Batch 38 (M62.05): a season of a clothes shop begins tomorrow, or has ended: one line in the app.
 Schedule::call(fn () => \App\Modules\EidSeasons\Support\SeasonNews::run())->hourlyAt(13)->name('eid-season-news')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\TailorSms\Support\Told::purge())->dailyAt('03:36')->timezone('Asia/Dhaka')->name('tailor-sms-purge')->withoutOverlapping();
@@ -342,3 +346,6 @@ Schedule::call(fn () => \App\Modules\Warranties\Support\ClaimNews::run())->daily
 // Batch 38 (M63.04): papers of who sold a used phone to a shop, some months after the buying. (M63.05): instalments of customers, how many are due today or late, one notice in the app in the morning.
 Schedule::call(fn () => \App\Modules\UsedPhones\Support\SellerPapers::run())->dailyAt((string) \App\Modules\UsedPhones\Support\UsedSettings::get('job_time'))->timezone('Asia/Dhaka')->name('used-phone-papers-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\SalePlans\Support\PlanNews::run())->dailyAt((string) \App\Modules\SalePlans\Support\PlanSettings::get('news_time'))->timezone('Asia/Dhaka')->name('sale-plan-news')->withoutOverlapping();
+
+// Batch 39 (M65.02): an agent wrote entries today and has not matched the day yet: one notice in the app in the evening.
+Schedule::call(fn () => \App\Modules\MfsDays\Support\DayNews::run())->dailyAt((string) \App\Modules\MfsFloats\Support\MfsSettings::get('remind_time'))->timezone('Asia/Dhaka')->name('mfs-day-evening')->withoutOverlapping();

@@ -466,6 +466,21 @@ class AccountDeletion
                 \App\Modules\SiteDeliveries\Support\Deliveries::forget((string) $user->getKey());
             }
 
+            // M66.03 (batch 39): words of schools, their lists and orders.
+            if (Schema::hasTable('school_orders')) {
+                \App\Modules\SchoolOrders\Support\Schools::forget((string) $user->getKey());
+            }
+
+            // M65.02 (batch 39): words on the matched days of an agent.
+            if (Schema::hasTable('mfs_days')) {
+                \App\Modules\MfsDays\Support\Days::forget((string) $user->getKey());
+            }
+
+            // M64.05 (batch 39): words about the work on quotations for big orders.
+            if (Schema::hasTable('build_quotes')) {
+                \App\Modules\BuildQuotes\Support\Quotes::forget((string) $user->getKey());
+            }
+
             // M44.06 (batch 28): who was told what about a journey, and who agreed to SMS.
             if (Schema::hasTable('travel_messages')) {
                 \App\Modules\TravelReminders\Support\Told::forget((string) $user->getKey());

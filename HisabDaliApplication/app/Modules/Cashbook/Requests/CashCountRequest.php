@@ -48,7 +48,8 @@ class CashCountRequest extends FormRequest
             'notes' => ['nullable', 'array'],
             'notes.*' => ['nullable', 'integer', 'min:0', 'max:'.(int) CashbookSettings::get('denomination_count_max')],
             'post_difference' => ['nullable', 'boolean'],
-            'reason' => ['nullable', ...FieldRules::shortText($max)],
+            // Batch 39 (M65): no number of a customer beside a count of an agent's float.
+            'reason' => ['nullable', ...FieldRules::shortText($max), ...\App\Modules\MfsFloats\Support\PlainWord::forMove([$this->input('account_id')])],
         ];
     }
 

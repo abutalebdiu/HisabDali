@@ -1,0 +1,42 @@
+<?php
+
+/** Cash in, cash out and recharge of an agent (M65.02, M65.04). Added by hand (batch 39). */
+return [
+    'title' => 'Cash in / out',
+    'kinds' => ['in' => 'Cash in', 'out' => 'Cash out', 'recharge' => 'Recharge'],
+    'means' => ['in' => 'The customer gave cash', 'out' => 'The customer took cash'],
+    'fields' => ['float' => 'Company', 'kind' => 'Cash in or out', 'amount' => 'How much', 'n' => 'How many', 'day' => 'Date'],
+    'write' => 'Write',
+    'recent' => 'The last ones of today',
+    'none' => 'Nothing is written yet.',
+    'n_of' => ':n in all',
+    'taken_back' => 'Taken back',
+    'no_float' => 'First set which companies you work for.',
+    'today_closed' => 'Today is matched already. Open the day again to write more.',
+    'to_day' => 'See today',
+    'undo' => ['button' => 'A mistake', 'word' => 'What was wrong (if you like)', 'yes' => 'Take this back', 'reason' => 'Written by mistake.'],
+    'total' => ['title' => 'Write the total of the day', 'help' => 'If you do not write each one, write the total of each company at the end of the day. Leave empty what there was not. Do not write a day before you began here: it is in the opening sums already.', 'in' => 'Cash in, total (৳)', 'out' => 'Cash out, total (৳)'],
+    'all' => ['title' => 'All entries of a day', 'every' => 'All', 'closed' => 'This day is matched, so nothing can be changed here.'],
+    'report' => [
+        'title' => 'How many and how much',
+        'by_word' => 'By',
+        'by' => ['day' => 'Day', 'float' => 'Company', 'kind' => 'Kind'],
+        'cols' => ['in_n' => 'Cash in, how many', 'in' => 'Cash in', 'out_n' => 'Cash out, how many', 'out' => 'Cash out', 'recharge_n' => 'Recharge, how many', 'recharge' => 'Recharge', 'n' => 'How many', 'paisa' => 'Sum'],
+        'not_income' => 'This is the money of customers, not what you earned. What you earned is the commission, on its own page.',
+    ],
+    'done' => ['in' => 'Written: :name, cash in :sum', 'out' => 'Written: :name, cash out :sum', 'total' => ':n totals are written', 'undone' => ':sum is taken back'],
+    'errors' => [
+        'voucher_parts' => 'Where the money came from, where it went and how much must all be right',
+        'float' => 'Choose the company.',
+        'kind' => 'Choose cash in or cash out.',
+        'amount' => 'Write how much, in whole taka (at least 1).',
+        'too_much' => 'At most :max can be written at once. Look at the sum again.',
+        'count' => 'Write how many, from 1 to :max.',
+        'count_needed' => 'Write how many there were.',
+        'nothing' => 'Write a sum in at least one box.',
+        'taken' => 'What the customer paid cannot be less than what left the balance. Write whole taka.',
+        'day' => 'Give today or one of the last :days days.',
+        'day_closed' => ':day or a day after it is matched already. Open that day again first.',
+        'form_used' => 'This form was written once already. Press again to write the new one.',
+    ],
+];

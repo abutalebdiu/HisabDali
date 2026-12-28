@@ -121,6 +121,9 @@ final class QuotationInvoicer
                     'charges' => [],
                     'notes' => filled($input['notes'] ?? null) ? (string) $input['notes'] : __('quotations.invoice.sale_note', ['order' => $q->order_number, 'number' => $q->number], 'bn'),
                     'override_reason' => $input['override_reason'] ?? null,
+                    'discount_by' => $input['discount_by'] ?? null, // batch 39 (M66.03): who agreed to the discount of a school's order; the common form never sends it
+                    // Batch 39 (M64.05): the bill goes to the site of a quotation for a big order.
+                    'extra_meta' => \App\Modules\BuildQuotes\Support\QuoteSite::meta($q, $input['site_over'] ?? null),
                 ], $userId);
             } catch (SalesException $e) {
                 // Show the sale's refusal under the order line it belongs to.

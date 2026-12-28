@@ -57,6 +57,11 @@ class DashboardController extends Controller
         $period = ReportPeriod::fromRequest($request, (string) ReportSettings::get('dashboard.default_preset'));
 
         $entries = ReportRegistry::cards($business, $user);
+        // Batch 39 (M65): an agent has no customers who owe him; his floats have their own card.
+        if ($business->type === 'mfs_agent' && ! ModuleSwitch::on($business, 'core.sales')) {
+            $entries = array_values(array_filter($entries, fn (array $entry) => $entry['key'] !== 'core.report.dues'));
+        }
+
         $cards = ProfitService::snapshot(fn () => array_values(array_filter(array_map(fn (array $entry) => self::fill($entry, $business, $user, $period), $entries))));
 
         $staff = Membership::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -255,6 +260,32 @@ class DashboardController extends Controller
                 ['label' => __('build_goods.home.give'), 'icon' => 'arrow', 'route' => 'panel.site_deliveries.create', 'key' => 'commerce.hardware.delivery.manage', 'module' => 'M64'],
                 ['label' => __('build_goods.nav.sites'), 'icon' => 'users', 'route' => 'panel.site_credits.index', 'key' => 'commerce.hardware.site.view', 'module' => 'M64'],
                 ['label' => __('build_goods.nav.reckon'), 'icon' => 'tag', 'route' => 'panel.build_goods.reckon', 'key' => 'core.inventory.item.view', 'module' => 'M64'],
+                ['label' => __('build_goods.nav.quotes'), 'icon' => 'doc', 'route' => 'panel.build_quotes.index', 'key' => 'core.sales.quotation.view', 'module' => 'M64'], // batch 39
+                ['label' => __('build_goods.nav.prices'), 'icon' => 'tag', 'route' => 'panel.price_changes.index', 'key' => 'core.inventory.item.view', 'module' => 'M64'],
+            ];
+        }
+
+        // Batch 39 (M66): a shop of books and stationery: the counter (or the sale form without it), goods that came, a book, orders of schools, small goods.
+        if ($business->type === 'books') {
+            $rows = [
+                ModuleSwitch::on($business, 'M14') && ReportAccess::holds($business, $user, 'commerce.pos.sale.create')
+                    ? ['label' => __('small_goods.counter'), 'icon' => 'cash', 'route' => 'panel.pos.index', 'key' => 'commerce.pos.sale.create', 'module' => 'M14']
+                    : ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+                ['label' => __('book_goods.arrived'), 'icon' => 'box', 'route' => 'panel.purchases.create', 'key' => 'core.purchase.purchase.create', 'module' => 'core.purchase'],
+                ['label' => __('book_goods.add'), 'icon' => 'plus', 'route' => 'panel.book_goods.create', 'key' => 'core.inventory.item.create', 'module' => 'M66'],
+                ['label' => __('book_goods.nav.schools'), 'icon' => 'users', 'route' => 'panel.school_orders.index', 'key' => 'commerce.book_shop.school.view', 'module' => 'M66'],
+                ['label' => __('book_goods.nav.small'), 'icon' => 'tag', 'route' => 'panel.small_goods.index', 'key' => 'core.inventory.item.view', 'module' => 'M66'],
+            ];
+        }
+
+        // Batch 39 (M65): the counter of a mobile banking agent. No goods, no parties.
+        if ($business->type === 'mfs_agent') {
+            $rows = [
+                ['label' => __('mfs_entries.kinds.in'), 'icon' => 'plus', 'route' => 'panel.mfs_entries.index', 'with' => ['kind' => 'in'], 'key' => 'commerce.mfs_agent.entry.create', 'module' => 'M65'],
+                ['label' => __('mfs_entries.kinds.out'), 'icon' => 'minus', 'route' => 'panel.mfs_entries.index', 'with' => ['kind' => 'out'], 'key' => 'commerce.mfs_agent.entry.create', 'module' => 'M65'],
+                ['label' => __('mfs_floats.nav.recharges'), 'icon' => 'chat', 'route' => 'panel.mfs_recharges.index', 'key' => 'commerce.mfs_agent.entry.create', 'module' => 'M65'],
+                ['label' => __('mfs_floats.home_fill'), 'icon' => 'cash', 'route' => 'panel.mfs_floats.fill', 'key' => 'core.ledger.transfer.create', 'module' => 'M65'],
+                ['label' => __('mfs_floats.home_match'), 'icon' => 'check', 'route' => 'panel.mfs_days.index', 'key' => 'commerce.mfs_agent.day.close', 'module' => 'M65'],
             ];
         }
 
@@ -296,8 +327,12 @@ class DashboardController extends Controller
             // Batch 37 (M61): the mill, the storage or both.
             'ricemill' => array_merge(\App\Modules\MillRuns\Support\MillKinds::does($business, 'mill') ? [['mill_goods', 'panel.mill_goods.index', 'core.inventory.item.create'], ['paddy_buys', 'panel.paddy_buys.create', 'core.purchase.purchase.create'], ['mill_runs', 'panel.mill_runs.create', 'agri.rice_mill.mill.record']] : [],
                 \App\Modules\MillRuns\Support\MillKinds::does($business, 'storage') ? array_filter([['cold_rooms', 'panel.cold_rooms.index', 'agri.rice_mill.storage.manage'], ['cold_seasons', 'panel.cold_seasons.index', 'agri.rice_mill.storage.manage'], ['cold_lots', 'panel.cold_lots.index', 'agri.rice_mill.storage.record']], fn ($s) => Route::has($s[1])) : []),
+            // Batch 39 (M65).
+            'mfs_agent' => [['mfs_floats', 'panel.mfs_floats.start', 'commerce.mfs_agent.float.manage'], ['mfs_entries', 'panel.mfs_entries.index', 'commerce.mfs_agent.entry.create'], ['mfs_days', 'panel.mfs_days.index', 'commerce.mfs_agent.day.close']],
             // Batch 38 (M64).
             'hardware' => [['build_goods', 'panel.build_goods.usual', 'core.inventory.item.create'], ['customer_sites', 'panel.customer_sites.create', 'commerce.hardware.site.manage'], ['site_deliveries', 'panel.site_deliveries.index', 'commerce.hardware.delivery.manage']],
+            // Batch 39 (M66).
+            'books' => [['book_goods', 'panel.book_goods.create', 'core.inventory.item.create'], ['small_keys', 'panel.small_keys.index', 'core.inventory.item.update'], ['schools', 'panel.schools.create', 'commerce.book_shop.school.manage']],
             // Batch 37 (M62).
             'clothing' => [['cloth_goods', 'panel.cloth_goods.create', 'core.inventory.item.create'], ['tailor_garments', 'panel.tailor_garments.index', 'commerce.tailoring.order.manage'], ['tailor_orders', 'panel.tailor_orders.create', 'commerce.tailoring.order.create']],
             // Batch 38 (M63).

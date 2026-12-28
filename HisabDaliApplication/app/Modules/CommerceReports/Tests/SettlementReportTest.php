@@ -33,6 +33,8 @@ class SettlementReportTest extends TestCase
      */
     private function story(): void
     {
+        // Far from the turn of a year: the money is paid some days before it is sent (batch 39).
+        $this->travelTo(now()->addYear()->setDate((int) now()->addYear()->year, 3, 10)->setTime(6, 0));
         $this->rule('10');
         $alone = $this->got(5);
         $inPayout = $this->got(3);

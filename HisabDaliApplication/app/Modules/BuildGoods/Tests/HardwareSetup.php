@@ -147,7 +147,7 @@ trait HardwareSetup
     protected function clean(TestResponse $page): TestResponse
     {
         $page->assertOk();
-        $this->assertSame(0, preg_match('/(?<![\w.\/])(build_goods|site_credits|site_deliveries|customer_sites|reports|items|sales|challans|ui)\.[a-z_]+(\.[a-z_0-9]+)*(?![\w(\/])/', (string) preg_replace('/<script\b.*?<\/script>/su', '', (string) $page->getContent()), $m), $m[0] ?? '');
+        $this->assertSame(0, preg_match('/(?<![\w.\/])(price_changes|build_quotes|quotations|build_goods|site_credits|site_deliveries|customer_sites|reports|items|sales|challans|ui)\.[a-z_]+(\.[a-z_0-9]+)*(?![\w(\/])/', (string) preg_replace('/<script\b.*?<\/script>/su', '', (string) $page->getContent()), $m), $m[0] ?? '');
 
         return $page;
     }

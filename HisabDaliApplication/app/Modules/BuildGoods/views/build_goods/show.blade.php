@@ -20,6 +20,7 @@
                 @foreach ($units as $id => $u)<tr><td>{{ BuildUnits::word($u['key']) }}</td><td>{{ (string) $id === (string) $item->base_unit_id ? __('build_goods.kept_in') : Display::quantity(rtrim(rtrim(Num::format($u['factor'], 6), '0'), '.')).' '.BuildUnits::word((string) $item->baseUnit?->key) }}</td><td class="text-right">{{ $item->sell_price === null ? '—' : Reckoner::money(Num::mulDiv(Num::parse((string) $item->sell_price, 2), $u['factor'], 1000000)) }}</td></tr>@endforeach
             </tbody></table>
             @if ($good->kind === 'rod')<p class="help">{{ __('build_goods.metre_line', ['kg' => Display::number(rtrim(rtrim((string) $good->kg_metre, '0'), '.'))]) }} {{ __('build_goods.source') }}</p>@endif
+            @include('price_changes::partials.last')
             @if ($good->note)<p class="mt-2 text-sm text-gray-700">{{ $good->note }}</p>@endif
         </section>
     </div>

@@ -12,13 +12,14 @@ internet is down, and what the server does with those bills. The push itself is 
 |---|---|
 | `server_time`, `date` | The server's clock and day (Asia/Dhaka) |
 | `business_id`, `user_id`, `outlet` | Whose catalogue it is; `outlet.kind` is the usual price kind |
-| `items` | item id → `name`, `name_en`, `code`, `units` (unit id → `label`, `factor` in millionths of the base unit), `unit`, `sell` (paisa per base unit), `stocked`, `on_hand`, `vat` (hundredths of a percent) |
+| `items` | item id → `name`, `name_en`, `code`, `units` (unit id → `label`, `factor` in millionths of the base unit), `unit`, `sell` (paisa per base unit), `stocked`, `on_hand`, `vat` (hundredths of a percent); a book may have `isbn` (batch 39), found when it is scanned |
 | `prices.parties` | customer id → price list ids, first match wins |
 | `prices.order` | price kind → price list ids, first match wins |
 | `prices.lists` | list id → `name`, `rates` (item id → unit id → paisa) |
 | `parties`, `accounts` | Pickers: id → label |
 | `vat_inclusive` | Prices already hold the VAT |
 | `discount_limit` | Percent of the bill this person may give; null = no limit |
+| `keys` | Batch 39: quick keys of small goods in their order: `item_id`, `unit_id`, `label`, `unit`, `colour`, `group`, `loose` (a line whose sum is typed); empty for other shops |
 | `offline`, `shift` | Settings and the open shift |
 
 Price of a line: the customer's lists, then the lists of the kind, then the item's own price. In a list

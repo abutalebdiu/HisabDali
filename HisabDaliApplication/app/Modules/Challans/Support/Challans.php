@@ -56,6 +56,7 @@ final class Challans
         $businessId = (string) $business->getKey();
 
         if ($type === Challan::FROM_SALE) {
+            $lock && \App\Modules\BuildQuotes\Support\QuoteSite::lockOrder($id); // the order before its bill, as taking the bill back does (batch 39)
             $sale = Voucher::withoutGlobalScope('business')->where('business_id', $businessId)->where('voucher_type', 'sale')
                 ->when($lock, fn ($q) => $q->lockForUpdate())->find($id);
 
@@ -68,7 +69,8 @@ final class Challans
 
             $link = QuotationLink::withoutGlobalScope('business')->where('business_id', $businessId)
                 ->where('kind', QuotationLink::INVOICE)->where('voucher_id', $sale->getKey())->with('quotation')->first();
-            if ($link && $link->quotation) {
+            // Batch 39 (M64.05): goods of a big order of building materials go bill by bill, each to its site; then the order itself has no challan.
+            if ($link && $link->quotation && ! \App\Modules\BuildQuotes\Support\QuoteSite::byBills($link->quotation, $lock)) {
                 throw new ChallanException('sale_from_order', ['number' => $sale->number, 'order' => $link->quotation->displayNumber()], 'source');
             }
 
@@ -97,6 +99,9 @@ final class Challans
             }
             if (! $order->isOrder()) {
                 throw new ChallanException('not_an_order', ['number' => $order->number], 'source');
+            }
+            if (\App\Modules\BuildQuotes\Support\QuoteSite::hasBillChallans($order)) {
+                throw new ChallanException('order_by_bills', ['number' => $order->displayNumber()], 'source');
             }
 
             $rows = QuotationLine::withoutGlobalScope('business')->where('quotation_id', $order->getKey())->orderBy('line_no')->get()

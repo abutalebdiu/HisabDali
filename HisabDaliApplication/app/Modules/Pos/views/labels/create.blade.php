@@ -33,7 +33,7 @@
                         <div class="col-span-2">
                             <x-form.select name="items[{{ $i }}][item_id]" :label="$i === 0 ? __('pos.labels.item') : null" :value="$oldRows[$i]['item_id'] ?? ($preset[$i] ?? '')" :options="$items" />
                         </div>
-                        <x-form.number name="items[{{ $i }}][copies]" :label="$i === 0 ? __('pos.labels.copies') : null" :value="$oldRows[$i]['copies'] ?? 1" :decimals="0" />
+                        <x-form.number name="items[{{ $i }}][copies]" :label="$i === 0 ? __('pos.labels.copies') : null" :value="$oldRows[$i]['copies'] ?? ($copies[$preset[$i] ?? ''] ?? 1)" :decimals="0" />
                     </div>
                 @endfor
                 <button type="button" class="btn-link !px-0" data-add-row>+ {{ __('pos.labels.add_row') }}</button>

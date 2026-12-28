@@ -52,6 +52,8 @@ final class PosCatalogue
             'discount_limit' => DiscountLimits::limitFor($business, $userId),
             // Batch 38 (M62.05): discounts of an Eid season, by item and day (SeasonPrices::forPage); null = none.
             'season' => \App\Modules\EidSeasons\Support\SeasonPrices::forPage($business),
+            // Batch 39 (M66.02): quick keys of small goods; empty for every other business.
+            'keys' => \App\Modules\SmallGoods\Support\SmallKeys::forCounter($business, $outlet),
             'max_lines' => (int) PosSettings::get('max_lines'),
             'max_payments' => (int) PosSettings::get('max_payment_lines'),
             'offline' => [

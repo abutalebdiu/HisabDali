@@ -70,6 +70,8 @@ final class Deliveries
     public static function create(Business $b, string $saleId, array $data, ?string $userId): SiteDelivery
     {
         return DB::transaction(function () use ($b, $saleId, $data, $userId) {
+            // Batch 39 (M64.05): the order behind the bill first, as taking a bill back does.
+            \App\Modules\BuildQuotes\Support\QuoteSite::lockOrder($saleId);
             $sale = Str::isUuid($saleId) ? Voucher::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('voucher_type', 'sale')->lockForUpdate()->find($saleId) : null;
             $sale !== null && $sale->isPosted() && $sale->party_id !== null || throw new DeliveryException('sale', [], 'sale');
 

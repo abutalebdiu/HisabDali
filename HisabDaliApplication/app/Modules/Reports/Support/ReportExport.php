@@ -97,7 +97,8 @@ final class ReportExport
                 'report' => $entry['key'],
                 'format' => $format,
                 'period' => $p->query(),
-                'filters' => $filters,
+                // Batch 39: words with a sum in them stand on the paper, never in the change log.
+                'filters' => array_filter($filters, fn ($said) => ! str_contains((string) $said, '৳')),
                 'rows' => count($rows),
                 'money_visible' => $money,
             ],

@@ -22,5 +22,5 @@
             <button type="submit" class="btn-primary py-3">{{ __('tailor_wages.buttons.pay_now') }}</button>
         </form>
     @endif
-    @if ($one === null && $names !== [])<section class="card mt-4 max-w-3xl"><h2 class="font-semibold">{{ __('tailor_wages.pay.ahead_to') }}</h2><p class="help">{{ __('tailor_wages.pay.ahead_help') }}</p><p class="mt-2 flex flex-wrap gap-2">@foreach ($names as $id => $name)<a href="{{ route('panel.tailor_wages.pay', ['person' => $id]) }}" class="btn-secondary">{{ $name }}</a>@endforeach</p></section>@endif
+    @if ($one === null && $names !== [] && \App\Modules\TailorWages\Support\WagePeople::hrOn(\App\Support\Access\CurrentBusiness::get()))<section class="card mt-4 max-w-3xl"><h2 class="font-semibold">{{ __('tailor_wages.pay.ahead_to') }}</h2><p class="help">{{ __('tailor_wages.pay.ahead_help') }}</p><p class="mt-2 flex flex-wrap gap-2">@foreach ($names as $id => $name)<a href="{{ route('panel.tailor_wages.pay', ['person' => $id]) }}" class="btn-secondary">{{ $name }}</a>@endforeach</p></section>@endif
 </x-layouts.panel>

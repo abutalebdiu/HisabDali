@@ -45,6 +45,8 @@ return [
         'M62' => 'Stock by size, colour and design, measurements of customers, tailoring orders, advances, trials and deliveries, and an SMS when the clothes are ready.',
         'M63' => 'Stock and sales of phones and electronics by IMEI or serial, warranty and service centres, repair tickets, used phones bought, sold and exchanged, and sales by instalments.',
         'M64' => 'Tons, bags, thousands and feet of rod, cement, bricks and sand, credit by site of contractors and customers, and deliveries to the site with vehicle hire.',
+        'M65' => 'The float of each company such as bKash, Nagad and Rocket kept apart from cash in hand, cash in, cash out and recharge, matching at the end of the day, commission, and a warning when a float runs low. It only records; it never moves money.',
+        'M66' => 'Author, publisher, class and edition of books, quick sale and barcodes of many small goods, and orders and dues of schools and institutions.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

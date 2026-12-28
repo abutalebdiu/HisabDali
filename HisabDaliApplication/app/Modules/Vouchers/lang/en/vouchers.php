@@ -119,6 +119,9 @@ return [
         'lender_money' => 'Money of a lender passed on',
         'tailor_wage' => 'Wages of a tailor',
         'tailor_wage_pay' => 'Wages paid to a tailor',
+        'mfs_entry' => 'Cash in, cash out or recharge',
+        'mfs_commission' => 'Commission received',
+        'recharge_load' => 'Recharge balance bought',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',
         'service_let_off' => 'Service bill let off',

@@ -136,6 +136,9 @@ final class SyncEntities
         'lender_money' => ['agri.rice_mill', 'agri.rice_mill.advance.view', null, null],
         'tailor_wage' => ['commerce.tailoring', 'commerce.tailoring.wage.view', null, null], // batch 38
         'tailor_wage_pay' => ['commerce.tailoring', 'commerce.tailoring.wage.view', null, null],
+        'mfs_entry' => ['commerce.mfs_agent', 'commerce.mfs_agent.commission.view', null, null], // batch 39; its lines tell the commission
+        'mfs_commission' => ['commerce.mfs_agent', 'commerce.mfs_agent.commission.view', null, null],
+        'recharge_load' => ['commerce.mfs_agent', 'commerce.mfs_agent.commission.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],

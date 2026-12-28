@@ -38,12 +38,16 @@ class LabelController extends Controller
             ->mapWithKeys(fn (Item $i) => [(string) $i->id => $i->name.' · '.$i->code])->all();
 
         $preset = array_values(array_filter((array) $request->query('item', []), fn ($id) => is_string($id) && isset($items[$id])));
+        // Batch 39 (M66.02): goods with how many labels of each (copies[item] = number), from the list of small goods.
+        $copies = array_map(intval(...), array_filter((array) $request->query('copies', []), fn ($n, $id) => is_string($n) && isset($items[$id]) && (int) $n > 0, ARRAY_FILTER_USE_BOTH));
+        $preset = array_values(array_unique([...$preset, ...array_map(strval(...), array_keys($copies))]));
         $outlets = PosOutlets::forUser($business, $userId);
         $last = PosOutlets::last($business, $userId);
 
         return view('pos::labels.create', [
             'items' => $items,
             'preset' => $preset,
+            'copies' => $copies,
             'withoutCode' => Item::query()->where('status', Item::ACTIVE)->where(fn ($q) => $q->whereNull('code')->orWhere('code', ''))->count(),
             'outlets' => $outlets->mapWithKeys(fn (Outlet $o) => [(string) $o->id => $o->name])->all(),
             'outletId' => $last?->id ? (string) $last->id : (string) ($outlets->first()?->id ?? ''),

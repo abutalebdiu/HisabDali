@@ -16,7 +16,7 @@ final class LedgerSettings
         'custom_ranges' => [
             'cash' => [1011, 1019],
             'bank' => [1021, 1029],
-            'mobile_wallet' => [1032, 1039],
+            'mobile_wallet' => [1032, 1079],
             'income' => [4100, 4899],
             'expense' => [5300, 5899],
         ],

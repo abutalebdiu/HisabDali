@@ -34,6 +34,8 @@ final class PosForms
 
         $serials = \App\Modules\Serials\Support\PageSale::choices($business); // batch 38 (M63.01): goods sold by IMEI or serial
 
+        $books = \App\Modules\BookGoods\Support\BookShelf::forCounter($business); // batch 39 (M66.01): ISBN, year and old edition of a book
+
         $out = [];
 
         $items = Item::withoutGlobalScope('business')->where('business_id', $business->getKey())
@@ -53,7 +55,7 @@ final class PosForms
             $stocked = $item->item_type !== 'service' && (bool) $item->track_stock;
 
             $out[(string) $item->id] = [
-                'name' => (string) $item->name,
+                'name' => $item->name.($books[(string) $item->id]['tail'] ?? ''),
                 'name_en' => (string) ($item->name_en ?? ''),
                 'code' => (string) ($item->code ?? ''),
                 'units' => $units,
@@ -62,7 +64,7 @@ final class PosForms
                 'sell' => $item->sell_price === null ? null : Money::toPaisa(Num::format(Num::parse((string) $item->sell_price, 2), 2)),
                 'stocked' => $stocked,
                 'on_hand' => $stocked ? ($open[(string) $item->id] ?? $balances[(string) $item->id] ?? '0') : null,
-            ] + (isset($serials[(string) $item->id]) ? ['serials' => $serials[(string) $item->id]] : []);
+            ] + (isset($serials[(string) $item->id]) ? ['serials' => $serials[(string) $item->id]] : []) + (isset($books[(string) $item->id]['isbn']) ? ['isbn' => (string) $books[(string) $item->id]['isbn']] : []);
         }
 
         return $out;

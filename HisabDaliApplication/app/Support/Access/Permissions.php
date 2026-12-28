@@ -154,6 +154,23 @@ class Permissions
                 'commerce.hardware.site.manage' => [['সাইট যোগ, বদল ও বন্ধ করা', 'Add, change and close sites'], false],
                 'commerce.hardware.delivery.view' => [['সাইটে ডেলিভারি দেখা', 'View deliveries to sites'], false],
                 'commerce.hardware.delivery.manage' => [['সাইটে ডেলিভারি ও গাড়ি ভাড়া লেখা', 'Record deliveries to sites and vehicle hire'], false],
+                // Batch 39 (M64.04): a new price of a company; quotes for big orders (M64.05) keep the common keys of quotations.
+                'commerce.hardware.price.manage' => [['কোম্পানির নতুন দাম লেখা ও বিক্রির দাম বদলানো', 'Record price changes of companies and set new selling prices'], false],
+            ]],
+            // Batch 39: an agent of bKash, Nagad and the like (M65): his own books only. The balances are the money in the shop: a key of their own.
+            'commerce.mfs_agent' => [['মোবাইল ব্যাংকিং এজেন্ট', 'Mobile banking agent'], 'M65', [
+                'commerce.mfs_agent.float.view' => [['ফ্লোট ও হাতের ক্যাশ দেখা', 'View floats and cash in hand'], false],
+                'commerce.mfs_agent.float.manage' => [['ফ্লোট যোগ, কমার সীমা ও নিয়ম ঠিক করা', 'Add floats, set low limits and rules'], false],
+                'commerce.mfs_agent.entry.create' => [['ক্যাশ ইন, ক্যাশ আউট ও রিচার্জ লেখা', 'Record cash in, cash out and recharge'], false],
+                'commerce.mfs_agent.entry.manage' => [['ভুল লেখা বাতিল করা', 'Take back a wrong entry'], false],
+                'commerce.mfs_agent.day.close' => [['দিনের শেষে মিলানো', 'Match the day at its end'], false],
+                'commerce.mfs_agent.commission.view' => [['কমিশন ও আয় দেখা', 'View commission and what was earned'], false],
+                'commerce.mfs_agent.commission.manage' => [['কমিশনের হার ঠিক করা ও পাওয়া কমিশন লেখা', 'Set commission rates and record what came'], false],
+            ]],
+            // Batch 39: a shop of books and stationery (M66); goods, purchases, sales, stock and collections keep the common keys.
+            'commerce.book_shop' => [['বই ও স্টেশনারি', 'Books and stationery'], 'M66', [
+                'commerce.book_shop.school.view' => [['স্কুলের বইয়ের তালিকা, অর্ডার ও বাকি দেখা', 'View book lists, orders and dues of schools'], false],
+                'commerce.book_shop.school.manage' => [['স্কুলের তালিকা ও অর্ডার লেখা', 'Record book lists and orders of schools'], false],
             ]],
             'commerce.seller' => [['অনলাইনে বিক্রি', 'Sell online'], 'M15', [
                 'commerce.seller.profile.view' => [['বিক্রেতা যাচাইয়ের অবস্থা দেখা', 'View seller verification'], false],
@@ -1015,6 +1032,8 @@ class Permissions
                 // Batch 38: the counter of a phone shop and of a building materials shop; wages, used phones, instalments, taking back and rules stay with the manager.
                 'commerce.phone_shop.serial.manage', 'commerce.phone_shop.warranty.view', 'commerce.phone_shop.warranty.manage', 'commerce.phone_shop.repair.view', 'commerce.phone_shop.repair.create', 'commerce.phone_shop.repair.work',
                 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.hardware.delivery.manage',
+                // Batch 39: the counter of an agent and of a book shop; limits, taking back, commission and company prices stay with the manager.
+                'commerce.mfs_agent.float.view', 'commerce.mfs_agent.entry.create', 'commerce.mfs_agent.day.close', 'commerce.book_shop.school.view', 'commerce.book_shop.school.manage',
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -1041,7 +1060,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['commerce.mfs_agent.float.view', 'commerce.mfs_agent.commission.view', 'commerce.book_shop.school.view', 'commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

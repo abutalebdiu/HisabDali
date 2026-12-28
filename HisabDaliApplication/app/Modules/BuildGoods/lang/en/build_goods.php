@@ -5,7 +5,7 @@ return [
     'title' => 'Tons, bags, thousands and feet',
     'singular' => 'Goods',
     'add' => 'New goods',
-    'nav' => ['label' => 'Hardware and building materials', 'goods' => 'Goods and stock', 'reckon' => 'How much is it?', 'sites' => 'Dues by site', 'deliveries' => 'Deliveries to sites'],
+    'nav' => ['label' => 'Hardware and building materials', 'goods' => 'Goods and stock', 'reckon' => 'How much is it?', 'sites' => 'Dues by site', 'deliveries' => 'Deliveries to sites', 'quotes' => 'Quotations', 'prices' => 'Price changes'],
     'none' => 'Nothing is written yet. Press "Make the usual goods": choose sizes of rod, cement, bricks, sand and stone, and tons, bags, thousands and feet are set up.',
     'all' => 'All goods', 'show' => 'Show', 'total' => 'Total',
     'mm' => ':n mm',

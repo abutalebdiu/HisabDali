@@ -123,6 +123,9 @@ return [
         'lender_money' => 'ঋণদাতার টাকা নেওয়া ও দেওয়া',
         'tailor_wage' => 'দর্জির মজুরি',
         'tailor_wage_pay' => 'দর্জিকে মজুরি দেওয়া',
+        'mfs_entry' => 'ক্যাশ ইন, ক্যাশ আউট বা রিচার্জ',
+        'mfs_commission' => 'পাওয়া কমিশন',
+        'recharge_load' => 'রিচার্জের ব্যালেন্স কেনা',
         // Batch 23 (M81.11).
         'service_fee' => 'সেবার বিলে HisabDali-র ফি',
         'service_let_off' => 'সেবার বিলে ছাড়',

@@ -147,6 +147,33 @@ final class PriceLists
         });
     }
 
+    /**
+     * New prices for goods that are on the list already; nothing else of it
+     * changes. only_if: only while the price still is that one. Added by hand
+     * (batch 39, M64.04: a company changed its prices).
+     *
+     * @param  list<array{item_id: string, unit_id: string, rate_paisa: int, only_if?: int}>  $rates
+     */
+    public static function setRates(Business $business, PriceList $list, array $rates): int
+    {
+        return DB::transaction(function () use ($business, $list, $rates) {
+            $done = 0;
+
+            foreach ($rates as $rate) {
+                $done += PriceListLine::withoutGlobalScope('business')->where('price_list_id', $list->getKey())->where('item_id', $rate['item_id'])->where('unit_id', $rate['unit_id'])
+                    ->when(isset($rate['only_if']), fn ($q) => $q->where('rate_paisa', $rate['only_if']))->update(['rate_paisa' => $rate['rate_paisa'], 'updated_at' => now()]);
+            }
+
+            if ($done > 0) {
+                $list->touch();
+                \App\Modules\Listings\Support\ListingRefresh::touched($business, array_values(array_unique(array_column($rates, 'item_id'))));
+                Audit::record('core.sales.price_list.rates_saved', $list, summary: __('price_lists.audit.rates_saved', ['name' => $list->name, 'count' => $done], 'bn'), meta: ['lines_changed' => $done], business: $business);
+            }
+
+            return $done;
+        });
+    }
+
     /** Give a customer this list. @throws PriceListException */
     public static function addParty(Business $business, PriceList $list, string $partyId, ?string $userId): PriceListParty
     {

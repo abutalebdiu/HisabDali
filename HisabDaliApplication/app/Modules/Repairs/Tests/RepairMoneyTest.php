@@ -215,7 +215,7 @@ class RepairMoneyTest extends TestCase
             RepairMoney::undo($bill, 'ভুলে লেখা হয়েছিল', $this->by);
             $this->assertSame(30000, RepairMoney::figures($ticket->refresh())['free']);
             $this->assertSame(-30000, $this->balance('1100', (string) $this->rahim->getKey()));
-            $paper = \App\Models\Voucher::query()->whereIn('voucher_type', ['advance_back', 'income'])->where('status', 'posted')->latest('created_at')->first();
+            $paper = \App\Models\Voucher::query()->whereIn('voucher_type', ['advance_back', 'income'])->where('status', 'posted')->latest('created_at')->orderByDesc('id')->first();
             \App\Modules\Vouchers\Support\Vouchers::reverse($paper, 'ভুলে লেখা হয়েছিল', $this->by);
             $this->assertSame(150000, RepairMoney::figures($ticket->refresh())['free']);
             $this->assertSame([$income, -150000], [$this->income(), $this->balance('1100', (string) $this->rahim->getKey())]);

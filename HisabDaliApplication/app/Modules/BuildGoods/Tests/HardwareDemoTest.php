@@ -33,13 +33,18 @@ class HardwareDemoTest extends TestCase
             $this->assertSame(0, $of(Party::class)->whereNotNull('mobile')->count());
             $sums = DB::table('ledger_lines')->where('business_id', $shop->id)->selectRaw('sum(debit) as d, sum(credit) as c')->first();
             $this->assertSame((string) $sums->d, (string) $sums->c);
+            // Batch 39 (M64.04, M64.05): one price change in force, one coming; a quotation that waits, an order and one not taken.
+            $this->assertSame(['applied', 'planned'], DB::table('price_changes')->where('business_id', $shop->id)->orderBy('state')->pluck('state')->all(), "run $time");
+            $this->assertSame(['ordered', 'rejected', 'sent'], DB::table('quotations')->join('build_quotes', 'build_quotes.quotation_id', '=', 'quotations.id')->where('build_quotes.business_id', $shop->id)->orderBy('status')->pluck('status')->all(), "run $time");
         }
 
         $n = Voucher::query()->withoutGlobalScope('business')->where('business_id', $shop->id)->count();
         DB::table('site_deliveries')->delete();
         DB::table('customer_sites')->delete();
         DB::table('build_goods')->delete();
+        DB::table('build_quotes')->delete();
         $this->seed(HardwareDemoSeeder::class);
         $this->assertSame($n, Voucher::query()->withoutGlobalScope('business')->where('business_id', $shop->id)->count());
+        $this->assertSame(3, DB::table('quotations')->where('business_id', $shop->id)->count());
     }
 }

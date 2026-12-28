@@ -2,6 +2,7 @@
 
 namespace App\Modules\TailorWages\Tests;
 
+use App\Models\BusinessModule;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Parties\Models\Party;
 use App\Modules\TailorMeasures\Models\TailorGarment;
@@ -33,11 +34,18 @@ trait WageSetup
     {
         parent::setUp();
         $this->setUpTailor();
+        $this->hr(true); // wages of tailors need HR (batch 39)
         Posting::post($this->shop, '2026-10-01', ['1010' => 50000_00, '3010' => -50000_00], ['type' => 'test', 'id' => (string) Str::uuid()], memo: 'start');
         $this->karim = WagePeople::add($this->shop, ['name' => 'করিম দর্জি']);
         $this->rahim = WagePeople::add($this->shop, ['name' => 'রহিম দর্জি']);
         $this->rate($this->panjabi, 120);
         $this->rate($this->pyjama, 60);
+    }
+
+    protected function hr(bool $on): void
+    {
+        BusinessModule::query()->withoutGlobalScopes()->updateOrCreate(['business_id' => $this->shop->getKey(), 'module' => 'M79'], ['enabled' => $on]);
+        $this->shop = $this->shop->fresh();
     }
 
     protected function rate(TailorGarment $garment, int $taka, array $more = []): TailorWageRate

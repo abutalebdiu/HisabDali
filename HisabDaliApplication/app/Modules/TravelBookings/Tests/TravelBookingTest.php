@@ -202,7 +202,7 @@ class TravelBookingTest extends TestCase
         ReminderJob::run('2026-12-23');
         $this->assertSame(0, DB::table('notifications')->count());
         $this->assertSame([1, 0], [DueNews::run(), DueNews::run()], 'once a day');
-        $note = DB::table('notifications')->where('type', 'travel.instalment_due')->first();
+        $note = DB::table('notifications')->where('type', 'travel.instalment_due')->where('channel', 'in_app')->first();
         $this->assertSame(['যাত্রার কিস্তি', 'আজ ১টি কিস্তির দিন।'], [$note->title, $note->body]);
         TravelSettings::save($this->agency->fresh(), ['booking_notice' => false]);
         $this->travelClock('2026-12-24 08:00');

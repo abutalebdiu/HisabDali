@@ -43,7 +43,8 @@ class TransferRequest extends FormRequest
             'amount' => ['required', ...FieldRules::money()],
             'charge_amount' => ['nullable', ...FieldRules::moneyOrZero()],
             'charge_paid_from_account_id' => ['nullable', Rule::in($ids)],
-            'notes' => ['nullable', ...FieldRules::longText(500)],
+            // Batch 39 (M65): a move of the float of a mobile banking agent has no number of a customer in its words.
+            'notes' => ['nullable', ...FieldRules::longText(500), ...(\App\Modules\MfsFloats\Support\PlainWord::forMove([$this->input('from_account_id'), $this->input('to_account_id')]))],
             'token' => ['required', 'uuid'],
         ];
     }

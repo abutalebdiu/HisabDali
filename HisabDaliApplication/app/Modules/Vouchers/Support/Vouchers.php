@@ -226,6 +226,11 @@ final class Vouchers
             throw new VoucherException('reason_required', __('vouchers.errors.reason', ['min' => $min, 'max' => $max]), ['field' => 'reason']);
         }
 
+        // Batch 39 (M65): beside what an agent of mobile banking did there is no place for a number of a customer, from no page.
+        if (in_array($voucher->voucher_type, ['mfs_entry', 'mfs_commission', 'recharge_load'], true) && \App\Modules\MfsFloats\Support\PlainWord::hasNumber($reason)) {
+            throw new VoucherException('number_in_words', __('mfs_floats.errors.number_in_words'), ['field' => 'reason']);
+        }
+
         return DB::transaction(function () use ($voucher, $reason, $userId, $channel) {
             // Batch 21: whoever keeps a plan next to its vouchers is asked first and told afterwards (VoucherKeeper).
             foreach ((array) VoucherSettings::get('keepers') as $keeper) {

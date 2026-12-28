@@ -8,7 +8,8 @@
     @include('tailor_wages::partials.unrated', ['unrated' => $plan['unrated']])
     @foreach (['rows', 'to'] as $f)@error($f)<p class="alert-error max-w-3xl" role="alert">{{ $message }}</p>@enderror @endforeach
     @foreach ($plan['people'] as $p)@if ($p['hr'])<p class="mb-3 max-w-3xl text-sm text-gray-600">{{ __('tailor_wages.hr.text', ['name' => $p['party']->name]) }}</p>@endif @endforeach
-    @if ($rows === [])<p class="card max-w-3xl text-gray-600">{{ __('tailor_wages.reckon.none') }}</p>
+    @if (! \App\Modules\TailorWages\Support\WagePeople::hrOn(\App\Support\Access\CurrentBusiness::get()))
+    @elseif ($rows === [])<p class="card max-w-3xl text-gray-600">{{ __('tailor_wages.reckon.none') }}</p>
     @else
         <form method="POST" action="{{ route('panel.tailor_wages.reckon.store', array_filter(['person' => $one?->getKey()])) }}" class="max-w-3xl space-y-3" novalidate>@csrf <input type="hidden" name="form_key" value="{{ old('form_key', $formKey) }}"><input type="hidden" name="to" value="{{ $to }}">
             <p class="text-sm text-gray-600">{{ __('tailor_wages.reckon.help') }}</p>

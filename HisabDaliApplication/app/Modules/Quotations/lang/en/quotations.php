@@ -220,6 +220,7 @@ return [
     ],
 
     'errors' => [
+        'school_challan' => 'Goods of order :number went out to the school on a challan. Cancel the challan first, then the order.', // batch 39 (M66.03)
         'no_lines' => 'Enter at least one item or service line.',
         'too_many_lines' => 'At most :max lines on one quotation.',
         'item_missing' => 'Line :n: the item was not found or is switched off.',

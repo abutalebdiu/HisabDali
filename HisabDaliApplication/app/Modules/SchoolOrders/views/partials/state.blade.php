@@ -1,0 +1,3 @@
+{{-- M66.03 Where an order stands. Needs $of of OrderBook::figures(). Added by hand (batch 39). --}}
+<span @class(['rounded-full px-2 py-0.5 text-xs', 'bg-amber-50 text-amber-800' => in_array($of['state'], ['new', 'part', 'to_bill'], true), 'bg-emerald-50 text-emerald-800' => $of['state'] === 'done', 'bg-gray-100 text-gray-700' => in_array($of['state'], ['ended', 'cancelled'], true)])>{{ __('school_orders.states.'.$of['state']) }}</span>
+@if ($of['late'])<span class="rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">{{ __('school_orders.index.late') }}</span>@elseif ($of['soon'])<span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{{ __('school_orders.index.soon') }}</span>@endif

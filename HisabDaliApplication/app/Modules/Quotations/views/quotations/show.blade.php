@@ -210,6 +210,8 @@
                 @endif
             </section>
 
+            {{-- Batch 39 (M64.05): a quotation for a big order of building materials. --}}
+            @if (in_array('M64', \App\Support\Access\CurrentBusiness::get()?->enabledModules() ?? [], true))@include('build_quotes::partials.on_quotation')@endif
             {{-- Batch 28 (M46.01): the job orders of a printing press. --}}
             @if (in_array('M46', \App\Support\Access\CurrentBusiness::get()?->enabledModules() ?? [], true))@allowed('service.press.job.view')@include('press_jobs::partials.from_quotation')@endallowed @endif
 

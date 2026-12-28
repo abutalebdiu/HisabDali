@@ -154,7 +154,9 @@ final class Quotations
     public static function cancel(Quotation $quotation, string $reason, ?string $userId): void
     {
         DB::transaction(function () use ($quotation, $reason, $userId) {
+            self::locked($quotation); // batch 39: a challan that is being written waits, or is seen below
             self::refreshProgress($quotation);
+            \App\Modules\SchoolOrders\Support\SchoolOrders::holds($quotation) && throw new QuotationException('school_challan', ['number' => $quotation->displayNumber()], 'status'); // batch 39 (M66.03): goods of a school are out
             self::move($quotation, fn (Quotation $q) => $q->canCancel(), Quotation::CANCELLED, ['cancelled_at' => now(), 'status_reason' => $reason], 'cancelled', $userId, $reason);
         });
     }
