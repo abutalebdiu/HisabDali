@@ -10,7 +10,7 @@
 @section('body')
     <table>
         <tr><td>{{ $r('from') }}</td><td class="num" style="white-space:normal"><strong>{{ $voucher->party?->name }}</strong></td></tr>
-        <tr><td>{{ $r('unit') }}</td><td class="num" style="white-space:normal">{{ PrintLayout::num($layout, $tenancy->unit->house?->name.', '.$tenancy->unit->number) }}</td></tr>
+        <tr><td>{{ $r('unit') }}</td><td class="num" style="white-space:normal">{{ PrintLayout::num($layout, $tenancy->unit->house?->name.', ').\App\Modules\Properties\Models\RentUnit::written((string) $tenancy->unit->number, fn (string $n) => PrintLayout::num($layout, $n)) }}</td></tr>
         @if ($for !== '')<tr><td>{{ $r('for') }}</td><td class="num" style="white-space:normal">{{ $for }}</td></tr>@endif
         <tr class="totals big"><td>{{ $r('sum') }}</td><td class="num">{{ PrintLayout::money($layout, $sum) }}</td></tr>
         <tr><td>{{ $r('where') }}</td><td class="num" style="white-space:normal">{{ $lang === 'en' ? $place?->name_en : $place?->name_bn }}</td></tr>

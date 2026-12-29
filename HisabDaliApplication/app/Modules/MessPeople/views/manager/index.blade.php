@@ -5,7 +5,8 @@
     <p class="mb-4 max-w-2xl text-sm text-gray-600">{{ $w('intro') }}</p>
     <section class="card mb-4 max-w-2xl"><h2 class="text-sm font-medium text-gray-600">{{ $w('now') }}</h2>
         <p class="text-lg font-semibold">{{ $name }}</p>
-        <p class="text-sm text-gray-600">@if ($now){{ $w('since', ['date' => Display::date($now->from_on)]) }}@endif @if ($ownerRuns){{ $w('owner_runs') }}@elseif (! Logins::live($now->member)){{ $w('no_login', ['name' => $name]) }}@endif</p>
+        @if ($now)<p class="text-sm text-gray-600">{{ $w('since', ['date' => Display::date($now->from_on)]) }}</p>@endif
+        @if ($ownerRuns)<p class="mt-1 text-sm text-gray-600">{{ $w('owner_runs') }}</p>@elseif (! Logins::live($now->member))<p class="mt-1 text-sm text-gray-600">{{ $w('no_login', ['name' => $name]) }}</p>@endif
         @if ($mayAccept)<p class="mt-3"><a href="{{ route('panel.mess_manager.paper', $now) }}" class="btn-primary">{{ $w('see_paper') }}</a></p>@endif
     </section>
 

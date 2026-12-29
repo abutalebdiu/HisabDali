@@ -85,7 +85,7 @@ class RentProfitTest extends TestCase
         $house = $r['houses'][0];
         $this->assertSame(['rent' => 9000_00, 'bills' => 1200_00, 'income' => 0, 'repairs' => 850_00, 'other' => 3500_00, 'tax' => 1800_00, 'let_off' => 0, 'got' => 10200_00, 'cost' => 6150_00, 'left' => 4050_00, 'in_hand' => 5000_00], $house['sums']);
         $units = collect($house['units'])->keyBy('name');
-        $this->assertSame([10200_00, 850_00, 9350_00, 5000_00, 5200_00, 18000_00], [...array_values(Arr::only($units['A১']['sums'], ['got', 'cost', 'left', 'in_hand'])), $units['A১']['owed'], $units['A১']['advance']]);
+        $this->assertSame([10200_00, 850_00, 9350_00, 5000_00, 5200_00, 18000_00], [...array_values(Arr::only($units['A1']['sums'], ['got', 'cost', 'left', 'in_hand'])), $units['A1']['owed'], $units['A1']['advance']]);
         $this->assertSame([3500_00 + 1800_00], [$house['whole']['cost']]);
         $this->assertSame([400_00, 0], [$r['none']['sums']['cost'], $r['none']['sums']['got']]);
         // The advance is no income; what is owed is said apart.
@@ -132,7 +132,7 @@ class RentProfitTest extends TestCase
         foreach (['pdf', 'xlsx', 'csv'] as $format) {
             $this->get('/panel/rent_profit?export='.$format)->assertOk();
         }
-        $this->assertStringContainsString('A১', (string) $this->get('/panel/rent_profit?export=pdf')->getContent());
+        $this->assertStringContainsString('A1', (string) $this->get('/panel/rent_profit?export=pdf')->getContent());
         $this->get('/panel/reports')->assertOk()->assertSee('বাড়ি ধরে লাভ-ক্ষতি');
 
         $this->withSession(['locale' => 'en']);

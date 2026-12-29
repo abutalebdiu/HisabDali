@@ -30,6 +30,7 @@
         $back = '/'.ltrim(request()->path(), '/');
         $open = DocumentOwners::acceptsNew($owner) && DocumentOwners::canChange($owner);
         $maxPhotos = (int) config('hisabdali.documents.max_photos');
+        $land = $owner instanceof \App\Models\Business || ($owner instanceof \App\Models\Asset && $owner->isLand()); // a farm or a plot: its boundary is worth a picture
     }
 @endphp
 
@@ -45,7 +46,7 @@
                 @endallowed
             </div>
             @if ($photos->isEmpty())
-                <p class="text-sm text-gray-500 mt-2">{{ __('documents.no_photos') }}</p>
+                <p class="text-sm text-gray-500 mt-2">{{ __($land ? 'documents.no_photos_land' : 'documents.no_photos') }}</p>
             @else
                 <ul class="mt-3 grid grid-cols-3 sm:grid-cols-5 gap-2">
                     @foreach ($photos as $photo)

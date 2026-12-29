@@ -219,10 +219,10 @@ class MessMonthController extends Controller
         return MonthBook::read(self::business(), $month);
     }
 
-    /** @return list<array{member_id: ?string, name: string, balance: int}> who gets first, the largest first */
+    /** The sums of this hour, the running month so far in them: what the page of paying back offers too. @return list<array{member_id: ?string, name: string, balance: int}> who gets first, the largest first */
     private static function settle(): array
     {
-        return collect(MonthBook::of(self::business(), Mess::thisMonth())['people'])->map(fn (array $p) => ['member_id' => $p['member_id'], 'name' => $p['name'], 'balance' => $p['earlier'] + $p['given'] + $p['own_cost'] - $p['back'] + $p['other']])
+        return collect(MonthBook::of(self::business(), Mess::thisMonth())['people'])->map(fn (array $p) => ['member_id' => $p['member_id'], 'name' => $p['name'], 'balance' => $p['balance']])
             ->filter(fn (array $p) => $p['balance'] !== 0)->sortByDesc('balance')->values()->all();
     }
 

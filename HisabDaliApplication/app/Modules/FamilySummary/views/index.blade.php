@@ -10,7 +10,7 @@
     @if ($s['word'] !== null)<section class="card mb-4 max-w-2xl !border-emerald-200 bg-emerald-50"><h2 class="text-sm text-emerald-900">{{ $w('word') }}</h2><p class="mt-1 whitespace-pre-line text-lg">{{ $s['word'] }}</p></section>@endif
 
     @if ($s['money'] !== null)
-        <section class="card mb-4 max-w-2xl"><dl class="grid grid-cols-3 gap-3"><div><dt class="text-sm text-gray-600">{{ $w('in') }}</dt><dd class="text-lg font-semibold">{{ Money::show($s['money']['in']) }}</dd></div><div><dt class="text-sm text-gray-600">{{ $w('out') }}</dt><dd class="text-lg font-semibold">{{ Money::show($s['money']['out']) }}</dd></div>
+        <section class="card mb-4 max-w-2xl"><dl class="grid grid-cols-2 gap-3 sm:grid-cols-3"><div><dt class="text-sm text-gray-600">{{ $w('in') }}</dt><dd class="text-lg font-semibold">{{ Money::show($s['money']['in']) }}</dd></div><div><dt class="text-sm text-gray-600">{{ $w('out') }}</dt><dd class="text-lg font-semibold">{{ Money::show($s['money']['out']) }}</dd></div>
             <div><dt class="text-sm text-gray-600">{{ $w($s['money']['left'] < 0 ? 'short' : 'left') }}</dt><dd class="text-lg font-semibold">{{ Money::show(abs($s['money']['left'])) }}</dd></div></dl>
             <p class="mt-2 text-sm">{{ $w(match (true) { $s['money']['in'] === 0 && $s['money']['out'] === 0 => 'say.empty', $s['money']['left'] > 0 => 'say.left', $s['money']['left'] < 0 => 'say.short', default => 'say.even' }) }}</p></section>
     @endif

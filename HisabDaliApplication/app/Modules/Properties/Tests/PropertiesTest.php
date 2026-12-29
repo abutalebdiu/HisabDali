@@ -121,7 +121,7 @@ class PropertiesTest extends TestCase
         $this->refused('house_away', fn () => Units::add($this->house, ['number' => 'C1'], $this->rentUserId));
         Houses::back($this->house);
         $this->assertTrue(Units::back($this->unit['A1'])->isActive());
-        $this->get('/panel/rent_houses/away')->assertOk()->assertSee('A২')->assertDontSee('শাপলা ভবন, A১');
+        $this->get('/panel/rent_houses/away')->assertOk()->assertSee('A2')->assertDontSee('শাপলা ভবন, A1');
     }
 
     public function test_many_units_in_one_go_with_bangla_digits(): void
@@ -169,8 +169,8 @@ class PropertiesTest extends TestCase
     {
         $this->get('/panel/rent_houses')->assertOk()->assertSee('শাপলা ভবন')->assertSee(__('rent_houses.tenants', ['n' => '১']))->assertDontSee('গোপন গলি');
         $this->get('/panel/rent_houses/'.$this->house->getKey())->assertOk()->assertSee('গোপন গলি')->assertSee('মালেকা বানু');
-        $this->get('/panel/rent_units?state=empty')->assertOk()->assertSee('A২')->assertDontSee('মালেকা বানু');
-        $this->get('/panel/rent_units?q=মালেকা')->assertOk()->assertSee('A১')->assertDontSee('>A২<', false);
+        $this->get('/panel/rent_units?state=empty')->assertOk()->assertSee('A2')->assertDontSee('মালেকা বানু');
+        $this->get('/panel/rent_units?q=মালেকা')->assertOk()->assertSee('A1')->assertDontSee('>A2<', false);
         $this->get('/panel/rent_units?q=a1')->assertOk()->assertSee('মালেকা বানু');
         $this->get('/panel/rent_units?q=zzz')->assertOk()->assertSee(__('ui.no_match'));
         $this->get('/panel/rent_units/print')->assertOk()->assertSee('মালেকা বানু')->assertSee('১২,৩৪৫');
@@ -224,5 +224,18 @@ class PropertiesTest extends TestCase
     {
         $this->signInOwner('farm');
         $this->assertContains($this->get('/panel/rent_houses')->getStatusCode(), [302, 403, 404]);
+    }
+
+    /** A letter keeps English digits beside it, however it was typed; a number without one has the digits of the page. */
+    public function test_how_the_number_of_a_unit_is_written(): void
+    {
+        foreach (['A2' => 'A2', 'B-১২' => 'B-12', 'রুম 3' => 'রুম ৩', '12' => '১২'] as $typed => $shown) {
+            $unit = (new RentUnit)->forceFill(['number' => (string) $typed])->setRelation('house', $this->house);
+            $this->assertSame($shown, $unit->label());
+            $this->assertSame($this->house->name.', '.$shown, $unit->fullLabel());
+        }
+
+        // The mark "empty" is as wide as its word, also with a date below it.
+        $this->get('/panel/rent_units?state=empty')->assertOk()->assertSee('inline-block rounded-full', false)->assertDontSee('"block rounded-full', false);
     }
 }

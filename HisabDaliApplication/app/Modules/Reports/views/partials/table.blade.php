@@ -1,7 +1,8 @@
 {{--
     M23.06 Report table (shared). Added by hand.
     Include: @include('reports::partials.table', ['columns' => [...], 'rows' => [...], 'totals' => [...]|null, 'money' => bool])
-    columns: list of ['key', 'label', 'money' => bool, 'align' => 'left'|'right'];
+    columns: list of ['key', 'label', 'money' => bool, 'align' => 'left'|'right', 'plain' => bool]
+    (plain: the text is written for the reader already, its digits stay, as in a flat "A2");
     rows and totals: display-ready strings. Without the money permission the
     money columns are left out and MSG-M23.06-08 shows once above the table.
     Phone: one card per row (first column as the title); wider screens: a table.
@@ -20,7 +21,7 @@
     $rest = array_slice($cols, 1);
     $links = $links ?? [];
     $right = fn ($c) => ($c['align'] ?? (($c['money'] ?? false) ? 'right' : 'left')) === 'right';
-    $cell = fn ($v) => is_string($v) ? Display::digits($v) : Display::number($v);
+    $cell = fn ($v, $c = []) => is_string($v) ? (($c['plain'] ?? false) ? $v : Display::digits($v)) : Display::number($v);
 @endphp
 
 @if (! $money && $hadMoney)
@@ -34,12 +35,12 @@
         @foreach ($rows as $i => $row)
             <li class="card !p-3">
                 <p class="font-medium truncate">
-                    @if (isset($links[$i]))<a href="{{ $links[$i] }}" class="hover:underline">{{ $cell($row[$first] ?? '') }}</a>@else{{ $cell($row[$first] ?? '') }}@endif
+                    @if (isset($links[$i]))<a href="{{ $links[$i] }}" class="hover:underline">{{ $cell($row[$first] ?? '', $cols[0] ?? []) }}</a>@else{{ $cell($row[$first] ?? '', $cols[0] ?? []) }}@endif
                 </p>
                 <dl class="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-sm">
                     @foreach ($rest as $c)
                         <dt class="text-gray-500">{{ $c['label'] }}</dt>
-                        <dd @class(['text-right' => $right($c)])>{{ $cell($row[$c['key']] ?? '') }}</dd>
+                        <dd @class(['text-right' => $right($c)])>{{ $cell($row[$c['key']] ?? '', $c) }}</dd>
                     @endforeach
                 </dl>
             </li>
@@ -73,7 +74,7 @@
                     <tr>
                         @foreach ($cols as $j => $c)
                             <td @class(['text-right whitespace-nowrap' => $right($c)])>
-                                @if ($j === 0 && isset($links[$i]))<a href="{{ $links[$i] }}" class="hover:underline">{{ $cell($row[$c['key']] ?? '') }}</a>@else{{ $cell($row[$c['key']] ?? '') }}@endif
+                                @if ($j === 0 && isset($links[$i]))<a href="{{ $links[$i] }}" class="hover:underline">{{ $cell($row[$c['key']] ?? '', $c) }}</a>@else{{ $cell($row[$c['key']] ?? '', $c) }}@endif
                             </td>
                         @endforeach
                     </tr>

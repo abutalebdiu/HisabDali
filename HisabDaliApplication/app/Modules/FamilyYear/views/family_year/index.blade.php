@@ -19,7 +19,7 @@
             @if ($after)<a class="btn-secondary" href="{{ route('panel.family_year.index', ['plan' => $after->id]) }}" aria-label="{{ $after->label() }}">→</a>@endif
         </nav>
         <section class="card mb-4 max-w-3xl">
-            <dl class="grid grid-cols-3 gap-3 text-sm"><div><dt class="text-gray-600">{{ $w('columns.limit') }}</dt><dd class="text-lg font-semibold">{{ Money::show($sheet['limit']) }}</dd></div><div><dt class="text-gray-600">{{ $w('columns.used') }}</dt><dd class="text-lg font-semibold">{{ Money::signed($sheet['used']) }}</dd></div>
+            <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3"><div><dt class="text-gray-600">{{ $w('columns.limit') }}</dt><dd class="text-lg font-semibold">{{ Money::show($sheet['limit']) }}</dd></div><div><dt class="text-gray-600">{{ $w('columns.used') }}</dt><dd class="text-lg font-semibold">{{ Money::signed($sheet['used']) }}</dd></div>
                 <div><dt class="text-gray-600">{{ $w($sheet['left'] < 0 ? 'more' : 'columns.left') }}</dt><dd class="text-lg font-semibold">{{ Money::show(abs($sheet['left'])) }}</dd></div></dl>
             <span class="mt-2 block h-2 overflow-hidden rounded-full bg-gray-200" aria-hidden="true"><span class="block h-2 rounded-full bg-emerald-600" style="width: {{ min(100, $sheet['percent']) }}%"></span></span>
             <p class="mt-1 text-sm">{{ $w('percent', ['n' => Display::number($sheet['percent'])]) }}</p>

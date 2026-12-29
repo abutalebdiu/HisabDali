@@ -161,7 +161,7 @@ class ManagersTest extends TestCase
     public function test_a_manager_who_gets_his_login_later(): void
     {
         Managers::handOver($this->mess, $this->messOwner, $this->mate['karim'], [], false, null, (string) Str::uuid());
-        $this->get(route('panel.mess_manager.index'))->assertSee('লগইন নেই');
+        $this->get(route('panel.mess_manager.index'))->assertSee('লগইন নেই')->assertSeeInOrder(['থেকে</p>', 'লগইন নেই'], false);
         $this->post(route('panel.mess_members.login', $this->mate['karim']), ['access' => 'invite'])->assertSessionHasNoErrors();
         $this->assertSame(MessRoles::MANAGER, $this->mate['karim']->refresh()->membership->role->key);
     }

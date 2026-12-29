@@ -75,7 +75,7 @@ class RentRepairsTest extends TestCase
         $this->post('/panel/rent_repairs', $form)->assertRedirect();
         $repair = RentRepair::query()->sole();
         $this->assertSame([(string) $this->house->getKey(), $this->id(), 'open', null], [(string) $repair->house_id, (string) $repair->unit_id, $repair->state, $repair->done_on]);
-        $this->get('/panel/rent_repairs')->assertOk()->assertSee('গোপন পানি')->assertSee('A১');
+        $this->get('/panel/rent_repairs')->assertOk()->assertSee('গোপন পানি')->assertSee('A1');
 
         $cost = ['form_key' => (string) Str::uuid(), 'repair' => (string) $repair->getKey(), 'sum' => '১,২৫০.৫০', 'day' => '2026-12-21', 'account_id' => $this->cash(), 'who' => 'মিস্ত্রি বাবুল', 'words' => 'কল বদল', 'photo' => UploadedFile::fake()->image('r.jpg', 400, 300)];
         $this->post('/panel/rent_costs', $cost)->assertRedirect(route('panel.rent_repairs.show', $repair))->assertSessionHasNoErrors();

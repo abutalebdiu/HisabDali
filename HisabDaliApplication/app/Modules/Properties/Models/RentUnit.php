@@ -5,6 +5,7 @@ namespace App\Modules\Properties\Models;
 use App\Models\Asset;
 use App\Models\Concerns\BelongsToBusiness;
 use App\Modules\Tenants\Models\RentTenancy;
+use App\Support\BanglaInput;
 use App\Support\Display;
 use App\Support\Security\EncryptsSensitive;
 use Carbon\CarbonImmutable;
@@ -132,16 +133,22 @@ class RentUnit extends Model
         return array_intersect_key((array) json_decode((string) $this->data, true), array_flip(self::HIDDEN)) + array_fill_keys(self::HIDDEN, null);
     }
 
-    /** "A1", as it was typed, with the digits of the page. */
+    /** "A1" stays "A1" beside an English letter; a number without one ("রুম ১", "12") has the digits of the page. */
     public function label(): string
     {
-        return Display::digits((string) $this->number);
+        return self::written((string) $this->number, Display::digits(...));
+    }
+
+    /** @param  \Closure(string): string  $digits  digits of the page or of the paper */
+    public static function written(string $number, \Closure $digits): string
+    {
+        return preg_match('/[A-Za-z]/', $number) === 1 ? (string) BanglaInput::digits($number) : $digits($number);
     }
 
     /** "শাপলা ভবন, A1". */
     public function fullLabel(): string
     {
-        return Display::digits(($this->house?->name === null ? '' : $this->house->name.', ').$this->number);
+        return ($this->house?->name === null ? '' : Display::digits((string) $this->house->name).', ').$this->label();
     }
 
     public function kindLabel(): string

@@ -17,7 +17,7 @@ final class ProfitSheet
     /** @return list<array<string, mixed>> */
     public static function columns(): array
     {
-        return [['key' => 'name', 'label' => (string) __('rent_profit.cols.name')], ...array_map(fn (string $k) => ['key' => $k, 'label' => (string) __('rent_profit.cols.'.$k), 'money' => true, 'align' => 'right'], self::MONEY), ['key' => 'days', 'label' => (string) __('rent_profit.cols.days'), 'align' => 'right']];
+        return [['key' => 'name', 'label' => (string) __('rent_profit.cols.name'), 'plain' => true], ...array_map(fn (string $k) => ['key' => $k, 'label' => (string) __('rent_profit.cols.'.$k), 'money' => true, 'align' => 'right'], self::MONEY), ['key' => 'days', 'label' => (string) __('rent_profit.cols.days'), 'align' => 'right']];
     }
 
     /** Each house, its units below it, then what stands on no house. @param array<string, mixed> $report @return list<array<string, string>> */

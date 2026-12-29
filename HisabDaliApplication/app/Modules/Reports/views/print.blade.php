@@ -12,7 +12,7 @@
 
     $landscape = count($columns) > 7;
     $right = fn ($c) => ($c['align'] ?? (($c['money'] ?? false) ? 'right' : 'left')) === 'right';
-    $cell = fn ($v) => Display::digits((string) $v);
+    $cell = fn ($v, $c = []) => ($c['plain'] ?? false) ? (string) $v : Display::digits((string) $v); // plain: written for the reader already (a flat "A2")
     $lines = ReportExport::headerLines(compact('business', 'user', 'title', 'period', 'filters'));
 @endphp
 <!DOCTYPE html>
@@ -73,7 +73,7 @@
                 @foreach ($rows as $row)
                     <tr>
                         @foreach ($columns as $c)
-                            <td @class(['r' => $right($c)])>{{ $cell($row[$c['key']] ?? '') }}</td>
+                            <td @class(['r' => $right($c)])>{{ $cell($row[$c['key']] ?? '', $c) }}</td>
                         @endforeach
                     </tr>
                 @endforeach

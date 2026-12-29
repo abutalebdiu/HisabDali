@@ -40,7 +40,7 @@ class RentPagesTest extends TestCase
         // Another sum than the one that was looked at: not made.
         $this->post(route('panel.rent_bills.all'), array_replace_recursive($form, ['pick' => [(string) $this->tenancy->getKey() => 1200000]]))->assertSessionHas('error');
         $this->assertSame(0, RentBill::query()->count());
-        $this->post(route('panel.rent_bills.all'), $form)->assertRedirect()->assertSessionHas('success', fn ($s) => str_contains($s, 'A২'));
+        $this->post(route('panel.rent_bills.all'), $form)->assertRedirect()->assertSessionHas('success', fn ($s) => str_contains($s, 'A2'));
         $this->post(route('panel.rent_bills.all'), $form);
         $this->assertSame(1, RentBill::query()->count());
         $this->get(route('panel.rent_bills.index'))->assertOk()->assertSee('পুরো ৳১২,৫০০ পেলাম');
@@ -124,7 +124,7 @@ class RentPagesTest extends TestCase
         // The general pages of what is owed show the same sum.
         $this->get(route('panel.parties.show', $this->tenancy->party_id))->assertOk()->assertSee('১২,০০০');
         $this->get(route('panel.dues.index'))->assertOk()->assertSee('মালেকা বানু')->assertSee('১২,০০০');
-        $this->get(route('panel.rent_bills.report', ['by' => 'tenant']))->assertOk()->assertSee('১২,০০০');
+        $this->get(route('panel.rent_bills.report', ['by' => 'tenant']))->assertOk()->assertSee('১২,০০০')->assertSee('শাপলা ভবন, A1');
         $this->get(route('panel.rent_bills.report', ['by' => 'month', 'period' => 'this_year', 'export' => 'xlsx']))->assertOk()->assertDownload();
     }
 

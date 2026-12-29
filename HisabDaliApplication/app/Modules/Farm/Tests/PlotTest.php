@@ -72,7 +72,7 @@ class PlotTest extends TestCase
         $this->assertSame('কলমা', $plot->typeAttribute('mouza'));
         $this->assertNull($plot->owner_party_id);
 
-        $this->get(route('panel.plots.show', $plot))->assertOk()->assertSee('PL-001');
+        $this->get(route('panel.plots.show', $plot))->assertOk()->assertSee('PL-001')->assertSee(__('documents.no_photos_land'));
     }
 
     public function test_a_unit_without_a_value_here_is_refused(): void

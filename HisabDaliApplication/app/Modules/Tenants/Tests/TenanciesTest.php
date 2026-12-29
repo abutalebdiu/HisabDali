@@ -50,7 +50,7 @@ class TenanciesTest extends TestCase
     public function test_moving_in_from_the_form_makes_one_party_with_the_role_tenant(): void
     {
         $form = $this->form();
-        $this->get('/panel/rent_tenants/create?unit='.$form['unit_id'])->assertOk()->assertSee(__('rent_tenants.advance'))->assertDontSee('শাপলা ভবন, A১');
+        $this->get('/panel/rent_tenants/create?unit='.$form['unit_id'])->assertOk()->assertSee(__('rent_tenants.advance'))->assertDontSee('শাপলা ভবন, A1');
         $this->post('/panel/rent_tenants', $form)->assertRedirect()->assertSessionHasNoErrors();
         $row = RentTenancy::query()->where('unit_id', $form['unit_id'])->firstOrFail();
         $this->assertSame(['+8801711000822', ['tenant'], 3, 'দুই মাস থাকবেন বলেছেন'], [$row->party->mobile, $row->party->roleKeys(), $row->people, $row->content()['words']]);
@@ -116,7 +116,7 @@ class TenanciesTest extends TestCase
     public function test_leaving_and_moving_from_the_pages(): void
     {
         $url = '/panel/rent_tenants/'.$this->tenancy->getKey();
-        $this->get($url.'/move')->assertOk()->assertSee('A২')->assertSee('মালেকা বানু');
+        $this->get($url.'/move')->assertOk()->assertSee('A2')->assertSee('মালেকা বানু');
         $this->post($url.'/move', ['unit_id' => (string) $this->unit['A1']->getKey(), 'from' => '2026-12-20'])->assertSessionHasErrors('unit_id');
         $this->post($url.'/move', ['unit_id' => (string) $this->unit['A2']->getKey(), 'from' => '2026-06-01'])->assertSessionHasErrors('from');
         $this->post($url.'/move', ['unit_id' => (string) $this->unit['A2']->getKey(), 'from' => '2026-12-20'])->assertSessionHasNoErrors();
@@ -125,7 +125,7 @@ class TenanciesTest extends TestCase
         $this->assertSame([(string) $this->unit['A2']->getKey(), 4, (string) $this->tenancy->party_id], [(string) $new->unit_id, $new->people, (string) $new->party_id]);
         $this->assertSame(['let', 'empty'], [$this->unitNow('A2')->state(), $this->unitNow('A1')->state()]);
 
-        $this->get('/panel/rent_tenants/'.$new->getKey())->assertOk()->assertSee('শাপলা ভবন, A১');
+        $this->get('/panel/rent_tenants/'.$new->getKey())->assertOk()->assertSee('শাপলা ভবন, A1')->assertSee(__('documents.no_photos'))->assertDontSee('আইলের');
         $this->get('/panel/rent_tenants/'.$new->getKey().'/leave')->assertOk()->assertSee(__('rent_tenants.leave.advance'));
         $this->post('/panel/rent_tenants/'.$new->getKey().'/leave', ['day' => '2026-12-24', 'words' => 'চাবি দিয়ে গেছেন'])->assertSessionHasNoErrors();
         $this->get('/panel/rent_tenants/'.$new->getKey())->assertOk()->assertSee('চাবি দিয়ে গেছেন');
@@ -188,7 +188,7 @@ class TenanciesTest extends TestCase
         PartyRoles::open($party, 'customer');
         $e = PartyRoles::closeRefusal($party->fresh(), 'tenant');
         $this->assertInstanceOf(PartyRoleException::class, $e);
-        $this->assertStringContainsString('A১', $e->getMessage());
+        $this->assertStringContainsString('A1', $e->getMessage());
         $this->delete('/panel/parties/'.$party->getKey())->assertSessionHas('error');
         $this->assertNotNull($party->fresh());
         Tenancies::leave($this->tenancy, '2026-12-20', null);

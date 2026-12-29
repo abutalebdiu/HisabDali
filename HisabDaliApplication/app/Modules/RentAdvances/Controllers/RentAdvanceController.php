@@ -18,6 +18,7 @@ use App\Modules\RentMoney\Support\RentEntries;
 use App\Modules\RentTerms\Support\TermWords;
 use App\Modules\Tenants\Models\RentTenancy;
 use App\Modules\Vouchers\Support\VoucherAccess;
+use App\Support\BanglaInput;
 use App\Support\Display;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -184,6 +185,6 @@ class RentAdvanceController extends Controller
 
     private static function fits(RentTenancy $tenancy, string $words): bool
     {
-        return $words === '' || mb_stripos((string) $tenancy->party?->name, $words) !== false || mb_stripos($tenancy->unit->fullLabel(), Display::digits($words)) !== false || mb_stripos((string) $tenancy->unit->number, $words) !== false;
+        return $words === '' || mb_stripos((string) $tenancy->party?->name, $words) !== false || mb_stripos((string) BanglaInput::digits($tenancy->unit->fullLabel()), (string) BanglaInput::digits($words)) !== false || mb_stripos((string) $tenancy->unit->number, $words) !== false;
     }
 }

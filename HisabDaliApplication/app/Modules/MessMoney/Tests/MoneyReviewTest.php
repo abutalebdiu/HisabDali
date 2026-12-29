@@ -122,4 +122,20 @@ class MoneyReviewTest extends TestCase
         $this->get(route('panel.mess_money.give', ['member' => (string) $this->mate['sohel']->getKey()]))->assertOk()->assertSee('সোহেল');
         $this->get(route('panel.mess_members.index'))->assertOk()->assertSee(\App\Modules\Ledger\Support\Money::show(100_00));
     }
+
+    /** Money given for the running month is not told as money to pay back: the page of a closed month says what the page of paying back offers. */
+    public function test_a_closed_month_and_paying_back_name_one_sum(): void
+    {
+        $this->messClock('2027-01-10 11:00');
+        $this->give(['rafiq' => 1000_00], '2026-12-05');
+        $this->spend('5110', 400_00, '2026-12-06');
+        $this->close('2026-12');
+        $this->give(['rafiq' => 2000_00], '2027-01-02');
+        $this->spend('5110', 1200_00, '2027-01-05');
+        $now = MessCash::now($this->mess, $this->mate['rafiq']);
+        $this->assertLessThan(2900_00, $now);
+        $said = \App\Modules\MessMoney\Support\MemberAccount::said($now);
+        $this->get(route('panel.mess_months.show', '2026-12'))->assertOk()->assertSee($said)->assertDontSee('৳২,৯০০');
+        $this->get(route('panel.mess_money.back', ['member' => $this->mate['rafiq']->getKey()]))->assertOk()->assertSee($said);
+    }
 }
