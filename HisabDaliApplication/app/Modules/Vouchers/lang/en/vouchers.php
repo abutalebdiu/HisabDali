@@ -126,6 +126,10 @@ return [
         'baker_wage' => 'Wages of a maker',
         'baker_wage_pay' => 'Wages paid to a maker',
         'event_use' => 'Own goods used at an event',
+        'gear_deposit' => 'Deposit for things lent',
+        'gear_deposit_back' => 'Deposit for things lent, settled',
+        'hotel_agent_due' => 'Money of a guest taken by an agent',
+        'factory_run' => 'Production of a factory',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',
         'service_let_off' => 'Service bill let off',

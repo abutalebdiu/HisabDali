@@ -1,0 +1,25 @@
+{{-- M69.05 On the page of a booking: its agent, what was agreed, commission written, and a guest who paid the agent. Only for who may see agents. Needs $hotelStay (or $stay). Added by hand (batch 41). --}}
+@php
+    use App\Modules\HotelAgents\Models\HotelAgent; use App\Modules\HotelAgents\Support\Agents; use App\Modules\HotelAgents\Support\Commissions; use App\Modules\HotelBills\Support\StayMoney; use App\Modules\Ledger\Support\Money; use App\Support\Access\Access; use App\Support\Display;
+    $agentStay = $hotelStay ?? $stay; $agentTerms = Access::allows('service.hotel.agent.view') ? Agents::of($agentStay) : null;
+@endphp
+@if ($agentTerms !== null)
+    @php
+        $agentPaid = (int) Commissions::standing($agentTerms)->sum('total_paisa'); $agentMoney = StayMoney::figures($agentStay); $agentMay = Access::allows('service.hotel.agent.manage'); $agentIn = in_array($agentStay->state, ['in', 'out'], true);
+        $agentWords = match (true) { $agentTerms->typed_paisa !== null => __('hotel_agents.stay.typed', ['word' => $agentTerms->typed_word]), $agentTerms->net_paisa !== null => __('hotel_agents.stay.terms_net', ['sum' => Money::show($agentTerms->net_paisa)]), $agentTerms->permyriad !== null => __('hotel_agents.stay.terms', ['percent' => Display::number(HotelAgent::percent($agentTerms->permyriad)), 'base' => __('hotel_agents.options.base.'.$agentTerms->base)]), default => __('hotel_agents.stay.terms_none') };
+    @endphp
+    <section class="card text-sm" id="agent"><h2 class="flex justify-between gap-3 text-base font-semibold"><span>{{ __('hotel_agents.stay.title') }}: {{ $agentTerms->agent->label() }}</span><a href="{{ route('panel.hotel_agents.show', $agentTerms->agent_id) }}" class="btn-link shrink-0 !px-0 text-sm font-normal print:hidden">{{ __('hotel_agents.stay.open') }}</a></h2>
+        <p class="mt-1 text-gray-600">{{ $agentWords }} · {{ __('hotel_agents.options.taker.'.$agentTerms->taker) }}</p>
+        <dl class="mt-2 space-y-1"><div class="flex justify-between gap-3"><dt>{{ __('hotel_agents.stay.commission') }}</dt><dd class="font-semibold tabular-nums">{{ Money::show($agentPaid) }}</dd></div>@if ($agentMoney['agent'] > 0)<div class="flex justify-between gap-3"><dt>{{ __('hotel_agents.stay.due') }}</dt><dd class="font-semibold tabular-nums">{{ Money::show($agentMoney['agent']) }}</dd></div>@endif</dl>
+        @if ($agentStay->isOpen() && $agentPaid === 0 && $agentMoney['rooms'] === $agentMoney['to_bill'])<p class="mt-1 text-gray-600">{{ __('hotel_agents.stay.not_yet') }}</p>@endif
+        @if ($agentMay)
+            <div class="mt-2 space-y-2 print:hidden">
+            @if ($agentIn && $agentMoney['due'] > 0 && Access::allows('service.hotel.bill.view'))<details @if ($errors->has('agent')) open @endif><summary class="cursor-pointer font-medium text-emerald-700">{{ __('hotel_agents.stay.paid') }}</summary><form method="POST" action="{{ route('panel.hotel_agents.guest_paid', $agentStay->getKey()) }}" class="mt-2 max-w-sm space-y-2" novalidate>@csrf<input type="hidden" name="form_key" value="{{ (string) \Illuminate\Support\Str::uuid7() }}"><x-form.number name="agent" :label="__('hotel_agents.fields.agent')" :value="Money::toTaka($agentMoney['due'])" :decimals="2" :help="__('hotel_agents.stay.paid_help')" /><button type="submit" class="btn-secondary">{{ __('ui.save') }}</button></form></details>@endif
+            <details @if ($errors->hasAny(['percent', 'net', 'commission', 'word'])) open @endif><summary class="cursor-pointer font-medium text-emerald-700">{{ __('hotel_agents.stay.change') }}</summary><form method="POST" action="{{ route('panel.hotel_agents.agree', $agentStay->getKey()) }}" class="mt-2 grid max-w-2xl gap-3 sm:grid-cols-2" novalidate>@csrf
+                <x-form.number name="percent" id="agent_percent" :label="__('hotel_agents.fields.percent')" :value="HotelAgent::percent($agentTerms->permyriad) ?: null" :decimals="2" /><x-form.select name="base" id="agent_base" :label="__('hotel_agents.fields.base')" :options="__('hotel_agents.options.base')" :value="$agentTerms->base" /><x-form.select name="taker" id="agent_taker" :label="__('hotel_agents.fields.taker')" :options="__('hotel_agents.options.taker')" :value="$agentTerms->taker" /><x-form.number name="net" id="agent_net" :label="__('hotel_agents.fields.net')" :value="$agentTerms->net_paisa === null ? null : Money::toTaka($agentTerms->net_paisa)" :decimals="2" :help="__('hotel_agents.help.net')" />
+                <x-form.number name="commission" id="agent_commission" :label="__('hotel_agents.fields.commission').' (৳)'" :value="$agentTerms->typed_paisa === null ? null : Money::toTaka($agentTerms->typed_paisa)" :decimals="2" :help="__($agentStay->isOff() ? 'hotel_agents.help.commission_off' : 'hotel_agents.help.commission')" /><x-form.text name="word" id="agent_word" :label="__('hotel_agents.fields.word')" :value="$agentTerms->typed_word" maxlength="200" />
+                <div class="sm:col-span-2"><button type="submit" class="btn-secondary">{{ __('ui.save') }}</button></div></form></details>
+            </div>
+        @endif
+    </section>
+@endif

@@ -152,7 +152,11 @@ class AssetRegister
         // M50.01 (batch 31): a flat in use on the page of flats.
         $uses = [...\App\Modules\Livestock\Support\Units::holding($asset), ...\App\Modules\Flats\Support\Flats::holding($asset),
             // M55.01 (batch 33): a house or unit of a landlord on its own page too.
-            ...\App\Modules\Properties\Support\Houses::holding($asset)];
+            ...\App\Modules\Properties\Support\Houses::holding($asset),
+            // M69.01 (batch 41): a room of a hotel on its own page.
+            ...\App\Modules\HotelRooms\Support\Rooms::holding($asset),
+            // M68.05 (batch 41): a thing of a decorator on its own page.
+            ...\App\Modules\EventGears\Support\Gears::holding($asset)];
         $id = (string) $asset->getKey();
 
         if (Schema::hasTable('operations') && Schema::hasColumn('operations', 'asset_id')) {

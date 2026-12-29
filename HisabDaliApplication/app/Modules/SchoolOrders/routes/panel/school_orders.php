@@ -44,6 +44,9 @@ Route::middleware('module:M66')->group(function () {
             Route::get('/{school}/money', 'money')->name('money')->whereUuid('school')->middleware('permission:core.sales.collection.create');
         });
 
+        // Which key it takes hangs on what is done with the money: looked at in the controller.
+        Route::post('/{school}/free', 'free')->name('free')->whereUuid('school')->middleware($view);
+
         Route::middleware([$view, $manage])->group(function () {
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');

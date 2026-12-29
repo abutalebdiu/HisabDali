@@ -130,6 +130,10 @@ return [
         'baker_wage' => 'কারিগরের মজুরি',
         'baker_wage_pay' => 'কারিগরকে মজুরি দেওয়া',
         'event_use' => 'অনুষ্ঠানে লাগা নিজের মাল',
+        'gear_deposit' => 'জিনিস ভাড়ার জামানত',
+        'gear_deposit_back' => 'জিনিস ভাড়ার জামানত ফেরত',
+        'hotel_agent_due' => 'অতিথির টাকা এজেন্টের কাছে',
+        'factory_run' => 'উৎপাদন (কারখানা)',
         // Batch 23 (M81.11).
         'service_fee' => 'সেবার বিলে HisabDali-র ফি',
         'service_let_off' => 'সেবার বিলে ছাড়',

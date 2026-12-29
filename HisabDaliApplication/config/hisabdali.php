@@ -191,7 +191,7 @@ return [
     'assets' => [
         'per_page' => 20,
         'code_digits' => 3,
-        'code_prefixes' => ['land' => 'PL', 'pond' => 'PD', 'machine' => 'MC', 'vehicle' => 'VH', 'building' => 'BL', 'animal' => 'AN', 'animal_group' => 'AG', 'equipment' => 'EQ', 'flat' => 'FL', 'rent_house' => 'BH', 'rent_unit' => 'BU', '*' => 'AS'],
+        'code_prefixes' => ['land' => 'PL', 'pond' => 'PD', 'machine' => 'MC', 'vehicle' => 'VH', 'building' => 'BL', 'animal' => 'AN', 'animal_group' => 'AG', 'equipment' => 'EQ', 'flat' => 'FL', 'rent_house' => 'BH', 'rent_unit' => 'BU', 'hotel_room' => 'HR', 'event_gear' => 'EK', '*' => 'AS'],
         'ownerships' => ['land' => ['own', 'lease', 'borga'], 'pond' => ['own', 'lease'], '*' => ['own', 'hired']],
         'counterparty_roles' => ['lease' => 'landlord', 'borga' => 'landlord', 'hired' => 'supplier'],
         'reason_required' => ['sold', 'retired'],
@@ -381,6 +381,7 @@ return [
             'mill_run' => 'ML', 'tailor_order' => 'TO', // batch 37 (M61.01, M62.02)
             'repair_ticket' => 'MR', // batch 38 (M63.03)
             'event_booking' => 'EV', // batch 40 (M68.01)
+            'gear_hire' => 'GH', 'hotel_stay' => 'HT', 'factory_order' => 'FY', // batch 41 (M68.05, M69.02, M70.02)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -443,6 +444,7 @@ return [
             'mill_run' => 'agri.rice_mill.mill', 'tailor_order' => 'commerce.tailoring.order', // batch 37
             'repair_ticket' => 'commerce.phone_shop.repair', // batch 38 (M63.03)
             'event_booking' => 'service.events.booking', // batch 40 (M68.01)
+            'gear_hire' => 'service.events.hire', 'hotel_stay' => 'service.hotel.booking', 'factory_order' => 'commerce.factory.order', // batch 41
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -683,6 +685,10 @@ return [
             'baker_wage' => 'App\\Modules\\BakerWages\\Support\\Types\\BakerWageType', // batch 40 (M67.05)
             'baker_wage_pay' => 'App\\Modules\\BakerWages\\Support\\Types\\BakerWagePayType', // batch 40 (M67.05)
             'event_use' => 'App\\Modules\\EventCosts\\Support\\EventUseType', // batch 40 (M68.04)
+            'gear_deposit' => 'App\\Modules\\GearHires\\Support\\Types\\GearDepositType', // batch 41 (M68.05)
+            'gear_deposit_back' => 'App\\Modules\\GearHires\\Support\\Types\\GearDepositBackType', // batch 41 (M68.05)
+            'hotel_agent_due' => 'App\\Modules\\HotelAgents\\Support\\HotelAgentDueType', // batch 41 (M69.05)
+            'factory_run' => 'App\\Modules\\FactoryOrders\\Support\\FactoryRunType', // batch 41 (M70.02)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -794,6 +800,7 @@ return [
             'tailor_wage' => 'DM', 'tailor_wage_pay' => 'DT', // batch 38 (M62.04)
             'mfs_entry' => 'AE', 'mfs_commission' => 'AK', 'recharge_load' => 'AL', // batch 39 (M65)
             'bake_run' => 'AU', 'baker_wage' => 'AV', 'baker_wage_pay' => 'AW', 'event_use' => 'AZ', // batch 40 (M67, M68)
+            'gear_deposit' => 'GE', 'gear_deposit_back' => 'GF', 'hotel_agent_due' => 'HG', 'factory_run' => 'FN', // batch 41 (M68, M69, M70)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -911,6 +918,7 @@ return [
             'tailor_wage' => 'commerce.tailoring.wage.view', 'tailor_wage_pay' => 'commerce.tailoring.wage.view', // batch 38
             'mfs_entry' => 'commerce.mfs_agent.commission.view', 'mfs_commission' => 'commerce.mfs_agent.commission.view', 'recharge_load' => 'commerce.mfs_agent.commission.view', // batch 39: their lines tell the commission
             'bake_run' => 'commerce.bakery.recipe.view', 'baker_wage' => 'commerce.bakery.wage.view', 'baker_wage_pay' => 'commerce.bakery.wage.view', 'event_use' => 'service.events.cost.view', // batch 40
+            'gear_deposit' => 'service.events.hire.view', 'gear_deposit_back' => 'service.events.hire.view', 'hotel_agent_due' => 'service.hotel.agent.view', 'factory_run' => 'commerce.factory.bom.view', // batch 41
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1919,6 +1927,7 @@ return [
             'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', // batch 38
             'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', // batch 39
             'commerce.bakery' => 'M67', 'service.events' => 'M68', // batch 40
+            'service.hotel' => 'M69', 'commerce.factory' => 'M70', // batch 41
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2467,7 +2476,10 @@ return [
             'bake_order.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.bakery.order.view', 'module' => 'commerce.bakery', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M67.03)
             'publisher_return.soon' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.book_shop.season.view', 'module' => 'commerce.book_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M66.04)
             'school_order.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.book_shop.school.view', 'module' => 'commerce.book_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 39 (M66.03)
+            'gear_hire.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.events.hire.view', 'module' => 'service.events', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 41 (M68.05)
             'event.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.events.booking.view', 'module' => 'service.events', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M68.01)
+            'hotel.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.hotel.booking.view', 'module' => 'service.hotel', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 41 (M69.02): how many arrive and leave today; no name
+            'hotel.form_d' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.hotel.guest.manage', 'module' => 'service.hotel', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 41 (M69.03): form D of a foreign guest is not marked as sent; no name
             // Batch 39 (M64.04): prices of a company that came into force by themselves this morning.
             'price_change.applied' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.item.view', 'module' => 'commerce.hardware', 'urgent' => false, 'push' => true, 'push_template' => null],
             'site_delivery.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.hardware.delivery.view', 'module' => 'commerce.hardware', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2563,6 +2575,7 @@ return [
             // Batch 34 (M55.03): time to make the bills of a month, and some rent is late; no name and no sum.
             'rent.bill_time' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.rent.bill.record', 'module' => 'home.rent', 'urgent' => false, 'push' => true, 'push_template' => null],
             'rent.late' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.rent.bill.view', 'module' => 'home.rent', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'factory.late' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.factory.order.view', 'module' => 'commerce.factory', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 41 (M70.02)
             'bakery.shelf' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.bakery.batch.view', 'module' => 'commerce.bakery', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M67.02)
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
@@ -3576,6 +3589,9 @@ return [
             'rent_tax_parts' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 38 (M63.04): NID of who sold a used phone to a shop.
             'used_phone_papers' => ['nid' => ['kind' => 'nid', 'hash' => false, 'last4' => true, 'export' => 'drop']],
+            // Batch 41 (M69.03): name, from, to and relation of a hotel guest; number, visa and last day of an identity paper (kept only while /admin/hotel_papers is open).
+            'hotel_guests' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            'hotel_guest_papers' => ['number' => ['kind' => 'text', 'hash' => false, 'last4' => true, 'export' => 'drop'], 'data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_tenant_papers' => [
                 'nid' => ['kind' => 'nid', 'hash' => false, 'last4' => true, 'export' => 'drop'],
                 'emergency_mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => true, 'export' => 'mask'],
@@ -5837,4 +5853,25 @@ return [
     // not run into it), most planned of one good and highest "percent more" (guards against a slip of the finger), days before a publisher's last day of return the app says so and its hours, lines of purchases of one
     // supplier looked at for a return. No terms of any publisher are proposed.
     'book_seasons' => ['plan_rows' => 50, 'per_page' => 30, 'days_max' => 366, 'plan_max' => 1000000, 'more_max' => 500, 'notice_days' => 7, 'news_hours' => [7, 11], 'lines_max' => 3000],
+
+    // Batch 41 (M69.01, M69.02): rooms and bookings of a hotel (HotelRooms\Support\HotelSettings has all of them): most kinds, rooms, rooms at one press and prices, highest price of a night in taka (guards against a
+    // slip of the finger), how far ahead and back a booking can be written, most nights, rooms and people of one, days on a page of the calendar, hours of the morning notice. No price and no hour is proposed.
+    'hotel' => ['types_max' => 100, 'rooms_max' => 1000, 'many_max' => 100, 'rates_max' => 300, 'price_max' => 10000000, 'ahead_days' => 730, 'back_days' => 60, 'nights_max' => 365, 'rooms_per_stay' => 50, 'people_max' => 1000, 'calendar_days' => 14, 'per_page' => 30, 'news_hours' => [7, 11]],
+
+    // Batch 41 (M69.03): desk and guest book of a hotel (HotelGuests\Support\GuestSettings has all of them): hours after which a foreign guest without "form D sent" is pointed out in the app (the rule as printed says
+    // 24 hours, Registration of Foreigners Rules 1966, rule 15; a lawyer has to confirm it), rows on the check-in form at the start, guests of one stay at most, longest list in days, rows on a page. How many days an
+    // identity paper is kept is written by a super admin with the lawyer's opinion (/admin/hotel_papers), never here.
+    'hotel_guests' => ['form_d_hours' => 18, 'rows' => 2, 'guests_max' => 40, 'list_days' => 92, 'per_page' => 50, 'photo_kb' => 8192, 'photo_side' => 1600],
+
+    // Batch 41 (M68.05): things of a decorator and lending them for rent (EventGears\Support\GearSettings has all of them): days of the strip on the page of things, most things and most of one, most taka of one
+    // price (guards against a slip of the finger), how far ahead and back a hire can be written, its longest time in days, hours of the morning notice. No rent, price or deposit is proposed.
+    'event_gears' => ['strip_days' => 14, 'gears_max' => 200, 'qty_max' => 1000000, 'rate_max' => 10000000, 'ahead_days' => 1100, 'back_days' => 60, 'days_max' => 365, 'news_hours' => [7, 11], 'per_page' => 30],
+
+    // Batch 41 (M69.04): bills of guests (HotelBills\Support\BillSettings has all of them): goods with a box of their own on the page "on the room", rows for others and for services, rows of the rules on calling off,
+    // most of one line and highest price in taka (guards against a slip of the finger), days back that say what goes to rooms often. No price, advance or percent is proposed: a hotel types its own.
+    'hotel_bills' => ['goods_shown' => 60, 'goods_rows' => 3, 'service_rows' => 2, 'rules_rows' => 6, 'qty_max' => 10000, 'price_max' => 10000000, 'often_days' => 60],
+
+    // Batch 41 (M70.01, M70.02): a small factory (FactoryGoods\Support\FactorySettings has all of them): rows a list of materials starts with and at most, rows where what was used is typed without a list, most of one
+    // good in an order, highest percent lost on the way and days ahead of an order (guards against a slip of the finger), hours of the morning notice of late orders, rows on a page. No material, waste rate or price.
+    'factory' => ['bom_rows' => 8, 'bom_max' => 40, 'free_rows' => 4, 'qty_max' => 1000000, 'loss_max' => 100, 'ahead_days' => 730, 'news_hours' => [7, 11], 'per_page' => 30],
 ];

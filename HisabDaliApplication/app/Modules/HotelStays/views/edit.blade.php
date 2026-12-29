@@ -1,0 +1,18 @@
+{{-- M69.02 A booking is changed: days, rooms, people. Needs $stay, $has (its rooms), $types (other free rooms), $see, $own, $prices. Added by hand (batch 41). --}}
+@php use App\Modules\Ledger\Support\Money; use App\Support\Display; $in = $stay->state === 'in'; $sent = is_array(old('rooms')) ? old('rooms') : null; @endphp
+<x-layouts.panel :title="__('hotel_stays.form.edit')">
+    <a href="{{ route('panel.hotel_stays.show', $stay) }}" class="btn-link !px-0">← {{ Display::digits($stay->code()) }}</a>
+    <h1 class="text-xl font-semibold sm:text-2xl">{{ __('hotel_stays.form.edit') }}</h1><p class="mb-4 text-gray-700">{{ $stay->guest() }} · {{ $stay->daysLabel() }}</p>
+    <form method="POST" action="{{ route('panel.hotel_stays.update', $stay) }}" class="max-w-3xl" novalidate>@csrf @method('PUT')
+        <section class="card mb-4"><div class="grid grid-cols-2 gap-3">@if ($in)<div><p class="label">{{ __('hotel_stays.fields.arrive_on') }}</p><p class="py-2">{{ Display::date($stay->arrive_on) }}</p><input type="hidden" name="arrive_on" value="{{ $stay->arrive_on->toDateString() }}">@error('arrive_on')<p class="error">{{ $message }}</p>@enderror</div>@else<x-form.date name="arrive_on" :label="__('hotel_stays.fields.arrive_on')" :value="$stay->arrive_on->toDateString()" required />@endif<x-form.date name="leave_on" :label="__('hotel_stays.fields.leave_on')" :value="$stay->leave_on->toDateString()" required /></div>
+            <p class="help">{{ __('hotel_stays.form.'.($in ? 'edit_in' : 'edit_help')) }}</p></section>
+        <section class="card mb-4"><h2 class="font-semibold">{{ __('hotel_stays.form.has') }}</h2>@error('rooms')<p class="error" role="alert">{{ $message }}</p>@enderror
+            <ul class="mt-1 grid gap-2 sm:grid-cols-2">@foreach ($has as $room)@php $id = (string) $room->id; $on = $sent === null || ! empty(data_get($sent, $id.'.on')); $typed = data_get($sent, $id.'.price'); $price = $stay->nights->where('room_id', $id)->last()?->price_paisa; @endphp
+                <li class="flex items-center gap-3 rounded-lg border border-emerald-200 px-3 py-2"><label class="flex min-w-0 flex-1 items-center gap-2"><input type="checkbox" name="rooms[{{ $id }}][on]" value="1" @checked($on) class="size-5 rounded border-gray-300 text-emerald-600"><span><span class="font-medium">{{ $room->label() }}</span> <span class="text-sm text-gray-600">{{ $room->type?->name }}</span></span></label>
+                    @if ($see)<input type="text" inputmode="decimal" name="rooms[{{ $id }}][price]" value="{{ is_scalar($typed) ? $typed : '' }}" maxlength="14" autocomplete="off" class="input w-28 text-right" aria-label="{{ __('hotel_stays.form.price_of', ['room' => $room->label()]) }}" placeholder="{{ $price === null ? '' : Money::show($price) }}">@endif</li>@endforeach</ul>
+            @if ($see)<p class="help">{{ __('hotel_stays.form.price_stays') }}</p>@endif
+            @if ($types->isNotEmpty())<details class="mt-3" @if ($sent !== null) open @endif><summary class="cursor-pointer text-sm text-emerald-800">{{ __('hotel_stays.form.more_rooms') }}</summary>@include('hotel_stays::partials.rooms', ['picked' => []])</details>@endif</section>
+        <section class="card mb-4">@include('hotel_stays::partials.about', ['people' => 1])<div class="mt-3"><x-form.text name="reason" :label="__('hotel_stays.fields.reason')" maxlength="200" /></div></section>
+        <div class="flex gap-2"><button type="submit" class="btn-primary">{{ __('ui.save') }}</button><a href="{{ route('panel.hotel_stays.show', $stay) }}" class="btn-secondary">{{ __('ui.cancel') }}</a></div>
+    </form>
+</x-layouts.panel>

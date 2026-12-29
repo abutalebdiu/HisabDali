@@ -1,0 +1,5 @@
+{{-- M69.05 On the form of a booking: which agent sent them. Shown only when there is an agent. Name of the field: agent_id. Takes $value or the agent of $hotelStay / $stay. Added by hand (batch 41). --}}
+@php $agentNow = $value ?? ($hotelStay ?? $stay ?? null)?->agent_id; $agentBusiness = \App\Support\Access\CurrentBusiness::get(); $agentNames = $agentBusiness === null ? [] : \App\Modules\HotelAgents\Support\Agents::options($agentBusiness, $agentNow === null ? null : (string) $agentNow); $agentOld = old('agent_id', $agentNow); $agentOld = is_string($agentOld) ? $agentOld : ''; @endphp
+@if ($agentNames !== [])
+    <div><label for="agent_id" class="label">{{ __('hotel_agents.select.label') }}</label><select id="agent_id" name="agent_id" class="input"><option value="">{{ __('hotel_agents.select.none') }}</option>@foreach ($agentNames as $agentId => $agentName)<option value="{{ $agentId }}" @selected($agentOld === (string) $agentId)>{{ $agentName }}</option>@endforeach</select>@error('agent_id')<p class="error">{{ $message }}</p>@enderror</div>
+@endif

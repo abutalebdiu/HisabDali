@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Delivery\Models\DeliveryCode;
 use App\Modules\Delivery\Support\DeliverySettings;
 use App\Modules\Delivery\Support\DoorCodes;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrderException;
@@ -79,7 +80,7 @@ class DoorCodeTest extends TestCase
         $this->get(route('panel.seller_orders.show', $part))->assertOk()->assertSee(__('delivery.proof.code'))->assertDontSee('>'.$code.'<', false);
         $this->assertArrayNotHasKey('code', DoorCodes::of($part)->toArray());
         foreach (Notification::query()->withoutGlobalScopes()->where('user_id', $this->ownerId)->get() as $notice) {
-            $this->assertStringNotContainsString($code, json_encode($notice->getAttributes(), JSON_UNESCAPED_UNICODE));
+            $this->assertStringNotContainsString($code, Ids::without(json_encode(\Illuminate\Support\Arr::except($notice->getAttributes(), ['scheduled_for', 'sent_at', 'delivered_at', 'read_at', 'created_at', 'updated_at']), JSON_UNESCAPED_UNICODE)));
         }
 
         // Somebody else's order page is not there at all.

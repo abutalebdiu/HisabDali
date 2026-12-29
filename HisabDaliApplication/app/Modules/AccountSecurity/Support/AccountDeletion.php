@@ -483,6 +483,12 @@ class AccountDeletion
                 \App\Modules\EventCosts\Support\EventCostReport::forget((string) $user->getKey());
             }
 
+            // M70.01, M70.02 (batch 41): what products are made of, and words on production orders.
+            if (Schema::hasTable('factory_runs')) {
+                \App\Modules\FactoryBoms\Support\Boms::forget((string) $user->getKey());
+                \App\Modules\FactoryOrders\Support\Orders::forget((string) $user->getKey());
+            }
+
             // M67.01, M67.02 (batch 40): how things are made, and words on what was made.
             if (Schema::hasTable('bake_batches')) {
                 \App\Modules\BakeRecipes\Support\Recipes::forget((string) $user->getKey());
@@ -492,6 +498,27 @@ class AccountDeletion
             // M66.04 (batch 40): words on seasons, terms of publishers and books sent back to them.
             if (Schema::hasTable('book_returns')) {
                 \App\Modules\BookSeasons\Support\PublisherReturns::forget((string) $user->getKey());
+            }
+
+            // M69.02 (batch 41): words on bookings of a hotel.
+            if (Schema::hasTable('hotel_stays')) {
+                \App\Modules\HotelStays\Support\Stays::forget((string) $user->getKey());
+            }
+
+            // M69.05 (batch 41): words about online agents of a hotel.
+            if (Schema::hasTable('hotel_agent_stays')) {
+                \App\Modules\HotelAgents\Support\Agents::forget((string) $user->getKey());
+            }
+
+            // M69.03 (batch 41): guests of a hotel, their identity papers and the files.
+            if (Schema::hasTable('hotel_guests')) {
+                \App\Modules\HotelGuests\Support\Guests::forget((string) $user->getKey());
+            }
+
+            // M68.05 (batch 41): places and words of things lent for rent, words of the log of things.
+            if (Schema::hasTable('gear_hires') && Schema::hasTable('event_gear_uses')) {
+                \App\Modules\EventGears\Support\Gears::forget((string) $user->getKey());
+                \App\Modules\GearHires\Support\Hires::forget((string) $user->getKey());
             }
 
             // M68.01 (batch 40): titles, places and words of booked events.

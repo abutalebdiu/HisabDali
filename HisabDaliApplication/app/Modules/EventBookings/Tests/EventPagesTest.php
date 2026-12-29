@@ -98,6 +98,7 @@ class EventPagesTest extends TestCase
         // The rules: both boxes of a row, and one day only once.
         $bad = ['advance_type' => 'percent', 'advance_value' => '', 'cancel' => [['days' => '৩০', 'percent' => ''], ['days' => '10', 'percent' => '5'], ['days' => '10', 'percent' => '6']]];
         $this->from(route('panel.event_money.rules'))->put(route('panel.event_money.rules.save'), $bad)->assertSessionHasErrors(['advance_value', 'cancel.0.days', 'cancel.2.days']);
+        $this->put(route('panel.event_money.rules.save'), ['advance_type' => '', 'advance_value' => '১৫০'])->assertSessionHasErrors('advance_type'); // batch 41
         $this->put(route('panel.event_money.rules.save'), ['advance_type' => 'percent', 'advance_value' => '৩০', 'rest' => 'before', 'rest_days' => '৭', 'cancel' => [['days' => '০', 'percent' => '৫০'], ['days' => '৩০', 'percent' => '১০', 'words' => '']], 'move' => 'একবার বদলানো যায়'])->assertSessionHasNoErrors();
         $this->assertSame([30, 0], array_column(EventRules::of($this->centre->fresh())['cancel'], 'days'));
         $this->clean($this->get(route('panel.event_money.rules')))->assertSee('একবার বদলানো যায়');

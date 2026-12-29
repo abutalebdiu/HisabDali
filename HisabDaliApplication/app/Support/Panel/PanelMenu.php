@@ -246,7 +246,21 @@ class PanelMenu
             }
             if (in_array('M68', $on, true)) {
                 $items[] = self::item('event_halls', __('panel.menu.event_halls'), 'home', 'service.events.package.view', route: 'panel.event_halls.index');
+                $items[] = self::item('event_gears', __('panel.menu.event_gears'), 'box', 'service.events.gear.view', route: 'panel.event_gears.index'); // batch 41 (M68.05, M68.06)
+                $items[] = self::item('gear_hires', __('panel.menu.gear_hires'), 'truck', 'service.events.hire.view', route: 'panel.gear_hires.index');
+                $items[] = self::item('event_profits', __('panel.menu.event_profits'), 'chart', 'service.events.profit.view', route: 'panel.event_profits.index');
                 $items[] = self::item('items', __('panel.menu.event_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            // Batch 41: what else a hotel (M69) and a factory (M70) have.
+            if (in_array('M69', $on, true)) {
+                $items[] = self::item('hotel_guests', __('panel.menu.hotel_guests'), 'doc', 'service.hotel.guest.view', route: 'panel.hotel_guests.index');
+                $items[] = self::item('hotel_reports', __('panel.menu.hotel_reports'), 'chart', 'service.hotel.report.view', route: 'panel.hotel_reports.index');
+                $items[] = self::item('items', __('panel.menu.hotel_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            if (in_array('M70', $on, true)) {
+                $items[] = self::item('items', __('panel.menu.factory_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
 
@@ -696,6 +710,17 @@ class PanelMenu
         'catering:Procurement' => ['event_costs', 'bag', 'service.events.cost.view', 'panel.event_costs.index'],
         'catering:Staff' => ['event_teams', 'users', 'service.events.cost.view', 'panel.event_teams.index'],
         'catering:Event billing' => ['event_money', 'cash', 'service.events.money.view', 'panel.event_money.index'],
+        // Batch 41: hotel, guest house and resort (M69); a small factory (M70; costing is M70.04 and orders of buyers M70.05).
+        'hotel:Rooms' => ['hotel_rooms', 'home', 'service.hotel.room.view', 'panel.hotel_rooms.index'],
+        'hotel:Reservations' => ['hotel_stays', 'calendar', 'service.hotel.booking.view', 'panel.hotel_stays.index'],
+        'hotel:Check-in and out' => ['hotel_desk', 'key', 'service.hotel.guest.view', 'panel.hotel_desk.index'],
+        'hotel:Guest billing' => ['hotel_bills', 'cash', 'service.hotel.bill.view', 'panel.hotel_bills.index'],
+        'hotel:Housekeeping' => ['hotel_cleaning', 'check', 'service.hotel.room.view', 'panel.hotel_rooms.cleaning'],
+        'hotel:Online agent commission' => ['hotel_agents', 'users', 'service.hotel.agent.view', 'panel.hotel_agents.index'],
+        'factory:Bill of materials' => ['factory_boms', 'doc', 'commerce.factory.bom.view', 'panel.factory_boms.index'],
+        'factory:Production orders' => ['factory_orders', 'cog', 'commerce.factory.order.view', 'panel.factory_orders.index'],
+        'factory:Raw materials' => ['factory_raw', 'bag', 'core.inventory.item.view', 'panel.factory_goods.raw'],
+        'factory:Finished goods' => ['factory_goods', 'box', 'core.inventory.item.view', 'panel.factory_goods.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

@@ -175,6 +175,14 @@ class Permissions
                 'commerce.book_shop.season.view' => [['বছরের শুরুর মৌসুম ও প্রকাশককে ফেরতের হিসাব দেখা', 'View the season at the start of the year and returns to publishers'], false],
                 'commerce.book_shop.season.manage' => [['মৌসুম ও প্রকাশকের ফেরতের শর্ত ঠিক করা', 'Set seasons and terms of return of publishers'], false],
             ]],
+            // Batch 41: a small factory (M70); goods, purchases, stock and sales keep the common keys. What a product is made of is a secret of the factory.
+            'commerce.factory' => [['ছোট কারখানা', 'Small factory'], 'M70', [
+                'commerce.factory.bom.view' => [['কোন পণ্যে কী কাঁচামাল লাগে দেখা', 'View what materials a product needs'], false],
+                'commerce.factory.bom.manage' => [['উপকরণের তালিকা লেখা ও বদলানো', 'Write and change lists of materials'], false],
+                'commerce.factory.order.view' => [['উৎপাদন অর্ডার, তৈরি ও নষ্ট দেখা', 'View production orders, what was made and spoilt'], false],
+                'commerce.factory.order.record' => [['উৎপাদন অর্ডার নেওয়া, কত তৈরি ও নষ্ট হলো লেখা', 'Write production orders, what was made and spoilt'], false],
+                'commerce.factory.order.manage' => [['উৎপাদনের ভুল লেখা বাতিল ও অর্ডার বন্ধ করা', 'Take back wrong entries, close and call off orders'], false],
+            ]],
             // Batch 40: a bakery or sweet shop (M67); goods, purchases, the counter, sales and collections keep the common keys. A recipe is a secret of the shop; what a maker earns is private.
             'commerce.bakery' => [['বেকারি ও মিষ্টির দোকান', 'Bakery and sweets'], 'M67', [
                 'commerce.bakery.recipe.view' => [['রেসিপি দেখা', 'View recipes'], false],
@@ -201,6 +209,30 @@ class Permissions
                 'service.events.package.manage' => [['প্যাকেজ, দাম ও হল ঠিক করা', 'Set packages, prices and halls'], false],
                 'service.events.cost.view' => [['অনুষ্ঠানের খরচ দেখা', 'View costs of an event'], false],
                 'service.events.cost.record' => [['অনুষ্ঠানের বাজার, বাবুর্চি, শ্রমিক ও ভাড়ার খরচ লেখা', 'Record bazar, cooks, labour and hire of an event'], false],
+                // Batch 41 (M68.05, M68.06): own things of a decorator, lending them for rent, and what an event leaves over.
+                'service.events.gear.view' => [['ডেকোরেটরের জিনিস ও কবে কত খালি দেখা', 'View things of the decorator and how many are free'], false],
+                'service.events.gear.manage' => [['ডেকোরেটরের জিনিস, সংখ্যা ও ভাড়া ঠিক করা', 'Set things of the decorator, their number and rent'], false],
+                'service.events.hire.view' => [['জিনিস ভাড়ায় দেওয়ার হিসাব ও বাকি দেখা', 'View things lent for rent, and dues'], false],
+                'service.events.hire.record' => [['জিনিস ভাড়ায় দেওয়া, ফেরত ও টাকা নেওয়া লেখা', 'Record things lent, returned, and money taken'], false],
+                'service.events.hire.manage' => [['ভাড়ার বিল, জামানত ফেরত, ছাড় ও বাতিল', 'Bills, deposits given back, discounts and taking back of things lent'], false],
+                'service.events.profit.view' => [['অনুষ্ঠান ধরে লাভ-ক্ষতি দেখা', 'View profit and loss of each event'], false],
+            ]],
+            // Batch 41: hotel, guest house and resort (M69). The number and picture of an identity paper have a key of their own.
+            'service.hotel' => [['হোটেল, গেস্ট হাউস ও রিসোর্ট', 'Hotel, guest house and resort'], 'M69', [
+                'service.hotel.room.view' => [['রুম, দাম ও কোন রুম খালি দেখা', 'View rooms, prices and which are free'], false],
+                'service.hotel.room.clean' => [['রুম পরিষ্কার বা বন্ধ চিহ্ন দেওয়া', 'Mark a room clean or out of use'], false],
+                'service.hotel.room.manage' => [['রুম, ধরন ও দিনের দাম ঠিক করা', 'Set rooms, kinds and prices by day'], false],
+                'service.hotel.booking.view' => [['রুমের বুকিং ও ক্যালেন্ডার দেখা', 'View bookings and the calendar of rooms'], false],
+                'service.hotel.booking.manage' => [['বুকিং নেওয়া ও বদলানো', 'Take and change bookings'], false],
+                'service.hotel.guest.view' => [['অতিথির খাতা দেখা', 'View the guest book'], false],
+                'service.hotel.guest.manage' => [['চেক-ইন, চেক-আউট ও অতিথির খাতা লেখা', 'Check guests in and out, write the guest book'], false],
+                'service.hotel.guest.paper' => [['অতিথির পরিচয়পত্রের নম্বর ও ছবি দেখা', 'See the number and picture of a guest\'s identity paper'], false],
+                'service.hotel.bill.view' => [['অতিথির বিল, অগ্রিম ও বাকি দেখা', 'View bills, advances and dues of guests'], false],
+                'service.hotel.bill.record' => [['রুমের বিলে খাবার ও সেবা যোগ করা, টাকা নেওয়া', 'Add food and services to the bill of a room, take money'], false],
+                'service.hotel.bill.manage' => [['দাম কমানো, বিল ফেরানো, বুকিং বাতিল, টাকা ফেরত ও নিয়ম', 'Lower a price, take back a bill, call off a booking, give money back, set the rules'], false],
+                'service.hotel.agent.view' => [['অনলাইন এজেন্টের কমিশন ও হিসাব দেখা', 'View commission and accounts of online agents'], false],
+                'service.hotel.agent.manage' => [['অনলাইন এজেন্ট, কমিশন ও হিসাব মেলানো', 'Set online agents and commission, settle with them'], false],
+                'service.hotel.report.view' => [['কত রুম ভরা ও রুমের আয়ের রিপোর্ট দেখা', 'View reports of occupancy and income of rooms'], false],
             ]],
             'commerce.seller' => [['অনলাইনে বিক্রি', 'Sell online'], 'M15', [
                 'commerce.seller.profile.view' => [['বিক্রেতা যাচাইয়ের অবস্থা দেখা', 'View seller verification'], false],
@@ -1067,6 +1099,10 @@ class Permissions
                 // Batch 40: the day's work of a bakery and of a caterer; recipes, prices, wages, bills, calling off and taking back stay with the manager.
                 'commerce.book_shop.season.view', 'commerce.bakery.batch.view', 'commerce.bakery.batch.record', 'commerce.bakery.order.view', 'commerce.bakery.order.manage', 'commerce.bakery.supply.view', 'commerce.bakery.supply.record',
                 'service.events.booking.view', 'service.events.booking.manage', 'service.events.money.view', 'service.events.money.take', 'service.events.package.view', 'service.events.cost.record',
+                // Batch 41: the store of a decorator, the front desk of a hotel, the floor of a factory; prices, identity papers, calling off, commission, lists of materials, profit and taking back stay with the manager.
+                'service.events.gear.view', 'service.events.hire.view', 'service.events.hire.record',
+                'service.hotel.room.view', 'service.hotel.room.clean', 'service.hotel.booking.view', 'service.hotel.booking.manage', 'service.hotel.guest.view', 'service.hotel.guest.manage', 'service.hotel.bill.view', 'service.hotel.bill.record',
+                'commerce.factory.order.view', 'commerce.factory.order.record',
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -1093,7 +1129,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['commerce.book_shop.season.view', 'commerce.bakery.recipe.view', 'commerce.bakery.supply.view', 'commerce.bakery.wage.view', 'service.events.money.view', 'service.events.cost.view', 'commerce.mfs_agent.float.view', 'commerce.mfs_agent.commission.view', 'commerce.book_shop.school.view', 'commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['service.events.hire.view', 'service.events.profit.view', 'service.hotel.guest.view', 'service.hotel.bill.view', 'service.hotel.agent.view', 'service.hotel.report.view', 'commerce.factory.bom.view', 'commerce.book_shop.season.view', 'commerce.bakery.recipe.view', 'commerce.bakery.supply.view', 'commerce.bakery.wage.view', 'service.events.money.view', 'service.events.cost.view', 'commerce.mfs_agent.float.view', 'commerce.mfs_agent.commission.view', 'commerce.book_shop.school.view', 'commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

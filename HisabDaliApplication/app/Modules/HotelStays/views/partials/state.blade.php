@@ -1,0 +1,2 @@
+{{-- M69.02 The state of a booking. Needs $stay. Added by hand (batch 41). --}}
+<span @class(['shrink-0 rounded-full px-2 py-0.5 text-xs', 'bg-sky-100 text-sky-900' => $stay->state === 'booked' && ! $stay->isLate(), 'bg-amber-100 text-amber-900' => $stay->isLate() || $stay->isOverstaying(), 'bg-emerald-100 text-emerald-900' => $stay->state === 'in' && ! $stay->isOverstaying(), 'bg-gray-100 text-gray-700' => $stay->state === 'out' || $stay->isOff()])>{{ $stay->isLate() ? __('hotel_stays.late') : ($stay->isOverstaying() ? __('hotel_stays.over') : $stay->stateLabel()) }}</span>

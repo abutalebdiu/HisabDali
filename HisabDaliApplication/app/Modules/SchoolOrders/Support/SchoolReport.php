@@ -37,6 +37,7 @@ final class SchoolReport
             foreach ($of['bills'] as $r) {
                 $rows[] = ['school' => $s->label(), 'bill' => $r['number'], 'day' => Fmt::date($r['day']), 'total' => Fmt::money($r['total']), 'left' => Fmt::money($r['open']), 'over' => $r['over'] ? Fmt::count($r['over']) : ''];
             }
+            $of['free'] === 0 || $rows[] = ['school' => $s->label(), 'bill' => __('school_orders.free.row'), 'day' => '', 'total' => '', 'left' => Fmt::money(-$of['free']), 'over' => ''];
             $of['rest'] === 0 || $rows[] = ['school' => $s->label(), 'bill' => __('school_orders.dues.'.($of['rest'] > 0 ? 'rest' : 'ahead')), 'day' => '', 'total' => '', 'left' => Fmt::money($of['rest']), 'over' => ''];
         }
 

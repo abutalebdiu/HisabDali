@@ -209,6 +209,7 @@ final class Adjustments
         $reason = trim($reason);
 
         return DB::transaction(function () use ($entry, $reason, $channel, $userId) {
+            \App\Modules\FactoryOrders\Support\FactoryRuns::entryAsked((string) $entry->getKey()); // batch 41 (M70.02): a paper of spoilt production locks its order first
             $entry = StockEntry::withoutGlobalScope('business')->whereKey($entry->id)->lockForUpdate()->firstOrFail();
 
             if ($entry->isReversed()) {
@@ -236,6 +237,7 @@ final class Adjustments
             ])->save();
 
             \App\Modules\Serials\Support\SerialBook::entryUndone((string) $entry->getKey()); // batch 38 (M63.01): the piece this paper took off is there again
+            \App\Modules\FactoryOrders\Support\FactoryRuns::entryUndone($entry, $reason, $userId); // batch 41 (M70.02): the production it belongs to is taken back too
 
             Audit::record('core.inventory.voucher.reversed', $entry,
                 summary: __('stock.voucher.reversed', ['number' => $entry->number]),

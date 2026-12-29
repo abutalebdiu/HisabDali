@@ -469,6 +469,8 @@ final class PurchaseBook
                     'owed_before_paisa' => $owedBefore,
                     'advance_paisa' => max(0, $total - max(0, $owedBefore)) ?: null,
                     'setoff_paisa' => $setOff ?: null,
+                    // Batch 41 (M69.05): which stays of an online agent the money is for.
+                    'hotel_agent' => $data['hotel_agent'] ?? null,
                 ], fn ($v) => $v !== null),
             ], $lines, $userId, $origin, $channel);
 

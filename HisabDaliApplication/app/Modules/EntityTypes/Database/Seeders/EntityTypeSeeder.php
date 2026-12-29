@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', 'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', 'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', 'commerce.bakery' => 'M67', 'service.events' => 'M68', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', 'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', 'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', 'commerce.bakery' => 'M67', 'service.events' => 'M68', 'service.hotel' => 'M69', 'commerce.factory' => 'M70', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
     ];
 
     private int $added = 0;
@@ -232,6 +232,27 @@ class EntityTypeSeeder extends Seeder
             ['operation', 'event_booking', 'অনুষ্ঠানের বুকিং', 'Booking of an event', 'service.events', [
                 'statuses' => ['planned', 'active', 'completed', 'cancelled'],
                 'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'completed'], ['completed', 'active'], ['planned', 'cancelled'], ['active', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 41 (M68.05): things of a decorator lent for rent: planned (promised), active (given out), completed (all back or settled), cancelled.
+            ['operation', 'gear_hire', 'জিনিস ভাড়ায় দেওয়া', 'Things lent for rent', 'service.events', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'completed'], ['completed', 'active'], ['planned', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 41 (M69.02): a booking and stay in a hotel: planned (booked), active (checked in), completed (checked out), cancelled (called off or did not come).
+            ['operation', 'hotel_stay', 'হোটেলের বুকিং', 'Booking of a hotel', 'service.hotel', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'completed'], ['completed', 'active'], ['planned', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 41 (M70.02): a production order: planned, active (something was made), completed, cancelled (nothing was made).
+            ['operation', 'factory_order', 'উৎপাদন অর্ডার', 'Production order', 'commerce.factory', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['planned', 'completed'], ['active', 'completed'], ['completed', 'active'], ['completed', 'planned'], ['planned', 'cancelled'], ['cancelled', 'planned']],
                 'final' => ['completed', 'cancelled'],
                 'system_only' => true,
             ]],

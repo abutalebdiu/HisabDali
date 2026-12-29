@@ -102,6 +102,8 @@ final class CategoryVouchers
             'site_hire' => $input['site_hire'] ?? null,
             // Batch 38 (M63.04): what was put into one used phone.
             'used_phone' => $input['used_phone'] ?? null,
+            // Batch 41 (M69.05): the stay whose online agent this commission is for.
+            'hotel_agent_stay' => $input['hotel_agent_stay'] ?? null,
             // Batch 35 (M58.04): one cost of several animals, a line for each (Livestock\Support\Records::writeMany).
             'herd' => $input['herd'] ?? null,
         ]);

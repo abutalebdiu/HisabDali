@@ -88,6 +88,15 @@ class Operation extends Model
     /** Batch 40 (M68.01): an event booked with a caterer, decorator or community centre: App\Modules\EventBookings. */
     public const EVENT_BOOKING = 'event_booking';
 
+    /** Batch 41 (M68.05): things of a decorator lent for rent: App\Modules\GearHires. */
+    public const GEAR_HIRE = 'gear_hire';
+
+    /** Batch 41 (M69.02): a booking and stay in a hotel: App\Modules\HotelStays. */
+    public const HOTEL_STAY = 'hotel_stay';
+
+    /** Batch 41 (M70.02): a production order of a factory: App\Modules\FactoryOrders. */
+    public const FACTORY_ORDER = 'factory_order';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

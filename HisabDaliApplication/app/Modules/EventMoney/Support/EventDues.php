@@ -5,6 +5,7 @@ namespace App\Modules\EventMoney\Support;
 use App\Models\Business;
 use App\Modules\EventBookings\Models\EventBooking;
 use App\Modules\EventBookings\Support\Bookings;
+use App\Modules\GearHires\Support\Hires;
 use App\Modules\Sales\Support\SalesBook;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -52,11 +53,11 @@ final class EventDues
         $today = EventBooking::today();
         $week = CarbonImmutable::parse($today)->addDays(7)->toDateString();
         // Of those that are over only the customers whose account is not even can owe something or have money here, or who
-        // have more than one event: what is owed for one and the advance for another can come out even.
+        // have more than one event or things lent (batch 41): what is owed for one and the advance for another can come out even.
         $uneven = array_keys(array_filter(SalesBook::receivables((string) $business->getKey()), fn (int $paisa) => $paisa !== 0));
         $many = Bookings::query($business)->where('state', '!=', EventBooking::HELD)->groupBy('party_id')->havingRaw('count(*) > 1')->select('party_id')->toBase();
         $bookings = Bookings::query($business)->with(['party', 'operation', 'hall', 'shift'])->where(fn ($q) => $q->where('state', EventBooking::BOOKED)
-            ->orWhere(fn ($d) => $d->whereIn('state', [EventBooking::DONE, EventBooking::CANCELLED])->where(fn ($p) => $p->whereIn('party_id', $uneven)->orWhereIn('party_id', $many))))->orderBy('event_on')->orderBy('id')->get();
+            ->orWhere(fn ($d) => $d->whereIn('state', [EventBooking::DONE, EventBooking::CANCELLED])->where(fn ($p) => $p->whereIn('party_id', $uneven)->orWhereIn('party_id', $many)->orWhereIn('party_id', Hires::query($business)->select('party_id')->toBase()))))->orderBy('event_on')->orderBy('id')->get();
         $money = EventMoney::figuresOf($business, $bookings);
         $rows = collect();
 

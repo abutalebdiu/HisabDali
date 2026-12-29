@@ -143,6 +143,9 @@ class PlatformRoles
             // Batch 37 (M61.04): advances of licensed lenders against sacks in a cold storage, shut until the papers are written down.
             'admin.sack_advance.view' => ['বস্তার বিপরীতে অগ্রিম কার জন্য চালু তা দেখা', 'View for whom advances against sacks are open', ['super', 'operations', 'support']],
             'admin.sack_advance.update' => ['কাগজ দেখে বস্তার বিপরীতে অগ্রিম চালু বা বন্ধ করা', 'Write down the papers and open or shut advances against sacks', ['super']],
+            // Batch 41 (M69.03): number and picture of identity papers of hotel guests, shut until a lawyer's opinion is written down.
+            'admin.hotel_paper.view' => ['হোটেলের অতিথির পরিচয়পত্র রাখা চালু আছে কি না দেখা', 'View whether hotels may keep identity papers of guests', ['super', 'operations', 'support']],
+            'admin.hotel_paper.update' => ['আইনজীবীর মত লিখে অতিথির পরিচয়পত্র রাখা চালু বা বন্ধ করা', 'Write down the legal opinion and open or shut keeping identity papers of guests', ['super']],
             // Batch 31 (M51.02): foreign grants of a club, NGO or trust, shut until a legal check is written down.
             'admin.club_foreign.view' => ['বিদেশি অনুদানের অংশ চালু আছে কি না দেখা', 'View whether foreign grants are open', ['super', 'operations', 'support']],
             'admin.club_foreign.update' => ['আইনি যাচাই লিখে বিদেশি অনুদানের অংশ চালু বা বন্ধ করা', 'Write down the legal check and open or shut foreign grants', ['super']],

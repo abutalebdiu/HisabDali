@@ -4,6 +4,8 @@ namespace App\Modules\EventMoney\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Modules\EventBookings\Support\EventSettings;
+use App\Modules\EventMoney\Support\EventRules;
+use App\Support\Access\CurrentBusiness;
 use App\Support\FieldRules;
 use Illuminate\Validation\Validator;
 
@@ -51,6 +53,8 @@ class EventRulesRequest extends FormRequest
             }
 
             filled($this->input('advance_type')) && blank($this->input('advance_value')) && $v->errors()->add('advance_value', __('event_money.errors.advance_value'));
+            // A number without "percent or taka" would be dropped without a word (mended in batch 41); who takes the choice away on purpose had one before.
+            blank($this->input('advance_type')) && filled($this->input('advance_value')) && EventRules::of(CurrentBusiness::get())['advance_type'] === null && $v->errors()->add('advance_type', __('validation.required', ['attribute' => __('event_money.fields.advance_type')]));
             in_array($this->input('rest'), ['before', 'after'], true) && blank($this->input('rest_days')) && $v->errors()->add('rest_days', __('event_money.errors.rest_days'));
             $seen = [];
 

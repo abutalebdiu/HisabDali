@@ -16,6 +16,7 @@
     @if ($order->isCancelled() && $q->status_reason)<p class="mb-3 text-sm text-gray-700">{{ __('school_orders.order.cancelled_word', ['word' => $q->status_reason]) }}</p>@endif
     @if ($order->ended_on)<p class="mb-3 text-sm text-gray-700">{{ __('school_orders.order.ended_on', ['day' => Display::date($order->ended_on), 'word' => $order->ended_word]) }}</p>@endif
     <dl class="card mb-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">@foreach (['ordered', 'billed', 'back', 'paid', 'owed'] as $k)@continue ($k === 'back' && $of['back'] === 0)<div><dt class="text-gray-600">{{ __('school_orders.order.sums.'.$k) }}</dt><dd class="text-lg font-semibold">{{ Money::show($of[$k]) }}</dd></div>@endforeach</dl>
+    @if ($of['free'] > 0)<p class="mb-3 text-sm">{{ __('school_orders.free.there', ['sum' => Money::show($of['free'])]) }} <a href="{{ route('panel.schools.show', $school->id) }}#free" class="text-emerald-700 underline print:hidden">{{ __('school_orders.free.see') }}</a></p>@endif
     @if ($advance > 0)<p class="mb-3 text-sm">{{ __('school_orders.order.advance', ['sum' => Money::show($advance)]) }}</p>@endif
     @error('status')<p class="error mb-3">{{ $message }}</p>@enderror
     <div class="mb-4 flex flex-wrap gap-2 print:hidden">

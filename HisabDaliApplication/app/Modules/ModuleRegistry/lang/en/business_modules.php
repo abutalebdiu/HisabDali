@@ -49,6 +49,8 @@ return [
         'M66' => 'Author, publisher, class and edition of books, quick sale and barcodes of many small goods, and orders and dues of schools and institutions.',
         'M67' => 'Flour, sugar and milk used by recipe, what was made and sold each day, waste and returns, advance orders for events, goods given to other shops or outlets on credit, and wages of the makers.',
         'M68' => 'A calendar of halls and days, bookings by shift and number of guests, menu and decoration packages, advances, dues and rules for calling off, and the cost of each event: bazar, cooks, labour and hired things.',
+        'M69' => 'Rooms and prices by day, a calendar of free rooms, bookings, check-in and check-out, the guest book, one bill for room, food and laundry, commission of online agents, and a report of how full the rooms were.',
+        'M70' => 'What raw material one product needs, production orders, materials used, what was made and what was spoilt.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

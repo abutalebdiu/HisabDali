@@ -290,6 +290,28 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 41 (M70): a small factory: orders, what was made (the open orders), purchases, sales, what is in the store.
+        if ($business->type === 'factory') {
+            $rows = [
+                ['label' => __('factory_orders.title'), 'icon' => 'cog', 'route' => 'panel.factory_orders.index', 'key' => 'commerce.factory.order.view', 'module' => 'M70'],
+                ['label' => __('factory_orders.write_made'), 'icon' => 'plus', 'route' => 'panel.factory_orders.pick', 'key' => 'commerce.factory.order.record', 'module' => 'M70'],
+                ['label' => __('factory_goods.bought'), 'icon' => 'bag', 'route' => 'panel.purchases.create', 'key' => 'core.purchase.purchase.create', 'module' => 'core.purchase'],
+                ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+                ['label' => __('factory_goods.titles.made'), 'icon' => 'box', 'route' => 'panel.factory_goods.index', 'key' => 'core.inventory.item.view', 'module' => 'M70'],
+            ];
+        }
+
+        // Batch 41 (M69): a hotel, guest house or resort: the calendar, a new booking, who comes and leaves, what goes on a room, the bills.
+        if ($business->type === 'hotel') {
+            $rows = [
+                ['label' => __('hotel_bills.home.calendar'), 'icon' => 'calendar', 'route' => 'panel.hotel_stays.index', 'key' => 'service.hotel.booking.view', 'module' => 'M69'],
+                ['label' => __('hotel_bills.home.new'), 'icon' => 'plus', 'route' => 'panel.hotel_stays.create', 'key' => 'service.hotel.booking.manage', 'module' => 'M69'],
+                ['label' => __('hotel_bills.home.desk'), 'icon' => 'key', 'route' => 'panel.hotel_desk.index', 'key' => 'service.hotel.guest.view', 'module' => 'M69'],
+                ['label' => __('hotel_bills.room.title'), 'icon' => 'bag', 'route' => 'panel.hotel_bills.room', 'key' => 'service.hotel.bill.record', 'module' => 'M69'],
+                ['label' => __('hotel_bills.title'), 'icon' => 'cash', 'route' => 'panel.hotel_bills.index', 'key' => 'service.hotel.bill.view', 'module' => 'M69'],
+            ];
+        }
+
         // Batch 40 (M67): a bakery or sweet shop: the counter (or the sale form without it), what was made, the end of the day, orders for events, shops that take goods.
         if ($business->type === 'bakery') {
             $rows = [
@@ -352,10 +374,14 @@ class DashboardController extends Controller
             // Batch 37 (M61): the mill, the storage or both.
             'ricemill' => array_merge(\App\Modules\MillRuns\Support\MillKinds::does($business, 'mill') ? [['mill_goods', 'panel.mill_goods.index', 'core.inventory.item.create'], ['paddy_buys', 'panel.paddy_buys.create', 'core.purchase.purchase.create'], ['mill_runs', 'panel.mill_runs.create', 'agri.rice_mill.mill.record']] : [],
                 \App\Modules\MillRuns\Support\MillKinds::does($business, 'storage') ? array_filter([['cold_rooms', 'panel.cold_rooms.index', 'agri.rice_mill.storage.manage'], ['cold_seasons', 'panel.cold_seasons.index', 'agri.rice_mill.storage.manage'], ['cold_lots', 'panel.cold_lots.index', 'agri.rice_mill.storage.record']], fn ($s) => Route::has($s[1])) : []),
+            // Batch 41 (M70): the last word says of what kind the rows have to be.
+            'factory' => [['factory_raw', 'panel.factory_goods.raw', 'core.inventory.item.create', 'factory_goods', 'raw'], ['factory_goods', 'panel.factory_goods.index', 'core.inventory.item.create', 'factory_goods', 'made'], ['factory_boms', 'panel.factory_boms.index', 'commerce.factory.bom.manage'], ['factory_orders', 'panel.factory_orders.index', 'commerce.factory.order.record']],
             // Batch 40 (M67).
             'bakery' => [['bake_goods', 'panel.bake_goods.index', 'core.inventory.item.create'], ['bake_recipes', 'panel.bake_recipes.index', 'commerce.bakery.recipe.manage'], ['bake_batches', 'panel.bake_batches.index', 'commerce.bakery.batch.record']],
             // Batch 40 (M68).
             'catering' => [['event_halls', 'panel.event_halls.index', 'service.events.package.manage'], ['event_packages', 'panel.event_packages.create', 'service.events.package.manage'], ['event_bookings', 'panel.event_bookings.create', 'service.events.booking.manage']],
+            // Batch 41 (M69).
+            'hotel' => [['hotel_room_types', 'panel.hotel_room_types.index', 'service.hotel.room.manage'], ['hotel_rooms', 'panel.hotel_rooms.index', 'service.hotel.room.manage'], ['hotel_stays', 'panel.hotel_stays.create', 'service.hotel.booking.manage']],
             // Batch 39 (M65).
             'mfs_agent' => [['mfs_floats', 'panel.mfs_floats.start', 'commerce.mfs_agent.float.manage'], ['mfs_entries', 'panel.mfs_entries.index', 'commerce.mfs_agent.entry.create'], ['mfs_days', 'panel.mfs_days.index', 'commerce.mfs_agent.day.close']],
             // Batch 38 (M64).

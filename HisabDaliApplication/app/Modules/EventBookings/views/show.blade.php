@@ -40,7 +40,10 @@
             @if ($money && $booking->discount_paisa > 0)<li class="space-y-1 px-4 py-3 text-sm"><p class="{{ $row }}"><span>{{ __('event_bookings.show.goods') }}</span><span>{{ Money::show($booking->goods_paisa) }}</span></p><p class="{{ $row }}"><span>{{ __('event_bookings.show.discount') }}</span><span>- {{ Money::show($booking->discount_paisa) }}</span></p></li>@endif
         </ul></section>
 
+        @includeWhen(Access::allows('service.events.gear.view'), 'event_gears::partials.booking'){{-- batch 41 (M68.05) --}}
+
         @if ($money)@include('event_money::partials.booking')@endif
+        @include('event_profit::partials.link')
 
         @if ($booking->changes->isNotEmpty())<section class="card text-sm"><h2 class="font-semibold">{{ __('event_bookings.show.history') }}</h2><ul class="mt-2 divide-y divide-gray-100">@foreach ($booking->changes as $change)
             @php $what = collect($change->after)->keys()->filter(fn ($k) => $k !== 'total' || $money)->map(fn ($k) => __('event_bookings.show.from_to', ['what' => __('event_bookings.snap.'.$k), 'from' => $say($k, $change->before[$k] ?? ''), 'to' => $say($k, $change->after[$k])])); @endphp

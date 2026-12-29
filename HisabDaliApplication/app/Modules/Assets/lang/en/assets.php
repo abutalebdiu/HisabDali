@@ -96,6 +96,8 @@ return [
         'flat' => 'Flat',
         'rent_house' => 'House to let',
         'rent_unit' => 'Flat or unit to let',
+        'hotel_room' => 'Room of a hotel', // batch 41
+        'event_gear' => 'Things of a decorator',
         'animal_group' => 'Animal group',
         'equipment' => 'Equipment',
         'other' => 'Other',

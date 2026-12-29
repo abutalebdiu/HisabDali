@@ -143,6 +143,10 @@ final class SyncEntities
         'baker_wage' => ['commerce.bakery', 'commerce.bakery.wage.view', null, null],
         'baker_wage_pay' => ['commerce.bakery', 'commerce.bakery.wage.view', null, null],
         'event_use' => ['service.events', 'service.events.cost.view', null, null],
+        'gear_deposit' => ['service.events', 'service.events.hire.view', null, null], // batch 41
+        'gear_deposit_back' => ['service.events', 'service.events.hire.view', null, null],
+        'hotel_agent_due' => ['service.hotel', 'service.hotel.agent.view', null, null],
+        'factory_run' => ['commerce.factory', 'commerce.factory.bom.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],

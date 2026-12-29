@@ -6,6 +6,7 @@ use App\Models\BusinessModule;
 use App\Modules\BakeOrders\Models\BakeOrder;
 use App\Modules\BakeOrders\Support\BakeOrders;
 use App\Modules\BakeOrders\Support\OrderNews;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\Notifications\Models\Notification;
 use App\Modules\Parties\Models\Party;
 use App\Support\Access\Permissions;
@@ -150,7 +151,7 @@ class BakeOrderPagesTest extends TestCase
         $this->clockAt('2027-01-14 08:00');
         $this->assertSame([1, 0], [OrderNews::run(), OrderNews::run()]);
         $row = Notification::query()->where('type', 'bake_order.day')->firstOrFail();
-        $text = json_encode($row->getAttributes(), JSON_UNESCAPED_UNICODE);
+        $text = Ids::without(json_encode($row->getAttributes(), JSON_UNESCAPED_UNICODE));
         $this->assertStringContainsString('আজ ১টা অর্ডার দিতে হবে। কাল ১টা অর্ডার আছে।', (string) $text);
         $this->assertSame(0, preg_match('/Karim|৳|8000|৮,০০০/u', (string) $text));
     }

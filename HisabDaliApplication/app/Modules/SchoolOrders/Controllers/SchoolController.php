@@ -14,7 +14,7 @@ use App\Modules\SchoolOrders\Support\BookLists;
 use App\Modules\SchoolOrders\Support\Goods;
 use App\Modules\SchoolOrders\Support\OrderBook;
 use App\Modules\SchoolOrders\Support\SchoolDues;
-use App\Modules\SchoolOrders\Support\SchoolOrders;
+use App\Modules\SchoolOrders\Support\SchoolMoney;
 use App\Modules\SchoolOrders\Support\SchoolReport;
 use App\Modules\SchoolOrders\Support\Schools;
 use App\Modules\SchoolOrders\Support\SchoolSettings;
@@ -22,9 +22,12 @@ use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\BanglaInput;
 use App\Support\Display;
+use App\Support\FieldRules;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -90,7 +93,7 @@ class SchoolController extends Controller
         $orders = $row->orders()->with(['quotation', 'school.party'])->orderByDesc('created_at')->limit(12)->get();
 
         return view('school_orders::schools.show', ['school' => $row, 'dues' => $dues, 'rows' => array_reverse($rows), 'lists' => BookLists::of($row), 'orders' => $orders, 'figures' => OrderBook::figures($b, $orders), 'years' => OrderBook::years($b, $school), 'year' => SchoolSettings::year(), 'mayManage' => $this->mayManage(),
-            'mayTake' => Access::allows('core.sales.collection.create'), 'maySms' => Access::allows('core.party.reminder.create') && Route::has('panel.dues_first.show'), 'message' => $this->message((string) $b->name, $dues), 'formats' => $rows === [] ? [] : $this->formats(SchoolReport::STATEMENT, $request)]);
+            'mayTake' => Access::allows('core.sales.collection.create'), 'mayBack' => $dues['free'] > 0 && Access::allows('core.sales.collection.reverse'), 'accounts' => $dues['free'] > 0 ? SalesBook::paymentAccounts($b) : [], 'cash' => $dues['free'] > 0 ? SalesBook::cashAccountId($b) : null, 'formKey' => (string) Str::uuid7(), 'maySms' => Access::allows('core.party.reminder.create') && Route::has('panel.dues_first.show'), 'message' => $this->message((string) $b->name, $dues), 'formats' => $rows === [] ? [] : $this->formats(SchoolReport::STATEMENT, $request)]);
     }
 
     /** To the common page for money from a customer, filled in: for one bill, or the oldest first. */
@@ -102,6 +105,23 @@ class SchoolController extends Controller
         $bill = collect(SchoolDues::of($b, collect([$row]))[$school]['bills'])->firstWhere('voucher_id', $request->query('bill'));
 
         return $bill === null ? $to : $to->withInput(['payments' => [['account_id' => SalesBook::cashAccountId($b), 'amount' => $sum = Goods::taka($bill['open'])]], 'allocations' => [$bill['voucher_id'] => $sum]]);
+    }
+
+    /** Money that came free when goods came back: set against another bill, or given back. */
+    public function free(Request $request, string $school): RedirectResponse
+    {
+        $request->merge(['amount' => is_string($request->input('amount')) ? trim((string) BanglaInput::digits($request->input('amount'))) : $request->input('amount')]);
+        $v = $request->validate(['form_key' => ['required', 'uuid'], 'how' => ['required', 'string', 'in:set,back'], 'bill' => ['nullable', 'string', 'uuid'], 'account_id' => ['nullable', 'string', 'uuid'], 'amount' => ['nullable', ...FieldRules::money()]], [], ['amount' => __('school_orders.free.amount'), 'bill' => __('school_orders.free.bill'), 'account_id' => __('school_orders.free.account')]);
+        abort_unless(Access::allows($v['how'] === 'set' ? 'core.sales.collection.create' : 'core.sales.collection.reverse'), 403);
+
+        return $this->doing(function () use ($school, $v, $request) {
+            $b = CurrentBusiness::get();
+            $row = Schools::find($b, $school);
+            $by = (string) $request->user()->getKey();
+            $v['how'] === 'set' ? SchoolMoney::set($b, $row, $v, $by) : SchoolMoney::giveBack($b, $row, $v, $by);
+
+            return redirect()->route('panel.schools.show', $row->id)->with('success', __('school_orders.free.done_'.$v['how']));
+        });
     }
 
     public function edit(string $school): View
@@ -157,9 +177,10 @@ class SchoolController extends Controller
         $lines = [$shop];
 
         foreach ($dues['bills'] as $r) {
-            $lines[] = __('school_orders.message.bill', ['number' => $r['number'], 'day' => Display::date(\Carbon\CarbonImmutable::parse($r['day'])), 'total' => Money::show($r['total']), 'open' => Money::show($r['open'])]);
+            $lines[] = __('school_orders.message.bill', ['number' => $r['number'], 'day' => Display::date(CarbonImmutable::parse($r['day'])), 'total' => Money::show($r['total']), 'open' => Money::show($r['open'])]);
         }
 
+        $dues['free'] > 0 && $dues['bills'] !== [] && $lines[] = __('school_orders.message.free', ['sum' => Money::show($dues['free'])]);
         $dues['rest'] !== 0 && $dues['bills'] !== [] && $lines[] = __('school_orders.message.'.($dues['rest'] > 0 ? 'rest' : 'rest_ahead'), ['sum' => Money::show(abs($dues['rest']))]);
         $lines[] = __('school_orders.message.'.($dues['owed'] < 0 ? 'ahead' : 'total'), ['sum' => Money::show(abs($dues['owed']))]);
 

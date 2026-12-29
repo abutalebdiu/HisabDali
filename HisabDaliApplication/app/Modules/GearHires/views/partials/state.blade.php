@@ -1,0 +1,2 @@
+{{-- M68.05 The state of a hire. Needs $hire. Added by hand (batch 41). --}}
+<span @class(['shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-amber-100 text-amber-900' => $hire->state === 'promised', 'bg-emerald-100 text-emerald-900' => $hire->state === 'out', 'bg-sky-100 text-sky-900' => $hire->state === 'back', 'bg-gray-100 text-gray-700' => $hire->state === 'cancelled'])>{{ $hire->stateLabel() }}</span>

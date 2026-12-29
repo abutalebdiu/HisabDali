@@ -30,9 +30,10 @@ final class SalesBook
     /**
      * Vouchers whose meta "allocations" close sales. Batch 23 (M81.11): what was let off of a service bill closes its sale too; batch 26
      * (M42.03): so does a use of a package; batch 27 (M43.05): and what a laundry pays for clothes, set against what the customer owes;
-     * batch 35 (M57.06): and what was set off against what we owe them. A list of its own since batch 38 (dues by site, M64.02).
+     * batch 35 (M57.06): and what was set off against what we owe them. A list of its own since batch 38 (dues by site, M64.02);
+     * batch 41 (M68.05): what is taken from a deposit for things lent.
      */
-    public const CLOSERS = ['collection', 'service_let_off', 'salon_package_use', 'laundry_claim', 'party_set_off'];
+    public const CLOSERS = ['collection', 'service_let_off', 'salon_package_use', 'laundry_claim', 'party_set_off', 'gear_deposit_back', 'hotel_agent_due'];
 
     /** Account id of a code in a business, or null. */
     public static function accountId(string $businessId, string $code): ?string

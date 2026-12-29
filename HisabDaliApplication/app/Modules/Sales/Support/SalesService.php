@@ -130,6 +130,7 @@ final class SalesService
     public static function reverseSale(Voucher $sale, string $reason, ?string $userId = null): Voucher
     {
         return DB::transaction(function () use ($sale, $reason, $userId) {
+            \App\Modules\HotelBills\Support\StayKeeper::asked($sale); // batch 41 (M69.04): a bill of a guest locks his stay first
             $locked = Voucher::withoutGlobalScope('business')->lockForUpdate()->findOrFail($sale->getKey());
 
             if ($locked->status !== SalesBook::POSTED) {
@@ -231,6 +232,7 @@ final class SalesService
     public static function createReturn(Business $business, Voucher $sale, array $input, ?string $userId = null, string $origin = 'web', ?string $channel = null): Voucher
     {
         return DB::transaction(function () use ($business, $sale, $input, $userId, $origin, $channel) {
+            \App\Modules\HotelBills\Support\StayKeeper::asked($sale); // batch 41 (M69.04): a bill of a guest locks his stay first
             $sale = Voucher::withoutGlobalScope('business')->where('business_id', $business->getKey())
                 ->where('voucher_type', 'sale')->lockForUpdate()->findOrFail($sale->getKey());
 

@@ -1,0 +1,16 @@
+{{-- M69.04 The rules of the hotel on hours, advance and calling off; nothing is proposed. Needs $rules, $rows. Added by hand (batch 41). --}}
+@php $n = fn ($v) => $v === null ? null : (str_contains((string) $v, '.') ? rtrim(rtrim((string) $v, '0'), '.') : (string) $v); @endphp
+<x-layouts.panel :title="__('hotel_bills.rules.title')">
+    <a href="{{ route('panel.hotel_bills.index') }}" class="btn-link !px-0">← {{ __('hotel_bills.title') }}</a>
+    <h1 class="text-xl font-semibold sm:text-2xl">{{ __('hotel_bills.rules.title') }}</h1><p class="mb-4 max-w-2xl text-sm text-gray-600">{{ __('hotel_bills.rules.help') }}</p>
+    <form method="POST" action="{{ route('panel.hotel_bills.rules.save') }}" class="max-w-2xl space-y-4" novalidate>@csrf @method('PUT')
+        <section class="card"><h2 class="font-semibold">{{ __('hotel_bills.rules.hours') }}</h2><p class="help">{{ __('hotel_bills.rules.hours_help') }}</p><div class="mt-2 grid grid-cols-2 gap-3"><x-form.text name="check_in" :label="__('hotel_bills.fields.check_in')" :value="$rules['check_in']" maxlength="60" /><x-form.text name="check_out" :label="__('hotel_bills.fields.check_out')" :value="$rules['check_out']" maxlength="60" /></div></section>
+        <section class="card"><h2 class="font-semibold">{{ __('hotel_bills.rules.advance') }}</h2><div class="mt-2 grid grid-cols-2 gap-3"><x-form.select name="advance_type" :label="__('hotel_bills.fields.advance_type')" :options="__('hotel_bills.rules.types')" :value="$rules['advance_type']" /><x-form.number name="advance_value" :label="__('hotel_bills.fields.advance_value')" :value="$n($rules['advance_value'])" /></div></section>
+        <section class="card"><h2 class="font-semibold">{{ __('hotel_bills.rules.cancel') }}</h2><p class="help">{{ __('hotel_bills.rules.cancel_help') }}</p>
+            @for ($i = 0; $i < $rows; $i++)@php $one = $rules['cancel'][$i] ?? null; @endphp
+                <div class="mt-2 grid grid-cols-2 gap-2 border-b border-gray-100 pb-2 sm:grid-cols-[1fr_1fr_2fr]"><x-form.number :name="'cancel['.$i.'][days]'" :label="$i === 0 ? __('hotel_bills.fields.days') : null" :value="$one['days'] ?? null" :decimals="0" aria-label="{{ __('hotel_bills.fields.days') }}" /><x-form.number :name="'cancel['.$i.'][percent]'" :label="$i === 0 ? __('hotel_bills.fields.percent') : null" :value="$n($one['percent'] ?? null)" aria-label="{{ __('hotel_bills.fields.percent') }}" /><div class="col-span-2 sm:col-span-1"><x-form.text :name="'cancel['.$i.'][words]'" :label="$i === 0 ? __('hotel_bills.fields.words') : null" :value="$one['words'] ?? null" maxlength="150" aria-label="{{ __('hotel_bills.fields.words') }}" /></div></div>
+            @endfor</section>
+        <section class="card"><h2 class="font-semibold">{{ __('hotel_bills.rules.no_show') }}</h2><div class="max-w-xs"><x-form.number name="no_show" :label="__('hotel_bills.fields.no_show')" :value="$n($rules['no_show'])" /></div></section>
+        <section class="card"><h2 class="font-semibold">{{ __('hotel_bills.rules.words') }}</h2><x-form.textarea name="words" :label="__('hotel_bills.fields.rule_words')" :value="$rules['words']" :help="__('hotel_bills.rules.words_help')" maxlength="500" /></section>
+        <button type="submit" class="btn-primary">{{ __('hotel_bills.rules.save') }}</button></form>
+</x-layouts.panel>

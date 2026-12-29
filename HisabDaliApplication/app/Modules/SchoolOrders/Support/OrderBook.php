@@ -97,14 +97,17 @@ final class OrderBook
      * State and sums of some orders.
      *
      * @param  Collection<int, SchoolOrder>  $orders  with quotation and school
-     * @return array<string, array{state: string, late: bool, soon: bool, ordered: int, billed: int, back: int, paid: int, owed: int, pieces: int, out: int, bills: list<array<string, mixed>>}> by order id
+     * @return array<string, array{state: string, late: bool, soon: bool, ordered: int, billed: int, back: int, paid: int, owed: int, free: int, pieces: int, out: int, bills: list<array<string, mixed>>}> by order id
      */
     public static function figures(Business $b, Collection $orders): array
     {
         $lines = self::lines($b, $orders);
         $bills = DB::table('quotation_links as l')->join('vouchers as v', 'v.id', '=', 'l.voucher_id')->whereIn('l.quotation_id', $orders->pluck('quotation_id'))->where('l.kind', 'invoice')->where('v.status', 'posted')->orderBy('v.voucher_date')->orderBy('v.created_at')->get(['l.quotation_id', 'v.id', 'v.number', 'v.voucher_date', 'v.total_paisa']);
         $back = $bills->isEmpty() ? collect() : DB::table('vouchers')->where('business_id', $b->getKey())->where('voucher_type', 'sale_return')->where('status', 'posted')->whereIn('ref_voucher_id', $bills->pluck('id'))->groupBy('ref_voucher_id')->selectRaw('ref_voucher_id, sum(total_paisa) as n')->pluck('n', 'ref_voucher_id');
-        $open = SchoolDues::open($b, $orders->map(fn (SchoolOrder $o) => (string) $o->school->party_id)->unique()->values()->all());
+        $open = SchoolDues::open($b, $parties = $orders->map(fn (SchoolOrder $o) => (string) $o->school->party_id)->unique()->values()->all(), true);
+        // Paid for goods that came back, or for a bill that was taken back since: by all bills an order ever had (batch 41).
+        $free = array_merge(...array_values(SchoolMoney::free($b, $parties, $open)) ?: [[]]);
+        $ever = $free === [] ? collect() : DB::table('quotation_links')->whereIn('quotation_id', $orders->pluck('quotation_id'))->where('kind', 'invoice')->whereIn('voucher_id', array_keys($free))->get(['quotation_id', 'voucher_id']);
         $open = array_merge(...array_values(array_map(fn (array $rows) => array_column($rows, 'open', 'voucher_id'), $open)) ?: [[]]);
         $today = SchoolSettings::today();
         $soon = CarbonImmutable::parse($today)->addDays((int) SchoolSettings::get('soon_days'))->toDateString();
@@ -112,17 +115,18 @@ final class OrderBook
 
         foreach ($orders as $o) {
             $id = (string) $o->getKey();
-            $of = ['state' => self::state($o, $lines[$id]), 'late' => false, 'soon' => false, 'ordered' => $o->quotation->grandPaisa(), 'billed' => 0, 'back' => 0, 'paid' => 0, 'owed' => 0, 'pieces' => array_sum(array_column($lines[$id], 'ordered')), 'out' => array_sum(array_column($lines[$id], 'delivered')), 'bills' => []];
+            $of = ['state' => self::state($o, $lines[$id]), 'late' => false, 'soon' => false, 'ordered' => $o->quotation->grandPaisa(), 'billed' => 0, 'back' => 0, 'paid' => 0, 'owed' => 0, 'free' => 0, 'pieces' => array_sum(array_column($lines[$id], 'ordered')), 'out' => array_sum(array_column($lines[$id], 'delivered')), 'bills' => []];
 
             foreach ($bills->where('quotation_id', $o->quotation_id) as $v) {
-                $b1 = ['id' => (string) $v->id, 'number' => (string) $v->number, 'day' => substr((string) $v->voucher_date, 0, 10), 'total' => (int) $v->total_paisa, 'back' => (int) ($back[$v->id] ?? 0), 'open' => (int) ($open[(string) $v->id] ?? 0)];
+                $b1 = ['id' => (string) $v->id, 'number' => (string) $v->number, 'day' => substr((string) $v->voucher_date, 0, 10), 'total' => (int) $v->total_paisa, 'back' => (int) ($back[$v->id] ?? 0), 'open' => max(0, (int) ($open[(string) $v->id] ?? 0))];
                 $of['bills'][] = $b1;
                 $of['billed'] += $b1['total'];
                 $of['back'] += $b1['back'];
                 $of['owed'] += $b1['open'];
             }
 
-            $of['paid'] = $of['billed'] - $of['back'] - $of['owed'];
+            $of['free'] = (int) $ever->where('quotation_id', $o->quotation_id)->unique('voucher_id')->sum(fn ($l) => $free[(string) $l->voucher_id]);
+            $of['paid'] = $of['billed'] - $of['back'] - $of['owed'] + $of['free'];
 
             if ($o->needed_by !== null && in_array($of['state'], ['new', 'part'], true)) {
                 $day = $o->needed_by->toDateString();

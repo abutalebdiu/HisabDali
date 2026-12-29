@@ -1,0 +1,2 @@
+{{-- M69.01 One press: clean, or to be cleaned. Needs $room. Added by hand (batch 41). --}}
+<form method="POST" action="{{ route('panel.hotel_rooms.clean', $room) }}">@csrf<input type="hidden" name="clean" value="{{ $room->isTidy() ? 0 : 1 }}"><button type="submit" class="{{ $room->isTidy() ? 'btn-secondary' : 'btn-primary' }} shrink-0">{{ __('hotel_rooms.clean.'.($room->isTidy() ? 'to_dirty' : 'to_clean')) }}</button></form>

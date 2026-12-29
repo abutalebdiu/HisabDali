@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  * whole debt is the books' (1100); what is open of a bill is what the common
  * collection page says of it (SalesBook::openSales), here for many at once.
  * The rest (an older balance, or money not set against a bill) is told apart,
- * so bills and rest are always the whole debt (tested). Added by hand (batch 39).
+ * so bills and rest, less what came free, are always the whole debt (tested). Added by hand (batch 39).
  */
 final class SchoolDues
 {
@@ -56,13 +56,15 @@ final class SchoolDues
      * Each school with what it owes.
      *
      * @param  Collection<int, School>  $schools  with party
-     * @return array<string, array{owed: int, rest: int, late: int, oldest: ?string, over: int, bills: list<array{voucher_id: string, number: string, day: string, total: int, open: int, over: ?int}>}> by school id; over: days past the days to pay (null: none agreed), rest: for no bill (below zero: ahead)
+     * @return array<string, array{owed: int, free: int, rest: int, late: int, oldest: ?string, over: int, bills: list<array{voucher_id: string, number: string, day: string, total: int, open: int, over: ?int}>}> by school id; over: days past the days to pay (null: none agreed), free: paid for goods that came back (SchoolMoney, batch 41), rest: for no bill (below zero: ahead)
      */
     public static function of(Business $b, Collection $schools): array
     {
         $parties = $schools->map(fn (School $s) => (string) $s->party_id)->unique()->values()->all();
         $owed = $parties === [] ? [] : SalesBook::receivables((string) $b->getKey(), $parties);
-        $open = self::open($b, $parties);
+        $all = self::open($b, $parties, true);
+        $free = SchoolMoney::free($b, $parties, $all);
+        $open = array_map(fn (array $rows) => array_values(array_filter($rows, fn (array $r) => $r['open'] > 0)), $all);
         $today = CarbonImmutable::parse(SchoolSettings::today());
         $out = [];
 
@@ -70,7 +72,7 @@ final class SchoolDues
             $days = $s->party?->credit_days;
             $bills = array_map(fn (array $r) => $r + ['over' => $days === null ? null : max(0, (int) CarbonImmutable::parse($r['day'])->diffInDays($today) - (int) $days)], $open[(string) $s->party_id] ?? []);
             $sum = (int) ($owed[(string) $s->party_id] ?? 0);
-            $out[(string) $s->getKey()] = ['owed' => $sum, 'rest' => $sum - array_sum(array_column($bills, 'open')), 'late' => array_sum(array_map(fn (array $r) => $r['over'] > 0 ? $r['open'] : 0, $bills)), 'oldest' => $bills[0]['day'] ?? null, 'over' => max([0, ...array_map(fn (array $r) => (int) $r['over'], $bills)]), 'bills' => $bills];
+            $out[(string) $s->getKey()] = ['owed' => $sum, 'free' => $ahead = array_sum($free[(string) $s->party_id] ?? []), 'rest' => $sum - array_sum(array_column($bills, 'open')) + $ahead, 'late' => array_sum(array_map(fn (array $r) => $r['over'] > 0 ? $r['open'] : 0, $bills)), 'oldest' => $bills[0]['day'] ?? null, 'over' => max([0, ...array_map(fn (array $r) => (int) $r['over'], $bills)]), 'bills' => $bills];
         }
 
         return $out;

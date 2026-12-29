@@ -97,6 +97,8 @@ return [
         'flat' => 'ফ্ল্যাট',
         'rent_house' => 'ভাড়ার বাড়ি',
         'rent_unit' => 'ভাড়ার ফ্ল্যাট বা ইউনিট',
+        'hotel_room' => 'হোটেলের রুম', // batch 41
+        'event_gear' => 'ডেকোরেটরের জিনিস',
         'animal_group' => 'পশুর দল',
         'equipment' => 'সরঞ্জাম',
         'other' => 'অন্যান্য',

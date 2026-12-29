@@ -94,7 +94,7 @@ final class SetOffs
     }
 
     /**
-     * $data: form_key, done_on, goods_paisa, loans [operation_id => paisa], note.
+     * $data: form_key, done_on, goods_paisa, loans [operation_id => paisa], note; hotel_agent (kept in the paper, HotelAgents\Support\AgentMoney).
      *
      * @param  array<string, mixed>  $data
      *
@@ -150,6 +150,8 @@ final class SetOffs
                     'allocations' => [...PurchaseDues::allocate($goods, PurchaseDues::openPurchases((string) $b->getKey(), $partyId)), ...SalesBook::allocate((string) $b->getKey(), $partyId, $total)],
                     // As it stood before, for the paper of it.
                     'before' => ['owed' => $open['owed'], 'goods' => $open['goods'], 'loans' => array_column($open['loans'], 'left', 'operation_id')],
+                    // Batch 41 (M69.05): which stays of an online agent it is for.
+                    'hotel_agent' => $data['hotel_agent'] ?? null,
                 ]),
             ], $lines, $userId);
 

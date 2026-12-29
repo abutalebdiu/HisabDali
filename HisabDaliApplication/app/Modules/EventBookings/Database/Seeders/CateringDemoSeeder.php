@@ -58,6 +58,7 @@ class CateringDemoSeeder extends Seeder
 
             $costs = 'App\\Modules\\EventCosts\\Database\\Seeders\\EventCostDemo';
             class_exists($costs) && $costs::fill($business, $by);
+            \App\Modules\GearHires\Database\Seeders\GearHireDemo::fill($business, $by); // batch 41 (M68.05)
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

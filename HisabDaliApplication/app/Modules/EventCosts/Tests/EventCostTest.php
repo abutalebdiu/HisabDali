@@ -16,6 +16,7 @@ use App\Modules\EventCosts\Support\Uses;
 use App\Modules\EventTeams\Models\EventTeam;
 use App\Modules\EventTeams\Models\EventTeamJob;
 use App\Modules\EventTeams\Support\Teams;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Models\PartyRole;
@@ -170,7 +171,7 @@ class EventCostTest extends TestCase
         $this->refuses('team_used', fn () => Teams::delete($team));
         $this->assertSame([EventTeamJob::DONE, [], ['cook' => 8500_00, 'cost' => 8500_00]], [$job->fresh()->state, EventSums::agreed([$op]), $this->sums()]);
         $this->assertSame([(string) $team->party_id => 8000_00], EventSums::owedTo($this->centre, [(string) $team->party_id]));
-        $this->assertStringNotContainsString('8000', AuditLog::query()->withoutGlobalScopes()->where('event', 'like', 'service.events.team%')->get()->map->only(['summary', 'meta'])->toJson());
+        $this->assertStringNotContainsString('8000', Ids::without(AuditLog::query()->withoutGlobalScopes()->where('event', 'like', 'service.events.team%')->get()->map->only(['summary', 'meta'])->toJson()));
 
         // Taken back on the page of vouchers: right at once, and it can be billed again.
         Vouchers::reverse($voucher, 'Written wrongly', $this->by);
