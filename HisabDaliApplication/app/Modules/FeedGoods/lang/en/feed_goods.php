@@ -56,5 +56,14 @@ return [
         'item' => 'This product cannot be taken here: choose one of which stock is kept.', 'already' => ':name is on this list already.', 'company' => 'The company cannot be found.', 'name_taken' => 'There is a product called :name already. Take it from the products of the shop.',
         'pack' => 'Write how much a bag or carton holds.', 'buy_price' => 'Write the buying price when there are goods in the shop, or the profit will be wrong.',
     ],
+    // Batch 45 (M78): what a vet clinic reads instead (FeedGoods\Support\ClinicWords); the rest is the same for a shop and a clinic.
+    'clinic' => [
+        'title' => 'Medicine and vaccines', 'singular' => 'Medicine or vaccine', 'nav' => ['label' => 'Medicine of the clinic', 'goods' => 'Medicine and vaccines', 'vaccines' => 'Vaccine days'],
+        'none' => 'No medicine or vaccine is written yet. Add the first: its name, price, how much there is and the expiry on the packet.', 'in_store' => 'In the clinic',
+        'vet' => 'Which medicine an animal gets and how much, the vet decides. No dose and no treatment is told here.', 'say' => 'Tell the owner',
+        'adopt' => 'Take a product the clinic has already', 'form' => ['opening' => 'What is in the clinic now'], 'fields' => ['item_id' => 'Product of the clinic'],
+        'lots' => ['none' => 'There is nothing in the clinic by lot.', 'here' => 'What is in the clinic'], 'columns' => ['stock' => 'In the clinic'],
+        'errors' => ['old_stock' => 'There are pieces of :name in the clinic that are out of date. Give them back or throw them away first, then change the kind or take it off the list.', 'buy_price' => 'Write the buying price when there are goods in the clinic, or the accounts will be wrong.'],
+    ],
     'audit' => ['created' => ':name was added to feed and medicine', 'updated' => 'Feed and medicine: :name was changed', 'removed' => ':name was taken off the list of feed and medicine'],
 ];

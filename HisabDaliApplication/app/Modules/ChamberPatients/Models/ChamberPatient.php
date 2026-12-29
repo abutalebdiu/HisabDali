@@ -11,10 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * M76.01 A patient of a chamber: a number, and name and mobile encrypted in
+ * M76.01 A patient of a chamber, or of a diagnostic centre (house, batch 45): a number, and name and mobile encrypted in
  * one column. That he comes at all is health data, so name() and mobile()
  * are only for pages behind patient.view while the gate is open
- * (Support\Patients::named()); everywhere else he is plain(). Never a party
+ * (Support\PatientGate::names()); everywhere else he is plain(). Never a party
  * of M10. Written by Support\Patients only. Added by hand (batch 44).
  */
 class ChamberPatient extends Model

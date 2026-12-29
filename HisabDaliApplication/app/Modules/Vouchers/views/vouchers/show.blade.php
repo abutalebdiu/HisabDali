@@ -63,6 +63,7 @@
     @includeWhen(\App\Modules\WorkWages\Support\Trades::ofVoucher($voucher->voucher_type) !== null, 'work_wages::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['school_fee', 'coaching_fee', 'tutor_fee'], true), 'edu_fees::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'chamber_fee', 'chamber_fees::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['diag_receipt', 'diag_refund'], true), 'diag_bills::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'brick_dadon_off', 'brick_dadons::partials.voucher_mark')
     {{-- Batch 30 (M49.02): the member and the sheet of savings. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_saving', 'coop_saving_back'], true), 'coop_savings::partials.voucher_mark')
@@ -98,6 +99,9 @@
     @includeWhen($voucher->voucher_type === 'sale' || str_starts_with($voucher->voucher_type, 'salon_package') || str_starts_with($voucher->voucher_type, 'salon_card'), 'salon_bills::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['salon_commission', 'salon_commission_paid'], true), 'salon_commission::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'salon_use', 'salon_supplies::partials.voucher_mark')
+    {{-- Batch 45 (M77.03, M77.04): the reckoning or money of a referring doctor, the use of reagents. --}}
+    @includeWhen($voucher->voucher_type === 'diag_reagent', 'diag_reagents::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['referral_fee', 'referral_fee_pay'], true), 'diag_referrers::partials.voucher_mark')
     {{-- Batch 29 (M46.04, M46.05): paper and ink of a printing job, the bill of work done outside. --}}
     @includeWhen($voucher->voucher_type === 'press_use', 'press_stock::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'press_outside', 'press_outside::partials.voucher_mark')

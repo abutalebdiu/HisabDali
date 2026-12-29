@@ -1,4 +1,4 @@
-{{-- M76.01 For a TV or tablet in the waiting room: the number that is in and the next ones. Everybody reads it, so no name may ever stand here. Reads itself again without javascript. Needs $business, $sitting (or null), $seconds. Added by hand (batch 44). --}}
+{{-- M76.01 For a TV or tablet in the waiting room: the number that is in and the next ones. Everybody reads it, so no name may ever stand here. Reads itself again without javascript. Needs $business, $place (of several chambers, or null), $sitting (or null), $seconds. Added by hand (batch 44). --}}
 @php use App\Support\Display; @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -19,7 +19,7 @@
     </style>
 </head>
 <body>
-    <h1>{{ $business->name }}</h1>
+    <h1>{{ $business->name }}@if ($place) · {{ $place->name }}@endif</h1>
     <main>
         <h2>{{ __('chamber_serials.screen.in') }}</h2>
         <div class="in">{{ $sitting === null || $sitting->in->isEmpty() ? '-' : $sitting->in->map(fn ($s) => Display::number($s->number))->join(', ') }}</div>

@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToBusiness;
 use App\Models\Schedule;
 use App\Modules\ChamberPatients\Models\ChamberPatient;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
+use App\Modules\ChamberPlaces\Support\Places;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -86,10 +87,16 @@ class ChamberSerial extends Model
         return (string) __('chamber_serials.serial_no', ['n' => ChamberSettings::num($this->number, $locale)], $locale);
     }
 
-    /** "সিরিয়াল ৭, ২৯-১২-২০২৬": never a name. */
+    /** The chamber it was given at (M76.04), or null while the doctor has only one. */
+    public function placeName(): ?string
+    {
+        return $this->place_id === null ? null : Places::name((string) $this->business_id, $this->place_id);
+    }
+
+    /** "সিরিয়াল ৭, ২৯-১২-২০২৬", of several chambers with the chamber: never a name of a person. */
     public function plain(?string $locale = null): string
     {
-        return $this->label($locale).', '.ChamberSettings::num(Display::date($this->day), $locale);
+        return $this->label($locale).(($place = $this->placeName()) === null ? '' : ', '.$place).', '.ChamberSettings::num(Display::date($this->day), $locale);
     }
 
     public function auditType(): string

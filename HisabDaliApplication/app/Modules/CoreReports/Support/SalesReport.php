@@ -310,7 +310,7 @@ final class SalesReport
     {
         $codes = [];
 
-        foreach ((array) SalesSettings::get('income_accounts') as $map) {
+        foreach ([...array_values((array) SalesSettings::get('income_accounts')), ...array_values((array) SalesSettings::get('income_accounts_by_type'))] as $map) {
             foreach ((array) $map as $code) {
                 $codes[] = (string) $code;
             }

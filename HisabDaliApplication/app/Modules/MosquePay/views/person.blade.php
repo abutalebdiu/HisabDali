@@ -4,7 +4,7 @@
     <p class="mb-2 text-sm"><a href="{{ PayHouses::route('index') }}" class="btn-link !px-0">← {{ PayHouses::say('title') }}</a></p>
     <div class="mb-3 flex max-w-3xl flex-wrap items-start justify-between gap-3">
         <div><h1 class="text-xl font-semibold sm:text-2xl">{{ $staff->name() }}</h1>
-            <p class="text-gray-700">{{ $staff->postLabel() }}@if ($staff->pay_day) · {{ PayHouses::say('on_day', ['n' => MosquePay::n($staff->pay_day)]) }}@endif</p>
+            <p class="text-gray-700">{{ implode(' · ', array_filter([$staff->postLabel(), $staff->placeName()])) }}@if ($staff->pay_day) · {{ PayHouses::say('on_day', ['n' => MosquePay::n($staff->pay_day)]) }}@endif</p>
             <p class="text-sm text-gray-600">@foreach ($staff->times() as [$from, $until]){{ $until ? PayHouses::say('there', ['from' => Display::date(\Illuminate\Support\Carbon::parse($from)), 'until' => Display::date(\Illuminate\Support\Carbon::parse($until))]) : PayHouses::say('since', ['from' => Display::date(\Illuminate\Support\Carbon::parse($from))]) }}@unless ($loop->last)<br>@endunless @endforeach</p>
             @if ($manage && $staff->party?->mobile)<p class="text-sm"><a href="tel:{{ $staff->party->mobile }}" class="btn-link !px-0">{{ Display::digits($staff->party->mobile) }}</a></p>@endif
             @if ($staff->note)<p class="text-sm text-gray-600">{{ $staff->note }}</p>@endif</div>

@@ -29,6 +29,7 @@ class ChamberFeeRateRequest extends FormRequest
         }
 
         return [
+            'place' => ['nullable', 'uuid'], // which of several chambers (M76.04); empty = all of them
             'kind' => ['required', ...FieldRules::oneOf(ChamberFeeRate::KINDS)],
             'amount' => ['required', ...FieldRules::moneyOrZero(), 'max:'.VisitFeeSettings::get('money_max')],
             'starts_on' => ['required', ...FieldRules::planDate()],
@@ -36,16 +37,16 @@ class ChamberFeeRateRequest extends FormRequest
         ];
     }
 
-    /** As FeeRates::save() takes it. @return array{kind: string, amount_paisa: int, starts_on: string, within_days: ?int} */
+    /** As FeeRates::save() takes it. @return array{kind: string, amount_paisa: int, starts_on: string, within_days: ?int, place: ?string} */
     public function values(): array
     {
         $v = $this->validated();
 
-        return ['kind' => $v['kind'], 'amount_paisa' => Money::toPaisa((string) $v['amount']), 'starts_on' => $v['starts_on'], 'within_days' => filled($v['within_days'] ?? null) ? (int) $v['within_days'] : null];
+        return ['kind' => $v['kind'], 'amount_paisa' => Money::toPaisa((string) $v['amount']), 'starts_on' => $v['starts_on'], 'within_days' => filled($v['within_days'] ?? null) ? (int) $v['within_days'] : null, 'place' => $v['place'] ?? null];
     }
 
     public function attributes(): array
     {
-        return (array) __('chamber_fee_rates.fields') + ['less_percent' => __('chamber_fees.fields.less_percent')];
+        return (array) __('chamber_fee_rates.fields') + ['place' => __('chamber_places.which'), 'less_percent' => __('chamber_fees.fields.less_percent')];
     }
 }

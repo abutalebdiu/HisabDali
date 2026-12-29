@@ -7,6 +7,7 @@ use App\Modules\ChamberPatients\Support\ChamberException;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
 use App\Modules\ChamberPatients\Support\PatientConsents;
 use App\Modules\ChamberPatients\Support\PatientGate;
+use App\Modules\ChamberPlaces\Support\Places;
 use App\Modules\ChamberSerials\Models\ChamberMessage;
 use App\Modules\ChamberSerials\Models\ChamberSerial;
 use App\Modules\EduMessages\Support\GuardianSms;
@@ -49,15 +50,15 @@ final class SerialSms
     }
 
     /** After somebody was called in: those who are expected, are not here yet and have only a few before them. */
-    public static function nearLater(Business $business, string $day, string $from): void
+    public static function nearLater(Business $business, string $day, string $from, ?string $place = null): void
     {
         if (! ChamberSettings::of($business)['sms_near'] || $day !== ChamberSettings::today()) {
             return;
         }
 
-        self::after(function () use ($business, $day, $from) {
+        self::after(function () use ($business, $day, $from, $place) {
             $few = (int) ChamberSettings::of($business)['near'];
-            $rows = Serials::query($business)->where('day', $day)->where('from_time', $from)->whereIn('state', [ChamberSerial::BOOKED, ChamberSerial::WAITING])->orderBy('number')->limit($few + 1)->get();
+            $rows = Serials::query($business)->where('day', $day)->where('from_time', $from)->when($place, fn ($q) => $q->where('place_id', $place))->whereIn('state', [ChamberSerial::BOOKED, ChamberSerial::WAITING])->orderBy('number')->limit($few + 1)->get();
 
             foreach ($rows as $ahead => $row) {
                 // Who is marked as here needs no SMS.
@@ -118,7 +119,7 @@ final class SerialSms
             $serial->patient === null || $serial->patient->isWiped() => 'nobody',
             ! PatientConsents::sms($business, [(string) $serial->patient_id])[(string) $serial->patient_id] => 'not_agreed',
             $mobile === null => 'no_mobile',
-            blank(ChamberSettings::of($business)['sms_name']) => 'sms_name',
+            blank(Places::smsName($business, $serial->place_id)) => 'sms_name',
             ! in_array($serial->state, [ChamberSerial::BOOKED, ChamberSerial::WAITING], true) || $serial->day->toDateString() < ChamberSettings::today() => 'over',
             ChamberMessage::query()->withoutGlobalScope('business')->where('serial_id', $serial->getKey())->where('kind', $kind)->where('state', '!=', ChamberMessage::FAILED)->exists() => 'told',
             default => null,
@@ -159,7 +160,7 @@ final class SerialSms
             };
 
             return (string) __('chamber_serials.sms.'.($kind === ChamberMessage::NEAR && $ahead === 0 ? 'near_next' : $kind), [
-                'chamber' => ChamberSettings::of($business)['sms_name'], 'n' => ChamberSettings::num($serial->number), 'date' => Display::date($serial->day), 'time' => $time, 'ahead' => ChamberSettings::num((int) $ahead),
+                'chamber' => Places::smsName($business, $serial->place_id), 'n' => ChamberSettings::num($serial->number), 'date' => Display::date($serial->day), 'time' => $time, 'ahead' => ChamberSettings::num((int) $ahead),
             ]);
         });
     }

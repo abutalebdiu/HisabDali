@@ -10,6 +10,7 @@ use App\Modules\ChamberFees\Models\ChamberFeeRate;
 use App\Modules\ChamberPatients\Support\ChamberException;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
 use App\Modules\ChamberPatients\Support\PatientGate;
+use App\Modules\ChamberPlaces\Support\Places;
 use App\Modules\ChamberSerials\Models\ChamberSerial;
 use App\Modules\ChamberSerials\Support\Serials;
 use App\Modules\Ledger\Support\Money;
@@ -59,7 +60,7 @@ final class VisitFees
             in_array($data['kind'], ChamberFeeRate::KINDS, true) || throw self::no('kind', [], 'kind');
             [$gross, $less] = [(int) $data['paisa'], (int) ($data['less'] ?? 0)];
             // What hangs in the chamber is what is taken; without a list the desk writes the sum.
-            $rate = FeeRates::on($business, self::priceDay($serial))[$data['kind']];
+            $rate = FeeRates::on($business, self::priceDay($serial), $serial->place_id)[$data['kind']];
             $rate === null && $gross < 1 && throw self::no('no_sum', [], 'taken');
             $rate !== null && $rate->amount_paisa !== $gross && throw self::no('changed', ['sum' => Money::show($rate->amount_paisa)], 'kind');
             ($less < 0 || $less > $gross) && throw self::no('less_over', ['sum' => Money::show($gross)], 'taken');
@@ -72,7 +73,7 @@ final class VisitFees
             $id = (string) Str::uuid();
             $voucher = $paid === 0 ? null : Vouchers::create($business, 'chamber_fee', ['voucher_date' => $data['day'], 'meta' => ['chamber_fee_id' => $id]], [
                 ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $data['account_id'], 'side' => 'debit', 'amount_paisa' => $paid],
-                ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => (string) SystemAccounts::ensure($business, ChamberFeeType::INCOME)->getKey(), 'side' => 'credit', 'amount_paisa' => $paid],
+                ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => (string) SystemAccounts::ensure($business, ChamberFeeType::INCOME)->getKey(), 'side' => 'credit', 'amount_paisa' => $paid, 'operation_id' => Places::operation($business, $serial->place_id)],
             ], $userId);
             $fee = (new ChamberFee)->forceFill([
                 'id' => $id, 'business_id' => $business->getKey(), 'serial_id' => $serial->getKey(), 'number' => 1 + (int) self::query($business)->max('number'), 'kind' => $data['kind'], 'day' => $data['day'],
@@ -85,14 +86,14 @@ final class VisitFees
         });
     }
 
-    /** Somebody without a serial: he gets the next one of today and pays, in one press. @param array<string, mixed> $data as take(), with sitting and sure for Serials::give @throws ChamberException|VoucherException|PostingException */
+    /** Somebody without a serial: he gets the next one of today and pays, in one press. @param array<string, mixed> $data as take(), with place, sitting and sure for Serials::give @throws ChamberException|VoucherException|PostingException */
     public static function walkIn(Business $business, array $data, string $userId, bool $mayLess = false): ChamberFee
     {
         return DB::transaction(function () use ($business, $data, $userId, $mayLess) {
             ChamberSettings::lock($business);
 
             return self::query($business)->where('form_key', $data['form_key'])->first()
-                ?? self::take($business, Serials::give($business, array_filter(['sitting' => $data['sitting'] ?? null, 'sure' => $data['sure'] ?? null], fn ($v) => $v !== null) + ['day' => ChamberSettings::today(), 'kind' => $data['kind'], 'form_key' => $data['form_key']], $userId), ['day' => ChamberSettings::today()] + $data, $userId, $mayLess);
+                ?? self::take($business, Serials::give($business, array_filter(['place' => $data['place'] ?? null, 'sitting' => $data['sitting'] ?? null, 'sure' => $data['sure'] ?? null], fn ($v) => $v !== null) + ['day' => ChamberSettings::today(), 'kind' => $data['kind'], 'form_key' => $data['form_key']], $userId), ['day' => ChamberSettings::today()] + $data, $userId, $mayLess);
         });
     }
 
@@ -153,9 +154,9 @@ final class VisitFees
     }
 
     /** Serials without a fee: of the last days those that are done, of today also who is still here. @return Builder<ChamberSerial> */
-    public static function unpaid(Business $business, string $from, string $until, bool $doneOnly = true): Builder
+    public static function unpaid(Business $business, string $from, string $until, bool $doneOnly = true, ?string $place = null): Builder
     {
-        return ChamberSerial::query()->withoutGlobalScope('business')->where('chamber_serials.business_id', $business->getKey())->whereBetween('chamber_serials.day', [$from, $until])
+        return ChamberSerial::query()->withoutGlobalScope('business')->where('chamber_serials.business_id', $business->getKey())->whereBetween('chamber_serials.day', [$from, $until])->when($place, fn (Builder $q) => $q->where('chamber_serials.place_id', $place))
             ->whereIn('chamber_serials.state', $doneOnly ? [ChamberSerial::DONE] : [ChamberSerial::DONE, ChamberSerial::IN, ChamberSerial::WAITING])
             ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('chamber_fees as f')->whereColumn('f.serial_id', 'chamber_serials.id')->whereNull('f.undone_at'));
     }
@@ -179,7 +180,7 @@ final class VisitFees
 
         $last = substr((string) $last, 0, 10);
         $days = (int) CarbonImmutable::parse($last)->diffInDays(CarbonImmutable::parse($serial->day->toDateString()));
-        $rates = FeeRates::on($business, self::priceDay($serial));
+        $rates = FeeRates::on($business, self::priceDay($serial), $serial->place_id);
         $within = fn (string $k) => $rates[$k]?->within_days;
         // Later than the rule of showing a report says: a visit like others.
         $kind === 'report' && $within('report') !== null && $days > $within('report') && $kind = 'old';
@@ -198,9 +199,9 @@ final class VisitFees
     }
 
     /** What was taken by whom and where it went on a day. @return list<array{name: string, account: string, n: int, paisa: int}> */
-    public static function takings(Business $business, string $day): array
+    public static function takings(Business $business, string $day, ?string $place = null): array
     {
-        return self::query($business)->standing()->where('day', $day)->where('paid_paisa', '>', 0)->with(['writer', 'account'])->get()->toBase()->groupBy(fn (ChamberFee $f) => $f->created_by.'|'.$f->account_id)
+        return self::query($business)->when($place, fn (Builder $q) => $q->whereIn('serial_id', ChamberSerial::query()->withoutGlobalScope('business')->where('place_id', $place)->select('id')))->standing()->where('day', $day)->where('paid_paisa', '>', 0)->with(['writer', 'account'])->get()->toBase()->groupBy(fn (ChamberFee $f) => $f->created_by.'|'.$f->account_id)
             ->map(fn (Collection $c) => ['name' => (string) $c->first()->writer?->name, 'account' => (string) $c->first()->account?->optionLabel(), 'n' => $c->count(), 'paisa' => (int) $c->sum('paid_paisa')])->sortByDesc('paisa')->values()->all();
     }
 

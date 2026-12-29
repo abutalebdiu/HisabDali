@@ -19,7 +19,7 @@
         <ul class="card mb-4 max-w-3xl divide-y divide-gray-100 !p-0">
             @foreach ($people as $s) @php $o = $balances[(string) $s->getKey()]['owed']; $rate = $s->rates->last(fn ($r) => $r->from_on->toDateString() <= $today); @endphp
                 <li><a href="{{ PayHouses::route('person', $s) }}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50">
-                    <span class="min-w-0"><span class="block font-medium">{{ $s->name() }}</span><span class="text-sm text-gray-600">{{ implode(' · ', array_filter([$s->postLabel(), $group === 'here' && $rate ? PayHouses::say('per_month', ['sum' => Money::show($rate->monthly_paisa)]) : null, $group === 'here' && $s->pay_day ? PayHouses::say('on_day', ['n' => MosquePay::n($s->pay_day)]) : null])) }}</span>
+                    <span class="min-w-0"><span class="block font-medium">{{ $s->name() }}</span><span class="text-sm text-gray-600">{{ implode(' · ', array_filter([$s->postLabel(), $s->placeName(), $group === 'here' && $rate ? PayHouses::say('per_month', ['sum' => Money::show($rate->monthly_paisa)]) : null, $group === 'here' && $s->pay_day ? PayHouses::say('on_day', ['n' => MosquePay::n($s->pay_day)]) : null])) }}</span>
                         @if ($group === 'here' && $s->rates->isEmpty() && $own)<span class="block text-sm text-amber-800">{{ PayHouses::say('no_rate') }}</span>@endif</span>
                     <span class="shrink-0 text-right text-sm">@if ($o > 0)<span class="block text-xs text-gray-600">{{ PayHouses::say('owed') }}</span><span class="font-semibold tabular-nums">{{ Money::show($o) }}</span>@else<span class="text-gray-500">{{ PayHouses::say('nothing_owed') }}</span>@endif</span>
                 </a></li>

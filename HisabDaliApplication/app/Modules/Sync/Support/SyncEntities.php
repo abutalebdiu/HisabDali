@@ -170,6 +170,11 @@ final class SyncEntities
         'chamber_fee' => ['health.chamber', 'health.chamber.fee.view', null, null],
         'chamber_wage' => ['health.chamber', 'health.chamber.pay.view', null, null],
         'chamber_wage_pay' => ['health.chamber', 'health.chamber.pay.view', null, null],
+        'diag_receipt' => ['health.diagnostic', 'health.diagnostic.bill.view', null, null], // batch 45
+        'diag_refund' => ['health.diagnostic', 'health.diagnostic.bill.view', null, null],
+        'diag_reagent' => ['health.diagnostic', 'health.diagnostic.reagent.view', null, null],
+        'referral_fee' => ['health.diagnostic', 'health.diagnostic.referrer.view', null, null],
+        'referral_fee_pay' => ['health.diagnostic', 'health.diagnostic.referrer.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],

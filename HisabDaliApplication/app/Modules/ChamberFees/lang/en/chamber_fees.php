@@ -37,6 +37,7 @@ return [
         'within' => 'Within :n days of the last visit', 'desk' => 'The desk decides',
         'within_note' => 'The rule in days only chooses the fee on the form, and only while names of patients may be kept. Whoever is at the desk can always change it.',
         'law' => 'Section 7 of the Medical Practice and Private Clinics and Laboratories Ordinance, 1982 speaks of a list of fees hung where it is seen in the chamber (source: bdlaws, act 620). Ask a lawyer what you need.',
+        'place_help' => 'With a chamber chosen the fee holds there only. Where a chamber has no fee of its own, the one for all holds.',
         'less' => 'Limit for taking less', 'less_help' => 'Empty or 0: the desk may not take less, only whoever may set the fees.',
     ],
     'paper' => ['title' => 'Visit fees', 'none' => 'No fee was written yet.', 'day' => 'List of :day', 'print' => 'Print'],

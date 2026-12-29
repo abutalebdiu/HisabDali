@@ -44,6 +44,7 @@ class SittingRequest extends FormRequest
             // A sitting begins today at the earliest: what is past is not changed.
             'starts_on' => ['required', ...FieldRules::planDate(), 'after_or_equal:'.$now->toDateString(), 'before_or_equal:'.$now->addYear()->toDateString()],
             'ends_on' => ['nullable', ...FieldRules::planDate(), 'after_or_equal:'.$now->toDateString()],
+            'place' => ['nullable', 'uuid'], // which of several chambers (M76.04); asked by Support\Hours
             'sure' => ['nullable', 'boolean'],
         ];
     }
@@ -51,7 +52,7 @@ class SittingRequest extends FormRequest
     /** As Hours::write() takes it. @return array<string, mixed> */
     public function values(): array
     {
-        return $this->safe()->only(['weekdays', 'from', 'until', 'max', 'minutes', 'starts_on', 'ends_on']);
+        return $this->safe()->only(['weekdays', 'from', 'until', 'max', 'minutes', 'starts_on', 'ends_on', 'place']);
     }
 
     public function attributes(): array

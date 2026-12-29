@@ -391,4 +391,11 @@ Schedule::call(fn () => \App\Modules\EduBatches\Support\Batches::startDue())->da
 
 // Batch 44 (M76.01): SMS on the evening before a booked visit to a chamber, where that is switched on; names of patients whose last visit is longer ago than the lawyer's opinion allows are taken off.
 Schedule::call(fn () => \App\Modules\ChamberSerials\Support\SerialSms::run())->everyFifteenMinutes()->name('chamber-evening-sms')->withoutOverlapping();
+// Batch 45 (M77.05): "your papers are ready", some minutes after the last tick, where a diagnostic centre switched it on; names of its patients go with the line below.
+Schedule::call(fn () => \App\Modules\DiagReady\Support\PaperSms::run())->everyFiveMinutes()->name('diag-ready-sms')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\ChamberPatients\Support\Patients::wipeOld())->dailyAt('02:45')->timezone('Asia/Dhaka')->name('chamber-names')->withoutOverlapping();
+
+// Batch 45 (M78.03): a vet clinic hears in the morning how many vaccines are due; SMS to the owners before the day where the clinic switched them on; who was told long ago is taken off.
+Schedule::call(fn () => \App\Modules\VetVaccines\Support\VaccineNews::run())->dailyAt((string) \App\Modules\VetVaccines\Support\SmsRules::get('notice_time'))->timezone('Asia/Dhaka')->name('vet-vaccine-day')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\VetVaccines\Support\VaccineSms::run())->everyFiveMinutes()->name('vet-vaccine-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\VetVaccines\Support\VaccineSms::purge())->dailyAt('02:50')->timezone('Asia/Dhaka')->name('vet-messages-purge')->withoutOverlapping();

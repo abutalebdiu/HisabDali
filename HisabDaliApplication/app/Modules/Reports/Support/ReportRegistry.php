@@ -81,7 +81,8 @@ final class ReportRegistry
     /** @return list<array> */
     public static function reports(Business $b, User $u): array
     {
-        $rows = array_filter(self::all()['reports'], fn (array $e) => $e['scope'] === 'business' && $e['kind'] === 'report' && ReportAccess::canView($b, $u, $e));
+        // 'when' (batch 45): a report that only makes sense for some businesses, as [class, method] asked with the business.
+        $rows = array_filter(self::all()['reports'], fn (array $e) => $e['scope'] === 'business' && $e['kind'] === 'report' && ReportAccess::canView($b, $u, $e) && (! isset($e['when']) || ($e['when'])($b)));
 
         $rows = array_map(fn (array $e) => self::decorate($e) + [
             'money_visible' => ReportAccess::canSeeMoney($b, $u, $e),

@@ -45,7 +45,7 @@
             </div>
             @foreach ([
                 $select('category', 'account_id', $pickers['categories'], __('income_expense.fields.category')),
-                $select('operation', 'operation_id', $pickers['operations'], __('income_expense.fields.operation_id')),
+                $select('operation', 'operation_id', $pickers['operations'], \App\Modules\ChamberPlaces\Support\Places::operationOptions() === [] ? __('income_expense.fields.operation_id') : __('chamber_places.which')), // batch 45 (M76.04)
                 $select('asset', 'asset_id', $pickers['assets'], __('income_expense.fields.asset_id')),
                 $select('party', 'party_id', $pickers['parties'], __('income_expense.filters.party')),
                 $select('payment', 'payment_account_id', $pickers['payments'], __('income_expense.fields.payment_account')),

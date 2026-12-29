@@ -3,12 +3,13 @@
 namespace App\Modules\ChamberPatients\Models;
 
 use App\Models\User;
+use App\Modules\ChamberPatients\Support\PatientHouses;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** M76.01 The opinion of a lawyer that lets chambers keep names of patients, for the whole platform. Support\PatientGates is the only writer. Added by hand (batch 44). */
+/** M76.01 The opinion of a lawyer that lets chambers, or diagnostic centres (house, batch 45), keep names of patients, for the whole platform. Support\PatientGates is the only writer. Added by hand (batch 44). */
 class ChamberPatientGate extends Model
 {
     use HasUuids;
@@ -40,6 +41,6 @@ class ChamberPatientGate extends Model
 
     public function auditLabel(): string
     {
-        return (string) __('chamber_gates.title', [], 'bn');
+        return PatientHouses::gate((string) $this->house, 'title', [], 'bn');
     }
 }

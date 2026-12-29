@@ -26,7 +26,7 @@
     @include('livestock_books::partials.formats', ['url' => fn (string $f) => route('panel.expiry_watch.index', ['tab' => $tab, 'export' => $f] + $more)])
     @if ($tab === Watch::OVER && $counts[Watch::OVER] > 0)<p class="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900" role="note">{{ __('expiry_watch.over_help') }}</p>@endif
     @if ($lots->isEmpty())
-        <p class="card text-gray-600">{{ __($tab === Watch::OVER ? 'expiry_watch.none_over' : 'expiry_watch.none') }}</p>
+        <p class="card text-gray-600">{{ \App\Modules\FeedGoods\Support\ClinicWords::say($tab === Watch::OVER ? 'expiry_watch.none_over' : 'expiry_watch.none') }}</p>
     @else
         <ul class="grid gap-3 lg:grid-cols-2">
             @foreach ($lots as $lot)

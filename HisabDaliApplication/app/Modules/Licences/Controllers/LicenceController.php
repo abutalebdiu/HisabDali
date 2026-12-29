@@ -24,7 +24,7 @@ class LicenceController extends Controller
         return view('licences::licences.index', [
             'business' => $business, 'rows' => $rows->where('state', '!=', 'not_needed')->values(), 'not' => $rows->where('state', 'not_needed')->values(),
             'nav' => match (true) {
-                ModuleSwitch::on($business, 'M60') => 'feed_goods',
+                ModuleSwitch::on($business, 'commerce.feed_shop') => 'feed_goods', // batch 45: the tabs of a vet clinic too
                 ModuleSwitch::on($business, 'M61') => MillKinds::does($business, MillKinds::MILL) ? 'mill_runs' : 'cold_lots',
                 default => 'brick_seasons', // batch 43 (M72.05)
             },

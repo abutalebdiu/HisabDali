@@ -6,5 +6,6 @@
     <x-form.select name="post" :label="PayHouses::say('fields.post')" :options="PayHouses::posts()" :value="$s?->post" required />
     <x-form.text name="post_words" :label="PayHouses::say('fields.post_words')" :value="$s?->post_words" maxlength="60" :help="PayHouses::say('people.post_help')" />
     <x-form.date name="from" :label="PayHouses::say('fields.from')" :value="$s?->from_on?->toDateString() ?? $today" required />
+    @if (($chambers = PayHouses::places()) !== [])<x-form.select name="place" :label="__('chamber_places.which')" :options="['' => __('chamber_places.for_all')] + $chambers" :value="$s?->place_id" :help="PayHouses::say('people.place_help')" />@endif
     <x-form.number name="pay_day" :decimals="0" :label="PayHouses::say('fields.pay_day')" :value="$s?->pay_day" :help="PayHouses::say('people.pay_day_help')" />
 </div>

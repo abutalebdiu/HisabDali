@@ -109,6 +109,9 @@ class Operation extends Model
     /** Batch 44 (M75.01): what a private tutor teaches at one place: App\Modules\EduBatches, house tutor. */
     public const TUITION = 'tuition';
 
+    /** Batch 45 (M76.04): one of several chambers of a doctor: App\Modules\ChamberPlaces. */
+    public const CHAMBER_PLACE = 'chamber_place';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 
@@ -250,8 +253,8 @@ class Operation extends Model
         $final = \App\Modules\Operations\Support\OperationSettings::finalStatuses();
 
         return static::query()
-            // A visit to a salon (batch 26), an order of a laundry and a booking (batch 27) are nothing a field work or a cost is written on.
-            ->when($type, fn (Builder $q) => $q->where('operation_type', $type), fn (Builder $q) => $q->whereNotIn('operation_type', [self::APPOINTMENT, self::LAUNDRY, self::TRAVEL_BOOKING]))
+            // A visit to a salon (batch 26), an order of a laundry and a booking (batch 27), a chamber of a doctor (batch 45) are nothing a field work or a cost is written on.
+            ->when($type, fn (Builder $q) => $q->where('operation_type', $type), fn (Builder $q) => $q->whereNotIn('operation_type', [self::APPOINTMENT, self::LAUNDRY, self::TRAVEL_BOOKING, self::CHAMBER_PLACE]))
             ->where(fn (Builder $q) => $q->whereNotIn('status', $final)->when($keep, fn (Builder $k) => $k->orWhere('id', $keep)))
             // Batch 29 (M45.01): who sees only the own sites does not meet the others.
             ->tap(fn (Builder $q) => \App\Modules\ConProjects\Support\OwnSites::operations($q, (string) \App\Support\Access\CurrentBusiness::id(), $keep))

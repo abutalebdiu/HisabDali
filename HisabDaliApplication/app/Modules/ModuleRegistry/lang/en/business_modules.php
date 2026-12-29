@@ -57,6 +57,8 @@ return [
         'M74' => 'Batches and their timetable, admitting students, admission and monthly fees, discounts and dues, attendance with SMS to guardians, pay of teachers, rent and other costs, and profit by batch.',
         'M75' => 'Students and guardians, the days of the week, monthly fees and dues, a book of the days taught, and a gentle SMS to the guardian on the fee date if you want it.',
         'M76' => 'Serials and appointments, fees for new and old patients and for showing a report, receipts, the income of the day and pay of the assistant. No illness, prescription or report is kept here.',
+        'M77' => 'List of tests and prices, bills of patients with discount, advance and dues, accounts of referring doctors, stock and expiry of reagents and kits, and an SMS when the papers are ready. No result or report file is kept here.',
+        'M78' => 'Animals and their owners, treatment visits and fees, charges for treatment at a farm, the next day of a vaccine with an SMS to the owner, and sale of medicine.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

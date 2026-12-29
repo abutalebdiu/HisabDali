@@ -1,0 +1,5 @@
+{{-- M77.02 One bill in a list. Needs $bill, $paid (Bills::paidOf), $names (BillPatients::namesOf). Added by hand (batch 45). --}}
+@php use App\Modules\Ledger\Support\Money; use App\Support\Display; $owed = $bill->isOpen() ? max(0, $bill->net_paisa - ($paid[(string) $bill->getKey()] ?? 0)) : 0; $who = $names[(string) $bill->patient_id] ?? null; @endphp
+<li><a href="{{ route('panel.diag_bills.show', $bill) }}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50"><span class="min-w-0"><span class="block font-medium">{{ $bill->label() }}@if ($who) · {{ $who }}@endif</span>
+    <span class="block text-sm text-gray-600">{{ $bill->isOpen() ? __('diag_bills.list.tests', ['n' => Display::number($bill->live->count())]) : __('diag_bills.state.cancelled') }}</span></span>
+    <span class="shrink-0 text-right"><span @class(['block font-semibold tabular-nums', 'text-gray-400' => ! $bill->isOpen()])>{{ Money::show($bill->net_paisa) }}</span>@if ($owed > 0)<span class="block text-sm text-amber-800">{{ __('diag_bills.list.owed', ['sum' => Money::show($owed)]) }}</span>@endif</span></a></li>

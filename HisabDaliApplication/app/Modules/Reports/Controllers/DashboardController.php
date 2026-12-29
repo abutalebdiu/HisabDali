@@ -63,7 +63,7 @@ class DashboardController extends Controller
         }
 
         // Batch 43 (M73, M74), 44 (M75, M76): a school, a coaching centre, a tutor and a chamber sell nothing, and fees that are owed stand on their own card, not in the books: no "sold", no "to get: 0".
-        if (in_array($business->type, ['school', 'coaching', 'tutor', 'doctor'], true) && ! ModuleSwitch::on($business, 'core.sales')) {
+        if (in_array($business->type, ['school', 'coaching', 'tutor', 'doctor', 'diagnostic'], true) && ! ModuleSwitch::on($business, 'core.sales')) {
             $entries = array_values(array_filter($entries, fn (array $entry) => ! in_array($entry['key'], ['core.report.sales_expense', 'core.report.dues'], true)));
         }
 
@@ -364,6 +364,26 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 45 (M77): a diagnostic centre: a bill, money, papers, the income of the day.
+        if ($business->type === 'diagnostic') {
+            $rows = [
+                ['label' => __('diag_income.home.new'), 'icon' => 'plus', 'route' => 'panel.diag_bills.create', 'key' => 'health.diagnostic.bill.record', 'module' => 'M77'],
+                ['label' => __('diag_income.home.take'), 'icon' => 'cash', 'route' => 'panel.diag_bills.owed', 'key' => 'health.diagnostic.bill.record', 'module' => 'M77'],
+                ['label' => __('diag_income.home.ready'), 'icon' => 'check', 'route' => 'panel.diag_ready.index', 'key' => 'health.diagnostic.ready.record', 'module' => 'M77'],
+                ['label' => __('diag_income.home.day'), 'icon' => 'chart', 'route' => 'panel.diag_income.index', 'key' => 'health.diagnostic.income.view', 'module' => 'M77'],
+            ];
+        }
+
+        // Batch 45 (M78): a vet clinic: a visit, an animal, medicine at the counter, vaccines.
+        if ($business->type === 'vet') {
+            $rows = [
+                ['label' => __('vet_report.home.visit'), 'icon' => 'plus', 'route' => 'panel.vet_visits.create', 'key' => 'health.vet.visit.record', 'module' => 'M78'],
+                ['label' => __('vet_report.home.animal'), 'icon' => 'heart', 'route' => 'panel.vet_animals.create', 'key' => 'health.vet.animal.manage', 'module' => 'M78'],
+                ['label' => __('vet_report.home.sell'), 'icon' => 'cash', 'route' => 'panel.pos.index', 'key' => 'commerce.pos.sale.create', 'module' => 'M14'],
+                ['label' => __('vet_report.home.vaccine'), 'icon' => 'shield', 'route' => 'panel.vet_vaccines.index', 'key' => 'health.vet.vaccine.view', 'module' => 'M78'],
+            ];
+        }
+
         // Batch 42 (M71): a furniture workshop: quotes and orders, wood measured, goods used, the showroom, instalments.
         if ($business->type === 'furniture') {
             $rows = [
@@ -460,6 +480,10 @@ class DashboardController extends Controller
             'tutor' => [['tutor_student', 'panel.tutor_tuitions.create', 'education.tutor.fee.manage', 'edu_batches'], ['tutor_day', 'panel.tutor_days.index', 'education.tutor.lesson.record', 'edu_sessions'], ['tutor_fee', 'panel.tutor_fees.index', 'education.tutor.fee.take', 'edu_receipts']],
             // Batch 44 (M76): the hours stand in the schedules.
             'doctor' => [['chamber_hours', 'panel.chamber_hours.index', 'health.chamber.hours.manage', 'schedules', 'chamber_time', 'schedule_type'], ['chamber_fee_rates', 'panel.chamber_fee_rates.index', 'health.chamber.fee.manage'], ['chamber_serials', 'panel.chamber_serials.index', 'health.chamber.serial.record']],
+            // Batch 45 (M77).
+            'diagnostic' => [['diag_tests', 'panel.diag_tests.create', 'health.diagnostic.test.manage'], ['diag_bills', 'panel.diag_bills.create', 'health.diagnostic.bill.record'], ['diag_reagents', 'panel.diag_reagents.create', 'health.diagnostic.reagent.record']],
+            // Batch 45 (M78).
+            'vet' => [['vet_fees', 'panel.vet_fees.create', 'health.vet.fee.manage'], ['vet_animals', 'panel.vet_animals.create', 'health.vet.animal.manage'], ['vet_goods', 'panel.feed_goods.create', 'core.inventory.item.create', 'feed_goods']],
             // Batch 42 (M71).
             'furniture' => [['furniture_goods', 'panel.furniture_goods.index', 'core.inventory.item.create'], ['furniture_orders', 'panel.furniture_orders.create', 'commerce.furniture.order.manage'], ['furniture_makes', 'panel.furniture_makes.index', 'commerce.furniture.make.record']],
             // Batch 40 (M67).

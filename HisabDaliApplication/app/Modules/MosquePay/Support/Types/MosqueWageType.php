@@ -9,7 +9,7 @@ use App\Modules\Vouchers\Support\BaseVoucherType;
 use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
 
-/** MW · mosque_wage (mosque_wage.v1, M48.03): the pay of a month of one person: Dr 5140 (the person) / Cr 2020 (the person). No money moves, so no fund. [To confirm with the accountant.] Added by hand (batch 30). */
+/** (Batch 45: the operation of a line, M76.04, goes along; a mosque and a school write none.) MW · mosque_wage (mosque_wage.v1, M48.03): the pay of a month of one person: Dr 5140 (the person) / Cr 2020 (the person). No money moves, so no fund. [To confirm with the accountant.] Added by hand (batch 30). */
 class MosqueWageType extends BaseVoucherType
 {
     public function key(): string
@@ -62,6 +62,6 @@ class MosqueWageType extends BaseVoucherType
 
     public function ledgerLines(Voucher $voucher, Collection $lines): array
     {
-        return $lines->map(fn (VoucherLine $line) => ['account' => $line->account_id, $line->side => (int) $line->amount_paisa, 'party_id' => $voucher->party_id, 'operation_id' => null, 'asset_id' => null, 'description' => $line->description])->values()->all();
+        return $lines->map(fn (VoucherLine $line) => ['account' => $line->account_id, $line->side => (int) $line->amount_paisa, 'party_id' => $voucher->party_id, 'operation_id' => $line->operation_id, 'asset_id' => null, 'description' => $line->description])->values()->all();
     }
 }

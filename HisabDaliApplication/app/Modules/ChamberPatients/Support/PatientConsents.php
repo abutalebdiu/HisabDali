@@ -52,16 +52,17 @@ final class PatientConsents
         in_array($kind, ChamberConsent::KINDS, true) || throw new \InvalidArgumentException('Unknown consent: '.$kind);
         in_array($how, ChamberConsent::HOWS, true) || throw new ChamberException('consent', [], 'how', 'chamber_patients');
         in_array($by, ChamberConsent::BY, true) || throw new ChamberException('by', [], 'given_by', 'chamber_patients');
+        $version = PatientHouses::version($patient->house);
         $last = self::now(Business::query()->findOrFail($patient->business_id), [(string) $patient->getKey()])[(string) $patient->getKey()][$kind] ?? null;
 
         // The same answer once more (a form sent twice) is no new one.
-        if ($last !== null && $last->given === $given && (! $given || $last->version === ChamberSettings::get('consent_version'))) {
+        if ($last !== null && $last->given === $given && (! $given || $last->version === $version)) {
             return;
         }
 
         $row = new ChamberConsent;
-        $row->forceFill(['business_id' => $patient->business_id, 'patient_id' => $patient->getKey(), 'kind' => $kind, 'given' => $given, 'day' => ChamberSettings::today(), 'how' => $how, 'given_by' => $by, 'version' => (string) ChamberSettings::get('consent_version'), 'created_by' => $userId, 'created_at' => now()])->save();
-        Audit::record('health.chamber.consent.'.($given ? 'given' : 'back'), $patient, summary: __('chamber_patients.audit.consent_'.($given ? 'given' : 'back').'_'.$kind, ['patient' => $patient->auditLabel()], 'bn'), meta: ['kind' => $kind, 'how' => $how, 'version' => $row->version], business: (string) $patient->business_id);
+        $row->forceFill(['business_id' => $patient->business_id, 'patient_id' => $patient->getKey(), 'kind' => $kind, 'given' => $given, 'day' => ChamberSettings::today(), 'how' => $how, 'given_by' => $by, 'version' => $version, 'created_by' => $userId, 'created_at' => now()])->save();
+        Audit::record(PatientHouses::key($patient->house, 'consent.').($given ? 'given' : 'back'), $patient, summary: __('chamber_patients.audit.consent_'.($given ? 'given' : 'back').'_'.$kind, ['patient' => $patient->auditLabel()], 'bn'), meta: ['kind' => $kind, 'how' => $how, 'version' => $row->version], business: (string) $patient->business_id);
     }
 
     /** The owner's account is deleted and the chamber closed with it. Called by Patients::forget. @param list<string> $businesses */

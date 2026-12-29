@@ -5,7 +5,7 @@
  * Read by App\Modules\Reports\Support\ReportRegistry with every other module's reports.php. Added by hand (batch 36).
  */
 
-$more = ['kind' => 'report', 'scope' => 'business', 'group' => 'trade', 'requires_modules' => ['commerce.feed_shop'], 'business_types' => ['feed'], 'permission' => 'core.inventory.item.view', 'money_permission' => null, 'export_permission' => 'core.report.report.export', 'formats' => ['pdf', 'xlsx', 'csv'], 'offline' => 'none'];
+$more = ['kind' => 'report', 'scope' => 'business', 'group' => 'trade', 'requires_modules' => ['commerce.feed_shop'], 'business_types' => ['feed', 'vet'], 'permission' => 'core.inventory.item.view', 'money_permission' => null, 'export_permission' => 'core.report.report.export', 'formats' => ['pdf', 'xlsx', 'csv'], 'offline' => 'none'];
 
 return [
     'module' => 'commerce.feed_shop',

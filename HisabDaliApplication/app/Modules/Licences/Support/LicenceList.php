@@ -35,13 +35,14 @@ final class LicenceList
             'mill' => ['agri_market_license', 'food_grain_license', 'trade_license', 'fire_license', 'boiler_certificate', 'environment_clearance'],
             'storage' => ['agri_market_license', 'trade_license', 'fire_license', 'environment_clearance'],
             'kiln' => ['kiln_license', 'environment_clearance', 'trade_license', 'fire_license'],
+            'clinic' => ['drug_license', 'trade_license'], // batch 45 (M78): only while it sells medicine; "I do not need it" puts it away
         ],
         // How many days before the end renewal may be asked for, where a source says it.
         'renew_from_days' => ['drug_license' => 90],
         // How many days before the end renewal has to be asked for at the latest, where a source says it.
         'renew_by_days' => ['kiln_license' => 30],
         // What a source says (lang licences.law.<paper>.<part>): shown for these only.
-        'law' => ['drug_license' => ['feed'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
+        'law' => ['drug_license' => ['feed', 'clinic'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
     ];
 
     public static function get(string $key): mixed
@@ -49,10 +50,10 @@ final class LicenceList
         return config('hisabdali.licences.'.$key, self::DEFAULTS[$key]);
     }
 
-    /** What the business does that needs papers: feed, mill, storage, kiln. @return list<string> */
+    /** What the business does that needs papers: feed, mill, storage, kiln, clinic (batch 45). @return list<string> */
     public static function parts(Business $business): array
     {
-        return [...(ModuleSwitch::on($business, 'M60') ? ['feed'] : []), ...(ModuleSwitch::on($business, 'M61') ? MillKinds::of($business) : []), ...(ModuleSwitch::on($business, 'M72') ? ['kiln'] : [])];
+        return [...(ModuleSwitch::on($business, 'M60') ? ['feed'] : []), ...(ModuleSwitch::on($business, 'M61') ? MillKinds::of($business) : []), ...(ModuleSwitch::on($business, 'M72') ? ['kiln'] : []), ...(ModuleSwitch::on($business, 'M78') ? ['clinic'] : [])];
     }
 
     /** @return list<string> kinds of paper, each once */

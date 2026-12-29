@@ -22,6 +22,7 @@
     $paidInFull = $submitted ? (bool) old('paid_in_full') : true;
     $oldPayments = (array) old('payments', []);
     $hintFor = [];
+    $chambers = \App\Modules\ChamberPlaces\Support\Places::operationOptions() !== []; // batch 45 (M76.04): a doctor with several chambers chooses one of them here
     foreach ($hints as $hintKey => $hintCodes) {
         foreach ($hintCodes as $code) {
             $hintFor[$code] = __('income_expense.hints.'.$hintKey);
@@ -78,7 +79,7 @@
                             <input type="text" id="line_{{ $i }}_description" name="lines[{{ $i }}][description]" value="{{ $row['description'] ?? '' }}" class="input" maxlength="200">
                         </div>
                         <div @class(['sm:col-span-6', 'hidden' => ! $perLine]) data-per-line>
-                            <label for="line_{{ $i }}_operation" class="label">{{ __('income_expense.fields.operation_id') }}</label>
+                            <label for="line_{{ $i }}_operation" class="label">{{ $chambers ? __('chamber_places.which') : __('income_expense.fields.operation_id') }}</label>
                             <select id="line_{{ $i }}_operation" name="lines[{{ $i }}][operation_id]" class="input">
                                 <option value="">{{ __('income_expense.same_as_above') }}</option>
                                 @foreach ($pickers['operations'] as $id => $label)
@@ -113,10 +114,10 @@
     @endif
 
     <section class="card" aria-labelledby="cv-tags-title">
-        <h2 id="cv-tags-title" class="font-semibold mb-1">{{ __('income_expense.tags_title') }}</h2>
-        <p class="text-sm text-gray-600 mb-3">{{ __('income_expense.tags_intro') }}</p>
+        <h2 id="cv-tags-title" class="font-semibold mb-1">{{ $chambers ? __('chamber_places.which') : __('income_expense.tags_title') }}</h2>
+        <p class="text-sm text-gray-600 mb-3">{{ $chambers ? __('chamber_places.cost_help') : __('income_expense.tags_intro') }}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <x-form.select name="operation_id" :label="__('income_expense.fields.operation_id')" :options="$pickers['operations']" :value="$defaults['operation_id']" />
+            <x-form.select name="operation_id" :label="$chambers ? __('chamber_places.which') : __('income_expense.fields.operation_id')" :options="$pickers['operations']" :value="$defaults['operation_id']" />
             <x-form.select name="asset_id" :label="__('income_expense.fields.asset_id')" :options="$pickers['assets']" :value="$defaults['asset_id']" :help="__('income_expense.asset_help')" />
             @if ($pickers['activities'] !== [])
                 <x-form.select name="activity_id" :label="__('income_expense.fields.activity_id')" :options="$pickers['activities']" :help="__('income_expense.activity_help')" />

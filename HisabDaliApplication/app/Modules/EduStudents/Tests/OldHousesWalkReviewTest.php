@@ -85,9 +85,10 @@ class OldHousesWalkReviewTest extends TestCase
         $this->assertGreaterThan(0, DB::table('mosque_staff')->where('post', 'chamber_assistant')->count() + DB::table('mosque_staff')->where('post', 'receptionist')->count());
         $this->assertGreaterThan(0, min($before['groups'], $before['charges'], $before['sortings']));
 
-        $files = glob(base_path('app/Modules/*/Database/Migrations/2027_01_18_1*.php')) ?: [];
+        // Those of later batches stand on these tables, so they go first and come back last, as in a real roll back (batch 45).
+        $files = array_values(array_filter(glob(base_path('app/Modules/*/Database/Migrations/*.php')) ?: [], fn (string $f) => strcmp(basename($f), '2027_01_18_1') > 0));
         usort($files, fn (string $a, string $b) => strcmp(basename($a), basename($b)));
-        $this->assertCount(12, $files);
+        $this->assertCount(12, array_filter($files, fn (string $f) => str_starts_with(basename($f), '2027_01_18_1')));
         DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
 
         foreach (array_reverse($files) as $file) {

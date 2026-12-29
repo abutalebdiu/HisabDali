@@ -39,6 +39,7 @@ return [
             'fee_dues' => 'ছাত্রের ফি বাকি', 'fee_receipt' => 'ছাত্রের ফির রসিদ', // batch 43 (M73.03)
             'class_absent' => 'ছাত্র ক্লাসে আসেনি', // batch 44 (M74.03)
             'chamber_serial' => 'রোগীর সিরিয়াল', // batch 44 (M76.01)
+            'diag_ready' => 'কাগজ প্রস্তুতের খবর', 'vet_vaccine' => 'পশুর টিকার দিন', // batch 45 (M77.05, M78.03)
             'travel_reminder' => 'যাত্রার কথা মনে করানো',
         ],
         'status' => [

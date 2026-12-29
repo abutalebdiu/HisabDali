@@ -54,6 +54,8 @@ final class SalesSettings
             'service' => ['produce' => '4020', 'input' => '4020', 'goods' => '4020', 'service' => '4010'],
             'general' => ['produce' => '4010', 'input' => '4010', 'goods' => '4010', 'service' => '4010'],
         ],
+        // Batch 45 (M78.02): types of business whose services have an income account of their own (SystemAccounts).
+        'income_accounts_by_type' => ['vet' => ['service' => '4990']],
         // Stand-in for lots (M09.03 not built): a produce line takes the crop
         // cycle (and its plot) of the newest harvest of that item into that
         // store, so crop profit still gets the sale (FR-M12.01-08).
@@ -93,6 +95,11 @@ final class SalesSettings
     /** Income account code for an item of this kind in this business's chart (BR-M12.01-04). */
     public static function incomeAccount(Business $business, string $kind): string
     {
+        // Batch 45: made here when it is first needed, or the posting would not find it.
+        if (($own = ((array) self::get('income_accounts_by_type'))[$business->type][$kind] ?? null) !== null) {
+            return (string) \App\Modules\Ledger\Support\SystemAccounts::ensure($business, (string) $own)->code;
+        }
+
         $template = \App\Modules\Ledger\Support\ChartTemplates::templateFor($business->type);
         $map = (array) self::get('income_accounts');
 

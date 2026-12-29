@@ -15,6 +15,11 @@ final class ChamberException extends RuntimeException
 
     public function userMessage(): string
     {
+        // Batch 45: a centre has a few words of its own, the others are those of a chamber.
+        if ($this->words === 'diag_patients') {
+            return (string) PatientHouses::say(PatientHouses::DIAGNOSTIC, 'errors.'.$this->reason, $this->values);
+        }
+
         return (string) __($this->words.'.errors.'.$this->reason, $this->values);
     }
 }

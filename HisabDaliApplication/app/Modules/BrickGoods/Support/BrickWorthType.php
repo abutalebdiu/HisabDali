@@ -14,9 +14,10 @@ use Illuminate\Support\Collection;
  * No brick moves. Only account lines, each with its side:
  *
  *   less   Dr 5901 with the season / Cr stock (what is still there), Cr 5010
- *          (what was sold already)
+ *          (what is not there any more)
  *   more   the other way round
- *   back   bricks sold before that come back: Dr 5010 / Cr stock, nothing on 5901
+ *   back   bricks sold or written off before that come back: Dr 5010 / Cr stock,
+ *          nothing on 5901 (bricks that were found and go again: the other way)
  *
  * Written by PutRight alone, which works the sums out and has the stock engine
  * change the value of the goods in the same transaction. Added by hand (batch 44).

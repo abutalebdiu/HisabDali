@@ -1,6 +1,7 @@
 {{-- M76.03 Income of a chamber (/panel/chamber_income): a day, or a month by day. No name and no serial. Needs what ChamberIncomeController gives. Added by hand (batch 44). --}}
 @php use App\Modules\Ledger\Support\Money; use App\Support\Display; $gone = $total['fees'] - array_sum(array_column($kinds, 'fees')); @endphp
 <x-layouts.panel :title="app()->getLocale() === 'en' ? $entry['label_en'] : $entry['label_bn']">
+    @include('chamber_places::partials.choose', ['all' => true, 'closed' => true])
     @include('reports::partials.frame', ['entry' => $entry, 'period' => $period])
     @if (! $period->error)
         <div class="mt-3 max-w-3xl space-y-4">
@@ -28,7 +29,7 @@
             </div>
 
             @unless ($oneDay)<section><h2 class="mb-2 font-semibold">{{ __('chamber_income.days') }}</h2>@include('reports::partials.table', ['columns' => $columns, 'rows' => $rows, 'totals' => $totals, 'money' => true, 'empty' => __('chamber_income.nothing')])</section>@endunless
-            <p class="flex flex-wrap gap-2">@if ($count)<a href="{{ $count }}" class="btn-secondary">{{ __('chamber_income.count') }}</a>@endif @allowed('health.chamber.serial.view')<a href="{{ route('panel.chamber_serials.index') }}" class="btn-secondary">{{ __('chamber_income.serials') }}</a>@endallowed</p>
+            <p class="flex flex-wrap gap-2">@if ($several)<a href="{{ route('panel.chamber_places.report', ['period' => 'this_month']) }}" class="btn-secondary">{{ __('chamber_places.report.title') }}</a>@endif @if ($count)<a href="{{ $count }}" class="btn-secondary">{{ __('chamber_income.count') }}</a>@endif @allowed('health.chamber.serial.view')<a href="{{ route('panel.chamber_serials.index') }}" class="btn-secondary">{{ __('chamber_income.serials') }}</a>@endallowed</p>
             <p class="text-xs text-gray-600">{{ __('chamber_income.help') }}@unless ($seesPay) {{ __('chamber_income.no_pay') }}@endunless</p>
         </div>
     @endif

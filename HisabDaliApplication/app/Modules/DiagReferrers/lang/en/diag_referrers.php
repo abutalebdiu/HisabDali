@@ -1,0 +1,37 @@
+<?php
+
+/** Referring doctors of a diagnostic centre (M77.03). Added by hand (batch 45). */
+return [
+    'title' => 'Referring doctors',
+    'singular' => 'Doctor',
+    'intro' => 'On a bill you can choose which doctor sent the patient. Here you see how many bills and tests came by each.',
+    'none' => 'No doctor was added yet. Once you add one, the name can be chosen on the form of a bill. A bill can be written without it too.',
+    'active_only' => 'Only those in use', 'show_all' => 'Show those out of use too',
+    'choose' => 'Which doctor sent the patient (may stay empty)',
+    'count' => ['month' => 'This month :bills bills, :tests tests', 'all' => 'In all :bills bills, :tests tests'],
+    'gate' => ['shut' => 'The account of money given to doctors is shut here. Why?', 'open' => 'What does the code say about giving money to doctors?', 'shut_now' => 'Nothing new can be reckoned now. What was written as owed before can still be seen, given or taken back.'],
+    'of_voucher' => 'See the account of the doctor',
+    'owed' => 'Owed', 'back' => 'Off an earlier reckoning', 'more' => 'Added to an earlier reckoning', 'given' => 'Money given', 'total' => 'In all', 'undone' => 'Taken back', 'undo' => 'It was a mistake, take it back', 'remove' => 'Written by mistake, take it off the list',
+    'fields' => ['name' => 'Name as it stands on a bill', 'state' => 'State', 'party_id' => 'Or choose from the list', 'party_name' => 'Name of the doctor', 'party_mobile' => 'Mobile (may stay empty)', 'referrer_id' => 'Which doctor (empty means all)', 'tests' => 'Which tests (empty means all)', 'how' => 'How', 'percent' => 'Percent (%)', 'each' => 'Taka for each test', 'starts_on' => 'From which day',
+        'until' => 'Up to which day', 'seen' => 'In all', 'amount' => 'How much', 'account_id' => 'From where', 'day' => 'Day', 'reason' => 'Reason', 'form_key' => 'Form'],
+    'options' => ['state' => ['active' => 'In use', 'off' => 'Out of use']],
+    'help' => ['name' => 'For example: Dr. Sample Ahmed', 'name_new' => 'If empty, the name above is used. For example: Dr. Sample Ahmed', 'off' => 'Out of use, the name does not come on new bills. Earlier bills stay as they are.'],
+    'rates' => ['title' => 'Rates', 'intro' => 'What was agreed with whom. A rate of the doctor himself counts first, else the one for all doctors. Then one test comes before a group, and a group before all tests. Of two alike the newer one counts. It is worked out on what was taken for the test after the discount.',
+        'none' => 'No rate is written. We propose none.', 'all_doctors' => 'All doctors', 'all_tests' => 'All tests', 'group' => 'Group: :name', 'how' => ['percent' => 'Percent', 'each' => 'Taka for each test'], 'each' => ':sum for each test', 'from' => 'from :day', 'remove' => 'Take off'],
+    'reckon' => ['title' => 'Work out what is owed', 'help' => 'Only tests whose papers are ready, on bills that are paid whole, are counted, each once. Older tests that were not counted before come along.', 'look' => 'Look first', 'before' => 'Earlier reckonings', 'until' => 'Reckoning up to :day',
+        'no_rate' => ':n tests have no rate, so they are not counted.', 'while_shut' => ':n tests are of days when this account was shut, so they are not counted.', 'waiting' => ':n tests are not ready yet or their bill is not paid whole. They come with a later reckoning.', 'nothing' => 'There is nothing new to count up to this day.', 'of' => ':n tests, on :sum', 'write' => 'Write :sum as owed', 'undo_help' => 'It is no longer owed, and these tests can be counted again.'],
+    'give' => ['title' => 'Give money', 'button' => 'Write the money given', 'before' => 'Money given', 'tax' => 'We do not work out whether tax has to be taken off at the source. Ask your accountant.'],
+    'slip' => ['title' => 'Slip of money given', 'name' => 'Name', 'sum' => 'Sum', 'got' => 'Received by', 'gave' => 'Given by'],
+    'statement' => ['title' => 'Statement', 'help' => 'Only the day, the number of the bill and the sum. No name of a patient and no test stands here.', 'none' => 'There is nothing in this time.', 'day' => 'Day', 'what' => 'What', 'sum' => 'Sum', 'left' => 'Owed', 'before' => 'Owed before', 'after' => 'Owed now'],
+    'done' => ['rate' => 'The rate is written.', 'rate_off' => 'The rate is taken off. Earlier reckonings stay as they are.', 'reckoned' => 'It is written as owed.', 'undone' => 'The reckoning is taken back.', 'given' => 'The money given is written.', 'pay_undone' => 'The money given is taken back, it is owed again.'],
+    'errors' => [
+        'voucher_parts' => 'Which doctor and how much has to be there, and both sides have to be equal',
+        'shut' => 'The account of money given to doctors is shut now.',
+        'party' => 'Write the name of the doctor or choose from the list.', 'taken' => ':name is on the list already.', 'in_use' => ':name stands on a bill or in a reckoning and cannot be taken off. You can put the name out of use.', 'number' => 'Do not write a mobile number here.',
+        'gone' => 'This doctor is not on the list.', 'test' => 'Choose a test or a group from the list.', 'rate' => 'Write how much.', 'before_opinion' => 'A rate cannot begin before the day of the opinion of the lawyer (:day).',
+        'ahead' => 'A day ahead cannot be reckoned yet.', 'nothing' => 'There is nothing new to count.', 'below' => ':sum has to come off earlier reckonings, and what is new is less. Nothing is written now, it is evened out in a later one.', 'changed' => 'It changed meanwhile and is :sum now. Look again.',
+        'sum' => 'Write how much you gave.', 'too_much' => ':sum is owed, no more can be given.', 'undone' => 'This was taken back already.', 'money_first' => 'Money of this was given to :name. Take back that money first.', 'later_first' => 'A test of this reckoning came off in a later one. Take back that later one first.',
+    ],
+    'audit' => ['created' => 'Referring doctor added: :name', 'updated' => 'Referring doctor changed: :name', 'deleted' => 'Referring doctor taken off: :name', 'party' => 'New name: :name', 'rate_added' => 'A rate of referring doctors was written', 'rate_removed' => 'A rate of referring doctors was taken off',
+        'reckoned' => ':name: reckoning up to :day written', 'undone' => ':name: reckoning up to :day taken back', 'given' => ':name: money given on :day', 'pay_undone' => ':name: money given on :day taken back'],
+];

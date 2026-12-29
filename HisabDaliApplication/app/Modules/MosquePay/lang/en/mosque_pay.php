@@ -82,7 +82,7 @@ return [
         'title' => 'Pay of assistants',
         'posts' => ['chamber_assistant' => 'Chamber assistant', 'receptionist' => 'Receptionist', 'cleaner' => 'Cleaner'],
         'hr' => ['text' => 'This chamber has "Employees and pay" switched on. Pay is written there, and nothing new can be written here. What was written before is below.'],
-        'people' => ['post_help' => 'In your own words if you like, for instance "Evening assistant". Needed for "Other".'],
+        'people' => ['place_help' => 'With a chamber chosen the pay counts as a cost of that chamber. Pay written before stays as it is.', 'post_help' => 'In your own words if you like, for instance "Evening assistant". Needed for "Other".'],
         'sheet' => ['private' => 'This paper is only for those who need it.'],
         'slip' => ['text' => ':name, :business gave you :sum of your pay on :date, :way.'],
         'audit' => ['person_added' => ':name (:post) added to the pay list', 'paid' => 'Pay given to :count people of the chamber, :date'],

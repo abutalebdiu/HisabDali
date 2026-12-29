@@ -357,6 +357,12 @@ class AccountDeletion
                 \App\Modules\ChamberSerials\Support\Serials::forget((string) $user->getKey());
             }
 
+            // M77 (batch 45): SMS on papers of a diagnostic centre that closed with this owner, and its bills, which name tests; its patients went with those of a chamber above; vouchers and ledger stay, with a number only.
+            if (Schema::hasTable('diag_messages')) {
+                \App\Modules\DiagReady\Support\PaperSms::forget((string) $user->getKey());
+                \App\Modules\DiagBills\Support\Bills::forget((string) $user->getKey());
+            }
+
             // M50.01, M50.02 (batch 31): who owned or rented a flat of such a building, and the words on receipts; the books stay.
             if (Schema::hasTable('flat_people')) {
                 \App\Modules\FlatCharges\Support\Taking::forget((string) $user->getKey());
@@ -582,6 +588,11 @@ class AccountDeletion
                 \App\Modules\HotelStays\Support\Stays::forget((string) $user->getKey());
             }
 
+            // M77.03 (batch 45): referring doctors of a diagnostic centre, what was reckoned and given; vouchers and ledger stay.
+            if (Schema::hasTable('diag_referrers')) {
+                \App\Modules\DiagReferrers\Support\Referrers::forget((string) $user->getKey());
+            }
+
             // M69.05 (batch 41): words about online agents of a hotel.
             if (Schema::hasTable('hotel_agent_stays')) {
                 \App\Modules\HotelAgents\Support\Agents::forget((string) $user->getKey());
@@ -673,6 +684,16 @@ class AccountDeletion
             if (Schema::hasTable('repair_tickets')) {
                 \App\Modules\Repairs\Support\Tickets::forget((string) $user->getKey());
                 \App\Modules\RepairSms\Support\Told::forget((string) $user->getKey());
+            }
+
+            // M78.01, M78.02 (batch 45): words about animals and their treatment in this owner's closed vet clinics; bills stay in the books.
+            if (Schema::hasTable('vet_visits')) {
+                \App\Modules\VetVisits\Support\Visits::forget((string) $user->getKey());
+            }
+
+            // M78.03 (batch 45): who agreed to SMS and who was told of a vaccine day, of this owner's closed vet clinics.
+            if (Schema::hasTable('vet_messages')) {
+                \App\Modules\VetVaccines\Support\VaccineSms::forget((string) $user->getKey());
             }
 
             // M43.04 (batch 27): trips of a laundry lose the link to this login; addresses of customers of this owner's closed laundries go.

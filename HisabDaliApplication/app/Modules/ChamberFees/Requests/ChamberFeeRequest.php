@@ -36,6 +36,7 @@ class ChamberFeeRequest extends FormRequest
             'serial' => ['nullable', 'string', 'uuid'],
             // Without a serial: the sitting of today it is given in, and the yes the serials ask for (it is full, or over).
             'sitting' => ['nullable', 'string', 'uuid'],
+            'place' => ['nullable', 'uuid'], // which of several chambers (M76.04)
             'sure' => ['nullable', 'boolean'],
             'kind' => ['required', ...FieldRules::oneOf(ChamberFeeRate::KINDS)],
             // Empty = the whole fee of the list.

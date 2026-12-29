@@ -210,6 +210,7 @@ final class Adjustments
 
         return DB::transaction(function () use ($entry, $reason, $channel, $userId) {
             \App\Modules\FactoryOrders\Support\FactoryRuns::entryAsked((string) $entry->getKey()); // batch 41 (M70.02): a paper of spoilt production locks its order first
+            \App\Modules\BrickGoods\Support\WorthKeeper::entryAsked((string) $entry->getKey(), $userId); // batch 45 (M72.04): bricks whose worth was put right since
             $entry = StockEntry::withoutGlobalScope('business')->whereKey($entry->id)->lockForUpdate()->firstOrFail();
 
             if ($entry->isReversed()) {
@@ -238,6 +239,7 @@ final class Adjustments
 
             \App\Modules\Serials\Support\SerialBook::entryUndone((string) $entry->getKey()); // batch 38 (M63.01): the piece this paper took off is there again
             \App\Modules\FactoryOrders\Support\FactoryRuns::entryUndone($entry, $reason, $userId); // batch 41 (M70.02): the production it belongs to is taken back too
+            \App\Modules\BrickGoods\Support\WorthKeeper::entryUndone($entry, $userId); // batch 45 (M72.04): bricks come back at what they are worth now
 
             Audit::record('core.inventory.voucher.reversed', $entry,
                 summary: __('stock.voucher.reversed', ['number' => $entry->number]),

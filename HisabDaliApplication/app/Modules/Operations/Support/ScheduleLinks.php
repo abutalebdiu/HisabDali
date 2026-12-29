@@ -30,6 +30,8 @@ final class ScheduleLinks
         'travel_due' => ['panel.travel_bookings.show', 'booking_id'],
         // Batch 40 (M68.01): the day of an event.
         'event_day' => ['panel.event_bookings.show', 'booking_id'],
+        // Batch 45 (M78.03): the next day of a vaccine at a vet clinic.
+        'vet_vaccine' => ['panel.vet_vaccines.show', 'vet_vaccine_id'],
         // Batch 32 (M52.03): savings of a home.
         'home_saving_pay' => ['panel.home_savings.show', 'saving_id'],
         'home_saving_end' => ['panel.home_savings.show', 'saving_id'],

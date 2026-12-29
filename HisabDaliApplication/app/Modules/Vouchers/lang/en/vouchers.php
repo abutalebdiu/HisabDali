@@ -152,6 +152,11 @@ return [
         'chamber_fee' => 'Visit fees of a chamber',
         'chamber_wage' => 'Pay of assistants of a chamber',
         'chamber_wage_pay' => 'Pay of assistants given',
+        'diag_receipt' => 'Money for tests taken',
+        'diag_refund' => 'Money for tests given back',
+        'diag_reagent' => 'Reagents and kits used',
+        'referral_fee' => 'Owed to referring doctors',
+        'referral_fee_pay' => 'Money given to referring doctors',
         'school_gift' => 'Donations to a school or madrasa',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',

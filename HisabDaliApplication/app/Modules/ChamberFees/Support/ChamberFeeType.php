@@ -14,6 +14,9 @@ use Illuminate\Support\Collection;
  *
  *   Dr cash, bank or wallet / Cr 4998 visit fees
  *
+ * A doctor with several chambers: the line of the fee has the operation of
+ * the chamber (M76.04), so each has its own accounts.
+ *
  * That somebody comes to a doctor is health data: the voucher has no party
  * and no name, only the number of the serial. [To confirm with the
  * accountant.] Added by hand (batch 44).
@@ -74,6 +77,6 @@ final class ChamberFeeType extends BaseVoucherType
 
     public function ledgerLines(Voucher $voucher, Collection $lines): array
     {
-        return $lines->map(fn (VoucherLine $line) => ['account' => $line->account_id, $line->side => (int) $line->amount_paisa, 'party_id' => null, 'operation_id' => null, 'asset_id' => null, 'description' => $line->description])->values()->all();
+        return $lines->map(fn (VoucherLine $line) => ['account' => $line->account_id, $line->side => (int) $line->amount_paisa, 'party_id' => null, 'operation_id' => $line->operation_id, 'asset_id' => null, 'description' => $line->description])->values()->all();
     }
 }

@@ -126,7 +126,7 @@ final class Wages
 
                 $words = array_filter([MosquePay::month($month, 'bn'), $staff->postLabel('bn'), $add > 0 ? $row['add_words'] : null, $less > 0 ? $row['less_words'] : null]);
                 $voucher = Vouchers::create($business, PayHouses::get(PayHouses::of($business))['wage'], ['voucher_date' => $form['day'], 'party_id' => (string) $staff->party_id, 'fund_id' => null, 'notes' => mb_substr(implode(', ', $words), 0, 200), 'meta' => ['mosque_staff_id' => $key, 'month' => $month]], [
-                    ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $cost, 'side' => 'debit', 'amount_paisa' => $total],
+                    ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $cost, 'side' => 'debit', 'amount_paisa' => $total, 'operation_id' => PayHouses::operation($staff)],
                     ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $owed, 'side' => 'credit', 'amount_paisa' => $total],
                 ], $userId);
                 $wage = new MosqueWage;

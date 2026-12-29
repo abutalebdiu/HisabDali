@@ -449,7 +449,7 @@ final class RepairMoney
      * @param  array<string, int>|null  $worth  the sale less what came back
      * @return array<string, int>
      */
-    private static function openOf(string $businessId, string|array $partyIds, iterable $sales, ?array &$worth = null): array
+    public static function openOf(string $businessId, string|array $partyIds, iterable $sales, ?array &$worth = null): array
     {
         $worth = $open = [];
 

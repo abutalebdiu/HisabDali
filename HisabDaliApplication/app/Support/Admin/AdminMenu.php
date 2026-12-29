@@ -29,6 +29,7 @@ class AdminMenu
                 // Batch 41: identity papers of hotel guests, opened after a lawyer's opinion (M69.03).
                 ['hotel_papers', 'admin.hotel_papers.index', 'admin.hotel_paper.view', 'shield'],
                 ['chamber_patients', 'admin.chamber_patients.index', 'admin.chamber_patient.view', 'shield'],
+                ['referral_fees', 'admin.referral_fees.index', 'admin.referral_fee.view', 'shield'],
                 // Batch 31: foreign grants of clubs, NGOs and trusts, opened after a legal check (M51.02).
                 ['club_foreign', 'admin.club_foreign.index', 'admin.club_foreign.view', 'shield'],
                 // Batch 18: QR codes and their public pages (M35).

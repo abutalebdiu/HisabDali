@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 final class Staff
 {
     /**
-     * @param  array{name: string, mobile?: ?string, post: string, post_words?: ?string, from: string, monthly?: ?int, rate_from?: ?string, pay_day?: ?int, note?: ?string}  $data  monthly in paisa
+     * @param  array{name: string, mobile?: ?string, post: string, post_words?: ?string, from: string, monthly?: ?int, rate_from?: ?string, pay_day?: ?int, note?: ?string, place?: ?string}  $data  monthly in paisa
      *
      * @throws PayException hr_on, already_here, mobile_taken, post_words
      */
@@ -149,7 +149,9 @@ final class Staff
     {
         $data['post'] === 'other' && blank($data['post_words'] ?? null) && throw new PayException('post_words', [], 'post_words');
 
-        return ['post' => $data['post'], 'post_words' => $data['post_words'] ?? null, 'pay_day' => $data['pay_day'] ?? null, 'note' => $data['note'] ?? null];
+        return ['post' => $data['post'], 'post_words' => $data['post_words'] ?? null, 'pay_day' => $data['pay_day'] ?? null, 'note' => $data['note'] ?? null]
+            // Batch 45 (M76.04): only where the form asked for one of several chambers.
+            + (array_key_exists('place', $data) ? ['place_id' => $data['place']] : []);
     }
 
     private static function plain(string $name): string

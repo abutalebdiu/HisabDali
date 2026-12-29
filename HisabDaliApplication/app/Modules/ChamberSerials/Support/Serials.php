@@ -9,6 +9,7 @@ use App\Modules\ChamberPatients\Support\ChamberException;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
 use App\Modules\ChamberPatients\Support\PatientGate;
 use App\Modules\ChamberPatients\Support\Patients;
+use App\Modules\ChamberPlaces\Support\Places;
 use App\Modules\ChamberSerials\Models\ChamberMessage;
 use App\Modules\ChamberSerials\Models\ChamberSerial;
 use App\Support\Audit\Audit;
@@ -24,7 +25,7 @@ use Illuminate\Support\Str;
  * is called, was seen, did not come, moves to another day or is cancelled.
  * One writer at a time for a chamber (ChamberSettings::lock), so two people
  * who press together get two numbers; a number is never given twice, also not
- * after it was cancelled. SMS go after everything is written (SerialSms). The
+ * after it was cancelled. Numbers run by day, sitting and chamber (M76.04). SMS go after everything is written (SerialSms). The
  * change log holds serial and day, nothing else. Added by hand (batch 44).
  */
 final class Serials
@@ -57,17 +58,17 @@ final class Serials
      * by number. Sittings without serials are there too, and serials whose
      * sitting is no more have a row of their own.
      *
-     * @return Collection<int, object{from: string, until: ?string, schedule: ?Schedule, max: ?int, minutes: ?int, off: bool, why: ?string, moved: bool, serials: Collection<int, ChamberSerial>, taken: int, in: Collection<int, ChamberSerial>, waiting: Collection<int, ChamberSerial>, booked: Collection<int, ChamberSerial>, done: int, next: ?ChamberSerial}>
+     * @return Collection<int, object{from: string, until: ?string, schedule: ?Schedule, max: ?int, minutes: ?int, off: bool, why: ?string, moved: bool, serials: Collection<int, ChamberSerial>, taken: int, in: Collection<int, ChamberSerial>, waiting: Collection<int, ChamberSerial>, booked: Collection<int, ChamberSerial>, done: int, next: ?ChamberSerial, place: ?string}>
      */
-    public static function day(Business $b, string $day): Collection
+    public static function day(Business $b, string $day, ?string $place = null): Collection
     {
-        return self::sittings(Hours::on($b, $day), self::query($b)->where('day', $day)->with('patient')->orderBy('from_time')->orderBy('number')->get());
+        return self::sittings(Hours::on($b, $day, $place), self::query($b)->where('day', $day)->when($place, fn (Builder $q) => $q->where('place_id', $place))->with('patient')->orderBy('from_time')->orderBy('number')->get());
     }
 
     /** How many have a serial, by day and sitting ("2027-01-02 17:00" => 12). @return array<string, int> */
-    public static function taken(Business $b, string $from, string $to): array
+    public static function taken(Business $b, string $from, string $to, ?string $place = null): array
     {
-        return self::query($b)->whereBetween('day', [$from, $to])->where('state', '!=', ChamberSerial::CANCELLED)->groupBy('day', 'from_time')->selectRaw('day, from_time, count(*) as n')->toBase()->get()
+        return self::query($b)->when($place, fn (Builder $q) => $q->where('place_id', $place))->whereBetween('day', [$from, $to])->where('state', '!=', ChamberSerial::CANCELLED)->groupBy('day', 'from_time')->selectRaw('day, from_time, count(*) as n')->toBase()->get()
             ->mapWithKeys(fn (object $r) => [substr((string) $r->day, 0, 10).' '.$r->from_time => (int) $r->n])->all();
     }
 
@@ -96,9 +97,9 @@ final class Serials
     /**
      * The next number of a day. A form sent twice (form_key) gives one.
      *
-     * @param  array{day: string, sitting?: ?string, kind: string, patient?: ?string, follows?: ?string, by_phone?: bool, sure?: bool, form_key?: ?string}  $data  sitting: id of the schedule; empty = the only one of the day, or the one of now
+     * @param  array{day: string, sitting?: ?string, kind: string, patient?: ?string, follows?: ?string, by_phone?: bool, sure?: bool, form_key?: ?string, place?: ?string}  $data  sitting: id of the schedule; empty = the only one of the day, or the one of now; place: the chamber (M76.04), a sitting decides over it
      *
-     * @throws ChamberException kind, far, old, off, sitting, shut, patient, follow; past, full, patient_there (ask: sure)
+     * @throws ChamberException which, shut (chamber), kind, far, old, off, sitting, shut, patient, follow; past, full, patient_there (ask: sure)
      */
     public static function give(Business $given, array $data, string $userId): ChamberSerial
     {
@@ -119,7 +120,7 @@ final class Serials
                 $patient = $before->patient;
             }
 
-            $serial = self::write($b, $data + ['patient_id' => $patient?->getKey(), 'follows_id' => $before?->getKey()], $userId);
+            $serial = self::write($b, ['place' => $data['place'] ?? $before?->place_id] + $data + ['patient_id' => $patient?->getKey(), 'follows_id' => $before?->getKey()], $userId);
             self::log('given', $serial);
 
             return $serial;
@@ -129,7 +130,7 @@ final class Serials
     /**
      * To another day: a new number there, the old one is cancelled.
      *
-     * @param  array{sitting?: ?string, sure?: bool, form_key?: ?string}  $data
+     * @param  array{sitting?: ?string, sure?: bool, form_key?: ?string, place?: ?string}  $data  place: empty = the same chamber
      *
      * @throws ChamberException as give(), move, same_day, has_fee
      */
@@ -145,7 +146,7 @@ final class Serials
 
             in_array($old->state, [ChamberSerial::BOOKED, ChamberSerial::WAITING, ChamberSerial::ABSENT], true) || throw self::no('move');
             self::noFee($old);
-            $new = self::write($b, ['day' => $day, 'kind' => $old->kind, 'by_phone' => true, 'patient_id' => $old->patient_id, 'follows_id' => $old->follows_id] + $data, $userId, $old);
+            $new = self::write($b, ['day' => $day, 'kind' => $old->kind, 'by_phone' => true, 'patient_id' => $old->patient_id, 'follows_id' => $old->follows_id] + array_filter($data, fn ($v) => $v !== null) + ['place' => $old->place_id], $userId, $old);
             // "before" stays empty: this cancelling is not taken back alone.
             $old->forceFill(['state' => ChamberSerial::CANCELLED, 'before' => null, 'why' => null, 'ended_at' => now()])->save();
             self::log('moved', $new, ['from' => $old->day->toDateString(), 'number' => $old->number]);
@@ -154,7 +155,7 @@ final class Serials
         });
     }
 
-    /** @throws ChamberException way, ahead, has_fee */
+    /** @throws ChamberException way, ahead, has_fee, shut (chamber) */
     public static function step(ChamberSerial $given, string $to, string $userId): ChamberSerial
     {
         return DB::transaction(function () use ($given, $to) {
@@ -168,6 +169,7 @@ final class Serials
             in_array($to, self::WAYS[$serial->state], true) || throw self::no('way', ['serial' => $serial->label()]);
             $serial->day->toDateString() > ChamberSettings::today() && throw self::no('ahead');
             $to === ChamberSerial::ABSENT && self::noFee($serial);
+            self::mayOpen($b, $serial, $to);
 
             return self::to($b, $serial, $to);
         });
@@ -177,13 +179,15 @@ final class Serials
      * "পরের জন": who is in was seen, and the next one who waits comes in.
      *
      * @param  ?string  $seen  id of the serial the page showed as being in ('' = nobody): a second press, or one of somebody else meanwhile, does nothing; null = not asked
+     * @param  ?string  $place  the chamber; null = the one of the sitting at that time
      */
-    public static function next(Business $given, string $day, string $from, string $userId, ?string $seen = null): ?ChamberSerial
+    public static function next(Business $given, string $day, string $from, string $userId, ?string $seen = null, ?string $place = null): ?ChamberSerial
     {
-        return DB::transaction(function () use ($given, $day, $from, $seen) {
+        return DB::transaction(function () use ($given, $day, $from, $seen, $place) {
             $b = self::lock((string) $given->getKey());
             $day > ChamberSettings::today() && throw self::no('ahead');
-            $rows = self::query($b)->where('day', $day)->where('from_time', $from)->whereIn('state', [ChamberSerial::IN, ChamberSerial::WAITING])->orderBy('number')->lockForUpdate()->get();
+            $place ??= Places::on($b) ? (Hours::on($b, $day)->firstWhere('from', $from)?->place ?? self::query($b)->where('day', $day)->where('from_time', $from)->whereIn('state', [ChamberSerial::IN, ChamberSerial::WAITING])->orderBy('state')->value('place_id')) : null;
+            $rows = self::query($b)->where('day', $day)->where('from_time', $from)->when($place, fn (Builder $q) => $q->where('place_id', $place))->whereIn('state', [ChamberSerial::IN, ChamberSerial::WAITING])->orderBy('number')->lockForUpdate()->get();
             $in = $rows->where('state', ChamberSerial::IN);
 
             if ($seen !== null && $seen !== (string) $in->first()?->getKey()) {
@@ -197,13 +201,14 @@ final class Serials
         });
     }
 
-    /** The last step is taken back, once. @throws ChamberException nothing, has_fee */
+    /** The last step is taken back, once. @throws ChamberException nothing, has_fee, shut (chamber) */
     public static function undo(ChamberSerial $given, string $userId): ChamberSerial
     {
         return DB::transaction(function () use ($given) {
             [$b, $serial] = self::fresh($given);
             $serial->before === null && throw self::no('nothing');
             $to = $serial->before;
+            self::mayOpen($b, $serial, $to);
             $clear = ['why' => null, 'ended_at' => null] + match ($to) {
                 ChamberSerial::BOOKED => ['came_at' => null, 'in_at' => null, 'done_at' => null],
                 ChamberSerial::WAITING => ['in_at' => null, 'done_at' => null],
@@ -246,9 +251,9 @@ final class Serials
     }
 
     /** How many are still to be seen on these days. @param list<string> $days */
-    public static function openOn(Business $b, array $days, ?string $scheduleId = null): int
+    public static function openOn(Business $b, array $days, ?string $scheduleId = null, ?string $place = null): int
     {
-        return $days === [] ? 0 : self::query($b)->whereIn('day', $days)->when($scheduleId, fn (Builder $q) => $q->where('schedule_id', $scheduleId))->whereIn('state', ChamberSerial::OPEN)->count();
+        return $days === [] ? 0 : self::query($b)->whereIn('day', $days)->when($place, fn (Builder $q) => $q->where('place_id', $place))->when($scheduleId, fn (Builder $q) => $q->where('schedule_id', $scheduleId))->whereIn('state', ChamberSerial::OPEN)->count();
     }
 
     /** The serials of a sitting on one day go along with its new time. @throws ChamberException taken */
@@ -257,7 +262,7 @@ final class Serials
         $rows = fn () => self::query($b)->where('day', $day)->where('schedule_id', $old->getKey());
 
         if ($rows()->exists()) {
-            self::query($b)->where('day', $day)->where('from_time', $from)->where(fn (Builder $q) => $q->whereNull('schedule_id')->orWhere('schedule_id', '!=', $old->getKey()))->exists() && throw new ChamberException('taken', ['when' => Hours::dayText($day)], 'from', 'chamber_hours');
+            self::query($b)->where('day', $day)->where('from_time', $from)->where(fn (Builder $q) => $q->whereRaw('place_id is not distinct from ?::uuid', [Hours::place($new)]))->where(fn (Builder $q) => $q->whereNull('schedule_id')->orWhere('schedule_id', '!=', $old->getKey()))->exists() && throw new ChamberException('taken', ['when' => Hours::dayText($day)], 'from', 'chamber_hours');
             $rows()->update(['schedule_id' => $new->getKey(), 'from_time' => $from, 'updated_at' => now()]);
         }
     }
@@ -270,23 +275,25 @@ final class Serials
             SerialSms::forget($closed);
             DB::table('chamber_serials')->whereIn('business_id', $closed)->update(['patient_id' => null]);
             Patients::forget($userId);
+            Places::forget($closed);
         });
     }
 
     // --------------------------------------------------------------- inside
 
-    /** @param array<string, mixed> $data day, sitting, kind, by_phone, sure, form_key, patient_id, follows_id @param ?ChamberSerial $instead the one that moves */
+    /** @param array<string, mixed> $data day, sitting, kind, by_phone, sure, form_key, patient_id, follows_id, place @param ?ChamberSerial $instead the one that moves */
     private static function write(Business $b, array $data, string $userId, ?ChamberSerial $instead = null): ChamberSerial
     {
         in_array($data['kind'] ?? null, ChamberSerial::KINDS, true) || throw self::no('kind', [], 'kind');
         [$day, $today, $sure] = [(string) $data['day'], ChamberSettings::today(), (bool) ($data['sure'] ?? false)];
         $day > CarbonImmutable::parse($today)->addDays($n = (int) ChamberSettings::get('ahead_days'))->toDateString() && throw self::no('far', ['n' => Display::number($n)], 'day');
         $day < CarbonImmutable::parse($today)->subDays($n = (int) ChamberSettings::get('back_days'))->toDateString() && throw self::no('old', ['n' => Display::number($n)], 'day');
-        $sitting = self::sitting($b, $day, $data['sitting'] ?? null);
+        $sitting = self::sitting($b, $day, $data['sitting'] ?? null, Places::on($b) ? ($data['place'] ?? null) : null);
         $from = $sitting->from ?? '';
-        $instead !== null && $instead->day->toDateString() === $day && $instead->from_time === $from && throw self::no('same_day', [], 'day');
+        $place = Places::open($b, $sitting === null ? ($data['place'] ?? null) : $sitting->place);
+        $instead !== null && $instead->day->toDateString() === $day && $instead->from_time === $from && $instead->place_id === $place && throw self::no('same_day', [], 'day');
         $sure || ! ($day < $today || ($day === $today && $sitting !== null && $sitting->until < ChamberSettings::clock())) || throw self::no('past', [], 'sure', true);
-        $there = self::query($b)->where('day', $day)->where('from_time', $from);
+        $there = self::query($b)->where('day', $day)->where('from_time', $from)->when($place, fn (Builder $q) => $q->where('place_id', $place));
         $taken = (clone $there)->where('state', '!=', ChamberSerial::CANCELLED)->count();
         $taken >= ($most = (int) ChamberSettings::get('day_max')) && throw self::no('too_many', ['n' => Display::number($most)], 'day');
         $sure || ($sitting->max ?? null) === null || $taken < $sitting->max || throw self::no('full', ['n' => Display::number($taken)], 'sure', true);
@@ -297,7 +304,7 @@ final class Serials
         $here = ! $phone && $day <= $today;
         $serial = new ChamberSerial;
         $serial->forceFill([
-            'business_id' => $b->getKey(), 'day' => $day, 'schedule_id' => $sitting?->schedule->getKey(), 'from_time' => $from, 'number' => 1 + (int) (clone $there)->max('number'), 'kind' => $data['kind'], 'state' => $here ? ChamberSerial::WAITING : ChamberSerial::BOOKED,
+            'business_id' => $b->getKey(), 'place_id' => $place, 'day' => $day, 'schedule_id' => $sitting?->schedule->getKey(), 'from_time' => $from, 'number' => 1 + (int) (clone $there)->max('number'), 'kind' => $data['kind'], 'state' => $here ? ChamberSerial::WAITING : ChamberSerial::BOOKED,
             'patient_id' => $patient, 'follows_id' => $data['follows_id'] ?? null, 'by_phone' => $phone, 'came_at' => $here ? now() : null, 'form_key' => $data['form_key'] ?? null, 'created_by' => $userId,
         ])->save();
         SerialSms::later($serial, ChamberMessage::GIVEN);
@@ -305,10 +312,10 @@ final class Serials
         return $serial;
     }
 
-    /** The sitting a serial belongs to, or null on a day without hours. @throws ChamberException off, sitting */
-    private static function sitting(Business $b, string $day, ?string $id): ?object
+    /** The sitting a serial belongs to, or null on a day without hours. A sitting that is named decides over the chamber. @throws ChamberException off, sitting */
+    private static function sitting(Business $b, string $day, ?string $id, ?string $place): ?object
     {
-        $all = Hours::on($b, $day);
+        $all = Hours::on($b, $day, filled($id) ? null : $place);
 
         if (filled($id)) {
             $one = $all->first(fn (object $s) => (string) $s->schedule->getKey() === strtolower((string) $id)) ?? throw self::no('sitting', [], 'sitting');
@@ -343,7 +350,7 @@ final class Serials
         };
         $serial->forceFill(['before' => $serial->state, 'state' => $to] + $times)->save();
         $to === ChamberSerial::DONE && $serial->patient_id !== null && Patients::visited((string) $serial->patient_id, $serial->day->toDateString());
-        in_array($to, [ChamberSerial::IN, ChamberSerial::DONE], true) && SerialSms::nearLater($b, $serial->day->toDateString(), $serial->from_time);
+        in_array($to, [ChamberSerial::IN, ChamberSerial::DONE], true) && SerialSms::nearLater($b, $serial->day->toDateString(), $serial->from_time, $serial->place_id);
         self::log('step', $serial, ['state' => $to]);
 
         return $serial;
@@ -356,11 +363,11 @@ final class Serials
      */
     private static function sittings(Collection $hours, Collection $serials): Collection
     {
-        $groups = $serials->groupBy('from_time');
-        $rows = $hours->sortBy('off')->values()->map(fn (object $h) => self::board($h->from, $h, $groups->pull($h->from, collect())));
+        $groups = $serials->groupBy(fn (ChamberSerial $s) => $s->from_time.'|'.$s->place_id);
+        $rows = $hours->sortBy('off')->values()->map(fn (object $h) => self::board($h->from, $h, $groups->pull($h->from.'|'.$h->place, collect())));
 
         // What is left stands at a time that is no sitting of this day.
-        return $rows->concat($groups->map(fn (Collection $list, $from) => self::board((string) $from, null, $list))->values())->sortBy('from')->values();
+        return $rows->concat($groups->map(fn (Collection $list) => self::board((string) $list->first()->from_time, null, $list))->values())->sortBy('from')->values();
     }
 
     /** @param Collection<int, ChamberSerial> $serials */
@@ -370,7 +377,7 @@ final class Serials
         $waiting = $of(ChamberSerial::WAITING);
 
         return (object) ['from' => $from, 'until' => $h?->until, 'schedule' => $h?->schedule, 'max' => $h?->max, 'minutes' => $h?->minutes, 'off' => $h !== null && $h->off, 'why' => $h?->why, 'moved' => $h !== null && $h->moved,
-            'serials' => $serials->values(), 'taken' => $serials->where('state', '!=', ChamberSerial::CANCELLED)->count(), 'in' => $of(ChamberSerial::IN), 'waiting' => $waiting, 'booked' => $of(ChamberSerial::BOOKED), 'done' => $of(ChamberSerial::DONE)->count(), 'next' => $waiting->first()];
+            'serials' => $serials->values(), 'taken' => $serials->where('state', '!=', ChamberSerial::CANCELLED)->count(), 'in' => $of(ChamberSerial::IN), 'waiting' => $waiting, 'booked' => $of(ChamberSerial::BOOKED), 'done' => $of(ChamberSerial::DONE)->count(), 'next' => $waiting->first(), 'place' => $h === null ? $serials->first()?->place_id : $h->place];
     }
 
     private static function lock(string $id): Business
@@ -384,6 +391,12 @@ final class Serials
     private static function fresh(ChamberSerial $given): array
     {
         return [self::lock((string) $given->business_id), ChamberSerial::query()->withoutGlobalScope('business')->whereKey($given->getKey())->lockForUpdate()->firstOrFail()];
+    }
+
+    /** Nobody comes back into the queue of a chamber that was closed meanwhile (M76.04). @throws ChamberException shut (chamber) */
+    private static function mayOpen(Business $b, ChamberSerial $serial, string $to): void
+    {
+        $serial->place_id === null || $serial->isOpen() || ! in_array($to, ChamberSerial::OPEN, true) || Places::open($b, $serial->place_id);
     }
 
     /** Money was taken for this visit: first it goes back (M76.02). @throws ChamberException has_fee */

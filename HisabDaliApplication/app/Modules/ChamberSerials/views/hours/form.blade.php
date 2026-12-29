@@ -1,11 +1,12 @@
-{{-- M76.01 A sitting of every week: new, or another one from a day on. Needs $sitting (or null), $first (day proposed). Added by hand (batch 44). --}}
+{{-- M76.01 A sitting of every week: new, or another one from a day on. Needs $sitting (or null), $places (to choose from), $place, $first (day proposed). Added by hand (batch 44). --}}
 @php use App\Modules\ChamberSerials\Support\Hours; use App\Modules\Operations\Support\ScheduleRules; $w = fn (string $k, array $v = []) => __('chamber_hours.'.$k, $v); $a = $sitting ? Hours::more($sitting) : []; $title = $w($sitting ? 'change' : 'new'); $days = []; foreach (ScheduleRules::WEEKDAYS as $d) { $days[$d] = $w('weekdays.'.$d); } @endphp
 <x-layouts.panel :title="$title">
     <p class="mb-2 text-sm"><a href="{{ route('panel.chamber_hours.index') }}" class="btn-link !px-0">← {{ $w('title') }}</a></p>
     <h1 class="mb-3 text-xl font-semibold sm:text-2xl">{{ $title }}</h1>
-    @if ($sitting)<p class="mb-3 text-gray-600">{{ Hours::text($sitting) }}</p>@endif
+    @if ($sitting)<p class="mb-3 text-gray-600">@if ($place){{ $place->name }} · @endif{{ Hours::text($sitting) }}</p>@endif
     <form method="POST" action="{{ $sitting ? route('panel.chamber_hours.update', $sitting) : route('panel.chamber_hours.store') }}" class="card max-w-2xl space-y-4" novalidate>@csrf @if ($sitting)@method('PUT')@endif
         @error('form')<p class="error" role="alert">{{ $message }}</p>@enderror
+        @if ($places !== [])<x-form.select name="place" :label="__('chamber_places.which')" :options="$places" :value="(string) $place?->getKey()" required />@endif
         <x-form.checkboxes name="weekdays" :label="$w('fields.weekdays')" :options="$days" :value="$sitting ? Hours::weekdays($sitting) : []" required />
         <div class="grid grid-cols-2 gap-4"><x-form.text type="time" name="from" :label="$w('fields.from')" :value="$a['from'] ?? null" class="!py-3 text-lg" required /><x-form.text type="time" name="until" :label="$w('fields.until')" :value="$a['until'] ?? null" class="!py-3 text-lg" required /></div>
         <div class="grid gap-4 sm:grid-cols-2"><x-form.number name="max" :label="$w('fields.max')" :value="$a['max'] ?? null" :decimals="0" :help="$w('help.max')" /><x-form.number name="minutes" :label="$w('fields.minutes')" :value="$a['minutes'] ?? null" :decimals="0" :help="$w('help.minutes')" /></div>

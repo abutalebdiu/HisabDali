@@ -7,6 +7,7 @@ use App\Modules\CompanyDues\Support\Companies;
 use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\FeedGoods\Requests\FeedGoodRequest;
 use App\Modules\FeedGoods\Requests\NewFeedGoodRequest;
+use App\Modules\FeedGoods\Support\ClinicWords;
 use App\Modules\FeedGoods\Support\FeedGoodException;
 use App\Modules\FeedGoods\Support\Goods;
 use App\Modules\FeedGoods\Support\GoodsReport;
@@ -71,7 +72,7 @@ class FeedGoodController extends Controller
 
     public function create(): View
     {
-        return view('feed_goods::feed_goods.create', ['feedGood' => new FeedGood, 'units' => NewFeedGoodRequest::units(), 'suppliers' => $this->suppliers(), 'today' => Goods::today()]);
+        return view('feed_goods::feed_goods.create', ['feedGood' => $this->fresh(), 'units' => NewFeedGoodRequest::units(), 'suppliers' => $this->suppliers(), 'today' => Goods::today()]);
     }
 
     public function store(NewFeedGoodRequest $request): RedirectResponse
@@ -86,7 +87,7 @@ class FeedGoodController extends Controller
     /** An item the shop has already becomes a feed or medicine. */
     public function adopt(Request $request): View
     {
-        return view('feed_goods::feed_goods.adopt', ['feedGood' => new FeedGood, 'items' => Goods::others(CurrentBusiness::get()), 'item' => is_string($request->query('item')) ? $request->query('item') : null, 'suppliers' => $this->suppliers()]);
+        return view('feed_goods::feed_goods.adopt', ['feedGood' => $this->fresh(), 'items' => Goods::others(CurrentBusiness::get()), 'item' => is_string($request->query('item')) ? $request->query('item') : null, 'suppliers' => $this->suppliers()]);
     }
 
     public function storeAdopted(FeedGoodRequest $request): RedirectResponse
@@ -133,6 +134,12 @@ class FeedGoodController extends Controller
 
             return redirect()->route('panel.feed_goods.index')->with('success', __('feed_goods.removed'));
         });
+    }
+
+    /** Batch 45: a clinic (M78) starts with a medicine, a shop with a feed. */
+    private function fresh(): FeedGood
+    {
+        return (new FeedGood)->forceFill(ClinicWords::on() ? ['kind' => 'medicine'] : []);
     }
 
     /** Suppliers to choose as the company. @return array<string, string> */

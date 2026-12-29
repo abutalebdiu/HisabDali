@@ -7,7 +7,7 @@
 <x-layouts.panel :title="$s->plain()">
     <p class="mb-2 text-sm"><a href="{{ $day > $today ? route('panel.chamber_serials.book', ['day' => $day]) : route('panel.chamber_serials.index', $day === $today ? [] : ['day' => $day]) }}" class="btn-link !px-0">← {{ Hours::dayText($day) }}</a></p>
     <h1 class="text-2xl font-semibold">{{ $s->label() }}</h1>
-    <p class="mb-3 text-gray-600">{{ implode(' · ', array_filter([$w('kinds.'.$s->kind), $w('states.'.$s->state).($s->why ? ' ('.$w('why.'.$s->why).')' : ''), $s->from_time !== '' ? $w('sitting_from', ['time' => Hours::clock($s->from_time)]) : null, $about && $s->isOpen() ? $w('about', ['time' => Hours::clock($about)]) : null])) }}</p>
+    <p class="mb-3 text-gray-600">{{ implode(' · ', array_filter([$s->placeName(), $w('kinds.'.$s->kind), $w('states.'.$s->state).($s->why ? ' ('.$w('why.'.$s->why).')' : ''), $s->from_time !== '' ? $w('sitting_from', ['time' => Hours::clock($s->from_time)]) : null, $about && $s->isOpen() ? $w('about', ['time' => Hours::clock($about)]) : null])) }}</p>
     @foreach (['form', 'sms'] as $f)@error($f)<p class="alert-error mb-3 max-w-2xl" role="alert">{{ $message }}</p>@enderror @endforeach
     <div class="max-w-2xl space-y-4">
         @if ($p !== null && $names && ! $p->isWiped())<p class="card"><a href="{{ route('panel.chamber_patients.show', $p) }}" class="font-medium underline">{{ $p->name() }}</a> <span class="text-sm text-gray-600">· {{ $p->plain() }}</span></p>@endif

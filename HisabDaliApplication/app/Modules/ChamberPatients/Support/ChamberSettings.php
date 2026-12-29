@@ -29,6 +29,8 @@ final class ChamberSettings
     private const FIXED = [
         // Which text of the consent is shown and kept beside each yes (lang chamber_patients.consent). A new text = a new version.
         'consent_version' => '2026-12-1',
+        // Batch 45: the text of a diagnostic centre (lang diag_patients.consent), where the tests of a bill stand beside the name.
+        'diag_consent_version' => '2026-12-2',
         // The most months a super admin can write in the gate: a guard against a slip, not a rule of the law.
         'keep_months_max' => 240,
         'name_max' => 80, 'sms_name_max' => 25, 'per_page' => 50, 'search_max' => 5000, 'found_max' => 50,

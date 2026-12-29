@@ -65,7 +65,7 @@ class NewFeedGoodRequest extends ItemRequest
                 $v->errors()->add('pack_factor', __('feed_goods.errors.pack'));
             }
             if ((float) $this->input('opening_qty') > 0 && ! $v->errors()->hasAny(['opening_qty', 'buy_price'])) {
-                (float) $this->input('buy_price') > 0 || $v->errors()->add('buy_price', __('feed_goods.errors.buy_price'));
+                (float) $this->input('buy_price') > 0 || $v->errors()->add('buy_price', \App\Modules\FeedGoods\Support\ClinicWords::say('feed_goods.errors.buy_price'));
             }
         }];
     }

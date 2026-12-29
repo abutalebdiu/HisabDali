@@ -19,7 +19,7 @@ return [
     'day_names' => ['sat' => 'Saturday', 'sun' => 'Sunday', 'mon' => 'Monday', 'tue' => 'Tuesday', 'wed' => 'Wednesday', 'thu' => 'Thursday', 'fri' => 'Friday'],
     'screen' => 'Screen of the waiting room',
     'sms' => [
-        'title' => 'SMS on serials to patients', 'help' => 'Each SMS is taken from the SMS you bought. It goes only to patients who agreed to SMS. All are off at the start.', 'shut' => 'Mobile numbers of patients cannot be kept now, so no SMS goes even when it is on.',
+        'places' => 'Each chamber can also have a name of its own for SMS:', 'title' => 'SMS on serials to patients', 'help' => 'Each SMS is taken from the SMS you bought. It goes only to patients who agreed to SMS. All are off at the start.', 'shut' => 'Mobile numbers of patients cannot be kept now, so no SMS goes even when it is on.',
         'given' => 'SMS with the number when a serial is given', 'given_help' => 'Day, time and number.',
         'near' => 'SMS "your turn is near"', 'near_help' => 'To those who are not here yet, when the next one is called.',
         'before' => 'SMS on the evening before', 'before_help' => 'To patients who booked ahead. Not sent when the SMS with the number went on the same day.',
@@ -30,6 +30,7 @@ return [
         'sms_name' => 'Name of the chamber in an SMS', 'near' => 'How many before the turn', 'screen_seconds' => 'Seconds until the screen is refreshed',
     ],
     'help' => [
+        'place' => 'Only counts for the whole day. If the doctor sits nowhere, leave "All chambers".',
         'max' => 'Empty means no limit. More can be given on purpose when it is full.', 'minutes' => 'With it an approximate time stands beside the serial. Can be left empty.',
         'change' => 'The new time counts from this day. Serials given before go along.', 'ends_on' => 'Leave it empty if you do not know.', 'last' => 'After this day the sitting is no more.',
         'why' => 'For example: holiday, away. Everybody in the chamber can see it.', 'off_last' => 'Only for "Does not sit" and "The whole day".',
@@ -38,7 +39,7 @@ return [
     'done' => ['written' => 'The sitting is written down.', 'changed' => 'The sitting is changed.', 'stopped' => 'It is written down.', 'off' => 'The day off is written down.', 'moved' => 'The other time of that day is written down.', 'back' => 'That day is as every week again.', 'settings' => 'The rules are kept.'],
     'errors' => [
         'weekdays' => 'Choose at least one day.', 'times' => 'The end has to be after the beginning.', 'ends_before' => 'The last day has to be after the first.', 'no_day' => 'None of these days falls between the two dates.', 'many' => 'No more than :n sittings can be written.',
-        'overlap' => 'There is a sitting at this time already: :when.', 'over' => 'This sitting ends before that day.', 'not_a_day' => 'There is no sitting on this day.', 'why' => 'Write why, in a word or two.', 'which' => 'Choose which sitting changes.',
+        'overlap_at' => 'The doctor sits at :place at this time already: :when. Two places at the same time cannot be written.', 'overlap' => 'There is a sitting at this time already: :when.', 'over' => 'This sitting ends before that day.', 'not_a_day' => 'There is no sitting on this day.', 'why' => 'Write why, in a word or two.', 'which' => 'Choose which sitting changes.',
         'booked' => ':n serials are given for this time. They stay, and nobody is told by itself. Tell the patients and move them to another day.', 'taken' => ':when: there are other serials at that time, so they cannot be put together.',
         'sms_name' => 'First write the name of the chamber for an SMS.',
     ],

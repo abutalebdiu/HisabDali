@@ -8,6 +8,8 @@ use App\Modules\ChamberPatients\Controllers\ChamberPages;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
 use App\Modules\ChamberPatients\Support\PatientGate;
 use App\Modules\ChamberPatients\Support\Patients;
+use App\Modules\ChamberPlaces\Support\Here;
+use App\Modules\ChamberPlaces\Support\Places;
 use App\Modules\ChamberSerials\Models\ChamberSerial;
 use App\Modules\ChamberSerials\Requests\SerialRequest;
 use App\Modules\ChamberSerials\Support\Desk;
@@ -51,7 +53,9 @@ class ChamberSerialController extends Controller
             $day = $typed;
         }
 
-        $sittings = Serials::day($business, $day);
+        $here = Here::at($request, $business);
+        $place = $here === null ? null : (string) $here->getKey();
+        $sittings = Serials::day($business, $day, $place);
         $ids = $sittings->flatMap(fn (object $s) => $s->serials)->map(fn (ChamberSerial $s) => (string) $s->getKey())->values()->all();
         [$names, $writes] = [PatientGate::names($business), PatientGate::writes($business)];
         $asked = $request->query('patient');
@@ -59,10 +63,10 @@ class ChamberSerialController extends Controller
         $to = CarbonImmutable::parse($from)->addDays((int) ChamberSettings::get('book_days') - 1)->toDateString();
 
         return view('chamber_serials::serials.'.($book ? 'book' : 'index'), [
-            'day' => $day, 'today' => $from, 'sittings' => $sittings, 'names' => $names, 'writes' => $writes, 'record' => Access::allows('health.chamber.serial.record'), 'send' => Access::allows('health.chamber.message.send') && $names, 'key' => (string) Str::uuid(),
+            'day' => $day, 'today' => $from, 'sittings' => $sittings, 'names' => $names, 'writes' => $writes, 'record' => Access::allows('health.chamber.serial.record'), 'send' => Access::allows('health.chamber.message.send') && $names, 'key' => (string) Str::uuid(), 'place' => $here, 'sits' => $day === $from && ! $book ? Places::now($business) : null,
             'patient' => $names && is_string($asked) && ($p = Patients::find($business, $asked)) !== null && ! $p->isWiped() ? $p : null, 'family' => $names && session()->has('errors') && session('errors')->has('family') ? Patients::byMobile($business, is_string($m = old('mobile')) ? $m : null) : collect(),
-            'open' => PatientGate::open($business), 'fees' => self::fees($ids), 'sms' => $names ? SerialSms::of($business, $ids) : [], 'any' => Hours::all($business)->isNotEmpty(),
-        ] + ($book ? ['days' => Hours::between($business, $from, $to), 'taken' => Serials::taken($business, $from, $to)] : []));
+            'open' => PatientGate::open($business), 'fees' => self::fees($ids), 'sms' => $names ? SerialSms::of($business, $ids) : [], 'any' => Hours::all($business, null, $place)->isNotEmpty(),
+        ] + ($book ? ['days' => Hours::between($business, $from, $to, $place), 'taken' => Serials::taken($business, $from, $to, $place)] : []));
     }
 
     public function store(SerialRequest $request): RedirectResponse
@@ -89,10 +93,10 @@ class ChamberSerialController extends Controller
 
     public function next(Request $request): RedirectResponse
     {
-        $data = $request->validate(['day' => ['required', 'date_format:Y-m-d'], 'from' => ['nullable', 'date_format:H:i'], 'seen' => ['nullable', 'uuid']]);
+        $data = $request->validate(['day' => ['required', 'date_format:Y-m-d'], 'from' => ['nullable', 'date_format:H:i'], 'seen' => ['nullable', 'uuid'], 'place' => ['nullable', 'uuid']]);
 
         return $this->doing(function () use ($request, $data) {
-            $in = Serials::next(self::business(), $data['day'], (string) ($data['from'] ?? ''), (string) $request->user()->getKey(), (string) ($data['seen'] ?? ''));
+            $in = Serials::next(self::business(), $data['day'], (string) ($data['from'] ?? ''), (string) $request->user()->getKey(), (string) ($data['seen'] ?? ''), Places::find(self::business(), $data['place'] ?? null)?->getKey());
 
             return redirect()->to(self::place($data['day']))->with('success', $in === null ? __('chamber_serials.done.nobody') : __('chamber_serials.done.next', ['serial' => $in->label()]));
         });
@@ -133,37 +137,40 @@ class ChamberSerialController extends Controller
     }
 
     /** Who comes again and when, and who has not come. */
-    public function coming(): View
+    public function coming(Request $request): View
     {
         $business = self::business();
+        $here = Here::look($request, $business);
         $today = CarbonImmutable::parse(ChamberSettings::today());
-        $rows = fn () => Serials::query($business)->whereNotNull('follows_id')->with(['patient', 'follows'])->limit(300);
+        $rows = fn () => Serials::query($business)->whereNotNull('follows_id')->when($here, fn ($q) => $q->where('place_id', $here->getKey()))->with(['patient', 'follows'])->limit(300);
 
         return view('chamber_serials::serials.coming', [
             'ahead' => $rows()->whereBetween('day', [$today->toDateString(), $today->addDays((int) ChamberSettings::get('coming_days'))->toDateString()])->whereIn('state', ChamberSerial::OPEN)->orderBy('day')->orderBy('from_time')->orderBy('number')->get()->groupBy(fn (ChamberSerial $s) => $s->day->toDateString()),
-            'missed' => $rows()->whereBetween('day', [$today->subDays(30)->toDateString(), $today->subDay()->toDateString()])->whereIn('state', [ChamberSerial::BOOKED, ChamberSerial::ABSENT])->orderByDesc('day')->orderBy('number')->get(), 'names' => PatientGate::names($business),
+            'missed' => $rows()->whereBetween('day', [$today->subDays(30)->toDateString(), $today->subDay()->toDateString()])->whereIn('state', [ChamberSerial::BOOKED, ChamberSerial::ABSENT])->orderByDesc('day')->orderBy('number')->get(), 'names' => PatientGate::names($business), 'place' => $here,
         ]);
     }
 
-    /** For a TV or tablet in the waiting room: numbers only, for everybody. */
-    public function screen(): View
+    /** For a TV or tablet in the waiting room: numbers only, for everybody. Of several chambers the one of the address, which stays there whatever somebody else chooses. */
+    public function screen(Request $request): View
     {
         $business = self::business();
-        $sittings = Serials::day($business, ChamberSettings::today())->reject(fn (object $s) => $s->off)->values();
+        $here = Here::given($request, $business) ?? Places::now($business) ?? Places::active($business)->first();
+        $sittings = Serials::day($business, ChamberSettings::today(), $here?->getKey())->reject(fn (object $s) => $s->off)->values();
         // The sitting in which somebody is called, else the one of now, else the next.
         $now = $sittings->first(fn (object $s) => $s->in->isNotEmpty()) ?? $sittings->first(fn (object $s) => $s->until === null || $s->until >= ChamberSettings::clock()) ?? $sittings->last();
 
-        return view('chamber_serials::serials.screen', ['business' => $business, 'sitting' => $now, 'seconds' => (int) ChamberSettings::of($business)['screen_seconds']]);
+        return view('chamber_serials::serials.screen', ['business' => $business, 'place' => $here, 'sitting' => $now, 'seconds' => (int) ChamberSettings::of($business)['screen_seconds']]);
     }
 
     public function paper(Request $request): View
     {
         $business = self::business();
         $day = self::dayOf($request, 'day', ChamberSettings::today());
+        $here = Here::given($request, $business);
 
         return view('chamber_serials::print.day', [
             'layout' => ['show_signature' => false, 'language' => app()->getLocale()] + PrintLayout::for($business, 'invoice', paper: 'a4'), 'title' => __('chamber_serials.paper'), 'docNumber' => '', 'docDate' => CarbonImmutable::parse($day)->format('d-m-Y'),
-            'sittings' => Serials::day($business, $day), 'names' => PatientGate::names($business), 'back' => self::place($day),
+            'sittings' => Serials::day($business, $day, $here?->getKey()), 'business' => $business, 'names' => PatientGate::names($business), 'back' => self::place($day),
         ]);
     }
 
@@ -177,13 +184,17 @@ class ChamberSerialController extends Controller
         });
     }
 
-    /** @return array{day: string, sitting: ?string, sure: bool, form_key: ?string} */
+    /** @return array{day: string, sitting: ?string, place: ?string, sure: bool, form_key: ?string} */
     private static function later(Request $request): array
     {
         $request->merge(['day' => self::dayOf($request, 'day', '')]);
-        $data = $request->validate(['day' => ['required', ...FieldRules::planDate(), 'after_or_equal:'.ChamberSettings::today()], 'sitting' => ['nullable', 'uuid'], 'sure' => ['nullable', 'boolean'], 'form_key' => ['nullable', 'uuid']], attributes: (array) __('chamber_serials.fields'));
+        $data = $request->validate(['day' => ['required', ...FieldRules::planDate(), 'after_or_equal:'.ChamberSettings::today()], 'sitting' => ['nullable', 'uuid'], 'place' => ['nullable', 'uuid'], 'sure' => ['nullable', 'boolean'], 'form_key' => ['nullable', 'uuid']], attributes: (array) __('chamber_serials.fields'));
 
-        return ['day' => $data['day'], 'sitting' => $data['sitting'] ?? null, 'sure' => $request->boolean('sure'), 'form_key' => $data['form_key'] ?? null];
+        [$sitting, $place] = [$data['sitting'] ?? null, Places::find(self::business(), $data['place'] ?? null)?->getKey()];
+        // The hours in the form are those of the chamber before: whoever chooses another chamber means that one (M76.04).
+        $place !== null && ($row = Hours::find(self::business(), $sitting)) !== null && Hours::place($row) !== (string) $place && $sitting = null;
+
+        return ['day' => $data['day'], 'sitting' => $sitting, 'place' => $data['place'] ?? null, 'sure' => $request->boolean('sure'), 'form_key' => $data['form_key'] ?? null];
     }
 
     private static function to(ChamberSerial $serial, string $done): RedirectResponse

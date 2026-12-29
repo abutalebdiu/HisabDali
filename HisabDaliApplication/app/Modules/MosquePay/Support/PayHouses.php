@@ -86,6 +86,20 @@ final class PayHouses
         return self::of($business) !== self::CHAMBER;
     }
 
+    /** Batch 45 (M76.04): the chambers an assistant can belong to; none for a mosque, a school and a doctor with one chamber. @return array<string, string> id => name */
+    public static function places(?Business $business = null): array
+    {
+        $business ??= CurrentBusiness::get();
+
+        return $business === null || self::of($business) !== self::CHAMBER ? [] : \App\Modules\ChamberPlaces\Support\Places::options($business, true);
+    }
+
+    /** Batch 45: the operation of the chamber of somebody, for the lines of his pay; null everywhere else. */
+    public static function operation(\App\Modules\MosquePay\Models\MosqueStaff $staff): ?string
+    {
+        return $staff->place_id === null ? null : \App\Modules\ChamberPlaces\Support\Places::operation((string) $staff->business_id, $staff->place_id);
+    }
+
     /** Words of the pages: a school and a chamber have their own where those of a mosque do not fit (lang mosque_pay.for_school, for_chamber). @param array<string, mixed> $values */
     public static function say(string $key, array $values = [], ?string $locale = null): mixed
     {

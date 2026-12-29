@@ -43,6 +43,8 @@ final class ValueReplay
                 $m->reverses_movement_id !== null => -($totals[$m->reverses_movement_id] ?? -(int) $m->total_cost_paisa),
                 $q < 0 => -CostMath::outCost($before, $value, $rate, -$q),
                 $m->movement_type === 'process_in' => $worth[(string) $m->source_id] ?? (int) $m->total_cost_paisa,
+                // Counted more than the books had: they came in at the average of that moment (batch 45).
+                $m->movement_type === 'adjust_in' && $before > 0 => Num::amount($q, (int) CostMath::average($before, $value)),
                 isset($sold[(string) $m->ref_voucher_id]) => Num::amount($q, $sold[(string) $m->ref_voucher_id]),
                 default => (int) $m->total_cost_paisa,
             };

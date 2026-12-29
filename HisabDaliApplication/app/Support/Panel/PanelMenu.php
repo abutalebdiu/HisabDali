@@ -49,6 +49,10 @@ class PanelMenu
 
                     continue;
                 }
+                // Batch 45: the plan has no page for these two steps of a laboratory (Plan/06), so no "next step" page is promised.
+                if ($business->type === 'diagnostic' && in_array($menu['en'], ['Sample collection', 'Lab workflow'], true)) {
+                    continue;
+                }
                 // A built page for this menu (batch 3: the farm menus open their own lists).
                 // The same word can mean another page in another type ("Delivery"): "type:label" goes first (batch 27).
                 if (($built = self::BUILT[$business->type.':'.$menu['en']] ?? self::BUILT[$menu['en']] ?? null) !== null) {
@@ -304,6 +308,22 @@ class PanelMenu
                 $items[] = self::item('chamber_income', __('panel.menu.chamber_income'), 'chart', 'health.chamber.income.view', route: 'panel.chamber_income.index');
                 $items[] = self::item('chamber_pay', __('panel.menu.chamber_pay'), 'cash', 'health.chamber.pay.view', route: 'panel.chamber_pay.index');
                 $items[] = self::item('chamber_hours', __('panel.menu.chamber_hours'), 'cog', 'health.chamber.hours.manage', route: 'panel.chamber_hours.index');
+                $items[] = self::item('chamber_places', __('panel.menu.chamber_places'), 'home', 'health.chamber.place.manage', route: 'panel.chamber_places.index'); // batch 45 (M76.04)
+            }
+            // Batch 45: what else a diagnostic centre (M77) and a vet clinic (M78) have.
+            if (in_array('M77', $on, true)) {
+                $items[] = self::item('diag_patients', __('panel.menu.diag_patients'), 'users', 'health.diagnostic.patient.view', route: 'panel.diag_patients.index');
+                $items[] = self::item('diag_reagents', __('panel.menu.diag_reagents'), 'box', 'health.diagnostic.reagent.view', route: 'panel.diag_reagents.index');
+                $items[] = self::item('diag_income', __('panel.menu.diag_income'), 'chart', 'health.diagnostic.income.view', route: 'panel.diag_income.index');
+                $items[] = self::item('items', __('panel.menu.diag_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            if (in_array('M78', $on, true)) {
+                $items[] = self::item('expiry_watch', __('panel.menu.expiry_watch'), 'bell', 'core.inventory.lot.view', route: 'panel.expiry_watch.index');
+                $items[] = self::item('vet_fees', __('panel.menu.vet_fees'), 'tag', 'health.vet.fee.manage', route: 'panel.vet_fees.index');
+                $items[] = self::item('vet_report', __('panel.menu.vet_report'), 'chart', 'health.vet.report.view', route: 'panel.vet_report.index');
+                $items[] = self::item('items', __('panel.menu.vet_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -797,6 +817,16 @@ class PanelMenu
         'doctor:Patient queue' => ['chamber_serials', 'users', 'health.chamber.serial.view', 'panel.chamber_serials.index'],
         'doctor:Visit billing' => ['chamber_fees', 'cash', 'health.chamber.fee.view', 'panel.chamber_fees.index'],
         'doctor:Follow-up' => ['chamber_coming', 'calendar', 'health.chamber.serial.view', 'panel.chamber_serials.coming'],
+        // Batch 45: a diagnostic centre (M77) and a vet clinic (M78).
+        'diagnostic:Tests' => ['diag_tests', 'tag', 'health.diagnostic.test.view', 'panel.diag_tests.index'],
+        'diagnostic:Reports' => ['diag_ready', 'check', 'health.diagnostic.bill.view', 'panel.diag_ready.index'],
+        'diagnostic:Billing' => ['diag_bills', 'cash', 'health.diagnostic.bill.view', 'panel.diag_bills.index'],
+        'diagnostic:Referring doctors' => ['diag_referrers', 'users', 'health.diagnostic.referrer.view', 'panel.diag_referrers.index'],
+        'vet:Animal patients' => ['vet_animals', 'heart', 'health.vet.animal.view', 'panel.vet_animals.index'],
+        'vet:Visits' => ['vet_visits', 'calendar', 'health.vet.visit.view', 'panel.vet_visits.index'],
+        'vet:Vaccination' => ['vet_vaccines', 'shield', 'health.vet.vaccine.view', 'panel.vet_vaccines.index'],
+        'vet:Medicines' => ['feed_goods', 'bag', 'core.inventory.item.view', 'panel.feed_goods.index'],
+        'vet:Billing' => ['vet_bills', 'cash', 'health.vet.visit.view', 'panel.vet_visits.bills'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

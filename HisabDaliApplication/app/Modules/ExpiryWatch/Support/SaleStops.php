@@ -32,6 +32,8 @@ use Throwable;
  * offline, or goods on the way to the buyer when their day came. The owner
  * hears of it (tell()).
  *
+ * A vet clinic (M78, batch 45) keeps the same rule, on the bill of a visit too.
+ *
  * Added by hand (batch 37).
  */
 final class SaleStops
@@ -54,7 +56,7 @@ final class SaleStops
 
     public static function rule(Business $business, string $itemId): ?string
     {
-        if (! ModuleSwitch::on($business, 'M60')) {
+        if (! ModuleSwitch::on($business, 'commerce.feed_shop')) {
             return null;
         }
 

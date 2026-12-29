@@ -120,7 +120,8 @@ class ChamberPrivacyReviewTest extends TestCase
     public function test_templates_of_roles(): void
     {
         $all = Permissions::templates();
-        $this->assertSame([], array_values(preg_grep('/^(health\.|education\.tutor|education\.coaching\.(presence|pay|cost|profit|student|fee))/', $all['viewer'])));
+        // Batch 45: a viewer sees prices, reagents, animals and vaccines (M77, M78), but no bill, no name, no money of a doctor, no income.
+        $this->assertSame([], array_values(preg_grep('/^(health\.(chamber|diagnostic\.(bill|patient|referrer|income|ready|message)|vet\.(report|fee|message))|education\.tutor|education\.coaching\.(presence|pay|cost|profit|student|fee))/', $all['viewer'])));
         $this->assertSame([], array_values(preg_grep('/^(health\.chamber\.(income|pay|hours|fee\.manage)|education\.coaching\.(pay|cost|profit)|education\.tutor\.(report|fee\.manage|message))/', $all['data_entry'])));
     }
 

@@ -36,7 +36,7 @@ class SerialRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'day' => ['required', ...FieldRules::planDate()], 'sitting' => ['nullable', 'uuid'], 'kind' => ['required', Rule::in(ChamberSerial::KINDS)], 'came' => ['nullable', 'in:here,phone'],
+            'day' => ['required', ...FieldRules::planDate()], 'sitting' => ['nullable', 'uuid'], 'place' => ['nullable', 'uuid'], 'kind' => ['required', Rule::in(ChamberSerial::KINDS)], 'came' => ['nullable', 'in:here,phone'],
             'patient' => ['nullable', 'uuid'], 'sure' => ['nullable', 'boolean'], 'form_key' => ['nullable', 'uuid'],
         ] + ChamberPatientRequest::fields();
     }
@@ -44,7 +44,7 @@ class SerialRequest extends FormRequest
     /** As Desk::give() takes it. @return array<string, mixed> */
     public function values(): array
     {
-        return ['person' => ChamberPatientRequest::factsOf($this), 'day' => $this->validated('day'), 'sitting' => $this->validated('sitting'), 'kind' => $this->validated('kind'), 'patient' => $this->validated('patient'), 'by_phone' => $this->validated('came') === 'phone', 'sure' => $this->boolean('sure'), 'form_key' => $this->validated('form_key')];
+        return ['person' => ChamberPatientRequest::factsOf($this), 'day' => $this->validated('day'), 'sitting' => $this->validated('sitting'), 'place' => $this->validated('place'), 'kind' => $this->validated('kind'), 'patient' => $this->validated('patient'), 'by_phone' => $this->validated('came') === 'phone', 'sure' => $this->boolean('sure'), 'form_key' => $this->validated('form_key')];
     }
 
     public function attributes(): array

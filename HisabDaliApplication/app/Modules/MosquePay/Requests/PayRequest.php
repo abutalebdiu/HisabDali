@@ -42,7 +42,9 @@ class PayRequest extends FormRequest
         $day = ['required', ...FieldRules::businessDate()];
         $key = ['required', 'uuid'];
         $person = ['name' => ['required', ...FieldRules::personName()], 'mobile' => ['nullable', ...FieldRules::mobile()], 'post' => ['required', Rule::in(array_keys(PayHouses::posts()))], 'post_words' => ['nullable', ...FieldRules::shortText(60)],
-            'from' => ['required', 'date_format:Y-m-d', 'after_or_equal:1950-01-01', 'before_or_equal:'.now('Asia/Dhaka')->addYear()->toDateString()], 'pay_day' => ['nullable', ...FieldRules::count(1, 31)], 'note' => ['nullable', ...FieldRules::shortText(200)]];
+            'from' => ['required', 'date_format:Y-m-d', 'after_or_equal:1950-01-01', 'before_or_equal:'.now('Asia/Dhaka')->addYear()->toDateString()], 'pay_day' => ['nullable', ...FieldRules::count(1, 31)], 'note' => ['nullable', ...FieldRules::shortText(200)]]
+            // Batch 45 (M76.04): at which of several chambers; no such field anywhere else.
+            + (PayHouses::places() === [] ? [] : ['place' => ['nullable', 'uuid', Rule::in(array_keys(PayHouses::places()))]]);
 
         return match ($this->form()) {
             'person.store' => $person + ['same' => ['nullable', 'boolean'], 'monthly' => $sum, 'rate_from' => ['nullable', ...FieldRules::planDate()]],

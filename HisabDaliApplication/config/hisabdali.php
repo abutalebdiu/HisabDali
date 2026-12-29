@@ -72,7 +72,8 @@ return [
         // cubic foot, paper by the sheet. Nothing is worked out into kilos by itself.
         'more_bases' => ['cft', 'sheet', 'yard'],
         // Batch 38 (M64.01): cement by the bag, pipe and wood by the foot, only where the module is on.
-        'more_bases_of' => ['M64' => ['bag', 'foot']],
+        // Batch 45 (M77.04): a reagent by the ml: thousandths of a litre are too coarse for one test.
+        'more_bases_of' => ['M64' => ['bag', 'foot'], 'M77' => ['ml']],
     ],
 
     // Unit conversions (M04.03): 1 মণ = ? কেজি, 1 বিঘা = ? শতাংশ ...
@@ -324,12 +325,13 @@ return [
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
-            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due', 'event_day'],
+            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due', 'event_day', 'vet_vaccine'],
             // Batch 27: these have a notice of their own (TravelBookings\Support\DueNews), so the morning job leaves them out.
             // Batch 35: care_task (days of a vaccine plan, CarePlans\Support\CareNews): one notice for all of a farm.
             // Batch 35: dairy_breeding (heat, check, dry off and calving of a cow, DairyBreeding\Support\BreedingNews).
             // Batch 40: event_day (the day of a booked event, EventBookings\Support\EventNews).
-            'own_news' => ['travel_due', 'care_task', 'dairy_breeding', 'event_day'],
+            // Batch 45: vet_vaccine (the next day of a vaccine at a vet clinic, VetVaccines\Support\VaccineNews).
+            'own_news' => ['travel_due', 'care_task', 'dairy_breeding', 'event_day', 'vet_vaccine'],
             // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
             'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task', 'class_time', 'chamber_time'],
             // Batch 43 (M74.01): class_time, when a batch of a coaching centre has its lessons (EduBatches\Support\Lessons): worked out, not kept.
@@ -386,6 +388,7 @@ return [
             'furniture_order' => 'UO', 'brick_season' => 'BJ', // batch 42 (M71.01, M72.01)
             'coaching_batch' => 'CY', // batch 43 (M74.01); CB is an order of AI credits
             'tuition' => 'TN', // batch 44 (M75.01)
+            'chamber_place' => 'HB', // batch 45 (M76.04)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -452,6 +455,7 @@ return [
             'furniture_order' => 'commerce.furniture.order', 'brick_season' => 'commerce.brick.season', // batch 42
             'coaching_batch' => 'education.coaching.batch', // batch 43
             'tuition' => 'education.tutor.student', // batch 44
+            'chamber_place' => 'health.chamber.place', // batch 45
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -718,6 +722,11 @@ return [
             'chamber_fee' => 'App\\Modules\\ChamberFees\\Support\\ChamberFeeType', // batch 44 (M76.02)
             'chamber_wage' => 'App\\Modules\\MosquePay\\Support\\Types\\ChamberWageType', // batch 44 (M76.03)
             'chamber_wage_pay' => 'App\\Modules\\MosquePay\\Support\\Types\\ChamberWagePayType', // batch 44 (M76.03)
+            'diag_receipt' => 'App\\Modules\\DiagBills\\Support\\DiagReceiptType', // batch 45 (M77.02)
+            'diag_refund' => 'App\\Modules\\DiagBills\\Support\\DiagRefundType', // batch 45 (M77.02)
+            'diag_reagent' => 'App\\Modules\\DiagReagents\\Support\\ReagentUseType', // batch 45 (M77.04)
+            'referral_fee' => 'App\\Modules\\DiagReferrers\\Support\\ReferralFeeType', // batch 45 (M77.03)
+            'referral_fee_pay' => 'App\\Modules\\DiagReferrers\\Support\\ReferralFeePayType', // batch 45 (M77.03)
             'school_gift' => 'App\\Modules\\SchoolGifts\\Support\\SchoolGiftType', // batch 43 (M73.05)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
@@ -835,6 +844,7 @@ return [
             'brick_worth' => 'BV', // batch 44
             'brick_stock' => 'BQ', 'school_fee' => 'EF', 'coaching_fee' => 'EZ', 'school_wage' => 'EW', 'school_wage_pay' => 'EY', 'school_gift' => 'EN', // batch 43 (M72, M73, M74)
             'tutor_fee' => 'EU', 'coaching_pay' => 'ED', 'coaching_pay_out' => 'CS', 'chamber_fee' => 'HF', 'chamber_wage' => 'HW', 'chamber_wage_pay' => 'CM', // batch 44 (M74, M75, M76)
+            'diag_receipt' => 'DF', 'diag_refund' => 'DK', 'diag_reagent' => 'DV', 'referral_fee' => 'DH', 'referral_fee_pay' => 'DY', // batch 45 (M77)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -957,6 +967,7 @@ return [
             'brick_worth' => 'commerce.brick.cost.view', // batch 44
             'brick_stock' => 'commerce.brick.cost.view', 'school_fee' => 'education.school.fee.view', 'coaching_fee' => 'education.coaching.fee.view', 'school_wage' => 'education.school.pay.view', 'school_wage_pay' => 'education.school.pay.view', 'school_gift' => 'education.school.gift.view', // batch 43
             'tutor_fee' => 'education.tutor.fee.view', 'coaching_pay' => 'education.coaching.pay.view', 'coaching_pay_out' => 'education.coaching.pay.view', 'chamber_fee' => 'health.chamber.fee.view', 'chamber_wage' => 'health.chamber.pay.view', 'chamber_wage_pay' => 'health.chamber.pay.view', // batch 44
+            'diag_receipt' => 'health.diagnostic.bill.view', 'diag_refund' => 'health.diagnostic.bill.view', 'diag_reagent' => 'health.diagnostic.reagent.view', 'referral_fee' => 'health.diagnostic.referrer.view', 'referral_fee_pay' => 'health.diagnostic.referrer.view', // batch 45
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1697,7 +1708,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account', 'fee_dues', 'fee_receipt', 'class_absent', 'chamber_serial'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account', 'fee_dues', 'fee_receipt', 'class_absent', 'chamber_serial', 'diag_ready', 'vet_vaccine'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1970,6 +1981,7 @@ return [
             'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', // batch 42
             'education.school' => 'M73', 'education.coaching' => 'M74', // batch 43
             'education.tutor' => 'M75', 'health.chamber' => 'M76', // batch 44
+            'health.diagnostic' => 'M77', 'health.vet' => 'M78', // batch 45
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2542,7 +2554,10 @@ return [
             'tutor.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.tutor.message.send', 'module' => 'education.tutor', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 44 (M75.04)
             // Batch 44 (M75.04): the morning of a fee date, for the tutor himself: at how many places, no name and no sum.
             'tutor.fee_day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'education.tutor.fee.view', 'module' => 'education.tutor', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'vet.vaccine_day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'health.vet.vaccine.view', 'module' => 'health.vet', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 45 (M78.03): how many vaccines are due today at a vet clinic, once a day, never a name
+            'vet.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'health.vet.message.send', 'module' => 'health.vet', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 45 (M78.03): SMS before a vaccine day do not go, the SMS are used up
             'chamber.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'health.chamber.hours.manage', 'module' => 'health.chamber', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 44 (M76.01): SMS on serials do not go, the SMS are used up
+            'diag.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'health.diagnostic.bill.manage', 'module' => 'health.diagnostic', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 45 (M77.05): SMS on papers do not go, the SMS are used up
             'coaching.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.coaching.message.send', 'module' => 'education.coaching', 'urgent' => false, 'push' => true, 'push_template' => null],
             'laundry.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.laundry.work.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 33 (M54.06): a member's account of a finished month, for the member alone; no sum in it.
@@ -2556,9 +2571,9 @@ return [
             // Batch 37 (M61.04): advances against sacks to pay back tomorrow, once for all.
             'sack_advance.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.rice_mill.advance.view', 'module' => 'agri.rice_mill', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 36 (M60.03): purchases come to their last day to pay a company, once a day for all.
-            'company.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.company.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'company.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.company.view', 'module' => 'M60', 'urgent' => false, 'push' => true, 'push_template' => null],
             'feed_shop.expiry' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.stock.adjust', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M60.04)
-            'feed_shop.collect' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.credit.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'feed_shop.collect' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.credit.view', 'module' => 'M60', 'urgent' => false, 'push' => true, 'push_template' => null],
             'furniture.plan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.furniture.plan.view', 'module' => 'commerce.furniture', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 42 (M71.04): the same for a furniture workshop
             'furniture.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.furniture.order.view', 'module' => 'commerce.furniture', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 42 (M71.01): how many orders are due today or late; no name
             'phone_shop.plan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.phone_shop.plan.view', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 38 (M63.05): instalments of customers that are due today or late
@@ -3631,7 +3646,7 @@ return [
             'rent_units' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_tenancies' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 43 (M73.01, M74.02): the name of a student, mostly a child.
-            // Batch 44 (M76.01): name and mobile of a patient of a chamber (kept only while /admin/chamber_patients is open); mobile_hash is written by ChamberPatients\Support\Patients.
+            // Batch 44 (M76.01): name and mobile of a patient of a chamber, or of a diagnostic centre (batch 45), kept only while /admin/chamber_patients is open for them; mobile_hash is written by ChamberPatients\Support\Patients.
             'chamber_patients' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'edu_students' => ['name' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 34 (M55.03, M55.04): lines of the bills to tenants; what is charged for a unit.
@@ -5818,10 +5833,11 @@ return [
             'mill' => ['agri_market_license', 'food_grain_license', 'trade_license', 'fire_license', 'boiler_certificate', 'environment_clearance'],
             'storage' => ['agri_market_license', 'trade_license', 'fire_license', 'environment_clearance'],
             'kiln' => ['kiln_license', 'environment_clearance', 'trade_license', 'fire_license'], // batch 43 (M72.05)
+            'clinic' => ['drug_license', 'trade_license'], // batch 45 (M78)
         ],
         'renew_from_days' => ['drug_license' => 90],
         'renew_by_days' => ['kiln_license' => 30], // batch 43: at least 30 days before the end (act of 2013 on brick kilns, section 9(6))
-        'law' => ['drug_license' => ['feed'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
+        'law' => ['drug_license' => ['feed', 'clinic'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
     ],
 
     // Batch 37 (M61.01): a rice mill (MillRuns\Support\MillSettings has all of them): kilos and sacks above which a figure is a slip of the finger, highest moisture and days of drying that can be
@@ -5988,11 +6004,25 @@ return [
     // Batch 44 (M76.01): patients, hours and serials of a doctor's chamber (ChamberPatients\Support\ChamberSettings has all of them): the text of the consent that is shown now (a new text gets a new version), the most
     // months a super admin can write in the gate, days ahead and back a serial can be given for, hours in which SMS go and those of the evening before. Every SMS starts off; no hours, no number of patients, no minutes
     // and no months are proposed.
-    'chamber' => ['consent_version' => '2026-12-1', 'keep_months_max' => 240, 'per_page' => 50, 'ahead_days' => 180, 'back_days' => 31, 'day_max' => 500, 'book_days' => 14, 'coming_days' => 90, 'sms_hours' => [8, 22], 'evening_hours' => [18, 21]],
+    // Batch 45: diag_consent_version is the text of a diagnostic centre (lang diag_patients.consent).
+    'chamber' => ['places_max' => 10 /* batch 45: chambers of one doctor */, 'consent_version' => '2026-12-1', 'diag_consent_version' => '2026-12-2', 'keep_months_max' => 240, 'per_page' => 50, 'ahead_days' => 180, 'back_days' => 31, 'day_max' => 500, 'book_days' => 14, 'coming_days' => 90, 'sms_hours' => [8, 22], 'evening_hours' => [18, 21]],
+
+    // Batch 45 (M77.05): papers of a diagnostic centre (DiagReady\Support\ReadySettings has all of them): days for which papers that were handed over stay in the list, minutes between the last tick and the SMS that goes by
+    // itself, days after which papers that are ready get none by itself any more, hours in which SMS go. Every SMS starts off.
+    'diag_ready' => ['per_page' => 30, 'by_test_max' => 500, 'handed_days' => 7, 'wait_minutes' => 30, 'fresh_days' => 2, 'sms_hours' => [9, 21], 'sms_max' => 300],
 
     // Batch 44 (M76.02): visit fees of a doctor's chamber (ChamberFees\Support\VisitFeeSettings has all of them): the most for one visit in taka (a guard against a slip of the finger), days back that the list "not taken yet" looks,
     // the longest rule in days, rows on a page. No fee is proposed; how much less the desk may take is a setting of the chamber and starts at nothing.
     'chamber_fees' => ['money_max' => 100000, 'unpaid_days' => 7, 'within_max' => 365, 'per_page' => 50],
+
+    // Batch 45 (M77.01, M77.02): tests and bills of a diagnostic centre (DiagTests\Support\Tests, DiagBills\Support\DiagBillSettings have all of them): the most for one test in taka and the most hours until its papers
+    // (guards against a slip of the finger), tests of a centre, lines pasted at once, tests of one bill, days that papers can be promised ahead. No price and no discount stands here.
+    'diag_tests' => ['price_max' => 1000000, 'hours_max' => 2160, 'tests_max' => 1000, 'paste_max' => 200, 'per_page' => 50],
+    'diag_bills' => ['tests_max' => 50, 'ready_days' => 90, 'per_page' => 50],
+
+    // Batch 45 (M78.03): vaccines of a vet clinic (VetVaccines\Support\SmsRules has all of them): SMS before the day start off; before = days before (1 to 7), hours in which they go, SMS of one run, the hour of
+    // the notice in the app, days the list looks ahead. After how long a vaccine is given again stands nowhere here: that is the clinic's own list.
+    'vet_sms' => ['sms' => 0, 'before' => 1, 'sms_day' => 50, 'sms_month' => 1000, 'before_max' => 7, 'sms_from' => 9, 'sms_until' => 21, 'sms_batch' => 20, 'notice_time' => '08:00', 'ahead_days' => 30],
 
     // Batch 43 (M73.02, M74.02): fees of students (EduFees\Support\FeeSettings has all of them): most of one fee or receipt in taka (a guard against a slip of the finger), months paid ahead at most, months back a month
     // can be set, students one press can ask, students a search shows, fees on one receipt, rows on a page; "start" is what a business begins with: until which day of a month its fee is expected (10, to be confirmed)

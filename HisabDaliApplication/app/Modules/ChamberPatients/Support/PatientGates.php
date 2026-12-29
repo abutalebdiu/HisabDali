@@ -14,16 +14,18 @@ use Illuminate\Support\Facades\DB;
  * Nothing opens without the lawyer, the day and what the opinion says, and
  * for how many months after the last visit a name is kept. A new opinion
  * takes the place of the one before. Every step is in the change log. The
- * way of HotelGuests\Support\PaperGates. Added by hand (batch 44).
+ * way of HotelGuests\Support\PaperGates. Batch 45: each house (chamber,
+ * diagnostic) has an opinion of its own. Added by hand (batch 44).
  */
 final class PatientGates
 {
     private const KEY = 'admin.chamber_patient.update';
 
     /** @param array{lawyer?: ?string, opinion_on?: ?string, words?: ?string, keep_months?: int|string|null} $data @throws ChamberException */
-    public static function open(array $data, User $admin): ChamberPatientGate
+    public static function open(array $data, User $admin, string $house = PatientHouses::CHAMBER): ChamberPatientGate
     {
         self::may($admin);
+        PatientHouses::get($house);
         $text = fn (string $k) => trim((string) ($data[$k] ?? ''));
 
         foreach (['lawyer', 'opinion_on', 'words', 'keep_months'] as $box) {
@@ -34,10 +36,10 @@ final class PatientGates
         $months = (int) $text('keep_months');
         $months >= 1 && $months <= (int) ChamberSettings::get('keep_months_max') || throw self::no('months', [], 'keep_months');
 
-        return DB::transaction(function () use ($text, $months, $admin) {
+        return DB::transaction(function () use ($text, $months, $admin, $house) {
             self::lock();
-            ChamberPatientGate::query()->notShut()->lockForUpdate()->first()?->forceFill(['shut_at' => now(), 'shut_by' => $admin->getKey(), 'shut_reason' => (string) __('chamber_gates.replaced', [], 'bn')])->save();
-            $row = (new ChamberPatientGate)->forceFill(['lawyer' => $text('lawyer'), 'opinion_on' => $text('opinion_on'), 'words' => $text('words'), 'keep_months' => $months, 'opened_by' => $admin->getKey()]);
+            ChamberPatientGate::query()->notShut()->where('house', $house)->lockForUpdate()->first()?->forceFill(['shut_at' => now(), 'shut_by' => $admin->getKey(), 'shut_reason' => (string) __('chamber_gates.replaced', [], 'bn')])->save();
+            $row = (new ChamberPatientGate)->forceFill(['house' => $house, 'lawyer' => $text('lawyer'), 'opinion_on' => $text('opinion_on'), 'words' => $text('words'), 'keep_months' => $months, 'opened_by' => $admin->getKey()]);
             $row->save();
             self::log('opened', $row, $admin, ['opinion_on' => $text('opinion_on'), 'keep_months' => $months]);
 
@@ -80,7 +82,7 @@ final class PatientGates
     /** @param array<string, mixed> $meta */
     private static function log(string $what, ChamberPatientGate $row, User $admin, array $meta): void
     {
-        Audit::record('admin.chamber_patient.'.$what, $row, summary: __('chamber_gates.audit.'.$what, [], 'bn'), meta: $meta, business: false, actor: $admin, actorType: 'admin');
+        Audit::record('admin.chamber_patient.'.$what, $row, summary: __('chamber_gates.'.($row->house === PatientHouses::DIAGNOSTIC ? 'diagnostic.' : '').'audit.'.$what, [], 'bn'), meta: $meta + ['house' => $row->house], business: false, actor: $admin, actorType: 'admin');
     }
 
     /** @param array<string, string> $values */

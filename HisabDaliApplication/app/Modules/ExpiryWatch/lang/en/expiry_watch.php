@@ -36,5 +36,10 @@ return [
         'not_yours' => ':item: selling goods that are out of date knowingly needs the right to correct the stock. Please ask the owner.',
     ],
     'columns' => ['expiry' => 'Out of date on', 'days' => 'Days left', 'name' => 'Name', 'kind' => 'What it is', 'company' => 'Company', 'lot' => 'Lot', 'left' => 'Left', 'cost' => 'Bought for', 'supplier' => 'Bought from', 'source' => 'Came from'],
+    // Batch 45 (M78): what a vet clinic reads instead.
+    'clinic' => ['none_over' => 'There is nothing out of date in the clinic.', 'none' => 'Nothing in the clinic goes out of date in this time.', 'errors' => [
+        'never' => ':item: what is in the clinic went out of date on :date (lot :lot). Medicine, vaccines or vitamins that are out of date cannot be sold, not on the bill of a visit either. Please keep them apart.',
+        'ask' => ':item: what is in the clinic went out of date on :date (lot :lot). To sell it all the same, tick "Sold knowingly" on the sale form and write why.',
+    ]],
     'audit' => ['days' => 'The days before the end at which a word comes were changed'],
 ];

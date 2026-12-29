@@ -8,6 +8,8 @@ use App\Modules\ChamberFees\Requests\ChamberFeeRateRequest;
 use App\Modules\ChamberFees\Support\FeeRates;
 use App\Modules\ChamberFees\Support\VisitFeeSettings;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
+use App\Modules\ChamberPlaces\Support\Here;
+use App\Modules\ChamberPlaces\Support\Places;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,10 +23,19 @@ class ChamberFeeRateController extends Controller
     {
         $rates = FeeRates::of(self::business());
         $today = ChamberSettings::today();
-        $now = FeeRates::on(self::business(), $today);
-        $state = $rates->mapWithKeys(fn (ChamberFeeRate $r) => [(string) $r->getKey() => $r->starts_on->toDateString() > $today ? 'later' : ($now[$r->kind]?->is($r) ? 'now' : 'old')])->all();
+        // Of a kind the newest that has begun counts, at each chamber and in common for itself.
+        $now = $rates->filter(fn (ChamberFeeRate $r) => $r->starts_on->toDateString() <= $today)->unique(fn (ChamberFeeRate $r) => $r->kind.'|'.$r->place_id);
+        $state = $rates->mapWithKeys(fn (ChamberFeeRate $r) => [(string) $r->getKey() => $r->starts_on->toDateString() > $today ? 'later' : ($now->contains(fn (ChamberFeeRate $n) => $n->is($r)) ? 'now' : 'old')])->all();
+        $places = Places::options(self::business());
+        $missing = [];
 
-        return view('chamber_fees::chamber_fee_rates.index', ['chamberFeeRates' => $rates, 'state' => $state, 'missing' => array_keys(array_filter($now, fn ($r) => $r === null)), 'percent' => VisitFeeSettings::lessPercent(self::business())]);
+        foreach ($places === [] ? ['' => ''] : $places as $id => $name) {
+            foreach (array_keys(array_filter(FeeRates::on(self::business(), $today, $id === '' ? null : (string) $id), fn ($r) => $r === null)) as $kind) {
+                $missing[] = ['kind' => $kind, 'place' => (string) $id, 'name' => $name];
+            }
+        }
+
+        return view('chamber_fees::chamber_fee_rates.index', ['chamberFeeRates' => $rates, 'state' => $state, 'missing' => $missing, 'places' => Places::options(self::business(), true), 'papers' => $places, 'percent' => VisitFeeSettings::lessPercent(self::business())]);
     }
 
     /** ?kind=old from the line that says what is missing */
@@ -32,7 +43,7 @@ class ChamberFeeRateController extends Controller
     {
         $kind = in_array($request->query('kind'), ChamberFeeRate::KINDS, true) ? (string) $request->query('kind') : 'new';
 
-        return view('chamber_fees::chamber_fee_rates.create', ['chamberFeeRate' => (new ChamberFeeRate)->forceFill(['kind' => $kind, 'starts_on' => ChamberSettings::today()])]);
+        return view('chamber_fees::chamber_fee_rates.create', ['chamberFeeRate' => (new ChamberFeeRate)->forceFill(['kind' => $kind, 'starts_on' => ChamberSettings::today(), 'place_id' => Here::given($request, self::business())?->getKey()]), 'places' => Places::options(self::business())]);
     }
 
     public function store(ChamberFeeRateRequest $request): RedirectResponse
@@ -42,7 +53,7 @@ class ChamberFeeRateController extends Controller
 
     public function edit(ChamberFeeRate $chamberFeeRate): View
     {
-        return view('chamber_fees::chamber_fee_rates.edit', ['chamberFeeRate' => $chamberFeeRate]);
+        return view('chamber_fees::chamber_fee_rates.edit', ['chamberFeeRate' => $chamberFeeRate, 'places' => array_filter(Places::options(self::business(), true), fn (string $name, string $id) => $id === $chamberFeeRate->place_id || isset(Places::options(self::business())[$id]), ARRAY_FILTER_USE_BOTH)]);
     }
 
     public function update(ChamberFeeRateRequest $request, ChamberFeeRate $chamberFeeRate): RedirectResponse
@@ -57,10 +68,12 @@ class ChamberFeeRateController extends Controller
         return redirect()->route('panel.chamber_fee_rates.index')->with('success', __('ui.deleted', ['item' => __('chamber_fee_rates.singular')]));
     }
 
-    /** The list to hang where it is seen (Ordinance of 1982, section 7). */
-    public function paper(): View
+    /** The list to hang where it is seen (Ordinance of 1982, section 7), of several chambers one for each. */
+    public function paper(Request $request): View
     {
-        return view('chamber_fees::print.rates', ['business' => self::business(), 'rates' => array_filter(FeeRates::on(self::business(), ChamberSettings::today()))]);
+        $here = Here::at($request, self::business());
+
+        return view('chamber_fees::print.rates', ['business' => self::business(), 'place' => $here, 'rates' => array_filter(FeeRates::on(self::business(), ChamberSettings::today(), $here?->getKey()))]);
     }
 
     /** How much less whoever takes the fee may take by himself. */

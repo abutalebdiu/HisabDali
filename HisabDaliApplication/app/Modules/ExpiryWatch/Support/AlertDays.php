@@ -27,10 +27,10 @@ final class AlertDays
     /** @param array<string, int> $days item id => days, for the goods of the list */
     private function __construct(private readonly Business $business, private readonly array $days, private readonly int $again) {}
 
-    /** Null when the business is no feed shop or has no goods on its list: then nothing is different. */
+    /** Null when the business is no feed shop or vet clinic (M78, batch 45) or has no goods on its list: then nothing is different. */
     public static function for(Business $business): ?self
     {
-        if (! ModuleSwitch::on($business, 'M60')) {
+        if (! ModuleSwitch::on($business, 'commerce.feed_shop')) {
             return null;
         }
 

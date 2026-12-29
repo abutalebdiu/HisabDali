@@ -66,7 +66,7 @@ final class Pays
                 $voucher = Vouchers::create($business, PayHouses::get(PayHouses::of($business))['pay'], [
                     'voucher_date' => $form['day'], 'party_id' => (string) $staff->party_id, 'fund_id' => $fundId, 'notes' => mb_substr(implode(', ', array_filter([$form['reference'] ?? null, $form['note'] ?? null])), 0, 200) ?: null, 'meta' => ['mosque_staff_id' => $key],
                 ], [
-                    ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $account, 'side' => 'debit', 'amount_paisa' => $sums[$key]],
+                    ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $account, 'side' => 'debit', 'amount_paisa' => $sums[$key], 'operation_id' => PayHouses::operation($staff)],
                     ['line_kind' => VoucherLine::PAYMENT, 'account_id' => $form['account_id'], 'amount_paisa' => $sums[$key]],
                 ], $userId);
                 (new MosquePayment)->forceFill(['business_id' => $id, 'run_id' => $run->getKey(), 'staff_id' => $key, 'amount_paisa' => $sums[$key], 'voucher_id' => $voucher->getKey()])->save();

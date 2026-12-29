@@ -55,6 +55,12 @@ class MosqueStaff extends Model
         return (string) $this->party?->name;
     }
 
+    /** M76.04 (batch 45): the chamber somebody works at, of a doctor with several; null = none of them. */
+    public function placeName(): ?string
+    {
+        return $this->place_id === null ? null : \App\Modules\ChamberPlaces\Support\Places::name((string) $this->business_id, $this->place_id);
+    }
+
     /** The own words when there are some, else the name of the post. */
     public function postLabel(?string $locale = null): string
     {

@@ -148,6 +148,8 @@ class PlatformRoles
             'admin.hotel_paper.update' => ['আইনজীবীর মত লিখে অতিথির পরিচয়পত্র রাখা চালু বা বন্ধ করা', 'Write down the legal opinion and open or shut keeping identity papers of guests', ['super']],
             'admin.chamber_patient.view' => ['চেম্বারে রোগীর নাম রাখা চালু আছে কি না দেখা', 'View whether chambers may keep names of patients', ['super', 'operations', 'support']],
             'admin.chamber_patient.update' => ['আইনজীবীর মত লিখে চেম্বারে রোগীর নাম রাখা চালু বা বন্ধ করা', 'Write down the legal opinion and open or shut keeping names of patients', ['super']],
+            'admin.referral_fee.view' => ['রেফার করা ডাক্তারের টাকার হিসাব চালু আছে কি না দেখা', 'View whether money of referring doctors may be reckoned', ['super', 'operations', 'support']],
+            'admin.referral_fee.update' => ['আইনজীবীর মত লিখে রেফার করা ডাক্তারের টাকার হিসাব চালু বা বন্ধ করা', 'Write down the legal opinion and open or shut money of referring doctors', ['super']],
             // Batch 31 (M51.02): foreign grants of a club, NGO or trust, shut until a legal check is written down.
             'admin.club_foreign.view' => ['বিদেশি অনুদানের অংশ চালু আছে কি না দেখা', 'View whether foreign grants are open', ['super', 'operations', 'support']],
             'admin.club_foreign.update' => ['আইনি যাচাই লিখে বিদেশি অনুদানের অংশ চালু বা বন্ধ করা', 'Write down the legal check and open or shut foreign grants', ['super']],

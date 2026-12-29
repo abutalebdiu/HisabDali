@@ -3,10 +3,11 @@
 <x-layouts.panel :title="__('chamber_fees.take.title')">
     <h1 class="mb-3 text-xl font-semibold sm:text-2xl">{{ $serial ? __('chamber_fees.take.for', ['serial' => $serial->plain()]) : __('chamber_fees.take.title') }}</h1>
     @include('chamber_fees::partials.nav')
+    @if (! $serial && $mayGive)@include('chamber_places::partials.choose')@endif
     @if (! $mayGive)<p class="card max-w-xl text-gray-700">{{ __('chamber_fees.take.no_serial_key') }}</p>@else
     <form method="POST" action="{{ route('panel.chamber_fees.take.store') }}" class="card max-w-xl space-y-4" novalidate>@csrf
         <input type="hidden" name="form_key" value="{{ is_string(old('form_key')) ? old('form_key') : $key }}">
-        @if ($serial)<input type="hidden" name="serial" value="{{ $serial->getKey() }}">@else<p class="text-sm text-gray-600">{{ __('chamber_fees.take.walk_in') }}</p>
+        @if ($serial)<input type="hidden" name="serial" value="{{ $serial->getKey() }}">@else @if ($place)<input type="hidden" name="place" value="{{ $place->getKey() }}">@endif<p class="text-sm text-gray-600">{{ __('chamber_fees.take.walk_in') }}</p>
             @if ($open->count() > 1)<fieldset><legend class="label">{{ __('chamber_fees.fields.sitting') }}</legend><div class="grid gap-2 sm:grid-cols-2">@foreach ($open as $x)<label class="flex min-h-12 items-center gap-2 rounded-lg border border-gray-300 px-3 py-2"><input type="radio" name="sitting" value="{{ $x->schedule->getKey() }}" class="h-5 w-5 text-emerald-600" @checked($sittingNow === (string) $x->schedule->getKey())> {{ Hours::span($x->from, $x->until) }}</label>@endforeach</div></fieldset>@endif
             @error('sure')<label class="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-3 text-sm font-medium text-amber-900"><input type="checkbox" name="sure" value="1" class="h-5 w-5"> {{ __('chamber_fees.take.yes') }}</label>@enderror
         @endif

@@ -9,6 +9,7 @@ use App\Modules\ChamberPatients\Models\ChamberPatient;
 use App\Modules\ChamberSerials\Models\ChamberSerial;
 use App\Modules\ChamberSerials\Support\SerialSms;
 use App\Modules\CommunityPeople\Support\People;
+use App\Modules\DiagReady\Support\PaperSms;
 use App\Support\Audit\Audit;
 use App\Support\Security\SensitiveData;
 use Carbon\CarbonImmutable;
@@ -22,20 +23,27 @@ use Illuminate\Support\Str;
  * while the gate is open (PatientGate) and only with the consent of the
  * patient; taking it off always works: by hand, when the consent is taken
  * back, and by itself after the months of the gate (wipeOld, daily). The
- * change log holds the number, never a name or mobile. Added by hand
- * (batch 44).
+ * change log holds the number, never a name or mobile. Batch 45: the patients of a
+ * diagnostic centre too, each house (PatientHouses) apart from the other.
+ * Added by hand (batch 44).
  */
 final class Patients
 {
+    /** Those of one house; without $house that of the page or of the module. @return Builder<ChamberPatient> */
+    public static function query(Business $b, ?string $house = null): Builder
+    {
+        return self::all($b)->where('chamber_patients.house', $house ?? PatientHouses::of($b) ?? PatientHouses::CHAMBER);
+    }
+
     /** @return Builder<ChamberPatient> */
-    public static function query(Business $b): Builder
+    private static function all(Business $b): Builder
     {
         return ChamberPatient::query()->withoutGlobalScope('business')->where('chamber_patients.business_id', $b->getKey());
     }
 
-    public static function find(Business $b, ?string $id): ?ChamberPatient
+    public static function find(Business $b, ?string $id, ?string $house = null): ?ChamberPatient
     {
-        return $id !== null && Str::isUuid($id) ? self::query($b)->find($id) : null;
+        return $id !== null && Str::isUuid($id) ? self::query($b, $house)->find($id) : null;
     }
 
     /** Everybody with this mobile, those who came last first: often a whole family. @return Collection<int, ChamberPatient> */
@@ -91,10 +99,11 @@ final class Patients
     {
         return DB::transaction(function () use ($b, $data, $userId) {
             ChamberSettings::lock($b);
-            PatientGate::assertOpen($b);
+            $house = PatientHouses::of($b);
+            PatientGate::assertOpen($b, $house);
             $key = $data['form_key'] ?? null;
 
-            if ($key !== null && ($done = self::query($b)->where('form_key', $key)->first()) !== null) {
+            if ($key !== null && ($done = self::all($b)->where('form_key', $key)->first()) !== null) {
                 return $done;
             }
 
@@ -102,9 +111,9 @@ final class Patients
             $sms = (bool) ($data['sms'] ?? false);
             $sms && $mobile === null && throw self::no('sms_mobile', [], 'mobile');
             $twin = ($data['again'] ?? false) ? null : self::twin($b, $name, $mobile);
-            $twin !== null && throw self::no('known', ['n' => ChamberSettings::num($twin->number)], 'again', true);
+            $twin !== null && throw new ChamberException('known', ['n' => ChamberSettings::num($twin->number)], 'again', PatientHouses::get($house)['words'], true);
             $patient = new ChamberPatient;
-            $patient->forceFill(['business_id' => $b->getKey(), 'number' => 1 + (int) self::query($b)->max('number'), 'last_on' => ChamberSettings::today(), 'form_key' => $key, 'created_by' => $userId]);
+            $patient->forceFill(['business_id' => $b->getKey(), 'house' => $house, 'number' => 1 + (int) self::all($b)->max('number'), 'last_on' => ChamberSettings::today(), 'form_key' => $key, 'created_by' => $userId]);
             self::put($patient, $name, $mobile);
             PatientConsents::write($patient, ChamberConsent::DATA, true, $data['how'] ?? null, $data['given_by'] ?? null, $userId);
             $sms && PatientConsents::write($patient, ChamberConsent::SMS, true, $data['how'] ?? null, $data['given_by'] ?? null, $userId);
@@ -119,7 +128,7 @@ final class Patients
     {
         return DB::transaction(function () use ($given, $data) {
             [$b, $patient] = self::fresh($given);
-            PatientGate::assertOpen($b);
+            PatientGate::assertOpen($b, $patient->house);
             $patient->isWiped() && throw self::no('wiped');
             $was = [$patient->name(), $patient->mobile()];
             $new = self::words($data + ['name' => $was[0], 'mobile' => $was[1]]);
@@ -138,7 +147,7 @@ final class Patients
     {
         return DB::transaction(function () use ($given, $how, $by, $userId) {
             [$b, $patient] = self::fresh($given);
-            PatientGate::assertOpen($b);
+            PatientGate::assertOpen($b, $patient->house);
             $patient->isWiped() && throw self::no('wiped');
             $patient->mobile() === null && throw self::no('sms_mobile', [], 'mobile');
             PatientConsents::write($patient, ChamberConsent::DATA, true, $how, $by, $userId);
@@ -165,7 +174,7 @@ final class Patients
         });
     }
 
-    /** Name and mobile are taken off for good; number, serials and money stay. @param string $why consent | asked | old */
+    /** Name and mobile are taken off for good; number, serials, bills and money stay. @param string $why consent | asked | old */
     public static function wipe(ChamberPatient $given, string $why): ChamberPatient
     {
         return DB::transaction(function () use ($given, $why) {
@@ -175,6 +184,7 @@ final class Patients
                 // The key of the form stays: the same form sent once more must not write the name again.
                 $patient->forceFill(['data' => null, 'mobile_hash' => null, 'wiped_at' => now()])->save();
                 SerialSms::unlink((string) $patient->getKey());
+                PaperSms::unlink((string) $patient->getKey());
                 self::log('wiped', $patient, ['why' => $why]);
             }
 
@@ -182,7 +192,7 @@ final class Patients
         });
     }
 
-    /** All names of a chamber at once. @return int how many */
+    /** All names of a chamber or centre at once. @return int how many */
     public static function wipeAll(Business $b): int
     {
         $n = 0;
@@ -194,18 +204,25 @@ final class Patients
         return $n;
     }
 
-    /** Daily: names whose last visit is longer ago than the gate allows, unless he has a serial ahead. @return int how many */
+    /** Daily: names whose last visit is longer ago than the gate allows, unless he has a serial ahead or papers of a bill still wait for him. @return int how many */
     public static function wipeOld(): int
     {
-        $months = PatientGate::months();
+        return array_sum(array_map(self::wipeOldOf(...), PatientHouses::keys()));
+    }
+
+    private static function wipeOldOf(string $house): int
+    {
+        $months = PatientGate::months($house);
 
         if ($months === null) {
             return 0;
         }
 
         $today = ChamberSettings::today();
-        $ids = ChamberPatient::query()->withoutGlobalScope('business')->whereNull('wiped_at')->where('last_on', '<', CarbonImmutable::parse($today)->subMonthsNoOverflow($months)->toDateString())
-            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('chamber_serials as s')->whereColumn('s.patient_id', 'chamber_patients.id')->where('s.day', '>=', $today)->whereIn('s.state', ChamberSerial::OPEN))->pluck('id');
+        $ids = ChamberPatient::query()->withoutGlobalScope('business')->where('house', $house)->whereNull('wiped_at')->where('last_on', '<', CarbonImmutable::parse($today)->subMonthsNoOverflow($months)->toDateString())
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('chamber_serials as s')->whereColumn('s.patient_id', 'chamber_patients.id')->where('s.day', '>=', $today)->whereIn('s.state', ChamberSerial::OPEN))
+            ->when($house === PatientHouses::DIAGNOSTIC, fn ($q) => $q->whereNotExists(fn ($w) => $w->selectRaw('1')->from('diag_bills as d')->join('diag_bill_lines as l', 'l.bill_id', '=', 'd.id')->whereColumn('d.patient_id', 'chamber_patients.id')->where('d.state', 'open')->where('l.state', 'on')->whereNull('l.handed_at')))
+            ->pluck('id');
 
         foreach ($ids as $id) {
             $patient = ChamberPatient::query()->withoutGlobalScope('business')->find($id);
@@ -215,21 +232,21 @@ final class Patients
         return $ids->count();
     }
 
-    /** Called by Serials inside its transaction: he was here on that day. */
+    /** Called by Serials and by the bills of a centre inside their transaction: he was here on that day. */
     public static function visited(string $id, string $day): void
     {
         ChamberPatient::query()->withoutGlobalScope('business')->whereKey($id)->whereNull('wiped_at')->where('last_on', '<', $day)->update(['last_on' => $day, 'updated_at' => now()]);
     }
 
-    /** For a serial: this patient of this chamber, and his name may be kept. Null for no patient. @throws ChamberException shut, patient */
-    public static function forSerial(Business $b, ?string $id): ?ChamberPatient
+    /** For a serial, or a bill of a centre: this patient of this chamber or centre, and his name may be kept. Null for no patient. @throws ChamberException shut, patient */
+    public static function forSerial(Business $b, ?string $id, ?string $house = null): ?ChamberPatient
     {
         if (blank($id)) {
             return null;
         }
 
-        PatientGate::assertOpen($b);
-        $patient = self::find($b, $id);
+        PatientGate::assertOpen($b, $house);
+        $patient = self::find($b, $id, $house);
         $patient !== null && ! $patient->isWiped() && (PatientConsents::now($b, [(string) $patient->getKey()])[(string) $patient->getKey()][ChamberConsent::DATA] ?? null)?->given === true || throw self::no('patient', [], 'patient');
 
         return $patient;
@@ -280,7 +297,7 @@ final class Patients
     /** @param array<string, mixed> $meta */
     private static function log(string $what, ChamberPatient $patient, array $meta = []): void
     {
-        Audit::record('health.chamber.patient.'.$what, $patient, summary: __('chamber_patients.audit.'.$what, ['patient' => $patient->auditLabel()], 'bn'), meta: $meta, business: (string) $patient->business_id);
+        Audit::record(PatientHouses::key($patient->house, 'patient.').$what, $patient, summary: __('chamber_patients.audit.'.$what, ['patient' => $patient->auditLabel()], 'bn'), meta: $meta, business: (string) $patient->business_id);
     }
 
     /** @param array<string, string|int> $values */

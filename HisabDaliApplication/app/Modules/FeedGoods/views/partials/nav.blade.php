@@ -1,10 +1,13 @@
-{{-- M60 The tabs of a feed and vet medicine shop. $at: goods, expiry (batch 37), credits, companies or licences (batch 37). Added by hand (batch 36). --}}
+{{-- M60 The tabs of a feed and vet medicine shop, and of the medicine of a vet clinic (M78, batch 45: no credit to farmers, no companies). $at: goods, expiry (batch 37), credits, companies or licences (batch 37). Added by hand (batch 36). --}}
 @php
     use App\Support\Access\Access;
     $tabs = ['goods' => ['panel.feed_goods.index', 'core.inventory.item.view'], 'expiry' => ['panel.expiry_watch.index', 'core.inventory.lot.view'], 'credits' => ['panel.farmer_credits.index', 'commerce.feed_shop.credit.view'], 'companies' => ['panel.company_dues.index', 'commerce.feed_shop.company.view'], 'licences' => ['panel.licences.index', 'core.document.document.view']];
+    if (\App\Modules\FeedGoods\Support\ClinicWords::on()) {
+        $tabs = array_diff_key($tabs, ['credits' => 1, 'companies' => 1]) + ['vaccines' => ['panel.vet_vaccines.index', 'health.vet.vaccine.view']];
+    }
 @endphp
-<nav class="mb-4 flex flex-wrap gap-2 text-sm print:hidden" aria-label="{{ __('feed_goods.nav.label') }}">
+<nav class="mb-4 flex flex-wrap gap-2 text-sm print:hidden" aria-label="{{ \App\Modules\FeedGoods\Support\ClinicWords::say('feed_goods.nav.label') }}">
     @foreach ($tabs as $key => [$route, $may])
-        @if (Route::has($route) && Access::allows($may))<a href="{{ route($route) }}" @if (($at ?? null) === $key) aria-current="page" @endif @class(['rounded-full border px-4 py-2', 'border-emerald-600 bg-emerald-50 font-medium text-emerald-800' => ($at ?? null) === $key, 'border-gray-200 bg-white text-gray-600' => ($at ?? null) !== $key])>{{ __('feed_goods.nav.'.$key) }}</a>@endif
+        @if (Route::has($route) && Access::allows($may))<a href="{{ route($route) }}" @if (($at ?? null) === $key) aria-current="page" @endif @class(['rounded-full border px-4 py-2', 'border-emerald-600 bg-emerald-50 font-medium text-emerald-800' => ($at ?? null) === $key, 'border-gray-200 bg-white text-gray-600' => ($at ?? null) !== $key])>{{ \App\Modules\FeedGoods\Support\ClinicWords::say('feed_goods.nav.'.$key) }}</a>@endif
     @endforeach
 </nav>

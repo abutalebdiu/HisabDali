@@ -8,6 +8,8 @@ use App\Modules\ChamberPatients\Controllers\ChamberPages;
 use App\Modules\ChamberPatients\Support\ChamberException;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
 use App\Modules\ChamberPatients\Support\PatientGate;
+use App\Modules\ChamberPlaces\Support\Here;
+use App\Modules\ChamberPlaces\Support\Places;
 use App\Modules\ChamberSerials\Requests\ChamberSettingRequest;
 use App\Modules\ChamberSerials\Requests\SittingRequest;
 use App\Modules\ChamberSerials\Support\Hours;
@@ -26,12 +28,12 @@ class ChamberHourController extends Controller
     {
         $business = self::business();
 
-        return view('chamber_serials::hours.index', ['sittings' => Hours::all($business), 'changes' => Hours::changes($business, ChamberSettings::today()), 'settings' => ChamberSettings::of($business), 'open' => PatientGate::open($business), 'today' => ChamberSettings::today()]);
+        return view('chamber_serials::hours.index', ['sittings' => Hours::all($business), 'changes' => Hours::changes($business, ChamberSettings::today()), 'settings' => ChamberSettings::of($business), 'open' => PatientGate::open($business), 'today' => ChamberSettings::today(), 'several' => Places::on($business)]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('chamber_serials::hours.form', ['sitting' => null, 'first' => ChamberSettings::today()]);
+        return view('chamber_serials::hours.form', ['sitting' => null, 'first' => ChamberSettings::today(), 'places' => Places::options(self::business()), 'place' => Here::at($request, self::business())]);
     }
 
     public function store(SittingRequest $request): RedirectResponse
@@ -47,7 +49,7 @@ class ChamberHourController extends Controller
     {
         $row = self::own($sitting);
 
-        return view('chamber_serials::hours.form', ['sitting' => $row, 'first' => max(ChamberSettings::today(), $row->starts_on->toDateString())]);
+        return view('chamber_serials::hours.form', ['sitting' => $row, 'first' => max(ChamberSettings::today(), $row->starts_on->toDateString()), 'places' => [], 'place' => Places::find(self::business(), Hours::place($row))]);
     }
 
     public function update(SittingRequest $request, string $sitting): RedirectResponse
@@ -76,7 +78,7 @@ class ChamberHourController extends Controller
     {
         $day = self::dayOf($request, 'day', ChamberSettings::today());
 
-        return view('chamber_serials::hours.day', ['day' => $day, 'sittings' => Hours::on(self::business(), $day), 'today' => ChamberSettings::today()]);
+        return view('chamber_serials::hours.day', ['day' => $day, 'sittings' => Hours::on(self::business(), $day), 'today' => ChamberSettings::today(), 'places' => Places::options(self::business())]);
     }
 
     public function off(Request $request): RedirectResponse
@@ -86,18 +88,19 @@ class ChamberHourController extends Controller
         $day = [...FieldRules::planDate(), 'after_or_equal:'.ChamberSettings::today()];
         $data = $request->validate([
             'day' => ['required', ...$day], 'last' => ['nullable', ...$day, 'after_or_equal:day'], 'sitting' => ['nullable', 'uuid'], 'what' => ['required', 'in:off,moved'], 'why' => ['nullable', ...FieldRules::shortText(60)],
-            'from' => ['nullable', 'required_if:what,moved', 'date_format:H:i'], 'until' => ['nullable', 'required_if:what,moved', 'date_format:H:i'], 'sure' => ['nullable', 'boolean'],
+            'from' => ['nullable', 'required_if:what,moved', 'date_format:H:i'], 'until' => ['nullable', 'required_if:what,moved', 'date_format:H:i'], 'sure' => ['nullable', 'boolean'], 'place' => ['nullable', 'uuid'],
         ], attributes: (array) __('chamber_hours.fields'));
 
         return $this->doing(function () use ($request, $data) {
             $sure = $request->boolean('sure');
 
             if ($data['what'] === 'moved' || filled($data['sitting'] ?? null)) {
-                $only = Hours::on(self::business(), $data['day']);
+                // Of several chambers only the hours of the one that was chosen (M76.04).
+                $only = Hours::on(self::business(), $data['day'], Places::find(self::business(), $data['place'] ?? null)?->getKey());
                 $row = filled($data['sitting'] ?? null) ? self::own($data['sitting']) : ($only->count() === 1 ? $only->first()->schedule : throw new ChamberException($only->isEmpty() ? 'not_a_day' : 'which', [], $only->isEmpty() ? 'day' : 'sitting', 'chamber_hours'));
                 Hours::off($row, $data['day'], $data['why'] ?? null, $data['what'] === 'moved' ? ['from' => $data['from'], 'until' => $data['until']] : null, $sure);
             } else {
-                Hours::closed(self::business(), $data['day'], $data['last'] ?? $data['day'], $data['why'] ?? null, $sure);
+                Hours::closed(self::business(), $data['day'], $data['last'] ?? $data['day'], $data['why'] ?? null, $sure, Places::find(self::business(), $data['place'] ?? null)?->getKey());
             }
 
             return self::done($data['what']);

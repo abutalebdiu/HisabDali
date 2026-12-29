@@ -12,6 +12,7 @@ use App\Modules\BrickSeasons\Models\BrickSeason;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Stock\Models\CostAdjustment;
+use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockAccounts;
 use App\Modules\Stock\Support\StockService;
@@ -132,48 +133,91 @@ final class PutRight
     }
 
     /**
-     * Bricks came back into the store (a sale taken back, goods returned) that
-     * were sold before their worth was put right: the engine takes them in at
-     * the cost of that day, though the books gave a part of it back since. That
-     * part leaves the stock again. A return that is taken back goes the other way.
+     * Bricks came back into the store (goods returned) that were sold before
+     * their worth was put right: the engine takes them in at the cost of that
+     * day, though the books gave a part of it back since. That part leaves the
+     * stock again.
      */
     public static function cameBack(Voucher $why, ?string $userId): void
     {
-        $sortings = BrickSorting::query()->withoutGlobalScope('business')->where('business_id', $why->business_id)->where('put_right_paisa', '!=', 0)->with(['voucher', 'season'])->orderBy('id')->get();
+        $b = (string) $why->business_id;
+        [$worth, $season] = self::worths($b);
 
-        if ($sortings->isEmpty()) {
+        if ($worth === []) {
             return;
         }
 
-        $worth = $season = $change = [];
+        $new = DB::table('stock_movements')->where('business_id', $b)->where('source_type', $why->getMorphClass())->where('source_id', (string) $why->getKey())->whereIn('item_id', array_keys($worth))->where('movement_type', 'sale_return_in')->get(['id', 'item_id', 'total_cost_paisa']);
 
-        foreach ($sortings as $s) {
+        foreach (self::off($b, $new, $worth) as $item => $paisa) {
+            self::write($season[$item], $why, [$item => 0], [$item => $paisa], $userId);
+        }
+    }
+
+    /**
+     * The same for a paper of the stock (damaged, counted less or more) or a
+     * voucher (a sale, a return, bricks used in the kiln or given back to who
+     * sold them) that is taken back, for the engine moves its goods at the cost
+     * of the day it was written. Asked twice: before, for what makes the goods
+     * worth more, or the few that stay would be worth less than nothing for a
+     * moment; and afterwards, for what makes them worth less. When a cost is
+     * taken back the share of damaged bricks goes to cost of goods sold, as of
+     * all that is not in the store any more, so that is the other side here too
+     * and nothing is left on any account. Goods moved from store to store keep
+     * their worth.
+     * Batch 45.
+     */
+    public static function paper(StockEntry|Voucher $entry, bool $before, ?string $userId): void
+    {
+        $b = (string) $entry->business_id;
+        [$worth, $season] = self::worths($b);
+
+        if ($worth === []) {
+            return;
+        }
+
+        $own = DB::table('stock_movements')->where('business_id', $b)->where('source_type', $entry->getMorphClass())->where('source_id', (string) $entry->getKey())->whereIn('item_id', array_keys($worth))->whereNull('reverses_movement_id')->whereNull('transfer_group_id')->get(['id', 'item_id', 'total_cost_paisa']);
+
+        foreach (self::off($b, $own, $worth) as $item => $paisa) {
+            ($before ? $paisa < 0 : $paisa > 0) && self::write($season[$item], $entry, [$item => 0], [$item => -$paisa], $userId);
+        }
+    }
+
+    /** What sorted bricks are worth in the books now, those taken back since too, when anything was ever put right. @return array{0: array<string, array<string, int>>, 1: array<string, BrickSeason>} by item: voucher => paisa, and a season to write under */
+    private static function worths(string $businessId): array
+    {
+        $worth = $season = [];
+
+        foreach (BrickSorting::query()->withoutGlobalScope('business')->where('business_id', $businessId)->where('put_right_paisa', '!=', 0)->with(['voucher', 'season'])->orderBy('id')->get() as $s) {
             foreach (self::byItem($s, self::worth($s)) as $item => $paisa) {
                 $worth[$item][(string) $s->voucher_id] = $paisa;
                 $season[$item] = $s->season;
             }
         }
 
-        // The last movements of this voucher: what was just written.
-        $new = DB::table('stock_movements')->where('business_id', $why->business_id)->where('source_type', $why->getMorphClass())->where('source_id', (string) $why->getKey())->whereIn('item_id', array_keys($worth))->where($why->isPosted() ? fn ($q) => $q->where('movement_type', 'sale_return_in') : fn ($q) => $q->whereNotNull('reverses_movement_id'))->get(['id', 'item_id', 'total_cost_paisa']);
-        $last = (string) DB::table('vouchers')->where('business_id', $why->business_id)->where('voucher_type', 'brick_worth')->max(DB::raw('journal_entry_id::text'));
+        return [$worth, $season];
+    }
 
-        foreach ($new->groupBy('item_id') as $item => $rows) {
+    /** By how much these movements would cost more had the bricks come in at what they are worth now. @param Collection<int, object> $rows id, item_id and total_cost_paisa @param array<string, array<string, int>> $worth @return array<string, int> by item, no zeros */
+    private static function off(string $businessId, Collection $rows, array $worth): array
+    {
+        $change = [];
+        $last = $rows->isEmpty() ? '' : (string) DB::table('vouchers')->where('business_id', $businessId)->where('voucher_type', 'brick_worth')->max(DB::raw('journal_entry_id::text'));
+
+        foreach ($rows->groupBy('item_id')->sortKeys() as $item => $some) {
             DB::table('item_costs')->where('item_id', $item)->lockForUpdate()->first();
-            $moves = ValueReplay::moves((string) $why->business_id, (string) $item);
+            $moves = ValueReplay::moves($businessId, (string) $item);
             $totals = ValueReplay::run($moves, $worth[$item])['totals'];
 
-            foreach ($rows as $r) {
-                // Sold after the last time anything was put right: its cost is right already.
+            foreach ($some as $r) {
+                // Gone after the last time anything was put right: its cost is right already.
                 if (strcmp(self::firstOf($moves, (string) $r->id), $last) < 0) {
                     $change[$item] = ($change[$item] ?? 0) + $totals[$r->id] - (int) $r->total_cost_paisa;
                 }
             }
         }
 
-        foreach (array_filter($change) as $item => $paisa) {
-            self::write($season[$item], $why, [$item => 0], [$item => $paisa], $userId);
-        }
+        return array_filter($change);
     }
 
     /** The movement a movement goes back to: the sale of a return, what a reversal took back. @param list<object> $moves */
@@ -282,7 +326,7 @@ final class PutRight
     }
 
     /** @param array<string, int> $change by item @param array<string, int> $stock the part of it that is still in the store; the rest is cost of goods sold */
-    private static function write(BrickSeason $season, Voucher $why, array $change, array $stock, ?string $userId): void
+    private static function write(BrickSeason $season, Voucher|StockEntry $why, array $change, array $stock, ?string $userId): void
     {
         $b = self::business($season);
         $items = Item::query()->withoutGlobalScope('business')->whereIn('id', array_keys($change))->get()->keyBy('id');

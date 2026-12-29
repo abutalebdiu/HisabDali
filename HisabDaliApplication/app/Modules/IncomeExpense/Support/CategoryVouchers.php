@@ -297,7 +297,9 @@ final class CategoryVouchers
                 // Batch 29 (M46.05): what else a printing job cost.
                 + Operation::options(Operation::PRESS_JOB, $keepOperation)
                 // Batch 42 (M71.01): what else an order for furniture cost.
-                + self::furnitureOrders($keepOperation),
+                + self::furnitureOrders($keepOperation)
+                // Batch 45 (M76.04): the chambers of a doctor who has several.
+                + \App\Modules\ChamberPlaces\Support\Places::operationOptions($keepOperation),
             'assets' => Asset::options(),
             'activities' => self::activityOptions(),
         ];

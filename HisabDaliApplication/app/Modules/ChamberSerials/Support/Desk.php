@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 final class Desk
 {
     /**
-     * @param  array{person?: array<string, mixed>, day: string, sitting?: ?string, kind: string, patient?: ?string, by_phone?: bool, sure?: bool, form_key?: ?string}  $data
+     * @param  array{person?: array<string, mixed>, day: string, sitting?: ?string, place?: ?string, kind: string, patient?: ?string, by_phone?: bool, sure?: bool, form_key?: ?string}  $data
      *
      * @throws ChamberException as Serials::give() and Patients::add(); family (choose)
      */

@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Schedule;
 use App\Modules\ChamberPatients\Support\ChamberException;
 use App\Modules\ChamberPatients\Support\ChamberSettings;
+use App\Modules\ChamberPlaces\Support\Places;
 use App\Modules\Operations\Support\ScheduleRules;
 use App\Modules\TravelReminders\Support\Gather;
 use App\Support\Audit\Audit;
@@ -23,6 +24,7 @@ use Illuminate\Support\Str;
  *   from, until   "17:00", "21:00"
  *   max           at most how many serials, or null
  *   minutes       for one patient, or null; none is proposed
+ *   place         id of the chamber (M76.04, batch 45); not there while the doctor has only one
  *   off           {"2027-01-20": {"why": "...", "moved": {"from", "until"} or null}}
  *
  * The days are worked out here and never stored. Another time from a day on
@@ -49,29 +51,41 @@ final class Hours
         return $id !== null && Str::isUuid($id) ? self::query($b)->find($id) : null;
     }
 
+    /** Those of one chamber, or of all (null). @return Builder<Schedule> */
+    private static function of(Business $b, ?string $place): Builder
+    {
+        return self::query($b)->when($place !== null, fn (Builder $q) => $q->whereRaw("schedules.attributes->>'place' = ?", [$place]));
+    }
+
+    /** At which chamber; null while there is only one. */
+    public static function place(Schedule $s): ?string
+    {
+        return self::more($s)['place'] ?? null;
+    }
+
     /** Sittings that hold on the day or begin later, in the order of the week. @return Collection<int, Schedule> */
-    public static function all(Business $b, ?string $day = null): Collection
+    public static function all(Business $b, ?string $day = null, ?string $place = null): Collection
     {
         $day ??= ChamberSettings::today();
 
-        return self::query($b)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $day))->get()
+        return self::of($b, $place)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $day))->get()
             ->sortBy(fn (Schedule $s) => [(int) array_search(self::weekdays($s)[0] ?? '', ScheduleRules::WEEKDAYS, true), (string) self::more($s)['from'], $s->starts_on->toDateString()])->values();
     }
 
     /**
      * The sittings of a day by the clock, those that are off with them.
      *
-     * @return Collection<int, object{schedule: Schedule, day: string, from: string, until: string, max: ?int, minutes: ?int, off: bool, why: ?string, moved: bool, usual: string}>
+     * @return Collection<int, object{schedule: Schedule, day: string, from: string, until: string, max: ?int, minutes: ?int, off: bool, why: ?string, moved: bool, usual: string, place: ?string}>
      */
-    public static function on(Business $b, string $day): Collection
+    public static function on(Business $b, string $day, ?string $place = null): Collection
     {
-        return self::between($b, $day, $day)[$day];
+        return self::between($b, $day, $day, $place)[$day];
     }
 
     /** @return array<string, Collection<int, object>> day => its sittings, every day from the first to the last */
-    public static function between(Business $b, string $from, string $to): array
+    public static function between(Business $b, string $from, string $to, ?string $place = null): array
     {
-        $rows = self::query($b)->where('starts_on', '<=', $to)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $from))->get();
+        $rows = self::of($b, $place)->where('starts_on', '<=', $to)->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $from))->get();
         $out = [];
 
         for ($d = CarbonImmutable::parse($from); ($day = $d->toDateString()) <= $to; $d = $d->addDay()) {
@@ -100,11 +114,11 @@ final class Hours
     }
 
     /** Days off and days with another time, from a day on: day => list of sittings. @return array<string, list<object>> */
-    public static function changes(Business $b, string $from): array
+    public static function changes(Business $b, string $from, ?string $place = null): array
     {
         $out = [];
 
-        foreach (self::query($b)->whereRaw("schedules.attributes->'off' is not null")->get() as $s) {
+        foreach (self::of($b, $place)->whereRaw("schedules.attributes->'off' is not null")->get() as $s) {
             foreach (array_keys((array) (self::more($s)['off'] ?? [])) as $day) {
                 (string) $day >= $from && self::falls($s, (string) $day) && $out[(string) $day][] = self::one($s, (string) $day);
             }
@@ -154,15 +168,15 @@ final class Hours
     /**
      * A new sitting of every week.
      *
-     * @param  array{weekdays: list<string>, from: string, until: string, max?: int|string|null, minutes?: int|string|null, starts_on?: ?string, ends_on?: ?string}  $data
+     * @param  array{weekdays: list<string>, from: string, until: string, max?: int|string|null, minutes?: int|string|null, starts_on?: ?string, ends_on?: ?string, place?: ?string}  $data
      *
-     * @throws ChamberException weekdays, times, ends_before, no_day, many, overlap
+     * @throws ChamberException which, shut (M76.04), weekdays, times, ends_before, no_day, many, overlap
      */
     public static function write(Business $given, array $data, ?string $userId): Schedule
     {
         return DB::transaction(function () use ($given, $data, $userId) {
             $b = self::lock((string) $given->getKey());
-            $row = self::row($data);
+            $row = self::row($data, Places::open($b, $data['place'] ?? null));
             $twin = self::all($b)->first(fn (Schedule $s) => self::rowOf($s) == $row);
 
             // The very same sitting once more is the same form sent twice.
@@ -192,7 +206,8 @@ final class Hours
     {
         return DB::transaction(function () use ($given, $data, $userId, $sure) {
             [$b, $old] = self::lockOne($given);
-            $row = self::row($data);
+            // A sitting stays at its chamber: at another one it is a new sitting.
+            $row = self::row($data, self::place($old));
 
             if (self::rowOf($old) == $row) {
                 return $old;
@@ -262,14 +277,14 @@ final class Hours
         });
     }
 
-    /** Nobody sits on that day at all, or on the days up to $last. @return int days with a sitting @throws ChamberException not_a_day, why, booked (asks) */
-    public static function closed(Business $given, string $day, string $last, ?string $why, bool $sure = false): int
+    /** Nobody sits on that day at all (at one chamber, or at none of them), or on the days up to $last. @return int days with a sitting @throws ChamberException not_a_day, why, booked (asks) */
+    public static function closed(Business $given, string $day, string $last, ?string $why, bool $sure = false, ?string $place = null): int
     {
-        return DB::transaction(function () use ($given, $day, $last, $why, $sure) {
+        return DB::transaction(function () use ($given, $day, $last, $why, $sure, $place) {
             $b = self::lock((string) $given->getKey());
-            $all = array_filter(self::between($b, $day, min(max($day, $last), CarbonImmutable::parse($day)->addDays(60)->toDateString())), fn (Collection $list) => $list->isNotEmpty());
+            $all = array_filter(self::between($b, $day, min(max($day, $last), CarbonImmutable::parse($day)->addDays(60)->toDateString()), $place), fn (Collection $list) => $list->isNotEmpty());
             $all === [] && throw self::no('not_a_day', [], 'day');
-            $n = Serials::openOn($b, array_keys($all));
+            $n = Serials::openOn($b, array_keys($all), place: $place);
             $n > 0 && ! $sure && throw self::no('booked', ['n' => Display::number($n)], 'sure', true);
 
             foreach ($all as $d => $list) {
@@ -309,7 +324,7 @@ final class Hours
         $time = $x['moved'] ?? $a;
 
         return (object) ['schedule' => $s, 'day' => $day, 'from' => (string) $time['from'], 'until' => (string) $time['until'], 'max' => isset($a['max']) ? (int) $a['max'] : null, 'minutes' => isset($a['minutes']) ? (int) $a['minutes'] : null,
-            'off' => $x !== null && ($x['moved'] ?? null) === null, 'why' => $x['why'] ?? null, 'moved' => ($x['moved'] ?? null) !== null, 'usual' => (string) $a['from']];
+            'off' => $x !== null && ($x['moved'] ?? null) === null, 'why' => $x['why'] ?? null, 'moved' => ($x['moved'] ?? null) !== null, 'usual' => (string) $a['from'], 'place' => $a['place'] ?? null];
     }
 
     private static function lock(string $id): Business
@@ -327,12 +342,12 @@ final class Hours
         return [$b, self::query($b)->whereKey($given->getKey())->lockForUpdate()->firstOrFail()];
     }
 
-    /** @param array<string, mixed> $data @return array{weekdays: list<string>, from: string, until: string, max: ?int, minutes: ?int, starts_on: string, ends_on: ?string} */
-    private static function row(array $data): array
+    /** @param array<string, mixed> $data @return array{weekdays: list<string>, from: string, until: string, max: ?int, minutes: ?int, starts_on: string, ends_on: ?string, place: ?string} */
+    private static function row(array $data, ?string $place): array
     {
         $n = fn (string $k, string $most) => blank($data[$k] ?? null) ? null : max(1, min((int) $data[$k], (int) ChamberSettings::get($most)));
         $row = ['weekdays' => array_values(array_intersect(ScheduleRules::WEEKDAYS, (array) ($data['weekdays'] ?? []))), 'from' => (string) ($data['from'] ?? ''), 'until' => (string) ($data['until'] ?? ''), 'max' => $n('max', 'max_max'), 'minutes' => $n('minutes', 'minutes_max'),
-            'starts_on' => blank($data['starts_on'] ?? null) ? ChamberSettings::today() : (string) $data['starts_on'], 'ends_on' => blank($data['ends_on'] ?? null) ? null : (string) $data['ends_on']];
+            'starts_on' => blank($data['starts_on'] ?? null) ? ChamberSettings::today() : (string) $data['starts_on'], 'ends_on' => blank($data['ends_on'] ?? null) ? null : (string) $data['ends_on'], 'place' => $place];
         $row['weekdays'] !== [] || throw self::no('weekdays', [], 'weekdays');
         self::times($row['from'], $row['until']);
         $row['ends_on'] === null || $row['ends_on'] >= $row['starts_on'] || throw self::no('ends_before', [], 'ends_on');
@@ -346,7 +361,7 @@ final class Hours
     {
         $a = self::more($s);
 
-        return ['weekdays' => self::weekdays($s), 'from' => (string) $a['from'], 'until' => (string) $a['until'], 'max' => $a['max'] ?? null, 'minutes' => $a['minutes'] ?? null, 'starts_on' => $s->starts_on->toDateString(), 'ends_on' => $s->ends_on?->toDateString()];
+        return ['weekdays' => self::weekdays($s), 'from' => (string) $a['from'], 'until' => (string) $a['until'], 'max' => $a['max'] ?? null, 'minutes' => $a['minutes'] ?? null, 'starts_on' => $s->starts_on->toDateString(), 'ends_on' => $s->ends_on?->toDateString(), 'place' => $a['place'] ?? null];
     }
 
     /** @throws ChamberException times */
@@ -364,11 +379,11 @@ final class Hours
             }
 
             $o = self::rowOf($s);
-            self::meets($row, $o) && self::common($row, $o) && throw self::overlap(self::text($s));
+            self::meets($row, $o) && self::common($row, $o) && throw self::overlap($b, self::text($s), $o['place']);
 
             foreach ((array) (self::more($s)['off'] ?? []) as $day => $x) {
                 ($x['moved'] ?? null) !== null && $day >= $row['starts_on'] && in_array(self::weekday((string) $day), $row['weekdays'], true) && ($row['ends_on'] === null || $day <= $row['ends_on']) && self::meets($row, $x['moved'])
-                    && throw self::overlap(self::dayText((string) $day).', '.self::span($x['moved']['from'], $x['moved']['until']));
+                    && throw self::overlap($b, self::dayText((string) $day).', '.self::span($x['moved']['from'], $x['moved']['until']), $o['place']);
             }
         }
     }
@@ -377,13 +392,14 @@ final class Hours
     private static function checkDay(Business $b, Schedule $s, string $day, array $time): void
     {
         foreach (self::on($b, $day) as $x) {
-            ! $x->off && $x->schedule->getKey() !== $s->getKey() && self::meets($time, ['from' => $x->from, 'until' => $x->until]) && throw self::overlap(self::dayText($day).', '.self::span($x->from, $x->until));
+            ! $x->off && $x->schedule->getKey() !== $s->getKey() && self::meets($time, ['from' => $x->from, 'until' => $x->until]) && throw self::overlap($b, self::dayText($day).', '.self::span($x->from, $x->until), $x->place);
         }
     }
 
-    private static function overlap(string $when): ChamberException
+    /** One doctor sits at one place at a time; with several chambers it is said at which one. */
+    private static function overlap(Business $b, string $when, ?string $place): ChamberException
     {
-        return self::no('overlap', ['when' => $when], 'from');
+        return self::no($place === null ? 'overlap' : 'overlap_at', ['when' => $when, 'place' => (string) Places::name($b, $place)], 'from');
     }
 
     /** One that begins when the other ends does not meet it. @param array<string, mixed> $a @param array<string, mixed> $b */
@@ -421,7 +437,7 @@ final class Hours
         $s = new Schedule;
         $s->forceFill([
             'business_id' => $b->getKey(), 'schedule_type' => self::TYPE, 'title' => __('chamber_hours.sitting', [], 'bn'), 'rule' => ['freq' => 'weekly', 'interval' => 1, 'by_weekday' => $row['weekdays']], 'starts_on' => $row['starts_on'], 'ends_on' => $row['ends_on'],
-            'attributes' => ['from' => $row['from'], 'until' => $row['until'], 'max' => $row['max'], 'minutes' => $row['minutes']] + ($off === [] ? [] : ['off' => $off]), 'created_by' => $userId,
+            'attributes' => ['from' => $row['from'], 'until' => $row['until'], 'max' => $row['max'], 'minutes' => $row['minutes']] + ($row['place'] === null ? [] : ['place' => $row['place']]) + ($off === [] ? [] : ['off' => $off]), 'created_by' => $userId,
         ])->save();
 
         return $s->refresh();

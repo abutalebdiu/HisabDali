@@ -189,6 +189,20 @@ class ChamberFeeTest extends TestCase
         $this->assertSame(600.0, $this->ledger('4998'));
     }
 
+    public function test_every_reason_of_the_list_is_long_enough_for_the_books(): void
+    {
+        $this->rate();
+        $serial = $this->serial();
+
+        foreach (VisitFees::UNDO as $why) {
+            $fee = $this->took($serial);
+            VisitFees::undo($fee, $why, $this->by());
+            $this->assertFalse($fee->refresh()->stands(), $why);
+        }
+
+        $this->assertSame(0.0, $this->ledger('4998'));
+    }
+
     public function test_what_was_not_taken_is_a_list_and_no_debt(): void
     {
         $this->rate();

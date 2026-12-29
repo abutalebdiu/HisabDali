@@ -103,13 +103,18 @@ class SmsMessage extends Model
             return (string) __('chamber_serials.sms_hidden');
         }
 
+        // Batch 45 (M77.05): that somebody has papers at a diagnostic centre, only for who may see its patients.
+        if ($this->purpose === \App\Modules\DiagReady\Support\PaperSms::PURPOSE && \App\Modules\DiagReady\Support\PaperSms::veiled()) {
+            return (string) __('diag_ready.hidden');
+        }
+
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
     }
 
     /** Batch 31 (M50.05): that somebody was reminded says that he owes, so who may not see charges is not told whom it went to. Only the model in hand changes. */
     public function veiled(): self
     {
-        if (($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) || (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled()) || ($this->purpose === \App\Modules\ChamberSerials\Support\SerialSms::PURPOSE && \App\Modules\ChamberSerials\Support\SerialSms::veiled())) {
+        if (($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) || (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled()) || ($this->purpose === \App\Modules\ChamberSerials\Support\SerialSms::PURPOSE && \App\Modules\ChamberSerials\Support\SerialSms::veiled()) || ($this->purpose === \App\Modules\DiagReady\Support\PaperSms::PURPOSE && \App\Modules\DiagReady\Support\PaperSms::veiled())) {
             $this->setRelation('party', (new Party)->forceFill(['name' => __('payroll.hidden_person')]))->setAttribute('mobile', '');
         }
 
