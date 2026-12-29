@@ -13,11 +13,13 @@ use App\Modules\SalePlans\Requests\SalePlanRequest;
 use App\Modules\SalePlans\Support\PlanMoney;
 use App\Modules\SalePlans\Support\PlanReport;
 use App\Modules\SalePlans\Support\PlanSettings;
+use App\Modules\SalePlans\Support\PlanShop;
 use App\Modules\SalePlans\Support\SalePlans;
 use App\Modules\Sales\Support\SalesBook;
 use App\Modules\UsedPhones\Controllers\PhoneShopPages;
 use App\Modules\UsedPhones\Controllers\UsedExchangeController;
 use App\Modules\UsedPhones\Support\PhoneShopException;
+use App\Support\Access\Access;
 use App\Support\BanglaInput;
 use App\Support\Display;
 use Carbon\CarbonImmutable;
@@ -62,7 +64,7 @@ class SalePlanController extends Controller
         return view('sale_plans::index', ['plans' => $plans, 'money' => $money, 'sums' => $sums, 'words' => $words, 'tab' => $tab, 'tabs' => self::TABS]);
     }
 
-    /** ?sale=… for a credit sale that is there already */
+    /** ?sale=… for a credit sale that is there already, ?item=… for goods out of a list (batch 42: the showroom of a furniture workshop) */
     public function create(Request $request): View|RedirectResponse
     {
         $b = self::business();
@@ -78,7 +80,7 @@ class SalePlanController extends Controller
             }
         }
 
-        return view('sale_plans::create', ['sale' => $sale, 'open' => $sale === null ? null : SalesBook::openOn($sale), 'people' => self::people(), 'goods' => $sale === null ? UsedExchangeController::goods() : [], 'accounts' => SalesBook::paymentAccounts($b), 'cash' => (string) SalesBook::cashAccountId($b), 'key' => self::key(),
+        return view('sale_plans::create', ['sale' => $sale, 'open' => $sale === null ? null : SalesBook::openOn($sale), 'people' => self::people(), 'goods' => $sale !== null ? [] : (PlanShop::phones($b) ? UsedExchangeController::goods() : PlanShop::goods($b)), 'phones' => PlanShop::phones($b), 'item' => is_string($request->query('item')) && Str::isUuid($request->query('item')) ? $request->query('item') : null, 'accounts' => SalesBook::paymentAccounts($b), 'cash' => (string) SalesBook::cashAccountId($b), 'key' => self::key(),
             'rows' => self::typedRows(), 'first' => CarbonImmutable::parse(PlanSettings::today())->addMonthNoOverflow()->toDateString(), 'lines' => (int) PlanSettings::get('lines')]);
     }
 
@@ -176,7 +178,7 @@ class SalePlanController extends Controller
         $b = self::business();
         $period = ReportPeriod::fromRequest($request);
         $by = in_array($request->query('by'), PlanReport::BY, true) ? (string) $request->query('by') : PlanReport::BY[0];
-        $entry = ReportRegistry::find(PlanReport::REPORT);
+        $entry = ReportRegistry::find(PlanShop::phones($b) && Access::allows('commerce.phone_shop.plan.view') ? PlanReport::REPORT : PlanReport::FURNITURE);
         $report = PlanReport::report($b, $period, $by);
         $format = $request->query('export');
 

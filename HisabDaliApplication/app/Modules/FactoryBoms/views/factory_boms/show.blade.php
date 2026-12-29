@@ -30,7 +30,7 @@
             @if ($sell !== null)<div class="card !p-3"><dt class="text-xs text-gray-600">{{ __('factory_boms.cost.sell') }}</dt><dd class="font-semibold">{{ Money::show($sell) }}</dd></div>@endif
         @endif
     </dl>
-    @if ($money)<p class="help mb-4 max-w-3xl">{{ __('factory_boms.cost.help') }} {{ __('factory_orders.wages_next') }} @if ($f['unpriced'] !== [])<span class="text-amber-800">{{ __('factory_boms.cost.unpriced', ['list' => implode(', ', $f['unpriced'])]) }}</span>@endif</p>@endif
+    @if ($money)<p class="help mb-4 max-w-3xl">{{ __('factory_boms.cost.help') }} @if (Route::has('panel.factory_costs.index'))@allowed('commerce.factory.cost.view')<a class="underline" href="{{ route('panel.factory_costs.show', $item->id) }}">{{ __('factory_costs.link_all') }}</a>@endallowed @endif @if ($f['unpriced'] !== [])<span class="text-amber-800">{{ __('factory_boms.cost.unpriced', ['list' => implode(', ', $f['unpriced'])]) }}</span>@endif</p>@endif
 
     <section class="card mb-4 mt-4 max-w-3xl"><h2 class="font-semibold">{{ __('factory_boms.reckon.title') }}</h2>
         <form method="GET" action="{{ route('panel.factory_boms.show', $factoryBom) }}" class="mt-2 flex flex-wrap items-end gap-2"><div class="w-40"><x-form.number name="make" :label="__('factory_boms.fields.make').' ('.$unit.')'" :decimals="3" :value="$make > 0 ? $q($make) : null" /></div><button type="submit" class="btn-secondary">{{ __('factory_boms.reckon.button') }}</button></form>

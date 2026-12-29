@@ -54,7 +54,7 @@
         <section class="card space-y-3">
             <p class="text-sm">{{ __('purchase_returns.total_value') }}: <span class="font-semibold" data-return-total>—</span></p>
             @if ($purchase->party_id)
-                <p class="text-sm text-gray-600">{{ $owed > 0 ? __('purchase_returns.owed_now', ['party' => $purchase->party->name, 'amount' => Display::money(Num::taka($owed))]) : __('purchase_returns.nothing_owed', ['party' => $purchase->party->name]) }}</p>
+                <p class="text-sm text-gray-600">{{ $owedUnseen ? __('supplier_payments.owed_unseen', ['party' => $purchase->party->name]) : ($owed > 0 ? __('purchase_returns.owed_now', ['party' => $purchase->party->name, 'amount' => Display::money(Num::taka($owed))]) : __('purchase_returns.nothing_owed', ['party' => $purchase->party->name])) }}</p>
                 <x-form.number name="settle_due" :label="__('purchase_returns.fields.settle_due')" :value="old('settle_due')" :help="__('purchase_returns.help.settle_due')" />
             @endif
             <x-form.select name="refund_account_id" :label="__('purchase_returns.fields.refund_account_id')" :value="old('refund_account_id', $cashAccount)" :options="$paymentAccounts" :help="__('purchase_returns.help.refund')" />

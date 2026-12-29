@@ -256,6 +256,7 @@ return [
         'cancelled' => ':number cancelled',
         'expired' => 'Quotation :number expired',
         'ordered' => 'Order :order made from quotation :number',
+        'more' => 'Quantities of order :number changed',
         'progress' => 'Order :number is now: :status',
         'invoiced' => 'Sale :sale made from order :order',
         'advance' => 'Advance of :amount taka on order :order (:number)',

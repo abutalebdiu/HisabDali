@@ -25,12 +25,12 @@ class FactoryRunRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['good', 'spoilt', 'lines.*.qty', 'leftover.qty', 'leftover.taka'];
+        return ['good', 'spoilt', 'lines.*.qty', 'leftover.qty', 'leftover.taka', 'people.*.share'];
     }
 
     protected function textFields(): array
     {
-        return ['note'];
+        return ['note', 'people.*.step'];
     }
 
     protected function prepareForValidation(): void
@@ -67,6 +67,8 @@ class FactoryRunRequest extends FormRequest
             'note' => ['nullable', ...FieldRules::shortText(200)],
             'lined' => ['nullable', 'in:1'],
             'look' => ['nullable', 'in:1'],
+            // M70.03 (batch 42): who made it.
+            ...\App\Modules\WorkWages\Support\Shared::rules(),
         ] + FactoryBomRequest::lineRules('lines', (int) FactorySettings::get('bom_max') + (int) FactorySettings::get('free_rows'));
     }
 
@@ -86,8 +88,9 @@ class FactoryRunRequest extends FormRequest
     public function forLook(): array
     {
         $d = $this->validated();
+        $d['people'] = array_values(array_filter((array) ($d['people'] ?? []), fn ($p) => filled($p['id'] ?? null))) ?: null;
 
-        return array_filter(['look' => 1] + array_intersect_key($d, array_flip(['day', 'good', 'spoilt', 'spoilt_reason', 'store_out_id', 'store_in_id', 'leftover', 'note'])), fn ($v) => $v !== null && $v !== '');
+        return array_filter(['look' => 1] + array_intersect_key($d, array_flip(['people', 'day', 'good', 'spoilt', 'spoilt_reason', 'store_out_id', 'store_in_id', 'leftover', 'note'])), fn ($v) => $v !== null && $v !== '');
     }
 
     public function attributes(): array
@@ -95,6 +98,6 @@ class FactoryRunRequest extends FormRequest
         $f = array_map(strval(...), (array) __('factory_orders.fields'));
         $l = array_map(strval(...), (array) __('factory_boms.fields'));
 
-        return $f + ['lines.*.item_id' => $l['line_item'], 'lines.*.qty' => $l['line_qty'], 'lines.*.unit_id' => $l['line_unit'], 'leftover.item_id' => $f['left_item'], 'leftover.qty' => $f['left_qty'], 'leftover.taka' => $f['left_taka']];
+        return $f + ['lines.*.item_id' => $l['line_item'], 'lines.*.qty' => $l['line_qty'], 'lines.*.unit_id' => $l['line_unit'], 'leftover.item_id' => $f['left_item'], 'leftover.qty' => $f['left_qty'], 'leftover.taka' => $f['left_taka'], 'people.*.id' => __('work_wages.fields.party_id'), 'people.*.step' => __('work_wages.fields.step'), 'people.*.share' => __('work_wages.fields.share')];
     }
 }

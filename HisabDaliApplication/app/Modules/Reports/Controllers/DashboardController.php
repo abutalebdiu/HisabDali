@@ -301,6 +301,30 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 42 (M72): a brick kiln: the three steps of the day, costs, money ahead, wages.
+        if ($business->type === 'brick') {
+            $rows = [
+                ['label' => __('brick_seasons.buttons.raw'), 'icon' => 'plus', 'route' => 'panel.brick_seasons.raw', 'key' => 'commerce.brick.season.record', 'module' => 'M72'],
+                ['label' => __('brick_seasons.buttons.load'), 'icon' => 'cog', 'route' => 'panel.brick_seasons.load', 'key' => 'commerce.brick.season.record', 'module' => 'M72'],
+                ['label' => __('brick_seasons.buttons.out'), 'icon' => 'box', 'route' => 'panel.brick_seasons.out', 'key' => 'commerce.brick.season.record', 'module' => 'M72'],
+                ['label' => __('brick_costs.new'), 'icon' => 'bag', 'route' => 'panel.brick_costs.create', 'key' => 'commerce.brick.cost.record', 'module' => 'M72'],
+                ['label' => __('brick_seasons.nav.dadons'), 'icon' => 'users', 'route' => 'panel.brick_dadons.index', 'key' => 'commerce.brick.dadon.view', 'module' => 'M72'],
+                ['label' => __('brick_seasons.nav.wages'), 'icon' => 'cash', 'route' => 'panel.brick_wages.index', 'key' => 'commerce.brick.wage.view', 'module' => 'M72'],
+            ];
+        }
+
+        // Batch 42 (M71): a furniture workshop: quotes and orders, wood measured, goods used, the showroom, instalments.
+        if ($business->type === 'furniture') {
+            $rows = [
+                ['label' => __('furniture_makes.home.quotes'), 'icon' => 'doc', 'route' => 'panel.furniture_orders.index', 'key' => 'commerce.furniture.order.view', 'module' => 'M71'],
+                ['label' => __('furniture_makes.home.order'), 'icon' => 'plus', 'route' => 'panel.furniture_orders.create', 'key' => 'commerce.furniture.order.manage', 'module' => 'M71'],
+                ['label' => __('furniture_makes.home.measure'), 'icon' => 'cog', 'route' => 'panel.furniture_goods.measure', 'key' => 'commerce.furniture.make.view', 'module' => 'M71'],
+                ['label' => __('furniture_makes.home.use'), 'icon' => 'bag', 'route' => 'panel.furniture_makes.create', 'with' => ['kind' => 'use'], 'key' => 'commerce.furniture.make.record', 'module' => 'M71'],
+                ['label' => __('furniture_makes.home.showroom'), 'icon' => 'box', 'route' => 'panel.furniture_goods.showroom', 'key' => 'core.inventory.item.view', 'module' => 'M71'],
+                ['label' => __('furniture_makes.home.plans'), 'icon' => 'calendar', 'route' => 'panel.sale_plans.index', 'key' => 'commerce.furniture.plan.view', 'module' => 'M71'],
+            ];
+        }
+
         // Batch 41 (M69): a hotel, guest house or resort: the calendar, a new booking, who comes and leaves, what goes on a room, the bills.
         if ($business->type === 'hotel') {
             $rows = [
@@ -376,6 +400,10 @@ class DashboardController extends Controller
                 \App\Modules\MillRuns\Support\MillKinds::does($business, 'storage') ? array_filter([['cold_rooms', 'panel.cold_rooms.index', 'agri.rice_mill.storage.manage'], ['cold_seasons', 'panel.cold_seasons.index', 'agri.rice_mill.storage.manage'], ['cold_lots', 'panel.cold_lots.index', 'agri.rice_mill.storage.record']], fn ($s) => Route::has($s[1])) : []),
             // Batch 41 (M70): the last word says of what kind the rows have to be.
             'factory' => [['factory_raw', 'panel.factory_goods.raw', 'core.inventory.item.create', 'factory_goods', 'raw'], ['factory_goods', 'panel.factory_goods.index', 'core.inventory.item.create', 'factory_goods', 'made'], ['factory_boms', 'panel.factory_boms.index', 'commerce.factory.bom.manage'], ['factory_orders', 'panel.factory_orders.index', 'commerce.factory.order.record']],
+            // Batch 42 (M72).
+            'brick' => [['brick_seasons', 'panel.brick_seasons.create', 'commerce.brick.season.manage'], ['brick_sardars', 'panel.brick_sardars.create', 'commerce.brick.dadon.manage'], ['brick_raws', 'panel.brick_seasons.raw', 'commerce.brick.season.record']],
+            // Batch 42 (M71).
+            'furniture' => [['furniture_goods', 'panel.furniture_goods.index', 'core.inventory.item.create'], ['furniture_orders', 'panel.furniture_orders.create', 'commerce.furniture.order.manage'], ['furniture_makes', 'panel.furniture_makes.index', 'commerce.furniture.make.record']],
             // Batch 40 (M67).
             'bakery' => [['bake_goods', 'panel.bake_goods.index', 'core.inventory.item.create'], ['bake_recipes', 'panel.bake_recipes.index', 'commerce.bakery.recipe.manage'], ['bake_batches', 'panel.bake_batches.index', 'commerce.bakery.batch.record']],
             // Batch 40 (M68).

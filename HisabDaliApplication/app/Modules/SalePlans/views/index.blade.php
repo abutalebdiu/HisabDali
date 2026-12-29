@@ -3,7 +3,7 @@
 <x-layouts.panel :title="__('sale_plans.title')">
     @include('sale_plans::partials.nav', ['at' => 'list'])
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><h1 class="text-xl font-semibold sm:text-2xl">{{ __('sale_plans.title') }}</h1>
-        @allowed('commerce.phone_shop.plan.manage')<a href="{{ route('panel.sale_plans.create') }}" class="btn-primary !py-3">+ {{ __('sale_plans.new') }}</a>@endallowed</div>
+        @if (\App\Modules\SalePlans\Support\PlanShop::may('manage'))<a href="{{ route('panel.sale_plans.create') }}" class="btn-primary !py-3">+ {{ __('sale_plans.new') }}</a>@endif</div>
     <dl class="mb-4 grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">@foreach (['late', 'today', 'soon', 'open'] as $k)<div class="card !p-3"><dt class="text-sm text-gray-600">{{ __('sale_plans.sums.'.$k) }}</dt><dd @class(['font-semibold', 'text-rose-700' => $k === 'late' && $sums[$k] > 0])>{{ Money::show($sums[$k]) }}</dd></div>@endforeach</dl>
     <form method="GET" action="{{ route('panel.sale_plans.index') }}" class="mb-3 flex max-w-xl gap-2" role="search"><input type="search" name="q" value="{{ $words }}" maxlength="60" class="input" placeholder="{{ __('sale_plans.search') }}" aria-label="{{ __('sale_plans.search') }}"><button type="submit" class="btn-secondary">{{ __('ui.search') }}</button></form>
     @if ($words !== '')<p class="mb-3 text-sm">{{ __('sale_plans.found', ['q' => $words]) }} · <a href="{{ route('panel.sale_plans.index') }}" class="btn-link !px-0">{{ __('ui.clear') }}</a></p>

@@ -62,7 +62,7 @@ final class SalePlans
             $plan->forceFill(['business_id' => $b->getKey(), 'voucher_id' => $sale->getKey(), 'party_id' => $sale->party_id, 'guarantor_id' => $guarantor, 'freq' => ($data['freq'] ?? null) === 'weekly' ? 'weekly' : 'monthly', 'remind_days' => (int) ($data['remind_days'] ?? PlanSettings::get('remind_days')), 'note' => ($data['note'] ?? null) ?: null, 'form_key' => $key, 'created_by' => $userId]);
             $plan->forceFill(['before_paisa' => SalesBook::collectedAgainst((string) $b->getKey(), (string) $sale->party_id)[(string) $sale->getKey()] ?? 0])->save();
             self::write($plan, $rows);
-            Audit::record('commerce.phone_shop.plan.created', $plan, summary: (string) __('sale_plans.audit.created', ['number' => $sale->number, 'n' => count($rows)], 'bn'), meta: ['voucher_id' => (string) $sale->getKey(), 'count' => count($rows)], business: $b);
+            Audit::record(PlanShop::key($b).'.plan.created', $plan, summary: (string) __('sale_plans.audit.created', ['number' => $sale->number, 'n' => count($rows)], 'bn'), meta: ['voucher_id' => (string) $sale->getKey(), 'count' => count($rows)], business: $b);
 
             return $plan;
         }, 2);
@@ -93,6 +93,8 @@ final class SalePlans
     public static function take(Business $b, SalePlan $plan, array $data, string $userId): Voucher
     {
         return DB::transaction(function () use ($b, $plan, $data, $userId) {
+            // The shop first, as every voucher does it (batch 42).
+            UsedBook::lock($b);
             $row = self::lock($plan);
             $key = strtolower($data['form_key']);
             $again = Voucher::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('voucher_type', 'collection')->where('party_id', $row->party_id)->whereRaw("meta->>'sale_plan_key' = ?", [$key])->first();
@@ -103,14 +105,17 @@ final class SalePlans
 
             // The customer's money waits for its turn, so that two people cannot take the same instalment twice.
             DB::table('parties')->where('id', $row->party_id)->lockForUpdate()->first();
-            $open = SalesBook::openOn($row->sale()->firstOrFail());
+            $sale = $row->sale()->firstOrFail();
+            $open = SalesBook::openOn($sale);
             $data['paisa'] > 0 || throw new PhoneShopException('sale_plans.amount', [], 'amount');
             $data['paisa'] <= $open || throw new PhoneShopException('sale_plans.over_open', ['left' => Money::show($open)], 'amount');
 
             // follow() runs behind it (PlanKeeper).
             return SalesService::createCollection($b, [
                 'party_id' => (string) $row->party_id, 'voucher_date' => PlanSettings::today(), 'payments' => [['account_id' => $data['account_id'] ?: SalesBook::cashAccountId($b), 'amount' => Money::toTaka($data['paisa'])]],
-                'allocations' => [(string) $row->voucher_id => Money::toTaka($data['paisa'])], 'notes' => ($data['note'] ?? null) ?: null, 'meta' => ['sale_plan_id' => (string) $row->getKey(), 'sale_plan_key' => $key],
+                'allocations' => [(string) $row->voucher_id => Money::toTaka($data['paisa'])], 'notes' => ($data['note'] ?? null) ?: null, 'meta' => ['sale_plan_id' => (string) $row->getKey(), 'sale_plan_key' => $key]
+                    // Batch 42 (M71.01): on the bill of an order for furniture it is money of that order too, also when the bill is taken back.
+                    + array_intersect_key((array) $sale->meta, ['furniture_order_id' => 1, 'furniture_order_number' => 1]),
             ], $userId);
         }, 2);
     }
@@ -128,7 +133,7 @@ final class SalePlans
             count($paid) + count($rows) <= 2 * (int) PlanSettings::get('count_max') || throw new PhoneShopException('sale_plans.too_many', ['n' => (int) PlanSettings::get('count_max')], 'rows');
             self::note($row, 'person', $word, $userId);
             self::write($row, [...$paid, ...$rows]);
-            Audit::record('commerce.phone_shop.plan.changed', $row, summary: (string) __('sale_plans.audit.changed', ['number' => $row->sale->number], 'bn'), meta: ['count' => count($rows)], business: $b);
+            Audit::record(PlanShop::key($b).'.plan.changed', $row, summary: (string) __('sale_plans.audit.changed', ['number' => $row->sale->number], 'bn'), meta: ['count' => count($rows)], business: $b);
         });
     }
 
@@ -140,7 +145,7 @@ final class SalePlans
             $row->forceFill(['guarantor_id' => self::guarantor($b, (array) ($data['guarantor'] ?? []), (string) $row->party_id), 'remind_days' => (int) ($data['remind_days'] ?? $row->remind_days), 'note' => ($data['note'] ?? null) ?: null]);
             $fields = array_keys($row->getDirty());
             $row->save();
-            $fields === [] || Audit::record('commerce.phone_shop.plan.details', $row, summary: (string) __('sale_plans.audit.details', ['number' => $row->sale->number], 'bn'), meta: ['fields' => $fields], business: $b);
+            $fields === [] || Audit::record(PlanShop::key($b).'.plan.details', $row, summary: (string) __('sale_plans.audit.details', ['number' => $row->sale->number], 'bn'), meta: ['fields' => $fields], business: $b);
         });
     }
 
@@ -225,11 +230,16 @@ final class SalePlans
 
         foreach ((array) ($data['items'] ?? []) as $i => $row) {
             if (filled($row['number'] ?? null) || filled($row['item_id'] ?? null) || filled($row['price'] ?? null)) {
-                $items[] = SellRow::of($b, (array) $row, 'items.'.$i);
+                try {
+                    $items[] = SellRow::of($b, (array) $row, 'items.'.$i);
+                } catch (PhoneShopException $e) {
+                    // Batch 42 (M71.04): a furniture workshop is not asked for an IMEI.
+                    throw $e->key === 'used_phones.goods' && ! PlanShop::phones($b) ? new PhoneShopException('sale_plans.goods', [], $e->field) : $e;
+                }
             }
         }
 
-        return $items !== [] ? $items : throw new PhoneShopException('used_phones.goods', [], 'items.0.item_id');
+        return $items !== [] ? $items : throw new PhoneShopException(PlanShop::phones($b) ? 'used_phones.goods' : 'sale_plans.goods', [], 'items.0.item_id');
     }
 
     /** @param array<string, mixed> $data @throws PhoneShopException same_guarantor */

@@ -83,6 +83,8 @@ class PurchaseReturnController extends Controller
         $same = $lot === null ? collect() : $rows->pluck('line')->filter(fn (VoucherLine $l) => (string) $l->item_id === (string) $lot->item_id);
         $lotLine = $same->count() < 2 ? $same->first() : $same->first(fn (VoucherLine $l) => data_get($l->meta, 'expiry_date') === $lot->expires_on?->toDateString());
 
+        $unseen = $purchase->party_id && Suppliers::owedUnseen($business, (string) $purchase->party_id); // batch 42
+
         return view('purchases::purchase_returns.create', [
             'lot' => $lotLine === null ? null : $lot,
             'lotLine' => (string) $lotLine?->id,
@@ -91,7 +93,8 @@ class PurchaseReturnController extends Controller
             'stores' => PurchaseForm::stores($business, $rows->map(fn ($r) => $r['line']->stock_location_id)->all()),
             'paymentAccounts' => PurchaseForm::paymentAccounts($business),
             'cashAccount' => Suppliers::accountId($business, PurchaseSettings::account('cash')),
-            'owed' => $purchase->party_id ? Suppliers::owed($business, $purchase->party_id) : 0,
+            'owed' => $purchase->party_id && ! $unseen ? Suppliers::owed($business, $purchase->party_id) : 0,
+            'owedUnseen' => $unseen,
         ]);
     }
 

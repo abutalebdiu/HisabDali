@@ -78,7 +78,7 @@ class FactoryOrderCrudTest extends TestCase
         $this->post(route('panel.factory_orders.made.store', $order), $form)->assertSessionHasNoErrors();
         $this->post(route('panel.factory_orders.made.store', $order), $form)->assertRedirect(route('panel.factory_orders.show', $order));
         $this->assertSame([1, 8400], [FactoryRun::query()->withoutGlobalScopes()->count(), $this->held('grain')[0]]);
-        $this->clean($this->get(route('panel.factory_orders.show', $order)))->assertSee('ভালো ৩ পিস')->assertSee('মাপ ভুল')->assertSee('৳১৯২.০০')->assertSee('৳৬৪.০০')->assertSee('মজুরি আর অন্য খরচ যোগ করে পণ্যের খরচ পরের ধাপে আসবে');
+        $this->clean($this->get(route('panel.factory_orders.show', $order)))->assertSee('ভালো ৩ পিস')->assertSee('মাপ ভুল')->assertSee('৳১৯২.০০')->assertSee('৳৬৪.০০')->assertSee('মজুরি আর অন্য খরচ মিলিয়ে দেখুন');
 
         $url = $this->post(route('panel.factory_orders.made.store', $order), $this->made('2', ['look' => '1', 'note' => 'Night']))->headers->get('Location');
         $this->clean($this->get($url))->assertSee('value="৮০০"', false)->assertSee('name="lined"', false)->assertSee('Night');

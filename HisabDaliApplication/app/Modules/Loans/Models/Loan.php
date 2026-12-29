@@ -119,10 +119,17 @@ class Loan extends Model
         return $this->charge_account !== null;
     }
 
-    /** Who borrowed from an association is private: such loans only for who may see them (batch 30). */
+    /** Given ahead to a sardar or worker of a brick kiln (M72.03, batch 42): no interest, and private as a wage is. */
+    public function isDadon(): bool
+    {
+        return $this->kept_by === 'brick';
+    }
+
+    /** Who borrowed from an association is private: such loans only for who may see them (batch 30); money given ahead at a brick kiln the same (batch 42). */
     public function scopeShown(Builder $query): Builder
     {
-        return \App\Support\Access\Access::allows('community.association.loan.view') ? $query : $query->whereNull($this->qualifyColumn('charge_account'));
+        return $query->unless(\App\Support\Access\Access::allows('community.association.loan.view'), fn (Builder $q) => $q->whereNull($this->qualifyColumn('charge_account')))
+            ->unless(\App\Support\Access\Access::allows('commerce.brick.dadon.view'), fn (Builder $q) => $q->whereNull($this->qualifyColumn('kept_by')));
     }
 
     /** Money lent or borrowed by a person or a family (M52.04, batch 32): neither who nor how much goes into the change log, a schedule or a notice. */
@@ -217,6 +224,6 @@ class Loan extends Model
     public function auditLabel(): string
     {
         // Who borrowed from an association is private (batch 30), and who lent to or borrowed from a home (batch 32).
-        return $this->isMemberLoan() || $this->isAtHome() ? $this->code : $this->optionLabel();
+        return $this->isMemberLoan() || $this->isDadon() || $this->isAtHome() ? $this->code : $this->optionLabel();
     }
 }

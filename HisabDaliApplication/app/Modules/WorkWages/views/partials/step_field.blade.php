@@ -1,0 +1,3 @@
+{{-- M70.03, M71.03, M72.03 "কী কাজ": words with those written before to choose from; in a brick kiln one of the fixed steps. Needs $name, $label, $steps (Works::steps), $trade; $value, $help optional. Added by hand (batch 42). --}}
+@if ($trade === 'brick')<x-form.select :name="$name" :label="$label" :options="$steps" :value="$value ?? null" :help="$help ?? null" />
+@else <x-form.text :name="$name" :label="$label" :value="$value ?? null" maxlength="40" list="work_steps" autocomplete="off" :help="$help ?? null" />@once<datalist id="work_steps">@foreach ($steps as $word)<option value="{{ $word }}"></option>@endforeach</datalist>@endonce @endif

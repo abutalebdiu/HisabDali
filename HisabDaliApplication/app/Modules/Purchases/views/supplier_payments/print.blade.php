@@ -41,7 +41,7 @@
         @if ($allocations !== [])
             <p class="mt-3 text-gray-600">{{ __('supplier_payments.noted_against') }}: @foreach ($allocations as $a){{ $a['number'] }} ({{ $money((int) $a['amount_paisa']) }})@if (! $loop->last), @endif @endforeach</p>
         @endif
-        <p class="mt-2">@if ($owedNow > 0){{ __('supplier_payments.owed_now', ['party' => $voucher->party?->name, 'amount' => $money($owedNow)]) }}@elseif ($owedNow < 0){{ __('supplier_payments.messages.advance_balance', ['party' => $voucher->party?->name, 'amount' => $money(-$owedNow)]) }}@else{{ __('supplier_payments.nothing_owed_now', ['party' => $voucher->party?->name]) }}@endif</p>
+        <p class="mt-2">@if ($owedUnseen)@elseif ($owedNow > 0){{ __('supplier_payments.owed_now', ['party' => $voucher->party?->name, 'amount' => $money($owedNow)]) }}@elseif ($owedNow < 0){{ __('supplier_payments.messages.advance_balance', ['party' => $voucher->party?->name, 'amount' => $money(-$owedNow)]) }}@else{{ __('supplier_payments.nothing_owed_now', ['party' => $voucher->party?->name]) }}@endif</p>
         @if ($voucher->notes)<p class="mt-2">{{ $voucher->notes }}</p>@endif
 
         <div class="mt-12 grid grid-cols-2 gap-8 text-center text-gray-600">

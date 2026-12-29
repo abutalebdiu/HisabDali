@@ -60,7 +60,7 @@ final class LoanSchedule
         $schedule = new Schedule;
         $schedule->forceFill([
             'business_id' => $loan->business_id,
-            'schedule_type' => $loan->isMemberLoan() ? 'member_loan' : (string) LoanSettings::get('schedule_type'), // batch 30: quiet, no list of tasks and no notice names who borrowed
+            'schedule_type' => $loan->isMemberLoan() || $loan->isDadon() ? 'member_loan' : (string) LoanSettings::get('schedule_type'), // batch 30: quiet, no list of tasks and no notice names who borrowed; batch 42: the same for money given ahead at a brick kiln
             // Batch 32: at home neither the name nor the sum stands open here.
             'title' => mb_substr(__('loans.plan.schedule_title', ['code' => $loan->code, 'name' => $loan->isAtHome() ? __('loans.kind_short.'.$loan->loan_kind, [], 'bn') : $loan->name], 'bn'), 0, 120),
             'operation_id' => $loan->operation_id,

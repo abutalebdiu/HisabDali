@@ -1,0 +1,2 @@
+{{-- M71.03 The sum of a job that has none yet. Needs $entry (WorkEntry), $base. Added by hand (batch 42). --}}
+<form method="POST" action="{{ route($base.'work.agree', $entry) }}" class="flex items-center gap-2" novalidate>@csrf<input type="text" inputmode="decimal" name="amount" class="input w-28" aria-label="{{ __('work_wages.fields.sum') }}" placeholder="{{ __('work_wages.fields.sum') }}"><button type="submit" class="btn-secondary">{{ __('work_wages.buttons.agree') }}</button></form>

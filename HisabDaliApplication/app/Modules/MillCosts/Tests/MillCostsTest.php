@@ -191,4 +191,18 @@ class MillCostsTest extends TestCase
         $this->assertSame(6, Voucher::query()->whereNotNull('meta->mill_cost->kind')->count());
         $this->get(route('panel.mill_costs.index'))->assertOk()->assertSee('নমুনা');
     }
+
+    /** Batch 42: a day in Bangla digits, and a cost put right on the common page of expenses keeps its button and what it is for. */
+    public function test_a_day_in_bangla_and_a_cost_put_right_on_the_common_page(): void
+    {
+        $power = $this->wrote('power', '১০০০', ['day' => '২০২৬-১২-১৯']);
+        $this->assertSame('2026-12-19', $power->voucher_date->toDateString());
+        [$header, $lines] = CategoryVouchers::build('expense', ['voucher_date' => '2026-12-19', 'lines' => [['account_id' => $this->account('5110'), 'amount_paisa' => 120000]], 'payments' => [['account_id' => $this->account('1010'), 'amount_paisa' => 120000]]]);
+        $new = \App\Modules\Vouchers\Support\Vouchers::correct($power, 'the bill said more', $header, $lines, (string) $power->created_by);
+        $this->assertSame(['kind' => 'power', 'part' => 'mill'], $new->fresh()->metaValue('mill_cost'));
+        $this->get(route('panel.mill_costs.index'))->assertSee('৳১,২০০.০০');
+        // Another heading is another kind of cost: the button does not stay.
+        [$header, $lines] = CategoryVouchers::build('expense', ['voucher_date' => '2026-12-19', 'lines' => [['account_id' => $this->account('5160'), 'amount_paisa' => 120000]], 'payments' => [['account_id' => $this->account('1010'), 'amount_paisa' => 120000]]]);
+        $this->assertNull(\App\Modules\Vouchers\Support\Vouchers::correct($new->fresh(), 'it was a repair', $header, $lines, (string) $power->created_by)->fresh()->metaValue('mill_cost'));
+    }
 }

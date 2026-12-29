@@ -205,6 +205,43 @@ final class Quotations
     }
 
     /**
+     * More (or, below zero, less again) of some lines of an order at the price
+     * and discount that were agreed: more goods went out than were ordered, with
+     * a word why, or that delivery was taken back. Never below what is billed.
+     * The caller asks for the word and keeps it. Batch 42 (M70.05).
+     *
+     * @param  array<string, int>  $more  order line id => thousandths
+     *
+     * @throws QuotationException cannot_invoice
+     */
+    public static function more(Business $business, Quotation $quotation, array $more, ?string $userId): void
+    {
+        DB::transaction(function () use ($business, $quotation, $more, $userId) {
+            $row = self::locked($quotation);
+            $row->isOrder() || throw new QuotationException('cannot_invoice', ['status' => __('quotations.options.status.'.$row->status)], 'lines');
+            $taken = self::invoicedByLine($row);
+
+            foreach (QuotationLine::withoutGlobalScope('business')->where('quotation_id', $row->getKey())->whereIn('id', array_keys($more))->get() as $line) {
+                $qty = max($taken[(string) $line->id]['qty'] ?? 0, 1, $line->qtyMilli() + (int) $more[(string) $line->id]);
+                $amount = Num::mulDiv($qty, (int) $line->rate_paisa, 1000);
+                // A discount in taka stays the sum that was agreed.
+                $own = $line->discount_type === 'percent' ? \App\Modules\Sales\Support\SaleBuilder::discount('percent', $line->discount_value, $amount) : (int) $line->discount_paisa;
+                $vat = $line->vat_percent === null ? 0 : (int) Bridges::lineVat($business, (string) $line->item_id, $amount - $own - (int) $line->bill_share_paisa, $row->quote_date->format('Y-m-d'))['vat_paisa'];
+                $line->forceFill(['qty' => Num::format($qty, 3), 'invoiced_qty' => Num::format(min($qty, $taken[(string) $line->id]['qty'] ?? 0), 3), 'amount_paisa' => $amount, 'discount_paisa' => $own, 'vat_paisa' => $vat])->save();
+            }
+
+            $lines = QuotationLine::withoutGlobalScope('business')->where('quotation_id', $row->getKey())->get();
+            $was = (int) $row->total_paisa;
+            $subtotal = (int) $lines->sum('amount_paisa');
+            $discount = (int) $lines->sum(fn (QuotationLine $l) => $l->allDiscountPaisa());
+            $row->forceFill(['subtotal_paisa' => $subtotal, 'discount_paisa' => $discount, 'total_paisa' => $subtotal - $discount, 'vat_paisa' => (int) $lines->sum('vat_paisa'), 'updated_by' => $userId])->save();
+            Audit::record('core.sales.quotation.more', $row, summary: __('quotations.audit.more', ['number' => $row->displayNumber()], 'bn'), changes: ['total_paisa' => [$was, $subtotal - $discount]], business: $business);
+            self::refreshProgress($row);
+            $quotation->setRawAttributes($row->getAttributes(), true);
+        });
+    }
+
+    /**
      * Expire the open quotations past their date: one business (on read), or
      * every business (the daily job, wiring B). Returns how many changed.
      */

@@ -260,7 +260,21 @@ class PanelMenu
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
             if (in_array('M70', $on, true)) {
+                $items[] = self::item('factory_wages', __('panel.menu.factory_wages'), 'cash', 'commerce.factory.wage.view', route: 'panel.factory_wages.index'); // batch 42 (M70.03)
                 $items[] = self::item('items', __('panel.menu.factory_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            // Batch 42: what else a furniture workshop (M71) and a brick kiln (M72) have.
+            if (in_array('M71', $on, true)) {
+                $items[] = self::item('furniture_wages', __('panel.menu.furniture_wages'), 'cash', 'commerce.furniture.wage.view', route: 'panel.furniture_wages.index');
+                $items[] = self::item('furniture_goods', __('panel.menu.furniture_goods'), 'tag', 'core.inventory.item.view', route: 'panel.furniture_goods.index');
+                $items[] = self::item('items', __('panel.menu.furniture_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            if (in_array('M72', $on, true)) {
+                $items[] = self::item('brick_dadons', __('panel.menu.brick_dadons'), 'users', 'commerce.brick.dadon.view', route: 'panel.brick_dadons.index');
+                $items[] = self::item('brick_wages', __('panel.menu.brick_wages'), 'cash', 'commerce.brick.wage.view', route: 'panel.brick_wages.index');
+                $items[] = self::item('items', __('panel.menu.brick_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
 
@@ -710,7 +724,7 @@ class PanelMenu
         'catering:Procurement' => ['event_costs', 'bag', 'service.events.cost.view', 'panel.event_costs.index'],
         'catering:Staff' => ['event_teams', 'users', 'service.events.cost.view', 'panel.event_teams.index'],
         'catering:Event billing' => ['event_money', 'cash', 'service.events.money.view', 'panel.event_money.index'],
-        // Batch 41: hotel, guest house and resort (M69); a small factory (M70; costing is M70.04 and orders of buyers M70.05).
+        // Batch 41: hotel, guest house and resort (M69); a small factory (M70).
         'hotel:Rooms' => ['hotel_rooms', 'home', 'service.hotel.room.view', 'panel.hotel_rooms.index'],
         'hotel:Reservations' => ['hotel_stays', 'calendar', 'service.hotel.booking.view', 'panel.hotel_stays.index'],
         'hotel:Check-in and out' => ['hotel_desk', 'key', 'service.hotel.guest.view', 'panel.hotel_desk.index'],
@@ -721,6 +735,17 @@ class PanelMenu
         'factory:Production orders' => ['factory_orders', 'cog', 'commerce.factory.order.view', 'panel.factory_orders.index'],
         'factory:Raw materials' => ['factory_raw', 'bag', 'core.inventory.item.view', 'panel.factory_goods.raw'],
         'factory:Finished goods' => ['factory_goods', 'box', 'core.inventory.item.view', 'panel.factory_goods.index'],
+        // Batch 42: the rest of a factory (M70.04, M70.05), a furniture workshop (M71), a brick kiln (M72; stock and dispatch by class are M72.04, the clearance M72.05).
+        'factory:Costing' => ['factory_costs', 'chart', 'commerce.factory.cost.view', 'panel.factory_costs.index'],
+        'factory:Buyer orders' => ['factory_buyers', 'users', 'commerce.factory.buyer.view', 'panel.factory_buyers.index'],
+        'furniture:Design and quote' => ['furniture_quotes', 'doc', 'commerce.furniture.order.view', 'panel.furniture_orders.quotes'],
+        'furniture:Work orders' => ['furniture_orders', 'cog', 'commerce.furniture.order.view', 'panel.furniture_orders.index'],
+        'furniture:Material cutting' => ['furniture_makes', 'bag', 'commerce.furniture.make.view', 'panel.furniture_makes.index'],
+        'furniture:Delivery' => ['furniture_ready', 'truck', 'commerce.furniture.order.view', 'panel.furniture_orders.ready'],
+        'furniture:Instalments' => ['sale_plans', 'calendar', 'commerce.furniture.plan.view', 'panel.sale_plans.index'],
+        'brick:Production lots' => ['brick_seasons', 'cog', 'commerce.brick.season.view', 'panel.brick_seasons.index'],
+        'brick:Fuel and labour' => ['brick_costs', 'bag', 'commerce.brick.cost.view', 'panel.brick_costs.index'],
+        'brick:Costing' => ['brick_cost_report', 'chart', 'commerce.brick.cost.view', 'panel.brick_costs.report'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

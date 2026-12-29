@@ -99,6 +99,16 @@ class BakeOrdersTest extends TestCase
         $this->assertSame([700000, 700000], [$this->owes($order), $this->of($order)['due']]);
     }
 
+    /** Batch 42: the advance that had been set against the bill can go back. */
+    public function test_called_off_after_the_only_bill_was_taken_back(): void
+    {
+        $order = $this->order(['paid' => '1000']);
+        $move = $this->hand($order, ['rasgulla' => '100']);
+        SalesService::reverseSale(Voucher::query()->findOrFail($move->voucher_id), 'wrong bill, made again', $this->by());
+        $this->off($order, ['back' => '900', 'keep' => '100']);
+        $this->assertSame(['cancelled', 0, 0], [($of = $this->of($order))['state'], $of['over'], $this->owes($order)]);
+    }
+
     public function test_called_off_with_money_given_back_and_kept(): void
     {
         $order = $this->order(['paid' => '3000']);

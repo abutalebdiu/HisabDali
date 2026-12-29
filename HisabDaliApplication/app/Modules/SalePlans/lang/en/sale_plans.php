@@ -17,7 +17,7 @@ return [
     ],
     'freqs' => ['monthly' => 'Every month', 'weekly' => 'Every week'],
     'form' => [
-        'who' => 'Customer', 'goods' => 'What the customer takes', 'goods_help' => 'With the IMEI the goods are known by themselves. The price you write here is the price of the sale.', 'more_goods' => 'More goods', 'cash_help' => 'Only to look at beside it, it is not kept anywhere.',
+        'who' => 'Customer', 'goods' => 'What the customer takes', 'goods_help' => 'With the IMEI the goods are known by themselves. The price you write here is the price of the sale.', 'goods_help_furniture' => 'The price you write here is the price of the sale.', 'more_goods' => 'More goods', 'cash_help' => 'Only to look at beside it, it is not kept anywhere.',
         'down' => 'Paid now', 'days' => 'Instalments', 'days_help' => 'Every month means the same day as the first instalment. In a month without the 31st it is the last day.', 'sale' => 'Sale :number, :name. :sum is open and will be divided into instalments.',
         'show' => 'Show the instalments', 'show_again' => 'Divide again', 'rows' => 'How much on which day', 'rows_help' => 'You can change days and sums. Together they must be exactly what is open.', 'rows_sum' => 'Together :sum', 'save' => 'Save the sale by instalments', 'save_plan' => 'Save the instalments', 'more' => 'Guarantor, reminder, note',
         'guarantor_help' => 'Not needed. Write somebody down only when they know of it.',
@@ -36,7 +36,7 @@ return [
     'done' => ['created' => 'The instalments are saved.', 'paid' => ':sum was taken.', 'changed' => 'The instalments are changed.', 'details' => 'Saved.'],
     'notice' => ['title' => 'Instalments to collect', 'today' => ':n instalments are due today.', 'late' => ':n instalments are past their day.', 'soon' => ':n instalments come soon.'],
     'errors' => [
-        'nothing_open' => 'Nothing is open that could be divided into instalments.', 'sale' => 'This sale was not found, or it has no customer.', 'has_plan' => 'This sale has instalments already.', 'amount' => 'Write how much you took.', 'over_open' => ':left is open, you cannot take more.', 'not_active' => 'These instalments are not running any more.',
+        'goods' => 'Choose the goods.', 'nothing_open' => 'Nothing is open that could be divided into instalments.', 'sale' => 'This sale was not found, or it has no customer.', 'has_plan' => 'This sale has instalments already.', 'amount' => 'Write how much you took.', 'over_open' => ':left is open, you cannot take more.', 'not_active' => 'These instalments are not running any more.',
         'no_rows' => 'Write at least one instalment.', 'too_many' => 'At most :n instalments can be kept.', 'no_day' => 'Write the day of instalment :n.', 'days' => 'The day of instalment :n must come after the one before.', 'sum' => 'The instalments make :sum, but :left is open. Make them equal.', 'same_guarantor' => 'The customer cannot be the own guarantor.', 'count' => 'Write how many instalments.', 'first_on' => 'Write the day of the first instalment.',
     ],
     'audit' => ['created' => 'Instalments made: sale :number, :n of them', 'changed' => 'Instalments changed: sale :number', 'details' => 'Details of instalments changed: sale :number'],

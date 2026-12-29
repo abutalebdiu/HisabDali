@@ -41,7 +41,9 @@
             @include('funds::partials.pick')
             <x-form.number name="principal" :label="__('loans.fields.principal')" :value="$action === 'back' && $next ? Num::taka(min(max(0, $balance), max(0, $next['amount'] - $next['paid'] - $suggestedInterest))) : null" :decimals="2" :help="$action === 'back' ? __('loans.help.principal_back') : null" />
             @if ($action === 'back')
+                @unless ($loan->isDadon()){{-- Batch 42 (M72.03): no interest on money given ahead at a kiln. --}}
                 <x-form.number name="interest" :label="__($loan->isTaken() ? 'loans.fields.interest' : 'loans.fields.interest_received')" :value="$suggestedInterest ? Num::taka($suggestedInterest) : null" :decimals="2" :help="__('loans.help.interest')" />
+                @endunless
                 @unless ($loan->isTaken())
                     <x-form.number name="cost" :label="__('loans.fields.cost')" :decimals="2" :help="__('loans.help.cost')" />
                 @endunless

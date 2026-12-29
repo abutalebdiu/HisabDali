@@ -16,6 +16,7 @@ return [
     'total_paid' => 'Total paid',
     'show_balance' => 'Show balance',
     'owed_now' => 'Owed to :party now: :amount',
+    'owed_unseen' => 'You may not see how much is owed to :party',
     'nothing_owed_now' => 'Nothing is owed to :party now',
     'customer_owes' => ':party also buys from you and owes you :amount. You can set part of it off.',
     'confirm_advance' => 'Yes, keep the extra as an advance',
@@ -49,6 +50,8 @@ return [
     'messages' => [
         'saved' => ':number: :amount paid; still owed :left',
         'more_than_owed' => ':owed is owed. Paying :advance more leaves it as an advance. Pay?',
+        'owed_unseen' => 'You may not see how much is owed. Anything above it stays as an advance. Pay :amount?',
+        'saved_unseen' => ':number: :amount paid',
         'nothing_owed' => 'Nothing is owed now. The whole :amount will be an advance.',
         'advance_balance' => 'Advance paid to :party: :amount',
         'worker_owed' => ':party is owed :amount in wages. To pay wages, use "Pay wages".',

@@ -197,7 +197,7 @@
                         @endallowed
                     @endif
                 </section>
-                @includeWhen(\App\Modules\Reports\Support\ModuleSwitch::on($business, 'M63'), 'sale_plans::partials.on_sale') {{-- batch 38 (M63.05) --}}
+                @includeWhen(\App\Modules\SalePlans\Support\PlanShop::on($business), 'sale_plans::partials.on_sale') {{-- batch 38 (M63.05), batch 42 (M71.04) --}}
 
                 @allowed('core.sales.sale.reverse')
                 <section class="card">

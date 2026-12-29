@@ -184,12 +184,12 @@ final class FactoryFigures
 
     /**
      * What went in and came out of these runs: run_id, item_id, part (used,
-     * waste, made, left), qty (own unit) and paisa.
+     * waste, made, left), qty (own unit) and paisa. FactoryCosts\Support\ProductCosts reads it too (batch 42).
      *
      * @param  list<string>  $runIds
      * @return Collection<int, \stdClass>
      */
-    private static function lines(array $runIds): Collection
+    public static function lines(array $runIds): Collection
     {
         if ($runIds === []) {
             return collect();

@@ -19,7 +19,7 @@ class MillCostRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['sum'];
+        return ['sum', 'day'];
     }
 
     protected function textFields(): array

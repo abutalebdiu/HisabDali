@@ -16,6 +16,7 @@ return [
     'total_paid' => 'মোট দেওয়া',
     'show_balance' => 'বাকি দেখুন',
     'owed_now' => ':party-এর কাছে এখন বাকি :amount',
+    'owed_unseen' => ':party-এর কাছে কত বাকি, তা দেখার অনুমতি আপনার নেই',
     'nothing_owed_now' => ':party-এর কাছে এখন বাকি নেই',
     'customer_owes' => ':party আপনার কাছ থেকে কিনেছেন; আপনার পাওনা :amount। চাইলে এর থেকে কাটাকাটি করতে পারেন।',
     'confirm_advance' => 'হ্যাঁ, বাড়তি টাকা অগ্রিম হিসেবে থাকুক',
@@ -49,6 +50,8 @@ return [
     'messages' => [
         'saved' => ':number: :amount দেওয়া হলো; এখন বাকি :left',
         'more_than_owed' => 'বাকি :owed। :advance বেশি দিলে তা অগ্রিম হিসেবে থাকবে। দেবেন?',
+        'owed_unseen' => 'তাঁর কাছে কত বাকি, তা দেখার অনুমতি আপনার নেই। বাকির চেয়ে বেশি হলে বাড়তি টাকা অগ্রিম হিসেবে থাকবে। :amount দেবেন?',
+        'saved_unseen' => ':number: :amount দেওয়া হলো',
         'nothing_owed' => 'এখন কোনো বাকি নেই। দিলে পুরো :amount অগ্রিম হবে।',
         'advance_balance' => ':party-কে অগ্রিম দেওয়া আছে :amount',
         'worker_owed' => ':party-এর মজুরি বাকি আছে :amount। মজুরি দিলে "মজুরি দিন" ব্যবহার করুন।',

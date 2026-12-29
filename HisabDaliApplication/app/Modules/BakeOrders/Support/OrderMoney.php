@@ -23,12 +23,13 @@ use Illuminate\Support\Collection;
 /**
  * M67.03 The money of an order for an event. What is taken is the ordinary
  * advance of the order (a collection that is set against its bills and nothing
- * else); once all is billed, an ordinary collection for these bills. What is
+ * else); once all is billed, an ordinary collection for these bills, linked
+ * to the order as well. What is
  * over when an order is called off goes back (KF advance_back) or is kept as
  * an income (4090), and is marked on the collection it came from, as
  * TailorOrders does it. Nothing is kept here: OrderBook::figures() reads the
- * papers. BakeOrderKeeper sees to papers that are taken back. Added by hand
- * (batch 40).
+ * papers. BakeOrderKeeper sees to papers that are taken back. collect, settle
+ * and loosen serve any PartOrder (batch 42). Added by hand (batch 40).
  */
 final class OrderMoney
 {
@@ -48,7 +49,7 @@ final class OrderMoney
     }
 
     /** Inside a transaction that holds the order. @throws BakeOrderException amount, paid_over */
-    public static function collect(Business $b, BakeOrder $row, int $paisa, ?string $accountId, string $day, string $userId): Voucher
+    public static function collect(Business $b, PartOrder $row, int $paisa, ?string $accountId, string $day, string $userId): Voucher
     {
         $of = OrderBook::figures($b, collect([$row]))[(string) $row->getKey()];
         $paisa <= 0 && throw new BakeOrderException('amount', [], 'paid');
@@ -67,7 +68,12 @@ final class OrderMoney
             $left -= max(0, $sum);
         }
 
-        return SalesService::createCollection($b, ['party_id' => (string) $row->quotation->party_id, 'voucher_date' => $day, 'payments' => [self::to($b, $accountId, $paisa)], 'allocations' => $to, 'notes' => __('quotations.advance.note', ['order' => $row->quotation->order_number], 'bn')], $userId);
+        $voucher = SalesService::createCollection($b, ['party_id' => (string) $row->quotation->party_id, 'voucher_date' => $day, 'payments' => [self::to($b, $accountId, $paisa)], 'allocations' => $to, 'notes' => __('quotations.advance.note', ['order' => $row->quotation->order_number], 'bn'),
+            'meta' => ['sales_order_id' => (string) $row->quotation_id, 'sales_order_number' => (string) $row->quotation->order_number]], $userId);
+        // It stays money of this order when goods come back or the bill is taken back and written anew (batch 42).
+        (new QuotationLink)->forceFill(['business_id' => $b->getKey(), 'quotation_id' => $row->quotation_id, 'kind' => QuotationLink::ADVANCE, 'voucher_id' => $voucher->getKey(), 'amount_paisa' => (int) $voucher->total_paisa, 'lines' => [], 'created_by' => $userId])->save();
+
+        return $voucher;
     }
 
     /** What is over of an order that is called off, now or later. $data: form_key, back, keep (taka), account_id. @param array<string, mixed> $data @throws BakeOrderException amount, back_over */
@@ -82,7 +88,7 @@ final class OrderMoney
     }
 
     /** Inside a transaction that holds the order. @param array<string, mixed> $data @throws BakeOrderException back_over */
-    public static function settle(Business $b, BakeOrder $row, array $data, string $userId): void
+    public static function settle(Business $b, PartOrder $row, array $data, string $userId): void
     {
         $back = filled($data['back'] ?? null) ? Money::toPaisa((string) $data['back']) : 0;
         $keep = filled($data['keep'] ?? null) ? Money::toPaisa((string) $data['keep']) : 0;
@@ -99,21 +105,17 @@ final class OrderMoney
         [$today, $party, $number] = [OrderSettings::today(), (string) $row->quotation->party_id, $row->number()];
 
         // Money goes back: what stood ahead on the account of the customer is less.
-        $back > 0 && self::spend($b, $row, $back, 'back', fn () => Vouchers::create($b, 'advance_back', ['voucher_date' => $today, 'party_id' => $party, 'notes' => __('bake_orders.papers.back', ['number' => $number], 'bn'), 'meta' => ['bake_order_id' => (string) $row->getKey()]],
+        $back > 0 && self::spend($b, $row, $back, 'back', fn () => Vouchers::create($b, 'advance_back', ['voucher_date' => $today, 'party_id' => $party, 'notes' => __($row->words().'.papers.back', ['number' => $number], 'bn'), 'meta' => [$row->auditType().'_id' => (string) $row->getKey()]],
             [['line_kind' => 'account', 'account_id' => SalesBook::accountId((string) $b->getKey(), AdvanceBackType::DUE), 'amount_paisa' => $back], ...SaleBuilder::moneyLines($b, [self::to($b, $data['account_id'] ?? null, $back)], 'account_id')], $userId));
         // An income the customer "owes": it takes the advance on the account, no money moves.
-        $keep > 0 && self::spend($b, $row, $keep, 'kept', fn () => CategoryVouchers::record($b, 'income', ['voucher_date' => $today, 'party_id' => $party, 'notes' => __('bake_orders.papers.kept', ['number' => $number], 'bn'),
-            'lines' => [['account_id' => SalesBook::accountId((string) $b->getKey(), self::KEPT), 'amount_paisa' => $keep, 'description' => __('bake_orders.papers.kept_line', [], 'bn')]]], $userId));
+        $keep > 0 && self::spend($b, $row, $keep, 'kept', fn () => CategoryVouchers::record($b, 'income', ['voucher_date' => $today, 'party_id' => $party, 'notes' => __($row->words().'.papers.kept', ['number' => $number], 'bn'),
+            'lines' => [['account_id' => SalesBook::accountId((string) $b->getKey(), self::KEPT), 'amount_paisa' => $keep, 'description' => __($row->words().'.papers.kept_line', [], 'bn')]]], $userId));
     }
 
     /** Goods came back of a bill that was paid out of the advance: what is set against it beyond its worth is free for the rest of the order, or to be given back. Inside a transaction that holds the order. */
-    public static function loosen(Business $b, BakeOrder $row): void
+    public static function loosen(Business $b, PartOrder $row): void
     {
-        $over = [];
-
-        foreach (SchoolDues::open($b, [(string) $row->quotation->party_id], true)[(string) $row->quotation->party_id] as $bill) {
-            $bill['open'] < 0 && $over[$bill['voucher_id']] = -$bill['open'];
-        }
+        $over = self::overOf($b, $row);
 
         foreach ($over === [] ? [] : self::advances($row) as $paid) {
             $meta = (array) $paid->meta;
@@ -132,7 +134,7 @@ final class OrderMoney
     // ------------------------------------------------------------------ steps
 
     /** Money that was taken for the order and stands, the oldest first, locked. @return Collection<int, Voucher> */
-    private static function advances(BakeOrder $row): Collection
+    private static function advances(PartOrder $row): Collection
     {
         $ids = QuotationLink::query()->withoutGlobalScope('business')->where('quotation_id', $row->quotation_id)->where('kind', QuotationLink::ADVANCE)->pluck('voucher_id');
 
@@ -140,14 +142,18 @@ final class OrderMoney
     }
 
     /** @param Closure(): Voucher $paper */
-    private static function spend(Business $b, BakeOrder $row, int $paisa, string $how, Closure $paper): void
+    private static function spend(Business $b, PartOrder $row, int $paisa, string $how, Closure $paper): void
     {
         $voucher = $paper();
         $left = $paisa;
 
-        foreach (self::advances($row) as $paid) {
+        $advances = self::advances($row);
+        // What was set against a bill that was taken back since is free again, also when no new bill was made (batch 42).
+        $gone = Voucher::query()->withoutGlobalScope('business')->whereIn('id', $advances->flatMap(fn (Voucher $v) => array_column((array) data_get($v->meta, 'allocations', []), 'voucher_id'))->unique()->values())->where('status', '<>', Voucher::POSTED)->pluck('id')->map(strval(...))->all();
+
+        foreach ($advances as $paid) {
             $meta = (array) $paid->meta;
-            $set = array_values((array) ($meta['allocations'] ?? []));
+            $set = array_values(array_filter((array) ($meta['allocations'] ?? []), fn ($a) => ! in_array((string) ($a['voucher_id'] ?? ''), $gone, true)));
             $take = min($left, (int) $paid->total_paisa - (int) array_sum(array_column($set, 'amount_paisa')));
 
             if ($take > 0) {
@@ -157,7 +163,54 @@ final class OrderMoney
             }
         }
 
+        $left > 0 && $left = self::spendOther($b, $row, $left, $how, $voucher);
         $left > 0 && throw new BakeOrderException('back_over', ['sum' => Money::show($paisa - $left)], 'back');
-        Audit::record('commerce.bakery.order.'.$how, $row, summary: (string) __('bake_orders.audit.'.$how, ['number' => $row->number(), 'sum' => Money::toTaka($paisa)], 'bn'), business: $b);
+        Audit::record($row->auditKey().'.'.$how, $row, summary: (string) __($row->words().'.audit.'.$how, ['number' => $row->number(), 'sum' => Money::toTaka($paisa)], 'bn'), business: $b);
+    }
+
+    /** Goods came back of a bill that was paid by an ordinary collection (after all was billed, or on the common page): what is set against the bill beyond its worth goes to the paper instead. @return int what could not be found (batch 42) */
+    private static function spendOther(Business $b, PartOrder $row, int $left, string $how, Voucher $voucher): int
+    {
+        $bills = QuotationLink::query()->withoutGlobalScope('business')->where('quotation_id', $row->quotation_id)->where('kind', QuotationLink::INVOICE)->pluck('voucher_id')->map(strval(...))->flip()->all();
+        $over = array_intersect_key(self::overOf($b, $row), $bills);
+
+        if ($over === []) {
+            return $left;
+        }
+
+        $paid = Voucher::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('party_id', $row->quotation->party_id)->where('voucher_type', 'collection')->where('status', Voucher::POSTED)
+            ->where(function ($q) use ($over) {
+                foreach (array_keys($over) as $id) {
+                    $q->orWhereRaw("meta->'allocations' @> ?::jsonb", [json_encode([['voucher_id' => $id]])]);
+                }
+            })->orderByDesc('created_at')->orderByDesc('id')->lockForUpdate()->get();
+
+        foreach ($paid as $one) {
+            [$meta, $rows, $took] = [(array) $one->meta, [], 0];
+
+            foreach ((array) ($meta['allocations'] ?? []) as $a) {
+                $off = empty($a['bake_done']) ? min($left, (int) ($a['amount_paisa'] ?? 0), $over[(string) ($a['voucher_id'] ?? '')] ?? 0) : 0;
+                $off > 0 && $over[(string) $a['voucher_id']] -= $off;
+                $left -= $off;
+                $took += $off;
+                (int) ($a['amount_paisa'] ?? 0) - $off > 0 && $rows[] = ['amount_paisa' => (int) $a['amount_paisa'] - $off] + $a;
+            }
+
+            $took > 0 && $one->forceFill(['meta' => ['allocations' => [...$rows, ['voucher_id' => (string) $voucher->getKey(), 'number' => (string) $voucher->number, 'amount_paisa' => $took, 'bake_done' => $how]]] + $meta])->save();
+        }
+
+        return $left;
+    }
+
+    /** Bills of the buyer with more set against them than they are worth now. @return array<string, int> bill id => paisa */
+    private static function overOf(Business $b, PartOrder $row): array
+    {
+        $over = [];
+
+        foreach (SchoolDues::open($b, [(string) $row->quotation->party_id], true)[(string) $row->quotation->party_id] as $bill) {
+            $bill['open'] < 0 && $over[(string) $bill['voucher_id']] = -$bill['open'];
+        }
+
+        return $over;
     }
 }

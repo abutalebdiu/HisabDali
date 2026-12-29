@@ -63,13 +63,15 @@ class SupplierPaymentController extends Controller
 
         $party = $partyId ? Party::query()->find($partyId) : null;
         $options = Suppliers::options($party?->id);
+        $unseen = $party && Suppliers::owedUnseen($business, (string) $party->id); // batch 42
 
         return view('purchases::supplier_payments.create', [
             'party' => $party,
             'suppliers' => $options['suppliers'],
             'otherParties' => $options['others'],
             'owedAll' => Suppliers::owedAll($business),
-            'owed' => $party ? Suppliers::owed($business, $party->id) : 0,
+            'owed' => $party && ! $unseen ? Suppliers::owed($business, $party->id) : 0,
+            'owedUnseen' => $unseen,
             'receivable' => $party ? Suppliers::receivable($business, $party->id) : 0,
             'otherDues' => $party ? Suppliers::otherDues($business, $party->id) : [],
             'isCustomer' => $party ? Suppliers::hasRole($party, 'customer') : false,
@@ -84,13 +86,14 @@ class SupplierPaymentController extends Controller
     {
         $business = CurrentBusiness::get();
         $data = $request->validated();
-        $owed = Suppliers::owed($business, $data['party_id']);
+        $unseen = Suppliers::owedUnseen($business, (string) $data['party_id']); // batch 42: asked once, and no word of the sum
+        $owed = $unseen ? 0 : Suppliers::owed($business, $data['party_id']);
         $amount = PurchaseBook::paisa($data['setoff_amount'] ?? '0')
             + array_sum(array_map(fn ($p) => PurchaseBook::paisa($p['amount'] ?? '0'), (array) ($data['payments'] ?? [])));
 
         // MSG-M11.02-02 / -08: paying more than owed (or with nothing owed) makes an advance; ask once.
         if ($amount > max(0, $owed) && ! ($data['confirm_advance'] ?? false)) {
-            $key = $owed <= 0 ? 'nothing_owed' : 'more_than_owed';
+            $key = $unseen ? 'owed_unseen' : ($owed <= 0 ? 'nothing_owed' : 'more_than_owed');
 
             return back()->withInput()->with('advance_warning', __('supplier_payments.messages.'.$key, [
                 'owed' => PurchaseText::money(max(0, $owed)), 'amount' => PurchaseText::money($amount), 'advance' => PurchaseText::money($amount - max(0, $owed)),
@@ -108,7 +111,7 @@ class SupplierPaymentController extends Controller
 
         $left = Suppliers::owed($business, $data['party_id']);
 
-        return redirect()->route('panel.supplier_payments.show', $voucher)->with('success', __('supplier_payments.messages.saved', [
+        return redirect()->route('panel.supplier_payments.show', $voucher)->with('success', __('supplier_payments.messages.'.($unseen ? 'saved_unseen' : 'saved'), [
             'number' => $voucher->number, 'amount' => PurchaseText::money($voucher->total_paisa),
             'left' => $left >= 0 ? PurchaseText::money($left) : __('supplier_payments.advance_word', ['amount' => PurchaseText::money(-$left)]),
         ]));
@@ -150,8 +153,9 @@ class SupplierPaymentController extends Controller
 
         $payment->load(['party', 'creator', 'reverser', 'lines' => fn ($q) => $q->orderBy('line_no'), 'lines.account']);
         $journal = $payment->journal_entry_id ? JournalEntry::query()->with('lines.account')->find($payment->journal_entry_id) : null;
-        $owedNow = $payment->party_id ? Suppliers::owed(CurrentBusiness::get(), $payment->party_id) : 0;
+        $unseen = $payment->party_id && Suppliers::owedUnseen(CurrentBusiness::get(), (string) $payment->party_id); // batch 42
+        $owedNow = $payment->party_id && ! $unseen ? Suppliers::owed(CurrentBusiness::get(), $payment->party_id) : 0;
 
-        return ['voucher' => $payment, 'journal' => $journal, 'owedNow' => $owedNow, 'allocations' => (array) data_get($payment->meta, 'allocations', [])];
+        return ['voucher' => $payment, 'journal' => $journal, 'owedNow' => $owedNow, 'owedUnseen' => $unseen, 'allocations' => (array) data_get($payment->meta, 'allocations', [])];
     }
 }

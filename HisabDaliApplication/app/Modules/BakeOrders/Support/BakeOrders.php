@@ -236,7 +236,7 @@ final class BakeOrders
     }
 
     /** Whoever agreed to the discount, while their limit still covers it on these goods; else who writes the bill. @param array<string, mixed> $lines order line => quantity */
-    private static function agreedBy(Business $b, BakeOrder $order, array $lines, string $userId): string
+    public static function agreedBy(Business $b, PartOrder $order, array $lines, string $userId): string
     {
         $by = (string) $order->discount_by;
 

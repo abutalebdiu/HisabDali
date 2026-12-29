@@ -42,7 +42,9 @@
 
     @if ($party)
         <section class="card max-w-3xl mb-4 text-sm space-y-1">
-            @if ($owed > 0)
+            @if ($owedUnseen)
+                <p class="text-base">{{ __('supplier_payments.owed_unseen', ['party' => $party->name]) }}</p>
+            @elseif ($owed > 0)
                 <p class="text-base">{{ __('supplier_payments.owed_now', ['party' => $party->name, 'amount' => $money($owed)]) }}</p>
             @elseif ($owed < 0)
                 <p class="text-base">{{ __('supplier_payments.messages.advance_balance', ['party' => $party->name, 'amount' => $money(-$owed)]) }}</p>

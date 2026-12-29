@@ -97,6 +97,12 @@ class Operation extends Model
     /** Batch 41 (M70.02): a production order of a factory: App\Modules\FactoryOrders. */
     public const FACTORY_ORDER = 'factory_order';
 
+    /** Batch 42 (M71.01): a quote or order of a customer for furniture: App\Modules\FurnitureOrders. */
+    public const FURNITURE_ORDER = 'furniture_order';
+
+    /** Batch 42 (M72.01): a season of a brick kiln: App\Modules\BrickSeasons. */
+    public const BRICK_SEASON = 'brick_season';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

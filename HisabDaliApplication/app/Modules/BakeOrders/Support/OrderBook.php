@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\DB;
  * M67.03 What of the orders for events is handed over, paid and left, and what
  * has to be made for a day: worked out from orders, bills and money each time;
  * nothing is stored. Quantities are thousandths of the base unit, sums paisa.
- * Added by hand (batch 40).
+ * lines, figures and state read any PartOrder (the orders of a factory too,
+ * batch 42). Added by hand (batch 40).
  */
 final class OrderBook
 {
@@ -47,13 +48,13 @@ final class OrderBook
     /**
      * The lines of some orders, as they were written; carriage is a service.
      *
-     * @param  Collection<int, BakeOrder>  $orders
+     * @param  Collection<int, PartOrder>  $orders
      * @return array<string, array<string, array{line: QuotationLine, item_id: string, name: string, unit: string, service: bool, ordered: int, given: int, left: int, sum: int}>> by order id, by order line id; sum: after discount
      */
     public static function lines(Collection $orders): array
     {
-        $out = $orders->mapWithKeys(fn (BakeOrder $o) => [(string) $o->getKey() => []])->all();
-        $of = $orders->mapWithKeys(fn (BakeOrder $o) => [(string) $o->quotation_id => (string) $o->getKey()]);
+        $out = $orders->mapWithKeys(fn (PartOrder $o) => [(string) $o->getKey() => []])->all();
+        $of = $orders->mapWithKeys(fn (PartOrder $o) => [(string) $o->quotation_id => (string) $o->getKey()]);
 
         foreach (QuotationLine::query()->withoutGlobalScope('business')->whereIn('quotation_id', $of->keys())->with('item.baseUnit')->orderBy('line_no')->get() as $l) {
             // Kept right by the order itself (Quotations::refreshProgress), also when a bill is taken back.
@@ -68,7 +69,7 @@ final class OrderBook
      * State and sums of some orders. total: what the order comes to by now (handed over less what came back, and the rest that is still to be
      * handed over); paid: money for it that was not given back or kept; free: money that is set against no bill yet; over: more than all.
      *
-     * @param  Collection<int, BakeOrder>  $orders  with quotation
+     * @param  Collection<int, PartOrder>  $orders  with quotation
      * @return array<string, array{state: string, late: bool, soon: bool, ordered: int, billed: int, back: int, total: int, paid: int, due: int, free: int, over: int, bills: list<array{id: string, number: string, day: string, total: int, back: int, open: int}>, money: list<array{id: string, number: string, day: string, type: string, total: int}>}> by order id
      */
     public static function figures(Business $b, Collection $orders): array
@@ -77,7 +78,7 @@ final class OrderBook
             ->get(['l.quotation_id', 'l.kind', 'v.id', 'v.number', 'v.voucher_date', 'v.total_paisa', 'v.meta']);
         $bills = $links->where('kind', QuotationLink::INVOICE);
         $back = $bills->isEmpty() ? collect() : DB::table('vouchers')->where('business_id', $b->getKey())->where('voucher_type', 'sale_return')->where('status', Voucher::POSTED)->whereIn('ref_voucher_id', $bills->pluck('id'))->groupBy('ref_voucher_id')->selectRaw('ref_voucher_id, sum(total_paisa) as n')->pluck('n', 'ref_voucher_id');
-        $open = SchoolDues::open($b, $bills->isEmpty() ? [] : $orders->map(fn (BakeOrder $o) => (string) $o->quotation->party_id)->filter()->unique()->values()->all(), true);
+        $open = SchoolDues::open($b, $bills->isEmpty() ? [] : $orders->map(fn (PartOrder $o) => (string) $o->quotation->party_id)->filter()->unique()->values()->all(), true);
         $open = array_merge(...array_values(array_map(fn (array $rows) => array_column($rows, 'open', 'voucher_id'), $open)) ?: [[]]);
         $money = $links->where('kind', QuotationLink::ADVANCE);
         $sets = $money->mapWithKeys(fn ($v) => [(string) $v->id => (array) (json_decode((string) $v->meta, true)['allocations'] ?? [])]);
@@ -133,7 +134,8 @@ final class OrderBook
             $of['money'] = [...$of['money'], ...array_values($spent)];
             $rest = $o->isOff() || $q->status === Quotation::INVOICED ? 0 : max(0, $q->grandPaisa() - $of['billed']);
             $of['total'] = $of['billed'] - $of['back'] + $rest;
-            $of['paid'] = $of['billed'] - $of['back'] - $left + $of['free'];
+            // Money that is set against its bills beyond their worth and came as an ordinary collection (all was billed, or it was taken on the common page) is over too.
+            $of['paid'] = $of['billed'] - $of['back'] - $left + $of['free'] + array_sum($loose);
             $of['due'] = max(0, $of['total'] - $of['paid']);
             $of['over'] = max(0, $of['paid'] - $of['total']);
 
@@ -150,7 +152,7 @@ final class OrderBook
     }
 
     /** new (nothing handed over), part, done, ended (a part, the rest was called off), cancelled. */
-    public static function state(BakeOrder $o): string
+    public static function state(PartOrder $o): string
     {
         return match (true) {
             $o->quotation->status === Quotation::CANCELLED => 'cancelled',

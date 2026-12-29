@@ -1,0 +1,3 @@
+{{-- M72.01 Who did it: a sardar, or one of the staff while HR is on; may stay empty. Needs $hands (party id => name), $hrOn. Added by hand (batch 42). --}}
+@if ($hands !== [])<x-form.select name="party_id" :label="__('brick_seasons.fields.party_id')" :options="$hands" :help="__('brick_seasons.help.party_id').($hrOn ? '' : ' '.__('brick_seasons.help.hr_off'))" />
+@else<p class="help !mt-0">{{ __('brick_seasons.help.no_hands') }} @if (Route::has('panel.brick_sardars.create'))@allowed('commerce.brick.dadon.manage')<a class="underline" href="{{ route('panel.brick_sardars.create') }}">{{ __('brick_seasons.nav.sardars') }}</a>@endallowed @endif</p>@endif

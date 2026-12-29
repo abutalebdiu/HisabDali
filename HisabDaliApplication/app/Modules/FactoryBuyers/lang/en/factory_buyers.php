@@ -1,0 +1,48 @@
+<?php
+
+/** Orders of buyers of a small factory (M70.05): English. Started from "php artisan hisab:crud factory_buyer_orders", then hand-edited (batch 42). */
+return [
+    'title' => 'Orders of buyers', 'singular' => 'Order', 'add' => 'New order', 'save' => 'Save the order', 'change' => 'Change the day, place or packing', 'report' => 'Sums of orders of buyers', 'total' => 'Total',
+    'nav' => ['orders' => 'Orders', 'due' => 'What is due when', 'to_make' => 'What to make', 'report' => 'Sums'],
+    'tabs' => ['open' => 'To deliver', 'late' => 'Late', 'done' => 'Delivered', 'off' => 'Called off'],
+    'states' => ['new' => 'New', 'making' => 'Being made', 'part' => 'Partly delivered', 'done' => 'All delivered', 'ended' => 'Rest called off', 'cancelled' => 'Called off'],
+    'fields' => [
+        'party_name' => 'Name of the buyer', 'party_mobile' => 'Mobile', 'party_id' => 'Earlier buyer', 'buyer_number' => 'Order number of the buyer', 'needed_on' => 'Deliver by', 'place' => 'Where to deliver', 'packing' => 'How to pack',
+        'good' => 'Product', 'qty' => 'How many', 'rate' => 'Price', 'discount_value' => 'Discount', 'discount_type' => 'Discount in', 'advance' => 'Paid now', 'paid' => 'How much was paid', 'paid_now' => 'Paid now', 'account_id' => 'Into', 'note' => 'Other words',
+        'day' => 'Delivered on', 'took_by' => 'Who took it', 'vehicle' => 'Vehicle', 'more_word' => 'Why more than ordered', 'word' => 'Why', 'back' => 'Given back', 'keep' => 'Kept', 'override_reason' => 'Over the limit of dues, why', 'ready_on' => 'Needed by', 'form_key' => 'Form', 'lines' => 'Products',
+    ],
+    'options' => ['discount_type' => ['percent' => 'Percent', 'amount' => 'Taka']],
+    'parts' => ['who' => 'Buyer', 'when' => 'When and where', 'goods' => 'What and how many', 'money' => 'Money', 'papers' => 'Money and bills', 'given' => 'What was delivered'],
+    'help' => [
+        'buyer_number' => 'If there is a number on the buyer\'s paper.', 'place' => 'If you like. It is kept private and printed only on the driver\'s paper.', 'packing' => 'For example: 25 to a carton', 'goods' => 'Fill in only the products that are ordered.', 'limit' => 'You may give up to :n% discount.', 'note' => 'Size, colour or other words. Do not write a mobile number.',
+        'change' => 'Products and prices stay as agreed. If more is needed write another order; if less, deliver less and call off the rest.', 'keep' => 'If it was agreed. It is written as income. If you write nothing the money stays in the buyer\'s name.', 'owed' => 'What is not paid stays owed by the buyer.',
+        'vehicle' => 'For example: van, pickup or the number of the truck', 'back_goods' => 'When goods come back, open the bill and write a return. To deliver again, use "Deliver goods" and say why.',
+    ],
+    'sums' => ['total' => 'Total', 'paid' => 'Paid', 'due' => 'Due', 'over' => 'Owed to the buyer'],
+    'columns' => ['number' => 'Order', 'buyer' => 'Buyer', 'buyer_number' => 'Buyer\'s number', 'day' => 'When', 'state' => 'State', 'good' => 'Product', 'product' => 'Product', 'month' => 'Month', 'orders' => 'Orders', 'total' => 'Total', 'billed' => 'Billed', 'back' => 'Came back', 'paid' => 'Paid', 'due' => 'Due', 'over' => 'Owed to the buyer',
+        'ordered' => 'Ordered', 'given' => 'Delivered', 'left' => 'To deliver', 'store' => 'In the store', 'making' => 'Being made', 'short' => 'Still to make'],
+    'line' => ['ordered' => 'Ordered', 'given' => 'Delivered', 'store' => 'In store', 'making' => 'Being made', 'still' => 'To make'],
+    'line_help' => 'Goods in the store are counted first for the order that is due first, so one piece is never shown for two orders.',
+    'late' => 'Past its day', 'soon' => 'Soon', 'have' => 'In store :n', 'came_back' => 'Came back :n', 'more' => 'Other products', 'discount_in' => 'Discount taken off: :sum', 'his_number' => 'Buyer\'s number :n', 'needed' => 'By :day',
+    'none' => 'No order yet. When a shop or wholesaler orders, write it here: what, how many, by when, how much was paid ahead.', 'none_here' => 'No order here.', 'no_goods' => 'First add the products you make.', 'to_goods' => 'List of products',
+    'make' => ['title' => 'Give to production', 'intro' => 'One production order for each product, with its list of materials when there is one.', 'button' => 'Give to production', 'orders' => 'Production orders', 'so_far' => ':qty, made :good', 'for' => 'Order of a buyer', 'not_own' => 'Not made here'],
+    'hand' => ['title' => 'Deliver goods', 'intro' => 'Write how many you are delivering. A bill is made for that much and the advance is set against it.', 'left' => 'To deliver :n', 'paid_before' => '(paid before :sum)', 'save' => 'Delivered', 'who' => 'Who took it', 'more' => 'Deliver more', 'more_help' => 'All goods of this order are delivered. To deliver more, say why.'],
+    'given' => ['bill' => 'Bill :number', 'gone' => 'The bill was taken back; these goods are on the order again.', 'more' => 'More than ordered: :word', 'paper' => 'Driver\'s paper'],
+    'money' => ['take' => 'Take money'],
+    'off' => ['title' => 'Call off the order', 'title_rest' => 'Call off the rest', 'save' => 'Call off', 'money' => 'Money of the buyer', 'there' => 'The buyer has :sum with you.', 'why' => 'Called off because: :word', 'rest' => 'The rest was called off on :day: :word', 'resume' => 'The rest is needed after all', 'making' => 'What is being made for this order goes on and will come into the store. If it is not needed, close the production order itself.'],
+    'rows' => ['taken' => 'Money taken', 'back' => 'Money given back', 'kept' => 'Money kept'],
+    'papers' => ['back' => 'Order :number, money given back', 'kept' => 'Order :number, money kept', 'kept_line' => 'Money kept from an order of a buyer', 'bill' => 'Bill', 'came_back' => 'Came back :sum'],
+    'print' => ['driver' => 'Delivery paper', 'to' => 'To', 'signed' => 'Received', 'order' => 'Order'],
+    'due' => ['none' => 'Nothing is left to deliver now.', 'today' => 'Today', 'enough' => 'In the store', 'some' => 'In store :n'],
+    'to_make' => ['none' => 'Nothing is left to deliver now.', 'orders' => ':n orders, the first by :day', 'enough' => 'No more to make', 'short' => 'Still to make :n', 'order' => 'Production order', 'help' => 'Over all open orders. What is in the store and what is being made is taken off.'],
+    'report_none' => 'No order in these days.', 'report_help' => 'By the day the order was taken. Orders called off before anything was delivered are left out. "Total" is what was delivered and what is still to be.', 'report_product' => 'Bills after discount. Goods that came back are not taken off here.',
+    'news' => ['title' => 'Deliveries to buyers', 'today' => ':n orders are to be delivered today.', 'late' => ':n orders are past their day.'],
+    'done' => ['made' => ':name: order :number is saved.', 'changed' => 'Order :number is changed.', 'produced' => 'Given to production.', 'given' => 'The delivery is written and the bill is made.', 'money' => 'The money is written.', 'off' => 'Called off.', 'settled' => 'The money of the buyer is written.', 'resumed' => 'Order :number goes on.'],
+    'audit' => ['created' => 'Order :number of a buyer: :name', 'updated' => 'Order :number of a buyer changed', 'delivered' => 'Order :number of a buyer: delivered, bill :bill', 'off' => 'Order :number of a buyer called off', 'resumed' => 'Order :number of a buyer goes on', 'back' => 'Order :number: :sum taka given back', 'kept' => 'Order :number: :sum taka kept'],
+    'errors' => [
+        'no_lines' => 'Write how many of at least one product.', 'goods' => 'A product cannot be found. Pick it from the list again.', 'whole' => ':name is counted by the piece, so write a whole number.', 'party' => 'Write the name of the buyer or pick one from the list.',
+        'paid_over' => 'The order comes to :sum; more than that cannot be taken.', 'amount' => 'Write how much money.', 'off' => 'Order :number is called off.', 'all_given' => 'All goods of order :number are delivered.', 'none' => 'Write how many of which product you deliver.', 'none_make' => 'Write how many of which product to make.',
+        'more' => 'This is more than was ordered: :list. If that is right, say why in a word.', 'not_own' => ':name is not on the list of products you make.',
+        'rate' => 'Write the price.', 'past' => 'Not a day that is over.', 'far' => 'Look at the year: the day is very far away.', 'number_in_words' => 'Do not write a mobile number here; write it at the buyer.',
+    ],
+];

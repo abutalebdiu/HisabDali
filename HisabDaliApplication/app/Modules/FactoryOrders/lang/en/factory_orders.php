@@ -50,7 +50,6 @@ return [
     'new_list' => 'The list of materials of this product was written or changed later.',
     'take_list' => 'Use the list of today',
     'worth' => ['title' => 'Cost of materials', 'in' => 'All materials used', 'made' => 'In the goods made', 'spoilt' => 'Share of spoilt pieces in it', 'leftover' => 'Left over :name, :qty', 'waste' => 'All spoilt, gone to cost', 'one' => 'Materials of one :unit'],
-    'wages_next' => 'The cost of a product with wages and other costs comes in the next step.',
     'runs' => 'What was made and when',
     'by' => 'written by :name',
     'books' => 'Entry in the books',

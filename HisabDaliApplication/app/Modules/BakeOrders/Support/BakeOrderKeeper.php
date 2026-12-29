@@ -17,7 +17,8 @@ final class BakeOrderKeeper implements VoucherKeeper
 {
     public static function beforeReverse(Voucher $voucher): void
     {
-        if ($voucher->voucher_type !== 'collection' || $voucher->metaValue('sales_order_id') === null) {
+        // Also an ordinary collection that paid a bill of an order (batch 42).
+        if ($voucher->voucher_type !== 'collection') {
             return;
         }
 

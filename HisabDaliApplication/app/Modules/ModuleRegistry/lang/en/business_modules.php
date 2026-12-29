@@ -51,6 +51,8 @@ return [
         'M68' => 'A calendar of halls and days, bookings by shift and number of guests, menu and decoration packages, advances, dues and rules for calling off, and the cost of each event: bazar, cooks, labour and hired things.',
         'M69' => 'Rooms and prices by day, a calendar of free rooms, bookings, check-in and check-out, the guest book, one bill for room, food and laundry, commission of online agents, and a report of how full the rooms were.',
         'M70' => 'What raw material one product needs, production orders, materials used, what was made and what was spoilt.',
+        'M71' => 'Quotes and orders with design, sizes and wood, advance and dues, stock of wood, board and hardware in cubic feet, sawing, furniture for the showroom and selling it by instalments, and wages of the makers.',
+        'M72' => 'A season of the kiln with raw bricks, firing and ready bricks, the cost of coal, soil and transport, and money given ahead to sardars and workers with the settling at the end of the season.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

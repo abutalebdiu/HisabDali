@@ -24,8 +24,9 @@ class FactoryDemoTest extends TestCase
             $this->seed(FactoryDemoSeeder::class);
             $shop = FactoryDemoSeeder::business();
             $this->assertNotNull($shop);
-            $this->assertSame([8, 3, 4, 4], array_map(fn (string $t) => DB::table($t)->where('business_id', $shop->id)->count(), ['factory_goods', 'factory_boms', 'factory_orders', 'factory_runs']), "run $time");
-            $this->assertSame(['done' => 2, 'going' => 1, 'planned' => 1], DB::table('factory_orders')->where('business_id', $shop->id)->groupBy('state')->orderBy('state')->selectRaw('state, count(*) as n')->pluck('n', 'state')->all());
+            // Batch 42: one more production order for a buyer, and the two orders of buyers.
+            $this->assertSame([8, 3, 5, 4, 2, 1], array_map(fn (string $t) => DB::table($t)->where('business_id', $shop->id)->count(), ['factory_goods', 'factory_boms', 'factory_orders', 'factory_runs', 'factory_buyer_orders', 'factory_buyer_makes']), "run $time");
+            $this->assertSame(['done' => 2, 'going' => 1, 'planned' => 2], DB::table('factory_orders')->where('business_id', $shop->id)->groupBy('state')->orderBy('state')->selectRaw('state, count(*) as n')->pluck('n', 'state')->all());
             $this->assertSame(0, DB::table('parties')->where('business_id', $shop->id)->where('name', 'not like', '%নমুনা%')->count());
             $sums = DB::table('ledger_lines')->where('business_id', $shop->id)->selectRaw('sum(debit) as d, sum(credit) as c')->first();
             $this->assertSame((string) $sums->d, (string) $sums->c);

@@ -3,6 +3,7 @@
 namespace App\Modules\BakeOrders\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Modules\BakeOrders\Support\PartOrder;
 use App\Modules\Quotations\Models\Quotation;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * "php artisan hisab:crud bake_orders", then hand-edited (batch 40). Written
  * only by Support\BakeOrders.
  */
-class BakeOrder extends Model
+class BakeOrder extends Model implements PartOrder
 {
     use BelongsToBusiness;
     use HasUuids;
@@ -71,6 +72,16 @@ class BakeOrder extends Model
     public function isOff(): bool
     {
         return $this->isCancelled() || $this->ended_on !== null;
+    }
+
+    public function words(): string
+    {
+        return 'bake_orders';
+    }
+
+    public function auditKey(): string
+    {
+        return 'commerce.bakery.order';
     }
 
     public function auditType(): string

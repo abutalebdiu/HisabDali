@@ -82,6 +82,21 @@ final class Employees
     }
 
     /**
+     * Somebody who is in the list of parties already becomes an employee: a worker added on a page of wages (batch 42, WorkWages\Support\People). One who is stays as he is.
+     *
+     * @throws HrException already_left
+     */
+    public static function ofParty(Business $business, Party $party, string $payKind, string $userId): Employee
+    {
+        return DB::transaction(function () use ($business, $party, $payKind, $userId) {
+            Business::query()->whereKey($business->getKey())->lockForUpdate()->first();
+            $have = Employee::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('party_id', $party->getKey())->first();
+
+            return $have !== null && ! $have->isLeft() ? $have : self::add($business, $party, ['pay_kind' => $payKind, 'joined_on' => self::today()], null, $userId);
+        });
+    }
+
+    /**
      * @param  array<string, mixed>  $data  as EmployeeRequest::details(); without nid or emergency_mobile the saved one stays
      *
      * @throws HrException mobile_taken, joined_after_work, nid_used, login_used, photo

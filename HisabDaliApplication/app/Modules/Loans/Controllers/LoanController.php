@@ -168,6 +168,8 @@ class LoanController extends Controller
     /** Batch 30 (M49.03): a loan an association gave to its member has a page of its own, for who may see such loans. */
     private static function memberPage(Loan $loan): ?RedirectResponse
     {
+        abort_if($loan->isDadon() && ! Access::allows('commerce.brick.dadon.view'), 404); // batch 42 (M72.03)
+
         if (! $loan->isMemberLoan()) {
             return null;
         }
@@ -242,6 +244,7 @@ class LoanController extends Controller
 
     public function storeMoney(LoanMoneyRequest $request, Loan $loan): RedirectResponse
     {
+        abort_if($loan->isDadon() && ! Access::allows('commerce.brick.dadon.manage'), 404); // batch 42 (M72.03)
         $action = (string) $request->input('action');
 
         try {
@@ -275,6 +278,8 @@ class LoanController extends Controller
 
     public function updateTerms(LoanTermsRequest $request, Loan $loan): RedirectResponse
     {
+        abort_if($loan->isDadon() && ! Access::allows('commerce.brick.dadon.manage'), 404); // batch 42 (M72.03)
+
         try {
             Loans::updateTerms($loan, $request->serviceData(CurrentBusiness::get()), $request->user()?->getKey());
         } catch (\Throwable $e) {
@@ -290,7 +295,7 @@ class LoanController extends Controller
             return $no;
         }
 
-        abort_if($loan->isMemberLoan() && ! Access::allows('community.association.loan.manage'), 404);
+        abort_if($loan->isMemberLoan() && ! Access::allows('community.association.loan.manage') || $loan->isDadon() && ! Access::allows('commerce.brick.dadon.manage'), 404);
         $voucher = Voucher::query()->findOrFail($request->input('voucher_id'));
 
         try {
@@ -308,7 +313,7 @@ class LoanController extends Controller
     /** Statement of one loan as CSV (FR-M13.05-16). */
     public function export(Loan $loan): StreamedResponse
     {
-        abort_if($loan->isMemberLoan() && ! Access::allows('community.association.loan.view'), 404);
+        abort_if($loan->isMemberLoan() && ! Access::allows('community.association.loan.view') || $loan->isDadon() && ! Access::allows('commerce.brick.dadon.view'), 404);
         $rows = array_slice(Loans::statement($loan), 0, (int) LoanSettings::get('export_max_rows'));
 
         Audit::record('core.ledger.loan.exported', $loan, $loan->auditLabel(), [], ['rows' => count($rows)]);

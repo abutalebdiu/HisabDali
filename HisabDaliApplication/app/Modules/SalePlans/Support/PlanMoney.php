@@ -4,7 +4,6 @@ namespace App\Modules\SalePlans\Support;
 
 use App\Models\Voucher;
 use App\Modules\Instalments\Support\InstalmentMath;
-use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\SalePlans\Models\SalePlan;
 use App\Modules\Sales\Support\SalesBook;
 use App\Support\Access\Access;
@@ -89,13 +88,13 @@ final class PlanMoney
     {
         $business = CurrentBusiness::get();
 
-        if ($business === null || ! Access::allows('commerce.phone_shop.plan.view')) {
+        if ($business === null || ! Access::allowsAny(['commerce.phone_shop.plan.view', 'commerce.furniture.plan.view'])) {
             return [];
         }
 
         $plans = SalePlans::query($business)->where('state', SalePlan::ACTIVE)->with(['sale', 'rows', 'party:id,name'])->get();
 
-        if ($plans->isEmpty() || ! ModuleSwitch::on($business, 'M63')) {
+        if ($plans->isEmpty() || ! PlanShop::may('view')) {
             return [];
         }
 
@@ -106,7 +105,7 @@ final class PlanMoney
             foreach ($money[(string) $plan->getKey()]['rows'] as $row) {
                 if ($row['left'] > 0) {
                     $items[] = ['kind' => 'sold', 'pays' => false, 'what' => (string) __('instalments.kinds.sold'), 'code' => (string) $plan->sale->number, 'who' => (string) $plan->party->name, 'no' => $row['no'], 'of' => $plan->rows->count(), 'due_on' => $row['due_on'], 'left' => $row['left'],
-                        'state' => $row['state'] === 'late' ? 'late' : ($row['paid'] > 0 ? 'part' : (in_array($row['state'], ['today', 'soon'], true) ? 'due_soon' : 'upcoming')), 'url' => $url = route('panel.sale_plans.show', $plan), 'pay_url' => Access::allows('commerce.phone_shop.plan.manage') ? $url.'#pay' : null];
+                        'state' => $row['state'] === 'late' ? 'late' : ($row['paid'] > 0 ? 'part' : (in_array($row['state'], ['today', 'soon'], true) ? 'due_soon' : 'upcoming')), 'url' => $url = route('panel.sale_plans.show', $plan), 'pay_url' => PlanShop::may('manage') ? $url.'#pay' : null];
                 }
             }
         }

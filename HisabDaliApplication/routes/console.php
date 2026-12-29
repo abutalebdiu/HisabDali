@@ -201,8 +201,12 @@ Schedule::call(fn () => \App\Modules\HotelGuests\Support\GuestPapers::purge())->
 Schedule::call(fn () => \App\Modules\BookSeasons\Support\ReturnNews::run())->hourlyAt(26)->name('publisher-return-news')->withoutOverlapping();
 // M66.03 (batch 39): orders of schools that are needed soon or late, one line in the morning.
 Schedule::call(fn () => \App\Modules\SchoolOrders\Support\SchoolNews::run())->hourlyAt(21)->name('school-order-news')->withoutOverlapping();
+// Batch 42 (M71.01): in the morning how many orders for furniture are due today or late (a number only); the hours are in config furniture_orders.news_hours.
+Schedule::call(fn () => \App\Modules\FurnitureOrders\Support\DueNews::run())->hourlyAt(31)->name('furniture-order-news')->withoutOverlapping();
 // Batch 41 (M70.02): in the morning how many production orders of a factory are past their day (a number only); the hours are in config factory.news_hours.
 Schedule::call(fn () => \App\Modules\FactoryOrders\Support\LateNews::run())->hourlyAt(29)->name('factory-late-news')->withoutOverlapping();
+// Batch 42 (M70.05): in the morning how many deliveries to buyers are due today or late (a number only); the hours are in config factory_buyers.news_hours.
+Schedule::call(fn () => \App\Modules\FactoryBuyers\Support\BuyerNews::run())->hourlyAt(33)->name('factory-buyer-news')->withoutOverlapping();
 // Batch 40 (M67.02): in the morning how many goods of a bakery are past their days (a number only); the hours are in config bakery.news_hours.
 Schedule::call(fn () => \App\Modules\BakeDays\Support\ShelfNews::run())->hourlyAt(24)->name('bakery-shelf-news')->withoutOverlapping();
 // Batch 38 (M64.03): deliveries to sites that are due today or late, one line in the app in the morning.

@@ -147,6 +147,16 @@ final class SyncEntities
         'gear_deposit_back' => ['service.events', 'service.events.hire.view', null, null],
         'hotel_agent_due' => ['service.hotel', 'service.hotel.agent.view', null, null],
         'factory_run' => ['commerce.factory', 'commerce.factory.bom.view', null, null],
+        'factory_wage' => ['commerce.factory', 'commerce.factory.wage.view', null, null], // batch 42
+        'factory_wage_pay' => ['commerce.factory', 'commerce.factory.wage.view', null, null],
+        'furniture_wage' => ['commerce.furniture', 'commerce.furniture.wage.view', null, null],
+        'furniture_wage_pay' => ['commerce.furniture', 'commerce.furniture.wage.view', null, null],
+        'brick_wage' => ['commerce.brick', 'commerce.brick.wage.view', null, null],
+        'brick_wage_pay' => ['commerce.brick', 'commerce.brick.wage.view', null, null],
+        'brick_dadon_off' => ['commerce.brick', 'commerce.brick.dadon.view', null, null],
+        'brick_use' => ['commerce.brick', 'commerce.brick.cost.view', null, null],
+        'furniture_run' => ['commerce.furniture', 'commerce.furniture.cost.view', null, null],
+        'furniture_use' => ['commerce.furniture', 'commerce.furniture.cost.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
@@ -462,7 +472,7 @@ final class SyncEntities
                 'model' => Operation::class, 'module_key' => 'core.operation', 'tier' => 2, 'writer' => OperationWriter::class,
                 'view' => self::operationKeys('view'),
                 'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereIn('operation_type', self::operationTypesSeen($b, $keys))
-                    ->unless(self::seesMemberLoans($b, $u, $keys), fn ($w) => $w->whereNotIn('id', self::memberLoanOperations($b))),
+                    ->whereNotIn('id', self::hiddenLoanOperations($b, $u, $keys)),
                 // Open ones in full, closed ones for the history window (BR-M25.05-01).
                 'history_filter' => fn (Builder $q, string $from) => $q->where(fn ($w) => $w
                     ->whereNotIn('status', self::finalOperationStatuses())
@@ -504,9 +514,9 @@ final class SyncEntities
                     // Batch 34 (M55.01, M55.02): papers of a tenant, and the agreement among them.
                     ->tap(fn ($w) => \App\Modules\Documents\Support\DocumentVisibility::limitParties($w, fn (string $key) => in_array($key, $keys, true), (string) $b->getKey())),
             ],
-            // Batch 30 (M49.03): what an association lent to a member only for who may see such loans; the same for the operation and the vouchers of it.
+            // Batch 30 (M49.03): what an association lent to a member only for who may see such loans; the same for the operation and the vouchers of it. Batch 42 (M72.03): so is money given ahead at a brick kiln.
             'loan' => ['model' => Loan::class, 'module_key' => 'core.ledger', 'view' => 'core.ledger.loan.view', 'tier' => 2,
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => self::seesMemberLoans($b, $u, $keys) ? $q : $q->whereNull('charge_account')],
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('operation_id', self::hiddenLoanOperations($b, $u, $keys))],
 
             // Tier 3: history, the last sync.history_days days.
             'voucher' => [
@@ -514,7 +524,7 @@ final class SyncEntities
                 'with' => ['lines'], 'writer' => VoucherWriter::class,
                 'view' => self::voucherViewKeys(),
                 'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereIn('voucher_type', self::voucherTypesSeen($b, $keys))
-                    ->unless(self::seesMemberLoans($b, $u, $keys), fn ($w) => $w->where(fn ($o) => $o->whereNull('operation_id')->orWhereNotIn('operation_id', self::memberLoanOperations($b)))),
+                    ->where(fn ($o) => $o->whereNull('operation_id')->orWhereNotIn('operation_id', self::hiddenLoanOperations($b, $u, $keys))),
                 'module_for' => fn (array $data) => self::VOUCHER_TYPES[(string) ($data['voucher_type'] ?? '')][0] ?? null,
                 'permission_for' => fn (array $data, string $action) => self::voucherKey((string) ($data['voucher_type'] ?? ''), $action),
                 'actions' => ['create' => null, 'reverse' => null],
@@ -687,14 +697,12 @@ final class SyncEntities
         }
     }
 
-    /** Batch 30 (M49.03). @param list<string> $keys */
-    private static function seesMemberLoans(Business $business, User $user, array $keys): bool
+    /** The loans this member may not see: of an association to its members (batch 30, M49.03), given ahead at a brick kiln (batch 42, M72.03). The owner sees all. @param list<string> $keys */
+    private static function hiddenLoanOperations(Business $business, User $user, array $keys): \Illuminate\Database\Query\Builder
     {
-        return in_array('community.association.loan.view', $keys, true) || SyncGate::isOwner($business, $user);
-    }
+        $kept = SyncGate::isOwner($business, $user) ? [] : array_keys(array_diff(['charge_account' => 'community.association.loan.view', 'kept_by' => 'commerce.brick.dadon.view'], $keys));
 
-    private static function memberLoanOperations(Business $business): \Illuminate\Database\Query\Builder
-    {
-        return \Illuminate\Support\Facades\DB::table('loans')->where('business_id', $business->getKey())->whereNotNull('charge_account')->select('operation_id');
+        return \Illuminate\Support\Facades\DB::table('loans')->where('business_id', $business->getKey())
+            ->where(fn ($q) => $kept === [] ? $q->whereRaw('false') : array_map(fn (string $column) => $q->orWhereNotNull($column), $kept))->select('operation_id');
     }
 }

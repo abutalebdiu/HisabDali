@@ -89,6 +89,8 @@ class PurchaseController extends Controller
 
         if ($request->filled('item')) {
             $old['lines'] = [['item_id' => (string) $request->query('item')]];
+            // Batch 42 (M71.02): so many cubic feet, as the wood was measured.
+            is_string($qty = $request->query('qty')) && preg_match('/^\d{1,8}(\.\d{1,3})?$/D', $qty) === 1 && $old['lines'][0]['qty'] = $qty;
         }
         if ($request->filled('party')) {
             $old['party_id'] = (string) $request->query('party');

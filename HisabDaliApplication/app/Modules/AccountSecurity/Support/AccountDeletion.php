@@ -483,10 +483,41 @@ class AccountDeletion
                 \App\Modules\EventCosts\Support\EventCostReport::forget((string) $user->getKey());
             }
 
+            // M70.03, M71.03, M72.03 (batch 42): words about people and their work.
+            if (Schema::hasTable('work_wage_payments')) {
+                \App\Modules\WorkWages\Support\Reckon::forget((string) $user->getKey());
+            }
+
+            // M72.01 (batch 42): words on seasons and bricks of a kiln.
+            if (Schema::hasTable('brick_outs')) {
+                \App\Modules\BrickSeasons\Support\Seasons::forget((string) $user->getKey());
+            }
+
+            // M72.03 (batch 42): words about sardars of a brick kiln.
+            if (Schema::hasTable('brick_settlings')) {
+                \App\Modules\BrickDadons\Support\Sardars::forget((string) $user->getKey());
+            }
+
+            // M71.01 (batch 42): names, places and pictures on orders for furniture.
+            if (Schema::hasTable('furniture_orders')) {
+                \App\Modules\FurnitureOrders\Support\FurnitureOrders::forget((string) $user->getKey());
+            }
+
+            // M71.02 (batch 42): words on measured wood and on the work of a furniture workshop.
+            if (Schema::hasTable('furniture_makes')) {
+                \App\Modules\FurnitureGoods\Support\Tallies::forget((string) $user->getKey());
+                \App\Modules\FurnitureMakes\Support\Makes::forget((string) $user->getKey());
+            }
+
             // M70.01, M70.02 (batch 41): what products are made of, and words on production orders.
             if (Schema::hasTable('factory_runs')) {
                 \App\Modules\FactoryBoms\Support\Boms::forget((string) $user->getKey());
                 \App\Modules\FactoryOrders\Support\Orders::forget((string) $user->getKey());
+            }
+
+            // M70.05 (batch 42): places and who took goods on orders of buyers.
+            if (Schema::hasTable('factory_buyer_orders')) {
+                \App\Modules\FactoryBuyers\Support\BuyerOrders::forget((string) $user->getKey());
             }
 
             // M67.01, M67.02 (batch 40): how things are made, and words on what was made.

@@ -21,9 +21,17 @@ use Illuminate\Support\Collection;
  */
 final class LoanLetOffType extends BaseVoucherType
 {
+    private bool $dadon = false;
+
     public function key(): string
     {
         return 'loan_let_off';
+    }
+
+    /** Money given ahead at a brick kiln has its own rule, so that the books name nobody to who may not see it (SalaryVeil). Batch 42 (M72.03). */
+    public function postingRule(Voucher $voucher): string
+    {
+        return ($this->dadon ? 'brick_' : '').parent::postingRule($voucher);
     }
 
     public function auditPrefix(): string
@@ -42,6 +50,8 @@ final class LoanLetOffType extends BaseVoucherType
         $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, 1], VoucherLine::PAYMENT => [1, 1]]);
         $this->requirePositive($lines);
         $loan = $voucher->operation_id === null ? null : Loan::query()->withoutGlobalScope('business')->where('business_id', $voucher->business_id)->where('operation_id', $voucher->operation_id)->first();
+
+        $this->dadon = (bool) $loan?->isDadon();
 
         // A loan of an association to its member has its own way (coop_loan_let).
         if ($loan === null || $loan->isMemberLoan() || $loan->party_id !== $voucher->party_id) {

@@ -1,7 +1,7 @@
 {{-- M63.05 The instalments of one sale: what is open, take money, the days, papers, history. Needs what SalePlanController::show gives. Added by hand (batch 38). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\UsedPhones\Support\UsedBook; use App\Support\Access\Access; use App\Support\Display;
-    $manage = Access::allows('commerce.phone_shop.plan.manage'); $line = 'flex justify-between gap-3'; $next = $money['next']; $plain = fn (int $p) => $p % 100 === 0 ? (string) intdiv($p, 100) : Money::toTaka($p);
+    $manage = \App\Modules\SalePlans\Support\PlanShop::may('manage'); $line = 'flex justify-between gap-3'; $next = $money['next']; $plain = fn (int $p) => $p % 100 === 0 ? (string) intdiv($p, 100) : Money::toTaka($p);
 @endphp
 <x-layouts.panel :title="__('sale_plans.one', ['number' => $plan->sale->number])">
     <a href="{{ route('panel.sale_plans.index') }}" class="btn-link !px-0">← {{ __('sale_plans.title') }}</a>

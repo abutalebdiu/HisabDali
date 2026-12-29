@@ -182,6 +182,41 @@ class Permissions
                 'commerce.factory.order.view' => [['উৎপাদন অর্ডার, তৈরি ও নষ্ট দেখা', 'View production orders, what was made and spoilt'], false],
                 'commerce.factory.order.record' => [['উৎপাদন অর্ডার নেওয়া, কত তৈরি ও নষ্ট হলো লেখা', 'Write production orders, what was made and spoilt'], false],
                 'commerce.factory.order.manage' => [['উৎপাদনের ভুল লেখা বাতিল ও অর্ডার বন্ধ করা', 'Take back wrong entries, close and call off orders'], false],
+                // Batch 42 (M70.03 to M70.05). What somebody earns is private; what a product costs with wages is a secret of the factory.
+                'commerce.factory.wage.view' => [['কারখানার মজুরি ও পাওনা দেখা', 'View wages of the factory and what is owed'], false],
+                'commerce.factory.wage.manage' => [['মজুরির হার ঠিক করা, মজুরি হিসাব ও দেওয়া', 'Set rates, reckon and pay wages'], false],
+                'commerce.factory.cost.view' => [['পণ্য ধরে পুরো উৎপাদন খরচ দেখা', 'View the whole cost of each product'], false],
+                'commerce.factory.cost.record' => [['উৎপাদনের অন্যান্য খরচ লেখা', 'Record other costs of production'], false],
+                'commerce.factory.buyer.view' => [['ক্রেতার অর্ডার, ডেলিভারি ও বাকি দেখা', 'View orders of buyers, deliveries and dues'], false],
+                'commerce.factory.buyer.manage' => [['ক্রেতার অর্ডার নেওয়া, বদলানো ও মাল দেওয়া', 'Take and change orders of buyers, deliver goods'], false],
+            ]],
+            // Batch 42: a furniture workshop (M71); goods, purchases, stock, the counter and sales keep the common keys.
+            'commerce.furniture' => [['ফার্নিচার কারখানা', 'Furniture workshop'], 'M71', [
+                'commerce.furniture.order.view' => [['ফার্নিচারের কোটেশন ও অর্ডার দেখা', 'View quotes and orders of furniture'], false],
+                'commerce.furniture.order.manage' => [['কোটেশন ও অর্ডার লেখা, কাজ এগোনো ও ডেলিভারি', 'Write quotes and orders, move the work on, deliver'], false],
+                'commerce.furniture.money.view' => [['অর্ডারের দাম, অগ্রিম ও বাকি দেখা', 'View price, advance and dues of orders'], false],
+                'commerce.furniture.money.take' => [['অর্ডারের অগ্রিম ও টাকা নেওয়া', 'Take advances and money of orders'], false],
+                'commerce.furniture.money.manage' => [['বিল, ছাড়, টাকা ফেরত ও অর্ডার বাতিল', 'Bills, discounts, money given back, calling off orders'], false],
+                'commerce.furniture.make.view' => [['কাঠ চেরাই, কাটা ও বানানো দেখা', 'View sawing, cutting and making'], false],
+                'commerce.furniture.make.record' => [['কাঠ ও মাল কত লাগল, কী তৈরি হলো লেখা', 'Record wood and goods used, and what was made'], false],
+                'commerce.furniture.make.manage' => [['চেরাই ও বানানোর ভুল লেখা বাতিল করা', 'Take back wrong entries of sawing and making'], false],
+                'commerce.furniture.cost.view' => [['অর্ডার ধরে খরচ ও লাভ দেখা', 'View cost and profit of each order'], false],
+                'commerce.furniture.wage.view' => [['কারিগরের মজুরি ও পাওনা দেখা', 'View wages of the makers and what is owed'], false],
+                'commerce.furniture.wage.manage' => [['মজুরির হার ঠিক করা, মজুরি হিসাব ও দেওয়া', 'Set rates, reckon and pay wages'], false],
+                'commerce.furniture.plan.view' => [['কিস্তির বিক্রি ও বাকি দেখা', 'View sales by instalments and dues'], false],
+                'commerce.furniture.plan.manage' => [['কিস্তিতে বিক্রি ও কিস্তি নেওয়া', 'Sell by instalments and take instalments'], false],
+            ]],
+            // Batch 42: a brick kiln (M72). Money given ahead to sardars and workers is a loan and private.
+            'commerce.brick' => [['ইটভাটা', 'Brick kiln'], 'M72', [
+                'commerce.brick.season.view' => [['ভাটার মৌসুম, কাঁচা ও পোড়া ইটের হিসাব দেখা', 'View seasons, raw and burnt bricks'], false],
+                'commerce.brick.season.record' => [['কত ইট তৈরি, বোঝাই ও নামানো হলো লেখা', 'Record bricks made, loaded and taken out'], false],
+                'commerce.brick.season.manage' => [['মৌসুম খোলা ও বন্ধ করা, ভুল লেখা বাতিল', 'Open and close seasons, take back wrong entries'], false],
+                'commerce.brick.cost.view' => [['কয়লা, মাটি ও পরিবহনের খরচ, হাজারে খরচ দেখা', 'View cost of coal, soil and transport, and cost per thousand'], false],
+                'commerce.brick.cost.record' => [['ভাটার খরচ ও কয়লা ব্যবহার লেখা', 'Record costs of the kiln and coal used'], false],
+                'commerce.brick.wage.view' => [['ভাটার মজুরি ও পাওনা দেখা', 'View wages of the kiln and what is owed'], false],
+                'commerce.brick.wage.manage' => [['মজুরির হার ঠিক করা, মজুরি হিসাব ও দেওয়া', 'Set rates, reckon and pay wages'], false],
+                'commerce.brick.dadon.view' => [['সর্দার ও শ্রমিকের দাদন দেখা', 'View money given ahead to sardars and workers'], false],
+                'commerce.brick.dadon.manage' => [['দাদন দেওয়া ও মৌসুম শেষে মেলানো', 'Give money ahead and settle it at the end of the season'], false],
             ]],
             // Batch 40: a bakery or sweet shop (M67); goods, purchases, the counter, sales and collections keep the common keys. A recipe is a secret of the shop; what a maker earns is private.
             'commerce.bakery' => [['বেকারি ও মিষ্টির দোকান', 'Bakery and sweets'], 'M67', [
@@ -1103,6 +1138,8 @@ class Permissions
                 'service.events.gear.view', 'service.events.hire.view', 'service.events.hire.record',
                 'service.hotel.room.view', 'service.hotel.room.clean', 'service.hotel.booking.view', 'service.hotel.booking.manage', 'service.hotel.guest.view', 'service.hotel.guest.manage', 'service.hotel.bill.view', 'service.hotel.bill.record',
                 'commerce.factory.order.view', 'commerce.factory.order.record',
+                // Batch 42: the floor of a workshop and of a kiln; prices, bills, wages, costs, money given ahead and taking back stay with the manager.
+                'commerce.furniture.order.view', 'commerce.furniture.order.manage', 'commerce.furniture.make.view', 'commerce.furniture.make.record', 'commerce.brick.season.view', 'commerce.brick.season.record',
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -1129,7 +1166,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['service.events.hire.view', 'service.events.profit.view', 'service.hotel.guest.view', 'service.hotel.bill.view', 'service.hotel.agent.view', 'service.hotel.report.view', 'commerce.factory.bom.view', 'commerce.book_shop.season.view', 'commerce.bakery.recipe.view', 'commerce.bakery.supply.view', 'commerce.bakery.wage.view', 'service.events.money.view', 'service.events.cost.view', 'commerce.mfs_agent.float.view', 'commerce.mfs_agent.commission.view', 'commerce.book_shop.school.view', 'commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['commerce.factory.wage.view', 'commerce.factory.cost.view', 'commerce.factory.buyer.view', 'commerce.furniture.money.view', 'commerce.furniture.cost.view', 'commerce.furniture.wage.view', 'commerce.furniture.plan.view', 'commerce.brick.cost.view', 'commerce.brick.wage.view', 'commerce.brick.dadon.view', 'service.events.hire.view', 'service.events.profit.view', 'service.hotel.guest.view', 'service.hotel.bill.view', 'service.hotel.agent.view', 'service.hotel.report.view', 'commerce.factory.bom.view', 'commerce.book_shop.season.view', 'commerce.bakery.recipe.view', 'commerce.bakery.supply.view', 'commerce.bakery.wage.view', 'service.events.money.view', 'service.events.cost.view', 'commerce.mfs_agent.float.view', 'commerce.mfs_agent.commission.view', 'commerce.book_shop.school.view', 'commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

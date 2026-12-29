@@ -107,7 +107,7 @@ class ChequeController extends Controller
         return view('cheques::cheques.show', [
             'cheque' => $cheque,
             'events' => $events,
-            'partyDue' => Cheques::partyDue($business, $cheque),
+            'partyDue' => ! $cheque->isReceived() && \App\Modules\Purchases\Support\Suppliers::owedUnseen($business, (string) $cheque->party_id) ? null : Cheques::partyDue($business, $cheque), // batch 42: what is owed for work only for who may see it
             'accounts' => Cheques::accountOptions($business),
             'steps' => Cheques::NEXT[$cheque->status] ?? [],
             'chargeOn' => (bool) ChequeSettings::get('bounce_charge.enabled'),

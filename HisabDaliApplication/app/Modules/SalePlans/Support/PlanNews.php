@@ -4,7 +4,6 @@ namespace App\Modules\SalePlans\Support;
 
 use App\Models\Business;
 use App\Modules\Notifications\Support\Notify;
-use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\SalePlans\Models\SalePlan;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +23,7 @@ final class PlanNews
         Business::query()->whereIn('id', $ids)->whereNotIn('status', ['suspended', 'closed'])->orderBy('id')->chunkById(100, function ($businesses) use (&$told, $today) {
             foreach ($businesses as $b) {
                 try {
-                    $told += ModuleSwitch::on($b, 'M63') && self::tell($b, $today) ? 1 : 0;
+                    $told += PlanShop::on($b) && self::tell($b, $today) ? 1 : 0;
                 } catch (Throwable $e) {
                     report($e);
                 }
@@ -59,6 +58,6 @@ final class PlanNews
             $texts['body'][$locale] = implode(' ', array_map(fn (string $k) => (string) __('sale_plans.notice.'.$k, ['n' => $say($n[$k])], $locale), array_keys(array_filter($n))));
         }
 
-        return Notify::send($b, null, 'phone_shop.plan_due', $texts + ['_dedupe' => $b->getKey().':'.$today], route('panel.sale_plans.index', absolute: false)) > 0;
+        return Notify::send($b, null, PlanShop::phones($b) ? 'phone_shop.plan_due' : 'furniture.plan_due', $texts + ['_dedupe' => $b->getKey().':'.$today], route('panel.sale_plans.index', absolute: false)) > 0;
     }
 }

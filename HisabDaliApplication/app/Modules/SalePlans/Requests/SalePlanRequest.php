@@ -20,7 +20,7 @@ class SalePlanRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['items.*.qty', 'items.*.price', 'cash_price', 'down', 'count', 'rows.*.amount', 'amount', 'remind_days'];
+        return ['items.*.qty', 'items.*.price', 'cash_price', 'down', 'count', 'rows.*.amount', 'amount', 'remind_days', 'first_on', 'rows.*.due_on'];
     }
 
     protected function mobileFields(): array

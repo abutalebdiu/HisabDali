@@ -6,11 +6,12 @@
     <p class="mb-4 max-w-2xl text-sm text-gray-600">{{ __('set_offs.help.what') }}</p>
     <dl class="mb-4 grid max-w-2xl grid-cols-2 gap-2 text-sm">
         <div class="card !p-3"><dt class="text-gray-600">{{ __('set_offs.they_owe') }}</dt><dd class="text-lg font-semibold">{{ Money::show($open['owed']) }}</dd></div>
-        <div class="card !p-3"><dt class="text-gray-600">{{ __('set_offs.we_owe') }}</dt><dd class="text-lg font-semibold">{{ Money::show($owe) }}</dd></div>
+        @unless ($unseen && $owe < 1)<div class="card !p-3"><dt class="text-gray-600">{{ __('set_offs.we_owe') }}</dt><dd class="text-lg font-semibold">{{ Money::show($owe) }}</dd></div>@endunless
     </dl>
-    @if (! $possible)
+    @if ($unseen)<p class="mb-4 max-w-2xl text-sm text-gray-600">{{ __('supplier_payments.owed_unseen', ['party' => $party->name]) }}</p>@endif
+    @if (! $possible && ($open['owed'] < 1 || ! $unseen))
         <p class="card max-w-2xl text-sm text-gray-700">{{ __($open['owed'] < 1 ? 'set_offs.none.they' : 'set_offs.none.we', ['name' => $party->name]) }}</p>
-    @else
+    @elseif ($possible)
         <form method="POST" action="{{ route('panel.set_offs.store') }}" class="max-w-2xl space-y-4" novalidate data-set-off data-owed="{{ $open['owed'] }}">
             @csrf
             <input type="hidden" name="form_key" value="{{ old('form_key', $formKey) }}"><input type="hidden" name="party_id" value="{{ $party->getKey() }}">

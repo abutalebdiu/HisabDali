@@ -25,6 +25,7 @@
             <div class="max-w-xs"><x-form.date name="day" :label="__('factory_orders.fields.day')" :value="$day" :max="$today" required /></div>
         </section>
 
+        @include('work_wages::partials.who_made')
         @if ($lined)
             <section class="card space-y-3"><h2 class="font-semibold">{{ __('factory_orders.used_title') }}</h2>
                 <p class="text-sm text-gray-600">{{ __($hasList ? 'factory_orders.used_help' : 'factory_orders.used_free') }}</p>

@@ -8,10 +8,10 @@
         @if ($sale)<input type="hidden" name="sale_id" value="{{ $sale->getKey() }}"><p class="card mb-4">{{ __('sale_plans.form.sale', ['number' => $sale->number, 'name' => $sale->party->name, 'sum' => Money::show($open)]) }}</p>
         @else
             <section class="card mb-4 space-y-3"><h2 class="font-semibold">{{ __('sale_plans.form.who') }}</h2>@include('used_phones::partials.who', ['label' => __('sale_plans.fields.party_id')])</section>
-            <section class="card mb-4 space-y-3"><h2 class="font-semibold">{{ __('sale_plans.form.goods') }}</h2><p class="help">{{ __('sale_plans.form.goods_help') }}</p>
+            <section class="card mb-4 space-y-3"><h2 class="font-semibold">{{ __('sale_plans.form.goods') }}</h2><p class="help">{{ __($phones ? 'sale_plans.form.goods_help' : 'sale_plans.form.goods_help_furniture') }}</p>
                 @for ($i = 0; $i < $lines; $i++)
                     @if ($i === 1)<details @if (is_array(old('items')) && collect(old('items'))->slice(1)->contains(fn ($r) => is_array($r) && array_filter($r))) open @endif class="rounded-lg border border-gray-200 px-3 py-2"><summary class="cursor-pointer text-sm font-medium text-emerald-800">{{ __('sale_plans.form.more_goods') }}</summary>@endif
-                    <div class="grid gap-3 py-2 sm:grid-cols-2"><x-form.text :name="'items['.$i.'][number]'" :label="__('sale_plans.fields.number')" maxlength="200" autocomplete="off" /><x-form.select :name="'items['.$i.'][item_id]'" :label="__('sale_plans.fields.item_id')" :options="$goods" />
+                    <div class="grid gap-3 py-2 sm:grid-cols-2">@if ($phones)<x-form.text :name="'items['.$i.'][number]'" :label="__('sale_plans.fields.number')" maxlength="200" autocomplete="off" />@endif<div @class(['sm:col-span-2' => ! $phones])><x-form.select :name="'items['.$i.'][item_id]'" :label="__($phones ? 'sale_plans.fields.item_id' : 'sale_plans.fields.items')" :options="$goods" :value="$i === 0 ? $item : null" /></div>
                         <x-form.number :name="'items['.$i.'][price]'" :label="__('sale_plans.fields.price')" /><x-form.number :name="'items['.$i.'][qty]'" :label="__('sale_plans.fields.qty')" :value="$i === 0 ? 1 : null" :decimals="0" /></div>
                     @if ($i > 0 && $i === $lines - 1)</details>@endif
                 @endfor

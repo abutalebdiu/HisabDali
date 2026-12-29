@@ -60,6 +60,8 @@
     @includeWhen(in_array($voucher->voucher_type, ['free_team', 'free_team_pay'], true), 'free_team::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['tailor_wage', 'tailor_wage_pay'], true), 'tailor_wages::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['baker_wage', 'baker_wage_pay'], true), 'baker_wages::partials.voucher_mark')
+    @includeWhen(\App\Modules\WorkWages\Support\Trades::ofVoucher($voucher->voucher_type) !== null, 'work_wages::partials.voucher_mark')
+    @includeWhen($voucher->voucher_type === 'brick_dadon_off', 'brick_dadons::partials.voucher_mark')
     {{-- Batch 30 (M49.02): the member and the sheet of savings. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_saving', 'coop_saving_back'], true), 'coop_savings::partials.voucher_mark')
     {{-- Batch 32 (M52.03). --}}

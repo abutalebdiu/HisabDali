@@ -128,6 +128,8 @@ final class Loans
                 'notes' => self::blank($data['notes'] ?? null),
                 // Set by MemberLoans (M49.03) only: where the service charge of a member's loan goes.
                 'charge_account' => LoanSettings::isTaken($kind) ? null : ($data['charge_account'] ?? null),
+                // Batch 42 (M72.03): money given ahead at a brick kiln (BrickDadons\Support\Dadons).
+                'kept_by' => LoanSettings::isTaken($kind) ? null : ($data['kept_by'] ?? null),
                 'created_by' => $userId,
             ]);
 
@@ -137,8 +139,8 @@ final class Loans
 
             $loan->save();
 
-            // Batch 30: a member who borrows from an association stays only a member, so that no list of borrowers names one.
-            $loan->isMemberLoan() || self::addRole($party, (string) LoanSettings::kind($kind)['role']);
+            // Batch 30: a member who borrows from an association stays only a member, so that no list of borrowers names one; batch 42: the same for a sardar of a brick kiln.
+            $loan->isMemberLoan() || $loan->isDadon() || self::addRole($party, (string) LoanSettings::kind($kind)['role']);
 
             $voucher = $loan->is_opening
                 ? Vouchers::create($business, 'opening_balance', [
@@ -172,7 +174,7 @@ final class Loans
 
             $loan->save();
 
-            $quiet = $loan->isMemberLoan() || $atHome;
+            $quiet = $loan->isMemberLoan() || $loan->isDadon() || $atHome;
             Audit::record('core.ledger.loan.created', $loan, $loan->auditLabel().($quiet ? '' : ': '.Display::money($amount / 100)), [], [
                 'kind' => $kind,
                 ...($quiet ? [] : ['party_id' => $party->getKey(), 'amount_paisa' => $amount, 'fee_paisa' => $fee]),
@@ -202,6 +204,11 @@ final class Loans
             // Batch 30 (M49.03): what a member agreed to is not changed behind the approval.
             if ($fresh->isMemberLoan()) {
                 throw new LoanException('coop_loans.own_page', ['code' => $fresh->code], 'name');
+            }
+
+            // Batch 42 (M72.03): no interest and no charge on money given ahead at a brick kiln.
+            if ($fresh->isDadon() && (filled($data['interest_terms'] ?? null) || (int) ($data['charge_per_instalment_paisa'] ?? 0) > 0)) {
+                throw new LoanException('brick_dadons.errors.no_interest', [], filled($data['interest_terms'] ?? null) ? 'interest_terms' : 'charge');
             }
 
             if (isset($data['version']) && (int) $data['version'] !== (int) $fresh->version) {
@@ -256,7 +263,7 @@ final class Loans
                 }
             }
 
-            if ($fresh->isAtHome()) {
+            if ($fresh->isAtHome() || $fresh->isDadon()) {
                 unset($changes['name'], $changes['instalment_paisa'], $changes['charge_per_instalment_paisa'], $changes['agreed_rate']);
             }
 
@@ -283,12 +290,18 @@ final class Loans
     public static function record(Loan $loan, string $action, array $data, ?string $userId = null, string $origin = 'web'): Voucher
     {
         return DB::transaction(function () use ($loan, $action, $data, $userId, $origin) {
+            self::businessFirst($loan);
             $loan = Loan::withoutGlobalScope('business')->whereKey($loan->getKey())->lockForUpdate()->firstOrFail();
             $business = Business::query()->findOrFail($loan->business_id);
 
             // Batch 30 (M49.03): the instalment of a member's loan is shared between loan and charge on its own page, and no more money goes onto it.
             if ($loan->isMemberLoan() && ($action === 'more' || empty($data['member_loan']))) {
                 throw new LoanException('coop_loans.own_page', ['code' => $loan->code], 'principal');
+            }
+
+            // Batch 42 (M72.03): money given ahead at a brick kiln never bears interest, and more of it is a loan of its own.
+            if ($loan->isDadon() && ((int) ($data['interest_paisa'] ?? 0) > 0 || $action === 'more')) {
+                throw new LoanException('brick_dadons.errors.'.($action === 'more' ? 'own_loan' : 'no_interest'), [], $action === 'more' ? 'principal' : 'interest');
             }
 
             $loanAccount = self::loanAccount($business, $loan->loan_kind);
@@ -416,6 +429,7 @@ final class Loans
     public static function reverse(Loan $loan, Voucher $voucher, string $reason, ?string $userId = null): Voucher
     {
         return DB::transaction(function () use ($loan, $voucher, $reason, $userId) {
+            self::businessFirst($loan);
             $loan = Loan::withoutGlobalScope('business')->whereKey($loan->getKey())->lockForUpdate()->firstOrFail();
 
             $own = $voucher->getKey() === $loan->first_voucher_id
@@ -448,6 +462,12 @@ final class Loans
             ->pluck('vouchers.id');
 
         return $viaHeader->merge($viaLines)->unique()->reject(fn ($id) => $id === $loan->first_voucher_id)->values();
+    }
+
+    /** Money ahead at a brick kiln is settled with the business locked before its loans (BrickDadons\Support\Settling): every other way takes them in the same order. */
+    public static function businessFirst(?Loan $loan): void
+    {
+        $loan?->isDadon() && Business::query()->whereKey($loan->business_id)->lockForUpdate()->first();
     }
 
     // ------------------------------------------------------------------ balance and status
@@ -556,7 +576,7 @@ final class Loans
                 LoanSchedule::complete($loan);
             }
 
-            Audit::record('core.ledger.loan.'.$changed, $loan, $loan->auditLabel(), ['status' => [$changed === 'settled' ? Loan::ACTIVE : Loan::SETTLED, $loan->status]], $loan->isMemberLoan() || $loan->isAtHome() ? [] : ['balance_paisa' => $balance], $loan->business_id, actorType: 'system');
+            Audit::record('core.ledger.loan.'.$changed, $loan, $loan->auditLabel(), ['status' => [$changed === 'settled' ? Loan::ACTIVE : Loan::SETTLED, $loan->status]], $loan->isMemberLoan() || $loan->isDadon() || $loan->isAtHome() ? [] : ['balance_paisa' => $balance], $loan->business_id, actorType: 'system');
         }
 
         return $changed;

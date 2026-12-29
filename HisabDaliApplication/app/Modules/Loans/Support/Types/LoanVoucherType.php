@@ -43,15 +43,18 @@ abstract class LoanVoucherType extends BaseVoucherType
     /** Batch 32 (M52.04): money lent or borrowed at home: the sum stays out of the change log. */
     private bool $atHome = false;
 
+    /** Batch 42 (M72.03): money given ahead at a brick kiln: no sum in the change log, and a rule of its own for the same reason as a member's loan. */
+    private bool $dadon = false;
+
     public function auditsSum(): bool
     {
-        return ! $this->quiet && ! $this->atHome;
+        return ! $this->quiet && ! $this->atHome && ! $this->dadon;
     }
 
     /** Batch 30 (M49.03): a rule of its own for loans of members, so that the pages of the books can keep back who borrowed (SalaryVeil). */
     public function postingRule(Voucher $voucher): string
     {
-        return ($this->quiet ? 'coop_' : '').parent::postingRule($voucher);
+        return ($this->quiet ? 'coop_' : ($this->dadon ? 'brick_' : '')).parent::postingRule($voucher);
     }
 
     /** "taken" types (LR, LP) or "given" types (LG, LC). */
@@ -79,6 +82,7 @@ abstract class LoanVoucherType extends BaseVoucherType
         $loan = $this->loanOf($voucher);
         $this->quiet = $loan->isMemberLoan();
         $this->atHome = $loan->isAtHome();
+        $this->dadon = $loan->isDadon();
         $this->requireKinds($lines, $this->kinds());
         $this->requirePositive($lines);
 
@@ -100,6 +104,11 @@ abstract class LoanVoucherType extends BaseVoucherType
             } else {
                 throw new VoucherException('account_not_allowed', __('loans.errors.account_not_allowed'));
             }
+        }
+
+        // Batch 42 (M72.03): the same whoever makes the voucher (the app's sync).
+        if ($loan->isDadon() && $interest > 0) {
+            throw new VoucherException('dadon_interest', __('brick_dadons.errors.no_interest'), ['field' => 'interest']);
         }
 
         $paid = 0;

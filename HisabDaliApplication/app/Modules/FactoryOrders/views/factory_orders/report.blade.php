@@ -10,7 +10,7 @@
             @foreach ($r['products'] as $x)<tr><td>{{ $x['item']->name }} <span class="text-gray-600">({{ $x['item']->unitSymbol() }})</span></td><td class="text-right">{{ $x['planned'] > 0 ? $q($x['planned']) : '' }}</td><td class="text-right font-semibold">{{ $q($x['good']) }}</td><td class="text-right">{{ $x['spoilt'] > 0 ? $q($x['spoilt']) : '' }}</td><td class="text-right">{{ $x['pct'] ? Display::quantity($x['pct']).'%' : '' }}</td>@if ($money)<td class="text-right">{{ Money::show($x['made']) }}</td><td class="text-right">{{ $x['waste'] > 0 ? Money::show($x['waste']) : '' }}</td>@endif</tr>@endforeach
             @if ($money)<tr class="font-semibold"><td colspan="5">{{ __('factory_orders.all') }}</td><td class="text-right">{{ Money::show($r['made']) }}</td><td class="text-right">{{ $r['waste'] > 0 ? Money::show($r['waste']) : '' }}</td></tr>@endif
         </tbody></table></div>
-        <p class="help mt-3 max-w-3xl">{{ __('factory_orders.report.help') }} @if ($money){{ __('factory_orders.wages_next') }}@endif</p>
+        <p class="help mt-3 max-w-3xl">{{ __('factory_orders.report.help') }} @if (Route::has('panel.factory_costs.index'))@allowed('commerce.factory.cost.view')<a class="underline" href="{{ route('panel.factory_costs.index', $keep) }}">{{ __('factory_costs.link_all') }}</a>@endallowed @endif</p>
         <p class="mt-3 flex flex-wrap gap-x-5 text-sm"><a class="btn-link !px-0" href="{{ route('panel.factory_orders.print', $keep) }}">{{ __('factory_orders.paper.print') }}</a>@if ($mayExport)<a class="btn-link !px-0" href="{{ route('panel.factory_orders.export', $keep) }}">Excel</a>@endif</p>
 
         @if ($sees && $r['materials'] !== [])

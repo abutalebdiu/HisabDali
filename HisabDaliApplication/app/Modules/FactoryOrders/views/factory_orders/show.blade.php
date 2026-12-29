@@ -12,6 +12,7 @@
             <p class="text-sm text-gray-600">{{ implode(' · ', array_filter([$code, __('factory_orders.states.'.$order->state), __('factory_orders.from_day', ['day' => Display::date($order->start_on)]), $order->ready_on ? __('factory_orders.by_day', ['day' => Display::date($order->ready_on)]) : null, $order->for_whom ? __('factory_orders.for', ['name' => $order->for_whom]) : null])) }}</p></div>
         <div class="flex flex-wrap gap-2"><a href="{{ route('panel.factory_orders.sheet', $order) }}" class="btn-secondary">{{ __('factory_orders.sheet.button') }}</a>@if ($mayWrite && $order->isOpen())<a href="{{ route('panel.factory_orders.edit', $order) }}" class="btn-secondary">{{ __('ui.edit') }}</a><a href="{{ route('panel.factory_orders.made', $order) }}" class="btn-primary">{{ __('factory_orders.write_made') }}</a>@endif</div>
     </div>
+    @includeWhen(class_exists(\App\Modules\FactoryBuyers\Models\FactoryBuyerMake::class), 'factory_buyers::partials.of_production')
     @if ($order->isLate())<p class="card mb-3 max-w-3xl border-red-200 bg-red-50 text-sm text-red-800" role="status">{{ __('factory_orders.late_line') }}</p>@endif
     @if ($order->reason)<p class="card mb-3 max-w-3xl text-sm text-gray-700">{{ __('factory_orders.why', ['reason' => $order->reason]) }}</p>@endif
     @if ($order->note)<p class="card mb-3 max-w-3xl whitespace-pre-line text-sm text-gray-700">{{ $order->note }}</p>@endif
@@ -47,17 +48,18 @@
             <div class="flex justify-between py-1.5"><dt>{{ __('factory_orders.worth.made') }}</dt><dd class="font-semibold">{{ Money::show($f['made']) }}</dd></div>
             @if ($f['spoilt_share'] > 0)<div class="flex justify-between py-1.5 text-gray-600"><dt>{{ __('factory_orders.worth.spoilt') }}</dt><dd>{{ Money::show($f['spoilt_share']) }}</dd></div>@endif
             @if ($f['good'] > 0)<div class="flex justify-between py-1.5"><dt>{{ __('factory_orders.worth.one', ['unit' => $unit]) }}</dt><dd class="font-semibold">{{ Money::show(Num::mulDiv($f['made'], 1000, $f['good'])) }}</dd></div>@endif
-        </dl><p class="help">{{ __('factory_orders.wages_next') }}</p></section>
+        </dl><p class="help">@if (Route::has('panel.factory_costs.index'))@allowed('commerce.factory.cost.view')<a class="underline" href="{{ route('panel.factory_costs.order', $order) }}">{{ __('factory_costs.order.link') }}</a>@endallowed @endif</p></section>
     @endif
 
     <section class="mb-4 max-w-3xl"><h2 class="mb-2 font-semibold">{{ __('factory_orders.runs') }}</h2>
         @if ($order->runs->isEmpty())<p class="card text-sm text-gray-600">{{ __('factory_orders.none.runs') }}</p>
         @else
-            <ul class="card divide-y divide-gray-100 !p-0 text-sm">@foreach ($order->runs as $r)
+            <ul class="card divide-y divide-gray-100 !p-0 text-sm">@php $who = \App\Modules\WorkWages\Support\RunMakers::of($order->runs->modelKeys()); @endphp @foreach ($order->runs as $r)
                 @php $x = $f['runs'][(string) $r->id] ?? null; @endphp
                 <li @class(['px-4 py-3', 'text-gray-500' => ! $r->isDone()])><div class="flex justify-between gap-3"><span class="min-w-0"><span class="font-medium">{{ Display::date($r->day) }}</span><span class="block text-gray-600">{{ implode(' · ', array_filter([$r->note, $r->creator ? __('factory_orders.by', ['name' => $r->creator->name]) : null, $r->isDone() ? null : __('factory_orders.undone_why', ['reason' => $r->undo_reason])])) }}</span></span>
                     <span class="shrink-0 text-right"><span @class(['font-semibold', 'line-through' => ! $r->isDone()])>{{ __('factory_orders.good_n', ['qty' => $q($r->goodMilli()).' '.$unit]) }}</span>@if ($r->spoiltMilli() > 0)<span @class(['block text-gray-600', 'line-through' => ! $r->isDone()])>{{ __('factory_orders.spoilt_so_far', ['qty' => $q($r->spoiltMilli())]) }}, {{ __('factory_orders.reasons.'.$r->spoilt_reason) }}</span>@endif
                         @if ($money && $x)<span class="block text-gray-600">{{ Money::show($x['in']) }}</span>@endif</span></div>
+                    @include('work_wages::partials.run_makers', ['run' => $r])
                     @if ($r->isDone())<div class="mt-1 flex flex-wrap items-start gap-x-5">@if ($books && $r->voucher_id)<a class="underline" href="{{ route('panel.vouchers.show', $r->voucher_id) }}">{{ __('factory_orders.books') }}</a>@elseif ($papers && $r->voucher_id === null)<a class="underline" href="{{ route('panel.stock.papers') }}">{{ __('factory_orders.stock_papers') }}</a>@endif
                         @if ($mayManage)<details @if (old('run') === (string) $r->id) open @endif><summary class="cursor-pointer text-red-700">{{ __('factory_orders.undo') }}</summary><form method="POST" action="{{ route('panel.factory_orders.made.undo', [$order, $r]) }}" class="mt-2 space-y-2">@csrf<input type="hidden" name="run" value="{{ $r->id }}"><x-form.text name="reason" :id="'reason_'.$r->id" :label="__('factory_orders.fields.reason')" maxlength="200" required /><button type="submit" class="btn-danger">{{ __('factory_orders.undo') }}</button><p class="help">{{ __('factory_orders.undo_help') }}</p></form></details>@endif</div>@endif</li>
             @endforeach</ul>

@@ -408,7 +408,9 @@ final class ReportRegistry
 
                     continue;
                 }
-                $reports[] = self::normalizeReport($entry, $module, (string) $folder);
+                // One folder may serve several modules (batch 42, WorkWages): an entry then names its own.
+                $own = $entry['module'] ?? $module;
+                $reports[] = self::normalizeReport($entry, is_string($own) && preg_match('/^[a-z]+\.[a-z_]+$/', $own) ? $own : $module, (string) $folder);
             }
 
             foreach ((array) ($data['cards'] ?? []) as $i => $entry) {

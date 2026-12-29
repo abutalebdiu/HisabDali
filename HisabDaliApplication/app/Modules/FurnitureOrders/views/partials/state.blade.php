@@ -1,0 +1,2 @@
+{{-- M71.01 The state of a quote or an order. Needs $order. Added by hand (batch 42). --}}
+<span @class(['shrink-0 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-amber-100 text-amber-900' => in_array($order->state, ['quote', 'ordered'], true) && ! $order->isOld(), 'bg-emerald-100 text-emerald-900' => in_array($order->state, ['making', 'ready'], true), 'bg-sky-100 text-sky-900' => $order->state === 'delivered', 'bg-gray-100 text-gray-700' => $order->state === 'cancelled' || $order->isOld()])>{{ $order->stateLabel() }}</span>

@@ -382,6 +382,7 @@ return [
             'repair_ticket' => 'MR', // batch 38 (M63.03)
             'event_booking' => 'EV', // batch 40 (M68.01)
             'gear_hire' => 'GH', 'hotel_stay' => 'HT', 'factory_order' => 'FY', // batch 41 (M68.05, M69.02, M70.02)
+            'furniture_order' => 'UO', 'brick_season' => 'BJ', // batch 42 (M71.01, M72.01)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -445,6 +446,7 @@ return [
             'repair_ticket' => 'commerce.phone_shop.repair', // batch 38 (M63.03)
             'event_booking' => 'service.events.booking', // batch 40 (M68.01)
             'gear_hire' => 'service.events.hire', 'hotel_stay' => 'service.hotel.booking', 'factory_order' => 'commerce.factory.order', // batch 41
+            'furniture_order' => 'commerce.furniture.order', 'brick_season' => 'commerce.brick.season', // batch 42
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -689,6 +691,16 @@ return [
             'gear_deposit_back' => 'App\\Modules\\GearHires\\Support\\Types\\GearDepositBackType', // batch 41 (M68.05)
             'hotel_agent_due' => 'App\\Modules\\HotelAgents\\Support\\HotelAgentDueType', // batch 41 (M69.05)
             'factory_run' => 'App\\Modules\\FactoryOrders\\Support\\FactoryRunType', // batch 41 (M70.02)
+            'factory_wage' => 'App\\Modules\\WorkWages\\Support\\Types\\FactoryWageType', // batch 42 (M70.03)
+            'factory_wage_pay' => 'App\\Modules\\WorkWages\\Support\\Types\\FactoryWagePayType', // batch 42 (M70.03)
+            'furniture_wage' => 'App\\Modules\\WorkWages\\Support\\Types\\FurnitureWageType', // batch 42 (M71.03)
+            'furniture_wage_pay' => 'App\\Modules\\WorkWages\\Support\\Types\\FurnitureWagePayType', // batch 42 (M71.03)
+            'brick_wage' => 'App\\Modules\\WorkWages\\Support\\Types\\BrickWageType', // batch 42 (M72.03)
+            'brick_wage_pay' => 'App\\Modules\\WorkWages\\Support\\Types\\BrickWagePayType', // batch 42 (M72.03)
+            'brick_dadon_off' => 'App\\Modules\\BrickDadons\\Support\\DadonOffType', // batch 42 (M72.03)
+            'brick_use' => 'App\\Modules\\BrickCosts\\Support\\BrickUseType', // batch 42 (M72.02)
+            'furniture_run' => 'App\\Modules\\FurnitureMakes\\Support\\FurnitureRunType', // batch 42 (M71.02)
+            'furniture_use' => 'App\\Modules\\FurnitureMakes\\Support\\FurnitureUseType', // batch 42 (M71.01)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -801,6 +813,7 @@ return [
             'mfs_entry' => 'AE', 'mfs_commission' => 'AK', 'recharge_load' => 'AL', // batch 39 (M65)
             'bake_run' => 'AU', 'baker_wage' => 'AV', 'baker_wage_pay' => 'AW', 'event_use' => 'AZ', // batch 40 (M67, M68)
             'gear_deposit' => 'GE', 'gear_deposit_back' => 'GF', 'hotel_agent_due' => 'HG', 'factory_run' => 'FN', // batch 41 (M68, M69, M70)
+            'factory_wage' => 'WG', 'factory_wage_pay' => 'WP', 'furniture_wage' => 'UG', 'furniture_wage_pay' => 'UP', 'brick_wage' => 'XG', 'brick_wage_pay' => 'XP', 'brick_dadon_off' => 'DJ', 'brick_use' => 'BX', 'furniture_run' => 'FU', 'furniture_use' => 'FM', // batch 42 (M70, M71, M72)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -919,6 +932,7 @@ return [
             'mfs_entry' => 'commerce.mfs_agent.commission.view', 'mfs_commission' => 'commerce.mfs_agent.commission.view', 'recharge_load' => 'commerce.mfs_agent.commission.view', // batch 39: their lines tell the commission
             'bake_run' => 'commerce.bakery.recipe.view', 'baker_wage' => 'commerce.bakery.wage.view', 'baker_wage_pay' => 'commerce.bakery.wage.view', 'event_use' => 'service.events.cost.view', // batch 40
             'gear_deposit' => 'service.events.hire.view', 'gear_deposit_back' => 'service.events.hire.view', 'hotel_agent_due' => 'service.hotel.agent.view', 'factory_run' => 'commerce.factory.bom.view', // batch 41
+            'factory_wage' => 'commerce.factory.wage.view', 'factory_wage_pay' => 'commerce.factory.wage.view', 'furniture_wage' => 'commerce.furniture.wage.view', 'furniture_wage_pay' => 'commerce.furniture.wage.view', 'brick_wage' => 'commerce.brick.wage.view', 'brick_wage_pay' => 'commerce.brick.wage.view', 'brick_dadon_off' => 'commerce.brick.dadon.view', 'brick_use' => 'commerce.brick.cost.view', 'furniture_run' => 'commerce.furniture.cost.view', 'furniture_use' => 'commerce.furniture.cost.view', // batch 42
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1928,6 +1942,7 @@ return [
             'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', // batch 39
             'commerce.bakery' => 'M67', 'service.events' => 'M68', // batch 40
             'service.hotel' => 'M69', 'commerce.factory' => 'M70', // batch 41
+            'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', // batch 42
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2510,6 +2525,8 @@ return [
             'company.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.company.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
             'feed_shop.expiry' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.stock.adjust', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M60.04)
             'feed_shop.collect' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.credit.view', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'furniture.plan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.furniture.plan.view', 'module' => 'commerce.furniture', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 42 (M71.04): the same for a furniture workshop
+            'furniture.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.furniture.order.view', 'module' => 'commerce.furniture', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 42 (M71.01): how many orders are due today or late; no name
             'phone_shop.plan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.phone_shop.plan.view', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 38 (M63.05): instalments of customers that are due today or late
             'cold.season' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.rice_mill.storage.view', 'module' => 'agri.rice_mill', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M61.03): the last day of a season of the cold storage
             'phone_shop.numbers' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.phone_shop.serial.manage', 'module' => 'commerce.phone_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 38 (M63.01): a sale without its IMEI numbers
@@ -2576,6 +2593,7 @@ return [
             'rent.bill_time' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.rent.bill.record', 'module' => 'home.rent', 'urgent' => false, 'push' => true, 'push_template' => null],
             'rent.late' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.rent.bill.view', 'module' => 'home.rent', 'urgent' => false, 'push' => true, 'push_template' => null],
             'factory.late' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.factory.order.view', 'module' => 'commerce.factory', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 41 (M70.02)
+            'factory.buyer_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.factory.buyer.view', 'module' => 'commerce.factory', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 42 (M70.05): how many deliveries to buyers are due today or late; no name
             'bakery.shelf' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.bakery.batch.view', 'module' => 'commerce.bakery', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M67.02)
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
@@ -5874,4 +5892,28 @@ return [
     // Batch 41 (M70.01, M70.02): a small factory (FactoryGoods\Support\FactorySettings has all of them): rows a list of materials starts with and at most, rows where what was used is typed without a list, most of one
     // good in an order, highest percent lost on the way and days ahead of an order (guards against a slip of the finger), hours of the morning notice of late orders, rows on a page. No material, waste rate or price.
     'factory' => ['bom_rows' => 8, 'bom_max' => 40, 'free_rows' => 4, 'qty_max' => 1000000, 'loss_max' => 100, 'ahead_days' => 730, 'news_hours' => [7, 11], 'per_page' => 30],
+
+    // Batch 42 (M71.01): quotes and orders for furniture (FurnitureOrders\Support\FurnitureSettings has all of them): most kinds of furniture on one order and most of one, pictures of an order with their longest side
+    // and size, highest price of one in taka (guards against a slip of the finger), rows on a page, hours of the morning notice. No price, advance or percent is proposed: a workshop types its own.
+    'furniture_orders' => ['pieces_max' => 30, 'qty_max' => 5000, 'photos' => 4, 'photo_side' => 1600, 'photo_kb' => 8192, 'price_max' => 100000000, 'per_page' => 30, 'news_hours' => [7, 11]],
+
+    // Batch 42 (M72.03): money given ahead at a brick kiln (BrickDadons\Support\DadonSettings has all of them): most taka at once and for a thousand bricks (guards against a slip of the finger), days back it can be
+    // written, most people of a sardar, loans one settling can name. No sum, rate or share of wages to take off is proposed.
+    'brick_dadons' => ['max_sum' => 5000000, 'max_rate' => 100000, 'back_days' => 400, 'people_max' => 2000, 'loans_max' => 90],
+
+    // Batch 42 (M70.05): orders of buyers of a factory (FactoryBuyers\Support\BuyerSettings has all of them): days ahead a delivery can be planned (a guard against a slip of the finger), goods with a box of their own
+    // on the form, goods offered at most, rows for others, rows on a page, orders on the page of deliveries, hours of the morning notice. No price, advance or discount is proposed.
+    'factory_buyers' => ['ahead_days' => 730, 'goods_shown' => 40, 'goods_max' => 1000, 'free_rows' => 3, 'per_page' => 30, 'due_max' => 200, 'news_hours' => [7, 11]],
+
+    // Batch 42 (M71.02, M71.04): wood and showroom of a furniture workshop (FurnitureGoods\Support\FurnitureSettings has all of them): rows a paper of measured wood starts with and at most, rows of a form of sawing or making, against a slip
+    // of the finger the longest piece in feet, the widest side in inches, pieces of one row and most of one good, days the showroom looks back, rows on a page. No price, no size and no loss of sawing is proposed.
+    'furniture' => ['tally_rows' => 6, 'tally_max' => 100, 'make_rows' => 5, 'make_max' => 40, 'length_max' => 100, 'inch_max' => 500, 'pieces_max' => 5000, 'qty_max' => 100000, 'sold_days' => 30, 'per_page' => 30],
+
+    // Batch 42 (M72.01, M72.02): a brick kiln (BrickSeasons\Support\BrickSettings has all of them): most bricks in one entry (a guard against a slip of the finger), days ahead a season is planned, days shown on the
+    // page of a season before "all", rows on a page, rows of goods on the form of coal burnt. No price, no wage, no number of bricks a day and no coal for a thousand bricks is proposed.
+    'brick' => ['qty_max' => 10000000, 'ahead_days' => 730, 'days' => 14, 'per_page' => 30, 'use_rows' => 3],
+
+    // Batch 42 (M70.03, M71.03, M72.03): wages of a factory, a furniture workshop and a brick kiln (WorkWages\Support\WageSettings has all of them): most of one rate and of one sum in taka and most pieces of one
+    // entry (guards against a slip of the finger), several who did one piece of work, the largest share of one, months of the attendance book that are looked at, rows on a page. No wage is proposed.
+    'work_wages' => ['max_rate' => 100000, 'max_sum' => 1000000, 'qty_max' => 100000000, 'makers_max' => 10, 'share_max' => 100, 'months_back' => 12, 'per_page' => 30],
 ];

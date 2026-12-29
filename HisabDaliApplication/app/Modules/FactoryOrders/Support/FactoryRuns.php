@@ -21,7 +21,11 @@ use App\Modules\Stock\Support\StockQty;
 use App\Modules\Stock\Support\StockService;
 use App\Modules\Stock\Support\StockSettings;
 use App\Modules\Stock\Support\Stores;
+use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
+use App\Modules\WorkWages\Support\RunMakers;
+use App\Modules\WorkWages\Support\Shared;
+use App\Modules\WorkWages\Support\WageException;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +56,7 @@ final class FactoryRuns
      * spoilt_reason, lines (null: by the order for good and spoilt together;
      * else rows of item_id, qty as typed, unit_id), store_out_id, store_in_id
      * (null: the main store), leftover (null or item_id, qty in thousandths,
-     * paisa), note. The same form_key once more gives the run that is there.
+     * paisa), note, people (rows of id, step, share: who made it). The same form_key once more gives the run that is there.
      *
      * @param  array<string, mixed>  $data
      *
@@ -98,6 +102,8 @@ final class FactoryRuns
                 self::waste($b, $order, $run, $lines, $from, $userId);
             }
 
+            // M70.03 (batch 42): who made it.
+            self::wages(fn () => ($rows = Shared::rows($data['people'] ?? null)) === [] || RunMakers::write($run, $rows, (string) $userId));
             Audit::record('commerce.factory.order.made', $run->setRelation('order', $order), summary: (string) __('factory_orders.audit.made', ['code' => $order->operation->code, 'good' => Display::quantity($run->good), 'spoilt' => Display::quantity($run->spoilt)], 'bn'), business: $b);
 
             return $run;
@@ -285,8 +291,20 @@ final class FactoryRuns
     /** $run as lock() gives it. */
     private static function cross(FactoryRun $run, string $reason, ?string $userId): void
     {
+        // M70.03 (batch 42): the work of who made it counts no more; refused while its wage is reckoned.
+        self::wages(fn () => RunMakers::gone($run));
         $run->forceFill(['state' => FactoryRun::UNDONE, 'undo_reason' => mb_substr($reason, 0, 300), 'undone_at' => now(), 'undone_by' => $userId])->save();
         Orders::settle($run->order);
         Audit::record('commerce.factory.order.unmade', $run, summary: (string) __('factory_orders.audit.unmade', ['code' => $run->order->operation->code, 'reason' => $reason], 'bn'), business: (string) $run->business_id);
+    }
+
+    /** What the wages refuse is told like what a voucher refuses. @throws VoucherException */
+    private static function wages(\Closure $do): void
+    {
+        try {
+            $do();
+        } catch (WageException $e) {
+            throw new VoucherException('work_wage_'.$e->reason, $e->userMessage());
+        }
     }
 }

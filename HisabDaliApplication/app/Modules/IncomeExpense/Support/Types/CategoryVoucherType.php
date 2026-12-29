@@ -188,8 +188,8 @@ abstract class CategoryVoucherType extends BaseVoucherType
             if (! $op) {
                 throw new VoucherException('operation_not_found', __('income_expense.errors.operation_not_found'));
             }
-            // Batch 23 (M81.11), 24 (M39): the cost of a service job, a rental or a trip is often written after it is over; so is that of a contractor's project (batch 28) and of an event (batch 40) or things lent (batch 41).
-            if ($online && ! in_array($op->operation_type, ['job_card', Operation::RENTAL, Operation::TRIP, Operation::PROJECT, Operation::FREELANCE, Operation::PRESS_JOB, Operation::MOSQUE, Operation::BUILDING_WORK, Operation::PROGRAM, Operation::EVENT_BOOKING, Operation::GEAR_HIRE, Operation::HOTEL_STAY], true) && in_array($op->status, OperationSettings::finalStatuses(), true)) {
+            // Batch 23 (M81.11), 24 (M39): the cost of a service job, a rental or a trip is often written after it is over; so is that of a contractor's project (batch 28) and of an event (batch 40) or things lent (batch 41) or a production order or a season of a brick kiln (batch 42).
+            if ($online && ! in_array($op->operation_type, ['job_card', Operation::RENTAL, Operation::TRIP, Operation::PROJECT, Operation::FREELANCE, Operation::PRESS_JOB, Operation::MOSQUE, Operation::BUILDING_WORK, Operation::PROGRAM, Operation::EVENT_BOOKING, Operation::GEAR_HIRE, Operation::HOTEL_STAY, Operation::FURNITURE_ORDER, Operation::FACTORY_ORDER, Operation::BRICK_SEASON], true) && in_array($op->status, OperationSettings::finalStatuses(), true)) {
                 throw new VoucherException('operation_closed', __('income_expense.errors.operation_closed', ['cycle' => $op->optionLabel()]));
             }
         }

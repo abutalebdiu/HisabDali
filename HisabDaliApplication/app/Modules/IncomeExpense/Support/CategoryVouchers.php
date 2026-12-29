@@ -11,6 +11,8 @@ use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Vouchers\Support\Vouchers;
+use App\Modules\WorkWages\Support\Trades;
+use App\Modules\WorkWages\Support\Works;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -98,12 +100,16 @@ final class CategoryVouchers
             'rent_cost' => $input['rent_cost'] ?? null,
             // Batch 37 (M61.05): the button of the page of costs of a rice mill or cold storage, and which of the two it is for.
             'mill_cost' => $input['mill_cost'] ?? null,
+            // Batch 42 (M70.04): the button of the page of costs of a factory, and whether it is for one production order or the whole factory.
+            'factory_cost' => $input['factory_cost'] ?? null,
             // Batch 38 (M64.03): the delivery to a site whose vehicle was paid (id of site_deliveries).
             'site_hire' => $input['site_hire'] ?? null,
             // Batch 38 (M63.04): what was put into one used phone.
             'used_phone' => $input['used_phone'] ?? null,
             // Batch 41 (M69.05): the stay whose online agent this commission is for.
             'hotel_agent_stay' => $input['hotel_agent_stay'] ?? null,
+            // Batch 42 (M72.02): the button of the page of costs of a brick kiln, the round it is for, and how much was bought.
+            'brick_cost' => $input['brick_cost'] ?? null,
             // Batch 35 (M58.04): one cost of several animals, a line for each (Livestock\Support\Records::writeMany).
             'herd' => $input['herd'] ?? null,
         ]);
@@ -285,9 +291,41 @@ final class CategoryVouchers
                 // Batch 31 (M50.04, M51.03).
                 + Operation::options(Operation::BUILDING_WORK, $keepOperation) + Operation::options(Operation::PROGRAM, $keepOperation)
                 // Batch 29 (M46.05): what else a printing job cost.
-                + Operation::options(Operation::PRESS_JOB, $keepOperation),
+                + Operation::options(Operation::PRESS_JOB, $keepOperation)
+                // Batch 42 (M71.01): what else an order for furniture cost.
+                + self::furnitureOrders($keepOperation),
             'assets' => Asset::options(),
             'activities' => self::activityOptions(),
         ];
+    }
+
+    /** Open orders of a furniture workshop, never a quote; one that is over only when it is asked for. @return array<string, string> operation id => label */
+    private static function furnitureOrders(?string $keep): array
+    {
+        $business = \App\Support\Access\CurrentBusiness::get();
+
+        if ($business === null || ! \App\Modules\Reports\Support\ModuleSwitch::on($business, 'M71') || ! \App\Support\Access\Access::allows('commerce.furniture.order.view')) {
+            return [];
+        }
+
+        $kept = Works::find($business, Trades::FURNITURE, $keep);
+
+        return Works::options($business, Trades::FURNITURE) + ($kept === null ? [] : [(string) $kept->getKey() => $kept->optionLabel()]);
+    }
+
+    /**
+     * A cost was put right on the common page of expenses: the mark of the page it was written on (which button it was, what it is for)
+     * stays with it while the operation and the headings are the same. Called by Vouchers::correct(). Batch 42.
+     */
+    public static function keepMark(string $key, Voucher $old, Voucher $new): void
+    {
+        $mark = $old->voucher_type === 'expense' ? $old->metaValue($key) : null;
+
+        if (! is_array($mark) || $new->metaValue($key) !== null || (string) $old->operation_id !== (string) $new->operation_id) {
+            return;
+        }
+
+        $headings = fn (Voucher $v) => VoucherLine::query()->withoutGlobalScope('business')->where('voucher_id', $v->getKey())->where('line_kind', VoucherLine::ACCOUNT)->pluck('account_id')->map(strval(...))->unique()->sort()->values()->all();
+        $headings($old) === $headings($new) && $new->forceFill(['meta' => (array) $new->meta + [$key => $mark]])->save();
     }
 }

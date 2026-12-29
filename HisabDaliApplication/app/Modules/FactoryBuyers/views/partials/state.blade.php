@@ -1,0 +1,3 @@
+{{-- M70.05 Where an order stands. Needs $of of BuyerBook::figures(). Added by hand (batch 42). --}}
+<span @class(['rounded-full px-2 py-0.5 text-xs', 'bg-amber-50 text-amber-800' => in_array($of['state'], ['new', 'making', 'part'], true), 'bg-emerald-50 text-emerald-800' => $of['state'] === 'done', 'bg-gray-100 text-gray-700' => in_array($of['state'], ['ended', 'cancelled'], true)])>{{ __('factory_buyers.states.'.$of['state']) }}</span>
+@if ($of['late'])<span class="rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-700">{{ __('factory_buyers.late') }}</span>@elseif ($of['soon'])<span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800">{{ __('factory_buyers.soon') }}</span>@endif

@@ -3,6 +3,7 @@
 namespace App\Modules\Loans\Support;
 
 use App\Models\Voucher;
+use App\Modules\BrickDadons\Support\Dadons;
 use App\Modules\Loans\Models\Loan;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\VoucherKeeper;
@@ -16,6 +17,7 @@ final class LoanKeeper implements VoucherKeeper
 {
     public static function beforeReverse(Voucher $voucher): void
     {
+        $voucher->operation_id === null || Loans::businessFirst(Loan::withoutGlobalScope('business')->where('operation_id', $voucher->operation_id)->where('kept_by', Dadons::MARK)->first());
         $loan = self::loanOf($voucher);
 
         if ($loan && $voucher->getKey() === $loan->first_voucher_id && Loans::laterVoucherIds($loan)->isNotEmpty()) {

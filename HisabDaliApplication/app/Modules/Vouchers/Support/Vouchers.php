@@ -282,6 +282,11 @@ final class Vouchers
             \App\Modules\CompanyDues\Support\Bonuses::follow($old, $new);
             // Batch 40 (M68.04): hired things and the bill of a team at an event.
             \App\Modules\EventCosts\Support\Costs::follow($old, $new);
+            // Batch 42 (M72.02): the button, the round and the tons of a cost of a brick kiln.
+            \App\Modules\BrickCosts\Support\Costs::follow($old, $new);
+            // Batch 42 (M61.05, M70.04): so does the button of a cost of a mill, a cold storage or a factory.
+            \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('mill_cost', $old, $new);
+            \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('factory_cost', $old, $new);
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),

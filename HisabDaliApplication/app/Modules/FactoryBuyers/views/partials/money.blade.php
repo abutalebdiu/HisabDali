@@ -1,0 +1,2 @@
+{{-- M70.05 A sum and where it goes. Needs $accounts, $cash, $label; $name (paid), $help. Added by hand (batch 42). --}}
+<div class="grid grid-cols-2 gap-3"><x-form.number :name="$name ?? 'paid'" :label="$label" :decimals="2" :help="$help ?? null" /><x-form.select name="account_id" :id="($name ?? 'paid').'_account'" :label="__('factory_buyers.fields.account_id')" :options="$accounts" :value="$cash" /></div>

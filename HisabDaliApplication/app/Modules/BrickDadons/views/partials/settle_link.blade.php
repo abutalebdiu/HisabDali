@@ -1,0 +1,3 @@
+{{-- M72.03 From the wages of a kiln to settling, for somebody who still has money ahead and is owed something: there it is taken off before he is paid. Needs $partyId. Added by hand (batch 42). --}}
+@php $sb = \App\Support\Access\CurrentBusiness::get(); $settles = \App\Support\Access\Access::allows('commerce.brick.dadon.manage') && \App\Support\Access\Access::allows('commerce.brick.dadon.view') && \App\Support\Access\Access::allows('commerce.brick.wage.view') && \App\Modules\BrickDadons\Support\DadonBook::rows($sb, null, $partyId)->sum('left') > 0; @endphp
+@if ($settles)<a href="{{ route('panel.brick_dadons.settle', $partyId) }}" class="btn-secondary">{{ __('brick_dadons.settle.from_wages') }}</a>@endif

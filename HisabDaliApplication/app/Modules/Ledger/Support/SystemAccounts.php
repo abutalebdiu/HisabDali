@@ -78,6 +78,7 @@ use Illuminate\Support\Facades\DB;
  *   4992 ভাড়াটিয়ার কাছ থেকে বিলের টাকা   electricity, gas, water, service charge and other lines on the bill of a tenant (M55.04, batch 34), by unit; the rent itself is 4050.
  *        2140 holds the advance of a tenant too (M55.05), by party and unit: owed back, never income. 5950 is also a rent that will never come
  *   5954 অনলাইন ট্রাভেল এজেন্টের কমিশন   a heading of the expense form too (M69.05, batch 41); the agent stands on 2010 with it, and on 1100 when it took the money of a guest
+ *   5951 কয়লা ও ভাটার জ্বালানি, 5952 ইটের মাটি   headings of the expense form too (M72.02, batch 42); coal out of the stock goes to 5951 by the voucher brick_use
  *   5956 বস্তা, সুতা ও প্যাকেট   a heading of the expense form too (M61.05, batch 37): sacks and thread of a rice mill or cold storage
  *   5983 হোল্ডিং ট্যাক্স ও খাজনা   a heading of the expense form too (M55.06, batch 34), by house
  *
@@ -206,6 +207,9 @@ final class SystemAccounts
         '5959' => ['অনুষ্ঠানের অন্যান্য খরচ', 'Other costs of events', 'expense', 'expense', false, '5958', true],
         // Batch 41 (M69.05): what an online travel agent keeps of the price of a room.
         '5954' => ['অনলাইন ট্রাভেল এজেন্টের কমিশন', 'Commission of online travel agents', 'expense', 'expense', false, '5290', true],
+        // Batch 42 (M72.02): what a brick kiln burns and digs. Wages stay on 5140, trucks on 5120.
+        '5951' => ['কয়লা ও ভাটার জ্বালানি', 'Coal and fuel of a kiln', 'expense', 'expense', false, '5130', true],
+        '5952' => ['ইটের মাটি', 'Soil for bricks', 'expense', 'expense', false, '5951', true],
         '2240' => ['ঋণদাতার টাকা (হাতে আছে)', 'Money of lenders held', 'liability', 'payable', true, '2220'],
         '5956' => ['বস্তা, সুতা ও প্যাকেট', 'Sacks, thread and packing', 'expense', 'expense', false, '5160', true],
         '5983' => ['হোল্ডিং ট্যাক্স ও খাজনা', 'Holding tax and land tax', 'expense', 'expense', false, '5160', true],

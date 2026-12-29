@@ -17,7 +17,7 @@ return [
     'every' => 'All',
     'total' => 'Total',
     'sum_of' => 'Total',
-    'owed' => 'Still to pay',
+    'owed' => 'Written as owed',
     'by_month' => 'By month',
     'none' => 'No cost is written in this time.',
     'kilo' => 'Cost of the mill for each kilo of paddy milled: :sum (:kilos kilos milled).',

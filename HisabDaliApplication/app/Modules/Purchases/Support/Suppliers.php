@@ -102,7 +102,9 @@ final class Suppliers
 
     /**
      * What the business owes every party with lines on 2010, party id =>
-     * paisa (one query, for the picker's "বাকি ৳…" under the name).
+     * paisa (one query, for the picker's "বাকি ৳…" under the name). Who is
+     * owed for work too is left out for a reader who may not see that
+     * (batch 42, as in Receivables\Support\DuesBook).
      *
      * @return array<string, int>
      */
@@ -115,11 +117,26 @@ final class Suppliers
             ->where('ledger_lines.business_id', $businessId)
             ->whereNotNull('ledger_lines.party_id')
             ->where('accounts.code', PurchaseSettings::account('payable'))
+            ->whereNotIn('ledger_lines.party_id', self::unseen((string) $businessId)->select('w.party_id'))
             ->groupBy('ledger_lines.party_id')
             ->selectRaw('ledger_lines.party_id AS party_id, COALESCE(SUM(ledger_lines.credit), 0) - COALESCE(SUM(ledger_lines.debit), 0) AS owed')
             ->pluck('owed', 'party_id')
             ->map(fn ($v) => (int) $v)
             ->all();
+    }
+
+    /** Is this party owed for work (a sardar, a finisher) that the reader may not see the pay of? Then no page says what is owed; owed() stays right for the books. Batch 42 (M72.03, M70.05, M71.04). */
+    public static function owedUnseen(Business|string $business, string $partyId): bool
+    {
+        return self::unseen((string) ($business instanceof Business ? $business->getKey() : $business))->where('w.party_id', $partyId)->exists();
+    }
+
+    /** Lines on 2010 under a rule whose person is kept back from the reader (SalaryVeil). */
+    private static function unseen(string $businessId): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('ledger_lines as w')->join('accounts as wa', 'wa.id', '=', 'w.account_id')->join('ledger_entries as we', 'we.id', '=', 'w.entry_id')
+            ->where('w.business_id', $businessId)->whereNotNull('w.party_id')->where('wa.code', PurchaseSettings::account('payable'))
+            ->whereIn('we.posting_rule', \App\Modules\Payroll\Support\SalaryVeil::rules());
     }
 
     /** What the party owes the business on 1100 (paisa); below zero = advance received. */

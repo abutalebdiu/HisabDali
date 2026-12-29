@@ -81,10 +81,10 @@
                 @if ($cheque->status === 'bounced' && ! $cheque->reversal_voucher_id)
                     <p class="text-amber-700">{{ __('cheques.due_stays') }}</p>
                 @endif
-                <p class="font-medium">
+                @if ($partyDue !== null)<p class="font-medium">
                     {{ __('cheques.party_due_'.$dir, ['party' => $cheque->party?->name]) }}:
                     {{ Money::show(max(0, $partyDue)) }}
-                </p>
+                </p>@endif
             </div>
 
             {{-- Steps. --}}

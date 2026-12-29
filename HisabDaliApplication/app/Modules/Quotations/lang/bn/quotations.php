@@ -256,6 +256,7 @@ return [
         'cancelled' => ':number বাতিল',
         'expired' => 'কোটেশন :number-এর মেয়াদ শেষ',
         'ordered' => 'কোটেশন :number থেকে অর্ডার :order',
+        'more' => 'অর্ডার :number-এ পরিমাণ বদলেছে',
         'progress' => 'অর্ডার :number এখন: :status',
         'invoiced' => 'অর্ডার :order থেকে বিক্রি :sale',
         'advance' => 'অর্ডার :order-এ অগ্রিম :amount টাকা (:number)',

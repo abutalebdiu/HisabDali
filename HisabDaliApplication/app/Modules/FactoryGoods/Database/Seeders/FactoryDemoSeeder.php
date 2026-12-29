@@ -8,6 +8,8 @@ use App\Models\Membership;
 use App\Models\Unit;
 use App\Models\User;
 use App\Modules\FactoryBoms\Support\Boms;
+use App\Modules\FactoryBuyers\Database\Seeders\BuyerDemo;
+use App\Modules\FactoryCosts\Support\Costs;
 use App\Modules\FactoryGoods\Models\FactoryGood;
 use App\Modules\FactoryGoods\Support\FactoryBook;
 use App\Modules\FactoryOrders\Models\FactoryOrder;
@@ -17,6 +19,7 @@ use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\BusinessBooks;
 use App\Modules\Purchases\Support\PurchaseBook;
 use App\Modules\Purchases\Support\Suppliers;
+use App\Modules\Sales\Support\SalesBook;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
 use Carbon\CarbonImmutable;
@@ -58,6 +61,8 @@ class FactoryDemoSeeder extends Seeder
             // Its goods may be there from an earlier run whose tables were rolled back: then they are left as they are.
             $there = FactoryGood::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->exists() || Item::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('name', 'like', '%(নমুনা)%')->exists();
             $there || DB::transaction(fn () => self::fill($business, (string) $owner->getKey()));
+            // Batch 42: wages, only when somebody has switched HR on in this business.
+            \App\Modules\WorkWages\Database\Seeders\WorkWagesDemo::fill($business, 'factory', (string) $owner->getKey());
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();
@@ -111,5 +116,14 @@ class FactoryDemoSeeder extends Seeder
         $make($buckets, 1, 98, 2, 'size');
         $make($buckets, 0, 75);
         $order('bucket', 400, 0, -6);
+
+        // Batch 42 (M70.04): what the mugs and the whole factory cost beside materials.
+        $cash = (string) SalesBook::cashAccountId($b);
+
+        foreach ([['repair', 250, 3, $mugs], ['power', 1800, 1, null], ['transport', 300, 1, null]] as [$kind, $taka, $ago, $for]) {
+            Costs::write($b, ['form_key' => (string) Str::uuid(), 'kind' => $kind, 'paisa' => $taka * 100, 'day' => $day($ago), 'order' => $for?->getKey(), 'pay' => 'now', 'account_id' => $cash, 'words' => 'নমুনা'], $by);
+        }
+        // M70.05: two orders of buyers, one of them partly delivered.
+        BuyerDemo::fill($b, $goods, $by);
     }
 }

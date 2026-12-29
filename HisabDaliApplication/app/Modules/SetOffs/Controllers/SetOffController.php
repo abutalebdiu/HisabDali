@@ -7,6 +7,7 @@ use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\FeedDealers\Models\FeedDealer;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Purchases\Support\Suppliers;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\SetOffs\Requests\SetOffRequest;
 use App\Modules\SetOffs\Requests\UndoSetOffRequest;
@@ -32,13 +33,16 @@ class SetOffController extends Controller
         abort_unless(is_string($id) && Str::isUuid($id), 404);
         $party = Party::query()->findOrFail($id);
         $open = SetOffs::open(CurrentBusiness::get(), (string) $party->getKey());
+        $unseen = $this->unseen($party);
+        $unseen && $open['goods'] = 0;
 
-        return view('set_offs::set_offs.create', ['party' => $party, 'open' => $open, 'proposal' => SetOffs::proposal($open), 'possible' => SetOffs::possible($open), 'formKey' => (string) Str::uuid(), 'back' => $this->back($party)]);
+        return view('set_offs::set_offs.create', ['party' => $party, 'open' => $open, 'proposal' => SetOffs::proposal($open), 'possible' => SetOffs::possible($open), 'unseen' => $unseen, 'formKey' => (string) Str::uuid(), 'back' => $this->back($party)]);
     }
 
     public function store(SetOffRequest $request): RedirectResponse
     {
         $party = Party::query()->findOrFail($request->validated('party_id'));
+        abort_if($request->details()['goods_paisa'] > 0 && $this->unseen($party), 403);
 
         return $this->doing(function () use ($request, $party) {
             $voucher = SetOffs::write(CurrentBusiness::get(), (string) $party->getKey(), $request->details(), (string) $request->user()->getKey());
@@ -52,9 +56,10 @@ class SetOffController extends Controller
         abort_unless($voucher->voucher_type === SetOffs::TYPE, 404);
         $voucher->load(['party', 'creator:id,name', 'lines.account']);
         $party = $voucher->party;
+        $unseen = $this->unseen($party);
 
         return view('set_offs::set_offs.show', [
-            'voucher' => $voucher, 'party' => $party, 'lines' => $voucher->lines->where('line_kind', VoucherLine::PAYMENT)->values(), 'before' => (array) data_get($voucher->meta, 'before', []), 'goodsCode' => PartySetOffType::OWES[0],
+            'voucher' => $voucher, 'party' => $party, 'lines' => $voucher->lines->where('line_kind', VoucherLine::PAYMENT)->values(), 'before' => array_diff_key((array) data_get($voucher->meta, 'before', []), $unseen ? ['goods' => 0] : []), 'goodsCode' => PartySetOffType::OWES[0],
             'mayUndo' => $voucher->isPosted() && Access::allows('core.ledger.loan.reverse'), 'back' => $this->back($party),
         ]);
     }
@@ -72,6 +77,12 @@ class SetOffController extends Controller
 
             return redirect()->route('panel.set_offs.show', $voucher)->with('success', __('set_offs.done.undone'));
         });
+    }
+
+    /** What they are owed for work stands on the same account as goods: only for who may see their pay. Batch 42 (M72.03). */
+    private function unseen(Party $party): bool
+    {
+        return Suppliers::owedUnseen(CurrentBusiness::get(), (string) $party->getKey());
     }
 
     /** Where one came from: the dealer of a poultry farm, else the loans. @return array{0: string, 1: string} url, words */

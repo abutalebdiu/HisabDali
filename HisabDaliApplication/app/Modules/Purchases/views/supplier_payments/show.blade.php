@@ -33,7 +33,8 @@
                     <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-xl px-3 py-2">{{ __('purchases.reversed_on', ['date' => Display::date($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</p>
                 @endif
                 <p class="mt-2 text-sm">
-                    @if ($owedNow > 0){{ __('supplier_payments.owed_now', ['party' => $voucher->party?->name, 'amount' => $money($owedNow)]) }}
+                    @if ($owedUnseen){{ __('supplier_payments.owed_unseen', ['party' => $voucher->party?->name]) }}
+                    @elseif ($owedNow > 0){{ __('supplier_payments.owed_now', ['party' => $voucher->party?->name, 'amount' => $money($owedNow)]) }}
                     @elseif ($owedNow < 0){{ __('supplier_payments.messages.advance_balance', ['party' => $voucher->party?->name, 'amount' => $money(-$owedNow)]) }}
                     @else{{ __('supplier_payments.nothing_owed_now', ['party' => $voucher->party?->name]) }}@endif
                 </p>

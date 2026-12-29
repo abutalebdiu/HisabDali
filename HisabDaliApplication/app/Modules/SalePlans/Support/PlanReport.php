@@ -22,6 +22,9 @@ final class PlanReport
 {
     public const REPORT = 'commerce.phone_shop.sale_plans';
 
+    /** Of a furniture workshop (batch 42, M71.04); its line in the list of reports is in FurnitureOrders/reports.php. */
+    public const FURNITURE = 'commerce.furniture.sale_plans';
+
     public const BY = ['sale', 'customer', 'month'];
 
     private const COLS = ['n', 'sold', 'taken', 'open', 'late'];

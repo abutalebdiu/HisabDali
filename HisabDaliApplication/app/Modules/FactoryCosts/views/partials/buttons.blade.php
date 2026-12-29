@@ -1,0 +1,2 @@
+{{-- M70.04 A button for each kind of cost. $order: id of a production order. Added by hand (batch 42). --}}
+<div class="mb-4 grid grid-cols-3 gap-2 sm:grid-cols-7 print:hidden">@foreach (array_keys(\App\Modules\FactoryCosts\Support\Costs::KINDS) as $k)<a href="{{ route('panel.factory_costs.create', array_filter(['kind' => $k, 'order' => $order ?? null])) }}" class="card !p-3 text-center text-sm font-medium hover:border-emerald-400">+ {{ __('factory_costs.kinds.'.$k) }}</a>@endforeach</div>
