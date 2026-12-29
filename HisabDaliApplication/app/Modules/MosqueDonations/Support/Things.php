@@ -4,6 +4,7 @@ namespace App\Modules\MosqueDonations\Support;
 
 use App\Models\Business;
 use App\Modules\CommunityPeople\Support\CommunityException;
+use App\Modules\CommunityPeople\Support\People;
 use App\Modules\MosqueDonations\Models\MosqueThing;
 use App\Support\Audit\Audit;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +12,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * M48.02 The only writer of gifts that are not money. They stand in a list of
  * their own and in no account; a thing that stays (a fan, a carpet) belongs
- * into the list of assets too. Added by hand (batch 30).
+ * into the list of assets too. A school or madrasa (M73.05, batch 43) writes
+ * here too: SchoolGifts\Controllers\SchoolThingController. Added by hand
+ * (batch 30).
  */
 final class Things
 {
@@ -37,7 +40,7 @@ final class Things
             $thing->forceFill(array_intersect_key($data, array_flip(['got_on', 'what', 'how_much', 'worth_words', 'note', 'form_key'])) + [
                 'business_id' => $business->getKey(), 'number' => 1 + (int) $rows()->max('number'), 'party_id' => $party?->getKey(), 'hide_name' => $party === null || ($data['hide_name'] ?? false), 'created_by' => $userId,
             ])->save();
-            Audit::record('community.mosque.thing.created', $thing, summary: __('mosque_donations.audit.thing', ['number' => $thing->label()], 'bn'), business: $business);
+            Audit::record(People::auditStart((string) $business->getKey()).'.thing.created', $thing, summary: __('mosque_donations.audit.thing', ['number' => $thing->label()], 'bn'), business: $business);
 
             return $thing;
         });
@@ -50,7 +53,7 @@ final class Things
             $row = MosqueThing::query()->withoutGlobalScope('business')->whereKey($thing->getKey())->lockForUpdate()->firstOrFail();
             $row->cancelled_at === null || throw new DonationException('cancelled', [], 'reason');
             $row->forceFill(['cancelled_at' => now(), 'cancel_reason' => $reason])->save();
-            Audit::record('community.mosque.thing.cancelled', $row, summary: __('mosque_donations.audit.thing_cancelled', ['number' => $row->label()], 'bn'), business: (string) $row->business_id);
+            Audit::record(People::auditStart((string) $row->business_id).'.thing.cancelled', $row, summary: __('mosque_donations.audit.thing_cancelled', ['number' => $row->label()], 'bn'), business: (string) $row->business_id);
         });
     }
 }

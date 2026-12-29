@@ -22,12 +22,13 @@
                             <p>{{ __('licences.number') }}: <span class="font-medium">{{ $paper->number ?: '—' }}</span></p>
                             @if ($row['left'] !== null)<p>{{ __('licences.until') }}: <span class="font-medium">{{ $day($paper->expires_on->toDateString()) }}</span> · {{ __('licences.'.($row['left'] < 0 ? 'over' : ($row['left'] === 0 ? 'today' : 'left')), ['n' => Display::number(abs($row['left']))]) }}</p>@else<p class="text-gray-600">{{ __('licences.no_date') }}</p>@endif
                             @if ($row['renew_from'])<p class="text-gray-700">{{ __('licences.renew_from', ['day' => $day($row['renew_from'])]) }}</p>@endif
+                            @if ($row['renew_by'])<p class="text-gray-700">{{ __('licences.renew_by', ['day' => $day($row['renew_by'])]) }}</p>@endif
                             <a href="{{ route('panel.documents.show', $paper) }}" class="btn-link !px-0 !py-0">{{ __('licences.open') }}</a>
                         </div>
                     </div>
                 @endif
                 @foreach ($row['law'] as $part)<p class="text-gray-600">{{ __('licences.law.'.$row['kind'].'.'.$part) }}</p>@endforeach
-                @if ($row['law'] !== [])<p class="text-xs text-gray-600">{{ __('licences.confirm') }}</p>@endif
+                @if ($row['law'] !== [])<p class="text-xs text-gray-600">{{ __('licences.'.($row['law'] === ['kiln'] ? 'confirm_kiln' : 'confirm')) }}</p>@endif
                 <div class="flex flex-wrap items-center gap-2">
                     @allowed('core.document.document.create')
                         @if ($row['renew'])<a href="{{ route('panel.documents.renew', $paper) }}" @class([$row['state'] === 'ok' ? 'btn-secondary' : 'btn-primary'])>{{ __('licences.renew') }}</a>

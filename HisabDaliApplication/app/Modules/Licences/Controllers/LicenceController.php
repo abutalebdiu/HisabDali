@@ -12,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** M60.05, M61.05 The papers a shop, mill or cold storage usually has. Written by hand (batch 37): the papers are those of Documents, so there is no table to generate. */
+/** M60.05, M61.05, M72.05 The papers a shop, mill, cold storage or brick kiln usually has. Written by hand (batch 37): the papers are those of Documents, so there is no table to generate. */
 class LicenceController extends Controller
 {
     public function index(): View
@@ -23,7 +23,11 @@ class LicenceController extends Controller
 
         return view('licences::licences.index', [
             'business' => $business, 'rows' => $rows->where('state', '!=', 'not_needed')->values(), 'not' => $rows->where('state', 'not_needed')->values(),
-            'nav' => ModuleSwitch::on($business, 'M60') ? 'feed_goods' : (MillKinds::does($business, MillKinds::MILL) ? 'mill_runs' : 'cold_lots'),
+            'nav' => match (true) {
+                ModuleSwitch::on($business, 'M60') => 'feed_goods',
+                ModuleSwitch::on($business, 'M61') => MillKinds::does($business, MillKinds::MILL) ? 'mill_runs' : 'cold_lots',
+                default => 'brick_seasons', // batch 43 (M72.05)
+            },
         ]);
     }
 

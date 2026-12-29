@@ -4,43 +4,43 @@
     $general = $money[''] ?? 0; $all = array_sum($money); $have = $funds->concat($away)->pluck('kind')->all();
     $cards = collect([null])->concat($funds);
 @endphp
-<x-layouts.panel :title="__('funds.title')">
+<x-layouts.panel :title="Funds::say('title')">
     <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div><h1 class="text-xl font-semibold sm:text-2xl">{{ __('funds.title') }}</h1><p class="mt-1 max-w-2xl text-sm text-gray-600">{{ Funds::say('intro') }}</p></div>
-        @if ($may)<a href="{{ route('panel.funds.create') }}" class="btn-primary">+ {{ __('funds.new') }}</a>@endif
+        <div><h1 class="text-xl font-semibold sm:text-2xl">{{ Funds::say('title') }}</h1><p class="mt-1 max-w-2xl text-sm text-gray-600">{{ Funds::say('intro') }}</p></div>
+        @if ($may)<a href="{{ route('panel.funds.create') }}" class="btn-primary">+ {{ Funds::say('new') }}</a>@endif
     </div>
     @include('funds::partials.nav', ['at' => 'index'])
     @error('fund')<p class="error mb-3" role="alert">{{ $message }}</p>@enderror
-    @if ($general < 0)<p class="card mb-4 !border-amber-300 bg-amber-50 text-amber-900" role="status">{{ __('funds.below', ['sum' => Money::show(-$general)]) }}</p>@endif
+    @if ($general < 0)<p class="card mb-4 !border-amber-300 bg-amber-50 text-amber-900" role="status">{{ Funds::say('below', ['sum' => Money::show(-$general)]) }}</p>@endif
     @foreach ($funds->filter(fn ($f) => $f->isOver($today) && ($money[(string) $f->getKey()] ?? 0) > 0) as $f)
-        <p class="card mb-3 !border-amber-300 bg-amber-50 text-sm text-amber-900" role="status">{{ __('funds.time_over', ['fund' => $f->name, 'date' => Display::date($f->until_on), 'sum' => Money::show($money[(string) $f->getKey()])]) }} <a href="{{ route('panel.funds.show', $f) }}" class="underline">{{ __('funds.look') }}</a></p>
+        <p class="card mb-3 !border-amber-300 bg-amber-50 text-sm text-amber-900" role="status">{{ Funds::say('time_over', ['fund' => $f->name, 'date' => Display::date($f->until_on), 'sum' => Money::show($money[(string) $f->getKey()])]) }} <a href="{{ route('panel.funds.show', $f) }}" class="underline">{{ Funds::say('look') }}</a></p>
     @endforeach
-    <p class="mb-3 text-sm text-gray-700">{{ __('funds.all_money') }} <strong class="text-lg tabular-nums">{{ Money::show($all) }}</strong></p>
+    <p class="mb-3 text-sm text-gray-700">{{ Funds::say('all_money') }} <strong class="text-lg tabular-nums">{{ Money::show($all) }}</strong></p>
     <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">@foreach ($cards as $fund)
         @php $id = (string) $fund?->getKey(); $has = $money[$id] ?? 0; $m = $month->get($id); $y = $year->get($id); @endphp
         <section class="card flex flex-col">
-            <a href="{{ route('panel.funds.show', $fund ?? 'general') }}" class="block"><span class="block font-semibold text-emerald-800">{{ $fund?->name ?? __('funds.general') }}</span>
+            <a href="{{ route('panel.funds.show', $fund ?? 'general') }}" class="block"><span class="block font-semibold text-emerald-800">{{ $fund?->name ?? Funds::say('general') }}</span>
                 <span @class(['block text-2xl font-semibold tabular-nums', 'text-amber-800' => $has < 0])>{{ Money::signed($has) }}</span></a>
             @if ($fund?->what_for)<p class="line-clamp-2 text-sm text-gray-700">{{ $fund->what_for }}</p>@endif
-            @if ($fund?->closed)<p class="text-sm text-gray-600">{{ __('funds.is_closed') }}</p>@endif
-            @if ($fund?->until_on)<p @class(['text-sm', 'text-gray-600' => ! $fund->isOver($today), 'text-amber-800' => $fund->isOver($today)])>{{ __($fund->isOver($today) ? 'funds.was_until' : 'funds.is_until', ['date' => Display::date($fund->until_on)]) }}</p>@endif
+            @if ($fund?->closed)<p class="text-sm text-gray-600">{{ Funds::say('is_closed') }}</p>@endif
+            @if ($fund?->until_on)<p @class(['text-sm', 'text-gray-600' => ! $fund->isOver($today), 'text-amber-800' => $fund->isOver($today)])>{{ Funds::say($fund->isOver($today) ? 'was_until' : 'is_until', ['date' => Display::date($fund->until_on)]) }}</p>@endif
             @if ($fund?->target_paisa)
                 @php $got = max(0, $collected[$id] ?? 0); $far = min(100, intdiv($got * 100, $fund->target_paisa)); @endphp
                 <div class="mt-2 h-2 rounded-full bg-gray-100" aria-hidden="true"><div class="h-2 rounded-full bg-emerald-600" style="width: {{ $far }}%"></div></div>
-                <p class="mt-1 text-sm text-gray-600">{{ __('funds.target', ['target' => Money::show($fund->target_paisa), 'got' => Money::show($got), 'percent' => Display::number($far)]) }}</p>
+                <p class="mt-1 text-sm text-gray-600">{{ Funds::say('target', ['target' => Money::show($fund->target_paisa), 'got' => Money::show($got), 'percent' => Display::number($far)]) }}</p>
             @endif
-            <dl class="mt-2 grid grid-cols-3 gap-x-2 gap-y-1 text-sm"><dt></dt><dd class="text-right text-gray-600">{{ __('funds.came') }}</dd><dd class="text-right text-gray-600">{{ __('funds.went') }}</dd>
-                @foreach (['month' => $m, 'year' => $y] as $key => $r)<dt class="text-gray-600">{{ __('funds.this_'.$key) }}</dt><dd class="text-right tabular-nums">{{ Money::show(($r['in_total'] ?? 0) + ($r['moved_in'] ?? 0)) }}</dd><dd class="text-right tabular-nums">{{ Money::show(($r['out_total'] ?? 0) + ($r['moved_out'] ?? 0)) }}</dd>@endforeach</dl>
-            @if ($may && $fund !== null && $loop->index > 1)<form method="POST" action="{{ route('panel.funds.up', $fund) }}" class="mt-auto pt-2">@csrf<button type="submit" class="btn-link !px-0 text-sm">↑ {{ __('funds.up') }}</button></form>@endif
+            <dl class="mt-2 grid grid-cols-3 gap-x-2 gap-y-1 text-sm"><dt></dt><dd class="text-right text-gray-600">{{ Funds::say('came') }}</dd><dd class="text-right text-gray-600">{{ Funds::say('went') }}</dd>
+                @foreach (['month' => $m, 'year' => $y] as $key => $r)<dt class="text-gray-600">{{ Funds::say('this_'.$key) }}</dt><dd class="text-right tabular-nums">{{ Money::show(($r['in_total'] ?? 0) + ($r['moved_in'] ?? 0)) }}</dd><dd class="text-right tabular-nums">{{ Money::show(($r['out_total'] ?? 0) + ($r['moved_out'] ?? 0)) }}</dd>@endforeach</dl>
+            @if ($may && $fund !== null && $loop->index > 1)<form method="POST" action="{{ route('panel.funds.up', $fund) }}" class="mt-auto pt-2">@csrf<button type="submit" class="btn-link !px-0 text-sm">↑ {{ Funds::say('up') }}</button></form>@endif
         </section>
     @endforeach</div>
     @if ($may)
         @php $ready = array_values(array_diff($kinds, [Fund::OTHER], $have)); @endphp
         @if ($ready !== [])<section class="card mb-4"><h2 class="font-semibold">{{ Funds::say('ready') }}</h2><p class="help !mt-0">{{ Funds::say('ready_help') }}</p>
-            <div class="mt-3 flex flex-wrap gap-2">@foreach ($ready as $kind)<a href="{{ route('panel.funds.create', ['kind' => $kind]) }}" class="btn-secondary">+ {{ __('funds.kinds.'.$kind) }}</a>@endforeach</div></section>@endif
-        @if ($funds->isNotEmpty())<p class="help max-w-3xl">{{ Funds::say('start_help') }} <a href="{{ route('panel.funds.move') }}" class="underline">{{ __('funds.nav.move') }}</a></p>@endif
+            <div class="mt-3 flex flex-wrap gap-2">@foreach ($ready as $kind)<a href="{{ route('panel.funds.create', ['kind' => $kind]) }}" class="btn-secondary">+ {{ Funds::say('kinds.'.$kind) }}</a>@endforeach</div></section>@endif
+        @if ($funds->isNotEmpty())<p class="help max-w-3xl">{{ Funds::say('start_help') }} <a href="{{ route('panel.funds.move') }}" class="underline">{{ Funds::say('nav.move') }}</a></p>@endif
     @endif
-    @if ($away->isNotEmpty())<details class="card mt-4"><summary class="cursor-pointer font-semibold">{{ __('funds.away') }} ({{ Display::number($away->count()) }})</summary>
+    @if ($away->isNotEmpty())<details class="card mt-4"><summary class="cursor-pointer font-semibold">{{ Funds::say('away') }} ({{ Display::number($away->count()) }})</summary>
         <ul class="mt-2 divide-y divide-gray-100">@foreach ($away as $fund)<li class="flex items-center justify-between gap-3 py-2"><a href="{{ route('panel.funds.show', $fund) }}" class="underline">{{ $fund->name }}</a>
-            @if ($may)<form method="POST" action="{{ route('panel.funds.active', $fund) }}">@csrf<input type="hidden" name="active" value="1"><button type="submit" class="btn-link">{{ __('funds.take_out') }}</button></form>@endif</li>@endforeach</ul></details>@endif
+            @if ($may)<form method="POST" action="{{ route('panel.funds.active', $fund) }}">@csrf<input type="hidden" name="active" value="1"><button type="submit" class="btn-link">{{ Funds::say('take_out') }}</button></form>@endif</li>@endforeach</ul></details>@endif
 </x-layouts.panel>

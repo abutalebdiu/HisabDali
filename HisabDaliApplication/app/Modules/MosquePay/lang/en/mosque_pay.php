@@ -62,4 +62,19 @@ return [
         'fund' => 'This fund was not found or is closed.', 'zakat_yes' => 'You picked a zakat fund. Many scholars say that zakat is not the pay of an imam or muazzin; he may get it when he himself is poor or in debt, as such. Ask a scholar.',
         'undone' => 'This was taken back already.', 'paid_first' => 'This pay was given to :name already. Take the payment back first.', 'voucher_parts' => 'The entry of the pay is not right.',
     ],
+    // Words of a school or madrasa where those of a mosque do not fit (PayHouses::say). Added by hand (batch 43, M73.04).
+    'for_school' => [
+        'title' => 'Pay of teachers and staff',
+        'posts' => ['head' => 'Head teacher or muhtamim', 'teacher' => 'Teacher', 'accountant' => 'Accountant', 'assistant' => 'Office assistant', 'ayah' => 'Ayah', 'guard' => 'Guard', 'cook' => 'Cook'],
+        'hr' => ['text' => 'This institution has "Employees and pay" switched on. Pay is written there, and nothing new can be written here. What was written before is below.'],
+        'people' => ['post_help' => 'In your own words if you like, for instance "Assistant teacher, mathematics". Needed for "Other".'],
+        'sheet' => ['private' => 'This paper is only for those of the office who need it.'],
+        'slip' => ['text' => ':name, :business gave you :sum of your pay on :date, :way.'],
+        'pay' => ['zakat_source' => 'Scholars may differ. The decision is yours.'],
+        'audit' => ['person_added' => ':name (:post) added to the pay list', 'paid' => 'Pay given to :count teachers and staff, :date'],
+        'errors' => [
+            'hr_on' => 'This institution has "Employees and pay" switched on; write the pay there.',
+            'zakat_yes' => 'You picked a zakat fund. Ask a scholar whether zakat may be given as the pay of a teacher or of staff. Tick the box when he has confirmed it.',
+        ],
+    ],
 ];

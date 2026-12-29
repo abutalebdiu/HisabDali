@@ -3,6 +3,8 @@
 namespace App\Modules\BrickSeasons\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\BrickGoods\Support\Classes;
+use App\Modules\BrickGoods\Support\Sortings;
 use App\Modules\BrickSeasons\Models\BrickLot;
 use App\Modules\BrickSeasons\Models\BrickOut;
 use App\Modules\BrickSeasons\Models\BrickRaw;
@@ -12,6 +14,7 @@ use App\Modules\BrickSeasons\Support\Hands;
 use App\Modules\BrickSeasons\Support\Kiln;
 use App\Modules\BrickSeasons\Support\KilnWork;
 use App\Modules\BrickSeasons\Support\Seasons;
+use App\Modules\Stock\Support\Stores;
 use App\Modules\WorkWages\Support\People;
 use App\Support\Access\Access;
 use App\Support\Display;
@@ -108,14 +111,18 @@ class KilnWorkController extends Controller
             $lots = Kiln::lots($s)->filter(fn (object $l) => $l->left > 0)->sortBy(fn (object $l) => $l->lot->number)->keyBy(fn (object $l) => (string) $l->lot->getKey());
             $wanted = old('lot', $request->query('lot'));
 
-            return ['lots' => $lots, 'lot' => is_string($wanted) && $lots->has($wanted) ? $wanted : ($lots->count() === 1 ? $lots->keys()->first() : null)];
+            // Batch 43 (M72.04): the classes in the same press, for who may put bricks into the stock.
+            $classes = Access::allows('commerce.brick.stock.record') ? Classes::all(self::business()) : collect();
+
+            return ['lots' => $lots, 'lot' => is_string($wanted) && $lots->has($wanted) ? $wanted : ($lots->count() === 1 ? $lots->keys()->first() : null), 'waits' => Sortings::waiting($s), 'classes' => $classes, 'stores' => $classes->isEmpty() ? [] : Stores::options(self::business(), withField: false), 'store' => $classes->isEmpty() ? null : (string) Stores::ensureDefault(self::business())->getKey()];
         });
     }
 
     public function storeOut(KilnWorkRequest $request): RedirectResponse
     {
         return $this->doing(function () use ($request) {
-            $out = KilnWork::out($this->row(BrickLot::class, (string) $request->validated('lot')), $request->validated(), (string) $request->user()->getKey());
+            $data = Access::allows('commerce.brick.stock.record') ? $request->validated() : $request->safe()->except(['classes', 'store']);
+            $out = KilnWork::out($this->row(BrickLot::class, (string) $request->validated('lot')), $data, (string) $request->user()->getKey());
 
             return redirect()->to($request->boolean('more') ? route('panel.brick_seasons.out', ['lot' => $out->lot_id]) : route('panel.brick_seasons.lot', $out->lot_id))->with('success', __('brick_seasons.done.out', ['good' => Display::quantity($out->good), 'broken' => Display::quantity($out->broken)]));
         });

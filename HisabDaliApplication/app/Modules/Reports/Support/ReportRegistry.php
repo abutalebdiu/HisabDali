@@ -419,7 +419,9 @@ final class ReportRegistry
 
                     continue;
                 }
-                $cards[] = self::normalizeCard($entry, $module, (string) $folder);
+                // A card too (batch 43, EduReports: a school and a coaching centre).
+                $own = $entry['module'] ?? $module;
+                $cards[] = self::normalizeCard($entry, is_string($own) && preg_match('/^[a-z]+\.[a-z_]+$/', $own) ? $own : $module, (string) $folder);
             }
         }
 

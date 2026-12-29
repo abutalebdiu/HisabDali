@@ -22,6 +22,9 @@ final class CommunityAccess
     /** module => where its permissions begin */
     public const MODULES = ['M48' => 'community.mosque', 'M49' => 'community.association', 'M50' => 'community.building', 'M51' => 'community.club'];
 
+    /** Modules that share one of the parts and must be named by it: a school or madrasa (M73) has funds (Funds::MODULES), but no committees, meetings, people or works (batch 43). */
+    public const NAMED = ['M73' => 'education.school'];
+
     /** The middleware of a route. @param list<string>|null $modules only some of them @return list<string> */
     public static function gate(string $ending, ?array $modules = null): array
     {
@@ -47,8 +50,8 @@ final class CommunityAccess
     public static function keys(string $ending, ?array $modules = null): array
     {
         $business = CurrentBusiness::get();
-        $on = $business === null ? [] : array_intersect_key(self::MODULES, array_flip($business->enabledModules()));
-        $modules === null || $on = array_intersect_key($on, array_flip($modules));
+        $of = $modules === null ? self::MODULES : array_intersect_key(self::MODULES + self::NAMED, array_flip($modules));
+        $on = $business === null ? [] : array_intersect_key($of, array_flip($business->enabledModules()));
 
         return array_values(array_map(fn (string $start) => $start.'.'.$ending, $on));
     }

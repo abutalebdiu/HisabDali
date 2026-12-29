@@ -3,6 +3,7 @@
 namespace App\Modules\Funds\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Ledger\Support\Money;
 use App\Support\FieldRules;
 
@@ -16,7 +17,7 @@ class FundMoveRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['amount'];
+        return ['amount', 'day'];
     }
 
     protected function textFields(): array
@@ -34,7 +35,7 @@ class FundMoveRequest extends FormRequest
 
     public function attributes(): array
     {
-        return (array) __('funds.fields');
+        return Funds::fields();
     }
 
     public function paisa(): int

@@ -18,12 +18,12 @@ use Illuminate\Support\Facades\DB;
  * M48.05 The only writer of funds: add, change, order, put away and take out
  * again, and the switch "closed" (nothing may be moved out of it to another
  * fund). A fund of zakat, for orphans or the
- * reserve of a building (batch 31) and one for a purpose (M51.04, batch 32) starts closed. Added by hand (batch 30).
+ * reserve of a building (batch 31) and one for a purpose (M51.04, batch 32), and the one of a lillah boarding (M73.05, batch 43) starts closed. Added by hand (batch 30).
  */
 final class FundBook
 {
     /** Kinds that start closed. */
-    public const CLOSED = [Fund::ZAKAT, Fund::ORPHAN, Fund::RESERVE, Fund::PURPOSE];
+    public const CLOSED = [Fund::ZAKAT, Fund::ORPHAN, Fund::RESERVE, Fund::PURPOSE, Fund::LILLAH];
 
     /**
      * @param  array<string, mixed>  $data  name, kind, target_paisa, note, form_key; of a purpose fund also what_for, donor_id, until_on (batch 32)
@@ -240,6 +240,6 @@ final class FundBook
     /** @param array<string, string|int> $values */
     private static function refuse(string $reason, array $values, string $field): never
     {
-        throw new VoucherException('fund_'.$reason, (string) __('funds.errors.'.$reason, $values), ['field' => $field]);
+        throw new VoucherException('fund_'.$reason, (string) Funds::say('errors.'.$reason, $values), ['field' => $field]);
     }
 }

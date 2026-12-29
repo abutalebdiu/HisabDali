@@ -35,11 +35,11 @@ final class FundStatement
             $parts = [];
 
             foreach ($givers ? $by : [] as $party => $paisa) {
-                $name = $names[$party] ?? (string) __('funds.statement.nameless');
+                $name = $names[$party] ?? (string) Funds::say('statement.nameless');
                 $parts[$name] = ($parts[$name] ?? 0) + $paisa;
             }
 
-            $in[] = ['name' => $heads[$head]['in'] ?? $head, 'paisa' => array_sum($by), 'parts' => self::list(array_keys($parts) === [(string) __('funds.statement.nameless')] ? [] : $parts)];
+            $in[] = ['name' => $heads[$head]['in'] ?? $head, 'paisa' => array_sum($by), 'parts' => self::list(array_keys($parts) === [(string) Funds::say('statement.nameless')] ? [] : $parts)];
         }
 
         // Spent: first the project, then its headings.
@@ -52,7 +52,7 @@ final class FundStatement
         }
 
         foreach ($projects as $work => $parts) {
-            $out[] = ['name' => $work === '' ? (string) __('funds.statement.no_work') : (string) ($works[$work] ?? __('funds.statement.no_work')), 'paisa' => array_sum($parts), 'parts' => self::list($parts)];
+            $out[] = ['name' => $work === '' ? (string) Funds::say('statement.no_work') : (string) ($works[$work] ?? Funds::say('statement.no_work')), 'paisa' => array_sum($parts), 'parts' => self::list($parts)];
         }
 
         $sort = fn (array $rows) => collect($rows)->filter(fn (array $r) => $r['paisa'] !== 0 || $r['parts'] !== [])->sortByDesc('paisa')->values()->all();
@@ -65,7 +65,7 @@ final class FundStatement
     public static function sheet(array $s): array
     {
         $line = fn (string $what, string $detail = '', ?int $in = null, ?int $out = null, ?int $left = null) => ['what' => $what, 'detail' => $detail, 'in' => $in === null ? '' : Fmt::money($in), 'out' => $out === null ? '' : Fmt::money($out), 'left' => $left === null ? '' : Fmt::money($left)];
-        $rows = [$line((string) __('funds.report.opening'), '', null, null, $s['opening'])];
+        $rows = [$line((string) Funds::say('report.opening'), '', null, null, $s['opening'])];
 
         foreach (['in', 'out'] as $side) {
             foreach ($s[$side] as $row) {
@@ -77,12 +77,12 @@ final class FundStatement
                 }
             }
 
-            $s['moved_'.$side] === 0 || $rows[] = $line((string) __('funds.report.moved_'.$side), '', $side === 'in' ? $s['moved_in'] : null, $side === 'out' ? $s['moved_out'] : null);
+            $s['moved_'.$side] === 0 || $rows[] = $line((string) Funds::say('report.moved_'.$side), '', $side === 'in' ? $s['moved_in'] : null, $side === 'out' ? $s['moved_out'] : null);
         }
 
         return [
-            'columns' => array_map(fn (string $k) => ['key' => $k, 'label' => (string) __('funds.statement.columns.'.$k)] + (in_array($k, ['in', 'out', 'left'], true) ? ['money' => true, 'align' => 'right'] : []), ['what', 'detail', 'in', 'out', 'left']),
-            'rows' => $rows, 'totals' => $line((string) __('funds.report.closing'), '', $s['in_total'] + $s['moved_in'], $s['out_total'] + $s['moved_out'], $s['closing']),
+            'columns' => array_map(fn (string $k) => ['key' => $k, 'label' => (string) Funds::say('statement.columns.'.$k)] + (in_array($k, ['in', 'out', 'left'], true) ? ['money' => true, 'align' => 'right'] : []), ['what', 'detail', 'in', 'out', 'left']),
+            'rows' => $rows, 'totals' => $line((string) Funds::say('report.closing'), '', $s['in_total'] + $s['moved_in'], $s['out_total'] + $s['moved_out'], $s['closing']),
         ];
     }
 

@@ -1,10 +1,11 @@
 {{-- M48.03 The slip of one payment on the business's own print sheet, and its words to copy. Needs what PayMoneyController::slip gives. Added by hand (batch 30). --}}
 @extends('print_templates::layouts.sheet')
+@php use App\Modules\MosquePay\Support\PayHouses; @endphp
 
 @php
     use App\Modules\PrintTemplates\Support\PrintLayout;
     $lang = $layout['language'];
-    $s = fn (string $key, array $with = []) => __('mosque_pay.slip.'.$key, $with, $lang);
+    $s = fn (string $key, array $with = []) => PayHouses::say('slip.'.$key, $with, $lang);
 @endphp
 
 @section('head')<style>.copy { margin: 12px auto; max-width: 148mm; } .copy textarea { width: 100%; min-height: 70px; font: inherit; padding: 8px; } @media print { .copy { display: none; } }</style>@endsection
@@ -21,5 +22,5 @@
         <tr class="big"><td>{{ $s('sum') }}</td><td>{{ PrintLayout::money($layout, $payment->amount_paisa) }}</td></tr>
     </table>
     <div class="signatures"><div>{{ $s('got') }}</div><div>{{ $s('gave') }}</div></div>
-    @if ($payment->stands())<div class="copy"><label for="slip_text">{{ __('mosque_pay.slip.copy') }}</label><textarea id="slip_text" readonly onclick="this.select()">{{ $text }}</textarea></div>@endif
+    @if ($payment->stands())<div class="copy"><label for="slip_text">{{ PayHouses::say('slip.copy') }}</label><textarea id="slip_text" readonly onclick="this.select()">{{ $text }}</textarea></div>@endif
 @endsection

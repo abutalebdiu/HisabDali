@@ -14,7 +14,7 @@ final class FundSheet
         $line = fn (string $fund, string $what, ?int $in, ?int $out, ?int $left = null) => ['fund' => $fund, 'what' => $what, 'in' => $in === null ? '' : Fmt::money($in), 'out' => $out === null ? '' : Fmt::money($out), 'left' => $left === null ? '' : Fmt::money($left)];
 
         foreach ($funds as $f) {
-            $rows[] = $line($f['name'], (string) __('funds.report.opening'), null, null, $f['opening']);
+            $rows[] = $line($f['name'], (string) Funds::say('report.opening'), null, null, $f['opening']);
 
             foreach ($f['in'] as $head) {
                 $rows[] = $line('', $head['name'], $head['paisa'], null);
@@ -24,16 +24,16 @@ final class FundSheet
                 $rows[] = $line('', $head['name'], null, $head['paisa']);
             }
 
-            $f['moved_in'] === 0 || $rows[] = $line('', (string) __('funds.report.moved_in'), $f['moved_in'], null);
-            $f['moved_out'] === 0 || $rows[] = $line('', (string) __('funds.report.moved_out'), null, $f['moved_out']);
-            $rows[] = $line('', (string) __('funds.report.closing'), null, null, $f['closing']);
+            $f['moved_in'] === 0 || $rows[] = $line('', (string) Funds::say('report.moved_in'), $f['moved_in'], null);
+            $f['moved_out'] === 0 || $rows[] = $line('', (string) Funds::say('report.moved_out'), null, $f['moved_out']);
+            $rows[] = $line('', (string) Funds::say('report.closing'), null, null, $f['closing']);
         }
 
         $whole = FundReport::whole($funds);
 
         return [
-            'columns' => array_map(fn (string $k) => ['key' => $k, 'label' => (string) __('funds.report.columns.'.$k)] + (in_array($k, ['in', 'out', 'left'], true) ? ['money' => true, 'align' => 'right'] : []), ['fund', 'what', 'in', 'out', 'left']),
-            'rows' => $rows, 'totals' => $line((string) __('funds.report.whole'), '', $whole['in_total'], $whole['out_total'], $whole['closing']),
+            'columns' => array_map(fn (string $k) => ['key' => $k, 'label' => (string) Funds::say('report.columns.'.$k)] + (in_array($k, ['in', 'out', 'left'], true) ? ['money' => true, 'align' => 'right'] : []), ['fund', 'what', 'in', 'out', 'left']),
+            'rows' => $rows, 'totals' => $line((string) Funds::say('report.whole'), '', $whole['in_total'], $whole['out_total'], $whole['closing']),
         ];
     }
 }

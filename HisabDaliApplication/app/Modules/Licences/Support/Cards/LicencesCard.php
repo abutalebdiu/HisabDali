@@ -10,7 +10,7 @@ use App\Modules\Reports\Support\CardProvider;
 use App\Modules\Reports\Support\ReportAccess;
 use App\Modules\Reports\Support\ReportPeriod;
 
-/** M60.05, M61.05 Dashboard: a usual paper of the shop, mill or storage that has ended or is not there. Hidden when there is none, and for who may not see the papers of the business. Added by hand (batch 37). */
+/** M60.05, M61.05, M72.05 Dashboard: a usual paper of the shop, mill, storage or kiln that has ended or is not there. Hidden when there is none, and for who may not see the papers of the business. Added by hand (batch 37). */
 final class LicencesCard implements CardProvider
 {
     public function card(Business $b, User $u, ReportPeriod $p, bool $money): array

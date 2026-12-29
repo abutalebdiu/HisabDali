@@ -3,6 +3,7 @@
 namespace App\Modules\Funds\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Modules\Funds\Support\Funds;
 use App\Modules\Parties\Models\Party;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -26,12 +27,15 @@ class Fund extends Model
     /** The reserve fund of a building (M50.04, batch 31). */
     public const RESERVE = 'reserve';
 
+    /** The lillah boarding of a madrasa: food and lodging of students who do not pay (M73.05, batch 43). */
+    public const LILLAH = 'lillah';
+
     /** Money given for one purpose, kept apart by a club (M51.04, batch 32). */
     public const PURPOSE = 'purpose';
 
     public const OTHER = 'other';
 
-    public const KINDS = [self::BUILDING, self::ZAKAT, self::ORPHAN, self::RESERVE, self::PURPOSE, self::OTHER];
+    public const KINDS = [self::BUILDING, self::ZAKAT, self::ORPHAN, self::RESERVE, self::PURPOSE, self::LILLAH, self::OTHER];
 
     protected $table = 'funds';
 
@@ -63,7 +67,7 @@ class Fund extends Model
 
     public function kindLabel(): string
     {
-        return (string) __('funds.kinds.'.$this->kind);
+        return (string) Funds::say('kinds.'.$this->kind);
     }
 
     public function auditType(): string

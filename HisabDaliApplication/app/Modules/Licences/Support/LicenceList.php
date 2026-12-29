@@ -16,7 +16,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * M60.05 and M61.05: the papers a feed shop, a rice mill or a cold storage
+ * M60.05, M61.05 and M72.05 (batch 43): the papers a feed shop, a rice mill, a cold storage or a brick kiln
  * usually has, each with the paper of the business itself out of Documents
  * (M34). No store of its own: adding, renewing and reminding are those of
  * Documents. Which papers there are is config('hisabdali.licences.papers');
@@ -34,11 +34,14 @@ final class LicenceList
             'feed' => ['drug_license', 'feed_license', 'trade_license'],
             'mill' => ['agri_market_license', 'food_grain_license', 'trade_license', 'fire_license', 'boiler_certificate', 'environment_clearance'],
             'storage' => ['agri_market_license', 'trade_license', 'fire_license', 'environment_clearance'],
+            'kiln' => ['kiln_license', 'environment_clearance', 'trade_license', 'fire_license'],
         ],
         // How many days before the end renewal may be asked for, where a source says it.
         'renew_from_days' => ['drug_license' => 90],
+        // How many days before the end renewal has to be asked for at the latest, where a source says it.
+        'renew_by_days' => ['kiln_license' => 30],
         // What a source says (lang licences.law.<paper>.<part>): shown for these only.
-        'law' => ['drug_license' => ['feed'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage']],
+        'law' => ['drug_license' => ['feed'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
     ];
 
     public static function get(string $key): mixed
@@ -46,10 +49,10 @@ final class LicenceList
         return config('hisabdali.licences.'.$key, self::DEFAULTS[$key]);
     }
 
-    /** What the business does that needs papers: feed, mill, storage. @return list<string> */
+    /** What the business does that needs papers: feed, mill, storage, kiln. @return list<string> */
     public static function parts(Business $business): array
     {
-        return [...(ModuleSwitch::on($business, 'M60') ? ['feed'] : []), ...(ModuleSwitch::on($business, 'M61') ? MillKinds::of($business) : [])];
+        return [...(ModuleSwitch::on($business, 'M60') ? ['feed'] : []), ...(ModuleSwitch::on($business, 'M61') ? MillKinds::of($business) : []), ...(ModuleSwitch::on($business, 'M72') ? ['kiln'] : [])];
     }
 
     /** @return list<string> kinds of paper, each once */
@@ -85,7 +88,7 @@ final class LicenceList
      * Each paper of the list with what is known of it. state: ok, soon,
      * ended, no_date, missing or not_needed.
      *
-     * @return list<array{kind: string, label: string, paper: ?Document, state: string, left: ?int, renew_from: ?string, renew: bool, law: list<string>}>
+     * @return list<array{kind: string, label: string, paper: ?Document, state: string, left: ?int, renew_from: ?string, renew_by: ?string, renew: bool, law: list<string>}>
      */
     public static function rows(Business $business, ?string $today = null): array
     {
@@ -104,6 +107,7 @@ final class LicenceList
             $paper = $papers->get($kind);
             $left = $paper?->expires_on === null ? null : (int) CarbonImmutable::parse($today)->diffInDays(CarbonImmutable::parse($paper->expires_on->toDateString()), false);
             $from = self::get('renew_from_days')[$kind] ?? null;
+            $by = self::get('renew_by_days')[$kind] ?? null;
             $out[] = [
                 'kind' => $kind, 'label' => DocumentTypes::label($kind), 'paper' => $paper, 'left' => $left,
                 'state' => match (true) {
@@ -115,6 +119,7 @@ final class LicenceList
                     default => 'ok',
                 },
                 'renew_from' => $from === null || $left === null ? null : CarbonImmutable::parse($paper->expires_on->toDateString())->subDays((int) $from)->toDateString(),
+                'renew_by' => $by === null || $left === null || $left < (int) $by ? null : CarbonImmutable::parse($paper->expires_on->toDateString())->subDays((int) $by)->toDateString(),
                 // A licence of the online shop is renewed there (M15.02).
                 'renew' => $paper !== null && Renewals::canRenew($paper) && ! in_array((string) $paper->getKey(), $elsewhere, true),
                 'law' => array_values(array_intersect((array) (self::get('law')[$kind] ?? []), $parts)),

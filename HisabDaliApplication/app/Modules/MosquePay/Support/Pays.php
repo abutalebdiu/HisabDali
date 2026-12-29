@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * M48.03 The only writer of mosque_pay_runs and mosque_payments: money given
  * to one or to all of them, all or nobody, once for a form.
  *
- *     mosque_wage_pay: Dr 2020 the person / Cr cash, bank or wallet, out of a fund
+ *     mosque_wage_pay, school_wage_pay: Dr 2020 the person / Cr cash, bank or wallet, out of a fund
  *
  * Nobody gets more than is owed for months written here: money before the
  * month is written is lent (M23), since the advances of M79 are for its
@@ -63,7 +63,7 @@ final class Pays
             foreach ($people as $staff) {
                 $key = (string) $staff->getKey();
                 $sums[$key] > $owed[$key]['owed'] && throw new PayException('more_than_owed', ['name' => $staff->name(), 'owed' => Money::show($owed[$key]['owed'])], 'pay.'.$key);
-                $voucher = Vouchers::create($business, 'mosque_wage_pay', [
+                $voucher = Vouchers::create($business, PayHouses::get(PayHouses::of($business))['pay'], [
                     'voucher_date' => $form['day'], 'party_id' => (string) $staff->party_id, 'fund_id' => $fundId, 'notes' => mb_substr(implode(', ', array_filter([$form['reference'] ?? null, $form['note'] ?? null])), 0, 200) ?: null, 'meta' => ['mosque_staff_id' => $key],
                 ], [
                     ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $account, 'side' => 'debit', 'amount_paisa' => $sums[$key]],
@@ -72,7 +72,7 @@ final class Pays
                 (new MosquePayment)->forceFill(['business_id' => $id, 'run_id' => $run->getKey(), 'staff_id' => $key, 'amount_paisa' => $sums[$key], 'voucher_id' => $voucher->getKey()])->save();
             }
 
-            Audit::record('community.mosque.pay.paid', $run, summary: __('mosque_pay.audit.paid', ['count' => Display::number($people->count()), 'date' => Display::date($run->paid_on)], 'bn'), meta: array_filter(['zakat_yes' => $zakat]), business: $id);
+            Audit::record(PayHouses::key($business, 'paid'), $run, summary: PayHouses::words($business, 'audit.paid', ['count' => Display::number($people->count()), 'date' => Display::date($run->paid_on)], 'bn'), meta: array_filter(['zakat_yes' => $zakat]), business: $id);
 
             return $run;
         });
@@ -86,7 +86,7 @@ final class Pays
             $payment->refresh()->load('voucher');
             $payment->stands() || throw new PayException('undone');
             Vouchers::reverse($payment->voucher, $reason, $userId);
-            Audit::record('community.mosque.pay.payment_undone', $payment, summary: __('mosque_pay.audit.payment_undone', ['name' => $staff->name()], 'bn'), meta: ['reason' => $reason], business: (string) $payment->business_id);
+            Audit::record(PayHouses::key(Business::query()->findOrFail($payment->business_id), 'payment_undone'), $payment, summary: PayHouses::say('audit.payment_undone', ['name' => $staff->name()], 'bn'), meta: ['reason' => $reason], business: (string) $payment->business_id);
         });
     }
 

@@ -5,7 +5,7 @@ namespace App\Modules\MosquePay\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\Ledger\Support\Money;
-use App\Modules\MosquePay\Models\MosqueStaff;
+use App\Modules\MosquePay\Support\PayHouses;
 use App\Modules\MosquePay\Support\PaySettings;
 use App\Modules\Vouchers\Support\VoucherSettings;
 use App\Support\FieldRules;
@@ -41,7 +41,7 @@ class PayRequest extends FormRequest
         $sum = ['nullable', ...FieldRules::moneyOrZero(), 'max:'.PaySettings::get('max_month')];
         $day = ['required', ...FieldRules::businessDate()];
         $key = ['required', 'uuid'];
-        $person = ['name' => ['required', ...FieldRules::personName()], 'mobile' => ['nullable', ...FieldRules::mobile()], 'post' => ['required', Rule::in(MosqueStaff::POSTS)], 'post_words' => ['nullable', ...FieldRules::shortText(60)],
+        $person = ['name' => ['required', ...FieldRules::personName()], 'mobile' => ['nullable', ...FieldRules::mobile()], 'post' => ['required', Rule::in(array_keys(PayHouses::posts()))], 'post_words' => ['nullable', ...FieldRules::shortText(60)],
             'from' => ['required', 'date_format:Y-m-d', 'after_or_equal:1950-01-01', 'before_or_equal:'.now('Asia/Dhaka')->addYear()->toDateString()], 'pay_day' => ['nullable', ...FieldRules::count(1, 31)], 'note' => ['nullable', ...FieldRules::shortText(200)]];
 
         return match ($this->form()) {
@@ -62,12 +62,12 @@ class PayRequest extends FormRequest
     /** panel.mosque_pay.pay.store is the form "pay.store". */
     public function form(): string
     {
-        return str_replace('panel.mosque_pay.', '', (string) $this->route()?->getName());
+        return str_replace(['panel.mosque_pay.', 'panel.school_pay.'], '', (string) $this->route()?->getName());
     }
 
     public function attributes(): array
     {
-        return (array) __('mosque_pay.fields') + ['pay.*.amount' => __('mosque_pay.fields.amount'), 'rows.*.add' => __('mosque_pay.fields.add'), 'rows.*.less' => __('mosque_pay.fields.less'), 'rows.*.add_words' => __('mosque_pay.fields.add_words'), 'rows.*.less_words' => __('mosque_pay.fields.less_words')];
+        return collect((array) __('mosque_pay.fields'))->map(fn ($words, string $key) => PayHouses::say('fields.'.$key))->all() + ['pay.*.amount' => __('mosque_pay.fields.amount'), 'rows.*.add' => __('mosque_pay.fields.add'), 'rows.*.less' => __('mosque_pay.fields.less'), 'rows.*.add_words' => __('mosque_pay.fields.add_words'), 'rows.*.less_words' => __('mosque_pay.fields.less_words')];
     }
 
     /** A sum of the form in paisa; null when it is empty. */

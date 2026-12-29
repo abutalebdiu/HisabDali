@@ -3,6 +3,7 @@
 namespace App\Modules\BrickSeasons\Support;
 
 use App\Models\Business;
+use App\Modules\BrickGoods\Support\Sortings;
 use App\Modules\BrickSeasons\Models\BrickLot;
 use App\Modules\BrickSeasons\Models\BrickOut;
 use App\Modules\BrickSeasons\Models\BrickRaw;
@@ -98,7 +99,7 @@ final class KilnWork
         });
     }
 
-    /** Ready bricks out of a round. @param array<string, mixed> $data form_key, day, good, broken, party_id, words @throws BrickException */
+    /** Ready bricks out of a round; when classes are given (batch 43, M72.04) they go into the stock in the same go. @param array<string, mixed> $data form_key, day, good, broken, party_id, words, classes (class id => bricks), store @throws BrickException */
     public static function out(BrickLot $given, array $data, string $userId): BrickOut
     {
         return DB::transaction(function () use ($given, $data, $userId) {
@@ -117,7 +118,10 @@ final class KilnWork
             $left = Kiln::inLot($lot);
             $good + $broken <= $left || throw Seasons::no('out_more', ['left' => Display::quantity($left)], 'good');
 
-            return self::keep(new BrickOut, $s, $data, ['lot_id' => $lot->getKey(), 'good' => $good, 'broken' => $broken] + Hands::pick($b, $data['party_id'] ?? null), 'unload', $good + $broken, $userId);
+            $out = self::keep(new BrickOut, $s, $data, ['lot_id' => $lot->getKey(), 'good' => $good, 'broken' => $broken] + Hands::pick($b, $data['party_id'] ?? null), 'unload', $good + $broken, $userId);
+            array_filter((array) ($data['classes'] ?? [])) === [] || Sortings::write($b, $s, ['form_key' => $data['form_key'], 'day' => $data['day'], 'classes' => $data['classes'], 'store' => $data['store'] ?? null], $userId, $out);
+
+            return $out;
         });
     }
 
@@ -163,6 +167,7 @@ final class KilnWork
                 array_sum(Kiln::outOf($row)) === 0 || throw Seasons::no('was_taken_out');
             } elseif ($row instanceof BrickOut) {
                 $row->lot->closed_on === null || throw Seasons::no('round_closed');
+                Sortings::mayLose($row);
             }
 
             $row->party_id === null || Entries::drop($b, $row::source(), (string) $row->getKey());

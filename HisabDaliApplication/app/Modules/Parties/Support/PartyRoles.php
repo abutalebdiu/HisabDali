@@ -259,6 +259,11 @@ final class PartyRoles
             $uses = [...$uses, ...\App\Modules\Tenants\Support\Tenancies::holding($businessId, $partyId)];
         }
 
+        // Batch 43 (M73.01, M74.02): a guardian whose children are students now: class and roll, never a name.
+        if ($role === 'guardian' && Schema::hasTable('edu_students')) {
+            $uses = [...$uses, ...\App\Modules\EduStudents\Support\Students::holding($businessId, $partyId)];
+        }
+
         return array_values(array_unique($uses));
     }
 

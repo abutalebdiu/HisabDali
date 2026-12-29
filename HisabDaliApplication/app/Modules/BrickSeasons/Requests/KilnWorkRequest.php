@@ -3,6 +3,7 @@
 namespace App\Modules\BrickSeasons\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\BrickGoods\Requests\BrickSortingRequest;
 use App\Modules\BrickSeasons\Models\BrickRaw;
 use App\Modules\BrickSeasons\Support\BrickSettings;
 use App\Support\BanglaInput;
@@ -18,7 +19,7 @@ class KilnWorkRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['qty', 'counted', 'number', 'good', 'broken'];
+        return ['qty', 'counted', 'number', 'good', 'broken', 'classes.*'];
     }
 
     protected function textFields(): array
@@ -34,7 +35,7 @@ class KilnWorkRequest extends FormRequest
             is_string($v = $this->input($k)) && $this->merge([$k => trim((string) BanglaInput::digits($v)) ?: null]);
         }
 
-        $this->routeIs('panel.brick_seasons.out.store') && $this->merge(['good' => blank($this->input('good')) ? '0' : $this->input('good'), 'broken' => blank($this->input('broken')) ? '0' : $this->input('broken')]);
+        $this->routeIs('panel.brick_seasons.out.store') && $this->merge(['good' => blank($this->input('good')) ? '0' : $this->input('good'), 'broken' => blank($this->input('broken')) ? '0' : $this->input('broken'), 'classes' => BrickSortingRequest::typedOnes($this->input('classes'))]);
     }
 
     public function rules(): array
@@ -50,7 +51,7 @@ class KilnWorkRequest extends FormRequest
 
         return $all + match (true) {
             $this->routeIs('panel.brick_seasons.load.store') => ['number' => ['nullable', ...FieldRules::count(1, 9999)], 'qty' => ['required', ...FieldRules::count(1, $most)]] + $fire,
-            $this->routeIs('panel.brick_seasons.out.store') => ['lot' => ['required', 'string', 'uuid'], 'good' => ['required', ...FieldRules::count(0, $most)], 'broken' => ['required', ...FieldRules::count(0, $most)]],
+            $this->routeIs('panel.brick_seasons.out.store') => ['lot' => ['required', 'string', 'uuid'], 'good' => ['required', ...FieldRules::count(0, $most)], 'broken' => ['required', ...FieldRules::count(0, $most)]] + BrickSortingRequest::classRules(), // batch 43 (M72.04): classes in the same press
             default => [
                 'kind' => ['required', ...FieldRules::oneOf([BrickRaw::MADE, BrickRaw::LOST, BrickRaw::COUNT])],
                 'qty' => ['nullable', 'required_unless:kind,count', ...FieldRules::count(1, $most)],
@@ -67,6 +68,6 @@ class KilnWorkRequest extends FormRequest
 
     public function attributes(): array
     {
-        return array_map(strval(...), (array) __('brick_seasons.fields'));
+        return array_map(strval(...), (array) __('brick_seasons.fields')) + ['classes.*' => (string) __('brick_goods.fields.pieces'), 'store' => (string) __('brick_goods.fields.store')];
     }
 }

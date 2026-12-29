@@ -248,12 +248,12 @@ final class People
         DB::select('select pg_advisory_xact_lock(hashtext(?))', ['community.people:'.$business->getKey()]);
     }
 
-    /** Where the lines of the change log begin: the first of M48 to M51 that is on. Batch 31. */
+    /** Where the lines of the change log begin: the first of M48 to M51 that is on, or a school with its donors (batch 43). Batch 31. */
     public static function auditStart(string $businessId): string
     {
         $on = array_flip(Business::query()->find($businessId)?->enabledModules() ?? []);
 
-        return array_values(array_intersect_key(CommunityAccess::MODULES, $on))[0] ?? 'community.mosque';
+        return array_values(array_intersect_key(CommunityAccess::MODULES + CommunityAccess::NAMED, $on))[0] ?? 'community.mosque';
     }
 
     /** Letters only, for "is that the same name". */

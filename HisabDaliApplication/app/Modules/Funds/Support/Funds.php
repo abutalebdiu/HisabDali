@@ -29,20 +29,23 @@ use Illuminate\Support\Str;
  * header (fund_id, null for the general one), or the form that is being sent
  * has the field fund_id (partial funds::partials.pick) and the voucher type
  * is one of config('hisabdali.funds.forms'). Money posted without a voucher
- * goes through posting(). Only a mosque (M48), a building (M50) or a club (M51) has funds.
+ * goes through posting(). Only a mosque (M48), a building (M50) or a club (M51) and a school or madrasa (M73, batch 43) has funds.
  *
  * Added by hand (batch 30).
  */
 final class Funds
 {
-    /** Who keeps funds apart: a mosque (M48.05) and a building (reserve fund, M50.04, batch 31) and a club, NGO or trust (M51.04, batch 32). */
-    public const MODULES = ['M48', 'M50', 'M51'];
+    /** Who keeps funds apart: a mosque (M48.05) and a building (reserve fund, M50.04, batch 31) and a club, NGO or trust (M51.04, batch 32), a school or madrasa (M73.05, batch 43). */
+    public const MODULES = ['M48', 'M50', 'M51', 'M73'];
 
     /** Kinds of fund a module offers (batch 31): zakat and orphans are for a mosque, the reserve for a building, one purpose for a club (batch 32). */
-    private const KINDS = ['M48' => [Fund::BUILDING, Fund::ZAKAT, Fund::ORPHAN], 'M50' => [Fund::RESERVE], 'M51' => [Fund::PURPOSE]];
+    private const KINDS = ['M48' => [Fund::BUILDING, Fund::ZAKAT, Fund::ORPHAN], 'M50' => [Fund::RESERVE], 'M51' => [Fund::PURPOSE], 'M73' => [Fund::LILLAH, Fund::ORPHAN, Fund::ZAKAT, Fund::BUILDING]];
 
     /** module => where its own words stand in lang funds; those of a mosque are the usual ones. */
-    private const WORDS = ['community.building' => 'for_building', 'community.club' => 'for_club'];
+    private const WORDS = ['community.building' => 'for_building', 'community.club' => 'for_club', 'education.school' => 'for_school'];
+
+    /** A school says "তহবিল" where the others say "ফান্ড": one word of every sentence, in Bangla. */
+    private const SCHOOL_WORD = ['ফান্ড' => 'তহবিল'];
 
     /** How the row of a fund is locked. */
     public const LOCK = 'for no key update';
@@ -61,10 +64,10 @@ final class Funds
         return [...array_merge([], ...array_values(array_intersect_key(self::KINDS, array_flip($business->enabledModules())))), Fund::OTHER];
     }
 
-    /** Where the permissions of its funds begin: those of the mosque, of the building or of the club, the first one that is on. */
+    /** Where the permissions of its funds begin: those of the mosque, of the building, of the club or of the school, the first one that is on. */
     public static function area(Business $business): string
     {
-        return CommunityAccess::MODULES[array_values(array_intersect(self::MODULES, $business->enabledModules()))[0] ?? 'M48'];
+        return (CommunityAccess::MODULES + CommunityAccess::NAMED)[array_values(array_intersect(self::MODULES, $business->enabledModules()))[0] ?? 'M48'];
     }
 
     /** May the reader see who gave money of a fund? Only a club keeps givers beside its funds; there it takes the right to see donors and what they gave (batch 32). */
@@ -87,13 +90,36 @@ final class Funds
         return $key === 'community.none' ? CommunityAccess::MODULES['M48'].'.'.$ending : $key;
     }
 
-    /** Words of the pages: a building and a club have their own where those of a mosque do not fit (lang funds.for_building, funds.for_club). @param array<string, string|int> $values */
-    public static function say(string $key, array $values = []): string
+    /** Words of the pages: a building and a club have their own where those of a mosque do not fit (lang funds.for_building, funds.for_club, funds.for_school). @param array<string, string|int> $values */
+    public static function say(string $key, array $values = [], ?string $locale = null): string
     {
         $business = CurrentBusiness::get();
-        $words = $business === null ? null : self::WORDS[self::area($business)] ?? null;
+        $at = $business === null ? null : self::WORDS[self::wordsOf($business)] ?? null;
+        $key = $at !== null && Lang::has($own = 'funds.'.$at.'.'.$key, $locale) ? $own : 'funds.'.$key;
 
-        return (string) __($words !== null && Lang::has($own = 'funds.'.$words.'.'.$key) ? $own : 'funds.'.$key, $values);
+        if ($at !== 'for_school') {
+            return (string) __($key, $values, $locale);
+        }
+
+        // Only the sentence itself: the name of a fund stays as it was written.
+        $words = strtr((string) __($key, [], $locale), self::SCHOOL_WORD);
+
+        return strtr($words, collect($values)->mapWithKeys(fn ($v, string $k) => [':'.$k => (string) $v])->all());
+    }
+
+    /** The names of all boxes, for the words of a refused form. @return array<string, string> */
+    public static function fields(): array
+    {
+        return collect((array) __('funds.fields'))->map(fn ($words, string $key) => self::say('fields.'.$key))->all();
+    }
+
+    /** area(), asked once in a request: a page has many words. */
+    private static function wordsOf(Business $business): string
+    {
+        $seen = 'funds.area.'.$business->getKey();
+        request()->attributes->has($seen) || request()->attributes->set($seen, self::area($business));
+
+        return (string) request()->attributes->get($seen);
     }
 
     /** Funds in use, in their order. @return Collection<int, Fund> */
@@ -111,19 +137,19 @@ final class Funds
 
         $rows = self::query($business)->where(fn ($q) => $q->where('active', true)->when($keep !== null, fn ($w) => $w->orWhere('id', $keep)))->pluck('name', 'id')->all();
 
-        return $rows === [] ? [] : ['' => (string) __('funds.general')] + $rows;
+        return $rows === [] ? [] : ['' => (string) self::say('general')] + $rows;
     }
 
     /** All names, also of funds put away: id => name, the general one under ''. @return array<string, string> */
     public static function names(Business $business): array
     {
-        return ['' => (string) __('funds.general')] + self::query($business)->pluck('name', 'id')->all();
+        return ['' => (string) self::say('general')] + self::query($business)->pluck('name', 'id')->all();
     }
 
     /** The name of a fund, the general one for null. */
     public static function name(?string $id): string
     {
-        return $id === null ? (string) __('funds.general') : (string) Fund::query()->withoutGlobalScope('business')->whereKey($id)->value('name');
+        return $id === null ? (string) self::say('general') : (string) Fund::query()->withoutGlobalScope('business')->whereKey($id)->value('name');
     }
 
     /**
@@ -152,7 +178,7 @@ final class Funds
         $fund = ($named || self::on($business)) && Str::isUuid($id) ? self::query($business)->whereKey($id)->lock(self::LOCK)->first() : null;
 
         if ($fund === null || (! $fund->active && ! $named)) {
-            throw new VoucherException('fund', __('funds.errors.fund'), ['field' => 'fund_id']);
+            throw new VoucherException('fund', self::say('errors.fund'), ['field' => 'fund_id']);
         }
 
         return (string) $fund->getKey();
@@ -207,7 +233,7 @@ final class Funds
         $out = $lines->where('is_payment_account', true)->sum(fn ($l) => $l->credit - $l->debit);
 
         if ($out > 0 && $lines->contains(fn ($l) => ! $l->is_payment_account && $l->debit > 0 && ! in_array((string) $l->code, (array) config('hisabdali.funds.zakat_heads'), true))) {
-            throw new VoucherException('fund_zakat', __('funds.errors.zakat', ['fund' => self::name($fundId)]), ['field' => 'fund_sure']);
+            throw new VoucherException('fund_zakat', self::say('errors.zakat', ['fund' => self::name($fundId)]), ['field' => 'fund_sure']);
         }
     }
 
@@ -217,7 +243,7 @@ final class Funds
         $left = self::money($businessId, $fundId);
 
         if ($left < 0) {
-            throw new VoucherException('fund_short', __('funds.errors.short', ['fund' => self::name($fundId), 'sum' => Money::show(-$left)]), ['field' => 'fund_id']);
+            throw new VoucherException('fund_short', self::say('errors.short', ['fund' => self::name($fundId), 'sum' => Money::show(-$left)]), ['field' => 'fund_id']);
         }
     }
 

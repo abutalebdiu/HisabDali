@@ -77,7 +77,7 @@ final class CostPapers
         Audit::record('commerce.brick.cost.exported', $b, summary: (string) __('brick_costs.audit.exported', ['name' => $season->name, 'format' => $excel ? 'XLSX' : 'PDF'], 'bn'), meta: ['rows' => count($rows), 'by' => $by], business: $b);
 
         if ($excel) {
-            return ReportExport::excel(['business' => $b, 'user' => $user, 'title' => $title, 'period' => ReportPeriod::make('custom', min($season->starts_on->toDateString(), Seasons::today()), $season->closed_on?->toDateString() ?? Seasons::today()), 'filters' => [(string) __('brick_costs.report.by') => (string) __('brick_costs.report.tabs.'.$by)], 'money' => true, 'columns' => $columns, 'rows' => $rows, 'totals' => $totals], 'brick_costs_'.$by.'_'.Seasons::today().'.xlsx');
+            return ReportExport::excel(['business' => $b, 'user' => $user, 'title' => $title, 'period' => ReportPeriod::make('custom', min($season->starts_on->toDateString(), Seasons::today()), $season->closed_on?->toDateString() ?? Seasons::today()), 'filters' => array_filter([(string) __('brick_costs.report.by') => (string) __('brick_costs.report.tabs.'.$by), (string) __('brick_costs.report.moved_title') => $f['moved'] === 0 ? null : Money::signed($f['moved'])]), 'money' => true, 'columns' => $columns, 'rows' => $rows, 'totals' => $totals], 'brick_costs_'.$by.'_'.Seasons::today().'.xlsx');
         }
 
         return response()->view('factory_goods::print.table', [
@@ -94,6 +94,7 @@ final class CostPapers
             $f['raw'] === null ? null : (string) __('brick_costs.report.raw', ['sum' => Money::show($f['raw']), 'n' => Display::quantity($f['bricks']['made'])]),
             $f['coal']['lakh'] === null ? null : (string) __('brick_costs.report.lakh', ['tons' => Display::quantity(Num::format($f['coal']['lakh'], 3))]),
             $f['wages']['open'] > 0 ? (string) __('brick_costs.report.open', ['sum' => Money::show($f['wages']['open'])]) : null,
+            $f['moved'] === 0 ? null : (string) __('brick_costs.report.moved', ['sum' => Money::signed($f['moved'])]),
             (string) __('brick_costs.report.dadon'),
         ]));
     }

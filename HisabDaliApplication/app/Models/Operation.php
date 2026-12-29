@@ -103,6 +103,9 @@ class Operation extends Model
     /** Batch 42 (M72.01): a season of a brick kiln: App\Modules\BrickSeasons. */
     public const BRICK_SEASON = 'brick_season';
 
+    /** Batch 43 (M74.01): a batch of a coaching centre: App\Modules\EduBatches. */
+    public const COACHING_BATCH = 'coaching_batch';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

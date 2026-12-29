@@ -43,6 +43,8 @@ return [
         'lakh' => 'Coal for a lakh ready bricks: :tons tons.',
         'open' => 'Another :sum of wages is written but not reckoned yet; it is not in the total.',
         'dadon' => 'Money given ahead is a loan and no cost, so it is not here.',
+        'moved_title' => 'Moved to stock',
+        'moved' => ':sum of the costs of this season went into the stock with the sorted bricks. That is no saving, so it is not taken off above.',
         'ready_title' => 'A thousand ready bricks',
         'raw_title' => 'A thousand raw bricks (soil and wages)',
         'lakh_title' => 'Coal for a lakh ready bricks',

@@ -32,6 +32,7 @@ return [
         'driver' => 'Driver', 'guarantor' => 'Guarantor',
         'member' => 'Member', 'donor' => 'Donor',
         'tenant' => 'Tenant',
+        'guardian' => 'Guardian',
     ],
     'role_help' => [
         'customer' => 'Buys from you',
@@ -45,6 +46,7 @@ return [
         'member' => 'Member of the mosque, association or mess',
         'donor' => 'Gives donations or subscriptions',
         'tenant' => 'Rents your house, flat or shop',
+        'guardian' => 'Father, mother or guardian of a student of yours',
     ],
     'side_help' => [
         'receive' => 'The party will pay you',

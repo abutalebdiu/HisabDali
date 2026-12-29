@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Voucher;
 use App\Modules\BrickCosts\Support\Costs;
 use App\Modules\BrickDadons\Database\Seeders\BrickDadonDemo;
+use App\Modules\BrickGoods\Database\Seeders\BrickGoodsDemo;
 use App\Modules\BrickSeasons\Models\BrickSeason;
 use App\Modules\BrickSeasons\Support\Kiln;
 use App\Modules\BrickSeasons\Support\KilnWork;
@@ -27,8 +28,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Local demo for M72: "নমুনা ইটভাটা" of রহিম উদ্দিন, without HR, purchases
- * and sales: the season before, closed; the one that runs with three weeks of
+ * Local demo for M72: "নমুনা ইটভাটা" of রহিম উদ্দিন, without HR and purchases
+ * (classes, stock and trucks sold: BrickGoodsDemo, batch 43): the season before, closed; the one that runs with three weeks of
  * raw bricks, some lost in the rain, a round that was taken out and one in the
  * fire, coal, soil, a truck and power; then sardars with money ahead and
  * wages. Every name, number and sum is invented and marked নমুনা: nobody
@@ -55,6 +56,7 @@ class BrickDemoSeeder extends Seeder
             // Its vouchers may be there from an earlier run whose tables were rolled back: then they are left as they are.
             $there = Seasons::query($business)->exists() || Voucher::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->exists();
             $there || DB::transaction(fn () => self::fill($business, (string) $owner->getKey()));
+            class_exists(BrickGoodsDemo::class) && BrickGoodsDemo::fill($business, (string) $owner->getKey()); // batch 43 (M72.04)
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

@@ -13,6 +13,7 @@ use App\Modules\MosquePay\Models\MosquePayRun;
 use App\Modules\MosquePay\Models\MosqueStaff;
 use App\Modules\MosquePay\Requests\PayRequest;
 use App\Modules\MosquePay\Support\MosquePay;
+use App\Modules\MosquePay\Support\PayHouses;
 use App\Modules\MosquePay\Support\Pays;
 use App\Modules\MosquePay\Support\PaySettings;
 use App\Modules\MosquePay\Support\Slip;
@@ -43,7 +44,7 @@ class PayMoneyController extends Controller
         $business = self::business();
         $id = (string) $business->getKey();
         $one = is_string($request->query('person')) && Str::isUuid($request->query('person')) ? $request->query('person') : null;
-        $people = MosquePay::staff($id)->with('party')->when($one !== null, fn ($q) => $q->whereKey($one))->get()->sortBy(fn (MosqueStaff $s) => [array_search($s->post, MosqueStaff::POSTS, true), $s->name()])->values();
+        $people = MosquePay::staff($id)->with('party')->when($one !== null, fn ($q) => $q->whereKey($one))->get()->sortBy(fn (MosqueStaff $s) => [PayHouses::place($s->post), $s->name()])->values();
         $owed = array_filter(array_map(fn (array $b) => $b['owed'], MosquePay::balances($id, $people)), fn (int $v) => $v > 0);
         $people = $people->filter(fn (MosqueStaff $s) => isset($owed[(string) $s->getKey()]))->take((int) PaySettings::get('pay_max'))->values();
         $accounts = MoneyAccounts::options();
@@ -59,8 +60,8 @@ class PayMoneyController extends Controller
             $run = Pays::pay(self::business(), $request->sums(), ['account_id' => (string) $v['account_id'], 'day' => $v['day'], 'key' => $request->key(), 'fund_id' => $v['fund_id'] ?? null, 'zakat_yes' => $request->boolean('zakat_yes'), 'reference' => $v['reference'] ?? null, 'note' => $v['note'] ?? null], (string) $request->user()->getKey());
             $paid = $run->payments()->get();
 
-            return redirect()->route('panel.mosque_pay.payment', $run)->with('success', __('mosque_pay.done.paid', ['count' => Display::number($paid->count()), 'sum' => Money::show((int) $paid->sum('amount_paisa'))]));
-        }, route('panel.mosque_pay.pay', array_filter(['person' => $request->query('person')])));
+            return redirect()->to(PayHouses::route('payment', $run))->with('success', PayHouses::say('done.paid', ['count' => Display::number($paid->count()), 'sum' => Money::show((int) $paid->sum('amount_paisa'))]));
+        }, PayHouses::route('pay', array_filter(['person' => $request->query('person')])));
     }
 
     public function show(MosquePayRun $run): View
@@ -76,7 +77,7 @@ class PayMoneyController extends Controller
         $payment->load(['run.account', 'run.fund', 'staff.party', 'voucher']);
         $layout = PrintLayout::for(self::business(), 'receipt', null, 'a5');
 
-        return view('mosque_pay::print.slip', ['layout' => $layout, 'title' => __('mosque_pay.slip.title', [], $layout['language']), 'docNumber' => PrintLayout::num($layout, (string) $payment->voucher->number), 'docDate' => PrintLayout::date($layout, $payment->run->paid_on),
+        return view('mosque_pay::print.slip', ['layout' => $layout, 'title' => PayHouses::say('slip.title', [], $layout['language']), 'docNumber' => PrintLayout::num($layout, (string) $payment->voucher->number), 'docDate' => PrintLayout::date($layout, $payment->run->paid_on),
             'payment' => $payment, 'text' => Slip::text($payment, self::business())]);
     }
 
@@ -93,13 +94,13 @@ class PayMoneyController extends Controller
     /** @param \Closure(string, string): mixed $do */
     private function takeBack(PayRequest $request, string $runId, \Closure $do): RedirectResponse
     {
-        $back = route('panel.mosque_pay.payment', $runId);
+        $back = PayHouses::route('payment', $runId);
 
         return $this->doing(function () use ($request, $do, $back) {
             VoucherAccess::assertMayTakeBack();
             $do((string) $request->validated('reason'), (string) $request->user()->getKey());
 
-            return redirect()->to($back)->with('success', __('mosque_pay.done.payment_undone'));
+            return redirect()->to($back)->with('success', PayHouses::say('done.payment_undone'));
         }, $back);
     }
 }

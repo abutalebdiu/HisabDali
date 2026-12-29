@@ -3,8 +3,10 @@
 namespace App\Modules\MosquePay\Controllers;
 
 use App\Models\Business;
+use App\Modules\EduStudents\Support\WhoseMobile;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\MosquePay\Support\PayException;
+use App\Modules\MosquePay\Support\PayHouses;
 use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
@@ -30,7 +32,8 @@ trait PayPages
             return $do();
         } catch (PayException|PostingException|VoucherException $e) {
             [$field, $words] = match (true) {
-                $e instanceof PayException => [$e->field, $e->userMessage()],
+                // Whose number it is, only for who finds this person anyway (batch 43).
+                $e instanceof PayException => [$e->field, in_array($e->reason, ['mobile_taken', 'mobile_taken_other'], true) && ! WhoseMobile::told(request()->input('mobile')) ? WhoseMobile::hidden($e->reason === 'mobile_taken') : $e->userMessage()],
                 $e instanceof VoucherException && $e->field() === 'fund_id' => ['fund_id', $e->getMessage()],
                 default => ['form', (string) Vouchers::message($e)],
             };
@@ -41,7 +44,7 @@ trait PayPages
 
     private static function mayManage(): bool
     {
-        return Access::allows('community.mosque.pay.manage');
+        return PayHouses::allows('manage');
     }
 
     /** May something be taken back here, and does the business not keep that for its owner? */

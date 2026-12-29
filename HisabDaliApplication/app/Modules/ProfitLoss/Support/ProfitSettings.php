@@ -29,7 +29,7 @@ final class ProfitSettings
         // FR-M13.06-05 sections by account code.
         'sections' => [
             'cogs' => ['5010'],
-            'moved_to_stock' => ['5900'],
+            'moved_to_stock' => ['5900', '5901'],
             'share_loss_count' => ['5175', '5230', '5240', '5910'],
         ],
         // Largest running costs on the simple view.

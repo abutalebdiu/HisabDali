@@ -110,6 +110,8 @@ final class CategoryVouchers
             'hotel_agent_stay' => $input['hotel_agent_stay'] ?? null,
             // Batch 42 (M72.02): the button of the page of costs of a brick kiln, the round it is for, and how much was bought.
             'brick_cost' => $input['brick_cost'] ?? null,
+            // Batch 43 (M73.05): the button of the page of costs of a school or madrasa.
+            'school_cost' => $input['school_cost'] ?? null,
             // Batch 35 (M58.04): one cost of several animals, a line for each (Livestock\Support\Records::writeMany).
             'herd' => $input['herd'] ?? null,
         ]);

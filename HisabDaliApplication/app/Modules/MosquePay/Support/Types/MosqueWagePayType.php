@@ -10,7 +10,7 @@ use App\Modules\Vouchers\Support\VoucherException;
 use Illuminate\Support\Collection;
 
 /** MP · mosque_wage_pay (mosque_wage_pay.v1, M48.03): money given to the imam, muazzin or khadem: Dr 2020 (the person) / Cr cash, bank or wallet, out of the fund of the voucher. [To confirm with the accountant.] Added by hand (batch 30). */
-final class MosqueWagePayType extends BaseVoucherType
+class MosqueWagePayType extends BaseVoucherType
 {
     public function key(): string
     {

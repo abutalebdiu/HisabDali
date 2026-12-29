@@ -15,6 +15,11 @@ class ThingRequest extends FormRequest
         return true;
     }
 
+    protected function numericFields(): array
+    {
+        return ['got_on'];
+    }
+
     protected function mobileFields(): array
     {
         return ['mobile'];

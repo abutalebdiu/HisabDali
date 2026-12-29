@@ -3,6 +3,7 @@
 namespace App\Modules\BrickSeasons\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\BrickGoods\Support\Sortings;
 use App\Modules\BrickSeasons\Models\BrickRaw;
 use App\Modules\BrickSeasons\Models\BrickSeason;
 use App\Modules\BrickSeasons\Requests\BrickSeasonRequest;
@@ -68,7 +69,7 @@ class BrickSeasonController extends Controller
             'season' => $row, 'now' => Kiln::now($row), 'tab' => $tab, 'tabs' => self::TABS, 'flow' => $tab === 'days' && ! $all ? array_slice($flow, 0, $days, true) : $flow, 'more' => $tab === 'days' && ! $all && count($flow) > $days,
             'lots' => $tab === 'lots' ? Kiln::lots($row) : collect(), 'people' => $tab === 'people' ? Kiln::people($row) : [],
             'raws' => $tab === 'raws' ? BrickRaw::query()->where('season_id', $row->getKey())->with(['party', 'creator'])->orderByDesc('day')->orderByDesc('created_at')->orderBy('id')->paginate((int) BrickSettings::get('per_page'))->withQueryString() : null,
-            'mayWrite' => $row->isRunning() && Access::allows('commerce.brick.season.record'), 'mayManage' => Access::allows('commerce.brick.season.manage'), 'unsettled' => $unsettled, 'seesDadon' => Access::allows('commerce.brick.dadon.view'), 'planned' => $row->state === BrickSeason::PLANNED,
+            'mayWrite' => $row->isRunning() && Access::allows('commerce.brick.season.record'), 'mayManage' => Access::allows('commerce.brick.season.manage'), 'unsettled' => $unsettled, 'seesDadon' => Access::allows('commerce.brick.dadon.view'), 'planned' => $row->state === BrickSeason::PLANNED, 'waits' => Sortings::waiting($row),
         ]);
     }
 

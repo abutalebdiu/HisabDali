@@ -15,6 +15,6 @@ final class PayException extends RuntimeException
 
     public function userMessage(): string
     {
-        return (string) __('mosque_pay.errors.'.$this->reason, $this->values);
+        return (string) PayHouses::say('errors.'.$this->reason, $this->values);
     }
 }

@@ -19,6 +19,7 @@
             @if ($f['wages']['open'] > 0)<p>{{ __('brick_costs.report.open', ['sum' => Money::show($f['wages']['open'])]) }}</p>@endif
             @if ($f['wages']['unrated'] > 0)<p>{{ __('brick_costs.report.unrated', ['n' => Display::quantity($f['wages']['unrated'])]) }}</p>@endif
             @if ($f['coal']['milli'] > 0 && $f['coal']['uncounted'] > 0)<p>{{ __('brick_costs.report.uncounted', ['sum' => Money::show($f['coal']['uncounted'])]) }}</p>@endif
+            @if ($f['moved'] !== 0)<p>{{ __('brick_costs.report.moved', ['sum' => Money::signed($f['moved'])]) }}</p>@endif
             <p>{{ __('brick_costs.report.dadon') }}</p>
         </div>
         <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">@foreach ($tabs as $t)<a href="{{ route('panel.brick_costs.report', ['season' => $op, 'by' => $t]) }}" @if ($by === $t) aria-current="page" @endif @class(['rounded-full border px-3 py-1', 'border-emerald-600 bg-emerald-50 font-medium text-emerald-800' => $by === $t, 'border-gray-200 bg-white text-gray-600' => $by !== $t])>{{ __('brick_costs.report.tabs.'.$t) }}</a>@endforeach</div>

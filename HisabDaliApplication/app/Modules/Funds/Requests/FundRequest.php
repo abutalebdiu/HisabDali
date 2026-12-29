@@ -48,7 +48,7 @@ class FundRequest extends FormRequest
 
     public function attributes(): array
     {
-        return (array) __('funds.fields');
+        return Funds::fields();
     }
 
     /** @return array<string, mixed> */

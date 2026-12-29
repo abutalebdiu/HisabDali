@@ -272,10 +272,23 @@ class PanelMenu
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
             if (in_array('M72', $on, true)) {
+                $items[] = self::item('brick_goods', __('panel.menu.brick_goods'), 'tag', 'commerce.brick.stock.view', route: 'panel.brick_goods.index'); // batch 43 (M72.04)
                 $items[] = self::item('brick_dadons', __('panel.menu.brick_dadons'), 'users', 'commerce.brick.dadon.view', route: 'panel.brick_dadons.index');
                 $items[] = self::item('brick_wages', __('panel.menu.brick_wages'), 'cash', 'commerce.brick.wage.view', route: 'panel.brick_wages.index');
                 $items[] = self::item('items', __('panel.menu.brick_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            // Batch 43: what else a school or madrasa (M73) and a coaching centre (M74) have.
+            if (in_array('M73', $on, true)) {
+                $items[] = self::item('school_gifts', __('panel.menu.school_gifts'), 'heart', 'education.school.gift.view', route: 'panel.school_gifts.index');
+                $items[] = self::item('school_costs', __('panel.menu.school_costs'), 'doc', 'education.school.cost.view', route: 'panel.school_costs.index');
+                $items[] = self::item('funds', __('panel.menu.school_funds'), 'tag', 'education.school.fund.view', route: 'panel.funds.index');
+                $items[] = self::item('school_report', __('panel.menu.school_report'), 'chart', 'education.school.report.view', route: 'panel.school_report.index');
+            }
+            if (in_array('M74', $on, true)) {
+                $items[] = self::item('coaching_fee_heads', __('panel.menu.coaching_fee_heads'), 'tag', 'education.coaching.fee.manage', route: 'panel.coaching_fee_heads.index');
+                $items[] = self::item('coaching_messages', __('panel.menu.coaching_messages'), 'chat', 'education.coaching.message.send', route: 'panel.coaching_messages.index');
+                $items[] = self::item('coaching_report', __('panel.menu.coaching_report'), 'chart', 'education.coaching.report.view', route: 'panel.coaching_report.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -735,7 +748,7 @@ class PanelMenu
         'factory:Production orders' => ['factory_orders', 'cog', 'commerce.factory.order.view', 'panel.factory_orders.index'],
         'factory:Raw materials' => ['factory_raw', 'bag', 'core.inventory.item.view', 'panel.factory_goods.raw'],
         'factory:Finished goods' => ['factory_goods', 'box', 'core.inventory.item.view', 'panel.factory_goods.index'],
-        // Batch 42: the rest of a factory (M70.04, M70.05), a furniture workshop (M71), a brick kiln (M72; stock and dispatch by class are M72.04, the clearance M72.05).
+        // Batch 42: the rest of a factory (M70.04, M70.05), a furniture workshop (M71), a brick kiln (M72).
         'factory:Costing' => ['factory_costs', 'chart', 'commerce.factory.cost.view', 'panel.factory_costs.index'],
         'factory:Buyer orders' => ['factory_buyers', 'users', 'commerce.factory.buyer.view', 'panel.factory_buyers.index'],
         'furniture:Design and quote' => ['furniture_quotes', 'doc', 'commerce.furniture.order.view', 'panel.furniture_orders.quotes'],
@@ -746,6 +759,19 @@ class PanelMenu
         'brick:Production lots' => ['brick_seasons', 'cog', 'commerce.brick.season.view', 'panel.brick_seasons.index'],
         'brick:Fuel and labour' => ['brick_costs', 'bag', 'commerce.brick.cost.view', 'panel.brick_costs.index'],
         'brick:Costing' => ['brick_cost_report', 'chart', 'commerce.brick.cost.view', 'panel.brick_costs.report'],
+        // Batch 43: bricks by class and the papers of a kiln (M72.04, M72.05), a school or madrasa (M73), a coaching centre (M74; attendance is M74.03).
+        'brick:Dispatch' => ['brick_sales', 'truck', 'core.sales.sale.view', 'panel.brick_sales.index'],
+        'brick:Environment clearance' => ['licences', 'shield', 'core.document.document.view', 'panel.licences.index'],
+        'school:Students' => ['school_students', 'users', 'education.school.student.view', 'panel.school_students.index'],
+        'school:Classes' => ['school_classes', 'grid', 'education.school.student.view', 'panel.school_classes.index'],
+        'school:Fee setup' => ['school_fee_heads', 'tag', 'education.school.fee.manage', 'panel.school_fee_heads.index'],
+        'school:Fee collection' => ['school_fees', 'cash', 'education.school.fee.view', 'panel.school_fees.index'],
+        'school:Guardian SMS' => ['school_messages', 'chat', 'education.school.message.send', 'panel.school_messages.index'],
+        'school:Teacher pay' => ['school_pay', 'users', 'education.school.pay.view', 'panel.school_pay.index'],
+        'coaching:Batches' => ['coaching_batches', 'grid', 'education.coaching.batch.view', 'panel.coaching_batches.index'],
+        'coaching:Students' => ['coaching_students', 'users', 'education.coaching.student.view', 'panel.coaching_students.index'],
+        'coaching:Class schedule' => ['coaching_week', 'calendar', 'education.coaching.batch.view', 'panel.coaching_batches.week'],
+        'coaching:Fees' => ['coaching_fees', 'cash', 'education.coaching.fee.view', 'panel.coaching_fees.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

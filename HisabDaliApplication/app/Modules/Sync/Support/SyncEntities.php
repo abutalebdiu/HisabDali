@@ -157,6 +157,12 @@ final class SyncEntities
         'brick_use' => ['commerce.brick', 'commerce.brick.cost.view', null, null],
         'furniture_run' => ['commerce.furniture', 'commerce.furniture.cost.view', null, null],
         'furniture_use' => ['commerce.furniture', 'commerce.furniture.cost.view', null, null],
+        'brick_stock' => ['commerce.brick', 'commerce.brick.cost.view', null, null], // batch 43
+        'school_fee' => ['education.school', 'education.school.fee.view', null, null],
+        'coaching_fee' => ['education.coaching', 'education.coaching.fee.view', null, null],
+        'school_wage' => ['education.school', 'education.school.pay.view', null, null],
+        'school_wage_pay' => ['education.school', 'education.school.pay.view', null, null],
+        'school_gift' => ['education.school', 'education.school.gift.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],

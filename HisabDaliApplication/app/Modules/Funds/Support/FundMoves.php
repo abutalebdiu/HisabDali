@@ -43,29 +43,29 @@ final class FundMoves
 
             foreach (['from_fund' => $from, 'to_fund' => $to] as $field => $id) {
                 if (! Funds::on($business) || ($id !== null && ! ($funds->get($id)?->active))) {
-                    throw new VoucherException('fund', __('funds.errors.fund'), ['field' => $field]);
+                    throw new VoucherException('fund', Funds::say('errors.fund'), ['field' => $field]);
                 }
             }
 
             if ($from === $to) {
-                throw new VoucherException('fund_same', __('funds.errors.same'), ['field' => 'to_fund']);
+                throw new VoucherException('fund_same', Funds::say('errors.same'), ['field' => 'to_fund']);
             }
 
             if ($from !== null && $funds[$from]->closed) {
-                throw new VoucherException('fund_closed', __('funds.errors.closed', ['fund' => $funds[$from]->name]), ['field' => 'from_fund']);
+                throw new VoucherException('fund_closed', Funds::say('errors.closed', ['fund' => $funds[$from]->name]), ['field' => 'from_fund']);
             }
 
             $has = Funds::money((string) $business->getKey(), $from);
 
             if ($paisa > $has) {
-                throw new VoucherException('fund_short', __('funds.errors.short', ['fund' => Funds::name($from), 'sum' => Money::show($paisa - $has)]), ['field' => 'amount']);
+                throw new VoucherException('fund_short', Funds::say('errors.short', ['fund' => Funds::name($from), 'sum' => Money::show($paisa - $has)]), ['field' => 'amount']);
             }
 
             $line = fn (string $side, ?string $fund, string $words) => ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $account->getKey(), 'side' => $side, 'amount_paisa' => $paisa, 'description' => mb_substr($words, 0, 200), 'meta' => ['fund_id' => $fund]];
 
             return Vouchers::create($business, 'fund_move', ['voucher_date' => $day, 'notes' => $why, 'fund_id' => null, 'meta' => ['from_fund' => $from, 'to_fund' => $to], 'client_uuid' => $key], [
-                $line('debit', $from, __('funds.move.left', ['fund' => Funds::name($from)], 'bn')),
-                $line('credit', $to, __('funds.move.came', ['fund' => Funds::name($to)], 'bn')),
+                $line('debit', $from, Funds::say('move.left', ['fund' => Funds::name($from)], 'bn')),
+                $line('credit', $to, Funds::say('move.came', ['fund' => Funds::name($to)], 'bn')),
             ], $userId);
         });
     }

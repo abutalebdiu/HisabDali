@@ -45,7 +45,7 @@ final class FundReport
 
         foreach ([null, ...$funds->all()] as $fund) {
             $key = $fund === null ? '' : (string) $fund->getKey();
-            $row = ['fund_id' => $fund?->getKey(), 'name' => $fund === null ? (string) __('funds.general') : (string) $fund->name, 'kind' => $fund?->kind, 'opening' => $before[$key] ?? 0];
+            $row = ['fund_id' => $fund?->getKey(), 'name' => $fund === null ? (string) Funds::say('general') : (string) $fund->name, 'kind' => $fund?->kind, 'opening' => $before[$key] ?? 0];
 
             foreach (['in', 'out'] as $side) {
                 $row[$side] = collect($sums[$key][$side] ?? [])->filter()->map(fn (int $paisa, int|string $head) => ['key' => (string) $head, 'code' => $names[$head]['code'] ?? null, 'name' => $names[$head][$side] ?? (string) $head, 'paisa' => $paisa])
@@ -209,7 +209,7 @@ final class FundReport
     public static function names(string $id, array $sums): array
     {
         $keys = array_values(array_unique(array_merge(...array_map(fn (array $s) => array_merge(...array_values(array_map(fn (array $h) => array_map('strval', array_keys($h)), $s))), array_values($sums)) ?: [[]])));
-        $names = ['pay' => ['code' => null, 'in' => (string) __('funds.report.pay'), 'out' => (string) __('funds.report.pay')]];
+        $names = ['pay' => ['code' => null, 'in' => (string) Funds::say('report.pay'), 'out' => (string) Funds::say('report.pay')]];
 
         foreach (Account::withoutGlobalScope('business')->where('business_id', $id)->whereIn('id', array_diff($keys, ['pay']))->get() as $account) {
             $names[(string) $account->getKey()] = ['code' => (string) $account->code] + array_map(fn (string $side) => Lang::has($k = 'funds.report.heads.'.$account->code.'.'.$side) ? (string) __($k) : $account->label(), ['in' => 'in', 'out' => 'out']);

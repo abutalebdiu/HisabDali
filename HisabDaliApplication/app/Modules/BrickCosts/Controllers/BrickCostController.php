@@ -23,6 +23,7 @@ use App\Support\Access\Access;
 use App\Support\FieldRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -81,9 +82,18 @@ class BrickCostController extends Controller
         [$options, $season] = $this->seasons($b, old('season', $request->query('season')));
 
         return view('brick_costs::use', [
-            'options' => $options, 'season' => $season, 'lots' => $season === null ? [] : Costs::lots($season), 'lot' => is_string($request->query('lot')) ? $request->query('lot') : null, 'goods' => Uses::goods($b), 'n' => (int) BrickSettings::get('use_rows'), 'today' => Seasons::today(), 'key' => $this->key(),
+            'options' => $options, 'season' => $season, 'lots' => $season === null ? [] : Costs::lots($season), 'lot' => is_string($request->query('lot')) ? $request->query('lot') : null, 'goods' => self::goods($b), 'n' => (int) BrickSettings::get('use_rows'), 'today' => Seasons::today(), 'key' => $this->key(),
             'mayBuy' => Route::has('panel.purchases.create') && Access::allows('core.purchase.purchase.create'), 'mayAdd' => Route::has('panel.items.create') && Access::allows('core.inventory.item.create'),
         ]);
+    }
+
+    /** What the kiln keeps to burn or use, without its own bricks (batch 43: a class of bricks is an item too). @return array<string, mixed> */
+    private static function goods(Business $b): array
+    {
+        $goods = Uses::goods($b);
+        $bricks = DB::table('brick_goods')->where('business_id', $b->getKey())->pluck('item_id')->flip()->all();
+
+        return ['items' => array_diff_key($goods['items'], $bricks)] + $goods;
     }
 
     public function storeUse(BrickCostRequest $request): RedirectResponse

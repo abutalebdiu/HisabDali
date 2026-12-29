@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  * M48.03 The only writer of mosque_wages: the pay of a month, one voucher a
  * person.
  *
- *     mosque_wage: Dr 5140 the person / Cr 2020 the person
+ *     mosque_wage, school_wage: Dr 5140 the person / Cr 2020 the person
  *
  * Pay = the pay of the month that is in force; for part of a month (somebody
  * came, left, or the pay changed) by the days of the calendar, to the nearest
@@ -46,7 +46,7 @@ final class Wages
 
             return ['staff' => $s, 'days' => $days, 'of' => $of, 'pay' => $pay, 'wage' => $wages[(string) $s->getKey()] ?? null, 'hr' => isset($hr[(string) $s->party_id])];
         })->filter(fn (array $r) => $r['days'] > 0 || $r['wage'] !== null)
-            ->sortBy(fn (array $r) => [array_search($r['staff']->post, MosqueStaff::POSTS, true), $r['staff']->name()])->values()->all();
+            ->sortBy(fn (array $r) => [PayHouses::place($r['staff']->post), $r['staff']->name()])->values()->all();
     }
 
     /** Days there and pay for a month. @return array{days: int, of: int, pay: ?int} */
@@ -125,7 +125,7 @@ final class Wages
                 $total > 0 || throw new PayException('less_too_much', $name, $at);
 
                 $words = array_filter([MosquePay::month($month, 'bn'), $staff->postLabel('bn'), $add > 0 ? $row['add_words'] : null, $less > 0 ? $row['less_words'] : null]);
-                $voucher = Vouchers::create($business, 'mosque_wage', ['voucher_date' => $form['day'], 'party_id' => (string) $staff->party_id, 'fund_id' => null, 'notes' => mb_substr(implode(', ', $words), 0, 200), 'meta' => ['mosque_staff_id' => $key, 'month' => $month]], [
+                $voucher = Vouchers::create($business, PayHouses::get(PayHouses::of($business))['wage'], ['voucher_date' => $form['day'], 'party_id' => (string) $staff->party_id, 'fund_id' => null, 'notes' => mb_substr(implode(', ', $words), 0, 200), 'meta' => ['mosque_staff_id' => $key, 'month' => $month]], [
                     ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $cost, 'side' => 'debit', 'amount_paisa' => $total],
                     ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $owed, 'side' => 'credit', 'amount_paisa' => $total],
                 ], $userId);
@@ -133,7 +133,7 @@ final class Wages
                 $wage->forceFill(['business_id' => $id, 'staff_id' => $key, 'month' => $month, 'days' => $found['days'], 'of_days' => $found['of'], 'pay_paisa' => $pay, 'add_paisa' => $add, 'add_words' => $add > 0 ? $row['add_words'] : null,
                     'less_paisa' => $less, 'less_words' => $less > 0 ? $row['less_words'] : null, 'total_paisa' => $total, 'voucher_id' => $voucher->getKey(), 'form_key' => $form['key'], 'created_by' => $userId])->save();
                 $wage->setRelation('voucher', $voucher)->setRelation('staff', $staff);
-                Audit::record('community.mosque.pay.written', $wage, summary: __('mosque_pay.audit.written', ['name' => $staff->name(), 'month' => MosquePay::month($month, 'bn')], 'bn'), business: $business);
+                Audit::record(PayHouses::key($business, 'written'), $wage, summary: PayHouses::say('audit.written', ['name' => $staff->name(), 'month' => MosquePay::month($month, 'bn')], 'bn'), business: $business);
                 $out->push($wage);
             }
 
@@ -150,7 +150,7 @@ final class Wages
             $wage->stands() || throw new PayException('undone');
             // The row itself is marked by PayKeeper, as when the voucher is taken back from its own page.
             Vouchers::reverse($wage->voucher, $reason, $userId);
-            Audit::record('community.mosque.pay.wage_undone', $wage, summary: __('mosque_pay.audit.wage_undone', ['name' => $staff->name(), 'month' => MosquePay::month($wage->month, 'bn')], 'bn'), meta: ['reason' => $reason], business: (string) $wage->business_id);
+            Audit::record(PayHouses::key(Business::query()->findOrFail($wage->business_id), 'wage_undone'), $wage, summary: PayHouses::say('audit.wage_undone', ['name' => $staff->name(), 'month' => MosquePay::month($wage->month, 'bn')], 'bn'), meta: ['reason' => $reason], business: (string) $wage->business_id);
         });
     }
 

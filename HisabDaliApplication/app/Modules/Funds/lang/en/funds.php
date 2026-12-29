@@ -9,7 +9,7 @@ return [
     'pick_help' => 'Choose the fund when this is zakat or building money. Otherwise it is the general fund.',
     'sure' => 'Yes, I know, and it is paid from this fund',
     'nav' => ['index' => 'All funds', 'reserve' => 'Reserve fund', 'move' => 'From one fund to another', 'report' => 'Accounts by fund'],
-    'kinds' => ['building' => 'Building', 'zakat' => 'Zakat', 'orphan' => 'Orphans', 'reserve' => 'Reserve fund', 'purpose' => 'Money given for one purpose', 'other' => 'Other'],
+    'kinds' => ['building' => 'Building', 'zakat' => 'Zakat', 'orphan' => 'Orphans', 'reserve' => 'Reserve fund', 'purpose' => 'Money given for one purpose', 'lillah' => 'Lillah boarding', 'other' => 'Other'],
     'fields' => [
         'name' => 'Name of the fund', 'kind' => 'What it is for', 'target' => 'How much is needed', 'note' => 'Anything else', 'why' => 'Why', 'undo_why' => 'Why you take it back',
         'from_fund' => 'From which fund', 'to_fund' => 'To which fund', 'amount' => 'How much', 'day' => 'Date', 'closed' => 'Kept apart',
@@ -93,6 +93,20 @@ return [
         'start_help' => 'Say once how much of the money in hand was given for a purpose: move it from the general fund to that fund.',
         'open' => ['help' => 'This money was given for one purpose. Before it is used for something else, ask those who gave it and the committee. The reason stays in the change log.'],
         'move' => ['why_help' => 'For example: money for winter clothes that was in hand before'],
+    ],
+    // Words of a school or madrasa (batch 43, M73.05).
+    'for_school' => [
+        'title' => 'Separate funds',
+        'intro' => 'Money for a purpose of its own, such as lillah boarding, an orphanage or zakat, is kept apart here. All other money belongs to the general fund.',
+        'pick_help' => 'For money of lillah boarding, the orphanage or zakat, pick that fund. Otherwise it is the general fund.',
+        'kinds' => ['orphan' => 'Orphanage'],
+        'help' => ['name' => 'For instance: Lillah boarding, New building', 'kind' => 'A fund for lillah boarding, an orphanage or zakat is kept apart from the start: to move money out of it, it has to be opened with a reason first. What a fund is for cannot be changed later. Ask a scholar to confirm what zakat may be used for.'],
+        'ready' => 'Funds that schools and madrasas often need',
+        'start_help' => 'How much of the money you have now belongs to lillah boarding or zakat? Write it once: move it from the general fund to that fund.',
+        'open' => ['help' => 'This money was given for one purpose. Before it is used for something else, ask a scholar and the managing committee. The reason is kept in the books.'],
+        'move' => ['why_help' => 'For instance: money of lillah boarding we had at the start'],
+        'no_children' => 'Do not write here which student eats at the boarding or who is an orphan. Only money is kept here.',
+        'boarding' => ['given' => 'Donations', 'food' => 'Spent on food', 'pay' => 'Spent on pay', 'other' => 'Other costs', 'moved' => 'From other funds (less what went there)', 'came_other' => 'Other money in'],
     ],
     'done' => [
         'moved' => 'The money was moved. Number :number.', 'undone' => 'The move was taken back; the money is in its old fund again.', 'closed' => ':fund is kept apart now.', 'opened' => 'Money can now be moved from :fund to another fund.',

@@ -42,6 +42,8 @@ class BrickDemoTest extends TestCase
         }
 
         $this->assertSame($n[0], $n[1]);
+        // Batch 43 (M72.04): classes, one sorting, two trucks.
+        $this->assertSame([4, 1, 2], array_map(fn (string $t) => DB::table($t)->where('business_id', $kiln->id)->count(), ['brick_goods', 'brick_sortings', 'brick_sales']));
         $now = Seasons::running($kiln);
         $bricks = Kiln::now($now);
         $this->assertSame([73500, 77500], [$bricks['kiln'], $bricks['good']]);
@@ -53,11 +55,11 @@ class BrickDemoTest extends TestCase
         // The first page of such a business: its buttons, the card, and no first step is left.
         $home = $this->actingAs($owner)->withSession(['business_id' => $kiln->id])->get(route('panel.home'))->assertOk()->assertSee(__('brick_seasons.card.kiln'));
 
-        foreach (['panel.brick_seasons.raw', 'panel.brick_seasons.load', 'panel.brick_seasons.out', 'panel.brick_costs.create'] as $route) {
+        foreach (['panel.brick_seasons.raw', 'panel.brick_seasons.load', 'panel.brick_seasons.out', 'panel.brick_costs.create', 'panel.brick_goods.sort', 'panel.brick_sales.create'] as $route) {
             $home->assertSee(route($route));
         }
 
-        foreach (['panel.brick_seasons.index', 'panel.brick_costs.index', 'panel.brick_costs.report'] as $route) {
+        foreach (['panel.brick_seasons.index', 'panel.brick_costs.index', 'panel.brick_costs.report', 'panel.brick_goods.index', 'panel.brick_goods.sortings', 'panel.brick_sales.index', 'panel.brick_sales.report', 'panel.licences.index'] as $route) {
             $this->get(route($route))->assertOk();
         }
 

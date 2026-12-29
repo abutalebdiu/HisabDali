@@ -227,7 +227,7 @@ class BusinessGuide
             'brick' => ['make', 'M72', ['ইটভাটার উৎপাদন লট, কয়লা ও শ্রমিক, ইটের স্টক, বিক্রি আর খরচ।', 'Production lots, fuel and labour, brick stock, dispatch and costing for brick kilns.'],
                 ['উৎপাদন লট|কয়লা ও শ্রমিক|স্টক|মাল ছাড়|খরচের হিসাব|পরিবেশ ছাড়পত্র', 'Production lots|Fuel and labour|Stock|Dispatch|Costing|Environment clearance'],
                 ['প্রতিটা পোড়ানোর লট খুলুন|কয়লা আর শ্রমিকের খরচ লট ধরে লিখুন|কত নম্বর ইট কত হলো স্টকে তুলুন|ট্রাকে ইট ছেড়ে বিল দিন, প্রতি হাজারের খরচ দেখুন', 'Open each firing lot|Record coal and labour per lot|Stock bricks by grade|Dispatch by truck, bill and see cost per thousand'],
-                'M09 M34 M41', 'M15 M36 M79'],
+                'M09 M12 M34 M41', 'M15 M36 M79'],
             'school' => ['edu_health', 'M73', ['ছাত্র, ক্লাস, বেতন, অভিভাবককে SMS আর শিক্ষকের বেতন।', 'Students, classes, fees, guardian SMS and teacher pay.'],
                 ['ছাত্র|ক্লাস|বেতন নির্ধারণ|বেতন আদায়|অভিভাবকের SMS|শিক্ষকের বেতন', 'Students|Classes|Fee setup|Fee collection|Guardian SMS|Teacher pay'],
                 ['ক্লাস আর ছাত্র যোগ করুন, চাইলে Excel থেকে|ক্লাস ধরে মাসিক বেতন ঠিক করুন|বেতন নিন, রসিদ দিন, বাকি থাকলে অভিভাবককে SMS|শিক্ষকের বেতন আর মাসের আয়-ব্যয় দেখুন', 'Add classes and students, from Excel if you like|Set the monthly fee by class|Collect fees with receipts; SMS guardians about dues|See teacher pay and the month\'s income and spending'],

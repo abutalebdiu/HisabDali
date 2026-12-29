@@ -18,7 +18,7 @@ final class IncomeExpenseSettings
         'max_total_paisa' => 99999999999999,
         // Categories never offered (BR-M13.03-01, FR-M13.03-02): their own features.
         'not_offered' => [
-            'expense' => ['5175', '5230', '5240', '5910', '5920', '5010', '5900'],
+            'expense' => ['5175', '5230', '5240', '5910', '5920', '5010', '5900', '5901'],
             'income' => ['4900'],
         ],
         // Where the unpaid part goes (FR-M13.03-04), and the role the party gets.

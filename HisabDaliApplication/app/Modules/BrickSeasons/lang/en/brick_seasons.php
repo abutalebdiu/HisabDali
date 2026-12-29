@@ -37,10 +37,10 @@ return [
         'hr_off' => 'Names of workers come from "Employees and attendance"; it is off, so only sardars are listed here.',
         'fire' => 'The days of the fire can be written later.',
         'count' => 'Write how many you counted in the field. The difference to the books is kept as an entry of its own.',
-        'classes' => 'Sorting into class 1, class 2 and picket, stock and sale are not on these pages; that is the next step.',
+        'classes' => 'Sorting into number 1, number 2 and picket, the stock and selling are on the pages "Classes and stock" and "Sales".',
     ],
     'states' => ['planned' => 'Planned', 'running' => 'Running', 'closed' => 'Closed', 'cancelled' => 'Called off'],
-    'nav' => ['label' => 'Pages of the kiln', 'seasons' => 'Season', 'costs' => 'Coal, soil and costs', 'report' => 'Cost report', 'wages' => 'Wages', 'dadons' => 'Money ahead', 'sardars' => 'Sardars'],
+    'nav' => ['label' => 'Pages of the kiln', 'goods' => 'Classes and stock', 'sales' => 'Sales', 'licences' => 'Licences', 'seasons' => 'Season', 'costs' => 'Coal, soil and costs', 'report' => 'Cost report', 'wages' => 'Wages', 'dadons' => 'Money ahead', 'sardars' => 'Sardars'],
     'none' => [
         'first' => 'No season is written yet. Open a season, then write raw bricks, loading and taking out day by day.',
         'flow' => 'No bricks are written in this season yet.',

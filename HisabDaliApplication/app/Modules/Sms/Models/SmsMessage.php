@@ -93,13 +93,18 @@ class SmsMessage extends Model
             return (string) __('rent_bills.sms.hidden');
         }
 
+        // Batch 43 (M73.03): what a guardian owes or paid for a student, only for who may see fees and students.
+        if (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled()) {
+            return (string) __('edu_messages.hidden');
+        }
+
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
     }
 
     /** Batch 31 (M50.05): that somebody was reminded says that he owes, so who may not see charges is not told whom it went to. Only the model in hand changes. */
     public function veiled(): self
     {
-        if ($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) {
+        if (($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) || (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled())) {
             $this->setRelation('party', (new Party)->forceFill(['name' => __('payroll.hidden_person')]))->setAttribute('mobile', '');
         }
 

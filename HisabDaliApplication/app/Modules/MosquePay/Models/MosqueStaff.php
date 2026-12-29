@@ -3,6 +3,7 @@
 namespace App\Modules\MosquePay\Models;
 
 use App\Models\Concerns\BelongsToBusiness;
+use App\Modules\MosquePay\Support\PayHouses;
 use App\Modules\Parties\Models\Party;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,7 @@ class MosqueStaff extends Model
     use BelongsToBusiness;
     use HasUuids;
 
+    /** Posts of a mosque; those of a school stand in PayHouses (batch 43). */
     public const POSTS = ['khatib', 'imam', 'muazzin', 'khadem', 'other'];
 
     protected $table = 'mosque_staff';
@@ -56,7 +58,7 @@ class MosqueStaff extends Model
     /** The own words when there are some, else the name of the post. */
     public function postLabel(?string $locale = null): string
     {
-        return filled($this->post_words) ? (string) $this->post_words : (string) __('mosque_pay.posts.'.$this->post, [], $locale);
+        return filled($this->post_words) ? (string) $this->post_words : PayHouses::post((string) $this->post, $locale);
     }
 
     public function isThere(?string $day = null): bool

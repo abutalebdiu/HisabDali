@@ -36,6 +36,7 @@ return [
             'meeting_notice' => 'সভার খবর', // batch 31 (M49.06)
             'mess_account' => 'মেসের হিসাব', // batch 33 (M54.06)
             'rent_account' => 'ভাড়ার হিসাব', // batch 34 (M55.03)
+            'fee_dues' => 'ছাত্রের ফি বাকি', 'fee_receipt' => 'ছাত্রের ফির রসিদ', // batch 43 (M73.03)
             'travel_reminder' => 'যাত্রার কথা মনে করানো',
         ],
         'status' => [

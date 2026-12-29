@@ -6,7 +6,7 @@
 @endphp
 @if ($fundOptions !== [])
     <div @class([$box ?? ''])>
-        <label for="fund_id" class="label">{{ __('funds.pick') }}</label>
+        <label for="fund_id" class="label">{{ \App\Modules\Funds\Support\Funds::say('pick') }}</label>
         <select id="fund_id" name="fund_id" @class(['input', 'input-error' => $errors->has('fund_id')]) @error('fund_id') aria-invalid="true" aria-describedby="fund_id_error" @enderror>
             @foreach ($fundOptions as $fundKey => $fundName)<option value="{{ $fundKey }}" @selected($fundPicked === (string) $fundKey)>{{ $fundName }}</option>@endforeach
         </select>
@@ -15,7 +15,7 @@
         @if ($errors->has('fund_sure') || old('fund_sure'))
             <div class="mt-2 rounded-lg bg-amber-50 px-3 py-3 text-sm text-amber-900" role="alert">
                 @error('fund_sure')<p>{{ $message }}</p>@enderror
-                <label class="mt-2 flex items-center gap-2 font-medium"><input type="checkbox" name="fund_sure" value="1" class="h-5 w-5"> {{ __('funds.sure') }}</label>
+                <label class="mt-2 flex items-center gap-2 font-medium"><input type="checkbox" name="fund_sure" value="1" class="h-5 w-5"> {{ \App\Modules\Funds\Support\Funds::say('sure') }}</label>
             </div>
         @endif
     </div>

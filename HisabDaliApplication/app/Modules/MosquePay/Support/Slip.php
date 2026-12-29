@@ -14,7 +14,7 @@ final class Slip
     {
         $run = $payment->run;
 
-        return (string) __('mosque_pay.slip.text', ['name' => $payment->staff->name(), 'business' => $business->name, 'sum' => Money::show($payment->amount_paisa), 'date' => Display::date($run->paid_on), 'way' => (string) $run->account?->label()])
-            .(filled($run->reference) ? ' '.__('mosque_pay.slip.text_ref', ['ref' => $run->reference]) : '').' '.__('mosque_pay.slip.text_number', ['number' => Display::digits((string) $payment->voucher->number)]);
+        return (string) PayHouses::say('slip.text', ['name' => $payment->staff->name(), 'business' => $business->name, 'sum' => Money::show($payment->amount_paisa), 'date' => Display::date($run->paid_on), 'way' => (string) $run->account?->label()])
+            .(filled($run->reference) ? ' '.PayHouses::say('slip.text_ref', ['ref' => $run->reference]) : '').' '.PayHouses::say('slip.text_number', ['number' => Display::digits((string) $payment->voucher->number)]);
     }
 }

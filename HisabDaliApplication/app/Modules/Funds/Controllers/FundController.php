@@ -66,7 +66,7 @@ class FundController extends Controller
         // A club has only one kind beside "other": it is proposed.
         $kind = in_array($request->query('kind'), $kinds, true) ? (string) $request->query('kind') : ($kinds[0] === Fund::PURPOSE ? Fund::PURPOSE : null);
 
-        return view('funds::form', self::donors($request) + ['kinds' => $kinds, 'fund' => new Fund(['kind' => $kind, 'name' => $kind === null || in_array($kind, [Fund::OTHER, Fund::PURPOSE], true) ? null : (string) __('funds.kinds.'.$kind)]), 'key' => (string) old('form_key', Str::uuid())]);
+        return view('funds::form', self::donors($request) + ['kinds' => $kinds, 'fund' => new Fund(['kind' => $kind, 'name' => $kind === null || in_array($kind, [Fund::OTHER, Fund::PURPOSE], true) ? null : (string) Funds::say('kinds.'.$kind)]), 'key' => (string) old('form_key', Str::uuid())]);
     }
 
     public function store(FundRequest $request): RedirectResponse
@@ -111,12 +111,12 @@ class FundController extends Controller
     public function closed(Request $request, Fund $fund): RedirectResponse
     {
         $request->merge(['why' => BanglaInput::text($request->input('why'))]);
-        $data = $request->validate(['closed' => ['required', 'boolean'], 'why' => ['nullable', 'string', 'max:250']], attributes: (array) __('funds.fields'));
+        $data = $request->validate(['closed' => ['required', 'boolean'], 'why' => ['nullable', 'string', 'max:250']], attributes: Funds::fields());
 
         return $this->trying(function () use ($fund, $data) {
             $row = FundBook::close($fund, (bool) $data['closed'], $data['why'] ?? null);
 
-            return redirect()->route('panel.funds.show', $row)->with('success', __('funds.done.'.($row->closed ? 'closed' : 'opened'), ['fund' => $row->name]));
+            return redirect()->route('panel.funds.show', $row)->with('success', Funds::say('done.'.($row->closed ? 'closed' : 'opened'), ['fund' => $row->name]));
         });
     }
 
@@ -126,7 +126,7 @@ class FundController extends Controller
         return $this->trying(function () use ($request, $fund) {
             $row = FundBook::use($fund, $request->boolean('active'));
 
-            return redirect()->route('panel.funds.index')->with('success', __('funds.done.'.($row->active ? 'taken_out' : 'put_away'), ['fund' => $row->name]));
+            return redirect()->route('panel.funds.index')->with('success', Funds::say('done.'.($row->active ? 'taken_out' : 'put_away'), ['fund' => $row->name]));
         });
     }
 

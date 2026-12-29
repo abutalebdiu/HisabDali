@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  * M48.03 Reading the pay of the khatib, imam, muazzin and khadem: who is
  * there, what was written, given and is owed. While M79 (HR) is on, pay is
  * kept there and nowhere else (plan, M79): then only what is still owed here
- * can be given. What somebody is owed is never more than the ledger says
+ * can be given. A school or madrasa (M73.04, batch 43) keeps it the same way: PayHouses. What somebody is owed is never more than the ledger says
  * (2020 of the party): what was paid from another page counts too. Added by
  * hand (batch 30).
  */
@@ -30,7 +30,7 @@ final class MosquePay
     {
         $on = $business->enabledModules();
 
-        return in_array('M48', $on, true) && ! in_array('M79', $on, true);
+        return array_intersect(array_map(fn (string $h) => PayHouses::get($h)['module'], PayHouses::keys()), $on) !== [] && ! in_array('M79', $on, true);
     }
 
     /** @throws PayException hr_on */

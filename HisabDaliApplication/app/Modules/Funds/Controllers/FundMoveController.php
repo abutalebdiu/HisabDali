@@ -36,7 +36,7 @@ class FundMoveController extends Controller
         return $this->trying(function () use ($request) {
             $voucher = FundMoves::move(self::business(), $request->fund('from_fund'), $request->fund('to_fund'), $request->paisa(), (string) $request->validated('day'), (string) $request->validated('why'), (string) $request->user()->getKey(), (string) $request->validated('form_key'));
 
-            return redirect()->route('panel.funds.index')->with('success', __('funds.done.moved', ['number' => $voucher->number]));
+            return redirect()->route('panel.funds.index')->with('success', Funds::say('done.moved', ['number' => $voucher->number]));
         }, ['voucher_date' => 'day'], 'day');
     }
 
@@ -49,7 +49,7 @@ class FundMoveController extends Controller
             VoucherAccess::assertMayTakeBack();
             Vouchers::reverse($voucher, (string) $request->input('why'), (string) $request->user()->getKey());
 
-            return redirect()->route('panel.funds.move')->with('success', __('funds.done.undone'));
+            return redirect()->route('panel.funds.move')->with('success', Funds::say('done.undone'));
         }, ['reason' => 'undo', 'fund_id' => 'undo'], 'undo');
     }
 }

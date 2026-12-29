@@ -62,6 +62,11 @@ class DashboardController extends Controller
             $entries = array_values(array_filter($entries, fn (array $entry) => $entry['key'] !== 'core.report.dues'));
         }
 
+        // Batch 43 (M73, M74): a school and a coaching centre sell nothing, and fees that are owed stand on their own card, not in the books: no "sold", no "to get: 0".
+        if (in_array($business->type, ['school', 'coaching'], true) && ! ModuleSwitch::on($business, 'core.sales')) {
+            $entries = array_values(array_filter($entries, fn (array $entry) => ! in_array($entry['key'], ['core.report.sales_expense', 'core.report.dues'], true)));
+        }
+
         $cards = ProfitService::snapshot(fn () => array_values(array_filter(array_map(fn (array $entry) => self::fill($entry, $business, $user, $period), $entries))));
 
         $staff = Membership::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -307,9 +312,33 @@ class DashboardController extends Controller
                 ['label' => __('brick_seasons.buttons.raw'), 'icon' => 'plus', 'route' => 'panel.brick_seasons.raw', 'key' => 'commerce.brick.season.record', 'module' => 'M72'],
                 ['label' => __('brick_seasons.buttons.load'), 'icon' => 'cog', 'route' => 'panel.brick_seasons.load', 'key' => 'commerce.brick.season.record', 'module' => 'M72'],
                 ['label' => __('brick_seasons.buttons.out'), 'icon' => 'box', 'route' => 'panel.brick_seasons.out', 'key' => 'commerce.brick.season.record', 'module' => 'M72'],
+                ['label' => __('brick_goods.sort'), 'icon' => 'grid', 'route' => 'panel.brick_goods.sort', 'key' => 'commerce.brick.stock.record', 'module' => 'M72'], // batch 43 (M72.04)
+                ['label' => __('brick_sales.title'), 'icon' => 'truck', 'route' => 'panel.brick_sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'], // batch 43 (M72.04)
                 ['label' => __('brick_costs.new'), 'icon' => 'bag', 'route' => 'panel.brick_costs.create', 'key' => 'commerce.brick.cost.record', 'module' => 'M72'],
                 ['label' => __('brick_seasons.nav.dadons'), 'icon' => 'users', 'route' => 'panel.brick_dadons.index', 'key' => 'commerce.brick.dadon.view', 'module' => 'M72'],
                 ['label' => __('brick_seasons.nav.wages'), 'icon' => 'cash', 'route' => 'panel.brick_wages.index', 'key' => 'commerce.brick.wage.view', 'module' => 'M72'],
+            ];
+        }
+
+        // Batch 43 (M73): a school or madrasa: admission, fees, dues, costs, donations, pay of the staff.
+        if ($business->type === 'school') {
+            $rows = [
+                ['label' => __('coaching_batches.home.admit'), 'icon' => 'plus', 'route' => 'panel.school_students.create', 'key' => 'education.school.student.manage', 'module' => 'M73'],
+                ['label' => __('coaching_batches.home.take'), 'icon' => 'cash', 'route' => 'panel.school_fees.index', 'key' => 'education.school.fee.take', 'module' => 'M73'],
+                ['label' => __('coaching_batches.home.owed'), 'icon' => 'doc', 'route' => 'panel.school_fees.dues', 'key' => 'education.school.fee.view', 'module' => 'M73'],
+                ['label' => __('coaching_batches.home.cost'), 'icon' => 'bag', 'route' => 'panel.school_costs.create', 'key' => 'education.school.cost.record', 'module' => 'M73'],
+                ['label' => __('coaching_batches.home.gift'), 'icon' => 'heart', 'route' => 'panel.school_gifts.create', 'key' => 'education.school.gift.record', 'module' => 'M73'],
+                ['label' => __('coaching_batches.home.pay'), 'icon' => 'users', 'route' => 'panel.school_pay.index', 'key' => 'education.school.pay.view', 'module' => 'M73'],
+            ];
+        }
+
+        // Batch 43 (M74): a coaching centre: admission, fees, today's lessons, dues.
+        if ($business->type === 'coaching') {
+            $rows = [
+                ['label' => __('coaching_batches.home.admit'), 'icon' => 'plus', 'route' => 'panel.coaching_students.create', 'key' => 'education.coaching.student.manage', 'module' => 'M74'],
+                ['label' => __('coaching_batches.home.take'), 'icon' => 'cash', 'route' => 'panel.coaching_fees.index', 'key' => 'education.coaching.fee.take', 'module' => 'M74'],
+                ['label' => __('coaching_batches.home.today'), 'icon' => 'calendar', 'route' => 'panel.coaching_batches.today', 'key' => 'education.coaching.batch.view', 'module' => 'M74'],
+                ['label' => __('coaching_batches.home.owed'), 'icon' => 'doc', 'route' => 'panel.coaching_fees.dues', 'key' => 'education.coaching.fee.view', 'module' => 'M74'],
             ];
         }
 
@@ -402,6 +431,9 @@ class DashboardController extends Controller
             'factory' => [['factory_raw', 'panel.factory_goods.raw', 'core.inventory.item.create', 'factory_goods', 'raw'], ['factory_goods', 'panel.factory_goods.index', 'core.inventory.item.create', 'factory_goods', 'made'], ['factory_boms', 'panel.factory_boms.index', 'commerce.factory.bom.manage'], ['factory_orders', 'panel.factory_orders.index', 'commerce.factory.order.record']],
             // Batch 42 (M72).
             'brick' => [['brick_seasons', 'panel.brick_seasons.create', 'commerce.brick.season.manage'], ['brick_sardars', 'panel.brick_sardars.create', 'commerce.brick.dadon.manage'], ['brick_raws', 'panel.brick_seasons.raw', 'commerce.brick.season.record']],
+            // Batch 43 (M73, M74).
+            'school' => [['edu_groups', 'panel.school_classes.index', 'education.school.student.manage'], ['edu_fee_heads', 'panel.school_fee_heads.index', 'education.school.fee.manage'], ['edu_students', 'panel.school_students.create', 'education.school.student.manage']],
+            'coaching' => [['edu_batches', 'panel.coaching_batches.create', 'education.coaching.batch.manage'], ['edu_fee_heads', 'panel.coaching_fee_heads.index', 'education.coaching.fee.manage'], ['edu_students', 'panel.coaching_students.create', 'education.coaching.student.manage']],
             // Batch 42 (M71).
             'furniture' => [['furniture_goods', 'panel.furniture_goods.index', 'core.inventory.item.create'], ['furniture_orders', 'panel.furniture_orders.create', 'commerce.furniture.order.manage'], ['furniture_makes', 'panel.furniture_makes.index', 'commerce.furniture.make.record']],
             // Batch 40 (M67).

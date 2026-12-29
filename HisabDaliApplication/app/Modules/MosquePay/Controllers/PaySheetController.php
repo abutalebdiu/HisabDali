@@ -7,6 +7,7 @@ use App\Modules\Ledger\Support\Money;
 use App\Modules\MosquePay\Models\MosqueWage;
 use App\Modules\MosquePay\Requests\PayRequest;
 use App\Modules\MosquePay\Support\MosquePay;
+use App\Modules\MosquePay\Support\PayHouses;
 use App\Modules\MosquePay\Support\PaySettings;
 use App\Modules\MosquePay\Support\Wages;
 use App\Modules\PrintTemplates\Support\PrintLayout;
@@ -46,8 +47,8 @@ class PaySheetController extends Controller
         return $this->doing(function () use ($request, $month) {
             $done = Wages::write(self::business(), $month, $request->wages(), ['day' => (string) $request->validated('day'), 'key' => $request->key()], (string) $request->user()->getKey());
 
-            return redirect()->route('panel.mosque_pay.sheet', ['month' => $month])->with('success', __('mosque_pay.done.written', ['month' => MosquePay::month($month), 'count' => Display::number($done->count()), 'sum' => Money::show((int) $done->sum('total_paisa'))]));
-        }, route('panel.mosque_pay.sheet', ['month' => $month]));
+            return redirect()->to(PayHouses::route('sheet', ['month' => $month]))->with('success', PayHouses::say('done.written', ['month' => MosquePay::month($month), 'count' => Display::number($done->count()), 'sum' => Money::show((int) $done->sum('total_paisa'))]));
+        }, PayHouses::route('sheet', ['month' => $month]));
     }
 
     /** The written pay of a month, with a place to sign. */
@@ -57,18 +58,18 @@ class PaySheetController extends Controller
         $layout = PrintLayout::for(self::business(), 'receipt', null, 'a4');
         $rows = array_values(array_filter(Wages::sheet(self::business(), $month), fn (array $r) => $r['wage'] !== null));
 
-        return view('mosque_pay::print.sheet', ['layout' => $layout, 'title' => __('mosque_pay.sheet.paper', ['month' => MosquePay::month($month, $layout['language'])], $layout['language']), 'docNumber' => '', 'docDate' => PrintLayout::date($layout, MosquePay::today()), 'rows' => $rows, 'month' => $month]);
+        return view('mosque_pay::print.sheet', ['layout' => $layout, 'title' => PayHouses::say('sheet.paper', ['month' => MosquePay::month($month, $layout['language'])], $layout['language']), 'docNumber' => '', 'docDate' => PrintLayout::date($layout, MosquePay::today()), 'rows' => $rows, 'month' => $month]);
     }
 
     public function undo(PayRequest $request, MosqueWage $wage): RedirectResponse
     {
-        $back = route('panel.mosque_pay.sheet', ['month' => $wage->month]);
+        $back = PayHouses::route('sheet', ['month' => $wage->month]);
 
         return $this->doing(function () use ($request, $wage, $back) {
             VoucherAccess::assertMayTakeBack();
             Wages::undo($wage, (string) $request->validated('reason'), (string) $request->user()->getKey());
 
-            return redirect()->to($back)->with('success', __('mosque_pay.done.wage_undone'));
+            return redirect()->to($back)->with('success', PayHouses::say('done.wage_undone'));
         }, $back);
     }
 

@@ -331,8 +331,9 @@ return [
             // Batch 40: event_day (the day of a booked event, EventBookings\Support\EventNews).
             'own_news' => ['travel_due', 'care_task', 'dairy_breeding', 'event_day'],
             // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
-            'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task'],
-            'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],
+            'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task', 'class_time'],
+            // Batch 43 (M74.01): class_time, when a batch of a coaching centre has its lessons (EduBatches\Support\Lessons): worked out, not kept.
+            'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'class_time'],
             // Which news a due date sends in the morning (ReminderJob); types not named here are counted in one line a day.
             'news' => ['home_saving_pay' => 'home.saving_pay', 'home_saving_end' => 'home.saving_end', 'loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
         ],
@@ -383,6 +384,7 @@ return [
             'event_booking' => 'EV', // batch 40 (M68.01)
             'gear_hire' => 'GH', 'hotel_stay' => 'HT', 'factory_order' => 'FY', // batch 41 (M68.05, M69.02, M70.02)
             'furniture_order' => 'UO', 'brick_season' => 'BJ', // batch 42 (M71.01, M72.01)
+            'coaching_batch' => 'CY', // batch 43 (M74.01); CB is an order of AI credits
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -447,6 +449,7 @@ return [
             'event_booking' => 'service.events.booking', // batch 40 (M68.01)
             'gear_hire' => 'service.events.hire', 'hotel_stay' => 'service.hotel.booking', 'factory_order' => 'commerce.factory.order', // batch 41
             'furniture_order' => 'commerce.furniture.order', 'brick_season' => 'commerce.brick.season', // batch 42
+            'coaching_batch' => 'education.coaching.batch', // batch 43
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -701,6 +704,12 @@ return [
             'brick_use' => 'App\\Modules\\BrickCosts\\Support\\BrickUseType', // batch 42 (M72.02)
             'furniture_run' => 'App\\Modules\\FurnitureMakes\\Support\\FurnitureRunType', // batch 42 (M71.02)
             'furniture_use' => 'App\\Modules\\FurnitureMakes\\Support\\FurnitureUseType', // batch 42 (M71.01)
+            'brick_stock' => 'App\\Modules\\BrickGoods\\Support\\BrickStockType', // batch 43 (M72.04)
+            'school_fee' => 'App\\Modules\\EduFees\\Support\\Types\\SchoolFeeType', // batch 43 (M73.02)
+            'coaching_fee' => 'App\\Modules\\EduFees\\Support\\Types\\CoachingFeeType', // batch 43 (M74.02)
+            'school_wage' => 'App\\Modules\\MosquePay\\Support\\Types\\SchoolWageType', // batch 43 (M73.04)
+            'school_wage_pay' => 'App\\Modules\\MosquePay\\Support\\Types\\SchoolWagePayType', // batch 43 (M73.04)
+            'school_gift' => 'App\\Modules\\SchoolGifts\\Support\\SchoolGiftType', // batch 43 (M73.05)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -814,6 +823,7 @@ return [
             'bake_run' => 'AU', 'baker_wage' => 'AV', 'baker_wage_pay' => 'AW', 'event_use' => 'AZ', // batch 40 (M67, M68)
             'gear_deposit' => 'GE', 'gear_deposit_back' => 'GF', 'hotel_agent_due' => 'HG', 'factory_run' => 'FN', // batch 41 (M68, M69, M70)
             'factory_wage' => 'WG', 'factory_wage_pay' => 'WP', 'furniture_wage' => 'UG', 'furniture_wage_pay' => 'UP', 'brick_wage' => 'XG', 'brick_wage_pay' => 'XP', 'brick_dadon_off' => 'DJ', 'brick_use' => 'BX', 'furniture_run' => 'FU', 'furniture_use' => 'FM', // batch 42 (M70, M71, M72)
+            'brick_stock' => 'BQ', 'school_fee' => 'EF', 'coaching_fee' => 'EZ', 'school_wage' => 'EW', 'school_wage_pay' => 'EY', 'school_gift' => 'EN', // batch 43 (M72, M73, M74)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -933,6 +943,7 @@ return [
             'bake_run' => 'commerce.bakery.recipe.view', 'baker_wage' => 'commerce.bakery.wage.view', 'baker_wage_pay' => 'commerce.bakery.wage.view', 'event_use' => 'service.events.cost.view', // batch 40
             'gear_deposit' => 'service.events.hire.view', 'gear_deposit_back' => 'service.events.hire.view', 'hotel_agent_due' => 'service.hotel.agent.view', 'factory_run' => 'commerce.factory.bom.view', // batch 41
             'factory_wage' => 'commerce.factory.wage.view', 'factory_wage_pay' => 'commerce.factory.wage.view', 'furniture_wage' => 'commerce.furniture.wage.view', 'furniture_wage_pay' => 'commerce.furniture.wage.view', 'brick_wage' => 'commerce.brick.wage.view', 'brick_wage_pay' => 'commerce.brick.wage.view', 'brick_dadon_off' => 'commerce.brick.dadon.view', 'brick_use' => 'commerce.brick.cost.view', 'furniture_run' => 'commerce.furniture.cost.view', 'furniture_use' => 'commerce.furniture.cost.view', // batch 42
+            'brick_stock' => 'commerce.brick.cost.view', 'school_fee' => 'education.school.fee.view', 'coaching_fee' => 'education.coaching.fee.view', 'school_wage' => 'education.school.pay.view', 'school_wage_pay' => 'education.school.pay.view', 'school_gift' => 'education.school.gift.view', // batch 43
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1441,7 +1452,7 @@ return [
         'cycle_type' => 'crop_cycle',
         'sections' => [
             'cogs' => ['5010'],
-            'moved_to_stock' => ['5900'],
+            'moved_to_stock' => ['5900', '5901'],
             'share_loss_count' => ['5175', '5230', '5240', '5910'],
         ],
         'top_costs' => 5,
@@ -1477,7 +1488,7 @@ return [
         'max_payments' => 3,
         'max_total_paisa' => 99999999999999,
         'not_offered' => [
-            'expense' => ['5175', '5230', '5240', '5910', '5920', '5010', '5900'],
+            'expense' => ['5175', '5230', '5240', '5910', '5920', '5010', '5900', '5901'],
             'income' => ['4900'],
         ],
         'due_account' => [
@@ -1534,10 +1545,10 @@ return [
 
     // Batch 5 (MS3): party roles, credit and dues SMS, recurring bills, petty cash, business SMS, SMS packs and purchases, imports.
     'parties' => [
-        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant'],
+        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant', 'guardian'],
         // Worker: the owner, 29 Dec 2026: a clothing shop (M62) without HR too, a bakery (M67) and a caterer (M68) only with HR (M79).
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51', 'M73'], 'tenant' => ['M55'], 'guardian' => ['M73', 'M74'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1554,6 +1565,7 @@ return [
             // Batch 30 (M49.01): a member of an association while the society holds his savings or shares.
             'member' => ['2200', '3060', '2210', '2230'], // 2210 shared profit not paid out yet (batch 31), 2230 the account with a mess (batch 33)
             'tenant' => ['1100', '2140'], // batch 33 (M55)
+            'guardian' => ['1100'], // batch 43 (M73, M74)
         ],
         'credit' => [
             'account' => '1100',
@@ -1672,7 +1684,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account', 'fee_dues', 'fee_receipt'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1943,6 +1955,7 @@ return [
             'commerce.bakery' => 'M67', 'service.events' => 'M68', // batch 40
             'service.hotel' => 'M69', 'commerce.factory' => 'M70', // batch 41
             'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', // batch 42
+            'education.school' => 'M73', 'education.coaching' => 'M74', // batch 43
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2510,6 +2523,9 @@ return [
             'coop.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'community.association.passbook.sms', 'module' => 'community.association', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 31 (M50.05): the monthly reminder about dues of flats stopped for want of SMS.
             'building.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'community.building.notice.send', 'module' => 'community.building', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 43 (M73.03, M74.02): the SMS of a school or a coaching centre are used up, so none go to guardians.
+            'school.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.school.message.send', 'module' => 'education.school', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'coaching.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.coaching.message.send', 'module' => 'education.coaching', 'urgent' => false, 'push' => true, 'push_template' => null],
             'laundry.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.laundry.work.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 33 (M54.06): a member's account of a finished month, for the member alone; no sum in it.
             'mess.month_ready' => ['ntf' => null, 'group' => 'system', 'permission' => 'home.mess.own.view', 'module' => 'home.mess', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2947,7 +2963,7 @@ return [
         ],
         'reveal' => [
             'personal' => ['users.mobile', 'zakat_sheets.data', 'zakat_payments.data'],
-            'business' => ['parties.mobile', 'accounts.account_ref', 'zakat_sheets.data', 'zakat_payments.data', 'my_days.data', 'home_savings.data', 'home_tax_sheets.data', 'family_year_plans.data', 'family_remits.data', 'family_month_words.data', 'mess_managers.data', 'rent_houses.data', 'rent_units.data', 'rent_tenancies.data', 'rent_repairs.data', 'rent_taxes.data', 'rent_tax_parts.data', 'my_tasks.data', 'rent_bills.data', 'rent_charges.data', 'rent_agreements.data', 'rent_agreement_rents.data'],
+            'business' => ['parties.mobile', 'accounts.account_ref', 'zakat_sheets.data', 'zakat_payments.data', 'my_days.data', 'home_savings.data', 'home_tax_sheets.data', 'family_year_plans.data', 'family_remits.data', 'family_month_words.data', 'mess_managers.data', 'rent_houses.data', 'rent_units.data', 'rent_tenancies.data', 'rent_repairs.data', 'rent_taxes.data', 'rent_tax_parts.data', 'my_tasks.data', 'rent_bills.data', 'rent_charges.data', 'rent_agreements.data', 'rent_agreement_rents.data', 'edu_students.name'],
         ],
         'never_columns' => [
             'password',
@@ -3596,6 +3612,8 @@ return [
             'rent_houses' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_units' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_tenancies' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 43 (M73.01, M74.02): the name of a student, mostly a child.
+            'edu_students' => ['name' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 34 (M55.03, M55.04): lines of the bills to tenants; what is charged for a unit.
             'rent_bills' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_charges' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
@@ -5562,11 +5580,13 @@ return [
     'funds' => [
         'forms' => ['expense', 'income', 'account_transfer', 'asset_purchase', 'asset_cost', 'supplier_payment', 'purchase', 'collection', 'staff_payment', 'staff_advance_pay', 'staff_advance', 'asset_instalment', 'mosque_wage_pay',
             // Batch 32: loans (M13.05); a cheque that is cleared (M13.15) is a collection or supplier_payment.
-            'loan_given', 'loan_received', 'loan_collected', 'loan_repayment'],
+            'loan_given', 'loan_received', 'loan_collected', 'loan_repayment',
+            // Batch 43 (M73.04): pay of teachers and staff.
+            'school_wage_pay'],
         // Types that stand on the fund of the voucher they answer, when their form names none.
         'follows' => ['staff_settlement', 'purchase_return'],
         // Forms that ask for their own yes when a zakat fund pays.
-        'own_yes' => ['mosque_wage_pay'],
+        'own_yes' => ['mosque_wage_pay', 'school_wage_pay'],
         // The heading zakat is meant for: no question there.
         'zakat_heads' => ['5978'],
         'max' => 30,
@@ -5775,9 +5795,11 @@ return [
             'feed' => ['drug_license', 'feed_license', 'trade_license'],
             'mill' => ['agri_market_license', 'food_grain_license', 'trade_license', 'fire_license', 'boiler_certificate', 'environment_clearance'],
             'storage' => ['agri_market_license', 'trade_license', 'fire_license', 'environment_clearance'],
+            'kiln' => ['kiln_license', 'environment_clearance', 'trade_license', 'fire_license'], // batch 43 (M72.05)
         ],
         'renew_from_days' => ['drug_license' => 90],
-        'law' => ['drug_license' => ['feed'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage']],
+        'renew_by_days' => ['kiln_license' => 30], // batch 43: at least 30 days before the end (act of 2013 on brick kilns, section 9(6))
+        'law' => ['drug_license' => ['feed'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
     ],
 
     // Batch 37 (M61.01): a rice mill (MillRuns\Support\MillSettings has all of them): kilos and sacks above which a figure is a slip of the finger, highest moisture and days of drying that can be
@@ -5901,6 +5923,10 @@ return [
     // written, most people of a sardar, loans one settling can name. No sum, rate or share of wages to take off is proposed.
     'brick_dadons' => ['max_sum' => 5000000, 'max_rate' => 100000, 'back_days' => 400, 'people_max' => 2000, 'loans_max' => 90],
 
+    // Batch 43 (M74.01): batches and lessons of a coaching centre (EduBatches\Support\BatchSettings has all of them): against a slip of the finger most seats and days ahead or back something can be written, rooms and subjects offered while
+    // typing, rows on a page, days ahead offered for a lesson that is off or moved. No number of students, lessons or hours is proposed.
+    'edu_batches' => ['seats_max' => 1000, 'ahead_days' => 1100, 'back_days' => 1100, 'rooms_shown' => 30, 'per_page' => 30, 'days_shown' => 28],
+
     // Batch 42 (M70.05): orders of buyers of a factory (FactoryBuyers\Support\BuyerSettings has all of them): days ahead a delivery can be planned (a guard against a slip of the finger), goods with a box of their own
     // on the form, goods offered at most, rows for others, rows on a page, orders on the page of deliveries, hours of the morning notice. No price, advance or discount is proposed.
     'factory_buyers' => ['ahead_days' => 730, 'goods_shown' => 40, 'goods_max' => 1000, 'free_rows' => 3, 'per_page' => 30, 'due_max' => 200, 'news_hours' => [7, 11]],
@@ -5913,7 +5939,24 @@ return [
     // page of a season before "all", rows on a page, rows of goods on the form of coal burnt. No price, no wage, no number of bricks a day and no coal for a thousand bricks is proposed.
     'brick' => ['qty_max' => 10000000, 'ahead_days' => 730, 'days' => 14, 'per_page' => 30, 'use_rows' => 3],
 
+    // Batch 43 (M72.04): bricks sorted by class (BrickGoods\Support\GoodsSettings has all of them): sortings on a page. No rate and no worth of a
+    // thousand bricks is proposed; what a kiln reckons a thousand at is its own (businesses.settings brick.worth_paisa).
+    'brick_goods' => ['per_page' => 30],
+
     // Batch 42 (M70.03, M71.03, M72.03): wages of a factory, a furniture workshop and a brick kiln (WorkWages\Support\WageSettings has all of them): most of one rate and of one sum in taka and most pieces of one
     // entry (guards against a slip of the finger), several who did one piece of work, the largest share of one, months of the attendance book that are looked at, rows on a page. No wage is proposed.
     'work_wages' => ['max_rate' => 100000, 'max_sum' => 1000000, 'qty_max' => 100000000, 'makers_max' => 10, 'share_max' => 100, 'months_back' => 12, 'per_page' => 30],
+
+    // Batch 43 (M73.01, M74.02): students of a school, madrasa or coaching centre (EduStudents\Support\EduSettings has all of them): the text of the consent that is shown now (a new text gets a new version), months
+    // after leaving until a name is taken off by itself with its limits (24, an assumption to be confirmed), names searched at once, rows on a page, rows of a pasted list, days ahead of an admission.
+    'edu_students' => ['consent_version' => '2026-12-1', 'wipe_months' => 24, 'wipe_min' => 6, 'wipe_max' => 120, 'search_max' => 3000, 'per_page' => 50, 'bulk_max' => 100, 'ahead_days' => 120, 'seats_max' => 1000],
+
+    // Batch 43 (M73.03): SMS to guardians (EduMessages\Support\MessageSettings has all of them): SMS in one go, guardians and students without consent shown on the page, hours in which SMS go, days on which the
+    // monthly one still tries, longest own words, children told in one SMS, last SMS on the page of a student. Every switch starts off: each SMS costs the institution.
+    'edu_messages' => ['sms_max' => 300, 'list_max' => 300, 'without_max' => 100, 'sms_hours' => [9, 20], 'tries' => 3, 'words_max' => 100, 'children' => 4, 'last' => 5],
+
+    // Batch 43 (M73.02, M74.02): fees of students (EduFees\Support\FeeSettings has all of them): most of one fee or receipt in taka (a guard against a slip of the finger), months paid ahead at most, months back a month
+    // can be set, students one press can ask, students a search shows, fees on one receipt, rows on a page; "start" is what a business begins with: until which day of a month its fee is expected (10, to be confirmed)
+    // and that a month is set by itself on its first day once a monthly fee has a sum. No fee and no discount is proposed.
+    'edu_fees' => ['money_max' => 1000000, 'ahead_max' => 12, 'back_months' => 12, 'ask_max' => 3000, 'found_max' => 40, 'lines_max' => 200, 'per_page' => 30, 'start' => ['due_day' => 10, 'auto' => true]],
 ];

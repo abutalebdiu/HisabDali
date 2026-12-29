@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\MosquePay\Models\MosqueStaff;
 use App\Modules\MosquePay\Requests\PayRequest;
 use App\Modules\MosquePay\Support\MosquePay;
+use App\Modules\MosquePay\Support\PayHouses;
 use App\Modules\MosquePay\Support\PaySettings;
 use App\Modules\MosquePay\Support\Staff;
 use App\Support\Access\Access;
@@ -23,7 +24,7 @@ class PayStaffController extends Controller
     {
         $business = self::business();
         $id = (string) $business->getKey();
-        $people = MosquePay::staff($id)->with(['party', 'rates'])->get()->sortBy(fn (MosqueStaff $s) => [array_search($s->post, MosqueStaff::POSTS, true), $s->name()])->values();
+        $people = MosquePay::staff($id)->with(['party', 'rates'])->get()->sortBy(fn (MosqueStaff $s) => [PayHouses::place($s->post), $s->name()])->values();
         [$here, $left] = $people->partition(fn (MosqueStaff $s) => $s->isThere());
         $balances = MosquePay::balances($id, $people);
         $today = CarbonImmutable::parse(MosquePay::today());
@@ -34,7 +35,7 @@ class PayStaffController extends Controller
         return view('mosque_pay::index', [
             'here' => $here->values(), 'left' => $left->values(), 'balances' => $balances, 'total' => (int) array_sum(array_column($balances, 'owed')), 'own' => $own, 'manage' => self::mayManage(),
             'months' => $own && $here->isNotEmpty() ? array_values(array_diff([$today->subMonthNoOverflow()->format('Y-m'), $today->format('Y-m')], $written)) : [], 'today' => $today->toDateString(), 'monthStart' => $today->startOfMonth()->toDateString(),
-            'lastMonth' => $own ? null : MosquePay::lastMonth($id), 'hr' => ! $own && Route::has('panel.employees.index') && Access::allows('hr.employee.view') ? route('panel.employees.index') : null, 'hint' => (bool) PaySettings::get('grades_hint'),
+            'lastMonth' => $own ? null : MosquePay::lastMonth($id), 'hr' => ! $own && Route::has('panel.employees.index') && Access::allows('hr.employee.view') ? route('panel.employees.index') : null, 'hint' => PayHouses::of($business) === PayHouses::MOSQUE && PaySettings::get('grades_hint'),
         ]);
     }
 
@@ -43,8 +44,8 @@ class PayStaffController extends Controller
         return $this->doing(function () use ($request) {
             $staff = Staff::add(self::business(), ['monthly' => $request->paisa('monthly')] + $request->validated(), (string) $request->user()->getKey(), $request->boolean('same'));
 
-            return redirect()->route('panel.mosque_pay.person', $staff)->with('success', __('mosque_pay.done.person', ['name' => $staff->name()]));
-        }, route('panel.mosque_pay.index').'#add');
+            return redirect()->to(PayHouses::route('person', $staff))->with('success', PayHouses::say('done.person', ['name' => $staff->name()]));
+        }, PayHouses::route('index').'#add');
     }
 
     public function show(MosqueStaff $staff): View
@@ -82,12 +83,12 @@ class PayStaffController extends Controller
 
     private function saved(\Closure $do, MosqueStaff $staff, string $at): RedirectResponse
     {
-        $page = route('panel.mosque_pay.person', $staff);
+        $page = PayHouses::route('person', $staff);
 
         return $this->doing(function () use ($do, $page) {
             $do();
 
-            return redirect()->to($page)->with('success', __('mosque_pay.done.saved'));
+            return redirect()->to($page)->with('success', PayHouses::say('done.saved'));
         }, $page.$at);
     }
 }

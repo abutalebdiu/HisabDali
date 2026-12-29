@@ -19,9 +19,9 @@ final class PartiesSettings
     public const DEFAULTS = [
         // M10.04 role catalogue, in list order (BR-M10.04-01, plus driver and
         // guarantor from module plan v4.3: "customer, supplier, শ্রমিক, driver, জামিনদার").
-        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant'],
+        'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant', 'guardian'],
         // A role offered only while one of these modules is on (FR-M10.04-02).
-        'role_modules' => ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'], 'landlord' => ['M05']],
+        'role_modules' => ['worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51', 'M73'], 'tenant' => ['M55'], 'guardian' => ['M73', 'M74'], 'landlord' => ['M05']],
         // Roles not offered for new use at all. The SRS hides driver and
         // guarantor until R3; the module plan has them in R1, so they are
         // offered here. Put ['driver', 'guarantor'] to hide them again.
@@ -41,6 +41,7 @@ final class PartiesSettings
             // Batch 33: 2230 is the account of a member with a mess; a tenant closes when nothing is owed.
             'member' => ['2200', '3060', '2210', '2230'],
             'tenant' => ['1100', '2140'],
+            'guardian' => ['1100'],
         ],
 
         // M10.06 Credit limit and dues age.

@@ -347,6 +347,11 @@ class AccountDeletion
                 \App\Modules\FlatNotices\Support\BuildingSms::forget((string) $user->getKey());
             }
 
+            // M73.03 (batch 43): which guardian got an SMS about which students, in a school or coaching centre that closed with this owner.
+            if (Schema::hasTable('edu_messages')) {
+                \App\Modules\EduMessages\Support\GuardianSms::forget((string) $user->getKey());
+            }
+
             // M50.01, M50.02 (batch 31): who owned or rented a flat of such a building, and the words on receipts; the books stay.
             if (Schema::hasTable('flat_people')) {
                 \App\Modules\FlatCharges\Support\Taking::forget((string) $user->getKey());
@@ -449,6 +454,16 @@ class AccountDeletion
                 \App\Modules\PressOutside\Support\Outside::forget((string) $user->getKey());
             }
 
+            // M73.02, M74.02 (batch 43): what students of this owner's closed schools and coaching centres were asked and what was agreed; the money stays in the books.
+            if (Schema::hasTable('edu_charges')) {
+                \App\Modules\EduFees\Support\Receipts::forget((string) $user->getKey());
+            }
+
+            // M73.01, M74.02 (batch 43): the students of such a school or coaching centre, their classes and the consents of the guardians. After what was asked of them.
+            if (Schema::hasTable('edu_students')) {
+                \App\Modules\EduStudents\Support\Students::forget((string) $user->getKey());
+            }
+
             // M61.01 (batch 37): notes on paddy that was dried and milled go too.
             if (Schema::hasTable('mill_runs')) {
                 \App\Modules\MillRuns\Support\Runs::forget((string) $user->getKey());
@@ -488,9 +503,20 @@ class AccountDeletion
                 \App\Modules\WorkWages\Support\Reckon::forget((string) $user->getKey());
             }
 
+            // M74.01 (batch 43): words on batches, lessons and closed days of a coaching centre.
+            if (Schema::hasTable('edu_batches')) {
+                \App\Modules\EduBatches\Support\Batches::forget((string) $user->getKey());
+            }
+
             // M72.01 (batch 42): words on seasons and bricks of a kiln.
             if (Schema::hasTable('brick_outs')) {
                 \App\Modules\BrickSeasons\Support\Seasons::forget((string) $user->getKey());
+            }
+
+            // M72.04 (batch 43): words on sorted bricks; trucks, drivers and places of sales.
+            if (Schema::hasTable('brick_sales')) {
+                \App\Modules\BrickGoods\Support\Sortings::forget((string) $user->getKey());
+                \App\Modules\BrickSales\Support\BrickSales::forget((string) $user->getKey());
             }
 
             // M72.03 (batch 42): words about sardars of a brick kiln.

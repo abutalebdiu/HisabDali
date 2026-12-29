@@ -56,7 +56,7 @@ final class Staff
                 self::keepRate($staff, $data['rate_from'] ?? $data['from'], $data['monthly'], $userId);
             }
 
-            Audit::record('community.mosque.pay.person_added', $staff, summary: __('mosque_pay.audit.person_added', ['name' => $party->name, 'post' => $staff->postLabel('bn')], 'bn'), business: $business);
+            Audit::record(PayHouses::key($business, 'person_added'), $staff, summary: PayHouses::words($business, 'audit.person_added', ['name' => $party->name, 'post' => $staff->postLabel('bn')], 'bn'), business: $business);
 
             return $staff;
         });
@@ -80,7 +80,7 @@ final class Staff
             $changed = $staff->isDirty();
             $staff->save();
             $staff->setRelation('party', $party);
-            $changed && Audit::record('community.mosque.pay.person_changed', $staff, summary: __('mosque_pay.audit.person_changed', ['name' => $party->name], 'bn'), business: $business);
+            $changed && Audit::record(PayHouses::key($business, 'person_changed'), $staff, summary: PayHouses::say('audit.person_changed', ['name' => $party->name], 'bn'), business: $business);
 
             return $staff;
         });
@@ -91,10 +91,10 @@ final class Staff
     {
         DB::transaction(function () use ($staff, $from, $monthly, $userId) {
             $staff = self::lock($staff);
-            MosquePay::mustBeOwn(Business::query()->findOrFail($staff->business_id));
+            MosquePay::mustBeOwn($business = Business::query()->findOrFail($staff->business_id));
             $monthly > 0 || throw new PayException('sum_missing', [], 'monthly');
             self::keepRate($staff, $from, $monthly, $userId);
-            Audit::record('community.mosque.pay.rate_changed', $staff, summary: __('mosque_pay.audit.rate_changed', ['name' => $staff->name()], 'bn'), meta: ['from' => $from], business: (string) $staff->business_id);
+            Audit::record(PayHouses::key($business, 'rate_changed'), $staff, summary: PayHouses::say('audit.rate_changed', ['name' => $staff->name()], 'bn'), meta: ['from' => $from], business: (string) $staff->business_id);
         });
     }
 
@@ -103,7 +103,7 @@ final class Staff
     {
         DB::transaction(function () use ($staff, $until) {
             $staff = self::lock($staff);
-            MosquePay::mustBeOwn(Business::query()->findOrFail($staff->business_id));
+            MosquePay::mustBeOwn($business = Business::query()->findOrFail($staff->business_id));
             $until >= $staff->from_on->toDateString() || throw new PayException('until_before', [], 'until');
             $day = CarbonImmutable::parse($until);
             $month = $day->format('Y-m');
@@ -111,7 +111,7 @@ final class Staff
             $written = MosqueWage::query()->withoutGlobalScope('business')->where('staff_id', $staff->getKey())->standing()->where('month', $whole ? '>' : '>=', $month)->max('month');
             $written === null || throw new PayException('wage_after', ['month' => MosquePay::month($written)], 'until');
             $staff->forceFill(['until_on' => $until])->save();
-            Audit::record('community.mosque.pay.person_left', $staff, summary: __('mosque_pay.audit.person_left', ['name' => $staff->name()], 'bn'), meta: ['until' => $until], business: (string) $staff->business_id);
+            Audit::record(PayHouses::key($business, 'person_left'), $staff, summary: PayHouses::say('audit.person_left', ['name' => $staff->name()], 'bn'), meta: ['until' => $until], business: (string) $staff->business_id);
         });
     }
 
@@ -120,7 +120,7 @@ final class Staff
     {
         DB::transaction(function () use ($staff, $from) {
             $staff = self::lock($staff);
-            MosquePay::mustBeOwn(Business::query()->findOrFail($staff->business_id));
+            MosquePay::mustBeOwn($business = Business::query()->findOrFail($staff->business_id));
 
             if ($staff->until_on === null) {
                 return;
@@ -128,7 +128,7 @@ final class Staff
 
             $from > $staff->until_on->toDateString() || throw new PayException('until_before', [], 'back');
             $staff->forceFill(['earlier' => [...array_values((array) $staff->earlier), ['from' => $staff->from_on->toDateString(), 'until' => $staff->until_on->toDateString()]], 'from_on' => $from, 'until_on' => null])->save();
-            Audit::record('community.mosque.pay.person_back', $staff, summary: __('mosque_pay.audit.person_back', ['name' => $staff->name()], 'bn'), meta: ['from' => $from], business: (string) $staff->business_id);
+            Audit::record(PayHouses::key($business, 'person_back'), $staff, summary: PayHouses::say('audit.person_back', ['name' => $staff->name()], 'bn'), meta: ['from' => $from], business: (string) $staff->business_id);
         });
     }
 

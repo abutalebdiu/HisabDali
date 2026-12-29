@@ -39,7 +39,7 @@ final class FundEntries
             $left += $paisa;
             $sees = $line->voucher_type === null || VoucherAccess::canView((string) $line->voucher_type);
             $rows[] = [
-                'day' => (string) $line->day, 'label' => $line->voucher_type === null ? (SalaryVeil::hides($line->posting_rule) ? (string) __('payroll.hidden_person') : ((string) $line->description ?: (string) __('funds.entry'))) : (string) __('vouchers.types.'.$line->voucher_type),
+                'day' => (string) $line->day, 'label' => $line->voucher_type === null ? (SalaryVeil::hides($line->posting_rule) ? (string) __('payroll.hidden_person') : ((string) $line->description ?: (string) Funds::say('entry'))) : (string) __('vouchers.types.'.$line->voucher_type),
                 'words' => $sees ? $line->notes : null, 'number' => $line->number, 'voucher_id' => $sees ? $line->voucher_id : null, 'back' => $line->entry_kind === 'reversal', 'in' => max(0, $paisa), 'out' => max(0, -$paisa), 'left' => $left,
             ];
         }
