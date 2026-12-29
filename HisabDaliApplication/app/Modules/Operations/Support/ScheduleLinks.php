@@ -28,6 +28,8 @@ final class ScheduleLinks
         'dairy_breeding' => ['panel.dairy_breeding.show', 'livestock_unit_id'],
         // Batch 27 (M44.03): the instalments of a journey.
         'travel_due' => ['panel.travel_bookings.show', 'booking_id'],
+        // Batch 40 (M68.01): the day of an event.
+        'event_day' => ['panel.event_bookings.show', 'booking_id'],
         // Batch 32 (M52.03): savings of a home.
         'home_saving_pay' => ['panel.home_savings.show', 'saving_id'],
         'home_saving_end' => ['panel.home_savings.show', 'saving_id'],

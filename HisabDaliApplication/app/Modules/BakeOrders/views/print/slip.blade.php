@@ -1,0 +1,12 @@
+{{-- M67.03 For the customer: what, when, paid, left, in the print layout of the shop. Needs $order, $lines, $of, $layout, $lang. Written by hand (batch 40). --}}
+@extends(\App\Modules\Quotations\Support\Bridges::hasPrintLayout() ? 'print_templates::layouts.sheet' : 'quotations::print.sheet')
+@php use App\Modules\Quotations\Support\Bridges; use App\Modules\Stock\Support\Num; use App\Modules\BakeOrders\Support\OrderReport; $L = fn (string $key) => __('bake_orders.'.$key, [], $lang); @endphp
+@section('body')
+    <p style="margin: 0 0 4px;"><strong>{{ $order->customer() }}</strong> · {{ $L('options.occasion.'.$order->occasion) }}</p>
+    <p style="margin: 0 0 6px;"><strong>{{ OrderReport::when($order->needed_on->toDateString(), $order->hour()) }}</strong> · {{ $L('options.given_how.'.$order->given_how) }}@if ($order->place): {{ $order->place }}@endif</p>
+    <table class="grid"><thead><tr><th>{{ $L('fields.good') }}</th><th class="num">{{ $L('fields.qty') }}</th><th class="num">{{ $L('fields.rate') }}</th><th class="num">{{ $L('columns.total') }}</th></tr></thead>
+        <tbody>@foreach ($lines as $l)<tr><td>{{ $l['name'] }}</td><td class="num">@unless ($l['service']){{ Bridges::qty($layout, Num::format($l['ordered'], 3)) }} {{ $l['unit'] }}@endunless</td><td class="num">{{ Bridges::money($layout, (int) $l['line']->rate_paisa) }}</td><td class="num">{{ Bridges::money($layout, (int) $l['line']->amount_paisa) }}</td></tr>@endforeach</tbody>
+        <tfoot>@if ((int) $order->quotation->discount_paisa > 0)<tr><td colspan="3">{{ $L('fields.discount_value') }}</td><td class="num">− {{ Bridges::money($layout, (int) $order->quotation->discount_paisa) }}</td></tr>@endif @if ((int) $order->quotation->vat_paisa > 0)<tr><td colspan="3">{{ $L('print.vat') }}</td><td class="num">{{ Bridges::money($layout, (int) $order->quotation->vat_paisa) }}</td></tr>@endif<tr class="big"><td colspan="3">{{ $L('total') }}</td><td class="num">{{ Bridges::money($layout, $of['ordered']) }}</td></tr><tr><td colspan="3">{{ $L('sums.paid') }}</td><td class="num">{{ Bridges::money($layout, $of['paid']) }}</td></tr><tr class="big"><td colspan="3">{{ $L('sums.due') }}</td><td class="num">{{ Bridges::money($layout, $of['due']) }}</td></tr></tfoot></table>
+    @foreach (['cake_words', 'packing'] as $k)@if ($order->{$k})<p style="margin: 6px 0 0;">{{ $L('fields.'.$k) }}: {{ $order->{$k} }}</p>@endif @endforeach
+    @if ($order->quotation->notes)<p style="margin-top: 6px;">{{ $order->quotation->notes }}</p>@endif
+@endsection

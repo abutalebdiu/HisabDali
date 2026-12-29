@@ -198,6 +198,11 @@ final class SystemAccounts
         '4992' => ['ভাড়াটিয়ার কাছ থেকে বিলের টাকা', 'Bills collected from tenants', 'income', 'income', false, '4050'],
         '4993' => ['কোম্পানির কমিশন ও বোনাস', 'Commission and bonus of companies', 'income', 'income', false, '4020', true],
         '4994' => ['এজেন্ট ও রিচার্জের কমিশন', 'Commission of an agent and on recharge', 'income', 'income', false, '4090'],
+        // Batch 40 (M68.04): what an event costs. Own people stay on 5140, the van on 5120.
+        '5957' => ['অনুষ্ঠানের বাজার', 'Bazar for events', 'expense', 'expense', false, '5130', true],
+        '5953' => ['বাবুর্চি ও ভাড়া করা দল', 'Cooks and hired teams', 'expense', 'expense', false, '5957', true],
+        '5958' => ['অনুষ্ঠানে ভাড়া করা জিনিস', 'Things hired for events', 'expense', 'expense', false, '5953', true],
+        '5959' => ['অনুষ্ঠানের অন্যান্য খরচ', 'Other costs of events', 'expense', 'expense', false, '5958', true],
         '2240' => ['ঋণদাতার টাকা (হাতে আছে)', 'Money of lenders held', 'liability', 'payable', true, '2220'],
         '5956' => ['বস্তা, সুতা ও প্যাকেট', 'Sacks, thread and packing', 'expense', 'expense', false, '5160', true],
         '5983' => ['হোল্ডিং ট্যাক্স ও খাজনা', 'Holding tax and land tax', 'expense', 'expense', false, '5160', true],

@@ -280,6 +280,8 @@ final class Vouchers
             \App\Modules\RentTaxes\Support\Taxes::follow($old, $new);
             // Batch 36 (M60.03): the target of a company its commission was for.
             \App\Modules\CompanyDues\Support\Bonuses::follow($old, $new);
+            // Batch 40 (M68.04): hired things and the bill of a team at an event.
+            \App\Modules\EventCosts\Support\Costs::follow($old, $new);
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),

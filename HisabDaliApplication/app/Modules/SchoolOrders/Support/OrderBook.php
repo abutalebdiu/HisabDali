@@ -191,6 +191,20 @@ final class OrderBook
     }
 
     /**
+     * Asked for by schools and not billed yet, in thousandths of the smallest unit: goods leave the stock with the bill, so this is what the stock still has to cover. Of an order that was ended only what was delivered. Batch 40 (M66.04).
+     *
+     * @param  list<string>|null  $ids  only these goods
+     * @return array<string, int> by item id
+     */
+    public static function asked(Business $b, ?array $ids = null): array
+    {
+        $open = 'greatest(0, case when so.ended_on is null then ql.qty else least(ql.qty, '.self::OUT.') end - ql.invoiced_qty)';
+
+        return DB::table('quotation_lines as ql')->join('school_orders as so', 'so.quotation_id', '=', 'ql.quotation_id')->join('quotations as q', 'q.id', '=', 'ql.quotation_id')->where('so.business_id', $b->getKey())->whereIn('q.status', Quotation::ORDER_STATUSES)
+            ->when($ids !== null, fn ($w) => $w->whereIn('ql.item_id', $ids))->groupBy('ql.item_id')->havingRaw('sum('.$open.') > 0')->selectRaw('ql.item_id, sum('.$open.') as n')->pluck('n', 'item_id')->map(fn ($n) => Num::parse((string) $n, Num::QTY))->all();
+    }
+
+    /**
      * Ordered and billed of some days, by school, class or publisher.
      *
      * @return array{rows: list<array{name: string, orders: ?int, ordered_qty: int, ordered: int, billed_qty: int, billed: int}>, ordered: int, billed: int}

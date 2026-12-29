@@ -10,6 +10,7 @@ use App\Modules\ClothGoods\Support\ClothBook;
 use App\Modules\ClothGoods\Support\ClothException;
 use App\Modules\ClothGoods\Support\ClothGrid;
 use App\Modules\ClothGoods\Support\ClothSold;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\Items\Models\Item;
 use App\Modules\Purchases\Support\PurchaseBook;
 use App\Modules\Purchases\Support\Suppliers;
@@ -125,7 +126,7 @@ class ClothGoodsTest extends TestCase
         $this->assertEquals(1200, $this->cell($good, 'XL', 'নীল')->item->sell_price);
         $this->assertEquals(990, $this->cell($good, '40', 'নীল')->item->sell_price);
         $this->assertEquals(600, $this->cell($good, '40', 'নীল')->item->buy_price);
-        $this->assertStringNotContainsString('990', (string) json_encode(AuditLog::query()->where('event', 'commerce.tailoring.good.priced')->first()?->toArray()));
+        $this->assertStringNotContainsString('990', Ids::without((string) json_encode(AuditLog::query()->where('event', 'commerce.tailoring.good.priced')->first()?->toArray())));
     }
 
     public function test_stock_from_before_counts_once_and_a_size_with_stock_stays(): void

@@ -57,6 +57,8 @@ class PanelMenu
                     if ($key === 'licences' && ! Access::allows('core.business.profile.view')) {
                         continue;
                     }
+                    // Batch 40: who only writes there finds the page too.
+                    isset(self::OR_WRITES[$key]) && ! Access::allows($permission) && $permission = self::OR_WRITES[$key];
                     $items[] = self::item($key, $en ? $menu['en'] : $menu['bn'], $icon, $permission, route: $route);
 
                     continue;
@@ -229,10 +231,22 @@ class PanelMenu
                 $items[] = self::item('items', __('panel.menu.build_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
-            // Batch 39 (M66): many small goods at once and their barcodes. Season demand (M66.04) comes later.
+            // Batch 39 (M66): many small goods at once and their barcodes. Its season (M66.04) has a line of its own (batch 40).
             if (in_array('M66', $on, true)) {
                 $items[] = self::item('small_goods', __('panel.menu.small_goods'), 'sparkle', 'core.inventory.item.view', route: 'panel.small_goods.index');
                 $items[] = self::item('items', __('panel.menu.book_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            // Batch 40: what else a bakery (M67) and a caterer (M68) have.
+            if (in_array('M67', $on, true)) {
+                $items[] = self::item('baker_wages', __('panel.menu.baker_wages'), 'cash', 'commerce.bakery.wage.view', route: 'panel.baker_wages.index');
+                $items[] = self::item('bake_goods', __('panel.menu.bake_goods'), 'tag', 'core.inventory.item.view', route: 'panel.bake_goods.index');
+                $items[] = self::item('items', __('panel.menu.bake_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            if (in_array('M68', $on, true)) {
+                $items[] = self::item('event_halls', __('panel.menu.event_halls'), 'home', 'service.events.package.view', route: 'panel.event_halls.index');
+                $items[] = self::item('items', __('panel.menu.event_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
 
@@ -481,6 +495,9 @@ class PanelMenu
         return array_values(array_filter($groups, fn ($g) => $g['items'] !== []));
     }
 
+    /** Batch 40: pages that also open for who only writes on them and sees no sums of others: key of the menu line => his permission. */
+    private const OR_WRITES = ['event_costs' => 'service.events.cost.record', 'bake_supplies' => 'commerce.bakery.supply.record'];
+
     /** The same for a mess (its own pages hold costs and money of members) and a landlord, who has no shop (batch 33). */
     private const NOT_THERE = [
         'mess' => ['dues', 'dues_age', 'dues_first', 'dues_sms', 'expenses', 'incomes', 'cheques_pdc', 'petty_cash', 'staff_cash', 'loans', 'instalments', 'profit_loss', 'vat', 'owner_money', 'zakat', 'cash', 'asset_services',
@@ -666,6 +683,19 @@ class PanelMenu
         'mfs_agent:Flexiload and recharge' => ['mfs_recharges', 'chat', 'commerce.mfs_agent.entry.create', 'panel.mfs_recharges.index'],
         'books:Titles and SKUs' => ['book_goods', 'tag', 'core.inventory.item.view', 'panel.book_goods.index'],
         'books:School orders' => ['school_orders', 'users', 'commerce.book_shop.school.view', 'panel.school_orders.index'],
+        // Batch 40: the season of a book shop (M66.04), a bakery or sweet shop (M67), catering, decorator and community centre (M68; own things on hire are M68.05).
+        'books:Season demand' => ['book_seasons', 'calendar', 'commerce.book_shop.season.view', 'panel.book_seasons.index'],
+        'bakery:Recipes' => ['bake_recipes', 'doc', 'commerce.bakery.recipe.view', 'panel.bake_recipes.index'],
+        'bakery:Production batch' => ['bake_batches', 'cog', 'commerce.bakery.batch.view', 'panel.bake_batches.index'],
+        'bakery:Shelf life' => ['bake_shelf', 'clock', 'commerce.bakery.batch.view', 'panel.bake_days.shelf'],
+        'bakery:Waste' => ['bake_days', 'chart', 'commerce.bakery.batch.view', 'panel.bake_days.index'],
+        'bakery:Event orders' => ['bake_orders', 'calendar', 'commerce.bakery.order.view', 'panel.bake_orders.index'],
+        'bakery:Outlet supply' => ['bake_supplies', 'truck', 'commerce.bakery.supply.view', 'panel.bake_supplies.index'],
+        'catering:Event booking' => ['event_bookings', 'calendar', 'service.events.booking.view', 'panel.event_bookings.index'],
+        'catering:Menu and package' => ['event_packages', 'tag', 'service.events.package.view', 'panel.event_packages.index'],
+        'catering:Procurement' => ['event_costs', 'bag', 'service.events.cost.view', 'panel.event_costs.index'],
+        'catering:Staff' => ['event_teams', 'users', 'service.events.cost.view', 'panel.event_teams.index'],
+        'catering:Event billing' => ['event_money', 'cash', 'service.events.money.view', 'panel.event_money.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

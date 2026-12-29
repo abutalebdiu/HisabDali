@@ -1,0 +1,46 @@
+<?php
+
+/** The end of the day of a bakery (M67.02): English. Added by hand (batch 40). */
+return [
+    'title' => 'End of the day',
+    'intro' => 'Count what is there and write it. If it does not agree with the books, choose why. Leave the box empty for what you did not count.',
+    'past_day' => 'Today and yesterday can be written here. Earlier days can only be seen.',
+    'throw' => 'What is past its days is filled in as thrown away. Look it over and save it with the button below.',
+    'no_goods' => 'First add what you make.',
+    'nothing_here' => 'There was nothing on this day.',
+    'show_all' => 'All the others (nothing today)',
+    'store' => 'Which store',
+    'show' => 'Show',
+    'other_day' => 'Another day',
+    'lines' => ['start' => 'At the start', 'made' => 'Made', 'sold' => 'Sold', 'sale_back' => 'less :qty that came back', 'out' => 'Went to outlets', 'in' => 'Came from outlets', 'waste' => 'Waste', 'other' => 'Other changes', 'should' => 'Should be there'],
+    'other_help' => 'Other changes are counting, use for another good, or a purchase.',
+    'fields' => ['day' => 'Which day', 'rows' => 'What is there', 'left' => 'You counted', 'way' => 'Why less', 'reason' => 'What happened', 'item' => 'Which good', 'packed' => 'Day of packing', 'made' => 'Day it was made', 'n' => 'How many labels'],
+    'ways' => ['waste' => 'Spoiled or thrown away', 'count' => 'The books were wrong, the count is right'],
+    'reasons' => ['stale' => 'Stale', 'burnt' => 'Burnt', 'broken' => 'Broken', 'dropped' => 'Dropped', 'other' => 'Other', 'none' => 'Not written'],
+    'save' => 'Save the day',
+    'saved' => ':n were put right.',
+    'all_right' => 'All agrees, nothing had to be changed.',
+    'undo_help' => 'If it was wrong, take it back from the stock papers.',
+    'paper_words' => ['waste' => 'Thrown away at the end of the day: :reason', 'count' => 'Counted at the end of the day'],
+    'waste' => [
+        'title' => 'Spoiled and thrown away', 'none' => 'No waste is written for these days.', 'goods' => 'How much of what', 'reasons' => 'Why', 'papers' => 'One by one', 'share' => ':pct% of what was made', 'times' => ':n times', 'all' => ':sum in all',
+        'help' => 'The value is what the materials cost, not the selling price. Waste written on other pages is here too and may have no reason.', 'write' => 'Write waste',
+    ],
+    'shelf' => [
+        'title' => 'Shelf life', 'none' => 'Nothing is there now.', 'estimate' => 'It is taken that what was made first was sold first, so this is an estimate. Check it by hand.',
+        'have' => 'There is :qty', 'made_on' => 'Made on :day', 'unknown_day' => 'Day of making not written', 'past' => 'Past its days', 'last' => 'Last day today', 'good' => 'Until :day', 'no_days' => 'Days it keeps are not written', 'write_days' => 'Write them', 'throw' => 'Throw away what is past its days', 'label' => 'Label',
+        'law' => 'Under the Safe Food Act, 2013 (sections 29, 32 and 44) food past its date may not be sold or kept in the shop, and packed food carries the dates of making and packing and the last date. Ask a lawyer or the Safe Food office what exactly holds for you.',
+    ],
+    'label' => ['title' => 'Labels', 'made' => 'Made', 'packed' => 'Packed', 'last' => 'Best before', 'no_last' => 'The days it keeps are not written, so no last date is printed.', 'print' => 'Print', 'change' => 'Change', 'help' => 'At most :n at once.'],
+    'report' => ['title' => 'Made, sold and wasted', 'none' => 'Nothing moved on these days.', 'by_good' => 'All goods', 'one' => 'One good, day by day', 'help' => 'All stores together, from the stock book. Start + made - sold + came back - waste + other changes = left.'],
+    'columns' => ['day' => 'Date', 'number' => 'Number', 'name' => 'What', 'unit' => 'Unit', 'start' => 'At the start', 'made' => 'Made', 'sale' => 'Sold', 'sale_back' => 'Came back', 'waste' => 'Waste', 'other' => 'Other changes', 'end' => 'Left', 'reason' => 'Reason', 'qty' => 'How much', 'worth' => 'Cost of materials (৳)'],
+    'news' => ['title' => 'Look at the shelf', 'past' => 'By the books :n kinds of goods are past their days. Check them before you open.'],
+    'errors' => [
+        'nothing' => 'Write how much is there of at least one. Write 0 if nothing is left.',
+        'day' => 'Only today and yesterday can be written.',
+        'changed' => 'The figures of :name have changed meanwhile, now there should be :now. Count again.',
+        'way' => ':gone of :name are missing. Choose whether it was waste or a wrong count.',
+        'more' => 'There is :more more of :name than in the books. If it was made and not written, write that first; if not, choose "the count is right".',
+        'reason' => 'Choose why :name was thrown away.',
+    ],
+];

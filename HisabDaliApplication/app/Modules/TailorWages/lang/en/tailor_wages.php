@@ -185,14 +185,7 @@ return [
         'paid' => ':n paid, :sum in all.',
         'payment_undone' => 'The payment was taken back.',
     ],
-    'hr_off' => [
-        'title' => 'HR has to be on to reckon wages of tailors',
-        'text' => 'While HR & Payroll is off no tailor can be added, no new wages reckoned and no advance given. Everything reckoned before is still here, what is owed can be paid, and a mistake can be taken back. Once HR is on, clothes that became ready in the meantime are reckoned too.',
-        'go' => 'Switch on HR & Payroll',
-        'ask' => 'Ask the owner to switch on HR & Payroll on the page of modules.',
-    ],
     'errors' => [
-        'hr_off' => 'Switch on the module HR & Payroll first, to add a tailor, reckon wages or give an advance.',
         'voucher_parts' => 'Whose wages and how much must both be right',
         'garment' => 'Choose the garment from the list.',
         'person' => 'Choose the tailor from the list.',

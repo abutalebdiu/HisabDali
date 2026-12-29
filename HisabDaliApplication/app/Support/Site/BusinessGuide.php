@@ -206,7 +206,7 @@ class BusinessGuide
                 'M09 M12 M14 M41', 'M15 M36 M79'],
             'catering' => ['service', 'M68', ['বিয়ে আর অনুষ্ঠানের বুকিং, মেনু, বাজার, কর্মী আর অনুষ্ঠানের বিল।', 'Bookings, menus, procurement, staff and billing for weddings and events.'],
                 ['অনুষ্ঠান বুকিং|মেনু / প্যাকেজ|বাজার ও কেনা|কর্মী|অনুষ্ঠানের বিল', 'Event booking|Menu and package|Procurement|Staff|Event billing'],
-                ['তারিখ, অতিথি সংখ্যা আর প্যাকেজ দিয়ে বুকিং নিন|অগ্রিম নিন, তারিখ ক্যালেন্ডারে আটকে যায়|বাজার আর কর্মীর খরচ অনুষ্ঠান ধরে লিখুন|অনুষ্ঠান শেষে বিল দিন, লাভ দেখুন', 'Take a booking with date, guests and package|Take an advance; the date is blocked on the calendar|Record bazar and staff costs per event|Bill after the event and see profit'],
+                ['তারিখ, অতিথি সংখ্যা আর প্যাকেজ দিয়ে বুকিং নিন|অগ্রিম নিন, তারিখ ক্যালেন্ডারে আটকে যায়|বাজার আর কর্মীর খরচ অনুষ্ঠান ধরে লিখুন|অনুষ্ঠান শেষে বিল দিন, কত খরচ হলো দেখুন', 'Take a booking with date, guests and package|Take an advance; the date is blocked on the calendar|Record bazar and staff costs per event|Bill after the event and see what it cost'],
                 'M09 M33 M41', 'M34 M36 M79'],
             'hotel' => ['service', 'M69', ['রুম, বুকিং, চেক-ইন-আউট, অতিথির বিল আর হাউসকিপিং।', 'Rooms, reservations, check-in and out, guest billing and housekeeping.'],
                 ['রুম|বুকিং|চেক-ইন / চেক-আউট|অতিথির বিল|হাউসকিপিং|অনলাইন এজেন্টের কমিশন', 'Rooms|Reservations|Check-in and out|Guest billing|Housekeeping|Online agent commission'],

@@ -39,6 +39,7 @@ class TaskController extends Controller
         'care_task' => 'agri.livestock.plan.view',
         'dairy_breeding' => 'agri.livestock.unit.view',
         'travel_due' => 'service.travel.booking.view',
+        'event_day' => 'service.events.booking.view', // batch 40 (M68.01)
         'home_saving_pay' => 'home.personal.saving.view',
         'home_saving_end' => 'home.personal.saving.view',
     ];
@@ -55,6 +56,7 @@ class TaskController extends Controller
         'care_task' => 'agri.livestock.record.create',
         'dairy_breeding' => 'agri.livestock.record.create',
         'travel_due' => 'service.travel.money.receive',
+        'event_day' => 'service.events.money.manage', // batch 40 (M68.01)
         'home_saving_pay' => 'home.personal.saving.manage',
         'home_saving_end' => 'home.personal.saving.manage',
     ];

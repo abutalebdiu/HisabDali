@@ -85,6 +85,9 @@ class Operation extends Model
     /** Batch 38 (M63.03): a phone or appliance taken in for repair: App\Modules\Repairs. */
     public const REPAIR_TICKET = 'repair_ticket';
 
+    /** Batch 40 (M68.01): an event booked with a caterer, decorator or community centre: App\Modules\EventBookings. */
+    public const EVENT_BOOKING = 'event_booking';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

@@ -298,7 +298,8 @@ final class PurchaseBook
     /**
      * Save a return against a purchase (M11.03). $data: voucher_date,
      * lines (ref_line_id => [qty, store_id]), settle_due (taka or empty =
-     * as much as is owed), refund_account_id, reason.
+     * as much as is owed), refund_account_id, reason. Batch 40: a line may give
+     * qty_base instead of qty, and settle_all leaves the whole value with him.
      */
     public static function purchaseReturn(Business $business, Voucher $purchase, array $data, ?string $userId = null): Voucher
     {
@@ -313,18 +314,24 @@ final class PurchaseBook
         $vatBefore = \App\Modules\Vat\Support\VatLines::returnedVat($original->keys()->map(fn ($id) => (string) $id)->all(), 'purchase_return');
         $left = PurchaseDues::returnable($purchase->setRelation('lines', $original->values()));
         $vatBack = 0;
+        // Batch 40: what went back of each line in paisa, so that the return that empties a line takes the rest (as a return of a sale does) and never more than was paid for it.
+        $sentBack = VoucherLine::withoutGlobalScope('business')->join('vouchers', 'vouchers.id', '=', 'voucher_lines.voucher_id')->whereIn('voucher_lines.ref_line_id', $original->keys()->all())
+            ->where('vouchers.voucher_type', 'purchase_return')->where('vouchers.status', Voucher::POSTED)->groupBy('voucher_lines.ref_line_id')->selectRaw('voucher_lines.ref_line_id, sum(voucher_lines.amount_paisa) as paisa')->pluck('paisa', 'ref_line_id');
 
         foreach ((array) ($data['lines'] ?? []) as $refId => $row) {
             $ref = $original[$refId] ?? null;
-            $qty = Num::parse((string) ($row['qty'] ?? '0'), Num::QTY);
+            // Batch 40 (M66.04): qty_base = in the smallest unit of the good, for three books out of a dozen; only our own services send it.
+            $small = $ref && filled($row['qty_base'] ?? null);
+            $qty = Num::parse((string) ($row[$small ? 'qty_base' : 'qty'] ?? '0'), Num::QTY);
 
             if (! $ref || $qty <= 0) {
                 continue;
             }
 
-            $factor = Num::parse((string) ($ref->factor ?? '1'), Num::FACTOR) ?: 1000000;
+            $factor = $small ? 1000000 : (Num::parse((string) ($ref->factor ?? '1'), Num::FACTOR) ?: 1000000);
             $qtyBase = Num::toBase($qty, $factor);
-            $value = PurchaseMath::returnValue($ref->netPaisa(), $qtyBase, Num::parse((string) $ref->qty_base, Num::QTY));
+            $rest = max(0, $ref->netPaisa() - (int) ($sentBack[$ref->id] ?? 0));
+            $value = isset($left[$ref->id]) && $qtyBase >= $left[$ref->id]['left'] ? $rest : min($rest, PurchaseMath::returnValue($ref->netPaisa(), $qtyBase, Num::parse((string) $ref->qty_base, Num::QTY)));
             $total += $value;
 
             $lines[] = [
@@ -333,10 +340,10 @@ final class PurchaseBook
                 'stock_location_id' => $row['store_id'] ?? null ?: $ref->stock_location_id,
                 'description' => $ref->description,
                 'qty' => Num::format($qty, 3),
-                'unit_id' => $ref->unit_id,
-                'factor' => (string) $ref->factor,
+                'unit_id' => $small ? $ref->item->base_unit_id : $ref->unit_id,
+                'factor' => $small ? Num::format($factor, 6) : (string) $ref->factor,
                 'qty_base' => Num::format($qtyBase, 3),
-                'rate_paisa' => $ref->rate_paisa,
+                'rate_paisa' => $small ? Num::mulDiv((int) $ref->rate_paisa, 1000000, Num::parse((string) ($ref->factor ?? '1'), Num::FACTOR) ?: 1000000) : $ref->rate_paisa,
                 'amount_paisa' => $value,
                 'ref_line_id' => $ref->id,
                 'meta' => array_filter(['batch_no' => data_get($ref->meta, 'batch_no'), 'expiry_date' => data_get($ref->meta, 'expiry_date'),
@@ -368,7 +375,7 @@ final class PurchaseBook
 
         // How the supplier settles (FR-M11.03-02, -04): off the balance owed, the rest as money back.
         $owed = $purchase->party_id ? max(0, Suppliers::owed($business, $purchase->party_id)) : 0;
-        $settle = filled($data['settle_due'] ?? null) ? self::paisa($data['settle_due']) : min($total, $owed);
+        $settle = ($data['settle_all'] ?? false) ? $total : (filled($data['settle_due'] ?? null) ? self::paisa($data['settle_due']) : min($total, $owed)); // batch 40: settle_all = all of it stays with him, off what is owed now or later
 
         if (! $purchase->party_id && $settle > 0) {
             throw new VoucherException('refund_only', __('purchase_returns.messages.refund_only'), ['field' => 'settle_due']);

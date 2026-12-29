@@ -34,7 +34,6 @@ trait WageSetup
     {
         parent::setUp();
         $this->setUpTailor();
-        $this->hr(true); // wages of tailors need HR (batch 39)
         Posting::post($this->shop, '2026-10-01', ['1010' => 50000_00, '3010' => -50000_00], ['type' => 'test', 'id' => (string) Str::uuid()], memo: 'start');
         $this->karim = WagePeople::add($this->shop, ['name' => 'করিম দর্জি']);
         $this->rahim = WagePeople::add($this->shop, ['name' => 'রহিম দর্জি']);

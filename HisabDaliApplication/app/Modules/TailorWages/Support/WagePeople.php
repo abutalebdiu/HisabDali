@@ -22,11 +22,9 @@ use Illuminate\Support\Str;
  * staff (TailorWork\Support\Work::staff), added here with a name and a mobile
  * when they are new. Somebody whose pay stands in Payroll (M79) is paid there
  * and not here, unless the shop says so for him. That choice and the day the
- * reckoning begins are kept in businesses.settings "tailor_wages". The role of a
- * worker comes only with HR (M79; the owner's rule of 29 Dec 2026, batch 39): with
- * HR off nobody new is added, nothing new is reckoned and no advance is given;
- * what stands is seen, what is owed is paid, and both can be taken back. Added by
- * hand (batch 38).
+ * reckoning begins are kept in businesses.settings "tailor_wages". It works
+ * without HR too (the owner, 29 Dec 2026, who for a day had it only with HR:
+ * batches 39 and 40). Added by hand (batch 38).
  */
 final class WagePeople
 {
@@ -38,16 +36,10 @@ final class WagePeople
         return ['since' => is_string($saved['since'] ?? null) ? $saved['since'] : null, 'here' => array_values(array_filter((array) ($saved['here'] ?? []), Str::isUuid(...)))];
     }
 
-    /** Whether HR (M79) is on, without which there are no new wages here. */
+    /** Whether HR (M79) is on: only then somebody may have a salary there; the makers of a bakery need it (BakerWages\Support\Makers). */
     public static function hrOn(Business $business): bool
     {
         return in_array('M79', $business->enabledModules(), true);
-    }
-
-    /** @throws WageException hr_off */
-    public static function needHr(Business $business, string $field = 'form'): void
-    {
-        self::hrOn($business) || throw new WageException('hr_off', [], $field);
     }
 
     /** Everybody who may be paid here: the staff and whoever has work or a reckoning. @return Collection<string, Party> by id, by name */
@@ -75,12 +67,10 @@ final class WagePeople
      *
      * @param  array{name: string, mobile?: ?string, same_person?: bool}  $data
      *
-     * @throws WageException hr_off, same_person, name_there
+     * @throws WageException same_person, name_there
      */
     public static function add(Business $business, array $data): Party
     {
-        self::needHr($business);
-
         return WageBook::locked($business, function () use ($business, $data) {
             [$name, $mobile] = [trim($data['name']), blank($data['mobile'] ?? null) ? null : (string) $data['mobile']];
             $same = fn (?string $a) => Item::normalizeName((string) $a) === Item::normalizeName($name);

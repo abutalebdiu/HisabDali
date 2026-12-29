@@ -77,7 +77,7 @@ final class Reckon
      * @param  array<string, array{seen: int, add: int, add_words: ?string, less: int, less_words: ?string}>  $rows  party id => what the page showed, in paisa
      * @return Collection<int, TailorWageRun>
      *
-     * @throws WageException hr_off, nobody, person, in_hr, moved, words, nothing, below|\App\Modules\Vouchers\Support\VoucherException|\App\Modules\Ledger\Support\PostingException
+     * @throws WageException nobody, person, in_hr, moved, words, nothing, below|\App\Modules\Vouchers\Support\VoucherException|\App\Modules\Ledger\Support\PostingException
      */
     public static function save(Business $business, string $to, array $rows, string $key, string $userId): Collection
     {
@@ -89,7 +89,6 @@ final class Reckon
                 return $have; // the same form sent twice
             }
 
-            WagePeople::needHr($business, 'rows');
             $rows === [] && throw new WageException('nobody', [], 'rows');
             $one = count($rows) === 1 ? (string) array_key_first($rows) : null;
             $plan = self::plan($business, $to, $one)['people'];

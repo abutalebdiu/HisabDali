@@ -12,6 +12,7 @@ use App\Modules\Stock\Support\Stores;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * M66.03 The goods of the shop as lists and orders of schools need them: by a
@@ -64,7 +65,7 @@ final class Goods
     /** @param list<string> $ids @return Collection<string, Item> by id, with the base unit */
     public static function items(Business $b, array $ids): Collection
     {
-        return self::query($b)->whereIn('id', array_values(array_unique($ids)))->with('baseUnit')->get()->keyBy(fn (Item $i) => (string) $i->getKey());
+        return self::query($b)->whereIn('id', array_values(array_unique(array_filter($ids, Str::isUuid(...)))))->with('baseUnit')->get()->keyBy(fn (Item $i) => (string) $i->getKey());
     }
 
     /**

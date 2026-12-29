@@ -6,7 +6,7 @@ return [
     'singular' => 'Book or good',
     'add' => 'Add a book',
     'arrived' => 'Goods came',
-    'nav' => ['label' => 'Shop of books and stationery', 'goods' => 'Books and stationery', 'small' => 'Small goods', 'keys' => 'Quick keys', 'sold' => 'What sold', 'schools' => 'School orders'],
+    'nav' => ['label' => 'Shop of books and stationery', 'goods' => 'Books and stationery', 'small' => 'Small goods', 'keys' => 'Quick keys', 'sold' => 'What sold', 'schools' => 'School orders', 'season' => 'Season of the new year', 'returns' => 'Back to publishers'],
     'none' => 'Nothing is written yet. Add the first book. A name and a price are enough; author, publisher and class can come later.',
     'show' => 'Show',
     'all_kinds' => 'All kinds',

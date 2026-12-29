@@ -44,8 +44,6 @@ class ClothShopDemoSeeder extends Seeder
 
         $business = self::business() ?? BusinessSetup::create($owner, ['name' => self::BUSINESS, 'type' => 'clothing', 'district' => 'gazipur', 'upazila' => 'শ্রীপুর', 'address' => 'মাওনা বাজার']);
         BusinessModule::query()->withoutGlobalScopes()->updateOrCreate(['business_id' => $business->getKey(), 'module' => 'M62'], ['enabled' => true]);
-        // Batch 39: wages of tailors need HR.
-        BusinessModule::query()->withoutGlobalScopes()->updateOrCreate(['business_id' => $business->getKey(), 'module' => 'M79'], ['enabled' => true]);
         CurrentBusiness::set($business, Membership::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('user_id', $owner->getKey())->first());
         Auth::setUser($owner);
 

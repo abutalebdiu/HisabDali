@@ -57,6 +57,7 @@ class BookShopDemoSeeder extends Seeder
 
             $schools = 'App\\Modules\\SchoolOrders\\Database\\Seeders\\SchoolOrderDemo';
             class_exists($schools) && $schools::fill($business, $by);
+            \App\Modules\BookSeasons\Database\Seeders\BookSeasonDemo::fill($business, $by); // batch 40 (M66.04)
         } finally {
             Auth::forgetUser();
             CurrentBusiness::clear();

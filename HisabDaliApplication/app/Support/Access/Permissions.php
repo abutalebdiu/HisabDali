@@ -171,6 +171,36 @@ class Permissions
             'commerce.book_shop' => [['বই ও স্টেশনারি', 'Books and stationery'], 'M66', [
                 'commerce.book_shop.school.view' => [['স্কুলের বইয়ের তালিকা, অর্ডার ও বাকি দেখা', 'View book lists, orders and dues of schools'], false],
                 'commerce.book_shop.school.manage' => [['স্কুলের তালিকা ও অর্ডার লেখা', 'Record book lists and orders of schools'], false],
+                // Batch 40 (M66.04): the season at the start of the year; purchases and returns keep the common keys.
+                'commerce.book_shop.season.view' => [['বছরের শুরুর মৌসুম ও প্রকাশককে ফেরতের হিসাব দেখা', 'View the season at the start of the year and returns to publishers'], false],
+                'commerce.book_shop.season.manage' => [['মৌসুম ও প্রকাশকের ফেরতের শর্ত ঠিক করা', 'Set seasons and terms of return of publishers'], false],
+            ]],
+            // Batch 40: a bakery or sweet shop (M67); goods, purchases, the counter, sales and collections keep the common keys. A recipe is a secret of the shop; what a maker earns is private.
+            'commerce.bakery' => [['বেকারি ও মিষ্টির দোকান', 'Bakery and sweets'], 'M67', [
+                'commerce.bakery.recipe.view' => [['রেসিপি দেখা', 'View recipes'], false],
+                'commerce.bakery.recipe.manage' => [['রেসিপি লেখা ও বদলানো', 'Write and change recipes'], false],
+                'commerce.bakery.batch.view' => [['কত বানানো, বিক্রি ও নষ্ট হলো দেখা', 'View what was made, sold and wasted'], false],
+                'commerce.bakery.batch.record' => [['উৎপাদন ও দিন শেষের নষ্ট লেখা', 'Record production and waste of the day'], false],
+                'commerce.bakery.batch.manage' => [['উৎপাদনের ভুল লেখা বাতিল করা', 'Take back a wrong entry of production'], false],
+                'commerce.bakery.order.view' => [['অনুষ্ঠানের অর্ডার দেখা', 'View orders for events'], false],
+                'commerce.bakery.order.manage' => [['অনুষ্ঠানের অর্ডার নেওয়া, বদলানো ও দেওয়া', 'Take, change and hand over orders for events'], false],
+                'commerce.bakery.supply.view' => [['দোকান ও আউটলেটে মাল দেওয়া ও বাকি দেখা', 'View goods given to shops and outlets, and dues'], false],
+                'commerce.bakery.supply.record' => [['দোকান ও আউটলেটে মাল দেওয়া ও ফেরত লেখা', 'Record goods given to shops and outlets, and returns'], false],
+                'commerce.bakery.supply.manage' => [['আউটলেট ও দাম ঠিক করা, লেখা বাতিল করা', 'Set outlets and prices, take back entries'], false],
+                'commerce.bakery.wage.view' => [['কারিগরের মজুরি ও পাওনা দেখা', 'View wages of makers and what they are owed'], false],
+                'commerce.bakery.wage.manage' => [['মজুরির হার ঠিক করা, মজুরি হিসাব ও দেওয়া', 'Set rates, reckon and pay wages of makers'], false],
+            ]],
+            // Batch 40: catering, decorator and community centre (M68). Who only looks at the calendar sees no money.
+            'service.events' => [['ক্যাটারিং, ডেকোরেটর ও কমিউনিটি সেন্টার', 'Catering, decorator and community centre'], 'M68', [
+                'service.events.booking.view' => [['অনুষ্ঠানের ক্যালেন্ডার ও বুকিং দেখা', 'View the calendar and bookings of events'], false],
+                'service.events.booking.manage' => [['বুকিং নেওয়া ও বদলানো', 'Take and change bookings'], false],
+                'service.events.money.view' => [['বুকিংয়ের দাম, অগ্রিম ও বাকি দেখা', 'View price, advance and dues of a booking'], false],
+                'service.events.money.take' => [['বুকিংয়ের টাকা নেওয়া', 'Take money for a booking'], false],
+                'service.events.money.manage' => [['বিল করা, বুকিং বাতিল, টাকা ফেরত ও বাতিলের নিয়ম', 'Make the bill, call off a booking, give money back, set the rules'], false],
+                'service.events.package.view' => [['মেনু ও সাজসজ্জার প্যাকেজ দেখা', 'View menu and decoration packages'], false],
+                'service.events.package.manage' => [['প্যাকেজ, দাম ও হল ঠিক করা', 'Set packages, prices and halls'], false],
+                'service.events.cost.view' => [['অনুষ্ঠানের খরচ দেখা', 'View costs of an event'], false],
+                'service.events.cost.record' => [['অনুষ্ঠানের বাজার, বাবুর্চি, শ্রমিক ও ভাড়ার খরচ লেখা', 'Record bazar, cooks, labour and hire of an event'], false],
             ]],
             'commerce.seller' => [['অনলাইনে বিক্রি', 'Sell online'], 'M15', [
                 'commerce.seller.profile.view' => [['বিক্রেতা যাচাইয়ের অবস্থা দেখা', 'View seller verification'], false],
@@ -1034,6 +1064,9 @@ class Permissions
                 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.hardware.delivery.manage',
                 // Batch 39: the counter of an agent and of a book shop; limits, taking back, commission and company prices stay with the manager.
                 'commerce.mfs_agent.float.view', 'commerce.mfs_agent.entry.create', 'commerce.mfs_agent.day.close', 'commerce.book_shop.school.view', 'commerce.book_shop.school.manage',
+                // Batch 40: the day's work of a bakery and of a caterer; recipes, prices, wages, bills, calling off and taking back stay with the manager.
+                'commerce.book_shop.season.view', 'commerce.bakery.batch.view', 'commerce.bakery.batch.record', 'commerce.bakery.order.view', 'commerce.bakery.order.manage', 'commerce.bakery.supply.view', 'commerce.bakery.supply.record',
+                'service.events.booking.view', 'service.events.booking.manage', 'service.events.money.view', 'service.events.money.take', 'service.events.package.view', 'service.events.cost.record',
                 // Batch 26: the day's work of a bus, a charging garage and a salon; closing, shares, rates, commission and undoing stay with the manager.
                 'transport.city_bus.sheet.view', 'transport.city_bus.sheet.create', 'transport.charging.log.view', 'transport.charging.log.create',
                 'service.salon.service.view', 'service.salon.appointment.view', 'service.salon.appointment.manage', 'service.salon.bill.view', 'service.salon.bill.create',
@@ -1060,7 +1093,7 @@ class Permissions
                 // Batch 18: sees the offers and coupons; making them stays with the manager.
                 'commerce.seller.promotion.view',
             ],
-            'viewer' => array_values(array_diff($views, ['commerce.mfs_agent.float.view', 'commerce.mfs_agent.commission.view', 'commerce.book_shop.school.view', 'commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
+            'viewer' => array_values(array_diff($views, ['commerce.book_shop.season.view', 'commerce.bakery.recipe.view', 'commerce.bakery.supply.view', 'commerce.bakery.wage.view', 'service.events.money.view', 'service.events.cost.view', 'commerce.mfs_agent.float.view', 'commerce.mfs_agent.commission.view', 'commerce.book_shop.school.view', 'commerce.tailoring.wage.view', 'commerce.phone_shop.used.view', 'commerce.phone_shop.used_paper.view', 'commerce.phone_shop.plan.view', 'commerce.hardware.site.view', 'commerce.hardware.delivery.view', 'commerce.tailoring.measure.view', 'agri.rice_mill.rent.view', 'agri.rice_mill.advance.view', 'agri.rice_mill.cost.view', 'commerce.feed_shop.credit.view', 'commerce.feed_shop.company.view', 'agri.livestock.milk.view', 'agri.livestock.dealer.view', 'home.mess.own.view', 'home.mess.cost.view', 'home.mess.account.view', 'home.rent.tenant.view', 'home.rent.agreement.view', 'home.rent.bill.view', 'home.rent.advance.view', 'home.rent.report.view', 'home.rent.tax.view', 'home.assistant.bill.view', 'home.assistant.paper.view', 'home.assistant.task.view', 'home.assistant.day.view', 'home.family.remit.view', 'home.personal.tax.view', 'hr.employee.view', 'hr.attendance.view', 'hr.salary.view', 'hr.fund.view', 'hr.leaving.view', 'hr.leave.view', 'core.ledger.zakat.view', 'service.salon.commission.view', 'service.travel.traveller.view', 'service.travel.cost.view', 'service.contractor.profit.view', 'service.freelance.wallet.view', 'service.freelance.team.view', 'service.freelance.profit.view', 'community.mosque.member.view', 'community.mosque.donor.view', 'community.mosque.donation.view', 'community.mosque.pay.view', 'community.association.member.view', 'community.association.saving.view', 'community.association.loan.view', 'community.association.passbook.view', 'community.association.profit.view', 'community.building.flat.view', 'community.building.charge.view', 'community.club.member.view', 'community.club.donor.view', 'community.club.gift.view', 'core.business.member.view', 'core.business.role.view', 'core.business.audit_log.view', 'ai.assistant.entry.view', 'ai.assistant.usage.view'])),
         ];
     }
 

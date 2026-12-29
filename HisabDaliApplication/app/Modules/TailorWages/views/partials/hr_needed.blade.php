@@ -1,3 +1,0 @@
-{{-- M62.04 HR (M79) is off: what can still be done here and what to switch on. Included by partials.nav and person. Added by hand (batch 39). --}}
-<section class="card mb-4 max-w-3xl border-amber-300 bg-amber-50 text-sm" role="status"><h2 class="font-semibold">{{ __('tailor_wages.hr_off.title') }}</h2><p class="mt-1">{{ __('tailor_wages.hr_off.text') }}</p>
-    @if (\App\Support\Access\Access::allows('core.registry.module.update'))<a href="{{ route('panel.modules.index') }}" class="btn-secondary mt-2 inline-flex">{{ __('tailor_wages.hr_off.go') }}</a>@else<p class="mt-1">{{ __('tailor_wages.hr_off.ask') }}</p>@endif</section>

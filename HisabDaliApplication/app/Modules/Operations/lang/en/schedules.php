@@ -94,6 +94,7 @@ return [
         'dairy_breeding' => 'Breeding and calving of cows',
         'daily_target' => 'Daily deposit of a driver',
         'travel_due' => 'Instalment for a journey',
+        'event_day' => 'Day of an event', // batch 40
         'home_saving_pay' => 'Instalment of savings',
         'home_saving_end' => 'End of savings',
         'my_task' => 'Regular work',

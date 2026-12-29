@@ -1,0 +1,15 @@
+{{-- M68.03 The rules of the business on advance, dues and calling off; nothing is proposed. Needs $rules, $rows. Added by hand (batch 40). --}}
+@php $n = fn ($v) => $v === null ? null : (str_contains((string) $v, '.') ? rtrim(rtrim((string) $v, '0'), '.') : (string) $v); @endphp
+<x-layouts.panel :title="__('event_money.rules.title')">
+    <a href="{{ route('panel.event_money.index') }}" class="btn-link !px-0">← {{ __('event_money.title') }}</a>
+    <h1 class="text-xl font-semibold sm:text-2xl">{{ __('event_money.rules.title') }}</h1><p class="mb-4 max-w-2xl text-sm text-gray-600">{{ __('event_money.rules.help') }}</p>
+    <form method="POST" action="{{ route('panel.event_money.rules.save') }}" class="max-w-2xl space-y-4" novalidate>@csrf @method('PUT')
+        <section class="card"><h2 class="font-semibold">{{ __('event_money.rules.advance') }}</h2><div class="mt-2 grid grid-cols-2 gap-3"><x-form.select name="advance_type" :label="__('event_money.fields.advance_type')" :options="__('event_money.rules.types')" :value="$rules['advance_type']" /><x-form.number name="advance_value" :label="__('event_money.fields.advance_value')" :value="$n($rules['advance_value'])" /></div></section>
+        <section class="card"><h2 class="font-semibold">{{ __('event_money.rules.rest') }}</h2><div class="mt-2 grid grid-cols-2 gap-3"><x-form.select name="rest" :label="__('event_money.fields.rest')" :options="__('event_money.rules.rests')" :value="$rules['rest']" /><x-form.number name="rest_days" :label="__('event_money.fields.rest_days')" :value="$rules['rest_days']" :decimals="0" /></div></section>
+        <section class="card"><h2 class="font-semibold">{{ __('event_money.rules.cancel') }}</h2><p class="help">{{ __('event_money.rules.cancel_help') }}</p>
+            @for ($i = 0; $i < $rows; $i++)@php $one = $rules['cancel'][$i] ?? null; @endphp
+                <div class="mt-2 grid grid-cols-2 gap-2 border-b border-gray-100 pb-2 sm:grid-cols-[1fr_1fr_2fr]"><x-form.number :name="'cancel['.$i.'][days]'" :label="$i === 0 ? __('event_money.fields.days') : null" :value="$one['days'] ?? null" :decimals="0" aria-label="{{ __('event_money.fields.days') }}" /><x-form.number :name="'cancel['.$i.'][percent]'" :label="$i === 0 ? __('event_money.fields.percent') : null" :value="$n($one['percent'] ?? null)" aria-label="{{ __('event_money.fields.percent') }}" /><div class="col-span-2 sm:col-span-1"><x-form.text :name="'cancel['.$i.'][words]'" :label="$i === 0 ? __('event_money.fields.words') : null" :value="$one['words'] ?? null" maxlength="150" aria-label="{{ __('event_money.fields.words') }}" /></div></div>
+            @endfor</section>
+        <section class="card"><h2 class="font-semibold">{{ __('event_money.rules.move') }}</h2><x-form.textarea name="move" :label="__('event_money.fields.move')" :value="$rules['move']" :help="__('event_money.rules.move_help')" maxlength="300" /></section>
+        <button type="submit" class="btn-primary">{{ __('event_money.rules.save') }}</button></form>
+</x-layouts.panel>

@@ -324,11 +324,12 @@ return [
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
-            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due'],
+            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due', 'event_day'],
             // Batch 27: these have a notice of their own (TravelBookings\Support\DueNews), so the morning job leaves them out.
             // Batch 35: care_task (days of a vaccine plan, CarePlans\Support\CareNews): one notice for all of a farm.
             // Batch 35: dairy_breeding (heat, check, dry off and calving of a cow, DairyBreeding\Support\BreedingNews).
-            'own_news' => ['travel_due', 'care_task', 'dairy_breeding'],
+            // Batch 40: event_day (the day of a booked event, EventBookings\Support\EventNews).
+            'own_news' => ['travel_due', 'care_task', 'dairy_breeding', 'event_day'],
             // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
             'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task'],
             'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra'],
@@ -379,6 +380,7 @@ return [
             'home_saving' => 'HS', // batch 32 (M52.03)
             'mill_run' => 'ML', 'tailor_order' => 'TO', // batch 37 (M61.01, M62.02)
             'repair_ticket' => 'MR', // batch 38 (M63.03)
+            'event_booking' => 'EV', // batch 40 (M68.01)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -440,6 +442,7 @@ return [
             'home_saving' => 'home.personal.saving', // batch 32 (M52.03)
             'mill_run' => 'agri.rice_mill.mill', 'tailor_order' => 'commerce.tailoring.order', // batch 37
             'repair_ticket' => 'commerce.phone_shop.repair', // batch 38 (M63.03)
+            'event_booking' => 'service.events.booking', // batch 40 (M68.01)
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -676,6 +679,10 @@ return [
             'mfs_entry' => 'App\\Modules\\MfsEntries\\Support\\Types\\MfsEntryType', // batch 39 (M65.02, M65.04)
             'mfs_commission' => 'App\\Modules\\MfsEntries\\Support\\Types\\MfsCommissionType', // batch 39 (M65.03)
             'recharge_load' => 'App\\Modules\\MfsEntries\\Support\\Types\\RechargeLoadType', // batch 39 (M65.04)
+            'bake_run' => 'App\\Modules\\BakeBatches\\Support\\BakeRunType', // batch 40 (M67.02)
+            'baker_wage' => 'App\\Modules\\BakerWages\\Support\\Types\\BakerWageType', // batch 40 (M67.05)
+            'baker_wage_pay' => 'App\\Modules\\BakerWages\\Support\\Types\\BakerWagePayType', // batch 40 (M67.05)
+            'event_use' => 'App\\Modules\\EventCosts\\Support\\EventUseType', // batch 40 (M68.04)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
             'livestock_home_use' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockHomeUseType',
@@ -786,6 +793,7 @@ return [
             'mill_run' => 'MN', 'lender_money' => 'KL', // batch 37
             'tailor_wage' => 'DM', 'tailor_wage_pay' => 'DT', // batch 38 (M62.04)
             'mfs_entry' => 'AE', 'mfs_commission' => 'AK', 'recharge_load' => 'AL', // batch 39 (M65)
+            'bake_run' => 'AU', 'baker_wage' => 'AV', 'baker_wage_pay' => 'AW', 'event_use' => 'AZ', // batch 40 (M67, M68)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -902,6 +910,7 @@ return [
             'mill_run' => 'agri.rice_mill.mill.view', 'lender_money' => 'agri.rice_mill.advance.view', // batch 37
             'tailor_wage' => 'commerce.tailoring.wage.view', 'tailor_wage_pay' => 'commerce.tailoring.wage.view', // batch 38
             'mfs_entry' => 'commerce.mfs_agent.commission.view', 'mfs_commission' => 'commerce.mfs_agent.commission.view', 'recharge_load' => 'commerce.mfs_agent.commission.view', // batch 39: their lines tell the commission
+            'bake_run' => 'commerce.bakery.recipe.view', 'baker_wage' => 'commerce.bakery.wage.view', 'baker_wage_pay' => 'commerce.bakery.wage.view', 'event_use' => 'service.events.cost.view', // batch 40
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1504,8 +1513,9 @@ return [
     // Batch 5 (MS3): party roles, credit and dues SMS, recurring bills, petty cash, business SMS, SMS packs and purchases, imports.
     'parties' => [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant'],
+        // Worker: the owner, 29 Dec 2026: a clothing shop (M62) without HR too, a bakery (M67) and a caterer (M68) only with HR (M79).
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51'], 'tenant' => ['M55'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1908,6 +1918,7 @@ return [
             'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', // batch 37
             'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', // batch 38
             'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', // batch 39
+            'commerce.bakery' => 'M67', 'service.events' => 'M68', // batch 40
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2453,7 +2464,10 @@ return [
             // Batch 27 (M43.06): the SMS of a laundry are used up, so nobody is told by SMS that the clothes are ready.
             'laundry.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.laundry.sms.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 38 (M64.03): deliveries to sites that are due today or late, in the morning; no names.
+            'bake_order.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.bakery.order.view', 'module' => 'commerce.bakery', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M67.03)
+            'publisher_return.soon' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.book_shop.season.view', 'module' => 'commerce.book_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M66.04)
             'school_order.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.book_shop.school.view', 'module' => 'commerce.book_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 39 (M66.03)
+            'event.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.events.booking.view', 'module' => 'service.events', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M68.01)
             // Batch 39 (M64.04): prices of a company that came into force by themselves this morning.
             'price_change.applied' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.item.view', 'module' => 'commerce.hardware', 'urgent' => false, 'push' => true, 'push_template' => null],
             'site_delivery.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.hardware.delivery.view', 'module' => 'commerce.hardware', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2549,6 +2563,7 @@ return [
             // Batch 34 (M55.03): time to make the bills of a month, and some rent is late; no name and no sum.
             'rent.bill_time' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.rent.bill.record', 'module' => 'home.rent', 'urgent' => false, 'push' => true, 'push_template' => null],
             'rent.late' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.rent.bill.view', 'module' => 'home.rent', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'bakery.shelf' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.bakery.batch.view', 'module' => 'commerce.bakery', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 40 (M67.02)
             'budget.over' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.report.budget.view', 'module' => 'core.report', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 27 (M44.03): instalments of travellers that are due or late, one notice a day.
             // Batch 28 (M44.06): groups that leave soon and how many papers are not in order; no SMS left for the reminders to customers.
@@ -5778,6 +5793,14 @@ return [
     // the finger, no law), minutes in which a person may take back his own last entry, days back a total can be written, and whether and when he is reminded that the day is not matched. No rate and no limit of a company.
     'mfs_agent' => ['chips' => [500, 1000, 2000, 5000], 'recharge_chips' => [20, 50, 100, 200], 'entry_max' => 500000, 'total_max' => 10000000, 'undo_minutes' => 10, 'back_days' => 31, 'remind' => 1, 'remind_time' => '21:30'],
 
+    // Batch 40 (M67.03): orders for events (BakeOrders\Support\OrderSettings has all of them): days ahead marked soon and days of "the week", how far ahead a day may be typed, goods with a box on the form, rows for others, rows
+    // on a page, hours of the morning notice.
+    'bake_orders' => ['soon_days' => 2, 'week_days' => 7, 'ahead_days' => 400, 'goods_shown' => 60, 'goods_max' => 1000, 'free_rows' => 3, 'per_page' => 30, 'news_hours' => [6, 11]],
+
+    // Batch 40 (M67.04): goods to shops and own outlets (BakeSupplies\Support\SupplySettings): days back a stop can still be written, sales looked through for goods that come back, most of one good at one stop, rows for other
+    // goods, rows on a page. No price, no days to pay and no credit limit is proposed.
+    'bake_supplies' => ['back_days' => 7, 'sales_back' => 200, 'qty_max' => 100000, 'free_rows' => 2, 'per_page' => 30],
+
     // Batch 39 (M66.03): orders of schools (SchoolOrders\Support\SchoolSettings has all of them): goods on one book list, rows the form starts with, rows for goods on no list, goods offered to
     // choose from, most pupils of a class (against a typing slip), days that count as soon, hours of the morning notice, orders on a page.
     'school_orders' => ['list_lines' => 60, 'list_rows' => 12, 'free_rows' => 5, 'goods_max' => 3000, 'pupils_max' => 5000, 'soon_days' => 3, 'news_hours' => [7, 11], 'per_page' => 30],
@@ -5792,4 +5815,26 @@ return [
     // Batch 39 (M64.05): quotations for big orders (BuildQuotes\Support\QuoteSettings has all of them): days a price is held when nobody says (a shop can write others on each quotation), longest, days before
     // the end that count as "soon over", lines of the form at the start, added at one press and at most.
     'build_quotes' => ['hold_days' => 7, 'hold_days_max' => 90, 'soon_days' => 2, 'lines' => 8, 'lines_more' => 6, 'lines_max' => 40, 'per_page' => 30],
+
+    // Batch 40 (M67.01, M67.02): a bakery or sweet shop (BakeGoods\Support\BakeSettings has all of them): rows a recipe starts with and at most, rows for a good without a recipe, most of one good on a day and
+    // most days a good keeps (guards against a slip of the finger), days back the end of a day can be written, hours of the morning notice of goods past their days, rows on a page. No shelf life, recipe or price.
+    'bakery' => ['recipe_rows' => 8, 'recipe_max' => 40, 'free_rows' => 4, 'qty_max' => 1000000, 'shelf_max' => 1000, 'close_days' => 1, 'news_hours' => [7, 11], 'per_page' => 30],
+
+    // Batch 40 (M68.01, M68.03): bookings of events (EventBookings\Support\EventSettings has all of them): days before an event the notice in the app goes at the start (a business may change it), its hours, how
+    // far ahead and back a booking can be written, most guests (a guard against a slip of the finger), bookings on a page. control_guests: the Guest Control Order 1984 speaks of more guests than this, as told by a
+    // lawyer in Prothom Alo, 27 June 2026 (prothomalo.com/lifestyle/8fnhk2qjh0); only a line on the page, to be confirmed. Rules on advance and calling off are typed by each business, none is proposed.
+    'event_bookings' => ['remind_days' => 2, 'news_hours' => [7, 11], 'ahead_days' => 1100, 'back_days' => 60, 'guests_max' => 100000, 'control_guests' => 100, 'per_page' => 30],
+
+    // Batch 40 (M67.05): wages of the makers of a bakery (BakerWages\Support\WageSettings has all of them): most of one rate and of one sum by hand or payment in taka (guards against a slip of the
+    // finger), several who made one batch at most, the largest share of one. No wage is proposed by the software.
+    'baker_wages' => ['max_rate' => 100000, 'max_sum' => 1000000, 'makers_max' => 10, 'share_max' => 100, 'per_page' => 30],
+
+    // Batch 40 (M68.04): costs and teams of events (EventCosts\Support\CostSettings has all of them): rows of a bazar and of own goods on the form, rows of a list to buy at most, days back and ahead
+    // that events are offered on the forms, most of one sum in taka (a guard against a slip of the finger). No price is proposed by the software.
+    'event_costs' => ['bazar_rows' => 8, 'bazar_max' => 60, 'use_rows' => 6, 'buy_max' => 150, 'back_days' => 90, 'ahead_days' => 400, 'max_sum' => 10000000, 'per_page' => 30],
+
+    // Batch 40 (M66.04): the season of a book shop and returns to publishers (BookSeasons\Support\SeasonSettings has all of them): goods on a page of the plan, longest season in days (the same days a year before must
+    // not run into it), most planned of one good and highest "percent more" (guards against a slip of the finger), days before a publisher's last day of return the app says so and its hours, lines of purchases of one
+    // supplier looked at for a return. No terms of any publisher are proposed.
+    'book_seasons' => ['plan_rows' => 50, 'per_page' => 30, 'days_max' => 366, 'plan_max' => 1000000, 'more_max' => 500, 'notice_days' => 7, 'news_hours' => [7, 11], 'lines_max' => 3000],
 ];

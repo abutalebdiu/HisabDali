@@ -185,8 +185,18 @@ Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())
 // Batch 37 (M62.02, M62.03): a tailor: "your clothes are ready" by SMS (off until the shop switches it on), trials and deliveries of the day in the morning; at night old rows, and measurements nobody needed for so long, go.
 Schedule::call(fn () => \App\Modules\TailorSms\Support\ReadySms::run())->everyFiveMinutes()->name('tailor-sms')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\TailorWork\Support\DayNews::run())->hourlyAt(9)->name('tailor-day')->withoutOverlapping();
+// M68.01 (batch 40): how many events there are today and in some days, one line in the morning; dates that were only held fall free when their last day is over.
+Schedule::call(fn () => \App\Modules\EventBookings\Support\EventNews::run())->hourlyAt(23)->name('event-news')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\EventBookings\Support\Bookings::releaseOver())->dailyAt('00:20')->timezone('Asia/Dhaka')->name('event-holds')->withoutOverlapping();
+// M67.03 (batch 40): orders for events that are needed today and tomorrow, one line in the morning.
+Schedule::call(fn () => \App\Modules\BakeOrders\Support\OrderNews::run())->hourlyAt(27)->name('bake-order-news')->withoutOverlapping();
+
+// M66.04 (batch 40): some days before the last day on which a publisher takes books back, one line in the morning.
+Schedule::call(fn () => \App\Modules\BookSeasons\Support\ReturnNews::run())->hourlyAt(26)->name('publisher-return-news')->withoutOverlapping();
 // M66.03 (batch 39): orders of schools that are needed soon or late, one line in the morning.
 Schedule::call(fn () => \App\Modules\SchoolOrders\Support\SchoolNews::run())->hourlyAt(21)->name('school-order-news')->withoutOverlapping();
+// Batch 40 (M67.02): in the morning how many goods of a bakery are past their days (a number only); the hours are in config bakery.news_hours.
+Schedule::call(fn () => \App\Modules\BakeDays\Support\ShelfNews::run())->hourlyAt(24)->name('bakery-shelf-news')->withoutOverlapping();
 // Batch 38 (M64.03): deliveries to sites that are due today or late, one line in the app in the morning.
 Schedule::call(fn () => \App\Modules\SiteDeliveries\Support\DeliveryNews::run())->hourlyAt(16)->name('site-delivery-news')->withoutOverlapping();
 // Batch 39 (M64.04): prices of companies planned for today are put on the goods; in the morning one line in the app says so.

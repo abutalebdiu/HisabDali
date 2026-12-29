@@ -5,6 +5,7 @@ namespace App\Modules\MfsCommissions\Tests;
 use App\Models\AuditLog;
 use App\Models\BusinessModule;
 use App\Modules\DataExports\Support\ExportSets;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\MfsCommissions\Database\Seeders\MfsCommissionDemo;
 use App\Modules\MfsCommissions\Models\MfsCommission;
 use App\Modules\MfsCommissions\Models\MfsCommissionRate;
@@ -58,7 +59,7 @@ class MfsCommissionPagesTest extends TestCase
         // The change log says which company and work, never how much.
         $log = AuditLog::query()->withoutGlobalScopes()->where('event', 'like', 'commerce.mfs_agent.commission.%')->get();
         $this->assertGreaterThanOrEqual(5, $log->count());
-        $this->assertStringNotContainsString('4100', $log->toJson());
+        $this->assertStringNotContainsString('4100', Ids::without($log->toJson()));
     }
 
     public function test_a_sum_that_came_later_is_written_seen_and_taken_back(): void

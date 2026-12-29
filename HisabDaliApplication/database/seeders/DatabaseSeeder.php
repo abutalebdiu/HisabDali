@@ -178,6 +178,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\BuildGoods\Database\Seeders\HardwareDemoSeeder::class);
             // Batch 39: "নমুনা মোবাইল ব্যাংকিং পয়েন্ট" (M65): three floats, two recharge balances and the drawer, two days of entries, one day matched; then commission and recharge.
             $this->call(\App\Modules\MfsFloats\Database\Seeders\MfsAgentDemoSeeder::class);
+            // Batch 40: "নমুনা মিষ্টি ও বেকারি" (M67): raw materials, six goods with recipes, two days baked and sold, one waste; then orders, goods to shops, wages.
+            $this->call(\App\Modules\BakeGoods\Database\Seeders\BakeryDemoSeeder::class);
+            // Batch 40: "নমুনা কমিউনিটি সেন্টার ও ক্যাটারিং" (M68): two halls, three shifts, packages, four bookings with their money, then costs.
+            $this->call(\App\Modules\EventBookings\Database\Seeders\CateringDemoSeeder::class);
             // Batch 39: "নমুনা লাইব্রেরি ও স্টেশনারি" (M66): books with an old and a new edition, small goods, purchases, sales, quick keys; then orders of schools.
             $this->call(\App\Modules\BookGoods\Database\Seeders\BookShopDemoSeeder::class);
             // Batch 22: providers of services (M81.02), one of them a business of রহিম.

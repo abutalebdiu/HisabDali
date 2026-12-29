@@ -23,9 +23,10 @@ final class SchoolDues
      * Sales with something still open, the oldest first.
      *
      * @param  list<string>  $partyIds
+     * @param  bool  $over  also those with more set against them than they come to by now (goods came back): open is below zero there
      * @return array<string, list<array{voucher_id: string, number: string, day: string, total: int, open: int}>> by party
      */
-    public static function open(Business $b, array $partyIds): array
+    public static function open(Business $b, array $partyIds, bool $over = false): array
     {
         $out = array_fill_keys($partyIds, []);
         $papers = fn () => DB::table('vouchers')->where('business_id', $b->getKey())->where('status', Voucher::POSTED);
@@ -45,7 +46,7 @@ final class SchoolDues
 
         foreach ($sales as $s) {
             $open = (int) $s->due_paisa - ($off[(string) $s->id] ?? 0);
-            $open > 0 && $out[(string) $s->party_id][] = ['voucher_id' => (string) $s->id, 'number' => (string) $s->number, 'day' => substr((string) $s->voucher_date, 0, 10), 'total' => (int) $s->total_paisa, 'open' => $open];
+            ($open > 0 || ($over && $open < 0)) && $out[(string) $s->party_id][] = ['voucher_id' => (string) $s->id, 'number' => (string) $s->number, 'day' => substr((string) $s->voucher_date, 0, 10), 'total' => (int) $s->total_paisa, 'open' => $open];
         }
 
         return $out;

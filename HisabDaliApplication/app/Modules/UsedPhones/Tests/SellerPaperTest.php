@@ -3,6 +3,7 @@
 namespace App\Modules\UsedPhones\Tests;
 
 use App\Modules\Sellers\Support\SellerSettings;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\Sellers\Support\SellerStores;
 use App\Modules\UsedPhones\Models\UsedPhone;
 use App\Modules\UsedPhones\Models\UsedPhonePaper;
@@ -80,7 +81,7 @@ class SellerPaperTest extends TestCase
             $this->get(route('panel.used_phones.'.$page, $phone))->assertOk()->assertDontSee('4321')->assertDontSee('৪৩২১');
         }
 
-        $this->assertStringNotContainsString('4321', DB::table('audit_logs')->where('event', 'like', 'commerce.phone_shop.used_paper%')->get()->toJson());
+        $this->assertStringNotContainsString('4321', Ids::without(DB::table('audit_logs')->where('event', 'like', 'commerce.phone_shop.used_paper%')->get()->toJson()));
         $this->assertSame(2, DB::table('audit_logs')->where('event', 'commerce.phone_shop.used_paper.seen')->count());
 
         $this->only(['commerce.phone_shop.used.view', 'commerce.phone_shop.used.manage']);

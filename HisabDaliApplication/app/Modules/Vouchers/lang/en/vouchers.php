@@ -122,6 +122,10 @@ return [
         'mfs_entry' => 'Cash in, cash out or recharge',
         'mfs_commission' => 'Commission received',
         'recharge_load' => 'Recharge balance bought',
+        'bake_run' => 'Production of a bakery',
+        'baker_wage' => 'Wages of a maker',
+        'baker_wage_pay' => 'Wages paid to a maker',
+        'event_use' => 'Own goods used at an event',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',
         'service_let_off' => 'Service bill let off',

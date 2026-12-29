@@ -275,6 +275,31 @@ class DashboardController extends Controller
                 ['label' => __('book_goods.add'), 'icon' => 'plus', 'route' => 'panel.book_goods.create', 'key' => 'core.inventory.item.create', 'module' => 'M66'],
                 ['label' => __('book_goods.nav.schools'), 'icon' => 'users', 'route' => 'panel.school_orders.index', 'key' => 'commerce.book_shop.school.view', 'module' => 'M66'],
                 ['label' => __('book_goods.nav.small'), 'icon' => 'tag', 'route' => 'panel.small_goods.index', 'key' => 'core.inventory.item.view', 'module' => 'M66'],
+                ['label' => __('book_goods.nav.season'), 'icon' => 'calendar', 'route' => 'panel.book_seasons.index', 'key' => 'commerce.book_shop.season.view', 'module' => 'M66'], // batch 40 (M66.04)
+            ];
+        }
+
+        // Batch 40 (M68): a caterer, decorator or community centre: the calendar, a new booking, money, what was spent. Nothing of the sales module is needed.
+        if ($business->type === 'catering') {
+            $rows = [
+                ['label' => __('event_bookings.calendar.title'), 'icon' => 'calendar', 'route' => 'panel.event_bookings.index', 'key' => 'service.events.booking.view', 'module' => 'M68'],
+                ['label' => __('event_bookings.new'), 'icon' => 'plus', 'route' => 'panel.event_bookings.create', 'key' => 'service.events.booking.manage', 'module' => 'M68'],
+                ['label' => __('event_money.take_title'), 'icon' => 'cash', 'route' => 'panel.event_money.index', 'key' => 'service.events.money.take', 'module' => 'M68'],
+                ['label' => __('event_bookings.home.cost'), 'icon' => 'bag', 'route' => 'panel.event_costs.create', 'key' => 'service.events.cost.record', 'module' => 'M68'],
+                ['label' => __('event_bookings.home.coming'), 'icon' => 'check', 'route' => 'panel.event_bookings.list', 'key' => 'service.events.booking.view', 'module' => 'M68'],
+            ];
+        }
+
+        // Batch 40 (M67): a bakery or sweet shop: the counter (or the sale form without it), what was made, the end of the day, orders for events, shops that take goods.
+        if ($business->type === 'bakery') {
+            $rows = [
+                ModuleSwitch::on($business, 'M14') && ReportAccess::holds($business, $user, 'commerce.pos.sale.create')
+                    ? ['label' => __('small_goods.counter'), 'icon' => 'cash', 'route' => 'panel.pos.index', 'key' => 'commerce.pos.sale.create', 'module' => 'M14']
+                    : ['label' => __('panel.dashboard.q_sale'), 'icon' => 'cash', 'route' => 'panel.sales.create', 'key' => 'core.sales.sale.create', 'module' => 'core.sales'],
+                ['label' => __('bake_batches.title'), 'icon' => 'plus', 'route' => 'panel.bake_batches.index', 'key' => 'commerce.bakery.batch.record', 'module' => 'M67'],
+                ['label' => __('bake_days.title'), 'icon' => 'check', 'route' => 'panel.bake_days.index', 'key' => 'commerce.bakery.batch.record', 'module' => 'M67'],
+                ['label' => __('bake_batches.home.orders'), 'icon' => 'calendar', 'route' => 'panel.bake_orders.index', 'key' => 'commerce.bakery.order.view', 'module' => 'M67'],
+                ['label' => __('bake_batches.home.supplies'), 'icon' => 'truck', 'route' => 'panel.bake_supplies.index', 'key' => ReportAccess::holds($business, $user, 'commerce.bakery.supply.view') ? 'commerce.bakery.supply.view' : 'commerce.bakery.supply.record', 'module' => 'M67'],
             ];
         }
 
@@ -327,6 +352,10 @@ class DashboardController extends Controller
             // Batch 37 (M61): the mill, the storage or both.
             'ricemill' => array_merge(\App\Modules\MillRuns\Support\MillKinds::does($business, 'mill') ? [['mill_goods', 'panel.mill_goods.index', 'core.inventory.item.create'], ['paddy_buys', 'panel.paddy_buys.create', 'core.purchase.purchase.create'], ['mill_runs', 'panel.mill_runs.create', 'agri.rice_mill.mill.record']] : [],
                 \App\Modules\MillRuns\Support\MillKinds::does($business, 'storage') ? array_filter([['cold_rooms', 'panel.cold_rooms.index', 'agri.rice_mill.storage.manage'], ['cold_seasons', 'panel.cold_seasons.index', 'agri.rice_mill.storage.manage'], ['cold_lots', 'panel.cold_lots.index', 'agri.rice_mill.storage.record']], fn ($s) => Route::has($s[1])) : []),
+            // Batch 40 (M67).
+            'bakery' => [['bake_goods', 'panel.bake_goods.index', 'core.inventory.item.create'], ['bake_recipes', 'panel.bake_recipes.index', 'commerce.bakery.recipe.manage'], ['bake_batches', 'panel.bake_batches.index', 'commerce.bakery.batch.record']],
+            // Batch 40 (M68).
+            'catering' => [['event_halls', 'panel.event_halls.index', 'service.events.package.manage'], ['event_packages', 'panel.event_packages.create', 'service.events.package.manage'], ['event_bookings', 'panel.event_bookings.create', 'service.events.booking.manage']],
             // Batch 39 (M65).
             'mfs_agent' => [['mfs_floats', 'panel.mfs_floats.start', 'commerce.mfs_agent.float.manage'], ['mfs_entries', 'panel.mfs_entries.index', 'commerce.mfs_agent.entry.create'], ['mfs_days', 'panel.mfs_days.index', 'commerce.mfs_agent.day.close']],
             // Batch 38 (M64).

@@ -139,6 +139,10 @@ final class SyncEntities
         'mfs_entry' => ['commerce.mfs_agent', 'commerce.mfs_agent.commission.view', null, null], // batch 39; its lines tell the commission
         'mfs_commission' => ['commerce.mfs_agent', 'commerce.mfs_agent.commission.view', null, null],
         'recharge_load' => ['commerce.mfs_agent', 'commerce.mfs_agent.commission.view', null, null],
+        'bake_run' => ['commerce.bakery', 'commerce.bakery.recipe.view', null, null], // batch 40
+        'baker_wage' => ['commerce.bakery', 'commerce.bakery.wage.view', null, null],
+        'baker_wage_pay' => ['commerce.bakery', 'commerce.bakery.wage.view', null, null],
+        'event_use' => ['service.events', 'service.events.cost.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],
         'livestock_purchase' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
         'livestock_sale' => ['agri.livestock', 'agri.livestock.profit.view', null, null],
@@ -475,12 +479,12 @@ final class SyncEntities
                 'model' => Schedule::class, 'module_key' => 'core.operation', 'tier' => 2,
                 'view' => ['agri.crop_cycle.schedule.view', 'core.operation.reminder.view'],
                 // Batch 21: what a driver has to bring is nobody's task and not for everybody who sees reminders.
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('schedule_type', \App\Modules\Operations\Support\ScheduleLinks::quiet()),
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('schedule_type', self::hiddenSchedules($keys)),
             ],
             'schedule_occurrence' => [
                 'model' => ScheduleOccurrence::class, 'module_key' => 'core.operation', 'tier' => 2,
                 'view' => ['agri.crop_cycle.schedule.view', 'core.operation.reminder.view'],
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('schedule_id', \Illuminate\Support\Facades\DB::table('schedules')->where('business_id', $b->getKey())->whereIn('schedule_type', \App\Modules\Operations\Support\ScheduleLinks::quiet())->select('id')),
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereNotIn('schedule_id', \Illuminate\Support\Facades\DB::table('schedules')->where('business_id', $b->getKey())->whereIn('schedule_type', self::hiddenSchedules($keys))->select('id')),
                 'history_filter' => fn (Builder $q, string $from) => $q->where(fn ($w) => $w->where('status', 'pending')->orWhere('due_on', '>=', $from)),
             ],
             'document' => [
@@ -609,6 +613,12 @@ final class SyncEntities
         };
 
         return $key ?? false;
+    }
+
+    /** Dates that are nobody's task; batch 40 (M68.01): the day of an event has the title of the booking, so only for who sees bookings. @param list<string> $keys @return list<string> */
+    private static function hiddenSchedules(array $keys): array
+    {
+        return [...\App\Modules\Operations\Support\ScheduleLinks::quiet(), ...(in_array('service.events.booking.view', $keys, true) ? [] : ['event_day'])];
     }
 
     // ---------------------------------------------------------------- asset and operation types

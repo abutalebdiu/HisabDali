@@ -94,6 +94,7 @@ return [
         'dairy_breeding' => 'গাভীর প্রজনন ও বাচ্চা',
         'daily_target' => 'চালকের দৈনিক জমা',
         'travel_due' => 'যাত্রার কিস্তি',
+        'event_day' => 'অনুষ্ঠানের দিন', // batch 40
         'home_saving_pay' => 'সঞ্চয়ের কিস্তি',
         'home_saving_end' => 'সঞ্চয়ের মেয়াদ শেষ',
         'my_task' => 'নিয়মিত কাজ',

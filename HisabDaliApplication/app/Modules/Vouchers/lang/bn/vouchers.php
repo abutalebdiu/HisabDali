@@ -126,6 +126,10 @@ return [
         'mfs_entry' => 'ক্যাশ ইন, ক্যাশ আউট বা রিচার্জ',
         'mfs_commission' => 'পাওয়া কমিশন',
         'recharge_load' => 'রিচার্জের ব্যালেন্স কেনা',
+        'bake_run' => 'উৎপাদন (বেকারি)',
+        'baker_wage' => 'কারিগরের মজুরি',
+        'baker_wage_pay' => 'কারিগরকে মজুরি দেওয়া',
+        'event_use' => 'অনুষ্ঠানে লাগা নিজের মাল',
         // Batch 23 (M81.11).
         'service_fee' => 'সেবার বিলে HisabDali-র ফি',
         'service_let_off' => 'সেবার বিলে ছাড়',

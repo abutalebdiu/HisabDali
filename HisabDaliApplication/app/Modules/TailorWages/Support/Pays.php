@@ -29,7 +29,7 @@ final class Pays
      * @param  array{account_id: string, day: string, key: string, ahead: bool, note?: ?string}  $form
      * @return Collection<int, TailorWagePayment>
      *
-     * @throws WageException nobody_paid, person, ahead, in_hr, hr_off|\App\Modules\Vouchers\Support\VoucherException|\App\Modules\Ledger\Support\PostingException
+     * @throws WageException nobody_paid, person, ahead, in_hr|\App\Modules\Vouchers\Support\VoucherException|\App\Modules\Ledger\Support\PostingException
      */
     public static function pay(Business $business, array $sums, array $form, string $userId): Collection
     {
@@ -55,7 +55,6 @@ final class Pays
                 $ahead = max(0, $paisa - max(0, $owed[$partyId] ?? 0));
 
                 if ($ahead > 0) {
-                    WagePeople::needHr($business, 'pay.'.$partyId); // what is owed is paid also without HR, an advance is not
                     in_array($partyId, $hr, true) && throw new WageException('in_hr', ['name' => $party->name], 'pay.'.$partyId);
                     $form['ahead'] || throw new WageException('ahead', ['name' => $party->name, 'owed' => Money::show(max(0, $owed[$partyId] ?? 0)), 'more' => Money::show($ahead)], 'ahead');
                 }

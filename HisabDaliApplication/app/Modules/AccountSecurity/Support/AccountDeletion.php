@@ -466,9 +466,37 @@ class AccountDeletion
                 \App\Modules\SiteDeliveries\Support\Deliveries::forget((string) $user->getKey());
             }
 
+            // M67.03, M67.04 (batch 40): places and words of orders for events, notes of the round.
+            if (Schema::hasTable('bake_supplies')) {
+                \App\Modules\BakeOrders\Support\BakeOrders::forget((string) $user->getKey());
+                \App\Modules\BakeSupplies\Support\Outlets::forget((string) $user->getKey());
+            }
+
             // M66.03 (batch 39): words of schools, their lists and orders.
             if (Schema::hasTable('school_orders')) {
                 \App\Modules\SchoolOrders\Support\Schools::forget((string) $user->getKey());
+            }
+
+            // M67.05, M68.04 (batch 40): words about makers and teams.
+            if (Schema::hasTable('baker_wage_lines') && Schema::hasTable('event_team_jobs')) {
+                \App\Modules\BakerWages\Support\Reckon::forget((string) $user->getKey());
+                \App\Modules\EventCosts\Support\EventCostReport::forget((string) $user->getKey());
+            }
+
+            // M67.01, M67.02 (batch 40): how things are made, and words on what was made.
+            if (Schema::hasTable('bake_batches')) {
+                \App\Modules\BakeRecipes\Support\Recipes::forget((string) $user->getKey());
+                \App\Modules\BakeBatches\Support\Batches::forget((string) $user->getKey());
+            }
+
+            // M66.04 (batch 40): words on seasons, terms of publishers and books sent back to them.
+            if (Schema::hasTable('book_returns')) {
+                \App\Modules\BookSeasons\Support\PublisherReturns::forget((string) $user->getKey());
+            }
+
+            // M68.01 (batch 40): titles, places and words of booked events.
+            if (Schema::hasTable('event_bookings')) {
+                \App\Modules\EventBookings\Support\Bookings::forget((string) $user->getKey());
             }
 
             // M65.02 (batch 39): words on the matched days of an agent.

@@ -3,6 +3,7 @@
 namespace App\Modules\TailorWages\Tests;
 
 use App\Models\AuditLog;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Reports\Support\ReportPeriod;
@@ -53,7 +54,7 @@ class TailorWageTest extends TestCase
         $this->refuses('ahead', fn () => $this->pay($this->karim, 101));
 
         // No sum in the change log, and none in what others read of the voucher.
-        $this->assertStringNotContainsString('300', AuditLog::query()->withoutGlobalScopes()->where('event', 'like', 'commerce.tailoring.wage%')->get()->toJson());
+        $this->assertStringNotContainsString('300', Ids::without(AuditLog::query()->withoutGlobalScopes()->where('event', 'like', 'commerce.tailoring.wage%')->get()->toJson()));
     }
 
     public function test_the_index_keeps_a_piece_from_being_paid_twice(): void
