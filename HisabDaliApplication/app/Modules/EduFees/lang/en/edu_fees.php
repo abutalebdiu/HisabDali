@@ -22,10 +22,12 @@ return [
     'group' => [
         'school' => 'Class',
         'coaching' => 'Batch',
+        'tutor' => 'Place',
     ],
     'every' => [
         'school' => 'Every class',
         'coaching' => 'Every batch',
+        'tutor' => 'Every place',
     ],
     'kinds' => [
         'monthly' => 'Monthly fees',
@@ -169,6 +171,8 @@ return [
         'title' => 'Discounts and extra fees',
         'none' => 'No discount or extra fee written.',
         'takes' => 'takes this fee',
+        'own' => ':place: a fee of their own, :sum',
+        'own_none' => ':place: nothing is asked for this month',
         'less' => ':sum less (:why)',
         'from' => 'from :from',
         'between' => ':from to :until',
@@ -205,6 +209,7 @@ return [
         'help' => [
             'school' => 'Whoever is in a class that month is asked the monthly fees. Pressing again asks nobody twice.',
             'coaching' => 'Whoever is in a batch that month is asked the monthly fees, for each batch. Pressing again asks nobody twice.',
+            'tutor' => 'The fee of that month is asked of everybody you teach in it. Pressing again asks nobody twice. Usually nothing has to be done here.',
         ],
         'not_set' => 'The fees of :month are not set yet.',
         'ran' => 'The fees of :month were set on :date (:who).',
@@ -271,6 +276,7 @@ return [
         'let_off_back' => ':student: letting off of :fee taken back',
         'changed' => ':student: sum of :fee changed',
         'term_discount' => ':student: discount on :fee written',
+        'term_own' => ':student: a sum of their own for :fee',
         'term_takes' => ':student: takes :fee',
         'term_ended' => ':student: agreement on :fee ended',
         'taken' => 'Fees taken, receipt :number, :n fees',
@@ -304,5 +310,29 @@ return [
         'more' => ':fee: only :sum is owed now, no more can be taken.',
         'more_total' => 'Only :sum is owed here. To take more choose coming months.',
         'undone' => 'This receipt was taken back already.',
+    ],
+
+    // Batch 44 (M75): a private tutor has a monthly fee and no office (Houses::say). What is not here is said as for everybody.
+    'tutor' => [
+        // What a tutor is refused, in the words of his pages.
+        'errors' => [
+            'not_group' => 'This place was not found.', 'not_head' => 'Choose one that is in use.', 'no_rate' => 'No fee is written for :month.', 'no_rate_for' => 'No sum is written for them. Write one here or on "What costs how much".',
+            'nobody' => 'Choose at least one place with students.', 'monthly_head' => 'Monthly fees are set on "Set the fees of a month".', 'lines_max' => 'Too many months at once. Take them in parts.',
+        ],
+        'title' => 'Fees', 'help' => 'Who has to pay how much, the oldest first.', 'none_yet' => 'No fee is written yet. It is written together with the place where you teach.', 'gone' => 'no longer taught', 'of_student' => 'Fees', 'search' => 'Name, number or mobile', 'search_roll' => 'Student number',
+        'kinds' => ['monthly' => 'Monthly fee', 'admission' => 'Admission', 'exam' => 'Exam', 'other' => 'Other money'],
+        'nav' => ['index' => 'Who pays', 'month' => 'Set the fees of a month', 'ask' => 'Ask for other money', 'heads' => 'What costs how much'],
+        'buttons' => ['take' => 'Take money', 'head' => 'Write a fee', 'next' => 'Who pays', 'discount' => 'Take less'],
+        'fields' => ['head_id' => 'For what', 'groups' => 'Which place', 'percent' => 'Percent less', 'taka' => 'Or how much less', 'title' => 'What for'],
+        'take' => ['title' => 'Take money', 'by_row' => 'Write the sum for each month'],
+        'receipt' => ['title' => 'Receipt', 'undone' => 'This receipt was taken back. The fees it had paid are owed again.', 'copy_office' => 'Copy of the tutor'],
+        'term_why' => ['staff' => 'Relative or friend'],
+        'row' => ['astray' => 'There were no lessons here in this month, but money was taken. Look at the receipt and put it right.'],
+        'student' => ['title' => 'Fees of the student', 'of' => ':who: fees', 'link' => 'Page of the fees', 'none' => 'No monthly fee was asked yet.'],
+        'term' => ['title' => 'Own fee and discounts', 'none' => 'Nothing special is written.', 'takes' => 'Pays this', 'add' => 'Take less', 'takes_add' => 'This student pays something that is not for all'],
+        'dues' => ['help' => 'By place, the oldest first.', 'no_group' => 'No place', 'private' => 'Who owes how much is only for you to know.', 'columns' => ['group' => 'Place', 'roll' => 'Number in the list']],
+        'month' => ['title' => 'Set the fees of a month', 'not_set' => 'The fees of :month are not set yet.', 'ran' => 'The fees of :month were set on :date (:who).', 'no_rate' => 'No fee is written for :month.', 'all_there' => 'Everybody\'s fee is set, nothing new.', 'button' => 'Set the fees of :month', 'without' => 'Nothing is asked of :n students: no fee is written, or there are no lessons in that month.',
+            'whole' => 'The whole month is asked. To take less, change the sum on the student\'s page of fees.', 'auto_on' => 'It also happens by itself on the 1st of the month.', 'back' => 'Take the fees of this month back'],
+        'ask' => ['title' => 'Ask for other money', 'help' => 'Books, sheets, an exam or anything else, for one or more places.', 'no_head' => 'Nothing but the monthly fee is written yet.', 'title_help' => 'For example "Sheets". Left empty, the written name stays. Do not write anybody\'s name.', 'sum_help' => 'Left empty, it is taken from "What costs how much".', 'button' => 'Ask for it'],
     ],
 ];

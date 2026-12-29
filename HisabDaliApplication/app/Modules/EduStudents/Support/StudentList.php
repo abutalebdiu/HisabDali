@@ -102,8 +102,8 @@ final class StudentList
         self::left($business, $house, 'exported', $mobiles, count($rows));
 
         return ReportExport::excel([
-            'business' => $business, 'user' => $user, 'title' => $group === null ? (string) __('edu_students.title') : $group->spoken(), 'period' => ReportPeriod::make('today', default: 'today'),
-            'columns' => array_map(fn (string $key) => ['key' => $key, 'label' => (string) __('edu_students.columns.'.$key)], self::columns($group, $mobiles)),
+            'business' => $business, 'user' => $user, 'title' => $group === null ? (string) Houses::say($house, 'edu_students.title') : $group->spoken(), 'period' => ReportPeriod::make('today', default: 'today'),
+            'columns' => array_map(fn (string $key) => ['key' => $key, 'label' => (string) Houses::say($house, 'edu_students.columns.'.$key)], self::columns($group, $mobiles)),
             'rows' => $rows, 'totals' => null, 'filters' => [],
         ], 'students.xlsx');
     }

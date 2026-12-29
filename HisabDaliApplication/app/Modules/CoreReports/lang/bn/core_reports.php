@@ -185,6 +185,7 @@ return [
             'process_in' => 'ভাঙানো বা শুকানো থেকে এসেছে',
             'harvest_true_up' => 'ফসলের দাম ঠিক করা',
             'shortage_revaluation' => 'ঘাটতির দাম ঠিক করা',
+            'worth_put_right' => 'কেনা বা তৈরির খরচ ঠিক করা', // batch 44
         ],
         'cols' => [
             'date' => 'তারিখ',

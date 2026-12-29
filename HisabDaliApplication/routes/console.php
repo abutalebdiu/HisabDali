@@ -182,7 +182,12 @@ Schedule::call(fn () => \App\Modules\CoopPassbook\Support\Statements::run())->ho
 Schedule::call(fn () => \App\Modules\FlatNotices\Support\Reminders::run())->hourly()->name('flat-dues')->withoutOverlapping();
 // Batch 43 (M73.03): fees owed, by SMS once a month, and receipts of the last evening; only for schools and coaching centres that switched it on.
 Schedule::call(fn () => \App\Modules\EduMessages\Support\DuesSms::run())->hourlyAt(6)->name('edu-dues')->withoutOverlapping();
+// Batch 44 (M75.04): a tutor's gentle SMS on the fee date, and his own notice in the app that morning.
+Schedule::call(fn () => \App\Modules\EduMessages\Support\FeeDaySms::run())->hourlyAt(7)->name('edu-fee-days')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\EduTutor\Support\FeeDayNotice::run())->dailyAt('07:30')->timezone('Asia/Dhaka')->name('tutor-fee-days')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\EduMessages\Support\ReceiptSms::run())->hourlyAt(8)->name('edu-receipts')->withoutOverlapping();
+// Batch 44 (M74.03): who was not in a lesson, some minutes after the attendance was saved; only for coaching centres that switched it on.
+Schedule::call(fn () => \App\Modules\EduDays\Support\AbsentSms::run())->everyFiveMinutes()->name('edu-absent')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundrySms\Support\Told::purge())->dailyAt('03:30')->timezone('Asia/Dhaka')->name('laundry-sms-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\LaundryClaims\Support\ClaimPhotos::purge())->dailyAt('03:35')->timezone('Asia/Dhaka')->name('laundry-claims-purge')->withoutOverlapping();
 // Batch 37 (M62.02, M62.03): a tailor: "your clothes are ready" by SMS (off until the shop switches it on), trials and deliveries of the day in the morning; at night old rows, and measurements nobody needed for so long, go.
@@ -383,3 +388,7 @@ Schedule::call(fn () => \App\Modules\EduStudents\Support\Wiping::run())->dailyAt
 
 // Batch 43 (M74.01): batches of a coaching centre whose first day has come begin.
 Schedule::call(fn () => \App\Modules\EduBatches\Support\Batches::startDue())->dailyAt('00:05')->timezone('Asia/Dhaka')->name('edu-batches-begin')->withoutOverlapping();
+
+// Batch 44 (M76.01): SMS on the evening before a booked visit to a chamber, where that is switched on; names of patients whose last visit is longer ago than the lawyer's opinion allows are taken off.
+Schedule::call(fn () => \App\Modules\ChamberSerials\Support\SerialSms::run())->everyFifteenMinutes()->name('chamber-evening-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\ChamberPatients\Support\Patients::wipeOld())->dailyAt('02:45')->timezone('Asia/Dhaka')->name('chamber-names')->withoutOverlapping();

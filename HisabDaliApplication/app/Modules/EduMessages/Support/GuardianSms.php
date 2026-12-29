@@ -12,6 +12,8 @@ use App\Modules\Notifications\Support\Notify;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Sms\Models\SmsMessage;
 use App\Modules\Sms\Support\BusinessSms;
+use App\Modules\Sms\Support\SmsText;
+use App\Modules\Sms\Support\SmsWallet;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
@@ -40,26 +42,29 @@ final class GuardianSms
 
     public const RECEIPT = 'fee_receipt';
 
-    public const PURPOSES = [self::DUES, self::RECEIPT];
+    /** Batch 44 (M74.03): a student was not in a lesson (EduDays\Support\AbsentSms). */
+    public const ABSENT = 'class_absent';
+
+    public const PURPOSES = [self::DUES, self::RECEIPT, self::ABSENT];
 
     /**
      * Who of these can get one now, and what it takes from the balance.
      *
-     * @param  Collection<array-key, object{party: Party, students: list<string>, sms_ok: bool, body: string}>  $rows
-     * @param  list<string>|null  $pick  ids of parties; null = everybody who can
+     * @param  Collection<array-key, object{party: Party, students: list<string>, sms_ok: bool, body: string}>  $rows  with 'key' and 'ref' of its own a row stands for one student, not for a guardian (batch 44)
+     * @param  list<string>|null  $pick  ids of parties (or keys); null = everybody who can
      * @return array{ready: list<object>, blocks: array<string, ?string>, preview: array{count: int, segments: int, balance: int, enough: bool}}
      */
     public static function plan(Business $business, string $house, string $kind, string $ref, Collection $rows, ?array $pick = null): array
     {
-        $told = self::told($business, $house, $kind, $ref);
+        $told = self::told($business, $house, $kind, $ref, $rows->map(fn (object $r) => $r->ref ?? null)->filter()->values()->all());
         [$ready, $blocks] = [[], []];
 
         foreach ($rows as $row) {
-            $id = (string) $row->party->getKey();
+            $id = (string) ($row->key ?? $row->party->getKey());
             $blocks[$id] = match (true) {
                 ! $row->sms_ok => 'not_agreed',
                 BusinessSms::normalizeMobile($row->party->mobile) === null || ! $row->party->canGetSms() => 'no_mobile',
-                isset($told[$id]) => 'told',
+                isset($told[(string) ($row->ref ?? $id)]) => 'told',
                 default => null,
             };
 
@@ -92,17 +97,26 @@ final class GuardianSms
                 continue;
             }
 
+            // By itself nothing is tried on an empty wallet: every few minutes one more SMS that did not go would stand in the list, with the number and the words (batch 44).
+            if ($byItself && SmsWallet::balance($business) < SmsText::segments($r->body)) {
+                $done['empty'] = true;
+
+                break;
+            }
+
             $id = (new EduMessage)->newUniqueId();
 
             // Only the press that took the row sends it.
-            if (EduMessage::query()->withoutGlobalScope('business')->toBase()->insertOrIgnore(['id' => $id, 'business_id' => $business->getKey(), 'house' => $house, 'party_id' => $r->party->getKey(), 'students' => json_encode(array_values($r->students)), 'kind' => $kind, 'ref_id' => $ref, 'day' => MessageSettings::today(), 'by_itself' => $byItself, 'state' => EduMessage::SENDING, 'created_by' => $userId, 'created_at' => now(), 'updated_at' => now()]) !== 1) {
+            if (EduMessage::query()->withoutGlobalScope('business')->toBase()->insertOrIgnore(['id' => $id, 'business_id' => $business->getKey(), 'house' => $house, 'party_id' => $r->party->getKey(), 'students' => json_encode(array_values($r->students)), 'kind' => $kind, 'ref_id' => $r->ref ?? $ref, 'day' => MessageSettings::today(), 'by_itself' => $byItself, 'state' => EduMessage::SENDING, 'created_by' => $userId, 'created_at' => now(), 'updated_at' => now()]) !== 1) {
                 continue;
             }
 
             $row = EduMessage::query()->withoutGlobalScope('business')->findOrFail($id);
 
             try {
-                $message = BusinessSms::send($business, (string) $r->party->mobile, $r->body, $kind === EduMessage::DUES ? self::DUES : self::RECEIPT, $r->party, $row, $userId);
+                $message = BusinessSms::send($business, (string) $r->party->mobile, $r->body, match ($kind) {
+                    EduMessage::DUES => self::DUES, EduMessage::ABSENT => self::ABSENT, default => self::RECEIPT
+                }, $r->party, $row, $userId);
             } catch (Throwable $e) {
                 Log::warning('edu_messages.sms failed', ['id' => $id, 'error' => $e::class]);
                 $row->forceFill(['state' => EduMessage::FAILED])->save();
@@ -133,7 +147,7 @@ final class GuardianSms
     /** The SMS that were bought are used up: one line in the app in a month, not one for every message that did not go. */
     public static function tellEmpty(Business $business, string $house): void
     {
-        Notify::send($business, null, $house.'.sms_empty', ['title_key' => 'edu_messages.sms_empty.title', 'body_key' => 'edu_messages.sms_empty.body', '_dedupe' => $business->getKey().':'.substr(MessageSettings::today(), 0, 7)], route(Houses::get($house)['route'].'messages.index', absolute: false));
+        Notify::send($business, null, $house.'.sms_empty', ['title_key' => 'edu_messages.'.($house === Houses::TUTOR ? 'tutor.' : '').'sms_empty.title', 'body_key' => 'edu_messages.sms_empty.body', '_dedupe' => $business->getKey().':'.substr(MessageSettings::today(), 0, 7)], route(Houses::get($house)['route'].'messages.index', absolute: false));
     }
 
     /** Is it an hour in which people get SMS? */
@@ -202,9 +216,14 @@ final class GuardianSms
         return false;
     }
 
-    /** Who had one of this: a receipt goes once, what is owed once a day. @return array<string, true> */
-    private static function told(Business $business, string $house, string $kind, string $ref): array
+    /** Who had one of this: a receipt goes once, what is owed once a day. @param list<string> $refs rows with a ref of their own @return array<string, true> party id (or ref) => true */
+    private static function told(Business $business, string $house, string $kind, string $ref, array $refs = []): array
     {
+        if ($refs !== []) {
+            return EduMessage::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('house', $house)->where('kind', $kind)->whereIn('ref_id', $refs)
+                ->where(fn ($q) => $q->where('day', MessageSettings::today())->orWhere('state', '<>', EduMessage::FAILED))->pluck('ref_id')->mapWithKeys(fn ($id) => [(string) $id => true])->all();
+        }
+
         return EduMessage::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('house', $house)->where('kind', $kind)->where('ref_id', $ref)
             ->where(fn ($q) => $q->where('day', MessageSettings::today())->when($kind === EduMessage::RECEIPT, fn ($w) => $w->orWhere('state', '<>', EduMessage::FAILED)))
             ->pluck('party_id')->mapWithKeys(fn ($id) => [(string) $id => true])->all();

@@ -25,6 +25,7 @@ return [
         'coop_loans' => 'Loans of associations',
         'sack_advances' => 'Advances against sacks',
         'hotel_papers' => 'Papers of hotel guests',
+        'chamber_patients' => 'Names of patients in chambers',
         'club_foreign' => 'Foreign grants of clubs and NGOs',
         'qr_codes' => 'QR codes',
         'locations' => 'Districts, upazilas, unions',

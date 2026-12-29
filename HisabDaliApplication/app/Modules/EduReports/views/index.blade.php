@@ -1,6 +1,6 @@
 {{-- M73.06 Income and dues by class or batch, month, kind and student (/panel/school_report, /panel/coaching_report). Needs what EduReportController gives. Added by hand (batch 43). --}}
 @php
-    $w = fn (string $k, array $v = []) => __('edu_reports.'.$k, $v);
+    $w = fn (string $k, array $v = []) => \App\Modules\EduStudents\Support\Houses::say($house, 'edu_reports.'.$k, $v);
     $options = fn (array $all, string $now) => collect($all)->map(fn ($words, $key) => '<option value="'.e($key).'"'.($now === (string) $key ? ' selected' : '').'>'.e($words).'</option>')->implode('');
     $filters = '<div><label for="f_by" class="label">'.e($w('show')).'</label><select id="f_by" name="by" class="input">'.$options(array_combine($ways, array_map(fn ($k) => $w('by.'.$k.'.'.$house), $ways)), $by).'</select></div>';
     if ($by === 'student' && $groups->isNotEmpty()) {

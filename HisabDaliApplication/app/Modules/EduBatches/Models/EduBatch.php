@@ -41,7 +41,7 @@ class EduBatch extends Model
 
     protected function casts(): array
     {
-        return ['starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'closed_on' => 'date:Y-m-d'];
+        return ['due_day' => 'integer', 'remind' => 'boolean', 'starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d', 'closed_on' => 'date:Y-m-d'];
     }
 
     public function group(): BelongsTo

@@ -95,7 +95,12 @@ class SmsMessage extends Model
 
         // Batch 43 (M73.03): what a guardian owes or paid for a student, only for who may see fees and students.
         if (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled()) {
-            return (string) __('edu_messages.hidden');
+            return (string) __($this->purpose === \App\Modules\EduMessages\Support\GuardianSms::ABSENT ? 'edu_messages.hidden_absent' : 'edu_messages.hidden');
+        }
+
+        // Batch 44 (M76.01): that somebody comes to a doctor, only for who may see patients.
+        if ($this->purpose === \App\Modules\ChamberSerials\Support\SerialSms::PURPOSE && \App\Modules\ChamberSerials\Support\SerialSms::veiled()) {
+            return (string) __('chamber_serials.sms_hidden');
         }
 
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
@@ -104,7 +109,7 @@ class SmsMessage extends Model
     /** Batch 31 (M50.05): that somebody was reminded says that he owes, so who may not see charges is not told whom it went to. Only the model in hand changes. */
     public function veiled(): self
     {
-        if (($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) || (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled())) {
+        if (($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) || (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled()) || ($this->purpose === \App\Modules\ChamberSerials\Support\SerialSms::PURPOSE && \App\Modules\ChamberSerials\Support\SerialSms::veiled())) {
             $this->setRelation('party', (new Party)->forceFill(['name' => __('payroll.hidden_person')]))->setAttribute('mobile', '');
         }
 

@@ -3,11 +3,13 @@
 namespace App\Modules\EduStudents\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\EduBatches\Support\Batches;
 use App\Modules\EduStudents\Models\EduGroup;
 use App\Modules\EduStudents\Requests\EduStudentRequest;
 use App\Modules\EduStudents\Support\Consents;
 use App\Modules\EduStudents\Support\EduSettings;
 use App\Modules\EduStudents\Support\Groups;
+use App\Modules\EduStudents\Support\Houses;
 use App\Modules\EduStudents\Support\StudentList;
 use App\Modules\EduStudents\Support\Students;
 use Illuminate\Http\RedirectResponse;
@@ -57,9 +59,18 @@ class EduStudentController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
         $business = self::business();
+
+        // M75.01 A tutor writes a student together with the place, its days and the fee: at a place that is there, or a new one.
+        if (self::house() === Houses::TUTOR) {
+            $place = ($id = self::asked($request, 'group')) === null ? null : Batches::ofGroup($business, $id, Houses::TUTOR);
+            $guardian = array_filter(['guardian' => self::asked($request, 'guardian')]);
+
+            return $place?->isOpen() ? redirect()->route('panel.tutor_tuitions.student', [$place, ...$guardian]) : redirect()->route('panel.tutor_tuitions.create', $guardian);
+        }
+
         $guardian = ($id = self::asked($request, 'guardian')) === null ? null : Students::query($business, self::house())->where('party_id', $id)->with('party')->first()?->party;
 
         return self::page('edu_students.create', [
@@ -70,6 +81,9 @@ class EduStudentController extends Controller
 
     public function store(EduStudentRequest $request): RedirectResponse
     {
+        // A tutor's form is that of the place: without it nobody would have asked for the fee.
+        abort_if(self::house() === Houses::TUTOR, 404);
+
         return $this->doing(function () use ($request) {
             $student = Students::admit(self::business(), self::house(), $request->facts(), (string) $request->user()->getKey());
 

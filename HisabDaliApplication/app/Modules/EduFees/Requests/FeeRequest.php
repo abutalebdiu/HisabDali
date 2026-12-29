@@ -8,6 +8,7 @@ use App\Modules\EduFees\Models\EduCharge;
 use App\Modules\EduFees\Models\EduFeeTerm;
 use App\Modules\EduFees\Support\FeeSettings;
 use App\Modules\EduFees\Support\Receipts;
+use App\Modules\EduStudents\Support\Houses;
 use App\Modules\Ledger\Support\Money;
 use App\Support\FieldRules;
 use Illuminate\Validation\Rule;
@@ -61,19 +62,24 @@ class FeeRequest extends FormRequest
     /** panel.school_fees.take.store is the form "take.store". */
     public function form(): string
     {
-        return (string) preg_replace('/^panel\.(school|coaching)_fees\./', '', (string) $this->route()?->getName());
+        return (string) preg_replace('/^panel\.('.implode('|', Houses::keys()).')_fees\./', '', (string) $this->route()?->getName());
     }
 
     public function attributes(): array
     {
-        $f = (array) __('edu_fees.fields');
+        $f = (array) Houses::say($this->house(), 'edu_fees.fields');
 
         return $f + ['sums.*' => $f['sum'], 'groups.*' => $f['groups']];
     }
 
     public function messages(): array
     {
-        return ['groups.required_without' => __('edu_fees.errors.nobody'), 'why.required_if' => __('edu_fees.errors.why')];
+        return ['groups.required_without' => Houses::say($this->house(), 'edu_fees.errors.nobody'), 'why.required_if' => __('edu_fees.errors.why')];
+    }
+
+    private function house(): string
+    {
+        return (string) ($this->route()?->defaults['house'] ?? Houses::SCHOOL);
     }
 
     /** A sum of the form in paisa; null when it is empty. */

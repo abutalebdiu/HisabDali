@@ -61,7 +61,8 @@
     @includeWhen(in_array($voucher->voucher_type, ['tailor_wage', 'tailor_wage_pay'], true), 'tailor_wages::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['baker_wage', 'baker_wage_pay'], true), 'baker_wages::partials.voucher_mark')
     @includeWhen(\App\Modules\WorkWages\Support\Trades::ofVoucher($voucher->voucher_type) !== null, 'work_wages::partials.voucher_mark')
-    @includeWhen(in_array($voucher->voucher_type, ['school_fee', 'coaching_fee'], true), 'edu_fees::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['school_fee', 'coaching_fee', 'tutor_fee'], true), 'edu_fees::partials.voucher_mark')
+    @includeWhen($voucher->voucher_type === 'chamber_fee', 'chamber_fees::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'brick_dadon_off', 'brick_dadons::partials.voucher_mark')
     {{-- Batch 30 (M49.02): the member and the sheet of savings. --}}
     @includeWhen(in_array($voucher->voucher_type, ['coop_saving', 'coop_saving_back'], true), 'coop_savings::partials.voucher_mark')
@@ -81,7 +82,9 @@
     @includeWhen($voucher->voucher_type === 'club_gift', 'club_gifts::partials.voucher_mark')
     @includeWhen($voucher->voucher_type === 'school_gift', 'school_gifts::partials.voucher_mark')
     {{-- Batch 30 (M48.03): pay at a mosque, or money given for it. --}}
-    @includeWhen(in_array($voucher->voucher_type, ['mosque_wage', 'mosque_wage_pay', 'school_wage', 'school_wage_pay'], true), 'mosque_pay::partials.voucher_mark')
+    @includeWhen(in_array($voucher->voucher_type, ['mosque_wage', 'mosque_wage_pay', 'school_wage', 'school_wage_pay', 'chamber_wage', 'chamber_wage_pay'], true), 'mosque_pay::partials.voucher_mark')
+    {{-- Batch 44 (M74.04): pay of a teacher of a coaching centre, or money given for it. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['coaching_pay', 'coaching_pay_out'], true), 'edu_pay::partials.voucher_mark')
     {{-- Batch 29 (M47.03): the wallet of a freelancer it moved. --}}
     @includeWhen(in_array($voucher->voucher_type, ['free_withdraw', 'free_wallet'], true), 'free_money::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['free_invoice', 'free_receipt'], true), 'free_invoices::partials.voucher_mark')

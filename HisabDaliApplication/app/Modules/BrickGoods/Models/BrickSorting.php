@@ -25,9 +25,11 @@ class BrickSorting extends Model
 
     protected $hidden = ['form_key'];
 
+    protected $attributes = ['put_right_paisa' => 0];
+
     protected function casts(): array
     {
-        return ['day' => 'date:Y-m-d', 'good' => 'integer', 'broken' => 'integer', 'undone_at' => 'datetime'];
+        return ['day' => 'date:Y-m-d', 'good' => 'integer', 'broken' => 'integer', 'basis' => 'array', 'put_right_paisa' => 'integer', 'undone_at' => 'datetime'];
     }
 
     public function season(): BelongsTo

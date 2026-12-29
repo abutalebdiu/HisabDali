@@ -66,7 +66,7 @@ class EduFeeHead extends Model
 
     public function kindLabel(): string
     {
-        return (string) __('edu_fee_heads.options.kind.'.$this->kind);
+        return (string) \App\Modules\EduStudents\Support\Houses::say((string) $this->house, 'edu_fee_heads.options.kind.'.$this->kind);
     }
 
     public function auditType(): string

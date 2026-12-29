@@ -52,7 +52,14 @@ return [
         'zero' => 'All costs of the season are in the stock. What you sort now counts nothing.',
     ],
     'done' => ['usual' => ':n classes were added. Now write the prices.', 'usual_there' => 'The usual classes are there already.', 'sorted' => ':n bricks went into the stock by class.', 'undone' => 'The sorting was taken back; the bricks wait for sorting again.', 'worth' => 'Saved. Bricks sorted from now on are reckoned like this.'],
+    'worth_right' => [
+        'note' => 'Worth of sorted bricks after :number was taken back or put right',
+        'line' => 'A cost of the season was taken back later, so the worth of these bricks was put right from :from to :to.',
+        'line_quiet' => 'A cost of the season was taken back later, so what these bricks cost was put right.',
+    ],
     'errors' => [
+        'worth_line' => 'The sums for putting the bricks right do not match. Open the page again.',
+        'worth_alone' => 'This was written by itself when a cost of the season was taken back, so it cannot be taken back alone. If the cost is written again, the bricks are worked out anew.',
         'no_season' => 'It needs the season the bricks are from',
         'line' => 'Class, number and place of the bricks have to be right',
         'word' => 'Write a name for the class.',

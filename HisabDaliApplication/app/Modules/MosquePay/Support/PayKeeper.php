@@ -32,7 +32,7 @@ final class PayKeeper implements VoucherKeeper
 
     public static function afterReverse(Voucher $voucher): void
     {
-        if (in_array($voucher->voucher_type, ['mosque_wage', 'school_wage'], true)) {
+        if (in_array($voucher->voucher_type, ['mosque_wage', 'school_wage', 'chamber_wage'], true)) {
             MosqueWage::query()->withoutGlobalScope('business')->where('voucher_id', $voucher->getKey())->whereNull('undone_at')->update(['undone_at' => now(), 'updated_at' => now()]);
         }
     }
@@ -40,8 +40,8 @@ final class PayKeeper implements VoucherKeeper
     public static function rowOf(Voucher $voucher): MosqueWage|MosquePayment|null
     {
         return match ($voucher->voucher_type) {
-            'mosque_wage', 'school_wage' => MosqueWage::query()->withoutGlobalScope('business')->where('voucher_id', $voucher->getKey())->with('staff.party')->first(),
-            'mosque_wage_pay', 'school_wage_pay' => MosquePayment::query()->withoutGlobalScope('business')->where('voucher_id', $voucher->getKey())->with('staff.party')->first(),
+            'mosque_wage', 'school_wage', 'chamber_wage' => MosqueWage::query()->withoutGlobalScope('business')->where('voucher_id', $voucher->getKey())->with('staff.party')->first(),
+            'mosque_wage_pay', 'school_wage_pay', 'chamber_wage_pay' => MosquePayment::query()->withoutGlobalScope('business')->where('voucher_id', $voucher->getKey())->with('staff.party')->first(),
             default => null,
         };
     }

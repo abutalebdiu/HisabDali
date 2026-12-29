@@ -248,6 +248,38 @@ final class StockService
         return array_map(fn ($b) => $b['qty'], $state['balances']);
     }
 
+    /**
+     * Change what goods in the stock are worth without moving any of them:
+     * item id => paisa more (or less). The quantity stays, the average follows,
+     * and each change is kept as a cost_adjustments row, so the stock report
+     * still comes to the ledger. The ledger entry is the caller's, in the same
+     * transaction. An item never goes below nothing: that is refused with an
+     * exception, for it would be a wrong sum of the caller. Batch 44 (M72.04).
+     *
+     * @param  array<string, int>  $changes
+     * @param  array<string, mixed>  $inputs
+     */
+    public static function revalue(Business $business, array $changes, string $kind, string $date, ?string $entryId, ?string $operationId = null, array $inputs = []): void
+    {
+        $changes = array_filter($changes);
+        ksort($changes);
+
+        DB::transaction(function () use ($business, $changes, $kind, $date, $entryId, $operationId, $inputs) {
+            foreach ($changes as $itemId => $paisa) {
+                $row = DB::table('item_costs')->where('business_id', $business->getKey())->where('item_id', $itemId)->lockForUpdate()->first();
+                $qty = $row === null ? 0 : Num::parse((string) $row->qty_on_hand, Num::QTY);
+                $value = (int) ($row->value_paisa ?? 0) + $paisa;
+
+                if ($row === null || ($qty > 0 && $paisa < 0 && $value < 0)) {
+                    throw new \InvalidArgumentException('A change of worth needs goods in the stock that are worth as much.');
+                }
+
+                DB::table('item_costs')->where('item_id', $itemId)->update(['value_paisa' => $value, 'updated_at' => now()] + ($qty > 0 ? ['avg_unit_cost' => Num::format(Num::unitCost($value, $qty), 4)] : []));
+                (new CostAdjustment)->forceFill(['business_id' => $business->getKey(), 'kind' => $kind, 'operation_id' => $operationId, 'item_id' => $itemId, 'adjusted_on' => $date, 'amount_paisa' => $paisa, 'inputs' => $inputs, 'status' => 'posted', 'journal_entry_id' => $entryId])->save();
+            }
+        });
+    }
+
     // ------------------------------------------------------------------ steps
 
     /** Resolve models and check what the caller gave. */

@@ -3,9 +3,12 @@
 namespace App\Modules\EduMessages\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\EduMessages\Support\FeeDaySms;
 use App\Modules\EduMessages\Support\MessageSettings;
+use App\Modules\EduStudents\Support\Houses;
 use App\Support\FieldRules;
 use Closure;
+use Illuminate\Validation\Rule;
 
 /** M73.03 The three switches, the day of the month and the few words of the institution. Added by hand (batch 43). */
 class EduMessageSettingRequest extends FormRequest
@@ -20,7 +23,7 @@ class EduMessageSettingRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['day'];
+        return ['day', 'again'];
     }
 
     protected function textFields(): array
@@ -31,7 +34,7 @@ class EduMessageSettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'dues' => ['nullable', 'boolean'], 'monthly' => ['nullable', 'boolean'], 'receipt' => ['nullable', 'boolean'],
+            'dues' => ['nullable', 'boolean'], 'monthly' => ['nullable', 'boolean'], 'receipt' => ['nullable', 'boolean'], 'absent' => ['nullable', 'boolean'], 'absent_self' => ['nullable', 'boolean'], 'remind' => ['nullable', 'boolean'], 'again' => ['nullable', Rule::in(FeeDaySms::AGAIN)], 'places' => ['nullable', 'array', 'max:200'], 'places.*' => ['uuid'],
             'day' => ['nullable', 'required_if_accepted:monthly', 'integer', 'min:1', 'max:28'],
             'words' => ['nullable', ...FieldRules::shortText((int) MessageSettings::get('words_max')), function (string $field, mixed $value, Closure $fail) {
                 is_string($value) && preg_match(self::NOT_HERE, $value) === 1 && $fail(__('edu_messages.errors.words'));
@@ -41,12 +44,24 @@ class EduMessageSettingRequest extends FormRequest
 
     public function attributes(): array
     {
-        return (array) __('edu_messages.fields');
+        return (array) Houses::say((string) ($this->route()?->defaults['house'] ?? Houses::SCHOOL), 'edu_messages.fields');
+    }
+
+    /** Only a tutor has a fee date for each place (M75.04). */
+    private function tutor(): bool
+    {
+        return ($this->route()?->defaults['house'] ?? null) === Houses::TUTOR;
+    }
+
+    /** Only a coaching centre writes who came to a lesson (batch 44). */
+    private function coaching(): bool
+    {
+        return ($this->route()?->defaults['house'] ?? null) === Houses::COACHING;
     }
 
     /** By itself only together with the first box. @return array<string, mixed> */
     public function settings(): array
     {
-        return ['dues' => $this->boolean('dues'), 'monthly' => $this->boolean('dues') && $this->boolean('monthly'), 'receipt' => $this->boolean('receipt'), 'words' => $this->validated('words') ?: null] + ($this->validated('day') === null ? [] : ['day' => (int) $this->validated('day')]);
+        return ['dues' => $this->boolean('dues'), 'monthly' => ! $this->tutor() && $this->boolean('dues') && $this->boolean('monthly'), 'remind' => $this->tutor() && $this->boolean('dues') && $this->boolean('remind'), 'again' => $this->tutor() ? (int) ($this->validated('again') ?? 0) : 0, 'receipt' => $this->boolean('receipt'), 'absent' => $this->coaching() && $this->boolean('absent'), 'absent_self' => $this->coaching() && $this->boolean('absent') && $this->boolean('absent_self'), 'words' => $this->validated('words') ?: null] + ($this->validated('day') === null ? [] : ['day' => (int) $this->validated('day')]);
     }
 }

@@ -261,7 +261,7 @@ final class Receipts
             $months = $same->map(fn (EduCharge $c) => $c->month?->toDateString())->filter()->unique()->sort()->values();
 
             return ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => (string) SystemAccounts::ensure($business, EduFeeType::ACCOUNTS[$same->first()->kind])->getKey(), 'side' => 'credit', 'amount_paisa' => (int) $same->sum(fn (EduCharge $c) => $sums[(string) $c->getKey()]), 'operation_id' => $same->first()->operation_id,
-                'description' => __('edu_fees.kinds.'.$same->first()->kind, [], 'bn').($months->isEmpty() ? '' : ', '.Months::month($months->first(), 'bn').($months->count() > 1 ? ' - '.Months::month($months->last(), 'bn') : ''))];
+                'description' => Houses::say((string) $same->first()->house, 'edu_fees.kinds.'.$same->first()->kind, [], 'bn').($months->isEmpty() ? '' : ', '.Months::month($months->first(), 'bn').($months->count() > 1 ? ' - '.Months::month($months->last(), 'bn') : ''))];
         })->values()->all();
     }
 }

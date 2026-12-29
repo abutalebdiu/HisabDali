@@ -9,6 +9,7 @@ use App\Models\Voucher;
 use App\Modules\ConProjects\Support\OwnSites;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\LedgerReport;
+use App\Modules\Stock\Models\CostAdjustment;
 use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Models\StockLocation;
 use App\Modules\Stock\Support\CostMath;
@@ -413,11 +414,16 @@ final class StockReport
             return [];
         }
 
-        return DB::table('cost_adjustments as ca')
+        // Batch 44: one entry puts several items right, so their own rows say how much each.
+        $right = DB::table('cost_adjustments')->where('business_id', $businessId)->where('kind', CostAdjustment::PUT_RIGHT)->whereNotNull('item_id')->when($itemId, fn ($q) => $q->where('item_id', $itemId))->where('adjusted_on', '<=', $to)->orderBy('created_at')->get()
+            ->map(fn ($r) => ['item_id' => (string) $r->item_id, 'date' => substr((string) $r->adjusted_on, 0, 10), 'at' => (string) $r->created_at, 'kind' => (string) $r->kind, 'value' => (int) $r->amount_paisa])->all();
+
+        return [...$right, ...DB::table('cost_adjustments as ca')
             ->join('ledger_entries as e', fn ($j) => $j->on('e.id', '=', 'ca.journal_entry_id')->orOn('e.reverses_entry_id', '=', 'ca.journal_entry_id'))
             ->join('ledger_lines as ll', 'll.entry_id', '=', 'e.id')
             ->join('accounts as a', 'a.id', '=', 'll.account_id')
             ->where('ca.business_id', $businessId)
+            ->where('ca.kind', '!=', CostAdjustment::PUT_RIGHT)
             ->whereNotNull('ca.item_id')
             ->when($itemId, fn ($q) => $q->where('ca.item_id', $itemId))
             ->whereIn('a.code', $codes)
@@ -426,7 +432,7 @@ final class StockReport
             ->selectRaw('ca.item_id, ca.kind, e.entry_date, e.posted_at, COALESCE(SUM(ll.debit), 0) - COALESCE(SUM(ll.credit), 0) AS v')
             ->get()
             ->map(fn ($r) => ['item_id' => (string) $r->item_id, 'date' => substr((string) $r->entry_date, 0, 10), 'at' => (string) $r->posted_at, 'kind' => (string) $r->kind, 'value' => (int) $r->v])
-            ->all();
+            ->all()];
     }
 
     /** Numbers of the papers that moved stock (vouchers, stock papers), and voucher links. */

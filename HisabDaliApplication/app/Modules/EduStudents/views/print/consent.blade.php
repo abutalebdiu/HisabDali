@@ -2,7 +2,7 @@
 @extends('print_templates::layouts.sheet')
 @php
     use App\Modules\EduStudents\Support\EduSettings; use App\Modules\EduStudents\Support\StudentList; $lang = $layout['language'] ?? 'bn';
-    $blank = '................................'; $c = fn (string $k, array $v = []) => __('edu_students.consent.'.$k, $v, $lang); $layout['show_signature'] = false;
+    $blank = '................................'; $c = fn (string $k, array $v = []) => \App\Modules\EduStudents\Support\Consents::words($house, $k, $v, $lang); $layout['show_signature'] = false;
     $pages = $students->isEmpty() ? [null] : $students->all(); $words = ['place' => $layout['business_name'], 'n' => EduSettings::num($months, $lang)];
 @endphp
 @section('head')<style>.consent-page + .consent-page { page-break-before: always; padding-top: 12px; } .consent-page li { margin: 4px 0; } .box { display: inline-block; width: 14px; height: 14px; border: 1px solid #111; vertical-align: -2px; margin-right: 6px; }</style>@endsection
@@ -15,7 +15,7 @@
             <ol>@foreach (['what', 'why', 'long', 'who', 'back', 'rights'] as $k)<li><strong>{{ $c('text.'.$k.'_head') }}</strong> {{ $c('text.'.$k, $words) }}</li>@endforeach</ol>
             <p style="margin-top:12px"><span class="box"></span>{{ $c('text.yes_data') }}</p><p><span class="box"></span>{{ $c('text.yes_sms') }}</p><p class="muted">{{ $c('text.sms_free') }}</p>
             <div class="signatures"><div>{{ $c('sign') }}</div><div>{{ $c('sign_day') }}</div><div>{{ $c('sign_office') }}</div></div>
-            <p class="muted" style="margin-top:10px">{{ $c('version', ['v' => EduSettings::num(EduSettings::get('consent_version'), $lang)]) }}</p>
+            <p class="muted" style="margin-top:10px">{{ $c('version', ['v' => EduSettings::num(\App\Modules\EduStudents\Support\Consents::version($house), $lang)]) }}</p>
         </div>
     @endforeach
 @endsection

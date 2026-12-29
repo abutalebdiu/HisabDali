@@ -37,6 +37,8 @@ return [
             'mess_account' => 'মেসের হিসাব', // batch 33 (M54.06)
             'rent_account' => 'ভাড়ার হিসাব', // batch 34 (M55.03)
             'fee_dues' => 'ছাত্রের ফি বাকি', 'fee_receipt' => 'ছাত্রের ফির রসিদ', // batch 43 (M73.03)
+            'class_absent' => 'ছাত্র ক্লাসে আসেনি', // batch 44 (M74.03)
+            'chamber_serial' => 'রোগীর সিরিয়াল', // batch 44 (M76.01)
             'travel_reminder' => 'যাত্রার কথা মনে করানো',
         ],
         'status' => [

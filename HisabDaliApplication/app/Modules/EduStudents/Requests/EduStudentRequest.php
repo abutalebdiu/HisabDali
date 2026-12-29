@@ -100,12 +100,16 @@ class EduStudentRequest extends FormRequest
 
     public function attributes(): array
     {
-        return (array) __('edu_students.fields') + ['rolls.*' => __('edu_students.fields.roll'), 'groups.*' => __('edu_students.fields.groups')];
+        $f = (array) Houses::say($this->house(), 'edu_students.fields');
+
+        return $f + ['rolls.*' => $f['roll'], 'groups.*' => $f['groups']];
     }
 
     public function messages(): array
     {
-        return ['consent_how.required' => __('edu_students.errors.consent'), 'sure.accepted' => __('edu_students.errors.sure'), 'groups.required' => __('edu_students.errors.groups'), 'group.required' => __('edu_students.errors.groups'), 'party_id.uuid' => __('edu_students.errors.party')];
+        $e = (array) Houses::say($this->house(), 'edu_students.errors');
+
+        return ['consent_how.required' => $e['consent'], 'sure.accepted' => $e['sure'], 'groups.required' => $e['groups'], 'group.required' => $e['groups'], 'party_id.uuid' => $e['party']];
     }
 
     /** As Support\Students takes it. @return array<string, mixed> */

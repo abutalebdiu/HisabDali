@@ -35,7 +35,8 @@ final class DuesSms
      */
     public static function rows(Business $business, string $house, ?string $group = null): Collection
     {
-        $last = CarbonImmutable::now('Asia/Dhaka')->endOfMonth()->toDateString();
+        // A tutor asks nobody before the fee date (M75.04); an institution speaks of the whole month.
+        $last = $house === Houses::TUTOR ? MessageSettings::today() : CarbonImmutable::now('Asia/Dhaka')->endOfMonth()->toDateString();
         $owed = [];
 
         foreach (Charges::state($business, $house) as $id => $state) {
@@ -43,7 +44,7 @@ final class DuesSms
 
             if ($due !== []) {
                 $days = array_map(fn (array $r) => (string) ($r['month'] ?? $r['due_on']), $due);
-                $owed[(string) $id] = ['sum' => (int) array_sum(array_column($due, 'owed')), 'since' => min(array_map(strval(...), array_column($due, 'due_on'))), 'until' => max($days)];
+                $owed[(string) $id] = ['sum' => (int) array_sum(array_column($due, 'owed')), 'since' => min(array_map(strval(...), array_column($due, 'due_on'))), 'until' => max($days), 'months' => count(array_unique($days))];
             }
         }
 
@@ -55,9 +56,10 @@ final class DuesSms
             $about = $agreed->isEmpty() ? $own->values() : $agreed;
             $of = $about->map(fn (EduStudent $s) => $owed[(string) $s->getKey()]);
             [$sum, $until] = [(int) $of->sum('sum'), (string) $of->max('until')];
+            $body = $own->first()->house === Houses::TUTOR ? FeeDaySms::text($business, $about, $sum, $until, $of->max('months') > 1 || $of->pluck('until')->unique()->count() > 1) : self::text($business, (string) $own->first()->house, $about, $sum, $until);
 
             return (object) ['party' => $own->first()->party, 'list' => $about, 'students' => $about->map(fn (EduStudent $s) => (string) $s->getKey())->all(), 'without' => $agreed->isEmpty() ? 0 : $own->count() - $agreed->count(), 'sms_ok' => $agreed->isNotEmpty(),
-                'owed' => $sum, 'since' => (string) $of->min('since'), 'until' => $until, 'body' => self::text($business, (string) $own->first()->house, $about, $sum, $until)];
+                'owed' => $sum, 'since' => (string) $of->min('since'), 'until' => $until, 'body' => $body];
         })->when($group !== null, fn (Collection $rows) => $rows->filter(fn (object $r) => $r->list->contains(fn (EduStudent $s) => $s->current->contains('group_id', $group))))
             ->sortBy(fn (object $r) => [$r->since, -$r->owed]);
     }
@@ -71,6 +73,10 @@ final class DuesSms
     /** What one could look like, with an invented sum, and how many SMS it takes. @return array{text: string, segments: int} */
     public static function example(Business $business, string $house): array
     {
+        if ($house === Houses::TUTOR) {
+            return FeeDaySms::example($business);
+        }
+
         $text = GuardianSms::words($business, fn () => __('edu_messages.text.dues', ['business' => GuardianSms::from($business), 'who' => (string) __('edu_messages.text.somebody.'.$house), 'sum' => GuardianSms::sum(100000), 'until' => Rates::month(MessageSettings::today())]).' '.(MessageSettings::of($business, $house)['words'] ?? ''));
 
         return ['text' => $text, 'segments' => SmsText::segments($text)];

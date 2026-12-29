@@ -1,0 +1,2 @@
+{{-- M76.01 The three pages of serials. $at: index, book, coming. Added by hand (batch 44). --}}
+<nav class="mb-3 flex max-w-3xl gap-4 overflow-x-auto text-sm">@foreach (['index', 'book', 'coming'] as $k)<a href="{{ route('panel.chamber_serials.'.$k) }}" @if ($at === $k) aria-current="page" @endif @class(['shrink-0', 'underline text-gray-600' => $at !== $k, 'font-semibold' => $at === $k])>{{ __('chamber_serials.nav.'.$k) }}</a>@endforeach</nav>

@@ -185,6 +185,10 @@ class DatabaseSeeder extends Seeder
             // Batch 43: "নমুনা আইডিয়াল মাদ্রাসা ও স্কুল" (M73): five classes, 14 students with guardians and consents, fees, a lillah fund, donations, costs, pay; "নমুনা কোচিং সেন্টার" (M74): three batches with a timetable, two teachers, nine students, fees.
             $this->call(\App\Modules\EduBatches\Database\Seeders\SchoolDemoSeeder::class);
             $this->call(\App\Modules\EduBatches\Database\Seeders\CoachingDemoSeeder::class);
+            // Batch 44: "নমুনা গৃহশিক্ষক" (M75): three places, four students, two months of fees with one owed, two weeks in the book of days.
+            $this->call(\App\Modules\EduTutor\Database\Seeders\TutorDemoSeeder::class);
+            // Batch 44: "নমুনা ডাক্তারের চেম্বার" (M76), without HR and with no name of a patient: hours, two weeks of serials by number, fees, rent, one assistant with a month of pay.
+            $this->call(\App\Modules\ChamberFees\Database\Seeders\ChamberDemoSeeder::class);
             // Batch 42: "নমুনা ইটভাটা" (M72), without HR: a closed and a running season, raw bricks, two rounds, coal and soil; then sardars, money ahead and wages.
             $this->call(\App\Modules\BrickSeasons\Database\Seeders\BrickDemoSeeder::class);
             // Batch 41: "নমুনা গেস্ট হাউস" (M69): nine rooms, bookings, a guest book, food on a room, bills of guests who left, an online agent.

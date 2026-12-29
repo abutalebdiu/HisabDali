@@ -59,7 +59,7 @@ class EduReportController extends Controller
     private static function columns(string $by, string $house, array $total): array
     {
         $money = ['asked', 'discount', 'let_off', ...($by === 'kind' ? [] : array_filter(FeeReport::KINDS, fn (string $k) => $total[$k] !== 0)), 'taken', ...($by === 'month' ? [] : ['owed', 'late'])];
-        $words = fn (string $k) => (string) __(match (true) {
+        $words = fn (string $k) => (string) Houses::say($house, match (true) {
             $k === 'label' => 'edu_reports.columns.'.$by.($by === 'class' ? '.'.$house : ''),
             in_array($k, FeeReport::KINDS, true) => 'edu_reports.kinds.'.$k,
             default => 'edu_reports.columns.'.$k,

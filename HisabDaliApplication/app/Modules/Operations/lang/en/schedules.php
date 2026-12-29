@@ -93,6 +93,7 @@ return [
         'care_task' => 'Vaccine and medicine',
         'dairy_breeding' => 'Breeding and calving of cows',
         'class_time' => 'Lesson times of a coaching centre', // batch 43 (M74.01)
+        'chamber_time' => 'Hours of a chamber', // batch 44 (M76.01)
         'daily_target' => 'Daily deposit of a driver',
         'travel_due' => 'Instalment for a journey',
         'event_day' => 'Day of an event', // batch 40

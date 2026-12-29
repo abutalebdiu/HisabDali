@@ -93,6 +93,7 @@ return [
         'care_task' => 'টিকা ও ওষুধ',
         'dairy_breeding' => 'গাভীর প্রজনন ও বাচ্চা',
         'class_time' => 'কোচিংয়ের ক্লাসের সময়', // batch 43 (M74.01)
+        'chamber_time' => 'চেম্বারের সময়', // batch 44 (M76.01)
         'daily_target' => 'চালকের দৈনিক জমা',
         'travel_due' => 'যাত্রার কিস্তি',
         'event_day' => 'অনুষ্ঠানের দিন', // batch 40

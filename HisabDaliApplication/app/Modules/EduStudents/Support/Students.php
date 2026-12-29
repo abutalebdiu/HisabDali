@@ -4,6 +4,7 @@ namespace App\Modules\EduStudents\Support;
 
 use App\Models\Business;
 use App\Modules\CommunityPeople\Support\People;
+use App\Modules\EduDays\Support\Sessions;
 use App\Modules\EduFees\Support\Charges;
 use App\Modules\EduStudents\Models\EduConsent;
 use App\Modules\EduStudents\Models\EduEnrolment;
@@ -348,6 +349,7 @@ final class Students
             }
 
             Consents::back($row, EduConsent::SMS, $how, $day, $userId);
+            class_exists(Sessions::class) && Sessions::wipe((string) $row->getKey());
             $row = $row->isHere() ? self::leave($row, max($day, min($row->admitted_on->toDateString(), EduSettings::today())), 'other', $userId) : $row;
 
             return self::owed($business, $row->house, [(string) $row->getKey()])[(string) $row->getKey()] > 0 ? $row : self::wipe($row, 'consent', $userId);
@@ -374,6 +376,7 @@ final class Students
             $owed = self::owed($business, $row->house, [(string) $row->getKey()])[(string) $row->getKey()];
             $owed > 0 && throw new EduException('wipe_owed');
             $row->name = null;
+            class_exists(Sessions::class) && Sessions::wipe((string) $row->getKey());
             $row->forceFill(['wiped_at' => now(), 'form_key' => null])->save();
             self::log('wiped', $row, ['why' => $why]);
 
@@ -448,7 +451,7 @@ final class Students
     private static function relation(string $house, array $data): string
     {
         $relation = (string) ($data['relation'] ?? '');
-        in_array($relation, EduStudent::RELATIONS, true) && ($relation !== 'self' || $house === Houses::COACHING) || throw new EduException('relation', [], 'relation');
+        in_array($relation, EduStudent::RELATIONS, true) && ($relation !== 'self' || Houses::batches($house)) || throw new EduException('relation', [], 'relation');
         $relation === 'self' && ! ($data['adult'] ?? false) && throw new EduException('adult', [], 'adult');
 
         return $relation;

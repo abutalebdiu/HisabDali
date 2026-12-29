@@ -16,6 +16,9 @@ class CostAdjustment extends Model
 
     public const SHORTAGE = 'shortage_revaluation';
 
+    /** Goods that came in at a cost that was put right later; one entry may hold several items (batch 44, M72.04). */
+    public const PUT_RIGHT = 'worth_put_right';
+
     protected $table = 'cost_adjustments';
 
     protected $guarded = ['id'];

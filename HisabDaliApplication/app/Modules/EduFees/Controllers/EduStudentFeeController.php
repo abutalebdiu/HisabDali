@@ -11,6 +11,7 @@ use App\Modules\EduFees\Support\Heads;
 use App\Modules\EduFees\Support\Receipts;
 use App\Modules\EduFees\Support\Terms;
 use App\Modules\EduStudents\Models\EduStudent;
+use App\Modules\EduStudents\Support\Groups;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class EduStudentFeeController extends Controller
         $shown = $all ? $rows : array_values(array_filter($rows, fn (array $r, int $i) => $r['owed'] > 0 || $i < 13, ARRAY_FILTER_USE_BOTH));
         $heads = Heads::of($business, $house, true);
 
-        return self::page('student', 'index', ['student' => $student, 'state' => $state, 'rows' => $shown, 'more' => count($rows) - count($shown), 'astray' => array_column(Charges::astray($student, $state), 'id'), 'terms' => Terms::of($student), 'month' => substr(Charges::today(), 0, 7),
+        return self::page('student', 'index', ['student' => $student, 'state' => $state, 'rows' => $shown, 'more' => count($rows) - count($shown), 'astray' => array_column(Charges::astray($student, $state), 'id'), 'terms' => Terms::of($student), 'places' => Groups::all($business, $house)->mapWithKeys(fn ($g) => [(string) $g->getKey() => $g->label()])->all(), 'month' => substr(Charges::today(), 0, 7),
             'heads' => $heads->mapWithKeys(fn (EduFeeHead $h) => [(string) $h->getKey() => $h->name])->all(), 'optional' => $heads->reject(fn (EduFeeHead $h) => $h->for_all)->mapWithKeys(fn (EduFeeHead $h) => [(string) $h->getKey() => $h->name])->all(),
             'opening' => collect($state['rows'])->firstWhere('head_id', null), 'receipts' => Receipts::query($business, $house)->where('party_id', $student->party_id)->whereHas('lines.charge', fn ($q) => $q->where('student_id', $student->getKey()))->with('voucher')->orderByDesc('day')->orderByDesc('created_at')->limit(5)->get()]);
     }

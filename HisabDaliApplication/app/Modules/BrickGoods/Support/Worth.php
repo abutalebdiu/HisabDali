@@ -17,7 +17,7 @@ use App\Modules\Stock\Support\Num;
  */
 final class Worth
 {
-    /** @return array{paisa: int, each: ?int, own: bool, left: int, capped: bool} each: of a thousand; left: cost of the season not in the stock yet */
+    /** @return array{paisa: int, each: ?int, own: bool, left: int, capped: bool, basis: ?array{total: int, good: int}} each: of a thousand; left: cost of the season not in the stock yet */
     public static function of(Business $b, BrickSeason $season, int $good): array
     {
         $f = KilnCosts::season($b, $season);
@@ -31,7 +31,9 @@ final class Worth
             default => 0,
         };
 
-        return ['paisa' => min($full, $left), 'each' => $own ?? $f['ready'], 'own' => $own !== null, 'left' => $left, 'capped' => $full > $left];
+        return ['paisa' => min($full, $left), 'each' => $own ?? $f['ready'], 'own' => $own !== null, 'left' => $left, 'capped' => $full > $left,
+            // Kept with the sorting, so that a cost taken back later can take its share out again (batch 44, PutRight).
+            'basis' => $own === null && $f['bricks']['good'] > 0 && $f['total'] > 0 ? ['total' => $f['total'], 'good' => $f['bricks']['good']] : null];
     }
 
     /** The worth shared over the classes by how many, to the paisa; no class gets less than nothing. @param array<string, int> $good id => bricks @return array<string, int> */

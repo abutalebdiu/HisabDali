@@ -39,5 +39,7 @@ return [
     'stays' => 'A new sum is for months that are not set yet. A month that is set does not change by itself.',
     'admission_help' => 'An admission fee is asked by itself when somebody is admitted: the sum written for that day. For students who have been here longer write their real first day, then it is not asked again.',
     'later' => 'Another sum is written from :month.',
-    'by_class' => ['school' => 'Another sum for a class', 'coaching' => 'Another sum for a batch'],
+    'by_class' => ['school' => 'Another sum for a class', 'coaching' => 'Another sum for a batch', 'tutor' => 'How much at which place'],
+    // Batch 44 (M75): a private tutor (Houses::say).
+    'tutor' => ['title' => 'What costs how much', 'singular' => 'Fee', 'fields' => ['name' => 'What for', 'kind' => 'When'], 'help' => ['name' => 'For example monthly fee, sheets'], 'options' => ['kind' => ['admission' => 'Once at the start', 'exam' => 'For an exam', 'other' => 'Something else']]],
 ];

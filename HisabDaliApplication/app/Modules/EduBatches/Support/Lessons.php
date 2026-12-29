@@ -71,17 +71,17 @@ final class Lessons
      *
      * @return Collection<int, object{schedule: Schedule, batch: EduBatch, group: \App\Modules\EduStudents\Models\EduGroup, teacher: ?Party, day: string, on: string, room: ?string, from: string, until: string, off: bool, why: ?string, moved_to: ?array<string, ?string>, moved_from: ?string}>
      */
-    public static function on(Business $b, string $day): Collection
+    public static function on(Business $b, string $day, ?string $house = null): Collection
     {
-        return self::between($b, $day, $day)[$day];
+        return self::between($b, $day, $day, null, $house)[$day];
     }
 
-    /** @return array<string, Collection<int, object>> day => its lessons, every day from the first to the last */
-    public static function between(Business $b, string $from, string $to, ?EduBatch $only = null): array
+    /** @param ?string $house only of a coaching centre or of a tutor @return array<string, Collection<int, object>> day => its lessons, every day from the first to the last */
+    public static function between(Business $b, string $from, string $to, ?EduBatch $only = null, ?string $house = null): array
     {
         $rows = self::query($b)->when($only, fn ($q) => $q->where('operation_id', $only->operation_id))->where('starts_on', '<=', $to)
             ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $from)->orWhereRaw("schedules.attributes->'off' is not null"))->with('party')->get();
-        $batches = EduBatch::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->whereIn('operation_id', $rows->pluck('operation_id')->unique())->with('group')->get()->keyBy('operation_id');
+        $batches = EduBatch::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->whereIn('operation_id', $rows->pluck('operation_id')->unique())->when($house !== null, fn ($q) => $q->whereHas('group', fn ($g) => $g->where('house', $house)))->with('group')->get()->keyBy('operation_id');
         $closed = DB::table('edu_days_off')->where('business_id', $b->getKey())->whereBetween('day', [$from, $to])->pluck('why', 'day')->mapWithKeys(fn ($why, $day) => [substr((string) $day, 0, 10) => $why])->all();
         $out = [];
 
@@ -384,7 +384,7 @@ final class Lessons
     /** @return array{0: Business, 1: EduBatch} @throws BatchException closed */
     private static function lock(EduBatch $given): array
     {
-        EduSettings::lock((string) $given->business_id, Houses::COACHING);
+        EduSettings::lock((string) $given->business_id, Batches::house($given));
         $b = Business::query()->findOrFail($given->business_id);
         $batch = EduBatch::query()->withoutGlobalScope('business')->whereKey($given->getKey())->with('group')->lockForUpdate()->firstOrFail();
         $batch->isOpen() || throw new BatchException('closed');
@@ -481,7 +481,16 @@ final class Lessons
             return;
         }
 
-        $name = (string) EduBatch::query()->withoutGlobalScope('business')->where('operation_id', $s->operation_id)->with('group')->first()?->name();
+        $other = EduBatch::query()->withoutGlobalScope('business')->where('operation_id', $s->operation_id)->with('group')->first();
+        $name = (string) $other?->name();
+
+        // A tutor is one person: two of his places at a time are said, whatever is written of rooms.
+        if ($other !== null && Batches::house($batch) === Houses::TUTOR && Batches::house($other) === Houses::TUTOR) {
+            $found[] = __('coaching_batches.clash.tutor', $values + ['batch' => $name]);
+
+            return;
+        }
+
         filled($a['room']) && self::plain($a['room']) === self::plain($o['room'] ?? null) && $found[] = __('coaching_batches.clash.room', $values + ['room' => self::roomText($a['room']), 'batch' => $name]);
         filled($a['teacher']) && (string) $a['teacher'] === (string) $o['teacher'] && $found[] = __('coaching_batches.clash.teacher', $values + ['teacher' => $s->party?->name, 'batch' => $name]);
     }
@@ -587,6 +596,6 @@ final class Lessons
     /** @param array<string, string> $meta */
     private static function audit(string $what, Schedule $s, EduBatch $batch, array $meta = []): void
     {
-        Audit::record('education.coaching.batch.'.$what, $batch, summary: __('coaching_batches.audit.'.$what, ['name' => $batch->name()], 'bn'), meta: $meta + ['lesson' => (string) $s->getKey()], business: (string) $s->business_id);
+        Audit::record((Batches::house($batch) === Houses::TUTOR ? 'education.tutor.tuition.' : 'education.coaching.batch.').$what, $batch, summary: (string) Houses::say(Batches::house($batch), 'coaching_batches.audit.'.$what, ['name' => $batch->name()], 'bn'), meta: $meta + ['lesson' => (string) $s->getKey()], business: (string) $s->business_id);
     }
 }

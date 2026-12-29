@@ -37,23 +37,23 @@ use Illuminate\Support\Str;
 final class Batches
 {
     /** @return Builder<EduBatch> */
-    public static function query(Business $b): Builder
+    public static function query(Business $b, string $house = Houses::COACHING): Builder
     {
-        return EduBatch::query()->withoutGlobalScope('business')->where('edu_batches.business_id', $b->getKey())->with(['group', 'operation']);
+        return EduBatch::query()->withoutGlobalScope('business')->where('edu_batches.business_id', $b->getKey())->whereHas('group', fn ($q) => $q->where('house', $house))->with(['group', 'operation']);
     }
 
     /** One of this centre, or 404. */
-    public static function find(Business $b, string $id): EduBatch
+    public static function find(Business $b, string $id, string $house = Houses::COACHING): EduBatch
     {
         abort_unless(Str::isUuid($id), 404);
 
-        return self::query($b)->findOrFail($id);
+        return self::query($b, $house)->findOrFail($id);
     }
 
     /** The batch of a group of EduStudents. */
-    public static function ofGroup(Business $b, string $groupId): ?EduBatch
+    public static function ofGroup(Business $b, string $groupId, string $house = Houses::COACHING): ?EduBatch
     {
-        return Str::isUuid($groupId) ? self::query($b)->where('group_id', $groupId)->first() : null;
+        return Str::isUuid($groupId) ? self::query($b, $house)->where('group_id', $groupId)->first() : null;
     }
 
     /**
@@ -64,23 +64,23 @@ final class Batches
      *
      * @throws BatchException ends_before|EduException same_group, groups_max
      */
-    public static function create(Business $b, array $data, string $userId): EduBatch
+    public static function create(Business $b, array $data, string $userId, string $house = Houses::COACHING): EduBatch
     {
-        return DB::transaction(function () use ($b, $data, $userId) {
-            EduSettings::lock($b, Houses::COACHING);
-            $again = self::query($b)->where('form_key', $data['form_key'])->first();
+        return DB::transaction(function () use ($b, $data, $userId, $house) {
+            EduSettings::lock($b, $house);
+            $again = self::query($b, $house)->where('form_key', $data['form_key'])->first();
 
             if ($again !== null) {
                 return $again;
             }
 
             $row = self::row($data);
-            $operation = Operations::create($b, Operation::COACHING_BATCH, ['title' => mb_substr((string) $data['name'], 0, 100), 'planned_start_on' => $row['starts_on'], 'planned_end_on' => $row['ends_on']], $userId);
-            $group = Groups::add($b, Houses::COACHING, ['name' => (string) $data['name'], 'seats' => $data['seats'] ?? null, 'operation_id' => (string) $operation->getKey()], $userId);
+            $operation = Operations::create($b, $house === Houses::TUTOR ? Operation::TUITION : Operation::COACHING_BATCH, ['title' => mb_substr((string) $data['name'], 0, 100), 'planned_start_on' => $row['starts_on'], 'planned_end_on' => $row['ends_on']], $userId);
+            $group = Groups::add($b, $house, ['name' => (string) $data['name'], 'seats' => $data['seats'] ?? null, 'operation_id' => (string) $operation->getKey()], $userId);
             $batch = new EduBatch;
             $batch->forceFill(['business_id' => $b->getKey(), 'group_id' => $group->getKey(), 'operation_id' => $operation->getKey(), 'state' => EduBatch::PLANNED, 'form_key' => $data['form_key'], 'created_by' => $userId] + $row)->save();
             $batch->setRelation('group', $group)->setRelation('operation', $operation);
-            Audit::record('education.coaching.batch.created', $batch, summary: __('coaching_batches.audit.created', ['name' => $batch->name()], 'bn'), business: $b);
+            Audit::record(self::audited($batch).'created', $batch, summary: (string) Houses::say($house, 'coaching_batches.audit.created', ['name' => $batch->name()], 'bn'), business: $b);
             $row['starts_on'] <= Lessons::today() && self::to($batch, EduBatch::RUNNING, null, $row['starts_on']);
 
             return $batch;
@@ -108,7 +108,7 @@ final class Batches
             $batch->save();
             $batch->operation->forceFill(['title' => mb_substr($group->name, 0, 100), 'planned_start_on' => $row['starts_on'], 'planned_end_on' => $row['ends_on'], 'starts_on' => $row['starts_on']])->save();
             $was === $batch->name() || Lessons::rename($batch);
-            $changed === [] || Audit::record('education.coaching.batch.updated', $batch, summary: __('coaching_batches.audit.updated', ['name' => $batch->name()], 'bn'), meta: ['fields' => $changed], business: (string) $batch->business_id);
+            $changed === [] || Audit::record(self::audited($batch).'updated', $batch, summary: (string) Houses::say(self::house($batch), 'coaching_batches.audit.updated', ['name' => $batch->name()], 'bn'), meta: ['fields' => $changed], business: (string) $batch->business_id);
 
             return $batch;
         });
@@ -160,7 +160,7 @@ final class Batches
             $day >= $batch->starts_on->toDateString() || throw new BatchException('before_start', ['day' => Display::date($batch->starts_on)], 'day');
             $in = EduEnrolment::query()->withoutGlobalScope('business')->where('group_id', $batch->group_id)->whereNull('until_on')->count();
             $in === 0 || $same || throw new BatchException('students_left', ['n' => Display::number($in)], 'same', true);
-            Students::endGroup(Business::query()->findOrFail($batch->business_id), Houses::COACHING, (string) $batch->group_id, $day);
+            Students::endGroup(Business::query()->findOrFail($batch->business_id), self::house($batch), (string) $batch->group_id, $day);
             $batch->setRelation('group', Groups::close($batch->group));
             Lessons::end($batch, $day);
             self::to($batch, EduBatch::FINISHED, null, $day);
@@ -217,6 +217,12 @@ final class Batches
         });
     }
 
+    /** Whose batch it is: a coaching centre's or a tutor's. */
+    public static function house(EduBatch $batch): string
+    {
+        return (string) $batch->group->house;
+    }
+
     /** A student is or was in it, or money names it. */
     public static function isUsed(EduBatch $batch): bool
     {
@@ -241,6 +247,11 @@ final class Batches
         DB::table('schedules')->whereIn('business_id', $mine())->where('schedule_type', Lessons::TYPE)->update(['attributes' => DB::raw("attributes - 'off'"), 'updated_at' => now()]);
     }
 
+    private static function audited(EduBatch $batch): string
+    {
+        return self::house($batch) === Houses::TUTOR ? 'education.tutor.tuition.' : 'education.coaching.batch.';
+    }
+
     /** A word of at least three letters. @throws BatchException reason */
     private static function why(?string $reason): string
     {
@@ -260,7 +271,7 @@ final class Batches
 
     private static function lock(EduBatch $batch): EduBatch
     {
-        EduSettings::lock((string) $batch->business_id, Houses::COACHING);
+        EduSettings::lock((string) $batch->business_id, self::house($batch));
 
         return EduBatch::query()->withoutGlobalScope('business')->with(['group', 'operation'])->whereKey($batch->getKey())->lockForUpdate()->firstOrFail();
     }
@@ -269,6 +280,6 @@ final class Batches
     {
         $batch->forceFill(['state' => $state, 'reason' => $reason, 'closed_on' => $batch->state !== $state && in_array($state, [EduBatch::FINISHED, EduBatch::CANCELLED], true) ? ($day ?? Lessons::today()) : null])->save();
         Operations::transition($batch->operation, EduBatch::OPERATION[$state], $day, $reason, true);
-        Audit::record('education.coaching.batch.'.$state, $batch, summary: __('coaching_batches.audit.'.$state, ['name' => $batch->name()], 'bn'), business: (string) $batch->business_id);
+        Audit::record(self::audited($batch).$state, $batch, summary: (string) Houses::say(self::house($batch), 'coaching_batches.audit.'.$state, ['name' => $batch->name()], 'bn'), business: (string) $batch->business_id);
     }
 }

@@ -93,6 +93,7 @@ return [
     'print_every' => 'প্রতি সপ্তাহে',
     'columns' => ['room' => 'রুম', 'time' => 'সময়', 'batch' => 'ব্যাচ', 'teacher' => 'শিক্ষক', 'day' => 'দিন', 'roll' => 'রোল', 'since' => 'কবে থেকে'],
     'clash' => [
+        'tutor' => 'তখন ":batch" পড়ানোর কথা (:when, :time)।',
         'room' => ':room-এ তখন ":batch" ব্যাচের ক্লাস আছে (:when, :time)।',
         'teacher' => ':teacher তখন ":batch" ব্যাচে পড়ান (:when, :time)।',
     ],
@@ -136,5 +137,17 @@ return [
         'created' => 'ব্যাচ খোলা: :name', 'updated' => 'ব্যাচ বদলানো: :name', 'planned' => 'ব্যাচ আবার সামনে: :name', 'running' => 'ব্যাচ চলছে: :name', 'finished' => 'ব্যাচ শেষ: :name', 'cancelled' => 'ব্যাচ বাতিল: :name',
         'lesson_written' => 'ক্লাসের সময় লেখা: :name', 'lesson_changed' => 'ক্লাসের সময় বদলানো: :name', 'lesson_stopped' => 'ক্লাসের সময় শেষ: :name', 'lesson_off' => 'একদিনের ক্লাস বন্ধ: :name', 'lesson_moved' => 'একদিনের ক্লাস অন্য দিনে: :name', 'lesson_back' => 'একদিনের ক্লাস আগের মতো: :name',
         'day_closed' => 'সব ক্লাস বন্ধ: :day', 'day_opened' => 'আবার ক্লাস হবে: :day',
+    ],
+
+    // Batch 44 (M75): the same steps said to a private tutor (Houses::say).
+    'tutor' => [
+        'errors' => [
+            'closed' => 'এখানে পড়ানো শেষ লেখা আছে, তাই আর বদলানো যায় না।', 'open' => 'এখানে পড়ানো চালুই আছে।', 'not_running' => 'এখানে এখন পড়ানো হচ্ছে না, তাই শেষ লেখা যায় না।', 'start_ahead' => 'এখানে পড়ানো চলছে, তাই শুরুর দিন সামনে হতে পারে না।', 'start_after' => ':day থেকেই পড়ানোর সময় লেখা আছে। শুরুর দিন তার পরে হতে পারে না।',
+            'before_start' => 'এখানে পড়ানো শুরু হয়েছে :day; শেষ দিন তার আগে হতে পারে না।', 'before_batch' => 'এখানে পড়ানো শুরু :day; তার আগের দিন দেওয়া যায় না।', 'batch_twice' => 'এই জায়গার আরেকটা সময় লেখা আছে (:when, :time)। এক জায়গায় দুই সময় একসাথে হয় না।', 'over' => 'এই সময়ের পড়ানো তার আগেই শেষ হয়েছে।', 'not_a_day' => 'ওই দিন এই সময়ে পড়ানো নেই।',
+        ],
+        'audit' => [
+            'created' => 'পড়ানোর জায়গা লেখা: :name', 'updated' => 'পড়ানোর জায়গা বদলানো: :name', 'planned' => 'পড়ানো আবার সামনে: :name', 'running' => 'পড়ানো চলছে: :name', 'finished' => 'পড়ানো শেষ: :name', 'cancelled' => 'পড়ানো বাতিল: :name',
+            'lesson_written' => 'পড়ানোর দিন ও সময় লেখা: :name', 'lesson_changed' => 'পড়ানোর দিন বা সময় বদলানো: :name', 'lesson_stopped' => 'পড়ানোর একটা সময় শেষ: :name', 'lesson_off' => 'একদিন পড়ানো বন্ধ: :name', 'lesson_moved' => 'একদিনের পড়ানো অন্য দিনে: :name', 'lesson_back' => 'একদিনের পড়ানো আগের মতো: :name',
+        ],
     ],
 ];

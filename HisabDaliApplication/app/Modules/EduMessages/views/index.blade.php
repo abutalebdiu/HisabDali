@@ -1,19 +1,19 @@
 {{-- M73.03 SMS to guardians (/panel/school_messages, /panel/coaching_messages). Needs what EduMessageController::index() gives. Added by hand (batch 43). --}}
 @php
     use App\Modules\EduMessages\Support\GuardianSms; use App\Modules\EduStudents\Support\Houses; use App\Modules\Ledger\Support\Money; use App\Support\Access\Access; use App\Support\Display; use Illuminate\Support\Carbon;
-    $w = fn (string $k, array $v = []) => __('edu_messages.'.$k, $v);
+    $w = fn (string $k, array $v = []) => Houses::say($house, 'edu_messages.'.$k, $v);
     $on = $settings['dues'];
     $can = $on && in_array(null, $blocks, true);
     $ticks = old('pick');
 @endphp
 <x-layouts.panel :title="$w('title')">
     <h1 class="text-xl font-semibold sm:text-2xl">{{ $w('title') }}</h1>
-    <p class="mt-1 max-w-2xl text-sm text-gray-600">{{ $w($house === 'school' ? 'intro' : 'intro_coaching') }}</p>
+    <p class="mt-1 max-w-2xl text-sm text-gray-600">{{ $w($house === 'coaching' ? 'intro_coaching' : 'intro') }}</p>
     <p class="mb-3 mt-1 text-sm">{{ $w('balance', ['n' => Display::number($balance)]) }} @if (Access::allows('core.notification.sms.view'))<a href="{{ route('panel.sms.balance') }}" class="underline">{{ $w('buy') }}</a>@endif</p>
     @foreach (['pick', 'pick.*'] as $f)@error($f)<p class="alert-error mb-3 max-w-2xl" role="alert">{{ $message }}</p>@enderror @endforeach
     @if (($on || $settings['receipt']) && ! $open)<p class="mb-3 max-w-2xl rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ $w('closed', GuardianSms::hourWords()) }}</p>@endif
 
-    @if ($groups !== [])
+    @if ($groups !== [] && $house !== 'tutor')
         <form method="GET" action="{{ Houses::route($house, 'messages.index') }}" class="mb-4 flex max-w-2xl flex-wrap items-end gap-2">
             <div class="min-w-0 flex-1"><label for="f_group" class="label">{{ $w('group.label') }}</label><select id="f_group" name="group" class="input"><option value="">{{ $w('group.all') }}</option>@foreach ($groups as $id => $label)<option value="{{ $id }}" @selected($group === $id)>{{ $label }}</option>@endforeach</select></div>
             <button type="submit" class="btn-secondary">{{ $w('group.show') }}</button>
@@ -51,9 +51,12 @@
         <h2 class="font-semibold">{{ $w('settings.title') }}</h2>
         <p class="text-sm text-gray-600">{{ $w('settings.cost') }}</p>
         <x-form.checkbox name="dues" :label="$w('settings.dues')" :checked="$on" :help="$w('settings.dues_help')" />
+        @if ($house === 'tutor')@include('edu_tutor::partials.fee_day')@else
         <x-form.checkbox name="monthly" :label="$w('settings.monthly')" :checked="$settings['monthly']" :help="$w('settings.monthly_help')" />
         <x-form.number name="day" :label="$w('settings.day')" :value="$settings['day']" :decimals="0" />
+        @endif
         <x-form.checkbox name="receipt" :label="$w('settings.receipt')" :checked="$settings['receipt']" :help="$w('settings.receipt_help')" />
+        @includeWhen($house === 'coaching', 'edu_days::partials.sms_switches', ['settings' => $settings])
         <x-form.text name="words" :label="$w('settings.words')" :value="$settings['words']" :help="$w('settings.words_help')" maxlength="100" />
         <div class="text-sm"><p class="text-gray-600">{{ $w('settings.example', ['n' => Display::number($example['segments'])]) }}:</p><p class="mt-1 rounded-lg bg-gray-50 px-3 py-2">{{ $example['text'] }}</p></div>
         <button type="submit" class="btn-primary w-full sm:w-auto">{{ __('ui.save') }}</button>

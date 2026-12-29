@@ -73,6 +73,19 @@ final class KilnCosts
         return $out;
     }
 
+    /** Only the sum of season(): what the season has cost now, in paisa. Batch 44. */
+    public static function total(Business $b, BrickSeason $season): int
+    {
+        return (int) self::lines($b, $season)->sum('paisa');
+    }
+
+    /** What one voucher cost each season it names, by operation: its entry as it was written, taken back or not; asked for vouchers of every business, so in one query. Batch 44. @return array<string, int> */
+    public static function ofVoucher(Voucher $v): array
+    {
+        return $v->journal_entry_id === null ? [] : DB::table('ledger_lines as l')->join('brick_seasons as bs', 'bs.operation_id', '=', 'l.operation_id')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.entry_id', $v->journal_entry_id)->where('a.account_type', 'expense')->where('a.code', '!=', self::MOVED)->where('l.is_closing', false)
+            ->groupBy('l.operation_id')->havingRaw('sum(l.debit - l.credit) <> 0')->selectRaw('l.operation_id as op, sum(l.debit - l.credit) as paisa')->pluck('paisa', 'op')->map(fn ($p) => (int) $p)->all();
+    }
+
     /** What bricks of the season were worth when they went into the stock, those taken back left out. */
     public static function moved(Business $b, BrickSeason $season): int
     {

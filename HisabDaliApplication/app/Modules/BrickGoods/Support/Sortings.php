@@ -84,7 +84,8 @@ final class Sortings
             $store = self::store($b, $data['store'] ?? null);
             SystemAccounts::ensure($b, BrickStockType::MOVED);
             StockAccounts::ensureBooks($b);
-            $worth = Worth::share(Worth::of($b, $season, $goods)['paisa'], $good) + array_map(fn () => 0, $broken);
+            $of = Worth::of($b, $season, $goods);
+            $worth = Worth::share($of['paisa'], $good) + array_map(fn () => 0, $broken);
             $lines = [];
 
             foreach ($good + $broken as $id => $n) {
@@ -96,7 +97,7 @@ final class Sortings
             $voucher = Vouchers::create($b, 'brick_stock', ['voucher_date' => $data['day'], 'operation_id' => (string) $season->operation_id, 'client_uuid' => $key], $lines, $userId);
             $words = Str::squish((string) ($data['words'] ?? ''));
             $row = new BrickSorting;
-            $row->forceFill(['business_id' => $b->getKey(), 'season_id' => $season->getKey(), 'out_id' => $out?->getKey(), 'voucher_id' => $voucher->getKey(), 'day' => $data['day'], 'good' => $goods, 'broken' => $brokens, 'words' => $words === '' ? null : mb_substr($words, 0, 200), 'form_key' => $key, 'created_by' => $userId])->save();
+            $row->forceFill(['business_id' => $b->getKey(), 'season_id' => $season->getKey(), 'out_id' => $out?->getKey(), 'voucher_id' => $voucher->getKey(), 'day' => $data['day'], 'good' => $goods, 'broken' => $brokens, 'basis' => $of['basis'], 'words' => $words === '' ? null : mb_substr($words, 0, 200), 'form_key' => $key, 'created_by' => $userId])->save();
 
             foreach ($good + $broken as $id => $n) {
                 (new BrickSortingLine)->forceFill(['business_id' => $b->getKey(), 'sorting_id' => $row->getKey(), 'brick_good_id' => $id, 'qty' => $n])->save();
@@ -119,6 +120,13 @@ final class Sortings
 
             return $row->refresh();
         });
+    }
+
+    /** Asked by SortingKeeper before the voucher is taken back, with the season locked: what was put right on these bricks goes first (batch 44). */
+    public static function goes(Voucher $voucher): void
+    {
+        $row = BrickSorting::query()->withoutGlobalScope('business')->where('voucher_id', $voucher->getKey())->standing()->lockForUpdate()->first();
+        $row === null || PutRight::sortingGone($row, null);
     }
 
     /** Told by SortingKeeper, in the transaction in which the voucher is taken back. */

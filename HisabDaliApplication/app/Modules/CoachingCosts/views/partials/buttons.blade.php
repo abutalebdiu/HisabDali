@@ -1,0 +1,2 @@
+{{-- M74.05 A button for each kind of cost. Optional $batch (EduBatch). Added by hand (batch 44). --}}
+<div class="grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">@foreach (array_keys(\App\Modules\CoachingCosts\Support\Costs::KINDS) as $one)<a href="{{ route('panel.coaching_costs.create', array_filter(['kind' => $one, 'batch' => isset($batch) ? (string) $batch->getKey() : null])) }}" class="card flex min-h-16 items-center justify-center !p-3 text-center text-base font-medium text-emerald-800 hover:bg-gray-50">{{ __('coaching_costs.kinds.'.$one) }}</a>@endforeach</div>

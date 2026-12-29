@@ -77,4 +77,15 @@ return [
             'zakat_yes' => 'You picked a zakat fund. Ask a scholar whether zakat may be given as the pay of a teacher or of staff. Tick the box when he has confirmed it.',
         ],
     ],
+    // Words of a doctor's chamber (PayHouses::say). Added by hand (batch 44, M76.03).
+    'for_chamber' => [
+        'title' => 'Pay of assistants',
+        'posts' => ['chamber_assistant' => 'Chamber assistant', 'receptionist' => 'Receptionist', 'cleaner' => 'Cleaner'],
+        'hr' => ['text' => 'This chamber has "Employees and pay" switched on. Pay is written there, and nothing new can be written here. What was written before is below.'],
+        'people' => ['post_help' => 'In your own words if you like, for instance "Evening assistant". Needed for "Other".'],
+        'sheet' => ['private' => 'This paper is only for those who need it.'],
+        'slip' => ['text' => ':name, :business gave you :sum of your pay on :date, :way.'],
+        'audit' => ['person_added' => ':name (:post) added to the pay list', 'paid' => 'Pay given to :count people of the chamber, :date'],
+        'errors' => ['hr_on' => 'This chamber has "Employees and pay" switched on; write the pay there.'],
+    ],
 ];

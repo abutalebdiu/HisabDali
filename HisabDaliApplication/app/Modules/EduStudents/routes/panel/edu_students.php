@@ -29,8 +29,12 @@ foreach (Houses::keys() as $house) {
             Route::post('/', [EduStudentController::class, 'store'])->name('store');
             Route::get('/{student}/edit', [EduStudentController::class, 'edit'])->name('edit');
             Route::put('/{student}', [EduStudentController::class, 'update'])->name('update');
-            Route::get('/many', [EduListController::class, 'many'])->name('many');
-            Route::post('/many', [EduListController::class, 'storeMany'])->name('many.store');
+            // A tutor has a handful of students, each written together with the place (EduTutor).
+            if ($house !== Houses::TUTOR) {
+                Route::get('/many', [EduListController::class, 'many'])->name('many');
+                Route::post('/many', [EduListController::class, 'storeMany'])->name('many.store');
+            }
+
             Route::get('/names', [EduListController::class, 'names'])->name('names');
             Route::put('/names', [EduListController::class, 'saveNames'])->name('names.save');
 

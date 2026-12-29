@@ -13,6 +13,7 @@ use App\Modules\EduFees\Support\Receipts;
 use App\Modules\EduStudents\Models\EduStudent;
 use App\Modules\EduStudents\Support\Groups;
 use App\Modules\EduStudents\Support\Houses;
+use App\Modules\EduTutor\Support\FeeDesk;
 use App\Modules\FlatCharges\Support\Rates as Months;
 use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Modules\Reports\Support\ReportExport;
@@ -36,6 +37,12 @@ class EduFeeController extends Controller
     public function index(Request $request): View
     {
         [$business, $house] = [self::business(), self::house()];
+
+        // M75.02 A tutor has a few guardians: all who have to pay stand here at once, nobody is looked for.
+        if ($house === Houses::TUTOR) {
+            return self::page('tutor', 'index', FeeDesk::page($business, self::may('fee.take'), self::may('student.view')));
+        }
+
         $words = $request->isMethod('POST') ? self::words($request) : '';
         $groupId = $this->group($request);
         $found = $words === '' && $groupId === null ? collect() : FeeList::find($business, $house, $words, $groupId, self::may('student.view'));
@@ -67,13 +74,14 @@ class EduFeeController extends Controller
         $table = $rows->map(fn (object $r) => ['group' => $r->group, 'student' => self::may('student.view') ? $r->student->label() : (string) __('edu_fees.student_no', ['n' => Display::number($r->student->number)]), 'roll' => self::roll($r), 'months' => Display::number($r->months), 'since' => SheetList::date($r->since), 'late' => SheetList::sum($r->late), 'owed' => SheetList::sum($r->owed)])->all();
         $totals = ['group' => (string) __('reports.total'), 'late' => SheetList::sum((int) $rows->sum('late')), 'owed' => SheetList::sum((int) $rows->sum('owed'))];
         $title = (string) __('edu_fees.dues.title');
+        $words = fn (string $k): string => (string) Houses::say(self::house(), 'edu_fees.dues.columns.'.$k);
 
         if ($request->query('export') === 'xlsx') {
             abort_unless(Access::allows('core.report.report.export'), 403);
             Audit::record(Houses::key(self::house(), 'fee.dues_exported'), $business, summary: __('edu_fees.audit.dues_left', [], 'bn'), meta: ['rows' => $rows->count()], business: $business);
 
             return ReportExport::excel(['business' => $business, 'user' => $request->user(), 'title' => $title, 'period' => ReportPeriod::make('today', default: 'today'),
-                'columns' => array_map(fn (string $k) => ['key' => $k, 'label' => (string) __('edu_fees.dues.columns.'.$k), 'money' => in_array($k, ['late', 'owed'], true), 'numeric' => in_array($k, ['roll', 'months', 'late', 'owed'], true)], self::COLUMNS), 'rows' => $table, 'totals' => $totals, 'filters' => []], 'fee-dues.xlsx');
+                'columns' => array_map(fn (string $k) => ['key' => $k, 'label' => $words($k), 'money' => in_array($k, ['late', 'owed'], true), 'numeric' => in_array($k, ['roll', 'months', 'late', 'owed'], true)], self::COLUMNS), 'rows' => $table, 'totals' => $totals, 'filters' => []], 'fee-dues.xlsx');
         }
 
         return self::page('print.dues', 'dues', ['layout' => ['show_signature' => false, 'language' => app()->getLocale()] + PrintLayout::for($business, 'invoice', paper: 'a4'), 'title' => $title, 'docNumber' => '', 'docDate' => Display::date(now('Asia/Dhaka')), 'rows' => $table, 'totals' => $totals, 'columns' => self::COLUMNS]);

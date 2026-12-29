@@ -1,0 +1,27 @@
+{{-- M76.01 The queue of a day: who is in, who is next, who waits. Needs what ChamberSerialController::dayPage gives. Added by hand (batch 44). --}}
+@php use App\Modules\ChamberSerials\Support\Hours; use App\Support\Display; use Carbon\CarbonImmutable; $w = fn (string $k, array $v = []) => __('chamber_serials.'.$k, $v); $d = CarbonImmutable::parse($day); $form = $errors->any() || $patient !== null; $more = ['names' => $names, 'record' => $record, 'fees' => $fees, 'sms' => $sms, 'today' => $today]; @endphp
+<x-layouts.panel :title="$w('title')">
+    <div class="mb-2 flex max-w-3xl flex-wrap items-start justify-between gap-2"><div><h1 class="text-xl font-semibold sm:text-2xl">{{ $day === $today ? $w('title') : $w('title_day') }}</h1><p class="text-sm text-gray-600">{{ Hours::dayText($day) }}</p></div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm"><a href="{{ route('panel.chamber_serials.screen') }}" class="btn-link !px-0">{{ $w('screen.link') }}</a><a href="{{ route('panel.chamber_serials.print', ['day' => $day]) }}" class="btn-link !px-0">{{ $w('print') }}</a></div></div>
+    @include('chamber_serials::partials.nav', ['at' => $day === $today ? 'index' : ''])
+    @if ($record)<details class="card mb-4 max-w-3xl" @if ($form || $sittings->every(fn ($s) => $s->taken === 0)) open @endif><summary class="cursor-pointer text-lg font-semibold text-emerald-800">+ {{ $w('give') }}</summary><div class="mt-3">@include('chamber_serials::partials.give', ['came' => 'here', 'choose' => false])</div></details>@endif
+    <div class="max-w-3xl space-y-4">
+        @if ($sittings->isEmpty())<p class="card text-gray-600">{{ $w('none') }} @if (! $any)@allowed('health.chamber.hours.manage')<a href="{{ route('panel.chamber_hours.create') }}" class="underline">{{ $w('write_hours') }}</a>@endallowed @endif</p>@endif
+        @foreach ($sittings as $s)
+            <section class="card !p-0"><div class="border-b border-gray-100 px-4 py-3">
+                <p class="font-semibold">{{ $s->until !== null ? Hours::span($s->from, $s->until) : ($s->from === '' ? $w('no_time') : $w('old_time', ['time' => Hours::clock($s->from)])) }}@if ($s->off) · <span class="text-amber-800">{{ $w('is_off') }}@if ($s->why): {{ $s->why }}@endif</span>@elseif ($s->moved) · <span class="text-amber-800">{{ $w('is_moved') }}@if ($s->why): {{ $s->why }}@endif</span>@endif</p>
+                <p class="text-sm text-gray-600">{{ implode(' · ', array_filter([$s->max !== null ? $w('taken_of', ['n' => Display::number($s->taken), 'max' => Display::number($s->max)]) : $w('taken_n', ['n' => Display::number($s->taken)]), $w('waiting_n', ['n' => Display::number($s->waiting->count())]), $w('done_n', ['n' => Display::number($s->done)])])) }}</p>
+                @if ($day <= $today && $s->taken > 0)
+                    <div class="mt-3 grid grid-cols-2 gap-2 text-center"><div class="rounded-lg bg-emerald-50 p-3"><p class="text-sm text-emerald-900">{{ $w('inside') }}</p><p class="text-4xl font-bold text-emerald-900">{{ $s->in->isEmpty() ? '-' : $s->in->map(fn ($x) => Display::number($x->number))->join(', ') }}</p></div>
+                        <div class="rounded-lg bg-gray-50 p-3"><p class="text-sm text-gray-600">{{ $w('next') }}</p><p class="text-4xl font-bold">{{ $s->next === null ? '-' : Display::number($s->next->number) }}</p></div></div>
+                    @if ($record && ($s->next !== null || $s->in->isNotEmpty()))<form method="POST" action="{{ route('panel.chamber_serials.next') }}" class="mt-2">@csrf<input type="hidden" name="day" value="{{ $day }}"><input type="hidden" name="from" value="{{ $s->from }}"><input type="hidden" name="seen" value="{{ $s->in->first()?->getKey() }}"><button type="submit" class="btn-primary w-full !py-4 text-xl">{{ $w($s->next === null ? 'last_done' : 'call_next') }}</button></form>@endif
+                @endif</div>
+                @php $now = $s->in->concat($s->waiting); $rest = $s->serials->whereIn('state', ['done', 'absent', 'cancelled']); @endphp
+                @if ($now->isNotEmpty())<ul class="divide-y divide-gray-100">@foreach ($now as $x)@include('chamber_serials::partials.row', $more + ['serial' => $x, 'minutes' => $s->minutes])@endforeach</ul>@endif
+                @if ($s->booked->isNotEmpty())<p class="border-t border-gray-100 bg-gray-50 px-4 py-1.5 text-sm font-medium text-gray-700">{{ $w('not_here_yet') }}</p><ul class="divide-y divide-gray-100">@foreach ($s->booked as $x)@include('chamber_serials::partials.row', $more + ['serial' => $x, 'minutes' => $s->minutes])@endforeach</ul>@endif
+                @if ($rest->isNotEmpty())<details class="border-t border-gray-100" @if ($now->isEmpty() && $s->booked->isEmpty()) open @endif><summary class="cursor-pointer px-4 py-2 text-sm font-medium text-gray-700">{{ $w('over_n', ['n' => Display::number($rest->count())]) }}</summary><ul class="divide-y divide-gray-100">@foreach ($rest as $x)@include('chamber_serials::partials.row', $more + ['serial' => $x, 'minutes' => null])@endforeach</ul></details>@endif
+            </section>
+        @endforeach
+    </div>
+    <form method="GET" action="{{ route('panel.chamber_serials.index') }}" class="mt-4 flex max-w-md items-end gap-2 text-sm"><div class="grow"><label class="label" for="other_day">{{ $w('other_day') }}</label><input type="date" id="other_day" name="day" value="{{ $day }}" class="input"></div><button type="submit" class="btn-secondary">{{ $w('look') }}</button></form>
+</x-layouts.panel>

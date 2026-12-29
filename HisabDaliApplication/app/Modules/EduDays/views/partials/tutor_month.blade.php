@@ -1,0 +1,5 @@
+{{-- M75.03 The days of a month as a list, for the page and for paper. Needs $days, $today; $table (class). Added by hand (batch 44). --}}
+@php use App\Modules\EduBatches\Support\Lessons; use App\Support\Display; use Carbon\CarbonImmutable; $t = fn (string $k, array $v = []) => __('edu_days.tutor.'.$k, $v); $rows = collect($days)->flatten(1)->filter(fn ($l) => $l->session !== null || (! $l->off && $l->day <= $today)); @endphp
+@if ($rows->isEmpty())<p class="text-gray-600">{{ $t('month_none') }}</p>
+@else<table class="{{ $table }}"><thead><tr>@foreach (['day', 'time', 'what'] as $c)<th class="text-left">{{ $t('columns.'.$c) }}</th>@endforeach</tr></thead>
+    <tbody>@foreach ($rows as $l)<tr><td>{{ __('coaching_batches.weekdays.'.Lessons::weekday($l->day)) }}, {{ Display::date(CarbonImmutable::parse($l->day)) }}</td><td>{{ $l->from === '' ? $t('no_time') : Lessons::span($l->from, $l->until) }}</td><td>{{ $l->session === null ? $t('not_yet') : ($l->session->isHeld() ? $t('held').($l->planned ? '' : ' ('.$t('extra').')') : $t('missed', ['why' => $t('why.'.$l->session->why)])) }}</td></tr>@endforeach</tbody></table>@endif

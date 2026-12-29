@@ -93,6 +93,13 @@ final class Heads
         });
     }
 
+    /** M75.02 A fee from a month on takes the place of what one place had for later months. The caller holds the lock and saves next. */
+    public static function later(EduFeeHead $head, string $groupId, string $month): void
+    {
+        $head->rates()->where('group_id', $groupId)->where('starts_on', '>', $month)->delete();
+        $head->unsetRelation('rates');
+    }
+
     /** Never asked for: it can go; else it is only put out of use. @throws EduException head_used */
     public static function delete(EduFeeHead $head): void
     {

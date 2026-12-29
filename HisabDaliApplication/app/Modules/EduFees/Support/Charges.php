@@ -207,7 +207,7 @@ final class Charges
         foreach ($rows as $row) {
             // A single fee has the discount of the month it is to be paid in, as Plan::single and Plan::admission give it.
             $month = $row->month?->toDateString() ?? substr($row->due_on->toDateString(), 0, 7).'-01';
-            $mine = $terms[(string) $row->head_id] ?? collect();
+            $mine = Plan::at($terms[(string) $row->head_id] ?? collect(), $row->group_id === null ? null : (string) $row->group_id);
 
             // A school asks by the class of most days of a month (Plan::mostDays): a class that goes up on the 5th pays this month as the new class does. What the office changed or let off stays.
             $elsewhere = $row->month !== null && $row->group_id !== null && (! self::there($places, (string) $row->group_id, $month)
@@ -235,6 +235,21 @@ final class Charges
         foreach (EduFeeMonth::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('house', $student->house)->where('month', '>=', $since)->orderBy('month')->get() as $m) {
             self::write($business, (string) $student->house, array_values(array_filter(Plan::month($business, (string) $student->house, $m->month->toDateString(), [(string) $student->getKey()]), fn (array $r) => $headId === null || $r['head_id'] === $headId)), null);
         }
+    }
+
+    /**
+     * M75.02 Another sum or a pause at one place from a month on: what nobody
+     * paid yet and nobody changed by hand is asked anew. What was paid, also a
+     * part of it, keeps its sum. The caller holds the locks.
+     *
+     * @param  string  $since  YYYY-MM-01
+     * @param  ?string  $studentId  only of him
+     */
+    public static function anew(Business $business, string $house, string $groupId, string $since, ?string $studentId = null): void
+    {
+        $there = DB::table('edu_enrolments')->where('business_id', $business->getKey())->where('group_id', $groupId)->when($studentId !== null, fn ($q) => $q->where('student_id', $studentId))->where(fn ($q) => $q->whereNull('until_on')->orWhere('until_on', '>=', $since))->distinct()->pluck('student_id')->all();
+        self::voidUnpaid(self::table($business, $house)->where('c.group_id', $groupId)->when($studentId !== null, fn ($q) => $q->where('c.student_id', $studentId))->where('c.month', '>=', $since)->whereNull('c.changed_why')->where('c.let_off_paisa', 0), EduCharge::ENDED);
+        EduStudent::query()->withoutGlobalScope('business')->whereIn('id', $there)->orderBy('id')->get()->each(fn (EduStudent $s) => self::fill($s, $since));
     }
 
     // ------------------------------------------------------------- one row

@@ -2,6 +2,7 @@
 
 namespace App\Modules\EduBatches\Support;
 
+use App\Modules\EduStudents\Support\Houses;
 use RuntimeException;
 
 /**
@@ -17,8 +18,9 @@ final class BatchException extends RuntimeException
         parent::__construct($reason);
     }
 
-    public function userMessage(): string
+    /** @param ?string $house a tutor has some words of his own (Houses::say) */
+    public function userMessage(?string $house = null): string
     {
-        return (string) __('coaching_batches.errors.'.$this->reason, $this->values);
+        return (string) Houses::say($house ?? Houses::COACHING, 'coaching_batches.errors.'.$this->reason, $this->values);
     }
 }

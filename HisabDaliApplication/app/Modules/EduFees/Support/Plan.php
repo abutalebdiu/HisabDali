@@ -41,18 +41,19 @@ final class Plan
             ->get(['student_id', 'head_id', 'group_id'])->mapWithKeys(fn (object $r) => [self::slot($house, $r->student_id, $r->head_id, $r->group_id) => true]);
         $terms = Terms::by($business, $heads->pluck('id')->all(), $studentIds);
         $due = self::due($business, $house, $month);
+        $days = self::dueOf($business, $house, $month, $places->pluck('group_id')->all());
         $out = [];
 
         foreach ($places as $p) {
             foreach ($heads as $head) {
-                $mine = $terms[$p->student_id][(string) $head->getKey()] ?? collect();
-                $gross = $head->sum($p->group_id, $month);
+                $mine = self::at($terms[$p->student_id][(string) $head->getKey()] ?? collect(), $p->group_id);
+                $gross = self::own($mine, $month) ?? $head->sum($p->group_id, $month);
 
                 if ($gross === null || $gross === 0 || isset($there[self::slot($house, $p->student_id, $head->getKey(), $p->group_id)]) || (! $head->for_all && ! self::takes($mine, $month))) {
                     continue;
                 }
 
-                $out[] = self::row($p, $head, (string) $head->name, $month, $due, $gross, self::discount($mine, $month, $gross));
+                $out[] = self::row($p, $head, (string) $head->name, $month, $days[$p->group_id] ?? $due, $gross, self::discount($mine, $month, $gross));
             }
         }
 
@@ -85,7 +86,7 @@ final class Plan
             }
 
             $seen[$p->student_id] = true;
-            $out[] = self::row($p, $head, $title, null, $dueOn, $gross, self::discount($terms[$p->student_id][(string) $head->getKey()] ?? collect(), $month, $gross));
+            $out[] = self::row($p, $head, $title, null, $dueOn, $gross, self::discount(self::at($terms[$p->student_id][(string) $head->getKey()] ?? collect(), $p->group_id), $month, $gross));
         }
 
         return $out;
@@ -113,10 +114,10 @@ final class Plan
             $general = false;
 
             foreach (self::now($business, $house, [$studentId]) as $p) {
-                $day = $house === Houses::COACHING ? $p->from_on : $admittedOn;
+                $day = Houses::batches($house) ? $p->from_on : $admittedOn;
                 $month = substr($day, 0, 7).'-01';
                 $gross = $head->sum($p->group_id, $month);
-                $own = $house === Houses::COACHING && $gross !== $head->sum(null, $month);
+                $own = Houses::batches($house) && $gross !== $head->sum(null, $month);
 
                 if ($gross === null || $gross === 0 || ($general && ! $own) || (! $head->for_all && ! self::takes($mine, $month))) {
                     continue;
@@ -136,6 +137,38 @@ final class Plan
     public static function due(Business $business, string $house, string $month): string
     {
         return CarbonImmutable::parse($month)->setDay(FeeSettings::of($business, $house)['due_day'])->toDateString();
+    }
+
+    /**
+     * M75.02 A tutor has a day for each place (edu_batches.due_day): in the
+     * month itself, or in the next one where a month is paid when it is over.
+     *
+     * @param  list<string>  $groupIds
+     * @return array<string, string> group id => day; what is not in it goes by due()
+     */
+    public static function dueOf(Business $business, string $house, string $month, array $groupIds): array
+    {
+        return $house !== Houses::TUTOR || $groupIds === [] ? [] : DB::table('edu_batches')->where('business_id', $business->getKey())->whereIn('group_id', array_unique($groupIds))->whereNotNull('due_day')->get(['group_id', 'due_day', 'pays'])
+            ->mapWithKeys(fn (object $b) => [(string) $b->group_id => self::dueDay($month, (int) $b->due_day, (string) $b->pays)])->all();
+    }
+
+    /** @param string $pays ahead: in that month; after: in the next one */
+    public static function dueDay(string $month, int $day, string $pays): string
+    {
+        return CarbonImmutable::parse($month)->addMonthsNoOverflow($pays === 'after' ? 1 : 0)->setDay($day)->toDateString();
+    }
+
+    /** What is agreed for this place, or for wherever he pays the fee. @param Collection<int, EduFeeTerm> $terms @return Collection<int, EduFeeTerm> */
+    public static function at(Collection $terms, ?string $groupId): Collection
+    {
+        return $terms->filter(fn (EduFeeTerm $t) => $t->at($groupId))->values();
+    }
+
+    /** A sum of his own in this month; one written for this month alone (a part of a month, a pause) goes before the standing one. @param Collection<int, EduFeeTerm> $terms */
+    public static function own(Collection $terms, string $month): ?int
+    {
+        return $terms->filter(fn (EduFeeTerm $t) => $t->kind === EduFeeTerm::OWN && $t->covers($month))
+            ->sortByDesc(fn (EduFeeTerm $t) => [$t->why === EduFeeTerm::PAUSE ? 2 : (int) $t->alone(), $t->from_month->toDateString(), (string) $t->created_at, (string) $t->getKey()])->first()?->amount_paisa;
     }
 
     /** Same words, same key: what is asked once stays once. */
@@ -210,7 +243,7 @@ final class Plan
 
     private static function slot(string $house, string $student, ?string $head, ?string $group): string
     {
-        return $student.'|'.$head.'|'.($house === Houses::COACHING ? $group : '');
+        return $student.'|'.$head.'|'.(Houses::batches($house) ? $group : '');
     }
 
     /** @return array<string, mixed> */

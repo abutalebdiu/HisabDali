@@ -112,6 +112,8 @@ final class CategoryVouchers
             'brick_cost' => $input['brick_cost'] ?? null,
             // Batch 43 (M73.05): the button of the page of costs of a school or madrasa.
             'school_cost' => $input['school_cost'] ?? null,
+            // Batch 44 (M74.05): the button of the page of costs of a coaching centre.
+            'coaching_cost' => $input['coaching_cost'] ?? null,
             // Batch 35 (M58.04): one cost of several animals, a line for each (Livestock\Support\Records::writeMany).
             'herd' => $input['herd'] ?? null,
         ]);

@@ -29,8 +29,8 @@ final class SoldBricks
     }
 
     /**
-     * @return array{rows: list<array{key: string, name: string, qty: int, sum: int, rate: ?int, cost: int, left: int, owed: int}>, qty: int, sum: int, rate: ?int, cost: int, left: int, owed: int, hire: int}
-     *                                                                                                                                                                                                             qty in bricks, money in paisa, rate for a thousand; cost and left are for who may see costs; owed: what these buyers owe now, whatever for
+     * @return array{rows: list<array{key: string, name: string, qty: int, sum: int, rate: ?int, cost: int, left: int, owed: int}>, qty: int, sum: int, rate: ?int, cost: int, left: int, owed: int, hire: int, right: int}
+     *                                                                                                                                                                                                             qty in bricks, money in paisa, rate for a thousand; cost and left are for who may see costs; owed: what these buyers owe now, whatever for; right: by how much the cost of bricks that were sold already was put right in these days (BrickGoods\Support\PutRight), not in cost and left
      */
     public static function figures(Business $b, string $from, string $to, string $by): array
     {
@@ -52,7 +52,7 @@ final class SoldBricks
         $done = fn (array $r) => $r + ['rate' => self::rate($r['sum'], $r['qty']), 'left' => $r['sum'] - $r['cost']];
         $all = $done(['qty' => array_sum(array_column($rows, 'qty')), 'sum' => array_sum(array_column($rows, 'sum')), 'cost' => array_sum(array_column($rows, 'cost'))]);
 
-        return ['rows' => array_values(array_map(fn (array $r) => $done($r) + ['name' => $names[$r['key']]['name'], 'owed' => $by === 'buyer' ? (int) ($owed[$r['key']] ?? 0) : 0], $rows)), 'owed' => array_sum($owed), 'hire' => self::hire($b, $from, $to)] + $all;
+        return ['rows' => array_values(array_map(fn (array $r) => $done($r) + ['name' => $names[$r['key']]['name'], 'owed' => $by === 'buyer' ? (int) ($owed[$r['key']] ?? 0) : 0], $rows)), 'owed' => array_sum($owed), 'hire' => self::hire($b, $from, $to), 'right' => self::right($b, $from, $to)] + $all;
     }
 
     // ------------------------------------------------------------------ steps
@@ -72,6 +72,13 @@ final class SoldBricks
     {
         return DB::table('stock_movements as m')->join('vouchers as v', 'm.source_id', '=', DB::raw('v.id::text'))->where('m.business_id', $b->getKey())->where('m.source_type', (new Voucher)->getMorphClass())->where('v.business_id', $b->getKey())->whereIn('v.voucher_type', ['sale', 'sale_return'])->where('v.status', Voucher::POSTED)->whereIn('m.movement_type', ['sale_out', 'sale_return_in'])->whereNull('m.reverses_movement_id')
             ->whereBetween('v.voucher_date', [$from, $to])->whereIn('m.item_id', DB::table('brick_goods')->where('business_id', $b->getKey())->select('item_id'));
+    }
+
+    /** A cost of the season was taken back after the bricks were sold: what they had taken of it (batch 44). */
+    private static function right(Business $b, string $from, string $to): int
+    {
+        return (int) DB::table('ledger_lines as l')->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')->join('vouchers as v', 'v.id', '=', 'e.voucher_id')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $b->getKey())->where('v.voucher_type', 'brick_worth')->where('a.code', \App\Modules\BrickGoods\Support\BrickWorthType::sold())->whereBetween('l.entry_date', [$from, $to])
+            ->selectRaw('coalesce(sum(l.debit - l.credit), 0) as paisa')->value('paisa');
     }
 
     /** Hire on the bills of sales written on the page of bricks, less what was given back. */

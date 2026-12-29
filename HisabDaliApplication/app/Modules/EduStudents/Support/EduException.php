@@ -13,8 +13,9 @@ final class EduException extends RuntimeException
         parent::__construct($reason);
     }
 
-    public function userMessage(): string
+    /** @param ?string $house a tutor has some words of his own (Houses::say) */
+    public function userMessage(?string $house = null): string
     {
-        return (string) __($this->words.'.errors.'.$this->reason, $this->values);
+        return (string) Houses::say($house ?? Houses::SCHOOL, $this->words.'.errors.'.$this->reason, $this->values);
     }
 }

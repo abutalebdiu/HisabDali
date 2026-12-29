@@ -23,11 +23,11 @@
             <div class="card grid gap-3 sm:grid-cols-2">
                 <x-form.select name="account_id" :label="PayHouses::say('fields.account_id')" :options="$accounts" :value="$account" required />
                 <x-form.date name="day" :label="PayHouses::say('fields.paid_on')" :value="$today" required />
-                <div class="sm:col-span-2">@include('funds::partials.pick')
+                @if (PayHouses::funds(\App\Support\Access\CurrentBusiness::get()))<div class="sm:col-span-2">@include('funds::partials.pick')
                     @if ($zakat && ($errors->has('zakat_yes') || old('zakat_yes')))
                         <div class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert"><p>{{ PayHouses::say('errors.zakat_yes') }}</p><p class="mt-1 text-xs">{{ PayHouses::say('pay.zakat_source') }}</p>
                             <label class="mt-2 flex items-center gap-2 font-medium"><input type="checkbox" name="zakat_yes" value="1" class="h-5 w-5 rounded border-gray-300 text-emerald-600" @checked(old('zakat_yes'))>{{ PayHouses::say('pay.zakat_yes') }}</label></div>
-                    @endif</div>
+                    @endif</div>@endif
                 <x-form.text name="reference" :label="PayHouses::say('fields.reference')" maxlength="60" />
                 <x-form.text name="note" :label="PayHouses::say('fields.note')" maxlength="120" />
             </div>

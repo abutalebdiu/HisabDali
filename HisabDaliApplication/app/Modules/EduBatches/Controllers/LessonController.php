@@ -10,6 +10,7 @@ use App\Modules\EduBatches\Support\Batches;
 use App\Modules\EduBatches\Support\BatchSettings;
 use App\Modules\EduBatches\Support\Lessons;
 use App\Modules\EduBatches\Support\Teachers;
+use App\Modules\EduStudents\Support\Houses;
 use App\Modules\PrintTemplates\Support\PrintLayout;
 use App\Support\Access\Access;
 use App\Support\Display;
@@ -45,7 +46,7 @@ class LessonController extends Controller
         $b = self::business();
         $day = self::dayOf($request, 'day', Lessons::today());
 
-        return view('edu_batches::lessons.today', ['day' => $day, 'today' => Lessons::today(), 'lessons' => Lessons::on($b, $day), 'closed' => Lessons::closedDays($b, $day)[$day] ?? null, 'mayManage' => Access::allows('education.coaching.batch.manage')]);
+        return view('edu_batches::lessons.today', ['day' => $day, 'today' => Lessons::today(), 'lessons' => Lessons::on($b, $day, Houses::COACHING), 'closed' => Lessons::closedDays($b, $day)[$day] ?? null, 'mayManage' => Access::allows('education.coaching.batch.manage')]);
     }
 
     public function create(string $batch): View
@@ -169,6 +170,6 @@ class LessonController extends Controller
         $at = CarbonImmutable::parse($first);
         $last = $at->addDays(6)->toDateString();
 
-        return ['days' => Lessons::between(self::business(), $first, $last, $only), 'first' => $first, 'last' => $last, 'before' => $at->subWeek()->toDateString(), 'after' => $at->addWeek()->toDateString()];
+        return ['days' => Lessons::between(self::business(), $first, $last, $only, Houses::COACHING), 'first' => $first, 'last' => $last, 'before' => $at->subWeek()->toDateString(), 'after' => $at->addWeek()->toDateString()];
     }
 }

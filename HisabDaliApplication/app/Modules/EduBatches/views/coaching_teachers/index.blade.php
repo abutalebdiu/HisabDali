@@ -19,5 +19,5 @@
             @endforeach
         </ul>
     @endif
-    <p class="help mt-3 max-w-3xl">{{ __('coaching_teachers.no_pay') }}</p>
+    <p class="help mt-3 max-w-3xl">{{ __('coaching_teachers.no_pay') }}@if (\App\Support\Access\Access::allows('education.coaching.pay.view')) <a href="{{ route('panel.coaching_pay.index') }}" class="btn-link !px-0">{{ __('panel.menu.coaching_pay') }}</a>@endif</p>
 </x-layouts.panel>

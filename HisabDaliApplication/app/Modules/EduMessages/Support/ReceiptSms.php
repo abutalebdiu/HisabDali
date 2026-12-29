@@ -134,7 +134,7 @@ final class ReceiptSms implements VoucherWatcher
     /** "… ক্লাস ৫, রোল ১২-এর ফি ১,০০০ টাকা পাওয়া গেছে …" @param Collection<int, EduStudent> $students */
     public static function text(Business $business, EduReceipt $receipt, Collection $students): string
     {
-        return GuardianSms::words($business, fn () => (string) __('edu_messages.text.receipt', ['business' => GuardianSms::from($business), 'who' => GuardianSms::who($students->map(fn (EduStudent $s) => $s->plain())->all()), 'sum' => GuardianSms::sum((int) $receipt->amount_paisa), 'date' => Display::date($receipt->day), 'number' => Display::digits($receipt->number())]));
+        return GuardianSms::words($business, fn () => (string) Houses::say((string) $receipt->house, 'edu_messages.text.receipt', ['business' => GuardianSms::from($business), 'who' => GuardianSms::who($students->map(fn (EduStudent $s) => $s->plain())->all()), 'sum' => GuardianSms::sum((int) $receipt->amount_paisa), 'date' => Display::date($receipt->day), 'number' => Display::digits($receipt->number())]));
     }
 
     // ------------------------------------------------------------------ steps

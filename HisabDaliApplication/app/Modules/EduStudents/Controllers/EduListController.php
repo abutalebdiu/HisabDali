@@ -48,7 +48,7 @@ class EduListController extends Controller
         $rows = StudentList::rows($business, $house, $group, $mobiles);
         $mobiles && StudentList::left($business, $house, 'printed', true, count($rows));
 
-        return self::page('print.list', ['layout' => ['show_signature' => false, 'language' => app()->getLocale()] + PrintLayout::for($business, 'invoice', paper: 'a4'), 'title' => $group === null ? __('edu_students.title') : $group->spoken(), 'docNumber' => '', 'docDate' => now('Asia/Dhaka')->format('d-m-Y'),
+        return self::page('print.list', ['layout' => ['show_signature' => false, 'language' => app()->getLocale()] + PrintLayout::for($business, 'invoice', paper: 'a4'), 'title' => $group === null ? Houses::say($house, 'edu_students.title') : $group->spoken(), 'docNumber' => '', 'docDate' => now('Asia/Dhaka')->format('d-m-Y'),
             'rows' => $rows, 'columns' => StudentList::columns($group, $mobiles), 'back' => $group !== null && $house === Houses::SCHOOL ? route('panel.school_classes.show', $group) : self::to('index', $group === null ? [] : ['group' => $group->getKey()])]);
     }
 

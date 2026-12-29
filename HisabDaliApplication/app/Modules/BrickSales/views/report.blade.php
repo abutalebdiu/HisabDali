@@ -15,6 +15,7 @@
             @if ($f['hire'] !== 0)<p>{{ __('brick_sales.hire_line', ['sum' => Money::signed($f['hire'])]) }}</p>@endif
             @if ($f['owed'] > 0)<p>{{ __('brick_sales.owed_line', ['sum' => Money::show($f['owed'])]) }}</p>@endif
             @if ($costs)<p>{{ __('brick_sales.help.cost') }}</p>@endif
+            @if ($costs && $f['right'] !== 0)<p>{{ __('brick_sales.right_line.'.($f['right'] < 0 ? 'less' : 'more'), ['sum' => Money::show(abs($f['right'])), 'left' => Money::signed($f['left'] - $f['right'])]) }}</p>@endif
         </div>
         @include('livestock_books::partials.formats', ['url' => fn (string $k) => route('panel.brick_sales.report', $days + ['by' => $by, 'export' => $k])])
     @endif

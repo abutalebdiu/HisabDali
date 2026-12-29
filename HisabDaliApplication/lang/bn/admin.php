@@ -25,6 +25,7 @@ return [
         'coop_loans' => 'সমিতির ঋণ চালু করা',
         'sack_advances' => 'বস্তার বিপরীতে অগ্রিম',
         'hotel_papers' => 'হোটেলের অতিথির পরিচয়পত্র',
+        'chamber_patients' => 'চেম্বারে রোগীর নাম রাখা',
         'club_foreign' => 'বিদেশি অনুদান চালু করা',
         'qr_codes' => 'QR কোড',
         'locations' => 'জেলা, উপজেলা, ইউনিয়ন',

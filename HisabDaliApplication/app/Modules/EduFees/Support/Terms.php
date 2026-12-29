@@ -69,6 +69,32 @@ final class Terms
         });
     }
 
+    /**
+     * M75.02 A sum of his own at one place from a month on, more or less than
+     * the others pay; null = as the place from then on. With $until it is for
+     * that month alone (a part of the first month, a pause: $why) and stands
+     * beside the lasting one; null then takes only one of the same $why away.
+     * What is asked already follows with Charges::anew(), which the caller does
+     * once for the whole place. The caller holds the locks.
+     *
+     * @param  string  $from  YYYY-MM-01
+     */
+    public static function own(EduStudent $student, EduFeeHead $head, string $groupId, ?int $paisa, string $from, ?string $until, string $userId, ?string $why = null): void
+    {
+        $why = $until === null ? null : ($why ?? EduFeeTerm::PART);
+
+        foreach (self::of($student)->filter(fn (EduFeeTerm $t) => $t->kind === EduFeeTerm::OWN && (string) $t->head_id === (string) $head->getKey() && (string) $t->group_id === $groupId) as $t) {
+            if ($until !== null ? $t->why === $why && $t->from_month->toDateString() === $from : ! $t->alone() && $t->covers($from)) {
+                $t->from_month->toDateString() >= $from ? $t->forceFill(['dropped_at' => now()])->save() : $t->forceFill(['until_month' => CarbonImmutable::parse($from)->subMonth()->toDateString()])->save();
+            } elseif ($until === null && ! $t->alone() && $t->from_month->toDateString() > $from) {
+                $t->forceFill(['dropped_at' => now()])->save();
+            }
+        }
+
+        $paisa === null || (new EduFeeTerm)->forceFill(['business_id' => $student->business_id, 'student_id' => $student->getKey(), 'head_id' => $head->getKey(), 'group_id' => $groupId, 'kind' => EduFeeTerm::OWN, 'amount_paisa' => $paisa, 'why' => $why, 'from_month' => $from, 'until_month' => $until, 'created_by' => $userId])->save();
+        self::log($student, $head, 'own');
+    }
+
     /** From this month on no more; from its first month or before: as if it never was. @param string $month YYYY-MM-01 */
     public static function end(EduFeeTerm $term, string $month): void
     {

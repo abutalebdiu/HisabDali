@@ -8,6 +8,7 @@ use App\Modules\EduStudents\Models\EduEnrolment;
 use App\Modules\EduStudents\Models\EduGroup;
 use App\Modules\EduStudents\Models\EduStudent;
 use App\Modules\EduStudents\Support\Groups;
+use App\Modules\EduStudents\Support\Houses;
 use App\Modules\FlatCharges\Support\Rates;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -67,7 +68,7 @@ final class FeeReport
 
         return match ($by) {
             'month' => self::months($rows),
-            'kind' => self::kinds($rows),
+            'kind' => self::kinds($house, $rows),
             'student' => self::students($business, $house, $to, $rows, $group),
             default => self::classes($business, $house, $to, $rows),
         };
@@ -148,9 +149,9 @@ final class FeeReport
     }
 
     /** @param array<string, array<string, int>> $rows @return list<array<string, int|string|null>> */
-    private static function kinds(array $rows): array
+    private static function kinds(string $house, array $rows): array
     {
-        return array_values(array_map(fn (string $k) => ['key' => $k, 'label' => (string) __('edu_reports.kinds.'.$k)] + $rows[$k], array_filter(self::KINDS, fn (string $k) => isset($rows[$k]))));
+        return array_values(array_map(fn (string $k) => ['key' => $k, 'label' => (string) Houses::say($house, 'edu_reports.kinds.'.$k)] + $rows[$k], array_filter(self::KINDS, fn (string $k) => isset($rows[$k]))));
     }
 
     /** Classes in use and every other one with a sum. @param array<string, array<string, int>> $rows @return list<array<string, int|string|null>> */

@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
  * stands with the fees (EduFees) and not in the books. The guardian is on
  * the income lines, the batch of a coaching centre as their operation. No
  * name of a child is ever in the books. [To confirm with the accountant.]
- * Added by hand (batch 43).
+ * Added by hand (batch 43); EU tutor_fee: a private tutor (M75.02, batch 44).
  */
 abstract class EduFeeType extends BaseVoucherType
 {

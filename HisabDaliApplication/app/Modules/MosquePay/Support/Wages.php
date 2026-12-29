@@ -155,12 +155,12 @@ final class Wages
     }
 
     /**
-     * Who got a salary of M79 for that month already, when M79 was on for a while.
+     * Who got a salary of M79 for that month already, when M79 was on for a while (EduPay\Support\Salaried asks too).
      *
      * @param  list<string>  $partyIds
      * @return array<string, true> party id
      */
-    private static function paidInHr(string $businessId, string $month, array $partyIds): array
+    public static function paidInHr(string $businessId, string $month, array $partyIds): array
     {
         return $partyIds === [] ? [] : DB::table('pay_lines as l')->join('pay_runs as r', 'r.id', '=', 'l.pay_run_id')->join((new Employee)->getTable().' as e', 'e.id', '=', 'l.employee_id')
             ->where('r.business_id', $businessId)->where('r.month', $month)->where('r.kind', 'salary')->where('r.state', PayRun::APPROVED)->whereIn('e.party_id', $partyIds)->pluck('e.party_id')->mapWithKeys(fn ($id) => [(string) $id => true])->all();

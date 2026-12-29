@@ -34,17 +34,17 @@ return [
     'part_do' => 'Left the batch',
     'seats_left' => ':n seats free',
     'seats_none' => 'no seat free',
-    'nav' => ['index' => 'Students', 'classes' => 'Classes', 'many' => 'Many at once', 'up' => 'Moving up at year end', 'names' => 'Taking off old names'],
-    'views' => ['here' => 'Everybody', 'none_school' => 'No class', 'none_coaching' => 'No batch', 'sms' => 'No consent for SMS', 'left' => 'Left', 'sms_help' => 'The guardians of these students did not say yes to SMS, so no SMS goes to them.'],
-    'none' => ['yet' => 'No student is written yet. Admit them one by one, or give the list of a whole class at once.', 'here' => 'Nobody here.', 'group_school' => 'Write the classes first, then admit students.', 'group_coaching' => 'Open a batch first, then admit students.'],
-    'no_group' => ['school' => 'No class is written yet.', 'coaching' => 'No batch is open yet.'],
-    'no_group_go' => ['school' => 'Write classes', 'coaching' => 'Open a batch'],
-    'no_place' => ['school' => 'In no class now', 'coaching' => 'In no batch now'],
+    'nav' => ['places' => 'Places', 'week' => 'The week', 'index' => 'Students', 'classes' => 'Classes', 'many' => 'Many at once', 'up' => 'Moving up at year end', 'names' => 'Taking off old names'],
+    'views' => ['here' => 'Everybody', 'none_school' => 'No class', 'none_coaching' => 'No batch', 'none_tutor' => 'Not taught now', 'sms' => 'No consent for SMS', 'left' => 'Left', 'sms_help' => 'The guardians of these students did not say yes to SMS, so no SMS goes to them.'],
+    'none' => ['yet' => 'No student is written yet. Admit them one by one, or give the list of a whole class at once.', 'here' => 'Nobody here.', 'group_school' => 'Write the classes first, then admit students.', 'group_coaching' => 'Open a batch first, then admit students.', 'group_tutor' => 'No student is written yet. The first student, the days and the fee go on one page.'],
+    'no_group' => ['school' => 'No class is written yet.', 'coaching' => 'No batch is open yet.', 'tutor' => 'No place is written yet.'],
+    'no_group_go' => ['school' => 'Write classes', 'coaching' => 'Open a batch', 'tutor' => 'Write a place'],
+    'no_place' => ['school' => 'In no class now', 'coaching' => 'In no batch now', 'tutor' => 'Not taught anywhere now'],
     'relations' => ['father' => 'Father', 'mother' => 'Mother', 'guardian' => 'Another guardian', 'self' => 'The student'],
     'why' => ['finished' => 'Finished', 'moved' => 'Went somewhere else', 'fees' => 'Because of the fees', 'other' => 'Other'],
     'fields' => [
         'name' => 'Name of the student', 'relation' => 'The guardian is', 'adult' => 'The student is 18 years old', 'guardian_name' => 'Name of the guardian', 'guardian_mobile' => 'Mobile of the guardian', 'group' => 'Class', 'batch' => 'Batch', 'groups' => 'Batches',
-        'roll' => 'Roll', 'roll_new' => 'New roll', 'year' => 'Year', 'on' => 'Day of admission', 'from' => 'From which batch', 'to' => ['school' => 'Into which class', 'coaching' => 'Into which batch'], 'from_day' => 'From which day', 'day' => 'Last day', 'why' => 'Why',
+        'roll' => 'Roll', 'roll_new' => 'New roll', 'year' => 'Year', 'on' => 'Day of admission', 'from' => 'From which batch', 'to' => ['school' => 'Into which class', 'coaching' => 'Into which batch', 'tutor' => 'At which place'], 'from_day' => 'From which day', 'day' => 'Last day', 'why' => 'Why',
         'how' => 'How were you told', 'consent_how' => 'Consent', 'consent_day' => 'On which day', 'people' => 'List', 'up_to' => 'Moves up to', 'new_year' => 'New year', 'wipe_months' => 'Months after leaving until the name goes', 'kind' => 'Consent for what',
     ],
     'help' => [
@@ -57,7 +57,7 @@ return [
     ],
     'ask' => ['same' => 'Yes, this is the same person', 'again' => 'No, another person of this name', 'over' => 'Take the student although there is no seat'],
     'steps' => [
-        'move' => ['school' => 'Change class or section', 'coaching' => 'Change batch'], 'join' => 'One more batch', 'part' => 'Leaving a batch', 'leave' => 'Has left', 'back' => 'Is here again', 'guardian' => 'Another guardian', 'wipe' => 'Take the name off',
+        'move' => ['school' => 'Change class or section', 'coaching' => 'Change batch', 'tutor' => 'Change the place'], 'join' => 'One more batch', 'part' => 'Leaving a batch', 'leave' => 'Has left', 'back' => 'Is here again', 'guardian' => 'Another guardian', 'wipe' => 'Take the name off',
     ],
     'leave' => [
         'owed' => ':sum is still owed. It stays owed after leaving.',
@@ -148,7 +148,20 @@ return [
         'follows' => ['The student is written as left.', 'No SMS goes out any more.', 'If nothing is owed the name is taken off at once and cannot be brought back. Else it goes once everything is settled.', 'The money stays in the books with a number in place of the name.'],
         'sure' => 'This is what the guardian wants', 'log' => 'Everything written so far', 'version' => 'Version of the text :v',
         'draft' => 'The text of this paper is a draft. It was written with the personal data protection act of 2026 (sections 5, 9 and 13) at hand. Show it to a lawyer before you use it.',
-        'line_student' => 'Student', 'line_place' => ['school' => 'Class and roll', 'coaching' => 'Batch'], 'line_guardian' => 'Guardian', 'sign' => 'Signature of the guardian', 'sign_day' => 'Date', 'sign_office' => 'For the institution',
+        // Batch 44 (M75): the paper of a private tutor.
+        'of_tutor' => [
+            'sign_office' => 'Signature of the tutor',
+            'text' => [
+                'start' => ':place would like to keep the details below for the lessons and for the account of the fees. Please read this before you sign and ask if anything is unclear.',
+                'what' => 'Name of the student and a number, on which days and at what time the lessons are, first and last day; name and mobile of the guardian and what they are to the student; the fee of each month, how much was paid and how much is owed. Birth date, school, picture, religion, address, marks and illness are not kept in this account.',
+                'why' => 'To keep the account of the days taught and of the monthly fees, to give receipts and to talk to the guardian when needed. For nothing else.',
+                'long' => 'As long as the student learns with this tutor. :n months after the last lesson, when nothing is owed, the name is taken off. The money stays in the books with a number in place of the name. Name and mobile of the guardian stay in the tutor\'s list of people; say so if you do not want that.',
+                'who' => 'Only the tutor, and whoever the tutor gives this account to keep. The details are kept in the accounting software HisabDali, where the name of the student is stored encrypted. If you agree to SMS, the mobile number goes to the company that sends the SMS; the name of the student does not.',
+                'back' => 'This consent can be taken back at any time, whole or only for SMS: in person, on paper or by phone. What was done before stays valid. Without the consent the name of the student cannot stay in this account.',
+                'yes_sms' => 'I also agree to receive SMS on the fee date, on dues and receipts on my mobile.', 'sms_free' => 'The lessons go on without a tick in the box for SMS.',
+            ],
+        ],
+        'line_student' => 'Student', 'line_place' => ['school' => 'Class and roll', 'coaching' => 'Batch', 'tutor' => 'Lessons'], 'line_guardian' => 'Guardian', 'sign' => 'Signature of the guardian', 'sign_day' => 'Date', 'sign_office' => 'For the institution',
         'text' => [
             'start' => ':place would like to keep the details below for admission and for the account of the fees. Please read this before you sign and ask if anything is unclear.',
             'what_head' => 'What is kept:', 'what' => 'Name of the student, class or batch, roll, days of admission and leaving; name and mobile of the guardian and what they are to the student; which fee, how much was paid and how much is owed. Birth date, picture, religion, address and illness are not kept in this account.',
@@ -160,5 +173,36 @@ return [
             'yes_data' => 'I am the father, mother or lawful guardian of this student (or the student, 18 or older). I have read the text above or it was read to me. I agree that these details are kept.',
             'yes_sms' => 'I also agree to receive SMS on dues and receipts on my mobile.', 'sms_free' => 'The admission goes on without a tick in the box for SMS.',
         ],
+    ],
+    // Batch 44 (M74.03): a coaching centre keeps the attendance too, so its consent says so (from version 2026-12-2). A draft for a lawyer.
+    'coaching' => ['consent' => [
+        'sms' => 'Also agrees to SMS on dues, receipts and lessons missed', 'kinds' => ['data' => 'Keeping name, batch, attendance and guardian', 'sms' => 'SMS on dues, receipts and lessons missed'],
+        'text' => [
+            'start' => ':place would like to keep the details below for admission, attendance and for the account of the fees. Please read this before you sign and ask if anything is unclear.',
+            'what' => 'Name of the student, batch, roll, days of admission and leaving; which lessons the student came to, came to late or did not come to (never why); name and mobile of the guardian and what they are to the student; which fee, how much was paid and how much is owed. Birth date, picture, religion, address and illness are not kept in this account.',
+            'why' => 'To know who is in which batch and who comes to the lessons, to keep the account of the fees, to give receipts and to talk to the guardian when needed. For nothing else.',
+            'yes_sms' => 'I also agree to receive SMS on dues, receipts and lessons missed on my mobile.',
+        ],
+    ]],
+
+    // Batch 44 (M75): a private tutor says some things in his own words (Houses::say), the paper of the consent too (consent.of_tutor).
+    'tutor' => [
+        // What a tutor is refused, in the words of his pages.
+        'errors' => [
+            'relation' => 'Choose who the guardian is.', 'groups' => 'Choose a place.', 'group' => 'There are no lessons at this place now.', 'join_max' => 'Up to :n places at once.', 'roll_used' => ':class: number :roll in the list belongs to somebody else (student no. :n).',
+            'consent' => 'No student can be written without the consent of the guardian. Choose how it was given.', 'on_far' => 'A first day more than :n days ahead cannot be written yet.', 'on_first' => 'The first day cannot be later than :date.', 'on_after' => 'Give a day after the last one (:date).',
+            'not_in' => 'The student does not learn here now.', 'same_place' => 'The student learns here already. Choose another place.', 'left_already' => 'The end is written already.', 'left_why' => 'Choose why there are no more lessons.', 'not_left' => 'The student still learns with you.', 'wiped' => 'The name is taken off, so nothing can be changed. Write a new student if the lessons begin again.', 'wipe_owed' => 'A fee is still owed. The name can go once that is paid or let off.',
+        ],
+        'title' => 'Students and guardians', 'intro' => 'Whom you teach and who the guardian is. Only people with permission see this.',
+        'admitted_on' => 'Learns since :day', 'search' => 'Name, number or last 4 digits of the mobile', 'admit' => 'New student', 'admitted_next' => 'The student is written.', 'brother_add' => 'I teach another child of this guardian', 'part_do' => 'No more lessons here',
+        'columns' => ['roll' => 'Number in the list', 'class' => 'Place', 'admitted_on' => 'Since'], 'views' => ['left' => 'No longer taught'], 'no_place' => ['tutor' => 'Not taught now'],
+        'why' => ['fees' => 'Because of the fee'],
+        'fields' => ['relation' => 'The guardian is', 'groups' => 'Place', 'group' => 'Place', 'on' => 'First day', 'from' => 'From which place', 'roll' => 'Number in the list (not needed)', 'roll_new' => 'New number in the list (not needed)'],
+        'help' => ['edit' => 'Days, times and the fee are changed on the page of the place.', 'move' => 'The last day at the old place is the day before. Fees of later months that are not paid at all are dropped.'],
+        'steps' => ['join' => 'Also learns at another place', 'part' => 'No more lessons at one place', 'leave' => 'No longer taught', 'back' => 'Learns again'],
+        'leave' => ['owed' => ':sum is still owed. It stays owed when the lessons end.', 'fees' => 'Fees of the months after the last day that are not paid at all are dropped.'],
+        'back' => ['mistake' => 'The end was written by mistake; the student still learns at the old place', 'anew' => 'Started again'],
+        'consent' => ['sms' => 'Also agrees to SMS on the fee date, on dues and receipts', 'sms_help' => 'Ask for this on its own. The lessons go on without it.', 'kinds' => ['data' => 'Keeping name, days and guardian', 'sms' => 'SMS on fees and receipts']],
+        'ask' => ['over' => 'Take the student all the same'],
     ],
 ];

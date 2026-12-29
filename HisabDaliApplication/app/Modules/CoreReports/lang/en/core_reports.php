@@ -185,6 +185,7 @@ return [
             'process_in' => 'Came from milling or drying',
             'harvest_true_up' => 'Harvest cost true-up',
             'shortage_revaluation' => 'Shortage revaluation',
+            'worth_put_right' => 'Cost of goods put right', // batch 44
         ],
         'cols' => [
             'date' => 'Date',

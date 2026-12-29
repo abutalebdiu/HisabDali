@@ -47,6 +47,8 @@ class SmsController extends Controller
             ->when($filters['q'] !== '' && \App\Modules\RentBills\Support\RentSms::veiled(), fn ($q) => $q->where('purpose', '<>', 'rent_account'))
             // Batch 43 (M73.03): nor what a guardian owes or paid.
             ->when($filters['q'] !== '' && \App\Modules\EduMessages\Support\GuardianSms::veiled(), fn ($q) => $q->whereNotIn('purpose', \App\Modules\EduMessages\Support\GuardianSms::PURPOSES))
+            // Batch 44 (M76.01): nor who comes to a doctor; that somebody had such an SMS is hidden, so it cannot be searched for either.
+            ->when($filters['q'] !== '' && \App\Modules\ChamberSerials\Support\SerialSms::veiled(), fn ($q) => $q->where('purpose', '<>', \App\Modules\ChamberSerials\Support\SerialSms::PURPOSE))
             // Batch 31 (M50.05): nor what a flat owes.
             ->when($filters['q'] !== '' && \App\Modules\FlatNotices\Support\BuildingSms::veiled(), fn ($q) => $q->where('purpose', '<>', 'flat_dues'))
             ->when($filters['q'] !== '' && \App\Modules\CoopSavings\Support\DuesSms::veiled(), fn ($q) => $q->where(fn ($w) => $w->whereNull('ref_type')->orWhere('ref_type', '<>', (new \App\Modules\CoopSavings\Models\CoopSavingReminder)->getMorphClass())))

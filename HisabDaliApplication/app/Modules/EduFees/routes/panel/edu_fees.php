@@ -34,7 +34,7 @@ foreach (Houses::keys() as $house) {
                 Route::post('/take/{party}', [EduReceiptController::class, 'store'])->name('take.store');
             });
 
-            Route::middleware('permission:'.Houses::key($house, 'fee.manage'))->group(function () {
+            Route::middleware('permission:'.Houses::key($house, 'fee.manage'))->group(function () use ($house) {
                 Route::post('/receipts/{receipt}/undo', [EduReceiptController::class, 'undo'])->name('receipt.undo');
                 Route::get('/month', [EduAskController::class, 'month'])->name('month');
                 Route::post('/month', [EduAskController::class, 'openMonth'])->name('month.open');
@@ -42,8 +42,13 @@ foreach (Houses::keys() as $house) {
                 Route::get('/ask', [EduAskController::class, 'create'])->name('ask');
                 Route::post('/ask', [EduAskController::class, 'store'])->name('ask.store');
                 Route::post('/ask/back', [EduAskController::class, 'back'])->name('ask.back');
-                Route::get('/settings', [EduFeeController::class, 'settings'])->name('settings');
-                Route::put('/settings', [EduFeeController::class, 'updateSettings'])->name('settings.update');
+
+                // A tutor has a fee date for each place (EduTutor), and his months come by themselves.
+                if ($house !== Houses::TUTOR) {
+                    Route::get('/settings', [EduFeeController::class, 'settings'])->name('settings');
+                    Route::put('/settings', [EduFeeController::class, 'updateSettings'])->name('settings.update');
+                }
+
                 Route::post('/students/{student}/terms', [EduStudentFeeController::class, 'addTerm'])->name('term.store');
                 Route::post('/students/{student}/terms/{term}/end', [EduStudentFeeController::class, 'endTerm'])->name('term.end');
                 Route::post('/students/{student}/opening', [EduStudentFeeController::class, 'opening'])->name('opening');

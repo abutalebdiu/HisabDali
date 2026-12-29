@@ -23,7 +23,9 @@ final class EduSettings
 
     private const FIXED = [
         // Which text of the consent is shown and kept beside each yes (lang edu_students.consent). A new text = a new version.
-        'consent_version' => '2026-12-1',
+        'consent_version' => '2026-12-2',
+        // The text of a school did not change with batch 44: its yes of before stays the newest one.
+        'consent_version_school' => '2026-12-1',
         'wipe_min' => 6,
         'wipe_max' => 120,
         // Names are encrypted, so a search reads the students of now; more than this many are not searched at once.

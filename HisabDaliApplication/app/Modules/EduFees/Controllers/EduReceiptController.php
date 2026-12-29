@@ -12,6 +12,7 @@ use App\Modules\EduFees\Support\Charges;
 use App\Modules\EduFees\Support\FeeSettings;
 use App\Modules\EduFees\Support\Receipts;
 use App\Modules\EduStudents\Models\EduStudent;
+use App\Modules\EduStudents\Support\Houses;
 use App\Modules\EduStudents\Support\Students;
 use App\Modules\Labour\Support\WageBook;
 use App\Modules\Parties\Models\Party;
@@ -89,7 +90,7 @@ class EduReceiptController extends Controller
         $paper = $request->query('paper') === 'thermal80' ? 'thermal80' : 'a4';
         $layout = PrintLayout::for(self::business(), 'receipt', null, $paper);
 
-        return self::page('print.receipt', 'receipts', ['layout' => $layout, 'title' => __('edu_fees.receipt.title', [], $layout['language']), 'docNumber' => PrintLayout::num($layout, $receipt->number()), 'docDate' => PrintLayout::date($layout, $receipt->day), 'receipt' => $receipt, 'lines' => self::lines($receipt), 'owed' => self::owed($receipt), 'paper' => $paper]);
+        return self::page('print.receipt', 'receipts', ['layout' => $layout, 'title' => Houses::say(self::house(), 'edu_fees.receipt.title', [], $layout['language']), 'docNumber' => PrintLayout::num($layout, $receipt->number()), 'docDate' => PrintLayout::date($layout, $receipt->day), 'receipt' => $receipt, 'lines' => self::lines($receipt), 'owed' => self::owed($receipt), 'paper' => $paper]);
     }
 
     public function undo(FeeRequest $request, string $receipt): RedirectResponse

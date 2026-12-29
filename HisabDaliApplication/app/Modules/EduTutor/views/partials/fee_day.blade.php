@@ -1,0 +1,7 @@
+{{-- M75.04 On the page of the SMS of a tutor: by itself on the fee date, once more or not, and for which places. Needs $settings (MessageSettings::of), $places, $w. Added by hand (batch 44). --}}
+@php use App\Modules\EduMessages\Support\FeeDaySms; use App\Support\Display; use App\Support\TickBox; $onAt = TickBox::picked('places', $places->filter->remind->map(fn ($p) => (string) $p->getKey())->values()->all()); @endphp
+<x-form.checkbox name="remind" :label="$w('settings.remind')" :checked="$settings['remind']" :help="$w('settings.remind_help')" />
+<x-form.select name="again" :label="$w('settings.again')" :value="(string) $settings['again']" :options="collect(FeeDaySms::AGAIN)->mapWithKeys(fn ($n) => [(string) $n => $n === 0 ? $w('settings.again_0') : $w('settings.again_n', ['n' => Display::number($n)])])" />
+<fieldset><legend class="label">{{ $w('settings.places') }}</legend>{{ TickBox::mark('places') }}
+    @if ($places->isEmpty())<p class="text-sm text-gray-600">{{ $w('settings.no_places') }}</p>
+    @else<div class="space-y-1">@foreach ($places as $p)<label class="flex items-start gap-2 py-1"><input type="checkbox" name="places[]" value="{{ $p->getKey() }}" class="mt-0.5 h-5 w-5 rounded border-gray-300 text-emerald-600" @checked(in_array((string) $p->getKey(), $onAt, true))> <span>{{ $p->name() }}<span class="block text-sm text-gray-600">{{ __('tutor_tuitions.due.'.($p->pays ?? 'ahead'), ['day' => Display::number($p->due_day)]) }}</span></span></label>@endforeach</div>@endif</fieldset>

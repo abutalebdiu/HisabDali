@@ -38,6 +38,6 @@ final class SalePapers
     public static function respond(Business $b, User $user, ReportPeriod $period, string $by, array $f, bool $costs, string $format): Response
     {
         return ReportExport::respond($b, $user, ReportRegistry::find(self::KEY), $period, self::columns($by, $costs), array_map(fn (array $r) => self::row($r, $costs), $f['rows']), self::row(array_diff_key($f, ['rows' => 1]), $costs), $format, true,
-            array_filter([(string) __('brick_sales.by') => (string) __('brick_sales.tabs.'.$by), (string) __('brick_sales.hire_title') => $f['hire'] === 0 ? null : Fmt::money($f['hire'])]));
+            array_filter([(string) __('brick_sales.by') => (string) __('brick_sales.tabs.'.$by), (string) __('brick_sales.hire_title') => $f['hire'] === 0 ? null : Fmt::money($f['hire']), (string) __('brick_sales.right_title') => ! $costs || $f['right'] === 0 ? null : Fmt::money($f['right'])]));
     }
 }

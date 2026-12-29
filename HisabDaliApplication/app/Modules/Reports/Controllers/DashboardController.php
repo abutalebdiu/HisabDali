@@ -62,8 +62,8 @@ class DashboardController extends Controller
             $entries = array_values(array_filter($entries, fn (array $entry) => $entry['key'] !== 'core.report.dues'));
         }
 
-        // Batch 43 (M73, M74): a school and a coaching centre sell nothing, and fees that are owed stand on their own card, not in the books: no "sold", no "to get: 0".
-        if (in_array($business->type, ['school', 'coaching'], true) && ! ModuleSwitch::on($business, 'core.sales')) {
+        // Batch 43 (M73, M74), 44 (M75, M76): a school, a coaching centre, a tutor and a chamber sell nothing, and fees that are owed stand on their own card, not in the books: no "sold", no "to get: 0".
+        if (in_array($business->type, ['school', 'coaching', 'tutor', 'doctor'], true) && ! ModuleSwitch::on($business, 'core.sales')) {
             $entries = array_values(array_filter($entries, fn (array $entry) => ! in_array($entry['key'], ['core.report.sales_expense', 'core.report.dues'], true)));
         }
 
@@ -332,13 +332,35 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 44 (M75): a private tutor: today's lessons, taking money, a new student, dues.
+        if ($business->type === 'tutor') {
+            $rows = [
+                ['label' => __('tutor_tuitions.home.today'), 'icon' => 'calendar', 'route' => 'panel.tutor_days.index', 'key' => 'education.tutor.lesson.view', 'module' => 'M75'],
+                ['label' => __('tutor_tuitions.home.take'), 'icon' => 'cash', 'route' => 'panel.tutor_fees.index', 'key' => 'education.tutor.fee.take', 'module' => 'M75'],
+                ['label' => __('tutor_tuitions.home.student'), 'icon' => 'plus', 'route' => 'panel.tutor_tuitions.create', 'key' => 'education.tutor.fee.manage', 'module' => 'M75'],
+                ['label' => __('tutor_tuitions.home.owed'), 'icon' => 'doc', 'route' => 'panel.tutor_fees.dues', 'key' => 'education.tutor.fee.view', 'module' => 'M75'],
+            ];
+        }
+
         // Batch 43 (M74): a coaching centre: admission, fees, today's lessons, dues.
         if ($business->type === 'coaching') {
             $rows = [
                 ['label' => __('coaching_batches.home.admit'), 'icon' => 'plus', 'route' => 'panel.coaching_students.create', 'key' => 'education.coaching.student.manage', 'module' => 'M74'],
                 ['label' => __('coaching_batches.home.take'), 'icon' => 'cash', 'route' => 'panel.coaching_fees.index', 'key' => 'education.coaching.fee.take', 'module' => 'M74'],
+                ['label' => __('edu_days.home'), 'icon' => 'check', 'route' => 'panel.coaching_days.index', 'key' => 'education.coaching.presence.view', 'module' => 'M74'],
                 ['label' => __('coaching_batches.home.today'), 'icon' => 'calendar', 'route' => 'panel.coaching_batches.today', 'key' => 'education.coaching.batch.view', 'module' => 'M74'],
                 ['label' => __('coaching_batches.home.owed'), 'icon' => 'doc', 'route' => 'panel.coaching_fees.dues', 'key' => 'education.coaching.fee.view', 'module' => 'M74'],
+                ['label' => __('coaching_costs.home'), 'icon' => 'bag', 'route' => 'panel.coaching_costs.create', 'key' => 'education.coaching.cost.record', 'module' => 'M74'], // batch 44 (M74.05)
+            ];
+        }
+
+        // Batch 44 (M76): a doctor's chamber: a serial, who is next, a fee, the income of the day.
+        if ($business->type === 'doctor') {
+            $rows = [
+                ['label' => __('chamber_income.home.give'), 'icon' => 'plus', 'route' => 'panel.chamber_serials.index', 'key' => 'health.chamber.serial.record', 'module' => 'M76'],
+                ['label' => __('chamber_income.home.next'), 'icon' => 'users', 'route' => 'panel.chamber_serials.index', 'key' => 'health.chamber.serial.view', 'module' => 'M76'],
+                ['label' => __('chamber_income.home.take'), 'icon' => 'cash', 'route' => 'panel.chamber_fees.index', 'key' => 'health.chamber.fee.take', 'module' => 'M76'],
+                ['label' => __('chamber_income.home.day'), 'icon' => 'chart', 'route' => 'panel.chamber_income.index', 'key' => 'health.chamber.income.view', 'module' => 'M76'],
             ];
         }
 
@@ -434,6 +456,10 @@ class DashboardController extends Controller
             // Batch 43 (M73, M74).
             'school' => [['edu_groups', 'panel.school_classes.index', 'education.school.student.manage'], ['edu_fee_heads', 'panel.school_fee_heads.index', 'education.school.fee.manage'], ['edu_students', 'panel.school_students.create', 'education.school.student.manage']],
             'coaching' => [['edu_batches', 'panel.coaching_batches.create', 'education.coaching.batch.manage'], ['edu_fee_heads', 'panel.coaching_fee_heads.index', 'education.coaching.fee.manage'], ['edu_students', 'panel.coaching_students.create', 'education.coaching.student.manage']],
+            // Batch 44 (M75): student, days and fee are one form; then a day taught and the first money.
+            'tutor' => [['tutor_student', 'panel.tutor_tuitions.create', 'education.tutor.fee.manage', 'edu_batches'], ['tutor_day', 'panel.tutor_days.index', 'education.tutor.lesson.record', 'edu_sessions'], ['tutor_fee', 'panel.tutor_fees.index', 'education.tutor.fee.take', 'edu_receipts']],
+            // Batch 44 (M76): the hours stand in the schedules.
+            'doctor' => [['chamber_hours', 'panel.chamber_hours.index', 'health.chamber.hours.manage', 'schedules', 'chamber_time', 'schedule_type'], ['chamber_fee_rates', 'panel.chamber_fee_rates.index', 'health.chamber.fee.manage'], ['chamber_serials', 'panel.chamber_serials.index', 'health.chamber.serial.record']],
             // Batch 42 (M71).
             'furniture' => [['furniture_goods', 'panel.furniture_goods.index', 'core.inventory.item.create'], ['furniture_orders', 'panel.furniture_orders.create', 'commerce.furniture.order.manage'], ['furniture_makes', 'panel.furniture_makes.index', 'commerce.furniture.make.record']],
             // Batch 40 (M67).
@@ -455,7 +481,7 @@ class DashboardController extends Controller
         ][$business->type] ?? null;
 
         if ($first !== null) {
-            return array_map(fn (array $s) => ['label' => __('panel.dashboard.first.'.$s[0]), 'done' => DB::table($s[3] ?? $s[0])->where('business_id', $business->getKey())->when(isset($s[4]), fn ($q) => $q->where('kind', $s[4]))->exists(), 'url' => $url($s[1], $s[2])], $first);
+            return array_map(fn (array $s) => ['label' => __('panel.dashboard.first.'.$s[0]), 'done' => DB::table($s[3] ?? $s[0])->where('business_id', $business->getKey())->when(isset($s[4]), fn ($q) => $q->where($s[5] ?? 'kind', $s[4]))->exists(), 'url' => $url($s[1], $s[2])], $first);
         }
 
         $hasParty = class_exists(Party::class) ? Party::query()->exists() : false;

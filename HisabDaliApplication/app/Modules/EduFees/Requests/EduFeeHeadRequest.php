@@ -5,6 +5,7 @@ namespace App\Modules\EduFees\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\EduFees\Models\EduFeeHead;
 use App\Modules\EduFees\Support\FeeSettings;
+use App\Modules\EduStudents\Support\Houses;
 use App\Modules\Ledger\Support\Money;
 use App\Support\FieldRules;
 
@@ -65,6 +66,6 @@ class EduFeeHeadRequest extends FormRequest
 
     public function attributes(): array
     {
-        return (array) __('edu_fee_heads.fields') + ['month' => __('edu_fee_heads.month'), 'all' => __('edu_fee_heads.all'), 'sums.*' => __('edu_fee_heads.sum')];
+        return (array) Houses::say((string) ($this->route()?->defaults['house'] ?? Houses::SCHOOL), 'edu_fee_heads.fields') + ['month' => __('edu_fee_heads.month'), 'all' => __('edu_fee_heads.all'), 'sums.*' => __('edu_fee_heads.sum')];
     }
 }

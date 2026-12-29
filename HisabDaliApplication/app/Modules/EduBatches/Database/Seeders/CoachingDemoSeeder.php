@@ -3,10 +3,13 @@
 namespace App\Modules\EduBatches\Database\Seeders;
 
 use App\Models\Business;
+use App\Modules\CoachingCosts\Database\Seeders\CoachingCostsDemo;
 use App\Modules\EduBatches\Support\Batches;
 use App\Modules\EduBatches\Support\Lessons;
 use App\Modules\EduBatches\Support\Teachers;
+use App\Modules\EduDays\Database\Seeders\EduDaysDemo;
 use App\Modules\EduFees\Database\Seeders\EduFeesDemo;
+use App\Modules\EduPay\Database\Seeders\EduPayDemo;
 use App\Modules\EduStudents\Support\Houses;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -61,5 +64,10 @@ class CoachingDemoSeeder extends Seeder
         }
 
         EduFeesDemo::fill($b, Houses::COACHING, $by);
+
+        // Batch 44: two weeks of attendance, then the costs, then what the teachers earned by it (each by its own module).
+        class_exists(EduDaysDemo::class) && EduDaysDemo::fill($b, Houses::COACHING, $by);
+        CoachingCostsDemo::fill($b, $by);
+        class_exists(EduPayDemo::class) && EduPayDemo::fill($b, $by);
     }
 }

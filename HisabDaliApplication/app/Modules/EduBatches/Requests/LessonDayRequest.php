@@ -39,7 +39,7 @@ class LessonDayRequest extends FormRequest
     {
         $now = CarbonImmutable::now('Asia/Dhaka');
         $day = [...FieldRules::planDate(), 'before_or_equal:'.$now->addDays((int) BatchSettings::get('ahead_days'))->toDateString(), 'after_or_equal:'.$now->subDays((int) BatchSettings::get('back_days'))->toDateString()];
-        $stop = $this->routeIs('*.lessons.stop');
+        $stop = $this->routeIs('*.lessons.stop', '*.times.stop');
         $moves = $this->input('what') === 'move';
 
         return [

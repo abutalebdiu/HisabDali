@@ -80,6 +80,7 @@ use Illuminate\Support\Facades\DB;
  *   5954 অনলাইন ট্রাভেল এজেন্টের কমিশন   a heading of the expense form too (M69.05, batch 41); the agent stands on 2010 with it, and on 1100 when it took the money of a guest
  *   5901 ইটের খরচ মজুদে গেল   the cost of bricks taken into the stock, with the season (M72.04, batch 43); goes back as cost of goods sold (5010) when they are sold
  *   4995 ছাত্রদের মাসিক বেতন ও ফি, 4996 পরীক্ষার ফি, 4997 ছাত্রদের অন্যান্য ফি   fees that came in at a school or a coaching centre (M73.02, M74.02), by guardian
+ *   4998 রোগী দেখার ফি   visit fees of a doctor's chamber (M76.02, batch 44), without a name
  *   5946 বোর্ডিং ও খাবার, 5947 পরীক্ষা, বই ও পড়ার জিনিস   headings of the expense form of a school (M73.05)
  *   5951 কয়লা ও ভাটার জ্বালানি, 5952 ইটের মাটি   headings of the expense form too (M72.02, batch 42); coal out of the stock goes to 5951 by the voucher brick_use
  *   5956 বস্তা, সুতা ও প্যাকেট   a heading of the expense form too (M61.05, batch 37): sacks and thread of a rice mill or cold storage
@@ -218,6 +219,7 @@ final class SystemAccounts
         '4995' => ['ছাত্রদের মাসিক বেতন ও ফি', 'Monthly fees of students', 'income', 'income', false, '4090'],
         '4996' => ['পরীক্ষার ফি', 'Exam fees', 'income', 'income', false, '4995'],
         '4997' => ['ছাত্রদের অন্যান্য ফি', 'Other fees of students', 'income', 'income', false, '4996'],
+        '4998' => ['রোগী দেখার ফি', 'Visit fees of a chamber', 'income', 'income', false, '4997'], // batch 44 (M76.02)
         '5946' => ['বোর্ডিং ও খাবার', 'Boarding and food', 'expense', 'expense', false, '5130', true],
         '5947' => ['পরীক্ষা, বই ও পড়ার জিনিস', 'Exams, books and things for lessons', 'expense', 'expense', false, '5946', true],
         '2240' => ['ঋণদাতার টাকা (হাতে আছে)', 'Money of lenders held', 'liability', 'payable', true, '2220'],

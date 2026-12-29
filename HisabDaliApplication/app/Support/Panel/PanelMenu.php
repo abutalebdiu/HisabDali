@@ -289,6 +289,21 @@ class PanelMenu
                 $items[] = self::item('coaching_fee_heads', __('panel.menu.coaching_fee_heads'), 'tag', 'education.coaching.fee.manage', route: 'panel.coaching_fee_heads.index');
                 $items[] = self::item('coaching_messages', __('panel.menu.coaching_messages'), 'chat', 'education.coaching.message.send', route: 'panel.coaching_messages.index');
                 $items[] = self::item('coaching_report', __('panel.menu.coaching_report'), 'chart', 'education.coaching.report.view', route: 'panel.coaching_report.index');
+                // Batch 44 (M74.04, M74.05).
+                $items[] = self::item('coaching_pay', __('panel.menu.coaching_pay'), 'users', 'education.coaching.pay.view', route: 'panel.coaching_pay.index');
+                $items[] = self::item('coaching_costs', __('panel.menu.coaching_costs'), 'doc', 'education.coaching.cost.view', route: 'panel.coaching_costs.index');
+                $items[] = self::item('coaching_profit', __('panel.menu.coaching_profit'), 'chart', 'education.coaching.profit.view', route: 'panel.coaching_profit.index');
+            }
+            // Batch 44: what else a private tutor (M75) and a doctor's chamber (M76) have.
+            if (in_array('M75', $on, true)) {
+                $items[] = self::item('tutor_messages', __('panel.menu.tutor_messages'), 'chat', 'education.tutor.message.send', route: 'panel.tutor_messages.index');
+                $items[] = self::item('tutor_report', __('panel.menu.tutor_report'), 'chart', 'education.tutor.report.view', route: 'panel.tutor_report.index');
+            }
+            if (in_array('M76', $on, true)) {
+                $items[] = self::item('chamber_patients', __('panel.menu.chamber_patients'), 'users', 'health.chamber.patient.view', route: 'panel.chamber_patients.index');
+                $items[] = self::item('chamber_income', __('panel.menu.chamber_income'), 'chart', 'health.chamber.income.view', route: 'panel.chamber_income.index');
+                $items[] = self::item('chamber_pay', __('panel.menu.chamber_pay'), 'cash', 'health.chamber.pay.view', route: 'panel.chamber_pay.index');
+                $items[] = self::item('chamber_hours', __('panel.menu.chamber_hours'), 'cog', 'health.chamber.hours.manage', route: 'panel.chamber_hours.index');
             }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
@@ -759,7 +774,7 @@ class PanelMenu
         'brick:Production lots' => ['brick_seasons', 'cog', 'commerce.brick.season.view', 'panel.brick_seasons.index'],
         'brick:Fuel and labour' => ['brick_costs', 'bag', 'commerce.brick.cost.view', 'panel.brick_costs.index'],
         'brick:Costing' => ['brick_cost_report', 'chart', 'commerce.brick.cost.view', 'panel.brick_costs.report'],
-        // Batch 43: bricks by class and the papers of a kiln (M72.04, M72.05), a school or madrasa (M73), a coaching centre (M74; attendance is M74.03).
+        // Batch 43: bricks by class and the papers of a kiln (M72.04, M72.05), a school or madrasa (M73), a coaching centre (M74).
         'brick:Dispatch' => ['brick_sales', 'truck', 'core.sales.sale.view', 'panel.brick_sales.index'],
         'brick:Environment clearance' => ['licences', 'shield', 'core.document.document.view', 'panel.licences.index'],
         'school:Students' => ['school_students', 'users', 'education.school.student.view', 'panel.school_students.index'],
@@ -772,6 +787,16 @@ class PanelMenu
         'coaching:Students' => ['coaching_students', 'users', 'education.coaching.student.view', 'panel.coaching_students.index'],
         'coaching:Class schedule' => ['coaching_week', 'calendar', 'education.coaching.batch.view', 'panel.coaching_batches.week'],
         'coaching:Fees' => ['coaching_fees', 'cash', 'education.coaching.fee.view', 'panel.coaching_fees.index'],
+        // Batch 44: attendance of a coaching centre (M74.03), a private tutor (M75), a doctor's chamber (M76).
+        'coaching:Attendance' => ['coaching_days', 'check', 'education.coaching.presence.view', 'panel.coaching_days.index'],
+        'tutor:Students' => ['tutor_students', 'users', 'education.tutor.student.view', 'panel.tutor_students.index'],
+        'tutor:Sessions' => ['tutor_days', 'calendar', 'education.tutor.lesson.view', 'panel.tutor_days.index'],
+        'tutor:Monthly fees' => ['tutor_fees', 'cash', 'education.tutor.fee.view', 'panel.tutor_fees.index'],
+        'tutor:Payment tracking' => ['tutor_dues', 'doc', 'education.tutor.fee.view', 'panel.tutor_fees.dues'],
+        'doctor:Appointments' => ['chamber_book', 'calendar', 'health.chamber.serial.view', 'panel.chamber_serials.book'],
+        'doctor:Patient queue' => ['chamber_serials', 'users', 'health.chamber.serial.view', 'panel.chamber_serials.index'],
+        'doctor:Visit billing' => ['chamber_fees', 'cash', 'health.chamber.fee.view', 'panel.chamber_fees.index'],
+        'doctor:Follow-up' => ['chamber_coming', 'calendar', 'health.chamber.serial.view', 'panel.chamber_serials.coming'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

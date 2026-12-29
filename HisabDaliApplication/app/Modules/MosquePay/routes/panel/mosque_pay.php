@@ -1,8 +1,9 @@
 <?php
 
 // M48.03 Pay of the khatib, imam, muazzin and khadem (/panel/mosque_pay, names panel.mosque_pay.*) and M73.04 of the teachers and staff of a
-// school or madrasa (/panel/school_pay, names panel.school_pay.*; batch 43): the same pages, the house is a default of each route (Support\PayHouses).
-// Loaded by routes/panel.php inside its group. Only while M48 or M73 is on; while M79 is on the services refuse everything but giving what is
+// school or madrasa (/panel/school_pay, names panel.school_pay.*; batch 43) and M76.03 of the assistants of a chamber
+// (/panel/chamber_pay, names panel.chamber_pay.*; batch 44): the same pages, the house is a default of each route (Support\PayHouses).
+// Loaded by routes/panel.php inside its group. Only while M48, M73 or M76 is on; while M79 is on the services refuse everything but giving what is
 // still owed. Added by hand (batch 30).
 
 use App\Modules\MosquePay\Controllers\PayMoneyController;

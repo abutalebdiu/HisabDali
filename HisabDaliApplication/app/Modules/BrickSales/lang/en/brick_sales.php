@@ -29,6 +29,8 @@ return [
     'return' => 'Bricks came back',
     'common' => 'If it is wrong, take it back on the page of the memo',
     'by' => 'By',
+    'right_title' => 'Cost of bricks sold before, put right',
+    'right_line' => ['less' => 'A cost of the season was taken back, so bricks sold before cost :sum less. That is not in the table above; with it :left is left after costs.', 'more' => 'A cost of the season was written anew, so bricks sold before cost :sum more. That is not in the table above; with it :left is left after costs.'],
     'hire_title' => 'Truck hire on the bills',
     'hire_line' => 'Truck hire on the bills was :sum; it is not in the sum of the bricks above.',
     'owed_line' => 'These buyers owe :sum now.',

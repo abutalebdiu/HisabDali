@@ -51,10 +51,10 @@ trait FeePages
         return Access::allows(Houses::key(self::house(), $ending));
     }
 
-    /** A page with what every one of them needs: $house, $school, $to, $may, $who (the name for who may see students, else class and roll). @param array<string, mixed> $data */
+    /** A page with what every one of them needs: $house, $school, $to, $w (words, also those of the house), $may, $who (the name for who may see students, else class and roll). @param array<string, mixed> $data */
     private static function page(string $view, string $at, array $data = []): View
     {
-        return view('edu_fees::'.$view, $data + ['at' => $at, 'house' => self::house(), 'school' => self::house() === Houses::SCHOOL, 'to' => self::to(...), 'who' => self::who(...),
+        return view('edu_fees::'.$view, $data + ['at' => $at, 'house' => self::house(), 'school' => self::house() === Houses::SCHOOL, 'to' => self::to(...), 'w' => fn (string $k, array $v = []) => Houses::say(self::house(), $k, $v), 'who' => self::who(...),
             'may' => ['take' => self::may('fee.take'), 'manage' => self::may('fee.manage'), 'students' => self::may('student.view')]]);
     }
 
@@ -74,7 +74,7 @@ trait FeePages
         try {
             return $do();
         } catch (EduException $e) {
-            return back()->withInput()->withErrors([$e->field => $e->userMessage()]);
+            return back()->withInput()->withErrors([$e->field => $e->userMessage(self::house())]);
         } catch (PostingException|VoucherException $e) {
             return back()->withInput()->withErrors([$e instanceof VoucherException && $e->field() === 'reason' ? 'reason' : 'form' => (string) Vouchers::message($e)]);
         }

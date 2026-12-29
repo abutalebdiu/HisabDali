@@ -62,7 +62,7 @@ class PayRequest extends FormRequest
     /** panel.mosque_pay.pay.store is the form "pay.store". */
     public function form(): string
     {
-        return str_replace(['panel.mosque_pay.', 'panel.school_pay.'], '', (string) $this->route()?->getName());
+        return str_replace(array_map(fn (string $h) => 'panel.'.PayHouses::get($h)['route'].'.', PayHouses::keys()), '', (string) $this->route()?->getName());
     }
 
     public function attributes(): array

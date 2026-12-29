@@ -352,6 +352,11 @@ class AccountDeletion
                 \App\Modules\EduMessages\Support\GuardianSms::forget((string) $user->getKey());
             }
 
+            // M76.01 (batch 44): patients of a chamber that closed with this owner, their consents and SMS; serials stay as numbers beside the fees in the books.
+            if (Schema::hasTable('chamber_serials')) {
+                \App\Modules\ChamberSerials\Support\Serials::forget((string) $user->getKey());
+            }
+
             // M50.01, M50.02 (batch 31): who owned or rented a flat of such a building, and the words on receipts; the books stay.
             if (Schema::hasTable('flat_people')) {
                 \App\Modules\FlatCharges\Support\Taking::forget((string) $user->getKey());
@@ -454,6 +459,11 @@ class AccountDeletion
                 \App\Modules\PressOutside\Support\Outside::forget((string) $user->getKey());
             }
 
+            // M76.02 (batch 44): which serial paid what in this owner's closed chamber; the money stays in the books, without a name. Before the serials.
+            if (Schema::hasTable('chamber_fees')) {
+                \App\Modules\ChamberFees\Support\VisitFees::forget((string) $user->getKey());
+            }
+
             // M73.02, M74.02 (batch 43): what students of this owner's closed schools and coaching centres were asked and what was agreed; the money stays in the books.
             if (Schema::hasTable('edu_charges')) {
                 \App\Modules\EduFees\Support\Receipts::forget((string) $user->getKey());
@@ -503,9 +513,19 @@ class AccountDeletion
                 \App\Modules\WorkWages\Support\Reckon::forget((string) $user->getKey());
             }
 
+            // M74.03 (batch 44): who came to which lesson, and who taught.
+            if (Schema::hasTable('edu_sessions')) {
+                \App\Modules\EduDays\Support\Sessions::forget((string) $user->getKey());
+            }
+
             // M74.01 (batch 43): words on batches, lessons and closed days of a coaching centre.
             if (Schema::hasTable('edu_batches')) {
                 \App\Modules\EduBatches\Support\Batches::forget((string) $user->getKey());
+            }
+
+            // M74.04 (batch 44): words beside the pay of teachers.
+            if (Schema::hasTable('edu_pay_payments')) {
+                \App\Modules\EduPay\Support\Rates::forget((string) $user->getKey());
             }
 
             // M72.01 (batch 42): words on seasons and bricks of a kiln.

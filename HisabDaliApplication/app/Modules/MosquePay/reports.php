@@ -1,9 +1,9 @@
 <?php
 
 /*
- * M48.03, M73.04 Pay at a mosque and at a school or madrasa in the list of
- * reports. Read by App\Modules\Reports\Support\ReportRegistry with every
- * other module's reports.php. Added by hand (batch 30; the school: batch 43).
+ * M48.03, M73.04, M76.03 Pay at a mosque, a school or madrasa and a doctor's
+ * chamber in the list of reports. Read by App\Modules\Reports\Support\ReportRegistry with every
+ * other module's reports.php. Added by hand (batch 30; the school: batch 43, the chamber: 44).
  */
 
 $one = fn (string $area, string $route, string $bn, string $en, int $sort) => [
@@ -20,5 +20,6 @@ return [
     'reports' => [
         $one('community.mosque', 'panel.mosque_pay.report', 'ইমাম, মুয়াজ্জিন ও খাদেমের বেতন', 'Pay of the imam, muazzin and khadem', 82),
         $one('education.school', 'panel.school_pay.report', 'শিক্ষক ও কর্মচারীর বেতন', 'Pay of teachers and staff', 73),
+        $one('health.chamber', 'panel.chamber_pay.report', 'চেম্বারের সহকারীর বেতন', 'Pay of assistants of the chamber', 76),
     ],
 ];

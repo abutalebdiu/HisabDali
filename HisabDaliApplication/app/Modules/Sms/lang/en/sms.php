@@ -37,6 +37,8 @@ return [
             'mess_account' => 'Account of the mess', // batch 33 (M54.06)
             'rent_account' => 'Account of a tenant', // batch 34 (M55.03)
             'fee_dues' => 'Fees owed for a student', 'fee_receipt' => 'Receipt of fees', // batch 43 (M73.03)
+            'class_absent' => 'A student was not in a lesson', // batch 44 (M74.03)
+            'chamber_serial' => 'Serial of a patient', // batch 44 (M76.01)
             'travel_reminder' => 'Reminder of a journey',
         ],
         'status' => [

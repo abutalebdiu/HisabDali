@@ -54,7 +54,9 @@ class EduDemoTest extends TestCase
         $this->assertSame(9, collect(Lessons::between($centre, now('Asia/Dhaka')->subDays(20)->toDateString(), now('Asia/Dhaka')->subDays(14)->toDateString()))->flatten(1)->count());
         // Nobody became a worker.
         $this->assertSame(0, DB::table('party_roles')->join('parties', 'parties.id', '=', 'party_roles.party_id')->where('parties.business_id', $centre->id)->where('role_key', 'worker')->count());
-        $this->home($centre, ['panel.coaching_students.create', 'panel.coaching_fees.index', 'panel.coaching_fees.dues', 'panel.coaching_batches.today']);
+        // Batch 44: rent and other costs, one of them of a batch and one still owed.
+        $this->assertSame([6, 1, 1], [DB::table('vouchers')->where('business_id', $centre->id)->whereNotNull('meta->coaching_cost')->count(), DB::table('vouchers')->where('business_id', $centre->id)->whereNotNull('meta->coaching_cost')->whereNotNull('operation_id')->count(), DB::table('vouchers')->where('business_id', $centre->id)->whereNotNull('meta->coaching_cost')->where('paid_paisa', 0)->count()]);
+        $this->home($centre, ['panel.coaching_students.create', 'panel.coaching_fees.index', 'panel.coaching_fees.dues', 'panel.coaching_batches.today', 'panel.coaching_costs.create']);
         $this->again(CoachingDemoSeeder::class, $centre);
     }
 

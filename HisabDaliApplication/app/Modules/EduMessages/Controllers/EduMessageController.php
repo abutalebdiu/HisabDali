@@ -3,6 +3,7 @@
 namespace App\Modules\EduMessages\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\EduBatches\Models\EduBatch;
 use App\Modules\EduMessages\Models\EduMessage;
 use App\Modules\EduMessages\Requests\EduMessageSettingRequest;
 use App\Modules\EduMessages\Requests\EduPickRequest;
@@ -13,6 +14,7 @@ use App\Modules\EduMessages\Support\MessageSettings;
 use App\Modules\EduMessages\Support\ReceiptSms;
 use App\Modules\EduStudents\Support\Groups;
 use App\Modules\EduStudents\Support\Houses;
+use App\Modules\EduTutor\Support\Tuitions;
 use App\Modules\Sms\Support\SmsWallet;
 use App\Support\Display;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +44,7 @@ class EduMessageController extends Controller
             'house' => $house, 'settings' => $settings, 'sees' => $sees, 'group' => $group, 'groups' => $sees ? Groups::options($business, $house) : [],
             'rows' => $shown, 'count' => $rows->count(), 'blocks' => GuardianSms::plan($business, $house, EduMessage::DUES, '', $shown)['blocks'],
             'without' => self::may('student.view') ? DuesSms::without($business, $house, $group) : null,
+            'places' => $house === Houses::TUTOR ? Tuitions::query($business)->whereIn('state', [EduBatch::RUNNING, EduBatch::PLANNED])->orderBy('starts_on')->orderBy('id')->get() : collect(),
             'open' => GuardianSms::open(), 'balance' => SmsWallet::balance($business), 'example' => DuesSms::example($business, $house),
             'went' => EduMessage::query()->where('house', $house)->where('state', EduMessage::SENT)->toBase()->groupBy('day', 'kind')->orderByDesc('day')->orderBy('kind')->limit(6)->selectRaw('day, kind, count(*) as n')->get(),
         ]);
@@ -79,6 +82,12 @@ class EduMessageController extends Controller
     public function settings(EduMessageSettingRequest $request): RedirectResponse
     {
         MessageSettings::save(self::business(), self::house(), $request->settings());
+
+        // M75.04 One form for the switch of all and those of each place.
+        if (self::house() === Houses::TUTOR) {
+            $on = array_map(strtolower(...), (array) ($request->validated('places') ?? []));
+            Tuitions::query(self::business())->whereIn('state', [EduBatch::RUNNING, EduBatch::PLANNED])->get()->each(fn (EduBatch $p) => Tuitions::remind($p, in_array((string) $p->getKey(), $on, true)));
+        }
 
         return redirect()->to(Houses::route(self::house(), 'messages.index'))->with('success', __('edu_messages.done.settings'));
     }

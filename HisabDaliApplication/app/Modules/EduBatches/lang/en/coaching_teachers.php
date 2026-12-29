@@ -8,7 +8,7 @@ return [
     'new' => 'New teacher',
     'fields' => ['name' => 'Name', 'mobile' => 'Mobile', 'subject' => 'Subject', 'party_id' => 'One of the employees'],
     'help' => ['mobile' => 'May stay empty.', 'subject' => 'Such as mathematics, English', 'party_id' => '"Employees and attendance" is on, so you can choose one of them. No name is needed below then.'],
-    'no_pay' => 'Only names and lesson times are kept here. What a teacher is paid comes in a later step.',
+    'no_pay' => 'Only names and lesson times are kept here. What a teacher is paid stands on a page of its own.',
     'states' => ['active' => 'Teaches here', 'left' => 'Does not teach now'],
     'none' => 'No teacher is written yet.',
     'still' => 'There are still lessons under this name; give them another teacher.',

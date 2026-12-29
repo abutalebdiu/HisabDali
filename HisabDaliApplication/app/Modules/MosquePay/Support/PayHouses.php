@@ -8,8 +8,9 @@ use App\Support\Access\CurrentBusiness;
 use Illuminate\Support\Facades\Lang;
 
 /**
- * M48.03, M73.04 Whose pay a page or a row belongs to: a mosque (khatib,
- * imam, muazzin, khadem) or a school or madrasa (teachers and staff). The
+ * M48.03, M73.04, M76.03 Whose pay a page or a row belongs to: a mosque
+ * (khatib, imam, muazzin, khadem), a school or madrasa (teachers and staff)
+ * or a doctor's chamber (assistants; batch 44). The
  * tables and the code are the same; module, permissions, vouchers, posts,
  * the names of the routes and a few words are of the house. On a page the
  * house comes from the route defaults ("house"), never from what somebody
@@ -22,10 +23,14 @@ final class PayHouses
 
     public const SCHOOL = 'school';
 
+    /** Batch 44 (M76.03): assistants of a doctor's chamber. */
+    public const CHAMBER = 'chamber';
+
     /** house => module, area of permissions, voucher of a month, voucher of money given, start of the route names, posts */
     private const ALL = [
         self::MOSQUE => ['module' => 'M48', 'area' => 'community.mosque', 'wage' => 'mosque_wage', 'pay' => 'mosque_wage_pay', 'route' => 'mosque_pay', 'posts' => ['khatib', 'imam', 'muazzin', 'khadem', 'other']],
         self::SCHOOL => ['module' => 'M73', 'area' => 'education.school', 'wage' => 'school_wage', 'pay' => 'school_wage_pay', 'route' => 'school_pay', 'posts' => ['head', 'teacher', 'accountant', 'assistant', 'ayah', 'guard', 'cook', 'other']],
+        self::CHAMBER => ['module' => 'M76', 'area' => 'health.chamber', 'wage' => 'chamber_wage', 'pay' => 'chamber_wage_pay', 'route' => 'chamber_pay', 'posts' => ['chamber_assistant', 'receptionist', 'cleaner', 'other']],
     ];
 
     /** @return list<string> */
@@ -75,7 +80,13 @@ final class PayHouses
         return $business !== null && Access::allows(self::key($business, $ending));
     }
 
-    /** Words of the pages: a school has its own where those of a mosque do not fit (lang mosque_pay.for_school). @param array<string, mixed> $values */
+    /** A mosque and a school keep money in funds; a chamber has none, so nothing on its pages asks for one (batch 44). */
+    public static function funds(?Business $business): bool
+    {
+        return self::of($business) !== self::CHAMBER;
+    }
+
+    /** Words of the pages: a school and a chamber have their own where those of a mosque do not fit (lang mosque_pay.for_school, for_chamber). @param array<string, mixed> $values */
     public static function say(string $key, array $values = [], ?string $locale = null): mixed
     {
         return self::words(CurrentBusiness::get(), $key, $values, $locale);
@@ -84,9 +95,9 @@ final class PayHouses
     /** The same for a business that need not be the open one. @param array<string, mixed> $values */
     public static function words(?Business $business, string $key, array $values = [], ?string $locale = null): mixed
     {
-        $own = 'mosque_pay.for_school.'.$key;
+        $own = 'mosque_pay.for_'.self::of($business).'.'.$key;
 
-        return __(self::of($business) === self::SCHOOL && Lang::has($own, $locale) ? $own : 'mosque_pay.'.$key, $values, $locale);
+        return __(Lang::has($own, $locale) ? $own : 'mosque_pay.'.$key, $values, $locale);
     }
 
     /** Posts to choose from. @return array<string, string> */
@@ -98,7 +109,9 @@ final class PayHouses
     /** The name of a post, of whichever house. */
     public static function post(string $post, ?string $locale = null): string
     {
-        return (string) __(in_array($post, self::ALL[self::MOSQUE]['posts'], true) ? 'mosque_pay.posts.'.$post : 'mosque_pay.for_school.posts.'.$post, [], $locale);
+        $house = (string) array_key_first(array_filter(self::ALL, fn (array $h) => in_array($post, $h['posts'], true)));
+
+        return (string) __($house === self::MOSQUE || $house === '' ? 'mosque_pay.posts.'.$post : 'mosque_pay.for_'.$house.'.posts.'.$post, [], $locale);
     }
 
     /** The place of a post in a list. */

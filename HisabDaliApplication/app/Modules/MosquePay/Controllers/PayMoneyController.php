@@ -49,7 +49,7 @@ class PayMoneyController extends Controller
         $people = $people->filter(fn (MosqueStaff $s) => isset($owed[(string) $s->getKey()]))->take((int) PaySettings::get('pay_max'))->values();
         $accounts = MoneyAccounts::options();
 
-        return view('mosque_pay::pay', ['people' => $people, 'owed' => $owed, 'one' => $one, 'accounts' => $accounts, 'account' => WageBook::defaultPaymentAccount($accounts), 'zakat' => Funds::active($business)->contains('kind', Fund::ZAKAT), 'own' => MosquePay::own($business),
+        return view('mosque_pay::pay', ['people' => $people, 'owed' => $owed, 'one' => $one, 'accounts' => $accounts, 'account' => WageBook::defaultPaymentAccount($accounts), 'zakat' => PayHouses::funds($business) && Funds::active($business)->contains('kind', Fund::ZAKAT), 'own' => MosquePay::own($business),
             'today' => MosquePay::today(), 'formKey' => (string) Str::uuid(), 'loans' => Access::allows('core.ledger.loan.create') && Route::has('panel.loans.create') ? route('panel.loans.create') : null]);
     }
 
@@ -57,7 +57,7 @@ class PayMoneyController extends Controller
     {
         return $this->doing(function () use ($request) {
             $v = $request->validated();
-            $run = Pays::pay(self::business(), $request->sums(), ['account_id' => (string) $v['account_id'], 'day' => $v['day'], 'key' => $request->key(), 'fund_id' => $v['fund_id'] ?? null, 'zakat_yes' => $request->boolean('zakat_yes'), 'reference' => $v['reference'] ?? null, 'note' => $v['note'] ?? null], (string) $request->user()->getKey());
+            $run = Pays::pay(self::business(), $request->sums(), ['account_id' => (string) $v['account_id'], 'day' => $v['day'], 'key' => $request->key(), 'fund_id' => PayHouses::funds(self::business()) ? $v['fund_id'] ?? null : null, 'zakat_yes' => $request->boolean('zakat_yes'), 'reference' => $v['reference'] ?? null, 'note' => $v['note'] ?? null], (string) $request->user()->getKey());
             $paid = $run->payments()->get();
 
             return redirect()->to(PayHouses::route('payment', $run))->with('success', PayHouses::say('done.paid', ['count' => Display::number($paid->count()), 'sum' => Money::show((int) $paid->sum('amount_paisa'))]));

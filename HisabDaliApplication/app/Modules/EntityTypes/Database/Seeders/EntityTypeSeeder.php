@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', 'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', 'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', 'commerce.bakery' => 'M67', 'service.events' => 'M68', 'service.hotel' => 'M69', 'commerce.factory' => 'M70', 'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', 'education.school' => 'M73', 'education.coaching' => 'M74', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', 'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', 'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', 'commerce.bakery' => 'M67', 'service.events' => 'M68', 'service.hotel' => 'M69', 'commerce.factory' => 'M70', 'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', 'education.school' => 'M73', 'education.coaching' => 'M74', 'education.tutor' => 'M75', 'health.chamber' => 'M76', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
     ];
 
     private int $added = 0;
@@ -277,6 +277,13 @@ class EntityTypeSeeder extends Seeder
                 'final' => ['completed', 'cancelled'],
                 'system_only' => true,
             ]],
+            // Batch 44 (M75.01): what a private tutor teaches at one place; as a batch.
+            ['operation', 'tuition', 'প্রাইভেট পড়ানো', 'Private lessons', 'education.tutor', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'completed'], ['completed', 'active'], ['planned', 'cancelled'], ['cancelled', 'planned']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
             // Batch 29 (M47.01): a project of a freelancer or an IT agency: planned (being agreed), active, paused, completed (handed over), cancelled.
             ['operation', 'freelance_project', 'ফ্রিল্যান্স প্রকল্প', 'Freelance project', 'service.freelance', [
                 'statuses' => ['planned', 'active', 'paused', 'completed', 'cancelled'],
@@ -329,6 +336,8 @@ class EntityTypeSeeder extends Seeder
             ['schedule', 'dairy_breeding', 'গাভীর প্রজনন ও বাচ্চার দিন', 'Breeding and calving days of cows', 'agri.livestock', $schedule],
             // Batch 43 (M74.01): lessons of a batch, worked out and never stored.
             ['schedule', 'class_time', 'কোচিংয়ের ক্লাসের সময়', 'Lesson times of a coaching centre', 'education.coaching', $schedule],
+            // Batch 44 (M76.01): the hours of a doctor's chamber, worked out and never stored.
+            ['schedule', 'chamber_time', 'চেম্বারের সময়', 'Hours of a chamber', 'health.chamber', $schedule],
             ['schedule', 'daily_target', 'চালকের দৈনিক জমা', 'Daily deposit of a driver', 'transport.collection', $schedule],
             // Batch 27 (M44.03).
             // Batch 30 (M48.02, M49.02): regular dues.

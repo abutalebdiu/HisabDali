@@ -143,7 +143,7 @@ class CoachingWalkTest extends TestCase
         $this->post(route('panel.coaching_fees.month.open'), ['month' => '2027-01'])->assertSessionHasNoErrors();
         $this->post(route('panel.coaching_students.leave.save', $gone), ['day' => '2027-01-12', 'why' => 'other'])->assertSessionHasNoErrors();
         $this->post(route('panel.coaching_batches.finish', $over), ['day' => '2027-01-12'])->assertSessionHasNoErrors();
-        $starts = array_map(fn (string $r) => route($r), ['panel.home', 'panel.coaching_students.index', 'panel.coaching_batches.index', 'panel.coaching_batches.week', 'panel.coaching_batches.today', 'panel.coaching_teachers.index', 'panel.coaching_fees.index', 'panel.coaching_fee_heads.index', 'panel.coaching_messages.index', 'panel.coaching_report.index']);
+        $starts = array_map(fn (string $r) => route($r), ['panel.home', 'panel.coaching_students.index', 'panel.coaching_batches.index', 'panel.coaching_batches.week', 'panel.coaching_batches.today', 'panel.coaching_teachers.index', 'panel.coaching_fees.index', 'panel.coaching_fee_heads.index', 'panel.coaching_messages.index', 'panel.coaching_report.index', 'panel.coaching_days.index', 'panel.coaching_pay.index', 'panel.coaching_costs.index', 'panel.coaching_costs.create', 'panel.coaching_profit.index']);
         $names = [$this->coaching->name, $this->coachingOwner->name, 'Batch A', 'Batch B', 'Batch C', 'Mathematics', 'Teacher One', 'Hall is painted', 'Hall', 'Eid', 'Monthly fee', 'Sample Tania', 'Sample Rakib', 'Sample Mother', 'Sample Father'];
         $faults = [];
 
@@ -174,6 +174,7 @@ class CoachingWalkTest extends TestCase
             $r('coaching_batches.index'), $r('coaching_batches.create'), $r('coaching_batches.edit', $a), $r('coaching_batches.show', $a), $r('coaching_batches.show', $ahead), $r('coaching_batches.week'), $r('coaching_batches.today'),
             $r('coaching_batches.lessons.create', $a), $r('coaching_batches.lessons.edit', $time), $r('coaching_batches.lessons.day', $time), $r('coaching_teachers.index'), $r('coaching_teachers.create'), $r('coaching_teachers.edit', $teacher),
             $r('coaching_students.create'), $r('coaching_students.show', $one), $r('coaching_students.join', $one), $r('coaching_students.move', $one), $r('coaching_students.many'), $r('coaching_fee_heads.create'), $r('coaching_fees.ask'), $r('coaching_messages.index'), $r('coaching_report.index'), $r('coaching_students.leave', $one),
+            $r('coaching_costs.index'), $r('coaching_costs.create', ['kind' => 'rent']), $r('coaching_costs.create', ['kind' => 'other']), $r('coaching_days.index'), $r('coaching_pay.index'), // batch 44
         ]));
     }
 

@@ -46,10 +46,10 @@ trait EduPages
         return Access::allows(Houses::key(self::house(), $ending));
     }
 
-    /** A page with what every one needs: $house, $to (page name => address), $manage. @param array<string, mixed> $data */
+    /** A page with what every one needs: $house, $to (page name => address), $w (words, also those of the house), $manage, $admits (may write a new student; a tutor's form is that of a place with its fee, so it needs that key too). @param array<string, mixed> $data */
     private static function page(string $view, array $data = []): View
     {
-        return view('edu_students::'.$view, $data + ['house' => self::house(), 'to' => self::to(...), 'manage' => self::may('student.manage'), 'school' => self::house() === Houses::SCHOOL]);
+        return view('edu_students::'.$view, $data + ['house' => self::house(), 'to' => self::to(...), 'w' => fn (string $k, array $v = []) => Houses::say(self::house(), $k, $v), 'manage' => self::may('student.manage'), 'admits' => self::may('student.manage') && (self::house() !== Houses::TUTOR || self::may('fee.manage')), 'school' => self::house() === Houses::SCHOOL]);
     }
 
     /** A student of this business and this house, or 404. No route model binding: the id is not enough. */
@@ -64,7 +64,7 @@ trait EduPages
         try {
             return $do();
         } catch (EduException $e) {
-            $words = $e->reason === 'mobile_other' && ! WhoseMobile::told(request()->input('guardian_mobile')) ? WhoseMobile::hidden() : $e->userMessage();
+            $words = $e->reason === 'mobile_other' && ! WhoseMobile::told(request()->input('guardian_mobile')) ? WhoseMobile::hidden() : $e->userMessage(self::house());
 
             return back()->withInput()->withErrors([$e->field => $words])->with('ask', ['mobile_other' => 'same', 'same_name' => 'again', 'full' => 'over'][$e->reason] ?? null);
         }

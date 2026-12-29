@@ -106,6 +106,9 @@ class Operation extends Model
     /** Batch 43 (M74.01): a batch of a coaching centre: App\Modules\EduBatches. */
     public const COACHING_BATCH = 'coaching_batch';
 
+    /** Batch 44 (M75.01): what a private tutor teaches at one place: App\Modules\EduBatches, house tutor. */
+    public const TUITION = 'tuition';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

@@ -288,6 +288,7 @@ final class Vouchers
             \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('mill_cost', $old, $new);
             \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('factory_cost', $old, $new);
             \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('school_cost', $old, $new); // batch 43 (M73.05)
+            \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('coaching_cost', $old, $new); // batch 44 (M74.05)
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),

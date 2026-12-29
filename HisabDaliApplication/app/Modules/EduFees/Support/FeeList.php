@@ -66,12 +66,12 @@ final class FeeList
 
             $now = $student->current->first()?->group_id;
 
-            foreach ($house === Houses::COACHING ? $rows->groupBy(fn (array $r) => (string) $r['group_id'])->all() : [(string) ($now ?? $rows->last()['group_id']) => $rows] as $group => $mine) {
+            foreach (Houses::batches($house) ? $rows->groupBy(fn (array $r) => (string) $r['group_id'])->all() : [(string) ($now ?? $rows->last()['group_id']) => $rows] as $group => $mine) {
                 if ($groupId !== null && (string) $group !== $groupId) {
                     continue;
                 }
 
-                $out[] = (object) ['student' => $student, 'group' => $groups->get((string) $group)?->label() ?? (string) __('edu_fees.dues.no_group'), 'group_id' => $group === '' ? null : (string) $group, 'months' => $mine->pluck('month')->filter()->unique()->count(),
+                $out[] = (object) ['student' => $student, 'group' => $groups->get((string) $group)?->label() ?? (string) Houses::say($house, 'edu_fees.dues.no_group'), 'group_id' => $group === '' ? null : (string) $group, 'months' => $mine->pluck('month')->filter()->unique()->count(),
                     'since' => (string) $mine->map(fn (array $r) => $r['month'] ?? $r['due_on'])->min(), 'owed' => (int) $mine->sum('owed'), 'late' => (int) $mine->where('late', true)->sum('owed')];
             }
         }

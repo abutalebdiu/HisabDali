@@ -93,6 +93,7 @@ return [
     'print_every' => 'Every week',
     'columns' => ['room' => 'Room', 'time' => 'Time', 'batch' => 'Batch', 'teacher' => 'Teacher', 'day' => 'Day', 'roll' => 'Roll', 'since' => 'Since'],
     'clash' => [
+        'tutor' => 'You teach ":batch" at that time (:when, :time).',
         'room' => 'The batch ":batch" has a lesson in :room then (:when, :time).',
         'teacher' => ':teacher teaches the batch ":batch" then (:when, :time).',
     ],
@@ -136,5 +137,17 @@ return [
         'created' => 'Batch opened: :name', 'updated' => 'Batch changed: :name', 'planned' => 'Batch planned again: :name', 'running' => 'Batch running: :name', 'finished' => 'Batch finished: :name', 'cancelled' => 'Batch called off: :name',
         'lesson_written' => 'Lesson time written: :name', 'lesson_changed' => 'Lesson time changed: :name', 'lesson_stopped' => 'Lesson time ended: :name', 'lesson_off' => 'Lesson of one day off: :name', 'lesson_moved' => 'Lesson moved to another day: :name', 'lesson_back' => 'Lesson of one day as before: :name',
         'day_closed' => 'All lessons off: :day', 'day_opened' => 'Lessons take place again: :day',
+    ],
+
+    // Batch 44 (M75): the same steps said to a private tutor (Houses::say).
+    'tutor' => [
+        'errors' => [
+            'closed' => 'The lessons at this place have ended, so it cannot be changed any more.', 'open' => 'The lessons at this place go on already.', 'not_running' => 'There are no lessons at this place now, so no end can be written.', 'start_ahead' => 'The lessons at this place go on, so the first day cannot lie ahead.',
+            'before_start' => 'The lessons at this place began on :day; the last day cannot be before that.', 'before_batch' => 'The lessons at this place begin on :day; there can be none before that.', 'batch_twice' => 'This place has another time already (:when, :time). There cannot be two at once.',
+        ],
+        'audit' => [
+            'created' => 'Place written: :name', 'updated' => 'Place changed: :name', 'planned' => 'Lessons planned again: :name', 'running' => 'Lessons go on: :name', 'finished' => 'Lessons ended: :name', 'cancelled' => 'Lessons called off: :name',
+            'lesson_written' => 'Days and time written: :name', 'lesson_changed' => 'Days or time changed: :name', 'lesson_stopped' => 'A time of lessons ended: :name', 'lesson_off' => 'One day off: :name', 'lesson_moved' => 'One day moved: :name', 'lesson_back' => 'One day as before: :name',
+        ],
     ],
 ];

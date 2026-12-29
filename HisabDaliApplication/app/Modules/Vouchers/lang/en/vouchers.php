@@ -140,11 +140,18 @@ return [
         'brick_use' => 'Coal and goods used in a kiln',
         'furniture_run' => 'Sawing wood and making furniture',
         'furniture_use' => 'Goods used on an order for furniture',
+        'brick_worth' => 'Worth of sorted bricks put right', // batch 44
         'brick_stock' => 'Bricks taken into the stock by class',
         'school_fee' => 'Fees of students',
         'coaching_fee' => 'Fees of a coaching centre',
         'school_wage' => 'Pay of teachers and staff',
         'school_wage_pay' => 'Pay of teachers and staff given',
+        'tutor_fee' => 'Fees of a private tutor',
+        'coaching_pay' => 'Pay of teachers of a coaching centre',
+        'coaching_pay_out' => 'Pay of teachers given',
+        'chamber_fee' => 'Visit fees of a chamber',
+        'chamber_wage' => 'Pay of assistants of a chamber',
+        'chamber_wage_pay' => 'Pay of assistants given',
         'school_gift' => 'Donations to a school or madrasa',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',

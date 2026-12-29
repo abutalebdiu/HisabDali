@@ -18,6 +18,9 @@ class EduMessage extends Model
 
     public const RECEIPT = 'receipt';
 
+    /** Batch 44 (M74.03): was not in a lesson. */
+    public const ABSENT = 'absent';
+
     public const SENDING = 'sending';
 
     public const SENT = 'sent';

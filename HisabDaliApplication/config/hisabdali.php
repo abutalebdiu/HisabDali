@@ -331,9 +331,9 @@ return [
             // Batch 40: event_day (the day of a booked event, EventBookings\Support\EventNews).
             'own_news' => ['travel_due', 'care_task', 'dairy_breeding', 'event_day'],
             // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
-            'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task', 'class_time'],
+            'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task', 'class_time', 'chamber_time'],
             // Batch 43 (M74.01): class_time, when a batch of a coaching centre has its lessons (EduBatches\Support\Lessons): worked out, not kept.
-            'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'class_time'],
+            'no_days' => ['subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'class_time', 'chamber_time'], // chamber_time: hours of a doctor's chamber (batch 44, M76.01)
             // Which news a due date sends in the morning (ReminderJob); types not named here are counted in one line a day.
             'news' => ['home_saving_pay' => 'home.saving_pay', 'home_saving_end' => 'home.saving_end', 'loan_due' => 'loan.due', 'lease_due' => 'lease.due', 'instalment_due' => 'instalment.due', 'asset_service' => 'asset.service_due', 'animal_care' => 'livestock.care'],
         ],
@@ -385,6 +385,7 @@ return [
             'gear_hire' => 'GH', 'hotel_stay' => 'HT', 'factory_order' => 'FY', // batch 41 (M68.05, M69.02, M70.02)
             'furniture_order' => 'UO', 'brick_season' => 'BJ', // batch 42 (M71.01, M72.01)
             'coaching_batch' => 'CY', // batch 43 (M74.01); CB is an order of AI credits
+            'tuition' => 'TN', // batch 44 (M75.01)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -450,6 +451,7 @@ return [
             'gear_hire' => 'service.events.hire', 'hotel_stay' => 'service.hotel.booking', 'factory_order' => 'commerce.factory.order', // batch 41
             'furniture_order' => 'commerce.furniture.order', 'brick_season' => 'commerce.brick.season', // batch 42
             'coaching_batch' => 'education.coaching.batch', // batch 43
+            'tuition' => 'education.tutor.student', // batch 44
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -705,10 +707,17 @@ return [
             'furniture_run' => 'App\\Modules\\FurnitureMakes\\Support\\FurnitureRunType', // batch 42 (M71.02)
             'furniture_use' => 'App\\Modules\\FurnitureMakes\\Support\\FurnitureUseType', // batch 42 (M71.01)
             'brick_stock' => 'App\\Modules\\BrickGoods\\Support\\BrickStockType', // batch 43 (M72.04)
+            'brick_worth' => 'App\\Modules\\BrickGoods\\Support\\BrickWorthType', // batch 44
             'school_fee' => 'App\\Modules\\EduFees\\Support\\Types\\SchoolFeeType', // batch 43 (M73.02)
             'coaching_fee' => 'App\\Modules\\EduFees\\Support\\Types\\CoachingFeeType', // batch 43 (M74.02)
             'school_wage' => 'App\\Modules\\MosquePay\\Support\\Types\\SchoolWageType', // batch 43 (M73.04)
             'school_wage_pay' => 'App\\Modules\\MosquePay\\Support\\Types\\SchoolWagePayType', // batch 43 (M73.04)
+            'tutor_fee' => 'App\\Modules\\EduFees\\Support\\Types\\TutorFeeType', // batch 44 (M75.02)
+            'coaching_pay' => 'App\\Modules\\EduPay\\Support\\Types\\CoachingPayType', // batch 44 (M74.04)
+            'coaching_pay_out' => 'App\\Modules\\EduPay\\Support\\Types\\CoachingPayOutType', // batch 44 (M74.04)
+            'chamber_fee' => 'App\\Modules\\ChamberFees\\Support\\ChamberFeeType', // batch 44 (M76.02)
+            'chamber_wage' => 'App\\Modules\\MosquePay\\Support\\Types\\ChamberWageType', // batch 44 (M76.03)
+            'chamber_wage_pay' => 'App\\Modules\\MosquePay\\Support\\Types\\ChamberWagePayType', // batch 44 (M76.03)
             'school_gift' => 'App\\Modules\\SchoolGifts\\Support\\SchoolGiftType', // batch 43 (M73.05)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
@@ -823,7 +832,9 @@ return [
             'bake_run' => 'AU', 'baker_wage' => 'AV', 'baker_wage_pay' => 'AW', 'event_use' => 'AZ', // batch 40 (M67, M68)
             'gear_deposit' => 'GE', 'gear_deposit_back' => 'GF', 'hotel_agent_due' => 'HG', 'factory_run' => 'FN', // batch 41 (M68, M69, M70)
             'factory_wage' => 'WG', 'factory_wage_pay' => 'WP', 'furniture_wage' => 'UG', 'furniture_wage_pay' => 'UP', 'brick_wage' => 'XG', 'brick_wage_pay' => 'XP', 'brick_dadon_off' => 'DJ', 'brick_use' => 'BX', 'furniture_run' => 'FU', 'furniture_use' => 'FM', // batch 42 (M70, M71, M72)
+            'brick_worth' => 'BV', // batch 44
             'brick_stock' => 'BQ', 'school_fee' => 'EF', 'coaching_fee' => 'EZ', 'school_wage' => 'EW', 'school_wage_pay' => 'EY', 'school_gift' => 'EN', // batch 43 (M72, M73, M74)
+            'tutor_fee' => 'EU', 'coaching_pay' => 'ED', 'coaching_pay_out' => 'CS', 'chamber_fee' => 'HF', 'chamber_wage' => 'HW', 'chamber_wage_pay' => 'CM', // batch 44 (M74, M75, M76)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -943,7 +954,9 @@ return [
             'bake_run' => 'commerce.bakery.recipe.view', 'baker_wage' => 'commerce.bakery.wage.view', 'baker_wage_pay' => 'commerce.bakery.wage.view', 'event_use' => 'service.events.cost.view', // batch 40
             'gear_deposit' => 'service.events.hire.view', 'gear_deposit_back' => 'service.events.hire.view', 'hotel_agent_due' => 'service.hotel.agent.view', 'factory_run' => 'commerce.factory.bom.view', // batch 41
             'factory_wage' => 'commerce.factory.wage.view', 'factory_wage_pay' => 'commerce.factory.wage.view', 'furniture_wage' => 'commerce.furniture.wage.view', 'furniture_wage_pay' => 'commerce.furniture.wage.view', 'brick_wage' => 'commerce.brick.wage.view', 'brick_wage_pay' => 'commerce.brick.wage.view', 'brick_dadon_off' => 'commerce.brick.dadon.view', 'brick_use' => 'commerce.brick.cost.view', 'furniture_run' => 'commerce.furniture.cost.view', 'furniture_use' => 'commerce.furniture.cost.view', // batch 42
+            'brick_worth' => 'commerce.brick.cost.view', // batch 44
             'brick_stock' => 'commerce.brick.cost.view', 'school_fee' => 'education.school.fee.view', 'coaching_fee' => 'education.coaching.fee.view', 'school_wage' => 'education.school.pay.view', 'school_wage_pay' => 'education.school.pay.view', 'school_gift' => 'education.school.gift.view', // batch 43
+            'tutor_fee' => 'education.tutor.fee.view', 'coaching_pay' => 'education.coaching.pay.view', 'coaching_pay_out' => 'education.coaching.pay.view', 'chamber_fee' => 'health.chamber.fee.view', 'chamber_wage' => 'health.chamber.pay.view', 'chamber_wage_pay' => 'health.chamber.pay.view', // batch 44
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1548,7 +1561,7 @@ return [
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant', 'guardian'],
         // Worker: the owner, 29 Dec 2026: a clothing shop (M62) without HR too, a bakery (M67) and a caterer (M68) only with HR (M79).
         'role_modules' => [
-            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51', 'M73'], 'tenant' => ['M55'], 'guardian' => ['M73', 'M74'],
+            'worker' => ['M07', 'M79', 'M42', 'M43', 'M45', 'M47', 'M62'], 'member' => ['M48', 'M49', 'M50', 'M51', 'M54'], 'donor' => ['M48', 'M51', 'M73'], 'tenant' => ['M55'], 'guardian' => ['M73', 'M74', 'M75'],
             'landlord' => ['M05'],
         ],
         'hidden_roles' => [],
@@ -1684,7 +1697,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account', 'fee_dues', 'fee_receipt'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account', 'fee_dues', 'fee_receipt', 'class_absent', 'chamber_serial'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1956,6 +1969,7 @@ return [
             'service.hotel' => 'M69', 'commerce.factory' => 'M70', // batch 41
             'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', // batch 42
             'education.school' => 'M73', 'education.coaching' => 'M74', // batch 43
+            'education.tutor' => 'M75', 'health.chamber' => 'M76', // batch 44
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2525,6 +2539,10 @@ return [
             'building.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'community.building.notice.send', 'module' => 'community.building', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 43 (M73.03, M74.02): the SMS of a school or a coaching centre are used up, so none go to guardians.
             'school.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.school.message.send', 'module' => 'education.school', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'tutor.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.tutor.message.send', 'module' => 'education.tutor', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 44 (M75.04)
+            // Batch 44 (M75.04): the morning of a fee date, for the tutor himself: at how many places, no name and no sum.
+            'tutor.fee_day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'education.tutor.fee.view', 'module' => 'education.tutor', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'chamber.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'health.chamber.hours.manage', 'module' => 'health.chamber', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 44 (M76.01): SMS on serials do not go, the SMS are used up
             'coaching.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.coaching.message.send', 'module' => 'education.coaching', 'urgent' => false, 'push' => true, 'push_template' => null],
             'laundry.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.laundry.work.manage', 'module' => 'service.laundry', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 33 (M54.06): a member's account of a finished month, for the member alone; no sum in it.
@@ -3613,6 +3631,8 @@ return [
             'rent_units' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'rent_tenancies' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 43 (M73.01, M74.02): the name of a student, mostly a child.
+            // Batch 44 (M76.01): name and mobile of a patient of a chamber (kept only while /admin/chamber_patients is open); mobile_hash is written by ChamberPatients\Support\Patients.
+            'chamber_patients' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'edu_students' => ['name' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 34 (M55.03, M55.04): lines of the bills to tenants; what is charged for a unit.
             'rent_bills' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
@@ -5582,11 +5602,13 @@ return [
             // Batch 32: loans (M13.05); a cheque that is cleared (M13.15) is a collection or supplier_payment.
             'loan_given', 'loan_received', 'loan_collected', 'loan_repayment',
             // Batch 43 (M73.04): pay of teachers and staff.
-            'school_wage_pay'],
+            'school_wage_pay',
+            // Batch 44 (M76.03): pay of assistants of a chamber (a chamber has no funds; the page is the same).
+            'chamber_wage_pay'],
         // Types that stand on the fund of the voucher they answer, when their form names none.
         'follows' => ['staff_settlement', 'purchase_return'],
         // Forms that ask for their own yes when a zakat fund pays.
-        'own_yes' => ['mosque_wage_pay', 'school_wage_pay'],
+        'own_yes' => ['mosque_wage_pay', 'school_wage_pay', 'chamber_wage_pay'],
         // The heading zakat is meant for: no question there.
         'zakat_heads' => ['5978'],
         'max' => 30,
@@ -5947,13 +5969,30 @@ return [
     // entry (guards against a slip of the finger), several who did one piece of work, the largest share of one, months of the attendance book that are looked at, rows on a page. No wage is proposed.
     'work_wages' => ['max_rate' => 100000, 'max_sum' => 1000000, 'qty_max' => 100000000, 'makers_max' => 10, 'share_max' => 100, 'months_back' => 12, 'per_page' => 30],
 
+    // Batch 44 (M74.03, M75.03): attendance and the book of days taught (EduDays\Support\DaySettings has all of them): days back anybody may write (older ones: who runs the batches, or the tutor), days of not coming one after the
+    // other until the office is told, days looked at for it, minutes until an SMS goes by itself, extra lessons of a batch on one day, students on that list, months of the sheet.
+    'edu_days' => ['back_days' => 7, 'in_a_row' => 3, 'look_back' => 45, 'sms_after' => 30, 'extra_max' => 4, 'missing_max' => 100, 'months_back' => 36],
+
     // Batch 43 (M73.01, M74.02): students of a school, madrasa or coaching centre (EduStudents\Support\EduSettings has all of them): the text of the consent that is shown now (a new text gets a new version), months
     // after leaving until a name is taken off by itself with its limits (24, an assumption to be confirmed), names searched at once, rows on a page, rows of a pasted list, days ahead of an admission.
-    'edu_students' => ['consent_version' => '2026-12-1', 'wipe_months' => 24, 'wipe_min' => 6, 'wipe_max' => 120, 'search_max' => 3000, 'per_page' => 50, 'bulk_max' => 100, 'ahead_days' => 120, 'seats_max' => 1000],
+    'edu_students' => ['consent_version' => '2026-12-2', 'consent_version_school' => '2026-12-1', 'wipe_months' => 24, 'wipe_min' => 6, 'wipe_max' => 120, 'search_max' => 3000, 'per_page' => 50, 'bulk_max' => 100, 'ahead_days' => 120, 'seats_max' => 1000],
+
+    // Batch 44 (M74.04): pay of teachers of a coaching centre (EduPay\Support\PaySettings has all of them): the most for one class or student and the most added or taken off by hand in taka (a guard against a slip of the finger),
+    // months back a month can be reckoned. No pay is proposed.
+    'edu_pay' => ['per_page' => 30, 'pay_max' => 100, 'rows_on_page' => 24, 'max_rate' => 100000, 'max_more' => 1000000, 'months_back' => 24],
 
     // Batch 43 (M73.03): SMS to guardians (EduMessages\Support\MessageSettings has all of them): SMS in one go, guardians and students without consent shown on the page, hours in which SMS go, days on which the
     // monthly one still tries, longest own words, children told in one SMS, last SMS on the page of a student. Every switch starts off: each SMS costs the institution.
     'edu_messages' => ['sms_max' => 300, 'list_max' => 300, 'without_max' => 100, 'sms_hours' => [9, 20], 'tries' => 3, 'words_max' => 100, 'children' => 4, 'last' => 5],
+
+    // Batch 44 (M76.01): patients, hours and serials of a doctor's chamber (ChamberPatients\Support\ChamberSettings has all of them): the text of the consent that is shown now (a new text gets a new version), the most
+    // months a super admin can write in the gate, days ahead and back a serial can be given for, hours in which SMS go and those of the evening before. Every SMS starts off; no hours, no number of patients, no minutes
+    // and no months are proposed.
+    'chamber' => ['consent_version' => '2026-12-1', 'keep_months_max' => 240, 'per_page' => 50, 'ahead_days' => 180, 'back_days' => 31, 'day_max' => 500, 'book_days' => 14, 'coming_days' => 90, 'sms_hours' => [8, 22], 'evening_hours' => [18, 21]],
+
+    // Batch 44 (M76.02): visit fees of a doctor's chamber (ChamberFees\Support\VisitFeeSettings has all of them): the most for one visit in taka (a guard against a slip of the finger), days back that the list "not taken yet" looks,
+    // the longest rule in days, rows on a page. No fee is proposed; how much less the desk may take is a setting of the chamber and starts at nothing.
+    'chamber_fees' => ['money_max' => 100000, 'unpaid_days' => 7, 'within_max' => 365, 'per_page' => 50],
 
     // Batch 43 (M73.02, M74.02): fees of students (EduFees\Support\FeeSettings has all of them): most of one fee or receipt in taka (a guard against a slip of the finger), months paid ahead at most, months back a month
     // can be set, students one press can ask, students a search shows, fees on one receipt, rows on a page; "start" is what a business begins with: until which day of a month its fee is expected (10, to be confirmed)

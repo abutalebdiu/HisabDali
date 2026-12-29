@@ -27,6 +27,8 @@ return [
     'reports' => [
         $one('education.school', 'school', 'ক্লাস ধরে আয় ও বাকি', 'Income and dues by class', 'ক্লাস, মাস ও ফির ধরন ধরে কত চাওয়া হয়েছে, কত এসেছে আর এখন কত বাকি।', 'By class, month and kind of fee: what was asked, what came in and what is owed now.', 60),
         $one('education.coaching', 'coaching', 'ব্যাচ ধরে আয় ও বাকি', 'Income and dues by batch', 'ব্যাচ, মাস ও ফির ধরন ধরে কত চাওয়া হয়েছে, কত এসেছে আর এখন কত বাকি।', 'By batch, month and kind of fee: what was asked, what came in and what is owed now.', 61),
+        // Batch 44 (M75).
+        $one('education.tutor', 'tutor', 'আয় ও বাকি', 'Income and dues', 'জায়গা, মাস ও ছাত্র ধরে কত বেতন চাওয়া হয়েছে, কত এসেছে আর এখন কত বাকি।', 'By place, month and student: what was asked, what came in and what is owed now.', 62),
     ],
     'cards' => [
         $card('education.school', 'school', SchoolFeesCard::class),

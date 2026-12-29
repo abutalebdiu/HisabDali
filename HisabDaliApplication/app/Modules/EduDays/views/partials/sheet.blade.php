@@ -1,0 +1,5 @@
+{{-- M74.03 The table of a month: days across, students down. Needs $sessions, $rows; $table (class). Added by hand (batch 44). --}}
+@php use App\Support\Display; $w = fn (string $k) => __('edu_days.sheet.'.$k); @endphp
+<table class="{{ $table }}"><thead><tr><th>{{ $w('roll') }}</th><th class="text-left">{{ $w('student') }}</th>@foreach ($sessions as $s)<th title="{{ Display::date($s->day) }}">{{ Display::number($s->day->day) }}</th>@endforeach<th>{{ $w('came') }}</th><th>{{ $w('absent') }}</th><th>{{ $w('percent') }}</th></tr></thead>
+    <tbody>@foreach ($rows as $r)<tr><td>{{ $r->roll }}</td><td class="text-left">{{ $r->who }}</td>@foreach ($sessions as $s)@php $state = $r->states[(string) $s->getKey()] ?? null; @endphp<td @class(['center', 'text-red-700' => $state === 'absent'])>@if ($state)<span aria-label="{{ __('edu_days.states.'.$state) }}">{{ __('edu_days.marks.'.$state) }}</span>@endif</td>@endforeach
+        <td class="center">{{ Display::number($r->came) }}</td><td class="center">{{ Display::number($r->absent) }}</td><td class="center">{{ $r->percent === null ? '' : Display::number($r->percent).'%' }}</td></tr>@endforeach</tbody></table>
