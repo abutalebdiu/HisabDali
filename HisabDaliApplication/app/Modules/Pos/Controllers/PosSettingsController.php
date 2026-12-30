@@ -4,8 +4,10 @@ namespace App\Modules\Pos\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\MedGoods\Support\MedSettings;
 use App\Modules\Pos\Requests\PosSettingsRequest;
 use App\Modules\Pos\Support\PosSettings;
+use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +29,7 @@ class PosSettingsController extends Controller
             'shiftTolerance' => Money::toTaka((int) PosSettings::forBusiness($business, 'shift_tolerance_paisa')),
             'autoPrint' => (bool) PosSettings::forBusiness($business, 'auto_print'),
             'offlineEnabled' => (bool) PosSettings::forBusiness($business, 'offline_enabled'),
+            'receiptLots' => ModuleSwitch::on($business, 'M83') ? MedSettings::receiptLots($business) : null, // batch 46 (M83.03)
         ]);
     }
 

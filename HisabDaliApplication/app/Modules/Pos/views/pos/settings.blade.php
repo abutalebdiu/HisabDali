@@ -23,6 +23,8 @@
             <h2 class="font-semibold">{{ __('pos.title') }}</h2>
             <x-form.checkbox name="auto_print" :label="__('pos.settings.auto_print')" :checked="$autoPrint" :help="__('pos.settings.auto_print_help')" />
             <x-form.checkbox name="offline_enabled" :label="__('pos.settings.offline_enabled')" :checked="$offlineEnabled" :help="__('pos.settings.offline_enabled_help')" />
+            {{-- batch 46 (M83.03): only for a pharmacy --}}
+            @if ($receiptLots !== null)<x-form.checkbox name="receipt_lots" :label="__('med_goods.pos.setting')" :checked="$receiptLots" :help="__('med_goods.pos.setting_help')" />@endif
         </section>
 
         <button type="submit" class="btn-primary">{{ __('ui.save') }}</button>

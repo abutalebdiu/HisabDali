@@ -9,6 +9,7 @@ use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\OnlineStock\Support\Allotments;
 use App\Modules\Pos\Models\Outlet;
 use App\Modules\Sellers\Support\DecisionLog;
+use App\Modules\Sellers\Support\ClosedGoods;
 use App\Modules\Sellers\Support\ListingPolicy;
 use App\Modules\Sellers\Support\ListingVerdict;
 use App\Modules\Sellers\Support\SellerSettings;
@@ -256,6 +257,11 @@ final class ListingStatus
             }
         }
 
+        // Batch 46 (M83.05): medicine of a pharmacy counts as the closed category, whatever its name and category.
+        if (ClosedGoods::inListing($business, $listing)) {
+            self::add($out, ListingPolicy::check($business, ['category_id' => ClosedGoods::categoryId(), 'outlet_id' => $outletId]));
+        }
+
         return $out;
     }
 
@@ -270,7 +276,7 @@ final class ListingStatus
             return 'rule';
         }
 
-        if (self::isLimited($listing->category()->with('parent')->first())) {
+        if (self::isLimited($listing->category()->with('parent')->first()) || ClosedGoods::inListing($business, $listing)) {
             return 'category';
         }
 

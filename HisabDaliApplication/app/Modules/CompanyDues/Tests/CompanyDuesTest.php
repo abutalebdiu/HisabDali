@@ -281,4 +281,20 @@ class CompanyDuesTest extends TestCase
             $this->english(route('panel.company_dues.'.$page, $party));
         }
     }
+
+    /** Batch 46: the same pages serve a pharmacy, but in a feed shop only its own key opens them. */
+    public function test_the_key_of_a_pharmacy_opens_nothing_in_a_feed_shop(): void
+    {
+        $company = $this->company('সোনালী ফিড', 30);
+        $show = route('panel.company_dues.show', $company->party_id);
+
+        $this->only(['commerce.pharmacy.company.view', 'commerce.pharmacy.company.manage']);
+        $this->get(route('panel.company_dues.index'))->assertForbidden();
+        $this->get($show)->assertForbidden();
+        $this->get(route('panel.company_dues.create'))->assertForbidden();
+
+        $this->only(['commerce.feed_shop.company.view', 'commerce.pharmacy.company.manage']);
+        $this->get($show)->assertOk()->assertDontSee(route('panel.company_dues.edit', $company->party_id), false);
+        $this->get(route('panel.company_dues.edit', $company->party_id))->assertForbidden();
+    }
 }

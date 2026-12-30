@@ -29,7 +29,11 @@ final class MemoData
 
         $serials = \App\Modules\Serials\Support\LineNumbers::of($voucher); // batch 38 (M63.01): IMEI and serial numbers under the line
 
-        $items = $lines->where('line_kind', VoucherLine::ITEM)->values()->map(fn (VoucherLine $l) => [
+        $rest = \App\Modules\RestBills\Support\BillLook::of($voucher); // batch 46 (M82.05): food, service charge and VAT of a restaurant's bill on lines of their own
+
+        $lots = \App\Modules\MedGoods\Support\ReceiptLots::of($business, $voucher); // batch 46 (M83.03): batch and expiry of medicine, when the shop wants them
+
+        $items = $lines->where('line_kind', VoucherLine::ITEM)->reject(fn (VoucherLine $l) => $rest !== null && (string) $l->item_id === $rest['charge_item'])->values()->map(fn (VoucherLine $l) => [
             'name' => (string) $l->description,
             'qty' => (string) $l->qty,
             'unit' => (string) ($l->unit?->symbol_bn ?: $l->unit?->name_bn ?: ''),
@@ -38,6 +42,7 @@ final class MemoData
             'amount' => (int) $l->amount_paisa,
             'discount' => (int) $l->discount_paisa,
             'serials' => $serials[(string) $l->id] ?? [],
+            'lots' => $lots[(string) $l->item_id] ?? [],
         ]);
 
         $payments = $lines->where('line_kind', VoucherLine::PAYMENT)->values()->map(fn (VoucherLine $l) => [
@@ -56,6 +61,7 @@ final class MemoData
             'voucher' => $voucher,
             'party' => $party,
             'items' => $items,
+            'rest' => $rest,
             'payments' => $payments,
             'phone' => SalesSettings::memo($business, 'phone') ?: ($owner?->mobile ?? null),
             'footer' => (string) SalesSettings::memo($business, 'footer'),

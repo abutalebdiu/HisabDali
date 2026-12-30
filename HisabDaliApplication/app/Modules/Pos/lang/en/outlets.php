@@ -48,6 +48,7 @@ return [
         ],
         'receipt_paper' => [
             'thermal80' => '80 mm thermal',
+            'thermal58' => '58 mm thermal',
             'a5' => 'A5',
             'a4' => 'A4',
         ],

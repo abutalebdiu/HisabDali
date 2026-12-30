@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Modules\Sellers\Support;
+
+use App\Models\Business;
+use App\Models\ProductCategory;
+use App\Modules\Listings\Models\OnlineListing;
+use App\Modules\Reports\Support\ModuleSwitch;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * M83.05 Medicine of a pharmacy (M83) counts online as the closed category
+ * "medicine", whatever name or category its product or its listing has: what
+ * it is stands in feed_goods (medicine, vaccine or supplement). So it goes
+ * online only when the admin's rule has the legal permission and the shop has
+ * a checked drug licence (ListingPolicy, ModerationRule, Licences). It stays
+ * so when the pharmacy module is switched off later, as long as the product
+ * has its details as a medicine. In a pharmacy a product that is not on the
+ * list of medicines (typed or imported elsewhere, taken off it) counts too,
+ * until somebody writes there that it is no medicine ("tool"); that word does
+ * not hold for one with a generic or in the form of a medicine.
+ * Feed shops and vet clinics are as they were:
+ * their goods are held by category and by the admin's words.
+ * Added by hand (batch 46).
+ */
+final class ClosedGoods
+{
+    public const KINDS = ['medicine', 'vaccine', 'supplement'];
+
+    /** Forms that only a medicine has. */
+    private const FORMS = ['tablet', 'capsule', 'syrup', 'suspension', 'drops', 'injection', 'saline', 'inhaler', 'suppository'];
+
+    public const CATEGORY = 'medicine';
+
+    /** Which of these products are medicine of a pharmacy. @param array<int, ?string> $itemIds @return list<string> */
+    public static function among(Business $business, array $itemIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(strval(...), $itemIds))));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $pharmacy = ModuleSwitch::on($business, 'M83');
+        $rows = DB::table('items as i')->leftJoin('feed_goods as g', 'g.item_id', '=', 'i.id')->leftJoin('med_details as d', 'd.item_id', '=', 'i.id')
+            ->where('i.business_id', $business->getKey())->whereIn('i.id', $ids)->get(['i.id', 'g.kind', 'd.id as med', 'd.generic_key', 'd.form']);
+
+        return $rows->filter(fn (object $r) => ($pharmacy || $r->med !== null)
+            && ($r->kind === null || in_array($r->kind, self::KINDS, true) || filled($r->generic_key) || in_array($r->form, self::FORMS, true)))
+            ->pluck('id')->map(strval(...))->values()->all();
+    }
+
+    /** Does this listing sell one? Its rows, or the one product of a big one. */
+    public static function inListing(Business $business, OnlineListing $listing): bool
+    {
+        $ids = DB::table('online_listing_variants')->where('online_listing_id', $listing->getKey())->pluck('item_id')->all();
+
+        return self::among($business, [...$ids, $listing->isBig() ? DB::table('big_listings')->where('online_listing_id', $listing->getKey())->value('item_id') : null]) !== [];
+    }
+
+    /**
+     * Where a pharmacy stands with selling online: has the admin's rule the
+     * legal permission, and is there a checked drug licence today.
+     *
+     * @return array{legal: bool, licence: bool, open: bool}
+     */
+    public static function state(Business $business): array
+    {
+        $reasons = array_column(ListingPolicy::check($business, ['category_id' => self::categoryId()])->reasons, 'code');
+        // One checked licence of the business; each shop's own is asked when a product goes online.
+        $licence = Licences::query($business)->where('licence_type', 'drug')->valid()->exists();
+        $legal = array_intersect(['legal_closed', 'category_closed', 'blocked'], $reasons) === [];
+
+        return ['legal' => $legal, 'licence' => $licence, 'open' => $legal && $licence];
+    }
+
+    /** The closed category these goods are judged by; one that was put away still counts. */
+    public static function categoryId(): ?string
+    {
+        $id = ProductCategory::query()->where('key', self::CATEGORY)->value('id');
+
+        return $id === null ? null : (string) $id;
+    }
+}

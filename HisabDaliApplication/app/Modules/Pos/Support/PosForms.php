@@ -36,6 +36,10 @@ final class PosForms
 
         $books = \App\Modules\BookGoods\Support\BookShelf::forCounter($business); // batch 39 (M66.01): ISBN, year and old edition of a book
 
+        $meds = \App\Modules\MedGoods\Support\CounterWords::forCounter($business); // batch 46 (M83.03): generic, company, strip and box of a medicine
+
+        $gone = \App\Modules\RestMenu\Support\Menu::forCounter($business); // batch 46 (M82.01): a dish that is finished today
+
         $out = [];
 
         $items = Item::withoutGlobalScope('business')->where('business_id', $business->getKey())
@@ -55,16 +59,16 @@ final class PosForms
             $stocked = $item->item_type !== 'service' && (bool) $item->track_stock;
 
             $out[(string) $item->id] = [
-                'name' => $item->name.($books[(string) $item->id]['tail'] ?? ''),
+                'name' => $item->name.($books[(string) $item->id]['tail'] ?? $gone[(string) $item->id] ?? ''),
                 'name_en' => (string) ($item->name_en ?? ''),
                 'code' => (string) ($item->code ?? ''),
                 'units' => $units,
                 // The counter starts in the base unit (a piece, a kg), not the crop display unit.
-                'unit' => $item->base_unit_id && isset($units[(string) $item->base_unit_id]) ? (string) $item->base_unit_id : array_key_first($units),
+                'unit' => $meds[(string) $item->id]['unit'] ?? ($item->base_unit_id && isset($units[(string) $item->base_unit_id]) ? (string) $item->base_unit_id : array_key_first($units)),
                 'sell' => $item->sell_price === null ? null : Money::toPaisa(Num::format(Num::parse((string) $item->sell_price, 2), 2)),
                 'stocked' => $stocked,
                 'on_hand' => $stocked ? ($open[(string) $item->id] ?? $balances[(string) $item->id] ?? '0') : null,
-            ] + (isset($serials[(string) $item->id]) ? ['serials' => $serials[(string) $item->id]] : []) + (isset($books[(string) $item->id]['isbn']) ? ['isbn' => (string) $books[(string) $item->id]['isbn']] : []);
+            ] + ($meds[(string) $item->id] ?? []) + (isset($serials[(string) $item->id]) ? ['serials' => $serials[(string) $item->id]] : []) + (isset($books[(string) $item->id]['isbn']) ? ['isbn' => (string) $books[(string) $item->id]['isbn']] : []);
         }
 
         return $out;

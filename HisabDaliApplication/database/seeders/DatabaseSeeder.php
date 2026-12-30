@@ -193,6 +193,10 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\ChamberPlaces\Database\Seeders\PlaceDemoSeeder::class);
             // Batch 45 (M77): a diagnostic centre by numbers of bills, both gates shut.
             $this->call(\App\Modules\DiagBills\Database\Seeders\DiagDemoSeeder::class);
+            // Batch 46 (M82): "নমুনা ভাতের হোটেল": a menu with half and full, recipes, six tables, the market, a week of orders and bills.
+            $this->call(\App\Modules\RestBills\Database\Seeders\RestDemoSeeder::class);
+            // Batch 46 (M83): "নমুনা ফার্মেসি": twelve invented medicines with batches, purchases with a due, two weeks of sales, returns to the company.
+            $this->call(\App\Modules\MedReturns\Database\Seeders\PharmacyDemoSeeder::class);
             // Batch 45 (M78): "নমুনা পশু চিকিৎসালয়": animals, two weeks of visits with their bills, medicine and vaccines.
             $this->call(\App\Modules\VetVisits\Database\Seeders\VetDemoSeeder::class);
             // Batch 42: "নমুনা ইটভাটা" (M72), without HR: a closed and a running season, raw bricks, two rounds, coal and soil; then sardars, money ahead and wages.

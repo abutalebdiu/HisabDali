@@ -16,6 +16,12 @@ class CompanyTarget extends Model
 
     public const MEASURES = ['money', 'kg', 'bags'];
 
+    /** A pharmacy (M83, batch 46) buys neither by the kilo nor by the bag. @return list<string> */
+    public static function measures(): array
+    {
+        return \App\Modules\FeedGoods\Support\ShopWords::pharmacy() ? ['money'] : self::MEASURES;
+    }
+
     protected $table = 'company_targets';
 
     protected $guarded = ['*'];

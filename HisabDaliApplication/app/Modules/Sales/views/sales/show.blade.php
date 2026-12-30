@@ -107,8 +107,15 @@
                     </table>
                 </div>
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm px-4 py-4 border-t">
+                    @php $rest = \App\Modules\RestBills\Support\BillLook::of($sale); @endphp {{-- batch 46 (M82.05) --}}
+                    @if ($rest)
+                        <dt class="text-gray-600">{{ __('rest_bills.food') }}</dt><dd class="text-right">{{ $money($rest['food']) }}</dd>
+                        <dt class="text-gray-600">{{ __('rest_bills.less') }}</dt><dd class="text-right">{{ $money($rest['less']) }}</dd>
+                        <dt class="text-gray-600">{{ __('rest_bills.service') }}</dt><dd class="text-right">{{ $money($rest['service']) }}</dd>
+                    @else
                     <dt class="text-gray-600">{{ __('sales.fields.subtotal') }}</dt><dd class="text-right">{{ $money($vat['goods_subtotal']) }}</dd>
                     <dt class="text-gray-600">{{ __('sales.fields.discount') }}</dt><dd class="text-right">{{ $money($sale->discount_paisa) }}</dd>
+                    @endif
                     {{-- M13.18 (batch 9, added by hand) --}}
                     @if ($vat['vat'] > 0)
                         <dt class="text-gray-600">{{ __($vat['inclusive'] ? 'vat.output_vat_inside' : 'vat.output_vat') }}</dt><dd class="text-right">{{ $money($vat['vat']) }}</dd>

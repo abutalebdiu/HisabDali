@@ -214,6 +214,11 @@ class PriceListController extends Controller
 
         $found = PriceBook::rate(CurrentBusiness::get(), $itemId, $uuid('unit_id'), $uuid('party_id'), $date, $uuid('price_list_id'), $kind);
 
+        // Batch 46 (M83.03): a strip or box of medicine at its own price on the sale form too, never at that of a piece.
+        if ($found === null && \App\Modules\Reports\Support\ModuleSwitch::on(CurrentBusiness::get(), 'M83')) {
+            $found = \App\Modules\Pos\Support\PosPrices::itemPrice(CurrentBusiness::get(), $itemId, $uuid('unit_id'), $date);
+        }
+
         return response()->json($found === null ? $none : ['rate' => $found['rate'], 'list_name' => $found['list_name']]);
     }
 }

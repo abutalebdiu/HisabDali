@@ -27,7 +27,8 @@ return [
     'confirm_kiln' => 'Source: the act on bdlaws.minlaw.gov.bd and the rules on a copy, docs.sayed.app/ecr/rules (not the gazette), looked up on 29 December 2026. Please ask a lawyer or the office what the rule means for your kiln.',
     'law' => [
         'drug_license' => ['feed' => 'Drugs and Cosmetics Act 2023 (sections 2, 14, 15): it speaks of a licence for selling medicine, keeping it for sale or showing it; medicine for animals, birds, fish and bees is medicine too. A licence runs two years, and renewal can be asked for from 90 days before the end.',
-            'clinic' => 'Drugs and Cosmetics Act 2023 (sections 2, 14, 15): it speaks of a licence for selling medicine, keeping it for sale or showing it; medicine for animals, birds, fish and bees is medicine too. If your clinic sells medicine, please ask first what you need. If it does not, press "I do not need it". A licence runs two years, and renewal can be asked for from 90 days before the end.'],
+            'clinic' => 'Drugs and Cosmetics Act 2023 (sections 2, 14, 15): it speaks of a licence for selling medicine, keeping it for sale or showing it; medicine for animals, birds, fish and bees is medicine too. If your clinic sells medicine, please ask first what you need. If it does not, press "I do not need it". A licence runs two years, and renewal can be asked for from 90 days before the end.',
+            'pharmacy' => 'Drugs and Cosmetics Act 2023 (sections 2, 14, 15): it speaks of a licence for selling medicine, keeping it for sale or showing it. A licence runs two years, and renewal can be asked for from 90 days before the end.'],
         'feed_license' => ['feed' => 'Fish Feed and Animal Feed Act 2010 (section 4) and Animal Feed Rules 2013: a licence of the feed trade runs one year from the day it is given. Which kind a small retail shop needs, please ask at the Upazila Livestock Office.'],
         'agri_market_license' => [
             'mill' => 'Agricultural Marketing Act 2018 (section 7): it speaks of a licence for millers; a miller in this act is a mill with at least 10 workers. How long it runs and what it costs, please ask at the office of the Department of Agricultural Marketing.',
@@ -35,6 +36,14 @@ return [
         ],
         'kiln_license' => ['kiln' => 'Brick Manufacturing and Brick Kilns Establishment (Control) Act 2013 (sections 4, 9): it speaks of a licence of the Deputy Commissioner for a kiln, and of an environmental clearance before it is asked for. A licence runs three years from the day it is given; renewal is to be asked for at least 30 days before the end. To leave time, the app sends its first word 60 days before.'],
         'environment_clearance' => ['kiln' => 'Write the date that stands on the clearance. By the Environment Conservation Rules 2023 (rule 20) a clearance runs one year in the orange and red classes, two in the yellow and five in the green, from the day it is given. In which class a kiln stands, please ask at the office of the Department of Environment.'],
+    ],
+    // Batch 46 (M83.05): selling medicine online, on the page of a pharmacy.
+    'online' => [
+        'shut' => 'Selling medicine online is shut for now', 'open' => 'The way to offer medicine online is open',
+        'why' => 'Selling in the shop is not touched by this. Medicine can be put on the market of HisabDali only when both of these are there.',
+        'legal' => ['no' => 'HisabDali opens this part after the legal permission has been checked. It is not open yet.', 'yes' => 'HisabDali has opened this part.'],
+        'licence' => ['no' => 'Your drug licence has to be handed in and checked by HisabDali.', 'yes' => 'Your checked drug licence is in force.'],
+        'send' => 'Licences of the online shop', 'name' => 'Medicine does not go online under another name or in another category either. To offer a thing like a thermometer online, first write on the medicine list that it is no medicine.',
     ],
     'audit' => ['not_needed' => 'Said that a paper is not needed: :paper', 'needed' => 'A paper is on the list again: :paper'],
 ];

@@ -36,6 +36,8 @@ return [
     ],
     'columns' => ['company' => 'Company', 'terms' => 'Time to pay', 'owed' => 'Owed', 'late' => 'Late', 'next_on' => 'Next day', 'next_sum' => 'To pay that day', 'they_owe' => 'Company owes', 'day' => 'Day', 'what' => 'What', 'said' => 'Details', 'number' => 'Number', 'more' => 'More owed', 'less' => 'Less owed', 'left' => 'Left to pay'],
     'notice' => ['title' => 'A day to pay a company is near', 'body' => 'Purchases with their last day to pay on :day: :n.'],
+    // Batch 46 (M83): what a pharmacy reads instead (FeedGoods\Support\ShopWords).
+    'pharmacy' => ['none' => 'No company or distributor is written yet. Add who you buy medicine from, and in how many days they have to be paid.'],
     'audit' => ['created' => ':name was added to the companies', 'updated' => ':name: the terms were changed', 'deleted' => ':name was taken off the companies', 'target_created' => ':name: a target was written', 'target_updated' => ':name: a target was changed', 'target_deleted' => ':name: a target was deleted'],
     'errors' => [
         'party' => 'Choose the company',

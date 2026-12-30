@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\User;
 use App\Modules\CompanyDues\Models\CompanyTerm;
 use App\Modules\CoreReports\Support\Fmt;
+use App\Modules\FeedGoods\Support\ShopWords;
 use App\Modules\Reports\Support\ReportExport;
 use App\Modules\Reports\Support\ReportPeriod;
 use App\Modules\Reports\Support\ReportRegistry;
@@ -20,6 +21,12 @@ final class CompanyReport
 {
     public const KEY = 'commerce.feed_shop.companies';
 
+    /** The same report in the list of a pharmacy, with a key of its own (batch 46). */
+    public static function key(Business $b): string
+    {
+        return ShopWords::pharmacy($b) ? 'commerce.pharmacy.companies' : self::KEY;
+    }
+
     /** @param Collection<int, CompanyTerm> $companies @param array<string, array<string, mixed>> $accounts of Companies::accounts() */
     public static function all(Business $b, User $user, Collection $companies, array $accounts, string $format): Response
     {
@@ -27,7 +34,7 @@ final class CompanyReport
         $today = CompanySettings::today();
         $sum = fn (string $key) => Fmt::money((int) array_sum(array_column($accounts, $key)));
 
-        return ReportExport::respond($b, $user, ReportRegistry::find(self::KEY), ReportPeriod::make('custom', $today, $today), [$c('company'), $c('terms'), $c('owed', true), $c('late', true), $c('next_on'), $c('next_sum', true), $c('they_owe', true)],
+        return ReportExport::respond($b, $user, ReportRegistry::find(self::key($b)), ReportPeriod::make('custom', $today, $today), [$c('company'), $c('terms'), $c('owed', true), $c('late', true), $c('next_on'), $c('next_sum', true), $c('they_owe', true)],
             $companies->map(function (CompanyTerm $company) use ($accounts) {
                 $a = $accounts[(string) $company->party_id];
 
@@ -43,7 +50,7 @@ final class CompanyReport
         $least = CarbonImmutable::parse($today)->subYears((int) ReportSettings::get('report.max_years'))->toDateString();
         $left = $rows === [] ? 0 : $rows[count($rows) - 1]['left'];
 
-        return ReportExport::respond($b, $user, ReportRegistry::find(self::KEY), ReportPeriod::make('custom', max($rows[0]['day'] ?? $today, $least), $today), [$c('day'), $c('what'), $c('said'), $c('number'), $c('more', true), $c('less', true), $c('left', true)],
+        return ReportExport::respond($b, $user, ReportRegistry::find(self::key($b)), ReportPeriod::make('custom', max($rows[0]['day'] ?? $today, $least), $today), [$c('day'), $c('what'), $c('said'), $c('number'), $c('more', true), $c('less', true), $c('left', true)],
             array_map(fn (array $r) => ['day' => Fmt::date($r['day']), 'what' => $r['what'], 'said' => $r['said'].($r['change'] === 0 ? ' ('.__('company_dues.at_once', ['sum' => \App\Modules\Ledger\Support\Money::show($r['sum'])]).')' : ''), 'number' => (string) $r['number'], 'more' => $r['change'] > 0 ? Fmt::money($r['change']) : '', 'less' => $r['change'] < 0 ? Fmt::money(-$r['change']) : '', 'left' => Fmt::money($r['left'])], $rows),
             ['day' => __('company_dues.now'), 'left' => Fmt::money($left)], $format, true, [__('company_dues.singular') => $company->party->name]);
     }

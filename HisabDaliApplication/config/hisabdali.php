@@ -73,7 +73,7 @@ return [
         'more_bases' => ['cft', 'sheet', 'yard'],
         // Batch 38 (M64.01): cement by the bag, pipe and wood by the foot, only where the module is on.
         // Batch 45 (M77.04): a reagent by the ml: thousandths of a litre are too coarse for one test.
-        'more_bases_of' => ['M64' => ['bag', 'foot'], 'M77' => ['ml']],
+        'more_bases_of' => ['M64' => ['bag', 'foot'], 'M77' => ['ml'], 'M82' => ['plate'] /* batch 46 */],
     ],
 
     // Unit conversions (M04.03): 1 মণ = ? কেজি, 1 বিঘা = ? শতাংশ ...
@@ -727,6 +727,9 @@ return [
             'diag_reagent' => 'App\\Modules\\DiagReagents\\Support\\ReagentUseType', // batch 45 (M77.04)
             'referral_fee' => 'App\\Modules\\DiagReferrers\\Support\\ReferralFeeType', // batch 45 (M77.03)
             'referral_fee_pay' => 'App\\Modules\\DiagReferrers\\Support\\ReferralFeePayType', // batch 45 (M77.03)
+            'dish_use' => 'App\\Modules\\DishUses\\Support\\DishUseType', // batch 46 (M82.03)
+            'med_return' => 'App\\Modules\\MedReturns\\Support\\MedReturnType', // batch 46 (M83.04)
+            'med_return_end' => 'App\\Modules\\MedReturns\\Support\\MedReturnEndType', // batch 46 (M83.04)
             'school_gift' => 'App\\Modules\\SchoolGifts\\Support\\SchoolGiftType', // batch 43 (M73.05)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
@@ -845,6 +848,7 @@ return [
             'brick_stock' => 'BQ', 'school_fee' => 'EF', 'coaching_fee' => 'EZ', 'school_wage' => 'EW', 'school_wage_pay' => 'EY', 'school_gift' => 'EN', // batch 43 (M72, M73, M74)
             'tutor_fee' => 'EU', 'coaching_pay' => 'ED', 'coaching_pay_out' => 'CS', 'chamber_fee' => 'HF', 'chamber_wage' => 'HW', 'chamber_wage_pay' => 'CM', // batch 44 (M74, M75, M76)
             'diag_receipt' => 'DF', 'diag_refund' => 'DK', 'diag_reagent' => 'DV', 'referral_fee' => 'DH', 'referral_fee_pay' => 'DY', // batch 45 (M77)
+            'dish_use' => 'RU', 'med_return' => 'RK', 'med_return_end' => 'RG', // batch 46 (M82, M83)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -968,6 +972,7 @@ return [
             'brick_stock' => 'commerce.brick.cost.view', 'school_fee' => 'education.school.fee.view', 'coaching_fee' => 'education.coaching.fee.view', 'school_wage' => 'education.school.pay.view', 'school_wage_pay' => 'education.school.pay.view', 'school_gift' => 'education.school.gift.view', // batch 43
             'tutor_fee' => 'education.tutor.fee.view', 'coaching_pay' => 'education.coaching.pay.view', 'coaching_pay_out' => 'education.coaching.pay.view', 'chamber_fee' => 'health.chamber.fee.view', 'chamber_wage' => 'health.chamber.pay.view', 'chamber_wage_pay' => 'health.chamber.pay.view', // batch 44
             'diag_receipt' => 'health.diagnostic.bill.view', 'diag_refund' => 'health.diagnostic.bill.view', 'diag_reagent' => 'health.diagnostic.reagent.view', 'referral_fee' => 'health.diagnostic.referrer.view', 'referral_fee_pay' => 'health.diagnostic.referrer.view', // batch 45
+            'dish_use' => 'service.restaurant.recipe.view', 'med_return' => 'commerce.pharmacy.return.view', 'med_return_end' => 'commerce.pharmacy.return.view', // batch 46
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1191,7 +1196,7 @@ return [
         // After saving, open the receipt and start printing [default to confirm].
         'auto_print' => true,
         // M14.02 receipt: paper sizes; the outlet picks one, the receipt page may switch.
-        'papers' => ['thermal80', 'a5', 'a4'],
+        'papers' => ['thermal80', 'thermal58', 'a5', 'a4'], // 58 mm: batch 46
         'default_paper' => 'thermal80',
         // M14.02 barcode labels (Code 128, drawn as SVG on the server, no package).
         'labels' => [
@@ -1982,6 +1987,7 @@ return [
             'education.school' => 'M73', 'education.coaching' => 'M74', // batch 43
             'education.tutor' => 'M75', 'health.chamber' => 'M76', // batch 44
             'health.diagnostic' => 'M77', 'health.vet' => 'M78', // batch 45
+            'service.restaurant' => 'M82', 'commerce.pharmacy' => 'M83', // batch 46
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2572,6 +2578,7 @@ return [
             'sack_advance.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.rice_mill.advance.view', 'module' => 'agri.rice_mill', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 36 (M60.03): purchases come to their last day to pay a company, once a day for all.
             'company.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.company.view', 'module' => 'M60', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'company.due_medicine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.pharmacy.company.view', 'module' => 'M83', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 46 (M83.04)
             'feed_shop.expiry' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'core.inventory.stock.adjust', 'module' => 'commerce.feed_shop', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 37 (M60.04)
             'feed_shop.collect' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.feed_shop.credit.view', 'module' => 'M60', 'urgent' => false, 'push' => true, 'push_template' => null],
             'furniture.plan_due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.furniture.plan.view', 'module' => 'commerce.furniture', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 42 (M71.04): the same for a furniture workshop
@@ -5337,6 +5344,8 @@ return [
     // Batch 31 (M51.01, M51.02): people and gifts of a club (ClubPeople\Support\ClubSettings). home = names of the own country, which is no country of a donor from abroad.
     'club' => ['per_page' => 50, 'sheet_max' => 100, 'pick_max' => 300, 'parts_max' => 12, 'report_days' => 30, 'renew_months' => 6, 'papers' => ['thermal80', 'a5'], 'home' => ['বাংলাদেশ', 'bangladesh', 'bd', 'bangla desh']],
 
+    // Batch 46 (M83.01, M83.03): App\Modules\MedGoods\Support\MedSettings. Batch and expiry on the receipt start off.
+    'med_goods' => ['paste_max' => 500, 'pack_max' => 1000, 'search_most' => 30, 'brands_most' => 20, 'receipt_lots' => false],
     // Batch 30 (M48.02): donations of a mosque (MosqueDonations\Support\DonationSettings). Fewer names than counters_wanted under a counted box are asked back once.
     'mosque_donations' => ['per_page' => 50, 'sheet_max' => 100, 'pick_max' => 300, 'boxes_max' => 20, 'counters_wanted' => 2, 'counters_max' => 4, 'papers' => ['thermal80', 'a5']],
     // Batch 30 (M48.03): pay at a mosque without M79 (MosquePay\Support\PaySettings). No pay is proposed. The most of a month is in taka; grades_hint false = no hint on grades.
@@ -5834,10 +5843,11 @@ return [
             'storage' => ['agri_market_license', 'trade_license', 'fire_license', 'environment_clearance'],
             'kiln' => ['kiln_license', 'environment_clearance', 'trade_license', 'fire_license'], // batch 43 (M72.05)
             'clinic' => ['drug_license', 'trade_license'], // batch 45 (M78)
+            'pharmacy' => ['drug_license', 'trade_license'], // batch 46 (M83.05)
         ],
         'renew_from_days' => ['drug_license' => 90],
         'renew_by_days' => ['kiln_license' => 30], // batch 43: at least 30 days before the end (act of 2013 on brick kilns, section 9(6))
-        'law' => ['drug_license' => ['feed', 'clinic'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
+        'law' => ['drug_license' => ['feed', 'clinic', 'pharmacy'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
     ],
 
     // Batch 37 (M61.01): a rice mill (MillRuns\Support\MillSettings has all of them): kilos and sacks above which a figure is a slip of the finger, highest moisture and days of drying that can be
@@ -5913,6 +5923,9 @@ return [
     // Batch 40 (M67.01, M67.02): a bakery or sweet shop (BakeGoods\Support\BakeSettings has all of them): rows a recipe starts with and at most, rows for a good without a recipe, most of one good on a day and
     // most days a good keeps (guards against a slip of the finger), days back the end of a day can be written, hours of the morning notice of goods past their days, rows on a page. No shelf life, recipe or price.
     'bakery' => ['recipe_rows' => 8, 'recipe_max' => 40, 'free_rows' => 4, 'qty_max' => 1000000, 'shelf_max' => 1000, 'close_days' => 1, 'news_hours' => [7, 11], 'per_page' => 30],
+
+    // Menu and recipes of a restaurant (M82.01, M82.03, batch 46): numbers only; no price, no portion and no recipe is proposed.
+    'rest_menu' => ['units' => ['plate', 'piece'], 'raw_units' => ['kg', 'litre', 'piece'], 'sizes_max' => 6, 'paste_max' => 300, 'price_max' => 1000000, 'recipe_rows' => 8, 'recipe_max' => 40, 'qty_max' => 100000, 'cut_max' => 100, 'without_days' => 30],
 
     // Batch 40 (M68.01, M68.03): bookings of events (EventBookings\Support\EventSettings has all of them): days before an event the notice in the app goes at the start (a business may change it), its hours, how
     // far ahead and back a booking can be written, most guests (a guard against a slip of the finger), bookings on a page. control_guests: the Guest Control Order 1984 speaks of more guests than this, as told by a

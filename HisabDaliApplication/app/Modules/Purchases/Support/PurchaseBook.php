@@ -84,7 +84,8 @@ final class PurchaseBook
                 'factor' => Num::format($factor, 6),
                 'qty_base' => Num::format($qtyBase, 3),
                 'rate_paisa' => intdiv($rate + 50, 100),
-                'amount_paisa' => PurchaseMath::amount($qty, $rate),
+                // Batch 46 (M82.04): a market is paid by the sum of a row, kept to the paisa; only our own services send it.
+                'amount_paisa' => isset($row['amount_paisa']) ? (int) $row['amount_paisa'] : PurchaseMath::amount($qty, $rate),
                 'operation_id' => $stocked ? null : ($row['operation_id'] ?? null ?: null),
                 'asset_id' => $stocked ? null : ($row['asset_id'] ?? null ?: null),
                 'meta' => array_filter([
@@ -329,7 +330,7 @@ final class PurchaseBook
             }
 
             $factor = $small ? 1000000 : (Num::parse((string) ($ref->factor ?? '1'), Num::FACTOR) ?: 1000000);
-            $qtyBase = Num::toBase($qty, $factor);
+            $qtyBase = ItemUnits::wholePieces(Num::toBase($qty, $factor), $factor, $ref->item); // batch 46 (M83.03)
             $rest = max(0, $ref->netPaisa() - (int) ($sentBack[$ref->id] ?? 0));
             $value = isset($left[$ref->id]) && $qtyBase >= $left[$ref->id]['left'] ? $rest : min($rest, PurchaseMath::returnValue($ref->netPaisa(), $qtyBase, Num::parse((string) $ref->qty_base, Num::QTY)));
             $total += $value;

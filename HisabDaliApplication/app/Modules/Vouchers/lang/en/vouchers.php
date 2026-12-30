@@ -157,6 +157,9 @@ return [
         'diag_reagent' => 'Reagents and kits used',
         'referral_fee' => 'Owed to referring doctors',
         'referral_fee_pay' => 'Money given to referring doctors',
+        'dish_use' => 'Raw material used in cooking',
+        'med_return' => 'Medicine given back to a company',
+        'med_return_end' => 'What a company gave for medicine',
         'school_gift' => 'Donations to a school or madrasa',
         // Batch 23 (M81.11).
         'service_fee' => 'HisabDali\'s fee in a service bill',

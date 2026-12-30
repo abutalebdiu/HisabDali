@@ -131,6 +131,7 @@ final class SalesService
     {
         return DB::transaction(function () use ($sale, $reason, $userId) {
             \App\Modules\HotelBills\Support\StayKeeper::asked($sale); // batch 41 (M69.04): a bill of a guest locks his stay first
+            \App\Modules\RestBills\Support\RestBillKeeper::asked($sale); // batch 46 (M82.05): a bill of a table locks its order first
             $locked = Voucher::withoutGlobalScope('business')->lockForUpdate()->findOrFail($sale->getKey());
 
             if ($locked->status !== SalesBook::POSTED) {

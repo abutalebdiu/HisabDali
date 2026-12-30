@@ -67,6 +67,10 @@
         <p class="muted" style="margin:2px 0">{{ $r('outlet') }}: {{ $outlet->name }}</p>
     @endif
 
+    @if (! empty($memo['rest']))
+        <p class="muted" style="margin:2px 0">{{ $memo['rest']['bill']->place($lang) }}@if ($memo['rest']['bill']->waiter) · {{ $memo['rest']['bill']->waiter->name }}@endif</p>
+    @endif
+
     @if ($slipNo !== '')
         <p class="muted" style="margin:2px 0">{{ $r('slip_no') }}: {{ $slipNo }}</p>
     @endif
@@ -86,6 +90,7 @@
                     <td>
                         {{ $row['name'] }}
                         @if (! empty($row['serials']))<div class="sub" style="word-break:break-all">{{ implode(', ', $row['serials']) }}</div>@endif {{-- batch 38 (M63.01) --}}
+                        @foreach ($row['lots'] ?? [] as $lot)<div class="sub">{{ __('med_goods.pos.lot', ['no' => $lot['no']], $lang) }}@if ($lot['expires']) · {{ __('med_goods.pos.expiry', ['date' => PrintLayout::num($layout, \Carbon\CarbonImmutable::parse($lot['expires'])->format('d-m-Y'))], $lang) }}@endif</div>@endforeach {{-- batch 46 (M83.03) --}}
                         <div class="sub">{{ $qty($row['qty']) }} {{ $row['unit'] }} × {{ $money($row['rate']) }}@if ($row['discount'] > 0) − {{ $money($row['discount']) }}@endif</div>
                     </td>
                     <td class="num hide-80">{{ $qty($row['qty']) }} {{ $row['unit'] }}</td>
@@ -97,12 +102,14 @@
     </table>
 
     <table>
+        @if (! empty($memo['rest']))@include('rest_bills::partials.print_sums', ['look' => $memo['rest'], 'money' => $money, 'lang' => $lang]) @else {{-- batch 46 (M82.05) --}}
         <tr class="totals"><td>{{ $r('subtotal') }}</td><td class="num">{{ $money($subtotal) }}</td></tr>
         @if ($voucher->discount_paisa > 0)
             <tr><td>{{ $r('discount') }}</td><td class="num">{{ $money((int) $voucher->discount_paisa) }}</td></tr>
         @endif
         @if ($vatTotal > 0)
             <tr><td>{{ ! empty($memo['vat_inclusive']) ? $r('vat_included') : $r('vat') }}</td><td class="num">{{ $money($vatTotal) }}</td></tr>
+        @endif
         @endif
         <tr class="big"><td>{{ $r('total') }}</td><td class="num">{{ $money((int) $voucher->total_paisa) }}</td></tr>
         @foreach ($memo['payments'] as $p)

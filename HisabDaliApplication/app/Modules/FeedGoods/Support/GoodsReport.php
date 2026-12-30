@@ -50,6 +50,6 @@ final class GoodsReport
     {
         $today = Goods::today();
 
-        return ReportExport::respond($b, $user, ReportRegistry::find($key), ReportPeriod::make('custom', $today, $today), array_map(fn (string $k) => ['key' => $k, 'label' => ClinicWords::say('feed_goods.columns.'.$k, [], $b), 'money' => false, 'align' => 'left'], $keys), $rows, null, $format, false, $filters);
+        return ReportExport::respond($b, $user, ReportRegistry::find($key), ReportPeriod::make('custom', $today, $today), array_map(fn (string $k) => ['key' => $k, 'label' => ShopWords::say('feed_goods.columns.'.$k, [], $b), 'money' => false, 'align' => 'left'], $keys), $rows, null, $format, false, $filters);
     }
 }

@@ -325,6 +325,23 @@ class PanelMenu
                 $items[] = self::item('items', __('panel.menu.vet_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
+            // Batch 46: what else a restaurant (M82) and a pharmacy (M83) have.
+            if (in_array('M82', $on, true)) {
+                $items[] = self::item('rest_bills', __('panel.menu.rest_bills'), 'cash', 'service.restaurant.bill.record', route: 'panel.rest_bills.index');
+                $items[] = self::item('rest_tables', __('panel.menu.rest_tables'), 'home', 'service.restaurant.menu.manage', route: 'panel.rest_tables.index');
+                $items[] = self::item('rest_waiters', __('panel.menu.rest_waiters'), 'users', 'service.restaurant.menu.manage', route: 'panel.rest_waiters.index');
+                $items[] = self::item('rest_waste', __('panel.menu.rest_waste'), 'box', 'service.restaurant.market.view', route: 'panel.rest_waste.index');
+                $items[] = self::item('rest_settings', __('panel.menu.rest_settings'), 'cog', 'service.restaurant.bill.manage', route: 'panel.rest_settings.edit');
+                $items[] = self::item('items', __('panel.menu.rest_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            if (in_array('M83', $on, true)) {
+                $items[] = self::item('med_returns', __('panel.menu.med_returns'), 'arrow', 'commerce.pharmacy.return.view', route: 'panel.med_returns.index');
+                $items[] = self::item('med_report', __('panel.menu.med_report'), 'chart', 'commerce.pharmacy.report.view', route: 'panel.med_report.index');
+                $items[] = self::item('items', __('panel.menu.med_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+                $items[] = self::item('lots', __('lots.title'), 'tag', 'core.inventory.lot.view', route: 'panel.lots.index');
+            }
 
             $groups[] = ['key' => 'type', 'label' => $en ? $type['en'] : $type['bn'], 'items' => $items];
         }
@@ -827,6 +844,18 @@ class PanelMenu
         'vet:Vaccination' => ['vet_vaccines', 'shield', 'health.vet.vaccine.view', 'panel.vet_vaccines.index'],
         'vet:Medicines' => ['feed_goods', 'bag', 'core.inventory.item.view', 'panel.feed_goods.index'],
         'vet:Billing' => ['vet_bills', 'cash', 'health.vet.visit.view', 'panel.vet_visits.bills'],
+        // Batch 46: a restaurant or food hotel (M82) and a pharmacy (M83).
+        'restaurant:Menu' => ['rest_menu', 'tag', 'service.restaurant.menu.view', 'panel.rest_menu.index'],
+        'restaurant:Tables and orders' => ['rest_orders', 'bag', 'service.restaurant.order.view', 'panel.rest_orders.index'],
+        'restaurant:Kitchen slips' => ['rest_kitchen', 'check', 'service.restaurant.kitchen.record', 'panel.rest_kitchen.index'],
+        'restaurant:Recipes' => ['rest_recipes', 'doc', 'service.restaurant.recipe.view', 'panel.rest_recipes.index'],
+        'restaurant:Daily market and waste' => ['rest_market', 'box', 'service.restaurant.market.view', 'panel.rest_market.index'],
+        'restaurant:Day close' => ['rest_day', 'chart', 'service.restaurant.report.view', 'panel.rest_day.index'],
+        'pharmacy:Medicines' => ['med_goods', 'bag', 'core.inventory.item.view', 'panel.med_goods.index'],
+        'pharmacy:Generic search' => ['med_search', 'tag', 'core.inventory.item.view', 'panel.med_goods.search'],
+        'pharmacy:Batch and expiry' => ['expiry_watch', 'bell', 'core.inventory.lot.view', 'panel.expiry_watch.index'],
+        'pharmacy:Company dues' => ['company_dues', 'cash', 'commerce.pharmacy.company.view', 'panel.company_dues.index'],
+        'pharmacy:Licences' => ['licences', 'shield', 'core.document.document.view', 'panel.licences.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

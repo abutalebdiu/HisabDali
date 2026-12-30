@@ -46,7 +46,7 @@ class CompanyTargetRequest extends FormRequest
             'span' => ['required', ...FieldRules::oneOf([...array_keys(Targets::spans()), 'own'])],
             'from_on' => ['required', 'date_format:Y-m-d'],
             'to_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:from_on'],
-            'measure' => ['required', ...FieldRules::oneOf(CompanyTarget::MEASURES)],
+            'measure' => ['required', ...FieldRules::oneOf(CompanyTarget::measures())],
             'target' => ['required', ...($this->input('measure') === 'money' ? FieldRules::money() : [...FieldRules::quantity(), 'gt:0'])],
             'reward' => ['nullable', ...FieldRules::shortText(200)],
             'reward_percent' => ['nullable', ...FieldRules::percent()],

@@ -1,5 +1,5 @@
 {{-- M60.05, M61.05 The usual papers of a shop, mill or cold storage, each with what is known of it. Adding, renewing and the reminders are the common pages of papers.
-     Needs $business, $rows, $not (App\Modules\Licences\Support\LicenceList::rows), $nav. Written by hand (batch 37). --}}
+     Needs $business, $rows, $not (App\Modules\Licences\Support\LicenceList::rows), $online (null but for a pharmacy), $nav. Written by hand (batch 37). --}}
 @php
     use App\Support\Display; use Carbon\CarbonImmutable;
     $day = fn (string $d) => Display::date(CarbonImmutable::parse($d));
@@ -46,6 +46,14 @@
             <ul class="mt-2 divide-y divide-gray-100">@foreach ($not as $row)<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span>{{ $row['label'] }}</span>
                 @allowed('core.document.document.update')<form method="POST" action="{{ route('panel.licences.need', $row['kind']) }}">@csrf @method('PUT')<input type="hidden" name="needed" value="1"><button type="submit" class="btn-link">{{ __('licences.need_it') }}</button></form>@endallowed</li>@endforeach</ul>
         </details>
+    @endif
+    @if ($online)
+        {{-- Batch 46 (M83.05) --}}
+        <section class="card mt-4 space-y-2 text-sm"><h2 class="text-base font-semibold">{{ __('licences.online.'.($online['open'] ? 'open' : 'shut')) }}</h2>
+            <p class="text-gray-700">{{ __('licences.online.why') }}</p>
+            <ul class="space-y-1">@foreach (['legal', 'licence'] as $what)<li class="flex gap-2"><span aria-hidden="true">{{ $online[$what] ? '✓' : '○' }}</span><span>{{ __('licences.online.'.$what.'.'.($online[$what] ? 'yes' : 'no')) }}</span></li>@endforeach</ul>
+            <p class="text-gray-600">{{ __('licences.online.name') }}</p>
+            @if (Route::has('panel.seller_licences.index') && \App\Modules\Reports\Support\ModuleSwitch::on($business, 'M15'))@allowed('commerce.seller.licence.view')<a href="{{ route('panel.seller_licences.index') }}" class="btn-link !px-0">{{ __('licences.online.send') }}</a>@endallowed @endif</section>
     @endif
     <p class="mt-4 text-sm text-gray-600">{{ __('licences.reminders') }} <a href="{{ route('panel.documents.expiry') }}" class="btn-link !p-0">{{ __('licences.all_papers') }}</a></p>
 </x-layouts.panel>

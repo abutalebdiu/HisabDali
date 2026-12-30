@@ -7,7 +7,7 @@ use App\Modules\CompanyDues\Support\Companies;
 use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\FeedGoods\Requests\FeedGoodRequest;
 use App\Modules\FeedGoods\Requests\NewFeedGoodRequest;
-use App\Modules\FeedGoods\Support\ClinicWords;
+use App\Modules\FeedGoods\Support\ShopWords;
 use App\Modules\FeedGoods\Support\FeedGoodException;
 use App\Modules\FeedGoods\Support\Goods;
 use App\Modules\FeedGoods\Support\GoodsReport;
@@ -139,7 +139,7 @@ class FeedGoodController extends Controller
     /** Batch 45: a clinic (M78) starts with a medicine, a shop with a feed. */
     private function fresh(): FeedGood
     {
-        return (new FeedGood)->forceFill(ClinicWords::on() ? ['kind' => 'medicine'] : []);
+        return (new FeedGood)->forceFill(ShopWords::clinic() ? ['kind' => 'medicine'] : []);
     }
 
     /** Suppliers to choose as the company. @return array<string, string> */

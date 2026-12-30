@@ -2,7 +2,7 @@
 
 namespace App\Modules\ExpiryWatch\Support;
 
-use App\Modules\FeedGoods\Support\ClinicWords;
+use App\Modules\FeedGoods\Support\ShopWords;
 use App\Modules\Lots\Support\LotException;
 
 /**
@@ -27,6 +27,6 @@ final class ExpiredSaleException extends LotException
 
     public function userMessage(): string
     {
-        return ClinicWords::say('expiry_watch.errors.'.$this->reason, $this->values);
+        return ShopWords::say('expiry_watch.errors.'.$this->reason, $this->values);
     }
 }

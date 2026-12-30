@@ -263,6 +263,12 @@ final class Funds
         self::$later === null ? self::check($businessId, $fundId) : self::$later[$fundId] = $businessId;
     }
 
+    /** Batch 46: is a voucher being put right just now (taken back and written anew)? For keepers that let the other half of a pair go too. */
+    public static function isCorrecting(): bool
+    {
+        return self::$later !== null;
+    }
+
     /**
      * A voucher taken back and written anew in one go: the fund is asked when
      * both are done, so 1,000 that becomes 900 is not refused because the

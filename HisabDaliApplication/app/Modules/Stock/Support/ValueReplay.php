@@ -18,10 +18,14 @@ final class ValueReplay
     /** The movements of one item, in the order they were written. @return list<object> */
     public static function moves(string $businessId, string $itemId): array
     {
-        return DB::table('stock_movements as m')->where('m.business_id', $businessId)->where('m.item_id', $itemId)->whereNull('m.transfer_group_id')->orderBy('m.id')
-            // A return comes back at the cost of its sale.
-            ->leftJoin('vouchers as r', fn ($j) => $j->on(DB::raw('r.id::text'), '=', 'm.source_id')->where('m.movement_type', 'sale_return_in')->where('m.source_type', (new Voucher)->getMorphClass()))
-            ->get(['m.id', 'm.movement_type', 'm.qty_base', 'm.balance_after', 'm.total_cost_paisa', 'm.source_id', 'm.reverses_movement_id', 'r.ref_voucher_id'])->all();
+        $moves = DB::table('stock_movements as m')->where('m.business_id', $businessId)->where('m.item_id', $itemId)->whereNull('m.transfer_group_id')->orderBy('m.id')
+            ->get(['m.id', 'm.movement_type', 'm.qty_base', 'm.balance_after', 'm.total_cost_paisa', 'm.source_type', 'm.source_id', 'm.reverses_movement_id', 'm.operation_id']);
+        // A return comes back at the cost of its sale. Asked by id (batch 46): vouchers have no index on their id as text.
+        $voucher = (new Voucher)->getMorphClass();
+        $returns = $moves->where('movement_type', 'sale_return_in')->where('source_type', $voucher)->pluck('source_id')->unique();
+        $sales = $returns->chunk(1000)->flatMap(fn ($ids) => DB::table('vouchers')->whereIn('id', $ids->values())->get(['id', 'ref_voucher_id']))->pluck('ref_voucher_id', 'id');
+
+        return $moves->each(fn (object $m) => $m->ref_voucher_id = $m->movement_type === 'sale_return_in' && $m->source_type === $voucher ? $sales->get($m->source_id) : null)->all();
     }
 
     /** @param list<object> $moves of moves() @param array<string, int> $worth source id of a process_in => what these goods cost instead, in paisa */

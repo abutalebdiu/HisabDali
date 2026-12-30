@@ -197,7 +197,8 @@ final class BuildUnits
         return (string) (app()->getLocale() === 'en' ? $unit?->name_en : $unit?->name_bn);
     }
 
-    private static function conversion(Business $b, Item $item, Unit $unit, string $factor, ?string $userId): void
+    /** One unit as a factor of this item; also for the box of a medicine (MedGoods, batch 46). */
+    public static function conversion(Business $b, Item $item, Unit $unit, string $factor, ?string $userId): void
     {
         $same = fn (?UnitConversion $row) => $row !== null && Num::parse((string) $row->factor, Num::FACTOR) === Num::parse($factor, Num::FACTOR);
         $today = CarbonImmutable::now('Asia/Dhaka')->toDateString();

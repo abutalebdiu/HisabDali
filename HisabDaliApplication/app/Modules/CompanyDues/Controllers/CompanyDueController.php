@@ -8,6 +8,7 @@ use App\Modules\CompanyDues\Requests\CompanyTermRequest;
 use App\Modules\CompanyDues\Support\Bonuses;
 use App\Modules\CompanyDues\Support\Companies;
 use App\Modules\CompanyDues\Support\CompanyReport;
+use App\Modules\CompanyDues\Support\CompanySettings;
 use App\Modules\CompanyDues\Support\Targets;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Reports\Support\ReportAccess;
@@ -47,8 +48,8 @@ class CompanyDueController extends Controller
         $order = $companies->sortBy(fn (CompanyTerm $c) => [$accounts[$c->party_id]['late'] > 0 ? 0 : 1, $accounts[$c->party_id]['next_on'] ?? '9999'])->values();
 
         return view('company_dues::company_dues.index', [
-            'companies' => $order, 'accounts' => $accounts, 'targets' => $targets->groupBy('party_id'), 'figures' => Targets::figures($business, $targets), 'others' => Companies::others($business), 'mayManage' => Access::allows('commerce.feed_shop.company.manage'),
-            'formats' => $companies->isEmpty() ? [] : ReportAccess::exportFormats($business, $request->user(), ReportRegistry::find(CompanyReport::KEY)),
+            'companies' => $order, 'accounts' => $accounts, 'targets' => $targets->groupBy('party_id'), 'figures' => Targets::figures($business, $targets), 'others' => Companies::others($business), 'mayManage' => CompanySettings::may('manage'),
+            'formats' => $companies->isEmpty() ? [] : ReportAccess::exportFormats($business, $request->user(), ReportRegistry::find(CompanyReport::key($business))),
         ]);
     }
 
@@ -80,13 +81,13 @@ class CompanyDueController extends Controller
         }
 
         $targets = Targets::of($business, $party);
-        $manage = Access::allows('commerce.feed_shop.company.manage');
+        $manage = CompanySettings::may('manage');
         $all = $request->query('all') === '1';
 
         return view('company_dues::company_dues.show', [
             'company' => $company, 'party' => $company->party, 'account' => Companies::accounts($business, collect([$company]))[$party], 'rows' => $all ? array_reverse($rows) : array_slice(array_reverse($rows), 0, self::LINES), 'more' => ! $all && count($rows) > self::LINES,
             'targets' => $targets, 'figures' => Targets::figures($business, $targets), 'given' => Bonuses::ofTargets($business, $targets->modelKeys()), 'bonuses' => Bonuses::of($business, $party), 'mayManage' => $manage,
-            'formats' => $rows === [] ? [] : ReportAccess::exportFormats($business, $request->user(), ReportRegistry::find(CompanyReport::KEY)),
+            'formats' => $rows === [] ? [] : ReportAccess::exportFormats($business, $request->user(), ReportRegistry::find(CompanyReport::key($business))),
             'links' => array_filter([
                 'buy' => Access::allows('core.purchase.purchase.create') ? route('panel.purchases.create', ['party' => $party]) : null,
                 'pay' => Access::allows('core.purchase.supplier_payment.create') ? route('panel.supplier_payments.create', ['party' => $party]) : null,

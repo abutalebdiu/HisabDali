@@ -66,6 +66,11 @@ final class PosPrices
         }
 
         $unitId = $unitId ?: (string) $item->base_unit_id;
+
+        // Batch 46 (M83.03): a strip or box of medicine with a price of its own.
+        if (($own = \App\Modules\MedGoods\Support\UnitPrices::own($business, [(string) $item->id])[(string) $item->id][$unitId] ?? null) !== null) {
+            return ['rate' => Money::toTaka($own), 'rate_paisa' => $own, 'list_name' => null, 'source' => 'item'];
+        }
         $factor = ItemUnits::factor($item, $business, $unitId, $date);
 
         if ($factor === null) {

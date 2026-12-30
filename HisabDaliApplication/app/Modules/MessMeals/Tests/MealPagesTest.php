@@ -102,6 +102,8 @@ class MealPagesTest extends TestCase
         $this->assertSame(2, DB::table('audit_logs')->where('event', 'home.mess.meal.exported')->count());
         $this->get(route('panel.mess_meals.month', ['month' => '2027-05']))->assertOk()->assertSee('ডিসেম্বর ২০২৬');
         $this->get(route('panel.reports.index'))->assertOk()->assertSee('মাসের মিল');
+        // Batch 46: the button of the first page had no word of its own.
+        $this->get(route('panel.home'))->assertOk()->assertSee(route('panel.mess_meals.index'))->assertSee('আজকের মিল')->assertDontSee('panel.menu.mess_meals');
     }
 
     public function test_rules_for_meals(): void

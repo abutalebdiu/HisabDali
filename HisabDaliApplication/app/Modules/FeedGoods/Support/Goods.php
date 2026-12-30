@@ -91,7 +91,9 @@ final class Goods
      * A new item with what the shop has to know of it, in one go. $item is
      * what ItemBook takes; $good: kind, animals, company_party_id,
      * company_name, keep_cool, after_days, note, expiry_days; $opening: null, or qty,
-     * unit_id, rate (taka of that unit), date, lot_no, expires_on.
+     * unit_id, rate (taka of that unit), date, lot_no, expires_on. $named:
+     * the caller holds the lock of the business and has looked at the name
+     * (MedGoods\Support\Medicines, batch 46: hundreds in one go).
      *
      * @param  array<string, mixed>  $item
      * @param  array<string, mixed>  $good
@@ -99,26 +101,30 @@ final class Goods
      *
      * @throws FeedGoodException and those of Lots and Stock
      */
-    public static function create(Business $b, array $item, array $good, ?array $opening, ?string $userId): FeedGood
+    public static function create(Business $b, array $item, array $good, ?array $opening, ?string $userId, bool $named = false): FeedGood
     {
-        return DB::transaction(function () use ($b, $item, $good, $opening, $userId) {
+        return DB::transaction(function () use ($b, $item, $good, $opening, $userId, $named) {
             // Two with the same name at once: the second waits and is refused.
             Business::query()->whereKey($b->getKey())->lockForUpdate()->first();
             $name = Item::normalizeName((string) $item['name']);
-            $taken = Item::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('status', Item::ACTIVE)->get(['name'])->contains(fn (Item $i) => Item::normalizeName($i->name) === $name);
+            $taken = ! $named && Item::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('status', Item::ACTIVE)->get(['name'])->contains(fn (Item $i) => Item::normalizeName($i->name) === $name);
             $taken && throw new FeedGoodException('name_taken', ['name' => $item['name']], 'name');
 
             $made = ItemBook::create(array_diff_key($item, array_flip(['opening_qty', 'opening_rate', 'opening_date'])));
             $row = self::attach($b, $made, $good, $userId);
 
-            if ($opening !== null) {
-                $lot = array_filter(['lot_no' => $opening['lot_no'] ?? null, 'expires_on' => $opening['expires_on'] ?? null], filled(...));
-                StockAccounts::ensureBooks($b);
-                OpeningStock::create($b, [['item_id' => (string) $made->getKey(), 'store_id' => (string) Stores::ensureDefault($b)->id, 'qty' => (string) $opening['qty'], 'unit_id' => (string) $opening['unit_id'], 'rate' => (string) $opening['rate']] + ($lot === [] || ! self::tracked($row) ? [] : ['new_lot' => $lot])], (string) $opening['date'], userId: $userId);
-            }
+            $opening === null || self::open($b, $row, $opening, $userId);
 
             return $row;
         });
+    }
+
+    /** What is in the shop already, as an opening paper with its lot. @param array<string, mixed> $opening as create() takes it */
+    public static function open(Business $b, FeedGood $row, array $opening, ?string $userId): void
+    {
+        $lot = array_filter(['lot_no' => $opening['lot_no'] ?? null, 'expires_on' => $opening['expires_on'] ?? null], filled(...));
+        StockAccounts::ensureBooks($b);
+        OpeningStock::create($b, [['item_id' => (string) $row->item_id, 'store_id' => (string) Stores::ensureDefault($b)->id, 'qty' => (string) $opening['qty'], 'unit_id' => (string) $opening['unit_id'], 'rate' => (string) $opening['rate']] + ($lot === [] || ! self::tracked($row) ? [] : ['new_lot' => $lot])], (string) $opening['date'], userId: $userId);
     }
 
     /** An item the shop has already, put on this list. @param array<string, mixed> $good @throws FeedGoodException item, already */

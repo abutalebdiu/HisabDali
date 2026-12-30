@@ -161,6 +161,7 @@ return [
         'opening' => 'Opening stock :number',
         'adjustment' => ':kind: :item (:number)',
         'shortage' => 'Shortage of ":item" settled',
+        'crop_back' => 'Final cost of ":cycle" on :item that came back',
     ],
     'costing' => [
         'estimate_note' => 'The cost at harvest is an estimate; it becomes final when the cycle is completed',

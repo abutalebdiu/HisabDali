@@ -9,6 +9,7 @@ use App\Modules\ExpiryWatch\Support\Watch;
 use App\Modules\ExpiryWatch\Support\WatchSettings;
 use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\FeedGoods\Support\Goods;
+use App\Modules\FeedGoods\Support\ShopWords;
 use App\Modules\Reports\Support\ReportAccess;
 use App\Modules\Reports\Support\ReportRegistry;
 use App\Modules\Stock\Support\StockQty;
@@ -84,7 +85,7 @@ class ExpiryWatchController extends Controller
 
     public function days(): View
     {
-        return view('expiry_watch::expiry_watch.days', ['set' => WatchSettings::of(CurrentBusiness::get()), 'kinds' => FeedGood::EXPIRES]);
+        return view('expiry_watch::expiry_watch.days', ['set' => WatchSettings::of(CurrentBusiness::get()), 'kinds' => ShopWords::kinds(FeedGood::EXPIRES)]);
     }
 
     public function saveDays(WatchDaysRequest $request): RedirectResponse

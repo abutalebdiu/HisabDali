@@ -161,6 +161,7 @@ return [
         'opening' => 'শুরুর মজুদ :number',
         'adjustment' => ':kind: :item (:number)',
         'shortage' => '":item"-এর ঘাটতি মেলানো',
+        'crop_back' => '":cycle"-এর শেষের খরচ, ফেরত আসা :item',
     ],
     'costing' => [
         'estimate_note' => 'ফসল তোলার সময়ের খরচ আনুমানিক; চক্র শেষ হলে চূড়ান্ত হবে',

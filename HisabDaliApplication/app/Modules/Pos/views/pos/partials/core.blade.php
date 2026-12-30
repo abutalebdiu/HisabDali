@@ -79,7 +79,7 @@
                 if (p > 0) return { rate: p, name: prices.lists[id].name };
             }
             if (item.sell === null || item.sell === undefined) return null;
-            const own = mulDiv(item.sell, want, BASE);
+            const own = item.prices?.[unitId] ?? mulDiv(item.sell, want, BASE); // a unit with a price of its own: batch 46 (M83.03)
             return own > 0 ? { rate: own, name: null } : null;
         };
 

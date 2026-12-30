@@ -28,6 +28,8 @@ use Illuminate\Support\Str;
  *
  * For other modules: Recipes::need($b, [item id => quantity in thousandths of
  * its unit]) gives all that is needed together. Added by hand (batch 40).
+ * Batch 46: a restaurant (M82.03) keeps the recipes of its dishes here too;
+ * its own rules are a RecipeHouse, and without one it is the bakery.
  */
 final class Recipes
 {
@@ -80,14 +82,15 @@ final class Recipes
      *
      * @throws BakeException good, no_lines, same_item, self, material, unit_needed, unit, too_little
      */
-    public static function save(Business $b, array $data, ?string $userId): BakeRecipe
+    public static function save(Business $b, array $data, ?string $userId, RecipeHouse $house = new BakeHouse): BakeRecipe
     {
-        return DB::transaction(function () use ($b, $data, $userId) {
-            $good = BakeBook::needMade($b, $data['item_id']);
-            BakeGood::query()->withoutGlobalScope('business')->whereKey($good->getKey())->lockForUpdate()->firstOrFail();
-            $lines = self::resolve($b, (array) ($data['lines'] ?? []), (string) $good->item_id);
+        return DB::transaction(function () use ($b, $data, $userId, $house) {
+            $item = $house->made($b, $data['item_id'] ?? null);
+            $itemId = (string) $item->getKey();
+            $lines = self::resolve($b, (array) ($data['lines'] ?? []), $itemId);
             $lines === [] && throw new BakeException('no_lines', [], 'lines', 'bake_recipes');
-            $old = BakeRecipe::query()->withoutGlobalScope('business')->where('item_id', $good->item_id)->where('state', BakeRecipe::USED)->with('lines')->lockForUpdate()->first();
+            $house->materials($b, $lines, (array) ($data['lines'] ?? []));
+            $old = BakeRecipe::query()->withoutGlobalScope('business')->where('item_id', $itemId)->where('state', BakeRecipe::USED)->with('lines')->lockForUpdate()->first();
             $yield = Num::format(Num::parse((string) $data['yield_qty'], Num::QTY), Num::QTY);
             $method = blank($data['method'] ?? null) ? null : trim((string) $data['method']);
 
@@ -96,9 +99,9 @@ final class Recipes
             }
 
             // Only the words changed, or nothing was made by it yet: the same version is written over.
-            $keep = $old !== null && (self::same($old, $yield, $old->method, $lines) || ! DB::table('bake_batches')->where('recipe_id', $old->getKey())->exists());
+            $keep = $old !== null && (self::same($old, $yield, $old->method, $lines) || ! $house->used($old));
             $old !== null && ! $keep && $old->forceFill(['state' => BakeRecipe::OLD])->save();
-            $row = $keep ? $old : (new BakeRecipe)->forceFill(['business_id' => $b->getKey(), 'item_id' => $good->item_id, 'version' => 1 + (int) DB::table('bake_recipes')->where('item_id', $good->item_id)->max('version'), 'created_by' => $userId]);
+            $row = $keep ? $old : (new BakeRecipe)->forceFill(['business_id' => $b->getKey(), 'item_id' => $itemId, 'version' => 1 + (int) DB::table('bake_recipes')->where('item_id', $itemId)->max('version'), 'created_by' => $userId]);
             $row->forceFill(['state' => BakeRecipe::USED, 'yield_qty' => $yield, 'method' => $method])->save();
             BakeRecipeLine::query()->withoutGlobalScope('business')->where('recipe_id', $row->getKey())->delete();
 
@@ -107,21 +110,21 @@ final class Recipes
             }
 
             // The name of the good only: what is in it is nobody's business.
-            Audit::record('commerce.bakery.recipe.saved', $row, summary: (string) __('bake_recipes.audit.saved', ['name' => $good->item->name, 'version' => $row->version], 'bn'), meta: ['version' => $row->version], business: $b);
+            Audit::record($house->audits().'.saved', $row, summary: (string) __('bake_recipes.audit.saved', ['name' => $item->name, 'version' => $row->version], 'bn'), meta: ['version' => $row->version], business: $b);
 
             return self::find($b, (string) $row->getKey());
         });
     }
 
     /** Written no more: the good is made without a recipe, the old one stays to be read. */
-    public static function stop(BakeRecipe $row): void
+    public static function stop(BakeRecipe $row, RecipeHouse $house = new BakeHouse): void
     {
-        DB::transaction(function () use ($row) {
+        DB::transaction(function () use ($row, $house) {
             $row = BakeRecipe::query()->withoutGlobalScope('business')->with('item')->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
 
             if ($row->isUsed()) {
                 $row->forceFill(['state' => BakeRecipe::OLD])->save();
-                Audit::record('commerce.bakery.recipe.stopped', $row, summary: (string) __('bake_recipes.audit.stopped', ['name' => $row->item->name], 'bn'), business: (string) $row->business_id);
+                Audit::record($house->audits().'.stopped', $row, summary: (string) __('bake_recipes.audit.stopped', ['name' => $row->item->name], 'bn'), business: (string) $row->business_id);
             }
         });
     }
@@ -145,7 +148,7 @@ final class Recipes
      *
      * @param  int  $make  thousandths of the unit of the good
      * @param  array<string, array<string, int>>|null  $factors  factors() of many recipes, looked up once
-     * @return list<array{item: Item, unit_id: string, unit: string, factor: int, qty: int, base: int}> qty in thousandths of that unit, base in thousandths of the item's own
+     * @return list<array{item: Item, unit_id: string, unit: string, factor: int, qty: int, base: int, micro: int}> qty in thousandths of that unit, base in thousandths of the item's own, micro the same in millionths
      */
     public static function scaled(Business $b, BakeRecipe $recipe, int $make, ?array $factors = null): array
     {
@@ -157,8 +160,9 @@ final class Recipes
             // Its unit was taken away since: written again, not guessed.
             $factor = $factors[(string) $l->item_id][(string) $l->unit_id] ?? throw new BakeException('unit_gone', ['item' => $l->item->name], 'form', 'bake_recipes');
             // First to millionths of the item's own unit, then to so much of the good: a pinch does not become nothing.
-            $base = Num::mulDiv(Num::mulDiv(Num::parse((string) $l->qty, Num::QTY), $factor, 1000), $make, $yield * 1000);
-            $out[] = ['item' => $l->item, 'unit_id' => (string) $l->unit_id, 'unit' => self::unitName($l->unit), 'factor' => $factor, 'qty' => max(1, Num::mulDiv(Num::parse((string) $l->qty, Num::QTY), $make, $yield)), 'base' => max(1, $base)];
+            $micro = Num::mulDiv(Num::parse((string) $l->qty, Num::QTY), $factor, 1000);
+            $base = Num::mulDiv($micro, $make, $yield * 1000);
+            $out[] = ['item' => $l->item, 'unit_id' => (string) $l->unit_id, 'unit' => self::unitName($l->unit), 'factor' => $factor, 'qty' => max(1, Num::mulDiv(Num::parse((string) $l->qty, Num::QTY), $make, $yield)), 'base' => max(1, $base), 'micro' => Num::mulDiv($micro, $make, $yield)];
         }
 
         return $out;
@@ -264,10 +268,10 @@ final class Recipes
         return $out;
     }
 
-    /** Units that go with these goods, for a form without javascript: item id => [unit id => name]. @param iterable<BakeGood> $goods @return array<string, array<string, string>> */
+    /** Units that go with these goods, for a form without javascript: item id => [unit id => name]. @param iterable<BakeGood|Item> $goods @return array<string, array<string, string>> */
     public static function units(Business $b, iterable $goods): array
     {
-        return array_map(fn (array $u) => array_map(fn (string $l) => Str::before($l, ' ('), $u['units']), ItemUnits::forMany(collect($goods)->map(fn (BakeGood $g) => $g->item), $b));
+        return array_map(fn (array $u) => array_map(fn (string $l) => Str::before($l, ' ('), $u['units']), ItemUnits::forMany(collect($goods)->map(fn (BakeGood|Item $g) => $g instanceof Item ? $g : $g->item), $b));
     }
 
     // ------------------------------------------------------------------ steps

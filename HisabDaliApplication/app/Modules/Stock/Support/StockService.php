@@ -40,6 +40,10 @@ use Illuminate\Support\Str;
  * it is kept and marked as a shortage (BR-M09.02-06), and the shortage is
  * re-valued when stock comes in (BR-M13.07-09, posted here).
  *
+ * Goods that come back (a reversal, a sale return) come at the cost they went
+ * with; what happened to that cost since is put right by CameBack (batch 46),
+ * so a sale return posts no shortage difference of its own here.
+ *
  * The ledger entry of the paper itself (opening, damage, harvest ...) is
  * posted by the caller with the totals this returns.
  *
@@ -95,6 +99,7 @@ final class StockService
                 $rows[] = self::apply($business, $line, $state, $allowNegative, $sourceType, $sourceId, $date, $reason, $operationId, $channel, $userId, $deviceTime);
             }
 
+            CameBack::settle($business, $rows, $state['costs'], $date, $state['short'] ?? []); // batch 46
             self::save($state);
             self::afterSave($business, $state);
 
@@ -203,6 +208,7 @@ final class StockService
                 $rows[] = self::apply($business, $line, $state, $allowNegative, $revType, $revId, $date, $reason, $line['reverses']->operation_id, $channel, $userId, null);
             }
 
+            CameBack::settle($business, $rows, $state['costs'], $date, $state['short'] ?? []); // batch 46
             self::save($state);
             self::afterSave($business, $state);
 
@@ -468,7 +474,12 @@ final class StockService
         $lotPlan = $lots ? $lots::plan($business, $l, $state, $bal['qty'], $channel, $sourceType, $sourceId, $date, $operationId, $userId) : null;
 
         // Shortage re-valued when stock comes in (BR-M13.07-09). Transfers and reversals leave the item's value alone.
-        if ($l['in'] && ! $isTransfer && ! $orig) {
+        // Nor do goods a buyer returns: CameBack looks at all of the item then (batch 46).
+        if ($l['type'] === 'sale_return_in') {
+            if ($cost['qty'] < 0 || ($cost['qty'] === 0 && $cost['value'] !== 0)) {
+                $state['short'][$item->id] = true;
+            }
+        } elseif ($l['in'] && ! $isTransfer && ! $orig) {
             $revalue = CostMath::shortageDifference($cost['qty'], $cost['value'], $q, $total);
         }
 
@@ -619,8 +630,8 @@ final class StockService
         }
     }
 
-    /** BR-M13.07-09: post the shortage difference to 5910 (system channel, never refused for a lock). */
-    private static function postRevaluation(Business $business, Item $item, StockMovement $row, int $d, string $date, array $inputs): void
+    /** BR-M13.07-09: post the shortage difference to 5910 (system channel, never refused for a lock). For this class and CameBack; the caller changes the value of the stock. */
+    public static function postRevaluation(Business $business, Item $item, StockMovement $row, int $d, string $date, array $inputs): void
     {
         $adjustment = new CostAdjustment;
         $adjustment->forceFill([

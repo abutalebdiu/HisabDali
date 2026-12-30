@@ -15,10 +15,11 @@
     $lang = $layout['language'] ?? 'bn';
     $paper = $layout['paper'] ?? 'a4';
     $t = fn (string $key, array $replace = []) => __('print_templates.sheet.'.$key, $replace, $lang);
-    $logoHeight = $paper === 'thermal80'
+    $roll = in_array($paper, ['thermal80', 'thermal58'], true); // batch 46: 58 mm is the 80 mm sheet, narrower
+    $logoHeight = $roll
         ? (int) \App\Modules\PrintTemplates\Support\PrintTemplateSettings::get('logo.thermal_height_mm')
         : (int) \App\Modules\PrintTemplates\Support\PrintTemplateSettings::get('logo.height_mm');
-    $pageSize = ['a4' => 'A4', 'a5' => 'A5', 'thermal80' => '80mm auto'][$paper] ?? 'A4';
+    $pageSize = ['a4' => 'A4', 'a5' => 'A5', 'thermal80' => '80mm auto', 'thermal58' => '58mm auto'][$paper] ?? 'A4';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $lang }}">
@@ -34,6 +35,7 @@
         .paper-a4 .page { width: 210mm; min-height: 297mm; padding: 16mm; font-size: 14px; }
         .paper-a5 .page { width: 148mm; min-height: 210mm; padding: 10mm; font-size: 12px; }
         .paper-thermal80 .page { width: 80mm; padding: 4mm; font-size: 11.5px; }
+        .paper-thermal58 .page { width: 58mm; padding: 2mm; font-size: 10.5px; overflow-wrap: anywhere; }
         .letterhead { text-align: center; border-bottom: 1px solid #111; padding-bottom: 6px; margin-bottom: 8px; }
         .paper-a4 .letterhead.with-logo, .paper-a5 .letterhead.with-logo { display: flex; align-items: center; gap: 12px; text-align: left; }
         .letterhead .logo { height: {{ $logoHeight }}mm; max-width: 40mm; object-fit: contain; }
@@ -62,7 +64,7 @@
         .tools a, .tools button { margin: 2px 4px; padding: 6px 12px; border: 1px solid #059669; background: #059669; color: #fff; border-radius: 6px; text-decoration: none; font: inherit; cursor: pointer; display: inline-block; }
         .tools a.alt { background: #fff; color: #059669; }
         .break { page-break-after: always; }
-        @page { size: {{ $pageSize }}; margin: {{ $paper === 'thermal80' ? '3mm' : '8mm' }}; }
+        @page { size: {{ $pageSize }}; margin: {{ $paper === 'thermal58' ? '1mm' : ($roll ? '3mm' : '8mm') }}; }
         @media print {
             body { background: #fff; }
             .tools { display: none; }
@@ -71,7 +73,7 @@
     </style>
     @yield('head')
 </head>
-<body class="paper-{{ $paper }}">
+<body class="paper-{{ $paper }}{{ $paper === 'thermal58' ? ' paper-thermal80' : '' }}">
     <div class="tools">
         <button type="button" onclick="window.print()">{{ $t('print') }}</button>
         @yield('tools')

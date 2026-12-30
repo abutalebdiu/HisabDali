@@ -3,6 +3,9 @@
 namespace App\Modules\Vat\Support;
 
 use App\Models\Business;
+use App\Support\Audit\Audit;
+use Closure;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Settings of M13.18 VAT (মূসক). Each value is read as
@@ -131,6 +134,41 @@ final class VatSettings
         $bin = ((array) ($business->settings ?? []))['bin'] ?? null;
 
         return filled($bin) ? (string) $bin : null;
+    }
+
+    /**
+     * Write settings.vat (keys that are not given stay) and the BIN, make the
+     * VAT accounts while VAT is on, let $rates see to the rates, and note what
+     * changed. The page of M13.18 and the settings of a restaurant (M82.05,
+     * batch 46) both write through here.
+     *
+     * @param  array<string, mixed>  $vat  keys of own()
+     */
+    public static function store(Business $business, array $vat, ?string $bin, ?Closure $rates = null): void
+    {
+        DB::transaction(function () use ($business, $vat, $bin, $rates) {
+            $before = (array) ($business->settings ?? []);
+            $old = self::own($business);
+            $vat = array_replace($old, array_intersect_key($vat, $old));
+            $business->forceFill(['settings' => [...$before, 'bin' => $bin, 'vat' => $vat]])->save();
+
+            if ($vat['enabled']) {
+                VatAccounts::ensure($business);
+                $rates === null || $rates();
+            }
+
+            $changes = [];
+            foreach ($vat as $key => $value) {
+                if (($old[$key] ?? null) !== $value) {
+                    $changes['vat.'.$key] = ['old' => $old[$key] ?? null, 'new' => $value];
+                }
+            }
+            if (($before['bin'] ?? null) !== $bin) {
+                $changes['bin'] = ['old' => $before['bin'] ?? null, 'new' => $bin];
+            }
+
+            Audit::record('core.ledger.vat.settings_updated', $business, summary: __('vat.audit.settings', [], 'bn'), changes: $changes, business: $business);
+        });
     }
 
     /** May a business of this registration type switch VAT on? */

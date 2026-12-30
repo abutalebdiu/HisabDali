@@ -53,7 +53,7 @@ final class WatchSettings
         DB::transaction(function () use ($business, $values) {
             $row = Business::query()->whereKey($business->getKey())->lockForUpdate()->firstOrFail();
             $settings = is_array($row->settings) ? $row->settings : [];
-            $settings[self::KEY] = ['days' => array_map(intval(...), array_intersect_key($values['days'], array_flip(FeedGood::EXPIRES))), 'again_days' => (int) $values['again_days']];
+            $settings[self::KEY] = ['days' => array_map(intval(...), array_intersect_key($values['days'] + self::of($row)['days'], array_flip(FeedGood::EXPIRES))), 'again_days' => (int) $values['again_days']];
             $row->forceFill(['settings' => $settings])->save();
             $business->setRawAttributes($row->getAttributes(), true);
         });

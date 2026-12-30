@@ -175,7 +175,7 @@ final class Watch
         $keys = ['expiry', 'days', 'name', 'kind', 'company', 'lot', 'left', ...($costs === null ? [] : ['cost']), 'supplier', 'source'];
 
         return ReportExport::respond($b, $user, ReportRegistry::find(self::REPORT), ReportPeriod::make('custom', $today, $today),
-            array_map(fn (string $k) => ['key' => $k, 'label' => __('expiry_watch.columns.'.$k), 'money' => $k === 'cost', 'align' => $k === 'cost' ? 'right' : 'left'], $keys),
+            array_map(fn (string $k) => ['key' => $k, 'label' => \App\Modules\FeedGoods\Support\ShopWords::say('expiry_watch.columns.'.$k, [], $b), 'money' => $k === 'cost', 'align' => $k === 'cost' ? 'right' : 'left'], $keys),
             $lots->map(fn (Lot $l) => [
                 'expiry' => Fmt::date($l->expires_on->toDateString()), 'days' => self::left($l, $today), 'name' => (string) $l->item->name, 'kind' => self::kind($l), 'company' => self::company($l, $names), 'lot' => $l->lot_no, 'left' => StockQty::text($l->item, $l->qty_balance, $b),
                 'supplier' => (string) $l->party?->name, 'source' => LotView::source($l),
@@ -196,7 +196,7 @@ final class Watch
         return (string) __(in_array($lot->getAttribute('good_kind'), FeedGood::KINDS, true) ? 'feed_goods.options.kind.'.$lot->getAttribute('good_kind') : 'expiry_watch.other_goods');
     }
 
-    private static function plus(string $today, int $days): string
+    public static function plus(string $today, int $days): string
     {
         return CarbonImmutable::parse($today)->addDays($days)->toDateString();
     }

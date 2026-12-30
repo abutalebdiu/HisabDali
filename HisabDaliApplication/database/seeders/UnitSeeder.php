@@ -49,6 +49,9 @@ class UnitSeeder extends Seeder
             ['foot', 'ফুট', 'foot', 'ফুট', 'ft', 'package', false],
             ['bundle', 'বান্ডিল', 'bundle', 'বান্ডিল', 'bundle', 'package', false],
             ['box', 'বক্স', 'box', 'বক্স', 'box', 'package', false],
+            // Batch 46: tablets by the strip (M83.03; how many pieces, an item says itself), food by the plate (M82.01).
+            ['strip', 'পাতা', 'strip', 'পাতা', 'strip', 'package', false],
+            ['plate', 'প্লেট', 'plate', 'প্লেট', 'plate', 'package', false],
         ];
 
         $sort = [];

@@ -7,6 +7,7 @@ use App\Modules\Documents\Support\DocumentTypes;
 use App\Modules\Licences\Support\LicenceList;
 use App\Modules\MillRuns\Support\MillKinds;
 use App\Modules\Reports\Support\ModuleSwitch;
+use App\Modules\Sellers\Support\ClosedGoods;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,8 @@ class LicenceController extends Controller
 
         return view('licences::licences.index', [
             'business' => $business, 'rows' => $rows->where('state', '!=', 'not_needed')->values(), 'not' => $rows->where('state', 'not_needed')->values(),
+            // Batch 46 (M83.05): why medicine cannot be sold online yet, for a pharmacy.
+            'online' => ModuleSwitch::on($business, 'M83') ? ClosedGoods::state($business) : null,
             'nav' => match (true) {
                 ModuleSwitch::on($business, 'commerce.feed_shop') => 'feed_goods', // batch 45: the tabs of a vet clinic too
                 ModuleSwitch::on($business, 'M61') => MillKinds::does($business, MillKinds::MILL) ? 'mill_runs' : 'cold_lots',

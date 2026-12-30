@@ -33,7 +33,7 @@ final class PosSettings
         // After saving, open the receipt and start printing [default to confirm].
         'auto_print' => true,
         // M14.02 receipt: paper sizes; the outlet picks one, the receipt page may switch.
-        'papers' => ['thermal80', 'a5', 'a4'],
+        'papers' => ['thermal80', 'thermal58', 'a5', 'a4'], // 58 mm: batch 46
         'default_paper' => 'thermal80',
         // M14.02 barcode labels (Code 128, drawn as SVG on the server, no package).
         'labels' => [

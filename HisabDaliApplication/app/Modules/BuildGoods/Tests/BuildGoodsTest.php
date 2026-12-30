@@ -13,6 +13,7 @@ use App\Modules\Items\Support\ItemBook;
 use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** M64.01 Building materials in tons, bags, thousands and feet. Added by hand (batch 38). */
@@ -217,5 +218,22 @@ class BuildGoodsTest extends TestCase
         $this->hardwareOn(\App\Support\Access\CurrentBusiness::get());
         $this->get(route('panel.build_goods.show', $rod->item_id))->assertNotFound();
         $this->get(route('panel.build_goods.index'))->assertOk()->assertDontSee('রড ১২ মিমি');
+    }
+
+    /** Batch 46: the units a pharmacy and a restaurant brought (a strip, a plate) have no value of their own: a shop that sells by the bag looks nothing up for them. */
+    public function test_units_without_a_value_cost_a_hardware_shop_no_look_up(): void
+    {
+        $item = $this->good('cement', [], ['sell_price' => '550'])->item->fresh(['baseUnit', 'packUnit']);
+        $asked = function () use ($item): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            ItemUnits::options($item, $this->business);
+            DB::disableQueryLog();
+
+            return count(DB::getQueryLog());
+        };
+        $with = $asked();
+        $this->assertSame(2, \App\Models\Unit::query()->whereIn('key', ['strip', 'plate'])->delete());
+        $this->assertSame($asked(), $with);
     }
 }

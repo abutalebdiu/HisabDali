@@ -3,7 +3,7 @@
 <x-layouts.panel :title="__('expiry_watch.away.title')">
     <a href="{{ route('panel.expiry_watch.index') }}" class="btn-link !px-0">← {{ __('expiry_watch.title') }}</a>
     <h1 class="mt-1 text-xl font-semibold sm:text-2xl">{{ __('expiry_watch.away.title') }}: {{ $lot->item->name }}</h1>
-    <p class="mb-4 text-sm text-gray-600">{{ __('feed_goods.lots.lot', ['no' => $lot->lot_no]) }} · {{ Display::date($lot->expires_on) }} · {{ __('feed_goods.lots.left', ['qty' => StockQty::text($lot->item, $lot->qty_balance)]) }}</p>
+    <p class="mb-4 text-sm text-gray-600">{{ \App\Modules\FeedGoods\Support\ShopWords::say('feed_goods.lots.lot', ['no' => $lot->lot_no]) }} · {{ Display::date($lot->expires_on) }} · {{ __('feed_goods.lots.left', ['qty' => StockQty::text($lot->item, $lot->qty_balance)]) }}</p>
     <form method="POST" action="{{ route('panel.expiry_watch.away.store', $lot) }}" class="card max-w-xl space-y-4" novalidate>
         @csrf
         <input type="hidden" name="form_key" value="{{ old('form_key', $formKey) }}">

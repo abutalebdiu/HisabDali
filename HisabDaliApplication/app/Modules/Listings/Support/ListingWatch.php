@@ -2,6 +2,7 @@
 
 namespace App\Modules\Listings\Support;
 
+use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\Items\Models\Item;
 use App\Modules\OnlineStock\Models\OnlineAllotment;
 use App\Modules\OnlineStock\Models\StockReservation;
@@ -26,6 +27,9 @@ final class ListingWatch
         OnlineAllotment::saved(fn (OnlineAllotment $a) => ListingRefresh::touched((string) $a->business_id, [(string) $a->item_id]));
         StockReservation::saved(fn (StockReservation $r) => ListingRefresh::touched((string) $r->business_id, [(string) $r->item_id]));
         PriceListLine::saved(fn (PriceListLine $l) => ListingRefresh::touched((string) $l->business_id, [(string) $l->item_id]));
+        // Batch 46 (M83.05): a product of a pharmacy is told to be medicine: a listing made before is held at once.
+        FeedGood::saved(fn (FeedGood $g) => ListingRefresh::rules((string) $g->business_id, (string) $g->item_id));
+        FeedGood::deleted(fn (FeedGood $g) => ListingRefresh::rules((string) $g->business_id, (string) $g->item_id));
         PriceList::saved(fn (PriceList $l) => ListingRefresh::touched((string) $l->business_id));
         PriceList::deleted(fn (PriceList $l) => ListingRefresh::touched((string) $l->business_id));
 

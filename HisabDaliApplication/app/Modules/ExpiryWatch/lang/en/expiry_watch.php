@@ -41,5 +41,13 @@ return [
         'never' => ':item: what is in the clinic went out of date on :date (lot :lot). Medicine, vaccines or vitamins that are out of date cannot be sold, not on the bill of a visit either. Please keep them apart.',
         'ask' => ':item: what is in the clinic went out of date on :date (lot :lot). To sell it all the same, tick "Sold knowingly" on the sale form and write why.',
     ]],
+    // Batch 46 (M83): what a pharmacy reads instead.
+    'pharmacy' => [
+        'columns' => ['name' => 'Medicine', 'lot' => 'Batch'],
+        'law' => 'Drugs and Cosmetics Act 2023, section 40: medicine that is out of date may not be sold, kept for sale or shown (source: bdlaws.minlaw.gov.bd, looked up on 26 December 2026). Ask a lawyer or the office what the rule means for you.',
+        'over_help' => 'Keep these apart. Nothing more is sold out of these batches. Press "Give back" if that is agreed with the company, else write that they were thrown away.',
+        'none_over' => 'There is no medicine in the shop that is out of date.', 'none' => 'No medicine goes out of date in this time.', 'give_back' => 'Return on its purchase',
+        'errors' => ['never' => ':item: what is in the shop went out of date on :date (batch :lot). Medicine that is out of date cannot be sold. Keep it apart.', 'never_left' => ':item: :left is still good. The rest went out of date on :date (batch :lot) and cannot be sold.'],
+    ],
     'audit' => ['days' => 'The days before the end at which a word comes were changed'],
 ];

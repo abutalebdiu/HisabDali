@@ -5,6 +5,8 @@ namespace App\Modules\Pos\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Pos\Support\PosSettings;
+use App\Modules\Reports\Support\ModuleSwitch;
+use App\Support\Access\CurrentBusiness;
 use App\Support\FieldRules;
 
 /**
@@ -31,6 +33,7 @@ class PosSettingsRequest extends FormRequest
             'shift_tolerance' => ['required', ...FieldRules::moneyOrZero(), 'max:'.Money::toTaka((int) PosSettings::get('shift.tolerance_max_paisa'))],
             'auto_print' => ['nullable', 'boolean'],
             'offline_enabled' => ['nullable', 'boolean'],
+            'receipt_lots' => ['nullable', 'boolean'], // batch 46 (M83.03)
         ];
     }
 
@@ -52,6 +55,6 @@ class PosSettingsRequest extends FormRequest
             'pos_shift_tolerance_paisa' => Money::toPaisa(number_format((float) $this->validated('shift_tolerance'), 2, '.', '')),
             'pos_auto_print' => $this->boolean('auto_print'),
             'pos_offline_enabled' => $this->boolean('offline_enabled'),
-        ];
+        ] + (ModuleSwitch::on(CurrentBusiness::get(), 'M83') ? ['pos_receipt_lots' => $this->boolean('receipt_lots')] : []);
     }
 }

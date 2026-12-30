@@ -68,6 +68,11 @@ final class LedgerLines
     /** Income account code of an item (BR-M12.01-04). */
     public static function incomeAccount(Business $business, Item $item): string
     {
+        // Batch 46 (M82.05): the service charge of a restaurant is no sale of food.
+        if ($item->item_type === 'service' && \App\Modules\RestBills\Support\ServiceCharge::isItem($business, (string) $item->getKey())) {
+            return \App\Modules\RestBills\Support\ServiceCharge::account($business);
+        }
+
         return SalesSettings::incomeAccount($business, self::kindOf($item));
     }
 }

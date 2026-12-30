@@ -13,7 +13,7 @@ final class PrintTemplateSettings
 {
     public const DOC_TYPES = ['invoice', 'memo', 'receipt', 'quotation', 'challan', 'tax_invoice'];
 
-    public const PAPERS = ['a4', 'a5', 'thermal80'];
+    public const PAPERS = ['a4', 'a5', 'thermal80', 'thermal58']; // the narrow roll: batch 46 (M83.03), only for receipts, no template has it
 
     public const LANGUAGES = ['bn', 'en'];
 

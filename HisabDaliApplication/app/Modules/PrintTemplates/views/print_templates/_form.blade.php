@@ -2,7 +2,7 @@
 <div class="grid gap-4 sm:grid-cols-2">
     <x-form.text name="name" :label="__('print_templates.fields.name')" :value="$printTemplate?->name" required maxlength="80" />
     <x-form.select name="doc_type" :label="__('print_templates.fields.doc_type')" :value="$printTemplate?->doc_type" required :options="__('print_templates.options.doc_type')" />
-    <x-form.select name="paper" :label="__('print_templates.fields.paper')" :value="$printTemplate?->paper" required :options="__('print_templates.options.paper')" />
+    <x-form.select name="paper" :label="__('print_templates.fields.paper')" :value="$printTemplate?->paper" required :options="\Illuminate\Support\Arr::except(__('print_templates.options.paper'), 'thermal58')" />
     <x-form.select name="language" :label="__('print_templates.fields.language')" :value="$printTemplate?->language" required :options="__('print_templates.options.language')" />
     <x-form.text name="business_name" :label="__('print_templates.fields.business_name')" :value="$printTemplate?->business_name" maxlength="120" :help="__('print_templates.help.business_name')" />
     <x-form.text name="address" :label="__('print_templates.fields.address')" :value="$printTemplate?->address" maxlength="200" :help="__('print_templates.help.address')" />

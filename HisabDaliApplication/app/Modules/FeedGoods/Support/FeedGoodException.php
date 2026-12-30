@@ -14,6 +14,6 @@ final class FeedGoodException extends RuntimeException
 
     public function userMessage(): string
     {
-        return ClinicWords::say('feed_goods.errors.'.$this->reason, $this->values);
+        return ShopWords::say('feed_goods.errors.'.$this->reason, $this->values);
     }
 }

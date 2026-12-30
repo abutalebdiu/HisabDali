@@ -7,7 +7,7 @@
     </div>
     @include('feed_goods::partials.nav', ['at' => 'companies'])
     @if ($companies->isEmpty())
-        <p class="card max-w-2xl text-gray-600">{{ __('company_dues.none') }}</p>
+        <p class="card max-w-2xl text-gray-600">{{ \App\Modules\FeedGoods\Support\ShopWords::say('company_dues.none') }}</p>
     @else
         <p class="card mb-4 flex flex-wrap gap-x-8 gap-y-2"><span><span class="block text-xs text-gray-600">{{ __('company_dues.owed') }}</span><span class="text-xl font-semibold">{{ Money::show(array_sum(array_column($accounts, 'owed'))) }}</span></span><span><span class="block text-xs text-gray-600">{{ __('company_dues.late') }}</span><span class="text-xl font-semibold">{{ Money::show(array_sum(array_column($accounts, 'late'))) }}</span></span></p>
         @include('livestock_books::partials.formats', ['url' => fn (string $f) => route('panel.company_dues.index', ['export' => $f])])

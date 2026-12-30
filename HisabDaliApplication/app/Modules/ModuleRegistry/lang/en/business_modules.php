@@ -59,6 +59,8 @@ return [
         'M76' => 'Serials and appointments, fees for new and old patients and for showing a report, receipts, the income of the day and pay of the assistant. No illness, prescription or report is kept here.',
         'M77' => 'List of tests and prices, bills of patients with discount, advance and dues, accounts of referring doctors, stock and expiry of reagents and kits, and an SMS when the papers are ready. No result or report file is kept here.',
         'M78' => 'Animals and their owners, treatment visits and fees, charges for treatment at a farm, the next day of a vaccine with an SMS to the owner, and sale of medicine.',
+        'M82' => 'Menu with prices of half and full plates, orders at tables, parcel and delivery, kitchen slips, raw material taken out by recipe, daily market buying and food wasted, and bills with discount, VAT and service charge, and the close of the day.',
+        'M83' => 'Medicines by brand, generic, strength, form and company, batches and expiry, sale by box, strip or piece, dues to companies, return or exchange of expired medicine, and expiry of licences.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

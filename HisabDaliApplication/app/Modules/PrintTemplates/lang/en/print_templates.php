@@ -37,6 +37,7 @@ return [
             'a4' => 'A4',
             'a5' => 'A5',
             'thermal80' => '80 mm receipt (thermal)',
+            'thermal58' => '58 mm receipt (thermal)',
         ],
         'language' => [
             'bn' => 'Bangla',

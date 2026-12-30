@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\ProductCategory;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Sellers\Models\SellerLicence;
+use App\Modules\Sellers\Support\ClosedGoods;
 use App\Modules\Sellers\Support\Licences;
 use App\Modules\Sellers\Support\ListingPolicy;
 use App\Modules\Sellers\Support\SellerSettings;
@@ -40,6 +41,11 @@ final class FeaturedRules
             if (in_array((string) $category->getKey(), $never, true)) {
                 return 'category';
             }
+        }
+
+        // Batch 46 (M83.05): medicine of a pharmacy is never shown forward, whatever its name and category.
+        if (ClosedGoods::inListing($business, $listing)) {
+            return 'category';
         }
 
         $kind = self::kind($listing, $categories);

@@ -91,6 +91,8 @@ class SaleReturnType extends BaseVoucherType
         $base = Num::toBase($q, $factor);
         $rest = Num::parse((string) $saleLine->qty_base, Num::QTY) - ($before['base'] ?? 0);
 
+        $base = min(\App\Modules\Stock\Support\ItemUnits::wholePieces($base, $factor, $saleLine->item), max($base, $rest)); // batch 46 (M83.03)
+
         return $before['qty'] + $q >= Num::parse((string) $saleLine->qty, Num::QTY) && $rest > 0 && abs($rest - $base) <= \App\Modules\Stock\Support\ItemUnits::crumb($factor) ? $rest : $base;
     }
 

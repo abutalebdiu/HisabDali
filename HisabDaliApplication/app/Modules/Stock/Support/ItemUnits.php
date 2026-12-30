@@ -58,13 +58,13 @@ final class ItemUnits
         return self::together($item, self::general($item, $business, $date), self::said($business, [(string) $item->getKey()], $date)->all());
     }
 
-    /** Units of the same dimension with the value they have for this business, whatever the item. @return array<string, array{label: string, factor: int, key: string}> */
+    /** Units of the same dimension with the value they have for this business, whatever the item; one that has none anywhere is not asked for (batch 46). @return array<string, array{label: string, factor: int, key: string}> */
     private static function general(Item $item, Business $business, ?string $date): array
     {
         $base = $item->baseUnit;
         $options = [];
 
-        foreach ($base ? Unit::query()->where('dimension', $base->dimension)->where('is_base', false)->whereKeyNot($base->id)->orderBy('sort')->get() : [] as $unit) {
+        foreach ($base ? Unit::query()->where('dimension', $base->dimension)->where('is_base', false)->whereKeyNot($base->id)->whereIn('id', UnitConversion::query()->where('scope', '!=', 'item')->select('from_unit_id'))->orderBy('sort')->get() : [] as $unit) {
             $row = UnitConversion::resolve($unit, $business, null, $date);
 
             if ($row && (float) $row->factor > 0) {
@@ -178,6 +178,19 @@ final class ItemUnits
     public static function crumb(int $factor): int
     {
         return $factor % 1000 === 0 ? 0 : max(1, min(20, intdiv($factor, 20000)));
+    }
+
+    /**
+     * Batch 46 (M83.03): five tablets of a strip of 14 are typed as 0.357 of
+     * it, which is 4.998. What is as near to whole pieces as a part typed with
+     * three decimals can come is whole pieces; every other quantity, and what
+     * is not kept by the piece, stays as it is.
+     */
+    public static function wholePieces(int $qtyBase, int $factor, ?Item $item): int
+    {
+        $whole = intdiv($qtyBase + 500, 1000) * 1000;
+
+        return $whole !== $qtyBase && $whole > 0 && $factor > 1000000 && $factor % 1000000 === 0 && abs($whole - $qtyBase) <= intdiv($factor, 2000000) + 1 && $item?->baseUnit?->key === 'piece' ? $whole : $qtyBase;
     }
 
     /** The unit the form starts with: মণ for produce (crop_display_unit), else the base unit (BR-M09.01-04). */

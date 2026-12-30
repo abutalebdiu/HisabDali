@@ -6,7 +6,7 @@
 use App\Modules\Licences\Controllers\LicenceController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('licences')->name('licences.')->controller(LicenceController::class)->middleware('module:M60,M61,M72,M78')->group(function () {
+Route::prefix('licences')->name('licences.')->controller(LicenceController::class)->middleware('module:M60,M61,M72,M78,M83')->group(function () {
     Route::get('/', 'index')->name('index')->middleware('permission:core.document.document.view');
     Route::put('/{kind}', 'need')->name('need')->middleware('permission:core.document.document.update')->where('kind', '[a-z_]{1,40}');
 });

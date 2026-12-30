@@ -5,11 +5,9 @@ namespace App\Modules\Vat\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Vat\Models\VatRate;
 use App\Modules\Vat\Requests\VatSettingsRequest;
-use App\Modules\Vat\Support\VatAccounts;
 use App\Modules\Vat\Support\VatRates;
 use App\Modules\Vat\Support\VatSettings;
 use App\Support\Access\CurrentBusiness;
-use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -41,10 +39,8 @@ class VatSettingsController extends Controller
         $business = CurrentBusiness::get();
         $data = $request->validated();
         $userId = (string) $request->user()->getKey();
-        $before = (array) $business->settings;
-        $beforeVat = VatSettings::own($business);
 
-        DB::transaction(function () use ($business, $data, $before, $beforeVat, $userId) {
+        DB::transaction(function () use ($business, $data, $userId) {
             $vat = [
                 'enabled' => (bool) $data['enabled'],
                 'registration' => (string) $data['registration'],
@@ -54,25 +50,8 @@ class VatSettingsController extends Controller
                 'signer_name' => filled($data['signer_name'] ?? null) ? $data['signer_name'] : null,
                 'signer_title' => filled($data['signer_title'] ?? null) ? $data['signer_title'] : null,
             ];
-            $after = [...$before, 'bin' => $data['bin'] ?? null, 'vat' => $vat];
-            $business->forceFill(['settings' => $after])->save();
-
-            if ($vat['enabled']) {
-                VatAccounts::ensure($business);
-                VatRates::ensureDefaults($business, $userId);
-            }
-
-            $changes = [];
-            foreach ($vat as $key => $value) {
-                if (($beforeVat[$key] ?? null) !== $value) {
-                    $changes['vat.'.$key] = ['old' => $beforeVat[$key] ?? null, 'new' => $value];
-                }
-            }
-            if (($before['bin'] ?? null) !== ($after['bin'] ?? null)) {
-                $changes['bin'] = ['old' => $before['bin'] ?? null, 'new' => $after['bin']];
-            }
-
-            Audit::record('core.ledger.vat.settings_updated', $business, summary: __('vat.audit.settings', [], 'bn'), changes: $changes, business: $business);
+            // Batch 46 (M82.05): the settings page of a restaurant writes the same way.
+            VatSettings::store($business, $vat, $data['bin'] ?? null, $vat['enabled'] ? fn () => VatRates::ensureDefaults($business, $userId) : null);
         });
 
         return redirect()->route('panel.vat.settings')->with('success', __('vat.settings.saved'));

@@ -10,7 +10,7 @@ return [
     'reports' => [
         ['key' => 'commerce.feed_shop.expiry', 'label_bn' => 'মেয়াদ শেষ ও শেষের পথে', 'label_en' => 'Out of date and soon to be',
             'description_bn' => 'কোন লটের মেয়াদ শেষ বা ৩০, ৬০, ৯০ দিনের মধ্যে শেষ হবে, কতটা আছে আর কোথা থেকে কেনা।', 'description_en' => 'Lots that are out of date or will be within 30, 60 or 90 days, how much is left and where they were bought.',
-            'route_web' => 'panel.expiry_watch.index', 'kind' => 'report', 'scope' => 'business', 'group' => 'trade', 'requires_modules' => ['commerce.feed_shop'], 'business_types' => ['feed', 'vet'], 'permission' => 'core.inventory.lot.view', 'money_permission' => null,
+            'route_web' => 'panel.expiry_watch.index', 'kind' => 'report', 'scope' => 'business', 'group' => 'trade', 'requires_modules' => ['commerce.feed_shop'], 'business_types' => ['feed', 'vet', 'pharmacy'], 'permission' => 'core.inventory.lot.view', 'money_permission' => null,
             'export_permission' => 'core.report.report.export', 'formats' => ['pdf', 'xlsx', 'csv'], 'offline' => 'none', 'sort' => 84],
     ],
     'cards' => [],

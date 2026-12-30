@@ -465,6 +465,11 @@ class AccountDeletion
                 \App\Modules\PressOutside\Support\Outside::forget((string) $user->getKey());
             }
 
+            // M83.04 (batch 46): who medicine was handed to and notes on returns of this owner's closed pharmacies go too; the sums stay in the books.
+            if (Schema::hasTable('med_returns')) {
+                \App\Modules\MedReturns\Support\Returns::forget((string) $user->getKey());
+            }
+
             // M76.02 (batch 44): which serial paid what in this owner's closed chamber; the money stays in the books, without a name. Before the serials.
             if (Schema::hasTable('chamber_fees')) {
                 \App\Modules\ChamberFees\Support\VisitFees::forget((string) $user->getKey());
@@ -512,6 +517,16 @@ class AccountDeletion
             if (Schema::hasTable('baker_wage_lines') && Schema::hasTable('event_team_jobs')) {
                 \App\Modules\BakerWages\Support\Reckon::forget((string) $user->getKey());
                 \App\Modules\EventCosts\Support\EventCostReport::forget((string) $user->getKey());
+            }
+
+            // M82.02 (batch 46): waiters and words on orders of a restaurant; this person is no waiter of any business any more.
+            if (Schema::hasTable('rest_orders') && Schema::hasTable('rest_slips')) {
+                \App\Modules\RestOrders\Support\Orders::forget((string) $user->getKey());
+            }
+
+            // M82.04 (batch 46): names at the market of a restaurant and words about wasted food.
+            if (Schema::hasTable('rest_markets') && Schema::hasTable('rest_wastes')) {
+                \App\Modules\RestMarket\Support\MarketReport::forget((string) $user->getKey());
             }
 
             // M70.03, M71.03, M72.03 (batch 42): words about people and their work.

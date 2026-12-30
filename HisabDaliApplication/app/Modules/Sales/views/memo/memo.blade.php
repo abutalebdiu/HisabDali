@@ -149,6 +149,7 @@
                 <table>
                     @if ($type !== 'collection')
                         {{-- Hand-edited (batch 9, contract 3): with VAT-exclusive prices the voucher's subtotal holds the VAT line, so the goods' value (goods_subtotal_paisa) is shown. --}}
+                        @if (! empty($rest))@include('rest_bills::partials.print_sums', ['look' => $rest, 'money' => $money, 'lang' => app()->getLocale()]) @else {{-- batch 46 (M82.05) --}}
                         <tr class="totals"><td>{{ __('sales.memo.subtotal') }}</td><td class="num">{{ $money($vatTotal > 0 && isset($goods_subtotal_paisa) ? $goods_subtotal_paisa : $voucher->subtotal_paisa) }}</td></tr>
                         @if ($voucher->discount_paisa > 0)
                             <tr><td>{{ __('sales.memo.discount') }}</td><td class="num">{{ $money($voucher->discount_paisa) }}</td></tr>
@@ -156,6 +157,7 @@
                         {{-- Added by hand (batch 9, contract 3): VAT on the memo when there is any. --}}
                         @if ($vatTotal > 0)
                             <tr><td>{{ __(! empty($vat_inclusive) ? 'print_templates.memo.vat_included' : 'print_templates.memo.vat') }}</td><td class="num">{{ $money($vatTotal) }}</td></tr>
+                        @endif
                         @endif
                     @endif
                     <tr class="big"><td>{{ __('sales.memo.total_'.$type) }}</td><td class="num">{{ $money($voucher->total_paisa) }}</td></tr>

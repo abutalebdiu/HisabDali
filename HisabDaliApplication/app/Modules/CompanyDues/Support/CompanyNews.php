@@ -3,6 +3,7 @@
 namespace App\Modules\CompanyDues\Support;
 
 use App\Models\Business;
+use App\Modules\FeedGoods\Support\ShopWords;
 use App\Modules\Notifications\Support\Notify;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Display;
@@ -20,6 +21,9 @@ final class CompanyNews
 {
     public const TYPE = 'company.due';
 
+    /** The same for a pharmacy (M83, batch 46): it goes to who may see the companies there. */
+    public const MEDICINE = 'company.due_medicine';
+
     /** @return int notices */
     public static function run(?string $today = null): int
     {
@@ -33,7 +37,7 @@ final class CompanyNews
             // One shop that fails does not hold up the others.
             try {
                 $business = Business::query()->where('status', 'active')->find($id);
-                $told += $business === null || ! ModuleSwitch::on($business, 'M60') ? 0 : self::tell($business, $today ?? CompanySettings::today());
+                $told += $business === null || ! (ModuleSwitch::on($business, 'M60') || ModuleSwitch::on($business, 'M83')) ? 0 : self::tell($business, $today ?? CompanySettings::today());
             } catch (Throwable $e) {
                 report($e);
             }
@@ -57,7 +61,7 @@ final class CompanyNews
 
         foreach ([$lead - 1, $lead] as $ahead) {
             $on = CarbonImmutable::parse($today)->addDays($ahead)->toDateString();
-            $ahead < 0 || ! isset($days[$on]) || $told += Notify::send($business, null, self::TYPE, self::words($on, $days[$on]) + ['_dedupe' => $business->getKey().':'.$on], route('panel.company_dues.index', absolute: false)) > 0 ? 1 : 0;
+            $ahead < 0 || ! isset($days[$on]) || $told += Notify::send($business, null, ShopWords::pharmacy($business) ? self::MEDICINE : self::TYPE, self::words($on, $days[$on]) + ['_dedupe' => $business->getKey().':'.$on], route('panel.company_dues.index', absolute: false)) > 0 ? 1 : 0;
         }
 
         return $told;

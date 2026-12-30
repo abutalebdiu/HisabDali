@@ -5,7 +5,7 @@
     @include('feed_goods::partials.nav', ['at' => 'goods'])
     @include('feed_goods::partials.filters', ['to' => 'panel.feed_goods.lots'])
     @include('livestock_books::partials.formats', ['url' => fn (string $f) => route('panel.feed_goods.lots', array_filter($filters) + ['export' => $f])])
-    @if ($lots['over'] === [] && $lots['good'] === [])<p class="card text-gray-600">{{ \App\Modules\FeedGoods\Support\ClinicWords::say('feed_goods.lots.none') }}</p>@endif
+    @if ($lots['over'] === [] && $lots['good'] === [])<p class="card text-gray-600">{{ \App\Modules\FeedGoods\Support\ShopWords::say('feed_goods.lots.none') }}</p>@endif
     @if ($lots['over'] !== [])
         <section class="card mb-4 border-rose-200">
             <h2 class="font-semibold text-rose-800">{{ __('feed_goods.lots.over') }}</h2>

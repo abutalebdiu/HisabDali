@@ -35,6 +35,8 @@ use Illuminate\Support\Facades\DB;
  *  - completeCycle() / reopenCycle(): BR-M13.07-08 true-up and its
  *    reversal. The crop cycle module calls them when the cycle moves to
  *    completed, and from completed back (reported to the lead).
+ *    Goods that left before the completion and are here again after it take
+ *    their share of the true-up then (CameBack, batch 46).
  *  - reconcile(): BR-M13.07-11, stock value against the ledger.
  */
 final class Costing
@@ -159,10 +161,10 @@ final class Costing
                 return null;
             }
 
+            // The stock first: whoever holds it may be writing on 5900 of this cycle (CameBack, batch 46).
+            $cost = DB::table('item_costs')->where('item_id', $item->id)->lockForUpdate()->first();
             $c = self::cycleCost($business, $operation->id);
             $m = self::movedToStock($business, $operation->id);
-
-            $cost = DB::table('item_costs')->where('item_id', $item->id)->lockForUpdate()->first();
             $onHand = $cost ? Num::parse((string) $cost->qty_on_hand, Num::QTY) : 0;
             // Stand-in: stock is not kept by lot, so "still in stock from this cycle" is the item's stock, at most what the cycle gave.
             $left = max(0, min($onHand, $hTotal));
@@ -222,6 +224,10 @@ final class Costing
         $business = Business::findOrFail($operation->business_id);
 
         return DB::transaction(function () use ($business, $operation, $userId) {
+            // The stock first, as whoever moves goods does (batch 46).
+            $itemId = CostAdjustment::withoutGlobalScope('business')->where('operation_id', $operation->id)->where('kind', CostAdjustment::TRUE_UP)->where('status', 'posted')->value('item_id');
+            $itemId === null || DB::table('item_costs')->where('item_id', $itemId)->lockForUpdate()->first();
+
             $adjustment = CostAdjustment::withoutGlobalScope('business')->where('operation_id', $operation->id)
                 ->where('kind', CostAdjustment::TRUE_UP)->where('status', 'posted')->lockForUpdate()->first();
 
@@ -229,12 +235,15 @@ final class Costing
                 return null;
             }
 
+            $reason = __('stock.costing.true_up_reversed', ['cycle' => mb_substr($operation->title, 0, 120)]);
+
             if ($adjustment->journal_entry_id && ($entry = JournalEntry::withoutGlobalScope('business')->find($adjustment->journal_entry_id))) {
-                Posting::reverse($entry, __('stock.costing.true_up_reversed', ['cycle' => mb_substr($operation->title, 0, 120)]), Posting::SYSTEM, $userId);
+                Posting::reverse($entry, $reason, Posting::SYSTEM, $userId);
             }
 
-            if ($adjustment->amount_paisa !== 0 && $adjustment->item_id) {
-                self::addValue($adjustment->item_id, -$adjustment->amount_paisa);
+            // Batch 46: what goods that came back since took of it goes too, and only what still lies in the store leaves it.
+            if ($adjustment->item_id && ($change = CameBack::reopened($business, $adjustment, $reason, $userId)) !== 0) {
+                self::addValue($adjustment->item_id, $change);
             }
 
             $adjustment->forceFill(['status' => 'reversed', 'reversed_at' => now()])->save();

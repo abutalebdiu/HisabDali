@@ -148,7 +148,7 @@ final class PurchaseDues
         $out = [];
 
         Voucher::withoutGlobalScope('business')->where('business_id', $businessId)
-            ->whereIn('voucher_type', ['supplier_payment', 'party_set_off', 'supplier_bonus'])->posted()->whereIn('party_id', $partyIds) // batch 35: and what was set off against what they owe; batch 36: and a commission of a company (M60.03)
+            ->whereIn('voucher_type', ['supplier_payment', 'party_set_off', 'supplier_bonus', 'med_return_end'])->posted()->whereIn('party_id', $partyIds) // batch 35: and what was set off against what they owe; batch 36: and a commission of a company (M60.03); batch 46: and what it took off for medicine given back (M83.04)
             ->get(['id', 'meta'])
             ->each(function (Voucher $v) use (&$out) {
                 foreach ((array) data_get($v->meta, 'allocations', []) as $a) {

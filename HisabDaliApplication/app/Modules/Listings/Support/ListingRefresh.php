@@ -69,6 +69,18 @@ final class ListingRefresh
         });
     }
 
+    /** What a product is has changed (M83.05, batch 46): its listings are asked again by the admin's rules too, after the work is done. */
+    public static function rules(string $businessId, string $itemId): void
+    {
+        DB::afterCommit(function () use ($businessId, $itemId) {
+            try {
+                self::ready() && self::items($businessId, [$itemId], true);
+            } catch (Throwable $e) {
+                Log::warning('Listings not refreshed', ['business_id' => $businessId, 'error' => $e->getMessage()]);
+            }
+        });
+    }
+
     /** Refresh the listings that sell these products. @param list<string>|null $itemIds */
     public static function items(string $businessId, ?array $itemIds, bool $withRules = false): int
     {

@@ -209,4 +209,12 @@ class PrintTemplatesTest extends TestCase
         $this->post(route('panel.sales.memo_link', $collection))->assertSessionHas('memo_link');
         $this->get(session('memo_link'))->assertOk()->assertSee('paper-a5', false)->assertSee('আবার আসবেন');
     }
+
+    /** Batch 46: the 58 mm roll is a paper of the counter's receipt; a template cannot be kept with it, so no form offers it. */
+    public function test_the_form_of_a_template_offers_only_papers_that_can_be_saved(): void
+    {
+        $html = (string) $this->get(route('panel.print_templates.create'))->assertOk()->getContent();
+        $this->assertStringContainsString('value="thermal80"', $html);
+        $this->assertStringNotContainsString('value="thermal58"', $html);
+    }
 }

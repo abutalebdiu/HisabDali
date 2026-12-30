@@ -81,6 +81,7 @@ use Illuminate\Support\Facades\DB;
  *   5901 ইটের খরচ মজুদে গেল   the cost of bricks taken into the stock, with the season (M72.04, batch 43); goes back as cost of goods sold (5010) when they are sold
  *   4995 ছাত্রদের মাসিক বেতন ও ফি, 4996 পরীক্ষার ফি, 4997 ছাত্রদের অন্যান্য ফি   fees that came in at a school or a coaching centre (M73.02, M74.02), by guardian
  *   4998 রোগী দেখার ফি   visit fees of a doctor's chamber (M76.02, batch 44), without a name
+ *   4949 সার্ভিস চার্জ, 5945 রান্নায় লাগা কাঁচামাল (M82, batch 46): food that is thrown away goes to 5230; 1195 কোম্পানির কাছে ফেরত দেওয়া ওষুধ (M83.04, batch 46), by party, until the company gives money, goods or a no
  *   4999 টেস্টের আয়, 4990 পশু চিকিৎসার ফি, 5948 রেফার করা ডাক্তারের টাকা, 5949 ব্যবহৃত রিএজেন্ট ও কিট (M77, M78, batch 45)
  *   5946 বোর্ডিং ও খাবার, 5947 পরীক্ষা, বই ও পড়ার জিনিস   headings of the expense form of a school (M73.05)
  *   5951 কয়লা ও ভাটার জ্বালানি, 5952 ইটের মাটি   headings of the expense form too (M72.02, batch 42); coal out of the stock goes to 5951 by the voucher brick_use
@@ -225,6 +226,9 @@ final class SystemAccounts
         '4990' => ['পশু চিকিৎসার ফি', 'Fees of a vet clinic', 'income', 'income', false, '4090'], // batch 45 (M78.02, M78.04)
         '5948' => ['রেফার করা ডাক্তারের টাকা', 'Money of referring doctors', 'expense', 'expense', false, '5290'], // batch 45 (M77.03)
         '5949' => ['ব্যবহৃত রিএজেন্ট ও কিট', 'Reagents and kits used', 'expense', 'expense', false, '5130'], // batch 45 (M77.04)
+        '4949' => ['সার্ভিস চার্জ', 'Service charge', 'income', 'income', false, '4020'], // batch 46 (M82.05): on the bills of a restaurant
+        '5945' => ['রান্নায় লাগা কাঁচামাল', 'Raw material of food sold', 'expense', 'cogs', false, '5010'], // batch 46 (M82.03)
+        '1195' => ['কোম্পানির কাছে ফেরত দেওয়া ওষুধ', 'Medicine given back, waiting for the company', 'asset', 'advance', true, '1185'], // batch 46 (M83.04), by party
         '5946' => ['বোর্ডিং ও খাবার', 'Boarding and food', 'expense', 'expense', false, '5130', true],
         '5947' => ['পরীক্ষা, বই ও পড়ার জিনিস', 'Exams, books and things for lessons', 'expense', 'expense', false, '5946', true],
         '2240' => ['ঋণদাতার টাকা (হাতে আছে)', 'Money of lenders held', 'liability', 'payable', true, '2220'],

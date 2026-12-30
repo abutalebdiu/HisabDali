@@ -39,6 +39,7 @@
     @include('feed_goods::partials.sale_note') {{-- batch 36 (M60.01) --}}
     @include('cloth_goods::partials.pick', ['to' => 'pos']) {{-- batch 37 (M62.01) --}}
     @include('serials::partials.pos') {{-- batch 38 (M63.01) --}}
+    @include('med_goods::partials.pos') {{-- batch 46 (M83.03) --}}
     @include('small_goods::partials.keys') {{-- batch 39 (M66.02) --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -253,6 +254,9 @@
                 return e;
             };
 
+            // Batch 46 (M83.03): the price of a unit, its own where it has one (a strip or box of medicine), in taka.
+            const priceOf = (info, unitId) => ((info.prices?.[unitId] ?? info.sell * (info.units[unitId]?.factor ?? 1000000) / 1000000) / 100).toFixed(2);
+
             // ---- Lines ----------------------------------------------------
             const ownRate = (rate) => rate.value === '' || (rate.dataset.auto !== undefined && rate.value === rate.dataset.auto);
 
@@ -317,7 +321,7 @@
                 title.appendChild(el('p', { class: 'font-medium' }, info.name));
                 const sub = [];
                 if (info.code) sub.push(t.code + ': ' + info.code);
-                if (info.stocked && info.on_hand !== null) sub.push(t.stock.replace(':qty', qtyText(num(info.on_hand)) + ' ' + (info.units[info.unit]?.label ?? '')));
+                if (info.stocked && info.on_hand !== null) sub.push(t.stock.replace(':qty', window.HisabMeds?.stock(info) ?? (qtyText(num(info.on_hand)) + ' ' + (info.units[info.unit]?.label ?? ''))));
                 title.appendChild(el('p', { class: 'text-xs text-gray-500' }, sub.join(' · ')));
                 title.appendChild(el('p', { class: 'text-xs text-emerald-700', 'data-hint': '' }, ''));
                 const remove = el('button', { type: 'button', class: 'btn-link text-red-600 !px-1', 'aria-label': t.remove + ': ' + info.name, 'data-remove': '' }, '✕');
@@ -349,7 +353,7 @@
                     rate.value = row.rate;
                 } else if (info.sell !== null) {
                     // The item's own price at once; the price lists' answer replaces it.
-                    rate.value = (info.sell * (info.units[unitId]?.factor ?? 1000000) / 1000000 / 100).toFixed(2);
+                    rate.value = priceOf(info, unitId);
                     rate.dataset.auto = rate.value;
                     line.querySelector('[data-list-rate]').value = rate.value;
                 }
@@ -369,6 +373,7 @@
 
                 line.append(unitBox, qtyBox, rateBox, discBox, amount);
                 window.HisabSerials?.add(line, info, row); // batch 38 (M63.01)
+                window.HisabMeds?.add(line, info, (id) => showOthers(id)); // batch 46 (M83.03)
                 box.appendChild(line);
                 renumber();
                 if (rate.dataset.auto !== undefined || rate.value === '') fetchRate(line);
@@ -393,7 +398,7 @@
                     const rate = line.querySelector('[data-rate]');
                     if (ownRate(rate)) {
                         const info = items[line.dataset.item];
-                        if (info.sell !== null) { rate.value = (info.sell * (info.units[e.target.value]?.factor ?? 1000000) / 1000000 / 100).toFixed(2); rate.dataset.auto = rate.value; }
+                        if (info.sell !== null) { rate.value = priceOf(info, e.target.value); rate.dataset.auto = rate.value; }
                         line.querySelector('[data-hint]').textContent = '';
                     }
                     fetchRate(line);
@@ -421,20 +426,24 @@
                     const info = items[id];
                     const li = el('li', { role: 'option', class: 'px-3 py-2 cursor-pointer flex justify-between gap-2 ' + (i === active ? 'bg-emerald-50' : 'hover:bg-gray-50'), 'aria-selected': i === active ? 'true' : 'false' });
                     li.appendChild(el('span', {}, info.name + (info.code ? ' · ' + info.code : '')));
-                    if (info.sell !== null) li.appendChild(el('span', { class: 'text-gray-500 text-sm' }, show(info.sell)));
+                    if (info.sell !== null) li.appendChild(el('span', { class: 'text-gray-500 text-sm' }, show(info.generic === undefined ? info.sell : paisa(priceOf(info, info.unit)))));
                     li.addEventListener('mousedown', (ev) => { ev.preventDefault(); pick(id); });
                     results.appendChild(li);
+                    window.HisabMeds?.row(li, id, info, (one) => showOthers(one)); // batch 46 (M83.03)
                 });
                 results.hidden = found.length === 0;
             };
+            // Batch 46 (M83.03): other brands of the same generic, what is in the shop on top.
+            const showOthers = (id) => { found = window.HisabMeds.others(items, id); active = -1; drawResults(); searchError.textContent = window.HisabMeds.empty; searchError.hidden = found.length > 0; search.focus(); };
             search.addEventListener('input', () => {
                 searchError.hidden = true;
                 const q = norm(search.value);
                 if (q === '') { closeResults(); return; }
                 found = Object.keys(items).filter((id) => {
                     const i = items[id];
-                    return i.code.toLowerCase().startsWith(q) || (i.isbn ?? '').startsWith(isbn(q)) || i.name.toLowerCase().includes(q) || i.name_en.toLowerCase().includes(q);
-                }).slice(0, 8);
+                    return i.code.toLowerCase().startsWith(q) || (i.isbn ?? '').startsWith(isbn(q)) || i.name.toLowerCase().includes(q) || i.name_en.toLowerCase().includes(q) || (i.find ?? '').includes(q);
+                });
+                found = (window.HisabMeds?.sort(items, found, q) ?? found).slice(0, 8);
                 active = found.length ? 0 : -1;
                 drawResults();
             });
