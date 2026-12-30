@@ -41,6 +41,7 @@ class TaskController extends Controller
         'travel_due' => 'service.travel.booking.view',
         'event_day' => 'service.events.booking.view', // batch 40 (M68.01)
         'vet_vaccine' => 'health.vet.vaccine.view', // batch 45 (M78.03)
+        'garage_service' => 'service.garage.reminder.view', // batch 47 (M84.05)
         'home_saving_pay' => 'home.personal.saving.view',
         'home_saving_end' => 'home.personal.saving.view',
     ];
@@ -59,6 +60,7 @@ class TaskController extends Controller
         'travel_due' => 'service.travel.money.receive',
         'event_day' => 'service.events.money.manage', // batch 40 (M68.01)
         'vet_vaccine' => 'health.vet.vaccine.record', // batch 45 (M78.03)
+        'garage_service' => 'service.garage.reminder.manage', // batch 47 (M84.05)
         'home_saving_pay' => 'home.personal.saving.manage',
         'home_saving_end' => 'home.personal.saving.manage',
     ];
@@ -68,6 +70,8 @@ class TaskController extends Controller
         $types = self::visibleTypes();
         $days = max(1, min(60, (int) $request->query('days', 14)));
         $board = $types === [] ? ['today' => [], 'upcoming' => []] : ScheduleEngine::taskBoard((string) CurrentBusiness::id(), $days, ['schedule_types' => $types]);
+        // Batch 47: a plot and a leased pond are one type with two keys.
+        $board = array_map(fn (array $items) => array_values(array_filter($items, fn (array $i) => $i['schedule']->schedule_type !== 'lease_due' || Access::allows(self::keyOf($i['schedule'])))), $board);
 
         return view('operations::tasks.index', ['board' => $board, 'days' => $days]);
     }
@@ -107,16 +111,26 @@ class TaskController extends Controller
     /** @return list<string> */
     public static function visibleTypes(): array
     {
-        return array_keys(array_filter(self::VIEW_KEYS, fn (string $key) => Access::allows($key)));
+        return array_keys(array_filter(self::VIEW_KEYS, fn (string $key, string $type) => Access::allows($key) || ($type === 'lease_due' && Access::allows('agri.fishery.lease.view')), ARRAY_FILTER_USE_BOTH));
+    }
+
+    /** The key to see a schedule, or to act on its dates. */
+    public static function keyOf(Schedule $schedule, bool $act = false): string
+    {
+        return match (true) {
+            ScheduleLinks::isFishLease($schedule) => $act ? 'agri.fishery.lease.manage' : 'agri.fishery.lease.view',
+            $act => self::UPDATE_KEYS[$schedule->schedule_type] ?? 'core.operation.reminder.update',
+            default => self::VIEW_KEYS[$schedule->schedule_type] ?? 'core.operation.reminder.view',
+        };
     }
 
     private function authorizeAct(ScheduleOccurrence $occurrence): Schedule
     {
         $schedule = $occurrence->schedule;
         abort_if($schedule === null, 404);
-        abort_unless(Access::allows(self::UPDATE_KEYS[$schedule->schedule_type] ?? 'core.operation.reminder.update'), 403);
+        abort_unless(Access::allows(self::keyOf($schedule, true)), 403);
         // Batch 21: a loan or an instalment is over when it is paid, a service when it is written down, never by a tick here.
-        abort_if(ScheduleLinks::ownPage($schedule->schedule_type), 404);
+        abort_if(ScheduleLinks::ownPage($schedule->schedule_type, $schedule), 404);
 
         return $schedule;
     }

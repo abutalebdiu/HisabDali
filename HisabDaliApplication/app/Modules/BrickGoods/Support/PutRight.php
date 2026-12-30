@@ -10,6 +10,7 @@ use App\Modules\BrickCosts\Support\KilnCosts;
 use App\Modules\BrickGoods\Models\BrickSorting;
 use App\Modules\BrickSeasons\Models\BrickSeason;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Stock\Models\CostAdjustment;
 use App\Modules\Stock\Models\StockEntry;
@@ -204,6 +205,8 @@ final class PutRight
         $change = [];
         $last = $rows->isEmpty() ? '' : (string) DB::table('vouchers')->where('business_id', $businessId)->where('voucher_type', 'brick_worth')->max(DB::raw('journal_entry_id::text'));
 
+        $rows->isEmpty() || BooksLock::take($businessId);
+
         foreach ($rows->groupBy('item_id')->sortKeys() as $item => $some) {
             DB::table('item_costs')->where('item_id', $item)->lockForUpdate()->first();
             $moves = ValueReplay::moves($businessId, (string) $item);
@@ -299,6 +302,7 @@ final class PutRight
         }
 
         ksort($change);
+        BooksLock::take((string) $season->business_id);
         $left = array_map(fn ($r) => ['qty' => Num::parse((string) $r->qty_on_hand, Num::QTY), 'value' => (int) $r->value_paisa], DB::table('item_costs')->whereIn('item_id', array_keys($change))->orderBy('item_id')->lockForUpdate()->get()->keyBy('item_id')->all());
         $stock = [];
 

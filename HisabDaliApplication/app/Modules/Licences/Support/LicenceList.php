@@ -9,6 +9,7 @@ use App\Modules\Documents\Support\DocumentSettings;
 use App\Modules\Documents\Support\DocumentTypes;
 use App\Modules\Documents\Support\LicencePapers;
 use App\Modules\Documents\Support\Renewals;
+use App\Modules\Hatchery\Support\HatchSettings;
 use App\Modules\MillRuns\Support\MillKinds;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Audit\Audit;
@@ -37,13 +38,15 @@ final class LicenceList
             'kiln' => ['kiln_license', 'environment_clearance', 'trade_license', 'fire_license'],
             'clinic' => ['drug_license', 'trade_license'], // batch 45 (M78): only while it sells medicine; "I do not need it" puts it away
             'pharmacy' => ['drug_license', 'trade_license'], // batch 46 (M83.05)
+            'hatchery' => ['fish_hatchery_registration'], // batch 47 (M85.05): only while he has a hatchery
+            'fish_farm' => ['fish_farm_registration'], // batch 47 (M85)
         ],
         // How many days before the end renewal may be asked for, where a source says it.
         'renew_from_days' => ['drug_license' => 90],
         // How many days before the end renewal has to be asked for at the latest, where a source says it.
-        'renew_by_days' => ['kiln_license' => 30],
+        'renew_by_days' => ['kiln_license' => 30, 'fish_hatchery_registration' => 30],
         // What a source says (lang licences.law.<paper>.<part>): shown for these only.
-        'law' => ['drug_license' => ['feed', 'clinic', 'pharmacy'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
+        'law' => ['drug_license' => ['feed', 'clinic', 'pharmacy'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln'], 'fish_hatchery_registration' => ['hatchery'], 'fish_farm_registration' => ['fish_farm']],
     ];
 
     public static function get(string $key): mixed
@@ -51,10 +54,10 @@ final class LicenceList
         return config('hisabdali.licences.'.$key, self::DEFAULTS[$key]);
     }
 
-    /** What the business does that needs papers: feed, mill, storage, kiln, clinic (batch 45), pharmacy (batch 46). @return list<string> */
+    /** What the business does that needs papers: feed, mill, storage, kiln, clinic (batch 45), pharmacy (batch 46), hatchery and fish_farm (batch 47). @return list<string> */
     public static function parts(Business $business): array
     {
-        return [...(ModuleSwitch::on($business, 'M60') ? ['feed'] : []), ...(ModuleSwitch::on($business, 'M61') ? MillKinds::of($business) : []), ...(ModuleSwitch::on($business, 'M72') ? ['kiln'] : []), ...(ModuleSwitch::on($business, 'M78') ? ['clinic'] : []), ...(ModuleSwitch::on($business, 'M83') ? ['pharmacy'] : [])];
+        return [...(ModuleSwitch::on($business, 'M60') ? ['feed'] : []), ...(ModuleSwitch::on($business, 'M61') ? MillKinds::of($business) : []), ...(ModuleSwitch::on($business, 'M72') ? ['kiln'] : []), ...(ModuleSwitch::on($business, 'M78') ? ['clinic'] : []), ...(ModuleSwitch::on($business, 'M83') ? ['pharmacy'] : []), ...(HatchSettings::has($business) ? ['hatchery'] : []), ...(ModuleSwitch::on($business, 'M85') ? ['fish_farm'] : [])];
     }
 
     /** @return list<string> kinds of paper, each once */

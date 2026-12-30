@@ -9,6 +9,7 @@ use App\Modules\FeedGoods\Support\Goods;
 use App\Modules\Items\Models\Item;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Listings\Support\ListingException;
+use App\Modules\Listings\Support\ListingRefresh;
 use App\Modules\Listings\Support\ListingStatus;
 use App\Modules\Listings\Tests\ListingTestSetup;
 use App\Modules\MedGoods\Support\Medicines;
@@ -19,7 +20,7 @@ use App\Modules\Sellers\Support\ClosedGoods;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** M83.05 Medicine of a pharmacy never slips online under another name or category; only the legal permission and a checked drug licence together open it. Added by hand (batch 46). */
+/** M83.05, M60, M78 Medicine never slips online under another name or category; only the legal permission and a checked drug licence together open it. Added by hand (batch 46). */
 class MedicineOnlineTest extends TestCase
 {
     use ListingTestSetup;
@@ -96,16 +97,44 @@ class MedicineOnlineTest extends TestCase
         $this->assertSame('rule', $listing->fresh()->hold_reason);
     }
 
-    public function test_a_shop_without_the_pharmacy_module_is_as_it_was(): void
+    /** Batch 47: medicine and vaccine for animals are held as a pharmacy's are; feed, supplements, tools and what was never listed stay as they were. */
+    public function test_medicine_of_a_feed_shop_or_a_vet_clinic_is_held_too_and_feed_is_not(): void
+    {
+        $this->seed(ModerationRuleSeeder::class);
+
+        foreach (['M60', 'M78'] as $module) {
+            BusinessModule::query()->withoutGlobalScopes()->where('business_id', $this->business->id)->whereIn('module', ['M60', 'M78'])->delete();
+            BusinessModule::query()->withoutGlobalScopes()->updateOrCreate(['business_id' => $this->business->id, 'module' => $module], ['enabled' => true]);
+            ModuleSwitch::flush();
+            $this->business->refresh();
+
+            foreach (['medicine' => true, 'vaccine' => true, 'feed' => false, 'supplement' => false, 'tool' => false] as $kind => $closed) {
+                $item = $this->item($name = 'সবুজ দানা '.$module.' '.$kind);
+                $live = $this->live($name, [], [], $item);
+                $this->assertNull($live->hold_reason, $name);
+                $this->tell($item, $kind);
+                $this->assertSame($closed ? [(string) $item->id] : [], ClosedGoods::among($this->business, [(string) $item->id]), $name);
+                // Live before: held at once, or left alone.
+                $this->assertSame($closed ? 'rule' : null, $live->fresh()->hold_reason, $name);
+                $this->assertSame($closed, in_array('legal_closed', $this->codes($live), true), $name);
+                $this->assertSame($closed ? 'category' : null, FeaturedRules::whyNot($this->business, $live), $name);
+            }
+        }
+
+        // Never put on the list of such a shop: as it was.
+        $this->assertSame([], ClosedGoods::among($this->business, [(string) $this->item('সাদা দানা')->id]));
+    }
+
+    /** A listing from before this rule: nobody touches its product, the round of the night finds it. */
+    public function test_a_listing_of_a_feed_shop_from_before_is_found_by_the_round(): void
     {
         $this->seed(ModerationRuleSeeder::class);
         $item = $this->item('সবুজ দানা');
-        BusinessModule::query()->withoutGlobalScopes()->updateOrCreate(['business_id' => $this->business->id, 'module' => 'M60'], ['enabled' => true]);
-        ModuleSwitch::flush();
-        $this->business->refresh();
+        $listing = $this->live('সবুজ দানা', [], [], $item);
         $this->tell($item);
-        $this->assertSame([], ClosedGoods::among($this->business, [(string) $item->id]));
-        $this->assertSame([], $this->codes($this->ready('সবুজ দানা', [], [], $item->fresh())));
+        OnlineListing::query()->withoutGlobalScope('business')->whereKey($listing->id)->update(['hold_reason' => null]);
+        ListingRefresh::run();
+        $this->assertSame('rule', $listing->fresh()->hold_reason);
     }
 
     /** Told to be a thing that is no medicine, though the list has its generic or it is a tablet. */

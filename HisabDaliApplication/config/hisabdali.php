@@ -325,13 +325,14 @@ return [
             'max_preview' => 5,
             'max_occurrences_per_run' => 400,
             // Batch 21: a date of these types is settled on its own page, not ticked off; the daily target of a driver is nobody's task (M38.01).
-            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due', 'event_day', 'vet_vaccine'],
+            'own_page' => ['home_saving_pay', 'home_saving_end', 'loan_due', 'instalment_due', 'asset_service', 'animal_care', 'care_task', 'dairy_breeding', 'travel_due', 'event_day', 'vet_vaccine', 'garage_service'],
             // Batch 27: these have a notice of their own (TravelBookings\Support\DueNews), so the morning job leaves them out.
             // Batch 35: care_task (days of a vaccine plan, CarePlans\Support\CareNews): one notice for all of a farm.
             // Batch 35: dairy_breeding (heat, check, dry off and calving of a cow, DairyBreeding\Support\BreedingNews).
             // Batch 40: event_day (the day of a booked event, EventBookings\Support\EventNews).
             // Batch 45: vet_vaccine (the next day of a vaccine at a vet clinic, VetVaccines\Support\VaccineNews).
-            'own_news' => ['travel_due', 'care_task', 'dairy_breeding', 'event_day', 'vet_vaccine'],
+            // Batch 47: garage_service (the next service of a customer's vehicle, GarageReminders\Support\ServiceNews).
+            'own_news' => ['travel_due', 'care_task', 'dairy_breeding', 'event_day', 'vet_vaccine', 'garage_service'],
             // Batch 30: regular subscriptions of a mosque and savings of an association (RegularDues\Support\DuePlans); private, and their days are worked out, not kept.
             'quiet_types' => ['daily_target', 'subscription', 'saving', 'member_loan', 'flat_charge', 'flat_reserve', 'flat_extra', 'my_task', 'class_time', 'chamber_time'],
             // Batch 43 (M74.01): class_time, when a batch of a coaching centre has its lessons (EduBatches\Support\Lessons): worked out, not kept.
@@ -389,6 +390,7 @@ return [
             'coaching_batch' => 'CY', // batch 43 (M74.01); CB is an order of AI credits
             'tuition' => 'TN', // batch 44 (M75.01)
             'chamber_place' => 'HB', // batch 45 (M76.04)
+            'garage_job' => 'GC', 'hatch_run' => 'HY', // batch 47 (M84.02, M85.05)
         ],
         // Prefixes a type had before: those numbers stay, and the counter goes on after them.
         'old_prefixes' => ['trip' => ['TR']],
@@ -456,6 +458,7 @@ return [
             'coaching_batch' => 'education.coaching.batch', // batch 43
             'tuition' => 'education.tutor.student', // batch 44
             'chamber_place' => 'health.chamber.place', // batch 45
+            'garage_job' => 'service.garage.job', 'hatch_run' => 'agri.fishery.hatchery', // batch 47
         ],
         'activity_permission_prefix' => [
             'crop_cycle' => 'agri.crop_cycle.activity',
@@ -730,6 +733,9 @@ return [
             'dish_use' => 'App\\Modules\\DishUses\\Support\\DishUseType', // batch 46 (M82.03)
             'med_return' => 'App\\Modules\\MedReturns\\Support\\MedReturnType', // batch 46 (M83.04)
             'med_return_end' => 'App\\Modules\\MedReturns\\Support\\MedReturnEndType', // batch 46 (M83.04)
+            'garage_wage' => 'App\\Modules\\WorkWages\\Support\\Types\\GarageWageType', // batch 47 (M84.04)
+            'garage_wage_pay' => 'App\\Modules\\WorkWages\\Support\\Types\\GarageWagePayType', // batch 47 (M84.04)
+            'hatch_use' => 'App\\Modules\\Hatchery\\Support\\HatchUseType', // batch 47 (M85.05)
             'school_gift' => 'App\\Modules\\SchoolGifts\\Support\\SchoolGiftType', // batch 43 (M73.05)
             'livestock_purchase' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockPurchaseType',
             'livestock_sale' => 'App\\Modules\\LivestockBooks\\Support\\Types\\LivestockSaleType',
@@ -849,6 +855,7 @@ return [
             'tutor_fee' => 'EU', 'coaching_pay' => 'ED', 'coaching_pay_out' => 'CS', 'chamber_fee' => 'HF', 'chamber_wage' => 'HW', 'chamber_wage_pay' => 'CM', // batch 44 (M74, M75, M76)
             'diag_receipt' => 'DF', 'diag_refund' => 'DK', 'diag_reagent' => 'DV', 'referral_fee' => 'DH', 'referral_fee_pay' => 'DY', // batch 45 (M77)
             'dish_use' => 'RU', 'med_return' => 'RK', 'med_return_end' => 'RG', // batch 46 (M82, M83)
+            'garage_wage' => 'GM', 'garage_wage_pay' => 'GY', 'hatch_use' => 'HU', // batch 47 (M84, M85)
             'livestock_purchase' => 'LB',
             'livestock_sale' => 'LS',
             'livestock_home_use' => 'LH',
@@ -973,6 +980,7 @@ return [
             'tutor_fee' => 'education.tutor.fee.view', 'coaching_pay' => 'education.coaching.pay.view', 'coaching_pay_out' => 'education.coaching.pay.view', 'chamber_fee' => 'health.chamber.fee.view', 'chamber_wage' => 'health.chamber.pay.view', 'chamber_wage_pay' => 'health.chamber.pay.view', // batch 44
             'diag_receipt' => 'health.diagnostic.bill.view', 'diag_refund' => 'health.diagnostic.bill.view', 'diag_reagent' => 'health.diagnostic.reagent.view', 'referral_fee' => 'health.diagnostic.referrer.view', 'referral_fee_pay' => 'health.diagnostic.referrer.view', // batch 45
             'dish_use' => 'service.restaurant.recipe.view', 'med_return' => 'commerce.pharmacy.return.view', 'med_return_end' => 'commerce.pharmacy.return.view', // batch 46
+            'garage_wage' => 'service.garage.wage.view', 'garage_wage_pay' => 'service.garage.wage.view', 'hatch_use' => 'agri.fishery.hatchery.view', // batch 47
             'livestock_purchase' => 'agri.livestock.profit.view',
             'livestock_sale' => 'agri.livestock.profit.view',
             'livestock_home_use' => 'agri.livestock.profit.view',
@@ -1713,7 +1721,7 @@ return [
         'max_credit' => 20000000,
         'per_page' => 25,
         'entries_per_page' => 25,
-        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account', 'fee_dues', 'fee_receipt', 'class_absent', 'chamber_serial', 'diag_ready', 'vet_vaccine'],
+        'purposes' => ['statement', 'dues_reminder', 'receipt', 'manual', 'document_expiry', 'order_update', 'door_code', 'payslip', 'daily_deposit', 'crop_alert', 'salon_reminder', 'laundry_ready', 'tailor_ready', 'repair_ready', 'travel_reminder', 'coop_statement', 'meeting_notice', 'flat_notice', 'flat_dues', 'mess_account', 'rent_account', 'fee_dues', 'fee_receipt', 'class_absent', 'chamber_serial', 'diag_ready', 'vet_vaccine', 'garage_ready', 'garage_service'],
         'gateway' => env('HISAB_SMS_GATEWAY', 'log'),
         // The approved sender ID, or the number the company gave (batch 19: from .env).
         'sender_id' => env('HISAB_SMS_SENDER_ID'),
@@ -1988,6 +1996,7 @@ return [
             'education.tutor' => 'M75', 'health.chamber' => 'M76', // batch 44
             'health.diagnostic' => 'M77', 'health.vet' => 'M78', // batch 45
             'service.restaurant' => 'M82', 'commerce.pharmacy' => 'M83', // batch 46
+            'service.garage' => 'M84', 'agri.fishery' => 'M85', // batch 47
             'transport.fleet' => 'M40',
             'transport.city_bus' => 'M40',
             'transport.charging' => 'M40',
@@ -2562,6 +2571,8 @@ return [
             'tutor.fee_day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'education.tutor.fee.view', 'module' => 'education.tutor', 'urgent' => false, 'push' => true, 'push_template' => null],
             'vet.vaccine_day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'health.vet.vaccine.view', 'module' => 'health.vet', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 45 (M78.03): how many vaccines are due today at a vet clinic, once a day, never a name
             'vet.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'health.vet.message.send', 'module' => 'health.vet', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 45 (M78.03): SMS before a vaccine day do not go, the SMS are used up
+            'garage.service' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'service.garage.reminder.view', 'module' => 'service.garage', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 47 (M84.05): how many next services are due today in a garage, once a day, never a name
+            'garage.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'service.garage.reminder.manage', 'module' => 'service.garage', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 47 (M84.05): SMS to customers of a garage stand still
             'chamber.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'health.chamber.hours.manage', 'module' => 'health.chamber', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 44 (M76.01): SMS on serials do not go, the SMS are used up
             'diag.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'health.diagnostic.bill.manage', 'module' => 'health.diagnostic', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 45 (M77.05): SMS on papers do not go, the SMS are used up
             'coaching.sms_empty' => ['ntf' => null, 'group' => 'system', 'permission' => 'education.coaching.message.send', 'module' => 'education.coaching', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2573,6 +2584,8 @@ return [
             'my.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'home.assistant.day.view', 'module' => 'home.assistant', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 35 (M57.02): a running flock without a line of today, in the evening.
             'poultry.evening' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'fish.lease_end' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.fishery.lease.view', 'module' => 'agri.fishery', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 47 (M85.01)
+            'fish.evening' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.fishery', 'urgent' => false, 'push' => true, 'push_template' => null], // batch 47 (M85.03)
             // Batch 36 (M60.02): farmers whose collection day is today; (M59.04): the day before a buyer takes a booked animal.
             // Batch 37 (M61.04): advances against sacks to pay back tomorrow, once for all.
             'sack_advance.due' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.rice_mill.advance.view', 'module' => 'agri.rice_mill', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -5750,6 +5763,15 @@ return [
     // percent below the day before at which feed or water of a bird is called low, and the evening notice of a day not written (in the app; a farm can switch it off).
     'poultry' => ['back_days' => 7, 'bag_kg' => 50, 'drop_pct' => 25, 'sheet_max' => 40, 'table_days' => 60, 'blank_days' => 31, 'notice_on' => true, 'notice_time' => '20:00'],
 
+    // Batch 47 (M85.01, M85.02): ponds, leases and cycles of a fish farm (FishPonds\Support\PondSettings and FishCycles\Support\CycleSettings have all of them): units a size is typed in,
+    // ponds added at once, days before the news of the end of a lease and its hour, days a payment is reminded before; rows of fish on a form, ended cycles in the list. No stocking density stands here.
+    'fish_ponds' => ['units' => ['decimal', 'bigha', 'acre', 'katha', 'hectare'], 'many_max' => 30, 'end_days' => 30, 'news_time' => '09:25', 'remind_days' => 7],
+    'fish_cycles' => ['rows' => 3, 'rows_max' => 10, 'finished_shown' => 20, 'days_shown' => 30],
+
+    // Batch 47 (M85.03): the daily pages of a fish farm (FishDaily\Support\FishDailySettings has all of them): days back the sheet takes, ponds on a sheet, the word in the
+    // evening, lines of the empty sheet, how old work on an empty pond may be to be offered to its next cycle.
+    'fish_daily' => ['back_days' => 7, 'sheet_max' => 40, 'notice_on' => true, 'notice_time' => '20:00', 'blank_days' => 31, 'before_days' => 180],
+
     // Batch 35 (M57.04, M57.05): eggs, sales and profit of a poultry farm (PoultryEggs\Support\EggSettings has all of them): pieces in the measures eggs are counted and
     // priced in, days back that the sheet of eggs takes, how far back eggs sold at once are shared over the flocks, flocks side by side.
     'poultry_eggs' => ['units' => ['tray' => 30, 'dozen' => 12, 'hali' => 4, 'hundred' => 100, 'piece' => 1], 'back_days' => 7, 'shared_days' => 30, 'compared' => 6],
@@ -5844,11 +5866,18 @@ return [
             'kiln' => ['kiln_license', 'environment_clearance', 'trade_license', 'fire_license'], // batch 43 (M72.05)
             'clinic' => ['drug_license', 'trade_license'], // batch 45 (M78)
             'pharmacy' => ['drug_license', 'trade_license'], // batch 46 (M83.05)
+            'hatchery' => ['fish_hatchery_registration'], // batch 47 (M85.05): only while he has a hatchery
+            'fish_farm' => ['fish_farm_registration'], // batch 47 (M85)
         ],
         'renew_from_days' => ['drug_license' => 90],
-        'renew_by_days' => ['kiln_license' => 30], // batch 43: at least 30 days before the end (act of 2013 on brick kilns, section 9(6))
-        'law' => ['drug_license' => ['feed', 'clinic', 'pharmacy'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln']],
+        'renew_by_days' => ['kiln_license' => 30, 'fish_hatchery_registration' => 30], // batch 43: at least 30 days before the end (act of 2013 on brick kilns, section 9(6))
+        'law' => ['drug_license' => ['feed', 'clinic', 'pharmacy'], 'feed_license' => ['feed'], 'agri_market_license' => ['mill', 'storage'], 'kiln_license' => ['kiln'], 'environment_clearance' => ['kiln'], 'fish_hatchery_registration' => ['hatchery'], 'fish_farm_registration' => ['fish_farm']],
     ],
+
+    // Batch 47 (M85.05): a hatchery (Hatchery\Support\HatchSettings has all of them and says what each means): rows on a form of sale, figures above which a number is a slip of the finger, rows of a
+    // list, and the heading each kind of cost stands on (to confirm with the accountant). No dose, no number of eggs, no survival and no price is here or anywhere.
+    'hatchery' => ['sale_rows' => 3, 'sale_rows_max' => 12, 'brood_max' => 100000, 'gram_max' => 100000000, 'piece_max' => 2000000000, 'per_kg_max' => 1000000, 'hours_max' => 2000, 'per_page' => 25, 'list_max' => 300,
+        'headings' => ['hormone' => '5982', 'medicine' => '5982', 'feed' => '5981', 'brood' => '5980', 'labour' => '5140', 'carriage' => '5200', 'oxygen' => '5290', 'electricity' => '5290', 'other' => '5290']],
 
     // Batch 37 (M61.01): a rice mill (MillRuns\Support\MillSettings has all of them): kilos and sacks above which a figure is a slip of the finger, highest moisture and days of drying that can be
     // typed, by-products on one form, earlier runs his own average is made of, days ahead a run can be noted. What the business does and the usual allowance are its own (/panel/mill_settings).
@@ -5998,6 +6027,14 @@ return [
     // entry (guards against a slip of the finger), several who did one piece of work, the largest share of one, months of the attendance book that are looked at, rows on a page. No wage is proposed.
     'work_wages' => ['max_rate' => 100000, 'max_sum' => 1000000, 'qty_max' => 100000000, 'makers_max' => 10, 'share_max' => 100, 'months_back' => 12, 'per_page' => 30],
 
+    // Batch 47 (M84.02): job cards of a garage (GarageJobs\Support\Settings): the rules a garage starts with (no work without the customer's yes, asked again for any increase), then most problems, lines and usual
+    // work, the highest price in taka, days ahead a vehicle may be promised, days back a card may be written, rows of a list and of the mechanic's page.
+    'garage_jobs' => ['defaults' => ['ask_yes' => 1, 'more_kind' => 'any', 'more_value' => '0', 'look_words' => '', 'slip_words' => ''], 'problems_max' => 15, 'lines_max' => 80, 'works_max' => 200, 'price_max_taka' => 9999999, 'promise_days_max' => 365, 'back_days_max' => 60, 'per_page' => 30, 'board_max' => 60],
+
+    // Batch 47 (M84.04): mechanics of a garage (GarageMechanics\Support\MechanicSettings): most taka a fixed commission for one work can be (guards against a slip of the finger), people on one work, the largest
+    // share, rows of a month on one page. No figure of a commission is proposed.
+    'garage_mechanics' => ['fixed_max' => 100000, 'hands_max' => 6, 'share_max' => 100, 'rows_max' => 500],
+
     // Batch 44 (M74.03, M75.03): attendance and the book of days taught (EduDays\Support\DaySettings has all of them): days back anybody may write (older ones: who runs the batches, or the tutor), days of not coming one after the
     // other until the office is told, days looked at for it, minutes until an SMS goes by itself, extra lessons of a batch on one day, students on that list, months of the sheet.
     'edu_days' => ['back_days' => 7, 'in_a_row' => 3, 'look_back' => 45, 'sms_after' => 30, 'extra_max' => 4, 'missing_max' => 100, 'months_back' => 36],
@@ -6036,6 +6073,9 @@ return [
     // Batch 45 (M78.03): vaccines of a vet clinic (VetVaccines\Support\SmsRules has all of them): SMS before the day start off; before = days before (1 to 7), hours in which they go, SMS of one run, the hour of
     // the notice in the app, days the list looks ahead. After how long a vaccine is given again stands nowhere here: that is the clinic's own list.
     'vet_sms' => ['sms' => 0, 'before' => 1, 'sms_day' => 50, 'sms_month' => 1000, 'before_max' => 7, 'sms_from' => 9, 'sms_until' => 21, 'sms_batch' => 20, 'notice_time' => '08:00', 'ahead_days' => 30],
+    // Batch 47 (M84.05): SMS of a garage to its customers (GarageReminders\Support\SmsRules has all of them): both switches off, days and limits empty until the owner types them; hours, minutes
+    // "ready" waits after the press, days after which it is not sent any more, hour of the notice in the app, hour at which the guesses by km are worked out anew.
+    'garage_sms' => ['ready' => 0, 'service' => 0, 'before' => null, 'sms_day' => null, 'sms_month' => null, 'before_max' => 30, 'sms_day_max' => 500, 'sms_month_max' => 10000, 'sms_from' => 9, 'sms_until' => 20, 'ready_wait_minutes' => 5, 'ready_late_days' => 3, 'notice_time' => '08:05', 'refresh_time' => '01:20'],
 
     // Batch 43 (M73.02, M74.02): fees of students (EduFees\Support\FeeSettings has all of them): most of one fee or receipt in taka (a guard against a slip of the finger), months paid ahead at most, months back a month
     // can be set, students one press can ask, students a search shows, fees on one receipt, rows on a page; "start" is what a business begins with: until which day of a month its fee is expected (10, to be confirmed)

@@ -39,6 +39,9 @@ final class Heads
 
     public const OUT = ['sold', 'given', 'home', 'other'];
 
+    /** Fish taken from one pond to another (batch 47): out of one cycle, into the other; only FishCycles\Support\Moves writes it. */
+    public const MOVED = 'moved';
+
     public static function of(LivestockUnit|LivestockBatch $of): HeadCount
     {
         $unit = $of instanceof LivestockUnit ? $of : null;
@@ -87,7 +90,7 @@ final class Heads
      */
     public static function take(LivestockUnit|LivestockBatch $from, int $heads, string $why, string $day, ?string $userId, array $more = []): string
     {
-        in_array($why, self::OUT, true) || throw new \InvalidArgumentException("No such reason: {$why}");
+        in_array($why, [...self::OUT, self::MOVED], true) || throw new \InvalidArgumentException("No such reason: {$why}");
 
         return (string) self::move($from, LivestockRecord::OUT, $why, -$heads, $day, $userId, $more)->getKey();
     }
@@ -103,7 +106,7 @@ final class Heads
      */
     public static function put(LivestockUnit|LivestockBatch $to, int $heads, string $why, string $day, ?string $userId, array $more = []): string
     {
-        in_array($why, self::IN, true) || throw new \InvalidArgumentException("No such reason: {$why}");
+        in_array($why, [...self::IN, self::MOVED], true) || throw new \InvalidArgumentException("No such reason: {$why}");
 
         return (string) self::move($to, LivestockRecord::IN, $why, $heads, $day, $userId, $more)->getKey();
     }

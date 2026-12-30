@@ -5,6 +5,7 @@ namespace App\Modules\Stock\Support;
 use App\Models\Business;
 use App\Models\JournalEntry;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Stock\Models\StockEntry;
 use App\Modules\Stock\Models\StockEntryLine;
@@ -78,6 +79,7 @@ final class Adjustments
             };
 
             if ($kind === 'count') {
+                BooksLock::take((string) $business->id);
                 // Lock the store's balance row while the difference is worked out.
                 DB::table('stock_balances')->where('item_id', $item->id)->where('stock_location_id', $store->id)->lockForUpdate()->first();
                 $counted = $qtyBase;

@@ -29,7 +29,7 @@ class WorkWageDemoTest extends TestCase
 
         foreach ([1, 2, 3] as $time) {
             // As after a rollback of these tables: the vouchers and the people are still there.
-            $time === 3 && DB::statement('truncate work_wage_payments, work_wage_lines, work_entries, work_wage_runs, work_wage_rates');
+            $time === 3 && DB::statement('truncate work_wage_payments, work_wage_lines, work_entries, work_wage_runs, work_wage_rates cascade');
             $this->seed(FactoryDemoSeeder::class);
             $this->assertSame([2, 1, 1, 3], [DB::table('work_wage_rates')->count(), DB::table('work_wage_runs')->count(), DB::table('work_wage_payments')->count(), DB::table('employees')->count()], "run $time");
             $this->assertGreaterThan(2, DB::table('work_entries')->count());

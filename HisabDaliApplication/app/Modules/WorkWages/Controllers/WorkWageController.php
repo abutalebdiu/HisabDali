@@ -82,7 +82,7 @@ class WorkWageController extends Controller
     {
         [$business, $trade] = [self::business(), self::trade()];
         $period = ReportPeriod::fromRequest($request);
-        $by = in_array($request->query('by'), WageReport::BY, true) ? (string) $request->query('by') : WageReport::BY[0];
+        $by = in_array($request->query('by'), WageReport::ways($trade), true) ? (string) $request->query('by') : WageReport::BY[0];
         $entry = ReportRegistry::find(WageReport::key($trade));
         $report = WageReport::report($business, $trade, $period, $by);
         $format = $request->query('export');

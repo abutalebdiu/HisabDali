@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Voucher;
 use App\Modules\BuildGoods\Support\BuildSettings;
 use App\Modules\BuildGoods\Support\GoodsChoices;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Sales\Support\SalesService;
@@ -73,6 +74,7 @@ final class SiteSales
     public static function take(Business $b, CustomerSite $site, array $data, ?string $userId): Voucher
     {
         return DB::transaction(function () use ($b, $site, $data, $userId) {
+            BooksLock::take((string) $b->getKey());
             // The customer first: two collections at once must not take the same open sale.
             DB::table('parties')->where('id', $site->party_id)->lockForUpdate()->first();
             $site = Sites::lock($b, (string) $site->getKey());

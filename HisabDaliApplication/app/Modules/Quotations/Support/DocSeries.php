@@ -2,6 +2,7 @@
 
 namespace App\Modules\Quotations\Support;
 
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Stock\Support\Numbers;
 use App\Modules\Vouchers\Support\VoucherSettings;
 use App\Support\Numbering\Highest;
@@ -23,7 +24,7 @@ final class DocSeries
         $digits = max(4, (int) VoucherSettings::get('sequence_digits'));
 
         return DB::transaction(function () use ($businessId, $table, $column, $prefix, $tail, $digits) {
-            DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
+            BooksLock::take($businessId);
 
             return $prefix.$tail.str_pad((string) (Highest::of($table, $column, $prefix, $tail, $businessId) + 1), $digits, '0', STR_PAD_LEFT);
         });

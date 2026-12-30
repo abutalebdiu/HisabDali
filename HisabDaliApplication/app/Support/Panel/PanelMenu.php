@@ -325,6 +325,22 @@ class PanelMenu
                 $items[] = self::item('items', __('panel.menu.vet_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
                 $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
             }
+            // Batch 47: what else a garage (M84) and a fish farm (M85) have.
+            if (in_array('M84', $on, true)) {
+                $items[] = self::item('garage_work', __('panel.menu.garage_work'), 'check', 'service.garage.work.record', route: 'panel.garage_work.index');
+                $items[] = self::item('garage_wages', __('panel.menu.garage_wages'), 'cash', 'service.garage.wage.view', route: 'panel.garage_wages.index');
+                $items[] = self::item('garage_warranties', __('panel.menu.garage_warranties'), 'shield', 'service.garage.reminder.view', route: 'panel.garage_warranties.index');
+                $items[] = self::item('garage_report', __('panel.menu.garage_report'), 'chart', 'service.garage.report.view', route: 'panel.garage_report.index');
+                $items[] = self::item('items', __('panel.menu.garage_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
+            if (in_array('M85', $on, true)) {
+                $items[] = self::item('fish_arots', __('panel.menu.fish_arots'), 'users', 'agri.fishery.arot.view', route: 'panel.fish_arots.index');
+                $items[] = self::item('fish_leases', __('panel.menu.fish_leases'), 'key', 'agri.fishery.lease.view', route: 'panel.fish_leases.index');
+                $items[] = self::item('licences', __('panel.menu.fish_licences'), 'shield', 'core.document.document.view', route: 'panel.licences.index');
+                $items[] = self::item('items', __('panel.menu.fish_items'), 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
+            }
             // Batch 46: what else a restaurant (M82) and a pharmacy (M83) have.
             if (in_array('M82', $on, true)) {
                 $items[] = self::item('rest_bills', __('panel.menu.rest_bills'), 'cash', 'service.restaurant.bill.record', route: 'panel.rest_bills.index');
@@ -856,6 +872,17 @@ class PanelMenu
         'pharmacy:Batch and expiry' => ['expiry_watch', 'bell', 'core.inventory.lot.view', 'panel.expiry_watch.index'],
         'pharmacy:Company dues' => ['company_dues', 'cash', 'commerce.pharmacy.company.view', 'panel.company_dues.index'],
         'pharmacy:Licences' => ['licences', 'shield', 'core.document.document.view', 'panel.licences.index'],
+        // Batch 47: a garage (M84) and a fish farm with its hatchery (M85). "Cycle profit" is M85.06.
+        'garage:Customer vehicles' => ['garage_vehicles', 'arrow', 'service.garage.vehicle.view', 'panel.garage_vehicles.index'],
+        'garage:Job cards' => ['garage_jobs', 'doc', 'service.garage.job.view', 'panel.garage_jobs.index'],
+        'garage:Parts and labour bill' => ['garage_bills', 'cash', 'service.garage.bill.record', 'panel.garage_bills.index'],
+        'garage:Mechanics' => ['garage_mechanics', 'users', 'service.garage.wage.view', 'panel.garage_mechanics.index'],
+        'garage:Service reminders' => ['garage_reminders', 'bell', 'service.garage.reminder.view', 'panel.garage_reminders.index'],
+        'fish:Ponds' => ['fish_ponds', 'home', 'agri.livestock.unit.view', 'panel.fish_ponds.index'],
+        'fish:Culture cycles' => ['fish_cycles', 'calendar', 'agri.livestock.unit.view', 'panel.fish_cycles.index'],
+        'fish:Feed and treatment' => ['fish_daily', 'check', 'agri.livestock.record.create', 'panel.fish_daily.index'],
+        'fish:Harvest and sales' => ['fish_sales', 'cash', 'agri.livestock.money.create', 'panel.fish_sales.index'],
+        'fish:Hatchery' => ['hatchery', 'sparkle', 'agri.fishery.hatchery.view', 'panel.hatchery.index'],
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

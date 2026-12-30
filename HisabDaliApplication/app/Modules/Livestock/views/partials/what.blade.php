@@ -12,6 +12,7 @@
         default => [$r->detail('name'), $r->qty ? StockPick::amount($r->qty, $r->unit) : null, $r->detail('dose')],
     };
     $bits[] = $r->batchKind?->name;
+    $bits[] = $r->kind === 'note' && $r->detail('look') ? __('fish_daily.look_is', ['look' => __('fish_daily.looks.'.$r->detail('look'))]) : null; // batch 47 (M85.03)
     $bits[] = $r->kind === 'note' ? $r->detail('note') : null;
 @endphp
 {{ implode(' · ', array_filter($bits, fn ($b) => $b !== null && $b !== '')) }}

@@ -1,0 +1,4 @@
+{{-- M84.04 What somebody has in hand now. Needs $jobs (Hands::now of one mechanic). Added by hand (batch 47). --}}
+@php use App\Support\Access\Access; use App\Support\Display; $link = \Illuminate\Support\Facades\Route::has('panel.garage_jobs.show') && Access::allows('service.garage.job.view'); @endphp
+<ul class="space-y-0.5 text-sm">@foreach ($jobs as $j)<li>@if ($link)<a href="{{ route('panel.garage_jobs.show', $j['job_id']) }}" class="underline decoration-gray-300">{{ __('garage_commission.job', ['n' => Display::digits((string) $j['serial'])]) }}</a>@else{{ __('garage_commission.job', ['n' => Display::digits((string) $j['serial'])]) }}@endif
+    · {{ $j['vehicle'] }} <span class="text-gray-600">· {{ __('garage_commission.works_left', ['n' => Display::number($j['works'])]) }}@if ($j['promised_on']) · {{ __('garage_commission.promised', ['day' => Display::date(\Illuminate\Support\Carbon::parse($j['promised_on']))]) }}@endif</span></li>@endforeach</ul>

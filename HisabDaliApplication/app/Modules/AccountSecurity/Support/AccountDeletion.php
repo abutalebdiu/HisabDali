@@ -560,6 +560,21 @@ class AccountDeletion
                 \App\Modules\BrickSales\Support\BrickSales::forget((string) $user->getKey());
             }
 
+            // M85.05 (batch 47): words about brood fish, rounds, what was used and sales of this owner's closed hatcheries.
+            if (Schema::hasTable('hatch_moves')) {
+                \App\Modules\Hatchery\Support\Lots::forget((string) $user->getKey());
+            }
+
+            // M85.01 to M85.04 (batch 47): words about leases, cycles, arots and sales of this owner's closed fish farms.
+            if (Schema::hasTable('fish_sale_slips')) {
+                \App\Modules\FishSales\Support\FishSales::forget((string) $user->getKey());
+            }
+
+            // M84.04 (batch 47): the garage keeps its mechanics without this login; names in this owner's closed garages go.
+            if (Schema::hasTable('garage_commissions')) {
+                \App\Modules\GarageMechanics\Support\Mechanics::forget((string) $user->getKey());
+            }
+
             // M72.03 (batch 42): words about sardars of a brick kiln.
             if (Schema::hasTable('brick_settlings')) {
                 \App\Modules\BrickDadons\Support\Sardars::forget((string) $user->getKey());
@@ -709,6 +724,22 @@ class AccountDeletion
             // M78.03 (batch 45): who agreed to SMS and who was told of a vaccine day, of this owner's closed vet clinics.
             if (Schema::hasTable('vet_messages')) {
                 \App\Modules\VetVaccines\Support\VaccineSms::forget((string) $user->getKey());
+            }
+
+            // M84.01, M84.02 (batch 47): vehicles of customers and words about them in this owner's closed garages.
+            if (Schema::hasTable('garage_jobs')) {
+                \App\Modules\GarageJobs\Support\Jobs::forget((string) $user->getKey());
+            }
+
+            // M84.03 (batch 47): names of shops and words beside parts from outside, of this owner's closed garages.
+            if (Schema::hasTable('garage_outside_parts')) {
+                \App\Modules\GarageBills\Support\OutsideParts::forget((string) $user->getKey());
+            }
+
+            // M84.05 (batch 47): next services of customers' vehicles, who agreed to SMS and who was told, of this owner's closed garages.
+            if (Schema::hasTable('garage_messages')) {
+                \App\Modules\GarageReminders\Support\GarageSms::forget((string) $user->getKey());
+                \App\Modules\GarageReminders\Support\Reminders::forget((string) $user->getKey());
             }
 
             // M43.04 (batch 27): trips of a laundry lose the link to this login; addresses of customers of this owner's closed laundries go.

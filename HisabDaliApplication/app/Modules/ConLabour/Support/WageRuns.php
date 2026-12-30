@@ -11,6 +11,7 @@ use App\Modules\Labour\Models\Worker;
 use App\Modules\Labour\Support\WageBook;
 use App\Modules\Labour\Support\WageOverpaid;
 use App\Modules\Labour\Support\WagePosting;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Support\Audit\Audit;
 use App\Support\Display;
@@ -47,6 +48,7 @@ final class WageRuns
             $sums += array_fill_keys(array_keys($off), 0);
             $sums === [] && throw new LabourException('nobody_paid', [], 'pay');
             // All of them first, by id: two payments to many never wait for each other the wrong way round.
+            BooksLock::take($id); // batch 47: before the workers
             $workers = Worker::query()->withoutGlobalScope('business')->where('business_id', $id)->whereIn('party_id', array_keys($sums))->with('party')->orderBy('id')->lockForUpdate()->get();
             $workers->count() === count($sums) || throw new LabourException('not_worker', [], 'pay');
 

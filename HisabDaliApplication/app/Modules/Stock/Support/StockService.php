@@ -4,6 +4,7 @@ namespace App\Modules\Stock\Support;
 
 use App\Models\Business;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Stock\Models\CostAdjustment;
 use App\Modules\Stock\Models\StockLocation;
@@ -271,6 +272,8 @@ final class StockService
         ksort($changes);
 
         DB::transaction(function () use ($business, $changes, $kind, $date, $entryId, $operationId, $inputs) {
+            BooksLock::take((string) $business->getKey());
+
             foreach ($changes as $itemId => $paisa) {
                 $row = DB::table('item_costs')->where('business_id', $business->getKey())->where('item_id', $itemId)->lockForUpdate()->first();
                 $qty = $row === null ? 0 : Num::parse((string) $row->qty_on_hand, Num::QTY);
@@ -351,6 +354,7 @@ final class StockService
      */
     private static function lock(Business $business, array $lines): array
     {
+        BooksLock::take((string) $business->getKey()); // batch 47: whoever moves goods has the business first
         $now = now();
         $itemIds = [];
         $pairs = [];

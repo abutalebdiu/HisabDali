@@ -4,6 +4,7 @@ namespace App\Modules\UsedPhones\Support;
 
 use App\Models\Business;
 use App\Models\Voucher;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Purchases\Support\PurchaseBook;
@@ -52,6 +53,7 @@ final class Exchanges
                 }
 
                 $party = UsedBook::seller($b, $data, 'customer');
+                BooksLock::take((string) $b->getKey());
                 // The person before the rest, as SetOffs does.
                 Party::query()->withoutGlobalScope('business')->whereKey($party->getKey())->lockForUpdate()->first();
                 $out = SellRow::of($b, (array) $data['out'], 'out');

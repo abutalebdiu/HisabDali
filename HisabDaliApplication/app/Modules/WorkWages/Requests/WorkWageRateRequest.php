@@ -5,6 +5,7 @@ namespace App\Modules\WorkWages\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\WorkWages\Models\WorkWageRate;
+use App\Modules\WorkWages\Support\Trades;
 use App\Modules\WorkWages\Support\WageSettings;
 use App\Support\FieldRules;
 
@@ -33,7 +34,7 @@ class WorkWageRateRequest extends FormRequest
             'item_id' => ['nullable', 'string', 'uuid'],
             'party_id' => ['nullable', 'string', 'uuid'],
             'step' => ['nullable', ...FieldRules::shortText(40)],
-            'basis' => ['required', ...FieldRules::oneOf(WorkWageRate::BASES)],
+            'basis' => ['required', ...FieldRules::oneOf(Trades::hasPieces((string) ($this->route()?->defaults['trade'] ?? '')) ? WorkWageRate::BASES : [WorkWageRate::DAY])],
             'per_qty' => ['nullable', 'required_if:basis,'.WorkWageRate::PIECE, 'numeric', 'decimal:0,3', 'gt:0', 'max:999999'],
             'rate' => ['required', ...FieldRules::moneyOrZero(), 'max:'.WageSettings::get('max_rate')],
             'starts_on' => ['required', ...FieldRules::planDate()],

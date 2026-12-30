@@ -4,6 +4,7 @@ namespace App\Modules\PriceLists\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Items\Models\Item;
+use App\Modules\Pos\Support\PosPrices;
 use App\Modules\PriceLists\Models\PriceList;
 use App\Modules\PriceLists\Models\PriceListLine;
 use App\Modules\PriceLists\Models\PriceListParty;
@@ -216,9 +217,14 @@ class PriceListController extends Controller
 
         // Batch 46 (M83.03): a strip or box of medicine at its own price on the sale form too, never at that of a piece.
         if ($found === null && \App\Modules\Reports\Support\ModuleSwitch::on(CurrentBusiness::get(), 'M83')) {
-            $found = \App\Modules\Pos\Support\PosPrices::itemPrice(CurrentBusiness::get(), $itemId, $uuid('unit_id'), $date);
+            $found = PosPrices::itemPrice(CurrentBusiness::get(), $itemId, $uuid('unit_id'), $date);
         }
 
-        return response()->json($found === null ? $none : ['rate' => $found['rate'], 'list_name' => $found['list_name']]);
+        // Batch 47: no list has it: the product's own price in this unit beside it, for the forms (price_lists::partials.line_price).
+        if ($found === null) {
+            return response()->json($none + ['own' => PosPrices::itemPrice(CurrentBusiness::get(), $itemId, $uuid('unit_id'), $date)['rate'] ?? null]);
+        }
+
+        return response()->json(['rate' => $found['rate'], 'list_name' => $found['list_name']]);
     }
 }

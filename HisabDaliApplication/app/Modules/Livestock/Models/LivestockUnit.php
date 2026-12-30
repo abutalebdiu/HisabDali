@@ -79,6 +79,12 @@ class LivestockUnit extends Model
         return $this->hasOne(\App\Modules\FatCattle\Models\FatAnimal::class, 'livestock_unit_id')->withoutGlobalScope('business');
     }
 
+    /** M85.01 What a fish farm knows of a pond (batch 47); null for one no page of it has touched. */
+    public function fish(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(\App\Modules\FishPonds\Models\FishPond::class, 'livestock_unit_id')->withoutGlobalScope('business');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

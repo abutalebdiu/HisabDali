@@ -20,6 +20,12 @@ final class WageReport
 {
     public const BY = ['person', 'good', 'step', 'month'];
 
+    /** Without goods and steps (a garage) only by person and month. @return list<string> */
+    public static function ways(string $trade): array
+    {
+        return Trades::hasPieces($trade) ? self::BY : ['person', 'month'];
+    }
+
     private const MONEY = ['pieces', 'jobs', 'days', 'hand', 'total'];
 
     /** Its key in the list of reports. */

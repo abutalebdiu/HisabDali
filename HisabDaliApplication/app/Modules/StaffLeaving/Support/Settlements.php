@@ -541,7 +541,7 @@ final class Settlements
     private static function under(StaffLeaving $leaving, Closure $do, bool $writes = false): StaffLeaving
     {
         return DB::transaction(function () use ($leaving, $do, $writes) {
-            $business = Business::query()->whereKey($leaving->business_id)->when($writes, fn ($q) => $q->lockForUpdate(), fn ($q) => $q->sharedLock())->firstOrFail();
+            $business = Business::query()->whereKey($leaving->business_id)->when($writes, fn ($q) => $q->lockForUpdate(), fn ($q) => $q->lock(\App\Modules\Ledger\Support\BooksLock::MODE))->firstOrFail();
             $person = StaffHold::people($business, [(string) $leaving->employee_id])->sole();
             $row = StaffLeaving::query()->withoutGlobalScope('business')->whereKey($leaving->getKey())->lockForUpdate()->firstOrFail();
             $row->setRelation('employee', $person);

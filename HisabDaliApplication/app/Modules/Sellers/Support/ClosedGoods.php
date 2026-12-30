@@ -4,12 +4,13 @@ namespace App\Modules\Sellers\Support;
 
 use App\Models\Business;
 use App\Models\ProductCategory;
+use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\Listings\Models\OnlineListing;
 use App\Modules\Reports\Support\ModuleSwitch;
 use Illuminate\Support\Facades\DB;
 
 /**
- * M83.05 Medicine of a pharmacy (M83) counts online as the closed category
+ * M83.05, M60, M78 Medicine of a pharmacy (M83) counts online as the closed category
  * "medicine", whatever name or category its product or its listing has: what
  * it is stands in feed_goods (medicine, vaccine or supplement). So it goes
  * online only when the admin's rule has the legal permission and the shop has
@@ -19,20 +20,27 @@ use Illuminate\Support\Facades\DB;
  * list of medicines (typed or imported elsewhere, taken off it) counts too,
  * until somebody writes there that it is no medicine ("tool"); that word does
  * not hold for one with a generic or in the form of a medicine.
- * Feed shops and vet clinics are as they were:
- * their goods are held by category and by the admin's words.
+ * Medicine and vaccine for animals, of a feed shop (M60), a vet clinic (M78) or
+ * any other business that has them on that list, are held the same way (batch
+ * 47): FeedGoods puts them in the category medicine, and moving or renaming
+ * them does not take them out of it. Feed, supplements (which stand with feed
+ * there) and tools go online as before, and so does a product that such a shop
+ * never put on the list.
  * Added by hand (batch 46).
  */
 final class ClosedGoods
 {
     public const KINDS = ['medicine', 'vaccine', 'supplement'];
 
+    /** Of animals: what the feed shop's own list calls medicine (FeedGood::VET). */
+    public const ANIMAL = FeedGood::VET;
+
     /** Forms that only a medicine has. */
     private const FORMS = ['tablet', 'capsule', 'syrup', 'suspension', 'drops', 'injection', 'saline', 'inhaler', 'suppository'];
 
     public const CATEGORY = 'medicine';
 
-    /** Which of these products are medicine of a pharmacy. @param array<int, ?string> $itemIds @return list<string> */
+    /** Which of these products are medicine, for people or for animals. @param array<int, ?string> $itemIds @return list<string> */
     public static function among(Business $business, array $itemIds): array
     {
         $ids = array_values(array_unique(array_filter(array_map(strval(...), $itemIds))));
@@ -45,7 +53,7 @@ final class ClosedGoods
         $rows = DB::table('items as i')->leftJoin('feed_goods as g', 'g.item_id', '=', 'i.id')->leftJoin('med_details as d', 'd.item_id', '=', 'i.id')
             ->where('i.business_id', $business->getKey())->whereIn('i.id', $ids)->get(['i.id', 'g.kind', 'd.id as med', 'd.generic_key', 'd.form']);
 
-        return $rows->filter(fn (object $r) => ($pharmacy || $r->med !== null)
+        return $rows->filter(fn (object $r) => in_array($r->kind, self::ANIMAL, true) || ($pharmacy || $r->med !== null)
             && ($r->kind === null || in_array($r->kind, self::KINDS, true) || filled($r->generic_key) || in_array($r->form, self::FORMS, true)))
             ->pluck('id')->map(strval(...))->values()->all();
     }

@@ -157,6 +157,31 @@ final class Batches
         });
     }
 
+    /**
+     * Opened by mistake (batch 47, FishCycles): only when nothing written for
+     * it stands any more. It then counts nowhere, and a pond is free again.
+     *
+     * @throws LivestockException has_records, batch_closed
+     */
+    public static function cancel(LivestockBatch $batch, string $reason, ?string $userId): void
+    {
+        DB::transaction(function () use ($batch, $reason) {
+            Heads::lock($batch->unit);
+
+            if (! $batch->runsNow()) {
+                throw new LivestockException('batch_closed', ['batch' => $batch->label()], 'reason');
+            }
+            if (LivestockRecord::query()->withoutGlobalScope('business')->standing()->where('livestock_batch_id', $batch->getKey())->exists()) {
+                throw new LivestockException('has_records', [], 'reason');
+            }
+
+            $batch->forceFill(['running_pond_id' => null])->save();
+            Operations::transition($batch->operation, 'cancelled', null, $reason);
+            Care::close($batch);
+            Audit::record('agri.livestock.unit.batch_cancelled', $batch, summary: self::said('batch_cancelled', $batch), meta: ['reason' => $reason], business: (string) $batch->business_id);
+        });
+    }
+
     // ------------------------------------------------------------------ steps
 
     private static function writeOff(LivestockBatch $batch, int $n, string $on, ?string $kindId, string $reason, ?string $userId): void

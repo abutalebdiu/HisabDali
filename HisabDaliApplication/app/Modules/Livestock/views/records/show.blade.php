@@ -33,7 +33,7 @@
         </section>
     @endif
     @if ($mayCancel)
-        @if ($record->detail('group') > 1)<p class="mb-2 max-w-2xl text-sm text-gray-600">{{ __('livestock.together', ['n' => Display::number($record->detail('group'))]) }}</p>@endif
+        @if ($record->detail('group') > 1)<p class="mb-2 max-w-2xl text-sm text-gray-600">{{ __('livestock.together'.($unit->isPond() ? '_ponds' : ''), ['n' => Display::number($record->detail('group'))]) }}</p>@endif
         <details class="card max-w-2xl" @if ($errors->any() || session('error')) open @endif><summary class="cursor-pointer font-medium text-red-700">{{ __('livestock.cancel_record') }}</summary>
             <form method="POST" action="{{ route('panel.livestock.records.cancel', $record) }}" class="mt-3 space-y-3" novalidate>@csrf
                 <x-form.textarea name="reason" :label="__('livestock.fields.reason')" required minlength="{{ $least }}" maxlength="200" :help="__('livestock.help.cancel')" />

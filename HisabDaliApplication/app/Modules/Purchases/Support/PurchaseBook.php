@@ -7,6 +7,7 @@ use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\Funds\Support\Funds;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
@@ -239,7 +240,7 @@ final class PurchaseBook
             }
 
             return $voucher;
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     /**
@@ -265,7 +266,7 @@ final class PurchaseBook
                 meta: ['old_id' => $old->id, 'new_id' => $new->id, 'reason' => $reason]);
 
             return [$old, $new];
-        }));
+        }), BooksLock::ATTEMPTS);
     }
 
     /** A purchase may be reversed: posted and no unreversed return of it (FR-M11.01-11, MSG-M11.01-08). */
@@ -449,6 +450,8 @@ final class PurchaseBook
         ]);
 
         return DB::transaction(function () use ($business, $party, $data, $lines, $total, $setOff, $userId, $origin, $channel) {
+            // The business before the person, as every voucher does: it holds the business and then points to the person (batch 47).
+            BooksLock::take((string) $business->getKey());
             // The balance is read inside the transaction, after the party row is locked (concurrency, M11.02 edge cases).
             DB::table('parties')->where('id', $party->id)->lockForUpdate()->first();
 
@@ -478,7 +481,7 @@ final class PurchaseBook
             Suppliers::ensureRole($party, $voucher);
 
             return $voucher;
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     // ------------------------------------------------------------------ helpers

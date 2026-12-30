@@ -14,7 +14,7 @@ return [
         [
             'key' => 'core.document.licences', 'label_bn' => 'লাইসেন্স ও কাগজ', 'label_en' => 'Licences and papers',
             'permission' => 'core.document.document.view', 'money_permission' => null,
-            'widget' => 'list', 'period_aware' => false, 'max_rows' => 5, 'empty' => 'hide', 'offline' => 'last_copy', 'business_types' => ['feed', 'ricemill', 'brick', 'vet', 'pharmacy'],
+            'widget' => 'list', 'period_aware' => false, 'max_rows' => 5, 'empty' => 'hide', 'offline' => 'last_copy', 'business_types' => ['feed', 'ricemill', 'brick', 'vet', 'pharmacy', 'fish'],
             'route_web' => 'panel.licences.index', 'requires_modules' => ['core.document'], 'sort' => 71, 'provider' => LicencesCard::class,
         ],
     ],

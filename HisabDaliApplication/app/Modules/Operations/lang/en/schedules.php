@@ -95,6 +95,7 @@ return [
         'class_time' => 'Lesson times of a coaching centre', // batch 43 (M74.01)
         'chamber_time' => 'Hours of a chamber', // batch 44 (M76.01)
         'vet_vaccine' => 'Vaccine day of an animal', // batch 45 (M78.03)
+        'garage_service' => 'Next service of a vehicle', // batch 47 (M84.05)
         'daily_target' => 'Daily deposit of a driver',
         'travel_due' => 'Instalment for a journey',
         'event_day' => 'Day of an event', // batch 40

@@ -164,6 +164,8 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\DairyCows\Database\Seeders\DairyDemoSeeder::class);
             // Batch 35: "নমুনা পোল্ট্রি খামার" (M57): two running flocks and one that is sold.
             $this->call(\App\Modules\PoultryFlocks\Database\Seeders\PoultryDemoSeeder::class);
+            // Batch 47: "নমুনা মৎস্য খামার" (M85): four ponds, one on a lease, three cycles with feed and sample weights, sales at an arot, a round of a hatchery.
+            $this->call(\App\Modules\FishCycles\Database\Seeders\FishDemoSeeder::class);
             // Batch 36: "নমুনা গরু মোটাতাজাকরণ" (M59): five bulls of one lot, three weighings, feed, one sold and one booked.
             $this->call(\App\Modules\FatCattle\Database\Seeders\FatDemoSeeder::class);
             // Batch 36: "নমুনা ফিড ও ভেট দোকান" (M60): goods of two companies by lot, dues and a target, farmers on credit.
@@ -193,6 +195,8 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\ChamberPlaces\Database\Seeders\PlaceDemoSeeder::class);
             // Batch 45 (M77): a diagnostic centre by numbers of bills, both gates shut.
             $this->call(\App\Modules\DiagBills\Database\Seeders\DiagDemoSeeder::class);
+            // Batch 47 (M84): "নমুনা গ্যারেজ": six vehicles, eight job cards in different steps, a part from outside that is owed, two mechanics with a commission.
+            $this->call(\App\Modules\GarageBills\Database\Seeders\GarageDemoSeeder::class);
             // Batch 46 (M82): "নমুনা ভাতের হোটেল": a menu with half and full, recipes, six tables, the market, a week of orders and bills.
             $this->call(\App\Modules\RestBills\Database\Seeders\RestDemoSeeder::class);
             // Batch 46 (M83): "নমুনা ফার্মেসি": twelve invented medicines with batches, purchases with a due, two weeks of sales, returns to the company.

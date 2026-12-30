@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\Hr\Support\Employees;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\StaffFunds\Models\StaffTaxDeposit;
@@ -80,7 +81,7 @@ final class TaxDeposits
         }
 
         return DB::transaction(function () use ($business, $data, $userId) {
-            Business::query()->whereKey($business->getKey())->sharedLock()->first();
+            BooksLock::take((string) $business->getKey()); // batch 47: not shared, for a voucher follows
             SalaryKept::holdMonth($business, $data['month']);
             $have = StaffTaxDeposit::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('form_key', $data['key'])->first();
 

@@ -3,10 +3,11 @@
 /** Wages in a factory, a furniture workshop and a brick kiln (M70.03, M71.03, M72.03). Added by hand (batch 42). */
 return [
     'title' => 'Wages',
-    'titles' => ['factory' => 'Attendance and wages', 'furniture' => 'Wages of the makers', 'brick' => 'Wages of the kiln'],
+    'titles' => ['factory' => 'Attendance and wages', 'furniture' => 'Wages of the makers', 'brick' => 'Wages of the kiln', 'garage' => 'Wages and commission of mechanics'],
     'intro' => 'Who did what, what is owed and what was given.',
     'none' => 'There are no names yet. Add one below, then write who did what.',
     'none_brick' => 'There are no names yet. Add sardars on the page of money given ahead, and write who worked on how many bricks on the page of the season.',
+    'none_garage' => 'Nobody is here yet. Write names on the page of mechanics, and who did which work on the job card.',
     'counts' => ':ready pieces of work not reckoned',
     'n_entries' => ':n pieces of work',
     'pieces' => 'pcs',
@@ -21,8 +22,8 @@ return [
     'reckoned' => 'Reckoned',
     'ready' => 'Done, not reckoned yet',
     'more' => ':n more.',
-    'sardar' => 'Sardar',
-    'for_order' => ['factory' => 'For which order', 'furniture' => 'For which order', 'brick' => 'For which season'],
+    'sardar' => 'Sardar', 'sardar_garage' => 'takes work by the job',
+    'for_order' => ['factory' => 'For which order', 'furniture' => 'For which order', 'brick' => 'For which season', 'garage' => 'For which job card'],
     'elsewhere' => ':sum of the wages here was given from another page, so it is not counted as owed.',
     'once' => 'These wages go into your costs by themselves. Do not write them as an expense again.',
     'other_costs' => 'What you pay day labourers without a name goes on the page of ordinary expenses:',
@@ -41,23 +42,25 @@ return [
     'buttons' => [
         'reckon' => 'Reckon', 'pay' => 'Pay wages', 'ahead' => 'Pay ahead', 'pay_now' => 'Pay', 'save_run' => 'Keep the reckoning', 'show' => 'Show', 'who' => 'Who did it', 'undo_run' => 'Take the reckoning back', 'undo_pay' => 'Take the payment back', 'drop' => 'Remove this work', 'agree' => 'Keep the sum',
     ],
-    'add' => ['title' => 'New worker or maker', 'same' => 'Yes, this is the same person'],
+    'add' => ['title' => 'New worker or maker', 'title_garage' => 'Somebody new in the garage (is added to HR)', 'same' => 'Yes, this is the same person'],
     'since' => ['title' => 'Reckoning begins', 'help' => 'Work before this day is not reckoned here, for example because it was settled on paper. Leave it empty to count everything.'],
     'unrated' => ['title' => 'No wage set', 'help' => 'Until there is a rate or a sum this work is not reckoned. Let the rate begin before the day of the work.', 'set' => 'Set a rate'],
     'rates' => [
         'help' => 'What you pay for which work. A rate of the person counts first, then one of the product, then one of the step, then the one for everybody. Who is paid by the day gets nothing more for pieces unless there is a piece rate of their own.',
+        'help_garage' => 'What you pay whom for a day. Commission for work is not written here but on the page of mechanics, under "Rules of commission".',
         'days' => 'The days for day wages come from attendance: present or late is a whole day, half a day is half.',
         'none' => 'There is no rate yet. Write what you pay.', 'all_work' => 'All work', 'day_work' => 'Day wage', 'per_qty' => 'for :n', 'per_day' => 'for a day', 'from' => 'from :day', 'later' => 'begins later', 'old' => 'earlier rate', 'ended' => 'Ended', 'new_day' => 'New rate from a new day',
         'fixed' => 'Work that has its wage from another rate already is not changed by a new one. A wage by the day has the pieces of its days in it, also when it is written later.',
     ],
     'work' => [
-        'title' => 'Write work', 'help' => 'Who did what on which day. By the piece: how many. For an agreed sum: how much.', 'list' => 'Latest work', 'none' => 'No work has been written yet.', 'no_names' => 'Add names on the page of wages first.',
-        'brick_help' => 'Raw bricks, loading and taking out that you write with a name on the page of the season are not written here again. Write firing and other work here.', 'job_help' => 'If you do not know the sum yet, leave it empty and set it later.', 'sum_later' => 'The sum is set by whoever sees wages.', 'from_paper' => 'This comes from :what. Change it there.', 'papers' => ['factory_run' => 'the page of production', 'furniture_run' => 'the page of making', 'other' => 'the page where it was written'],
+        'title' => 'Write work', 'help' => 'Who did what on which day. By the piece: how many. For an agreed sum: how much.', 'list' => 'Latest work', 'none' => 'No work has been written yet.', 'no_names' => 'Add names on the page of wages first.', 'no_names_garage' => 'Add names on the page of mechanics first.',
+        'help_garage' => 'Commission for work on a bill comes by itself, do not write it here again. If you owe somebody a sum for other work, write it here.',
+        'brick_help' => 'Raw bricks, loading and taking out that you write with a name on the page of the season are not written here again. Write firing and other work here.', 'job_help' => 'If you do not know the sum yet, leave it empty and set it later.', 'sum_later' => 'The sum is set by whoever sees wages.', 'from_paper' => 'This comes from :what. Change it there.', 'papers' => ['factory_run' => 'the page of production', 'furniture_run' => 'the page of making', 'garage_bill_line' => 'a bill of the garage', 'other' => 'the page where it was written'],
         'drop_help' => 'Remove it if it was written wrongly. If it is reckoned, take that reckoning back first.',
     ],
     'attendance' => [
         'title' => 'Attendance', 'help' => 'This is the attendance of "Staff and attendance"; there is no second book.', 'day' => 'Day', 'month' => 'Month', 'hr_page' => 'Full attendance page', 'none' => 'Nobody is on the attendance list yet.', 'read_only' => 'Changing attendance needs the permission of "Staff and attendance".',
-        'save' => 'Keep attendance', 'not_yet' => 'Not marked', 'which_order' => 'Which order they worked on that day', 'which_season' => 'Which season they worked for that day', 'order_help' => 'If you say so, that day\'s wage is a cost of it. The wage is reckoned either way.', 'no_order' => 'None', 'came' => 'Present', 'sum' => ':full days, :half half days', 'reason' => 'Why you change an earlier day',
+        'save' => 'Keep attendance', 'not_yet' => 'Not marked', 'which_order' => 'Which order they worked on that day', 'which_season' => 'Which season they worked for that day', 'which_order_garage' => 'Which job card they worked on that day', 'order_help' => 'If you say so, that day\'s wage is a cost of it. The wage is reckoned either way.', 'no_order' => 'None', 'came' => 'Present', 'sum' => ':full days, :half half days', 'reason' => 'Why you change an earlier day',
         'days_paid' => ':n of these days are reckoned', 'saved' => 'Attendance of :n people kept.', 'ordered' => 'Which order it was, kept.',
     ],
     'makers' => [
@@ -81,6 +84,9 @@ return [
         'title' => 'Names of workers and makers come with "Staff and attendance" (HR)',
         'text' => 'While HR and salaries are off, no worker or maker can be added, reckoned or paid ahead. All earlier reckonings are still here; what is owed can be paid, and mistakes can be taken back.',
         'brick' => 'Reckoning a sardar needs no HR.',
+        'title_garage' => 'Wages of the staff of a garage come with "Employees and attendance" (HR)',
+        'text_garage' => 'While HR and salaries are off, work and commission of the staff are only counted and do not go into the accounts. Everything reckoned before is still here: what is owed can be paid, and a mistake can be taken back.',
+        'garage' => 'Somebody who takes work by the job needs no HR.',
         'go' => 'Switch on HR and salaries', 'ask' => 'Ask the owner to switch on HR and salaries on the page of modules.',
     ],
     'slip' => [

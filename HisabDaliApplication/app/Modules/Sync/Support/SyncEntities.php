@@ -176,6 +176,9 @@ final class SyncEntities
         'referral_fee' => ['health.diagnostic', 'health.diagnostic.referrer.view', null, null],
         'referral_fee_pay' => ['health.diagnostic', 'health.diagnostic.referrer.view', null, null],
         'dish_use' => ['service.restaurant', 'service.restaurant.recipe.view', null, null], // batch 46
+        'garage_wage' => ['service.garage', 'service.garage.wage.view', null, null], // batch 47
+        'garage_wage_pay' => ['service.garage', 'service.garage.wage.view', null, null],
+        'hatch_use' => ['agri.fishery', 'agri.fishery.hatchery.view', null, null],
         'med_return' => ['commerce.pharmacy', 'commerce.pharmacy.return.view', null, null],
         'med_return_end' => ['commerce.pharmacy', 'commerce.pharmacy.return.view', null, null],
         'livestock_use' => ['agri.livestock', 'agri.livestock.unit.view', null, null],

@@ -5,6 +5,7 @@ namespace App\Modules\Labour\Support;
 use App\Models\JournalEntry;
 use App\Modules\Labour\Models\Attendance;
 use App\Modules\Labour\Models\WagePayment;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Ledger\Support\PostingException;
 use App\Support\Audit\Audit;
@@ -189,6 +190,7 @@ class WagePosting
     public static function pay(WagePayment $payment, bool $online = true): WagePayment
     {
         return DB::transaction(function () use ($payment, $online) {
+            BooksLock::take((string) $payment->business_id); // batch 47: the business before the worker, as the pay of an employee has it
             \App\Modules\Labour\Models\Worker::query()->where('party_id', $payment->party_id)->lockForUpdate()->first();
 
             $owed = WageBook::owedTo($payment->business_id, $payment->party_id);

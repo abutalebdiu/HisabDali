@@ -8,6 +8,7 @@ use App\Modules\CoopMembers\Support\CoopException;
 use App\Modules\CoopMembers\Support\Members;
 use App\Modules\CoopProfit\Models\ProfitPart;
 use App\Modules\CoopProfit\Models\ProfitShare;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Meetings\Support\Meetings;
@@ -227,7 +228,7 @@ final class ProfitShares
     {
         Members::lock($business);
 
-        return Business::query()->whereKey($business->getKey())->sharedLock()->firstOrFail();
+        return Business::query()->whereKey($business->getKey())->lock(BooksLock::MODE)->firstOrFail(); // batch 47: not shared, for vouchers follow
     }
 
     /** "১ জুলাই ২০২৬" of a day. */

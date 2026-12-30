@@ -6,7 +6,7 @@
         @if ($manage)<a href="{{ route($base.'rates.create') }}" class="btn-primary">+ {{ __('ui.add_new', ['item' => __('work_wage_rates.singular')]) }}</a>@endif
     </div>
     @include('work_wages::partials.nav', ['at' => 'rates'])
-    <p class="mb-3 max-w-2xl text-sm text-gray-600">{{ __('work_wages.rates.help') }} {{ __('work_wages.rates.days') }} {{ __('work_wages.rates.fixed') }}</p>
+    <p class="mb-3 max-w-2xl text-sm text-gray-600">{{ \App\Modules\WorkWages\Support\Trades::words('rates.help', $trade) }} {{ __('work_wages.rates.days') }}@if (\App\Modules\WorkWages\Support\Trades::hasPieces($trade)) {{ __('work_wages.rates.fixed') }}@endif</p>
     @if ($workWageRates->isEmpty())<p class="card max-w-2xl text-gray-600">{{ __('work_wages.rates.none') }}</p>
     @else
         <ul class="card max-w-2xl divide-y divide-gray-100 !p-0">

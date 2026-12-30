@@ -12,6 +12,7 @@ use App\Modules\Operations\Support\Operations;
 use App\Modules\Operations\Support\OperationSettings;
 use App\Modules\Operations\Support\OwnEdit;
 use App\Modules\Operations\Support\ScheduleEngine;
+use App\Modules\Operations\Support\ScheduleLinks;
 use App\Modules\Operations\Support\ScheduleRules;
 use App\Support\Access\Access;
 use App\Support\Audit\Audit;
@@ -123,6 +124,8 @@ class ScheduleController extends Controller
     public function show(Schedule $schedule): View
     {
         $this->authorizeType($schedule->schedule_type, 'view');
+        // Batch 47 (M85.01): the lease of a pond has a key of its own.
+        abort_if(ScheduleLinks::isFishLease($schedule) && ! Access::allows('agri.fishery.lease.view'), 403);
         $schedule->load(['operation', 'asset', 'party']);
 
         $occurrences = ScheduleOccurrence::query()->with('activity')->where('schedule_id', $schedule->getKey())

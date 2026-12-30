@@ -25,6 +25,7 @@ return [
     'all_papers' => 'Last days of all papers',
     'confirm' => 'Source: bdlaws.minlaw.gov.bd and the government rules, looked up on 26 December 2026. Please ask a lawyer or the office what the rule means for you.',
     'confirm_kiln' => 'Source: the act on bdlaws.minlaw.gov.bd and the rules on a copy, docs.sayed.app/ecr/rules (not the gazette), looked up on 29 December 2026. Please ask a lawyer or the office what the rule means for your kiln.',
+    'confirm_fish' => 'Source: the hatchery act on bdlaws.minlaw.gov.bd and the act of 2020 on faolex.fao.org, looked up on 30 December 2026. Please check it: ask the district fisheries office or a lawyer what the rule means for you.',
     'law' => [
         'drug_license' => ['feed' => 'Drugs and Cosmetics Act 2023 (sections 2, 14, 15): it speaks of a licence for selling medicine, keeping it for sale or showing it; medicine for animals, birds, fish and bees is medicine too. A licence runs two years, and renewal can be asked for from 90 days before the end.',
             'clinic' => 'Drugs and Cosmetics Act 2023 (sections 2, 14, 15): it speaks of a licence for selling medicine, keeping it for sale or showing it; medicine for animals, birds, fish and bees is medicine too. If your clinic sells medicine, please ask first what you need. If it does not, press "I do not need it". A licence runs two years, and renewal can be asked for from 90 days before the end.',
@@ -36,6 +37,9 @@ return [
         ],
         'kiln_license' => ['kiln' => 'Brick Manufacturing and Brick Kilns Establishment (Control) Act 2013 (sections 4, 9): it speaks of a licence of the Deputy Commissioner for a kiln, and of an environmental clearance before it is asked for. A licence runs three years from the day it is given; renewal is to be asked for at least 30 days before the end. To leave time, the app sends its first word 60 days before.'],
         'environment_clearance' => ['kiln' => 'Write the date that stands on the clearance. By the Environment Conservation Rules 2023 (rule 20) a clearance runs one year in the orange and red classes, two in the yellow and five in the green, from the day it is given. In which class a kiln stands, please ask at the office of the Department of Environment.'],
+        // Batch 47 (M85.05).
+        'fish_hatchery_registration' => ['hatchery' => 'Fish Hatchery Act 2010: nobody may set up or run a hatchery for business without registration (section 5). The district fisheries officer gives the registration (section 4(1)). It has to be renewed every year, at least 30 days before a year from the day of registration is over (section 4(4)). No fry other than those approved in the registration certificate may be made (section 9). No hybridising without permission (section 6), and no inbreeding in induced breeding (section 7). The hatchery must be able to say which substances it uses and where they came from (section 12(2)); the page of each round has that list.'],
+        'fish_farm_registration' => ['fish_farm' => 'Fish and Fish Products (Inspection and Quality Control) Act 2020: the owner of a fish farm takes a registration of the farm (section 15); fish of a farm without it may not be exported (section 15(2)). Medicines and chemicals that are banned may not be used in a fish farm (section 16); which ones they are, please ask at the fisheries office.'],
     ],
     // Batch 46 (M83.05): selling medicine online, on the page of a pharmacy.
     'online' => [

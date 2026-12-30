@@ -48,7 +48,7 @@ use Illuminate\Support\Str;
  *
  * What it does, inside one DB transaction (a savepoint when the caller
  * already has one, so a later failure of the caller rolls it all back):
- * locks the business row for share and reads status and lock date
+ * locks the business row (BooksLock) and reads status and lock date
  * (BR-M13.11-05); drops zero lines (FR-M13.11-05; returns null when none
  * is left); resolves codes to this business's accounts (FR-M13.11-07);
  * checks every line has one side, parties where the account needs one
@@ -297,10 +297,13 @@ final class Posting
         }
     }
 
-    /** SELECT … FOR SHARE on the business row (BR-M13.11-05), then its status (BR-M13.11-07). */
+    /**
+     * The lock of the business row (BR-M13.11-05), then its status (BR-M13.11-07). Batch 47: the lock of BooksLock and
+     * not FOR SHARE: two people who both shared the row and then wanted a number of a voucher waited for each other.
+     */
     private static function lockBusiness(string $businessId, string $channel): Business
     {
-        $business = Business::query()->whereKey($businessId)->sharedLock()->first()
+        $business = Business::query()->whereKey($businessId)->lock(BooksLock::MODE)->first()
             ?? throw new PostingException(PostingException::FOREIGN_REFERENCE, [], 'business not found');
 
         if ($business->status === 'closed' || ($business->status === 'suspended')) {

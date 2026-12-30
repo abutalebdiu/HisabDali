@@ -1,0 +1,2 @@
+{{-- M85.05 Print and Excel of a list. Needs $what, $keep (query). Added by hand (batch 47). --}}
+<p class="mt-4 flex flex-wrap gap-x-5 text-sm"><a class="btn-link !px-0" href="{{ route('panel.hatchery.print', ['what' => $what] + $keep) }}">{{ __('hatchery.paper.print') }}</a>@if (\App\Support\Access\Access::allows('core.report.report.export'))<a class="btn-link !px-0" href="{{ route('panel.hatchery.export', ['what' => $what] + $keep) }}">{{ __('hatchery.paper.excel') }}</a>@endif</p>

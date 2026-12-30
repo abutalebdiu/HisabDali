@@ -23,6 +23,8 @@ return [
         $one('commerce.factory', 'panel.factory_wages.report', 'কারখানার মজুরি', 'Wages of the factory', 70),
         $one('commerce.furniture', 'panel.furniture_wages.report', 'কারিগরের মজুরি', 'Wages of the makers', 71),
         $one('commerce.brick', 'panel.brick_wages.report', 'ভাটার মজুরি', 'Wages of the kiln', 72),
+        // Batch 47 (M84.04).
+        ['description_bn' => 'মানুষ ও মাস ধরে কত মজুরি ও কমিশন: কাজ ধরে আর দিন হিসাবে।', 'description_en' => 'By person and month: commission and agreed sums, and wages by the day.'] + $one('service.garage', 'panel.garage_wages.report', 'মেকানিকের মজুরি ও কমিশন', 'Wages and commission of mechanics', 73),
     ],
     'cards' => [],
 ];

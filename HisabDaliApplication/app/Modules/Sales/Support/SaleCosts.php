@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Support;
 
 use App\Models\Voucher;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Stock\Models\StockMovement;
 use App\Modules\Stock\Support\CostMath;
 use App\Modules\Stock\Support\Num;
@@ -134,6 +135,7 @@ final class SaleCosts
         $itemIds = array_values(array_unique(array_column($stocked, 'item')));
         sort($itemIds);
 
+        BooksLock::take($businessId);
         $state = [];
         foreach (DB::table('item_costs')->where('business_id', $businessId)->whereIn('item_id', $itemIds)->orderBy('item_id')->lockForUpdate()->get() as $row) {
             $state[$row->item_id] = [

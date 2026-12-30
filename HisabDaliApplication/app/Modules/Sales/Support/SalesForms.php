@@ -5,8 +5,10 @@ namespace App\Modules\Sales\Support;
 use App\Models\Business;
 use App\Models\Unit;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Stock\Support\ItemUnits;
+use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\Stores;
 use App\Modules\Vouchers\Support\Vouchers;
 use Illuminate\Http\RedirectResponse;
@@ -35,13 +37,21 @@ final class SalesForms
                 'name' => (string) $item->name,
                 'units' => $units[(string) $item->id]['units'],
                 'unit' => $units[(string) $item->id]['unit'],
-                'rate' => $item->sell_price === null ? '' : rtrim(rtrim((string) $item->sell_price, '0'), '.'),
+                'rate' => $item->sell_price === null ? '' : self::rate((string) $item->sell_price, $units[(string) $item->id]['options'][$units[(string) $item->id]['unit']]['factor'] ?? 1000000),
                 'stocked' => $item->item_type !== 'service' && (bool) $item->track_stock,
                 'kg' => $item->baseUnit?->key === 'kg',
             ];
         }
 
         return $out;
+    }
+
+    /** The product's price of the unit the form begins with (a crop kept by the kilo may begin with মণ), without needless zeros. Batch 47. */
+    private static function rate(string $sell, int $factor): string
+    {
+        $taka = Money::toTaka(Num::mulDiv(Num::parse($sell, 2), $factor, 1000000));
+
+        return str_contains($taka, '.') ? rtrim(rtrim($taka, '0'), '.') : $taka;
     }
 
     /** The মণ unit id, for the kg-per-maund box (FR-M12.01-03). */

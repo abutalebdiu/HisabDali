@@ -110,6 +110,7 @@
     @endif
 </section>
 
+@include('price_lists::partials.line_price') {{-- batch 47 --}}
 <script>
     (() => {
         const items = @json($items);
@@ -143,31 +144,13 @@
             });
         };
 
-        // M12.06 price list (contract 2): ask the lookup for the rate of this item, unit and customer.
-        const lookup = async (line, force) => {
-            const rate = line.querySelector('[data-rate]');
-            const source = line.querySelector('[data-price-source]');
-            const sourceInput = line.querySelector('[data-price-source-input]');
-            const itemId = line.querySelector('[data-item]').value;
-            if (!priceUrl || !itemId || (!force && rate.value !== '')) return;
-            const params = new URLSearchParams({
-                item_id: itemId,
-                unit_id: line.querySelector('[data-unit]').value || '',
-                party_id: form.querySelector('[data-party]')?.value || '',
-                date: form.querySelector('[data-date]')?.value || '',
-            });
-            try {
-                const res = await fetch(priceUrl + '?' + params.toString(), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data.rate !== null && data.rate !== undefined) {
-                    rate.value = data.rate;
-                    source.textContent = data.list_name || '';
-                    sourceInput.value = data.list_name || '';
-                    recalc();
-                }
-            } catch (e) { /* keep the typed or item rate */ }
-        };
+        // M12.06 the rate of a price list, else the product's own for the unit (batch 47: price_lists::partials.line_price); never over a typed one.
+        const price = window.HisabLinePrice({
+            url: priceUrl,
+            party: () => form.querySelector('[data-party]')?.value, date: () => form.querySelector('[data-date]')?.value,
+            source: (line, list) => { line.querySelector('[data-price-source]').textContent = list; line.querySelector('[data-price-source-input]').value = list; },
+            changed: () => recalc(),
+        });
 
         const recalc = () => {
             let subtotal = 0, own = 0;
@@ -188,13 +171,11 @@
             if (e.target.matches('[data-item]')) {
                 const info = items[e.target.value];
                 setUnits(line, info);
-                const rate = line.querySelector('[data-rate]');
-                rate.value = info && info.rate !== '' ? info.rate : '';
-                line.querySelector('[data-price-source]').textContent = '';
-                line.querySelector('[data-price-source-input]').value = '';
-                lookup(line, true);
+                price.put(line, info ? info.rate : '', '');
+                price.start(line);
+                price.look(line);
             }
-            if (e.target.matches('[data-unit]')) lookup(line, true);
+            if (e.target.matches('[data-unit]')) price.unit(line);
             recalc();
         });
         form.addEventListener('input', recalc);
@@ -215,11 +196,14 @@
             copy.querySelectorAll('.error').forEach((p) => p.remove());
             copy.querySelector('[data-unit]').innerHTML = '';
             copy.querySelector('[data-price-source]').textContent = '';
+            delete copy.querySelector('[data-rate]').dataset.auto;
+            delete copy.dataset.pricedUnit;
             copy.querySelector('legend').textContent = copy.querySelector('legend').textContent.replace(/[\d০-৯]+/, digits(n + 1));
             box.appendChild(copy);
             recalc();
         });
 
+        box.querySelectorAll('[data-line]').forEach((l) => price.start(l));
         recalc();
     })();
 </script>

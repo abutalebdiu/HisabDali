@@ -27,14 +27,14 @@ return [
     'kinds' => ['cow' => 'Cow', 'buffalo' => 'Buffalo', 'goat' => 'Goat', 'sheep' => 'Sheep', 'chicken' => 'Chicken', 'duck' => 'Duck', 'pigeon' => 'Pigeon', 'fish' => 'Fish', 'other' => 'Other'],
     'sexes' => ['female' => 'Female', 'male' => 'Male'],
     'gots' => ['had' => 'Was here before', 'bought' => 'Bought', 'born' => 'Born here'],
-    'whys' => ['had' => 'Was here before', 'bought' => 'Bought', 'born' => 'Born or hatched', 'sold' => 'Sold', 'given' => 'Given away', 'home' => 'Eaten at home', 'other' => 'Not accounted for', 'dead' => 'Died', 'lost' => 'Lost'],
+    'whys' => ['had' => 'Was here before', 'bought' => 'Bought', 'born' => 'Born or hatched', 'sold' => 'Sold', 'given' => 'Given away', 'home' => 'Eaten at home', 'other' => 'Not accounted for', 'moved' => 'From one pond to another', 'dead' => 'Died', 'lost' => 'Lost'],
     'closed' => ['sold' => 'Sold', 'wrong' => 'Was added by mistake', 'dead' => 'Died', 'lost' => 'Lost', 'given' => 'Given away', 'home' => 'Eaten at home', 'other' => 'No longer here'],
     'records' => [
         'in' => 'Number added', 'out' => 'Number less', 'count' => 'Counted', 'feed' => 'Feed', 'drink' => 'Water drunk', 'treatment' => 'Treatment', 'vaccine' => 'Vaccine', 'worming' => 'Worming', 'weight' => 'Weight', 'death' => 'Death or loss',
         'birth' => 'Birth', 'breeding' => 'Breeding', 'milk' => 'Milk', 'eggs' => 'Eggs', 'water' => 'Work on the pond', 'note' => 'Note',
     ],
     'care' => ['vaccine' => 'Vaccine day: :name', 'worming' => 'Worming day: :name', 'breeding' => 'Expected day of birth'],
-    'works' => ['lime' => 'Lime', 'fertilizer' => 'Fertilizer', 'change' => 'Water changed or added', 'other' => 'Other work'],
+    'works' => ['lime' => 'Lime', 'fertilizer' => 'Fertilizer', 'medicine' => 'Medicine for the water', 'change' => 'Water changed or added', 'other' => 'Other work'],
     'waits' => ['milk' => 'Milk', 'meat' => 'Meat', 'eggs' => 'Eggs', 'fish' => 'Fish'],
     'units' => ['kg' => 'kg', 'gram' => 'gram', 'maund' => 'maund', 'bag' => 'bag', 'bundle' => 'bundle', 'litre' => 'litre', 'ml' => 'ml', 'piece' => 'pcs'],
     'sources' => ['none' => 'Only write the amount', 'stock' => 'Out of my stock', 'bought' => 'I bought it'],
@@ -150,13 +150,15 @@ return [
     'voucher_note' => ':what: :who',
     'audit' => [
         'created' => ':who was added', 'updated' => ':who was changed', 'batch_opened' => ':who was started', 'batch_updated' => ':who was changed', 'in_bought' => ':who: :n bought', 'in_had' => ':who: :n were there before', 'in_born' => ':who: :n born', 'out_sold' => ':who: :n sold',
-        'out_given' => ':who: :n given away', 'out_home' => ':who: :n eaten at home', 'out_other' => ':who: :n not accounted for', 'death_dead' => ':who: :n died', 'death_lost' => ':who: :n lost', 'birth' => ':who: :n young', 'count' => ':who: counted, :n different', 'back' => ':who: record of :n cancelled',
+        'out_given' => ':who: :n given away', 'out_home' => ':who: :n eaten at home', 'out_other' => ':who: :n not accounted for', 'out_moved' => ':who: :n to another pond', 'in_moved' => ':who: :n from another pond', 'batch_cancelled' => ':who taken back, opened by mistake', 'death_dead' => ':who: :n died', 'death_lost' => ':who: :n lost', 'birth' => ':who: :n young', 'count' => ':who: counted, :n different', 'back' => ':who: record of :n cancelled',
         'group' => ':n animals: :what written together', 'group_cancelled' => ':n animals: :what cancelled together',
+        'group_ponds' => ':n ponds: :what written together', 'group_cancelled_ponds' => ':n ponds: :what cancelled together', // batch 47
         'record' => ':who: :what written', 'record_cancelled' => ':who: :what cancelled',
     ],
     // Batch 35: one entry for several animals.
-    'many' => ':n animals',
+    'many' => ':n animals', 'many_ponds' => ':n ponds',
     'together' => 'Written for :n animals together. Cancelling takes back all of them.',
+    'together_ponds' => 'Written for :n ponds together. Cancelling takes back all of them.',
     'errors' => [
         'kind_of' => 'This kind does not fit here. Choose one from the list.',
         'day_future' => 'A date in the future is not possible.',

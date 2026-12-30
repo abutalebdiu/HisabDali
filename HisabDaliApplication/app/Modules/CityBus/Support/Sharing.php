@@ -9,6 +9,7 @@ use App\Modules\CityBus\Models\BusShare;
 use App\Modules\CityBus\Models\BusSharePart;
 use App\Modules\CityBus\Models\BusSheet;
 use App\Modules\CityBus\Models\BusTerms;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Parties\Models\Party;
 use App\Modules\VehicleCosts\Support\VehicleCostSettings;
@@ -158,6 +159,7 @@ final class Sharing
         }
 
         $ids = $share->parts->pluck('party_id')->filter()->map(fn ($id) => (string) $id)->values()->all();
+        BooksLock::take((string) $share->business_id);
         // Money given to one of them at this moment is waited for, as OwnerMoney::pay() does (batch 27).
         Party::query()->withoutGlobalScope('business')->where('business_id', $share->business_id)->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->pluck('id');
         $owed = OwnerMoney::owed((string) $share->business_id, $ids);

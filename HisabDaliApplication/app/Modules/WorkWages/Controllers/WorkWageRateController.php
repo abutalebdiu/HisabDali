@@ -8,6 +8,7 @@ use App\Modules\WorkWages\Requests\WorkWageRateRequest;
 use App\Modules\WorkWages\Support\People;
 use App\Modules\WorkWages\Support\Rates;
 use App\Modules\WorkWages\Support\Steps;
+use App\Modules\WorkWages\Support\Trades;
 use App\Modules\WorkWages\Support\WageBook;
 use App\Modules\WorkWages\Support\Works;
 use Illuminate\Http\RedirectResponse;
@@ -41,7 +42,7 @@ class WorkWageRateController extends Controller
     {
         $ask = fn (string $k) => is_string($request->query($k)) ? mb_substr((string) $request->query($k), 0, 60) : null;
 
-        return $this->form('create', (new WorkWageRate)->forceFill(['item_id' => $ask('item'), 'party_id' => $ask('party'), 'step' => Steps::clean($ask('step')), 'basis' => in_array($ask('basis'), WorkWageRate::BASES, true) ? $ask('basis') : WorkWageRate::PIECE, 'starts_on' => People::settings(self::business(), self::trade())['since'] ?? WageBook::today()]));
+        return $this->form('create', (new WorkWageRate)->forceFill(['item_id' => $ask('item'), 'party_id' => $ask('party'), 'step' => Steps::clean($ask('step')), 'basis' => ! Trades::hasPieces(self::trade()) ? WorkWageRate::DAY : (in_array($ask('basis'), WorkWageRate::BASES, true) ? $ask('basis') : WorkWageRate::PIECE), 'starts_on' => People::settings(self::business(), self::trade())['since'] ?? WageBook::today()]));
     }
 
     public function store(WorkWageRateRequest $request): RedirectResponse

@@ -8,6 +8,7 @@ use App\Models\Operation;
 use App\Models\Unit;
 use App\Models\UnitConversion;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Stock\Models\CostAdjustment;
 use App\Support\Audit\Audit;
@@ -161,6 +162,7 @@ final class Costing
                 return null;
             }
 
+            BooksLock::take((string) $business->getKey());
             // The stock first: whoever holds it may be writing on 5900 of this cycle (CameBack, batch 46).
             $cost = DB::table('item_costs')->where('item_id', $item->id)->lockForUpdate()->first();
             $c = self::cycleCost($business, $operation->id);
@@ -224,6 +226,7 @@ final class Costing
         $business = Business::findOrFail($operation->business_id);
 
         return DB::transaction(function () use ($business, $operation, $userId) {
+            BooksLock::take((string) $business->getKey());
             // The stock first, as whoever moves goods does (batch 46).
             $itemId = CostAdjustment::withoutGlobalScope('business')->where('operation_id', $operation->id)->where('kind', CostAdjustment::TRUE_UP)->where('status', 'posted')->value('item_id');
             $itemId === null || DB::table('item_costs')->where('item_id', $itemId)->lockForUpdate()->first();

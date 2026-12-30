@@ -40,6 +40,7 @@ return [
             'class_absent' => 'A student was not in a lesson', // batch 44 (M74.03)
             'chamber_serial' => 'Serial of a patient', // batch 44 (M76.01)
             'diag_ready' => 'Papers are ready', 'vet_vaccine' => 'Vaccine day of an animal', // batch 45 (M77.05, M78.03)
+            'garage_ready' => 'A vehicle is ready', 'garage_service' => 'Next service of a vehicle', // batch 47 (M84.05)
             'travel_reminder' => 'Reminder of a journey',
         ],
         'status' => [

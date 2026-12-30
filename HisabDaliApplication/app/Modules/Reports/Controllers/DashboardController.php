@@ -178,6 +178,17 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 47 (M85): a fish farm: the feed of today, fish sold, a sample weighed, a new cycle.
+        if ($business->type === 'fish') {
+            $rows = [
+                ['label' => __('fish_cycles.do.daily'), 'icon' => 'check', 'route' => 'panel.fish_daily.index', 'key' => 'agri.livestock.record.create', 'module' => 'M85'],
+                ['label' => __('fish_cycles.do.sell'), 'icon' => 'cash', 'route' => 'panel.fish_sales.create', 'key' => 'agri.livestock.money.create', 'module' => 'M85'],
+                ['label' => __('fish_cycles.do.weight'), 'icon' => 'sparkle', 'route' => 'panel.fish_daily.weights', 'key' => 'agri.livestock.record.create', 'module' => 'M85'],
+                ['label' => __('fish_cycles.new'), 'icon' => 'plus', 'route' => 'panel.fish_cycles.create', 'key' => 'agri.livestock.unit.manage', 'module' => 'M85'],
+                ['label' => __('panel.dashboard.q_expense'), 'icon' => 'doc', 'route' => 'panel.expenses.create', 'key' => 'core.ledger.expense.create', 'module' => 'core.ledger'],
+            ];
+        }
+
         // Batch 35 (M58): a dairy farm: milk, feed, a cow that is ill, milk sold.
         if ($business->type === 'dairy') {
             $rows = [
@@ -374,6 +385,16 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 47 (M84): a garage: a job card, a vehicle, the work of today, bills.
+        if ($business->type === 'garage') {
+            $rows = [
+                ['label' => __('garage_bills.home.job'), 'icon' => 'plus', 'route' => 'panel.garage_jobs.create', 'key' => 'service.garage.job.record', 'module' => 'M84'],
+                ['label' => __('garage_bills.home.vehicle'), 'icon' => 'arrow', 'route' => 'panel.garage_vehicles.index', 'key' => 'service.garage.vehicle.view', 'module' => 'M84'],
+                ['label' => __('garage_bills.home.work'), 'icon' => 'check', 'route' => 'panel.garage_work.index', 'key' => 'service.garage.work.record', 'module' => 'M84'],
+                ['label' => __('garage_bills.home.bill'), 'icon' => 'cash', 'route' => 'panel.garage_bills.index', 'key' => 'service.garage.bill.record', 'module' => 'M84'],
+            ];
+        }
+
         // Batch 46 (M82): a restaurant: an order, a parcel, the kitchen, the market, the close of the day.
         if ($business->type === 'restaurant') {
             $rows = [
@@ -501,6 +522,10 @@ class DashboardController extends Controller
             'tutor' => [['tutor_student', 'panel.tutor_tuitions.create', 'education.tutor.fee.manage', 'edu_batches'], ['tutor_day', 'panel.tutor_days.index', 'education.tutor.lesson.record', 'edu_sessions'], ['tutor_fee', 'panel.tutor_fees.index', 'education.tutor.fee.take', 'edu_receipts']],
             // Batch 44 (M76): the hours stand in the schedules.
             'doctor' => [['chamber_hours', 'panel.chamber_hours.index', 'health.chamber.hours.manage', 'schedules', 'chamber_time', 'schedule_type'], ['chamber_fee_rates', 'panel.chamber_fee_rates.index', 'health.chamber.fee.manage'], ['chamber_serials', 'panel.chamber_serials.index', 'health.chamber.serial.record']],
+            // Batch 47 (M85): a pond, fish in it, the feed of a day.
+            'fish' => [['fish_ponds', 'panel.fish_ponds.create', 'agri.livestock.unit.manage', 'livestock_units', 'pond', 'form'], ['fish_cycles', 'panel.fish_cycles.create', 'agri.livestock.unit.manage', 'livestock_batches'], ['fish_daily', 'panel.fish_daily.index', 'agri.livestock.record.create', 'livestock_records', 'feed']],
+            // Batch 47 (M84).
+            'garage' => [['garage_vehicles', 'panel.garage_vehicles.create', 'service.garage.vehicle.manage'], ['garage_works', 'panel.garage_works.index', 'service.garage.job.manage'], ['garage_mechanics', 'panel.garage_mechanics.create', 'service.garage.wage.manage'], ['garage_jobs', 'panel.garage_jobs.create', 'service.garage.job.record']],
             // Batch 46 (M82).
             'restaurant' => [['rest_dishes', 'panel.rest_menu.index', 'service.restaurant.menu.manage'], ['rest_tables', 'panel.rest_tables.index', 'service.restaurant.menu.manage'], ['rest_settings', 'panel.rest_settings.edit', 'service.restaurant.bill.manage', 'done' => \App\Modules\RestSettings\Support\RestSettings::answered($business)], ['rest_recipes', 'panel.rest_recipes.index', 'service.restaurant.recipe.manage', 'bake_recipes'], ['rest_orders', 'panel.rest_orders.index', 'service.restaurant.order.record']],
             // Batch 46 (M83).

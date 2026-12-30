@@ -114,6 +114,10 @@ final class CategoryVouchers
             'school_cost' => $input['school_cost'] ?? null,
             // Batch 44 (M74.05): the button of the page of costs of a coaching centre.
             'coaching_cost' => $input['coaching_cost'] ?? null,
+            // Batch 47 (M85.01): the lease of a pond and the day it was due on.
+            'fish_lease' => $input['fish_lease'] ?? null,
+            // Batch 47 (M85.03): the button of the page of costs of ponds.
+            'fish_cost' => $input['fish_cost'] ?? null,
             // Batch 35 (M58.04): one cost of several animals, a line for each (Livestock\Support\Records::writeMany).
             'herd' => $input['herd'] ?? null,
         ]);
@@ -298,6 +302,8 @@ final class CategoryVouchers
                 + Operation::options(Operation::PRESS_JOB, $keepOperation)
                 // Batch 42 (M71.01): what else an order for furniture cost.
                 + self::furnitureOrders($keepOperation)
+                // Batch 47 (M84.03): what else a job of a garage cost.
+                + Operation::options(Operation::GARAGE_JOB, $keepOperation)
                 // Batch 45 (M76.04): the chambers of a doctor who has several.
                 + \App\Modules\ChamberPlaces\Support\Places::operationOptions($keepOperation),
             'assets' => Asset::options(),

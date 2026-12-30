@@ -208,6 +208,7 @@
     </section>
 </form>
 
+@include('stock::partials.unit_rate') {{-- batch 47 --}}
 <script>
     (() => {
         const form = document.querySelector('[data-purchase-form]');
@@ -222,23 +223,8 @@
             return bn ? t.replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : t;
         };
 
-        const wireLine = (line) => {
-            const item = line.querySelector('[data-item]');
-            const unit = line.querySelector('[data-unit]');
-            const rate = line.querySelector('[data-rate]');
-            item?.addEventListener('change', () => {
-                const info = items[item.value];
-                unit.innerHTML = '';
-                if (! info) return;
-                Object.entries(info.units).forEach(([id, label]) => {
-                    const o = document.createElement('option');
-                    o.value = id; o.textContent = label; o.selected = id === info.unit;
-                    unit.appendChild(o);
-                });
-                if (rate && rate.value === '' && info.rate !== '') rate.value = info.rate;
-                recalc();
-            });
-        };
+        // Units and the price offered: stock::partials.unit_rate (batch 47).
+        const wireLine = (line) => window.HisabUnitRate(line, items, () => recalc());
 
         const recalc = () => {
             let subtotal = 0;
@@ -286,6 +272,7 @@
                 el.classList.remove('input-error');
             });
             copy.querySelectorAll('[data-unit]').forEach((el) => { el.innerHTML = ''; });
+            copy.querySelectorAll('[data-rate]').forEach((el) => { delete el.dataset.auto; });
             copy.querySelectorAll('.error').forEach((el) => el.remove());
             copy.querySelectorAll('label[for]').forEach((el) => { el.htmlFor = el.htmlFor.replace(/^lines_\d+_/, 'lines_' + n + '_'); });
             const legend = copy.querySelector('legend');

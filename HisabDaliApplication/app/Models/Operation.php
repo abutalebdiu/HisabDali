@@ -112,6 +112,12 @@ class Operation extends Model
     /** Batch 45 (M76.04): one of several chambers of a doctor: App\Modules\ChamberPlaces. */
     public const CHAMBER_PLACE = 'chamber_place';
 
+    /** Batch 47 (M84.02): a vehicle taken in by a garage: App\Modules\GarageJobs. (job_card is the card of a booked service, M81.11.) */
+    public const GARAGE_JOB = 'garage_job';
+
+    /** Batch 47 (M85.05): one round of breeding in a hatchery: App\Modules\Hatchery. */
+    public const HATCH_RUN = 'hatch_run';
+
     /** Batch 32 (M52.03): a DPS, FDR, savings certificate or goal: App\Modules\HomeSavings. */
     public const HOME_SAVING = 'home_saving';
 

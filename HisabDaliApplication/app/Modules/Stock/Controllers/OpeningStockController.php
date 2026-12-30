@@ -70,7 +70,8 @@ class OpeningStockController extends Controller
 
     /**
      * Items that keep stock, with their units for the form's script:
-     * id => ['name', 'units' => [unit id => label], 'unit' => default unit id, 'rate' => buying price].
+     * id => ['name', 'units' => [unit id => label], 'factors' => [unit id => millionths of the base unit],
+     * 'unit' => default unit id, 'rate' => buying price of that unit (batch 47)].
      */
     public static function itemChoices($business): array
     {
@@ -84,8 +85,9 @@ class OpeningStockController extends Controller
             $out[$item->id] = [
                 'name' => $item->name,
                 'units' => $units[(string) $item->id]['units'],
-                'unit' => $units[(string) $item->id]['unit'],
-                'rate' => $item->buy_price === null ? '' : rtrim(rtrim((string) $item->buy_price, '0'), '.'),
+                'factors' => $factors = array_map(fn (array $o) => $o['factor'], $units[(string) $item->id]['options']),
+                'unit' => $unit = $units[(string) $item->id]['unit'],
+                'rate' => $item->buy_price === null ? '' : rtrim(rtrim(Num::format(Num::mulDiv(Num::parse((string) $item->buy_price, Num::RATE), $factors[$unit] ?? 1000000, 1000000), Num::RATE), '0'), '.'),
             ];
         }
 

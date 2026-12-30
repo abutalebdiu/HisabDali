@@ -1,0 +1,5 @@
+{{-- M84.03 Money that stands for the customer goes back, or is kept by an own press; only for bill.manage. Needs $job, $left (paisa), $accounts, $cash, $key. Added by hand (batch 47). --}}
+<form method="POST" action="{{ route('panel.garage_bills.back', $job) }}" class="card" novalidate>@csrf<input type="hidden" name="form_key" value="{{ $key }}">
+    <h2 class="font-semibold">{{ __('garage_bills.money.back_title') }}</h2>
+    <div class="mt-2 grid grid-cols-2 gap-3"><x-form.number name="back" :label="__('garage_bills.fields.back')" :value="\App\Modules\Ledger\Support\Money::toTaka($left)" /><x-form.select name="account_id" id="back_account" :label="__('garage_bills.fields.account_id')" :options="$accounts" :value="$cash" /></div>
+    <div class="mt-3 flex flex-wrap gap-2"><button type="submit" name="how" value="back" class="btn-primary">{{ __('garage_bills.money.back_save') }}</button><button type="submit" name="how" value="keep" class="btn-secondary">{{ __('garage_bills.money.keep_save') }}</button></div><p class="help">{{ __('garage_bills.money.keep_help') }}</p></form>

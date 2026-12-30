@@ -73,6 +73,11 @@ final class LedgerLines
             return \App\Modules\RestBills\Support\ServiceCharge::account($business);
         }
 
+        // Batch 47 (M84.03): parts a garage brought from another shop are sold goods, no service.
+        if ($item->item_type === 'service' && \App\Modules\GarageBills\Support\GarageItems::isOutside($business, (string) $item->getKey())) {
+            return SalesSettings::incomeAccount($business, 'goods');
+        }
+
         return SalesSettings::incomeAccount($business, self::kindOf($item));
     }
 }

@@ -61,6 +61,10 @@ final class Trades
      * booked_ok (batch 36, M59.04: only from FatSales, which asked).
      * wait_asked (batch 36: the milk was given out day by day and those days
      * were asked then, MilkRounds; the bill of a month does not ask again).
+     * gone (batch 47, M85.04: these fish left the pond before, when they were
+     * sent to the arot; whoever took them out gives them back, FishSales),
+     * kept_paisa (batch 47: what the arotdar took off beside his commission,
+     * as [word of livestock_books.kept => paisa]).
      *
      * @param  LivestockUnit|LivestockBatch|null  $of  null: milk or eggs of several together
      * @param  array<string, mixed>  $data
@@ -84,7 +88,7 @@ final class Trades
             $lines = self::lines($unit, $kind, $data);
             $total = array_sum(array_column($lines, 'amount_paisa'));
 
-            if ($unit !== null) {
+            if ($unit !== null && empty($data['gone'])) {
                 Heads::checkDay($unit, $batch, (string) $data['done_on']);
             }
             // Batch 36 (M59.04): an animal a buyer booked is sold on the page of its sales, where the advance is used or somebody else is ticked.
@@ -109,14 +113,14 @@ final class Trades
             $trade->forceFill([
                 'business_id' => $business->getKey(), 'form_key' => $data['form_key'], 'kind' => $kind, 'done_on' => $data['done_on'], 'livestock_unit_id' => $unit?->getKey(), 'livestock_batch_id' => $batch?->getKey(), 'party_id' => $party,
                 'voucher_id' => $voucher?->getKey(), 'total_paisa' => $total, 'commission_paisa' => (int) ($data['commission_paisa'] ?? 0), 'transport_paisa' => (int) ($data['transport_paisa'] ?? 0),
-                'toll_paisa' => (int) ($data['toll_paisa'] ?? 0), 'broker_paisa' => (int) ($data['broker_paisa'] ?? 0),
+                'toll_paisa' => (int) ($data['toll_paisa'] ?? 0), 'broker_paisa' => (int) ($data['broker_paisa'] ?? 0), 'kept_paisa' => $kind === LivestockTrade::SALE ? array_sum(self::keptParts($data)) : 0,
                 'wait_until' => $wait === [] ? null : max(array_column($wait, 'until')), 'wait_reason' => $wait === [] ? null : $data['wait_reason'], 'note' => $data['note'] ?? null, 'created_by' => $userId,
             ])->save();
 
             foreach ($lines as $i => $line) {
                 (new LivestockTradeLine)->forceFill(array_diff_key($line, ['kind_name' => 1]) + [
                     'business_id' => $business->getKey(), 'livestock_trade_id' => $trade->getKey(), 'line_no' => $i + 1,
-                    'livestock_record_id' => $heads ? self::move($batch ?? $unit, $kind, $line, $data, $userId) : null,
+                    'livestock_record_id' => $heads && empty($data['gone']) ? self::move($batch ?? $unit, $kind, $line, $data, $userId) : null,
                 ])->save();
             }
 
@@ -308,8 +312,8 @@ final class Trades
         }
     }
 
-    /** Buyer or seller: chosen, or a new name. One who has exactly this name already is not made twice. @param array<string, mixed> $data */
-    private static function party(Business $business, string $kind, array $data): ?string
+    /** Buyer or seller: chosen, or a new name. One who has exactly this name already is not made twice. Open since batch 47: a hatchery sells to the same people (M85.05). @param array<string, mixed> $data */
+    public static function party(Business $business, string $kind, array $data): ?string
     {
         if (filled($data['party_id'] ?? null)) {
             return (string) $data['party_id'];
@@ -376,7 +380,9 @@ final class Trades
     /** What was paid at once, what the arat kept, and carriage, toll and broker. @param array<string, mixed> $data @return list<array<string, mixed>> @throws LivestockBooksException */
     private static function payment(Business $business, string $kind, int $total, array $data): array
     {
-        $kept = $kind === LivestockTrade::SALE ? (int) ($data['commission_paisa'] ?? 0) : 0;
+        $commission = $kind === LivestockTrade::SALE ? (int) ($data['commission_paisa'] ?? 0) : 0;
+        $parts = $kind === LivestockTrade::SALE ? self::keptParts($data) : [];
+        $kept = $commission + array_sum($parts);
         // Toll of the haat stands on the heading of carriage, the broker on that of commission (batch 36; to confirm with the accountant).
         $charges = array_filter(['transport' => (int) ($data['transport_paisa'] ?? 0), 'toll' => (int) ($data['toll_paisa'] ?? 0), 'broker' => (int) ($data['broker_paisa'] ?? 0)], fn (int $p) => $p > 0);
         $before = $kind === LivestockTrade::BUY && ($data['pay'] ?? null) === 'before';
@@ -412,14 +418,24 @@ final class Trades
         if ($paid > 0) {
             $rows[] = ['line_kind' => 'payment', 'account_id' => $data['payment_account_id'], 'amount_paisa' => $paid];
         }
-        if ($kept > 0) {
-            $rows[] = ['line_kind' => 'payment', 'account_id' => $code('commission'), 'amount_paisa' => $kept, 'description' => __('livestock_books.fields.commission', [], 'bn'), 'meta' => ['kept' => true]];
+        if ($commission > 0) {
+            $rows[] = ['line_kind' => 'payment', 'account_id' => $code('commission'), 'amount_paisa' => $commission, 'description' => __('livestock_books.fields.commission', [], 'bn'), 'meta' => ['kept' => true]];
+        }
+        // Batch 47 (M85.04): ice, labour, toll and carriage the arotdar took off stand on the heading of carriage, as the toll of a haat does (to confirm with the accountant).
+        foreach ($parts as $part => $paisa) {
+            $rows[] = ['line_kind' => 'payment', 'account_id' => $code('transport'), 'amount_paisa' => $paisa, 'description' => __('livestock_books.kept.'.$part, [], 'bn'), 'meta' => ['kept' => true]];
         }
         foreach ($charges as $charge => $paisa) {
             $rows[] = ['line_kind' => 'charge', 'account_id' => $code($charge === 'broker' ? 'commission' : 'transport'), 'amount_paisa' => $paisa, 'paid_from_account_id' => $data['payment_account_id'], 'description' => __('livestock_books.fields.'.$charge, [], 'bn')];
         }
 
         return $rows;
+    }
+
+    /** What was taken off beside the commission. @param array<string, mixed> $data @return array<string, int> */
+    private static function keptParts(array $data): array
+    {
+        return array_filter(array_map('intval', array_intersect_key((array) ($data['kept_paisa'] ?? []), array_flip(LivestockTrade::KEPT))), fn (int $p) => $p > 0);
     }
 
     /** Heads out or in for one line; null when they are in the number already. @param array<string, mixed> $line @param array<string, mixed> $data */

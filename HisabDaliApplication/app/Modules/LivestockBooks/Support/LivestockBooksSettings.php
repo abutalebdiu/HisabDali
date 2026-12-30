@@ -3,6 +3,7 @@
 namespace App\Modules\LivestockBooks\Support;
 
 use App\Models\Business;
+use App\Modules\FishSales\Support\SaleFollower;
 use App\Modules\Ledger\Support\ChartTemplates;
 use App\Modules\MilkBills\Support\BillFollower;
 use Carbon\CarbonImmutable;
@@ -48,7 +49,7 @@ final class LivestockBooksSettings
         'start_days' => 7,
         'last_lines' => 50,
         // Classes with released(LivestockTrade $trade, string $reason, ?string $userId): called when a trade is taken back (batch 36).
-        'followers' => [BillFollower::class],
+        'followers' => [BillFollower::class, SaleFollower::class],
     ];
 
     public static function get(string $key): mixed

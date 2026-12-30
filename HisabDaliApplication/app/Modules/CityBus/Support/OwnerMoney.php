@@ -9,6 +9,7 @@ use App\Modules\CityBus\Models\BusOwner;
 use App\Modules\CityBus\Models\BusShare;
 use App\Modules\CityBus\Models\BusSharePart;
 use App\Modules\CoreReports\Support\Fmt;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Reports\Support\ReportExport;
@@ -70,6 +71,7 @@ final class OwnerMoney
         }
 
         return DB::transaction(function () use ($business, $party, $data, $userId) {
+            BooksLock::take((string) $business->getKey());
             // One payment to an owner at a time.
             $row = Party::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereKey($party->getKey())->lockForUpdate()->first();
             $id = (string) $business->getKey();

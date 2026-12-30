@@ -3,6 +3,7 @@
 namespace App\Modules\Loans\Support;
 
 use App\Models\Business;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Operations\Support\OperationCodes;
 use App\Modules\Operations\Support\OperationSettings;
 use App\Support\Numbering\Highest;
@@ -26,7 +27,7 @@ final class LoanCodes
         $tail = '-'.OperationCodes::year($startsOn).'-'.$device.'-';
 
         return DB::transaction(function () use ($businessId, $prefix, $tail) {
-            DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
+            BooksLock::take($businessId);
 
             return $prefix.$tail.str_pad((string) (Highest::of('operations', 'code', $prefix, $tail, (string) $businessId) + 1), 4, '0', STR_PAD_LEFT);
         });

@@ -9,6 +9,7 @@ use App\Modules\DishUses\Models\RestUse;
 use App\Modules\DishUses\Models\RestUseLine;
 use App\Modules\InputUse\Support\OutCosts;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Lots\Support\LotException;
@@ -245,6 +246,7 @@ final class Uses
 
         $store = (string) ($use->stock_location_id ?? Stores::ensureDefault($b)->getKey());
         $ids = $lines->map(fn (RestUseLine $l) => (string) $l->item_id)->unique()->sort()->values();
+        BooksLock::take((string) $b->getKey());
         // Locked first, then counted: two bills at once do not both take the last kilo.
         DB::table('item_costs')->where('business_id', $b->getKey())->whereIn('item_id', $ids)->orderBy('item_id')->lockForUpdate()->get(['item_id']);
         $held = DB::table('stock_balances')->where('business_id', $b->getKey())->where('stock_location_id', $store)->whereIn('item_id', $ids)->groupBy('item_id')->selectRaw('item_id, sum(qty_base) as qty')->pluck('qty', 'item_id')->map(fn ($q) => Num::parse((string) $q, Num::QTY))->all();

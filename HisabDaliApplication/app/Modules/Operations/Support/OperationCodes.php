@@ -3,6 +3,7 @@
 namespace App\Modules\Operations\Support;
 
 use App\Models\Business;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\LedgerSettings;
 use App\Support\Numbering\Highest;
 use Carbon\CarbonImmutable;
@@ -33,7 +34,7 @@ final class OperationCodes
         $old = array_values((array) ($old[$type] ?? []));
 
         return DB::transaction(function () use ($businessId, $prefix, $tail, $old) {
-            DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
+            BooksLock::take($businessId);
 
             return $prefix.$tail.str_pad((string) (Highest::of('operations', 'code', $prefix, $tail, (string) $businessId, $old) + 1), 4, '0', STR_PAD_LEFT);
         });

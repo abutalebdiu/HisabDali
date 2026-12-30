@@ -49,6 +49,12 @@ class LivestockBatch extends Model
         return $this->hasOne(\App\Modules\PoultryFlocks\Models\PoultryFlock::class)->withoutGlobalScope('business');
     }
 
+    /** What a fish farm (M85.02, batch 47) knows of a cycle; empty elsewhere. */
+    public function cycle(): HasOne
+    {
+        return $this->hasOne(\App\Modules\FishCycles\Models\FishCycle::class)->withoutGlobalScope('business');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

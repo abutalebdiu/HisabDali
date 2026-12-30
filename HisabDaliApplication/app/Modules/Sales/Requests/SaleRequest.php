@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\PriceLists\Support\PriceBook;
 use App\Modules\Sales\Support\SalesSettings;
 use App\Support\Access\CurrentBusiness;
 use App\Support\FieldRules;
@@ -46,7 +47,8 @@ class SaleRequest extends FormRequest
         $keep = fn (string $key, callable $filled) => array_values(array_filter((array) $this->input($key, []), fn ($row) => is_array($row) && $filled($row)));
 
         $this->merge([
-            'items' => $keep('items', fn ($r) => filled($r['item_id'] ?? null) || filled($r['qty'] ?? null)),
+            // Batch 47: a line without a price gets that of its unit, as the page writes it.
+            'items' => PriceBook::fill(CurrentBusiness::get(), $keep('items', fn ($r) => filled($r['item_id'] ?? null) || filled($r['qty'] ?? null)), $this->input('party_id'), $this->input('voucher_date')),
             'payments' => $keep('payments', fn ($r) => filled($r['amount'] ?? null)),
             'charges' => $keep('charges', fn ($r) => filled($r['amount'] ?? null)),
             'confirm_below_cost' => $this->boolean('confirm_below_cost'),

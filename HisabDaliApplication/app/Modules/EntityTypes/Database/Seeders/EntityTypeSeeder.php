@@ -30,7 +30,7 @@ class EntityTypeSeeder extends Seeder
         'agri.farm' => 'M05', 'agri.crop_cycle' => 'M06', 'agri.labor' => 'M07', 'agri.harvest' => 'M08',
         'core.inventory' => 'M09', 'core.party' => 'M10', 'core.purchase' => 'M11', 'core.sales' => 'M12',
         'core.ledger' => 'M13', 'core.master' => 'M04', 'core.business' => 'M02', 'core.asset' => 'M33',
-        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', 'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', 'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', 'commerce.bakery' => 'M67', 'service.events' => 'M68', 'service.hotel' => 'M69', 'commerce.factory' => 'M70', 'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', 'education.school' => 'M73', 'education.coaching' => 'M74', 'education.tutor' => 'M75', 'health.chamber' => 'M76', 'health.diagnostic' => 'M77', 'health.vet' => 'M78', 'service.restaurant' => 'M82', 'commerce.pharmacy' => 'M83', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
+        'core.document' => 'M34', 'core.operation' => 'M41', 'agri.fish' => 'M30', 'transport.vehicle' => 'M37', 'transport.collection' => 'M38', 'transport.rental' => 'M39', 'transport.trip' => 'M39', 'agri.livestock' => 'M30', 'agri.rice_mill' => 'M61', 'commerce.tailoring' => 'M62', 'commerce.phone_shop' => 'M63', 'commerce.hardware' => 'M64', 'commerce.mfs_agent' => 'M65', 'commerce.book_shop' => 'M66', 'commerce.bakery' => 'M67', 'service.events' => 'M68', 'service.hotel' => 'M69', 'commerce.factory' => 'M70', 'commerce.furniture' => 'M71', 'commerce.brick' => 'M72', 'education.school' => 'M73', 'education.coaching' => 'M74', 'education.tutor' => 'M75', 'health.chamber' => 'M76', 'health.diagnostic' => 'M77', 'health.vet' => 'M78', 'service.restaurant' => 'M82', 'commerce.pharmacy' => 'M83', 'service.garage' => 'M84', 'agri.fishery' => 'M85', 'commerce.service' => 'M81', 'service.salon' => 'M42', 'service.laundry' => 'M43', 'service.travel' => 'M44', 'service.contractor' => 'M45', 'service.press' => 'M46', 'service.freelance' => 'M47', 'community.mosque' => 'M48', 'community.association' => 'M49', 'community.building' => 'M50', 'community.club' => 'M51', 'home.personal' => 'M52', 'home.family' => 'M53', 'home.mess' => 'M54', 'home.rent' => 'M55', 'home.assistant' => 'M56',
     ];
 
     private int $added = 0;
@@ -163,6 +163,20 @@ class EntityTypeSeeder extends Seeder
             ['operation', 'fish_cycle', 'মাছ চাষের চক্র', 'Fish cycle', 'agri.livestock', [
                 'statuses' => ['active', 'completed', 'cancelled'],
                 'transitions' => [['active', 'completed'], ['active', 'cancelled'], ['completed', 'active']],
+                'system_only' => true,
+            ]],
+            // Batch 47 (M85.05): one round of breeding in a hatchery: active (from the injection or the pairing), completed (all spawn and fry sold, moved or gone), cancelled (nothing was written).
+            ['operation', 'hatch_run', 'হ্যাচারির ব্যাচ', 'Round of a hatchery', 'agri.fishery', [
+                'statuses' => ['planned', 'active', 'completed', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'completed'], ['completed', 'active'], ['planned', 'cancelled'], ['active', 'cancelled'], ['cancelled', 'planned'], ['cancelled', 'active']],
+                'final' => ['completed', 'cancelled'],
+                'system_only' => true,
+            ]],
+            // Batch 47 (M84.02): a vehicle in a garage: planned (taken in, being looked at, waiting for the customer's yes), active (being worked on), ready, delivered, cancelled.
+            ['operation', 'garage_job', 'গ্যারেজের জব কার্ড', 'Job card of a garage', 'service.garage', [
+                'statuses' => ['planned', 'active', 'ready', 'delivered', 'cancelled'],
+                'transitions' => [['planned', 'active'], ['active', 'planned'], ['active', 'ready'], ['planned', 'ready'], ['ready', 'active'], ['ready', 'planned'], ['ready', 'delivered'], ['delivered', 'ready'], ['planned', 'cancelled'], ['active', 'cancelled'], ['ready', 'cancelled'], ['cancelled', 'planned'], ['cancelled', 'active'], ['cancelled', 'ready']],
+                'final' => ['delivered', 'cancelled'],
                 'system_only' => true,
             ]],
             // Batch 26 (M42.02): a visit to a salon, booked before or walked in: planned (booked), waiting (came), active (in the chair).
@@ -347,6 +361,7 @@ class EntityTypeSeeder extends Seeder
             ['schedule', 'chamber_time', 'চেম্বারের সময়', 'Hours of a chamber', 'health.chamber', $schedule],
             // Batch 45 (M78.03): the next day of a vaccine at a vet clinic.
             ['schedule', 'vet_vaccine', 'পশুর টিকার দিন', 'Vaccine day of an animal', 'health.vet', $schedule],
+            ['schedule', 'garage_service', 'গাড়ির পরের সার্ভিস', 'Next service of a vehicle', 'service.garage', $schedule], // batch 47 (M84.05)
             ['schedule', 'daily_target', 'চালকের দৈনিক জমা', 'Daily deposit of a driver', 'transport.collection', $schedule],
             // Batch 27 (M44.03).
             // Batch 30 (M48.02, M49.02): regular dues.

@@ -25,8 +25,8 @@ use Throwable;
  */
 final class ModuleSwitch
 {
-    /** Parts used by more than one module (batch 35): the records of animals (M30) carry a poultry farm (M57), a dairy farm (M58) and cattle fattening (M59, batch 36) too. Goods, expiry and licences of a feed shop (M60) serve a vet clinic (M78, batch 45) and a pharmacy (M83, batch 46); what is only a shop's asks for 'M60'. */
-    private const ALSO = ['agri.livestock' => ['M57', 'M58', 'M59'], 'commerce.feed_shop' => ['M78', 'M83']];
+    /** Parts used by more than one module (batch 35): the records of animals (M30) carry a poultry farm (M57), a dairy farm (M58) and cattle fattening (M59, batch 36) and a fish farm (M85, batch 47) too. Goods, expiry and licences of a feed shop (M60) serve a vet clinic (M78, batch 45) and a pharmacy (M83, batch 46); what is only a shop's asks for 'M60'. */
+    private const ALSO = ['agri.livestock' => ['M57', 'M58', 'M59', 'M85'], 'commerce.feed_shop' => ['M78', 'M83']];
 
     public static function on(Business $b, string $moduleKey): bool
     {

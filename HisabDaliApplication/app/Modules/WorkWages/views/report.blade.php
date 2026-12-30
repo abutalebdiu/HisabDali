@@ -3,7 +3,7 @@
 <x-layouts.panel :title="__('work_wages.titles.'.$trade)">
     @include('work_wages::partials.nav', ['at' => 'report'])
     @php ob_start(); @endphp
-        <div><label for="r_by" class="label">{{ __('work_wages.report.by_word') }}</label><select id="r_by" name="by" class="input">@foreach (WageReport::BY as $key)<option value="{{ $key }}" @selected($by === $key)>{{ __('work_wages.report.by.'.$key) }}</option>@endforeach</select></div>
+        <div><label for="r_by" class="label">{{ __('work_wages.report.by_word') }}</label><select id="r_by" name="by" class="input">@foreach (WageReport::ways($trade) as $key)<option value="{{ $key }}" @selected($by === $key)>{{ __('work_wages.report.by.'.$key) }}</option>@endforeach</select></div>
     @php $boxes = ob_get_clean(); @endphp
     @include('reports::partials.frame', ['filters' => $boxes, 'keep' => []])
     <p class="mb-3 max-w-3xl text-sm text-gray-600">{{ __('work_wages.report.help') }}</p>

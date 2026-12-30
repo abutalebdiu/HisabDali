@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\FeedDealers\Models\FeedDealer;
+use App\Modules\FishArots\Models\FishArot;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Purchases\Support\Suppliers;
 use App\Modules\Reports\Support\ModuleSwitch;
@@ -85,10 +86,15 @@ class SetOffController extends Controller
         return Suppliers::owedUnseen(CurrentBusiness::get(), (string) $party->getKey());
     }
 
-    /** Where one came from: the dealer of a poultry farm, else the loans. @return array{0: string, 1: string} url, words */
+    /** Where one came from: the dealer of a poultry farm, the arotdar of a fish farm, else the loans. @return array{0: string, 1: string} url, words */
     private function back(Party $party): array
     {
         $dealer = ModuleSwitch::on(CurrentBusiness::get(), 'M57') && Access::allows('agri.livestock.dealer.view') && FeedDealer::query()->where('party_id', $party->getKey())->exists();
+
+        // Batch 47 (M85.04): the arotdar of a fish farm.
+        if (! $dealer && ModuleSwitch::on(CurrentBusiness::get(), 'M85') && Access::allows('agri.fishery.arot.view') && FishArot::query()->where('party_id', $party->getKey())->exists()) {
+            return [route('panel.fish_arots.show', $party), $party->name];
+        }
 
         return $dealer ? [route('panel.feed_dealers.show', $party), $party->name] : [route('panel.loans.index', ['tab' => 'dadan']), __('loans.title')];
     }

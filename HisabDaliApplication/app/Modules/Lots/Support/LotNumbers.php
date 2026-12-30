@@ -2,6 +2,7 @@
 
 namespace App\Modules\Lots\Support;
 
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Stock\Support\Numbers;
 use App\Modules\Stock\Support\StockSettings;
 use App\Support\Numbering\Highest;
@@ -20,7 +21,7 @@ final class LotNumbers
         $tail = '-'.Numbers::year($date).'-'.StockSettings::get('web_device_code').'-';
 
         return DB::transaction(function () use ($businessId, $table, $prefix, $tail, $column) {
-            DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
+            BooksLock::take($businessId);
 
             return $prefix.$tail.str_pad((string) (Highest::of($table, $column, $prefix, $tail, $businessId) + 1), 4, '0', STR_PAD_LEFT);
         });

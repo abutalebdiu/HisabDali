@@ -311,6 +311,10 @@ Schedule::call(fn () => \App\Modules\RentTaxes\Support\TaxNews::run())->dailyAt(
 Schedule::call(fn () => \App\Modules\Depreciation\Support\PeriodNews::run())->dailyAt((string) \App\Modules\Depreciation\Support\DepreciationSettings::get('news_time'))->timezone('Asia/Dhaka')->name('depreciation-news')->withoutOverlapping();
 // Batch 35 (M57.02): a flock of a poultry farm without a line of today, in the app only, once.
 Schedule::call(fn () => \App\Modules\PoultryDaily\Support\EveningNotice::run())->dailyAt((string) \App\Modules\PoultryFlocks\Support\PoultrySettings::get('notice_time'))->timezone('Asia/Dhaka')->name('poultry-evening')->withoutOverlapping();
+// Batch 47 (M85.01): the lease of a pond ends within 30 days, in the app only, once for each lease.
+Schedule::call(fn () => \App\Modules\FishPonds\Support\LeaseNews::run())->dailyAt((string) \App\Modules\FishPonds\Support\PondSettings::get('news_time'))->timezone('Asia/Dhaka')->name('fish-lease-news')->withoutOverlapping();
+// Batch 47 (M85.03): the same for a fish farm, when nothing is written today for a pond with fish.
+Schedule::call(fn () => \App\Modules\FishDaily\Support\EveningNotice::run())->dailyAt((string) \App\Modules\FishDaily\Support\FishDailySettings::get('notice_time'))->timezone('Asia/Dhaka')->name('fish-evening')->withoutOverlapping();
 // Batch 35 (M58.02): the milk of this morning or evening is not written yet, in the app only, once a day.
 Schedule::call(fn () => \App\Modules\DairyMilk\Support\MilkNews::run())->dailyAt((string) \App\Modules\DairyCows\Support\DairySettings::get('news_time'))->timezone('Asia/Dhaka')->name('dairy-milk-news')->withoutOverlapping();
 // Batch 34 (M56.02, M56.04): papers that come to their last day and special days, in the app only, each step once.
@@ -399,3 +403,9 @@ Schedule::call(fn () => \App\Modules\ChamberPatients\Support\Patients::wipeOld()
 Schedule::call(fn () => \App\Modules\VetVaccines\Support\VaccineNews::run())->dailyAt((string) \App\Modules\VetVaccines\Support\SmsRules::get('notice_time'))->timezone('Asia/Dhaka')->name('vet-vaccine-day')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\VetVaccines\Support\VaccineSms::run())->everyFiveMinutes()->name('vet-vaccine-sms')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\VetVaccines\Support\VaccineSms::purge())->dailyAt('02:50')->timezone('Asia/Dhaka')->name('vet-messages-purge')->withoutOverlapping();
+
+// Batch 47 (M84.05): next services of customers' vehicles: the guesses by km are worked out anew at night, the garage hears in the morning how many are due; SMS ("ready" some minutes after the press, a next service days before) where the garage switched them on; who was told long ago is taken off.
+Schedule::call(fn () => \App\Modules\GarageReminders\Support\Reminders::refresh())->dailyAt((string) \App\Modules\GarageReminders\Support\SmsRules::get('refresh_time'))->timezone('Asia/Dhaka')->name('garage-service-guess')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\GarageReminders\Support\ServiceNews::run())->dailyAt((string) \App\Modules\GarageReminders\Support\SmsRules::get('notice_time'))->timezone('Asia/Dhaka')->name('garage-service-day')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\GarageReminders\Support\GarageSms::run())->everyFiveMinutes()->name('garage-sms')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\GarageReminders\Support\GarageSms::purge())->dailyAt('02:55')->timezone('Asia/Dhaka')->name('garage-messages-purge')->withoutOverlapping();

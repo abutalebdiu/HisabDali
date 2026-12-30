@@ -3,6 +3,7 @@
 namespace App\Modules\LivestockBooks\Support;
 
 use App\Models\Business;
+use App\Models\Operation;
 use App\Modules\Livestock\Models\LivestockBatch;
 use App\Modules\Livestock\Models\LivestockUnit;
 use Illuminate\Database\Query\Builder;
@@ -125,6 +126,8 @@ final class UnitMoney
             ->where('ll.business_id', $business->getKey())
             ->when($from !== null, fn ($q) => $q->where('ll.entry_date', '>=', $from))->where('ll.entry_date', '<=', $to)
             ->whereIn('a.account_type', ['income', 'expense'])
+            // Batch 47 (M85.05): a round of a hatchery is neither an animal nor a pond, and it does name whose money it is; its pages are Hatchery's.
+            ->whereNotExists(fn (Builder $q) => $q->selectRaw('1')->from('operations as ho')->whereColumn('ho.id', 'll.operation_id')->where('ho.operation_type', Operation::HATCH_RUN))
             ->where('ll.is_closing', false);
     }
 }

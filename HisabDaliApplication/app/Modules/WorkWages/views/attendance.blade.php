@@ -32,7 +32,7 @@
             </form>
             @if ($mayOrder && $orders !== [] && $came->isNotEmpty())
                 <form method="POST" action="{{ route($base.'attendance.order') }}" class="card max-w-3xl space-y-3" novalidate>@csrf <input type="hidden" name="work_day" value="{{ $day }}">
-                    <h2 class="font-semibold">{{ __('work_wages.attendance.'.($season ? 'which_season' : 'which_order')) }}</h2><p class="help">{{ __('work_wages.attendance.order_help') }}</p>
+                    <h2 class="font-semibold">{{ $season ? __('work_wages.attendance.which_season') : \App\Modules\WorkWages\Support\Trades::words('attendance.which_order', $trade) }}</h2><p class="help">{{ __('work_wages.attendance.order_help') }}</p>
                     @foreach ($came as $e) @php $w = $written[(string) $e->party_id] ?? null; $all = $orders + ($w?->operation ? [(string) $w->operation_id => $w->operation->optionLabel()] : []); @endphp
                         @if ($w?->isReckoned())<p class="text-sm">{{ $e->displayName() }}: {{ $w->operation ? $w->operation->optionLabel() : __('work_wages.attendance.no_order') }} <span class="text-gray-500">({{ __('work_wages.reckoned') }})</span></p>
                         @else<x-form.select :name="'orders['.$e->party_id.']'" :label="$e->displayName()" :options="$all" :value="$w?->operation_id" />@endif

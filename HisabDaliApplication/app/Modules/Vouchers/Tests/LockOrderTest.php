@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Modules\Vouchers\Tests;
+
+use App\Models\Account;
+use App\Models\Business;
+use App\Models\ProductCategory;
+use App\Models\Unit;
+use App\Models\Voucher;
+use App\Modules\Categories\Database\Seeders\ProductCategorySeeder;
+use App\Modules\InputUse\Support\OutCosts;
+use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
+use App\Modules\Ledger\Support\BusinessBooks;
+use App\Modules\Parties\Models\Party;
+use App\Modules\Purchases\Support\PurchaseBook;
+use App\Modules\Sales\Support\SalesBook;
+use App\Modules\Sales\Support\SalesService;
+use App\Modules\Stock\Support\Adjustments;
+use App\Modules\Stock\Support\OpeningStock;
+use App\Modules\Stock\Support\Stores;
+use App\Modules\UnitConversions\Database\Seeders\UnitConversionSeeder;
+use App\Modules\Vouchers\Support\Vouchers;
+use Database\Seeders\UnitSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Batch 47: whoever writes in the books holds the business before the stock
+ * and before the person, also when something is taken back (BooksLock). Four
+ * people selling and cancelling at once ended in a deadlock every few presses
+ * while reverse() had the stock first.
+ */
+class LockOrderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Business $b;
+
+    private string $u;
+
+    private Item $item;
+
+    private string $store;
+
+    private string $kg;
+
+    private string $cash;
+
+    private Party $party;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([UnitSeeder::class, UnitConversionSeeder::class, ProductCategorySeeder::class]);
+        ['user' => $user, 'business' => $this->b] = $this->signInOwner('retail');
+        $this->u = (string) $user->getKey();
+        BusinessBooks::setUp($this->b);
+        $this->store = (string) Stores::ensureDefault($this->b)->getKey();
+        $this->kg = (string) Unit::where('key', 'kg')->value('id');
+        $this->item = (new Item)->forceFill(['business_id' => $this->b->id, 'item_type' => 'goods', 'name' => 'মসুর ডাল', 'category_id' => ProductCategory::query()->value('id'), 'base_unit_id' => $this->kg, 'buy_price' => 80, 'sell_price' => 110, 'track_stock' => true, 'status' => Item::ACTIVE]);
+        $this->item->save();
+        OpeningStock::create($this->b, [['item_id' => $this->item->id, 'store_id' => $this->store, 'qty' => '100', 'unit_id' => $this->kg, 'rate' => '80']], $this->today(), userId: $this->u);
+        $this->cash = (string) SalesBook::cashAccountId($this->b);
+        $this->party = new Party(['name' => 'নাসির']);
+        $this->party->business_id = $this->b->id;
+        $this->party->save();
+    }
+
+    private function today(): string
+    {
+        return now('Asia/Dhaka')->toDateString();
+    }
+
+    private function sale(): Voucher
+    {
+        return SalesService::createSale($this->b, ['voucher_date' => $this->today(), 'party_id' => $this->party->id,
+            'items' => [['item_id' => $this->item->id, 'stock_location_id' => $this->store, 'qty' => '2', 'unit_id' => $this->kg, 'rate' => '110']],
+            'payments' => [['account_id' => $this->cash, 'amount' => '50']], 'confirm_below_cost' => '1'], $this->u)[0];
+    }
+
+    /** The rows that are held one after the other: tables of locking selects, and of the writes on the stock. @return list<string> */
+    private function held(\Closure $do): array
+    {
+        $log = [];
+        $on = true;
+        DB::listen(function ($q) use (&$log, &$on) {
+            if ($on && (preg_match('/^select .* from "(\w+)" .* for (no key update|update|share)$/s', $q->sql, $m) === 1 || preg_match('/^(?:insert into|update) "(item_costs|stock_balances)"/', $q->sql, $m) === 1)) {
+                $log[] = ($m[2] ?? '') === 'share' ? $m[1].' shared' : $m[1];
+            }
+        });
+        $do();
+        $on = false;
+
+        return array_values(array_unique($log));
+    }
+
+    private function assertBusinessFirst(array $held, string $what): void
+    {
+        $at = array_search('businesses', $held, true);
+        $this->assertNotFalse($at, $what);
+        $this->assertSame([], array_intersect(array_slice($held, 0, $at), ['item_costs', 'stock_balances', 'parties']), $what.': '.implode(', ', $held));
+        $this->assertNotContains('businesses shared', $held, $what);
+    }
+
+    public function test_the_business_is_held_before_the_stock_whoever_writes_or_takes_back(): void
+    {
+        $sale = null;
+        $this->assertBusinessFirst($held = $this->held(function () use (&$sale) { $sale = $this->sale(); }), 'sale');
+        $this->assertContains('item_costs', $held);
+        $this->assertBusinessFirst($held = $this->held(fn () => SalesService::reverseSale($sale, 'ভুল করে লেখা হয়েছিল')), 'sale taken back');
+        $this->assertContains('item_costs', $held);
+        $this->assertLessThan(array_search('businesses', $held, true), array_search('vouchers', $held, true), 'the voucher before the business, as a return has it');
+
+        $sale = $this->sale();
+        $line = SalesBook::lines($sale, 'item')->first();
+        $back = null;
+        $this->assertBusinessFirst($this->held(function () use (&$back, $sale, $line) {
+            $back = SalesService::createReturn($this->b, $sale, ['voucher_date' => $this->today(), 'return_reason' => 'ভালো না', 'lines' => [$line->id => ['qty' => '1', 'stock_location_id' => $this->store]], 'refunds' => []], $this->u);
+        }), 'return');
+        $this->assertBusinessFirst($this->held(fn () => SalesService::reverseReturn($back, 'ভুল করে লেখা হয়েছিল')), 'return taken back');
+
+        $count = null;
+        $this->assertBusinessFirst($this->held(function () use (&$count) {
+            $count = Adjustments::create($this->b, 'count', ['item_id' => $this->item->id, 'store_id' => $this->store, 'qty' => '90', 'unit_id' => $this->kg, 'date' => $this->today(), 'reason' => 'গুনে দেখা হলো'], userId: $this->u);
+        }), 'count');
+        $this->assertBusinessFirst($this->held(fn () => Adjustments::reverse($count, 'ভুল করে লেখা হয়েছিল', userId: $this->u)), 'count taken back');
+    }
+
+    public function test_a_purchase_and_money_to_a_supplier_hold_the_business_before_the_supplier(): void
+    {
+        $buy = null;
+        $this->assertBusinessFirst($this->held(function () use (&$buy) {
+            $buy = PurchaseBook::purchase($this->b, ['party_id' => $this->party->id, 'voucher_date' => $this->today(), 'lines' => [['item_id' => $this->item->id, 'qty' => '10', 'unit_id' => $this->kg, 'rate' => '28']], 'payments' => []], $this->u);
+        }), 'purchase');
+
+        $paid = null;
+        $held = $this->held(function () use (&$paid) {
+            $paid = PurchaseBook::payment($this->b, ['party_id' => $this->party->id, 'voucher_date' => $this->today(), 'payments' => [['account_id' => $this->cash, 'amount' => '100']]], $this->u);
+        });
+        $this->assertContains('parties', $held);
+        $this->assertBusinessFirst($held, 'payment');
+        $this->assertBusinessFirst($this->held(fn () => Vouchers::reverse($paid, 'ভুল করে লেখা হয়েছিল', $this->u)), 'payment taken back');
+        $this->assertBusinessFirst($this->held(fn () => Vouchers::reverse($buy, 'ভুল করে লেখা হয়েছিল', $this->u)), 'purchase taken back');
+    }
+
+    public function test_a_corrected_voucher_never_only_shares_the_business(): void
+    {
+        $cost = (string) Account::withoutGlobalScope('business')->where('business_id', $this->b->id)->where('is_category', true)->where('account_type', 'expense')->where('requires_party', false)->value('id');
+        $lines = fn (int $paisa) => [['line_kind' => 'account', 'account_id' => $cost, 'amount_paisa' => $paisa], ['line_kind' => 'payment', 'account_id' => $this->cash, 'amount_paisa' => $paisa]];
+        $old = Vouchers::create($this->b, 'expense', ['voucher_date' => $this->today()], $lines(5000), $this->u);
+
+        $this->assertBusinessFirst($this->held(fn () => Vouchers::correct($old, 'ভুল করে লেখা হয়েছিল', ['voucher_date' => $this->today()], $lines(7000), $this->u)), 'corrected');
+    }
+
+    /** Feed, fertiliser, oil, paper or coal out of the stock is counted before its voucher is written: the business first there too. */
+    public function test_goods_used_hold_the_business_before_their_cost_is_worked_out(): void
+    {
+        $held = $this->held(fn () => DB::transaction(function () {
+            $this->assertSame([16000], OutCosts::preview($this->b, [['item_id' => (string) $this->item->id, 'qty_base' => 2000]]));
+            $this->sale();
+        }));
+        $this->assertBusinessFirst($held, 'goods used');
+        $this->assertContains('item_costs', $held);
+    }
+
+    public function test_several_businesses_are_taken_in_the_order_of_their_ids(): void
+    {
+        $sql = [];
+        DB::listen(function ($q) use (&$sql) { $sql[] = $q->sql; });
+        BooksLock::take((string) $this->b->id, (string) $this->b->id, '00000000-0000-7000-8000-000000000000');
+
+        $this->assertSame(['select "id" from "businesses" where "id" in (?, ?) order by "id" asc for no key update'], $sql);
+    }
+}

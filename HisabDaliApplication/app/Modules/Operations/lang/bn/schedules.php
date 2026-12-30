@@ -95,6 +95,7 @@ return [
         'class_time' => 'কোচিংয়ের ক্লাসের সময়', // batch 43 (M74.01)
         'chamber_time' => 'চেম্বারের সময়', // batch 44 (M76.01)
         'vet_vaccine' => 'পশুর টিকার দিন', // batch 45 (M78.03)
+        'garage_service' => 'পরের সার্ভিসের দিন', // batch 47 (M84.05)
         'daily_target' => 'চালকের দৈনিক জমা',
         'travel_due' => 'যাত্রার কিস্তি',
         'event_day' => 'অনুষ্ঠানের দিন', // batch 40

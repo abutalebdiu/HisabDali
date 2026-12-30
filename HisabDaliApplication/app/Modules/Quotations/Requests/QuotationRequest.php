@@ -3,6 +3,7 @@
 namespace App\Modules\Quotations\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\PriceLists\Support\PriceBook;
 use App\Modules\Quotations\Models\Quotation;
 use App\Modules\Quotations\Support\QuotationSettings;
 use App\Support\Access\CurrentBusiness;
@@ -47,7 +48,8 @@ class QuotationRequest extends FormRequest
         parent::prepareForValidation();
 
         $this->merge([
-            'items' => array_values(array_filter((array) $this->input('items', []), fn ($r) => is_array($r) && (filled($r['item_id'] ?? null) || filled($r['qty'] ?? null)))),
+            // Batch 47: a line without a price gets that of its unit, as the page writes it.
+            'items' => PriceBook::fill(CurrentBusiness::get(), array_values(array_filter((array) $this->input('items', []), fn ($r) => is_array($r) && (filled($r['item_id'] ?? null) || filled($r['qty'] ?? null)))), $this->input('party_id'), $this->input('quote_date')),
         ]);
     }
 

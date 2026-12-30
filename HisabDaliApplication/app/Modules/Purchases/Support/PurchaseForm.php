@@ -39,8 +39,9 @@ final class PurchaseForm
 
     /**
      * Items for the purchase form, with what its script needs:
-     * id => [name, stocked, units [id => label], unit, rate].
-     * The rate offered is the rate of the item's last purchase, else its buying price.
+     * id => [name, stocked, units [id => label], factors [id => millionths of the base unit], unit, rate].
+     * The rate offered is the rate of the item's last purchase, else its buying price; it is that of `unit`, and the
+     * script turns it into another unit with the factors (batch 47: a bag was offered at the price of a kilo).
      */
     public static function items(Business $business): array
     {
@@ -59,14 +60,18 @@ final class PurchaseForm
         foreach ($items as $item) {
             $stocked = (bool) $item->track_stock && $item->item_type !== 'service';
             $units = $many[(string) $item->id]['units'];
-            $lastRow = $last[$item->id] ?? null;
+            $factors = array_map(fn (array $o) => $o['factor'], $many[(string) $item->id]['options']);
+            // A unit the product no longer has says nothing about the price of another.
+            $lastRow = isset($last[$item->id]) && isset($units[$last[$item->id]['unit_id']]) ? $last[$item->id] : null;
+            $unit = $lastRow ? $lastRow['unit_id'] : $many[(string) $item->id]['unit'];
 
             $out[$item->id] = [
                 'name' => $item->name.($stocked ? '' : ' · '.__('purchases.no_stock_mark')),
                 'stocked' => $stocked,
                 'units' => $units === [] && $item->base_unit_id ? [$item->base_unit_id => $item->unitSymbol()] : $units,
-                'unit' => $lastRow && isset($units[$lastRow['unit_id']]) ? $lastRow['unit_id'] : $many[(string) $item->id]['unit'],
-                'rate' => $lastRow ? $lastRow['rate'] : ($item->buy_price === null ? '' : PurchaseText::plain((string) $item->buy_price)),
+                'factors' => $factors,
+                'unit' => $unit,
+                'rate' => $lastRow ? $lastRow['rate'] : ($item->buy_price === null ? '' : PurchaseText::plain(Num::format(Num::mulDiv(Num::parse((string) $item->buy_price, Num::RATE), $factors[$unit] ?? 1000000, 1000000), Num::RATE))),
             ];
         }
 

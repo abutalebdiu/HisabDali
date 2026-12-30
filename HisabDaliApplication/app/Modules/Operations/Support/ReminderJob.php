@@ -114,7 +114,10 @@ final class ReminderJob
                 continue;
             }
 
-            Notify::send($business, null, $news[$o->schedule_type], [
+            // Batch 47 (M85.01): the money of a leased pond is told to who may see leases of ponds.
+            $type = ScheduleLinks::isFishLease($schedule) ? 'fish.lease_end' : $news[$o->schedule_type];
+
+            Notify::send($business, null, $type, [
                 'title_key' => 'schedules.news.'.self::kind($schedule).'_title',
                 'body_key' => 'schedules.news.'.self::kind($schedule).'_'.$stage,
                 'what' => (string) $schedule->title,
@@ -122,7 +125,7 @@ final class ReminderJob
                 'amount' => $schedule->amount_paisa === null ? '' : (float) ($schedule->amount_paisa / 100),
                 'date' => CarbonImmutable::parse($due),
                 '_dedupe' => $o->id.':'.$stage,
-                '_push_dedupe' => $businessId.':'.$news[$o->schedule_type].':'.$today,
+                '_push_dedupe' => $businessId.':'.$type.':'.$today,
                 '_subject_type' => 'schedule',
                 '_subject_id' => (string) $schedule->getKey(),
             ], ScheduleLinks::url($schedule));

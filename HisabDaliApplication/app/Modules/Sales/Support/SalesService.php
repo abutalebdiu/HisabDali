@@ -4,6 +4,7 @@ namespace App\Modules\Sales\Support;
 
 use App\Models\Business;
 use App\Models\Voucher;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Support\CreditLimit;
@@ -118,7 +119,7 @@ final class SalesService
             PartySms::afterPost($voucher, $userId);
 
             return [$voucher, $roleAdded];
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     /**
@@ -132,6 +133,7 @@ final class SalesService
         return DB::transaction(function () use ($sale, $reason, $userId) {
             \App\Modules\HotelBills\Support\StayKeeper::asked($sale); // batch 41 (M69.04): a bill of a guest locks his stay first
             \App\Modules\RestBills\Support\RestBillKeeper::asked($sale); // batch 46 (M82.05): a bill of a table locks its order first
+            \App\Modules\GarageBills\Support\GarageKeeper::asked($sale); // batch 47 (M84.03): a bill of a garage locks its job first
             $locked = Voucher::withoutGlobalScope('business')->lockForUpdate()->findOrFail($sale->getKey());
 
             if ($locked->status !== SalesBook::POSTED) {
@@ -144,7 +146,7 @@ final class SalesService
             }
 
             return Vouchers::reverse($locked, $reason, $userId);
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     /**
@@ -210,7 +212,7 @@ final class SalesService
             PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
 
             return $voucher;
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     /** Reverse a collection with a reason (FR-M12.02-06). */
@@ -274,7 +276,7 @@ final class SalesService
             PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
 
             return $voucher;
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     /**

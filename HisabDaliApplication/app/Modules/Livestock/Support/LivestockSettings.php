@@ -54,12 +54,19 @@ final class LivestockSettings
         return Carbon::now('Asia/Dhaka')->toDateString();
     }
 
-    /** What may be added here: a pond only with M30 itself, not on a poultry or dairy farm (batch 35). @return list<string> */
+    /** What may be added here: a pond only with M30 itself or a fish farm (M85, batch 47), not on a poultry or dairy farm (batch 35); a fish farm alone has only ponds. @return list<string> */
     public static function forms(): array
     {
         $business = CurrentBusiness::get();
 
-        return $business === null || ModuleSwitch::on($business, 'M30') ? LivestockUnit::FORMS : array_values(array_diff(LivestockUnit::FORMS, [LivestockUnit::POND]));
+        if ($business === null || ModuleSwitch::on($business, 'M30')) {
+            return LivestockUnit::FORMS;
+        }
+
+        $fish = ModuleSwitch::on($business, 'M85');
+        $others = ModuleSwitch::on($business, 'M57') || ModuleSwitch::on($business, 'M58') || ModuleSwitch::on($business, 'M59');
+
+        return $fish && ! $others ? [LivestockUnit::POND] : ($fish ? LivestockUnit::FORMS : array_values(array_diff(LivestockUnit::FORMS, [LivestockUnit::POND])));
     }
 
     /** @return list<string> */

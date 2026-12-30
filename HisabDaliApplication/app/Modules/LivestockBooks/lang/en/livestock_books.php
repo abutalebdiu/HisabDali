@@ -144,4 +144,7 @@ return [
         'same_kind' => 'One kind is written twice.', 'finish_left' => ':n are still in the count. Write where they went, or write the sale first.', 'finished' => 'This is finished already.',
     ],
     'audit' => ['created' => ':kind written: :who, :total', 'undone' => ':kind taken back: :who, :total', 'party' => 'New name added: :name'],
+    // Batch 47 (M85.04): what an arotdar takes off beside his commission.
+    'kept' => ['ice' => 'Ice', 'labour' => 'Labour', 'toll' => 'Toll', 'carriage' => 'Carriage', 'other' => 'Other'],
+    'kept_more' => 'Ice, labour, toll and carriage they took off',
 ];

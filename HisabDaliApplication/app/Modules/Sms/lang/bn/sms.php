@@ -40,6 +40,7 @@ return [
             'class_absent' => 'ছাত্র ক্লাসে আসেনি', // batch 44 (M74.03)
             'chamber_serial' => 'রোগীর সিরিয়াল', // batch 44 (M76.01)
             'diag_ready' => 'কাগজ প্রস্তুতের খবর', 'vet_vaccine' => 'পশুর টিকার দিন', // batch 45 (M77.05, M78.03)
+            'garage_ready' => 'গাড়ি তৈরির খবর', 'garage_service' => 'গাড়ির পরের সার্ভিস', // batch 47 (M84.05)
             'travel_reminder' => 'যাত্রার কথা মনে করানো',
         ],
         'status' => [

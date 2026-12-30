@@ -178,6 +178,7 @@
         </div>
     </form>
 
+    @include('price_lists::partials.line_price') {{-- batch 47 --}}
     <script>
         (() => {
             const items = @json($items);
@@ -199,26 +200,15 @@
                 const out = '৳' + g + '.' + f;
                 return bn ? out.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : out;
             };
-            // Added by hand (batch 9): M12.06 rate from the price lists (never over a typed rate).
-            const lookupUrl = @json(route('panel.price_lists.lookup'));
+            // M12.06 the rate from the price lists, else the product's own for the unit (batch 47: price_lists::partials.line_price); never over a typed one.
             const fromList = @json(__('price_lists.from_list'));
-            const ownRate = (rate) => rate.value === '' || (rate.dataset.auto !== undefined && rate.value === rate.dataset.auto);
-            const lookup = (line) => {
-                const item = line.querySelector('[data-item]').value;
-                const rate = line.querySelector('[data-rate]');
-                const hint = line.querySelector('[data-rate-hint]');
-                if (!item || !ownRate(rate)) return;
-                const q = new URLSearchParams({ item_id: item, unit_id: line.querySelector('[data-unit]').value || '', party_id: form.querySelector('[name="party_id"]')?.value || '', date: form.querySelector('[name="voucher_date"]')?.value || '' });
-                fetch(lookupUrl + '?' + q, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
-                    .then((r) => r.ok ? r.json() : null)
-                    .then((d) => {
-                        if (!d || d.rate === null || !ownRate(rate) || line.querySelector('[data-item]').value !== item) return;
-                        rate.value = d.rate; rate.dataset.auto = d.rate;
-                        if (hint) { hint.textContent = d.list_name ? fromList.replace(':name', d.list_name) : ''; hint.hidden = !d.list_name; }
-                        recalc();
-                    })
-                    .catch(() => {});
-            };
+            const price = window.HisabLinePrice({
+                url: @json(route('panel.price_lists.lookup')),
+                party: () => form.querySelector('[name="party_id"]')?.value, date: () => form.querySelector('[name="voucher_date"]')?.value,
+                source: (line, list) => { const hint = line.querySelector('[data-rate-hint]'); if (hint) { hint.textContent = list ? fromList.replace(':name', list) : ''; hint.hidden = !list; } },
+                // As if it was typed: the discount of a season (eid_seasons::partials.fill) is worked out from the new price too.
+                changed: () => form.dispatchEvent(new Event('input')),
+            });
             const discount = (type, value, base) => type === 'percent' ? Math.round(base * Math.min(num(value), 100) / 100) : paisa(num(value));
 
             const setUnits = (line, info) => {
@@ -262,15 +252,13 @@
                 if (e.target.matches('[data-item]')) {
                     const info = items[e.target.value];
                     setUnits(line, info);
-                    const rate = line.querySelector('[data-rate]');
-                    // Added by hand (batch 9): a rate the page filled for the last item goes with it.
-                    if (rate.dataset.auto !== undefined && rate.value === rate.dataset.auto) rate.value = '';
-                    delete rate.dataset.auto;
-                    const hint = line.querySelector('[data-rate-hint]');
-                    if (hint) hint.hidden = true;
-                    if (info && rate.value === '' && info.rate !== '') { rate.value = info.rate; rate.dataset.auto = info.rate; }
+                    // A rate the page filled for the last item goes with it.
+                    if (price.ours(line.querySelector('[data-rate]'))) price.put(line, info ? info.rate : '', '');
+                    else if (line.querySelector('[data-rate-hint]')) line.querySelector('[data-rate-hint]').hidden = true;
+                    price.start(line);
+                    price.look(line);
                 }
-                if (e.target.matches('[data-item], [data-unit]')) lookup(line);
+                if (e.target.matches('[data-unit]')) price.unit(line);
                 refreshLine(line);
                 recalc();
             });
@@ -293,6 +281,7 @@
                 copy.querySelectorAll('.error').forEach((p) => p.remove());
                 copy.querySelector('[data-unit]').innerHTML = '';
                 delete copy.querySelector('[data-rate]').dataset.auto;
+                delete copy.dataset.pricedUnit;
                 if (copy.querySelector('[data-rate-hint]')) copy.querySelector('[data-rate-hint]').hidden = true;
                 copy.querySelector('legend').textContent = copy.querySelector('legend').textContent.replace(/[\d০-৯]+/, bn ? String(n + 1).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : String(n + 1));
                 box.appendChild(copy);
@@ -314,10 +303,10 @@
             });
 
             // Added by hand (batch 9): a new buyer or date may have another price list.
-            form.querySelector('[name="party_id"]')?.addEventListener('change', () => box.querySelectorAll('[data-line]').forEach(lookup));
-            form.querySelector('[name="voucher_date"]')?.addEventListener('change', () => box.querySelectorAll('[data-line]').forEach(lookup));
+            form.querySelector('[name="party_id"]')?.addEventListener('change', () => box.querySelectorAll('[data-line]').forEach((l) => price.look(l)));
+            form.querySelector('[name="voucher_date"]')?.addEventListener('change', () => box.querySelectorAll('[data-line]').forEach((l) => price.look(l)));
 
-            box.querySelectorAll('[data-line]').forEach(refreshLine);
+            box.querySelectorAll('[data-line]').forEach((l) => { refreshLine(l); price.start(l); });
             recalc();
         })();
     </script>

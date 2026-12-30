@@ -11,7 +11,7 @@
     use Carbon\CarbonImmutable;
     $today = \App\Modules\Operations\Support\OperationSettings::today();
     $d = fn (string $date) => Display::date(CarbonImmutable::parse($date));
-    $canAct = fn ($schedule) => \App\Support\Access\Access::allows(\App\Modules\Operations\Controllers\TaskController::UPDATE_KEYS[$schedule->schedule_type] ?? 'core.operation.reminder.update');
+    $canAct = fn ($schedule) => \App\Support\Access\Access::allows(\App\Modules\Operations\Controllers\TaskController::keyOf($schedule, true));
 @endphp
 
 <x-layouts.panel :title="__('schedules.tasks_title')">
@@ -64,7 +64,7 @@
                                     @endif
                                 </p>
                             </div>
-                            @if ($page && \App\Modules\Operations\Support\ScheduleLinks::ownPage($schedule->schedule_type))
+                            @if ($page && \App\Modules\Operations\Support\ScheduleLinks::ownPage($schedule->schedule_type, $schedule))
                                 <a href="{{ $page }}" class="btn-secondary shrink-0">{{ __('schedules.actions.open') }}</a>
                             @elseif ($occ && $canAct($schedule))
                                 <div class="flex gap-2 shrink-0">

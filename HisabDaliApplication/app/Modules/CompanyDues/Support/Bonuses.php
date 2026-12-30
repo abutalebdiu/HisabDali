@@ -8,6 +8,7 @@ use App\Models\VoucherLine;
 use App\Modules\CompanyDues\Models\CompanyBonus;
 use App\Modules\CompanyDues\Models\CompanyTerm;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Parties\Models\Party;
@@ -56,6 +57,7 @@ final class Bonuses
         $note = ($data['note'] ?? null) ?: null;
 
         return DB::transaction(function () use ($b, $company, $data, $userId, $party, $against, $cash, $note) {
+            BooksLock::take((string) $b->getKey());
             // The company first, as a payment to it does: two at once wait for each other.
             Party::withoutGlobalScope('business')->whereKey($party)->lockForUpdate()->first();
             $again = CompanyBonus::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('form_key', $data['form_key'])->with('voucher')->get();

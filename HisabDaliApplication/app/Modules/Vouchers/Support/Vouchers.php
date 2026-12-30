@@ -9,6 +9,7 @@ use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\Funds\Support\Funds;
 use App\Modules\Items\Models\Item;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Ledger\Support\PostingException;
@@ -61,7 +62,8 @@ use Illuminate\Support\Str;
  *     the voucher's party_id) and stores journal_entry_id;
  *  8. writes the audit event <type auditPrefix>.created.
  *
- * reverse() locks the voucher, refuses one already reversed or one with a
+ * reverse() asks the keepers (they lock their own papers), locks the voucher and
+ * then the business, before any stock, as create() does (BooksLock); refuses one already reversed or one with a
  * posted voucher pointing to it (return, payment, correction), reverses the
  * stock (dated today) and the entry (dated by BR-POST-04), and marks it
  * reversed. The other voucher of an inter-business pair is reversed in the
@@ -145,6 +147,7 @@ final class Vouchers
 
             $handler->check($voucher, $built);
 
+            BooksLock::take((string) $business->getKey()); // also for a number a phone brings (batch 47)
             $prefix = method_exists($handler, 'numberPrefix') ? $handler->numberPrefix($voucher) : $handler->prefix();
             $voucher->number = self::number($business, $prefix, $date, $header['number'] ?? null);
             $voucher->save();
@@ -208,7 +211,7 @@ final class Vouchers
                 business: $business);
 
             return $voucher->refresh()->setRelation('lines', $saved)->setRelation('movements', collect($rows));
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     /**
@@ -237,6 +240,12 @@ final class Vouchers
                 $keeper::beforeReverse($voucher);
             }
 
+            // Batch 47: both halves of a pair before either is written, in one order whichever of the two was pressed.
+            if ($voucher->pair_id !== null) {
+                $pair = Voucher::withoutGlobalScope('business')->where('pair_id', $voucher->pair_id)->orderBy('id')->lockForUpdate()->get(['id', 'business_id']);
+                BooksLock::take(...$pair->map(fn (Voucher $v) => (string) $v->business_id)->all());
+            }
+
             $done = self::reverseOne($voucher->getKey(), $reason, $userId, $channel);
 
             if ($done->pair_id !== null) {
@@ -252,7 +261,7 @@ final class Vouchers
             }
 
             return $done;
-        });
+        }, BooksLock::ATTEMPTS);
     }
 
     /**
@@ -289,13 +298,18 @@ final class Vouchers
             \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('factory_cost', $old, $new);
             \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('school_cost', $old, $new); // batch 43 (M73.05)
             \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('coaching_cost', $old, $new); // batch 44 (M74.05)
+            \App\Modules\IncomeExpense\Support\CategoryVouchers::keepMark('fish_cost', $old, $new); // batch 47 (M85.03)
+            \App\Modules\FishDaily\Support\BeforeFish::follow($old, $new);
+            // Batch 47 (M84.03): the parts of a job that were bought at another shop.
+            \App\Modules\GarageBills\Support\OutsideParts::follow($old, $new);
+            \App\Modules\FishPonds\Support\Leases::follow($old, $new); // batch 47 (M85.01)
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),
                 meta: ['old_id' => $old->getKey(), 'new_id' => $new->getKey(), 'reason' => $reason], business: $business);
 
             return $new;
-        }));
+        }), BooksLock::ATTEMPTS);
     }
 
     /** The handler of a voucher type: config('hisabdali.vouchers.types')[$key] ?? VoucherSettings::DEFAULTS['types'][$key]. */
@@ -365,6 +379,9 @@ final class Vouchers
         if (! $voucher) {
             throw new VoucherException('not_found', __('vouchers.errors.not_found'));
         }
+
+        // Batch 47: the business before the stock, as create() has it; the other way round two people waited for each other.
+        BooksLock::take((string) $voucher->business_id);
 
         if (! $voucher->isPosted()) {
             throw new VoucherException('already_reversed', __('vouchers.errors.already_reversed', ['number' => $voucher->number]));

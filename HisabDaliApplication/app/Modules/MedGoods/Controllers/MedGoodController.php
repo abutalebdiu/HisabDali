@@ -151,7 +151,7 @@ class MedGoodController extends Controller
         }
 
         // Five hundred items with their lots and audit lines: some ten seconds on a slow server.
-        set_time_limit(120);
+        app()->runningInConsole() || set_time_limit(120); // of this request only: in a console it would last for the whole process
 
         return $this->doing(function () use ($business, $read, $request) {
             $done = Medicines::many($business, array_column(array_filter($read['rows'], fn (array $r) => $r['state'] === 'ok'), 'data'), (string) $request->user()->getKey());

@@ -1,0 +1,72 @@
+<?php
+
+// M84.03 Bills of a garage and parts from another shop. Added by hand (batch 47).
+
+return [
+    'title' => 'Garage bills',
+    'new' => 'Make the bill',
+    'one' => 'Bill of job card :n',
+    'items' => ['labour' => 'Labour', 'outside' => 'Parts brought from outside'],
+    'kinds' => ['labour' => 'Labour', 'part' => 'Parts of the shop', 'outside' => 'Parts brought from outside'],
+    'tabs' => ['ready' => 'Ready, no bill yet', 'owed' => 'Money owed', 'all' => 'All bills'],
+    'search' => 'Vehicle number, customer or card number',
+    'found' => 'Found for ":q"',
+    'none' => ['ready' => 'No vehicle is waiting for a bill. Press "ready" on a job card and it comes here.', 'owed' => 'No bill has money owed.', 'all' => 'There are no bills yet.', 'search' => 'Nothing was found. Try the last four digits of the number.'],
+    'owed_sum' => 'Owed in all :sum',
+    'left' => ':sum left',
+    'paid_all' => 'Paid',
+    'since' => 'Ready since :day',
+    'from' => 'From this day',
+    'to' => 'To this day',
+    'nav' => ['label' => 'Pages of the bills', 'bills' => 'Bills', 'outside' => 'Parts from outside', 'report' => 'The month'],
+    'fields' => [
+        'rate' => 'Price (for one)', 'line_discount' => 'Less on this line (taka)', 'free' => 'Not charged', 'discount_value' => 'Less on the whole bill', 'discount_type' => 'Less in', 'store' => 'Which store the parts leave', 'paid' => 'Paid now', 'account_id' => 'Money goes to',
+        'override_reason' => 'Why over the credit limit', 'yes_how' => 'How the customer agreed', 'yes_by' => 'Who said it (empty = the customer)', 'deliver' => 'The vehicle goes back now', 'taken_by' => 'Who took it (empty = the customer)', 'reason' => 'Reason', 'back' => 'How much', 'form_key' => 'Form',
+        'job_id' => 'Which job card', 'line_id' => 'Part on the card', 'name' => 'Name of the part', 'qty' => 'How many', 'cost' => 'What it cost (for all)', 'price' => 'Price on the bill (for one)', 'party_id' => 'Which shop', 'shop_name' => 'Name of the shop', 'shop_mobile' => 'Mobile of the shop', 'day' => 'Which day', 'pay' => 'Money', 'rows' => 'Parts',
+    ],
+    'discount_types' => ['amount' => 'Taka', 'percent' => 'Percent'],
+    'how' => ['here' => 'Said it here', 'phone' => 'By phone', 'message' => 'By message', 'paper' => 'Signed on paper'],
+    'form' => [
+        'help' => 'Look whether the prices are right. Change them here if you need to.',
+        'no_lines' => 'There is no work or part to charge on this card. It can be closed without money.',
+        'stock' => ':n in the shop', 'not_done' => 'Not marked as done',
+        'less' => 'Give less', 'total' => 'The bill comes to', 'vat' => 'VAT in it :sum', 'free_now' => 'Paid before',
+        'paid_help' => 'Leave it empty when nothing is paid; it stays as owed.', 'rest' => 'When more was paid than the bill comes to, the rest',
+        'rests' => ['back' => 'went back to the customer', 'later' => 'stays for him', 'keep' => 'was kept by the garage'],
+        'ask' => 'The customer has not agreed to this sum yet. Ask him and write it below.', 'agreed' => 'The customer had agreed to :sum.',
+        'money' => 'Money', 'give_back' => 'Return of the vehicle', 'save' => 'Make the bill', 'draft' => 'See the draft bill', 'last' => 'With the bill the parts of the shop leave the stock.',
+    ],
+    'show' => [
+        'gone' => 'This bill was taken back', 'total' => 'Bill', 'returned' => 'After parts came back', 'paid' => 'Paid', 'due' => 'Left', 'over' => 'Paid too much', 'pay' => 'Take money', 'pay_save' => 'Money received', 'sub' => 'Work and parts', 'discount' => 'Less', 'vat' => 'VAT',
+        'free' => 'Not charged', 'paper' => 'Print the paper of the vehicle', 'memo' => 'Memo of the shop', 'job' => 'Job card', 'deliver' => 'Hand the vehicle back', 'deliver_due' => 'The vehicle goes with :sum unpaid. It stays owed by the customer.', 'deliver_save' => 'Vehicle handed back', 'delivered' => 'Vehicle went back on :day', 'by' => 'Taken by :name',
+        'undo' => 'Take the bill back', 'undo_help' => 'The vehicle is "ready" again and the parts are in the stock again. Money that was taken stays with this job.', 'cover' => 'Write or change the warranty', 'papers' => 'Money', 'warranty' => 'Warranty', 'next' => 'Next service',
+        'return' => 'When a part comes back, write the return from "Memo of the shop". The commission of the mechanic does not change by it.',
+    ],
+    'money' => [
+        'title' => 'Money of card :n', 'advance' => 'Take an advance', 'advance_help' => 'It is set against the bill by itself.', 'total' => 'Work so far', 'free' => 'Paid in', 'none' => 'No money was taken yet.',
+        'in' => 'In', 'out' => 'Back', 'gone' => 'taken back', 'back_title' => 'Give the money back or keep it', 'back_save' => 'Money given back', 'keep_save' => 'The garage keeps it', 'keep_help' => 'What is kept becomes income of the garage. Tell the customer first.',
+    ],
+    'job' => ['title' => 'Money and bill', 'estimate' => 'Work comes to', 'bill' => 'Bill', 'show_bill' => 'See the bill', 'outside' => 'I brought parts from outside', 'parts' => 'Parts brought from outside', 'money' => 'Advance and money', 'no_cost' => 'What ":name" cost is not written', 'write_cost' => 'Write it'],
+    'outside' => [
+        'title' => 'Parts brought from outside', 'new' => 'I brought parts', 'none' => 'No parts were brought from another shop.', 'owed_only' => 'Only what is owed', 'all' => 'See all',
+        'help' => 'Parts from one shop for several vehicles go on one form. What they cost is on no paper of the customer.', 'shop' => 'Shop', 'choose_shop' => 'Choose the shop', 'others' => 'Others', 'new_shop' => 'New shop', 'shop_help' => 'When you paid at once the name is enough, or nothing at all.',
+        'pay' => ['now' => 'I paid for them', 'later' => 'I owe the shop'], 'pay_help' => 'What is owed stands with the shop; pay it later on the page of payments.', 'row' => 'Part :n', 'more' => 'More parts', 'choose_job' => 'For which vehicle', 'choose_line' => 'Choose it when it is on the card already',
+        'price_help' => 'Leave it empty when you do not know it yet; write it before the bill.', 'save' => 'Save', 'cost' => 'Cost :sum', 'paid' => 'Paid to the shop', 'owed' => 'Owed to the shop', 'undone' => 'Returned or taken back', 'open' => 'Change or return',
+        'change' => 'I exchanged it, or the sum was wrong', 'change_save' => 'Put it right', 'undo' => 'I returned it to the shop, or wrote it by mistake', 'undo_save' => 'Take the cost out', 'undo_help' => 'When it was paid at once the money is back where it came from. When it was owed, less is owed.', 'drop' => 'Take it off the job card too',
+        'unused' => 'A part that was bought and not used stays a cost of this job. To put it on your own shelf, take the cost out here and write a purchase for the stock.',
+    ],
+    'paper' => [
+        'title' => 'Bill of the vehicle', 'draft_title' => 'Draft bill', 'draft' => 'Draft', 'draft_note' => 'This is not the final bill. The sum may change when the work is done.', 'gone' => 'Taken back', 'vehicle' => 'Vehicle', 'about' => 'Kind', 'km' => 'Meter', 'km_value' => ':n km', 'customer' => 'Customer', 'job' => 'Job card', 'problems' => 'Problems',
+        'free' => 'not charged', 'no_price' => 'price later', 'none' => 'Nothing was charged.', 'discount' => 'Less', 'vat' => 'VAT', 'total' => 'Total', 'paid' => 'Paid', 'due' => 'Left', 'warranty' => 'Warranty', 'next' => 'Next service', 'sizes' => ['a5' => 'A5 paper', 'thermal80' => 'Small paper'],
+    ],
+    'papers' => ['bill' => 'Bill of job card :n', 'money' => 'Money of job card :n', 'back' => 'Job card :n: money given back', 'kept' => 'Job card :n: money kept', 'kept_line' => 'Advance kept, no work was done', 'undone' => 'Bill of job card :n taken back', 'bought' => 'Parts from outside for job card :n', 'outside_why' => 'Parts from outside of job card :n', 'outside' => ':name (from outside)', 'free' => ':name (not charged)'],
+    'done' => ['made' => 'The bill of card :n is made.', 'made_delivered' => 'The bill of card :n is made and the vehicle went back.', 'paid' => ':sum received.', 'back' => ':sum given back.', 'kept' => ':sum kept.', 'delivered' => 'The vehicle of card :n went back.', 'undone' => 'The bill of card :n was taken back; the vehicle is ready again.', 'bought' => 'Parts written: :n.', 'outside_changed' => 'The part is put right.', 'outside_undone' => 'The cost of the part is taken out.'],
+    'errors' => [
+        'form' => 'This page is old. Open it again and write.', 'amount' => 'Write how much.', 'over_left' => ':left is left, not more can be taken.', 'cancelled' => 'This job card was called off.', 'not_ready' => 'Press "ready" on the job card first, then make the bill.', 'billed' => 'This job has its bill already.',
+        'rate' => 'Write the price of ":name", or tick "Not charged".', 'over_fee' => 'The customer did not want the work. The fee for looking was :sum; the bill cannot be more than that.', 'ask_yes' => 'Ask whether the customer agrees to :sum and write it.', 'reversed' => 'This bill was taken back already.', 'reason' => 'Write the reason, three letters at least.', 'nothing_left' => 'There is no money to give back.', 'back_over' => ':left is there; write a sum within it.',
+        'given_back' => 'This money was given back or kept. Take that back first.', 'no_rows' => 'Write one part at least.', 'many_rows' => 'Up to :n parts at a time.', 'day_ahead' => 'The day cannot be in the future.', 'job' => 'Choose the vehicle it is for.', 'line' => 'This part is not on the card any more. Write its name.', 'name' => 'Write the name of the part.',
+        'qty' => 'Write how many.', 'cost' => 'Write what it cost.', 'shop' => 'When you owe the shop, choose it or write its name.', 'mobile_other' => 'This mobile belongs to :name. Choose that one.', 'billed_line' => 'This job has its bill, so no part can be added or dropped.', 'gone' => 'The cost of this part was taken out already.',
+    ],
+    'audit' => ['made' => 'Bill of :code made', 'undone' => 'Bill of :code taken back', 'given_back' => ':code: money given back, ৳:sum', 'kept' => ':code: money kept, ৳:sum', 'bought' => ':n parts bought elsewhere for :code', 'outside_undone' => ':code: ":name" from outside returned or taken back', 'outside_changed' => ':code: ":name" from outside put right'],
+    'home' => ['job' => 'New job card', 'vehicle' => 'Find a vehicle', 'work' => 'Work of today', 'bill' => 'Bills', 'tiles' => ['here' => 'In the garage now', 'ready' => 'Ready and waiting', 'late' => 'Late', 'taken' => 'Taken today', 'owed' => 'Owed on bills']],
+];

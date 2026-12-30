@@ -28,7 +28,7 @@
                     </div>
                 @endif
                 @foreach ($row['law'] as $part)<p class="text-gray-600">{{ __('licences.law.'.$row['kind'].'.'.$part) }}</p>@endforeach
-                @if ($row['law'] !== [])<p class="text-xs text-gray-600">{{ __('licences.'.($row['law'] === ['kiln'] ? 'confirm_kiln' : 'confirm')) }}</p>@endif
+                @if ($row['law'] !== [])<p class="text-xs text-gray-600">{{ __('licences.'.($row['law'] === ['kiln'] ? 'confirm_kiln' : (array_intersect($row['law'], ['hatchery', 'fish_farm']) !== [] ? 'confirm_fish' : 'confirm'))) }}</p>@endif
                 <div class="flex flex-wrap items-center gap-2">
                     @allowed('core.document.document.create')
                         @if ($row['renew'])<a href="{{ route('panel.documents.renew', $paper) }}" @class([$row['state'] === 'ok' ? 'btn-secondary' : 'btn-primary'])>{{ __('licences.renew') }}</a>

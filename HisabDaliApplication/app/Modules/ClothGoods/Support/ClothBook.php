@@ -9,6 +9,7 @@ use App\Modules\ClothGoods\Models\ClothGood;
 use App\Modules\ClothGoods\Models\ClothVariant;
 use App\Modules\Items\Models\Item;
 use App\Modules\Items\Support\ItemBook;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Stock\Support\OpeningStock;
 use App\Modules\Stock\Support\StockAccounts;
 use App\Support\Audit\Audit;
@@ -134,6 +135,7 @@ final class ClothBook
     public static function archive(Business $b, ClothVariant $variant): void
     {
         DB::transaction(function () use ($b, $variant) {
+            BooksLock::take((string) $b->getKey());
             // The balance is read behind the lock of the row a sale would change; that row first, as a sale does.
             $left = DB::table('item_costs')->where('item_id', $variant->item_id)->lockForUpdate()->value('qty_on_hand');
             $item = Item::query()->withoutGlobalScope('business')->findOrFail($variant->item_id);

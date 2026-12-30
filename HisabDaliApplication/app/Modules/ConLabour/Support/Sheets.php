@@ -11,6 +11,7 @@ use App\Modules\Hr\Support\AttendanceBook;
 use App\Modules\Labour\Models\Attendance;
 use App\Modules\Labour\Models\Worker;
 use App\Modules\Labour\Support\WagePosting;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Support\Carbon;
@@ -234,6 +235,7 @@ final class Sheets
     private static function workers(string $businessId, array $partyIds): Collection
     {
         $partyIds = array_values(array_unique($partyIds));
+        BooksLock::take($businessId); // batch 47: before the workers
         $workers = Worker::query()->withoutGlobalScope('business')->where('business_id', $businessId)->active()->whereIn('party_id', $partyIds)->with('party')->orderBy('id')->lockForUpdate()->get()->keyBy(fn (Worker $w) => (string) $w->party_id);
 
         return $workers->count() === count($partyIds) ? $workers : throw new LabourException('not_worker', [], 'people');

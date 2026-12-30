@@ -217,7 +217,7 @@ final class Reckon
 
         $account = fn (string $code) => (string) SystemAccounts::ensure($business, $code)->getKey();
         $parts = self::parts($lines, $more);
-        count($parts) > (int) WageSettings::get('orders_max') && throw new WageException('many_orders', ['name' => $party->name], 'rows.'.$id);
+        count($parts) > (int) WageSettings::get($trade === Trades::GARAGE ? 'orders_max_garage' : 'orders_max') && throw new WageException('many_orders', ['name' => $party->name], 'rows.'.$id);
         $voucher = $total === 0 ? null : Vouchers::create($business, $t['wage'], ['voucher_date' => $to, 'party_id' => $id, 'meta' => ['work_wage_to' => $to] + ($contract ? ['contract' => true] : [])], [
             ...array_map(fn (array $p) => ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $account(WageBook::COST), 'side' => 'debit', 'amount_paisa' => $p['paisa'], 'operation_id' => $p['operation_id']], $parts),
             ['line_kind' => VoucherLine::ACCOUNT, 'account_id' => $account($contract ? WageBook::OWED_CONTRACT : WageBook::OWED), 'side' => 'credit', 'amount_paisa' => $total],

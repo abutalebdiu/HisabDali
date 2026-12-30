@@ -30,6 +30,9 @@ class LivestockTrade extends Model
 
     public const KINDS = [self::BUY, self::SALE, self::HOME, self::GIVE];
 
+    /** What an arotdar takes off beside his commission (batch 47). */
+    public const KEPT = ['ice', 'labour', 'toll', 'carriage', 'other'];
+
     protected $table = 'livestock_trades';
 
     protected $guarded = ['*'];
@@ -38,7 +41,7 @@ class LivestockTrade extends Model
 
     protected function casts(): array
     {
-        return ['done_on' => 'date:Y-m-d', 'wait_until' => 'date:Y-m-d', 'undone_at' => 'datetime', 'total_paisa' => 'integer', 'commission_paisa' => 'integer', 'transport_paisa' => 'integer', 'toll_paisa' => 'integer', 'broker_paisa' => 'integer'];
+        return ['done_on' => 'date:Y-m-d', 'wait_until' => 'date:Y-m-d', 'undone_at' => 'datetime', 'total_paisa' => 'integer', 'commission_paisa' => 'integer', 'transport_paisa' => 'integer', 'toll_paisa' => 'integer', 'broker_paisa' => 'integer', 'kept_paisa' => 'integer'];
     }
 
     public function lines(): HasMany

@@ -9,6 +9,7 @@ use App\Modules\ConProjects\Models\ConProject;
 use App\Modules\Hr\Models\Employee;
 use App\Modules\Labour\Models\Worker;
 use App\Modules\Labour\Support\WageBook;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\StaffMoney\Support\Advances;
@@ -188,6 +189,8 @@ final class WorkerAdvances
 
     private static function hold(string $businessId, string $partyId): Worker
     {
+        BooksLock::take($businessId); // batch 47: before the worker
+
         return Worker::query()->withoutGlobalScope('business')->where('business_id', $businessId)->where('party_id', $partyId)->with('party')->lockForUpdate()->first() ?? throw new LabourException('not_worker');
     }
 

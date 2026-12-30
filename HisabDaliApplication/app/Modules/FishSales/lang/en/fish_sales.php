@@ -1,0 +1,57 @@
+<?php
+
+// M85.04 Harvest and sale of fish. Added by hand (batch 47).
+
+return [
+    'title' => 'Harvest and sales',
+    'intro' => 'How much fish came out of which pond, where it went and what came for it. Of fish sent to an arot you write the price when the slip comes.',
+    'label' => 'Harvest no. :n', 'number' => 'No. :n', 'row' => 'Row :n',
+    'kinds' => ['arot' => 'To an arot', 'wholesale' => 'Wholesale buyer', 'retail' => 'Retail', 'home' => 'Eaten at home', 'given' => 'Given away'],
+    'new' => ['arot' => 'Send fish to an arot', 'wholesale' => 'Sell to a wholesale buyer', 'retail' => 'Retail sale', 'home' => 'Fish eaten at home', 'given' => 'Fish given away'],
+    'mixed' => 'Mixed fish', 'other_fish' => 'Another fish (write its name)', 'about' => 'about :n',
+    'n_kg' => ':n kg', 'n_maund' => ':n maund', 'n_pieces' => ':n fish', 'about_pieces' => 'about :n fish', 'n_crates' => ':n crates', 'no_pieces' => 'number not known',
+    'rate_said' => ['kg' => ':rate a kilo', 'maund' => ':rate a maund'],
+    'no_cycles' => 'No pond has fish written in it now. Start a culture cycle first.', 'to_cycles' => 'Culture cycles',
+    'more_rows' => 'More rows', 'sum' => 'Total', 'worth' => 'Worth about', 'sum_period' => 'Sold in this time', 'commission' => 'Commission', 'paid' => 'Money received', 'due' => 'Still owed',
+    'save' => 'Save', 'save_sent' => 'Sent, save', 'save_slip' => 'Save and write the slip now',
+    'none' => 'No harvest is written for this time.', 'no_name' => 'Retail, no name', 'no_slip' => 'Slip to come', 'due_here' => ':due owed',
+    'late' => 'Slip not written yet', 'late_help' => 'The fish went :n days ago or more. Write the slip when you have it.',
+    'sent_on' => 'sent on :day', 'by_name' => 'written by :name', 'collect' => 'Money received', 'arot_account' => 'Account of the arotdar', 'books' => ':pond: paper :number', 'add_cost' => 'Another cost',
+    'lost' => ':kg of weight was lost on the way and at the arot. This is no cost, it is only kept in mind.', 'gained' => 'The slips say :kg more than was sent.',
+    'undo' => 'Take all of it back', 'undone' => 'Taken back on :day by :name: :reason',
+    'wait' => 'The days after a medicine are not over: :who. It is better not to harvest before the days on the packet have passed.', 'wait_one' => ':name, until :day', 'waited' => 'The days after a medicine ran until :day. Harvested all the same: :reason',
+    'voucher_note' => 'Harvest no. :n', 'cost_note' => 'Costs of harvest no. :n',
+    'parts' => ['what' => 'Which fish, how much', 'pay' => 'Money', 'way' => 'Sending', 'costs' => 'Costs you paid yourself', 'wait' => 'Days after a medicine'],
+    'fields' => [
+        'kind' => 'Where it went', 'done_on' => 'Day of the harvest', 'of' => 'Pond and fish', 'other_name' => 'Name, for another fish', 'grade' => 'Size', 'maund' => 'Maund', 'kg' => 'Kilos', 'pieces' => 'How many', 'per_kg' => 'or fish in a kilo', 'rate' => 'Rate (৳)', 'rate_by' => 'Rate for', 'total' => 'or one sum for all (৳)',
+        'arot' => 'Which arotdar', 'arot_name' => 'or the name of a new arotdar', 'party_id' => 'Which buyer', 'party_name' => 'or the name of a new buyer', 'crates' => 'Crates', 'carried_by' => 'Whose vehicle', 'pay' => 'Money', 'paid' => 'How much came (৳)', 'payment_account_id' => 'Where the money went',
+        'cost_account_id' => 'Paid out of', 'cost_day' => 'Paid on', 'costs' => 'Costs', 'more_ok' => 'More came out than was thought, this is right', 'more_kg_ok' => 'The arot weighed more, this is right', 'wait_ok' => 'I know this and write it all the same', 'wait_reason' => 'Why', 'note' => 'Note', 'form_key' => 'Form', 'reason' => 'Why take it back',
+        'rows' => 'Rows of fish', 'sold_on' => 'Day of the sale', 'slip_no' => 'Number of the slip', 'commission' => 'Commission', 'commission_by' => 'Commission in', 'kept' => 'Taken off', 'kept_note' => 'Anything else to write', 'more_to_come' => 'More slips will come for these fish',
+    ],
+    'rate_by' => ['kg' => 'a kilo', 'maund' => 'a maund (40 kg)', 'all' => 'all of this row'],
+    'commission_by' => ['pct' => 'percent (%)', 'sum' => 'taka (৳)'],
+    'pays' => ['now' => 'All money received', 'part' => 'Some received', 'due' => 'Will be paid later'],
+    'costs' => ['net' => 'Net', 'labour' => 'Labour', 'ice' => 'Ice', 'carriage' => 'Carriage', 'other' => 'Other cost'],
+    'help' => [
+        'grade' => 'For example: big, medium', 'pieces' => 'Leave the number empty when you do not know it. It is then worked out roughly from the last sample weight.', 'total' => 'Leave this empty when each row has a rate.', 'home' => 'You may leave the price out. With a price it stands as taken for yourself.', 'given' => 'No money is written, only the fish become fewer.',
+        'party' => 'A name is needed when something stays owed.', 'retail' => 'All money received at once, no name needed.', 'costs' => 'What you paid yourself. With fish out of several ponds it is shared by kilos. What the arotdar took off goes on the slip, not here.',
+        'slip_rows' => 'Write the weight and rate that stand on the slip. Empty the kilos of fish that are not on it.', 'slip_total' => 'When the slip only has one sum, write it here. It is shared by kilos.', 'commission' => 'What they usually take. Change it when it is different this time.', 'rest' => 'What was not paid stays owed in their name.',
+        'last' => 'Without a tick this is the last slip. Missing kilos then stand as lost weight.', 'slip_undo' => 'Only the price and money of the slip go back. The fish stay sent, and you can write the slip again.', 'undo' => 'The fish go back into the pond in the accounts, and so do price, money and your own costs.',
+    ],
+    'slip' => ['title' => 'Write the slip of the arot', 'name' => 'Slip', 'rows' => 'What stands on the slip', 'off' => 'What they took off', 'net' => 'To come', 'paid' => 'How much they paid', 'save' => 'Save the slip', 'undo' => 'Take this slip back', 'wait' => 'The fish went to the arot (:kg). Write the price when the slip comes.', 'wait_more' => 'The slip for another :kg is still to come.'],
+    'receipt' => ['title' => 'Receipt', 'chalan' => 'Chalan of fish', 'arot' => 'Arotdar', 'buyer' => 'Buyer', 'all' => 'All kilos', 'no_price' => 'The price will be on the slip of the arot.', 'gave' => 'Given by', 'took' => 'Taken by', 'seller' => 'Written by', 'cancelled' => 'Taken back'],
+    'report' => [
+        'title' => 'Fish sold', 'how' => 'How to look at it', 'kg' => 'Kilos', 'rate' => 'Average rate', 'total' => 'Whole price', 'commission' => 'Commission', 'kept' => 'Also taken off', 'net' => 'After that', 'paid' => 'Received then', 'owed' => 'Owed now', 'sum' => 'Total',
+        'none' => 'No fish sale is written for this time.', 'owed_help' => 'Owed now is all that is open with them today, not only of this time.', 'waiting' => 'The slip for :kg of fish is still to come.', 'own' => 'Eaten at home and given away: :kg.',
+    ],
+    'by' => ['kind' => 'Fish', 'buyer' => 'Arotdar or buyer', 'pond' => 'Pond', 'month' => 'Month'],
+    'done' => ['sent' => 'The fish are written as sent. Write the price when the slip comes.', 'sold' => 'Saved.', 'slip' => 'The slip is saved.', 'slip_undone' => 'The slip is taken back, the fish stay sent.', 'undone' => 'Taken back, the fish are in the pond again in the accounts.', 'cost' => 'The cost is saved.'],
+    'errors' => [
+        'rows' => 'Write at least one row: which fish, how many kilos.', 'kg' => 'Write how many maund or kilos.', 'other_name' => 'Write the name of the fish.', 'batch' => 'Choose the pond again.', 'kind' => 'This fish is not written in this pond, choose again.',
+        'pieces' => ':pond has about :n in the accounts and you wrote more. Tick the box when it is right.', 'arot' => 'Choose the arotdar or write a new name.', 'party' => 'When money stays owed, say by whom.',
+        'wait' => 'The days after a medicine are not over: :who. To write it all the same, tick the box and say why.', 'wait_reason' => 'Write why it was harvested now.', 'undone' => 'This was taken back already.', 'no_arot' => 'These fish did not go to an arot, there is no slip.', 'closed' => 'All slips of these fish are written.', 'direct' => 'This is no slip, take the whole sale back.',
+        'before_sent' => 'The fish were sent on :day, the day cannot be before it.', 'kg_more' => 'You wrote :kg kg more than was sent. Tick the box when the arot weighed more.', 'nothing' => 'Write the kilos of at least one row.', 'amount' => 'Write a rate or a sum. Empty the kilos of fish that are not here.', 'both' => 'The rates of the rows make :sum, which is not the sum you wrote below.',
+        'kept' => 'Commission and what was taken off are more than the whole price (:total).', 'paid' => 'It cannot be more than what is to come, :total.', 'account' => 'Choose where the money went.', 'cost_account' => 'Choose what the costs were paid out of.',
+    ],
+    'audit' => ['created' => 'Harvest no. :n written: :kind, :kg kg', 'undone' => 'Harvest no. :n taken back', 'slip' => 'Slip of harvest no. :n written: :total', 'slip_undone' => 'Slip of harvest no. :n taken back'],
+];

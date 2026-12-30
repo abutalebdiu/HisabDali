@@ -78,6 +78,8 @@ class WorkEntryController extends Controller
     public function agree(WorkWageRequest $request, WorkEntry $entry): RedirectResponse
     {
         self::own($entry);
+        // A commission follows its rule (batch 47).
+        abort_if($entry->source_type === 'garage_bill_line', 404);
 
         return $this->doing(function () use ($request, $entry) {
             Entries::agree($entry, Money::toPaisa((string) $request->validated('amount')));

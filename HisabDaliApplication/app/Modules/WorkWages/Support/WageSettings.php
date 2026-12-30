@@ -19,6 +19,8 @@ final class WageSettings
         'share_max' => 100,
         // Orders one reckoning of one person can name (lines of the voucher).
         'orders_max' => 150,
+        // Batch 47: a mechanic has a job card for every vehicle.
+        'orders_max_garage' => 450,
         // Months back that days of the attendance book are looked at for day wages.
         'months_back' => 12,
         // Pieces of work on the page of one person, and in the list.

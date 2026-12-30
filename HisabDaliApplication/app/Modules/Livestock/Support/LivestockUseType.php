@@ -49,7 +49,7 @@ final class LivestockUseType extends InputUseType
     {
         $this->requireKinds($lines, [VoucherLine::ITEM => [1, max(10, (int) LivestockSettings::get('group_max'))]]);
 
-        // Of one unit the header names it; of several animals at once (batch 35) each line does.
+        // Of one unit the header names it; of several animals (batch 35) or ponds (batch 47) at once each line does.
         $assets = $voucher->asset_id !== null ? collect([(string) $voucher->asset_id]) : $lines->map(fn ($l) => (string) $l->asset_id)->unique()->values();
 
         if ($assets->contains('') || LivestockUnit::query()->withoutGlobalScope('business')->where('business_id', $voucher->business_id)->whereIn('asset_id', $assets)->count() !== $assets->count()) {
@@ -63,7 +63,7 @@ final class LivestockUseType extends InputUseType
         }
     }
 
-    /** Several animals at once: the cost of each line stands on its own animal. */
+    /** Several animals or ponds at once: the cost of each line stands on its own animal, or on the pond and its cycle. */
     public function ledgerLines(Voucher $voucher, Collection $lines): array
     {
         if ($voucher->asset_id !== null) {
@@ -83,7 +83,7 @@ final class LivestockUseType extends InputUseType
                 continue;
             }
 
-            $debits[] = ['account' => (string) data_get($line->meta, 'expense_code'), 'debit' => $amount, 'operation_id' => null, 'asset_id' => $line->asset_id, 'party_id' => null];
+            $debits[] = ['account' => (string) data_get($line->meta, 'expense_code'), 'debit' => $amount, 'operation_id' => $line->operation_id, 'asset_id' => $line->asset_id, 'party_id' => null];
             $credit = StockAccounts::stockAccount($business, $items[$line->item_id]);
             $credits[$credit] ??= ['account' => $credit, 'credit' => 0, 'operation_id' => null, 'asset_id' => null, 'party_id' => null];
             $credits[$credit]['credit'] += $amount;

@@ -4,6 +4,7 @@ namespace App\Modules\WorkWages\Support;
 
 use App\Models\Business;
 use App\Modules\BrickDadons\Support\Sardars;
+use App\Modules\GarageMechanics\Support\Mechanics;
 use App\Modules\Hr\Support\Employees;
 use App\Modules\Hr\Support\HrException;
 use App\Modules\Parties\Models\Party;
@@ -18,7 +19,8 @@ use Illuminate\Support\Str;
 
 /**
  * M70.03, M71.03, M72.03 Whose work is written: the staff of HR (M79), and
- * in a brick kiln the sardar, a contractor who is a supplier (contract). The
+ * in a brick kiln the sardar, a contractor who is a supplier (contract), as is a
+ * mechanic who takes work by the job in a garage (batch 47). The
  * role of a worker comes only with HR (the owner's rule of 29 Dec 2026):
  * without M79 no name of the staff is offered or added, nothing new of them
  * is reckoned and no advance is given; what stands is seen, what is owed is
@@ -58,7 +60,12 @@ final class People
     /** @return array<string, string> party id => name */
     public static function contractors(Business $business, string $trade): array
     {
-        return $trade === Trades::BRICK && class_exists(Sardars::class) ? Sardars::options($business) : [];
+        return match (true) {
+            $trade === Trades::BRICK && class_exists(Sardars::class) => Sardars::options($business),
+            // Batch 47 (M84.04): mechanics who take work by the job.
+            $trade === Trades::GARAGE && class_exists(Mechanics::class) => Mechanics::contractors($business),
+            default => [],
+        };
     }
 
     public static function find(Business $business, ?string $partyId): ?Party

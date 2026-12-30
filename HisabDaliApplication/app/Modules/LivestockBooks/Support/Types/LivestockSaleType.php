@@ -5,6 +5,7 @@ namespace App\Modules\LivestockBooks\Support\Types;
 use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\LivestockBooks\Models\LivestockTrade;
 use App\Modules\LivestockBooks\Support\LivestockBooksSettings;
 use App\Modules\LivestockBooks\Support\Shares;
 use App\Modules\Vouchers\Support\VoucherException;
@@ -16,6 +17,7 @@ use Illuminate\Support\Collection;
  *
  *   Dr payment account                     what came at once
  *   Dr commission (animal or group, batch) what the arat kept back: a payment line on that heading, marked meta.kept
+ *   Dr carriage (animal or group, batch)   ice, labour, toll and carriage the arat took off (batch 47): the same on that heading
  *   Dr 1100 (customer)                     the rest
  *   Cr 4985 or 4986 (animal or group, batch)   the whole price
  *   Dr carriage, commission (animal or group, batch) / Cr payment account   carriage, toll and broker paid by oneself (charge lines)
@@ -36,8 +38,9 @@ final class LivestockSaleType extends LivestockType
 
     public function check(Voucher $voucher, Collection $lines): void
     {
-        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, Shares::MOST], VoucherLine::PAYMENT => [0, 2], VoucherLine::CHARGE => [0, 3]]);
+        $this->requireKinds($lines, [VoucherLine::ACCOUNT => [1, Shares::MOST], VoucherLine::PAYMENT => [0, 2 + count(LivestockTrade::KEPT)], VoucherLine::CHARGE => [0, Shares::MOST]]);
         $this->common($voucher, $lines);
+        $business = null;
 
         foreach ($this->ofKind($lines, VoucherLine::PAYMENT) as $line) {
             if (! $this->isKept($line)) {
@@ -46,7 +49,9 @@ final class LivestockSaleType extends LivestockType
                 continue;
             }
 
-            if ($this->account($voucher, $line->account_id)->code !== LivestockBooksSettings::account(Business::query()->findOrFail($voucher->business_id), 'commission')) {
+            $business ??= Business::query()->findOrFail($voucher->business_id);
+
+            if (! in_array($this->account($voucher, $line->account_id)->code, [LivestockBooksSettings::account($business, 'commission'), LivestockBooksSettings::account($business, 'transport')], true)) {
                 throw new VoucherException('account_not_allowed', __('vouchers.errors.account_not_allowed'));
             }
         }

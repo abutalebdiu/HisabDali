@@ -10,6 +10,7 @@ use App\Modules\Hr\Support\AttendanceWriter;
 use App\Modules\Hr\Support\Employees;
 use App\Modules\Hr\Support\HrException;
 use App\Modules\Hr\Support\MonthClose;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Payroll\Models\PayBonus;
 use App\Modules\Payroll\Models\PayChange;
 use App\Modules\Payroll\Models\PayLine;
@@ -273,7 +274,7 @@ final class PayRuns
     public static function approve(PayRun $run, int $version, bool $looked, string $userId): PayRun
     {
         return DB::transaction(function () use ($run, $version, $looked, $userId) {
-            $business = Business::query()->whereKey($run->business_id)->sharedLock()->firstOrFail();
+            $business = Business::query()->whereKey($run->business_id)->lock(BooksLock::MODE)->firstOrFail();
             $people = self::holdPeople($business, $run);
             self::needsMonth($run) && self::needClosed($business, (string) $run->month);
             $row = self::hold($run);
@@ -325,7 +326,7 @@ final class PayRuns
     public static function reverse(PayRun $run, string $reason, string $userId): PayRun
     {
         return DB::transaction(function () use ($run, $reason, $userId) {
-            $business = Business::query()->whereKey($run->business_id)->sharedLock()->firstOrFail();
+            $business = Business::query()->whereKey($run->business_id)->lock(BooksLock::MODE)->firstOrFail();
             self::holdPeople($business, $run);
             self::needsMonth($run) && AttendanceWriter::lockMonth($business, (string) $run->month);
             $row = self::hold($run);
@@ -359,7 +360,7 @@ final class PayRuns
     private static function open(PayRun $run, \Closure $do, bool $needClosed = true): PayRun
     {
         return DB::transaction(function () use ($run, $do, $needClosed) {
-            $business = Business::query()->whereKey($run->business_id)->sharedLock()->firstOrFail();
+            $business = Business::query()->whereKey($run->business_id)->lock(BooksLock::MODE)->firstOrFail();
             $needClosed && self::needsMonth($run) && self::needClosed($business, (string) $run->month);
             $row = self::hold($run);
 

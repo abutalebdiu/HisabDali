@@ -8,6 +8,7 @@ use App\Modules\Ledger\Support\Money;
 use App\Modules\Vouchers\Support\VoucherSettings;
 use App\Modules\WorkWages\Models\WorkEntry;
 use App\Modules\WorkWages\Support\Shared;
+use App\Modules\WorkWages\Support\Trades;
 use App\Modules\WorkWages\Support\WageSettings;
 use App\Support\FieldRules;
 use Illuminate\Support\Str;
@@ -48,7 +49,7 @@ class WorkWageRequest extends FormRequest
             'add' => ['name' => ['required', ...FieldRules::personName()], 'mobile' => ['nullable', ...FieldRules::mobile()], 'same_person' => ['nullable', 'boolean']],
             'here' => ['on' => ['required', 'boolean']],
             'since' => ['since' => ['nullable', ...FieldRules::businessDate()]],
-            'work.store' => ['form_key' => ['required', 'uuid'], 'party_id' => ['required', 'string', 'uuid'], 'work_day' => ['required', ...FieldRules::businessDate()], 'kind' => ['required', Rule::in([WorkEntry::PIECE, WorkEntry::JOB])], 'item_id' => ['nullable', 'string', 'uuid'],
+            'work.store' => ['form_key' => ['required', 'uuid'], 'party_id' => ['required', 'string', 'uuid'], 'work_day' => ['required', ...FieldRules::businessDate()], 'kind' => ['required', Rule::in(Trades::hasPieces((string) ($this->route()?->defaults['trade'] ?? '')) ? [WorkEntry::PIECE, WorkEntry::JOB] : [WorkEntry::JOB])], 'item_id' => ['nullable', 'string', 'uuid'],
                 'step' => ['nullable', ...FieldRules::shortText(40)], 'work_words' => ['nullable', ...FieldRules::shortText(120)], 'qty' => ['nullable', 'required_if:kind,'.WorkEntry::PIECE, 'numeric', 'decimal:0,3', 'gt:0', 'max:'.WageSettings::get('qty_max')], 'sum' => $sum, 'operation_id' => ['nullable', 'string', 'uuid']],
             'work.agree' => ['amount' => ['required', ...$taka, 'gt:0']],
             'attendance.order' => ['work_day' => ['required', ...FieldRules::businessDate()], 'orders' => ['required', 'array', 'max:500'], 'orders.*' => ['nullable', 'string', 'uuid']],

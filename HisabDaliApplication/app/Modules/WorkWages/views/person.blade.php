@@ -2,7 +2,7 @@
 @php use App\Modules\Ledger\Support\Money; use App\Support\Display; $id = $party->getKey(); @endphp
 <x-layouts.panel :title="$party->name">
     <a href="{{ route($base.'index') }}" class="btn-link !px-0">← {{ __('work_wages.titles.'.$trade) }}</a>
-    <div class="mb-3 flex max-w-3xl flex-wrap items-start justify-between gap-3"><h1 class="text-xl font-semibold sm:text-2xl">{{ $party->name }}@if ($plan['contract']) <span class="text-sm font-normal text-gray-600">({{ __('work_wages.sardar') }})</span>@endif</h1>
+    <div class="mb-3 flex max-w-3xl flex-wrap items-start justify-between gap-3"><h1 class="text-xl font-semibold sm:text-2xl">{{ $party->name }}@if ($plan['contract']) <span class="text-sm font-normal text-gray-600">({{ \App\Modules\WorkWages\Support\Trades::words('sardar', $trade) }})</span>@endif</h1>
         @if ($manage && ($hrOn || $plan['contract']) && ! $plan['hr'])<div class="flex flex-wrap gap-2"><a href="{{ route($base.'reckon', ['person' => $id]) }}" class="btn-primary">{{ __('work_wages.buttons.reckon') }}</a><a href="{{ route($base.'pay', ['person' => $id]) }}" class="btn-secondary">{{ __('work_wages.buttons.'.($owed > 0 ? 'pay' : 'ahead')) }}</a></div>@elseif ($manage && $owed > 0)<a href="{{ route($base.'pay', ['person' => $id]) }}" class="btn-secondary">{{ __('work_wages.buttons.pay') }}</a>@endif</div>
     @foreach (['form', 'reason'] as $f)@error($f)<p class="alert-error max-w-3xl" role="alert">{{ $message }}</p>@enderror @endforeach
     @includeWhen(! $hrOn && ! $plan['contract'], 'work_wages::partials.hr_needed')

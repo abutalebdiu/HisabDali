@@ -69,13 +69,13 @@ abstract class LivestockType extends BaseVoucherType
         return ['account' => $account, $side => (int) $voucher->total_paisa - (int) $voucher->paid_paisa, 'party_id' => $voucher->party_id, 'asset_id' => null, 'operation_id' => null];
     }
 
-    /** Carriage is a cost of the animal or batch it was paid for. */
+    /** Carriage is a cost of the animal or batch it was paid for: of its own line, when several share it (batch 47), else of the voucher. */
     protected function transportRows(Voucher $voucher, Collection $lines): array
     {
         $rows = [];
 
         foreach ($this->ofKind($lines, VoucherLine::CHARGE) as $line) {
-            $rows[] = ['account' => $line->account_id, 'debit' => (int) $line->amount_paisa, 'party_id' => null, 'asset_id' => $voucher->asset_id, 'operation_id' => $voucher->operation_id];
+            $rows[] = ['account' => $line->account_id, 'debit' => (int) $line->amount_paisa, 'party_id' => null, 'asset_id' => $line->asset_id ?: $voucher->asset_id, 'operation_id' => $line->operation_id ?: $voucher->operation_id];
             $rows[] = ['account' => $line->paid_from_account_id, 'credit' => (int) $line->amount_paisa, 'party_id' => null, 'asset_id' => null, 'operation_id' => null];
         }
 

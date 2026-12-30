@@ -281,7 +281,7 @@ class LeaseTerms
     }
 
     /** Complete a schedule; its pending future dates go (past ones stay). */
-    private static function close(Schedule $schedule, string $reason): void
+    public static function close(Schedule $schedule, string $reason): void
     {
         $schedule->setAttribute('attributes', [...(array) $schedule->getAttribute('attributes'), 'end_reason' => $reason]);
         $schedule->save();
@@ -305,9 +305,10 @@ class LeaseTerms
 
         $schedule->fill([
             'schedule_type' => self::TYPE,
-            'title' => mb_substr(__('plots.lease.schedule_title', ['plot' => $asset->name]), 0, 120),
+            // Batch 47 (M85.01): the lease of several ponds is one schedule on one of them, with their names.
+            'title' => mb_substr($terms['title'] ?? __('plots.lease.schedule_title', ['plot' => $asset->name]), 0, 120),
             'asset_id' => $asset->getKey(),
-            'party_id' => $asset->owner_party_id,
+            'party_id' => $terms['party_id'] ?? $asset->owner_party_id,
             'rule' => self::rule($terms['rent_freq']),
             'starts_on' => $terms['next_due_on'],
             'ends_on' => self::endsOn($to, $timing),
@@ -317,6 +318,7 @@ class LeaseTerms
         // A past next date (rent not yet paid) still gets its row (§2).
         $schedule->setAttribute('attributes', [
             ...(array) ($schedule->getAttribute('attributes') ?? []),
+            ...($terms['more'] ?? []),
             'rent_freq' => $terms['rent_freq'],
             'generate_from' => min((string) $terms['next_due_on'], $today),
         ]);

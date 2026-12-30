@@ -5,6 +5,7 @@ namespace App\Modules\SetOffs\Support;
 use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Loans\Models\Loan;
@@ -171,9 +172,10 @@ final class SetOffs
         return Vouchers::reverse($voucher, $reason, $userId);
     }
 
-    /** Hold the person, then the loans in one order. Inside a transaction. @param list<string> $operations */
+    /** Hold the business as every voucher does (batch 47), the person, then the loans in one order. Inside a transaction. @param list<string> $operations */
     public static function hold(string $businessId, string $partyId, array $operations): void
     {
+        BooksLock::take($businessId);
         $there = Party::withoutGlobalScope('business')->where('business_id', $businessId)->whereKey($partyId)->lockForUpdate()->exists();
         $there || throw new SetOffException('party', [], 'party');
         $operations === [] || Loan::withoutGlobalScope('business')->where('business_id', $businessId)->whereIn('operation_id', $operations)->orderBy('id')->lockForUpdate()->get(['id']);

@@ -1,0 +1,10 @@
+{{-- M84.03 Parts that were bought at other shops (/panel/garage_outside?owed=1). Needs $parts, $owed, $cost (sees what they cost). Added by hand (batch 47). --}}
+@php use App\Modules\Ledger\Support\Money; use App\Support\Display; @endphp
+<x-layouts.panel :title="__('garage_bills.outside.title')">
+    @include('garage_bills::partials.nav', ['at' => 'outside'])
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3"><h1 class="text-xl font-semibold sm:text-2xl">{{ __('garage_bills.outside.title') }}</h1><a href="{{ route('panel.garage_outside.create') }}" class="btn-primary !py-3 text-base">+ {{ __('garage_bills.outside.new') }}</a></div>
+    <p class="mb-3 text-sm"><a href="{{ route('panel.garage_outside.index', $owed ? [] : ['owed' => 1]) }}" class="btn-link !px-0">{{ __('garage_bills.outside.'.($owed ? 'all' : 'owed_only')) }}</a></p>
+    @if ($parts->isEmpty())<p class="card max-w-3xl text-gray-600">{{ __('garage_bills.outside.none') }}</p>
+    @else<ul class="card max-w-3xl divide-y divide-gray-100 !p-0">@foreach ($parts as $part)<li @class(['flex items-start justify-between gap-3 px-4 py-3', 'text-gray-500' => ! $part->stands()])><span class="min-w-0"><span class="block font-medium">{{ $part->name }} × {{ $part->qtyText() }}</span><span class="block text-sm text-gray-600">{{ $part->shopName() !== '' ? $part->shopName().' · ' : '' }}{{ Display::date($part->day) }} · {{ __('garage_bills.outside.'.(! $part->stands() ? 'undone' : ($part->account_id === null ? 'owed' : 'paid'))) }}</span>
+        <a href="{{ route('panel.garage_jobs.show', $part->job) }}" class="text-sm underline">{{ __('garage_bills.paper.job') }} {{ $part->job->number() }} · {{ $part->job->vehicle?->label() }}</a></span><span class="shrink-0 text-right text-sm">@if ($cost)<span class="block">{{ Money::show($part->cost_paisa) }}</span>@endif @if ($part->stands())<a href="{{ route('panel.garage_outside.edit', $part) }}" class="btn-link !px-0">{{ __('garage_bills.outside.open') }}</a>@endif</span></li>@endforeach</ul><div class="mt-3 max-w-3xl">{{ $parts->links() }}</div>@endif
+</x-layouts.panel>

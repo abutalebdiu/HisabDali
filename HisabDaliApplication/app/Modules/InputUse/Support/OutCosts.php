@@ -3,6 +3,7 @@
 namespace App\Modules\InputUse\Support;
 
 use App\Models\Business;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Stock\Support\CostMath;
 use App\Modules\Stock\Support\Num;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,7 @@ final class OutCosts
         $state = [];
 
         if ($ids !== []) {
+            BooksLock::take((string) $business->getKey()); // batch 47: before the stock, for a voucher follows
             $rows = DB::table('item_costs')->where('business_id', $business->getKey())->whereIn('item_id', $ids)
                 ->orderBy('item_id')->lockForUpdate()->get();
 

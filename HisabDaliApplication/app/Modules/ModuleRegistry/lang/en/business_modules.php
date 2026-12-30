@@ -61,6 +61,8 @@ return [
         'M78' => 'Animals and their owners, treatment visits and fees, charges for treatment at a farm, the next day of a vaccine with an SMS to the owner, and sale of medicine.',
         'M82' => 'Menu with prices of half and full plates, orders at tables, parcel and delivery, kitchen slips, raw material taken out by recipe, daily market buying and food wasted, and bills with discount, VAT and service charge, and the close of the day.',
         'M83' => 'Medicines by brand, generic, strength, form and company, batches and expiry, sale by box, strip or piece, dues to companies, return or exchange of expired medicine, and expiry of licences.',
+        'M84' => 'Vehicles of customers with all their past work, job cards, estimates and the consent of the customer, bills of parts and labour, work and commission of mechanics, warranty of the work and reminders of the next service.',
+        'M85' => 'Ponds and leases, culture cycles, daily feed, medicine, lime and fertiliser, sample weights and deaths, fish sold through an arot, wholesale or retail, and the brood fish, spawn and fry of a hatchery.',
         'M81' => 'Bookings for work at people\'s homes: your services, prices, areas and free time; confirm here when a buyer picks you.',
         'M79' => 'Employees, daily attendance, leave, salaries and payslips, advances and what everybody is owed.',
     ],

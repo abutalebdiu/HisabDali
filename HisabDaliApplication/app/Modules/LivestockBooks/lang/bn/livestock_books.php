@@ -144,4 +144,7 @@ return [
         'same_kind' => 'একই জাত দুবার লেখা হয়েছে।', 'finish_left' => 'হিসাবে এখনো :nটি আছে। কোথায় গেল লিখুন, অথবা আগে বিক্রি লিখুন।', 'finished' => 'এটা আগেই শেষ হয়েছে।',
     ],
     'audit' => ['created' => ':kind লেখা হয়েছে: :who, :total', 'undone' => ':kind বাতিল হয়েছে: :who, :total', 'party' => 'নতুন নাম যোগ হয়েছে: :name'],
+    // Batch 47 (M85.04): what an arotdar takes off beside his commission.
+    'kept' => ['ice' => 'বরফ', 'labour' => 'লেবার', 'toll' => 'খাজনা', 'carriage' => 'গাড়িভাড়া', 'other' => 'অন্যান্য'],
+    'kept_more' => 'বরফ, লেবার, খাজনা, ভাড়া কেটেছেন',
 ];

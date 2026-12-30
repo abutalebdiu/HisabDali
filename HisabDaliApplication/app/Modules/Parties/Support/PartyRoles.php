@@ -232,6 +232,11 @@ final class PartyRoles
             $uses[] = __('salon_services.staff.title');
         }
 
+        // Batch 47 (M84.04): a supplier who takes work by the job in a garage.
+        if ($role === 'supplier' && \App\Modules\GarageMechanics\Support\Mechanics::holds($businessId, $partyId)) {
+            $uses[] = (string) __('garage_mechanics.title');
+        }
+
         // Batch 21 (M37.02): somebody who still drives, or stands guarantee for a driver.
         if ($role === 'driver' && Schema::hasTable('drivers')
             && DB::table('drivers')->where('business_id', $businessId)->where('party_id', $partyId)->where('status', 'active')->exists()) {
