@@ -210,10 +210,10 @@ final class Alerts
     /** The job of the night: what is long over goes. */
     public static function purge(): int
     {
-        $cut = AlertSettings::now()->subMonths((int) AlertSettings::get('keep_months'))->toDateString();
-        DB::table('crop_alerts')->where('day', '<', $cut)->delete();
+        $cut = \App\Support\Privacy\Retention::before('messages', AlertSettings::now()->subMonths((int) AlertSettings::get('keep_months')))->toDateString();
+        \App\Support\Privacy\Retention::free(DB::table('crop_alerts'), 'messages', 'business_id')->where('day', '<', $cut)->delete();
 
-        return DB::table('crop_alert_rounds')->where('day', '<', $cut)->delete();
+        return \App\Support\Privacy\Retention::free(DB::table('crop_alert_rounds'), 'messages', 'business_id')->where('day', '<', $cut)->delete();
     }
 
     /** Somebody deletes the account: no SMS goes there any more. The alerts are about crops, not people. */

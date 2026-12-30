@@ -4,7 +4,6 @@ namespace App\Modules\Sms\Tests;
 
 use App\Models\AuditLog;
 use App\Models\Business;
-use App\Modules\AccountSecurity\Support\Notice;
 use App\Modules\Sms\Models\SmsMessage;
 use App\Modules\Sms\Models\SmsWalletEntry;
 use App\Modules\Sms\Support\BusinessSms;
@@ -39,7 +38,6 @@ class SmsServiceTest extends TestCase
         ['business' => $this->business, 'user' => $user] = $this->signInOwner('retail');
         $this->userId = (string) $user->getKey();
         LogSmsGateway::$sent = [];
-        Notice::$sent = [];
     }
 
     private function failingGateway(bool $throw = false): void
@@ -208,31 +206,39 @@ class SmsServiceTest extends TestCase
         $this->assertFalse(BusinessSms::preview($this->business, [['01712345678', str_repeat('ক', 202)]])['enough']);
     }
 
-    /** BR-M22.07-03: one alert when crossing the limit, one at 0, none again until a purchase lifts it. */
+    /** BR-M22.07-03: one alert when crossing the limit, one at 0, none again until a purchase lifts it. Since batch 49 a notice in the app, never an SMS. */
     public function test_low_and_empty_alerts_go_once_each(): void
     {
+        $told = fn () => \App\Modules\Notifications\Models\Notification::query()->where('channel', 'in_app')->where('type', 'like', 'sms.balance_%')->orderBy('id')->get();
         $this->business->forceFill(['settings' => ['sms' => ['low_balance_alert' => 2]]])->save();
         SmsWallet::credit($this->business, 4, 'grant');
 
         BusinessSms::send($this->business, '01712345678', 'one', 'manual');   // 3, above the limit
-        $this->assertCount(0, Notice::$sent);
+        $this->assertCount(0, $told());
 
         BusinessSms::send($this->business, '01712345678', 'two', 'manual');   // 2: low
         BusinessSms::send($this->business, '01712345678', 'three', 'manual'); // 1: no new alert
-        $this->assertCount(1, Notice::$sent);
-        $this->assertStringContainsString('SMS balance কমে ২টি হয়েছে', Notice::$sent[0]['text']);
+        $this->assertCount(1, $told());
+        $this->assertStringContainsString('SMS balance কমে ২টি হয়েছে', $told()[0]->body);
+        $this->assertSame([(string) $this->business->owner_id, '/panel/sms_purchases', (string) $this->business->getKey()], [(string) $told()[0]->user_id, $told()[0]->safeUrl(), (string) $told()[0]->business_id]);
 
         BusinessSms::send($this->business, '01712345678', 'four', 'manual');  // 0: empty
-        $this->assertCount(2, Notice::$sent);
-        $this->assertStringContainsString('SMS balance শেষ', Notice::$sent[1]['text']);
+        $this->assertCount(2, $told());
+        $this->assertStringContainsString('SMS balance শেষ', $told()[1]->body);
         $this->assertTrue(SmsWallet::isLow($this->business));
 
+        $this->withoutVite();
+        $this->get(route('panel.home'))->assertOk()->assertSee(route('panel.sms.balance'))->assertSee('ব্যালেন্স শেষ');
+
         SmsWallet::credit($this->business, 10, 'purchase');                     // 10: re-armed
+        $this->get(route('panel.home'))->assertOk()->assertDontSee('১০টি SMS বাকি');
         $this->assertFalse(SmsWallet::isLow($this->business));
         foreach (range(1, 8) as $i) {
             BusinessSms::send($this->business, '01712345678', 'again '.$i, 'manual');
         }
-        $this->assertCount(3, Notice::$sent);
+        $this->assertCount(3, $told());
+        // Four that went and eight more: the alerts themselves are no SMS and take no balance.
+        $this->assertSame([12, 0], [\App\Modules\Sms\Models\SmsMessage::withoutGlobalScope('business')->count(), \Illuminate\Support\Facades\DB::table('otp_requests')->count()]);
     }
 
     public function test_the_low_limit_comes_from_the_business_setting(): void
@@ -292,5 +298,36 @@ class SmsServiceTest extends TestCase
         $sms = BusinessSms::send($this->business, '01712345678', 'hello', 'statement', null, $other);
 
         $this->assertSame([(string) $sms->getKey()], SmsMessage::withoutGlobalScope('business')->forRef($other)->pluck('id')->map(fn ($id) => (string) $id)->all());
+    }
+
+    /** Batch 49: a live server without a gateway gives the SMS back instead of saying "sent". */
+    public function test_a_live_server_without_a_gateway_takes_nothing_from_the_balance(): void
+    {
+        SmsWallet::credit($this->business, 10, 'grant', null, $this->userId);
+        $this->app->detectEnvironment(fn () => 'production');
+        $sms = BusinessSms::send($this->business, '01712345678', 'Hello', 'manual', userId: $this->userId);
+        $this->app->detectEnvironment(fn () => 'testing');
+
+        $this->assertSame(SmsMessage::FAILED, $sms->status);
+        $this->assertSame('gateway_off', $sms->error);
+        $this->assertSame(10, SmsWallet::balance($this->business));
+        $this->assertSame([], LogSmsGateway::$sent);
+    }
+
+    /** Batch 49: an SMS that did not go took nothing, so nobody hears "used up"; the real crossing is told later. */
+    public function test_an_sms_that_comes_back_raises_no_alert(): void
+    {
+        $gateway = new FakeSmsGateway;
+        $gateway->refuse = true;
+        $this->app->instance(\App\Modules\Sms\Support\SmsGateway::class, $gateway);
+        SmsWallet::credit($this->business, 1, 'grant');
+        $told = fn () => \App\Modules\Notifications\Models\Notification::query()->where('type', 'like', 'sms.balance_%')->where('channel', 'in_app')->pluck('type')->all();
+
+        $this->assertSame('failed', BusinessSms::send($this->business, '01712345678', 'Hello', 'manual')->status);
+        $this->assertSame([1, null, []], [SmsWallet::balance($this->business), SmsWallet::account($this->business)->alert_level, $told()]);
+
+        $gateway->refuse = false;
+        $this->assertSame('sent', BusinessSms::send($this->business, '01712345678', 'Hello', 'manual')->status);
+        $this->assertSame([0, 'empty', ['sms.balance_empty']], [SmsWallet::balance($this->business), SmsWallet::account($this->business)->alert_level, $told()]);
     }
 }

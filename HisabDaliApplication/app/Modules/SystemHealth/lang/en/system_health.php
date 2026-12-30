@@ -115,6 +115,8 @@ return [
 
     // MSG-M26.03-09..24 and the M26.02 titles (NTF-31).
     'alert_titles' => [
+        'retention_failed' => 'The job of the night could not delete or count old data of :value tables (:tables); see /admin/data-retention/plan',
+        'retention_holds' => ':value holds on data are past the day to look again; see /admin/data-retention/holds',
         'sms_code_cap' => 'Most or all codes by SMS of today are used; the limit can be raised at /admin/code_sms',
         'uptime_down' => 'The API is not responding',
         'api_error_rate' => 'High server error rate: :value% of requests failed',
@@ -139,6 +141,10 @@ return [
         'backup_restore_test_overdue' => 'No restore test has passed for :days days',
         'backup_drill_overdue' => 'No DR drill has passed for :days days',
         'backup_restore_failed' => 'Restore test failed: :check. Look at it now.',
+        // Batch 49.
+        'backup_run_failed' => 'The backup could not be made (:resource). Look at it now.',
+        'backup_files_late' => 'No backup of the files in the last :hours hours',
+        'backup_copy_missing' => 'The second copy of the backup did not reach the other place',
         'backup_restore_slow' => 'The restore took :duration; the 4-hour target is at risk',
         'generic' => 'Alert: :rule (:value)',
     ],

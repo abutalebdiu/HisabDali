@@ -3,9 +3,10 @@
 namespace App\Support\Panel;
 
 use App\Models\Business;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
+use App\Modules\ModuleRegistry\Support\BusinessModules;
 use App\Support\Access\Access;
 use App\Support\Fields\CustomFields;
-use App\Support\Site\BusinessGuide;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -22,7 +23,7 @@ class PanelMenu
     public static function groups(Business $business): array
     {
         $en = app()->getLocale() === 'en';
-        $type = BusinessGuide::find($business->type);
+        $type = BusinessTypeCatalog::guide($business->type);
         $groups = [];
 
         $groups[] = ['key' => 'main', 'label' => '', 'items' => [
@@ -31,17 +32,20 @@ class PanelMenu
             // Batch 11: entry from a photo of a paper (M36.03).
             self::item('ai_photos', __('ai_photos.title'), 'sparkle', 'ai.assistant.entry.create', route: 'panel.ai_photos.create'),
             // Batch 16: questions about the books (M36.04).
-            self::item('ai_questions', __('ai_questions.menu'), 'sparkle', 'ai.assistant.question.create', route: 'panel.ai_questions.index'),
+            BusinessModules::closed($business, 'M36') ? null : self::item('ai_questions', __('ai_questions.menu'), 'sparkle', 'ai.assistant.question.create', route: 'panel.ai_questions.index'),
             self::item('notifications', __('notifications.title'), 'bell', null, route: 'panel.notifications.index'),
         ]];
 
         if ($type) {
             $items = [];
 
-            foreach ($type['menus'] as $i => $menu) {
+            // Batch 49 (M31.02): the admin's words and order; the page behind a line is known by the English label of the code.
+            foreach (self::typeLines($business, $type) as $i => $line) {
+                $menu = ['en' => $line['key'] ?? $line['en']];
+                $label = $en ? $line['en'] : $line['bn'];
                 // A type's own stock menu ("Products and stock", "Parts stock" ...) opens the product list (M09).
                 if (self::isStockMenu($menu['en'])) {
-                    $items[] = self::item('items', $en ? $menu['en'] : $menu['bn'], 'box', 'core.inventory.item.view', route: 'panel.items.index');
+                    $items[] = self::item('items', $label, 'box', 'core.inventory.item.view', route: 'panel.items.index');
                     $items[] = self::item('stock', __('panel.menu.stock'), 'bag', 'core.inventory.stock.view', route: 'panel.stock.index');
                     $items[] = self::item('stores', __('panel.menu.stores'), 'shop', 'core.inventory.stock.view', route: 'panel.stores.index');
                     $items[] = self::item('online_stock', __('online_stock.menu'), 'bag', 'core.inventory.online.view', route: 'panel.online_allotments.index');
@@ -57,17 +61,25 @@ class PanelMenu
                 // The same word can mean another page in another type ("Delivery"): "type:label" goes first (batch 27).
                 if (($built = self::BUILT[$business->type.':'.$menu['en']] ?? self::BUILT[$menu['en']] ?? null) !== null) {
                     [$key, $icon, $permission, $route] = $built;
+                    // Batch 49: a line an admin wrote with the words of another type's page opens it only with that page's module on.
+                    if (($line['added'] ?? false) && ! self::opens($route, $business)) {
+                        continue;
+                    }
                     // The papers of the business itself (batch 37) also need the key of its details.
                     if ($key === 'licences' && ! Access::allows('core.business.profile.view')) {
                         continue;
                     }
                     // Batch 40: who only writes there finds the page too.
                     isset(self::OR_WRITES[$key]) && ! Access::allows($permission) && $permission = self::OR_WRITES[$key];
-                    $items[] = self::item($key, $en ? $menu['en'] : $menu['bn'], $icon, $permission, route: $route);
+                    $items[] = self::item($key, $label, $icon, $permission, route: $route);
 
                     continue;
                 }
-                $items[] = self::item('type-'.$i, $en ? $menu['en'] : $menu['bn'], 'grid', null);
+                // A line an admin added has no page of its own: nothing is promised.
+                if ($line['added'] ?? false) {
+                    continue;
+                }
+                $items[] = self::item('type-'.$i, $label, 'grid', null);
             }
 
             // Batch 26: packages and cards (M42.03), cosmetics used (M42.05), reminders (M42.06) of a salon.
@@ -550,10 +562,10 @@ class PanelMenu
 
         $groups[] = ['key' => 'settings', 'label' => __('panel.menu.settings'), 'items' => [
             self::item('business', __('panel.menu.business'), 'shop', 'core.business.profile.view', route: 'panel.business.show'),
-            self::item('sales_settings', __('panel.menu.sales_settings'), 'cog', 'core.business.settings.update', route: 'panel.sales.settings'),
+            BusinessModules::closed($business, 'M12') ? null : self::item('sales_settings', __('panel.menu.sales_settings'), 'cog', 'core.business.settings.update', route: 'panel.sales.settings'),
             // Batch 9: print templates (M12.08), quotation and VAT settings.
             self::item('print_templates', __('print_templates.menu'), 'doc', 'core.business.print_template.view', route: 'panel.print_templates.index'),
-            self::item('quotation_settings', __('quotations.menu.settings'), 'cog', 'core.business.settings.update', route: 'panel.quotations.settings'),
+            BusinessModules::closed($business, 'M12') ? null : self::item('quotation_settings', __('quotations.menu.settings'), 'cog', 'core.business.settings.update', route: 'panel.quotations.settings'),
             self::item('vat_settings', __('vat.settings_menu'), 'cog', 'core.business.settings.update', route: 'panel.vat.settings'),
             self::item('villages', __('villages.panel_title'), 'pin', 'core.business.profile.view', route: 'panel.village_proposals.index'),
             self::item('staff', __('panel.menu.staff'), 'users', 'core.business.member.view', route: 'panel.staff.index'),
@@ -567,11 +579,11 @@ class PanelMenu
             self::item('data_exports', __('data_exports.title'), 'download', 'core.security.business_data.export', route: 'panel.data_exports.index'),
             self::item('sync_conflicts', __('sync_conflicts.title'), 'arrow', 'core.business.profile.view', route: 'panel.sync_conflicts.index'),
             self::item('subscription', __('billing.menu'), 'calendar', 'core.billing.subscription.view', route: 'panel.subscription.show'),
-            self::item('ai_usage', __('ai_usage.title'), 'sparkle', 'ai.assistant.usage.view', route: 'panel.ai_usage.show'),
-            self::item('ai_credits', __('ai_credits.title'), 'sparkle', 'core.billing.ai_credit.view', route: 'panel.ai_credits.index'),
+            BusinessModules::closed($business, 'M36') ? null : self::item('ai_usage', __('ai_usage.title'), 'sparkle', 'ai.assistant.usage.view', route: 'panel.ai_usage.show'),
+            BusinessModules::closed($business, 'M36') ? null : self::item('ai_credits', __('ai_credits.title'), 'sparkle', 'core.billing.ai_credit.view', route: 'panel.ai_credits.index'),
             self::item('notification_prefs', __('notifications.prefs.title'), 'bell', null, route: 'panel.notifications.preferences'),
             self::item('help', __('help.title'), 'chat', null, route: 'panel.help.index'),
-            self::item('modules', __('panel.menu.modules'), 'grid', 'core.registry.module.update', route: 'panel.modules.index'),
+            self::item('modules', __('panel.menu.modules'), 'grid', Access::allows('core.registry.module.update') ? 'core.registry.module.update' : 'core.registry.module.view', route: 'panel.modules.index'),
         ]];
 
         // Batch 32: a home does not need the words of a shop. The pages stay where they are; the menu leaves them out.
@@ -1012,6 +1024,39 @@ class PanelMenu
         }
 
         return null;
+    }
+
+    /**
+     * The menu lines of the type (batch 49). A type an admin made has no page
+     * of its own, so with the stock module on it always gets a line for goods.
+     *
+     * @return list<array{bn: string, en: string, key?: string, added?: bool}>
+     */
+    private static function typeLines(Business $business, array $type): array
+    {
+        $lines = BusinessTypeCatalog::panelMenus((string) $business->type);
+        $goods = in_array('M09', CustomFields::modulesOn($business), true);
+        $isStock = fn (array $line) => self::isStockMenu($line['key'] ?? $line['en']);
+        // A stock line that an admin added needs the stock module.
+        $lines = array_values(array_filter($lines, fn (array $line) => $goods || ! ($line['added'] ?? false) || ! $isStock($line)));
+
+        if ($type['made'] && $goods && array_filter($lines, $isStock) === []) {
+            $lines[] = ['bn' => (string) __('business_types.made.goods', [], 'bn'), 'en' => (string) __('business_types.made.goods', [], 'en'), 'key' => 'Products and stock'];
+        }
+
+        return $lines;
+    }
+
+    /** Is a page of the panel open for this business: one of the modules its route asks for is on. */
+    private static function opens(string $route, Business $business): bool
+    {
+        foreach (Route::getRoutes()->getByName($route)?->gatherMiddleware() ?? [] as $name) {
+            if (is_string($name) && str_starts_with($name, 'module:') && array_filter(explode(',', substr($name, 7)), fn (string $key) => \App\Modules\Sync\Support\SyncGate::moduleOn($business, $key)) === []) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static function item(string $key, string $label, string $icon, ?string $permission, ?string $route = null): ?array

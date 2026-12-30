@@ -1,7 +1,7 @@
 {{--
     M22.07 SMS balance (SRS R1 Part 7 §7.8). Written by hand: the segments
-    left, the alert when low or used up (BR-M22.07-02, -03; the in-app
-    stand-in until the inbox M22.02), the owner's low-balance limit
+    left, the alert when low or used up (BR-M22.07-02, -03; told in the app
+    by SmsWallet), the owner's low-balance limit
     (businesses.settings sms.low_balance_alert, 0 to 100,000) and every
     change of the balance with what was left after it.
 --}}

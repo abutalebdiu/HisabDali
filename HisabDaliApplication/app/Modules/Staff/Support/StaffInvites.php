@@ -5,8 +5,10 @@ namespace App\Modules\Staff\Support;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Models\User;
+use App\Modules\Notifications\Support\Notify;
 use App\Support\Access\StaffAccounts;
 use App\Support\FieldRules;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -15,7 +17,9 @@ use Illuminate\Validation\Rule;
  * existing account only ever gets an invite, a new number waits for its
  * person or gets a temporary password that must be changed, a stopped person
  * comes back on the same row. Taken out of MembershipController without a
- * change (batch 32).
+ * change (batch 32). Since batch 49 an invited person who has an account reads
+ * it in the app at once (notice staff.invite); the SMS is InviteSms, which the
+ * page calls when the invitation is saved.
  */
 final class StaffInvites
 {
@@ -56,6 +60,7 @@ final class StaffInvites
         }
 
         $membership->save();
+        self::tell($business, $membership);
 
         return [$membership, match (true) {
             $withPassword => self::PASSWORD,
@@ -85,25 +90,53 @@ final class StaffInvites
             return false;
         }
 
-        $membership->forceFill([
-            'invite_resend_count' => $membership->invite_resend_count + 1,
-            'invite_expires_at' => now()->addDays(config('hisabdali.staff.invite_days')),
-        ])->save();
+        // One row is changed once: of two presses at the same moment only one goes on (the other finds nothing to do).
+        $done = Membership::query()->withoutGlobalScope('business')->whereKey($membership->getKey())->where('status', Membership::INVITED)
+            ->where('invite_resend_count', $membership->invite_resend_count)
+            ->update(['invite_resend_count' => $membership->invite_resend_count + 1, 'invite_expires_at' => now()->addDays(config('hisabdali.staff.invite_days')), 'updated_at' => now()]);
+        $membership->refresh();
+        $membership->status === Membership::INVITED && $done > 0 && self::tell($membership->business()->firstOrFail(), $membership);
 
-        return true;
+        return $done > 0;
     }
 
-    /** A stopped person is invited again with the old role. */
-    public static function restore(Membership $membership, User $by): void
+    /** A stopped person is invited again with the old role; false when another press did it a moment ago. */
+    public static function restore(Membership $membership, User $by): bool
     {
-        $membership->forceFill([
-            'status' => Membership::INVITED,
-            'invited_by' => $by->getKey(),
-            'invite_expires_at' => now()->addDays(config('hisabdali.staff.invite_days')),
-            'invite_resend_count' => 0,
-            'removed_at' => null,
-            'removed_reason' => null,
-        ])->save();
+        return DB::transaction(function () use ($membership, $by): bool {
+            // Of two presses at once the second waits here and finds the row invited.
+            if (Membership::query()->withoutGlobalScope('business')->lockForUpdate()->find($membership->getKey())?->status !== Membership::REMOVED) {
+                $membership->refresh();
+
+                return false;
+            }
+
+            $membership->forceFill([
+                'status' => Membership::INVITED,
+                'invited_by' => $by->getKey(),
+                'invite_expires_at' => now()->addDays(config('hisabdali.staff.invite_days')),
+                'invite_resend_count' => 0,
+                'removed_at' => null,
+                'removed_reason' => null,
+            ])->save();
+            self::tell($membership->business()->firstOrFail(), $membership);
+
+            return true;
+        });
+    }
+
+    /** NTF-04 in the app, free, to somebody who has an account: "join" stands on the page it opens. */
+    private static function tell(Business $business, Membership $membership): void
+    {
+        if ($membership->user_id === null || $membership->status !== Membership::INVITED) {
+            return;
+        }
+
+        $locale = User::query()->whereKey($membership->user_id)->value('locale') === 'en' ? 'en' : 'bn';
+        Notify::send($business, [(string) $membership->user_id], 'staff.invite', [
+            'business' => (string) $business->name, 'role' => InviteSms::role($membership->role()->withoutGlobalScope('business')->first(), $locale), 'days' => (int) config('hisabdali.staff.invite_days'),
+            'title_key' => 'staff.notice.title', 'body_key' => 'staff.notice.body',
+        ], route('account.home', absolute: false));
     }
 
     // ------------------------------------------------------------- rules of the forms

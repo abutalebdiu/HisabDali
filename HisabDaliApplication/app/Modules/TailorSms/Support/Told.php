@@ -57,7 +57,7 @@ final class Told
     /** Every night: who was told a year ago is nobody's business any more; of orders that still wait it stays. */
     public static function purge(): int
     {
-        return DB::table('tailor_messages')->where('day', '<', ReadySettings::now()->subMonths((int) ReadySettings::get('keep_months'))->toDateString())
+        return \App\Support\Privacy\Retention::free(DB::table('tailor_messages'), 'mobile_numbers', 'business_id')->where('day', '<', ReadySettings::now()->subMonths((int) ReadySettings::get('keep_months'))->toDateString())
             ->whereNotIn('order_id', DB::table('tailor_orders')->where('state', TailorOrder::READY)->select('id'))->delete();
     }
 

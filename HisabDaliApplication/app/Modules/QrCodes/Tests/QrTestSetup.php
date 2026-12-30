@@ -17,6 +17,8 @@ trait QrTestSetup
     private function switchOn(Business $business, bool $on = true): void
     {
         BusinessModule::query()->updateOrCreate(['business_id' => $business->id, 'module' => 'M35'], ['enabled' => $on]);
+        // What M35 stands on comes along, as at /panel/modules (batch 49).
+        $on && $this->partsOn($business, 'M33', 'M34');
         ModuleSwitch::flush();
     }
 

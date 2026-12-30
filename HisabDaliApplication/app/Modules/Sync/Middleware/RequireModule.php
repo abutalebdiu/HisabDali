@@ -2,6 +2,7 @@
 
 namespace App\Modules\Sync\Middleware;
 
+use App\Models\Business;
 use App\Modules\Sync\Support\SyncErrors;
 use App\Modules\Sync\Support\SyncGate;
 use App\Support\Access\CurrentBusiness;
@@ -41,8 +42,7 @@ class RequireModule
         $code = null;
 
         if (array_filter($moduleKeys, fn (string $key) => SyncGate::moduleOn($business, $key)) === []) {
-            $code = SyncErrors::MODULE_DISABLED;
-            self::auditBlocked($business, $request, $moduleKey);
+            return self::refuse($business, $request, $moduleKey);
         } elseif (! $request->isMethodSafe() && in_array($business->status, ['suspended', 'closed'], true)) {
             $code = SyncErrors::BUSINESS_SUSPENDED;
         }
@@ -52,12 +52,20 @@ class RequireModule
         }
 
         if ($request->expectsJson()) {
-            return SyncErrors::response($code, $code === SyncErrors::MODULE_DISABLED ? ['module' => $moduleKey] : []);
+            return SyncErrors::response($code);
         }
 
-        $text = $code === SyncErrors::MODULE_DISABLED ? __('sync.module.disabled') : SyncErrors::message($code);
+        return redirect()->route('panel.home')->with('error', SyncErrors::message($code));
+    }
 
-        return redirect()->route('panel.home')->with('error', $text);
+    /** The answer when the module of a page is off (also for CheckPermission and ModuleNotClosed, batch 49). */
+    public static function refuse(Business $business, Request $request, string $moduleKey): Response
+    {
+        self::auditBlocked($business, $request, $moduleKey);
+
+        return $request->expectsJson()
+            ? SyncErrors::response(SyncErrors::MODULE_DISABLED, ['module' => $moduleKey])
+            : redirect()->route('panel.home')->with('error', __($moduleKey === 'M36' ? 'ai_drafts.messages.module_off' : 'sync.module.disabled'));
     }
 
     /** One audit row per person, module and hour (M31.04 §11). */

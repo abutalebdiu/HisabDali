@@ -8,6 +8,7 @@ use App\Models\Membership;
 use App\Models\User;
 use App\Modules\Documents\Models\DocumentReminder;
 use App\Modules\Home\Support\Home;
+use App\Modules\ModuleRegistry\Support\BusinessModules;
 use App\Modules\Notifications\Support\Notify;
 use App\Modules\Notifications\Support\Render;
 use App\Modules\Parties\Models\Party;
@@ -82,6 +83,12 @@ final class ExpiryReminders
     private static function forBusiness(Business $business, string $today, string $since, string $until): array
     {
         $out = ['papers' => 0, 'sms' => 0, 'emails' => 0];
+
+        // Batch 49 (M31.03): nothing while the owner has papers switched off, and nothing is caught up later.
+        if (BusinessModules::closed($business, 'M34')) {
+            return $out;
+        }
+
         $choices = DocumentSettings::forBusiness($business);
 
         if (! $choices['enabled'] || ($due = self::due($business, $choices, $today, $since, $until)) === []) {

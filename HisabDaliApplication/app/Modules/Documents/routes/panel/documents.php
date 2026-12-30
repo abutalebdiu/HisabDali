@@ -3,6 +3,7 @@
 use App\Modules\Documents\Controllers\DocumentController;
 use App\Modules\Documents\Controllers\DocumentExpiryController;
 use App\Modules\Documents\Controllers\DocumentRenewController;
+use App\Modules\ModuleRegistry\Middleware\ModuleNotClosed;
 use Illuminate\Support\Facades\Route;
 
 // M34.01 Documents and photos. URL /panel/documents, route names panel.documents.*.
@@ -16,8 +17,8 @@ Route::prefix('documents')->name('documents.')->group(function () {
     Route::get('/expiry', [DocumentExpiryController::class, 'index'])->name('expiry')->middleware('permission:core.document.document.view');
     Route::get('/expiry/export', [DocumentExpiryController::class, 'export'])->name('expiry_export')->middleware(['permission:core.document.document.view', 'permission:core.report.report.export', 'throttle:20,1']);
     Route::get('/expiry/print', [DocumentExpiryController::class, 'print'])->name('expiry_print')->middleware(['permission:core.document.document.view', 'permission:core.report.report.export', 'throttle:20,1']);
-    Route::get('/expiry/settings', [DocumentExpiryController::class, 'settings'])->name('expiry_settings')->middleware('permission:core.business.settings.update');
-    Route::put('/expiry/settings', [DocumentExpiryController::class, 'updateSettings'])->name('expiry_settings_update')->middleware('permission:core.business.settings.update');
+    Route::get('/expiry/settings', [DocumentExpiryController::class, 'settings'])->name('expiry_settings')->middleware([ModuleNotClosed::class.':M34', 'permission:core.business.settings.update']);
+    Route::put('/expiry/settings', [DocumentExpiryController::class, 'updateSettings'])->name('expiry_settings_update')->middleware([ModuleNotClosed::class.':M34', 'permission:core.business.settings.update']);
 
     Route::get('/{document}', [DocumentController::class, 'show'])->name('show')->middleware('permission:core.document.document.view');
     Route::get('/{document}/file', [DocumentController::class, 'file'])->name('file')->middleware('permission:core.document.document.view');

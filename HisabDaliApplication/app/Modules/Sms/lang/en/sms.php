@@ -23,6 +23,7 @@ return [
             'manual' => 'Sent by hand',
             'document_expiry' => 'Paper expiry',
             'order_update' => 'Online order news',
+            'staff_invite' => 'Invitation', // batch 49 (M02.02)
             'door_code' => 'Code for the goods',
             'payslip' => 'Payslip', // batch 19 (M79.07)
             'daily_deposit' => 'Deposit of a driver', // batch 21 (M38.02)
@@ -90,6 +91,7 @@ return [
         'too_long' => 'The text is longer than 15 SMS',
         'opt_out' => 'The party does not want SMS',
         'no_balance' => 'The SMS balance was too low',
+        'gateway_off' => 'SMS cannot be sent from here yet; no SMS was taken',
         'gateway_error' => 'Could not reach the SMS provider',
         'gateway_failed' => 'The SMS provider did not send it',
         'no_api_key' => 'The SMS provider key (API key) is not set',
@@ -148,6 +150,8 @@ return [
 
     // MSG-M22.07-01 core.notification.sms.low, MSG-M22.07-02 core.notification.sms.empty.
     'alert' => [
+        'low_title' => 'SMS balance low',
+        'empty_title' => 'SMS used up',
         'low' => 'SMS balance is down to :count',
         'empty' => 'SMS balance is used up. Reminders now show in the app only',
     ],

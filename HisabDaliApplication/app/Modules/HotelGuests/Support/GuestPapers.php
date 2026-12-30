@@ -163,9 +163,9 @@ final class GuestPapers
         $today ??= GuestSettings::today();
         $gone = 0;
         // Written before coming, and the stay was called off since.
-        HotelStay::query()->withoutGlobalScope('business')->whereIn('state', [HotelStay::CANCELLED, HotelStay::NO_SHOW])->whereExists(fn ($q) => $q->selectRaw('1')->from('hotel_guests')->whereColumn('hotel_guests.stay_id', 'hotel_stays.id'))->get()->each(fn (HotelStay $s) => Guests::gone($s));
+        \App\Support\Privacy\Retention::free(HotelStay::query()->withoutGlobalScope('business'), 'mobile_numbers', 'business_id')->whereIn('state', [HotelStay::CANCELLED, HotelStay::NO_SHOW])->whereExists(fn ($q) => $q->selectRaw('1')->from('hotel_guests')->whereColumn('hotel_guests.stay_id', 'hotel_stays.id'))->get()->each(fn (HotelStay $s) => Guests::gone($s));
 
-        HotelGuestPaper::query()->withoutGlobalScope('business')->with('guest.stay')->chunkById(200, function ($rows) use ($today, &$gone) {
+        \App\Support\Privacy\Retention::free(HotelGuestPaper::query()->withoutGlobalScope('business'), 'mobile_numbers', 'business_id')->with('guest.stay')->chunkById(200, function ($rows) use ($today, &$gone) {
             foreach ($rows as $row) {
                 // One that fails does not hold up the others.
                 try {

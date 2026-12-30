@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Business;
 use App\Models\Membership;
 use App\Modules\AdminBusinesses\Requests\BusinessActionRequest;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Site\BusinessGuide;
@@ -160,13 +161,14 @@ class BusinessController extends Controller
         };
     }
 
-    /** Business type code => name in the page language, from the website's list. */
+    /** Business type code => name in the page language, from the types an admin sets. */
     public static function typeOptions(): array
     {
         $options = [];
 
-        foreach (SiteContent::businessTypes() as $type) {
-            $options[$type['code']] = SiteContent::label($type);
+        // Every type, those that are closed too: a business may have it (batch 49).
+        foreach (BusinessTypeCatalog::keys() as $key) {
+            $options[$key] = SiteContent::label(BusinessTypeCatalog::guide($key));
         }
 
         return $options;

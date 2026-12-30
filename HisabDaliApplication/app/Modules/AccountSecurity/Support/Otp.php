@@ -32,8 +32,8 @@ class Otp
     /** @var list<array{purpose: string, mobile: string, code: string}> codes made while tests run */
     public static array $sent = [];
 
-    /** Send a code. Returns null when sent, else the message to show. */
-    public static function send(string $purpose, string $mobile, ?string $ip = null): ?string
+    /** Send a code. Returns null when sent, else the message to show. $forName: whose guardian gets it, named in that SMS (M26.04). */
+    public static function send(string $purpose, string $mobile, ?string $ip = null, ?string $forName = null): ?string
     {
         $mobile = Mobile::normalize($mobile) ?? $mobile;
         $hash = Mobile::hash($mobile);
@@ -89,7 +89,7 @@ class Otp
             self::$sent[] = ['purpose' => $purpose, 'mobile' => $mobile, 'code' => $code];
         }
 
-        if (! CodeSms::code($purpose, $mobile, $code, (int) ceil($ttl / 60))) {
+        if (! CodeSms::code($purpose, $mobile, $code, (int) ceil($ttl / 60), $forName)) {
             // It did not go: nobody has to wait for it, and it does not count against the number.
             Cache::forget($key);
 

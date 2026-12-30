@@ -1,30 +1,34 @@
-{{-- The owner switches extra parts on and off (/panel/modules). Needs $modules (BusinessModules::offered). Added by hand (batch 18). --}}
+{{--
+    M31.03 The modules of the open business (/panel/modules): what is on, what can be switched on, what stays on by itself.
+    Needs $on, $off (BusinessModules::state by code), $fixed (code => reason), $always, $may (the owner, business not suspended),
+    $atOnce (codes that need no page before the switch). Added by hand (batch 18, whole in batch 49).
+--}}
 @php use App\Modules\ModuleRegistry\Support\ModuleCatalog; $names = fn (array $codes) => implode(', ', array_map(ModuleCatalog::name(...), $codes)); @endphp
 <x-layouts.panel :title="__('business_modules.title')">
     <h1 class="text-xl font-semibold sm:text-2xl">{{ __('business_modules.title') }}</h1>
     <p class="mb-4 mt-1 max-w-3xl text-sm text-gray-600">{{ __('business_modules.intro') }}</p>
-    @forelse ($modules as $code => $module)
-        <section class="card mb-3 max-w-3xl" aria-labelledby="module-{{ $code }}">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                    <h2 id="module-{{ $code }}" class="font-semibold">{{ ModuleCatalog::name($code) }} <span @class(['ml-1 rounded-full px-2 py-0.5 text-xs font-medium', 'bg-emerald-100 text-emerald-800' => $module['on'], 'bg-gray-100 text-gray-600' => ! $module['on']])>{{ __('business_modules.'.($module['on'] ? 'is_on' : 'is_off')) }}</span></h2>
-                    <p class="mt-1 text-sm text-gray-600">{{ Lang::has('business_modules.about.'.$code) ? __('business_modules.about.'.$code) : '' }}</p>
-                    @if (! $module['on'] && $module['blocked'])<p class="mt-1 text-sm text-amber-900">{{ __('business_modules.blocked', ['name' => ModuleCatalog::name($code), 'modules' => $names($module['blocked'])]) }}</p>
-                    @elseif (! $module['on'] && $module['needs'])<p class="mt-1 text-sm">{{ __('business_modules.with', ['modules' => $names($module['needs'])]) }}</p>
-                    @elseif ($module['on'] && $module['needed_by'])<p class="mt-1 text-sm">{{ __('business_modules.needed', ['name' => ModuleCatalog::name($code), 'modules' => $names($module['needed_by'])]) }}</p>@endif
-                </div>
-                @if ($module['on'] ? ! $module['needed_by'] : ! $module['blocked'])
-                    <form method="POST" action="{{ route('panel.modules.update', $code) }}">
-                        @csrf
-                        @method('PUT')
-                        <input type="hidden" name="on" value="{{ $module['on'] ? 0 : 1 }}">
-                        <button type="submit" class="{{ $module['on'] ? 'btn-secondary' : 'btn-primary' }}">{{ __('business_modules.'.($module['on'] ? 'turn_off' : 'turn_on')) }}</button>
-                    </form>
-                @endif
-            </div>
-        </section>
-    @empty
-        <p class="card max-w-3xl text-gray-600">{{ __('business_modules.none') }}</p>
-    @endforelse
+    @if ($business->status !== 'active')<p class="alert-error max-w-3xl">{{ __('business_modules.suspended') }}</p>
+    @elseif (! $may)<p class="mb-4 max-w-3xl rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-700">{{ __('business_modules.only_owner') }}</p>@endif
+
+    @if (! $on && ! $off)<p class="card max-w-3xl text-gray-600">{{ __('business_modules.none') }}</p>@endif
+    @foreach (['on' => $on, 'off' => $off] as $group => $modules)
+        @if ($modules)
+            <h2 class="mb-2 mt-6 font-semibold">{{ __('business_modules.groups.'.$group) }}</h2>
+            @foreach ($modules as $code => $module)
+                @include('module_registry::business_modules._card', ['direct' => isset($atOnce[$code])])
+            @endforeach
+        @endif
+    @endforeach
     <p class="help max-w-3xl">{{ __('business_modules.off_help') }}</p>
+
+    <section class="card mt-6 max-w-3xl" aria-labelledby="modules-fixed">
+        <h2 id="modules-fixed" class="font-semibold">{{ __('business_modules.groups.fixed') }}</h2>
+        <ul class="mt-2 divide-y divide-gray-100 text-sm">
+            @foreach ($fixed as $code => $why)
+                <li class="py-2"><span class="font-medium">{{ ModuleCatalog::name($code) }}</span>: {{ __('business_modules.fixed.'.$why) }}
+                    @include('module_registry::business_modules._links', ['code' => $code])</li>
+            @endforeach
+            <li class="py-2 text-gray-600">{{ __('business_modules.always', ['modules' => $names($always)]) }}</li>
+        </ul>
+    </section>
 </x-layouts.panel>

@@ -7,7 +7,7 @@
     use App\Support\Display;
     $doc = $policyDocument;
     $statusClass = ['draft' => 'bg-amber-50 text-amber-800 ring-amber-200', 'published' => 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'superseded' => 'bg-gray-100 text-gray-600 ring-gray-200'];
-    $siteRoute = 'site.'.$doc->doc_type;
+    $asks = in_array($doc->doc_type, \App\Modules\Privacy\Models\Consent::REQUIRED, true);
 @endphp
 
 <x-layouts.admin :title="$doc->title()">
@@ -23,7 +23,7 @@
         <div class="flex flex-wrap gap-2">
             @if ($doc->isDraft())
                 <a href="{{ route('admin.policies.edit', $doc) }}" class="btn-secondary">{{ __('ui.edit') }}</a>
-                <form method="POST" action="{{ route('admin.policies.publish', $doc) }}" onsubmit="return confirm(@js(__('policies.publish_confirm')))">
+                <form method="POST" action="{{ route('admin.policies.publish', $doc) }}" onsubmit="return confirm(@js(__('policies.publish_confirm').($doc->lawyerSaw() ? '' : ' '.__('policies.lawyer.none').'।')))">
                     @csrf @method('PATCH')
                     <button type="submit" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('policies.publish') }}</button>
                 </form>
@@ -32,8 +32,8 @@
                     <button type="submit" class="btn-secondary !text-rose-700">{{ __('policies.delete_draft') }}</button>
                 </form>
             @else
-                @if ($doc->isLive() && \Illuminate\Support\Facades\Route::has($siteRoute))
-                    <a href="{{ route($siteRoute) }}" class="btn-secondary" target="_blank" rel="noopener">{{ __('policies.site_link') }}</a>
+                @if (! $doc->isDraft())
+                    <a href="{{ \App\Modules\Policies\Support\PolicyPages::url($doc->doc_type, $doc->isLive() ? null : $doc->version) }}" class="btn-secondary" target="_blank" rel="noopener">{{ __('policies.site_link') }}</a>
                 @endif
                 @unless (\App\Modules\Policies\Models\PolicyDocument::draftOf($doc->doc_type))
                     <a href="{{ route('admin.policies.create', ['type' => $doc->doc_type]) }}" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('policies.start_version') }}</a>
@@ -69,8 +69,28 @@
                 <dl class="space-y-1 text-sm">
                     <dd>{{ __('policies.created_on', ['date' => Display::date($doc->created_at)]) }} · {{ $doc->creator?->name ?? __('policies.someone') }}</dd>
                     @if ($doc->published_at)<dd>{{ __('policies.published_on', ['date' => Display::date($doc->published_at)]) }} · {{ $doc->publisher?->name ?? __('policies.someone') }}</dd>@endif
+                    @if ($asks)<dd>{{ __($doc->requires_reconsent ? 'policies.asks_anew' : 'policies.asks_not') }}</dd>@endif
                     @if ($doc->superseded_at)<dd>{{ __('policies.superseded_on', ['date' => Display::date($doc->superseded_at)]) }}</dd>@endif
                 </dl>
+            </div>
+
+            <div class="card" id="lawyer">
+                <h2 class="font-semibold">{{ __('policies.lawyer.title') }}</h2>
+                @if ($doc->lawyerSaw())
+                    <p class="mt-1 text-sm text-gray-800">{{ __('policies.lawyer.seen', ['name' => $doc->lawyer_name, 'date' => Display::date($doc->lawyer_on)]) }}</p>
+                @else
+                    <p class="mt-1 text-sm font-medium text-amber-800">{{ __('policies.lawyer.none') }}</p>
+                    <p class="mt-1 text-xs text-gray-600">{{ __('policies.lawyer.help') }}</p>
+                @endif
+                <details class="mt-2" @if ($errors->hasAny(['lawyer_name', 'lawyer_on'])) open @endif>
+                    <summary class="cursor-pointer text-sm text-indigo-700">{{ __($doc->lawyerSaw() ? 'policies.lawyer.correct' : 'policies.lawyer.write') }}</summary>
+                    <form method="POST" action="{{ route('admin.policies.lawyer', $doc) }}" class="mt-2 space-y-3" novalidate>
+                        @csrf @method('PATCH')
+                        <x-form.text name="lawyer_name" :label="__('policies.lawyer.name')" :value="$doc->lawyer_name" required maxlength="120" />
+                        <x-form.date name="lawyer_on" :label="__('policies.lawyer.on')" :value="$doc->lawyer_on?->toDateString()" required />
+                        <button type="submit" class="btn-secondary">{{ __('ui.save') }}</button>
+                    </form>
+                </details>
             </div>
 
             <div class="card">

@@ -11,6 +11,10 @@
     <x-form.text name="hosting_location" :label="__('data_retention.fields.hosting_location')" :value="$dataClass?->hosting_location" required :help="__('data_retention.help.hosting_location')" maxlength="150" />
     <x-form.number name="retention_months" :label="__('data_retention.fields.retention_months')" :value="$dataClass?->retention_months" :help="__('data_retention.help.retention_months')" :decimals="0" />
     <x-form.select name="end_action" :label="__('data_retention.fields.end_action')" :value="$dataClass?->end_action" required :help="__('data_retention.help.end_action')" :options="__('data_retention.options.end_action')" />
+    {{-- Batch 49: a shorter period is saved only once the admin has read how many more rows go. --}}
+    @if ($errors->has('fewer') || old('fewer'))
+        <div class="sm:col-span-2 rounded-lg bg-amber-50 px-4 pb-3 text-amber-900"><x-form.checkbox name="fewer" :label="__('data_retention.fewer_yes')" /></div>
+    @endif
     <x-form.textarea name="legal_basis" :label="__('data_retention.fields.legal_basis')" :value="$dataClass?->legal_basis" required :help="__('data_retention.help.legal_basis')" maxlength="1000" />
     <x-form.checkboxes name="partners" :label="__('data_retention.fields.partners')" :value="$dataClass?->partners" :options="__('data_retention.options.partners')" :help="__('data_retention.help.partners')" />
     <x-form.number name="sort" :label="__('data_retention.fields.sort')" :value="$dataClass?->sort" required :decimals="0" />

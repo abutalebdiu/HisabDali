@@ -3,6 +3,7 @@
 namespace App\Modules\Stock\Support;
 
 use App\Models\Business;
+use App\Modules\ModuleRegistry\Support\ModuleSettings;
 
 /**
  * Stock settings from config('hisabdali.stock.*'), with the batch-3
@@ -71,7 +72,8 @@ final class StockSettings
     /** May this business's stock go below zero (business setting allow_negative_stock)? */
     public static function allowsNegative(Business $business): bool
     {
-        $own = ($business->settings ?? [])['allow_negative_stock'] ?? null;
+        // Batch 49 (M31.03): the owner's choice at /panel/modules, then what a business carried before.
+        $own = ModuleSettings::chosen($business, 'M09', 'allow_negative_stock') ?? ($business->settings ?? [])['allow_negative_stock'] ?? null;
 
         return (bool) ($own ?? config('hisabdali.business.settings.allow_negative_stock') ?? self::get('allow_negative_stock'));
     }

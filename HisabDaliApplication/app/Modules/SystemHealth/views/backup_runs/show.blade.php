@@ -21,7 +21,7 @@
     <div class="card">
         <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_1fr] text-sm">
             <dt class="text-gray-500">{{ __('backup_runs.fields.kind') }}</dt><dd>{{ __('backup_runs.options.kind.'.$run->kind) }}</dd>
-            <dt class="text-gray-500">{{ __('backup_runs.fields.status') }}</dt><dd>{{ __('backup_runs.options.status.'.$run->status) }} @if ($run->error_code)<span class="font-mono text-xs text-red-700">{{ $run->error_code }}</span>@endif</dd>
+            <dt class="text-gray-500">{{ __('backup_runs.fields.status') }}</dt><dd>{{ __('backup_runs.options.status.'.$run->status) }} @if ($run->error_code)<span class="block text-red-700">{{ \App\Modules\SystemHealth\Support\BackupException::words($run->error_code) }}</span>@endif</dd>
             <dt class="text-gray-500">{{ __('backup_runs.fields.location_label') }}</dt><dd>{{ $run->location_label ?: '—' }}</dd>
             <dt class="text-gray-500">{{ __('backup_runs.fields.size_bytes') }}</dt><dd>{{ BackupRun::size($run->size_bytes) ?: '—' }} @if ($run->size_bytes)<span class="text-xs text-gray-500">({{ Display::number($run->size_bytes) }} {{ __('backup_runs.bytes') }})</span>@endif</dd>
             <dt class="text-gray-500">{{ __('backup_runs.fields.checksum') }}</dt><dd class="font-mono text-xs break-all">{{ $run->checksum ?: '—' }}</dd>
@@ -29,6 +29,14 @@
             <dt class="text-gray-500">{{ __('backup_runs.fields.finished_at') }}</dt><dd>{{ DateTimeInput::display($run->finished_at) ?: '—' }}</dd>
             <dt class="text-gray-500">{{ __('backup_runs.duration') }}</dt><dd>{{ $run->durationSeconds() === null ? '—' : RestoreTest::duration($run->durationSeconds()) }}</dd>
             <dt class="text-gray-500">{{ __('backup_runs.fields.source') }}</dt><dd>{{ __('backup_runs.options.source.'.$run->source) }}</dd>
+            @if ($run->file_name)
+                <dt class="text-gray-500">{{ __('backup_jobs.page.file') }}</dt><dd class="font-mono text-xs break-all">{{ $run->file_name }}@if ($run->removed_at) <span class="font-sans text-gray-500">({{ __('backup_jobs.page.removed') }}, {{ DateTimeInput::display($run->removed_at) }})</span>@endif</dd>
+                <dt class="text-gray-500">{{ __('backup_jobs.page.lock') }}</dt><dd>{{ __('backup_jobs.page.'.($run->encrypted ? 'on' : 'off')) }}</dd>
+                <dt class="text-gray-500">{{ __('backup_jobs.page.far') }}</dt><dd>{{ $run->far_at ? $run->far_disk.', '.DateTimeInput::display($run->far_at) : \App\Modules\SystemHealth\Support\BackupException::words($run->far_error ?? 'far_none') }}</dd>
+                @if ($run->full)
+                    <dt class="text-gray-500">{{ __('backup_jobs.page.with_full') }}</dt><dd><a href="{{ route('admin.backup_runs.show', $run->full) }}" class="text-indigo-700 hover:underline">{{ $run->full->backup_label }}</a></dd>
+                @endif
+            @endif
             <dt class="text-gray-500">{{ __('backup_runs.recorded_by') }}</dt><dd>{{ $run->recorder?->name ?? __('backup_runs.system') }}</dd>
         </dl>
     </div>

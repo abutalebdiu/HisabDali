@@ -131,7 +131,7 @@ final class Idempotency
     /** Delete answers older than receipt_days (daily, routes/console.php). Returns rows deleted. */
     public static function purge(?CarbonInterface $now = null): int
     {
-        return SyncReceipt::query()->where('created_at', '<', self::oldest($now))->delete();
+        return \App\Support\Privacy\Retention::free(SyncReceipt::query(), 'sync_results', 'business_id', ['user_id'])->where('created_at', '<', \App\Support\Privacy\Retention::before('sync_results', self::oldest($now), $now))->delete();
     }
 
     private static function oldest(?CarbonInterface $now = null): CarbonInterface

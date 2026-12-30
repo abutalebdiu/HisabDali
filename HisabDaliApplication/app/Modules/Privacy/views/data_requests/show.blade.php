@@ -45,6 +45,15 @@
         </div>
 
         <div class="card h-fit">
+            {{-- Batch 49: who may ask for somebody under 18; the last 4 digits only. --}}
+            @if ($user)
+                <h2 class="font-semibold mb-1 text-sm">{{ __('data_requests.guardian_title') }}</h2>
+                <p class="mb-3 text-sm text-gray-700">
+                    {{ __('data_requests.'.($user->is_minor ? 'is_minor' : (\App\Modules\Privacy\Support\Age::asked($user) ? 'is_grown' : 'age_not_asked'))) }}
+                    @if ($user->is_minor && $guardian)<span class="block">{{ __('data_requests.guardian_is', ['name' => $guardian['name'], 'relation' => __('consents.options.guardian_relation.'.$guardian['relation']), 'last4' => Display::digits((string) \App\Modules\AccountSecurity\Support\Mobile::last4($guardian['mobile']))]) }}</span><span class="block text-xs text-gray-500">{{ __('data_requests.guardian_help') }}</span>
+                    @elseif ($user->is_minor)<span class="block">{{ __('data_requests.guardian_none') }}</span>@endif
+                </p>
+            @endif
             <h2 class="font-semibold mb-2 text-sm">{{ __('data_requests.consents_title') }}</h2>
             @if ($states === [])
                 <p class="text-sm text-gray-600">{{ __('data_requests.no_consents') }}</p>
@@ -88,7 +97,7 @@
                     @csrf
                     @method('PATCH')
                     <h2 class="font-semibold">{{ __('data_requests.done_title') }}</h2>
-                    <p class="text-sm text-gray-600 mt-1 mb-3">{{ __('data_requests.done_help') }}</p>
+                    <p class="text-sm text-gray-600 mt-1 mb-3">{{ __('data_requests.done_help') }}@if ($item->request_type === 'delete') {{ __('data_requests.whole_account') }}@endif</p>
                     <x-form.textarea name="decision_note" id="done_note" :label="__('data_requests.fields.decision_note')" maxlength="500" rows="2" />
                     <button type="submit" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700 mt-4">{{ __('data_requests.done_button') }}</button>
                 </form>

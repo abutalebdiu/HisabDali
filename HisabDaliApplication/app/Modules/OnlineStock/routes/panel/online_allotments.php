@@ -6,11 +6,12 @@
 // /panel/online_allotments, route names panel.online_allotments.*, web middleware (session, CSRF, language).
 // Keys core.inventory.online.view/.update (Permissions::rows()).
 
+use App\Modules\ModuleRegistry\Middleware\ModuleNotClosed;
 use App\Modules\OnlineStock\Controllers\OnlineAllotmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('online_allotments')->name('online_allotments.')->group(function () {
     Route::get('/', [OnlineAllotmentController::class, 'index'])->name('index')->middleware('permission:core.inventory.online.view');
     Route::put('/', [OnlineAllotmentController::class, 'update'])->name('update')->middleware('permission:core.inventory.online.update');
-    Route::put('/rule', [OnlineAllotmentController::class, 'rule'])->name('rule')->middleware('permission:core.business.settings.update');
+    Route::put('/rule', [OnlineAllotmentController::class, 'rule'])->name('rule')->middleware([ModuleNotClosed::class.':M09', 'permission:core.business.settings.update']);
 });

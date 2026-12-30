@@ -43,6 +43,7 @@ Route::prefix('breaches')->name('breach_incidents.')->controller(BreachIncidentC
     });
 
     Route::middleware('permission:admin.settings.update')->group(function () {
+        Route::post('/{incident}/notice/test', 'testNotice')->middleware('throttle:10,1')->whereUuid('incident')->name('notice.test');
         Route::post('/{incident}/notice/approve', 'approveNotice')->middleware('throttle:10,1')->whereUuid('incident')->name('notice.approve');
         Route::patch('/{incident}/notice/pause', 'pauseNotice')->whereUuid('incident')->name('notice.pause');
         Route::patch('/{incident}/notice/resume', 'resumeNotice')->whereUuid('incident')->name('notice.resume');

@@ -210,7 +210,7 @@ final class Viewings
 
         // Agreed, and nobody said what came of it: after a week it counts as over.
         ListingViewing::query()->where('state', ListingViewing::AGREED)->where('meets_at', '<=', now()->subWeek())->update(['state' => ListingViewing::DONE, 'over_at' => now(), 'updated_at' => now()]);
-        $out['deleted'] = ListingViewing::query()->whereNotNull('over_at')->where('over_at', '<', now()->subMonths((int) BigSettings::get('keep_months')))->delete();
+        $out['deleted'] = \App\Support\Privacy\Retention::free(ListingViewing::query(), 'messages', 'business_id', ['user_id'])->whereNotNull('over_at')->where('over_at', '<', \App\Support\Privacy\Retention::before('messages', now()->subMonths((int) BigSettings::get('keep_months'))))->delete();
 
         return $out;
     }

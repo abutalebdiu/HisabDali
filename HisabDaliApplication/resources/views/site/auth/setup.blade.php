@@ -1,6 +1,6 @@
 {{--
     Sign-up step 3 "শুরু করুন" (PG-W02 first setup, M31.02). Three ways in:
-    start my own business (type from the 46, business name, business area
+    start my own business (a type an admin has open, business name, business area
     filled in from the sign-up address with a Change option (M03.10) and an
     optional GPS pin (M03.08), preview of what switches on), only shop, or join a business with the owner's invite code.
     Sample in MS1a: the form is checked and nothing is created. A business
@@ -41,7 +41,7 @@
                             <optgroup label="{{ $group['icon'] }} {{ C::t($group) }}">
                                 @foreach ($types as $t)
                                     @if ($t['group'] === $g)
-                                        <option value="{{ $t['code'] }}" @selected($selected === $t['code'])>{{ $t['icon'] }} {{ app()->getLocale() === 'en' ? $t['en'] : $t['bn'] }}</option>
+                                        <option value="{{ $t['code'] }}" @selected($selected === $t['code']) @disabled($t['status'] !== 'open')>{{ $t['icon'] }} {{ app()->getLocale() === 'en' ? $t['en'] : $t['bn'] }}@if ($t['status'] !== 'open') ({{ __('business_types.coming_soon') }})@endif</option>
                                     @endif
                                 @endforeach
                             </optgroup>

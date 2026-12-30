@@ -11,6 +11,7 @@ use App\Modules\AdChats\Support\AdContacts;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdSanction;
 use App\Modules\IdentityChecks\Support\Identity;
+use App\Modules\Privacy\Support\Age;
 use App\Modules\SafeDeals\Models\SafeDeal;
 use Illuminate\Support\Facades\DB;
 
@@ -31,7 +32,7 @@ final class SafeDealAds
 
         $why = AdContacts::whyNot($user, $ad);
 
-        if ($why !== null && ! in_array($why, ['login', 'prove'], true)) {
+        if ($why !== null && ! in_array($why, ['login', 'prove', 'age'], true)) {
             return null;
         }
 
@@ -58,16 +59,21 @@ final class SafeDealAds
             $main === null || in_array($main->key, (array) SafeDealSettings::get('out'), true) => 'category',
             ! in_array($ad->price_type, ['total', 'from'], true) => 'price',
             (bool) $ad->user?->is_minor => 'seller_minor',
+            $ad->user !== null && Age::why($ad->user) === Age::ASK => 'seller_age',
             $ad->user?->mobile_verified_at === null => 'seller_prove',
             SafeDealSettings::get('verified') && ! Identity::isVerified((string) $ad->user_id) => 'seller_mark',
             default => null,
         };
     }
 
-    /** Why this buyer may not pay any more (lang safe_deals.errors.*), or null: known as under 18, or shut out of the ads after the seller said yes. */
+    /** Why this buyer may not pay any more (lang safe_deals.errors.*), or null: known as under 18, never asked, or shut out of the ads after the seller said yes. */
     public static function whyNotBuyer(User $user): ?string
     {
-        return $user->is_minor || AdSanction::banOf((string) $user->getKey()) !== null ? 'buyer_stopped' : null;
+        return match (true) {
+            $user->is_minor || AdSanction::banOf((string) $user->getKey()) !== null => 'buyer_stopped',
+            ! Age::asked($user) => 'buyer_age',
+            default => null,
+        };
     }
 
     /** too_small or too_big. */

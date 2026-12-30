@@ -208,7 +208,7 @@ final class DraftPhotos
         $before = now()->subDays((int) AiDraftSettings::get('photo.unused_keep_days'));
         $count = 0;
 
-        AiDraftPhoto::everywhere()->whereNull('purged_at')->whereNull('voucher_id')
+        \App\Support\Privacy\Retention::free(AiDraftPhoto::everywhere(), 'documents', 'business_id')->whereNull('purged_at')->whereNull('voucher_id')
             ->whereIn('ai_draft_id', AiDraft::everywhere()->whereIn('status', [AiDraft::DISCARDED, AiDraft::FAILED])
                 ->whereRaw('coalesce(discarded_at, created_at) < ?', [$before])->select('id'))
             ->chunkById(200, function ($photos) use (&$count) {

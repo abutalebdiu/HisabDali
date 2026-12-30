@@ -85,7 +85,7 @@ final class AreaAudience
     public static function bySms(AreaMessage $message, Builder $query): Builder
     {
         return $query->whereNotNull('users.mobile')->where('users.mobile', '!=', '')
-            ->when($message->isNews(), fn (Builder $q) => $q->where('users.is_minor', false)->whereRaw(self::marketing().' is true'));
+            ->when($message->isNews(), fn (Builder $q) => $q->where('users.is_minor', false)->whereNotNull('users.age_asked_at')->whereRaw(self::marketing().' is true'));
     }
 
     public static function wantNews(Builder $query): Builder

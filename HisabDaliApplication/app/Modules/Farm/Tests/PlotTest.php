@@ -34,6 +34,7 @@ class PlotTest extends TestCase
         $this->seed(EntityTypeSeeder::class);
         $this->seed(AssetTypeSeeder::class);
         $this->owner = $this->signInOwner('farm');
+        $this->partsOn($this->owner['business'], 'M34');
     }
 
     private function landlord(string $name = 'করিম মিয়া'): Party

@@ -45,9 +45,9 @@ return [
         'other' => 'Another method',
     ],
     'command' => [
-        'title' => 'Backup command',
-        'off' => 'The backup command is off on this server. The hosting makes the backups and they are recorded here.',
-        'on' => 'The server\'s backup command runs on schedule and its result is recorded here.',
+        'title' => 'Nightly backup',
+        'off' => 'This server does not make a backup by itself at night (HISAB_BACKUP in .env). When the hosting makes them, they are recorded here.',
+        'on' => 'The server makes a backup by itself every night and the result is recorded here.',
         'no_password' => 'Database passwords and connection addresses are never kept in a table or a log.',
     ],
     'tabs' => [

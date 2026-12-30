@@ -48,6 +48,15 @@ return [
             'report' => false,
         ],
 
+        // M26.02 (batch 49): a second place for backups that is mounted as a folder (another disk or another machine). Used only when HISAB_BACKUP_DISK=backup_mount.
+        'backup_mount' => [
+            'driver' => 'local',
+            'root' => env('HISAB_BACKUP_MOUNT'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

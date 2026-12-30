@@ -15,6 +15,7 @@ return [
         'change_summary_bn' => 'What changed (Bangla)',
         'change_summary_en' => 'What changed (English)',
         'status' => 'Status',
+        'requires_reconsent' => 'Everybody has to agree again once it is live',
     ],
     'options' => [
         'doc_type' => [
@@ -34,6 +35,7 @@ return [
         'version' => 'For example 1.0, 1.1, 2.0. Must be higher than every earlier version.',
         'body_bn' => 'Simple Markdown: ## heading, - list, **bold**, [link](https://...). No pictures, tables or HTML.',
         'change_summary_bn' => 'Needed for every version except the first. Say in a line or two what changed.',
+        'requires_reconsent' => 'Keep the tick when it changes what we keep, why, who gets it or for how long: at their next visit everybody is asked to agree again. Take it off for a corrected spelling. It matters for the terms and the privacy policy only.',
     ],
 
     // Added by hand (kept when the definition is regenerated).
@@ -76,6 +78,31 @@ return [
     'by' => ':name, :date',
     'someone' => 'Admin',
     'details' => 'Details',
-    'later_note' => 'Not built yet: approval by a second admin, publishing at a set time, summaries, and asking people to agree again to a new version.',
+    'later_note' => 'Not built yet: approval by a second admin, publishing at a set time, and summaries.',
     'site_link' => 'See on the website',
+    // Batch 49: the public pages, agreeing anew, the lawyer.
+    'reconsent_needed' => 'For the first version and for a new main number (such as 2.0) everybody has to agree again. Keep the tick.',
+    'asks_anew' => 'Everybody is asked to agree again once it is live',
+    'asks_not' => 'Nobody is asked to agree again',
+    'effective' => 'In effect from: :date',
+    'what_changed' => 'What changed:',
+    'old_version' => 'Old version, no longer in effect.',
+    'see_live' => 'See the current version',
+    'other_versions' => 'Other versions',
+    'draft_line' => 'This text is still a draft: no lawyer has looked at it yet, and it may change after that.',
+    'audit_published' => ':type version :version published',
+    'lawyer' => [
+        'title' => 'Lawyer',
+        'none' => 'No lawyer has looked at it yet',
+        'help' => 'You can publish it all the same, but a small line on the website will say that it is a draft.',
+        'seen' => ':name looked at it, :date',
+        'write' => 'Write down who looked at it',
+        'correct' => 'Correct',
+        'name' => 'Name of the lawyer',
+        'on' => 'Day it was looked at',
+        'not_later' => 'The day cannot be after today (:date)',
+        'saved' => 'The name and the day are saved',
+        'again' => 'The text changed, so the lawyer has to look at it again.',
+        'audit' => 'A lawyer looked at :type version :version',
+    ],
 ];

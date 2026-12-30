@@ -6,8 +6,9 @@ namespace App\Support\Site;
  * Fixed content for the public website (MS1a part 1). Business types follow
  * the presets in Plan/06 §2. The website goes live only after every service is
  * built, so every type is shown as available (owner decision, 13 December
- * 2026). When the admin panel exists (M24) this list will come from the
- * business_types table instead.
+ * 2026). Since batch 49 the pages read the types through
+ * App\Modules\BusinessTypes\Support\BusinessTypeCatalog, where an admin may
+ * have changed them; this list is what the table is filled from.
  */
 class SiteContent
 {

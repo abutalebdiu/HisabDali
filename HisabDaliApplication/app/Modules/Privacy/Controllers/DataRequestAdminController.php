@@ -69,6 +69,7 @@ class DataRequestAdminController extends Controller
         return view('privacy::data_requests.show', [
             'item' => $dataRequest,
             'user' => $user,
+            'guardian' => $user?->is_minor ? Consents::guardianOnRecord($user) : null,
             'states' => $user ? Consents::states($user) : [],
             'history' => $user ? Consent::query()->where('user_id', $user->getKey())->orderByDesc('created_at')->limit(20)->get() : collect(),
             'isSelf' => $user && $user->getKey() === $request->user('admin')?->getKey(),

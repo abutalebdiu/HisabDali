@@ -76,7 +76,7 @@ class NotificationTemplateSeeder extends Seeder
 
             // From the business's SMS pack.
             self::sms('staff.invite', 'business', 2, 'কর্মীকে আমন্ত্রণ', 'Staff invite', ['app', 'business', 'role', 'days'],
-                '{app}: {business} আপনাকে "{role}" হিসেবে যোগ দিতে বলেছে। hisabdali.com-এ এই নম্বরে লগইন করে আমন্ত্রণটা নিন। {days} দিন পর্যন্ত।',
+                '{app}: {business} আপনাকে "{role}" হিসেবে যোগ দিতে বলেছে। hisabdali.com-এ এই নম্বরে লগইন করে যোগ দিন। সময় {days} দিন।',
                 '{app}: {business} invited you to join as "{role}". Sign in at hisabdali.com with this number to take the invite. Valid {days} days.'),
             self::sms('party.dues_reminder', 'business', 1, 'বাকির তাগাদা', 'Dues reminder', ['business', 'amount', 'phone'],
                 '{business}: আপনার কাছে বাকি ৳{amount}। ফোন: {phone}',

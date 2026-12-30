@@ -22,7 +22,11 @@
                     </div>
                     <p class="mt-5 text-lg leading-relaxed text-gray-600">{{ C::t($type['intro']) }}</p>
                     <div class="mt-6 grid gap-3 sm:flex">
+                        @if ($type['status'] === 'open')
                         <a href="{{ route('register', ['type' => $type['code']]) }}" class="btn-primary h-12 justify-center px-6 text-base">{{ __('site.home.cta_start') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
+                        @else
+                        <p class="flex h-12 items-center justify-center rounded-lg bg-amber-50 px-6 font-medium text-amber-800 ring-1 ring-inset ring-amber-200">{{ __('business_types.coming_soon') }}</p>
+                        @endif
                         <a href="{{ route('site.pricing') }}" class="btn-secondary h-12 justify-center px-6 text-base">{{ __('site.home.cta_pricing') }}</a>
                     </div>
                 </div>
@@ -47,7 +51,7 @@
                                 <div class="rounded-xl bg-amber-50 p-3"><p class="text-xs text-gray-500">{{ __('site.type.sample_dues') }}</p><p class="mt-1 font-bold text-amber-700">৳{{ Display::number(number_format(3200)) }}</p></div>
                             </div>
                             <div class="rounded-xl border border-gray-100 p-3">
-                                <p class="text-xs font-medium text-gray-700">{{ C::t($type['menus'][0]) }}</p>
+                                <p class="text-xs font-medium text-gray-700">{{ C::t($type['menus'][0] ?? $type) }}</p>
                                 <div class="mt-2 space-y-1.5">
                                     <div class="h-2 w-full rounded-full bg-gray-100"></div>
                                     <div class="h-2 w-4/5 rounded-full bg-gray-100"></div>
@@ -105,9 +109,11 @@
             <div class="rounded-2xl border-2 border-emerald-600 bg-white p-6 shadow-sm">
                 <h2 class="font-semibold text-gray-900">{{ __('site.type.signup_title') }}</h2>
                 <ul class="mt-4 space-y-3 text-sm text-gray-700">
-                    @foreach ($type['signup'] as $m)
+                    @forelse ($type['signup'] as $m)
                         <li class="flex items-center gap-3"><span class="text-emerald-600">@include('site.partials.icon', ['name' => 'check', 'class' => 'h-5 w-5'])</span><span class="min-w-0 flex-1">{{ C::t($m) }}</span></li>
-                    @endforeach
+                    @empty
+                        <li class="text-gray-500">—</li>
+                    @endforelse
                 </ul>
             </div>
             <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">

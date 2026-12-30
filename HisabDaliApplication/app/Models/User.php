@@ -41,6 +41,8 @@ class User extends Authenticatable
             'locked_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            // M26.04 (batch 49): when the person said whether they are 18; empty = never asked.
+            'age_asked_at' => 'datetime',
         ];
     }
 

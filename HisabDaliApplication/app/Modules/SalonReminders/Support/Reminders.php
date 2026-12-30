@@ -59,7 +59,7 @@ final class Reminders
     /** Every night: who was told a year ago is nobody's business any more. */
     public static function purge(): int
     {
-        return DB::table('salon_reminders')->where('day', '<', ReminderSettings::now()->subMonths((int) ReminderSettings::get('keep_months'))->toDateString())->delete();
+        return \App\Support\Privacy\Retention::free(DB::table('salon_reminders'), 'messages', 'business_id')->where('day', '<', \App\Support\Privacy\Retention::before('messages', ReminderSettings::now()->subMonths((int) ReminderSettings::get('keep_months')))->toDateString())->delete();
     }
 
     /** The owner deletes the account: nobody is reminded from the closed businesses. */

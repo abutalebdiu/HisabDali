@@ -3,10 +3,13 @@
 namespace App\Modules\BusinessTypes\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Models\Business;
 use App\Modules\BusinessTypes\Models\BusinessType;
 use App\Modules\ModuleRegistry\Models\PlatformModule;
 use App\Modules\ModuleRegistry\Support\ModuleCatalog;
 use App\Support\FieldRules;
+use App\Support\Site\BusinessGuide;
+use App\Support\Site\SiteContent;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -19,12 +22,21 @@ use Illuminate\Validation\Validator;
  * - menus as lines "বাংলা | English", in menu order;
  * - a reason of 10 to 250 characters (FR-M31.02-07);
  * - rules in after(): an open type needs at least one module of its own or
- *   on from the start; a module in pilot cannot become a default
- *   (MSG-M31.02-06); a module newly made a default needs its hard
- *   dependencies in the defaults or always on (M31.03).
+ *   on from the start; a module in pilot or switched off for everybody cannot
+ *   become a default (MSG-M31.02-06, FR-M31.02-04).
+ *
+ * Batch 49: the same request makes a new type (its key is typed once); what a
+ * module newly on from the start stands on comes along by itself, except the
+ * AI assistant, which goes on from the start only when an admin says so; a code
+ * that is no module is refused, a module still to be built is warned about; a
+ * module that is the heart of another type cannot be borrowed; the group of a
+ * type an admin made stays once a business has it, because its books come from it.
  */
 class BusinessTypeRequest extends FormRequest
 {
+    /** @var array{preset: array{own: list<string>, signup: list<string>, optional: list<string>}, brought: list<string>}|null */
+    private ?array $resolved = null;
+
     public function authorize(): bool
     {
         return true;
@@ -37,13 +49,54 @@ class BusinessTypeRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['name_bn', 'name_en', 'icon', 'menus', 'reason'];
+        return ['key', 'name_bn', 'name_en', 'icon', 'menus', 'reason'];
     }
 
     /** Module codes that can be set on a preset (all except always-on). @return list<string> */
     public static function presetModules(): array
     {
         return array_values(array_diff(array_keys(ModuleCatalog::names()), ModuleCatalog::alwaysOn()));
+    }
+
+    /** The heart of one type of the code (M42 salon, M84 garage ...): its pages know only that type. @return array<string, list<string>> module => keys of the types that list it */
+    public static function heartModules(): array
+    {
+        $out = [];
+
+        foreach (SiteContent::businessTypes() as $type) {
+            foreach (BusinessGuide::moduleCodes($type['code'])['own'] ?? [] as $code) {
+                (int) substr($code, 1) >= 42 && $out[$code] = [];
+            }
+        }
+
+        foreach (SiteContent::businessTypes() as $type) {
+            foreach (array_merge(...array_values(BusinessGuide::moduleCodes($type['code']))) as $code) {
+                isset($out[$code]) && $out[$code][] = $type['code'];
+            }
+        }
+
+        return $out;
+    }
+
+    /** What may stand in the list of this type (null or a type an admin made: only the general modules). @return list<string> */
+    public static function modulesFor(?BusinessType $type): array
+    {
+        $listed = $type === null ? [] : array_merge(...array_values($type->moduleCodes()));
+
+        return array_values(array_diff(self::presetModules(), array_diff(array_keys(array_filter(self::heartModules(), fn (array $keys) => ! in_array($type?->key, $keys, true))), $listed)));
+    }
+
+    /** Null while a new type is being made. */
+    private function type(): ?BusinessType
+    {
+        $type = $this->route('business_type');
+
+        return $type instanceof BusinessType ? $type : null;
+    }
+
+    private function made(): bool
+    {
+        return $this->type() === null || BusinessGuide::find($this->type()->key) === null;
     }
 
     public function rules(): array
@@ -63,6 +116,16 @@ class BusinessTypeRequest extends FormRequest
             'reason' => ['required', ...FieldRules::shortText($reason[1]), 'min:'.$reason[0]],
         ];
 
+        // A made type has no module of its own, and none of a private book: what is hidden there is known by the type of the code.
+        if ($this->made()) {
+            $modes = array_values(array_diff($modes, ['own']));
+            $rules['group'] = ['required', Rule::in(array_diff(BusinessType::GROUPS, ['personal']))];
+        }
+
+        if ($this->type() === null) {
+            $rules['key'] = ['required', 'string', 'regex:/^[a-z][a-z0-9_]{1,29}$/', Rule::notIn(['create', ...array_column(SiteContent::businessTypes(), 'code')]), Rule::unique('business_types', 'key')];
+        }
+
         foreach (self::presetModules() as $code) {
             $rules['modules.'.$code] = ['nullable', Rule::in($modes)];
         }
@@ -74,9 +137,14 @@ class BusinessTypeRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $type = $this->route('business_type');
+                $type = $this->type();
+                $unknown = array_diff(array_map('strval', array_keys((array) $this->input('modules', []))), self::presetModules());
 
-                if (! $type instanceof BusinessType || $validator->errors()->isNotEmpty()) {
+                if ($unknown !== []) {
+                    $validator->errors()->add('modules', __('business_types.unknown_module', ['modules' => mb_substr(implode(', ', $unknown), 0, 60)]));
+                }
+
+                if ($validator->errors()->isNotEmpty()) {
                     return;
                 }
 
@@ -84,8 +152,17 @@ class BusinessTypeRequest extends FormRequest
                     $validator->errors()->add('menus', __('business_types.menus_invalid'));
                 }
 
-                $preset = $this->preset();
-                $defaults = array_values(array_unique([...$preset['own'], ...$preset['signup']]));
+                if ($type !== null && $this->made() && $this->input('group') !== $type->group && Business::query()->where('type', $type->key)->exists()) {
+                    $validator->errors()->add('group', __('business_types.group_stays'));
+                }
+
+                ['preset' => $preset, 'brought' => $brought] = $this->resolved();
+                $before = $type === null ? [] : array_merge(...array_values($type->moduleCodes()));
+                $defaults = [...$preset['own'], ...$preset['signup']];
+
+                foreach (array_diff([...$defaults, ...$preset['optional']], $before, self::modulesFor($type)) as $code) {
+                    $validator->errors()->add('modules.'.$code, __('business_types.heart_of_another', ['module' => ModuleCatalog::label($code)]));
+                }
 
                 if ($this->input('status') === BusinessType::OPEN && $defaults === []) {
                     $validator->errors()->add('modules', __('business_types.needs_default'));
@@ -95,31 +172,75 @@ class BusinessTypeRequest extends FormRequest
 
                 // Only modules newly made a default are checked, so a preset
                 // copied from the code (e.g. fish without M33) can still be edited.
-                $added = array_diff($defaults, $type->defaultModules());
-                $alwaysOn = ModuleCatalog::alwaysOn();
+                foreach (array_diff($defaults, $type?->defaultModules() ?? []) as $code) {
+                    $module = ModuleCatalog::find($code);
+                    $wrong = match (true) {
+                        in_array($code, $brought, true) && $module?->layer === 'ai' => 'ai_by_hand',
+                        $module?->rollout === PlatformModule::ROLLOUT_PILOT => 'pilot_not_default',
+                        $module !== null && $module->isBuilt() && $module->rollout === PlatformModule::ROLLOUT_OFF => 'off_not_default',
+                        default => null,
+                    };
 
-                foreach ($added as $code) {
-                    if (ModuleCatalog::rollout($code) === PlatformModule::ROLLOUT_PILOT) {
-                        $validator->errors()->add('modules.'.$code, __('business_types.pilot_not_default', ['module' => ModuleCatalog::label($code)]));
-
-                        continue;
-                    }
-
-                    $missing = array_diff((array) (ModuleCatalog::find($code)?->depends_on ?? []), $defaults, $alwaysOn);
-
-                    if ($missing !== []) {
-                        $validator->errors()->add('modules.'.$code, __('business_types.needs_deps', [
-                            'module' => ModuleCatalog::label($code),
-                            'modules' => implode(', ', array_map(fn (string $c) => ModuleCatalog::label($c), $missing)),
-                        ]));
+                    if ($wrong !== null) {
+                        $validator->errors()->add('modules.'.$code, __('business_types.'.$wrong, ['module' => ModuleCatalog::label($code)]));
                     }
                 }
             },
         ];
     }
 
-    /** @return array{own: list<string>, signup: list<string>, optional: list<string>} */
+    /**
+     * The module lists with everything a module newly on from the start stands
+     * on, also on from the start, and which ones came along that way.
+     *
+     * @return array{preset: array{own: list<string>, signup: list<string>, optional: list<string>}, brought: list<string>}
+     */
+    public function resolved(): array
+    {
+        if ($this->resolved !== null) {
+            return $this->resolved;
+        }
+
+        $preset = $this->chosen();
+        $defaults = [...$preset['own'], ...$preset['signup']];
+        $alwaysOn = ModuleCatalog::alwaysOn();
+        $queue = array_values(array_diff($defaults, $this->type()?->defaultModules() ?? []));
+        $brought = [];
+
+        while ($queue !== []) {
+            $one = array_shift($queue);
+            $without = (array) config('hisabdali.business.modules_can_do_without.'.$one, []);
+
+            foreach (array_diff((array) (ModuleCatalog::find($one)?->depends_on ?? []), $without) as $code) {
+                if (! in_array($code, [...$defaults, ...$alwaysOn, ...$brought], true)) {
+                    $brought[] = $code;
+                    $queue[] = $code;
+                }
+            }
+        }
+
+        // In the order of the catalogue, as a hand-made list is.
+        $signup = array_values(array_intersect(self::presetModules(), [...$preset['signup'], ...$brought]));
+
+        return $this->resolved = ['preset' => ['own' => $preset['own'], 'signup' => $signup, 'optional' => array_values(array_diff($preset['optional'], $brought))], 'brought' => $brought];
+    }
+
+    /** Modules on the list that are not built yet, for a warning; a part of another module is not one. @return list<string> */
+    public function notBuilt(): array
+    {
+        $codes = array_merge(...array_values($this->resolved()['preset']));
+
+        return array_values(array_filter($codes, fn (string $code) => ! isset(ModuleCatalog::PART_OF[$code]) && ModuleCatalog::find($code)?->isBuilt() === false));
+    }
+
+    /** @return array{own: list<string>, signup: list<string>, optional: list<string>} what is saved */
     public function preset(): array
+    {
+        return $this->resolved()['preset'];
+    }
+
+    /** @return array{own: list<string>, signup: list<string>, optional: list<string>} */
+    private function chosen(): array
     {
         $preset = ['own' => [], 'signup' => [], 'optional' => []];
 
@@ -162,9 +283,49 @@ class BusinessTypeRequest extends FormRequest
         return $menus === [] || count($menus) > 12 ? null : $menus;
     }
 
+    /**
+     * The menus as they are saved. A line keeps 'key', the English label the
+     * code knows its page by, when the admin changed the words: found by the
+     * word that stayed, or by its place when the number of lines is the same.
+     *
+     * @return list<array{bn: string, en: string, key?: string}>
+     */
+    public function menusToSave(): array
+    {
+        $menus = $this->menuList() ?? [];
+        $known = array_column(BusinessGuide::find((string) $this->type()?->key)['menus'] ?? [], 'en');
+        $old = array_values((array) $this->type()?->menus);
+        $used = array_values(array_intersect(array_column($menus, 'en'), $known));
+
+        foreach (['en', 'bn', 'place'] as $by) {
+            foreach ($menus as $i => $menu) {
+                if (isset($menu['key']) || in_array($menu['en'], $known, true)) {
+                    continue;
+                }
+
+                $was = $by === 'place'
+                    ? (count($old) === count($menus) ? $old[$i] : null)
+                    : collect($old)->first(fn (array $m) => $m[$by] === $menu[$by] && ! in_array($m['key'] ?? $m['en'], $used, true));
+                $key = $was['key'] ?? $was['en'] ?? null;
+
+                if ($key !== null && in_array($key, $known, true) && ! in_array($key, $used, true)) {
+                    $menus[$i]['key'] = $used[] = $key;
+                }
+            }
+        }
+
+        return $menus;
+    }
+
+    public function messages(): array
+    {
+        return ['key.regex' => __('business_types.key_form'), 'key.not_in' => __('business_types.key_taken'), 'key.unique' => __('business_types.key_taken')];
+    }
+
     public function attributes(): array
     {
         return [
+            'key' => __('business_types.fields.key'),
             'name_bn' => __('business_types.fields.name_bn'),
             'name_en' => __('business_types.fields.name_en'),
             'group' => __('business_types.fields.group'),

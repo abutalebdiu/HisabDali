@@ -219,9 +219,10 @@ final class AlertService
     /** Resolved alerts older than the keep days are deleted (BR-M26.03-04). Returns the number deleted. */
     public static function purgeOld(): int
     {
-        return SystemAlert::query()
+        // M26.06, M26.08 (batch 49): not longer than the class of logs, and never those of the time around a data breach.
+        return \App\Modules\DataRetention\Support\Holds::freeLogs(\App\Support\Privacy\Retention::free(SystemAlert::query(), 'system_logs'), 'first_seen_at')
             ->where('status', SystemAlert::RESOLVED)
-            ->where('resolved_at', '<', now()->subDays((int) HealthSettings::get('alerts_keep_days')))
+            ->where('resolved_at', '<', \App\Support\Privacy\Retention::before('system_logs', now()->subDays((int) HealthSettings::get('alerts_keep_days'))))
             ->delete();
     }
 

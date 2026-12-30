@@ -265,4 +265,22 @@ class AdAnswersTest extends TestCase
         $this->post(route('account.ad_chats.draft', $chat), ['ai_key' => (string) Str::uuid()])->assertSessionHasErrors(['ai' => __('ad_writer.no_ai.other_minor')]);
         $this->assertSame([], FakeProvider::$calls);
     }
+
+    /** M26.04 (batch 49): an age nobody asked about counts as unknown, not as grown up. */
+    public function test_nothing_goes_to_the_ai_while_nobody_asked_about_the_age(): void
+    {
+        $chat = $this->talk(body: 'ভাই, কত লিটার?');
+        $this->aiOn();
+        $this->hisabdaliPays();
+        $this->as($this->person);
+        $this->consentAi($this->person);
+        $this->asker->forceFill(['age_asked_at' => null])->save();
+        $this->post(route('account.ad_chats.draft', $chat), ['ai_key' => (string) Str::uuid()])->assertSessionHasErrors(['ai' => __('ad_writer.no_ai.other_minor')]);
+        $this->asker->forceFill(['age_asked_at' => now()])->save();
+        $this->person->forceFill(['age_asked_at' => null])->save();
+        $this->as($this->person);
+        $this->post(route('account.ad_chats.draft', $chat), ['ai_key' => (string) Str::uuid()])->assertSessionHasErrors(['ai' => __('ad_writer.no_ai.age')]);
+        $this->assertFalse(\App\Modules\AdWriter\Support\AdWriterSettings::offered($this->person, \App\Modules\AdWriter\Support\AdWriterSettings::WRITER));
+        $this->assertSame([], FakeProvider::$calls);
+    }
 }

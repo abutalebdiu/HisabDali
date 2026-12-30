@@ -65,6 +65,8 @@
                 <a class="hover:text-emerald-700" href="{{ route('ads.safety') }}">{{ __('ads_public.safety.title') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.help') }}">{{ __('site.nav.help') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('site.terms') }}">{{ __('site.footer.terms') }}</a>
+                <a class="hover:text-emerald-700" href="{{ route('site.privacy') }}">{{ __('site.footer.privacy') }}</a>
+                @foreach (\App\Modules\Policies\Support\PolicyPages::more() as $policyType => $policyUrl)<a class="hover:text-emerald-700" href="{{ $policyUrl }}">{{ __('policies.options.doc_type.'.$policyType) }}</a>@endforeach
             </div>
         </div>
     </footer>

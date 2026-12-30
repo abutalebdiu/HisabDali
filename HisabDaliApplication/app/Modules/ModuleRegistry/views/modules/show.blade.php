@@ -35,6 +35,9 @@
                         <span class="block text-xs text-gray-600 mt-1">{{ implode(', ', $module->districtNames()) }}</span>
                     @endif
                 </dd>
+                @unless ($module->always_on)
+                    <dt class="text-gray-500">{{ __('modules.pilots.title') }}</dt><dd><a href="{{ route('admin.modules.pilots.index', $module) }}" class="text-indigo-700 hover:underline">{{ __('modules.pilots.number', ['count' => Display::number($chosen)]) }}</a></dd>
+                @endunless
                 <dt class="text-gray-500">{{ __('modules.businesses_on') }}</dt><dd>{{ Display::number($businesses) }}</dd>
             </dl>
         </section>
@@ -81,6 +84,9 @@
                             @endif
                         </p>
                         <p class="text-gray-700">{{ $change->reason }}</p>
+                        @if ($change->switched_off > 0)
+                            <p class="text-xs text-gray-600">{{ __('modules.impact.switched_off', ['count' => Display::number($change->switched_off)]) }}</p>
+                        @endif
                         <p class="text-xs text-gray-500">{{ $change->changer?->name ?? '—' }} · {{ Display::date($change->created_at) }}</p>
                     </li>
                 @endforeach

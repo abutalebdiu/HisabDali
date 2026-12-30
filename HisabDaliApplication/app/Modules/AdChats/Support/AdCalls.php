@@ -102,6 +102,6 @@ final class AdCalls
     public static function run(): int
     {
         return AdCall::query()->waiting()->where('created_at', '<', now()->subDays((int) AdChatRules::get('call_days')))->update(['done_at' => now(), 'done_by' => 'system', 'updated_at' => now()])
-            + AdCall::query()->where('created_at', '<', now()->subMonths((int) AdChatRules::get('chat_months')))->delete();
+            + \App\Support\Privacy\Retention::free(AdCall::query(), 'messages', people: ['poster_id', 'user_id'])->where('created_at', '<', \App\Support\Privacy\Retention::before('messages', now()->subMonths((int) AdChatRules::get('chat_months'))))->delete();
     }
 }

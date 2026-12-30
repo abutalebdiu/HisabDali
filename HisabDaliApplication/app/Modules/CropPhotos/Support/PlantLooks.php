@@ -226,7 +226,7 @@ final class PlantLooks
     {
         $gone = 0;
 
-        CropPhoto::everywhere()->where('created_at', '<', now()->subDays((int) CaseSettings::get('photo_keep_days')))
+        \App\Support\Privacy\Retention::free(CropPhoto::everywhere(), 'messages', 'business_id', ['user_id'])->where('created_at', '<', \App\Support\Privacy\Retention::before('messages', now()->subDays((int) CaseSettings::get('photo_keep_days'))))
             ->chunkById((int) CaseSettings::get('batch'), function ($looks) use (&$gone) {
                 foreach ($looks as $look) {
                     DB::transaction(fn () => self::drop($look));

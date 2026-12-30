@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
 use App\Modules\PlatformPay\Support\OwnPayments;
 use App\Modules\PlatformPay\Support\Txns;
+use App\Modules\Privacy\Support\Age;
 use App\Modules\ServiceMembers\Models\MembershipPayment;
 use App\Modules\ServiceMembers\Models\ServiceMembership;
 use App\Modules\SmsPurchases\Support\SmsOrders;
@@ -53,7 +54,7 @@ final class MemberOrders
     public static function whyNot(User $user, ?string $officeId = null): ?string
     {
         return match (true) {
-            (bool) $user->is_minor => 'minor',
+            Age::why($user) !== null => Age::why($user),
             $user->status !== 'active' || $user->mobile_verified_at === null => 'prove',
             ! MemberSettings::selling() => 'not_sold',
             self::last((string) $user->getKey(), $officeId)?->starts_on->gt(self::today()) ?? false => 'ahead',
@@ -65,7 +66,7 @@ final class MemberOrders
      * @param  int  $seenPaisa  what the page said
      * @param  string|null  $officeId  for an office; the caller has asked whether this person may (ServiceOffices)
      *
-     * @throws MemberException minor, prove, not_sold, ahead, checking, price_changed
+     * @throws MemberException minor, age, prove, not_sold, ahead, checking, price_changed
      */
     public static function place(User $user, int $seenPaisa, ?string $officeId = null): ServiceMembership
     {

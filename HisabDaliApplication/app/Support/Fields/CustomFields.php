@@ -116,8 +116,8 @@ class CustomFields
     }
 
     /**
-     * Module codes that are on for a business: switched on and reaching its
-     * district, plus the always-on modules.
+     * Module codes that are on for a business: switched on and reaching it
+     * (its district, or chosen for the pilot, M24.10), plus the always-on modules.
      *
      * @return list<string>
      */
@@ -125,7 +125,7 @@ class CustomFields
     {
         $codes = array_unique([...ModuleCatalog::alwaysOn(), ...$business->enabledModules()]);
 
-        return array_values(array_filter($codes, fn (string $code) => ModuleCatalog::reaches($code, $business->district)));
+        return array_values(array_filter($codes, fn (string $code) => ModuleCatalog::reachesBusiness($code, $business)));
     }
 
     /** Keys of retired fields of a type (stored values stay and are shown read-only). @return list<string> */

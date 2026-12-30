@@ -319,4 +319,18 @@ class SalesTest extends TestCase
         $this->get($link.'x')->assertForbidden();
         unset($response);
     }
+
+    /** Batch 49 (M31.03): switching sales off later takes its pages away, not a figure out of the books. */
+    public function test_a_sale_stays_in_the_books_when_sales_are_switched_off_later(): void
+    {
+        $this->post(route('panel.sales.store'), $this->saleForm(['party_id' => $this->party()->id]))->assertSessionHasNoErrors();
+        $sale = Voucher::query()->where('voucher_type', 'sale')->sole();
+        \App\Models\BusinessModule::query()->where('business_id', $this->business->id)->whereIn('module', ['M12', 'M14'])->update(['enabled' => false]);
+        \App\Modules\Reports\Support\ModuleSwitch::flush();
+
+        $this->get(route('panel.sales.index'))->assertRedirect(route('panel.home'));
+        $this->get(route('panel.vouchers.index'))->assertOk()->assertSee($sale->number);
+        $this->get(route('panel.vouchers.show', $sale))->assertOk()->assertSee($sale->number);
+        $this->assertNull(\App\Modules\Vouchers\Support\VoucherAccess::reverseBlock($sale));
+    }
 }

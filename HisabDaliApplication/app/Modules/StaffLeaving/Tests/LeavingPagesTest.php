@@ -30,6 +30,7 @@ class LeavingPagesTest extends TestCase
 
     private function thing(Business $business, Employee $employee): Asset
     {
+        $this->partsOn($business, 'M33');
         $asset = new Asset(['asset_type' => 'phone', 'name' => 'দোকানের ফোন']);
         $asset->forceFill(['business_id' => $business->id, 'code' => 'PH-0001'])->save();
         (new AssetAssignment)->forceFill(['business_id' => $business->id, 'asset_id' => $asset->id, 'party_id' => $employee->party_id, 'from_at' => now()->subMonth()])->save();

@@ -68,6 +68,7 @@ return [
         'requested_sms' => 'HisabDali: your account will be deleted on :date. If you did not ask for this, log in to the app and cancel.',
         'cancelled_sms' => 'HisabDali: the account deletion has been cancelled.',
         'completed_sms' => 'HisabDali: your account has been deleted.',
+        'members_title' => 'News of the owner of the business',
         'members_requested' => ':name asked to delete their account. After :date this business can no longer be opened.',
         'members_cancelled' => ':name cancelled the account deletion. The business carries on as before.',
     ],

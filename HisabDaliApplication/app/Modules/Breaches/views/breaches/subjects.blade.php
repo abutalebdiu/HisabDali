@@ -58,7 +58,7 @@
             @foreach ($subjects as $s)
                 <div class="card !p-4 text-sm">
                     <p class="font-medium">{{ __('breaches.options.subject_type.'.$s->subject_type) }} · <span class="font-mono text-xs">{{ $s->subject_id }}</span></p>
-                    <p class="text-xs text-gray-500">{{ __('breaches.options.notice_status.'.$s->notice_status) }}@if ($s->sms_status) · SMS {{ __('breaches.options.sms_status.'.$s->sms_status) }}@endif @if ($s->legal_hold && ! $s->released_at) · {{ __('breaches.legal_hold') }}@endif</p>
+                    <p class="text-xs text-gray-500">{{ __('breaches.options.notice_status.'.$s->notice_status) }}@if ($s->sms_status) · SMS {{ __('breaches.options.sms_status.'.$s->sms_status) }}@endif @if ($s->guardian_sms) · {{ __('breaches.guardian_sms', ['state' => __('breaches.options.sms_status.'.$s->guardian_sms)]) }}@endif @if ($s->legal_hold && ! $s->released_at) · {{ __('breaches.legal_hold') }}@endif</p>
                 </div>
             @endforeach
         </div>
@@ -74,7 +74,7 @@
                             <td class="text-sm">{{ __('breaches.options.subject_type.'.$s->subject_type) }}</td>
                             <td class="font-mono text-xs">{{ $s->subject_id }}</td>
                             <td class="text-xs">{{ collect($s->data_categories)->map(fn ($c) => __('breaches.options.data_categories.'.$c))->implode(', ') }}</td>
-                            <td class="text-sm">{{ __('breaches.options.notice_status.'.$s->notice_status) }}@if ($s->notified_at)<span class="block text-xs text-gray-500">{{ $at($s->notified_at) }}</span>@endif @if ($s->sms_status)<span class="block text-xs text-gray-500">SMS {{ __('breaches.options.sms_status.'.$s->sms_status) }}</span>@endif</td>
+                            <td class="text-sm">{{ __('breaches.options.notice_status.'.$s->notice_status) }}@if ($s->notified_at)<span class="block text-xs text-gray-500">{{ $at($s->notified_at) }}</span>@endif @if ($s->sms_status)<span class="block text-xs text-gray-500">SMS {{ __('breaches.options.sms_status.'.$s->sms_status) }}</span>@endif @if ($s->guardian_sms)<span class="block text-xs text-gray-500">{{ __('breaches.guardian_sms', ['state' => __('breaches.options.sms_status.'.$s->guardian_sms)]) }}</span>@endif</td>
                             <td class="text-sm">{{ $s->legal_hold && ! $s->released_at ? __('breaches.options.yes_no.yes') : '—' }}</td>
                             <td class="text-sm">{{ __('breaches.options.source.'.$s->source) }}</td>
                         </tr>

@@ -21,6 +21,16 @@
     </div>
     <p class="text-sm text-gray-500 mb-4">{{ $en ? $type->name_bn : $type->name_en }} · <span class="font-mono">{{ $type->key }}</span> · {{ __('business_types.key_fixed') }}</p>
 
+    @if (session('not_built'))
+        <p class="card mb-4 text-sm text-amber-800">{{ session('not_built') }}</p>
+    @endif
+    @if ($made)
+        <p class="card mb-4 text-sm text-gray-700">{{ __('business_types.made_note') }}</p>
+    @endif
+    @if ($notStarting !== [])
+        <p class="card mb-4 text-sm text-amber-800">{{ __('business_types.not_starting', ['modules' => implode(', ', array_map(fn ($c) => ModuleCatalog::label($c), $notStarting))]) }}</p>
+    @endif
+
     <div class="grid gap-4 lg:grid-cols-2">
         <section class="card">
             <h2 class="font-semibold mb-3">{{ __('business_types.details') }}</h2>
@@ -37,9 +47,10 @@
             <h2 class="font-semibold mb-3">{{ __('business_types.fields.menus') }}</h2>
             <ol class="list-decimal pl-5 text-sm space-y-1">
                 @foreach ((array) $type->menus as $menu)
-                    <li>{{ $en ? $menu['en'] : $menu['bn'] }} <span class="text-gray-500">· {{ $en ? $menu['bn'] : $menu['en'] }}</span></li>
+                    <li>{{ $en ? $menu['en'] : $menu['bn'] }} <span class="text-gray-500">· {{ $en ? $menu['bn'] : $menu['en'] }}</span>@isset($menu['key'])<span class="block text-xs text-gray-500">{{ __('business_types.menu_page', ['page' => $menu['key']]) }}</span>@endisset</li>
                 @endforeach
             </ol>
+            <p class="mt-3 text-xs text-gray-500">{{ __('business_types.menus_note') }}</p>
         </section>
     </div>
 

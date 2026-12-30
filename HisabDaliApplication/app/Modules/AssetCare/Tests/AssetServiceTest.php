@@ -339,6 +339,7 @@ class AssetServiceTest extends TestCase
         AssetServices::done($service, ['form_key' => (string) Str::uuid(), 'done_on' => '2026-12-22', 'value' => 9600], (string) $this->owner->id);
         [$log, $reading] = [AssetServiceLog::query()->sole(), AssetReading::query()->where('source', 'hand')->sole()];
         ['business' => $other] = $this->signInOwner('retail');
+        $this->partsOn($other, 'M33');
         $theirs = $this->asset('vehicle', 'অন্যের ট্রাক', $other);
 
         $this->get(route('panel.asset_services.index'))->assertOk()->assertDontSee('সবুজ CNG');

@@ -48,6 +48,7 @@ class DocumentTest extends TestCase
         $this->seed(EntityTypeSeeder::class);
         $this->seed(AssetTypeSeeder::class);
         $this->owner = $this->signInOwner('farm');
+        $this->partsOn($this->owner['business'], 'M34');
 
         $this->pump = AssetRegister::create('machine', ['name' => 'সেচ পাম্প', 'ownership' => 'own'], ['machine_kind' => 'pump'], $this->owner['business']);
     }
@@ -136,7 +137,7 @@ class DocumentTest extends TestCase
         $this->upload();
         $document = $this->only();
 
-        $this->signInOwner('farm');
+        $this->partsOn($this->signInOwner('farm')['business'], 'M34');
         $this->get(route('panel.documents.show', $document))->assertNotFound();
         $this->get(route('panel.documents.file', $document))->assertNotFound();
         $this->upload()->assertSessionHasErrors('owner');

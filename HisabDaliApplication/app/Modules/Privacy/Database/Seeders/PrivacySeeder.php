@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\User;
 use App\Modules\Privacy\Models\Consent;
 use App\Modules\Privacy\Models\DataRequest;
+use App\Modules\Privacy\Support\Age;
 use App\Modules\Privacy\Support\Consents;
 use Illuminate\Database\Seeder;
 
@@ -29,6 +30,7 @@ class PrivacySeeder extends Seeder
         $owner = Business::query()->orderBy('created_at')->first()?->owner;
 
         if ($owner && ! Consent::query()->where('user_id', $owner->getKey())->exists()) {
+            Age::asked($owner) || Consents::sayAge($owner, false);
             $this->required($owner, null);
             Consents::setOptional($owner, 'ai_processing', true, 'app');
             Consents::setOptional($owner, 'marketing', true, 'app');
@@ -43,7 +45,7 @@ class PrivacySeeder extends Seeder
         ]);
 
         if (! Consent::query()->where('user_id', $minor->getKey())->exists()) {
-            $minor->forceFill(['is_minor' => true])->save();
+            Consents::sayAge($minor, true);
             $this->required($minor, ['name' => 'মোঃ হাসান আলী', 'mobile' => '+8801711000009', 'relation' => 'father']);
         }
 

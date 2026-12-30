@@ -4,6 +4,7 @@ namespace App\Support\Access;
 
 use App\Models\User;
 use App\Modules\Billing\Support\Entitlements;
+use App\Modules\ModuleRegistry\Support\BusinessModules;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -74,7 +75,12 @@ class Access
         return in_array($key, self::$cache[$cacheKey], true);
     }
 
-    private static function businessAllows(string $key): bool
+    /**
+     * The person's right to what is written already (the vouchers and papers in the books): the role and the plan, and
+     * not whether the module that wrote it is on now. Switching a module off takes its own pages away, never a figure
+     * out of the books (M31.03, batch 49).
+     */
+    public static function holds(string $key): bool
     {
         $membership = CurrentBusiness::membership();
 
@@ -86,8 +92,13 @@ class Access
         self::$cache[$cacheKey] ??= $membership->role->permissionKeys();
 
         // Batch 10 (M32.01): the role first, then what the business's plan opens. Always true while the fee system is off.
-        return in_array($key, self::$cache[$cacheKey], true)
-            && Entitlements::permits(CurrentBusiness::get(), $key);
+        return in_array($key, self::$cache[$cacheKey], true) && Entitlements::permits(CurrentBusiness::get(), $key);
+    }
+
+    /** Batch 49 (M31.03): and the module behind the key must not be off here; that is what takes its links and menu lines away. */
+    private static function businessAllows(string $key): bool
+    {
+        return self::holds($key) && BusinessModules::closedBy(CurrentBusiness::get(), $key) === null;
     }
 
     /** The person's role allows it but the business's plan does not (for the message on the refused page). */

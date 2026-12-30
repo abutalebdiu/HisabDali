@@ -35,11 +35,76 @@ return [
         'max_per_owner' => 10,
         // Free days before the monthly fee starts.
         'trial_days' => 30,
-        // Parts the owner switches on and off at /panel/modules (batch 18); the page for every module is M31.03.
+        // M31.03 /panel/modules offers every built module of the business's type (on from the start or optional, business_types),
+        // and beside those these, whatever the type.
         'owner_modules' => ['M35', 'M37', 'M38', 'M39', 'M79', 'M81'],
         // And only for a type of business that starts without them: a transport business may keep its own parts in stock (M37.05, batch 24)
         // and fuel (M40, batch 25); a farmer has advice, weather, market prices, animals and fish (M27 to M30, batch 25; Plan/06).
         'owner_modules_by_type' => ['transport' => ['M09', 'M40'], 'farm' => ['M27', 'M28', 'M29', 'M30']],
+        // Batch 49. The own modules of a type stay on, but these may go off: a farm without day labour or harvest lots,
+        // a transport business without the daily deposit.
+        'own_modules_can_go' => ['farm' => ['M07', 'M08'], 'transport' => ['M38']],
+        // Cannot go off alone, with the reason (lang business_modules.fixed): M41 has no pages of its own, other parts write their days with it.
+        'fixed_modules' => ['M41' => 'base'],
+        // Off closes every page, link and menu line behind these permissions (App\Support\Access\Access), on top of the module: middleware
+        // that the newer modules carry.
+        'module_doors' => ['M05' => ['agri.farm.'], 'M07' => ['agri.labor.'], 'M08' => ['agri.harvest.'], 'M09' => ['core.inventory.'], 'M11' => ['core.purchase.'],
+            'M12' => ['core.sales.'], 'M14' => ['commerce.pos.'], 'M33' => ['core.asset.'], 'M34' => ['core.document.'], 'M36' => ['ai.assistant.entry.'], // questions say themselves that the AI is off; use and credit stay readable
+            'M37' => ['transport.vehicle.'], 'M38' => ['transport.collection.'], 'M39' => ['transport.rental.', 'transport.trip.'],
+            'M40' => ['transport.fleet.', 'transport.city_bus.', 'transport.charging.'], 'M81' => ['commerce.service.']],
+        // These have pages that carry only a permission: a business whose list never named the module (no row) goes on with them as before.
+        'module_open_without_row' => ['M05', 'M08', 'M09', 'M11', 'M12', 'M33', 'M34'],
+        // Modules whose own pages take or pay money through sales (M12) or purchases (M11) though the plan does not call it a need:
+        // while one of them is on, those two stay open and cannot go off.
+        'modules_also_need' => ['M15' => ['M12'], 'M40' => ['M12'], 'M46' => ['M11', 'M12'], 'M59' => ['M12'], 'M61' => ['M11', 'M12'], 'M72' => ['M12'], 'M85' => ['M12'],
+            'M63' => ['M11'], 'M82' => ['M11']], // used phones and the daily market are bought through the purchases
+        // Works without this one too: the farm advice has its entries and its expert when the AI is not there.
+        'modules_can_do_without' => ['M27' => ['M36']],
+        // Settings of a module that the owner chooses (business_modules.settings, ModuleSettings::get). 'from' is the starting value.
+        // Only what some code reads; what has a page of its own already is a link (module_setting_links).
+        'module_settings' => [
+            'M06' => [
+                'budget_warn_pct' => ['type' => 'int', 'from' => 'operations.crop_cycle.budget_warn_pct', 'min' => 50, 'max' => 99, 'unit' => ['%', '%'],
+                    'label' => ['ফসলের বাজেটের কত ভাগ খরচ হলে সাবধান করবে', 'Warn when this much of a crop budget is spent'],
+                    'help' => ['৫০ থেকে ৯৯। ১০০ ভাগ হলে সব সময় লাল দেখায়।', '50 to 99. At 100 it is always shown in red.']],
+            ],
+            'M08' => [
+                'over_plan_warning_pct' => ['type' => 'int', 'from' => 'stock.over_plan_warning_pct', 'min' => 110, 'max' => 500, 'unit' => ['%', '%'],
+                    'label' => ['পরিকল্পনার কত ভাগের বেশি ফসল লিখলে জিজ্ঞেস করবে', 'Ask when a harvest is above this part of the plan'],
+                    'help' => ['১১০ থেকে ৫০০। ভুল অঙ্ক ধরতে কাজে লাগে।', '110 to 500. It catches slips in the figure.']],
+            ],
+            'M09' => [
+                'allow_negative_stock' => ['type' => 'bool', 'from' => 'stock.allow_negative_stock',
+                    'label' => ['স্টকে না থাকলেও বিক্রি বা ব্যবহার লেখা যাবে', 'Allow a sale or use when the stock does not show enough'],
+                    'help' => ['চালু থাকলে স্টক শূন্যের নিচে যেতে পারে; কেনা লিখলে ঠিক হয়ে যায়। অনলাইন অর্ডারের জন্য রাখা মাল নেওয়া যায় না।', 'When on, the stock may go below zero until the purchase is written. Goods kept for online orders cannot be taken.']],
+            ],
+            'M11' => [
+                'charge_add_to_cost_default' => ['type' => 'bool', 'from' => 'purchases.charge_add_to_cost_default',
+                    'label' => ['ভ্যান ভাড়ার মতো খরচ শুরুতেই মালের দামে যোগ থাকবে', 'Van fare and the like start as part of the cost of the goods'],
+                    'help' => ['কেনা লেখার সময় প্রতিবার বদলানো যায়।', 'You can still change it on each purchase.']],
+            ],
+            'M33' => [
+                'remind_days' => ['type' => 'int', 'from' => 'asset_care.remind_days', 'min' => 0, 'max' => 60, 'unit' => ['দিন', 'days'],
+                    'label' => ['সার্ভিসের কত দিন আগে মনে করাবে', 'Days before a service to be reminded'],
+                    'help' => ['নতুন সার্ভিস লেখার ফর্মে এই সংখ্যা থাকবে; আগেরগুলো বদলায় না।', 'The form of a new service starts with this; services written before do not change.']],
+            ],
+        ],
+        // The page the card of a part that is on leads to: route and permission.
+        'module_first_pages' => [
+            'M07' => ['panel.attendance.index', 'agri.labor.attendance.view'], 'M08' => ['panel.harvests.index', 'agri.harvest.harvest.view'], 'M09' => ['panel.items.index', 'core.inventory.item.view'],
+            'M11' => ['panel.purchases.index', 'core.purchase.purchase.view'], 'M12' => ['panel.sales.index', 'core.sales.sale.view'], 'M14' => ['panel.pos.index', 'commerce.pos.sale.create'],
+            'M15' => ['panel.seller.show', 'commerce.seller.profile.view'], 'M33' => ['panel.assets.index', 'core.asset.asset.view'], 'M34' => ['panel.documents.index', 'core.document.document.view'],
+            'M35' => ['panel.qr_codes.index', 'core.qr.code.view'], 'M36' => ['panel.ai_drafts.create', 'ai.assistant.entry.create'], 'M79' => ['panel.employees.index', 'hr.employee.view'],
+            'M81' => ['panel.service_provider.show', 'commerce.service.profile.view'],
+        ],
+        // Pages where the owner already sets the rules of a module: route => words (lang business_modules.links).
+        'module_setting_links' => [
+            'M09' => ['panel.lots.alerts' => 'stock_alerts'],
+            'M12' => ['panel.sales.settings' => 'sales', 'panel.quotations.settings' => 'quotations'],
+            'M14' => ['panel.pos.settings' => 'pos'],
+            'M34' => ['panel.documents.expiry_settings' => 'expiry'],
+            'M36' => ['panel.ai_usage.show' => 'ai_usage'],
+        ],
         // Starting values of a new business's own settings.
         'settings' => [
             'document_language' => 'bn',
@@ -114,7 +179,8 @@ return [
     'audit' => ['per_page' => 25, 'default_days' => 7, 'max_range_days' => 366, 'retention_years' => 6, 'export_max_rows' => 100000],
     'crops' => ['default_unit' => 'kg', 'unit_dimensions' => ['mass', 'count'], 'duration_days' => [20, 400]],
     'business_types' => ['reason' => [10, 250]],
-    'modules' => ['reason' => [10, 250]],
+    // impact_names: names shown when a narrower rollout takes a module away; pilot_found: businesses a search for the pilot shows (M24.10, batch 49).
+    'modules' => ['reason' => [10, 250], 'impact_names' => 20, 'pilot_found' => 20],
     'templates' => [
         'max_segments_default' => 2,
         'max_segments_limit' => 4,
@@ -185,7 +251,9 @@ return [
         'deleted_name' => 'মুছে ফেলা ব্যবহারকারী',
     ],
     'number_change' => ['hold_hours' => 72, 'recovery_valid_days' => 7, 'dormant_days' => 180, 'cooldown_days' => 7, 'claim_note_max' => 500, 'review_note_min' => 10, 'review_note_max' => 500, 'per_page' => 25],
-    'privacy' => ['ai_notice_version' => '1.0', 'reconsent_on_new_version' => true, 'request_due_days' => ['export' => 30, 'delete' => 30], 'refuse_reason_min' => 10, 'refuse_reason_max' => 500, 'note_max' => 500, 'per_page' => 25],
+    'privacy' => ['ai_notice_version' => '1.0', 'reconsent_on_new_version' => true, 'request_due_days' => ['export' => 30, 'delete' => 30], 'refuse_reason_min' => 10, 'refuse_reason_max' => 500, 'note_max' => 500, 'per_page' => 25,
+        // Batch 49: days somebody under 18 may go on until the guardian's code is there; minutes until a page looks again whether something has to be asked (Privacy\Middleware\AskFirst).
+        'guardian_grace_days' => 14, 'look_again_minutes' => 10],
     'app_versions' => ['reason' => [10, 250], 'max_build' => 1000000, 'cache_seconds' => 300],
     // M33 Assets (batch 3). Ownerships per type when entity_types.rules has none;
     // code prefix per type ("MC-001"); party role asked for a held asset.
@@ -2378,7 +2446,7 @@ return [
         'push_retry_minutes' => [1, 5, 15],
         'push_max_chars' => 120,
         'in_app_max_chars' => 500,
-        'in_app_long_types' => ['security.breach_notice', 'security.breach_owner_parties'],
+        'in_app_long_types' => ['security.breach_notice', 'security.breach_owner_parties', 'security.account'],
         'title_max_chars' => 120,
         'lock_safe_vars' => ['app', 'n', 'count', 'days'],
         'push_driver' => 'log',
@@ -2409,6 +2477,12 @@ return [
                 'push' => true,
                 'push_template' => null,
             ],
+            // M26.08 (batch 49): the notice after a data breach, the one to an owner about parties of the business, and the news of an incident to admins.
+            'security.breach_notice' => ['ntf' => 'NTF-33', 'group' => 'security', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null],
+            'security.breach_owner_parties' => ['ntf' => 'NTF-33', 'group' => 'security', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => 'security.breach_notice'],
+            'security.breach_admin' => ['ntf' => 'NTF-34', 'group' => 'security', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null],
+            // A note about the person's own account (Notice::inApp: export ready, number changed, answer to a data request). Added by hand (batch 49).
+            'security.account' => ['ntf' => 'NTF-03', 'group' => 'security', 'permission' => null, 'module' => 'core.notification', 'urgent' => true, 'push' => true, 'push_template' => null],
             'team.removed' => [
                 'ntf' => 'NTF-05',
                 'group' => 'team',
@@ -2621,6 +2695,9 @@ return [
             // Batch 39 (M65.05, M65.02): a float or the drawer of an agent is below its limit; the day has entries and is not matched yet.
             'mfs.low' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.mfs_agent.float.view', 'module' => 'commerce.mfs_agent', 'urgent' => false, 'push' => true, 'push_template' => null],
             'mfs.day' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'commerce.mfs_agent.day.close', 'module' => 'commerce.mfs_agent', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 49 (M24.10): a module may be tried here, or its rollout no longer reaches this business.
+            'module.pilot_offered' => ['ntf' => 'NTF-27', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            'module.rollout_removed' => ['ntf' => 'NTF-27', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -2826,7 +2903,7 @@ return [
             'sms.balance_low' => [
                 'ntf' => null,
                 'group' => 'system',
-                'permission' => null,
+                'permission' => 'core.billing.sms.create',
                 'module' => 'core.notification',
                 'urgent' => false,
                 'push' => true,
@@ -2835,7 +2912,7 @@ return [
             'sms.balance_empty' => [
                 'ntf' => null,
                 'group' => 'system',
-                'permission' => null,
+                'permission' => 'core.billing.sms.create',
                 'module' => 'core.notification',
                 'urgent' => false,
                 'push' => true,
@@ -2933,9 +3010,34 @@ return [
     'system_health' => [
         'backup_command' => null,
         'backup_connection' => 'pgsql',
-        'backup_dir' => 'backups',
+        'backup_dir' => env('HISAB_BACKUP_DIR') ?: 'backups',
         'backup_timeout_seconds' => 3600,
-        'backup_location_label' => 'local-stand-in',
+        'backup_location_label' => 'এই সার্ভার',
+        // Batch 49 (M26.02): this server's own nightly backup; what each line means stands in SystemHealth\Support\HealthSettings.
+        'backup' => [
+            'on' => env('HISAB_BACKUP'),
+            'time' => '01:10',
+            'files' => true,
+            'files_full_days' => 7,
+            'files_keep_days' => 35,
+            'skip_paths' => ['private/exports', 'private/tmp', 'private/livewire-tmp'],
+            'skip_rows_of' => ['cache', 'cache_locks', 'sessions'],
+            'keep' => ['daily' => 35, 'weekly' => 0, 'monthly' => 6],
+            'free_mb' => 1024,
+            'lock_hours' => 6,
+            'key' => env('HISAB_BACKUP_KEY'),
+            'old_keys' => env('HISAB_BACKUP_OLD_KEYS'),
+            'far_disk' => env('HISAB_BACKUP_DISK'),
+            'far_dir' => 'hisabdali-backup',
+            'pg_dump' => env('HISAB_PG_DUMP'),
+            'pg_restore' => env('HISAB_PG_RESTORE'),
+            'tar' => env('HISAB_TAR'),
+            'restore_test' => env('HISAB_RESTORE_TEST'),
+            'restore_time' => '04:00',
+            'sample_files' => 50,
+            'sample_businesses' => 20,
+            'audit_days' => 7,
+        ],
         'infra' => [
             'base_schedule' => '0 2 * * *',
             'wal_archive_timeout_s' => 300,
@@ -2972,8 +3074,8 @@ return [
             'parties',
             'items',
             'accounts',
-            'journal_entries',
-            'journal_lines',
+            'ledger_entries',
+            'ledger_lines',
             'vouchers',
             'voucher_lines',
             'stock_entries',
@@ -3050,7 +3152,11 @@ return [
         'reminder_percents' => [50, 75, 90],
         'notice_batch_per_minute' => 1000,
         'notice_retries' => 3,
+        // SMS a day for breach notices; minutes before an SMS that failed is tried again; seconds one round may send; SMS sent while the admin waits for the page.
         'sms_daily_cap' => 5000,
+        'sms_retry_minutes' => [5, 30, 120],
+        'sms_round_seconds' => 50,
+        'sms_at_press' => 5,
         'csv_max_rows' => 100000,
         'query_window_max_days' => 366,
         'log_hold_before_hours' => 24,
@@ -3600,7 +3706,25 @@ return [
         'expire_at' => '01:00',
     ],
 
-    'data_retention' => ['reason' => [10, 250], 'max_months' => 1200],
+    // M26.06. The job of the night (batch 49), read by App\Modules\DataRetention\Support\RetentionSettings: it only counts until a super admin
+    // switches the deleting on at /admin/data-retention/plan. The periods are not here: the admin keeps them per class of data.
+    'data_retention' => [
+        'reason' => [10, 250],
+        'max_months' => 1200,
+        'job_time' => '04:50',
+        'batch' => 1000,
+        'pause_ms' => 50,
+        'limit_minutes' => 120,
+        'lock_seconds' => 5,
+        'statement_seconds' => 300,
+        // A shorter period waits so many days before any job obeys it; a longer one counts at once.
+        'wait_days' => 1,
+        'soon_days' => 30,
+        // The deleting is switched on with a list not older than this.
+        'list_days' => 2,
+        'runs_months' => 24,
+        'hold_days' => 90,
+    ],
     'security' => [
         'data_key' => env('DATA_ENC_KEY'),
         'previous_keys' => env('DATA_ENC_PREVIOUS_KEYS', ''),

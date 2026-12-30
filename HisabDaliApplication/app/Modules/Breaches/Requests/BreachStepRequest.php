@@ -23,6 +23,7 @@ class BreachStepRequest extends BreachFormRequest
             'reported_to_authority_at' => ['nullable', 'date', 'before_or_equal:'.$this->nowDhaka()],
             'authority_ref' => ['nullable', 'string', 'max:100'],
             'step_up_code' => ['nullable', 'string', 'max:10'],
+            'seen' => ['nullable', 'string', 'max:64'],
         ];
     }
 

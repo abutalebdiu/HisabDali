@@ -56,7 +56,7 @@ class PolicyDocumentRequest extends FormRequest
     {
         $document = $this->route('policyDocument');
 
-        return $document instanceof PolicyDocument ? $document->doc_type : (string) $this->input('doc_type');
+        return $document instanceof PolicyDocument ? $document->doc_type : (is_string($type = $this->input('doc_type')) ? $type : '');
     }
 
     public function rules(): array
@@ -73,6 +73,8 @@ class PolicyDocumentRequest extends FormRequest
             'body_en' => ['required', 'string', "min:{$min}", "max:{$max}"],
             'change_summary_bn' => ['nullable', 'string', 'min:10', 'max:500'],
             'change_summary_en' => ['nullable', 'string', 'min:10', 'max:500'],
+            // Batch 49 (BR-M24.04-03): does everybody agree anew? Left out = yes, the careful answer.
+            'requires_reconsent' => ['sometimes', 'required', 'boolean'],
         ];
     }
 
@@ -109,6 +111,12 @@ class PolicyDocumentRequest extends FormRequest
                     }
                 }
 
+                // BR-M24.04-03: the first version of a type and a new major number always ask.
+                if ($this->has('requires_reconsent') && ! $this->boolean('requires_reconsent')
+                    && ($highest === null || (preg_match('/^\d{1,2}\.\d{1,2}$/', $version) && PolicyDocument::versionParts($version)[0] > PolicyDocument::versionParts($highest)[0]))) {
+                    $validator->errors()->add('requires_reconsent', __('policies.reconsent_needed'));
+                }
+
                 foreach (['body_bn', 'body_en'] as $field) {
                     $problems = Markdown::problems($this->input($field));
 
@@ -133,6 +141,7 @@ class PolicyDocumentRequest extends FormRequest
             'body_en' => __('policies.fields.body_en'),
             'change_summary_bn' => __('policies.fields.change_summary_bn'),
             'change_summary_en' => __('policies.fields.change_summary_en'),
+            'requires_reconsent' => __('policies.fields.requires_reconsent'),
         ];
     }
 }

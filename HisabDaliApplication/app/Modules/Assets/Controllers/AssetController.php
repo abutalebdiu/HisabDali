@@ -169,7 +169,7 @@ class AssetController extends Controller
     private function visibleTypes(): array
     {
         return array_filter(
-            AssetTypes::forBusiness(CurrentBusiness::get()),
+            AssetTypes::present(CurrentBusiness::get()),
             fn ($label, $key) => Access::allows(AssetTypes::permission($key, 'view')),
             ARRAY_FILTER_USE_BOTH,
         );

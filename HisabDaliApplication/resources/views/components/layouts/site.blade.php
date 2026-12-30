@@ -111,6 +111,7 @@
                 <ul class="space-y-2 text-gray-600">
                     <li><a class="hover:text-emerald-700" href="{{ route('site.terms') }}">{{ __('site.footer.terms') }}</a></li>
                     <li><a class="hover:text-emerald-700" href="{{ route('site.privacy') }}">{{ __('site.footer.privacy') }}</a></li>
+                    @foreach (\App\Modules\Policies\Support\PolicyPages::more() as $policyType => $policyUrl)<li><a class="hover:text-emerald-700" href="{{ $policyUrl }}">{{ __('policies.options.doc_type.'.$policyType) }}</a></li>@endforeach
                 </ul>
             </div>
         </div>

@@ -5,6 +5,7 @@ namespace App\Modules\QrCodes\Support;
 use App\Models\Asset;
 use App\Models\Business;
 use App\Models\Document;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\Documents\Support\DocumentSettings;
 use App\Modules\Documents\Support\DocumentTypes;
 use App\Modules\Lots\Models\Lot;
@@ -14,7 +15,6 @@ use App\Modules\Sellers\Models\SellerProfile;
 use App\Modules\Sellers\Support\Sellers;
 use App\Modules\Sellers\Support\SellerStores;
 use App\Support\Display;
-use App\Support\Site\BusinessGuide;
 use App\Support\Site\Locations;
 use App\Support\Site\Upazilas;
 use Illuminate\Database\Eloquent\Model;
@@ -85,7 +85,7 @@ final class QrPage
     /** @return list<array<string, mixed>> */
     private static function business(Business $business, array $shows, QrCode $code): array
     {
-        $type = BusinessGuide::find((string) $business->type);
+        $type = BusinessTypeCatalog::guide((string) $business->type);
         $profile = Sellers::for($business);
         $checked = $profile?->status === SellerProfile::APPROVED;
         $store = SellerStores::for($business);

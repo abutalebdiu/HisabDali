@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** M31.03 One module of one business, switched on or off. */
+/** M31.03 One module of one business, switched on or off, with the owner's settings of it (ModuleRegistry\Support\ModuleSettings). */
 class BusinessModule extends Model
 {
     use HasUuids;
@@ -15,7 +15,7 @@ class BusinessModule extends Model
 
     protected function casts(): array
     {
-        return ['enabled' => 'boolean'];
+        return ['enabled' => 'boolean', 'settings' => 'array', 'off_at' => 'datetime'];
     }
 
     public function business(): BelongsTo

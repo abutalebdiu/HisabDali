@@ -215,7 +215,7 @@ final class Drivers
         $before = CarbonImmutable::parse($today ?? self::today())->subMonthsNoOverflow($months)->toDateString();
         $done = 0;
 
-        foreach (Driver::query()->withoutGlobalScope('business')->where('status', Driver::LEFT)->whereNull('purged_at')->where('left_on', '<', $before)->with('party')->lazyById(100) as $driver) {
+        foreach (\App\Support\Privacy\Retention::free(Driver::query()->withoutGlobalScope('business'), 'mobile_numbers', 'business_id')->where('status', Driver::LEFT)->whereNull('purged_at')->where('left_on', '<', $before)->with('party')->lazyById(100) as $driver) {
             if ((self::owes($driver) ?? 0) === 0) {
                 self::purge($driver);
                 $done++;

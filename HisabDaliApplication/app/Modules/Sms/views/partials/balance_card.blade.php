@@ -4,6 +4,7 @@
 
         @include('sms::partials.balance_card')
         @include('sms::partials.balance_card', ['business' => $business])
+        @include('sms::partials.balance_card', ['only_low' => true])      only while the low or empty alert stands
 
     Shows nothing to people who may not see the SMS balance
     (core.notification.sms.view) or when no business is open.
@@ -12,12 +13,12 @@
     $smsBusiness = $business ?? \App\Support\Access\CurrentBusiness::get();
 @endphp
 
-@if ($smsBusiness && \App\Support\Access\Access::allows('core.notification.sms.view'))
+@if ($smsBusiness && (! ($only_low ?? false) || \App\Modules\Sms\Models\SmsWalletAccount::query()->withoutGlobalScope('business')->where('business_id', $smsBusiness->getKey())->whereNotNull('alert_level')->exists()) && \App\Support\Access\Access::allows('core.notification.sms.view'))
     @php
         $smsLeft = \App\Modules\Sms\Support\SmsWallet::balance($smsBusiness);
         $smsLow = \App\Modules\Sms\Support\SmsWallet::isLow($smsBusiness);
     @endphp
-    <div @class(['card !p-4', 'ring-1 ring-rose-200' => $smsLeft === 0, 'ring-1 ring-amber-200' => $smsLeft > 0 && $smsLow])>
+    <div @class(['card !p-4', 'mb-3' => $only_low ?? false, 'ring-1 ring-rose-200' => $smsLeft === 0, 'ring-1 ring-amber-200' => $smsLeft > 0 && $smsLow])>
         <div class="flex items-start justify-between gap-2">
             <p class="text-sm text-gray-600">{{ __('sms.card.title') }}</p>
             @if ($smsLeft === 0)

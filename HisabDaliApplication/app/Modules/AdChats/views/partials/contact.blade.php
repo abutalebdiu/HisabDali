@@ -5,7 +5,7 @@
 --}}
 @php
     use App\Modules\AccountSecurity\Support\Mobile; use App\Modules\AdChats\Models\AdCall; use App\Modules\AdChats\Support\AdContacts; use App\Support\Display;
-    $box = AdContacts::box(auth('web')->user(), $ad); $why = $box['why']; $ways = $box['ways']; $first = in_array($why, ['login', 'prove'], true);
+    $box = AdContacts::box(auth('web')->user(), $ad); $why = $box['why']; $ways = $box['ways']; $first = in_array($why, ['login', 'prove', 'age'], true);
     $number = $why === null && $ways['number'] && session('ad_number') === (string) $ad->getKey() ? Mobile::normalize($ad->contact_mobile) : null;
     $wide = 'h-11 w-full justify-center';
 @endphp

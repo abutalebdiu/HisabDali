@@ -18,7 +18,7 @@ use App\Support\Panel\PanelMenu;
  *    in Bangla and once in English;
  *  - the plan module each entry belongs to (config hisabdali.app_menu.item_modules),
  *    and leaves out entries whose module is off for the business or does not
- *    reach its district (ModuleCatalog::reaches);
+ *    reach its district (ModuleCatalog::reachesBusiness);
  *  - a flat screen list, the member's permission keys and the modules on;
  *  - menu_version, a short hash of all of the above, so the app can keep the
  *    menu and ask again with If-None-Match (FR-M31.05-10).

@@ -3,7 +3,8 @@
     no add, edit or delete (runs come from the hosting or the backup command, see BackupRuns); the four ages
     against their limits at the top (last WAL file against RPO, last nightly base copy, last restore test, last
     drill) with the overdue warnings MSG-M26.02-01..05; RPO / RTO and the hosting's backup set-up shown read-only
-    (they come from config, FR-M26.02-01); tabs by kind and failed; one card per run on a phone.
+    (they come from config, FR-M26.02-01), or, while this server makes its own backups (batch 49), how that stands
+    in _own.blade.php with a button to ask for one now; tabs by kind and failed; one card per run on a phone.
 --}}
 @php
     use App\Support\Display;
@@ -46,6 +47,7 @@
             $testLate ? __('system_health.msg.test_overdue', ['days' => $testDays === null ? '—' : Display::number($testDays)]) : null,
             $drillLate ? __('system_health.msg.drill_overdue', ['days' => $drillDays === null ? '—' : Display::number($drillDays)]) : null,
             $status['last_failed'] && $status['last_failed']->started_at->gt(now()->subDay()) ? __('backup_runs.recent_failure', ['label' => $status['last_failed']->backup_label]) : null,
+            ...array_map(fn ($f) => __('backup_jobs.page.last_failed', ['what' => __('backup_runs.options.kind.'.$f->kind), 'why' => \App\Modules\SystemHealth\Support\BackupException::words($f->error_code)]), $state['failed']),
             $leftStanding > 0 ? __('backup_runs.left_standing', ['n' => Display::number($leftStanding)]) : null,
         ]);
     @endphp
@@ -58,6 +60,9 @@
     @endif
 
     <div class="grid gap-3 lg:grid-cols-3 mb-4">
+@if ($commandOn)
+            @include('system_health::backup_runs._own')
+        @else
         <section class="card lg:col-span-2" aria-labelledby="setup-title">
             <div class="flex items-center justify-between gap-2">
                 <h2 id="setup-title" class="font-semibold">{{ __('backup_runs.setup') }}</h2>
@@ -75,14 +80,25 @@
                 <dt class="text-gray-500">{{ __('backup_runs.infra.storage_copy') }}</dt><dd>{{ __('backup_runs.storage_copy.'.(($infra['storage_copy'] ?? 'replication') === 'replication' ? 'replication' : 'other')) }}</dd>
             </dl>
         </section>
+        @endif
 
         <section class="card" aria-labelledby="command-title">
             <h2 id="command-title" class="font-semibold">{{ __('backup_runs.command.title') }}</h2>
             <p class="mt-2 text-sm text-gray-700">{{ $commandOn ? __('backup_runs.command.on') : __('backup_runs.command.off') }}</p>
             <p class="mt-2 text-xs text-gray-500">{{ __('backup_runs.command.no_password') }}</p>
-            @allowed(K::BACKUP_VIEW)
+            @if ($state['wanted'])
+                <p class="mt-3 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900" role="status">{{ __('backup_jobs.page.waiting') }}</p>
+            @else
+                @allowed(K::BACKUP_UPDATE)
+                <form method="POST" action="{{ route('admin.backup_runs.ask') }}" class="mt-3">
+                    @csrf
+                    <button type="submit" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('backup_jobs.page.ask') }}</button>
+                    <p class="mt-1 text-xs text-gray-500">{{ __('backup_jobs.page.ask_help') }}</p>
+                </form>
+                @endallowed
+            @endif
             <a href="{{ route('admin.restore_tests.index') }}" class="btn-secondary mt-3">{{ __('restore_tests.title') }}</a>
-            @endallowed
+            <p class="mt-2 text-xs text-gray-500">{{ __('backup_jobs.page.how') }} <span class="font-mono">docs/backup-restore.md</span></p>
         </section>
     </div>
 
@@ -114,7 +130,7 @@
                         </div>
                         <span class="shrink-0 rounded-full px-2 py-0.5 text-xs {{ $stClass[$run->status] ?? '' }}">{{ __('backup_runs.options.status.'.$run->status) }}</span>
                     </div>
-                    <p class="mt-1 text-xs text-gray-600">{{ BackupRun::size($run->size_bytes) ?: '—' }} · {{ $run->location_label ?: '—' }}</p>
+                    <p class="mt-1 text-xs text-gray-600">{{ BackupRun::size($run->size_bytes) ?: '—' }} · {{ $run->location_label ?: '—' }}@if ($run->far_at) · {{ __('backup_jobs.page.far_too') }}@endif @if ($run->removed_at) · {{ __('backup_jobs.page.removed') }}@endif</p>
                 </a>
             @endforeach
         </div>
@@ -146,7 +162,7 @@
                             </td>
                             <td class="text-right whitespace-nowrap">{{ BackupRun::size($run->size_bytes) ?: '—' }}</td>
                             <td class="font-mono text-xs" title="{{ $run->checksum }}">{{ $run->checksum ? substr($run->checksum, 0, 12).'…' : '—' }}</td>
-                            <td class="text-sm">{{ $run->location_label ?: '—' }}</td>
+                            <td class="text-sm">{{ $run->location_label ?: '—' }}@if ($run->far_at)<span class="block text-xs text-gray-500">{{ __('backup_jobs.page.far_too') }}</span>@endif @if ($run->removed_at)<span class="block text-xs text-gray-500">{{ __('backup_jobs.page.removed') }}</span>@endif</td>
                             <td class="whitespace-nowrap text-sm">{{ DateTimeInput::display($run->started_at) }}</td>
                             <td class="whitespace-nowrap text-sm">{{ DateTimeInput::display($run->finished_at) ?: '—' }}</td>
                             <td class="text-right whitespace-nowrap"><a href="{{ route('admin.backup_runs.show', $run) }}" class="btn-link !text-indigo-700">{{ __('ui.view') }}</a></td>

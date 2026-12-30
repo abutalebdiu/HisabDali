@@ -34,6 +34,7 @@ trait AssetCareSetup
         $this->at('2026-12-22 12:00');
         $this->seed(UnitSeeder::class);
         ['user' => $this->owner, 'business' => $this->business] = $this->signInOwner('retail');
+        $this->partsOn($this->business, 'M33');
         BusinessBooks::setUp($this->business);
         $this->cng = $this->asset('vehicle', 'সবুজ CNG');
     }

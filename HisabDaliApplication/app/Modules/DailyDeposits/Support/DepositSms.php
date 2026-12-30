@@ -7,6 +7,7 @@ use App\Modules\DailyDeposits\Models\DailyDeposit;
 use App\Modules\Notifications\Support\QuietHours;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Parties\Support\PartySms;
+use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\Sms\Models\SmsMessage;
 use App\Modules\Sms\Support\BusinessSms;
 use App\Modules\Sms\Support\SmsText;
@@ -63,7 +64,8 @@ final class DepositSms
             $deposit = self::rows()->with(['voucher', 'party', 'business', 'asset'])->findOrFail($id);
 
             try {
-                $result = self::send($deposit);
+                // Batch 49 (M31.03): the owner switched the daily deposit off meanwhile.
+                $result = ModuleSwitch::on($deposit->business, 'M38') ? self::send($deposit) : ['sms_state' => DailyDeposit::SMS_SKIPPED, 'sms_reason' => 'switched_off'];
             } catch (Throwable $e) {
                 Log::warning('daily_deposits.sms failed', ['id' => (string) $id, 'error' => $e->getMessage()]);
                 $result = ['sms_state' => DailyDeposit::SMS_FAILED, 'sms_reason' => 'gateway_error'];

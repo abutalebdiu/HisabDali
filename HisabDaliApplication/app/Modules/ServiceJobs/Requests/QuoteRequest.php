@@ -87,8 +87,8 @@ class QuoteRequest extends FormRequest
     /** @return list<array{kind: string, name: string, unit: ?string, qty: string, unit_paisa: int, service_rate_id: ?string, item_id: ?string}> */
     public function lines(): array
     {
-        // Somebody who may not see the stock cannot take from it either.
-        $stock = Access::allows('core.inventory.item.view');
+        // Somebody who may not see the stock cannot take from it either. With the stock switched off Quotes says so.
+        $stock = Access::holds('core.inventory.item.view');
 
         return array_values(array_map(fn (array $r) => [
             'kind' => ($r['kind'] ?? null) ?: 'labour', 'name' => (string) $r['name'], 'unit' => ($r['unit'] ?? null) ?: null, 'qty' => (string) (($r['qty'] ?? null) ?: '1'), 'unit_paisa' => Money::toPaisa((string) $r['price']),

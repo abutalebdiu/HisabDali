@@ -14,6 +14,7 @@ use App\Modules\ProfitLoss\Support\ProfitService;
 use App\Modules\ProfitLoss\Support\ProfitSettings;
 use App\Modules\Stock\Support\Num;
 use App\Support\Access\Access;
+use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
 use Illuminate\Http\Request;
@@ -296,11 +297,17 @@ class ProfitLossController extends Controller
     {
         return match ($asset->asset_type) {
             'land', 'pond' => 'agri.farm.plot.view',
-            'machine', 'vehicle', 'equipment' => 'agri.labor.machine.view',
+            // Batch 49: the pages of machines belong to M07 (a farm); elsewhere the asset register is asked.
+            'machine', 'vehicle', 'equipment' => self::hasMachines() ? 'agri.labor.machine.view' : 'core.asset.asset.view',
             // Batch 31 (M50.02): what came in for a flat is what its people paid.
             'flat' => 'community.building.charge.view',
             default => 'core.asset.asset.view',
         };
+    }
+
+    private static function hasMachines(): bool
+    {
+        return ($business = CurrentBusiness::get()) !== null && ModuleSwitch::on($business, 'M07');
     }
 
     /** The asset's own page: plot (Farm), machine (Machinery) or the asset register. */
@@ -308,7 +315,7 @@ class ProfitLossController extends Controller
     {
         $route = match ($asset->asset_type) {
             'land' => 'panel.plots.show',
-            'machine', 'vehicle', 'equipment' => 'panel.machines.show',
+            'machine', 'vehicle', 'equipment' => self::hasMachines() ? 'panel.machines.show' : 'panel.assets.show',
             default => 'panel.assets.show',
         };
 

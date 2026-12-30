@@ -50,7 +50,7 @@ class NotificationController extends Controller
         $notifications = Notification::query()->visibleTo($user)->with('business:id,name')
             ->when($business !== null, fn ($q) => $q->where('business_id', $business))
             ->when($unread, fn ($q) => $q->unread())
-            ->orderByDesc('created_at')
+            ->newestFirst()
             ->paginate((int) NotifySettings::get('per_page'))->withQueryString();
 
         return view('notifications::notifications.index', [

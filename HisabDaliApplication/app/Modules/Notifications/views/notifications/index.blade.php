@@ -57,7 +57,7 @@
         {{-- Phone: cards. --}}
         <div class="space-y-3 sm:hidden">
             @foreach ($notifications as $item)
-                <div @class(['card !p-4', 'ring-1 ring-emerald-200 bg-emerald-50/40' => ! $item->isRead()])>
+                <div @class(['card !p-4', 'ring-1 ring-emerald-200 bg-emerald-50/40' => ! $item->isRead() && ! $item->isPinned(), 'ring-1 ring-amber-300 bg-amber-50' => $item->isPinned()])>
                     <div class="flex items-center justify-between gap-2 text-xs text-gray-500">
                         <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">{{ $chip($item) }}</span>
                         <span>{{ $when($item->created_at) }}</span>
@@ -98,7 +98,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($notifications as $item)
-                        <tr @class(['align-top', 'bg-emerald-50/40' => ! $item->isRead()])>
+                        <tr @class(['align-top', 'bg-emerald-50/40' => ! $item->isRead() && ! $item->isPinned(), 'bg-amber-50' => $item->isPinned()])>
                             <td class="px-4 py-3 whitespace-nowrap text-gray-600">{{ $when($item->created_at) }}</td>
                             <td class="px-4 py-3"><span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">{{ $chip($item) }}</span></td>
                             <td class="px-4 py-3">

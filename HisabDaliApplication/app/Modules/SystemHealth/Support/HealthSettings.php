@@ -14,22 +14,48 @@ final class HealthSettings
 {
     public const DEFAULTS = [
         // ---- M26.02 backup ----
-        // The stand-in backup command (BackupRuns::runCommand). NULL = switched off: nothing runs on this
-        // server; the hosting makes the backups and reports them (BackupRuns::record / "hisab:backup-record").
-        // When set, a list of program and arguments, for example
+        // The server's own nightly backup (batch 49, Support\Backups): pg_dump and tar, no program of a company.
+        // NULL here = that built-in way. A list of program and arguments, for example
         //   ['pg_dump', '--format=custom', '--no-owner', '--file={file}']
-        // {file} is replaced by the target file. The database host, port, name and user come from
+        // makes the copy of the database with a command of one's own instead ({file} is replaced); it is then not
+        // looked at with pg_restore and keeps no facts for the restore test.
+        // The database host, port, name and user come from
         // config('database.connections.<connection>') and are passed as PGHOST/PGPORT/PGDATABASE/PGUSER;
         // the password only as the PGPASSWORD environment variable of that one process, never in the
         // command line, a table or a log.
         'backup_command' => null,
         'backup_connection' => 'pgsql',
-        // Folder (under storage/app) the stand-in command writes to; the hosting copies it away.
+        // Folder under storage/app, or a whole path (HISAB_BACKUP_DIR). No web address leads there.
         'backup_dir' => 'backups',
         'backup_timeout_seconds' => 3600,
         // A name only (never an address or key), shown on PG-D23. Where backups may be kept is [BLOCKED-G2] (OI-03).
-        'backup_location_label' => 'local-stand-in',
-        // Infra values shown read-only on the backup page (BR-M26.02-03; the backup tool reads them, OI-139).
+        'backup_location_label' => 'এই সার্ভার',
+        'backup' => [
+            // HISAB_BACKUP: true or false; empty = on in production, off on every other machine.
+            'on' => null,
+            'time' => '01:10',                  // Asia/Dhaka, SRS: between 01:00 and 05:00
+            'files' => true,                    // the uploaded files too
+            'files_full_days' => 7,             // all files once in so many days, else only what changed since
+            'files_keep_days' => 35,
+            'skip_paths' => ['private/exports', 'private/tmp', 'private/livewire-tmp'],   // below storage/app: made again when somebody needs them
+            'skip_rows_of' => ['cache', 'cache_locks', 'sessions'],   // tables that come back empty: after a restore everybody signs in again
+            // Copies kept (BR-M26.02-03): the newest of each day for 35 days, the first of each month for 6 months; weekly 0 = none beside.
+            'keep' => ['daily' => 35, 'weekly' => 0, 'monthly' => 6],
+            'free_mb' => 1024,                  // so much must stay free on the disk
+            'lock_hours' => 6,                  // longest night
+            'key' => null,                      // HISAB_BACKUP_KEY
+            'old_keys' => null,                 // HISAB_BACKUP_OLD_KEYS, commas between
+            'far_disk' => null,                 // HISAB_BACKUP_DISK, a disk of config/filesystems
+            'far_dir' => 'hisabdali-backup',
+            'pg_dump' => null, 'pg_restore' => null, 'tar' => null,   // whole paths, when they are not found by themselves
+            // The restore test: the monthly one is off until HISAB_RESTORE_TEST=true (it makes and drops a database).
+            'restore_test' => null,
+            'restore_time' => '04:00',
+            'sample_files' => 50,
+            'sample_businesses' => 20,
+            'audit_days' => 7,                  // days of the audit log that are compared row by row
+        ],
+        // Infra values of a hosting's own backup, shown read-only on the backup page while the built-in one is off (BR-M26.02-03, OI-139).
         'infra' => [
             'base_schedule' => '0 2 * * *',
             'wal_archive_timeout_s' => 300,
@@ -79,7 +105,7 @@ final class HealthSettings
         // this log channel (config/logging.php "alerts", SHARED CHANGES) until admin notices and admin SMS exist.
         'alert_channel' => 'alerts',
         // The 12 key tables counted every hour for the restore checks (FR-M26.03-08); missing ones are skipped.
-        'count_tables' => ['users', 'businesses', 'memberships', 'parties', 'items', 'accounts', 'journal_entries', 'journal_lines', 'vouchers', 'voucher_lines', 'stock_entries', 'audit_logs'],
+        'count_tables' => ['users', 'businesses', 'memberships', 'parties', 'items', 'accounts', 'ledger_entries', 'ledger_lines', 'vouchers', 'voucher_lines', 'stock_entries', 'audit_logs'],
         // system_alerts rows kept (BR-M26.03-04, retention.system_alerts_days).
         'alerts_keep_days' => 365,
         // Uptime target of PG-D23 (Plan §8) [PROPOSED].

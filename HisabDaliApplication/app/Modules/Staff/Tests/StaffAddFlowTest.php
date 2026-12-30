@@ -117,7 +117,7 @@ class StaffAddFlowTest extends TestCase
 
         $form = fn (string $code) => [
             'mobile' => '01811000002', 'otp' => $code, 'name' => 'করিম মিয়া', 'district' => 'dhaka', 'upazila' => 'সাভার',
-            'password' => 'new-pass-12', 'password_confirmation' => 'new-pass-12', 'consent' => '1',
+            'password' => 'new-pass-12', 'password_confirmation' => 'new-pass-12', 'consent' => '1', 'is_minor' => '0',
         ];
         $old = fn () => Hash::check('temp-pass-1', User::query()->where('mobile', '+8801811000002')->value('password'));
         $this->post(route('register.store'), $form('123456'))->assertSessionHasErrors('otp');

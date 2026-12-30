@@ -19,6 +19,7 @@
 @endphp
 
 <x-layouts.panel :title="__('panel.menu.dashboard')">
+    @include('notifications::partials.pinned', ['panel' => true])
     <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-semibold">{{ __('panel.dashboard.hello', ['name' => $user?->name]) }}</h1>
@@ -28,6 +29,9 @@
             <a href="{{ $reportsUrl }}" class="btn-secondary">@include('site.partials.icon', ['name' => 'chart', 'class' => 'h-4 w-4']) {{ __('reports.dashboard.all_reports') }}</a>
         @endif
     </div>
+
+    {{-- M22.07 (batch 49): only while the SMS of the business are nearly or fully used up. --}}
+    @include('sms::partials.balance_card', ['only_low' => true])
 
     @if ($hasPeriodCards)
         <form method="GET" action="{{ url()->current() }}" class="mb-3">

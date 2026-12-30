@@ -65,7 +65,11 @@ class BusinessModulesTest extends TestCase
 
         PlatformModule::query()->where('key', 'M33')->update(['rollout' => 'all']);
         ModuleCatalog::flush();
-        $this->put(route('panel.modules.update', 'M35'), ['on' => '1'])->assertSessionHas('success');
+        // Batch 49: the list first, and nothing happens until the owner said yes to it.
+        $this->put(route('panel.modules.update', 'M35'), ['on' => '1'])->assertRedirect(route('panel.modules.ask', 'M35'));
+        $this->assertSame([], array_intersect(['M33', 'M34', 'M35'], $this->on()));
+        $this->get(route('panel.modules.ask', 'M35'))->assertOk()->assertSee('এগুলোও চালু হবে')->assertSee('কাগজপত্র ও মেয়াদ')->assertSee('name="confirm_dependencies"', false);
+        $this->put(route('panel.modules.update', 'M35'), ['on' => '1', 'confirm_dependencies' => '1'])->assertSessionHas('success');
         $this->assertSame([], array_diff(['M33', 'M34', 'M35'], $this->on()));
         $this->put(route('panel.modules.update', 'M35'), ['on' => '0'])->assertSessionHas('success');
         $this->assertSame(['M33', 'M34'], array_values(array_intersect(['M33', 'M34', 'M35'], $this->on())));
@@ -84,10 +88,12 @@ class BusinessModulesTest extends TestCase
         $this->get(route('panel.items.index'))->assertOk();
     }
 
-    public function test_only_the_owner_and_only_the_named_parts(): void
+    public function test_only_the_owner_and_only_the_parts_of_the_type(): void
     {
-        foreach (['M09', 'M15', 'M42', 'M99'] as $code) {
+        // Always on, a part of the online shop (M15), another type's own part, not known.
+        foreach (['M13', 'M17', 'M42', 'M99'] as $code) {
             $this->put('/panel/modules/'.$code, ['on' => '0'])->assertNotFound();
+            $this->get('/panel/modules/'.$code)->assertNotFound();
         }
         // Not offered where the admin has not opened it.
         PlatformModule::query()->where('key', 'M79')->update(['rollout' => 'pilot', 'pilot_districts' => json_encode(['sylhet'])]);
@@ -95,8 +101,12 @@ class BusinessModulesTest extends TestCase
         $this->put(route('panel.modules.update', 'M79'), ['on' => '1'])->assertNotFound();
 
         $this->signInStaff($this->business, 'manager');
-        $this->get(route('panel.modules.index'))->assertForbidden();
+        // Batch 49 (FR-M31.03-01): a manager looks, the others do not.
+        $this->get(route('panel.modules.index'))->assertOk()->assertSee('শুধু ব্যবসার মালিক')->assertDontSee('চালু করুন')->assertDontSee('/panel/modules/M', false);
+        $this->get(route('panel.modules.ask', 'M35'))->assertForbidden();
         $this->put(route('panel.modules.update', 'M35'), ['on' => '1'])->assertForbidden();
-        $this->withSession(['locale' => 'en']);
+        $this->get(route('panel.modules.settings', 'M09'))->assertForbidden();
+        $this->signInStaff($this->business, 'viewer');
+        $this->get(route('panel.modules.index'))->assertForbidden();
     }
 }

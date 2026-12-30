@@ -57,7 +57,7 @@ final class Told
     /** Every night: who was told a year ago is nobody's business any more; of tickets that still wait it stays. */
     public static function purge(): int
     {
-        return DB::table('repair_messages')->where('day', '<', ReadySettings::now()->subMonths((int) ReadySettings::get('keep_months'))->toDateString())
+        return \App\Support\Privacy\Retention::free(DB::table('repair_messages'), 'mobile_numbers', 'business_id')->where('day', '<', ReadySettings::now()->subMonths((int) ReadySettings::get('keep_months'))->toDateString())
             ->whereNotIn('ticket_id', DB::table('repair_tickets')->where('state', RepairTicket::READY)->select('id'))->delete();
     }
 

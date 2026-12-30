@@ -19,6 +19,7 @@
                 <p class="font-semibold text-gray-900">{{ __('policies.options.doc_type.'.$type) }}</p>
                 @if ($info['live'])
                     <a href="{{ route('admin.policies.show', $info['live']) }}" class="mt-1 text-sm text-emerald-700 hover:underline">{{ __('policies.live_version', ['version' => Display::digits($info['live']->version), 'date' => Display::date($info['live']->published_at)]) }}</a>
+                    @unless ($info['live']->lawyerSaw())<a href="{{ route('admin.policies.show', $info['live']) }}#lawyer" class="mt-1 text-xs font-medium text-amber-800 hover:underline">{{ __('policies.lawyer.none') }}</a>@endunless
                 @else
                     <p class="mt-1 text-sm text-gray-500">{{ __('policies.no_live') }}</p>
                 @endif

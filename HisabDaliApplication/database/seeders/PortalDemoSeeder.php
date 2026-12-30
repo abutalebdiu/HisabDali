@@ -142,7 +142,7 @@ class PortalDemoSeeder extends Seeder
         ]);
 
         // The sign-in code is a sample for now, so mark the number as proved.
-        $user->forceFill(['mobile_verified_at' => now()])->save();
+        $user->forceFill(['mobile_verified_at' => now(), 'age_asked_at' => $user->age_asked_at ?? now()])->save();
 
         return $user;
     }

@@ -225,6 +225,7 @@ class AssetHolderTest extends TestCase
         $this->post(route('panel.asset_holders.back', $row), ['at' => '2026-12-22T11:00'])->assertForbidden();
 
         ['business' => $other, 'user' => $user] = $this->signInOwner('retail');
+        $this->partsOn($other, 'M33');
         $theirs = $this->asset('vehicle', 'অন্যের ট্রাক', $other);
         $this->get(route('panel.asset_holders.index'))->assertOk()->assertDontSee('সবুজ CNG')->assertDontSee('করিম মিয়া');
 

@@ -8,6 +8,9 @@ namespace App\Support\Site;
  * examples of how the owner works. Each guide has: group, intro, menus of the
  * type's own module, the daily steps, and the modules turned on at signup and
  * those the owner can add later. Text is bilingual: [bn, en].
+ *
+ * What the code says. Pages ask BusinessTypeCatalog::guide(), which lays the
+ * admin's name, icon, group, menus and modules over it (batch 49).
  */
 class BusinessGuide
 {

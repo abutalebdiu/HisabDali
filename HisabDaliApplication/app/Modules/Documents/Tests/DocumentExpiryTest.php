@@ -51,6 +51,7 @@ class DocumentExpiryTest extends TestCase
         LogSmsGateway::$sent = [];
         $this->owner = $this->seller('retail');
         $this->business = $this->owner['business'];
+        $this->partsOn($this->business, 'M34');
         DocumentTypes::flush();
     }
 
@@ -231,7 +232,7 @@ class DocumentExpiryTest extends TestCase
     public function test_papers_of_another_business_are_not_found(): void
     {
         $paper = $this->paper(7, ['title' => 'অন্যের কাগজ']);
-        $this->signInOwner('retail');
+        $this->partsOn($this->signInOwner('retail')['business'], 'M34');
 
         $this->get(route('panel.documents.renew', $paper))->assertNotFound();
         $this->post(route('panel.documents.renew_store', $paper), ['files' => [$this->pdf('x')], 'expires_on' => $this->day(400)])->assertNotFound();

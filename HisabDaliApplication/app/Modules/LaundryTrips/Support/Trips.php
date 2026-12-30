@@ -288,7 +288,7 @@ final class Trips
         $done = 0;
         $ids = DB::table('laundry_trips')->whereNull('cleared_at')->where('day', '<', CarbonImmutable::now('Asia/Dhaka')->subMonth()->toDateString())->distinct()->pluck('business_id');
 
-        foreach (Business::query()->whereIn('id', $ids)->get() as $business) {
+        foreach (\App\Support\Privacy\Retention::free(Business::query(), 'mobile_numbers', 'id')->whereIn('id', $ids)->get() as $business) {
             $months = max(1, (int) LaundrySettings::of($business)['trip_keep_months']);
             $done += self::query($business)->whereNull('cleared_at')->where('day', '<', CarbonImmutable::now('Asia/Dhaka')->subMonthsNoOverflow($months)->toDateString())
                 ->update(['address' => null, 'mobile' => null, 'note' => null, 'cleared_at' => now(), 'updated_at' => now()]);

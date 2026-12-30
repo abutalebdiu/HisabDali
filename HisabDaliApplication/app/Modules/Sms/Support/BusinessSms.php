@@ -105,7 +105,9 @@ final class BusinessSms
             return $message;
         }
 
-        $charged = DB::transaction(function () use ($business, $message, $segments, $userId) {
+        $alert = $before = null;
+        $left = 0;
+        $charged = DB::transaction(function () use ($business, $message, $segments, $userId, &$alert, &$before, &$left) {
             $wallet = SmsWallet::lockedAccount($business);
 
             if ((int) $wallet->balance < $segments) {
@@ -115,7 +117,9 @@ final class BusinessSms
             }
 
             $message->forceFill(['charged' => true])->save();
-            SmsWallet::take($business, $wallet, $segments, $message, $userId);
+            $before = $wallet->alert_level;
+            $left = SmsWallet::take($business, $wallet, $segments, $message, $userId);
+            $alert = $wallet->alert_level === $before ? null : $wallet->alert_level;
 
             return true;
         });
@@ -141,6 +145,8 @@ final class BusinessSms
                 'provider_ref' => isset($result['provider_ref']) ? mb_substr((string) $result['provider_ref'], 0, 100) : null,
                 'sent_at' => now(),
             ])->save();
+            // BR-M22.07-03, only for an SMS that went: "used up" is not true of one that comes back.
+            $alert !== null && DB::afterCommit(fn () => SmsWallet::tellOwner($business, $alert, $left));
 
             return $message;
         }
@@ -151,6 +157,7 @@ final class BusinessSms
         ])->save();
 
         self::refund($message, $userId);
+        $alert !== null && SmsWallet::unmark($business, $before);
 
         return $message->refresh();
     }

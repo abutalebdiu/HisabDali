@@ -155,7 +155,7 @@ final class Tickets
     {
         $before = CarbonImmutable::now('Asia/Dhaka')->subMonthsNoOverflow((int) RepairSettings::get('imei_months'))->startOfDay()->utc();
 
-        return DB::table('repair_tickets')->whereNotNull('imei')->whereRaw('length(imei) > 4')->where(fn ($q) => $q->where(fn ($d) => $d->where('state', T::DELIVERED)->where('delivered_at', '<', $before))->orWhere(fn ($c) => $c->where('state', T::CANCELLED)->where('cancelled_at', '<', $before)))->update(['imei' => DB::raw('right(imei, 4)')]);
+        return \App\Support\Privacy\Retention::free(DB::table('repair_tickets'), 'mobile_numbers', 'business_id')->whereNotNull('imei')->whereRaw('length(imei) > 4')->where(fn ($q) => $q->where(fn ($d) => $d->where('state', T::DELIVERED)->where('delivered_at', '<', $before))->orWhere(fn ($c) => $c->where('state', T::CANCELLED)->where('cancelled_at', '<', $before)))->update(['imei' => DB::raw('right(imei, 4)')]);
     }
 
     /** The owner deletes the account: words about things and people in the closed shops go; sums and days stay with the books. */

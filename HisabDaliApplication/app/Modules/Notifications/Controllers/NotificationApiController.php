@@ -158,6 +158,7 @@ class NotificationApiController extends Controller
             'ntf_id' => $n->ntf_id,
             'business_id' => $n->business_id ? (string) $n->business_id : null,
             'business_name' => $n->business?->name,
+            'pinned' => (bool) $n->pinned,
             'title' => $n->title,
             'body' => $n->body,
             'route' => $n->safeUrl(),

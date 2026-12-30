@@ -64,7 +64,7 @@ final class BookingPhotos
         $before = now('Asia/Dhaka')->subMonthsNoOverflow(max(1, (int) BookingRules::get('photos_months')))->toDateString();
         $gone = 0;
 
-        BookingPhoto::query()->whereHas('booking', fn ($q) => $q->where('day', '<', $before))->chunkById(200, function ($photos) use (&$gone) {
+        BookingPhoto::query()->whereHas('booking', fn ($q) => \App\Support\Privacy\Retention::free($q, 'service_bookings', 'business_id', ['user_id'])->where('day', '<', $before))->chunkById(200, function ($photos) use (&$gone) {
             self::remove($photos->pluck('file_path')->all());
             $gone += BookingPhoto::query()->whereKey($photos->modelKeys())->delete();
         });

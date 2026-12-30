@@ -5,6 +5,7 @@
 // Loaded by routes/admin.php (Modules::routeFiles) inside its group: URL /admin/modules, route names admin.modules.*.
 // One permission for all of it: admin.module.update (super admin and rollout admin).
 
+use App\Modules\ModuleRegistry\Controllers\ModulePilotController;
 use App\Modules\ModuleRegistry\Controllers\PlatformModuleController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,5 +13,9 @@ Route::middleware('permission:admin.module.update')->group(function () {
     Route::get('modules', [PlatformModuleController::class, 'index'])->name('modules.index');
     Route::get('modules/{module}', [PlatformModuleController::class, 'show'])->name('modules.show');
     Route::get('modules/{module}/rollout', [PlatformModuleController::class, 'editRollout'])->name('modules.rollout.edit');
+    // M24.10 (batch 49): businesses chosen for the pilot.
+    Route::get('modules/{module}/pilots', [ModulePilotController::class, 'index'])->name('modules.pilots.index');
+    Route::post('modules/{module}/pilots', [ModulePilotController::class, 'store'])->name('modules.pilots.store');
+    Route::delete('modules/{module}/pilots/{business}', [ModulePilotController::class, 'destroy'])->name('modules.pilots.destroy');
     Route::put('modules/{module}/rollout', [PlatformModuleController::class, 'updateRollout'])->name('modules.rollout.update');
 });

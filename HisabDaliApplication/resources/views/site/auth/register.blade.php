@@ -1,5 +1,5 @@
 {{--
-    PG-W01 Sign up. "OTP পাঠান" sends the form to register.code, which sends the SMS and brings back what was typed; the account opens only with the right code (batch 19), then step 3 "শুরু করুন". Fields: name, mobile, OTP, district, upazila, password, password again, consent.
+    PG-W01 Sign up. "OTP পাঠান" sends the form to register.code, which sends the SMS and brings back what was typed; the account opens only with the right code (batch 19), then step 3 "শুরু করুন". Fields: name, mobile, OTP, district, upazila, password, password again, consent; since batch 49 (M26.04) first whether the person is 18, and under 18 the guardian with a code of their own.
     District and upazila are the person's location (M16.06), taken once and reused (M03.10): business setup, ad posting,
     checkout and booking fill them in, and the shop shows what reaches them and works out delivery charges. Upazila is picked from the district's list.
     Website layout W-PUBLIC like the home page, form in x-auth.shell (owner decision, 13 December 2026).
@@ -30,7 +30,22 @@
             <button type="submit" class="hidden" tabindex="-1" aria-hidden="true"></button>
             @if ($chosenType)<input type="hidden" name="type" value="{{ $chosenType['code'] }}">@endif
             @if ($plan !== null)<input type="hidden" name="plan" value="{{ $plan }}">@endif
-            <fieldset class="space-y-4">
+            <input type="hidden" name="seen" value="{{ \App\Http\Requests\Site\RegisterRequest::versions() }}">
+            {{-- M26.04 The age stands first: the guardian's code takes the longest, and the own code works for 5 minutes only. The guardian's part opens with the second answer, without a script. --}}
+            <fieldset>
+                <legend class="text-sm font-semibold text-gray-900">{{ __('consents.age.question') }} <span class="text-red-600">*</span></legend>
+                <div class="mt-1 flex flex-wrap items-center gap-x-2">
+                    @include('privacy::partials.age_question')
+                    <p class="w-full text-xs text-gray-500">{{ __('consents.age.why') }}</p>
+                    @error('is_minor')<p class="error w-full">{{ $message }}</p>@enderror
+                    <div class="mt-3 hidden w-full space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 peer-checked/minor:block">
+                        @if ($mode === 'off')<p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="alert">{{ __('consents.msg.no_sms_minor') }}</p>@endif
+                        @include('privacy::partials.guardian_fields', ['sendTo' => route('register.guardian_code')])
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="space-y-4 border-t border-gray-100 pt-5">
                 <legend class="mb-3 text-sm font-semibold text-gray-900">{{ __('site.auth.section_verify') }}</legend>
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
                     <div class="min-w-0 flex-1"><x-auth.input name="mobile" icon="phone" type="tel" :label="__('site.auth.mobile')" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="০১৭১২-৩৪৫৬৭৮" :help="__('site.auth.mobile_help')" /></div>
@@ -61,7 +76,7 @@
 
             <label class="flex items-start gap-2 text-sm text-gray-700">
                 <input type="checkbox" name="consent" value="1" @checked(old('consent')) class="mt-1 h-4 w-4 shrink-0 rounded border-gray-300">
-                <span>{{ __('site.auth.consent') }} (<a class="text-emerald-700 hover:underline" href="{{ route('site.terms') }}">{{ __('site.footer.terms') }}</a>, <a class="text-emerald-700 hover:underline" href="{{ route('site.privacy') }}">{{ __('site.footer.privacy') }}</a>) <span class="text-red-600">*</span></span>
+                <span>{{ __('site.auth.consent') }} (<a class="text-emerald-700 hover:underline" href="{{ route('site.terms') }}" target="_blank" rel="noopener">{{ __('site.footer.terms') }}</a>, <a class="text-emerald-700 hover:underline" href="{{ route('site.privacy') }}" target="_blank" rel="noopener">{{ __('site.footer.privacy') }}</a>) <span class="text-red-600">*</span></span>
             </label>
 
             @error('consent')<p class="error -mt-3">{{ $message }}</p>@enderror

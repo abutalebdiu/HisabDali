@@ -32,6 +32,8 @@ return [
         'body_en' => ['type' => 'longtext', 'max' => 50000, 'required' => true, 'list' => false],
         'change_summary_bn' => ['type' => 'longtext', 'max' => 500, 'help' => true, 'list' => false],
         'change_summary_en' => ['type' => 'longtext', 'max' => 500, 'list' => false],
+        // Batch 49, by hand: a tick, and which lawyer saw it (its own small form on the page of a version).
+        'requires_reconsent' => ['type' => 'boolean', 'default' => true, 'list' => false],
         'status' => ['type' => 'select', 'options' => ['draft', 'published', 'superseded'], 'form' => false, 'default' => 'draft'],
     ],
 

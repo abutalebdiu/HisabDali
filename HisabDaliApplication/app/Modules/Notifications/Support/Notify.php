@@ -5,6 +5,7 @@ namespace App\Modules\Notifications\Support;
 use App\Models\Business;
 use App\Models\User;
 use App\Modules\AccountSecurity\Models\UserDevice;
+use App\Modules\ModuleRegistry\Support\BusinessModules;
 use App\Modules\Notifications\Models\Notification;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -39,6 +40,7 @@ use Illuminate\Support\Str;
  *     and a different push subject as $data['_push_dedupe'] (for example
  *     "{business}-{date}" for one reminder push per day); without it every
  *     call is a new event; $data['_no_push'] leaves this one out of the push (M22.04);
+ *     $data['_pinned'] keeps the in-app row on top until it is opened (M26.08);
  *  5. pushes due now go out after the surrounding transaction commits
  *     (FR-M22.02-02): a rolled-back entry rolls back its rows too and sends
  *     nothing. The rest go with dispatchDue() (every minute, routes/console.php).
@@ -58,7 +60,8 @@ final class Notify
     {
         $entry = NotifySettings::type($type);
 
-        if ($business !== null && ($business->status === 'closed' || ! Audience::moduleOn($business, $entry['module']))) {
+        if ($business !== null && ($business->status === 'closed' || ! Audience::moduleOn($business, $entry['module'])
+            || BusinessModules::closedBy($business, (string) ($entry['permission'] ?? '')) !== null)) { // batch 49 (M31.03): nor for a page the owner switched off
             return 0;
         }
 
@@ -106,6 +109,7 @@ final class Notify
                 $written += DB::table('notifications')->insertOrIgnore($base + [
                     'id' => (string) Str::uuid7(), 'channel' => Notification::IN_APP, 'title' => $text['title'], 'body' => $text['body'],
                     'status' => Notification::SENT, 'sent_at' => $now, 'dedupe_key' => self::key($ntf, $subject, $userId, Notification::IN_APP),
+                    'pinned' => (bool) ($data['_pinned'] ?? false),
                 ]);
 
                 if (! $entry['push'] || ($data['_no_push'] ?? false) || ! Preferences::pushOn($userId, $rowBusiness, $entry['group'])) {
@@ -157,7 +161,13 @@ final class Notify
     public static function latestUnread(User $u, ?int $limit = null)
     {
         return Notification::query()->visibleTo($u)->unread()->with('business:id,name')
-            ->orderByDesc('created_at')->limit($limit ?? (int) NotifySettings::get('bell_items'))->get();
+            ->newestFirst()->limit($limit ?? (int) NotifySettings::get('bell_items'))->get();
+    }
+
+    /** The person's pinned items not opened yet, for the banner of the first pages. */
+    public static function pinned(User $u)
+    {
+        return Notification::query()->visibleTo($u)->unread()->where('pinned', true)->orderByDesc('created_at')->limit(3)->get();
     }
 
     /** Mark one of the person's own in-app items read. False when it is not theirs or was read already. */
@@ -176,13 +186,14 @@ final class Notify
     /**
      * "সব পড়া হয়েছে ধরুন": the person's in-app items created up to $before
      * (the request time, so one that arrives meanwhile stays unread), for one
-     * business or all. Returns how many were marked.
+     * business or all. A pinned one (a breach notice, M26.08) stays until it is
+     * opened itself. Returns how many were marked.
      */
     public static function markAllRead(User $u, Business|string|null $business = null, ?CarbonInterface $before = null): int
     {
         $businessId = $business instanceof Business ? (string) $business->getKey() : $business;
 
-        return Notification::query()->visibleTo($u)->unread()
+        return Notification::query()->visibleTo($u)->unread()->where('pinned', false)
             ->where('created_at', '<=', $before ?? now())
             ->when($businessId !== null, fn ($q) => $q->where('business_id', $businessId))
             ->update(['read_at' => now(), 'status' => Notification::READ, 'updated_at' => now()]);
@@ -234,11 +245,12 @@ final class Notify
     public static function purgeOld(?CarbonInterface $now = null): int
     {
         $days = max(1, (int) NotifySettings::get('retention_days'));
-        $cut = CarbonImmutable::instance($now ?? now())->subDays($days);
+        // M26.06 (batch 49): not longer than the class of messages, and never what is on hold.
+        $cut = \App\Support\Privacy\Retention::before('messages', CarbonImmutable::instance($now ?? now())->subDays($days), $now);
         $deleted = 0;
 
         do {
-            $ids = Notification::query()->where('created_at', '<', $cut)->limit(1000)->pluck('id');
+            $ids = \App\Support\Privacy\Retention::free(Notification::query(), 'messages', 'business_id', ['user_id'])->where('created_at', '<', $cut)->limit(1000)->pluck('id');
             $deleted += $ids->isEmpty() ? 0 : Notification::query()->whereIn('id', $ids)->delete();
         } while ($ids->count() === 1000);
 

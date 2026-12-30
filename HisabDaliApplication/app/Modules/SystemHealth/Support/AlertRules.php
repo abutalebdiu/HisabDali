@@ -45,6 +45,10 @@ final class AlertRules
         'backup.restore_test_overdue' => ['group' => 'backup', 'unit' => 'days', 'direction' => 'high', 'warn' => 'backup_restore_test_max_age_days', 'critical' => null, 'min_count' => 0, 'range' => [1, 365], 'incident' => false],
         'backup.drill_overdue' => ['group' => 'backup', 'unit' => 'days', 'direction' => 'high', 'warn' => 'backup_dr_drill_max_age_days', 'critical' => null, 'min_count' => 0, 'range' => [1, 730], 'incident' => false],
         'backup.restore_failed' => ['group' => 'backup', 'unit' => 'count', 'direction' => 'high', 'warn' => null, 'critical' => null, 'min_count' => 0, 'range' => [0, 0], 'incident' => false],
+        // Batch 49, the server's own backup: the last run failed; no copy of the files; tonight's copy did not reach the second place. No thresholds of their own.
+        'backup.run_failed' => ['group' => 'backup', 'unit' => 'count', 'direction' => 'high', 'warn' => null, 'critical' => null, 'min_count' => 0, 'range' => [0, 0], 'incident' => false],
+        'backup.files_late' => ['group' => 'backup', 'unit' => 's', 'direction' => 'high', 'warn' => null, 'critical' => null, 'min_count' => 0, 'range' => [0, 0], 'incident' => false],
+        'backup.copy_missing' => ['group' => 'backup', 'unit' => 'count', 'direction' => 'high', 'warn' => null, 'critical' => null, 'min_count' => 0, 'range' => [0, 0], 'incident' => false],
         'backup.restore_slow' => ['group' => 'backup', 'unit' => 's', 'direction' => 'high', 'warn' => 'backup_restore_slow_minutes', 'critical' => null, 'min_count' => 0, 'range' => [10, 1440], 'incident' => false, 'factor' => 60],
     ];
 

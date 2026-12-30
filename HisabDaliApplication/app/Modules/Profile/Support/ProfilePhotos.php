@@ -134,7 +134,7 @@ final class ProfilePhotos
         $unused = now()->subHours((int) ProfileSettings::get('unused_photo_hours'));
         $count = 0;
 
-        UserPhoto::query()->whereNull('purged_at')
+        \App\Support\Privacy\Retention::free(UserPhoto::query(), 'account', people: ['user_id'])->whereNull('purged_at')
             ->where(fn ($q) => $q
                 ->where(fn ($r) => $r->whereIn('status', [UserPhoto::REPLACED, UserPhoto::REMOVED])->where('replaced_at', '<', $keep))
                 ->orWhere(fn ($r) => $r->where('status', UserPhoto::PENDING)->where('created_at', '<', $unused)))

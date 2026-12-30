@@ -48,7 +48,7 @@ final class Wiping
     {
         $n = 0;
 
-        foreach (EduStudent::query()->withoutGlobalScope('business')->whereNotNull('left_on')->whereNull('wiped_at')->distinct()->get(['business_id', 'house']) as $some) {
+        foreach (\App\Support\Privacy\Retention::free(EduStudent::query()->withoutGlobalScope('business'), 'mobile_numbers', 'business_id')->whereNotNull('left_on')->whereNull('wiped_at')->distinct()->get(['business_id', 'house']) as $some) {
             $business = Business::query()->find($some->business_id);
 
             if ($business === null) {

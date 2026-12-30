@@ -43,7 +43,7 @@ final class ClaimPhotos
     public static function purge(): int
     {
         $gone = 0;
-        LaundryClaim::query()->withoutGlobalScope('business')->whereNotNull('photo_path')->where('closed_at', '<', now()->subMonths((int) LaundrySettings::get('claim_photo_months')))
+        \App\Support\Privacy\Retention::free(LaundryClaim::query()->withoutGlobalScope('business'), 'mobile_numbers', 'business_id')->whereNotNull('photo_path')->where('closed_at', '<', now()->subMonths((int) LaundrySettings::get('claim_photo_months')))
             ->eachById(function (LaundryClaim $claim) use (&$gone) {
                 self::remove($claim->photo_path);
                 $claim->forceFill(['photo_path' => null])->save();

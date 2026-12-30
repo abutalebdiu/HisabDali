@@ -5,8 +5,8 @@ namespace App\Modules\Business\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Business\Requests\BusinessProfileRequest;
 use App\Models\Business;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Support\Access\CurrentBusiness;
-use App\Support\Site\BusinessGuide;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +26,7 @@ class BusinessProfileController extends Controller
 
         return view('business::business.show', [
             'business' => $business,
-            'type' => BusinessGuide::find($business->type),
+            'type' => BusinessTypeCatalog::guide($business->type),
             'others' => $this->myBusinesses($request),
             'counts' => [
                 'staff' => $business->memberships()->where('status', 'active')->count(),
@@ -40,7 +40,7 @@ class BusinessProfileController extends Controller
     {
         $business = CurrentBusiness::get();
 
-        return view('business::business.edit', ['business' => $business, 'type' => BusinessGuide::find($business->type)]);
+        return view('business::business.edit', ['business' => $business, 'type' => BusinessTypeCatalog::guide($business->type)]);
     }
 
     public function update(BusinessProfileRequest $request): RedirectResponse

@@ -7,8 +7,9 @@ use App\Models\BusinessModule;
 use App\Models\Membership;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
+use App\Modules\ModuleRegistry\Support\ModuleCatalog;
 use App\Support\Access\Permissions;
-use App\Support\Site\BusinessGuide;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,6 +17,11 @@ use Illuminate\Support\Facades\DB;
  * the business with its place, the Owner role and the three template roles
  * with their starting permissions (FR-M02.03-05), the owner's membership,
  * the modules of its type and the free trial.
+ *
+ * The modules are those the admin set for the type (BusinessTypeCatalog,
+ * batch 49). One that is not built or whose rollout does not reach this
+ * business gets its line switched off (BR-M02.01-04); when it does reach it
+ * later, the owner finds it at /panel/modules.
  */
 class BusinessSetup
 {
@@ -43,10 +49,11 @@ class BusinessSetup
                 'trial_ends_on' => now('Asia/Dhaka')->addDays(config('hisabdali.business.trial_days'))->toDateString(),
             ]);
 
-            $codes = BusinessGuide::moduleCodes($data['type']) ?? ['own' => [], 'signup' => [], 'optional' => []];
-            $on = array_unique([...self::CORE_MODULES, ...$codes['own'], ...$codes['signup']]);
+            $codes = BusinessTypeCatalog::moduleCodes($data['type']) ?? ['own' => [], 'signup' => [], 'optional' => []];
+            $start = array_filter([...$codes['own'], ...$codes['signup']], fn (string $code) => ModuleCatalog::canStart($code, $business));
+            $on = array_unique([...self::CORE_MODULES, ...$start]);
 
-            foreach ([...$on, ...array_diff($codes['optional'], $on)] as $module) {
+            foreach (array_unique([...$on, ...$codes['own'], ...$codes['signup'], ...$codes['optional']]) as $module) {
                 BusinessModule::create(['business_id' => $business->getKey(), 'module' => $module, 'enabled' => in_array($module, $on, true)]);
             }
 

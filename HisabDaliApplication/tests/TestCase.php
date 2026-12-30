@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Http\Middleware\AdminAccess;
 use App\Models\Business;
+use App\Models\BusinessModule;
 use App\Models\Membership;
 use App\Models\PlatformAdmin;
 use App\Models\Role;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Modules\Assets\Support\AssetTypes;
 use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\ModuleRegistry\Support\ModuleCatalog;
+use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
@@ -64,6 +66,16 @@ abstract class TestCase extends BaseTestCase
     protected function openBusinessAs(User $user, Business $business): void
     {
         CurrentBusiness::set($business, Membership::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('user_id', $user->getKey())->firstOrFail());
+    }
+
+    /** Parts of the software that are optional for the type of the test's business (M31.03: off means its pages are closed, batch 49). */
+    protected function partsOn(Business $business, string ...$codes): void
+    {
+        foreach ($codes as $code) {
+            BusinessModule::query()->updateOrCreate(['business_id' => $business->getKey(), 'module' => $code], ['enabled' => true]);
+        }
+
+        ModuleSwitch::flush();
     }
 
     /** Another person, active in $business with the role that has this key (manager, data_entry, viewer). */

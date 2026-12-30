@@ -7,8 +7,8 @@
 // preset without a release. BusinessTypeCatalog reads it, and falls back to
 // the code lists while the table is empty.
 // Generated with: php artisan hisab:crud business_types. Hand-added after
-// generating (keep when regenerating): no add and no delete (FR-M31.02-08:
-// new keys come with a release), the preset (own / on at sign-up / optional
+// generating (keep when regenerating): no delete; since batch 49 an admin can
+// add a type the code does not know (create, _form), the preset (own / on at sign-up / optional
 // module codes) and the menu labels as JSON, a reason for every save
 // (FR-M31.02-07) kept in business_type_changes, the group filter.
 

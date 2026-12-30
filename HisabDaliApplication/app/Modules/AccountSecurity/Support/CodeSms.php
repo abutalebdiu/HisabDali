@@ -65,6 +65,12 @@ final class CodeSms
         return self::mode() !== 'off';
     }
 
+    /** Can a notice really leave this server by SMS? On a local machine it cannot: codes are only written to the log there. */
+    public static function canSend(): bool
+    {
+        return in_array(self::mode(), ['sms', 'test'], true);
+    }
+
     /** Codes sent since midnight in Dhaka. */
     public static function today(): int
     {
@@ -76,8 +82,8 @@ final class CodeSms
         return self::today() >= CodeSettings::get('daily_cap');
     }
 
-    /** Send one code. False: it did not go, and the code must not wait for anybody. */
-    public static function code(string $purpose, string $mobile, string $code, int $minutes): bool
+    /** Send one code. False: it did not go, and the code must not wait for anybody. $forName: whose guardian reads it. */
+    public static function code(string $purpose, string $mobile, string $code, int $minutes, ?string $forName = null): bool
     {
         $mode = self::mode();
 
@@ -89,7 +95,7 @@ final class CodeSms
             Log::info('Code (local machine, not sent) '.$purpose.' to '.Mobile::masked($mobile).': '.$code);
         }
 
-        return self::deliver(OtpRequest::CODE, $purpose, $mobile, self::text($purpose, $code, $minutes), $mode);
+        return self::deliver(OtpRequest::CODE, $purpose, $mobile, self::text($purpose, $code, $minutes, $forName), $mode);
     }
 
     /**
@@ -112,6 +118,22 @@ final class CodeSms
         });
     }
 
+    /**
+     * A notice that is sent now and whose end the caller must know (the SMS of
+     * a breach notice, M26.08). True only when the gateway took it.
+     */
+    public static function now(string $purpose, string $mobile, string $text): bool
+    {
+        return self::canSend() && Mobile::normalize($mobile) !== null && self::deliver(OtpRequest::NOTICE, $purpose, $mobile, $text, self::mode());
+    }
+
+    /** Notices of one purpose the gateway took since midnight in Dhaka. */
+    public static function noticesToday(string $purpose): int
+    {
+        return OtpRequest::query()->where('created_at', '>=', Carbon::now('Asia/Dhaka')->startOfDay()->utc())->where('kind', OtpRequest::NOTICE)
+            ->where('state', OtpRequest::SENT)->where('purpose', $purpose)->count();
+    }
+
     /** Rows older than the time of the data class "otp", and the alert of a day that is over. */
     public static function tidy(): int
     {
@@ -119,9 +141,13 @@ final class CodeSms
             AlertService::clear('sms.code_cap', 'platform');
         }
 
-        $months = \App\Support\Privacy\Retention::months('otp', 1);
+        return \App\Support\Privacy\Retention::free(OtpRequest::query(), 'otp', numbers: ['mobile_hash' => 'hash'])->where('created_at', '<', \App\Support\Privacy\Retention::before('otp', now()->subMonthsNoOverflow(self::keepMonths())))->delete();
+    }
 
-        return OtpRequest::query()->where('created_at', '<', now()->subMonthsNoOverflow(max(1, (int) $months)))->delete();
+    /** Months the rows are kept: as the class "otp" says, also when that is longer; one month where it says nothing. */
+    public static function keepMonths(): int
+    {
+        return max(1, (int) \App\Modules\DataRetention\Support\Periods::of('otp'));
     }
 
     // ---------------------------------------------------------------- inside
@@ -140,11 +166,21 @@ final class CodeSms
         }
 
         $ok = (bool) ($result['ok'] ?? false);
-        (new OtpRequest)->forceFill([
+        $row = (new OtpRequest)->forceFill([
             'kind' => $kind, 'purpose' => mb_substr($purpose, 0, 30), 'mobile_hash' => Mobile::hash($mobile), 'mobile_last4' => Mobile::last4($mobile),
             'state' => $ok ? OtpRequest::SENT : OtpRequest::FAILED, 'segments' => SmsText::segments($text),
             'gateway' => SmsGateways::name($gateway), 'reason' => $ok ? null : mb_substr((string) ($result['error'] ?? 'gateway_failed'), 0, 60),
-        ])->save();
+        ]);
+
+        try {
+            $row->save();
+        } catch (Throwable $e) {
+            // A notice that went has gone, written down or not: the caller must not send it again.
+            if ($kind !== OtpRequest::NOTICE) {
+                throw $e;
+            }
+            Log::warning('A notice was not written down', ['purpose' => $purpose, 'ok' => $ok, 'error' => $e::class]);
+        }
 
         if ($ok && $kind === OtpRequest::CODE && $mode === 'sms') {
             self::watchCap();
@@ -172,9 +208,18 @@ final class CodeSms
         }
     }
 
-    private static function text(string $purpose, string $code, int $minutes): string
+    private static function text(string $purpose, string $code, int $minutes, ?string $forName = null): string
     {
         $locale = app()->getLocale() === 'en' ? 'en' : 'bn';
+
+        // A guardian is told who asks and what the code says yes to, not "tell nobody" (BR-M26.04-02, batch 49).
+        // The name is the asker's own words: letters only and short, so that it carries no link and no number.
+        if ($purpose === 'guardian_consent') {
+            $name = trim(mb_substr(trim((string) preg_replace('/[^\p{L}\p{M} ]+/u', ' ', (string) $forName)), 0, 25));
+
+            return __($name === '' ? 'account_otp.sms_guardian_plain' : 'account_otp.sms_guardian', ['name' => $name, 'code' => $code, 'minutes' => $minutes], $locale);
+        }
+
         $body = null;
 
         try {

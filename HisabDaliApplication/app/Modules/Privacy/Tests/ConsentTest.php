@@ -141,6 +141,14 @@ class ConsentTest extends TestCase
         $this->post(route('account.consents.optional'), ['type' => 'terms', 'on' => '0'])->assertSessionHasErrors('type');
     }
 
+    /** Batch 49: a list where the form has one value is refused, it does not break the page. */
+    public function test_a_list_instead_of_on_or_off_is_refused(): void
+    {
+        $this->actingAs(User::factory()->create(), 'web');
+        $this->from(route('account.consents.index'))->post(route('account.consents.optional'), ['type' => 'ai_processing', 'on' => ['x' => '1']])
+            ->assertRedirect(route('account.consents.index'))->assertSessionHasErrors('on');
+    }
+
     public function test_minor_needs_the_guardians_code_to_switch_ai_on(): void
     {
         $tanvir = User::factory()->create(['mobile' => '+8801711000011']);

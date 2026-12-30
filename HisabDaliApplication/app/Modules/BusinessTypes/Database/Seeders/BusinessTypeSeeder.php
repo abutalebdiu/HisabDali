@@ -2,9 +2,7 @@
 
 namespace App\Modules\BusinessTypes\Database\Seeders;
 
-use App\Modules\BusinessTypes\Models\BusinessType;
-use App\Support\Site\BusinessGuide;
-use App\Support\Site\SiteContent;
+use App\Modules\BusinessTypes\Support\TypeSync;
 use Illuminate\Database\Seeder;
 
 /**
@@ -13,10 +11,11 @@ use Illuminate\Database\Seeder;
  * preset from BusinessGuide::moduleCodes(), first release from the business
  * type table in Plan/01_Modules_SubModules.md.
  *
- * Every type starts "open", because today every type can be chosen at sign-up
- * (the SRS R1 plan opens only farm; the admin sets the rest to "coming" here).
- * Running it again adds missing types only; it never overwrites a type the
- * admin has edited.
+ * A type starts "open" when its own modules are built, which is every type
+ * today (the SRS R1 plan opens only farm; the admin sets the rest to "coming").
+ * Running it again adds missing types and brings those that no admin ever
+ * changed up to the code (Support\TypeSync, batch 49); a type with a line in
+ * its history is the admin's and is never overwritten.
  */
 class BusinessTypeSeeder extends Seeder
 {
@@ -29,32 +28,6 @@ class BusinessTypeSeeder extends Seeder
 
     public function run(): void
     {
-        foreach (SiteContent::businessTypes() as $i => $type) {
-            $code = $type['code'];
-
-            if (BusinessType::where('key', $code)->exists()) {
-                continue;
-            }
-
-            $guide = BusinessGuide::find($code);
-
-            if ($guide === null) {
-                continue;
-            }
-
-            $row = new BusinessType;
-            $row->forceFill([
-                'key' => $code,
-                'name_bn' => $type['bn'],
-                'name_en' => $type['en'],
-                'group' => $guide['group'],
-                'icon' => $type['icon'],
-                'release' => self::RELEASES[$code] ?? 'r4',
-                'sort' => ($i + 1) * 10,
-                'status' => BusinessType::OPEN,
-                'preset' => BusinessGuide::moduleCodes($code),
-                'menus' => $guide['menus'],
-            ])->save();
-        }
+        TypeSync::run();
     }
 }

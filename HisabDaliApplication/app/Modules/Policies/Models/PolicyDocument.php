@@ -4,10 +4,13 @@ namespace App\Modules\Policies\Models;
 
 use App\Models\User;
 use App\Modules\Policies\Support\Markdown;
+use App\Modules\Policies\Support\PolicyPages;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * M24.04 One version of a policy page (terms, privacy, refund, SMS policy).
@@ -15,7 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Added by hand: the status flow draft → published → superseded, version
  * order (1.10 is higher than 1.9, BR-M24.04-02), the next version to
- * suggest, the live version of a type, and the text as safe HTML.
+ * suggest, the live version of a type, and the text as safe HTML. Batch 49:
+ * whether everybody has to agree anew, and which lawyer saw it and when.
  */
 class PolicyDocument extends Model
 {
@@ -31,11 +35,12 @@ class PolicyDocument extends Model
 
     protected $table = 'policy_documents';
 
-    protected $fillable = ['doc_type', 'version', 'title_bn', 'title_en', 'body_bn', 'body_en', 'change_summary_bn', 'change_summary_en'];
+    protected $fillable = ['doc_type', 'version', 'title_bn', 'title_en', 'body_bn', 'body_en', 'change_summary_bn', 'change_summary_en', 'requires_reconsent'];
 
     /** Values a new record starts with. */
     protected $attributes = [
         'status' => self::DRAFT,
+        'requires_reconsent' => true,
     ];
 
     protected function casts(): array
@@ -43,7 +48,27 @@ class PolicyDocument extends Model
         return [
             'published_at' => 'datetime',
             'superseded_at' => 'datetime',
+            'requires_reconsent' => 'boolean',
+            'lawyer_on' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // The foot of the website names the policies that are live.
+        static::saved(fn () => Cache::forget(PolicyPages::MORE));
+    }
+
+    /** The day it went live, in Bangladesh. */
+    public function liveDay(): ?Carbon
+    {
+        return $this->published_at?->copy()->timezone('Asia/Dhaka');
+    }
+
+    /** Has a lawyer looked at this version, as an admin wrote down (batch 49)? */
+    public function lawyerSaw(): bool
+    {
+        return filled($this->lawyer_name) && $this->lawyer_on !== null;
     }
 
     /** Text search over version, title_bn, title_en. */

@@ -19,8 +19,11 @@
 
     @if ($manages && ! $familyMember->is_head)
         @if ($familyMember->isStopped())
-            <form method="POST" action="{{ route('panel.family_members.back', $familyMember) }}" class="mb-4">@csrf<button type="submit" class="btn-primary">{{ __('family.members.back') }}</button></form>
+            <form method="POST" action="{{ route('panel.family_members.back', $familyMember) }}" class="mb-4">@csrf<button type="submit" class="btn-primary">{{ __('family.members.back') }}</button>@if ($login !== null)@include('staff::staff.partials.sms_tick', ['quiet' => true, 'for' => $login])@endif</form>
         @else
+            @if ($live && $login->status === 'invited')
+                <section class="card mb-4 max-w-2xl">@include('staff::staff.partials.sms_copy', ['membership' => $login])</section>
+            @endif
             @if ($live)
                 <section class="card mb-4 max-w-2xl"><h2 class="font-semibold">{{ __('family.members.change_level') }}</h2><p class="help mb-3">{{ __('family.members.level_now') }}</p>
                     <form method="POST" action="{{ route('panel.family_members.level', $familyMember) }}">@csrf @include('family::partials.levels', ['chosen' => $login->role?->key])<button type="submit" class="btn-primary">{{ __('ui.save') }}</button></form></section>

@@ -223,4 +223,14 @@ class MemberOrdersTest extends TestCase
         $this->assertTrue((bool) ServiceSettings::get('buyer_fee_on'));
         $this->assertTrue(Schema::hasTable('service_memberships'));
     }
+
+    /** M26.04 (batch 49). */
+    public function test_somebody_whose_age_nobody_asked_is_asked_first(): void
+    {
+        $this->buyer->forceFill(['age_asked_at' => null])->save();
+        $this->takes()->assertSessionHasErrors(['buy' => __('service_members.errors.age')]);
+        $this->assertDatabaseCount('service_memberships', 0);
+        $this->flushSession();
+        $this->actingAs($this->buyer->refresh(), 'web')->get(route('account.service_membership'))->assertRedirect(route('account.ask.show'));
+    }
 }

@@ -164,8 +164,17 @@
                         <p class="text-sm text-gray-600">
                             @foreach (__('breaches.options.notice_status') as $key => $label){{ $label }}: {{ Display::number((string) ($notices[$key] ?? 0)) }}@if (! $loop->last) · @endif @endforeach
                         </p>
+                        @if ($smsCounts !== [])
+                            <p class="text-sm text-gray-600">{{ __('breaches.sms_states') }}: @foreach (__('breaches.options.sms_status') as $key => $label)@if (($smsCounts[$key] ?? 0) > 0){{ $label }} {{ Display::number((string) $smsCounts[$key]) }} · @endif @endforeach</p>
+                            @if (($smsCounts['failed'] ?? 0) > 0)<p class="text-sm text-amber-800">{{ __('breaches.sms_failed_help') }}</p>@endif
+                            @if (($smsCounts['waiting'] ?? 0) > 0 && ! $canSms)<p class="text-sm text-amber-800">{{ __('breaches.plan.sms_off') }}</p>@endif
+                        @endif
                         @if ($incident->users_notified_at)<p class="text-sm text-emerald-700">{{ __('breaches.notice_finished', ['date' => $at($incident->users_notified_at)]) }}</p>@endif
                         @if ($pending > 0)<p class="text-sm text-amber-800">{{ __('breaches.msg.notices_pending', ['n' => Display::number((string) $pending)]) }}</p>@endif
+                        @if ($pending > 0 && ! $closed && $incident->notice_paused_at)
+                            <p class="mt-2 text-sm font-medium text-amber-900">{{ __('breaches.notice_held') }}</p>
+                            @if ($can['approve'] && ($notices['pending'] ?? 0) > 0)@include('breaches::breaches._plan')@endif
+                        @endif
                         @if ($can['approve'] && ! $closed && $pending > 0)
                             <form method="POST" action="{{ route($incident->notice_paused_at ? 'admin.breach_incidents.notice.resume' : 'admin.breach_incidents.notice.pause', $incident) }}" class="mt-3">
                                 @csrf @method('PATCH')
@@ -194,11 +203,14 @@
                                 <p class="mt-1 font-semibold">{{ $title }}</p>
                                 <p class="mt-1 whitespace-pre-line">{{ $body }}</p>
                                 <p class="mt-3 text-xs text-gray-500">SMS: {{ \App\Modules\Breaches\Support\BreachMessenger::smsText('bn') }}</p>
+                                @if ($plan['guardians'] > 0)<p class="mt-1 text-xs text-gray-500">SMS ({{ __('breaches.plan.guardians', ['n' => Display::number((string) $plan['guardians'])]) }}): {{ \App\Modules\Breaches\Support\BreachMessenger::guardianText() }}</p>@endif
                             </div>
                             @if ($can['approve'] && ! $closed)
+                                @include('breaches::breaches._plan')
                                 <form method="POST" action="{{ route('admin.breach_incidents.notice.approve', $incident) }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end"
                                       onsubmit="return confirm(@js(__('breaches.approve_confirm')))">
                                     @csrf
+                                    <input type="hidden" name="seen" value="{{ \App\Modules\Breaches\Support\BreachNotices::seal($incident) }}">
                                     <x-form.text name="step_up_code" id="approve_step_up" :label="__('breaches.fields.step_up_code')" inputmode="numeric" autocomplete="one-time-code" required />
                                     <button type="submit" class="btn-primary h-11">{{ __('breaches.notice_approve') }}</button>
                                 </form>

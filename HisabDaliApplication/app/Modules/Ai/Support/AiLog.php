@@ -16,9 +16,9 @@ final class AiLog
     /** Clear the texts of rows older than ai.log_days. Returns the number of rows cleared. */
     public static function purgeText(?CarbonImmutable $now = null): int
     {
-        $before = ($now ?? CarbonImmutable::now())->subDays((int) AiSettings::get('log_days'));
+        $before = \App\Support\Privacy\Retention::before('ai_inputs', ($now ?? CarbonImmutable::now())->subDays((int) AiSettings::get('log_days')), $now);
 
-        return AiCall::query()
+        return \App\Support\Privacy\Retention::free(AiCall::query(), 'ai_inputs', 'business_id', ['user_id'])
             ->where('created_at', '<', $before)
             ->whereNull('text_purged_at')
             ->where(fn ($q) => $q->whereNotNull('masked_input')->orWhereNotNull('masked_output'))

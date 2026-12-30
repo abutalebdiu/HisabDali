@@ -233,11 +233,11 @@ final class Goods
     {
         $before = now()->subMonthsNoOverflow(max(1, (int) BookingRules::get('photos_months')));
         $gone = 0;
-        WarrantyPhoto::query()->where('created_at', '<', $before)->chunkById(200, function ($photos) use (&$gone) {
+        WarrantyPhoto::query()->where('created_at', '<', $before)->whereNotIn('service_warranty_claim_id', \App\Modules\DataRetention\Support\Holds::held(DB::table('service_warranty_claims'), 'service_bookings', 'business_id', ['user_id'])->select('id'))->chunkById(200, function ($photos) use (&$gone) {
             BookingPhotos::remove($photos->pluck('file_path')->all());
             $gone += WarrantyPhoto::query()->whereKey($photos->modelKeys())->delete();
         });
-        GoodsLine::query()->whereNotNull('photo_path')->where('created_at', '<', $before)->chunkById(200, function ($lines) use (&$gone) {
+        GoodsLine::query()->whereNotNull('photo_path')->where('created_at', '<', $before)->whereNotIn('service_goods_list_id', DB::table('service_goods_lists')->whereIn('service_booking_id', \App\Modules\DataRetention\Support\Holds::held(DB::table('service_bookings'), 'service_bookings', 'business_id', ['user_id'])->select('id'))->select('id'))->chunkById(200, function ($lines) use (&$gone) {
             $gone += GoodsLine::query()->whereKey($lines->modelKeys())->update(['photo_path' => null]);
             self::dropPictures($lines->pluck('photo_path')->all());
         });

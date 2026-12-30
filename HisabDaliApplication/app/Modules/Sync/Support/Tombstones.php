@@ -71,8 +71,23 @@ final class Tombstones
     /** Remove tombstones older than the cursor horizon. Returns rows removed. */
     public static function prune(): int
     {
-        return SyncTombstone::query()
-            ->where('deleted_at', '<', now()->subDays((int) SyncSettings::get('tombstone_days')))
+        return \App\Support\Privacy\Retention::free(SyncTombstone::query(), 'sync_changes', 'business_id')
+            ->where('deleted_at', '<', self::oldest())
             ->delete();
+    }
+
+    /** M26.06 (batch 49): deletes older than this go tonight. */
+    private static function oldest(): \Carbon\CarbonImmutable
+    {
+        return \App\Support\Privacy\Retention::before('sync_changes', now()->subDays((int) SyncSettings::get('tombstone_days')));
+    }
+
+    /**
+     * Deletes older than this may be gone, so a phone that comes back later loads everything again. Never further back than
+     * tombstone_days: "keep for the law" today does not bring back what went last night.
+     */
+    public static function horizon(): \Carbon\CarbonImmutable
+    {
+        return self::oldest()->max(now()->subDays((int) SyncSettings::get('tombstone_days')));
     }
 }

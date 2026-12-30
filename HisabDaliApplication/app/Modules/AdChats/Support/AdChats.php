@@ -202,11 +202,11 @@ final class AdChats
     /** The job of each night: old talks and their pictures, old looks and calls. @return int talks */
     public static function run(): int
     {
-        $old = now()->subMonths((int) AdChatRules::get('chat_months'));
-        AdLook::query()->where('created_at', '<', $old)->delete();
+        $old = \App\Support\Privacy\Retention::before('messages', now()->subMonths((int) AdChatRules::get('chat_months')));
+        \App\Support\Privacy\Retention::free(AdLook::query(), 'messages', people: ['user_id'])->where('created_at', '<', $old)->delete();
         AdCalls::run();
 
-        return self::purge(fn ($q) => $q->where(fn ($w) => $w->where('last_at', '<', $old)->orWhere('delete_after', '<=', now())));
+        return self::purge(fn ($q) => \App\Support\Privacy\Retention::free($q, 'messages', people: ['poster_id', 'buyer_id'])->where(fn ($w) => $w->where('last_at', '<', $old)->orWhere('delete_after', '<=', now())));
     }
 
     // -------------------------------------------------------------- inside

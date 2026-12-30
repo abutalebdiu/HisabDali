@@ -3,13 +3,12 @@
 // M01.05 Devices, sessions and account delete, on the website's account area.
 // Added by hand (the generator's routes/panel/devices.php was moved here: a
 // person may have no business, so these pages are not in the business panel).
-// NOT LOADED until routes/site.php loads module route files
-// (Modules::routeFiles('site'), see the build report). Gives:
+// Loaded by routes/site.php (Modules::routeFiles). Gives:
 //   /account/devices                     account.devices.index        (signed in)
 //   /account/devices/{device}/sign-out   account.devices.sign_out     (signed in)
 //   /account/devices/sign-out-others     account.devices.sign_out_others
 //   /account/delete                      account.deletion.show        (signed in, or the public page PG-W22)
-//   /account/delete/code                 account.deletion.code        (OTP stand-in)
+//   /account/delete/code                 account.deletion.code        (a code by SMS)
 //   /account/delete  POST / DELETE       account.deletion.store / account.deletion.cancel (cancel: signed in)
 
 use App\Modules\AccountSecurity\Controllers\AccountDeletionController;

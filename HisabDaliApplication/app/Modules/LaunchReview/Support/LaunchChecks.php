@@ -13,10 +13,14 @@ use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\PaymentSecurity\Support\Checks;
 use App\Modules\PaymentSecurity\Support\PaymentSecurity;
 use App\Modules\PaymentSecurity\Support\Report;
+use App\Modules\Policies\Models\PolicyDocument;
 use App\Modules\Policies\Support\PolicyPages;
 use App\Modules\SiteMessages\Support\SiteMessages;
 use App\Modules\Storefront\Support\StorefrontSettings;
 use App\Modules\SystemHealth\Models\SystemAlert;
+use App\Modules\SystemHealth\Support\BackupException;
+use App\Modules\SystemHealth\Support\Backups;
+use App\Modules\SystemHealth\Support\MonitorSettings;
 use App\Support\Display;
 use Closure;
 use Illuminate\Contracts\Http\Kernel;
@@ -40,12 +44,12 @@ final class LaunchChecks
     public const AREAS = [
         'signin' => ['stand_ins' => ['critical', false], 'cookies' => ['high', true],'csrf' => ['critical', false], 'brakes' => ['medium', false]],
         'access' => ['admin_doors' => ['critical', false], 'account_doors' => ['critical', false]],
-        'orders' => ['samples' => ['high', false], 'sample_pages' => ['medium', false], 'policies' => ['high', false]],
+        'orders' => ['samples' => ['high', false], 'sample_pages' => ['medium', false], 'policies' => ['high', false], 'policy_lawyer' => ['high', false]],
         'uploads' => ['private_disk' => ['critical', false], 'headers' => ['medium', false]],
-        'personal' => ['encrypted' => ['critical', false]],
+        'personal' => ['encrypted' => ['critical', false], 'retention' => ['medium', false]],
         'admins' => ['two_step' => ['high', false], 'known_passwords' => ['critical', false]],
         'config' => ['debug' => ['critical', true], 'app_key' => ['critical', true], 'env' => ['high', true], 'address' => ['high', true], 'log_level' => ['low', true]],
-        'backups' => ['backup' => ['high', true], 'restore' => ['high', true]],
+        'backups' => ['backup' => ['high', true], 'restore' => ['high', true], 'far_copy' => ['high', false]],
         'alerts' => ['scheduler' => ['high', true], 'open_alerts' => ['high', false]],
         'payments' => ['gateways' => ['critical', false], 'test_gateway' => ['critical', true], 'constraints' => ['critical', true], 'throttle' => ['high', true]],
         'delivery' => ['courier_test' => ['high', false]],
@@ -242,6 +246,13 @@ final class LaunchChecks
         return self::named(array_values(array_filter(['terms', 'privacy', 'refund'], fn (string $type) => PolicyPages::live($type) === null)));
     }
 
+    /** M24.04 (batch 49): each policy that is live was looked at by a lawyer, as an admin wrote down. */
+    private static function checkPolicyLawyer(): array
+    {
+        return self::named(PolicyDocument::query()->live()->orderBy('doc_type')->get()->reject->lawyerSaw()
+            ->map(fn (PolicyDocument $d) => __('policies.options.doc_type.'.$d->doc_type).' '.Display::digits($d->version))->values()->all());
+    }
+
     /** The disk of NID pictures, papers and chats must not be reachable by an address. */
     private static function checkPrivateDisk(): array
     {
@@ -286,6 +297,12 @@ final class LaunchChecks
         return self::named($bad);
     }
 
+    /** M26.06 (batch 49): does data past its keeping period really go at night, or is it only counted. */
+    private static function checkRetention(): array
+    {
+        return [\App\Modules\DataRetention\Support\RetentionMode::isReal(), []];
+    }
+
     private static function checkTwoStep(): array
     {
         $admins = PlatformAdmin::query()->where('status', PlatformAdmin::ACTIVE)->orderBy('name')->get();
@@ -318,6 +335,20 @@ final class LaunchChecks
         }
 
         return [$n === 0, ['count' => $n, 'list' => $bad]];
+    }
+
+    /** M26.02 (batch 49): last night's backup lies in a second place too. Whoever's hosting makes the backups (HISAB_BACKUP=false) answers for that at the point "restore_seen". */
+    private static function checkFarCopy(): array
+    {
+        $state = Backups::state();
+        $problem = match (true) {
+            ! $state['on'] => null,
+            $state['far']['problem'] !== null => $state['far']['problem'],
+            $state['base'] === null || $state['base']->far_at === null || $state['base']->far_at->lt(now()->subHours((int) MonitorSettings::get('backup_base_max_age_hours'))) => $state['base']?->far_error ?? 'far_not_yet',
+            default => null,
+        };
+
+        return [$problem === null, ['list' => $problem === null ? [] : [BackupException::words($problem)]]];
     }
 
     private static function checkOpenAlerts(): array

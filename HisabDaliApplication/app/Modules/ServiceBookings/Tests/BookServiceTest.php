@@ -76,7 +76,7 @@ class BookServiceTest extends TestCase
         $this->send(['mobile' => '01711000001'])->assertRedirect(route('login'));
         $back = (string) session('url.intended');
         Otp::$sent = [];
-        $form = ['name' => 'রহিম উদ্দিন', 'mobile' => '01711000001', 'district' => 'dhaka', 'upazila' => 'সাভার', 'password' => 'dhan2026bd', 'password_confirmation' => 'dhan2026bd', 'consent' => '1'];
+        $form = ['name' => 'রহিম উদ্দিন', 'mobile' => '01711000001', 'district' => 'dhaka', 'upazila' => 'সাভার', 'password' => 'dhan2026bd', 'password_confirmation' => 'dhan2026bd', 'consent' => '1', 'is_minor' => '0'];
         $this->post(route('register.code'), $form)->assertSessionHasNoErrors();
         $this->post(route('register.store'), $form + ['otp' => (string) end(Otp::$sent)['code']])->assertSessionHasNoErrors()->assertRedirect($back);
         $this->get($back)->assertOk()->assertSee('কলেজ রোড')->assertSee(__('service_booking.form.kept'));

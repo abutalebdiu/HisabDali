@@ -1,7 +1,7 @@
 {{-- M57.03, M58.04 All vaccines and medicine of one flock or cow. Needs $unit, $batch, $key, $who, $open, $past, $today, $options (plans for it), $runs. Added by hand (batch 35). --}}
 @php
     use App\Support\Display;
-    $home = $batch !== null ? (Route::has('panel.poultry_flocks.show') ? route('panel.poultry_flocks.show', $batch) : null) : (Route::has('panel.dairy_cows.show') ? route('panel.dairy_cows.show', $unit) : null);
+    $home = $batch !== null ? (Route::has('panel.poultry_flocks.show') ? route('panel.poultry_flocks.show', $batch) : null) : (Route::has('panel.dairy_cows.show') && \App\Modules\Reports\Support\ModuleSwitch::on(\App\Support\Access\CurrentBusiness::get(), 'M58') ? route('panel.dairy_cows.show', $unit) : null);
 @endphp
 <x-layouts.panel :title="$who">
     <a href="{{ $home ?? route('panel.care_plans.index') }}" class="btn-link !px-0">← {{ $home ? $who : __('care_plans.title') }}</a>

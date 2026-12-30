@@ -254,7 +254,9 @@ final class QrMessages
             ->update(['state' => QrMessage::CLOSED, 'closed_at' => now(), 'closed_by' => null]);
         $gone = 0;
 
-        foreach (QrMessage::withoutGlobalScope('business')->where('state', QrMessage::CLOSED)->where('closed_at', '<', now()->subMonthsNoOverflow((int) QrMessageSettings::get('keep_months')))->orderBy('id')->pluck('id') as $id) {
+        $old = \App\Support\Privacy\Retention::before('messages', now()->subMonthsNoOverflow((int) QrMessageSettings::get('keep_months')));
+
+        foreach (\App\Support\Privacy\Retention::free(QrMessage::withoutGlobalScope('business'), 'messages', 'business_id', ['user_id'])->where('state', QrMessage::CLOSED)->where('closed_at', '<', $old)->orderBy('id')->pluck('id') as $id) {
             try {
                 $gone += self::remove((string) $id);
             } catch (Throwable $e) {

@@ -5,28 +5,18 @@ namespace App\Modules\SystemHealth\Support;
 use App\Models\User;
 use App\Modules\SystemHealth\Models\BackupRun;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Process;
 
 /**
- * M26.02 The record of backups (backup_runs) and the stand-in backup
- * command. Added by hand.
+ * M26.02 The record of backups (backup_runs). Added by hand.
  *
- * The backup itself is a duty of the hosting (OI-03, OI-140): WAL archiving
- * and the nightly base backup of a managed PostgreSQL service, or pg_dump /
- * pgBackRest on a server the team runs. This class only RECORDS what was
- * done, so backup.check and PG-D23 can show its age, size and checksum:
+ * Since batch 49 the server makes a backup by itself every night: Backups
+ * makes it, this class writes the row. Where the hosting makes them instead
+ * (WAL archiving and base backups of a managed PostgreSQL service, OI-140),
+ * its reports go through record():
  *
- *  - record(): one finished row from a hosting report (artisan
- *    "hisab:backup-record", SHARED CHANGES) or a hand entry;
+ *  - record(): one finished row from a hosting report or a hand entry;
  *  - start() / finish(): a running row, finished later;
- *  - runCommand(): the console-callable stand-in that WOULD run pg_dump
- *    through the configured command. The command is NULL by default
- *    (config hisabdali.system_health.backup_command), so on this server
- *    nothing runs and the method returns status "disabled" without writing
- *    a row. When configured, the database password is passed only as the
- *    PGPASSWORD environment variable of that one process: it is never in
- *    the command line, a table or a log. The command's output is not kept
- *    (it may name hosts); a failure keeps only "exit_<code>".
+ *  - runCommand(): one backup of the database, when that is on;
  *  - status(): ages of the last good base backup and WAL archive (RPO).
  *
  * Labels are names only: anything that looks like an address with a
@@ -59,48 +49,14 @@ final class BackupRuns
     }
 
     /**
-     * Run the configured backup command once (console only; never from a web request).
+     * One backup of the database now, when the nightly one is on (console and scheduler only; never from a web
+     * request). The whole night, with the files, the second place and the keeping rule, is Backups::run().
      *
      * @return array{status: string, run_id?: string, error_code?: string}
      */
     public static function runCommand(): array
     {
-        $command = HealthSettings::get('backup_command');
-
-        if (! is_array($command) || $command === []) {
-            return ['status' => 'disabled'];
-        }
-
-        $label = 'base-'.now('Asia/Dhaka')->format('Y-m-d-Hi');
-        $dir = storage_path('app/'.trim((string) HealthSettings::get('backup_dir'), '/'));
-        if (! is_dir($dir)) {
-            mkdir($dir, 0700, true);
-        }
-        $file = $dir.'/'.$label.'.dump';
-
-        $run = self::start('base', $label, 'command', (string) HealthSettings::get('backup_location_label'));
-        $args = array_map(fn ($part) => str_replace('{file}', $file, (string) $part), $command);
-
-        try {
-            $result = Process::timeout((int) HealthSettings::get('backup_timeout_seconds'))
-                ->env(self::databaseEnv())
-                ->run($args);
-        } catch (\Throwable) {
-            self::finish($run, 'failed', null, null, 'command_error');
-
-            return ['status' => 'failed', 'run_id' => (string) $run->getKey(), 'error_code' => 'command_error'];
-        }
-
-        if (! $result->successful() || ! is_file($file)) {
-            $code = 'exit_'.(int) $result->exitCode();
-            self::finish($run, 'failed', null, null, $code);
-
-            return ['status' => 'failed', 'run_id' => (string) $run->getKey(), 'error_code' => $code];
-        }
-
-        self::finish($run, 'ok', (int) filesize($file), hash_file('sha256', $file) ?: null);
-
-        return ['status' => 'ok', 'run_id' => (string) $run->getKey()];
+        return Backups::on() ? Backups::database() : ['status' => 'disabled'];
     }
 
     /**
@@ -186,19 +142,5 @@ final class BackupRuns
         } catch (\Throwable) {
             return null;
         }
-    }
-
-    /** PG* variables for the backup process only. The password goes nowhere else. @return array<string, string> */
-    private static function databaseEnv(): array
-    {
-        $c = (array) config('database.connections.'.HealthSettings::get('backup_connection'), []);
-
-        return array_filter([
-            'PGHOST' => (string) ($c['host'] ?? ''),
-            'PGPORT' => (string) ($c['port'] ?? ''),
-            'PGDATABASE' => (string) ($c['database'] ?? ''),
-            'PGUSER' => (string) ($c['username'] ?? ''),
-            'PGPASSWORD' => (string) ($c['password'] ?? ''),
-        ], fn ($v) => $v !== '');
     }
 }

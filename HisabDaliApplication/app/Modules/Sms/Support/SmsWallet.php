@@ -3,7 +3,7 @@
 namespace App\Modules\Sms\Support;
 
 use App\Models\Business;
-use App\Modules\AccountSecurity\Support\Notice;
+use App\Modules\Notifications\Support\Notify;
 use App\Modules\Sms\Models\SmsMessage;
 use App\Modules\Sms\Models\SmsWalletAccount;
 use App\Modules\Sms\Models\SmsWalletEntry;
@@ -29,9 +29,9 @@ use InvalidArgumentException;
  *
  * Alerts (BR-M22.07-03): one when the balance falls to the owner's limit or
  * below, one when it reaches 0; no new alert until a purchase or grant
- * lifts it above the limit. The alert goes to the owner through the in-app
- * stand-in (AccountSecurity Notice::inApp, until the inbox M22.02 exists)
- * and shows on the balance page and the dashboard card (alert_level).
+ * lifts it above the limit. The alert is a notice in the app (Notify, types
+ * sms.balance_low and sms.balance_empty) with the page to buy SMS, and shows
+ * on the balance page and on the dashboard card (alert_level).
  *
  * Works outside the panel too (jobs, admin grants): every query names the
  * business and skips the panel's business scope.
@@ -133,9 +133,10 @@ final class SmsWallet
 
     /**
      * Takes the segments of one SMS from a locked wallet that holds enough
-     * (BR-M22.06-01, wallet entry reason "send"), then raises the low or
-     * empty alert when this crossed it. Call inside the same transaction as
-     * lockedAccount(). Returns the new balance.
+     * (BR-M22.06-01, wallet entry reason "send") and marks the low or empty
+     * alert when this crossed it ($wallet->wasChanged('alert_level')); the
+     * notice itself is tellOwner(), once the SMS really went. Call inside the
+     * same transaction as lockedAccount(). Returns the new balance.
      *
      * @internal BusinessSms only.
      */
@@ -157,11 +158,13 @@ final class SmsWallet
 
         self::entry($business, -$segments, SmsWalletEntry::SEND, $after, $message, $userId, null);
 
-        if ($alert !== null) {
-            DB::afterCommit(fn () => self::notifyOwner($business, $alert, $after));
-        }
-
         return $after;
+    }
+
+    /** The SMS that crossed the limit did not go and came back: as if it had never been marked. @internal BusinessSms only. */
+    public static function unmark(Business $business, ?string $level): void
+    {
+        SmsWalletAccount::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('balance', '>', 0)->update(['alert_level' => $level]);
     }
 
     /** low, empty or null: the alert this new balance calls for, given the last one sent (BR-M22.07-03). */
@@ -176,19 +179,18 @@ final class SmsWallet
         return $limit > 0 && $after <= $limit && $wallet->alert_level === null ? SmsWalletAccount::LOW : null;
     }
 
-    /** In-app stand-in to the owner: MSG-M22.07-01 or -02. */
-    private static function notifyOwner(Business $business, string $alert, int $balance): void
+    /**
+     * MSG-M22.07-01 or -02 in the app (and a push), to the owner and whoever
+     * may buy SMS (the type's permission), with the page to buy. Never an SMS.
+     *
+     * @internal BusinessSms only.
+     */
+    public static function tellOwner(Business $business, string $alert, int $balance): void
     {
-        $owner = $business->owner;
-        if (! $owner) {
-            return;
-        }
+        $key = $alert === SmsWalletAccount::EMPTY ? 'empty' : 'low';
 
-        $text = $alert === SmsWalletAccount::EMPTY
-            ? __('sms.alert.empty', [], 'bn')
-            : __('sms.alert.low', ['count' => strtr((string) $balance, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯'])], 'bn');
-
-        Notice::inApp($owner, $business->name.': '.$text);
+        Notify::send($business, null, 'sms.balance_'.$key, ['count' => $balance, 'title_key' => 'sms.alert.'.$key.'_title', 'body_key' => 'sms.alert.'.$key],
+            route('panel.sms_purchases.index', absolute: false));
     }
 
     private static function entry(Business $business, int $change, string $reason, int $after, ?Model $ref, ?string $userId, ?string $note): SmsWalletEntry

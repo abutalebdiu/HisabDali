@@ -74,8 +74,10 @@
                     <form method="POST" action="{{ route('panel.staff.resend', $membership) }}">
                         @csrf
                         <button type="submit" class="btn-primary w-full justify-center" @disabled($resendsLeft <= 0)>@include('site.partials.icon', ['name' => 'chat', 'class' => 'h-4 w-4']) {{ __('staff.resend') }}</button>
+                        @if ($resendsLeft > 0)@include('staff::staff.partials.sms_tick', ['for' => $membership])@endif
                         <p class="help text-center">{{ $resendsLeft > 0 ? __('staff.resend_left', ['count' => Display::number($resendsLeft)]) : __('staff.resend_limit', ['max' => Display::number(config('hisabdali.staff.max_resends'))]) }}</p>
                     </form>
+                    @include('staff::staff.partials.sms_copy')
                     @endallowed
                     @allowed('core.business.member.delete')
                     <form method="POST" action="{{ route('panel.staff.destroy', $membership) }}">
@@ -103,6 +105,7 @@
                     <form method="POST" action="{{ route('panel.staff.restore', $membership) }}">
                         @csrf
                         <button type="submit" class="btn-primary w-full justify-center">{{ __('staff.invite_again') }}</button>
+                        @include('staff::staff.partials.sms_tick', ['for' => $membership])
                     </form>
                     @endallowed
                 @endif

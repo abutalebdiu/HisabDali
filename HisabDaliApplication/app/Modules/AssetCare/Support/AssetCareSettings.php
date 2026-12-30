@@ -55,10 +55,10 @@ final class AssetCareSettings
         return in_array($asset->asset_type, (array) self::get('holder_types'), true);
     }
 
-    /** Asset types of the setting that the business uses: key => name. @return array<string, string> */
+    /** Asset types of the setting that the business uses or has: key => name. @return array<string, string> */
     public static function types(string $key, ?Business $business): array
     {
-        return array_intersect_key(AssetTypes::forBusiness($business), array_flip((array) self::get($key)));
+        return array_intersect_key(AssetTypes::present($business), array_flip((array) self::get($key)));
     }
 
     /** What the meter of this asset counts when nobody wrote anything yet: km, hour or null. */

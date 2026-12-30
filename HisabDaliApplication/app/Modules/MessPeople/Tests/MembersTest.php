@@ -223,7 +223,8 @@ class MembersTest extends TestCase
         $this->assertSame([MessRoles::MEMBER, Membership::ACTIVE, '+8801711000902'], [$membership->role->key, $membership->status, $membership->mobile]);
         $login(['access' => 'invite'])->assertSessionHasErrors('mobile');
 
-        $this->messAs(User::query()->findOrFail($membership->user_id)->forceFill(['must_change_password' => false]));
+        // The own password and the question about the age (batch 49) are behind him.
+        $this->messAs(User::query()->findOrFail($membership->user_id)->forceFill(['must_change_password' => false, 'age_asked_at' => now()]));
         foreach ([route('panel.mess_members.index'), route('panel.mess_members.show', $this->mate['tuhin']), route('panel.mess_members.create'), route('panel.mess_rooms.index'), route('panel.mess_manager.index'), route('panel.mess_manager.hand', ['to' => $karim->getKey()]), route('panel.parties.index')] as $address) {
             $this->get($address)->assertForbidden();
         }

@@ -9,6 +9,7 @@ use App\Modules\Lots\Controllers\LotAlertController;
 use App\Modules\Lots\Controllers\LotController;
 use App\Modules\Lots\Controllers\LotItemController;
 use App\Modules\Lots\Controllers\LotSplitController;
+use App\Modules\ModuleRegistry\Middleware\ModuleNotClosed;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('lots')->name('lots.')->group(function () {
@@ -17,7 +18,7 @@ Route::prefix('lots')->name('lots.')->group(function () {
     Route::get('/pick', [LotController::class, 'pick'])->name('pick')->middleware('permission:core.inventory.stock.view');
 
     Route::get('/alerts', [LotAlertController::class, 'index'])->name('alerts')->middleware('permission:core.inventory.lot.view');
-    Route::post('/alerts/settings', [LotAlertController::class, 'updateSettings'])->name('alerts_settings')->middleware('permission:core.business.settings.update');
+    Route::post('/alerts/settings', [LotAlertController::class, 'updateSettings'])->name('alerts_settings')->middleware([ModuleNotClosed::class.':M09', 'permission:core.business.settings.update']);
     Route::post('/alerts/check', [LotAlertController::class, 'check'])->name('alerts_check')->middleware('permission:core.inventory.lot.update');
 
     Route::get('/items', [LotItemController::class, 'index'])->name('items')->middleware('permission:core.inventory.item.update');

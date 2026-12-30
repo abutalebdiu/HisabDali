@@ -79,6 +79,8 @@ class DadonPrivacyTest extends TestCase
 
     public function test_what_a_sardar_is_owed_for_work_is_on_no_page_of_suppliers(): void
     {
+        // The set-up switches purchases off; since batch 49 that closes the pages this test looks at.
+        $this->partsOn($this->business, 'M11');
         $id = (string) $this->kalam->party_id;
         $this->earn($id, 85413);
         $rights = ['core.purchase.purchase.create', 'core.purchase.purchase.view', 'core.purchase.supplier_payment.create', 'core.purchase.supplier_payment.view', 'core.ledger.loan.create', 'core.ledger.loan.view'];

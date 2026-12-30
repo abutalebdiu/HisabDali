@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
 use App\Models\Membership;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Support\Access\CurrentBusiness;
-use App\Support\Site\BusinessGuide;
 use Illuminate\View\View;
 
 /**
@@ -18,7 +18,7 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         $business = CurrentBusiness::get();
-        $guide = BusinessGuide::find($business->type);
+        $guide = BusinessTypeCatalog::guide($business->type);
 
         $staff = Membership::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 

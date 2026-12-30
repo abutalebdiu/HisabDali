@@ -33,9 +33,10 @@ final class VoucherAccess
         return (string) (VoucherSettings::get('view_keys.'.$type) ?? 'core.ledger.account.view');
     }
 
+    /** A voucher stays in the books when the module that wrote it is switched off later (batch 49), so Access::holds. */
     public static function canView(string $type): bool
     {
-        return Access::allows(self::viewKey($type));
+        return Access::holds(self::viewKey($type));
     }
 
     /** Batch 30 (M49.03): vouchers on what an association lent to a member, for who may not see such loans; batch 42 (M72.03): the same for money given ahead at a brick kiln. $sees, $dadons: when it was asked already. */

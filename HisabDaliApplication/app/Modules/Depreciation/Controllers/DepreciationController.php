@@ -32,7 +32,7 @@ class DepreciationController extends Controller
         $years = self::years($business);
         $start = is_string($request->query('year')) && isset($years[$request->query('year')]) ? $request->query('year') : FiscalYear::start($today, $business);
         $to = min(FiscalYear::end($start), $today);
-        $types = array_diff_key(AssetTypes::forBusiness($business), array_flip((array) DepreciationSettings::get('not_types')));
+        $types = array_diff_key(AssetTypes::present($business), array_flip((array) DepreciationSettings::get('not_types')));
         $type = is_string($request->query('type')) && isset($types[$request->query('type')]) ? $request->query('type') : null;
         $register = Register::of($business, $start, $to, $type);
 

@@ -68,11 +68,7 @@ final class Prices
         $out = [];
 
         foreach ($keys as $key) {
-            if (FeeSettings::isFree($key) || ! ModuleSwitch::on($business, $key) || ! Entitlements::opens($plan, $key)) {
-                continue;
-            }
-
-            $price = PriceRuleMath::price(self::rules(), BillingPriceRule::MODULE, $business->type, $plan->key, $key, $day, 0);
+            $price = ModuleSwitch::on($business, $key) ? self::module($business, $plan, $key, $day) : 0;
 
             if ($price > 0) {
                 [$bn, $en] = self::moduleNames($key);
@@ -81,6 +77,30 @@ final class Prices
         }
 
         return $out;
+    }
+
+    /** What one module of the plan costs this business a month, whether it is on or not; 0 when it is free or not in the plan. */
+    private static function module(Business $business, BillingPlan $plan, string $key, string $day): int
+    {
+        return FeeSettings::isFree($key) || ! Entitlements::opens($plan, $key) ? 0
+            : PriceRuleMath::price(self::rules(), BillingPriceRule::MODULE, $business->type, $plan->key, $key, $day, 0);
+    }
+
+    /**
+     * What these parts of the plan ("M33") would add to the bill of a month (batch 49: said on /panel/modules before the
+     * switch). Nothing while the fee system is off.
+     *
+     * @param  list<string>  $codes
+     */
+    public static function ofCodes(Business $business, array $codes): int
+    {
+        if (! FeeSettings::enabled() || ($plan = Plans::billed($business, Subscriptions::for($business))) === null) {
+            return 0;
+        }
+
+        $keys = array_filter(array_unique(array_filter(array_column(self::rules(), 'module_key'))), fn (string $key) => in_array(ModuleSwitch::code($key), $codes, true));
+
+        return array_sum(array_map(fn (string $key) => self::module($business, $plan, $key, self::day(null)), $keys));
     }
 
     /** Fee and paid modules together, before any discount. */

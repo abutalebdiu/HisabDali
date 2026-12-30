@@ -7,6 +7,7 @@ use App\Modules\ExpiryWatch\Support\AlertDays;
 use App\Modules\Items\Models\Item;
 use App\Modules\Lots\Models\Lot;
 use App\Modules\Lots\Models\StockAlert;
+use App\Modules\ModuleRegistry\Support\BusinessModules;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\StockQty;
 use App\Support\Display;
@@ -57,6 +58,10 @@ final class StockAlerts
 
         foreach (array_chunk($ids, 200) as $chunk) {
             foreach (Business::query()->whereIn('id', $chunk)->get() as $business) {
+                if (BusinessModules::closed($business, 'M09')) {
+                    continue; // stock is switched off here (batch 49, M31.03)
+                }
+
                 try {
                     $one = self::runFor($business, $today);
                 } catch (\Throwable $e) {

@@ -446,7 +446,7 @@ final class ProviderChecks
         $today = ProviderGate::today();
         $most = (int) ProviderRules::get('batch');
 
-        foreach (ProviderPaper::query()->whereNotNull('purge_on')->where('purge_on', '<=', $today)->orderBy('purge_on')->limit($most)->get() as $paper) {
+        foreach (ProviderPaper::query()->whereNotNull('purge_on')->where('purge_on', '<=', $today)->whereNotIn('service_provider_id', \App\Modules\DataRetention\Support\Holds::held(DB::table('service_providers'), 'service_bookings', 'business_id')->select('id'))->orderBy('purge_on')->limit($most)->get() as $paper) {
             DB::transaction(function () use ($paper, $today, &$out) {
                 $row = self::lock($paper->provider);
                 $p = ProviderPaper::query()->whereKey($paper->getKey())->lockForUpdate()->first();

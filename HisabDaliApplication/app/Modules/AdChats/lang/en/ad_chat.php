@@ -186,6 +186,7 @@ return [
         'prove' => 'Prove your own mobile number first to get in touch.',
         'own' => 'This is your own ad.',
         'gone' => 'This ad is no longer there.',
+        'age' => 'Please tell us first whether you are 18 or older. The question comes when you open My account.',
         'minor' => 'Getting in touch about ads is only for people of 18 years or more.',
         'banned' => 'Ads and getting in touch are stopped for you now. The reason stands on the page "My ads".',
         'blocked' => 'This person does not take your messages or calls now.',

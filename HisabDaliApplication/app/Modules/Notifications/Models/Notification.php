@@ -61,6 +61,7 @@ class Notification extends Model
         return [
             'payload' => 'array',
             'urgent' => 'boolean',
+            'pinned' => 'boolean',
             'attempts' => 'integer',
             'scheduled_for' => 'datetime',
             'sent_at' => 'datetime',
@@ -109,6 +110,18 @@ class Notification extends Model
     public function scopeUnread(Builder $query): Builder
     {
         return $query->whereNull('read_at');
+    }
+
+    /** Pinned items not opened yet stand first (FR-M26.08-09), then the newest. */
+    public function scopeNewestFirst(Builder $query): Builder
+    {
+        return $query->orderByRaw('(pinned and read_at is null) desc')->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /** On top until the person opens it: "all read" leaves it. */
+    public function isPinned(): bool
+    {
+        return $this->pinned && ! $this->isRead();
     }
 
     /**

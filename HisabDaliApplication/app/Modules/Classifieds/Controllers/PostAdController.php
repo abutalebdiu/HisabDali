@@ -20,6 +20,8 @@ use App\Modules\Classifieds\Support\AdPhotos;
 use App\Modules\Classifieds\Support\Ads;
 use App\Modules\Classifieds\Support\AdSettings;
 use App\Modules\Classifieds\Support\AdTree;
+use App\Modules\Privacy\Support\Age;
+use App\Modules\Privacy\Support\Asking;
 use App\Support\BanglaInput;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -50,6 +52,11 @@ class PostAdController extends Controller
         }
 
         if (($why = Ads::whyNot($user)) !== null) {
+            // Nobody asked this person about the age yet (M26.04, batch 49): that first, and then back here.
+            if ($why === Age::ASK) {
+                return Asking::first($request);
+            }
+
             return response()->view('classifieds::site.stopped', ['why' => $why], 200);
         }
 

@@ -35,7 +35,7 @@
                         @include('site.partials.icon-tile', ['emoji' => $type['icon']])
                         <div class="min-w-0 flex-1">
                             <p class="font-semibold leading-snug text-gray-900 group-hover:text-emerald-700">{{ C::t($type) }}</p>
-                            <p class="mt-1 text-xs text-gray-500">{{ $groups[$type['group']]['icon'] }} {{ C::t($groups[$type['group']]) }}</p>
+                            <p class="mt-1 text-xs text-gray-500">{{ $groups[$type['group']]['icon'] }} {{ C::t($groups[$type['group']]) }}@if ($type['status'] === 'coming') <span class="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-800 ring-1 ring-inset ring-amber-200">{{ __('business_types.coming_soon') }}</span>@endif</p>
                             <p class="mt-3 flex items-center gap-1 text-sm font-medium text-emerald-700">{{ __('site.types.open') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</p>
                         </div>
                     </a>

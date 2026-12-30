@@ -89,7 +89,7 @@ final class Photos
     {
         $done = 0;
 
-        foreach (Business::query()->whereIn('id', LaundryPhoto::query()->withoutGlobalScope('business')->select('business_id'))->get() as $business) {
+        foreach (\App\Support\Privacy\Retention::free(Business::query(), 'mobile_numbers', 'id')->whereIn('id', LaundryPhoto::query()->withoutGlobalScope('business')->select('business_id'))->get() as $business) {
             $until = CarbonImmutable::now('Asia/Dhaka')->subMonths((int) LaundrySettings::of($business)['photo_months'])->toDateString();
             $old = LaundryPhoto::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())
                 ->whereHas('order.operation', fn ($q) => $q->whereIn('status', [LaundryOrder::DELIVERED, LaundryOrder::CANCELLED])->where('ends_on', '<', $until))->limit(500)->get();

@@ -13,15 +13,15 @@ use Illuminate\View\View;
 /**
  * M22.02 Notices on the website (/account/notices), for somebody who only
  * buys: the panel's own page needs a business. Those that belong to no
- * business: orders, complaints, reviews, saved products. Added by hand
- * (batch 17).
+ * business: orders, complaints, reviews, saved products and, since batch 49,
+ * the news of the person's own account. Added by hand (batch 17).
  */
 class MyNoticeController extends Controller
 {
     public function index(Request $request): View
     {
         return view('notifications::site.index', [
-            'notices' => $this->mine($request)->orderByDesc('created_at')->orderByDesc('id')->paginate((int) NotifySettings::get('per_page')),
+            'notices' => $this->mine($request)->newestFirst()->paginate((int) NotifySettings::get('per_page')),
             'unread' => $this->mine($request)->unread()->count(),
         ]);
     }
@@ -37,7 +37,8 @@ class MyNoticeController extends Controller
 
     public function readAll(Request $request): RedirectResponse
     {
-        $this->mine($request)->unread()->update(['read_at' => now(), 'status' => Notification::READ, 'updated_at' => now()]);
+        // A pinned one stays until it is opened itself (M26.08).
+        $this->mine($request)->unread()->where('pinned', false)->update(['read_at' => now(), 'status' => Notification::READ, 'updated_at' => now()]);
 
         return redirect()->route('account.notices')->with('status', __('my_notices.all_read'));
     }

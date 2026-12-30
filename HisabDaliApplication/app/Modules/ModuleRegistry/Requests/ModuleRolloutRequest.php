@@ -5,6 +5,8 @@ namespace App\Modules\ModuleRegistry\Requests;
 use App\Http\Requests\FormRequest;
 use App\Modules\ModuleRegistry\Models\PlatformModule;
 use App\Modules\ModuleRegistry\Support\ModuleCatalog;
+use App\Modules\ModuleRegistry\Support\Rollouts;
+use App\Support\Display;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
 use Illuminate\Validation\Rule;
@@ -19,6 +21,11 @@ use Illuminate\Validation\Validator;
  * - a module that is not built yet can only stay off;
  * - its hard dependencies must be on wherever it would be on (M31.03);
  * - it cannot be narrowed or switched off while modules that need it are on.
+ *
+ * M24.10 (batch 49): a pilot needs a district or a chosen business; "look"
+ * asks only what the change would do and saves nothing; where businesses have
+ * it on and would lose it, their number is typed to confirm, and one that
+ * needs it for another part stops the change.
  */
 class ModuleRolloutRequest extends FormRequest
 {
@@ -30,6 +37,17 @@ class ModuleRolloutRequest extends FormRequest
     protected function textFields(): array
     {
         return ['reason'];
+    }
+
+    protected function numericFields(): array
+    {
+        return ['confirm_count'];
+    }
+
+    /** "কী হবে দেখুন": nothing is saved. */
+    public function looks(): bool
+    {
+        return $this->boolean('look');
     }
 
     protected function prepareForValidation(): void
@@ -48,9 +66,11 @@ class ModuleRolloutRequest extends FormRequest
 
         return [
             'rollout' => ['required', Rule::in(PlatformModule::ROLLOUTS)],
-            'districts' => ['array', 'required_if:rollout,'.PlatformModule::ROLLOUT_PILOT],
+            'districts' => ['array', Rule::requiredIf(fn () => $this->input('rollout') === PlatformModule::ROLLOUT_PILOT && ! $this->hasChosen())],
             'districts.*' => ['string', Rule::in(array_keys(Locations::districts()))],
-            'reason' => ['required', ...FieldRules::shortText($reason[1]), 'min:'.$reason[0]],
+            'reason' => $this->looks() ? ['nullable', ...FieldRules::shortText($reason[1])] : ['required', ...FieldRules::shortText($reason[1]), 'min:'.$reason[0]],
+            'confirm_count' => ['nullable', 'integer', 'min:0'],
+            'expected' => ['nullable', 'string', 'max:64'],
         ];
     }
 
@@ -96,8 +116,38 @@ class ModuleRolloutRequest extends FormRequest
                 if ($blocking !== []) {
                     $validator->errors()->add('rollout', __('modules.has_dependants', ['modules' => $this->labels($blocking)]));
                 }
+
+                if ($this->looks() || $validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                // Changed by another admin since the page was opened (FR-M24.10-10).
+                if (filled($this->input('expected')) && $this->input('expected') !== self::mark($module)) {
+                    $validator->errors()->add('rollout', __('modules.errors.changed_meanwhile'));
+
+                    return;
+                }
+
+                $lose = Rollouts::impact($module, $rollout, $districts)['lose'];
+
+                if ($lose > 0 && (int) $this->input('confirm_count', 0) !== $lose) {
+                    $validator->errors()->add('confirm_count', __('modules.impact.confirm_wrong', ['count' => Display::number($lose)]));
+                }
             },
         ];
+    }
+
+    /** What the page showed as the rollout of now. */
+    public static function mark(PlatformModule $module): string
+    {
+        return md5($module->rollout.'|'.implode(',', (array) $module->pilot_districts));
+    }
+
+    private function hasChosen(): bool
+    {
+        $module = $this->route('module');
+
+        return $module instanceof PlatformModule && Rollouts::chosen($module)->exists();
     }
 
     /** Chosen district keys, unique and sorted. @return list<string> */
@@ -113,13 +163,14 @@ class ModuleRolloutRequest extends FormRequest
             'districts' => __('modules.fields.districts'),
             'districts.*' => __('modules.fields.districts'),
             'reason' => __('modules.fields.reason'),
+            'confirm_count' => __('modules.impact.confirm'),
         ];
     }
 
     public function messages(): array
     {
         return [
-            'districts.required_if' => __('modules.districts_required'),
+            'districts.required' => __('modules.districts_required'),
         ];
     }
 

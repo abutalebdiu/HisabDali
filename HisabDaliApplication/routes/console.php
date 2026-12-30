@@ -52,6 +52,10 @@ Schedule::call(fn () => \App\Modules\Notifications\Support\Notify::dispatchDue()
 Schedule::call(fn () => \App\Modules\Notifications\Support\Notify::purgeOld())->dailyAt('03:30')->timezone('Asia/Dhaka')->name('notifications-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\SystemHealth\Support\Evaluator::run())->everyMinute()->name('monitor-evaluate')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\SystemHealth\Support\BackupCheck::run())->everyFiveMinutes()->name('backup-check')->withoutOverlapping();
+// Batch 49 (M26.02): the nightly backup, one an admin asked for, and the monthly restore test (off until HISAB_RESTORE_TEST). In the background: they take long and must not hold up the other jobs.
+Schedule::command('hisab:backup --scheduled')->dailyAt(\App\Modules\SystemHealth\Support\Backups::time())->timezone('Asia/Dhaka')->when(fn () => \App\Modules\SystemHealth\Support\Backups::on())->name('backup-nightly')->withoutOverlapping(360)->runInBackground();
+Schedule::command('hisab:backup --wanted')->everyMinute()->when(fn () => \App\Modules\SystemHealth\Support\Backups::wanted())->name('backup-wanted')->withoutOverlapping(360)->runInBackground();
+Schedule::command('hisab:backup-restore-test')->dailyAt((string) \App\Modules\SystemHealth\Support\HealthSettings::get('backup.restore_time'))->timezone('Asia/Dhaka')->when(fn () => \App\Modules\SystemHealth\Support\RestoreRun::due())->name('backup-restore-test')->withoutOverlapping(360)->runInBackground();
 Schedule::call(fn () => \App\Modules\SystemHealth\Support\AlertService::purgeOld())->dailyAt('04:30')->timezone('Asia/Dhaka')->name('system-alerts-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\DataExports\Support\DataExports::purge())->everyTenMinutes()->name('data-exports-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Breaches\Support\Breaches::reminders())->everyFifteenMinutes()->name('breach-deadline-reminders')->withoutOverlapping();
@@ -420,3 +424,6 @@ Schedule::call(fn () => \App\Modules\GarageReminders\Support\Reminders::refresh(
 Schedule::call(fn () => \App\Modules\GarageReminders\Support\ServiceNews::run())->dailyAt((string) \App\Modules\GarageReminders\Support\SmsRules::get('notice_time'))->timezone('Asia/Dhaka')->name('garage-service-day')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\GarageReminders\Support\GarageSms::run())->everyFiveMinutes()->name('garage-sms')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\GarageReminders\Support\GarageSms::purge())->dailyAt('02:55')->timezone('Asia/Dhaka')->name('garage-messages-purge')->withoutOverlapping();
+
+// Batch 49 (M26.06): what is past the keeping period of its class of data: counted every night, deleted only once a super admin has switched that on.
+Schedule::call(fn () => \App\Modules\DataRetention\Support\RetentionJob::run())->dailyAt((string) \App\Modules\DataRetention\Support\RetentionSettings::get('job_time'))->timezone('Asia/Dhaka')->name('data-retention')->withoutOverlapping(180);

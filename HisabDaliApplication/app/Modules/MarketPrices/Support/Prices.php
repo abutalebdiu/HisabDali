@@ -208,7 +208,7 @@ final class Prices
     {
         $before = Carbon::now('Asia/Dhaka')->subMonths(PriceSettings::get('forget_months'))->utc();
 
-        return MarketPrice::query()->whereIn('source', MarketPrice::PEOPLE)->whereNotNull('user_id')->where('created_at', '<', $before)->toBase()->update(['user_id' => null, 'form_key' => null]);
+        return \App\Support\Privacy\Retention::free(MarketPrice::query(), 'account', people: ['user_id'])->whereIn('source', MarketPrice::PEOPLE)->whereNotNull('user_id')->where('created_at', '<', $before)->toBase()->update(['user_id' => null, 'form_key' => null]);
     }
 
     /** An account goes: the prices stay without the person, the words the person wrote do not. */

@@ -116,6 +116,8 @@ return [
     // MSG-M26.03-09..24 and the M26.02 titles (NTF-31). :value, :threshold, :queue, :build, :resource, :minutes,
     // :hours, :days, :check, :duration and :rule come from the alert.
     'alert_titles' => [
+        'retention_failed' => 'রাতের কাজে :value টি টেবিলের পুরনো ডাটা মোছা বা গোনা যায়নি (:tables); দেখুন /admin/data-retention/plan',
+        'retention_holds' => 'আটকে রাখা :value টি ডাটার আবার দেখার তারিখ পার হয়েছে; দেখুন /admin/data-retention/holds',
         'sms_code_cap' => 'আজকের SMS কোডের সীমার বেশির ভাগ বা সবটা শেষ; সীমা /admin/code_sms-এ বাড়ানো যায়',
         'uptime_down' => 'API সাড়া দিচ্ছে না',
         'api_error_rate' => 'সার্ভারে ত্রুটি বেশি: :value% অনুরোধ ব্যর্থ',
@@ -140,6 +142,10 @@ return [
         'backup_restore_test_overdue' => ':days দিন ধরে কোনো সফল রিস্টোর পরীক্ষা হয়নি',
         'backup_drill_overdue' => ':days দিন ধরে কোনো সফল DR ড্রিল হয়নি',
         'backup_restore_failed' => 'রিস্টোর পরীক্ষা ব্যর্থ: :check। এখনই দেখুন।',
+        // Batch 49.
+        'backup_run_failed' => 'ব্যাকআপ নেওয়া যায়নি (:resource)। এখনই দেখুন।',
+        'backup_files_late' => ':hours ঘণ্টায় ফাইলের কোনো ব্যাকআপ হয়নি',
+        'backup_copy_missing' => 'ব্যাকআপের দ্বিতীয় কপি অন্য জায়গায় পৌঁছায়নি',
         'backup_restore_slow' => 'রিস্টোরে :duration লেগেছে; ৪ ঘণ্টার লক্ষ্য ঝুঁকিতে',
         'generic' => 'সতর্কতা: :rule (:value)',
     ],

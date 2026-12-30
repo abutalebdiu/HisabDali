@@ -169,7 +169,7 @@ final class VaccineSms
     /** Every night: who was told long ago is nobody's business any more. */
     public static function purge(): int
     {
-        return DB::table('vet_messages')->where('due_on', '<', SmsRules::now()->subMonths((int) SmsRules::get('keep_months'))->toDateString())->delete();
+        return \App\Support\Privacy\Retention::free(DB::table('vet_messages'), 'mobile_numbers', 'business_id')->where('due_on', '<', SmsRules::now()->subMonths((int) SmsRules::get('keep_months'))->toDateString())->delete();
     }
 
     /** The owner deletes the account: nobody is told anything from the closed businesses, and who gave a vaccine and the notes go too. */

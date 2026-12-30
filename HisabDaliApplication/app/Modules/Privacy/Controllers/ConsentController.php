@@ -11,8 +11,11 @@ use App\Modules\Policies\Models\PolicyDocument;
 use App\Modules\Privacy\Models\Consent;
 use App\Modules\Privacy\Models\DataRequest;
 use App\Modules\Privacy\Requests\AgreeRequest;
+use App\Modules\Privacy\Requests\CameOfAgeRequest;
 use App\Modules\Privacy\Requests\GuardianCodeRequest;
 use App\Modules\Privacy\Requests\OptionalConsentRequest;
+use App\Modules\Privacy\Support\Age;
+use App\Modules\Privacy\Support\Asking;
 use App\Modules\Privacy\Support\Consents;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +26,8 @@ use Illuminate\View\View;
  * website). Written by hand. Shows each consent with its state and the
  * version agreed to; asks again for terms or privacy when a new version
  * needs agreement (MSG-M26.04-03); switches AI entry and offers on or off
- * (a minor needs the guardian's code to switch on); lists the person's
+ * (a minor needs the guardian's code to switch on); keeps what was said
+ * about the age and lets somebody who is 18 now say so (batch 49); lists the person's
  * data requests with a form for a new one; links to delete the account.
  */
 class ConsentController extends Controller
@@ -43,6 +47,7 @@ class ConsentController extends Controller
             'pending' => Consents::pendingRequired($user),
             'policies' => $policies,
             'guardian' => $guardian,
+            'guardianNeeded' => Consents::needs($user)['guardian'],
             'guardianMasked' => $guardian ? Mobile::masked($guardian['mobile']) : null,
             'guardianWaiting' => $guardian ? Otp::waiting('guardian_consent', $guardian['mobile']) : false,
             'requests' => DataRequest::query()->where('user_id', $user->getKey())->latest()->limit(10)->get(),
@@ -59,13 +64,33 @@ class ConsentController extends Controller
             return redirect()->route('account.consents.index')->with('status', __('consents.msg.nothing_to_agree'));
         }
 
+        // Under 18 without a guardian yet: the guardian agrees, on the page made for it (batch 49).
+        if (Consents::needs($user)['guardian']) {
+            return redirect()->route('account.ask.show');
+        }
+
         Consents::agree($user, $types, 'web', Devices::current($request), $request->ip());
 
         return redirect()->route('account.consents.index')->with('status', __('consents.msg.agreed'));
     }
 
+    /** Under 18 before, 18 now (batch 49): the terms are agreed to anew, in the person's own name. */
+    public function cameOfAge(CameOfAgeRequest $request): RedirectResponse
+    {
+        Consents::cameOfAge($request->user(), 'web', Devices::current($request), $request->ip());
+
+        return redirect()->route('account.consents.index')->with('status', __('consents.msg.came_of_age'));
+    }
+
     public function optional(OptionalConsentRequest $request): RedirectResponse
     {
+        // Under 18 a guardian agrees, so the age comes first.
+        if ($request->turnOn() && ! Age::asked($request->user())) {
+            $request->session()->put(Asking::NEXT, route('account.consents.index'));
+
+            return redirect()->route('account.ask.show')->with('status', __('consents.msg.age_first'));
+        }
+
         $guardian = $request->needsGuardian() ? self::guardian($request) : null;
 
         $message = Consents::setOptional(
@@ -103,7 +128,7 @@ class ConsentController extends Controller
             return back()->withInput()->with('error', __('consents.msg.guardian_needed'));
         }
 
-        if ($error = Consents::sendGuardianCode($user->mobile, $guardian['mobile'], $request->ip())) {
+        if ($error = Consents::sendGuardianCode($user->mobile, $guardian['mobile'], $request->ip(), $user->name)) {
             return back()->withInput()->withErrors(['guardian_mobile' => $error]);
         }
 

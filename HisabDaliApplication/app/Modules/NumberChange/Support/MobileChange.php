@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
  *  - Number release (the new holder of a recycled number): release() makes
  *    a number_release request only for a dormant account (FR-M01.06-05);
  *    approve() takes the number off the old account.
- * Every change is audited; notices go through the Notice stand-in (NTF-03).
+ * Every change is audited; notices go through AccountSecurity's Notice (NTF-03): SMS and in the app.
  */
 class MobileChange
 {

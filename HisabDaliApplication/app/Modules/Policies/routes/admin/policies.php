@@ -15,3 +15,7 @@ Route::resource('policies', PolicyDocumentController::class)
 
 Route::patch('policies/{policyDocument}/publish', [PolicyDocumentController::class, 'publish'])
     ->name('policies.publish')->middleware('permission:admin.content.update');
+
+// Batch 49: which lawyer looked at a version, and when; for the one who publishes.
+Route::patch('policies/{policyDocument}/lawyer', [PolicyDocumentController::class, 'lawyer'])
+    ->name('policies.lawyer')->middleware('permission:admin.content.update');

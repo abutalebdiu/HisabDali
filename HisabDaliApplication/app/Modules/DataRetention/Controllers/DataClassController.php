@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Modules\DataRetention\Models\DataClass;
 use App\Modules\DataRetention\Models\DataClassChange;
 use App\Modules\DataRetention\Requests\DataClassRequest;
+use App\Modules\DataRetention\Support\Periods;
+use App\Modules\DataRetention\Support\RetentionSettings;
 use App\Support\Audit\Audit;
+use App\Support\Display;
 use App\Support\Privacy\Retention;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,7 +92,7 @@ class DataClassController extends Controller
 
         return redirect()
             ->route('admin.data_retention.show', $dataClass)
-            ->with('success', __('data_retention.saved', ['name' => $dataClass->label()]));
+            ->with('success', __('data_retention.saved', ['name' => $dataClass->label()]).(Periods::waits($dataClass, Periods::of($dataClass->key)) ? ' '.__('data_retention.waits', ['days' => Display::number((int) RetentionSettings::get('wait_days'))]) : ''));
     }
 
     /** Added by hand: save, history row and audit entry in one transaction. */

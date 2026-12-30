@@ -120,7 +120,7 @@ final class SiteMessages
     /** The nightly job: what was closed long ago goes. */
     public static function run(): int
     {
-        return SiteMessage::query()->whereIn('state', SiteMessage::CLOSED)->where('closed_at', '<', now()->subMonthsNoOverflow(max(1, (int) self::setting('keep_months'))))->delete();
+        return \App\Support\Privacy\Retention::free(SiteMessage::query(), 'messages', people: ['user_id'])->whereIn('state', SiteMessage::CLOSED)->where('closed_at', '<', \App\Support\Privacy\Retention::before('messages', now()->subMonthsNoOverflow(max(1, (int) self::setting('keep_months')))))->delete();
     }
 
     /** M01.05: they go with the account. */

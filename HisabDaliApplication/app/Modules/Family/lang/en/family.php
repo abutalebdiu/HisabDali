@@ -30,6 +30,7 @@ return [
         'access' => 'If this number has no account yet',
         'access_invite' => 'They open an account themselves and join',
         'access_password' => 'I set a first password and tell them',
+        'sms_hint' => 'With a password no SMS goes, you tell it yourself.',
         'password_help' => 'At least 8 characters. They change it when they log in first. Nobody can set or see the password of an account that exists.',
         'stop' => 'Stop',
         'stop_help' => 'No more login, and the name is not offered for new costs. What was written stays.',

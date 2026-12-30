@@ -11,9 +11,9 @@
         @else
             <ul class="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
                 @foreach ($notices as $notice)
-                    <li><a href="{{ route('account.notices.open', $notice->id) }}" @class(['block px-5 py-4 text-sm hover:bg-gray-50', 'bg-emerald-50' => ! $notice->isRead()])>
+                    <li><a href="{{ route('account.notices.open', $notice->id) }}" @class(['block px-5 py-4 text-sm hover:bg-gray-50', 'bg-emerald-50' => ! $notice->isRead() && ! $notice->isPinned(), 'bg-amber-50' => $notice->isPinned()])>
                         <span @class(['block text-gray-900', 'font-semibold' => ! $notice->isRead()])>{{ $notice->title }}@if (! $notice->isRead()) <span class="ml-1 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-medium text-white">{{ __('my_notices.new') }}</span>@endif</span>
-                        <span class="mt-0.5 block break-words text-gray-700">{{ $notice->body }}</span><span class="mt-0.5 block text-xs text-gray-500">{{ $time($notice->created_at) }}</span></a></li>
+                        <span class="mt-0.5 block whitespace-pre-line break-words text-gray-700">{{ $notice->body }}</span>@if ($notice->isPinned())<span class="mt-2 inline-block font-medium text-emerald-700">{{ __('my_notices.pinned_read') }}</span>@endif <span class="mt-0.5 block text-xs text-gray-500">{{ $time($notice->created_at) }}</span></a></li>
                 @endforeach
             </ul>
             {{ $notices->links() }}

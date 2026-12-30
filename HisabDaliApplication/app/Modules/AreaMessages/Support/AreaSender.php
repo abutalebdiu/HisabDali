@@ -94,16 +94,20 @@ final class AreaSender
     /** Daily: the list of who got an old message goes, its sums stay. */
     public static function purge(): int
     {
-        $cut = CarbonImmutable::now('Asia/Dhaka')->startOfDay()->subMonths(max(1, (int) AreaSettings::get('keep_months')))->utc();
+        $cut = \App\Support\Privacy\Retention::before('messages', CarbonImmutable::now('Asia/Dhaka')->startOfDay()->subMonths(max(1, (int) AreaSettings::get('keep_months'))))->utc();
         $n = 0;
 
         foreach (AreaMessage::query()->whereIn('state', [AreaMessage::DONE, AreaMessage::CANCELLED])->whereNull('figures')->where('finished_at', '<', $cut)->limit(100)->get() as $message) {
             DB::transaction(function () use ($message) {
                 $message->forceFill(['figures' => self::figures($message)])->save();
-                DB::table('area_message_people')->where('area_message_id', $message->getKey())->delete();
+                \App\Support\Privacy\Retention::free(DB::table('area_message_people'), 'messages', people: ['user_id'])->where('area_message_id', $message->getKey())->delete();
             });
             $n++;
         }
+
+        // M26.06 (batch 49): those that were on hold when the list of their message went.
+        \App\Support\Privacy\Retention::free(DB::table('area_message_people'), 'messages', people: ['user_id'])
+            ->whereIn('area_message_id', AreaMessage::query()->whereNotNull('figures')->where('finished_at', '<', $cut)->select('id'))->delete();
 
         return $n;
     }

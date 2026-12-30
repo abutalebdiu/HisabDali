@@ -16,7 +16,9 @@ class LedgerArchitectureTest extends TestCase
     public function test_no_module_writes_the_ledger_tables_directly(): void
     {
         $app = realpath(__DIR__.'/../../..');
-        $allowed = [$app.'/Modules/Ledger/', $app.'/Models/JournalEntry.php', $app.'/Models/JournalLine.php'];
+        $allowed = [$app.'/Modules/Ledger/', $app.'/Models/JournalEntry.php', $app.'/Models/JournalLine.php',
+            // A broken book made on purpose: the restore test has to see it, and Posting refuses to write one (batch 49).
+            $app.'/Modules/SystemHealth/Tests/ServerBackupTest.php'];
         $bad = [];
 
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($app)) as $file) {

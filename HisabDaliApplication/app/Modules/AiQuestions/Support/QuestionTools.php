@@ -4,10 +4,10 @@ namespace App\Modules\AiQuestions\Support;
 
 use App\Models\Business;
 use App\Models\User;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Modules\Reports\Support\ReportAccess;
 use App\Modules\Reports\Support\ReportRegistry;
-use App\Support\Site\BusinessGuide;
 
 /**
  * M36.04 The fixed list of what a question can become. The AI names one of
@@ -100,7 +100,7 @@ final class QuestionTools
      */
     public static function examples(Business $b, User $u): array
     {
-        $kind = match (BusinessGuide::find($b->type)['group'] ?? null) {
+        $kind = match (BusinessTypeCatalog::guide($b->type)['group'] ?? null) {
             'farm' => 'farm', 'shop', 'make' => 'shop', default => 'service'
         };
         $goods = (array) __('ai_questions.goods');

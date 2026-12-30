@@ -9,6 +9,7 @@
 // Permissions::rows() nobody passes them. Make invoice also needs core.sales.sale.create, the
 // advance core.sales.collection.create (the same keys as a sale and a collection).
 
+use App\Modules\ModuleRegistry\Middleware\ModuleNotClosed;
 use App\Modules\Quotations\Controllers\QuotationController;
 use App\Modules\Quotations\Controllers\QuotationInvoiceController;
 use App\Modules\Quotations\Controllers\QuotationSendController;
@@ -17,8 +18,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('quotations')->name('quotations.')->group(function () {
     // Before /quotations/{quotation} so "settings" and "orders" are not read as ids.
-    Route::get('/settings', [QuotationSettingsController::class, 'edit'])->name('settings')->middleware('permission:core.business.settings.update');
-    Route::put('/settings', [QuotationSettingsController::class, 'update'])->name('settings_update')->middleware('permission:core.business.settings.update');
+    Route::get('/settings', [QuotationSettingsController::class, 'edit'])->name('settings')->middleware([ModuleNotClosed::class.':M12', 'permission:core.business.settings.update']);
+    Route::put('/settings', [QuotationSettingsController::class, 'update'])->name('settings_update')->middleware([ModuleNotClosed::class.':M12', 'permission:core.business.settings.update']);
     Route::get('/orders', [QuotationController::class, 'orders'])->name('orders')->middleware('permission:core.sales.quotation.view');
 
     Route::get('/', [QuotationController::class, 'index'])->name('index')->middleware('permission:core.sales.quotation.view');

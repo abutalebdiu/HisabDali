@@ -4,7 +4,8 @@
        MSG-M26.04-02, not ticked in advance.
     2. Terms and privacy: state, version agreed, date; links to the full text.
     3. AI entry and offers: state and a switch; a minor switching on needs the guardian's code.
-    4. My data: own data requests and a form for a new one; the account delete link.
+    4. Age (batch 49): what was said, "I am 18 now" for somebody under 18, and how a guardian asks for something.
+    5. My data: own data requests and a form for a new one; the account delete link.
 --}}
 @php
     use App\Modules\AccountSecurity\Support\AccountDeletion;
@@ -14,7 +15,7 @@
         'outdated' => 'bg-amber-50 text-amber-800 ring-amber-200',
         default => 'bg-gray-100 text-gray-600 ring-gray-200',
     };
-    $links = ['terms' => Route::has('site.terms') ? route('site.terms') : null, 'privacy' => Route::has('site.privacy') ? route('site.privacy') : null];
+    $links = array_map(\App\Modules\Policies\Support\PolicyPages::url(...), ['terms' => 'terms', 'privacy' => 'privacy']);
 @endphp
 
 <x-layouts.site :title="__('consents.title')">
@@ -61,7 +62,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900">{{ __('consents.options.consent_type.'.$type) }}</p>
                             <p class="text-xs text-gray-500">
-                                @if ($s['agreed_version']){{ __('consents.version', ['version' => Display::digits($s['agreed_version'])]) }}@endif
+                                @if ($s['state'] === 'granted' && $s['agreed_version'] !== $s['current_version'] && $s['current_version']){{ __('consents.newer_text', ['version' => Display::digits($s['current_version'])]) }} @endif @if ($s['agreed_version']){{ __('consents.version', ['version' => Display::digits($s['agreed_version'])]) }}@endif
                                 @if ($s['at']) · {{ __('consents.agreed_on', ['date' => Display::date($s['at'])]) }}@endif
                                 @if ($s['by_guardian']) · {{ __('consents.by_guardian_note') }}@endif
                             </p>
@@ -133,7 +134,9 @@
             </ul>
         </div>
 
-        {{-- 4. My data --}}
+        @include('privacy::consents._age')
+
+        {{-- 5. My data --}}
         <div class="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
             <h2 class="font-bold text-gray-900">{{ __('consents.my_data_title') }}</h2>
             <p class="mt-1 text-sm text-gray-600">{{ __('consents.my_data_help') }}</p>

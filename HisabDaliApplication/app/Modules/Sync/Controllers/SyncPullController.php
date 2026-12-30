@@ -77,7 +77,7 @@ class SyncPullController extends Controller
         $hidden = [];
 
         $tooOld = $cursor['t'] !== null
-            && $cursor['t']->lt(CarbonImmutable::now()->subDays((int) SyncSettings::get('tombstone_days')));
+            && $cursor['t']->lt(\App\Modules\Sync\Support\Tombstones::horizon());
 
         if ($tooOld) {
             // AC-M25.05-05: push first, then download everything again.

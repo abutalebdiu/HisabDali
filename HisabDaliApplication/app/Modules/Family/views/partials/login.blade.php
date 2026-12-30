@@ -10,4 +10,5 @@
         <div><label for="temp_password_confirmation" class="label">{{ __('staff.fields.temp_password_confirmation') }}</label><input type="password" id="temp_password_confirmation" name="temp_password_confirmation" class="input" minlength="8" maxlength="64" autocomplete="new-password"></div>
     </div>
     <p class="help">{{ __('family.members.password_help') }}</p>
+    @include('staff::staff.partials.sms_tick', ['quiet' => true, 'hint' => __('family.members.sms_hint')])
 </fieldset>

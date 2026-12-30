@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Ai\Support\AiGateway;
 use App\Modules\Ai\Support\AiSettings;
 use App\Modules\Classifieds\Support\AdSettings;
+use App\Modules\Privacy\Support\Age;
 use Illuminate\Support\Facades\Lang;
 
 /**
@@ -74,7 +75,7 @@ final class AdWriterSettings
     /** Only somebody who may post and is grown up is offered it at all. */
     public static function offered(User $user, string $feature): bool
     {
-        return self::on($feature) && ! $user->is_minor;
+        return self::on($feature) && Age::grownUp($user);
     }
 
     /** The words for a reason; an error of the gateway without words of its own is "it did not work now". @param array<string, string> $values */

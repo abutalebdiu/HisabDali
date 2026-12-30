@@ -4,7 +4,9 @@ namespace App\Modules\Policies\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Policies\Models\PolicyDocument;
+use App\Modules\Policies\Requests\LawyerRequest;
 use App\Modules\Policies\Requests\PolicyDocumentRequest;
+use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +25,11 @@ use Illuminate\View\View;
  *   changes (FR-M24.04-02, -03);
  * - "চালু করুন" publishes the draft and makes the live one old, in one
  *   transaction (FR-M24.04-07).
- * Not built yet: review by a second admin, scheduling, summaries, the
- * lawyer's reference and asking users to agree again (see the report).
+ * - which lawyer looked at a version and on which day (batch 49); a draft
+ *   whose text changes after that has to be looked at again;
+ * - whether everybody has to agree anew (Privacy\Support\Consents asks them
+ *   at their next visit).
+ * Not built: review by a second admin, a day for publishing, summaries.
  */
 class PolicyDocumentController extends Controller
 {
@@ -126,11 +131,27 @@ class PolicyDocumentController extends Controller
         }
 
         $policyDocument->fill($request->validated());
-        $policyDocument->forceFill(['updated_by' => $request->user('admin')?->getKey()])->save();
+        // The lawyer saw another text.
+        $again = $policyDocument->lawyerSaw() && $policyDocument->isDirty(['title_bn', 'title_en', 'body_bn', 'body_en']);
+        $policyDocument->forceFill(['updated_by' => $request->user('admin')?->getKey()] + ($again ? ['lawyer_name' => null, 'lawyer_on' => null, 'lawyer_noted_by' => null] : []))->save();
 
         return redirect()
             ->route('admin.policies.show', $policyDocument)
-            ->with('success', __('ui.updated', ['item' => __('policies.singular')]));
+            ->with('success', __('ui.updated', ['item' => __('policies.singular')]).($again ? ' '.__('policies.lawyer.again') : ''));
+    }
+
+    /** Batch 49: a lawyer looked at this version. Said about a published one too; its text stays as it is. */
+    public function lawyer(LawyerRequest $request, PolicyDocument $policyDocument): RedirectResponse
+    {
+        $before = [$policyDocument->lawyer_name, $policyDocument->lawyer_on?->toDateString()];
+        $policyDocument->forceFill($request->validated() + ['lawyer_noted_by' => $request->user('admin')?->getKey()])->save();
+
+        Audit::record('core.admin.policy.lawyer_noted', $policyDocument,
+            summary: __('policies.lawyer.audit', ['type' => __('policies.options.doc_type.'.$policyDocument->doc_type, [], 'bn'), 'version' => $policyDocument->version], 'bn'),
+            changes: ['lawyer_name' => [$before[0], $policyDocument->lawyer_name], 'lawyer_on' => [$before[1], $policyDocument->lawyer_on->toDateString()]],
+            business: false);
+
+        return redirect()->route('admin.policies.show', $policyDocument)->with('success', __('policies.lawyer.saved'));
     }
 
     /** Added by hand: the draft goes live; the live one becomes old, in one transaction. */
@@ -156,6 +177,11 @@ class PolicyDocumentController extends Controller
                 'published_at' => now(),
                 'published_by' => $request->user('admin')?->getKey(),
             ])->save();
+
+            Audit::record('core.admin.policy.published', $policyDocument,
+                summary: __('policies.audit_published', ['type' => __('policies.options.doc_type.'.$policyDocument->doc_type, [], 'bn'), 'version' => $policyDocument->version], 'bn'),
+                meta: ['version' => $policyDocument->version, 'requires_reconsent' => $policyDocument->requires_reconsent, 'lawyer_seen' => $policyDocument->lawyerSaw()],
+                business: false);
         });
 
         return redirect()

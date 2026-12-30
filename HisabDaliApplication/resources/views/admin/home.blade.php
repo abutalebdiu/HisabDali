@@ -8,7 +8,7 @@
 @php
     use App\Support\Display;
     use App\Support\Access\Access;
-    use App\Support\Site\BusinessGuide;
+    use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 
     $en = app()->getLocale() === 'en';
     $admin = auth('admin')->user();
@@ -19,7 +19,7 @@
         return $k['before'] ? round(($k['now'] - $k['before']) / $k['before'] * 100) : 0;
     };
     $typeName = function ($code) use ($en) {
-        $g = BusinessGuide::find($code);
+        $g = BusinessTypeCatalog::guide($code);
         return $g ? ($en ? $g['en'] : $g['bn']) : $code;
     };
 

@@ -97,8 +97,8 @@ class BusinessTypeTest extends TestCase
         $this->assertSame('r2', $this->type('retail')->release);
         $this->assertSame('r4', $this->type('mosque')->release);
 
-        // Running it again does not overwrite the admin's edits.
-        $this->type('farm')->forceFill(['name_bn' => 'খামার'])->save();
+        // Running it again does not overwrite the admin's edits; every edit leaves a line in the history (batch 49: that line is what counts).
+        $this->put(route('admin.business_types.update', 'farm'), $this->form($this->type('farm'), ['name_bn' => 'খামার']))->assertSessionHasNoErrors();
         $this->seedTypes();
         $this->assertSame(46, BusinessType::count());
         $this->assertSame('খামার', $this->type('farm')->name_bn);
@@ -147,7 +147,8 @@ class BusinessTypeTest extends TestCase
             ->assertSee('name="modules[M05]"', false)
             ->assertDontSee('name="modules[M10]"', false);   // always on, not offered
 
-        $this->get('/admin/business-types/create')->assertNotFound();
+        // Batch 49: an admin can make a type, so there is a page for it.
+        $this->get('/admin/business-types/create')->assertOk();
         $this->delete('/admin/business-types/farm')->assertStatus(405);
     }
 
@@ -236,15 +237,10 @@ class BusinessTypeTest extends TestCase
         // The code preset of fish has M05 without M33; saving it unchanged still works.
         $this->put(route('admin.business_types.update', 'fish'), $this->form($fish))->assertSessionHasNoErrors();
 
-        // M07 needs M05, M06, M13, M33; M13 is always on, M05 is already a default.
+        // M07 needs M05, M06, M13, M33; M13 is always on, M05 is already a default. Batch 49: the others come along by themselves.
         $this->put(route('admin.business_types.update', 'fish'), $this->form($fish->refresh(), ['modules' => ['M07' => 'signup']]))
-            ->assertSessionHasErrors(['modules.M07' => __('business_types.needs_deps', [
-                'module' => 'M07 · মজুর ও যন্ত্র',
-                'modules' => 'M06 · ফসলের মৌসুম ও কাজ, M33 · সম্পদের তালিকা',
-            ])]);
-
-        $this->put(route('admin.business_types.update', 'fish'), $this->form($fish, ['modules' => ['M07' => 'signup', 'M06' => 'signup', 'M33' => 'signup']]))
-            ->assertSessionHasNoErrors();
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', fn (string $text) => str_contains($text, 'M06 · ফসলের মৌসুম ও কাজ, M33 · সম্পদের তালিকা'));
 
         $this->assertContains('M33', $fish->refresh()->moduleCodes()['signup']);
     }

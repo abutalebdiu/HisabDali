@@ -11,5 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('system-health/backups')->name('backup_runs.')->controller(BackupRunController::class)->group(function () {
     Route::get('/', 'index')->name('index')->middleware('permission:'.HealthAdminKeys::BACKUP_VIEW);
+    // Batch 49: a wish for a backup now; the scheduler makes it, never this request.
+    Route::post('/ask', 'ask')->name('ask')->middleware('permission:'.HealthAdminKeys::BACKUP_UPDATE, 'throttle:10,1');
     Route::get('/{backupRun}', 'show')->whereUuid('backupRun')->name('show')->middleware('permission:'.HealthAdminKeys::BACKUP_VIEW);
 });

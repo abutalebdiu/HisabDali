@@ -59,7 +59,7 @@ final class Told
     /** Every night: who was told a year ago is nobody's business any more. What it was about is over long ago, so it is not told again. */
     public static function purge(): int
     {
-        return DB::table('travel_messages')->where('day', '<', ReminderSettings::now()->subMonths((int) ReminderSettings::get('keep_months'))->toDateString())->where('about', '<', ReminderSettings::today())->delete();
+        return \App\Support\Privacy\Retention::free(DB::table('travel_messages'), 'mobile_numbers', 'business_id')->where('day', '<', ReminderSettings::now()->subMonths((int) ReminderSettings::get('keep_months'))->toDateString())->where('about', '<', ReminderSettings::today())->delete();
     }
 
     /** The owner deletes the account: nobody is told anything from the closed businesses. */

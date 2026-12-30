@@ -28,7 +28,15 @@ class UserFactory extends Factory
             'district' => 'dhaka',
             'upazila' => 'ঢাকা উত্তর সিটি কর্পোরেশন',
             'remember_token' => Str::random(10),
+            // Said at sign-up to be 18 or older (M26.04, batch 49).
+            'age_asked_at' => now(),
         ];
+    }
+
+    /** Somebody from before the question, or whose account the owner made: never asked about the age (M26.04). */
+    public function ageNotAsked(): static
+    {
+        return $this->state(fn (array $attributes) => ['age_asked_at' => null]);
     }
 
     /** The number has not been proved with a one-time code yet. */

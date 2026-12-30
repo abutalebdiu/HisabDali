@@ -6,7 +6,8 @@ use App\Models\Activity;
 use App\Models\Business;
 use App\Models\Operation;
 use App\Modules\Assets\Support\AreaUnits;
-use App\Modules\Operations\Support\OperationSettings;
+use App\Modules\ModuleRegistry\Support\ModuleSettings;
+use App\Support\Access\CurrentBusiness;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -67,7 +68,7 @@ final class CropCycleSummary
 
         $budget = $cycle->planned_amount_paisa !== null && $cycle->planned_amount_paisa > 0 ? (int) $cycle->planned_amount_paisa : null;
         $pct = $budget ? (int) floor($total * 100 / $budget + 0.5) : null;
-        $warn = (int) OperationSettings::get('crop_cycle.budget_warn_pct');
+        $warn = (int) ModuleSettings::get(CurrentBusiness::get(), 'M06', 'budget_warn_pct');
 
         return [
             'total' => $total,

@@ -91,6 +91,7 @@ return [
 
     'no_ai' => [
         'off' => 'Writing with AI is off now. Please write it yourself.',
+        'age' => 'Please tell us first whether you are 18 or older. The question comes when you open My account.',
         'minor' => 'AI cannot be used under the age of 18.',
         'consent' => 'You have not agreed to the use of AI, so nothing is sent. You can agree if you like; you can also write the ad yourself.',
         'nobody_pays' => 'AI is not on for you now. Please write it yourself.',

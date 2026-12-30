@@ -98,6 +98,7 @@ return [
 
     'errors' => [
         'closed' => 'No new ads are taken in right now. Please try again later.',
+        'age' => 'Please tell us first whether you are 18 or older. The question comes when you open My account.',
         'minor' => 'You must be 18 or older to post an ad.',
         'banned' => 'You cannot post ads now because the rules were not kept. The reason and how long are on the page "My ads".',
         'drafts' => 'You have :max drafts already. Finish or delete one before you begin another.',

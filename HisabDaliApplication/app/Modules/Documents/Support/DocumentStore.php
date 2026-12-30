@@ -198,12 +198,12 @@ class DocumentStore
      * rows stay with purged_at set (FR-M34.01-07). For the retention job
      * (M26.06) or a scheduled command; returns how many files went.
      */
-    public static function purge(): int
+    public static function purge(?\Carbon\CarbonInterface $before = null): int
     {
-        $before = now()->subDays((int) config('hisabdali.documents.restore_days'));
+        $before ??= now()->subDays((int) config('hisabdali.documents.restore_days'));
         $count = 0;
 
-        Document::query()->withoutGlobalScope('business')
+        \App\Support\Privacy\Retention::free(Document::query()->withoutGlobalScope('business'), 'documents', 'business_id')
             ->where('status', Document::ARCHIVED)->whereNull('purged_at')->where('archived_at', '<', $before)
             ->orderBy('archived_at')
             ->chunkById(200, function ($documents) use (&$count) {

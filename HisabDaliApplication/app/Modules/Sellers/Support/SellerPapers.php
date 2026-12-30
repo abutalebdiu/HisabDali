@@ -93,7 +93,8 @@ final class SellerPapers
         $before = now()->subDays((int) SellerSettings::get('paper_keep_days'));
         $count = 0;
 
-        SellerPaper::query()->where('status', SellerPaper::REPLACED)->whereNull('purged_at')->where('replaced_at', '<', $before)
+        \App\Support\Privacy\Retention::free(SellerPaper::query(), 'documents')->where('status', SellerPaper::REPLACED)->whereNull('purged_at')->where('replaced_at', '<', $before)
+            ->whereNotIn('seller_profile_id', \App\Modules\DataRetention\Support\Holds::held(\Illuminate\Support\Facades\DB::table('seller_profiles'), 'documents', 'business_id')->select('id'))
             ->chunkById(200, function ($papers) use (&$count) {
                 foreach ($papers as $paper) {
                     self::disk()->delete($paper->file_path);

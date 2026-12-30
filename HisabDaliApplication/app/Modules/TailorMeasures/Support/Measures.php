@@ -113,7 +113,7 @@ final class Measures
     {
         $gone = 0;
 
-        Business::query()->whereIn('id', DB::table('tailor_measures')->select('business_id'))->orderBy('id')->each(function (Business $business) use (&$gone) {
+        \App\Support\Privacy\Retention::free(Business::query(), 'mobile_numbers', 'id')->whereIn('id', DB::table('tailor_measures')->select('business_id'))->orderBy('id')->each(function (Business $business) use (&$gone) {
             $before = CarbonImmutable::now('Asia/Dhaka')->subMonths((int) TailorSettings::of($business)['measure_months'])->toDateString();
             $old = DB::table('tailor_measures')->where('business_id', $business->getKey())->groupBy('party_id')->havingRaw('max(measured_on) < ?', [$before])
                 ->when(Schema::hasTable('tailor_orders'), fn ($q) => $q->whereNotIn('party_id', DB::table('tailor_orders')->where('business_id', $business->getKey())->where(fn ($o) => $o->where('taken_on', '>=', $before)->orWhereIn('state', ['planned', 'active', 'ready']))->select('party_id')))

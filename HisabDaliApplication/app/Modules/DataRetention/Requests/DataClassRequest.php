@@ -4,6 +4,9 @@ namespace App\Modules\DataRetention\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Modules\DataRetention\Models\DataClass;
+use App\Modules\DataRetention\Support\Keepers;
+use App\Modules\DataRetention\Support\RetentionPlan;
+use App\Support\Display;
 use App\Support\FieldRules;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -16,6 +19,8 @@ use Illuminate\Validation\Validator;
  * Added by hand: a reason on every save (kept in the history and the audit
  * log); table names as lower-case words separated by commas; "keep for the
  * law" needs a legal basis of at least 20 characters; no save without a change.
+ * Batch 49: a shorter period is saved only after the form has said how many more
+ * rows it means; not shorter than the jobs need (Keepers::leastMonths).
  */
 class DataClassRequest extends FormRequest
 {
@@ -65,7 +70,7 @@ class DataClassRequest extends FormRequest
         $max = (int) config('hisabdali.data_retention.max_months', 1200);
 
         return [
-            'key' => $this->creating() ? ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9_]*$/', Rule::unique('data_classes', 'key')] : ['exclude'],
+            'key' => $this->creating() ? ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9_]*$/', 'not_in:plan,holds,create', Rule::unique('data_classes', 'key')] : ['exclude'],
             'name_bn' => ['required', ...FieldRules::shortText(80)],
             'name_en' => ['required', ...FieldRules::shortText(80)],
             'sensitivity' => ['required', ...FieldRules::oneOf(DataClass::SENSITIVITIES)],
@@ -77,6 +82,7 @@ class DataClassRequest extends FormRequest
             'partners' => ['present', 'array'],
             'partners.*' => ['string', 'distinct', ...FieldRules::oneOf(DataClass::PARTNERS)],
             'sort' => ['required', ...FieldRules::count(0, 32767)],
+            'fewer' => ['nullable', 'boolean'],
             'reason' => ['required', ...FieldRules::shortText($reason[1]), 'min:'.$reason[0]],
         ];
     }
@@ -95,11 +101,44 @@ class DataClassRequest extends FormRequest
 
                 $class = $this->route('dataClass');
 
+                // Batch 49: whole rows go here; nobody should think that only the names do.
+                if ($this->input('end_action') === 'anonymise' && Keepers::deletesRows((string) ($class?->key ?? $this->input('key')))) {
+                    $validator->errors()->add('end_action', __('data_retention.only_deletes'));
+                }
+
                 if ($class instanceof DataClass && $this->values() == $class->only(DataClass::TRACKED)) {
                     $validator->errors()->add('reason', __('data_retention.no_change'));
+
+                    return;
                 }
+
+                $this->shorter($validator, $class instanceof DataClass ? $class : null);
             },
         ];
+    }
+
+    /** Batch 49: what a shorter period means is said before it is saved. */
+    private function shorter(Validator $validator, ?DataClass $class): void
+    {
+        $months = filled($this->input('retention_months')) ? (int) $this->input('retention_months') : null;
+        $end = (string) $this->input('end_action');
+        $least = Keepers::leastMonths((string) ($class?->key ?? $this->input('key')));
+
+        if ($months !== null && $months < $least && $end !== 'keep_for_law') {
+            $validator->errors()->add('retention_months', __('data_retention.least_months', ['n' => Display::number($least)]));
+
+            return;
+        }
+
+        if ($class === null || $months === null || ! RetentionPlan::isShorter($class, $months, $end) || $this->boolean('fewer')) {
+            return;
+        }
+
+        $more = RetentionPlan::more($class, $months, array_filter(array_map('trim', explode(',', (string) $this->input('tables')))));
+
+        if ($more !== 0) {
+            $validator->errors()->add('fewer', $more === null ? __('data_retention.fewer_unknown') : __('data_retention.fewer_rows', ['n' => Display::number($more)]));
+        }
     }
 
     /** The values to save (without key and reason), in the TRACKED shape. @return array<string, mixed> */

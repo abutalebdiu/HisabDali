@@ -63,6 +63,6 @@ final class Reports
     /** What was looked at goes after some months. */
     public static function purge(): void
     {
-        KnowledgeReport::query()->where('state', KnowledgeReport::DONE)->where('done_at', '<', now()->subMonths((int) KnowledgeSettings::get('report_months')))->delete();
+        \App\Support\Privacy\Retention::free(KnowledgeReport::query(), 'messages', 'business_id', ['user_id'])->where('state', KnowledgeReport::DONE)->where('done_at', '<', \App\Support\Privacy\Retention::before('messages', now()->subMonths((int) KnowledgeSettings::get('report_months'))))->delete();
     }
 }

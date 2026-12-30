@@ -12,6 +12,10 @@ use Illuminate\Support\Str;
  *
  * In tests the messages are also kept in LogSmsGateway::$sent so other
  * modules' tests can check what would have gone.
+ *
+ * On any other server (batch 49) it answers "not sent", so the business gets
+ * its SMS back: before, a live server without a gateway took the balance for
+ * SMS that never left. The text is not written to a log there either.
  */
 final class LogSmsGateway implements SmsGateway
 {
@@ -22,6 +26,8 @@ final class LogSmsGateway implements SmsGateway
     {
         if (app()->runningUnitTests()) {
             self::$sent[] = ['mobile' => $mobile, 'body' => $body, 'sender_id' => $senderId];
+        } elseif (! app()->environment('local')) {
+            return ['ok' => false, 'provider_ref' => null, 'error' => 'gateway_off'];
         } else {
             $digits = preg_replace('/\D/', '', $mobile) ?? '';
             $masked = strlen($digits) > 4 ? str_repeat('•', strlen($digits) - 4).substr($digits, -4) : $digits;

@@ -4,6 +4,7 @@ namespace App\Modules\Breaches\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Modules\AccountSecurity\Support\CodeSms;
 use App\Modules\Breaches\Models\BreachIncident;
 use App\Modules\Breaches\Models\BreachIncidentSubject;
 use App\Modules\Breaches\Requests\BreachActionRequest;
@@ -123,6 +124,9 @@ class BreachIncidentController extends Controller
             'draft' => (array) $incident->notice_vars !== [] ? (array) $incident->notice_vars : BreachNotices::draft($incident),
             'smsSegments' => BreachMessenger::segments(BreachMessenger::smsText('bn')),
             'smsLeft' => BreachNotices::smsLeftToday(),
+            'smsCounts' => BreachNotices::smsCounts($incident),
+            'canSms' => CodeSms::canSend(),
+            'plan' => $incident->notice_approved_at === null || $incident->notice_paused_at !== null ? BreachNotices::plan($incident) : null,
             'can' => [
                 'update' => BreachAccess::allows('update'),
                 'approve' => BreachAccess::allows('approve'),
@@ -219,9 +223,24 @@ class BreachIncidentController extends Controller
             $incident, 'breaches.msg.notice_saved', 'update');
     }
 
+    /** The notice to the admin alone, before anybody else gets it. */
+    public function testNotice(Request $request, BreachIncident $incident): RedirectResponse
+    {
+        abort_unless(BreachAccess::allows('approve'), 403);
+
+        try {
+            $sms = BreachNotices::test($incident, $this->actor($request));
+        } catch (BreachException $e) {
+            return $this->refuse($e);
+        }
+
+        return redirect()->route('admin.breach_incidents.show', $incident)
+            ->with('success', __('breaches.msg.tested', ['sms' => __('breaches.test_sms.'.($sms === null ? 'none' : ($sms ? 'sent' : 'failed')))]));
+    }
+
     public function approveNotice(BreachStepRequest $request, BreachIncident $incident): RedirectResponse
     {
-        return $this->attempt(fn () => BreachNotices::approve($incident, $request->input('step_up_code'), $this->actor($request)),
+        return $this->attempt(fn () => BreachNotices::approve($incident, $request->input('step_up_code'), $this->actor($request), $request->input('seen')),
             $incident, 'breaches.msg.notice_started', 'approve');
     }
 

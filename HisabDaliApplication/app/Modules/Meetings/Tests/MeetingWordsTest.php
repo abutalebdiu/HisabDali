@@ -112,6 +112,7 @@ class MeetingWordsTest extends TestCase
 
     public function test_signed_minutes_are_kept_as_a_paper_of_the_meeting(): void
     {
+        $this->partsOn($this->coop, 'M34');
         $meeting = $this->decided()->meeting;
         $this->get(route('panel.meetings.show', $meeting))->assertOk()->assertSee('owner=meeting', false);
         $this->get(route('panel.documents.create', ['owner' => 'meeting:'.$meeting->getKey()]))->assertOk()->assertSee('সাধারণ সভা নং ১');

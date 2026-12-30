@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
  * Request: one open request per person (BR-M01.05-03; a second request
  * returns the open one); effective_at = now + grace days (30, BR-M01.05-01);
  * NTF-07 by SMS and an in-app note to active members of the person's own
- * businesses (Notice stand-in). The person stays signed in.
+ * businesses (Notice::inApp). The person stays signed in.
  *
  * Completion (runDue, 03:00 Asia/Dhaka), one transaction per person
  * (FR-M01.05-05):
@@ -216,7 +216,8 @@ class AccountDeletion
 
             // Batch 18: goods or money of a seller are still with this agent. The request stays open and the next night looks again.
             if (($why = self::whyNot($user)) !== null) {
-                Notice::inApp($user, $why);
+                // Looked at every night: the same reason is told once (batch 49).
+                Notice::inApp($user, $why, ['dedupe' => 'deletion:'.$requestId.':'.substr(md5($why), 0, 8)]);
 
                 return false;
             }
@@ -277,6 +278,9 @@ class AccountDeletion
             if (Schema::hasTable('wishlist_items')) {
                 \App\Modules\Wishlists\Support\Wishlist::forget($user);
             }
+
+            // M22.02 (batch 49): the notices of the person: they say what the account did, and nobody reads them any more.
+            DB::table('notifications')->where('user_id', $user->getKey())->delete();
 
             // M22.04 (batch 15): what they did not want to hear.
             if (Schema::hasTable('order_message_stops')) {
@@ -967,7 +971,7 @@ class AccountDeletion
             ->select('user_id'))->get();
 
         foreach ($members as $member) {
-            Notice::inApp($member, $text);
+            Notice::inApp($member, $text, ['title' => __('account_deletion.notice.members_title', [], $member->locale === 'en' ? 'en' : 'bn')]);
         }
     }
 }

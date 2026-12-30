@@ -3,6 +3,7 @@
 namespace App\Modules\Ledger\Support;
 
 use App\Models\Account;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Support\Site\BusinessGuide;
 
 /**
@@ -56,7 +57,10 @@ class ChartTemplates
      * The template of a business type: the config map first
      * (hisabdali.ledger.type_templates), then the type's group on the
      * website (farm group → farm, shop group → shop, services, education
-     * and health → service), else hisabdali.ledger.default_template.
+     * and health → service), else hisabdali.ledger.default_template. The group of a
+     * type of the code stays the code's, whatever the admin shows on the site: the
+     * books of businesses that have the type were made from it. A type an admin made
+     * goes by the group of its row, which stays once a business has it (batch 49).
      */
     public static function templateFor(?string $businessType): string
     {
@@ -66,7 +70,7 @@ class ChartTemplates
             return $map[$businessType];
         }
 
-        $group = $businessType !== null ? (BusinessGuide::find($businessType)['group'] ?? null) : null;
+        $group = $businessType !== null ? (BusinessGuide::find($businessType)['group'] ?? BusinessTypeCatalog::find($businessType)?->group) : null;
         $byGroup = ['farm' => 'farm', 'shop' => 'shop', 'service' => 'service', 'edu_health' => 'service'];
 
         if ($group !== null && isset($byGroup[$group])) {

@@ -256,6 +256,7 @@ class EmployeeTest extends TestCase
     public function test_papers_of_an_employee_follow_the_employee_right(): void
     {
         [$owner, $business] = $this->owner();
+        $this->partsOn($business, 'M34');
         $employee = $this->employee($business);
         $this->post(route('panel.documents.store'), ['owner' => 'employee:'.$employee->id, 'kind' => 'other', 'title' => 'চাকরির চুক্তি', 'files' => [$this->picture()]])->assertSessionHasNoErrors();
         $document = Document::query()->sole();

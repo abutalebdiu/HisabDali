@@ -324,4 +324,24 @@ class SafeDealFlowTest extends TestCase
         $this->post(route('account.ad_chats.write', $chat), ['body' => 'বিকাশে টাকা পাঠান, তারপর কোড বলুন।'])->assertSessionHasNoErrors();
         $this->assertSame($one, $asked());
     }
+
+    /** M26.04 (batch 49). */
+    public function test_a_deal_waits_until_both_were_asked_about_their_age(): void
+    {
+        $this->openDeals();
+        $ad = $this->liveAd();
+        $this->as($this->asker);
+        $ask = fn () => str_contains((string) $this->get(route('ads.show', $ad->slug))->assertOk()->getContent(), 'id="safe_deal"');
+        $this->assertTrue($ask());
+        $this->person->forceFill(['age_asked_at' => null])->save();
+        $this->assertFalse($ask());
+        $this->asks($ad)->assertSessionHasErrors(['deal' => __('safe_deals.errors.seller_age')]);
+        $this->person->forceFill(['age_asked_at' => now()])->save();
+        $this->asker->forceFill(['age_asked_at' => null])->save();
+        $this->as($this->asker);
+        $this->assertTrue($ask());
+        $this->asks($ad)->assertSessionHasErrors('deal');
+        $this->assertSame('buyer_age', \App\Modules\SafeDeals\Support\SafeDealAds::whyNotBuyer($this->asker));
+        $this->assertSame(0, SafeDeal::query()->count());
+    }
 }

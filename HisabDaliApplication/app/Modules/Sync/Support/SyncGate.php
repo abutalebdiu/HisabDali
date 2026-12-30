@@ -93,7 +93,7 @@ final class SyncGate
         return false;
     }
 
-    /** Module switched on for the business and reaching its district (stage, pilot: M31.01). */
+    /** Module switched on for the business and reaching it (stage, pilot district or chosen for the pilot: M31.01, M24.10). */
     public static function moduleOn(Business $b, ?string $moduleKey): bool
     {
         if ($moduleKey === null || $moduleKey === '') {
@@ -107,7 +107,7 @@ final class SyncGate
         $code = ModuleSwitch::code($moduleKey);
 
         try {
-            return $code === null || ModuleCatalog::reaches($code, $b->district ?: null);
+            return $code === null || ModuleCatalog::reachesBusiness($code, $b);
         } catch (Throwable) {
             return true;
         }

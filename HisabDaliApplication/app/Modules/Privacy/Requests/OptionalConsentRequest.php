@@ -61,7 +61,7 @@ class OptionalConsentRequest extends FormRequest
 
     public function turnOn(): bool
     {
-        return (string) $this->input('on') === '1';
+        return is_scalar($on = $this->input('on')) && (string) $on === '1';
     }
 
     public function needsGuardian(): bool

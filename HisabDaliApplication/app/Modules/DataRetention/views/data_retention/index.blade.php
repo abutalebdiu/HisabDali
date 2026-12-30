@@ -18,7 +18,11 @@
         <a href="{{ route('admin.data_retention.create') }}" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('data_retention.new') }}</a>
         @endallowed
     </div>
-    <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('data_retention.intro') }}</p>
+    <p class="text-sm text-gray-600 mb-3 max-w-2xl">{{ __('data_retention.intro') }}</p>
+    <p class="mb-4 flex flex-wrap gap-2">
+        <a href="{{ route('admin.data_retention.plan') }}" class="btn-secondary">{{ __('retention_plan.title') }}</a>
+        @allowed('admin.settings.update')<a href="{{ route('admin.data_holds.index') }}" class="btn-secondary">{{ __('data_holds.title') }}</a>@endallowed
+    </p>
 
     <div class="flex gap-2 overflow-x-auto pb-1 mb-3">
         @foreach (\App\Modules\DataRetention\Controllers\DataClassController::FILTERS as $tab)

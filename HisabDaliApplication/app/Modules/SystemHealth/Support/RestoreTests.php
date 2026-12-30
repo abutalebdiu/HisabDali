@@ -26,9 +26,10 @@ use Illuminate\Support\Facades\DB;
  * two tests in a row whose data step took longer than
  * backup.restore_slow_minutes raise MSG-M26.02-13 (warning).
  *
- * The automated monthly test is run by the hosting (a throw-away
- * environment, OI-140); its script records the result through record()
- * with $admin null (actor "system"), like the manual form does.
+ * The automated monthly test is RestoreRun (batch 49): this server brings
+ * its own backup back into a throw-away database and records the result
+ * through record() and complete() with $admin null (actor "system"), like
+ * the manual form does with an admin.
  */
 final class RestoreTests
 {

@@ -15,6 +15,9 @@ return [
     'wait' => 'You can ask for a new code in :seconds seconds',
     'daily_cap' => 'Codes cannot be sent right now. Please try later.',
     'sms' => 'HisabDali code: :code. Valid :minutes min. Do not share it.',
+    // To a guardian (M26.04): the code is for the child to type, so it says who asks.
+    'sms_guardian' => 'HisabDali: :name asks for your permission to use HisabDali. If you agree, give them this code within :minutes minutes: :code',
+    'sms_guardian_plain' => 'HisabDali: somebody under 18 asks for your permission. If you know them and agree, give them this code within :minutes minutes: :code',
     'not_ready' => 'Codes cannot be sent by SMS right now, so this cannot be done yet. Try again later or ask HisabDali for help.',
     'not_sent' => 'The code could not be sent. Try again in a while.',
     'local_note' => 'This is a test computer, so no SMS goes out. The code is written to storage/logs/laravel.log.',

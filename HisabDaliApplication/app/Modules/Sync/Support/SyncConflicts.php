@@ -283,11 +283,11 @@ final class SyncConflicts
     /** Delete closed conflicts and closed failures older than closed_keep_days (daily). @return array<string, int> */
     public static function purge(?CarbonInterface $now = null): array
     {
-        $before = ($now ?? now())->copy()->subDays(max(1, (int) SyncQueueSettings::get('closed_keep_days')));
+        $before = \App\Support\Privacy\Retention::before('sync_results', ($now ?? now())->copy()->subDays(max(1, (int) SyncQueueSettings::get('closed_keep_days'))), $now);
 
         return [
-            'conflicts' => SyncConflict::withoutGlobalScope('business')->where('status', '!=', SyncConflict::OPEN)->where('updated_at', '<', $before)->delete(),
-            'failures' => SyncFailure::withoutGlobalScope('business')->where('status', '!=', SyncFailure::OPEN)->where('updated_at', '<', $before)->delete(),
+            'conflicts' => \App\Support\Privacy\Retention::free(SyncConflict::withoutGlobalScope('business'), 'sync_results', 'business_id', ['user_id'])->where('status', '!=', SyncConflict::OPEN)->where('updated_at', '<', $before)->delete(),
+            'failures' => \App\Support\Privacy\Retention::free(SyncFailure::withoutGlobalScope('business'), 'sync_results', 'business_id', ['user_id'])->where('status', '!=', SyncFailure::OPEN)->where('updated_at', '<', $before)->delete(),
         ];
     }
 

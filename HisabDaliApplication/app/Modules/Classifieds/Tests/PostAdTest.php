@@ -378,4 +378,15 @@ class PostAdTest extends TestCase
         $this->get(route('ads.show', 'samsung-a54-used'))->assertNotFound();
         $this->get(route('ads.category', 'vehicles'))->assertOk()->assertDontSee('Honda Livo');
     }
+
+    /** M26.04 (batch 49). */
+    public function test_somebody_whose_age_nobody_asked_is_asked_first_and_comes_back(): void
+    {
+        $this->person->forceFill(['age_asked_at' => null])->save();
+        $this->get(route('ads.create'))->assertRedirect(route('account.ask.show'));
+        $this->post(route('ads.store'), ['title' => 'Honda Livo ২০২৩ মডেল'])->assertSessionHasErrors(['title' => __('classifieds.errors.age')]);
+        $this->assertSame(0, Ad::query()->count());
+        $this->post(route('account.ask.store'), ['is_minor' => '0'])->assertSessionHasNoErrors()->assertRedirect(route('ads.create'));
+        $this->get(route('ads.create'))->assertOk()->assertSee(__('classifieds.post.begin'));
+    }
 }

@@ -4,7 +4,7 @@
     businesses with a link to each panel, recent orders, saved addresses and
     quick links. Sample data in MS1a (App\Support\Site\SampleAccount).
 --}}
-@php use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; use App\Support\Site\SiteContent; $typeIcons = array_column(SiteContent::businessTypes(), 'icon', 'code'); @endphp
+@php use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog as C; use App\Support\Site\SiteContent; $typeIcons = collect(\App\Modules\BusinessTypes\Support\BusinessTypeCatalog::keys())->mapWithKeys(fn ($k) => [$k => \App\Modules\BusinessTypes\Support\BusinessTypeCatalog::guide($k)['icon']])->all(); @endphp
 
 <x-layouts.site :title="__('account.home.title')">
     <section class="border-b border-gray-100 bg-gradient-to-b from-emerald-50 to-white">
@@ -23,6 +23,7 @@
 
     <div class="mx-auto max-w-6xl px-4 py-8 grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
+            @include('notifications::partials.pinned')
             @if ($invites->isNotEmpty())
             <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold text-gray-900">{{ __('account.invites.title') }}</h2>

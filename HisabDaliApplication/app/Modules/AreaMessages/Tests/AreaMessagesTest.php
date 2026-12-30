@@ -428,6 +428,10 @@ class AreaMessagesTest extends TestCase
         $young = $this->person(['district' => 'dhaka', 'upazila' => 'সাভার', 'is_minor' => true]);
         $never = $this->person(['district' => 'dhaka', 'upazila' => 'সাভার']);
         Consents::setOptional($yes, 'marketing', true, 'web');
+        // Agreed once, but nobody asked about the age (batch 49).
+        $unasked = $this->person(['district' => 'dhaka', 'upazila' => 'সাভার']);
+        Consents::setOptional($unasked, 'marketing', true, 'web');
+        $unasked->forceFill(['age_asked_at' => null])->save();
         DB::table('consents')->insert(['id' => (string) Str::uuid7(), 'user_id' => $young->id, 'consent_type' => 'marketing', 'granted' => true, 'by_guardian' => false, 'channel' => 'web', 'created_at' => now()]);
         $message = $this->approved(['kind' => 'news', 'by_sms' => true, 'sms_bn' => 'HisabDali: নতুন অফার।']);
         AreaSender::run();

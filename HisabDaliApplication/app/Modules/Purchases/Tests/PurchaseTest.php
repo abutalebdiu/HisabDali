@@ -252,6 +252,7 @@ class PurchaseTest extends TestCase
     /** Batch 26: 1420 is a deposit that comes back, not a thing bought. */
     public function test_a_security_deposit_is_not_offered_as_a_thing_bought_and_an_old_one_can_still_be_corrected(): void
     {
+        $this->partsOn($this->business, 'M33');
         $deposit = $this->account('1420');
         $asset = fn (string $account) => ['assets' => [['account_id' => $account, 'amount' => '৫০০০', 'description' => 'তাক']]];
         $this->get(route('panel.purchases.create'))->assertOk()->assertSee('value="'.$this->account('1400').'"', false)->assertDontSee('value="'.$deposit.'"', false);

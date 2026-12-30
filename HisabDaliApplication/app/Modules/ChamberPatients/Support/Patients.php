@@ -219,7 +219,7 @@ final class Patients
         }
 
         $today = ChamberSettings::today();
-        $ids = ChamberPatient::query()->withoutGlobalScope('business')->where('house', $house)->whereNull('wiped_at')->where('last_on', '<', CarbonImmutable::parse($today)->subMonthsNoOverflow($months)->toDateString())
+        $ids = \App\Support\Privacy\Retention::free(ChamberPatient::query()->withoutGlobalScope('business'), 'mobile_numbers', 'business_id')->where('house', $house)->whereNull('wiped_at')->where('last_on', '<', CarbonImmutable::parse($today)->subMonthsNoOverflow($months)->toDateString())
             ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('chamber_serials as s')->whereColumn('s.patient_id', 'chamber_patients.id')->where('s.day', '>=', $today)->whereIn('s.state', ChamberSerial::OPEN))
             ->when($house === PatientHouses::DIAGNOSTIC, fn ($q) => $q->whereNotExists(fn ($w) => $w->selectRaw('1')->from('diag_bills as d')->join('diag_bill_lines as l', 'l.bill_id', '=', 'd.id')->whereColumn('d.patient_id', 'chamber_patients.id')->where('d.state', 'open')->where('l.state', 'on')->whereNull('l.handed_at')))
             ->pluck('id');

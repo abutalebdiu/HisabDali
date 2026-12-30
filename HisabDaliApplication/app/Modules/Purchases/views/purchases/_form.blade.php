@@ -154,7 +154,7 @@
                 <x-form.select name="charges[{{ $i }}][paid_from_account_id]" :label="__('purchases.fields.paid_from')" :value="$v('charges.'.$i.'.paid_from_account_id', $cashAccount)" :options="$paymentAccounts" />
                 <div class="col-span-2">
                     <input type="hidden" name="charges[{{ $i }}][add_to_cost]" value="0">
-                    <x-form.checkbox name="charges[{{ $i }}][add_to_cost]" :label="__('purchases.fields.add_to_cost')" :checked="(bool) $v('charges.'.$i.'.add_to_cost', PurchaseSettings::get('charge_add_to_cost_default'))" />
+                    <x-form.checkbox name="charges[{{ $i }}][add_to_cost]" :label="__('purchases.fields.add_to_cost')" :checked="(bool) $v('charges.'.$i.'.add_to_cost', \App\Modules\ModuleRegistry\Support\ModuleSettings::get(\App\Support\Access\CurrentBusiness::get(), 'M11', 'charge_add_to_cost_default'))" />
                 </div>
                 <div class="col-span-2">
                     <x-form.select name="charges[{{ $i }}][account_id]" :label="__('purchases.fields.charge_account')" :value="$v('charges.'.$i.'.account_id', $chargeAccount)" :options="$expenseAccounts" :help="__('purchases.help.charge_account')" />

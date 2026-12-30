@@ -14,6 +14,7 @@ use App\Modules\Classifieds\Support\AdPhotos;
 use App\Modules\Classifieds\Support\AdPicture;
 use App\Modules\Classifieds\Support\Ads;
 use App\Modules\Classifieds\Support\AdText;
+use App\Modules\Privacy\Support\Age;
 use App\Modules\Privacy\Support\Consents;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -42,7 +43,7 @@ final class AdDrafts
     {
         return match (true) {
             ! AdWriterSettings::on(AdWriterSettings::WRITER) => 'off',
-            (bool) $user->is_minor => 'minor',
+            Age::why($user) !== null => Age::why($user),
             ! Consents::allowsAi($user) => 'consent',
             AdPayers::choices($user, AdWriterSettings::WRITER) === [] => 'nobody_pays',
             $ad->photos()->doesntExist() => 'photos',
@@ -207,7 +208,7 @@ final class AdDrafts
     /** The nightly job: what was proposed is kept for so many days. @return int how many went */
     public static function run(): int
     {
-        return AdAiDraft::query()->where('created_at', '<', now()->subDays((int) AdWriterSettings::get('keep_days')))->delete();
+        return \App\Support\Privacy\Retention::free(AdAiDraft::query(), 'ai_inputs', 'business_id', ['user_id'])->where('created_at', '<', \App\Support\Privacy\Retention::before('ai_inputs', now()->subDays((int) AdWriterSettings::get('keep_days'))))->delete();
     }
 
     /** The pictures that would go to the AI, the first ones of the ad. @return \Illuminate\Support\Collection<int, AdPhoto> */

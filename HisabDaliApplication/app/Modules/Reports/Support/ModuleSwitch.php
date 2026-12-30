@@ -90,15 +90,40 @@ final class ModuleSwitch
         return array_values(array_unique([...$always, ...BusinessSetup::CORE_MODULES]));
     }
 
+    /** Every switch the business has, on or off (batch 49; a code without a row was never in the list of its type). @return array<string, bool> */
+    public static function rows(Business $b): array
+    {
+        return array_map(fn (array $row) => $row['on'], self::all($b));
+    }
+
+    /** What the owner chose for the modules (M31.03, ModuleSettings). @return array<string, array<string, mixed>> */
+    public static function settings(Business $b): array
+    {
+        return array_map(fn (array $row) => $row['settings'], self::all($b));
+    }
+
+    /** Why a module is off when it was not the owner ('rollout_removed'), else null. */
+    public static function offReason(Business $b, string $code): ?string
+    {
+        return self::all($b)[$code]['reason'] ?? null;
+    }
+
     /** @return list<string> codes switched on for the business */
     private static function enabled(Business $b): array
+    {
+        return array_keys(array_filter(self::rows($b)));
+    }
+
+    /** @return array<string, array{on: bool, settings: array<string, mixed>, reason: ?string}> */
+    private static function all(Business $b): array
     {
         $attributes = request()->attributes;
         $cache = (array) $attributes->get('reports.module_switch', []);
         $id = (string) $b->getKey();
 
         if (! array_key_exists($id, $cache)) {
-            $cache[$id] = $b->exists ? $b->enabledModules() : [];
+            $cache[$id] = $b->exists ? $b->modules()->get(['module', 'enabled', 'settings', 'off_reason'])
+                ->mapWithKeys(fn ($m) => [$m->module => ['on' => (bool) $m->enabled, 'settings' => (array) $m->settings, 'reason' => $m->off_reason]])->all() : [];
             $attributes->set('reports.module_switch', $cache);
         }
 

@@ -23,16 +23,19 @@ use RuntimeException;
  * (FR-M26.04-02); agreeing twice to the same version writes nothing.
  *
  * Versions: terms and privacy come from the live policy_documents row
- * (Policies module). "requires_reconsent" is not a column there yet, so
- * config privacy.reconsent_on_new_version (true) decides for every new
- * version (stand-in for M24.04). ai_processing uses config
- * privacy.ai_notice_version until an "ai_notice" policy type exists;
- * marketing has no version.
+ * (Policies module). An older agreement still counts when no version since
+ * then needs everybody's agreement anew (policy_documents.requires_reconsent,
+ * batch 49; config privacy.reconsent_on_new_version = false asks nobody).
+ * ai_processing uses config privacy.ai_notice_version until an "ai_notice"
+ * policy type exists; marketing has no version.
  *
  * Minors (users.is_minor): a grant of an optional consent needs the
  * guardian's code (purpose guardian_consent, to the guardian's own number,
  * never the person's: MSG-M26.04-06), and the row carries the guardian's
  * details with by_guardian = true (FR-M26.04-04). Withdrawing never needs it.
+ *
+ * Batch 49: who is asked at the next visit stands in needs(), read by the
+ * middleware AskFirst; cameOfAge() ends what the guardian agreed to.
  */
 class Consents
 {
@@ -87,11 +90,24 @@ class Consents
 
         if ($version !== null && $row->policy_version !== null && $row->policy_version !== $version
             && PolicyDocument::compareVersions($row->policy_version, $version) < 0
-            && (bool) self::setting('reconsent_on_new_version', true)) {
+            && self::asksAnew($type, $row->policy_version)) {
             return 'outdated';
         }
 
         return 'granted';
+    }
+
+    /** Did any version published after this one need everybody's agreement anew (FR-M26.04-03)? */
+    private static function asksAnew(string $type, string $agreed): bool
+    {
+        if (! self::setting('reconsent_on_new_version', true)) {
+            return false;
+        }
+
+        // Only policies have rows; the notice for AI has its version in the settings.
+        return ! in_array($type, PolicyDocument::TYPES, true) || PolicyDocument::query()->public()
+            ->where('doc_type', $type)->where('requires_reconsent', true)->pluck('version')
+            ->contains(fn (string $v) => PolicyDocument::compareVersions($agreed, $v) < 0);
     }
 
     /**
@@ -116,14 +132,43 @@ class Consents
         return $out;
     }
 
-    /** Required types that need agreement now (CONSENT_REQUIRED, FR-M26.04-06). */
+    /** Required types that need agreement now (CONSENT_REQUIRED, FR-M26.04-06). @return list<string> */
     public static function pendingRequired(User $user): array
     {
-        $states = self::states($user);
+        $live = self::published();
 
-        return array_values(array_filter(Consent::REQUIRED, function ($type) use ($states) {
-            return $states[$type]['current_version'] !== null && $states[$type]['state'] !== 'granted';
-        }));
+        // Nothing is published: nothing to agree to, and one query is enough.
+        if ($live === []) {
+            return [];
+        }
+
+        $latest = self::latest($user);
+
+        return array_values(array_filter($live, fn (string $type) => self::stateOf($latest->get($type), $type) !== 'granted'));
+    }
+
+    /** Which of terms and privacy have a live version. @return list<string> */
+    public static function published(): array
+    {
+        $live = PolicyDocument::query()->live()->whereIn('doc_type', Consent::REQUIRED)->pluck('doc_type')->all();
+
+        return array_values(array_intersect(Consent::REQUIRED, $live));
+    }
+
+    /**
+     * What this person is asked before the account and the panel open (batch
+     * 49): new terms or privacy to agree to, whether they are 18 when nobody
+     * asked, and the guardian's code when they said they are not.
+     *
+     * @return array{policies: list<string>, age: bool, guardian: bool}
+     */
+    public static function needs(User $user): array
+    {
+        return [
+            'policies' => self::pendingRequired($user),
+            'age' => ! Age::asked($user),
+            'guardian' => (bool) $user->is_minor && self::published() !== [] && self::guardianOnRecord($user) === null,
+        ];
     }
 
     /** True when the person has agreed to AI processing for the current notice (FR-M26.04-07). */
@@ -138,12 +183,13 @@ class Consents
      *
      * @param  list<string>  $types
      * @param  array{name: string, mobile: string, relation: string}|null  $guardian  verified guardian (minors)
+     * @param  bool  $anew  a new row even for the version agreed to before (the guardian agrees, or the person who came of age)
      */
-    public static function agree(User $user, array $types, string $channel, ?UserDevice $device = null, ?string $ip = null, ?array $guardian = null): int
+    public static function agree(User $user, array $types, string $channel, ?UserDevice $device = null, ?string $ip = null, ?array $guardian = null, bool $anew = false): int
     {
         $written = 0;
 
-        DB::transaction(function () use ($user, $types, $channel, $device, $ip, $guardian, &$written) {
+        DB::transaction(function () use ($user, $types, $channel, $device, $ip, $guardian, $anew, &$written) {
             User::query()->lockForUpdate()->find($user->getKey());
             $latest = self::latest($user);
 
@@ -157,7 +203,7 @@ class Consents
                 $before = $latest->get($type);
 
                 // Duplicate edge case: the same version already granted writes nothing.
-                if ($before && $before->granted && $before->policy_version === $version) {
+                if (! $anew && $before && $before->granted && $before->policy_version === $version) {
                     continue;
                 }
 
@@ -177,30 +223,87 @@ class Consents
     }
 
     /**
-     * Registration hook (shared change for AuthPageController::registerStore):
-     * terms and privacy rows in the same transaction as the account
-     * (FR-M01.01-05), is_minor and the verified guardian for a minor.
+     * The first agreement of an account (AuthPageController::registerStore):
+     * terms and privacy in the same transaction as the account
+     * (FR-M01.01-05), what was said about the age, and the guardian whose
+     * code was right. A site without a published text writes no rows, but a
+     * minor needs them, since the guardian's permission stands there.
      *
      * @param  array{name: string, mobile: string, relation: string}|null  $guardian
      */
     public static function recordRegistration(User $user, string $channel, bool $isMinor, ?array $guardian, ?UserDevice $device = null, ?string $ip = null): void
     {
-        if ($isMinor && $guardian === null) {
-            throw new RuntimeException('A minor needs a verified guardian.');
+        self::sayAge($user, $isMinor);
+        $isMinor ? self::guardianAgrees($user, $guardian, $channel, $device, $ip) : self::agree($user, self::published(), $channel, $device, $ip);
+    }
+
+    /** What the person said about their age, kept with the time; false and never asked are two things. */
+    public static function sayAge(User $user, bool $isMinor): void
+    {
+        $user->forceFill(['is_minor' => $isMinor, 'age_asked_at' => now()])->save();
+    }
+
+    /**
+     * The guardian's code was right: terms and privacy stand anew with the
+     * guardian's details (FR-M26.04-04).
+     *
+     * @param  array{name: string, mobile: string, relation: string}|null  $guardian
+     */
+    public static function guardianAgrees(User $user, ?array $guardian, string $channel, ?UserDevice $device = null, ?string $ip = null): void
+    {
+        $types = self::published();
+
+        if ($guardian === null || $types === []) {
+            throw new RuntimeException('A minor needs a verified guardian and a published policy to agree to.');
         }
 
-        DB::transaction(function () use ($user, $channel, $isMinor, $guardian, $device, $ip) {
-            $user->forceFill(['is_minor' => $isMinor])->save();
-            self::agree($user, Consent::REQUIRED, $channel, $device, $ip, $isMinor ? $guardian : null);
+        DB::transaction(function () use ($user, $guardian, $types, $channel, $device, $ip) {
+            self::agree($user, $types, $channel, $device, $ip, $guardian, anew: true);
 
-            if ($isMinor) {
-                Audit::record('core.security.guardian.verified', $user,
-                    summary: __('consents.audit.guardian_verified', ['relation' => __('consents.options.guardian_relation.'.$guardian['relation'], [], 'bn'), 'last4' => Mobile::last4($guardian['mobile'])], 'bn'),
-                    meta: ['relation' => $guardian['relation']],
-                    business: false,
-                    actor: $user);
-            }
+            Audit::record('core.security.guardian.verified', $user,
+                summary: __('consents.audit.guardian_verified', ['relation' => __('consents.options.guardian_relation.'.$guardian['relation'], [], 'bn'), 'last4' => Mobile::last4($guardian['mobile'])], 'bn'),
+                meta: ['relation' => $guardian['relation']],
+                business: false,
+                actor: $user);
         });
+    }
+
+    /**
+     * Somebody under 18 is 18 now, by their own word (batch 49). Terms and
+     * privacy are agreed to anew in their own name; what the guardian had
+     * switched on goes off, to be switched on by themselves.
+     */
+    public static function cameOfAge(User $user, string $channel, ?UserDevice $device = null, ?string $ip = null): void
+    {
+        DB::transaction(function () use ($user, $channel, $device, $ip) {
+            $row = User::query()->lockForUpdate()->findOrFail($user->getKey());
+
+            // Pressed twice: done the first time.
+            if (! $row->is_minor) {
+                return;
+            }
+
+            $latest = self::latest($user);
+            self::sayAge($user, false);
+            self::agree($user, self::published(), $channel, $device, $ip, anew: true);
+
+            foreach (Consent::OPTIONAL as $type) {
+                $before = $latest->get($type);
+
+                if ($before?->granted && $before->by_guardian) {
+                    self::setOptional($user, $type, false, $channel, $device, $ip);
+                }
+            }
+
+            Audit::record('core.security.user.came_of_age', $user,
+                summary: __('consents.audit.came_of_age', [], 'bn'),
+                changes: ['is_minor' => [true, false]],
+                meta: ['channel' => $channel],
+                business: false,
+                actor: $user);
+        });
+
+        $user->refresh();
     }
 
     /**
@@ -213,6 +316,10 @@ class Consents
     {
         if (! in_array($type, Consent::OPTIONAL, true)) {
             throw new RuntimeException("{$type} cannot be switched here.");
+        }
+
+        if ($on && ! Age::asked($user)) {
+            throw new RuntimeException('The age is asked before this is switched on.');
         }
 
         if ($on && $user->is_minor && $guardian === null) {
@@ -259,7 +366,7 @@ class Consents
     }
 
     /** Send the guardian's code. Returns null when sent, else the message (MSG-M26.04-06, OTP limits). */
-    public static function sendGuardianCode(?string $ownMobile, string $guardianMobile, ?string $ip = null): ?string
+    public static function sendGuardianCode(?string $ownMobile, string $guardianMobile, ?string $ip = null, ?string $forName = null): ?string
     {
         $guardianMobile = Mobile::normalize($guardianMobile) ?? $guardianMobile;
 
@@ -267,7 +374,7 @@ class Consents
             return __('consents.msg.guardian_same_number');
         }
 
-        return Otp::send('guardian_consent', $guardianMobile, $ip);
+        return Otp::send('guardian_consent', $guardianMobile, $ip, $forName);
     }
 
     /** @param  array{name: string, mobile: string, relation: string}|null  $guardian */

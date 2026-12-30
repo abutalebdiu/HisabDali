@@ -8,6 +8,8 @@ use App\Modules\Breaches\Models\BreachIncident;
 use App\Modules\Breaches\Models\BreachIncidentEvent;
 use App\Modules\Breaches\Models\BreachIncidentSubject;
 use App\Modules\DataExports\Support\DataExports;
+use App\Modules\ModuleRegistry\Support\ModuleCatalog;
+use App\Modules\ModuleRegistry\Support\Rollouts;
 use App\Modules\SystemHealth\Models\SystemAlert;
 use App\Modules\SystemHealth\Support\StepUp;
 use App\Support\Audit\Audit;
@@ -28,10 +30,10 @@ use Illuminate\Support\Str;
  * Notices (waves, SMS cap) are in BreachNotices, the authority report in
  * BreachReport.
  *
- * STAND-INs: legal holds are breach_incident_subjects.legal_hold (no
- * retention_holds table yet, M26.06), read by heldSubjects(); the log hold
- * is log_hold_from/until, read by logHoldWindows() and isLogHeld() for the
- * retention job. Step-up uses M26.03's StepUp (the admin's authenticator).
+ * Holds: breach_incident_subjects.legal_hold, read by heldSubjects(), and
+ * log_hold_from/until, read by logHoldWindows() and isLogHeld(). Every job
+ * that deletes by age reads both beside the holds an admin places (M26.06,
+ * DataRetention\Support\Holds, batch 49). Step-up uses M26.03's StepUp (the admin's authenticator).
  */
 final class Breaches
 {
@@ -102,7 +104,7 @@ final class Breaches
         }
 
         // FR-M26.08-02: NTF-34 at once.
-        BreachMessenger::adminsInApp(__('breaches.msg.opened', ['ref' => $incident->ref, 'summary' => Str::limit($incident->summary, 120)], 'bn'));
+        BreachMessenger::adminsInApp(__('breaches.msg.opened', ['ref' => $incident->ref, 'summary' => Str::limit($incident->summary, 120)], 'bn'), incident: $incident);
         BreachMessenger::adminsSms($incident);
 
         return $incident;
@@ -308,6 +310,7 @@ final class Breaches
             if ($row->log_hold_from !== null) {
                 self::holdSubjects($row);
             }
+            $added > 0 && $status === 'pending' && self::stopNotice($row, $actor);
 
             $counts = BreachIncidentSubject::query()->where('incident_id', $row->getKey())
                 ->selectRaw('subject_type, count(*) as n')->groupBy('subject_type')->pluck('n', 'subject_type')->map(fn ($n) => (int) $n)->all();
@@ -443,14 +446,17 @@ final class Breaches
         });
     }
 
-    /** Switch a module off for every business (business_modules). Returns businesses changed. */
+    /** Switch a module off for every business and shut its rollout. Returns businesses changed. */
     private static function moduleOff(string $module, string $ref, User $actor): int
     {
-        if ($module === '' || ! DB::table('business_modules')->where('module', $module)->exists()) {
+        $row = $module === '' ? null : ModuleCatalog::find($module);
+
+        if ($row === null || $row->always_on) {
             throw new BreachException('VALIDATION_FAILED', __('breaches.msg.module_missing'), 'module');
         }
 
-        $changed = DB::table('business_modules')->where('module', $module)->where('enabled', true)->update(['enabled' => false, 'updated_at' => now()]);
+        // The rollout is shut with it: since batch 49 an owner could otherwise switch it on again at /panel/modules.
+        $changed = Rollouts::stop($row, __('breaches.audit.module_off', ['ref' => $ref, 'module' => $module], 'bn'), $actor);
 
         Audit::record('admin.module.disabled_for_all', null,
             summary: __('breaches.audit.module_off', ['ref' => $ref, 'module' => $module], 'bn'),
@@ -527,6 +533,7 @@ final class Breaches
             } elseif ($before['notify_needed'] === 'no') {
                 BreachIncidentSubject::query()->where('incident_id', $row->getKey())->where('notice_status', 'not_required')->where('subject_type', '!=', 'party')
                     ->update(['notice_status' => 'pending', 'updated_at' => now()]);
+                self::stopNotice($row, $actor);
             }
 
             $changes = array_filter(['report_needed' => [$before['report_needed'], $row->report_needed], 'notify_needed' => [$before['notify_needed'], $row->notify_needed]], fn ($c) => $c[0] !== $c[1]);
@@ -648,13 +655,14 @@ final class Breaches
                 'log_hold_until' => null,
                 'keep_until' => null,
             ])->save();
+            self::stopNotice($row, $actor);
 
             self::event($row, 'reopened', $actor, $reason);
             Audit::record('admin.breach.reopened', $row, summary: __('breaches.audit.reopened', ['ref' => $row->ref], 'bn'),
                 changes: ['status' => ['closed', 'open']], meta: ['ref' => $row->ref], business: false, actor: $actor);
         });
 
-        BreachMessenger::adminsInApp(__('breaches.msg.reopened', ['ref' => $row->ref, 'reason' => Str::limit($reason, 120)], 'bn'));
+        BreachMessenger::adminsInApp(__('breaches.msg.reopened', ['ref' => $row->ref, 'reason' => Str::limit($reason, 120)], 'bn'), incident: $row);
 
         return $row;
     }
@@ -705,7 +713,7 @@ final class Breaches
             $people = collect([...BreachMessenger::adminsHolding('update'), ...BreachMessenger::adminsHolding('approve')])->unique(fn ($u) => (string) $u->getKey());
 
             foreach ($people as $admin) {
-                \App\Modules\AccountSecurity\Support\Notice::inApp($admin, $text);
+                BreachMessenger::admin($admin, $text, $incident);
             }
 
             // System bookkeeping: no version change, so an admin's open form stays valid.
@@ -758,7 +766,7 @@ final class Breaches
     public static function pendingCount(BreachIncident $incident): int
     {
         return BreachIncidentSubject::query()->where('incident_id', $incident->getKey())
-            ->where(fn ($q) => $q->where('notice_status', 'pending')->orWhere('sms_status', 'waiting'))->count();
+            ->where(fn ($q) => $q->where('notice_status', 'pending')->orWhere('sms_status', 'waiting')->orWhere('guardian_sms', 'waiting'))->count();
     }
 
     /** @throws BreachException */
@@ -779,6 +787,18 @@ final class Breaches
             'body' => $body,
             'meta' => $meta,
         ]);
+    }
+
+    /**
+     * The approval was for the people who stood in the list then. Whoever comes in later (new subjects, another
+     * decision, an incident opened again) waits until somebody who may approve goes on with the sending.
+     */
+    private static function stopNotice(BreachIncident $row, User $actor): void
+    {
+        if ($row->notice_approved_at !== null && $row->notice_paused_at === null) {
+            $row->forceFill(['notice_paused_at' => now()])->save();
+            self::event($row, 'notice_paused', $actor, null, ['pending' => self::pendingCount($row)]);
+        }
     }
 
     /** @throws BreachException */

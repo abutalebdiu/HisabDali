@@ -8,6 +8,7 @@ use App\Models\Operation;
 use App\Modules\Harvests\Models\Harvest;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Posting;
+use App\Modules\ModuleRegistry\Support\ModuleSettings;
 use App\Modules\Operations\Support\OperationSettings;
 use App\Modules\Operations\Support\StatusFlow;
 use App\Modules\Stock\Models\StockLocation;
@@ -254,7 +255,7 @@ final class HarvestService
         $total = Costing::harvested($cycle->id, $exceptId) + $qtyBase;
         $pct = intdiv($total * 100, $planned);
 
-        if ($pct < (int) StockSettings::get('over_plan_warning_pct')) {
+        if ($pct < (int) ModuleSettings::get($business, 'M08', 'over_plan_warning_pct')) {
             return null;
         }
 

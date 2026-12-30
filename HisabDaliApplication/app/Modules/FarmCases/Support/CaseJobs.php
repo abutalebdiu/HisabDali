@@ -40,7 +40,7 @@ final class CaseJobs
                 $case->forceFill(['outcome_asked_at' => now()])->save();
                 DB::afterCommit(fn () => CaseNotices::farm($case, 'outcome'));
             }),
-            'photos' => self::each(fn (Builder $q) => $q->whereIn('state', FarmCase::ENDED)->whereNull('photos_gone_at')->where('closed_at', '<', now()->subMonthsNoOverflow((int) CaseSettings::get('keep_photo_months'))), function (FarmCase $case) {
+            'photos' => self::each(fn (Builder $q) => \App\Support\Privacy\Retention::free($q, 'messages', 'business_id', ['user_id', 'expert_id'])->whereIn('state', FarmCase::ENDED)->whereNull('photos_gone_at')->where('closed_at', '<', \App\Support\Privacy\Retention::before('messages', now()->subMonthsNoOverflow((int) CaseSettings::get('keep_photo_months')))), function (FarmCase $case) {
                 Cases::dropPhotos($case);
                 $case->forceFill(['photos_gone_at' => now()])->save();
             }),

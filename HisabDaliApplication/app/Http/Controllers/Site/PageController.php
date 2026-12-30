@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\ContactRequest;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\HomeContent\Support\HomeContent;
+use App\Modules\Policies\Support\PolicyPages;
 use App\Modules\SiteMessages\Models\SiteMessage;
 use App\Modules\SiteMessages\Support\SiteMessageException;
 use App\Modules\SiteMessages\Support\SiteMessages;
 use App\Support\Site\BusinessGuide;
-use App\Support\Site\SiteContent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,22 +24,22 @@ class PageController extends Controller
     public function home(): View
     {
         // What stands there and in what order is the admin's (M24.06, batch 15).
-        return view('site.home', ['types' => SiteContent::businessTypes(), 'content' => HomeContent::page('site')]);
+        return view('site.home', ['types' => BusinessTypeCatalog::guides(), 'content' => HomeContent::page('site')]);
     }
 
     public function features(): View
     {
-        return view('site.features', ['types' => SiteContent::businessTypes()]);
+        return view('site.features', ['types' => BusinessTypeCatalog::guides()]);
     }
 
-    /** All 46 business types with search and group filter. */
+    /** The business types with search and group filter, as the admins set them (M31.02). */
     public function businessTypes(Request $request): View
     {
         $query = mb_substr(trim((string) $request->query('q', '')), 0, 100);
         $group = array_key_exists((string) $request->query('group'), BusinessGuide::groups()) ? (string) $request->query('group') : null;
 
         return view('site.types', [
-            'types' => BusinessGuide::all($group, $query),
+            'types' => BusinessTypeCatalog::guides($group, $query),
             'groups' => BusinessGuide::groups(),
             'group' => $group,
             'query' => $query,
@@ -48,10 +49,11 @@ class PageController extends Controller
     /** One business type: what it gets, its menus and a day's work. */
     public function businessType(string $code): View
     {
-        $type = BusinessGuide::find($code);
-        abort_if($type === null, 404);
+        // A type an admin closed is not shown to visitors.
+        $type = BusinessTypeCatalog::guide($code);
+        abort_if($type === null || $type['status'] === 'closed', 404);
 
-        $others = array_slice(array_values(array_filter(BusinessGuide::all($type['group']), fn ($t) => $t['code'] !== $code)), 0, 4);
+        $others = array_slice(array_values(array_filter(BusinessTypeCatalog::guides($type['group']), fn ($t) => $t['code'] !== $code)), 0, 4);
 
         return view('site.type', ['type' => $type, 'others' => $others, 'group' => BusinessGuide::groups()[$type['group']]]);
     }
@@ -117,11 +119,11 @@ class PageController extends Controller
 
     public function terms(): View
     {
-        return view('site.policy', ['page' => 'terms']);
+        return view('site.policy', PolicyPages::page('terms'));
     }
 
     public function privacy(): View
     {
-        return view('site.policy', ['page' => 'privacy']);
+        return view('site.policy', PolicyPages::page('privacy'));
     }
 }

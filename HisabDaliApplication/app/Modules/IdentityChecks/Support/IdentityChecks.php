@@ -238,7 +238,7 @@ final class IdentityChecks
         $done = 0;
         $today = Carbon::now('Asia/Dhaka')->toDateString();
 
-        foreach (IdentityCheck::query()->whereNotNull('purge_on')->where('purge_on', '<=', $today)->orderBy('purge_on')->limit((int) IdentitySettings::get('batch'))->get() as $check) {
+        foreach (\App\Support\Privacy\Retention::free(IdentityCheck::query(), 'mobile_numbers', people: ['user_id'])->whereNotNull('purge_on')->where('purge_on', '<=', $today)->orderBy('purge_on')->limit((int) IdentitySettings::get('batch'))->get() as $check) {
             self::under($check, function (IdentityCheck $row) use ($today, &$done) {
                 if ($row->purge_on === null || $row->purge_on->toDateString() > $today) {
                     return;

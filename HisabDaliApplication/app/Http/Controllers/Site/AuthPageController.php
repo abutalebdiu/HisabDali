@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Site\GuardianCodeAtSignUpRequest;
 use App\Http\Requests\Site\LoginRequest;
 use App\Http\Requests\Site\RegisterRequest;
 use App\Http\Requests\Site\ResetPasswordRequest;
@@ -15,15 +16,15 @@ use App\Modules\AccountSecurity\Support\Mobile;
 use App\Modules\AccountSecurity\Support\Otp;
 use App\Modules\AccountSecurity\Support\PasswordReset;
 use App\Modules\AccountSecurity\Support\PasswordRule;
-use App\Modules\Privacy\Models\Consent;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\Privacy\Support\Consents;
+use App\Modules\Privacy\Support\GuardianFields;
 use App\Modules\ServiceBookings\Support\KeptBooking;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Access\StaffAccounts;
 use App\Support\Business\BusinessSetup;
 use App\Support\Site\BusinessGuide;
 use App\Support\Site\SampleAccount;
-use App\Support\Site\SiteContent;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,9 @@ class AuthPageController extends Controller
     public const SIGNUP = 'site.signup';
 
     public const SETUP = 'site.setup';
+
+    /** What stays in the sign-up form while a code is sent; never a password. */
+    private const KEPT = ['mobile', 'name', 'district', 'upazila', 'type', 'plan', 'consent', 'is_minor', ...GuardianFields::ALL];
 
     public function login(): View
     {
@@ -97,14 +101,8 @@ class AuthPageController extends Controller
     /** Sign-up; ?type= and ?plan= come from a business type page or the pricing page. */
     public function register(Request $request): View
     {
-        $type = SiteContent::businessTypes();
-        $code = (string) $request->query('type', '');
-        $chosen = null;
-        foreach ($type as $t) {
-            if ($t['code'] === $code) {
-                $chosen = $t;
-            }
-        }
+        $code = $request->query('type');
+        $chosen = is_string($code) && BusinessTypeCatalog::isOpen($code) ? BusinessTypeCatalog::guide($code) : null;
         $plans = __('site.pricing.tiers');
         $plan = is_numeric($request->query('plan')) && isset($plans[(int) $request->query('plan')]) ? (int) $request->query('plan') : null;
 
@@ -114,7 +112,20 @@ class AuthPageController extends Controller
     /** "OTP পাঠান" on the sign-up page: what was typed so far stays in the form, passwords never do. */
     public function registerCode(CodeRequest $request): RedirectResponse
     {
-        return $this->sendCode($request, 'sign_up', 'register', ['mobile', 'name', 'district', 'upazila', 'type', 'plan', 'consent']);
+        return $this->sendCode($request, 'sign_up', 'register', [...self::KEPT, 'guardian_otp']);
+    }
+
+    /** "অভিভাবকের নম্বরে কোড পাঠান" for somebody under 18 (M26.04, batch 49); what was typed stays here too. */
+    public function registerGuardianCode(GuardianCodeAtSignUpRequest $request): RedirectResponse
+    {
+        $mobile = (string) $request->validated('guardian_mobile');
+        $to = redirect()->route('register', array_filter($request->only(['type', 'plan']), fn ($v) => is_string($v) && $v !== ''))->withInput($request->only([...self::KEPT, 'otp']));
+
+        if ($error = Consents::sendGuardianCode($request->validated('mobile'), $mobile, $request->ip(), $request->validated('name'))) {
+            return $to->withErrors(['guardian_mobile' => $error]);
+        }
+
+        return $to->with('status', __('consents.msg.guardian_code_sent', ['mobile' => Mobile::masked($mobile)]));
     }
 
     /** Step 1 and 2: make the account and sign in, keep type and plan for step 3. RegisterRequest has checked the code. */
@@ -139,9 +150,8 @@ class AuthPageController extends Controller
 
                 $user = $user ?? new User;
                 $user->fill($fields)->forceFill(['must_change_password' => false, 'mobile_verified_at' => now()])->save();
-                // The box was ticked: kept with the version of each text that is published (FR-M01.01-05).
-                $types = array_values(array_filter(Consent::REQUIRED, fn (string $type) => Consents::current($type)[1] !== null));
-                Consents::agree($user, $types, 'web', null, $request->ip());
+                // The box was ticked: kept with the version of each text that is published, with the age and the guardian (FR-M01.01-05, M26.04).
+                Consents::recordRegistration($user, 'web', $request->isMinor(), $request->isMinor() ? GuardianFields::of($request->validated()) : null, null, $request->ip());
 
                 // Invites already waiting for this number join at once (BN-08).
                 StaffAccounts::linkInvites($user);
@@ -173,13 +183,13 @@ class AuthPageController extends Controller
         $user = $request->user();
         $signup = $request->session()->get(self::SIGNUP, []) + ($user ? ['name' => $user->name, 'mobile' => $user->localMobile(), 'district' => $user->district, 'upazila' => $user->upazila] : []);
         $selected = old('type', $request->query('type', $signup['type'] ?? null));
-        $preview = is_string($selected) ? BusinessGuide::find($selected) : null;
+        $preview = is_string($selected) && BusinessTypeCatalog::isOpen($selected) ? BusinessTypeCatalog::guide($selected) : null;
 
         return view('site.auth.setup', [
             'signup' => $signup,
             'person' => SampleAccount::person($signup),
             'groups' => BusinessGuide::groups(),
-            'types' => BusinessGuide::all(),
+            'types' => BusinessTypeCatalog::guides(),
             'selected' => $preview ? $selected : null,
             'preview' => $preview,
             'choice' => old('choice', $preview ? 'business' : null),

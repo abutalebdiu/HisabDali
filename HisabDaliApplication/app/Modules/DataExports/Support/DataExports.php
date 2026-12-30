@@ -427,7 +427,7 @@ final class DataExports
         }
 
         if ($failed->user) {
-            Notice::inApp($failed->user, __('data_exports.msg.failed', ['trace' => $code.'-'.substr((string) $failed->getKey(), 0, 8)], 'bn'));
+            Notice::inApp($failed->user, __('data_exports.msg.failed', ['trace' => $code.'-'.substr((string) $failed->getKey(), 0, 8)], 'bn'), ['url' => self::page($failed)]);
         }
 
         $lastHour = DataExport::query()->where('status', 'failed')->where('failed_at', '>=', now()->subHour())->count();
@@ -437,7 +437,7 @@ final class DataExports
         }
     }
 
-    /** After the job set "ready": audit and tell the person (NTF-32 stand-in). */
+    /** After the job set "ready": audit and tell the person in the app (NTF-32). */
     public static function readied(DataExport $export): void
     {
         $export->loadMissing(['user', 'business']);
@@ -459,8 +459,14 @@ final class DataExports
         }
 
         if ($export->user) {
-            Notice::inApp($export->user, __('data_exports.msg.ready', ['date' => Display::date($export->expires_at?->copy()->timezone('Asia/Dhaka'))], 'bn'));
+            Notice::inApp($export->user, __('data_exports.msg.ready', ['date' => Display::date($export->expires_at?->copy()->timezone('Asia/Dhaka'))], 'bn'), ['url' => self::page($export)]);
         }
+    }
+
+    /** The page a notice opens: the copies of a business are in its panel. */
+    private static function page(DataExport $export): string
+    {
+        return route($export->scope === 'business' ? 'panel.data_exports.index' : 'account.data_exports.index', [], false);
     }
 
     /** Delete stored parts (job clean-up). @param list<array{path?: string}> $parts */

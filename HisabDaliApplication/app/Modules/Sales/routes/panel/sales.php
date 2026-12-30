@@ -8,6 +8,7 @@
 // core.sales.memo.share) are asked for in the batch report; until they are in Permissions::rows()
 // nobody passes them, not even the owner (Role::permissionKeys reads Permissions::all()).
 
+use App\Modules\ModuleRegistry\Middleware\ModuleNotClosed;
 use App\Modules\Sales\Controllers\CollectionController;
 use App\Modules\Sales\Controllers\MemoController;
 use App\Modules\Sales\Controllers\SaleController;
@@ -17,8 +18,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('sales')->name('sales.')->group(function () {
     // Before /sales/{sale} so "settings" is not read as a sale id.
-    Route::get('/settings', [SalesSettingsController::class, 'edit'])->name('settings')->middleware('permission:core.business.settings.update');
-    Route::put('/settings', [SalesSettingsController::class, 'update'])->name('settings_update')->middleware('permission:core.business.settings.update');
+    Route::get('/settings', [SalesSettingsController::class, 'edit'])->name('settings')->middleware([ModuleNotClosed::class.':M12', 'permission:core.business.settings.update']);
+    Route::put('/settings', [SalesSettingsController::class, 'update'])->name('settings_update')->middleware([ModuleNotClosed::class.':M12', 'permission:core.business.settings.update']);
 
     Route::get('/', [SaleController::class, 'index'])->name('index')->middleware('permission:core.sales.sale.view');
     Route::get('/create', [SaleController::class, 'create'])->name('create')->middleware('permission:core.sales.sale.create');

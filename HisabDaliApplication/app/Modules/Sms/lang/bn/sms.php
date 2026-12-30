@@ -23,6 +23,7 @@ return [
             'manual' => 'নিজে পাঠানো',
             'document_expiry' => 'কাগজের মেয়াদ',
             'order_update' => 'অনলাইন অর্ডারের খবর',
+            'staff_invite' => 'কর্মী বা সদস্যকে আমন্ত্রণ', // batch 49 (M02.02)
             'door_code' => 'পণ্য নেওয়ার কোড',
             'payslip' => 'বেতনের স্লিপ', // batch 19 (M79.07)
             'daily_deposit' => 'চালকের জমা', // batch 21 (M38.02)
@@ -90,6 +91,7 @@ return [
         'too_long' => 'লেখা ১৫টি SMS-এর চেয়ে বড়',
         'opt_out' => 'পার্টি SMS নিতে চান না',
         'no_balance' => 'SMS ব্যালেন্স কম ছিল',
+        'gateway_off' => 'SMS পাঠানোর ব্যবস্থা এখনো চালু হয়নি; কোনো SMS কাটা হয়নি',
         'gateway_error' => 'SMS কোম্পানির সাথে যোগাযোগ হয়নি',
         'gateway_failed' => 'SMS কোম্পানি পাঠায়নি',
         'no_api_key' => 'SMS কোম্পানির চাবি (API key) দেওয়া নেই',
@@ -148,6 +150,8 @@ return [
 
     // MSG-M22.07-01 core.notification.sms.low, MSG-M22.07-02 core.notification.sms.empty.
     'alert' => [
+        'low_title' => 'SMS কমে গেছে',
+        'empty_title' => 'SMS শেষ',
         'low' => 'SMS balance কমে :countটি হয়েছে',
         'empty' => 'SMS balance শেষ। এখন শুধু app-এ মনে করানো হবে',
     ],

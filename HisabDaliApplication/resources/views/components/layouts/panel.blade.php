@@ -19,7 +19,7 @@
     $businesses = $myBusinesses ?? collect([$business]);
     $user = auth()->user();
     $en = app()->getLocale() === 'en';
-    $guide = \App\Support\Site\BusinessGuide::find($business->type);
+    $guide = \App\Modules\BusinessTypes\Support\BusinessTypeCatalog::guide($business->type);
     $typeName = $guide ? ($en ? $guide['en'] : $guide['bn']) : '';
     $trialDays = $business->trialDaysLeft();
     $initial = mb_substr((string) ($user?->name ?: $business->name), 0, 1);

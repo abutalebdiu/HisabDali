@@ -195,7 +195,7 @@ final class GarageSms
     /** Every night: who was told long ago is nobody's business any more; of a vehicle or a service that still waits it stays. */
     public static function purge(): int
     {
-        return DB::table('garage_messages')->where('day', '<', SmsRules::now()->subMonths((int) SmsRules::get('keep_months'))->toDateString())
+        return \App\Support\Privacy\Retention::free(DB::table('garage_messages'), 'mobile_numbers', 'business_id')->where('day', '<', SmsRules::now()->subMonths((int) SmsRules::get('keep_months'))->toDateString())
             ->where(fn ($q) => $q->whereNull('job_id')->orWhereNotIn('job_id', DB::table('garage_jobs')->where('state', GarageJob::READY)->select('id')))
             ->where(fn ($q) => $q->whereNull('reminder_id')->orWhereNotIn('reminder_id', DB::table('garage_reminders')->where('state', GarageReminder::OPEN)->select('id')))->delete();
     }

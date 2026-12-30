@@ -27,7 +27,7 @@ class CodesBySmsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const FORM = ['mobile' => '০১৭১১০০০০০১', 'name' => 'রহিম উদ্দিন', 'district' => 'dhaka', 'upazila' => 'সাভার', 'password' => 'dhan2026bd', 'password_confirmation' => 'dhan2026bd', 'consent' => '1'];
+    private const FORM = ['mobile' => '০১৭১১০০০০০১', 'name' => 'রহিম উদ্দিন', 'district' => 'dhaka', 'upazila' => 'সাভার', 'password' => 'dhan2026bd', 'password_confirmation' => 'dhan2026bd', 'consent' => '1', 'is_minor' => '0'];
 
     /** @var list<array{0: string, 1: string}> */
     public array $gone = [];

@@ -10,6 +10,7 @@ use App\Modules\AdChats\Models\AdLook;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdSanction;
 use App\Modules\Classifieds\Support\AdStats;
+use App\Modules\Privacy\Support\Age;
 use App\Support\Display;
 use Illuminate\Support\Facades\DB;
 
@@ -24,7 +25,7 @@ final class AdContacts
 {
     /**
      * Why this person cannot get in touch about this ad (lang
-     * ad_chat.errors.*), or null: own, gone, login, prove, minor, banned,
+     * ad_chat.errors.*), or null: own, gone, login, prove, minor, age (nobody asked yet), banned,
      * and of the blocks blocked, you_blocked or stopped.
      */
     public static function whyNot(?User $user, Ad $ad): ?string
@@ -35,7 +36,7 @@ final class AdContacts
             $user === null => 'login',
             $user->mobile_verified_at === null => 'prove',
             // Plan 07 §9: numbers and meeting people are for those of 18 and more.
-            (bool) $user->is_minor => 'minor',
+            Age::why($user) !== null => Age::why($user),
             AdSanction::banOf((string) $user->getKey()) !== null => 'banned',
             default => AdChatBlocks::why((string) $user->getKey(), (string) $ad->user_id),
         };

@@ -34,6 +34,14 @@ return [
     'consents_history' => 'Consent history',
     'no_consents' => 'No consent records.',
     'self_note' => 'You cannot decide your own request.',
+    'guardian_title' => 'Age and guardian',
+    'is_minor' => 'This person is under 18.',
+    'age_not_asked' => 'Not asked about the age yet.',
+    'is_grown' => 'Said that they are 18 or older.',
+    'guardian_is' => 'Guardian: :name (:relation), number ending :last4',
+    'guardian_none' => 'There is no guardian\'s permission yet.',
+    'guardian_help' => 'When a guardian asks for the data or a deletion, check first that they write or call from the number with these last 4 digits.',
+    'whole_account' => 'A whole account is not deleted from here: people do that themselves on the page "Delete account", and the job of the night finishes it.',
     'start_title' => 'Start work',
     'start_help' => 'Starting moves the request to "In progress".',
     'start_button' => 'Start',
@@ -73,6 +81,7 @@ return [
     ],
     'notice' => [
         'done' => 'HisabDali: your ":type" request is done.',
+        'done_note' => 'HisabDali: your ":type" request is done. :note',
         'refused' => 'HisabDali: your ":type" request could not be done. Reason: :reason',
     ],
     'audit' => [

@@ -3,11 +3,13 @@
 namespace App\Modules\Family\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Membership;
 use App\Modules\Family\Models\FamilyMember;
 use App\Modules\Family\Requests\FamilyMemberRequest;
 use App\Modules\Family\Support\FamilyRights;
 use App\Modules\Family\Support\Levels;
 use App\Modules\Family\Support\Members;
+use App\Modules\Staff\Support\InviteSms;
 use App\Modules\Staff\Support\StaffInvites;
 use App\Support\Access\Access;
 use App\Support\Display;
@@ -42,7 +44,7 @@ class FamilyMemberController extends Controller
         return $this->trying(function () use ($request) {
             [$member, $how] = Members::add(self::business(), $request->user(), $request->member(), $request->login());
 
-            return redirect()->route('panel.family_members.show', $member)->with('success', self::said($member, $how));
+            return redirect()->route('panel.family_members.show', $member)->with('success', self::said($member, $how).self::sms($request, $member));
         });
     }
 
@@ -80,7 +82,7 @@ class FamilyMemberController extends Controller
         return $this->trying(function () use ($request, $familyMember) {
             $how = Members::giveLogin(self::business(), $familyMember, $request->user(), $request->login());
 
-            return redirect()->route('panel.family_members.show', $familyMember)->with('success', self::said($familyMember, $how));
+            return redirect()->route('panel.family_members.show', $familyMember)->with('success', self::said($familyMember, $how).self::sms($request, $familyMember));
         });
     }
 
@@ -109,7 +111,7 @@ class FamilyMemberController extends Controller
         return $this->trying(function () use ($request, $familyMember) {
             $invited = Members::bringBack(self::business(), $familyMember, $request->user());
 
-            return redirect()->route('panel.family_members.show', $familyMember)->with('success', __('family.done.'.($invited ? 'back_invited' : 'back'), ['name' => $familyMember->name]));
+            return redirect()->route('panel.family_members.show', $familyMember)->with('success', __('family.done.'.($invited ? 'back_invited' : 'back'), ['name' => $familyMember->name]).($invited ? self::sms($request, $familyMember) : ''));
         });
     }
 
@@ -117,6 +119,14 @@ class FamilyMemberController extends Controller
     public function rights(): View
     {
         return view('family::family_members.rights', ['mine' => FamilyRights::mine(), 'who' => Members::whoSees(self::business()), 'levels' => Levels::ALL]);
+    }
+
+    /** M02.02 The SMS of the invitation from the family's own balance, when it was ticked (batch 49); the invitation is saved by then. */
+    private static function sms(Request $request, FamilyMember $member): string
+    {
+        $login = $request->boolean('send_sms') ? $member->membership()->first() : null;
+
+        return $login?->status !== Membership::INVITED ? '' : ' '.__('staff.sms.done.'.InviteSms::send(self::business(), $login, $request->user()));
     }
 
     private static function said(FamilyMember $member, ?string $how): string

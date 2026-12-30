@@ -8,6 +8,7 @@ use App\Modules\AdChats\Models\AdChatMessage;
 use App\Modules\AdChats\Support\AdChats;
 use App\Modules\AdWriter\Models\AdAiDraft;
 use App\Modules\Classifieds\Models\Ad;
+use App\Modules\Privacy\Support\Age;
 use App\Modules\Privacy\Support\Consents;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,12 +28,12 @@ final class AdReplies
     {
         return match (true) {
             ! AdWriterSettings::on(AdWriterSettings::REPLY) => 'off',
-            (bool) $user->is_minor => 'minor',
+            Age::why($user) !== null => Age::why($user),
             // While it is being changed nobody has looked at its words.
             ! in_array($chat->ad?->state, [Ad::LIVE, Ad::SOLD, Ad::EXPIRED, Ad::CLOSED], true) || $chat->sideOf($user) !== AdChat::POSTER || AdChats::whyNotWrite($chat, AdChat::POSTER) !== null => 'shut',
             self::asked($chat) === null => 'no_question',
-            // Nothing of somebody under 18 goes to the AI, whoever presses.
-            (bool) User::query()->whereKey($chat->buyer_id)->value('is_minor') => 'other_minor',
+            // Nothing of somebody under 18, or of an age nobody asked about, goes to the AI, whoever presses.
+            Age::whyId($chat->buyer_id) !== null => 'other_minor',
             ! Consents::allowsAi($user) => 'consent',
             AdPayers::choices($user, AdWriterSettings::REPLY) === [] => 'nobody_pays',
             default => null,

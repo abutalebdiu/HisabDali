@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Membership;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\Home\Support\Home;
 use App\Modules\Parties\Models\Party;
 use App\Modules\ProfitLoss\Support\ProfitService;
@@ -16,7 +17,6 @@ use App\Modules\Reports\Support\ReportPeriod;
 use App\Modules\Reports\Support\ReportRegistry;
 use App\Modules\Reports\Support\ReportSettings;
 use App\Support\Access\CurrentBusiness;
-use App\Support\Site\BusinessGuide;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -74,7 +74,7 @@ class DashboardController extends Controller
 
         return view('reports::dashboard.index', [
             'business' => $business,
-            'guide' => BusinessGuide::find((string) $business->type),
+            'guide' => BusinessTypeCatalog::guide((string) $business->type),
             'period' => $period,
             'cards' => $cards,
             'hasPeriodCards' => collect($cards)->contains(fn ($c) => $c['entry']['period_aware']),

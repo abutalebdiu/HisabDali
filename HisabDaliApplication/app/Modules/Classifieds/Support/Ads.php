@@ -13,6 +13,7 @@ use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdCategory;
 use App\Modules\Classifieds\Models\AdModel;
 use App\Modules\Classifieds\Models\AdSanction;
+use App\Modules\Privacy\Support\Age;
 use App\Modules\SafeDeals\Support\SafeDealAds;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
@@ -57,13 +58,13 @@ final class Ads
         return match (true) {
             ! AdSettings::get('open') => 'closed',
             // The account keeps no birth date, only whether somebody is under 18 (M26.04).
-            (bool) $user->is_minor => 'minor',
+            Age::why($user) !== null => Age::why($user),
             AdSanction::banOf((string) $user->getKey()) !== null => 'banned',
             default => null,
         };
     }
 
-    /** @throws AdException closed, minor, drafts */
+    /** @throws AdException closed, minor, age, drafts */
     public static function start(User $user, string $title, ?AdCategory $category): Ad
     {
         return DB::transaction(function () use ($user, $title, $category) {
@@ -258,7 +259,7 @@ final class Ads
         $done = 0;
         $before = now()->subDays((int) AdSettings::get('draft_days'));
 
-        foreach (Ad::query()->where('state', Ad::DRAFT)->where('touched_at', '<', $before)->orderBy('touched_at')->limit((int) AdSettings::get('batch'))->pluck('id') as $id) {
+        foreach (\App\Support\Privacy\Retention::free(Ad::query(), 'account', 'business_id', ['user_id'])->where('state', Ad::DRAFT)->where('touched_at', '<', $before)->orderBy('touched_at')->limit((int) AdSettings::get('batch'))->pluck('id') as $id) {
             try {
                 $done += DB::transaction(function () use ($id, $before) {
                     $row = Ad::query()->where('state', Ad::DRAFT)->where('touched_at', '<', $before)->whereKey($id)->lockForUpdate()->first();

@@ -68,6 +68,20 @@ class AssetTypes
         return $keys;
     }
 
+    /**
+     * Those a business may use and those it has already, for lists and choices of what is there: a pump stays in the
+     * register when the module of machines is switched off later (batch 49).
+     *
+     * @return array<string, string> key => name
+     */
+    public static function present(?Business $business): array
+    {
+        $usable = self::forBusiness($business);
+        $there = $business === null ? [] : Asset::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->distinct()->pluck('asset_type')->all();
+
+        return $usable + array_combine($more = array_values(array_diff($there, array_keys($usable))), array_map(self::label(...), $more));
+    }
+
     public static function exists(string $type): bool
     {
         return array_key_exists($type, self::all());

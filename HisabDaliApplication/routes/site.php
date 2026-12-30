@@ -37,6 +37,8 @@ Route::controller(AuthPageController::class)->group(function () {
         Route::post('/register', 'registerStore')->middleware('throttle:10,1')->name('register.store');
         // Batch 19: the code by SMS for both (M01.01, M01.02).
         Route::post('/register/code', 'registerCode')->middleware('throttle:10,1')->name('register.code');
+        // Batch 49 (M26.04): the code to the guardian of somebody under 18.
+        Route::post('/register/guardian-code', 'registerGuardianCode')->middleware('throttle:10,1')->name('register.guardian_code');
         Route::get('/forgot-password', 'forgotPassword')->name('password.request');
         Route::post('/forgot-password/code', 'forgotCode')->middleware('throttle:10,1')->name('password.code');
         Route::post('/forgot-password', 'forgotStore')->middleware('throttle:10,1')->name('password.store');

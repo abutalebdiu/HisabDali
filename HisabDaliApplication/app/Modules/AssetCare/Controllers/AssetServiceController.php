@@ -19,6 +19,7 @@ use App\Modules\AssetCare\Support\Readings;
 use App\Modules\AssetCare\Support\ServiceState;
 use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
+use App\Modules\ModuleRegistry\Support\ModuleSettings;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
@@ -77,7 +78,7 @@ class AssetServiceController extends Controller
         $service = new AssetService;
         $service->forceFill([
             'name' => $pick['name'] ?? null, 'every_n' => $pick['every_n'] ?? null, 'every_unit' => $pick['every_unit'] ?? 'month', 'every_run' => $pick['every_run'] ?? null, 'run_kind' => $pick['run_kind'] ?? $kind,
-            'start_on' => AssetCareSettings::today(), 'remind_days' => (int) AssetCareSettings::get('remind_days'),
+            'start_on' => AssetCareSettings::today(), 'remind_days' => (int) ModuleSettings::get(CurrentBusiness::get(), 'M33', 'remind_days'),
         ]);
 
         return view('asset_care::services.create', [

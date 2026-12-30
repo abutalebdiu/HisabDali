@@ -42,6 +42,7 @@ return [
         'pay_steps' => 'Send :amount to one of the numbers below, then write the transaction ID here. We compare it, and it starts once it matches. Never write a PIN or an OTP.',
     ],
     'errors' => [
+        'age' => 'Please tell us first whether you are 18 or older. The question comes when you open My account.',
         'minor' => 'Somebody under 18 cannot buy a membership.', 'prove' => 'Please prove your mobile number first.', 'not_sold' => 'A membership of services cannot be taken now.', 'ahead' => 'You have the next term already. Once it has started, you can take another.',
         'checking' => 'The money you sent is being checked. Please wait a little.', 'price_changed' => 'The price or the term has changed meanwhile. Look at the price now and press again.',
         'no_payment_now' => 'Payment details cannot be sent now. Perhaps the money is matched already, is being checked, or this one is cancelled.', 'txn_used' => 'This transaction ID was used before.', 'decided' => 'This was decided already.',

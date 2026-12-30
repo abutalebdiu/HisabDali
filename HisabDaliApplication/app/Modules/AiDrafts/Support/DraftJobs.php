@@ -112,10 +112,10 @@ final class DraftJobs
         $now ??= CarbonImmutable::now();
 
         return self::logged('ai.draft_retention', function () use ($now) {
-            $cut = $now->subDays((int) AiDraftSettings::get('log_days'));
+            $cut = \App\Support\Privacy\Retention::before('ai_inputs', $now->subDays((int) AiDraftSettings::get('log_days')), $now);
             $counts = ['cleared' => 0, 'expired' => 0, 'notes_cleared' => 0];
 
-            AiDraft::everywhere()->where('created_at', '<', $cut)->whereNull('text_cleared_at')
+            \App\Support\Privacy\Retention::free(AiDraft::everywhere(), 'ai_inputs', 'business_id', ['user_id'])->where('created_at', '<', $cut)->whereNull('text_cleared_at')
                 ->where('status', '!=', AiDraft::DRAFTED)->orderBy('created_at')->limit(10000)->get()
                 ->each(function (AiDraft $d) use (&$counts) {
                     Reviews::clearText($d);
@@ -126,7 +126,7 @@ final class DraftJobs
                 ->whereIn('ai_draft_id', AiDraft::everywhere()->whereNotNull('text_cleared_at')->select('id'))
                 ->update(['status' => AiReviewItem::EXPIRED, 'updated_at' => now()]);
 
-            $counts['notes_cleared'] = AiReviewItem::query()->where('week_start', '<', $cut->toDateString())
+            $counts['notes_cleared'] = \App\Support\Privacy\Retention::free(AiReviewItem::query(), 'ai_inputs', 'business_id')->where('week_start', '<', $cut->toDateString())
                 ->where(fn ($q) => $q->whereNotNull('note')->orWhereNotNull('eval_suggestion'))
                 ->update(['note' => null, 'eval_suggestion' => null, 'updated_at' => now()]);
 

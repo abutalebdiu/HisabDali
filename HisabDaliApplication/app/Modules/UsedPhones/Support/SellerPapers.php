@@ -109,7 +109,7 @@ final class SellerPapers
     {
         $gone = 0;
 
-        Business::query()->whereIn('id', DB::table('used_phone_papers')->select('business_id'))->orderBy('id')->chunkById(100, function ($businesses) use (&$gone) {
+        \App\Support\Privacy\Retention::free(Business::query(), 'mobile_numbers', 'id')->whereIn('id', DB::table('used_phone_papers')->select('business_id'))->orderBy('id')->chunkById(100, function ($businesses) use (&$gone) {
             foreach ($businesses as $b) {
                 $before = CarbonImmutable::now('Asia/Dhaka')->subMonthsNoOverflow(UsedSettings::of($b)['paper_months'])->toDateString();
                 $old = UsedPhonePaper::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where(fn ($q) => $q->where('bought_on', '<=', $before)->orWhereNull('party_id'))->get();

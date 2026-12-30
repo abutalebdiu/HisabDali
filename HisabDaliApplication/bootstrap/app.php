@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             // A temporary password from the owner must be changed first (BN-08).
             \App\Http\Middleware\RequirePasswordChange::class,
+            // M26.04 (batch 49): new terms, the age and a guardian's permission, before the account and the panel open.
+            \App\Modules\Privacy\Middleware\AskFirst::class,
             // M26.05 (batch 18): security headers, and the shop's door before launch.
             \App\Modules\LaunchReview\Middleware\SecurityHeaders::class,
             \App\Modules\LaunchReview\Middleware\ShopDoorGuard::class,

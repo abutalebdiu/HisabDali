@@ -138,7 +138,7 @@ final class Questions
     /** Daily: questions over the days they are kept. @return int deleted */
     public static function purge(): int
     {
-        return AiQuestion::query()->withoutGlobalScope('business')->where('created_at', '<', now()->subDays((int) AiQuestionSettings::get('history_days')))->delete();
+        return \App\Support\Privacy\Retention::free(AiQuestion::query()->withoutGlobalScope('business'), 'ai_inputs', 'business_id', ['user_id'])->where('created_at', '<', \App\Support\Privacy\Retention::before('ai_inputs', now()->subDays((int) AiQuestionSettings::get('history_days'))))->delete();
     }
 
     /**

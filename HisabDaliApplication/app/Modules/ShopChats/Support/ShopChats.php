@@ -140,7 +140,9 @@ final class ShopChats
     /** The job of each night: old talks and their pictures. */
     public static function run(): int
     {
-        return self::purge(fn ($q) => $q->where(fn ($w) => $w->where('last_at', '<', now()->subMonths((int) ChatSettings::get('keep_months')))->orWhere('delete_after', '<=', now())));
+        $old = \App\Support\Privacy\Retention::before('messages', now()->subMonths((int) ChatSettings::get('keep_months')));
+
+        return self::purge(fn ($q) => \App\Support\Privacy\Retention::free($q, 'messages', 'business_id', ['user_id'])->where(fn ($w) => $w->where('last_at', '<', $old)->orWhere('delete_after', '<=', now())));
     }
 
     // -------------------------------------------------------------- inside

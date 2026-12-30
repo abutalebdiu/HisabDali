@@ -124,6 +124,12 @@ class PolicyDocumentCrudTest extends TestCase
         $this->assertSame(0, PolicyDocument::count());
     }
 
+    /** Batch 49. */
+    public function test_a_list_instead_of_a_type_is_refused(): void
+    {
+        $this->from(route('admin.policies.create'))->post(route('admin.policies.store'), ['doc_type' => ['x' => 'terms']])->assertRedirect(route('admin.policies.create'))->assertSessionHasErrors('doc_type');
+    }
+
     public function test_only_one_draft_per_type(): void
     {
         $first = $this->draft();

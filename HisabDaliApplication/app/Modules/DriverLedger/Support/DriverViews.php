@@ -302,9 +302,9 @@ final class DriverViews
             }
         }
 
-        $before = now()->subMonths((int) LedgerSettings::get('keep_months'));
-        $deleted = DriverView::query()->withoutGlobalScope('business')->where('closed_at', '<', $before)->delete()
-            + DriverNote::query()->withoutGlobalScope('business')->where('state', DriverNote::CLOSED)->where('closed_at', '<', $before)->delete();
+        $before = \App\Support\Privacy\Retention::before('messages', now()->subMonths((int) LedgerSettings::get('keep_months')));
+        $deleted = \App\Support\Privacy\Retention::free(DriverView::query()->withoutGlobalScope('business'), 'messages', 'business_id')->where('closed_at', '<', $before)->delete()
+            + \App\Support\Privacy\Retention::free(DriverNote::query()->withoutGlobalScope('business'), 'messages', 'business_id', ['user_id'])->where('state', DriverNote::CLOSED)->where('closed_at', '<', $before)->delete();
 
         return ['closed' => $closed, 'deleted' => $deleted];
     }

@@ -4,7 +4,7 @@
       account → only name and role; an invite waits on that account for "যোগ দিন". No password is asked.
       none    → name, role, and how they get in: a temporary password given in person
                 (changed at first log in), or an invite that joins on its own when the number signs up.
-    The SMS invite is optional and only with SMS balance (packs, M32.08, not built yet).
+    The SMS invite is optional and paid from the SMS balance of the business (partials/sms_tick, batch 49).
 --}}
 @php
     use App\Support\Access\StaffAccounts;
@@ -95,13 +95,9 @@
                                 </div>
                             </div>
                             <p class="help">{{ __('staff.help.temp_password') }}</p>
-
-                            <label class="mt-4 flex items-start gap-2 text-sm text-gray-500">
-                                <input type="checkbox" name="send_sms" value="1" class="mt-0.5" @disabled($smsBalance < 1)>
-                                <span>{{ __('staff.access.sms') }} <span class="block text-xs">{{ $smsBalance < 1 ? __('staff.access.sms_none') : __('staff.access.sms_left', ['count' => Display::number($smsBalance)]) }}</span></span>
-                            </label>
                         </fieldset>
                     @endif
+                    @include('staff::staff.partials.sms_tick', ['sample' => true, 'hint' => $lookup === StaffAccounts::NONE ? __('staff.sms.only_invite') : null])
 
                     <div class="mt-6 flex flex-wrap gap-2">
                         <button type="submit" class="btn-primary">@include('site.partials.icon', ['name' => $lookup === StaffAccounts::ACCOUNT ? 'chat' : 'plus', 'class' => 'h-4 w-4']) {{ $lookup === StaffAccounts::ACCOUNT ? __('staff.send_invite') : __('staff.add_staff') }}</button>

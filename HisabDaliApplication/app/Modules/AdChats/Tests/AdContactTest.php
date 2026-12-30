@@ -231,4 +231,21 @@ class AdContactTest extends TestCase
         $this->post(route('ads.keep', $ad->getKey()))->assertSessionHasErrors('save');
         $this->assertSame(0, AdSave::query()->count());
     }
+
+    /** M26.04 (batch 49). */
+    public function test_somebody_whose_age_nobody_asked_is_asked_before_the_number_shows(): void
+    {
+        $ad = $this->liveAd();
+        $this->asker->forceFill(['age_asked_at' => null])->save();
+        $this->as($this->asker);
+        $this->assertSame('age', AdContacts::whyNot($this->asker, $ad));
+        $this->assertNoNumber($this->get(route('ads.show', $ad->slug))->assertOk()->assertSee(route('ads.contact', $ad->getKey()), false));
+        $this->post(route('ads.number', $ad->getKey()))->assertSessionHasErrors(['contact' => __('ad_chat.errors.age')]);
+        // The page of the ad shows the refusal; then the button leads to the question and back to the ad.
+        $this->get(route('ads.show', $ad->slug))->assertOk();
+        $this->get(route('ads.contact', $ad->getKey()))->assertRedirect(route('account.ask.show'));
+        $this->post(route('account.ask.store'), ['is_minor' => '0'])->assertRedirect(route('ads.contact', $ad->getKey()));
+        $this->as($this->asker->refresh());
+        $this->assertNull(AdContacts::whyNot($this->asker, $ad));
+    }
 }

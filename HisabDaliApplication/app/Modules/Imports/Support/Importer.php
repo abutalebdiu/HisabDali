@@ -500,7 +500,7 @@ final class Importer
         $before = now()->subDays((int) ImportSettings::get('file_keep_days'));
         $count = 0;
 
-        Import::withoutGlobalScope('business')->whereNotNull('file_path')->where('created_at', '<', $before)
+        \App\Support\Privacy\Retention::free(Import::withoutGlobalScope('business'), 'documents', 'business_id')->whereNotNull('file_path')->where('created_at', '<', $before)
             ->orderBy('created_at')->chunkById(200, function ($imports) use (&$count) {
                 foreach ($imports as $import) {
                     self::disk()->delete($import->file_path);

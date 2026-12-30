@@ -372,6 +372,22 @@ class BreachTest extends TestCase
         $this->assertSame('breach_response', $export->fresh()->expired_reason);
     }
 
+    /** Batch 49: owners have the switch themselves now, so a stopped module stays shut until an admin opens the rollout. */
+    public function test_a_module_stopped_after_a_breach_cannot_be_switched_on_by_an_owner(): void
+    {
+        $this->seed(\App\Modules\ModuleRegistry\Database\Seeders\PlatformModuleSeeder::class);
+        [$super, $secret] = $this->admin(['super']);
+        ['business' => $shop] = $this->signInOwner('retail');
+        $this->get('/panel/items')->assertOk();
+
+        $this->assertSame(1, Breaches::action($this->openOne($super), 'module_off', ['module' => 'M14'], 'কাউন্টারের পাতা থামানো হলো', $this->code($secret), $super));
+
+        $this->assertSame('off', \App\Modules\ModuleRegistry\Support\ModuleCatalog::rollout('M14'));
+        $this->assertArrayNotHasKey('M14', \App\Modules\ModuleRegistry\Support\BusinessModules::offered($shop->fresh()));
+        $this->put(route('panel.modules.update', 'M14'), ['on' => 1, 'confirm_dependencies' => 1])->assertNotFound();
+        $this->assertFalse(in_array('M14', \App\Support\Fields\CustomFields::modulesOn($shop->fresh()), true));
+    }
+
     public function test_version_conflict_and_append_only_history(): void
     {
         [$super] = $this->admin(['super']);

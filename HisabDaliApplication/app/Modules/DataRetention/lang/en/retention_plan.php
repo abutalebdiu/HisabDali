@@ -1,0 +1,45 @@
+<?php
+
+// M26.06 The plan of the nightly job: words in English. Written by hand (batch 49).
+
+return [
+    'title' => 'What is deleted when',
+    'intro' => 'Every night a job looks which data is past its keeping period. Here is how long each table is kept, what happens then and who does it. To change a period press the name of the class.',
+    'mode' => ['rehearsal' => 'Rehearsal: this job only counts and deletes nothing.', 'real' => 'Deleting is on: data past its period goes every night.'],
+    'mode_by' => ':date, :name', 'mode_reason' => 'Reason: :reason',
+    'other_jobs' => 'Some data has always been deleted by other jobs with their own rules; they go on as before during the rehearsal. They are marked "another job" below.',
+    'last' => 'Last count: :date', 'last_real' => 'Last deleting: :date, :n rows', 'never' => 'Nothing has been counted yet. Press "Count now".',
+    'count_now' => 'Count now', 'count_help' => 'Only counts, deletes nothing.', 'counted' => 'Counted. Nothing was deleted.',
+    'due_total' => 'This job has :n rows to delete now.',
+    'holds' => 'On hold: :n', 'holds_late' => ':n are past the day to look again; they stay on hold until somebody lets them go.',
+    'unsure' => ':n tables have no rule. They are not touched; tell the software team.',
+    'switch_on' => 'Switch the deleting on', 'switch_off' => 'Back to rehearsal',
+    'switch_on_help' => 'From tonight rows past their period are deleted in the tables below marked "this nightly job", and cannot be brought back. The other jobs follow the shorter period of the class as well. Look at the list first.',
+    'switch_on_needs' => 'To switch it on you need a counted list that is not older than :days days.',
+    'switch_off_help' => 'The deleting stops at once; the counting goes on.',
+    'seen' => 'I have looked at the list. :n rows go tonight, it may be more.', 'seen_needed' => 'Look at the list first and tick the box.',
+    'switched' => ['real' => 'The deleting is on. It begins tonight.', 'rehearsal' => 'The deleting is off. From now on it only counts.'],
+    'columns' => ['table' => 'Table', 'keeps' => 'Kept', 'then' => 'Then', 'due' => 'Past it', 'oldest' => 'Oldest', 'soon' => 'In :days days more', 'held' => 'On hold', 'by' => 'Who does it', 'removed' => 'Deleted last time'],
+    'keeps' => ['months' => ':n months', 'days' => ':n days', 'law' => 'Kept for the law', 'own_rule' => 'By its own rule', 'no_period' => 'As long as the record exists'],
+    'shorter' => 'when deleting is on; its own period is :own',
+    'waits' => 'The shorter period is not obeyed yet, it waits a day',
+    'then' => ['delete' => 'The row is deleted', 'clear' => 'The row stays; its words, picture or name go', 'stays' => 'It stays'],
+    'by' => ['night' => 'This nightly job', 'job' => 'Another job (:job)', 'with' => 'Goes with :table', 'nobody' => 'Nobody'],
+    'kinds' => ['guarded' => 'The database itself refuses to delete here. After 6 years the admin of the server switches the trigger off with separate rights and removes the old part; a backup comes first.', 'absent' => 'This table is not made yet', 'unknown' => 'No rule is written, so it is not touched'],
+    'reasons' => [
+        'account' => 'as long as the account exists; when it is deleted the name and number go', 'record' => 'as long as the record, the business or the account exists', 'public' => 'public lists, nothing about a person',
+        'books' => 'books, stock, consents and papers about money: no job deletes them by age', 'deal' => 'Stays with the money of the safe deal', 'consent' => 'Consent: as long as the person wants the SMS', 'setting' => 'A setting, no message of anybody',
+        'nobody' => 'Holds nothing about a person; the list of who got it is deleted separately', 'wish' => 'A wish or list of the person, as long as the account exists', 'device' => 'Last state of a phone, as long as it is used', 'numbers' => 'Only numbers and costs stay, no words',
+    ],
+    'rest' => 'The other :n tables: :reason.', 'rest_months' => 'This class has a number of months, but these tables are never deleted by age.',
+    'logs_note' => 'Log files of the server are outside this job; how long they stay is a setting of the server.',
+    'error' => 'Could not be counted or deleted: :error',
+    'account_note' => 'Data on hold is left out by every nightly job that deletes. It does not stop somebody who deletes their own account or something by hand.',
+    'closed' => ['title' => 'Closed businesses past their time', 'none' => 'There is none. Closed businesses in all: :n.', 'not_built' => 'This is only a list. Deleting a whole business is not built yet; none can be due before 2032.', 'last' => 'Last entry', 'due' => 'Past since'],
+    'runs' => ['title' => 'Book of the nightly job', 'when' => 'When', 'mode' => 'Kind', 'due' => 'Past it', 'removed' => 'Deleted', 'errors' => 'Faults', 'csv' => 'CSV', 'by_hand' => 'counted by hand', 'modes' => ['rehearsal' => 'Rehearsal', 'real' => 'Deleting'], 'states' => ['running' => 'Running', 'done' => 'Done', 'partial' => 'Time was up, goes on tomorrow', 'failed' => 'With faults']],
+    'errors' => [
+        'busy' => 'Another count or deleting is running now. Try again in a while.', 'same_mode' => 'It is like this already.', 'no_list' => 'Press "Count now" first, look at the list, then switch it on. It cannot be switched on while the count has faults.',
+        'old_list' => 'It was counted again after you looked at the list. Look at the new list and press again.', 'hold_exists' => ':name is on hold already.', 'hold_subject' => 'Whose data to hold was not found.', 'hold_over' => 'This hold was let go already.',
+    ],
+    'audit' => ['real' => 'Deleting of old data switched on', 'rehearsal' => 'Deleting of old data switched off, only counting', 'run' => 'Data past its period deleted: :n rows'],
+];

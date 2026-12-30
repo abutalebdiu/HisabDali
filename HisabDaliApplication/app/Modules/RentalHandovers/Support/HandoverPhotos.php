@@ -89,7 +89,7 @@ final class HandoverPhotos
         $before = fn (string $key) => now()->subMonthsNoOverflow(max(1, (int) HandoverSettings::get($key)));
         $gone = 0;
 
-        RentalHandoverPhoto::query()->withoutGlobalScope('business')->whereHas('handover', fn ($h) => $h->withoutGlobalScope('business')->where('undone_at', '<', $before('photo_months'))->orWhereHas('rental', fn ($r) => $r->withoutGlobalScope('business')
+        \App\Support\Privacy\Retention::free(RentalHandoverPhoto::query()->withoutGlobalScope('business'), 'mobile_numbers', 'business_id')->whereHas('handover', fn ($h) => $h->withoutGlobalScope('business')->where('undone_at', '<', $before('photo_months'))->orWhereHas('rental', fn ($r) => $r->withoutGlobalScope('business')
             ->where(fn ($w) => $w->where(fn ($q) => $q->where('state', Rental::COMPLETED)->whereRaw('coalesce(back_at, updated_at) < ?', [$before('photo_months')]))
                 ->orWhere(fn ($q) => $q->where('state', Rental::CANCELLED)->where('updated_at', '<', $before('photo_months')))
                 ->orWhere(fn ($q) => $q->where('state', Rental::RETURNED)->where('back_at', '<', $before('photo_months_open'))))))

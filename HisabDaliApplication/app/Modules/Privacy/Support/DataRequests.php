@@ -15,8 +15,10 @@ use Illuminate\Support\Facades\DB;
  * Status flow received → in_progress → done, or refused with a reason, at
  * any open step. Due dates from config privacy.request_due_days (30 days
  * each, stand-in until the lawyer confirms the PDPA time limit, LEG-12).
- * Until M26.07 (exports) is built, "done" means support sent the copy or
- * did the deletion by hand and wrote what it did in the note.
+ * The person can make a copy alone too (M26.07, /account/my-data); "done"
+ * here means support did what was asked and wrote it in the note. The answer
+ * reaches the person in the app (batch 49). Deletion of the whole account is
+ * not done here: that is AccountDeletion, which the person starts.
  */
 class DataRequests
 {
@@ -93,11 +95,12 @@ class DataRequests
 
         if ($error === null && $user !== null && $user[0] !== null) {
             [$person, $row] = $user;
-            $text = $row->status === 'done'
-                ? __('data_requests.notice.done', ['type' => __('data_requests.options.request_type.'.$row->request_type, [], 'bn')], 'bn')
-                : __('data_requests.notice.refused', ['type' => __('data_requests.options.request_type.'.$row->request_type, [], 'bn'), 'reason' => (string) $row->decision_note], 'bn');
-            Notice::inApp($person, $text);
-            Notice::sms($person->mobile, $text);
+            $locale = $person->locale === 'en' ? 'en' : 'bn';
+            $words = ['type' => __('data_requests.options.request_type.'.$row->request_type, [], $locale), 'note' => (string) $row->decision_note, 'reason' => (string) $row->decision_note];
+            // In the app only: the plan names no SMS for these answers, and only codes and security notices are paid by HisabDali.
+            $key = $row->status !== 'done' ? 'refused' : (filled($row->decision_note) ? 'done_note' : 'done');
+            Notice::inApp($person, (string) __('data_requests.notice.'.$key, $words, $locale),
+                ['url' => route('account.consents.index', [], false), 'dedupe' => 'data_request:'.$row->getKey()]);
         }
 
         return $error;

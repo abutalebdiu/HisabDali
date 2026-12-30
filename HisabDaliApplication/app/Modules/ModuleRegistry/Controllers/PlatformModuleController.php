@@ -5,10 +5,12 @@ namespace App\Modules\ModuleRegistry\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessModule;
 use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
-use App\Modules\ModuleRegistry\Models\ModuleRolloutChange;
 use App\Modules\ModuleRegistry\Models\PlatformModule;
 use App\Modules\ModuleRegistry\Requests\ModuleRolloutRequest;
 use App\Modules\ModuleRegistry\Support\ModuleCatalog;
+use App\Modules\ModuleRegistry\Support\RolloutException;
+use App\Modules\ModuleRegistry\Support\Rollouts;
+use App\Support\Display;
 use App\Support\Site\Locations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,48 +71,51 @@ class PlatformModuleController extends Controller
             'dependants' => ModuleCatalog::dependants($module->key),
             'types' => BusinessTypeCatalog::typesUsingModule($module->key),
             'businesses' => BusinessModule::query()->where('module', $module->key)->where('enabled', true)->count(),
+            'chosen' => Rollouts::chosen($module)->count(),
             'changes' => $module->changes()->with('changer')->latest('created_at')->limit(20)->get(),
         ]);
     }
 
     public function editRollout(PlatformModule $module): View
     {
+        // What was picked a moment ago, by "look" or by a form that was refused.
+        $picked = old('rollout');
+        $districts = array_values(array_intersect(array_keys(Locations::districts()), array_filter((array) old('districts', []), 'is_string')));
+        sort($districts);
+        $changed = in_array($picked, PlatformModule::ROLLOUTS, true) && ! $module->always_on && $module->isBuilt()
+            && ($picked !== $module->rollout || ($picked === PlatformModule::ROLLOUT_PILOT && $districts !== (array) $module->pilot_districts));
+
         return view('module_registry::modules.rollout', [
             'module' => $module,
+            'impact' => $changed ? Rollouts::impact($module, $picked, $picked === PlatformModule::ROLLOUT_PILOT ? $districts : []) : null,
+            'chosen' => Rollouts::chosen($module)->count(),
+            'mark' => ModuleRolloutRequest::mark($module),
             'districts' => Locations::grouped(),
         ]);
     }
 
     public function updateRollout(ModuleRolloutRequest $request, PlatformModule $module): RedirectResponse
     {
+        // "কী হবে দেখুন" (M24.10): back to the form with what the change would do.
+        if ($request->looks()) {
+            return redirect()->route('admin.modules.rollout.edit', $module)->withInput($request->only(['rollout', 'districts', 'reason']));
+        }
+
         $rollout = $request->validated('rollout');
-        $districts = $rollout === PlatformModule::ROLLOUT_PILOT ? $request->districts() : [];
 
-        DB::transaction(function () use ($request, $module, $rollout, $districts) {
-            $change = new ModuleRolloutChange;
-            $change->forceFill([
-                'module_id' => $module->getKey(),
-                'changed_by' => $request->user()?->getKey(),
-                'from_rollout' => $module->rollout,
-                'to_rollout' => $rollout,
-                'districts' => $districts,
-                'reason' => $request->validated('reason'),
-            ])->save();
+        try {
+            $off = Rollouts::change($module, $rollout, $rollout === PlatformModule::ROLLOUT_PILOT ? $request->districts() : [], $request->validated('reason'), $request->user(), (int) $request->validated('confirm_count'));
+        } catch (RolloutException $e) {
+            return redirect()->route('admin.modules.rollout.edit', $module)->withInput($request->only(['rollout', 'districts', 'reason']))->withErrors(['rollout' => $e->userMessage()]);
+        }
 
-            $module->forceFill([
-                'rollout' => $rollout,
-                'pilot_districts' => $districts,
-                'rollout_changed_at' => now(),
-            ])->save();
-        });
-
-        ModuleCatalog::flush();
+        $module->refresh();
 
         return redirect()
             ->route('admin.modules.show', $module)
             ->with('success', __('modules.rollout_saved', [
                 'module' => $module->fullLabel(),
                 'rollout' => __('modules.options.rollout.'.$rollout),
-            ]));
+            ]).($off > 0 ? ' '.__('modules.impact.switched_off', ['count' => Display::number($off)]) : ''));
     }
 }

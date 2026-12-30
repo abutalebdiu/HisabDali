@@ -15,7 +15,22 @@ Retention::sendingTo('ai_provider');            // classes sent to that service
 
 An unknown class gives `null`: keep the data. `keep_for_law` never expires; `retention_months = null` means "while the account or business exists".
 
-Not built yet: legal holds, the nightly purge job and its run log.
+### The job of the night (batch 49)
+
+`Support\RetentionJob::run()` (04:50 Asia/Dhaka, schedule `data-retention`) goes through the register `Support\Keepers`: class → table → what happens when its rows are old. It starts as a rehearsal that only counts. A super admin switches the deleting on at `/admin/data-retention/plan` after looking at a list, with an authenticator code and a reason (`RetentionMode`). Every run is kept in `retention_runs` and `retention_run_lines`.
+
+- A new table of a class: its name in `DataClassSeeder` and a line in `Keepers` (KeepersTest fails without it). A class whose rows live with their record, and the books, have one line for all.
+- A job of a module that deletes by age asks for its day and leaves out what is on hold:
+
+```php
+$before = Retention::before('messages', now()->subMonths($own));   // the module's own day, or a later one when the class is shorter and the deleting is on
+Retention::free(AdLook::query(), 'messages', people: ['user_id'])->where('created_at', '<', $before)->delete();
+```
+
+- A shorter period waits `wait_days` (`Periods`); a longer one, "keep for the law" and a hold count at once.
+- Holds (`/admin/data-retention/holds`, `Support\Holds`): a business, a person or a class; no end by itself. Those of a data breach (M26.08) count too. A hold does not stop a person who deletes their own account (SRS M26.08, edge cases).
+- The audit log cannot be deleted by the app (trigger `audit_logs_no_update_delete`); after 6 years the admin of the server does it with separate rights.
+- Not built: deleting a whole closed business (only listed; none is due before 2032), and the SRS's register of every single column.
 
 ## Sensitive fields (M26.01)
 
