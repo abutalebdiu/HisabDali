@@ -28,8 +28,8 @@ return [
         'login_first' => 'Please log in to see this page.',
         'password_changed' => 'Your password is changed. Log in with the new password.',
         'shop_ready' => 'Your account is ready. You can start shopping.',
-        'invite_sent' => 'Invite code received. The business shows in your account once its owner agrees.',
-        'business_ready' => ':name is set up. Your 30-day free trial has started.',
+        'invite_sent' => 'When the owner invites your mobile number, the business shows on this page.',
+        'business_ready' => ':name is set up. You can start recording now.',
     ],
 
     'register' => [
@@ -46,7 +46,7 @@ return [
         'choices' => [
             'business' => ['title' => 'Start my own business', 'text' => 'Give the business type and name. The parts you need switch on by themselves.'],
             'shop' => ['title' => 'Only shop', 'text' => 'Buy from the shop; your orders and addresses stay in one place.'],
-            'invite' => ['title' => 'I work in someone\'s business', 'text' => 'Enter the invite code the owner sent you.'],
+            'invite' => ['title' => 'I work in someone\'s business', 'text' => 'The owner invites your mobile number.'],
         ],
         'type_label' => 'Business type',
         'type_search' => 'Find a type, e.g. shop',
@@ -58,8 +58,8 @@ return [
         'preview_signup' => 'On for this type',
         'preview_optional' => 'Add later if you want',
         'preview_hint' => 'Once you pick a type, this shows which parts switch on.',
-        'invite_label' => 'Invite code',
-        'invite_help' => 'The owner sends the code by SMS, e.g. HD-7K2M9Q.',
+        'invite_label' => 'The invite comes to your mobile number',
+        'invite_help' => 'Ask the owner to give this mobile number of yours when adding staff. The invite shows on the "My account" page; press "Join" there. You need no code.',
         'submit' => 'Get started',
         'skip' => 'Later, take me to the shop',
     ],
@@ -83,7 +83,7 @@ return [
         'track' => 'Track an order',
         'help' => 'Help',
         'profile' => 'Profile and password',
-        'profile_note' => 'Profile, password and notifications live in the panel settings (dashboard step).',
+        'profile_note' => 'The profile and password page is not open now.',
     ],
 
     'orders' => [
@@ -110,7 +110,7 @@ return [
 
     'seller_contact' => [
         'title' => 'Contact the seller',
-        'intro' => 'Book a time to see the vehicle or send a question. The seller will call you.',
+        'intro' => 'What you write here goes to nobody; the vehicle is only a sample.',
         'call_title' => 'Talk on the phone',
         'call_text' => 'The seller\'s number is shown to logged-in buyers, to stop fake calls.',
         'call_login' => 'Log in to see the number',
@@ -126,7 +126,7 @@ return [
         'send_viewing' => 'Ask for this time',
         'send_message' => 'Send message',
         'sent_viewing' => 'Your viewing request went to the seller. They will call to confirm the time.',
-        'sent_message' => 'Your message went to the seller. You will get the reply by SMS.',
+        'sent_message' => 'Your message went to the seller.',
         'safety' => 'See the vehicle yourself and check the papers before paying. Do not send any advance before seeing it.',
         'back' => 'Back to the vehicle',
     ],
@@ -146,7 +146,6 @@ return [
         'plan' => 'plan',
         'choice' => 'what to do',
         'business_name' => 'business name',
-        'invite_code' => 'invite code',
         'subject' => 'subject',
         'message' => 'message',
         'kind' => 'kind',

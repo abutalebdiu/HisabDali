@@ -15,6 +15,9 @@ use Illuminate\Database\Seeder;
  */
 class HelpArticleSeeder extends Seeder
 {
+    /** md5 of the Bangla and English text of articles that were corrected on 30 December 2026: password, trial, bKash, SMS packs. */
+    private const OLD = ['af50bb1399e8f275045791a8f4a3ba5f', '22fa66c11361ec6688aeb257f30dc08a', '5d4eec6daf87643e34047c75d4e62bda', 'ed76d92b5dd21977db2b0068de806dc0'];
+
     public function run(): void
     {
         foreach (self::articles() as $row) {
@@ -26,6 +29,11 @@ class HelpArticleSeeder extends Seeder
             if (! $exists) {
                 HelpArticle::create($row + ['status' => HelpArticle::PUBLISHED]);
             }
+
+            // A first text that was not true, still as it was seeded: corrected in its place. What an admin wrote stays.
+            HelpArticle::query()->where('category', $row['category'])->where('title_bn', $row['title_bn'])->whereNull('updated_by')->get()
+                ->filter(fn (HelpArticle $a) => in_array(md5($a->body_bn.$a->body_en), self::OLD, true))
+                ->each(fn (HelpArticle $a) => $a->update(['body_bn' => $row['body_bn'], 'body_en' => $row['body_en']]));
         }
     }
 
@@ -54,14 +62,14 @@ class HelpArticleSeeder extends Seeder
                 ['মৌসুমে কাজ করা লোকের মজুরি লিখুন: কতজন, কত দিন, দৈনিক কত টাকা। বাকি মজুরিও আলাদা দেখা যায়।', 'Record wages for the season: how many people, how many days and the daily rate. Unpaid wages are shown separately.'],
             ],
             'account' => [
-                ['প্রোফাইলে গিয়ে পুরনো পাসওয়ার্ড আর নতুন পাসওয়ার্ড দিন। বদলানোর পর আপনার নম্বরে একটা SMS আসবে।', 'Go to your profile and enter your old and new password. An SMS comes to your number after the change.'],
+                ['লগআউট করে লগইন পাতায় "পাসওয়ার্ড ভুলে গেছেন?" চাপুন। আপনার নম্বরে আসা কোড লিখে নতুন পাসওয়ার্ড দিন।', 'Log out and choose "Forgot your password?" on the log in page. Enter the code sent to your number and choose a new password.'],
                 ['লগইন পাতায় পাসওয়ার্ড ভুলে গেছি চাপুন। নম্বরে আসা কোড লিখে নতুন পাসওয়ার্ড দিন। এই SMS-এর খরচ হিসাবডালির।', 'On the sign-in page choose forgot password. Enter the code sent to your number and choose a new password. HisabDali pays for this SMS.'],
                 ['কর্মীর মোবাইল নম্বর আর ভূমিকা দিয়ে আমন্ত্রণ পাঠান। কর্মী শুধু সেই কাজগুলো করতে পারে, যার অনুমতি আপনি দেন।', 'Invite a staff member with their mobile number and a role. Staff can do only what you allow.'],
             ],
             'billing' => [
-                ['নতুন অ্যাকাউন্টে কিছুদিন বিনা খরচে Trial চলে। এরপর মাসিক fee দিতে হয়; না দিলে নতুন লেখা বন্ধ থাকে, কিন্তু তথ্য থাকে।', 'A new account starts with a free trial. After that a monthly fee applies; without it new entries stop, but your data stays.'],
-                ['দাম ও টাকা দেওয়ার পাতায় bKash বাছুন, দেখানো নম্বরে টাকা পাঠান আর লেনদেনের নম্বর (TrxID) লিখুন। যাচাই হলে সেবা চালু হয়।', 'On the billing page choose bKash, send the amount to the number shown and enter the transaction ID (TrxID). Service starts once it is checked.'],
-                ['SMS পাঠাতে হিসাবডালি থেকে SMS প্যাক কিনতে হয়। প্যাকের SMS শুধু সেই ব্যবসার কাজে লাগে। লগইনের কোড (OTP) প্যাক থেকে কাটে না।', 'To send SMS you buy an SMS pack from HisabDali. Its SMS are used for that business only. Sign-in codes (OTP) are not taken from the pack.'],
+                ['মাসিক fee চালু থাকলে প্রতিটা ব্যবসা আগে Trial-এ বিনা খরচে চলে, এরপর fee দিতে হয়; না দিলে নতুন লেখা বন্ধ থাকে, কিন্তু তথ্য থাকে। Fee চালু না থাকলে কিছু দিতে হয় না। কোনটা চলছে, প্যানেলের "ট্রায়াল ও ফি" পাতায় দেখা যায়।', 'While monthly fees are on, every business starts with a free trial and pays the fee after it; without it new entries stop, but your data stays. While fees are off you pay nothing. The "Trial and fee" page of the panel shows which it is.'],
+                ['প্যানেলের "ট্রায়াল ও ফি" পাতা থেকে বিল খুলুন, দেখানো bKash নম্বরে টাকা পাঠান আর লেনদেনের নম্বর (TrxID) লিখুন। আমাদের লোক মিলিয়ে দেখলে টাকা জমা ধরা হয়।', 'Open the bill from the "Trial and fee" page of the panel, send the amount to the bKash number shown and enter the transaction ID (TrxID). It counts once our team has checked it.'],
+                ['SMS পাঠাতে হিসাবডালি থেকে SMS প্যাক কিনতে হয়। প্যাকের SMS শুধু সেই ব্যবসার কাজে লাগে। অ্যাকাউন্টের কোড (OTP) প্যাক থেকে কাটে না।', 'To send SMS you buy an SMS pack from HisabDali. Its SMS are used for that business only. Account codes (OTP) are not taken from the pack.'],
             ],
         ];
 

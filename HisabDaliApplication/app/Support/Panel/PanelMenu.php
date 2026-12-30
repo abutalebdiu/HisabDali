@@ -719,6 +719,8 @@ class PanelMenu
         'apartment:Service charges' => ['flat_charges', 'cash', 'community.building.charge.view', 'panel.flat_charges.index'],
         'apartment:Maintenance' => ['flat_costs', 'doc', 'community.building.cost.view', 'panel.flat_costs.index'],
         'apartment:Collections' => ['flat_dues', 'clock', 'community.building.charge.view', 'panel.flat_charges.dues'],
+        'apartment:Notices and monthly accounts' => ['flat_notices', 'bell', 'community.building.notice.view', 'panel.flat_notices.index'],
+        // The names before 30 December 2026: a type an admin changed keeps the words it had (TypeSync).
         'apartment:Notices and visitor book' => ['flat_notices', 'bell', 'community.building.notice.view', 'panel.flat_notices.index'],
         'club:Members' => ['club_members', 'users', 'community.club.member.view', 'panel.club_members.index'],
         'club:Donations' => ['club_gifts', 'heart', 'community.club.gift.view', 'panel.club_gifts.index'],
@@ -866,9 +868,11 @@ class PanelMenu
         'doctor:Follow-up' => ['chamber_coming', 'calendar', 'health.chamber.serial.view', 'panel.chamber_serials.coming'],
         // Batch 45: a diagnostic centre (M77) and a vet clinic (M78).
         'diagnostic:Tests' => ['diag_tests', 'tag', 'health.diagnostic.test.view', 'panel.diag_tests.index'],
+        'diagnostic:Report handover' => ['diag_ready', 'check', 'health.diagnostic.bill.view', 'panel.diag_ready.index'],
         'diagnostic:Reports' => ['diag_ready', 'check', 'health.diagnostic.bill.view', 'panel.diag_ready.index'],
         'diagnostic:Billing' => ['diag_bills', 'cash', 'health.diagnostic.bill.view', 'panel.diag_bills.index'],
         'diagnostic:Referring doctors' => ['diag_referrers', 'users', 'health.diagnostic.referrer.view', 'panel.diag_referrers.index'],
+        'diagnostic:Reagents and kits' => ['diag_reagents', 'box', 'health.diagnostic.reagent.view', 'panel.diag_reagents.index'],
         'vet:Animal patients' => ['vet_animals', 'heart', 'health.vet.animal.view', 'panel.vet_animals.index'],
         'vet:Visits' => ['vet_visits', 'calendar', 'health.vet.visit.view', 'panel.vet_visits.index'],
         'vet:Vaccination' => ['vet_vaccines', 'shield', 'health.vet.vaccine.view', 'panel.vet_vaccines.index'],

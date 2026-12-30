@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Site;
 
+use App\Modules\Billing\Support\FeeSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -83,6 +84,22 @@ class SiteTest extends TestCase
                 ->assertDontSee('Coming soon')
                 ->assertDontSee('coming soon');
         }
+    }
+
+    /** There is no phone app and nothing is kept without internet, so no page may promise it. */
+    public function test_the_website_promises_no_app_and_no_work_without_internet(): void
+    {
+        foreach (['home', 'site.features', 'site.pricing', 'site.about', 'site.help', 'login'] as $route) {
+            $this->withSession(['locale' => 'bn'])->get(route($route))->assertDontSee('ডাউনলোড করুন')->assertDontSee('ইন্টারনেট ছাড়াও');
+            $this->withSession(['locale' => 'en'])->get(route($route))->assertDontSee('Download the Android app')->assertDontSee('Write even without internet')->assertDontSee('Works offline');
+        }
+    }
+
+    public function test_the_pricing_page_says_that_no_fee_is_taken_while_the_fees_are_off(): void
+    {
+        FeeSettings::fake(['enabled' => false]);
+        $this->withSession(['locale' => 'en'])->get(route('site.pricing'))->assertOk()->assertSee(__('site.pricing.off_note', [], 'en'))->assertSee('Packs do not expire');
+        FeeSettings::fake(null);
     }
 
     public function test_form_buttons_look_normal(): void

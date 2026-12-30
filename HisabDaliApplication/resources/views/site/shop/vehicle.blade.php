@@ -6,6 +6,7 @@
 @php use App\Support\Display; use App\Support\Site\SampleCatalog as C; $v = $product['vehicle']; $reg = C::maskedRegistration($product); @endphp
 
 <x-layouts.shop :title="C::t($product['name'])" :current="$product['category']">
+    <p class="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">{{ __('site.shop.sample_page') }}</p>
     <nav aria-label="{{ __('site.common.breadcrumb') }}" class="flex flex-wrap items-center gap-2 text-sm text-gray-500">
         <a class="hover:text-emerald-700" href="{{ route('shop.index') }}">{{ __('site.shop.title') }}</a>
         <span aria-hidden="true">/</span>
@@ -58,7 +59,7 @@
                 @include('site.partials.icon-tile', ['emoji' => $seller['icon'], 'size' => 'h-10 w-10'])
                 <div class="min-w-0 flex-1">
                     <p class="text-xs text-gray-500">{{ __('site.shop.seller') }}</p>
-                    <p class="font-semibold text-gray-900">{{ C::t($seller['name']) }} <span class="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">✓ {{ __('site.shop.verified') }}</span></p>
+                    <p class="font-semibold text-gray-900">{{ C::t($seller['name']) }} <span class="ml-1 rounded-full bg-gray-700 px-2 py-0.5 text-xs font-medium text-white">{{ __('ads_public.sample') }}</span></p>
                     <p class="text-xs text-gray-500">{{ C::t($seller['area']) }}</p>
                 </div>
                 <span class="shrink-0 text-emerald-700">@include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</span>

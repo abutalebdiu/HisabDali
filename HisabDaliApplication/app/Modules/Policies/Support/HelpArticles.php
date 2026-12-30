@@ -21,7 +21,8 @@ class HelpArticles
     public static function topics(?string $locale = null): array
     {
         $locale ??= app()->getLocale();
-        $articles = HelpArticle::query()->published()->orderBy('sort')->get()->groupBy('category');
+        // Rows with a page of the app are the help inside HisabDali (M01.07, same table), not the website's.
+        $articles = HelpArticle::query()->published()->whereNull('screen_key')->orderBy('sort')->get()->groupBy('category');
         $topics = [];
 
         foreach (HelpArticle::CATEGORIES as $category) {

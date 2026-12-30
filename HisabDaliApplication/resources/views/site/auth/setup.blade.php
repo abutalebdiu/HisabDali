@@ -2,7 +2,7 @@
     Sign-up step 3 "শুরু করুন" (PG-W02 first setup, M31.02). Three ways in:
     start my own business (a type an admin has open, business name, business area
     filled in from the sign-up address with a Change option (M03.10) and an
-    optional GPS pin (M03.08), preview of what switches on), only shop, or join a business with the owner's invite code.
+    optional GPS pin (M03.08), preview of what switches on), only shop, or join a business whose owner invites this mobile number.
     Sample in MS1a: the form is checked and nothing is created. A business
     goes to its panel, shopping to the shop, an invite to My account.
     Without JavaScript every part shows; with it only the chosen part shows.
@@ -101,7 +101,9 @@
 
             <fieldset class="space-y-4 border-t border-gray-100 pt-5" data-part="invite">
                 <legend class="mb-3 text-sm font-semibold text-gray-900">{{ __('account.setup.choices.invite.title') }}</legend>
-                <x-auth.input name="invite_code" icon="shield" :label="__('account.setup.invite_label')" maxlength="20" autocomplete="off" class="uppercase tracking-widest" :help="__('account.setup.invite_help')" />
+                {{-- An invite goes to a mobile number (M02.02); there is no code to type. --}}
+                <p class="font-medium text-gray-900">{{ __('account.setup.invite_label') }}</p>
+                <p class="text-sm text-gray-600">{{ __('account.setup.invite_help') }}</p>
             </fieldset>
 
             <button type="submit" class="btn-primary h-12 w-full justify-center rounded-lg text-base">{{ __('account.setup.submit') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</button>

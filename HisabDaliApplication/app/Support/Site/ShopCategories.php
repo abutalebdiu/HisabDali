@@ -20,6 +20,9 @@ final class ShopCategories
     /** Categories of the sample catalogue whose name differs here. */
     private const SAMPLE_ALIASES = ['books' => 'stationery'];
 
+    /** Name of the list kept for one page, in the container. */
+    private const KEPT = 'shop.categories.read';
+
     /**
      * The top categories in list order, in the shape of
      * SampleCatalog::categories() plus "id".
@@ -117,15 +120,50 @@ final class ShopCategories
         return null;
     }
 
-    /** @return Collection<int, ProductCategory> active categories of the shop, in list order */
+    /**
+     * Read once for a page: the cards of the shop ask for a category for every
+     * product (684 times on the front page before). Nothing outlives the page,
+     * so a change shows at once: kept() is empty again for the next request
+     * and the next job of a queue worker, and forgotten when a category is
+     * saved or deleted (ProductCategory::booted).
+     *
+     * @return Collection<int, ProductCategory> active categories of the shop, in list order
+     */
     private static function models(): Collection
     {
+        $kept = self::kept();
+
+        if ($kept->models !== null && $kept->request === request()) {
+            return $kept->models;
+        }
+
         try {
-            return ProductCategory::query()->active()->whereJsonContains('sections', 'shop')->get();
+            $models = ProductCategory::query()->active()->whereJsonContains('sections', 'shop')->get();
         } catch (Throwable) {
-            // No database yet: the sample list stands in.
+            // No database yet: the sample list stands in, and the next question asks again.
             return collect();
         }
+
+        // The one above it is mostly in the list already.
+        $byId = $models->keyBy('id');
+        $models->each(fn (ProductCategory $c) => $byId->has((string) $c->parent_id) ? $c->setRelation('parent', $byId[$c->parent_id]) : null);
+        $kept->request = request();
+
+        return $kept->models = $models;
+    }
+
+    /** The list is read anew at the next question. */
+    public static function forget(): void
+    {
+        self::kept()->models = null;
+    }
+
+    /** @return object{request: ?object, models: ?Collection} what was read for this page; the container empties it between jobs */
+    private static function kept(): object
+    {
+        app()->scopedIf(self::KEPT, fn () => (object) ['request' => null, 'models' => null]);
+
+        return app(self::KEPT);
     }
 
     private static function row(ProductCategory $c): array

@@ -23,7 +23,7 @@
     </section>
 
     <section id="types" class="mx-auto max-w-6xl px-4 pt-14">
-        @include('site.partials.section-head', ['eyebrow' => __('site.home.eyebrow_types'), 'title' => __('site.features.types_title'), 'text' => __('site.home.types_text')])
+        @include('site.partials.section-head', ['eyebrow' => __('site.home.eyebrow_types', ['count' => \App\Support\Display::number(count(array_filter($types, fn (array $t) => ($t['status'] ?? 'open') === 'open')))]), 'title' => __('site.features.types_title'), 'text' => __('site.home.types_text')])
         <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             @foreach ($types as $type)
                 @include('site.partials.type-card', ['type' => $type])

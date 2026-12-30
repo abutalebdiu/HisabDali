@@ -8,6 +8,7 @@ use App\Modules\OnlinePayments\Models\PaymentGateway;
 use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\OnlinePayments\Support\OnlinePayments;
 use App\Modules\SellerOrders\Models\SellerOrder;
+use App\Support\Site\ShopFacts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,17 @@ class GatewayTest extends TestCase
     {
         return $over + ['keys' => ['app_key' => 'AK-1', 'app_secret' => 'very-secret-1', 'username' => 'u', 'password' => 'p-9'], 'sandbox' => '1', 'agreement_no' => 'HD/BK/1', 'agreement_on' => '2026-12-01',
             'holds_money' => '1', 'min_taka' => '১০', 'max_taka' => '৫০০০০', 'fee_percent' => '১.৫', 'seller_pays_fee' => '0', 'enabled' => '0', 'change_reason' => 'চুক্তি হয়েছে'];
+    }
+
+    public function test_the_shop_names_an_online_way_only_while_it_is_on(): void
+    {
+        $this->assertSame(__('site.shop.pay.door'), ShopFacts::pay());
+
+        $row = $this->gateway('bkash', ['credentials' => ['app_key' => 'AK', 'app_secret' => 'AS', 'username' => 'US', 'password' => 'PW']]);
+        $this->assertSame(__('site.shop.pay.online', ['ways' => 'bKash']), ShopFacts::pay());
+
+        $row->forceFill(['enabled' => false])->save();
+        $this->assertSame(__('site.shop.pay.door'), ShopFacts::pay());
     }
 
     public function test_a_gateway_is_off_until_everything_is_there_and_keys_are_never_shown(): void

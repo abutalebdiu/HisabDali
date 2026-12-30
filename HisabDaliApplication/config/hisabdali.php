@@ -4167,8 +4167,9 @@ return [
         'cancel_unsent' => true,
         // Days goods packed for pickup wait for the buyer.
         'pickup_days' => 5,
-        // M17.04: days in which wrong or damaged goods can be sent back, whatever the product's own rule says.
-        'wrong_days' => 3,
+        // M17.04: days in which wrong or damaged goods can be sent back, whatever the product's own rule says (the owner,
+        // 30 December 2026: 7, before it was 3). The shop's texts read it (App\Support\Site\ShopFacts).
+        'wrong_days' => 7,
         // Orders without signing in, and how many open orders one mobile number may have (0 = no limit).
         'guest_orders' => true,
         'max_open_orders' => 5,

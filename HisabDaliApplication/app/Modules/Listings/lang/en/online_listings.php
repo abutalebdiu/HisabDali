@@ -46,7 +46,7 @@ return [
         'name_en' => 'So it is found in English too.',
         'description' => 'Quality, origin, how to keep it, what is in the packet.',
         'weight_kg' => 'Weight of one with its packing. Used for the delivery charge.',
-        'return_rule' => 'A wrong or damaged product must always be taken back.',
+        'return_rule' => 'Whatever this rule says, a wrong or damaged product has to be taken back for as many days as HisabDali has set.',
         'sale_scope' => 'Buyers outside this area cannot order it.',
     ],
     'intro' => 'What you sell in the HisabDali market. Prices and stock come from your own shop books.',

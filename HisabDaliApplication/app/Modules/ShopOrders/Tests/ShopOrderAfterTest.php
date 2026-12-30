@@ -207,12 +207,16 @@ class ShopOrderAfterTest extends TestCase
         $this->visitor();
         $part = $this->sent();
         SellerOrders::delivered($this->business, $part, $this->cash, $this->ownerId);
-        $part->lines()->update(['return_rule' => 'days_7']);
+        $part->lines()->update(['return_rule' => 'days_3']);
         $open = fn () => array_map(fn ($r) => $r['reasons'], array_values(OrderReturns::open($part->refresh())));
         $this->assertSame([['wrong', 'damaged', 'changed']], $open());
+        // The product's own rule is over after 3 days; wrong or damaged goods can go back for 7 (the owner, 30 December 2026).
         $this->travel(4)->days();
-        $this->assertSame([['changed']], $open());
-        $this->travel(4)->days();
+        $this->assertSame([['wrong', 'damaged']], $open());
+        $this->travel(71)->hours();
+        $this->assertSame([['wrong', 'damaged']], $open());
+        $this->get(route('shop.order', $part->shopOrder->number))->assertOk()->assertSee(__('order_return.buyer.title'));
+        $this->travel(2)->hours();
         $this->assertSame([], $open());
         $this->get(route('shop.order', $part->shopOrder->number))->assertOk()->assertDontSee(__('order_return.buyer.title'));
     }

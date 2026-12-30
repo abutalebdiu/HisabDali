@@ -10,7 +10,7 @@ use App\Support\Site\Upazilas;
 
 /**
  * Sign-up step 3, "শুরু করুন" (PG-W02 first setup): start a business (type
- * and name), only shop, or join a business with an invite code. Sample in
+ * and name), only shop, or join a business whose owner invites the mobile number. Sample in
  * MS1a: nothing is created.
  */
 class SetupRequest extends FormRequest
@@ -24,7 +24,7 @@ class SetupRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['business_name', 'invite_code'];
+        return ['business_name'];
     }
 
     public function rules(): array
@@ -38,7 +38,6 @@ class SetupRequest extends FormRequest
             'business_upazila' => ['required_if:choice,business', 'nullable', 'string', Upazilas::rule($this->input('business_district'))],
             'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:20.5,26.7'],
             'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:88,92.7'],
-            'invite_code' => ['required_if:choice,invite', 'nullable', 'regex:/^[A-Za-z0-9-]{6,20}$/'],
         ];
     }
 

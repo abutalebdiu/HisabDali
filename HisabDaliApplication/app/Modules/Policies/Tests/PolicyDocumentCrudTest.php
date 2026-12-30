@@ -295,6 +295,50 @@ class PolicyDocumentCrudTest extends TestCase
         $this->assertNotNull(PolicyDocument::draftOf('refund'));
     }
 
+    /** The text of version 1.0 as it was seeded before 30 December 2026. */
+    private function oldPrivacy(array $over = []): PolicyDocument
+    {
+        $text = fn (array $parts) => implode("\n\n", array_map(fn (array $p) => '## '.$p[0]."\n\n".$p[1], $parts));
+        $doc = new PolicyDocument;
+        $doc->forceFill($over + ['doc_type' => 'privacy', 'version' => '1.0', 'title_bn' => 'গোপনীয়তা', 'title_en' => 'Privacy', 'status' => PolicyDocument::PUBLISHED, 'published_at' => now()->subDay(),
+            'body_bn' => $text([['১. কী তথ্য রাখি', 'মোবাইল নম্বর, নাম, এলাকা আর আপনি যে হিসাব লেখেন।'], ['২. কেন রাখি', 'শুধু আপনাকে সেবা দিতে। বিজ্ঞাপনের জন্য বিক্রি করি না।'],
+                ['৩. কে দেখতে পারে', 'আপনি আর আপনি যে কর্মীকে অনুমতি দেন। আইন অনুযায়ী দরকার হলে কর্তৃপক্ষ।'], ['৪. মুছে ফেলা', 'অ্যাকাউন্ট মুছে দিলে আইনে যতদিন রাখতে বলে তার পরে সব মুছে যায়।']]),
+            'body_en' => $text([['1. What we keep', 'Your mobile number, name, area and the accounts you record.'], ['2. Why we keep it', 'Only to serve you. We never sell it for advertising.'],
+                ['3. Who can see it', 'You and the staff you allow; authorities only when the law requires.'], ['4. Deletion', 'When you delete your account, everything is erased after the period the law requires us to keep it.']]),
+        ])->save();
+
+        return $doc;
+    }
+
+    public function test_the_first_text_is_followed_by_the_corrected_one_where_nobody_touched_it(): void
+    {
+        $old = $this->oldPrivacy();
+        $this->seed(PolicyDocumentSeeder::class);
+        $this->seed(PolicyDocumentSeeder::class);
+
+        $live = PolicyPages::live('privacy');
+        $this->assertSame(['1.1', true, 2], [$live->version, $live->requires_reconsent, PolicyDocument::query()->where('doc_type', 'privacy')->count()]);
+        $this->assertSame(PolicyDocument::SUPERSEDED, $old->refresh()->status);
+        $this->assertSame(__('site.privacy.sections', [], 'bn'), PolicyPages::sections('privacy', 'bn'));
+        $this->withSession(['locale' => 'bn'])->get(route('site.privacy'))->assertOk()->assertSee('কুরিয়ারের কাছে')->assertSee($live->change_summary_bn)->assertSee(__('policies.draft_line', [], 'bn'));
+    }
+
+    public function test_a_text_of_an_admin_or_a_lawyer_is_never_replaced_by_the_seeder(): void
+    {
+        foreach ([['published_by' => (string) auth('admin')->id()], ['lawyer_name' => 'অ্যাডভোকেট করিম', 'lawyer_on' => '2026-12-20'], ['body_bn' => '## ১. আমাদের কথা']] as $over) {
+            $old = $this->oldPrivacy($over);
+            $this->seed(PolicyDocumentSeeder::class);
+            $this->assertTrue(PolicyPages::live('privacy')->is($old));
+            PolicyDocument::query()->delete();
+        }
+
+        // A draft is being written: left to the admin too.
+        $old = $this->oldPrivacy();
+        PolicyDocument::create(['doc_type' => 'privacy', 'version' => '1.1', 'title_bn' => 'গোপনীয়তা', 'title_en' => 'Privacy', 'body_bn' => 'ক', 'body_en' => 'a']);
+        $this->seed(PolicyDocumentSeeder::class);
+        $this->assertTrue(PolicyPages::live('privacy')->is($old));
+    }
+
     public function test_labels_follow_the_page_language(): void
     {
         $this->assertSame('নীতিমালা ও সাহায্য', __('policies.menu', [], 'bn'));

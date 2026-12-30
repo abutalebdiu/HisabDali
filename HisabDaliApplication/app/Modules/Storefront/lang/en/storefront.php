@@ -31,7 +31,7 @@ return [
         'tier' => 'From :qty',
         'tier_price' => ':price per :unit',
         'returns' => 'Returns',
-        'return_always' => 'The seller always takes back a wrong or damaged product.',
+        'return_always' => 'If the product is wrong or damaged, you can ask for a return within :days days of getting it.',
         'weight' => 'Weight',
         'weight_value' => ':weight kg',
         'sold' => 'Sold :count times so far',

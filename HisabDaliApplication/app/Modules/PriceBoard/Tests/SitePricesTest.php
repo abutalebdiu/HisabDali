@@ -28,10 +28,10 @@ class SitePricesTest extends TestCase
         MarketPrice::query()->update(['user_id' => $this->user->getKey()]);
         $this->out();
 
-        $this->get('/market_prices?district=dhaka')->assertOk()->assertSee('<title>আজকের বাজার দর: ঢাকা', false)->assertSee('<meta name="description" content="ঢাকা এলাকার', false)
+        $this->get('/market_prices?district=dhaka')->assertOk()->assertSee('<title>বাজার দর: ঢাকা', false)->assertSee('<meta name="description" content="ঢাকা এলাকার', false)
             ->assertSee('ধান')->assertSee('২ দিন আগের')->assertSee('৳১,২০০')->assertSee('ঢাকা জেলা')->assertSee('৳৫০ (৪.২%) বেশি')->assertSee('কেনাবেচার প্রস্তাব নয়')
             ->assertDontSee('01711998877')->assertDontSee($this->user->name);
-        $this->get('/market_prices/rice?district=dhaka&unit=kg')->assertOk()->assertSee('ধান-এর আজকের বাজার দর: ঢাকা')->assertSee('<svg viewBox', false)->assertSee('প্রতি কেজি')->assertSee('৳৩২.৫০')->assertSee('সাভার হাট')->assertDontSee($this->user->name);
+        $this->get('/market_prices/rice?district=dhaka&unit=kg')->assertOk()->assertSee('ধান-এর বাজার দর: ঢাকা')->assertSee('<svg viewBox', false)->assertSee('প্রতি কেজি')->assertSee('৳৩২.৫০')->assertSee('সাভার হাট')->assertDontSee($this->user->name);
         $this->get('/market_prices?district=nowhere')->assertOk()->assertSee('সারা দেশ');
         $this->get('/market_prices/nothing')->assertNotFound();
         $this->get('/')->assertOk()->assertSee(route('site.market_prices'));

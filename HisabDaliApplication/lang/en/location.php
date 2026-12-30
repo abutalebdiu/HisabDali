@@ -14,7 +14,7 @@ return [
     'business_area' => 'Business area',
     'business_area_help' => 'Your sign-up address is filled in. Tap "Change" if the business is somewhere else.',
     'gps_button' => 'Use where I am now (optional)',
-    'gps_help' => 'Permission is asked only when you tap the button. It is used only to work out distance and nobody else sees it. You can skip it.',
+    'gps_help' => 'Permission is asked only when you tap the button. It is kept with the address; buyers and other businesses do not see it. You can skip it.',
     'gps_saved' => 'Location saved.',
     'gps_failed' => "Couldn't get the location. District and upazila are enough.",
     'gps_clear' => 'Remove',
@@ -23,6 +23,6 @@ return [
     'other' => 'Another address',
     'other_help' => 'Type the new address in the fields below.',
     'ad_note' => 'District and upazila come from your address; change them if needed. Others see only the district, upazila, union (if you pick one) and the area you type. Your home address is not shown.',
-    'privacy_order' => 'Only the seller or service provider sees the full address, for this order or booking.',
+    'privacy_order' => 'The full address is seen by the seller or service provider and whoever brings the goods, for this order or booking only.',
     'filter_own' => 'Your district is picked already. Choose "All districts" to see everywhere.',
 ];

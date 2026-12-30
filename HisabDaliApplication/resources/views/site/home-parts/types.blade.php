@@ -2,7 +2,7 @@
     <section id="types" class="bg-gray-50">
         <div class="mx-auto max-w-6xl px-4 py-16">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                @include('site.partials.section-head', ['eyebrow' => __('site.home.eyebrow_types'), 'title' => __('site.home.types_title'), 'text' => __('site.home.types_text')])
+                @include('site.partials.section-head', ['eyebrow' => __('site.home.eyebrow_types', ['count' => \App\Support\Display::number(count(array_filter($types, fn (array $t) => ($t['status'] ?? 'open') === 'open')))]), 'title' => __('site.home.types_title'), 'text' => __('site.home.types_text')])
                 <a href="{{ route('register') }}" class="btn-primary h-11 justify-center px-5 sm:shrink-0">{{ __('site.home.cta_start') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
             </div>
             <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

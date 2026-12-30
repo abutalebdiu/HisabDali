@@ -23,17 +23,17 @@ return [
     ],
 
     'sample_note' => [
-        'shop' => 'Sample page: products and prices are examples.',
+        'shop' => 'Those marked "Sample" are examples. All other products are real.',
         'ads' => 'Those marked "Sample" are examples. All other ads are real.',
     ],
 
     'ads' => [
         'title' => 'Ads',
-        'hero_title' => 'Sell anything, new or used',
+        'hero_title' => 'Sell your things, new or used',
         'hero_text' => 'Phones, cars, flats to rent, land, cattle, tuition. All you need is an account, no business.',
         'hero_points' => [
-            'Anyone with an account can post',
-            'Every ad is checked before it goes live',
+            'Anyone of 18 or older with an account can post',
+            'We look at the ads of new posters before they go live',
             'Buyers reach you by phone or chat',
         ],
         'post' => 'Post an ad',
@@ -137,11 +137,11 @@ return [
         'how' => [
             ['Pick a service', 'Choose what you need, how many and when.'],
             ['You choose the provider', 'Compare the prices and free times of providers in your area, and pick yourself.'],
-            ['Confirmed in :minutes minutes', 'If the provider does not confirm within :minutes minutes, pick someone else at no cost.'],
+            ['The provider answers', 'They have :minutes minutes to answer, not counting the night. If they say no or do not answer, pick someone else at no cost.'],
             ['Pay after the work', 'Pay the provider in cash, bKash or Nagad when it is done. Usually :days days of warranty.'],
         ],
         'join_title' => 'Do you run a repair or home service business?',
-        'join_text' => 'Open a "Repair & home service" business on HisabDali and offer services at your own prices.',
+        'join_text' => 'Open a "Repair and home service" business on HisabDali and offer services at your own prices.',
         'join' => 'Join as a provider',
     ],
 

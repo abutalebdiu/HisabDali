@@ -10,6 +10,7 @@
 @endphp
 
 <x-layouts.shop :title="__('account.seller_contact.title')">
+    <p class="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">{{ __('site.shop.sample_page') }}</p>
     <nav aria-label="{{ __('site.common.breadcrumb') }}" class="flex flex-wrap items-center gap-2 text-sm text-gray-500">
         <a class="hover:text-emerald-700" href="{{ route('shop.index') }}">{{ __('site.shop.title') }}</a><span aria-hidden="true">/</span>
         <a class="hover:text-emerald-700" href="{{ route('shop.show', $product['slug']) }}">{{ C::t($product['name']) }}</a><span aria-hidden="true">/</span>

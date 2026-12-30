@@ -116,7 +116,7 @@ return [
 
     'mine' => [
         'title' => 'News about orders',
-        'intro' => 'Choose what you want to hear about things you bought online. Switched off, it comes neither in the app nor by SMS.',
+        'intro' => 'Choose what you want to hear about things you bought online. Switched off, it comes neither as a notification nor by SMS.',
         'must' => 'These always come, because they are about your money or need your answer',
         'saved' => 'Your choice is saved.',
         'link' => 'News about orders',

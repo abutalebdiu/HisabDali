@@ -7,7 +7,7 @@ return [
     'intro' => 'Keep what you are looking for. We tell you when a new ad comes.',
     'button' => 'Tell me of new ones',
     'new' => 'Keep this search',
-    'new_intro' => 'You hear in the app when a new ad like this comes.',
+    'new_intro' => 'You get a notification in your account when a new ad like this comes.',
     'looks_for' => 'What you look for',
     'change_filters' => 'Change the filters',
     'name_help' => 'Only you see it.',

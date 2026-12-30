@@ -21,7 +21,7 @@ return [
     'about' => [
         'extra' => 'Your free ads in this group are used up. You can buy one more place for this ad and send it. It is checked like every other ad.',
         'bump' => 'The ad goes to the very top of the list once, like a new one. As newer ads come in it slowly moves down.',
-        'top' => 'For the days you buy, the ad stands first in its category, marked "Top". When there are more TOP ads, it stands with them.',
+        'top' => 'For the days you buy, the ad stands first in its category, marked "TOP". When there are more TOP ads, it stands with them.',
         'urgent' => 'The ad gets the mark "Urgent". Its place does not change.',
         'highlight' => 'The ad shows in another colour in the list. Its place does not change.',
         'spotlight' => 'The ad is shown on the front page of HisabDali.',

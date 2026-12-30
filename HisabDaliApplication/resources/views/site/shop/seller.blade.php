@@ -2,6 +2,7 @@
 @php use App\Support\Display; use App\Support\Site\SampleCatalog as C; @endphp
 
 <x-layouts.shop :title="C::t($seller['name'])">
+    <p class="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">{{ __('site.shop.sample_page') }}</p>
     <section class="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white sm:p-8">
         <div class="flex items-center gap-4">
             <span class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white text-4xl shadow-md" aria-hidden="true">{{ $seller['icon'] }}</span>
@@ -10,7 +11,7 @@
                 <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-emerald-50">
                     <span class="flex items-center gap-1">@include('site.partials.icon', ['name' => 'pin', 'class' => 'h-4 w-4']) {{ C::t($seller['area']) }}</span>
                     <span>{{ __('site.shop.seller_since', ['year' => Display::digits((string) $seller['since'])]) }}</span>
-                    <span class="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">✓ {{ __('site.shop.verified') }}</span>
+                    <span class="rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium">{{ __('ads_public.sample') }}</span>
                 </p>
             </div>
         </div>

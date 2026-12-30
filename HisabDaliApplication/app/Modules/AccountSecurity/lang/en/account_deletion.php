@@ -6,7 +6,7 @@ return [
     'title' => 'Delete account',
     'public_title' => 'Delete a HisabDali account',
     'intro' => 'Before you delete your account, please read this.',
-    'public_intro' => 'Besides the app, you can ask to delete your account here. A code is sent to the number.',
+    'public_intro' => 'You can ask to delete your account here. A code is sent to the number.',
     'effects_title' => 'What happens',
     'effects' => [
         'Your own businesses close.',
@@ -65,7 +65,7 @@ return [
         'go' => 'See my delivery work',
     ],
     'notice' => [
-        'requested_sms' => 'HisabDali: your account will be deleted on :date. If you did not ask for this, log in to the app and cancel.',
+        'requested_sms' => 'HisabDali: your account will be deleted on :date. If you did not ask for this, log in and cancel.',
         'cancelled_sms' => 'HisabDali: the account deletion has been cancelled.',
         'completed_sms' => 'HisabDali: your account has been deleted.',
         'members_title' => 'News of the owner of the business',

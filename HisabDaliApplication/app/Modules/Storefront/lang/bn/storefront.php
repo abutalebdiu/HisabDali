@@ -31,7 +31,7 @@ return [
         'tier' => ':qty বা বেশি নিলে',
         'tier_price' => 'প্রতি :unit :price',
         'returns' => 'ফেরতের নিয়ম',
-        'return_always' => 'ভুল বা নষ্ট পণ্য পেলে বিক্রেতা সব সময় ফেরত নেবেন।',
+        'return_always' => 'ভুল বা নষ্ট পণ্য পেলে, পাওয়ার :days দিনের মধ্যে ফেরত চাইতে পারবেন।',
         'weight' => 'ওজন',
         'weight_value' => ':weight কেজি',
         'sold' => 'এ পর্যন্ত বিক্রি :count বার',

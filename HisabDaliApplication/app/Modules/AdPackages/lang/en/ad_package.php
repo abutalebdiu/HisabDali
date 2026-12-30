@@ -39,7 +39,7 @@ return [
 
     'terms' => [
         'The months begin when we have found the money, or after the ones that still run.',
-        'Nothing is ever charged by itself. We remind you in the app before the end, and you buy again if you want to.',
+        'Nothing is ever charged by itself. We remind you with a notification before the end, and you buy again if you want to.',
         'The price and what you get do not change for months you have paid.',
         'When the months are over, TOP and going up by itself stop. Ads that are live stay until their own last day; only new ones above the free number are not taken.',
         'Pick the shop under "Whose ad" when you give an ad, or it does not take a place of the package.',

@@ -111,7 +111,7 @@ return [
     ],
 
     'sms' => [
-        'offer' => 'HisabDali: :provider asks for another time for your booking :number: :new. Say in the app whether that is fine.',
+        'offer' => 'HisabDali: :provider asks for another time for your booking :number: :new. Say on the website whether that is fine.',
         'yes' => 'HisabDali: the new time of booking :number is :new.',
     ],
 

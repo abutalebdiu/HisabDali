@@ -143,5 +143,5 @@
         </section>
     @endif
 
-    @include('site.partials.cta', ['title' => __('site.type.cta_title'), 'text' => __('site.type.cta_text')])
+    @include('site.partials.cta', $type['status'] === 'open' ? ['title' => __('site.type.cta_title'), 'text' => __('site.type.cta_text')] : [])
 </x-layouts.site>

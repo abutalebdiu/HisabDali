@@ -108,7 +108,7 @@
                 @else
                     <a href="{{ route('shop.checkout') }}" class="btn-primary mt-5 h-12 w-full justify-center text-base">{{ __('site.shop.to_checkout') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>
                 @endif
-                <p class="mt-3 flex items-center gap-2 text-xs text-gray-500">@include('site.partials.icon', ['name' => 'shield', 'class' => 'h-4 w-4']) {{ __('site.shop.perks')[1]['text'] }}</p>
+                <p class="mt-3 flex items-center gap-2 text-xs text-gray-500">@include('site.partials.icon', ['name' => 'shield', 'class' => 'h-4 w-4']) {{ App\Support\Site\ShopFacts::pay() }}</p>
             </aside>
         </div>
     @endif

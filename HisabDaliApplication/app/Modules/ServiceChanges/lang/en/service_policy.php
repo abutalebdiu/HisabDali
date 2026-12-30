@@ -76,9 +76,9 @@ return [
     ],
     'goods' => [
         'title' => 'House moves and costly things',
-        'list' => 'Work like a house move begins with a list of the goods: what, how many, in what state, and if you like a picture and the value. The work begins only when both you and the provider have agreed to it in the app. You can make a list for other work too.',
+        'list' => 'Work like a house move begins with a list of the goods: what, how many, in what state, and if you like a picture and the value. The work begins only when both you and the provider have agreed to it on the page of the booking. You can make a list for other work too.',
         'fixed' => 'Once both have agreed, the list no longer changes. Giving the start code means that the things on this list are what goes.',
-        'sign' => 'It is an agreement of the two of you in the app, not a digital signature under the law. If you like, print the list and sign it by hand.',
+        'sign' => 'It is an agreement of the two of you in HisabDali, not a digital signature under the law. If you like, print the list and sign it by hand.',
         'end' => 'At the end tick what arrived, what is missing and what is broken. You can complain right there.',
     ],
     'ratings' => [

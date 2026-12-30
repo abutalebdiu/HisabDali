@@ -7,7 +7,7 @@ return [
     'heading' => 'Book :service',
     'mine' => 'My service bookings',
     'login_first' => 'Log in to send the booking, or open an account. What you wrote stays; you press "Book" once more when you are back.',
-    'sent' => 'Booking sent. You get a notice in the app when the provider answers.',
+    'sent' => 'Booking sent. You get a notification in your account when the provider answers.',
 
     'fields' => [
         'option' => 'Kind',
@@ -325,7 +325,7 @@ return [
 
     'sms' => [
         'confirmed' => 'HisabDali: :provider has confirmed. :service, :when. Booking :number',
-        'pick' => 'HisabDali: :provider cannot come. :service, :when. Pick somebody else in the app. Booking :number',
+        'pick' => 'HisabDali: :provider cannot come. :service, :when. Pick somebody else on the website. Booking :number',
         'new' => 'HisabDali: new booking. :service, :when. Answer by :time. :number',
     ],
 

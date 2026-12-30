@@ -15,6 +15,8 @@
                     </div>
                 @endif
             @endforeach
+            {{-- The hours belong to the phone or the office: without one of them nothing is said. --}}
+            @if (filled(config('hisabdali.site.contact.phone')) || filled(config('hisabdali.site.contact.address')))
             <div class="flex gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                 @include('site.partials.icon-tile', ['icon' => 'clock'])
                 <div class="min-w-0 flex-1">
@@ -22,6 +24,7 @@
                     <p class="mt-0.5 text-sm text-gray-600">{{ __('site.contact.hours_value') }}</p>
                 </div>
             </div>
+            @endif
             <a href="{{ route('site.help') }}" class="flex gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 hover:bg-emerald-100">
                 @include('site.partials.icon-tile', ['icon' => 'doc'])
                 <div class="min-w-0 flex-1">

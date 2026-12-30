@@ -12,7 +12,7 @@ return [
     'full' => 'You can save :max products at most. Remove one first.',
     'saved_by' => ':count people saved this product',
     'news' => [
-        'label' => 'Tell me in the app when one is cheaper or in stock again (at most once a day for a product)',
+        'label' => 'Send me a notification when one is cheaper or in stock again (at most once a day for a product)',
         'on' => 'You will hear about your saved products.',
         'off' => 'You will not hear about your saved products any more.',
     ],

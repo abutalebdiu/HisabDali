@@ -108,7 +108,7 @@ return [
     ],
     'notice' => [
         'asked' => ['title' => 'Somebody wants a safe deal', 'body' => 'It is about ":title". Please answer.'],
-        'agreed' => ['title' => 'The seller agrees', 'body' => '":title": you can pay in the app now.'],
+        'agreed' => ['title' => 'The seller agrees', 'body' => '":title": you can pay on the page of the deal now.'],
         'paid' => ['title' => 'The payment is there', 'body' => '":title": the payment company has the money. Hand the thing over now.'],
         'handed' => ['title' => 'You have the thing', 'body' => 'Look at ":title" well and tell whether it is all right.'],
         'sent' => ['title' => 'The thing was sent', 'body' => '":title" was given to a courier. Tell us when you have it.'],
@@ -126,7 +126,7 @@ return [
         'offered' => ['title' => 'An offer to settle it', 'body' => '":title": look at it and say whether you agree.'],
         'decided' => ['title' => 'HisabDali has decided', 'body' => '":title": please look. You can appeal once.'],
         'appealed' => ['title' => 'There is an appeal', 'body' => '":title": somebody else looks at it again.'],
-        'returning' => ['buyer' => ['title' => 'Give the thing back', 'body' => '":title": your money goes back once the seller has it.'], 'seller' => ['title' => 'The thing comes back', 'body' => '":title": tell us in the app when you have it.']],
+        'returning' => ['buyer' => ['title' => 'Give the thing back', 'body' => '":title": your money goes back once the seller has it.'], 'seller' => ['title' => 'The thing comes back', 'body' => '":title": tell us on the page of the deal when you have it.']],
         'refund_due' => ['title' => 'Your money goes back', 'body' => '":title": your money is being sent back.'],
         'refunded' => ['title' => 'Your money went back', 'body' => '":title": your money was sent back.'],
         'off' => [

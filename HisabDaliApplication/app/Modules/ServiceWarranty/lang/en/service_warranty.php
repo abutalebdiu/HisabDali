@@ -101,7 +101,7 @@ return [
         'began_code' => 'The work began with the code of the buyer, :time.',
         'began' => 'The work began without the code, :time.',
         'not_agreed' => 'The work began before both had agreed to the list, so it is not a firm one.',
-        'law' => 'It is an agreement of the two in the app, not a digital signature under the law. If you like, print it and sign by hand.',
+        'law' => 'It is an agreement of the two in HisabDali, not a digital signature under the law. If you like, print it and sign by hand.',
         'print' => 'Print',
         'check' => 'Look the goods over',
         'check_note' => 'Look at each thing. All are set to "Arrived"; change the tick where something is missing or broken. It can be written only once.',
@@ -120,7 +120,7 @@ return [
         'paper' => [
             'title' => 'List of goods', 'booking' => 'Booking', 'service' => 'Work', 'when' => 'When', 'provider' => 'Provider', 'buyer' => 'Buyer', 'no' => 'No.',
             'sign_buyer' => 'Signature of the buyer, date', 'sign_provider' => 'Signature of the provider, date', 'draft' => 'Draft: not agreed by both yet.',
-            'agreed_buyer' => 'The buyer agreed in the app: :time', 'agreed_provider' => ':person (for the provider) agreed in the app: :time',
+            'agreed_buyer' => 'The buyer agreed in HisabDali: :time', 'agreed_provider' => ':person (for the provider) agreed in HisabDali: :time',
             'at_end' => 'At the end',
         ],
     ],

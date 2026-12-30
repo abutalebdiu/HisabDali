@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\ContactRequest;
 use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\HomeContent\Support\HomeContent;
+use App\Modules\Policies\Models\HelpArticle;
+use App\Modules\Policies\Support\HelpArticles;
 use App\Modules\Policies\Support\PolicyPages;
 use App\Modules\SiteMessages\Models\SiteMessage;
 use App\Modules\SiteMessages\Support\SiteMessageException;
 use App\Modules\SiteMessages\Support\SiteMessages;
 use App\Support\Site\BusinessGuide;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -96,11 +99,11 @@ class PageController extends Controller
         return redirect()->route('site.contact')->with('sent', $message->number);
     }
 
-    /** Help centre with a simple search over topic and article titles. */
+    /** Help centre with a simple search over topics and articles. */
     public function help(Request $request): View
     {
         $query = trim((string) $request->query('q', ''));
-        $topics = __('site.help.topics');
+        $topics = self::helpTopics();
 
         if ($query !== '') {
             $needle = mb_strtolower($query);
@@ -108,13 +111,32 @@ class PageController extends Controller
                 if (str_contains(mb_strtolower($topic['title']), $needle)) {
                     return $topic;
                 }
-                $topic['articles'] = array_values(array_filter($topic['articles'], fn ($a) => str_contains(mb_strtolower($a), $needle)));
+                $topic['articles'] = array_values(array_filter($topic['articles'], fn (array $a) => str_contains(mb_strtolower($a['title'].' '.strip_tags((string) $a['html'])), $needle)));
 
                 return $topic['articles'] ? $topic : null;
             }, $topics)));
         }
 
         return view('site.help', ['topics' => $topics, 'query' => $query]);
+    }
+
+    /**
+     * The published help articles by topic; while there is none, the titles of the language file without a text to open.
+     *
+     * @return list<array{title: string, articles: list<array{title: string, html: ?string}>}>
+     */
+    private static function helpTopics(): array
+    {
+        try {
+            $topics = HelpArticles::topics();
+        } catch (QueryException) {
+            // No table yet.
+            $topics = [];
+        }
+
+        return $topics === []
+            ? array_map(fn (array $t) => ['title' => $t['title'], 'articles' => array_map(fn (string $a) => ['title' => $a, 'html' => null], $t['articles'])], __('site.help.topics'))
+            : array_map(fn (array $t) => ['title' => $t['title'], 'articles' => array_map(fn (HelpArticle $a) => ['title' => $a->title(), 'html' => $a->html()], $t['items'])], $topics);
     }
 
     public function terms(): View

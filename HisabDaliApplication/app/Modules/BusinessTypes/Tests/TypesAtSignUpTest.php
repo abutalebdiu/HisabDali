@@ -98,6 +98,14 @@ class TypesAtSignUpTest extends TestCase
         return $this->post(route('register.setup.store'), ['choice' => 'business', 'type' => $type, 'business_name' => 'নমুনা ব্যবসা', 'business_district' => 'dhaka', 'business_upazila' => 'সাভার']);
     }
 
+    public function test_who_works_for_somebody_is_told_that_the_invite_comes_to_the_number_and_needs_no_code(): void
+    {
+        $this->person();
+
+        $this->withSession(['locale' => 'bn'])->get(route('register.setup'))->assertOk()->assertSee(__('account.setup.invite_label', [], 'bn'))->assertDontSee('name="invite_code"', false);
+        $this->post(route('register.setup.store'), ['choice' => 'invite'])->assertSessionHasNoErrors()->assertRedirect(route('account.home'));
+    }
+
     /** @return list<string> */
     private function on(Business $business): array
     {

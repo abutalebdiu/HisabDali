@@ -38,7 +38,7 @@ Pages are in Bangla by default (`APP_LOCALE=bn`; set it in your own `.env` too).
 
 ## Website pages (MS1a part 1)
 
-The website shows every service and every business type as available and has no "coming soon" text, because it goes live only after every service is built. In development the form buttons look normal but send nothing. Contact details and the app link come from `config/hisabdali.php`, section `site` (`SITE_CONTACT_*`, `SITE_APP_URL` in `.env`).
+The website shows every service and every business type as available and has no "coming soon" text, because it goes live only after every service is built. In development the form buttons look normal but send nothing. Contact details come from `config/hisabdali.php`, section `site` (`SITE_CONTACT_*` in `.env`). The app link there (`SITE_APP_URL`) is shown nowhere until there is a phone app. What the texts say about charges, return days and paying is read from the settings (`App\Support\Site\ShopFacts`); write no such number into a text.
 
 | Address | Page | Layout |
 |---|---|---|

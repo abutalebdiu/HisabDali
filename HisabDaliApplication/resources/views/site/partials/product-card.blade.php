@@ -19,6 +19,7 @@
     <a href="{{ $page }}" @class(['relative grid h-32 place-items-center text-5xl sm:h-36', 'bg-gradient-to-br from-emerald-50 to-teal-50' => $reaches && ! $vehicle, 'bg-gradient-to-br from-amber-50 to-orange-50' => $reaches && $vehicle, 'bg-gray-100 grayscale' => ! $reaches]) aria-hidden="true" tabindex="-1">
         @if ($product['photo'])<img src="{{ $product['photo'] }}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">@else{{ $product['icon'] }}@endif
         @if ($off && $reaches)<span class="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{{ __('site.shop.off', ['percent' => Display::number($off)]) }}</span>@endif
+        @if (! ($product['live'] ?? true))<span class="absolute bottom-2 left-2 rounded-full bg-gray-700 px-2 py-0.5 text-xs font-semibold text-white">{{ __('ads_public.sample') }}</span>@endif
         @if (! $reaches)<span class="absolute left-2 top-2 rounded-full bg-gray-700 px-2 py-0.5 text-xs font-semibold text-white">{{ __('storefront.area.not_here') }}</span>@endif
     </a>
     @include('wishlists::partials.heart', ['slug' => $product['slug']])

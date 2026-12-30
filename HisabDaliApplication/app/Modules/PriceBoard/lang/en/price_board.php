@@ -76,11 +76,11 @@ return [
 
     'watch' => [
         'title' => 'Prices I follow',
-        'intro' => 'When a price you follow changes, you hear of it in the app, once a day at most, around :hour:00. No SMS is sent.',
+        'intro' => 'When a price you follow changes, you get a notification, once a day at most, around :hour:00. No SMS is sent.',
         'intro_off' => 'What you follow comes first on the page of market prices. News of price changes is switched off at the moment.',
         'none' => 'You do not follow any price yet. Open a crop on the market prices page and press "Follow" at the bottom.',
         'add' => 'Follow this price',
-        'add_help' => 'You hear in the app when it changes.',
+        'add_help' => 'You get a notification when it changes.',
         'change' => 'Change',
         'remove' => 'Stop following',
         'save' => 'Follow',
@@ -121,9 +121,9 @@ return [
 
     'site' => [
         'nav' => 'Market prices',
-        'title' => 'Market prices today: :place',
+        'title' => 'Market prices: :place',
         'description' => 'Prices of rice, vegetables and other crops told from the markets of :place: wholesale and retail, how old each one is and how it moved in a week.',
-        'show_title' => 'Market price of :name today: :place',
+        'show_title' => 'Market price of :name: :place',
         'show_description' => 'Price of :name told in :place: :price. Which market, how much, and the trend.',
         'show_description_none' => 'Price of :name in :place, market by market, and the trend.',
         'intro' => 'Prices told from the markets. Beside each one stands how old it is and whether it was checked.',

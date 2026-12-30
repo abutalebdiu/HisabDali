@@ -111,7 +111,7 @@ return [
     ],
 
     'sms' => [
-        'offer' => 'HisabDali: :provider আপনার বুকিং :number-এর জন্য অন্য সময় চেয়েছেন: :new। রাজি কি না অ্যাপে জানান।',
+        'offer' => 'HisabDali: :provider আপনার বুকিং :number-এর জন্য অন্য সময় চেয়েছেন: :new। রাজি কি না ওয়েবসাইটে জানান।',
         'yes' => 'HisabDali: বুকিং :number-এর নতুন সময় ঠিক হয়েছে: :new।',
     ],
 

@@ -167,7 +167,7 @@
             <h2 class="font-semibold text-gray-900">{{ __('storefront.listing.returns') }}</h2>
             <p class="mt-2 text-sm text-gray-700">{{ __('online_listings.options.return_rule.'.$listing->return_rule) }}</p>
             @if ($listing->return_note)<p class="mt-1 break-words text-sm text-gray-600">{{ $listing->return_note }}</p>@endif
-            <p class="mt-2 text-xs text-gray-500">{{ __('storefront.listing.return_always') }}</p>
+            @if (($days = App\Support\Site\ShopFacts::returnDays()) > 0)<p class="mt-2 text-xs text-gray-500">{{ __('storefront.listing.return_always', ['days' => Display::number($days)]) }}</p>@endif
         </section>
     </div>
 

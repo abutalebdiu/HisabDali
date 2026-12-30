@@ -70,6 +70,32 @@ class ProductPageTest extends TestCase
         return ProductFacts::of(OnlineListing::query()->withoutGlobalScope('business')->findOrFail($listing->id))[(string) $listing->variants->first()->id];
     }
 
+    public function test_the_texts_say_the_charges_and_the_return_days_the_admin_set(): void
+    {
+        $listing = $this->onSale('মসুর ডাল');
+        ShopRules::fake(['wrong_days' => 9, 'charges' => ['district' => 65, 'division' => 115, 'country' => 165]]);
+
+        $this->get(route('shop.index'))->assertOk()->assertSee('নিজ জেলায় ৳৬৫, নিজ বিভাগে ৳১১৫, সারা দেশে ৳১৬৫')->assertSee('৯ দিনের মধ্যে ফেরত')->assertSee(__('site.shop.pay.door'))->assertDontSee(':days')->assertDontSee('bKash');
+        $this->get(route('shop.show', $listing->slug))->assertOk()->assertSee('৯ দিনের মধ্যে ফেরত');
+
+        // No days: nothing is said about sending wrong goods back.
+        ShopRules::fake(['wrong_days' => 0]);
+        $this->get(route('shop.index'))->assertOk()->assertDontSee('দিনের মধ্যে ফেরত');
+        $this->get(route('shop.show', $listing->slug))->assertOk()->assertDontSee('দিনের মধ্যে ফেরত চাইতে');
+    }
+
+    public function test_a_sample_is_marked_and_never_called_checked(): void
+    {
+        $this->onSale('মসুর ডাল');
+        $this->get(route('shop.products'))->assertOk()->assertDontSee(__('ads_public.sample'));
+
+        config(['hisabdali.storefront.sample_products' => true]);
+        $this->get(route('shop.products'))->assertOk()->assertSee(__('ads_public.sample'));
+        foreach ([route('shop.show', 'miniket-rice'), route('shop.show', 'pickup-1-ton'), route('shop.seller', 'rahim-traders')] as $url) {
+            $this->get($url)->assertOk()->assertSee(__('site.shop.sample_page'))->assertDontSee('✓ '.__('site.shop.verified'));
+        }
+    }
+
     public function test_the_days_are_of_the_lot_that_is_sold_first(): void
     {
         $listing = $this->lotListing();

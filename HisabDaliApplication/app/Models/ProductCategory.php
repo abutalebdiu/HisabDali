@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Site\ShopCategories;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +53,13 @@ class ProductCategory extends Model
             'is_big' => 'boolean',
             'sort' => 'integer',
         ];
+    }
+
+    /** Added by hand: the shop reads the list once for a page (ShopCategories); a change is seen at once. */
+    protected static function booted(): void
+    {
+        static::saved(fn () => ShopCategories::forget());
+        static::deleted(fn () => ShopCategories::forget());
     }
 
     /** Text search over key, name_bn, name_en. Bangla and English text both match. */

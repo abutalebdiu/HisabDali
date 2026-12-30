@@ -1,4 +1,4 @@
-{{-- PG-P04 Help centre: search, topics, common questions. --}}
+{{-- PG-P04 Help centre: search, topics whose articles open in their place (help_articles, /admin/help_articles), common questions. --}}
 <x-layouts.site :title="__('site.help.title')">
     @include('site.partials.page-head', ['heading' => __('site.help.title'), 'intro' => __('site.help.intro')])
 
@@ -23,7 +23,16 @@
                         </div>
                         <ul class="mt-4 space-y-2 text-sm text-gray-600">
                             @foreach ($topic['articles'] as $article)
-                                <li class="flex gap-2"><span class="mt-0.5 text-emerald-600">@include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</span><span class="min-w-0 flex-1">{{ $article }}</span></li>
+                                <li>
+                                    @if ($article['html'] !== null)
+                                        <details class="group" @if ($query !== '' && count($topics) === 1 && count($topic['articles']) === 1) open @endif>
+                                            <summary class="flex cursor-pointer list-none gap-2 hover:text-emerald-700"><span class="mt-0.5 text-emerald-600 transition group-open:rotate-90">@include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</span><span class="min-w-0 flex-1">{{ $article['title'] }}</span></summary>
+                                            <div class="mb-3 pl-6">@include('policies::policies._rendered', ['html' => $article['html']])</div>
+                                        </details>
+                                    @else
+                                        {{ $article['title'] }}
+                                    @endif
+                                </li>
                             @endforeach
                         </ul>
                     </div>

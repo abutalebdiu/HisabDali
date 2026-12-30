@@ -97,6 +97,21 @@ class ShopRulesTest extends TestCase
             ->assertSessionHasErrors('charge_district');
     }
 
+    public function test_the_old_three_days_for_wrong_goods_become_seven_and_another_number_stays(): void
+    {
+        $this->assertSame(7, ShopRules::get('wrong_days'));
+        $move = require app_path('Modules/Settings/Database/Migrations/2027_01_25_100000_give_seven_days_to_send_wrong_goods_back.php');
+        $move->up();
+        $this->assertNull(Setting::query()->find(ShopRules::KEY));
+
+        foreach ([3 => 7, 5 => 5, 0 => 0, 7 => 7] as $was => $is) {
+            ShopRules::save(['wrong_days' => $was, 'release_days' => 4, 'charges' => ['district' => 65]]);
+            $move->up();
+            ShopRules::fake(null);
+            $this->assertSame([$is, 4, 65], [ShopRules::get('wrong_days'), ShopRules::get('release_days'), ShopRules::charge('district')]);
+        }
+    }
+
     public function test_bad_values_are_refused(): void
     {
         $this->put(route('admin.settings.shop.update'), $this->form([
