@@ -35,6 +35,7 @@ use App\Modules\ServiceWarranty\Support\Goods;
 use App\Modules\ServiceWarranty\Support\Visits;
 use App\Support\Audit\Audit;
 use App\Support\Display;
+use App\Support\Site\Upazilas;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
@@ -455,7 +456,7 @@ final class Bookings
         $no = fn (string $reason, string $field = 'provider') => throw new BookingException($reason, field: $field);
 
         Provider::query()->bookable()->whereKey($provider->getKey())->exists() || $no('provider_gone');
-        $provider->areas()->where('district', $district)->where(fn ($q) => $q->whereNull('upazila')->orWhere('upazila', $upazila))->exists() || $no('provider_area');
+        $provider->areas()->where('district', $district)->where(fn ($q) => $q->whereNull('upazila')->orWhereIn('upazila', Upazilas::spellings($district, $upazila)))->exists() || $no('provider_area');
         $price = Offers::quote($provider, $item, $option, $quantity) ?? $no('provider_service');
         // Nobody books their own shop.
         Membership::withoutGlobalScope('business')->where('business_id', $provider->business_id)->where('user_id', $user->getKey())->where('status', Membership::ACTIVE)->exists() && $no('own');

@@ -33,8 +33,8 @@
 
 <div class="grid gap-4 sm:grid-cols-3 sm:col-span-2" id="{{ $boxId }}" data-location-picker>
     <x-form.select name="picker_district" :label="__('locations.picker.district')" :value="$districtId" :options="$districtOptions" required data-picker-level="district" />
-    <x-form.select name="picker_upazila" :label="__('locations.picker.upazila')" :value="$upazilaId" :options="$districtId !== '' ? Upazila::options($districtId) : []" required data-picker-level="upazila" />
-    <x-form.select :name="$unionField" :label="__('locations.picker.union')" :value="$unionId" :options="$upazilaId !== '' ? Union::options($upazilaId) : []" required data-picker-level="union" />
+    <x-form.select name="picker_upazila" :label="__('locations.picker.upazila')" :value="$upazilaId" :options="$districtId !== '' ? Upazila::groupedOptions($districtId) : []" required data-picker-level="upazila" />
+    <x-form.select :name="$unionField" :label="__('locations.picker.union')" :value="$unionId" :options="$upazilaId !== '' ? Union::groupedOptions($upazilaId) : []" required data-picker-level="union" />
 
     @if (! empty($villagesBox))
         <div class="sm:col-span-3 rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900" data-picker-villages hidden>
@@ -60,7 +60,13 @@
                 const res = await fetch(urls[level] + '?parent=' + encodeURIComponent(parentId), { headers: { Accept: 'application/json' } });
                 const rows = res.ok ? (await res.json()).data : [];
                 reset(select, rows.length ? text.pick : text.none);
-                rows.forEach((row) => select.append(new Option(row.label, row.id)));
+                const kinds = [...new Set(rows.map((row) => row.type_label))];
+                kinds.forEach((kind) => {
+                    const group = document.createElement('optgroup');
+                    group.label = kind;
+                    rows.filter((row) => row.type_label === kind).forEach((row) => (kinds.length > 1 ? group : select).append(new Option(row.label, row.id)));
+                    if (kinds.length > 1) select.append(group);
+                });
                 return rows;
             } catch (e) { reset(select, text.none); return []; }
         };

@@ -200,4 +200,35 @@ class RefundByGatewayTest extends TestCase
         $this->get(route('admin.payment_gateways.edit', 'bkash'))->assertOk()->assertSee('BB/PSD/12');
         $this->assertSame(0, OnlinePayment::query()->count());
     }
+
+    /** Batch 50: Nagad has no public way for refunds, so they are made by hand on its own page, and ours says what to look for there. */
+    public function test_nagad_is_paid_back_by_hand(): void
+    {
+        $refund = $this->due();
+        // Rows as an older version or a form made by hand could have left them.
+        $this->gateway('nagad', ['refunds_by_api' => true, 'refunds_auto' => true]);
+        $payment = $refund->payment;
+        $payment->forceFill(['gateway' => 'nagad', 'gateway_ref' => 'NREF1'])->save();
+        $refund->refresh();
+        $this->assertFalse(Refunds::byGateway($payment));
+        $this->asAdmin();
+        $this->get(route('admin.online_payments.refunds'))->assertOk()->assertDontSee(route('admin.online_payments.refund_send', $refund->id), false)
+            ->assertSee('Nagad-এর টাকা সবসময়')->assertSee('ঠিক এই টাকাটা ফেরত দিন')->assertSee((string) $payment->txn_id)->assertSee('>'.str_replace('-', '', $payment->number).'<', false)->assertSee('>600.00<', false);
+        $this->push($refund)->assertSessionHas('error', __('online_payment.errors.refund_by_hand'));
+        Refunds::run();
+        $this->assertSame(PaymentRefund::DUE, $refund->refresh()->state);
+        $this->post(route('admin.online_payments.refunded', $refund->id), ['reference' => '', 'sent_on' => now('Asia/Dhaka')->toDateString()])->assertSessionHasErrors('reference');
+        $this->post(route('admin.online_payments.refunded', $refund->id), ['reference' => 'NGR778899', 'sent_on' => now('Asia/Dhaka')->toDateString()])->assertSessionHasNoErrors();
+        $this->assertSame([PaymentRefund::DONE, 'NGR778899', 'manual'], [$refund->refresh()->state, $refund->reference, $refund->via]);
+
+        // The switch is not on the page of Nagad and cannot be put on by a form made by hand.
+        $this->get(route('admin.payment_gateways.edit', 'nagad'))->assertOk()->assertDontSee('name="refunds_by_api"', false)->assertSee('merchant পাতা থেকে হাতে পাঠান');
+        $this->put(route('admin.payment_gateways.update', 'nagad'), ['sandbox' => '1', 'agreement_no' => 'HD/NG/1', 'agreement_on' => '2026-12-01', 'holds_money' => '1', 'min_taka' => '10', 'max_taka' => '0', 'fee_percent' => '1', 'enabled' => '0', 'change_reason' => 'দেখে নেওয়া', 'refunds_by_api' => '1', 'refunds_auto' => '1'])->assertSessionHasNoErrors();
+        $row = PaymentGateway::query()->where('key', 'nagad')->sole();
+        $this->assertSame([false, false], [$row->refunds_by_api, $row->refunds_auto]);
+
+        foreach (['admin.online_payments.refunds' => [], 'admin.payment_gateways.edit' => ['nagad']] as $name => $with) {
+            $this->withSession(['locale' => 'en'])->get(route($name, $with))->assertOk()->assertDontSee('online_payment.')->assertSee('by hand');
+        }
+    }
 }

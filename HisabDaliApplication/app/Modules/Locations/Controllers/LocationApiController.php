@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Validator;
  *   GET …/locations/api/division                    → all divisions
  *   GET …/locations/api/district?parent={id}        → districts of a division
  *   GET …/locations/api/upazila?parent={id}         → upazilas of a district (and so on to village)
+ *   GET …/locations/api/union/{id}                  → one place, a city ward with its metropolitan thanas
  *   GET …/locations/api/search?q=চর[&level=village][&district={id}][&limit=20]
  *
  * The same controller is mounted in the admin area (admin.locations.api_*)
@@ -46,7 +47,10 @@ class LocationApiController extends Controller
 
         $rows = $model::query()
             ->active()
+            ->pickable()
             ->when($parentLevel !== null, fn ($q) => $q->where($model::PARENT_KEY, $parentId))
+            ->when($model::hasTypes(), fn ($q) => $q->byKind())
+            ->when($level === 'union', fn ($q) => $q->with('thanas'))
             ->ordered()
             ->limit((int) config('hisabdali.locations.api_children_max'))
             ->get();
@@ -54,6 +58,15 @@ class LocationApiController extends Controller
         return response()->json([
             'data' => $rows->map(fn (Model $row) => LocationSearch::row($row))->values(),
         ]);
+    }
+
+    /** One place with the ones above it; a city ward also with its metropolitan thanas (FR-M03.02-04, batch 50). */
+    public function show(string $level, string $id): JsonResponse
+    {
+        $place = Levels::find($level, $id);
+        abort_unless($place->isActive(), 404);
+
+        return response()->json(['data' => LocationSearch::row($place, true)]);
     }
 
     public function search(Request $request): JsonResponse

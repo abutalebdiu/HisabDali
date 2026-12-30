@@ -31,7 +31,7 @@ return [
     'kept' => '(without :amount kept for tax and the provident fund)',
     'pages' => ['staff_funds' => 'Tax, fund and gratuity', 'staff_book' => 'Pay book', 'staff_payments' => 'Payments', 'staff_advances' => 'Advances'],
     'rules' => [
-        'staff_payment_v1' => 'Pay given', 'staff_advance_v1' => 'Advance given', 'staff_leaving_v1' => 'Final settlement', 'staff_advance_back_v1' => 'Advance paid back', 'wage_bill_v1' => 'Wage of the farm', 'wage_payment_v1' => 'Wage paid',
+        'staff_payment_v1' => 'Pay given', 'staff_advance_v1' => 'Advance given', 'staff_leaving_v1' => 'Final settlement', 'staff_advance_back_v1' => 'Advance paid back', 'wage_bill_v1' => 'Wage of the farm', 'wage_payment_v1' => 'Wage paid', 'wage_payment_v2' => 'Wage paid', 'wage_advance_v1' => 'Advance of the farm', 'advance_return_v1' => 'Advance of the farm paid back',
     ],
     'mine' => [
         'title' => 'My pay and advances', 'intro' => 'What I am owed, what I have as an advance, and when I was paid.', 'owed' => 'Owed to me', 'overpaid' => 'Paid to me too much', 'out' => 'My advance', 'advances' => 'My advances', 'none' => 'No advance.',

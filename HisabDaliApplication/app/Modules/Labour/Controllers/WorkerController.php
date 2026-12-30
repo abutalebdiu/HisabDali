@@ -8,6 +8,8 @@ use App\Modules\Labour\Models\Worker;
 use App\Modules\Labour\Requests\WorkerRequest;
 use App\Modules\Labour\Support\LabourSettings;
 use App\Modules\Labour\Support\WageBook;
+use App\Modules\Labour\Support\WageDues;
+use App\Modules\Labour\Support\WageMoney;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
 use App\Support\Access\CurrentBusiness;
@@ -26,7 +28,8 @@ use Illuminate\View\View;
  *    (BR-M07.01-03, MSG-M07.01-04);
  *  - balances from the ledger, 2020 Wages payable by party (BR-M07.01-05),
  *    with the two totals that are never netted (FR-M07.01-06);
- *  - "ছেড়ে দিয়েছে" refused while a wage is owed (FR-M07.01-07,
+ *  - "ছেড়ে দিয়েছে" refused while a wage is owed or an advance is out,
+ *    whatever the two make together (FR-M07.01-07, FR-M07.03-14,
  *    MSG-M07.01-05) and "আবার কাজে নিন";
  *  - no delete (M10, MS3).
  */
@@ -42,7 +45,8 @@ class WorkerController extends Controller
 
         // Balances of every active worker: the totals and the "বাকি আছে" filter need them all.
         $activeParties = Worker::query()->active()->pluck('party_id')->map(fn ($id) => (string) $id)->all();
-        $owed = WageBook::shown($businessId, $activeParties);
+        // Batch 50 (FR-M07.03-14): wages owed less the advance he holds.
+        $owed = WageBook::net($businessId, $activeParties);
 
         $query = Worker::query()->with('party')->search($search)
             ->when($filter === 'left', fn ($q) => $q->whereNotNull('labour_workers.archived_at'), fn ($q) => $q->active());
@@ -59,7 +63,7 @@ class WorkerController extends Controller
 
         $pageParties = $workers->getCollection()->pluck('party_id')->map(fn ($id) => (string) $id)->all();
         if ($filter === 'left') {
-            $owed += WageBook::shown($businessId, $pageParties);
+            $owed += WageBook::net($businessId, $pageParties);
         }
 
         return view('labour::workers.index', [
@@ -136,6 +140,10 @@ class WorkerController extends Controller
         return view('labour::workers.show', [
             'worker' => $worker,
             'owed' => WageBook::shown($businessId, [(string) $worker->party_id])[(string) $worker->party_id] ?? 0,
+            // Batch 50 (M07.03): what he holds as an advance, and how it came about.
+            'out' => WageMoney::outOf($worker),
+            'isEmployee' => WageMoney::isEmployee($worker),
+            'advances' => WageDues::advances($worker, 30),
             'statement' => WageBook::statement($businessId, $worker->party_id, 50),
             'rows' => $rows,
             'monthDays' => (float) Attendance::query()->done()->where('party_id', $worker->party_id)->where('worked_on', '>=', $monthStart)->sum('qty'),
@@ -183,6 +191,14 @@ class WorkerController extends Controller
         return DB::transaction(function () use ($worker) {
             Worker::query()->whereKey($worker->getKey())->lockForUpdate()->first();
             $balance = WageBook::owedTo(CurrentBusiness::id(), $worker->party_id);
+            $out = WageMoney::outOf($worker);
+
+            if ($balance !== 0 && $out !== 0) {
+                return back()->with('error', __('workers.archive_has_both', ['name' => $worker->name(), 'owed' => Money::show($balance), 'advance' => Money::show($out)]));
+            }
+
+            // Batch 50: an advance on 1110 is a balance too.
+            $balance = $balance !== 0 ? $balance : $out;
 
             if ($balance !== 0) {
                 return back()->with('error', __('workers.archive_has_balance', ['name' => $worker->name(), 'balance' => Money::show($balance)]));

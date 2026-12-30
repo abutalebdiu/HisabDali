@@ -7,6 +7,7 @@
 @php
     use App\Support\Display;
     $full = \App\Support\Access\Access::allows('core.party.party.update');
+    $hours = Display::number((int) \App\Modules\Sms\Support\SmsSettings::get('refund_hours'));
     $time = fn ($at) => $at ? Display::digits($at->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')) : '';
 @endphp
 
@@ -65,12 +66,16 @@
         </dl>
     </section>
 
+    @if ($sms->status === \App\Modules\Sms\Models\SmsMessage::SENT)
+        <p class="mb-4 rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900">{{ __('sms.sent_means') }}</p>
+    @endif
+
     @if ($open && $sms->charged)
         @allowed('core.notification.sms.update')
         <section class="card" aria-labelledby="manual-title">
             <h2 id="manual-title" class="font-semibold mb-1">{{ __('sms.manual.title') }}</h2>
             <p class="text-sm text-gray-600 mb-1">{{ __('sms.manual.help') }}</p>
-            <p class="text-sm text-gray-600 mb-3">{{ $refundable ? __('sms.manual.refund_note', ['count' => Display::number($sms->segments)]) : __('sms.manual.no_refund_note') }}</p>
+            <p class="text-sm text-gray-600 mb-3">{{ $refundable ? __('sms.manual.refund_note', ['count' => Display::number($sms->segments), 'hours' => $hours]) : __('sms.manual.no_refund_note', ['hours' => $hours]) }}</p>
             <form method="POST" action="{{ route('panel.sms.status', $sms) }}" class="grid gap-3">
                 @csrf
                 <fieldset>
@@ -81,7 +86,7 @@
                     </div>
                     @error('status')<p class="text-sm text-rose-700 mt-1">{{ $message }}</p>@enderror
                 </fieldset>
-                <x-form.text name="error" :label="__('sms.manual.error')" maxlength="200" />
+                <x-form.text name="error" :label="__('sms.manual.error')" :help="__('sms.manual.error_help')" maxlength="200" />
                 <div><button type="submit" class="btn-primary">{{ __('sms.manual.save') }}</button></div>
             </form>
         </section>

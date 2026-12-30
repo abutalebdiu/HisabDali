@@ -167,6 +167,10 @@
                     @endif
                 </ul>
                 @allowed('core.party.reminder.create')
+                    {{-- Batch 50: a link to his account is with him. --}}
+                    @if (($linkUntil = \App\Modules\Parties\Support\StatementLinks::until($party)) !== null)
+                        <form method="POST" action="{{ route('panel.parties.statement_link_stop', $party) }}" class="mt-2 flex flex-wrap items-center justify-between gap-2">@csrf<span>{{ __('statement_links.live_until', ['date' => Display::date($linkUntil->timezone('Asia/Dhaka'))]) }}</span><button type="submit" class="btn-link !px-0 !text-red-700">{{ __('statement_links.stop') }}</button></form>
+                    @endif
                     @if ($party->canGetSms() && $credit['due'] > 0)
                         <a href="{{ route('panel.parties.reminder_create', ['party' => [$party->id]]) }}" class="btn-secondary w-full justify-center mt-3">{{ __('parties.reminder.send_one') }}</a>
                     @endif

@@ -207,6 +207,8 @@
                         @include('site.partials.upazila-select', ['id' => 'upazila', 'districtId' => 'district', 'required' => true, 'selected' => old('upazila', $ad->upazila), 'class' => 'input h-12'.($errors->has('upazila') ? ' input-error' : '')])
                         @error('upazila')<p class="error">{{ $message }}</p>@enderror
                     </div>
+                    @include('site.partials.union-select', ['id' => 'union_name', 'name' => 'union_name', 'label' => __('classifieds.fields.union_name'), 'districtId' => 'district', 'upazilaId' => 'upazila', 'class' => 'input h-12',
+                        'district' => old('district', $ad->district), 'upazila' => old('upazila', $ad->upazila), 'selected' => old('union_name', $ad->union_name), 'help' => __('classifieds.help.union_name')])
                     <x-form.text name="area" :label="__('classifieds.fields.area')" :value="$ad->area" required maxlength="60" class="h-12" :help="__('classifieds.help.area')" />
                 </div>
                 <p class="mt-2 text-xs text-gray-500">{{ __('classifieds.help.place') }}</p>

@@ -122,7 +122,7 @@ class QuotationSendController extends Controller
         }
 
         Audit::record('core.sales.quotation.sms_failed', $quotation,
-            summary: __('quotations.audit.sms_failed', ['number' => $quotation->displayNumber(), 'error' => (string) $sms->error], 'bn'),
+            summary: __('quotations.audit.sms_failed', ['number' => $quotation->displayNumber(), 'error' => \App\Modules\Sms\Support\SmsGateways::why($sms->error, 'bn')], 'bn'),
             meta: ['sms_id' => (string) $sms->getKey(), 'status' => $sms->status, 'error' => $sms->error]);
 
         return back()->withInput()->with('error', __('quotations.send.sms_failed.'.($sms->status === SmsMessage::NO_BALANCE ? 'no_balance' : (in_array($sms->error, ['invalid_mobile', 'opt_out', 'too_long', 'body_length'], true) ? $sms->error : 'other'))));

@@ -5,6 +5,7 @@ namespace App\Modules\ServiceCatalog\Support;
 use App\Modules\ServiceCatalog\Models\ServiceCategory;
 use App\Modules\ServiceCatalog\Models\ServiceClosedArea;
 use App\Modules\ServiceCatalog\Models\ServiceItem;
+use App\Support\Site\Upazilas;
 use Illuminate\Database\Eloquent\Builder;
 
 /** M81.03 Where booking is open: the whole country, less what the admin has shut. Added by hand (batch 22). */
@@ -22,7 +23,7 @@ final class Areas
         $category = $of instanceof ServiceItem ? $of->service_category_id : $of?->getKey();
 
         return ServiceClosedArea::query()->where('district', $district)
-            ->where(fn (Builder $q) => $q->whereNull('upazila')->when($upazila !== null && $upazila !== '', fn (Builder $w) => $w->orWhere('upazila', $upazila)))
+            ->where(fn (Builder $q) => $q->whereNull('upazila')->when($upazila !== null && $upazila !== '', fn (Builder $w) => $w->orWhereIn('upazila', Upazilas::spellings($district, $upazila))))
             ->where(fn (Builder $q) => $q->whereNull('service_category_id')->when($category !== null, fn (Builder $w) => $w->orWhere('service_category_id', $category)))
             ->orderByRaw('service_category_id is not null')->orderByRaw('upazila is not null')->first();
     }

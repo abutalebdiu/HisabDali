@@ -12,6 +12,7 @@ use App\Modules\Documents\Support\DocumentStore;
 use App\Modules\Documents\Support\DocumentTypes;
 use App\Modules\Documents\Support\DocumentVisibility;
 use App\Modules\Documents\Support\LicencePapers;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\Documents\Support\Renewals;
 use App\Modules\RentTerms\Support\Deeds;
 use App\Modules\Farm\Support\PaperChecklist;
@@ -142,7 +143,7 @@ class DocumentController extends Controller
         // FR-M05.04-07: the same file on another record is kept, with a note naming that record.
         $elsewhere = Document::query()->active()->whereIn('sha256', array_values(array_filter(array_map(fn ($d) => $d->sha256, $saved))))
             // Whose passport it is, is told to nobody here (M44.02).
-            ->where('documentable_type', '!=', 'traveller')
+            ->whereNotIn('documentable_type', ['traveller', ...RecordPhotos::TYPES])
             ->where(fn (Builder $q) => $q->where('documentable_type', '!=', Document::ownerTypeOf($owner))->orWhere('documentable_id', '!=', (string) $owner->getKey()))
             ->first();
         if ($elsewhere) {

@@ -9,6 +9,8 @@ use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\Cashbook\Support\MoneyAccounts;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\Notifications\Support\Audience;
+use App\Modules\Notifications\Support\Notify;
 use App\Modules\PettyCash\Models\PettyCashBox;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Audit\Audit;
@@ -28,9 +30,9 @@ use Illuminate\Support\Facades\Log;
  *
  * The low-cash alert (BR-M13.17-03, MSG-M13.17-01) goes out once per dip:
  * low_alerted_at is stamped when the balance falls below the alert level
- * and cleared when it is back at or above it. Notifications (M22.02) are
- * not built: the alert is logged for the custodian and the owner and shown
- * on the petty cash pages (stand-in, batch report).
+ * and cleared when it is back at or above it. Batch 50: it reaches the
+ * keeper and the owner in the app (Notify, petty_cash.low), at once when a
+ * voucher took the money (LowWatcher), else from the daily job.
  */
 final class PettyBoxes
 {
@@ -162,10 +164,23 @@ final class PettyBoxes
                 return false;
             }
 
-            $box->forceFill(['low_alerted_at' => now()])->saveQuietly();
-            self::notify($box, $balance);
+            // Batch 50: a box nobody has filled yet has not fallen to anything.
+            if (! DB::table('ledger_lines')->where('business_id', $box->business_id)->where('account_id', $box->account_id)->exists()) {
+                return false;
+            }
 
-            return true;
+            return DB::transaction(function () use ($box, $balance) {
+                // Two at once: the one that sets the stamp tells it.
+                $at = now();
+                if (PettyCashBox::withoutGlobalScope('business')->whereKey($box->getKey())->whereNull('low_alerted_at')->toBase()->update(['low_alerted_at' => $at]) === 0) {
+                    return false;
+                }
+
+                $box->forceFill(['low_alerted_at' => $at])->syncOriginalAttribute('low_alerted_at');
+                self::notify($box, $balance);
+
+                return true;
+            });
         }
 
         if ($box->low_alerted_at !== null) {
@@ -185,7 +200,7 @@ final class PettyBoxes
         }
     }
 
-    /** Daily check of every box (stand-in for the alert job). @return array{boxes: int, alerts: int} */
+    /** Daily check of every box. @return array{boxes: int, alerts: int} */
     public static function runAlerts(): array
     {
         $counts = ['boxes' => 0, 'alerts' => 0];
@@ -235,15 +250,32 @@ final class PettyBoxes
             ->all();
     }
 
+    /** MSG-M13.17-01 to who keeps the box and the owner; the link only for who may open the page of the box. */
     private static function notify(PettyCashBox $box, int $balance): void
     {
-        // Stand-in until M22.02 notifications: one line for the custodian and the owner.
-        Log::info('petty_cash.low (stand-in, not sent)', [
-            'business_id' => $box->business_id,
-            'box_id' => $box->getKey(),
-            'custodian_member_id' => $box->custodian_member_id,
-            'message' => __('petty_cash.msg.low', ['amount' => Money::show($balance)], 'bn'),
-        ]);
+        $business = Business::query()->find($box->business_id);
+
+        if ($business === null) {
+            return;
+        }
+
+        $people = array_values(array_unique(array_filter([(string) $box->custodian?->user_id, (string) $business->owner_id])));
+        $mayOpen = array_intersect($people, Audience::holders($business, 'core.ledger.petty.view'));
+        $texts = ['_dedupe' => $box->getKey().':'.$box->low_alerted_at?->getTimestamp()];
+        $now = app()->getLocale();
+
+        try {
+            foreach (['bn', 'en'] as $locale) {
+                app()->setLocale($locale);
+                $texts['title'][$locale] = __('petty_cash.notice.title', ['name' => $box->name()]);
+                $texts['body'][$locale] = __('petty_cash.msg.low', ['amount' => Money::show($balance)]);
+            }
+        } finally {
+            app()->setLocale($now);
+        }
+
+        $mayOpen === [] || Notify::send($business, array_values($mayOpen), 'petty_cash.low', $texts, route('panel.petty_cash.show', $box, absolute: false));
+        ($others = array_values(array_diff($people, $mayOpen))) === [] || Notify::send($business, $others, 'petty_cash.low', $texts);
     }
 
     /** @return array<string, mixed> */

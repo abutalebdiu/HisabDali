@@ -54,7 +54,7 @@ final class EntryDrafts
     /**
      * @return array{draft: ?AiDraft, error: ?string, message: ?string, limited: bool}
      */
-    public static function start(Business $b, User $u, string $text, ?string $kindHint = null, ?string $clientRequestId = null, ?string $parentId = null): array
+    public static function start(Business $b, User $u, string $text, ?string $kindHint = null, ?string $clientRequestId = null, ?string $parentId = null, bool $spoken = false): array
     {
         $text = trim((string) preg_replace('/\s+/u', ' ', (string) BanglaInput::text($text)));
         $fail = fn (string $code, array $params = [], bool $limited = false) => ['draft' => null, 'error' => $code, 'message' => __('ai_drafts.messages.'.$code, $params), 'limited' => $limited];
@@ -119,6 +119,7 @@ final class EntryDrafts
             'cost_paisa' => $r->costPaisa,
             'prompt_version' => $r->promptVersion ?? null,
             'allowed_kinds' => $kinds,
+            'spoken' => $spoken,
         ]);
 
         return ['draft' => $draft, 'error' => null, 'message' => null, 'limited' => false];
@@ -145,7 +146,11 @@ final class EntryDrafts
             'client_request_id' => $meta['client_request_id'] ?? null,
             'parent_id' => $meta['parent_id'] ?? null,
             'kind_hint' => $meta['kind_hint'] ?? null,
-            'input_mode' => $paper === null ? 'text' : 'photo',
+            'input_mode' => match (true) {
+                $paper !== null => 'photo',
+                (bool) ($meta['spoken'] ?? false) => 'voice',
+                default => 'text',
+            },
             'paper_kind' => $paper,
             'notice_version' => $paper === null ? null : (string) AiDraftSettings::get('photo.notice_version'),
             'notice_at' => $paper === null ? null : now(),

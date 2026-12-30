@@ -50,6 +50,16 @@ class Party extends Model
         'sms_opt_out' => false,
     ];
 
+    /** Batch 50 (M10.05): an account sent to a number that is no longer his, or of somebody archived, is not shown any more; nor when he comes back. */
+    protected static function booted(): void
+    {
+        static::updated(function (self $party) {
+            if ($party->wasChanged('mobile') || $party->wasChanged('status') || ($party->wasChanged('sms_opt_out') && $party->sms_opt_out)) {
+                \App\Modules\Parties\Support\StatementLinks::stop($party);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

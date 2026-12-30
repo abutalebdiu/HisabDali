@@ -57,7 +57,7 @@ final class Refunds
     /** Can the company's server be asked for refunds of this payment? */
     public static function byGateway(OnlinePayment $payment): bool
     {
-        return Gateways::row($payment->gateway)->refunds_by_api && is_a(Gateways::DRIVERS[$payment->gateway] ?? '', PaysBack::class, true)
+        return Gateways::row($payment->gateway)->refunds_by_api && Gateways::paysBack((string) $payment->gateway)
             && $payment->isPaid() && filled($payment->txn_id) && $payment->gateway_ref !== null;
     }
 

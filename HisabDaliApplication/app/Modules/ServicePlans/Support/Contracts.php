@@ -20,6 +20,7 @@ use App\Modules\ServicePlans\Models\ServiceContract;
 use App\Modules\ServicePlans\Models\ServicePlan;
 use App\Support\Audit\Audit;
 use App\Support\Display;
+use App\Support\Site\Upazilas;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,7 +93,7 @@ final class Contracts
             if (Membership::withoutGlobalScope('business')->where('business_id', $plan->business_id)->where('user_id', $buyer->getKey())->where('status', Membership::ACTIVE)->exists()) {
                 throw new ContractException('own');
             }
-            if (! Areas::isOpen($data['district'], $data['upazila'], $plan->item) || ! $provider->areas->contains(fn ($a) => $a->district === $data['district'] && in_array($a->upazila, [null, $data['upazila']], true))) {
+            if (! Areas::isOpen($data['district'], $data['upazila'], $plan->item) || ! $provider->areas->contains(fn ($a) => $a->district === $data['district'] && ($a->upazila === null || Upazilas::current($a->district, $a->upazila) === Upazilas::current($data['district'], $data['upazila'])))) {
                 throw new ContractException('area', field: 'district');
             }
 

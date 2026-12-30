@@ -9,6 +9,7 @@ use App\Modules\AccountSecurity\Support\AccountDeletion;
 use App\Modules\Addresses\Models\UserAddress;
 use App\Modules\Addresses\Support\Addresses;
 use App\Modules\DataExports\Support\ExportSets;
+use App\Modules\Locations\Tests\LocationTree;
 use App\Modules\ServiceProviders\Tests\ProviderTestSetup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,6 +22,7 @@ use Tests\TestCase;
  */
 class AddressesTest extends TestCase
 {
+    use LocationTree;
     use ProviderTestSetup, RefreshDatabase;
 
     private User $rahim;
@@ -201,5 +203,17 @@ class AddressesTest extends TestCase
         $this->assertTrue(AccountDeletion::complete((string) $request->id));
         $this->assertSame([(string) $other->id], UserAddress::pluck('user_id')->map(fn ($id) => (string) $id)->all());
         $this->assertSame(DeletionRequest::COMPLETED, $request->refresh()->status);
+    }
+
+    /** Batch 50: a form puts the upazila of a saved address into its list, where only the name of today stands. */
+    public function test_an_address_under_a_former_name_of_its_upazila(): void
+    {
+        $tree = $this->locationTree();
+        $user = \App\Models\User::factory()->create();
+        Addresses::create($user, ['label' => 'বাড়ি', 'district' => 'dhaka', 'upazila' => 'সাভার', 'address_line' => 'বাড়ি ৫, কলেজ রোড']);
+        $tree['savar']->update(['name_bn' => 'সাভার মহানগর']);
+        $this->assertSame('সাভার মহানগর', Addresses::of($user)[0]['upazila']);
+        Addresses::remember($user, 'dhaka', 'সাভার মহানগর', 'বাড়ি ৫, কলেজ রোড');
+        $this->assertCount(1, Addresses::of($user));
     }
 }

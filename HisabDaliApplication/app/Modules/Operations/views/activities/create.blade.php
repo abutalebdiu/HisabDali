@@ -9,7 +9,7 @@
     <p class="text-sm text-gray-600 mb-4">{{ $operation->optionLabel() }}
         <a href="{{ route('panel.activities.create', ['operation_id' => $operation->getKey()]) }}" class="btn-link ml-1">{{ __('activities.change_type') }}</a></p>
 
-    <form method="POST" action="{{ route('panel.activities.store') }}" class="card" novalidate>
+    <form method="POST" action="{{ route('panel.activities.store') }}" class="card" enctype="multipart/form-data" novalidate>
         @csrf
         @include('operations::partials.warnings', ['confirm' => 'confirm_checks', 'label' => __('activities.msg.confirm_checks')])
         @include('operations::activities._form')

@@ -8,6 +8,7 @@ use App\Modules\Labour\Models\WagePayment;
 use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Posting;
 use App\Modules\Ledger\Support\PostingException;
+use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Audit\Audit;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  *
  *     wage_bill.v1      Dr 5140 Wages (worker, cycle, plot) / Cr 2020 Wages payable (worker)
  *     wage_payment.v1   Dr 2020 Wages payable (worker)      / Cr the payment account
+ *
+ * A payment written on the farm's own page, and advances: WageMoney (M07.03).
  *
  * The bill's source is the attendance row (event "wage_bill_<revision>"),
  * the payment's source is the wage payment row (event "posted"). A change
@@ -84,6 +87,14 @@ class WagePosting
     /** Reverse a posted payment and mark it reversed (FR-M07.02-15). */
     public static function reversePayment(WagePayment $payment, string $reason): void
     {
+        // Batch 50 (M07.03): one with a voucher is taken back with it, and what came off the advance too.
+        if ($payment->voucher_id !== null) {
+            Vouchers::reverse($payment->voucher, $reason);
+            $payment->refresh();
+
+            return;
+        }
+
         $entry = Posting::find($payment->business_id, $payment);
 
         if ($entry !== null && ! $entry->isReversed()) {
@@ -181,7 +192,7 @@ class WagePosting
     }
 
     /**
-     * Pay a worker from the worker's page (FR-M07.02-08). Online, more than
+     * Pay a worker without a voucher; a contractor's time of paying (M45) uses it. The farm's own page writes a voucher: WageMoney::pay() (batch 50). Online, more than
      * is owed is refused (FR-M07.02-09, MSG-M07.02-05): the worker's labour
      * row is locked first, so two payments at once see each other.
      *

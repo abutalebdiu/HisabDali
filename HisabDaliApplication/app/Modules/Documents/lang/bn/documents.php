@@ -86,6 +86,9 @@ return [
         'traveller' => 'যাত্রী',
         'meeting' => 'সভা',
         'my_paper' => 'নিজের কাগজ',
+        'voucher' => 'ভাউচার',
+        'activity' => 'কাজের এন্ট্রি',
+        'bill_run' => 'নিয়মিত বিল',
     ],
 
     // Messages (MSG-M34.01-01..10, MSG-M05.04-06, -11).

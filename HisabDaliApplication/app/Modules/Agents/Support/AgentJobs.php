@@ -17,6 +17,7 @@ use App\Modules\SellerOrders\Support\SellerOrders;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Display;
+use App\Support\Site\Upazilas;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
@@ -75,7 +76,7 @@ final class AgentJobs
         }
 
         $collect = $order->isOnline() ? 0 : (int) $order->total_paisa;
-        $zone = fn (string $upazila) => AgentZone::query()->where('district', $route['district'])->where('upazila', $upazila)->select('delivery_agent_id');
+        $zone = fn (string $upazila) => AgentZone::query()->where('district', $route['district'])->whereIn('upazila', Upazilas::spellings($route['district'], $upazila))->select('delivery_agent_id');
         $agents = DeliveryAgent::query()->where('state', DeliveryAgent::ACTIVE)->where('resting', false)
             ->whereIn('id', $zone($route['from_upazila']))->whereIn('id', $zone($route['to_upazila']))
             // Nobody carries their own shop's order or the one they bought.

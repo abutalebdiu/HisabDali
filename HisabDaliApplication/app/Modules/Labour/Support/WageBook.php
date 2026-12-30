@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Stand-in: the SRS reads this from party_balances, a read model kept by
  * the posting service (FR-M07.01-10). That table is not built yet, so the
- * lines are summed here; the figure is the same. From MS3 the advance on
- * 1110 is netted in (M07.03); not done yet.
+ * lines are summed here; the figure is the same. net() is what is left when
+ * the advance on 1110 (M07.03, WageMoney) is set against it (batch 50).
  */
 class WageBook
 {
@@ -81,6 +81,24 @@ class WageBook
             ->whereIn('e.posting_rule', $kept)->distinct()->pluck('l.party_id')->flip();
 
         return array_map(fn (string $id) => isset($paid[$id]) ? max(0, min((int) ($farm[$id] ?? 0), $all[$id])) : $all[$id], array_combine(array_keys($all), array_map(strval(...), array_keys($all))));
+    }
+
+    /**
+     * shown() less what each has out as an advance (FR-M07.03-14): positive
+     * is "বাকি", negative is "অগ্রিম". Added by hand (batch 50).
+     *
+     * @param  list<string>|null  $partyIds
+     * @return array<string, int>
+     */
+    public static function net(string $businessId, ?array $partyIds = null): array
+    {
+        $net = self::shown($businessId, $partyIds);
+
+        foreach (WageMoney::out($businessId, $partyIds) as $id => $out) {
+            $net[$id] = ($net[$id] ?? 0) - $out;
+        }
+
+        return $net;
     }
 
     /** Owed to one worker in paisa. */

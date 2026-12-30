@@ -58,6 +58,8 @@
     @includeWhen(in_array($voucher->voucher_type, ['con_bill', 'con_receipt', 'con_security', 'con_settle'], true), 'con_bills::partials.voucher_mark')
     {{-- Batch 29 (M47.04): work of the team of a freelancer, or money given for it. --}}
     @includeWhen(in_array($voucher->voucher_type, ['free_team', 'free_team_pay'], true), 'free_team::partials.voucher_mark')
+    {{-- Batch 50 (M07.03): the worker an advance or a wage is about. --}}
+    @includeWhen(in_array($voucher->voucher_type, ['wage_advance', 'advance_return', 'wage_payment'], true), 'labour::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['tailor_wage', 'tailor_wage_pay'], true), 'tailor_wages::partials.voucher_mark')
     @includeWhen(in_array($voucher->voucher_type, ['baker_wage', 'baker_wage_pay'], true), 'baker_wages::partials.voucher_mark')
     @includeWhen(\App\Modules\WorkWages\Support\Trades::ofVoucher($voucher->voucher_type) !== null, 'work_wages::partials.voucher_mark')
@@ -155,6 +157,8 @@
     </dl>
 
     @include('vouchers::vouchers._lines')
+    {{-- Batch 50 (M13.13, M13.17): the receipts, or the photos of the recurring bill. --}}
+    @include('documents::partials.record_photos', ['record' => $voucher])
 
     @if ($seeLedger)
         @include('vouchers::vouchers._ledger')

@@ -16,6 +16,8 @@ use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Access\Access;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Business\BusinessSetup;
+use App\Support\Site\Upazilas;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -28,6 +30,11 @@ abstract class TestCase extends BaseTestCase
         BusinessTypeCatalog::flush();
         ModuleCatalog::flush();
         AssetTypes::flush();
+
+        // The site keeps the names of upazilas between pages (batch 50): a test that counts queries starts like a site that runs.
+        if (in_array(RefreshDatabase::class, class_uses_recursive($this), true)) {
+            Upazilas::all();
+        }
     }
 
     /**

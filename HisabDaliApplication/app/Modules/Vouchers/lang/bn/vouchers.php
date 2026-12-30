@@ -184,6 +184,10 @@ return [
         'service_plan_pay' => 'বার্ষিক চুক্তির টাকা',
         'service_plan_visit' => 'বার্ষিক চুক্তির ভিজিট',
         'service_plan_end' => 'বার্ষিক চুক্তি শেষ',
+        // Batch 50 (M07.03).
+        'wage_advance' => 'শ্রমিকের অগ্রিম',
+        'advance_return' => 'শ্রমিকের অগ্রিম ফেরত',
+        'wage_payment' => 'মজুরি দেওয়া',
         'salon_card' => 'মেম্বারশিপ কার্ডের ফি',
         'salon_card_back' => 'কার্ডের ফি ফেরত',
         'laundry_claim' => 'কাপড়ের ক্ষতিপূরণ',

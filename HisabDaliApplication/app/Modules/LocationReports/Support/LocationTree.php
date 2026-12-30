@@ -113,7 +113,7 @@ final class LocationTree
         }
 
         $model = Levels::model($level);
-        $q = $model::query()->where('status', 'active');
+        $q = $model::query()->where('status', 'active')->pickable();
 
         if ($parentLevel !== null) {
             $q->where($model::PARENT_KEY, $parentId);

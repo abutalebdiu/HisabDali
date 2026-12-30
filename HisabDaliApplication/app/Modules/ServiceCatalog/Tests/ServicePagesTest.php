@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Addresses\Support\Addresses;
 use App\Modules\Classifieds\Database\Seeders\AdCategorySeeder;
 use App\Modules\Classifieds\Tests\LiveAds;
+use App\Modules\Locations\Tests\LocationTree;
 use App\Modules\ServiceCatalog\Database\Seeders\ServiceCatalogSeeder;
 use App\Modules\ServiceCatalog\Models\ServiceCategory;
 use App\Modules\ServiceCatalog\Models\ServiceClosedArea;
@@ -22,7 +23,7 @@ use Tests\TestCase;
 /** M81.01, M81.05 The public pages of services: real services, real prices of the buyer's area, and an honest word where nobody works yet. Added by hand (batch 22). */
 class ServicePagesTest extends TestCase
 {
-    use LiveAds, ProviderTestSetup, RefreshDatabase;
+    use LiveAds, LocationTree, ProviderTestSetup, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -125,6 +126,20 @@ class ServicePagesTest extends TestCase
 
         $near->forceFill(['resting' => true])->save();
         $this->withSession(['locale' => 'bn'])->get($url)->assertOk()->assertDontSee('কাছের মিস্ত্রি');
+    }
+
+    public function test_a_union_means_its_whole_upazila_and_the_page_says_so(): void
+    {
+        $this->locationTree();
+        $item = $this->serviceItem('ac-wash');
+        $this->provider([[$item, [900, 1500]]], ['name' => 'কাছের মিস্ত্রি']);
+        $url = route('services.show', 'ac-wash');
+        $this->get($url.'?district=dhaka&upazila='.urlencode('সাভার'))->assertOk()->assertDontSee('উপজেলা ধরে কাজ করেন');
+
+        $this->withSession(['shop.location' => 'dhaka', 'shop.upazila' => 'সাভার', 'shop.union' => 'আশুলিয়া'])->get($url)->assertOk()->assertSee('কাছের মিস্ত্রি')->assertSee('তাই শুধু আশুলিয়া নয়, পুরো সাভার উপজেলার সেবাদাতা');
+        // Another upazila is looked at: the union of one's own is no matter there.
+        $this->get($url.'?district=dhaka&upazila='.urlencode('ধামরাই'))->assertOk()->assertDontSee('উপজেলা ধরে কাজ করেন');
+        $this->noMissing((string) $this->withSession(['locale' => 'en'])->get(route('search', ['q' => mb_substr((string) $item->name_bn, 0, 20), 'tab' => 'services']))->assertOk()->assertSee('not only of Ashulia')->getContent(), 'search en');
     }
 
     public function test_where_nobody_works_or_it_is_shut_the_short_form_stands(): void

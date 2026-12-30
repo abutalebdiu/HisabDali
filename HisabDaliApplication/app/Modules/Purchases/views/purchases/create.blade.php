@@ -6,6 +6,7 @@
     <a href="{{ route('panel.purchases.index') }}" class="btn-link !px-0">← {{ __('purchases.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-1 mb-1">{{ __('purchases.new') }}</h1>
     <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('purchases.intro') }}</p>
+    @include('ai_drafts::partials.say_link', ['kind' => 'purchase']) {{-- batch 50 (M36.02) --}}
 
     @include('purchases::purchases._form', ['action' => route('panel.purchases.store'), 'isCorrect' => false])
 </x-layouts.panel>

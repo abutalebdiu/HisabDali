@@ -5,6 +5,7 @@
 @php
     use App\Support\Display;
     $types = (array) __('activities.types');
+    $photoCounts = \App\Modules\Documents\Support\RecordPhotos::counts('activity', collect($activities->items())->map(fn ($a) => (string) $a->getKey())->all()); // batch 50
 @endphp
 
 @if ($activities->isEmpty())
@@ -29,6 +30,7 @@
                             @if ($activity->qty !== null){{ Display::quantity($activity->qty) }} {{ $activity->unit ? \App\Modules\Assets\Support\AreaUnits::name($activity->unit) : '' }}@endif
                             @if ($activity->party) · {{ $activity->party->name }}@endif
                             @if ($activity->asset_id && $activity->asset_id !== $cycle->asset_id) · {{ $activity->asset?->label() }}@endif
+                            @if (isset($photoCounts[$activity->id])) · {{ __('record_photos.count', ['n' => Display::number($photoCounts[$activity->id])]) }}@endif
                         </span>
                     </span>
                     @if ($activity->cost_paisa !== null)

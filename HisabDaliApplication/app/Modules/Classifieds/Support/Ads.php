@@ -15,9 +15,11 @@ use App\Modules\Classifieds\Models\AdModel;
 use App\Modules\Classifieds\Models\AdSanction;
 use App\Modules\Privacy\Support\Age;
 use App\Modules\SafeDeals\Support\SafeDealAds;
+use App\Modules\Storefront\Support\KnownUnion;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Display;
+use App\Support\Site\UnionPick;
 use App\Support\Site\Upazilas;
 use Closure;
 use Illuminate\Support\Carbon;
@@ -105,6 +107,8 @@ final class Ads
             }
 
             $row->forceFill($data);
+            // A union of another upazila is one that was not picked again (batch 50).
+            $row->union_name = UnionPick::read($row->district, $row->upazila, $row->union_name);
             $row->ad_brand_id === null || $row->brand_name = null;
             $row->ad_model_id === null || $row->model_name = null;
 
@@ -378,18 +382,18 @@ final class Ads
         return $details;
     }
 
-    /** Asked once: the place of the last ad, else of the account, else the default address. @return array<string, string> */
+    /** Asked once: the place of the last ad, else of the account, else the default address; the union when it is known (KnownUnion). @return array<string, ?string> */
     private static function place(User $user): array
     {
-        $last = Ad::query()->where('user_id', $user->getKey())->whereNotNull('upazila')->orderByDesc('touched_at')->first(['district', 'upazila', 'area']);
+        $last = Ad::query()->where('user_id', $user->getKey())->whereNotNull('upazila')->orderByDesc('touched_at')->first(['district', 'upazila', 'union_name', 'area']);
 
         if ($last !== null) {
-            return ['district' => $last->district, 'upazila' => $last->upazila, 'area' => $last->area];
+            return ['district' => $last->district, 'upazila' => $last->upazila, 'union_name' => UnionPick::read($last->district, $last->upazila, $last->union_name), 'area' => $last->area];
         }
 
         $address = Upazilas::valid($user->district, $user->upazila) ? ['district' => $user->district, 'upazila' => $user->upazila] : (Addresses::of($user)[0] ?? []);
 
-        return Upazilas::valid($address['district'] ?? null, $address['upazila'] ?? null) ? ['district' => $address['district'], 'upazila' => $address['upazila']] : [];
+        return Upazilas::valid($address['district'] ?? null, $address['upazila'] ?? null) ? ['district' => $address['district'], 'upazila' => $address['upazila'], 'union_name' => KnownUnion::ofPerson($user, $address['district'], $address['upazila'])] : [];
     }
 
     private static function lockPerson(User $user): void

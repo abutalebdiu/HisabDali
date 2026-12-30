@@ -6,6 +6,8 @@ return [
     'title' => 'Districts, upazilas, unions',
     'singular' => 'Place',
     'fields' => [
+        'police' => 'Police force',
+        'linked_ward_ids' => 'Wards in this thana',
         'parent_id' => 'Place above',
         'type' => 'Kind',
         'name_bn' => 'Name (Bangla)',
@@ -25,6 +27,8 @@ return [
         ],
     ],
     'help' => [
+        'police' => 'For metropolitan thanas only, for example DMP or CMP.',
+        'linked_ward_ids' => 'For metropolitan thanas only. A ward can be in several thanas. If the kind is not "Thana", these ticks are dropped.',
         'geo_code' => 'BBS code, digits only. Starts with the code of the place above.',
         'lat' => 'Optional. The centre of the place, for example 23.845600.',
         'lng' => 'Optional. Give it together with the latitude, for example 90.257000.',
@@ -42,6 +46,7 @@ return [
         'village' => 'Village',
     ],
     'levels_many' => [
+        'thana' => 'Metropolitan thanas',
         'division' => 'Divisions',
         'district' => 'Districts',
         'upazila' => 'Upazilas and city corporations',
@@ -84,6 +89,13 @@ return [
     'form_intro' => 'Write the Bangla name in Bangla letters. Two active places of the same kind under one place cannot have the same name.',
     'under' => 'under :parent',
     'in_old_list' => 'Key in the old list',
+    'former_names' => 'Former names',
+    'all_kinds' => 'All kinds',
+    'thana_line' => 'Thana: :names',
+    'thana_note' => 'A metropolitan thana is not a step of an address. It shows as an extra line in the address of a ward.',
+    'no_linked_wards' => 'No wards are linked yet.',
+    'no_wards' => 'The wards of the city corporations of this district are not in the list yet. Once they are, they can be linked to a metropolitan thana here.',
+    'used_by' => ':businesses businesses and :people people have this place in their address. If you change the name, their address stays with this place and shows the new name.',
     'change' => [
         'button' => 'Change',
         'title' => ':name: merge, retire or restore',
@@ -108,6 +120,10 @@ return [
         'not_possible' => 'No change is possible in this state.',
     ],
     'msg' => [
+        'link_other_district' => 'A ward of another district cannot be linked to this thana',
+        'thana_children' => 'There are unions or pourashavas under it, so it cannot become a thana.',
+        'stale' => 'This place changed after you opened the form. Open the page again and look.',
+        'police' => 'Write the police force in capital letters, for example DMP',
         'saved' => 'Location saved',
         'parent_invalid' => 'A :type must be under a :parent_types',
         'parent_pick' => 'Pick the place above from the list',

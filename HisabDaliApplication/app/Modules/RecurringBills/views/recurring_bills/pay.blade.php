@@ -3,8 +3,7 @@
     amount starts with what is still due (or the estimate of a variable bill),
     paid on today, paid from the bill's usual account. A draft run posts one
     expense (EX); a payable run posts its bill first if needed, then a payment
-    to the party (SP) of at most what is still due. Bill photo or PDF: add it on
-    the voucher page once documents can be attached to vouchers (batch report).
+    to the party (SP) of at most what is still due. Batch 50: photos of the bill.
 --}}
 @php
     use App\Support\Display;
@@ -27,7 +26,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('panel.recurring_bills.runs.pay.store', $run) }}" class="card space-y-4 max-w-2xl">
+    <form method="POST" action="{{ route('panel.recurring_bills.runs.pay.store', $run) }}" class="card space-y-4 max-w-2xl" enctype="multipart/form-data">
         @csrf
         <div class="grid gap-4 sm:grid-cols-2">
             <x-form.number name="amount" :label="__('recurring_bills.pay.amount')" :value="$defaultAmount" required :decimals="2" :help="$run->isPayable() ? __('recurring_bills.help.pay_payable') : null" />
@@ -36,6 +35,9 @@
             @include('funds::partials.pick')
         </div>
         <x-form.text name="note" :label="__('recurring_bills.pay.note')" maxlength="200" />
+        {{-- Batch 50 (M13.13): the photo stays with this bill, whichever voucher pays it. --}}
+        @if ($photoCount > 0)<p class="help">{{ __('record_photos.count', ['n' => Display::number($photoCount)]) }}</p>@endif
+        @include('documents::partials.photo_field', ['type' => 'bill_run'])
 
         <div class="flex flex-wrap gap-2 pt-2">
             <button type="submit" class="btn-primary">{{ __('recurring_bills.pay.save') }}</button>

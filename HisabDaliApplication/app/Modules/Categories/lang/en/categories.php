@@ -27,7 +27,7 @@ return [
         'sections' => [
             'shop' => 'Shop',
             'ads' => 'Ads',
-            'services' => 'Services',
+            'services' => 'Not online (books only)',
         ],
         'status' => [
             'active' => 'Active',
@@ -37,7 +37,7 @@ return [
     'help' => [
         'key' => 'Lower-case English letters, digits and _ (for example fertilizer). Cannot be changed later.',
         'parent_id' => 'Leave empty for a top-level category. Only a top-level category can be a parent.',
-        'sections' => 'Every category is available for products. Choose where it shows online.',
+        'sections' => 'Every category is available for products. Choose where it shows online. To show it nowhere online, tick only the last one.',
         'is_restricted' => 'For example pesticide: cannot be sold online without a licence. Copied to the product.',
         'requires_registration' => 'For example fertiliser, seed, medicine: the product form asks for a registration number.',
         'is_big' => 'Ticked: things of this category never go in the bag; the buyer calls, writes or comes to see them. Its sub-categories follow.',
@@ -46,7 +46,7 @@ return [
 
     // Added by hand (kept when the definition is regenerated).
     'new' => 'New category',
-    'intro' => 'Every business picks a category from this list when adding a product. The shop, ads and services use the same list.',
+    'intro' => 'Every business picks a category from this list when adding a product. The shop and ads use this list too. Kinds of service for booking are on a page of their own: Kinds of service.',
     'form_intro' => 'The code cannot change later. The names, parent and where it shows can.',
     'search_placeholder' => 'Search by name or code',
     'tabs' => ['active' => 'Active', 'archived' => 'Archived'],

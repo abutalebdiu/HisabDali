@@ -3,5 +3,6 @@
     <a href="{{ route('panel.expenses.index') }}" class="btn-link !px-0 text-sm">← {{ __('expenses.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-1 mb-1">{{ __('expenses.new') }}</h1>
     <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('expenses.form_intro') }}</p>
+    @include('ai_drafts::partials.say_link', ['kind' => 'expense']) {{-- batch 50 (M36.02) --}}
     @include('income_expense::partials.form')
 </x-layouts.panel>

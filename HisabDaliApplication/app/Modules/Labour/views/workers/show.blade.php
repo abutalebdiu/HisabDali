@@ -47,6 +47,9 @@
                     <p @class(['text-3xl font-bold mt-1', 'text-rose-700' => $owed > 0, 'text-emerald-700' => $owed < 0, 'text-gray-500' => $owed === 0])>{{ Money::show($owed) }}</p>
                 </div>
 
+                {{-- Batch 50 (M07.03): what he holds as an advance stands beside, never netted here. --}}
+                @if ($out > 0)<p class="mt-2 rounded-2xl bg-emerald-50 p-3 text-center text-sm text-emerald-900">{{ __('wage_advances.section_out', ['amount' => Money::show($out)]) }}</p>@endif
+
                 <div class="mt-4 grid grid-cols-2 gap-2">
                     @allowed('agri.labor.attendance.create')
                     @unless ($worker->isArchived())
@@ -56,7 +59,14 @@
                     @allowed('agri.labor.wage.pay')
                     @if ($owed > 0)
                     <a href="{{ route('panel.wage_payments.create', ['worker' => $worker->party_id]) }}" class="btn-secondary justify-center">@include('site.partials.icon', ['name' => 'cash', 'class' => 'h-4 w-4']) {{ __('workers.actions.pay') }}</a>
+                    @if ($out > 0)<a href="{{ route('panel.wage_advances.settle', $worker) }}" class="btn-secondary justify-center">{{ __('wage_advances.settle') }}</a>@endif
                     @endif
+                    @endallowed
+                    @allowed('agri.labor.advance.create')
+                    @unless ($isEmployee)
+                        @unless ($worker->isArchived())<a href="{{ route('panel.wage_advances.create', ['worker' => $worker->party_id]) }}" class="btn-secondary justify-center">{{ __('wage_advances.give') }}</a>@endunless
+                        @if ($out > 0)<a href="{{ route('panel.wage_advances.back', ['worker' => $worker->party_id]) }}" class="btn-secondary justify-center">{{ __('wage_advances.take_back') }}</a>@endif
+                    @endunless
                     @endallowed
                 </div>
                 <div class="mt-2">@include('hr::partials.worker_link')</div>
@@ -133,6 +143,26 @@
                     </div>
                 @endif
             </section>
+
+            @if ($advances !== [])
+            <section class="card" aria-labelledby="advances-title">
+                <h2 id="advances-title" class="font-semibold">{{ __('wage_advances.section') }}</h2>
+                <p class="help !mt-0">{{ __('wage_advances.section_help') }}</p>
+                <ul class="mt-2 divide-y divide-gray-100 text-sm">
+                    @foreach ($advances as $line)
+                        @php $open = in_array($line['type'], ['wage_advance', 'advance_return'], true) && $line['voucher']; @endphp
+                        <li class="flex items-start justify-between gap-3 py-2">
+                            <span class="min-w-0">
+                                <span class="block">{{ Display::date(\Illuminate\Support\Carbon::parse($line['date'])) }} · @if ($open)<a href="{{ route('panel.wage_advances.show', $line['voucher']) }}" class="text-emerald-700 hover:underline">{{ __('wage_advances.lines.'.$line['what']) }}</a>@else{{ __('wage_advances.lines.'.$line['what']) }}@endif
+                                    @if ($line['undo'])<span class="ml-1 rounded-full bg-amber-50 text-amber-700 px-1.5 text-xs">{{ __('wage_advances.lines.undone') }}</span>@endif</span>
+                                <span class="block text-xs text-gray-500">{{ __('wage_advances.out_after', ['amount' => Money::show($line['out'])]) }}</span>
+                            </span>
+                            <span class="shrink-0 font-medium">{{ $line['up'] > 0 ? '+' : '−' }} {{ Money::show($line['up'] ?: $line['down']) }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+            @endif
         </div>
 
         <aside class="space-y-4">

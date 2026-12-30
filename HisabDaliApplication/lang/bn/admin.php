@@ -30,6 +30,7 @@ return [
         'club_foreign' => 'বিদেশি অনুদান চালু করা',
         'qr_codes' => 'QR কোড',
         'locations' => 'জেলা, উপজেলা, ইউনিয়ন',
+        'location_imports' => 'এলাকার তালিকা আনা',
         'villages' => 'গ্রামের প্রস্তাব',
         'units' => 'একক',
         'unit_conversions' => 'একক বদলের মাপ',

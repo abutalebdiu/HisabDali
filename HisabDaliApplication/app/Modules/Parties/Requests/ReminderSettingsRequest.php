@@ -45,7 +45,8 @@ class ReminderSettingsRequest extends FormRequest
             'min_amount' => ['exclude_unless:enabled,true', 'required', ...FieldRules::money()],
             'repeat_days' => ['exclude_unless:enabled,true', 'required', ...FieldRules::count($r1, $r2)],
             'statement_enabled' => ['boolean'],
-            'statement_channel' => ['exclude_unless:statement_enabled,true', 'required', ...FieldRules::oneOf(['sms', 'link'])],
+            // Batch 50: also without the month-end statement, for one sent by hand.
+            'statement_channel' => ['nullable', 'required_if:statement_enabled,true', ...FieldRules::oneOf(['sms', 'link'])],
         ];
     }
 

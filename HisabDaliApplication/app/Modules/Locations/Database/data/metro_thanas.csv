@@ -1,0 +1,111 @@
+type,geo_code,parent_geo_code,parent_name_bn,district_geo_code,name_bn,name_en,lat,lng,valid_from,police
+thana,,1006,,,বিমানবন্দর,Airport,,,,BMP
+thana,,1006,,,বন্দর,Bandar,,,,BMP
+thana,,1006,,,কাউনিয়া,Kaunia,,,,BMP
+thana,,1006,,,কোতোয়ালী,Kotwali,,,,BMP
+thana,,2015,,,আকবর শাহ,Akbar Shah,,,,CMP
+thana,,2015,,,বাকলিয়া,Bakalia,,,,CMP
+thana,,2015,,,বন্দর,Bandar,,,,CMP
+thana,,2015,,,বায়েজিদ বোস্তামী,Bayazid Bostami,,,,CMP
+thana,,2015,,,চান্দগাঁও,Chandgaon,,,,CMP
+thana,,2015,,,চকবাজার,Chawkbazar,,,,CMP
+thana,,2015,,,ডবলমুরিং,Double Mooring,,,,CMP
+thana,,2015,,,ইপিজেড,EPZ,,,,CMP
+thana,,2015,,,হালিশহর,Halishahar,,,,CMP
+thana,,2015,,,খুলশী,Khulshi,,,,CMP
+thana,,2015,,,কোতোয়ালী,Kotwali,,,,CMP
+thana,,2015,,,পাহাড়তলী,Pahartali,,,,CMP
+thana,,2015,,,পাঁচলাইশ,Panchlaish,,,,CMP
+thana,,2015,,,পতেঙ্গা,Patenga,,,,CMP
+thana,,2015,,,সদরঘাট,Sadarghat,,,,CMP
+thana,,3026,,,আদাবর,Adabor,,,,DMP
+thana,,3026,,,বিমানবন্দর,Airport,,,,DMP
+thana,,3026,,,বাড্ডা,Badda,,,,DMP
+thana,,3026,,,বনানী,Banani,,,,DMP
+thana,,3026,,,বংশাল,Bangshal,,,,DMP
+thana,,3026,,,ভাষানটেক,Bhashantek,,,,DMP
+thana,,3026,,,ক্যান্টনমেন্ট,Cantonment,,,,DMP
+thana,,3026,,,চকবাজার,Chawkbazar,,,,DMP
+thana,,3026,,,দক্ষিণখান,Dakshinkhan,,,,DMP
+thana,,3026,,,দারুস সালাম,Darus Salam,,,,DMP
+thana,,3026,,,ডেমরা,Demra,,,,DMP
+thana,,3026,,,ধানমন্ডি,Dhanmondi,,,,DMP
+thana,,3026,,,গেন্ডারিয়া,Gendaria,,,,DMP
+thana,,3026,,,গুলশান,Gulshan,,,,DMP
+thana,,3026,,,হাতিরঝিল,Hatirjheel,,,,DMP
+thana,,3026,,,হাজারীবাগ,Hazaribagh,,,,DMP
+thana,,3026,,,যাত্রাবাড়ী,Jatrabari,,,,DMP
+thana,,3026,,,কদমতলী,Kadamtali,,,,DMP
+thana,,3026,,,কাফরুল,Kafrul,,,,DMP
+thana,,3026,,,কলাবাগান,Kalabagan,,,,DMP
+thana,,3026,,,কামরাঙ্গীরচর,Kamrangirchar,,,,DMP
+thana,,3026,,,খিলগাঁও,Khilgaon,,,,DMP
+thana,,3026,,,খিলক্ষেত,Khilkhet,,,,DMP
+thana,,3026,,,কোতোয়ালী,Kotwali,,,,DMP
+thana,,3026,,,লালবাগ,Lalbagh,,,,DMP
+thana,,3026,,,মিরপুর,Mirpur,,,,DMP
+thana,,3026,,,মোহাম্মদপুর,Mohammadpur,,,,DMP
+thana,,3026,,,মতিঝিল,Motijheel,,,,DMP
+thana,,3026,,,মুগদা,Mugda,,,,DMP
+thana,,3026,,,নিউ মার্কেট,New Market,,,,DMP
+thana,,3026,,,পল্লবী,Pallabi,,,,DMP
+thana,,3026,,,পল্টন,Paltan,,,,DMP
+thana,,3026,,,রমনা,Ramna,,,,DMP
+thana,,3026,,,রামপুরা,Rampura,,,,DMP
+thana,,3026,,,রূপনগর,Rupnagar,,,,DMP
+thana,,3026,,,সবুজবাগ,Sabujbagh,,,,DMP
+thana,,3026,,,শাহ আলী,Shah Ali,,,,DMP
+thana,,3026,,,শাহবাগ,Shahbagh,,,,DMP
+thana,,3026,,,শাহজাহানপুর,Shahjahanpur,,,,DMP
+thana,,3026,,,শেরে বাংলা নগর,Sher-e-Bangla Nagar,,,,DMP
+thana,,3026,,,শ্যামপুর,Shyampur,,,,DMP
+thana,,3026,,,সূত্রাপুর,Sutrapur,,,,DMP
+thana,,3026,,,তেজগাঁও,Tejgaon,,,,DMP
+thana,,3026,,,তেজগাঁও শিল্পাঞ্চল,Tejgaon Industrial Area,,,,DMP
+thana,,3026,,,তুরাগ,Turag,,,,DMP
+thana,,3026,,,উত্তরা পূর্ব,Uttara East,,,,DMP
+thana,,3026,,,উত্তরা পশ্চিম,Uttara West,,,,DMP
+thana,,3026,,,উত্তরখান,Uttarkhan,,,,DMP
+thana,,3026,,,ভাটারা,Vatara,,,,DMP
+thana,,3026,,,ওয়ারী,Wari,,,,DMP
+thana,,3033,,,বাসন,Bason,,,,GMP
+thana,,3033,,,গাছা,Gacha,,,,GMP
+thana,,3033,,,জয়দেবপুর,Joydebpur,,,,GMP
+thana,,3033,,,কাশিমপুর,Kashimpur,,,,GMP
+thana,,3033,,,কোনাবাড়ী,Konabari,,,,GMP
+thana,,3033,,,পূবাইল,Pubail,,,,GMP
+thana,,3033,,,টঙ্গী পূর্ব,Tongi East,,,,GMP
+thana,,3033,,,টঙ্গী পশ্চিম,Tongi West,,,,GMP
+thana,,4047,,,আড়ংঘাটা,Aranghata,,,,KMP
+thana,,4047,,,দৌলতপুর,Daulatpur,,,,KMP
+thana,,4047,,,হরিণটানা,Harintana,,,,KMP
+thana,,4047,,,খালিশপুর,Khalishpur,,,,KMP
+thana,,4047,,,খানজাহান আলী,Khan Jahan Ali,,,,KMP
+thana,,4047,,,খুলনা সদর,Khulna Sadar,,,,KMP
+thana,,4047,,,লবণচরা,Labanchara,,,,KMP
+thana,,4047,,,সোনাডাঙ্গা,Sonadanga,,,,KMP
+thana,,5081,,,বিমানবন্দর,Airport,,,,RMP
+thana,,5081,,,বেলপুকুর,Belpukur,,,,RMP
+thana,,5081,,,বোয়ালিয়া,Boalia,,,,RMP
+thana,,5081,,,চন্দ্রিমা,Chandrima,,,,RMP
+thana,,5081,,,দামকুড়া,Damkura,,,,RMP
+thana,,5081,,,কর্ণহার,Karnahar,,,,RMP
+thana,,5081,,,কাশিয়াডাঙ্গা,Kashiadanga,,,,RMP
+thana,,5081,,,কাটাখালী,Katakhali,,,,RMP
+thana,,5081,,,মতিহার,Motihar,,,,RMP
+thana,,5081,,,রাজপাড়া,Rajpara,,,,RMP
+thana,,5081,,,শাহমখদুম,Shah Makhdum,,,,RMP
+thana,,5585,,,হারাগাছ,Haragach,,,,RPMP
+thana,,5585,,,হাজিরহাট,Hazirhat,,,,RPMP
+thana,,5585,,,কোতোয়ালী,Kotwali,,,,RPMP
+thana,,5585,,,মাহিগঞ্জ,Mahiganj,,,,RPMP
+thana,,5585,,,পরশুরাম,Parshuram,,,,RPMP
+thana,,5585,,,তাজহাট,Tajhat,,,,RPMP
+thana,,6091,,,বিমানবন্দর,Airport,,,,SMP
+thana,,6091,,,জালালাবাদ,Jalalabad,,,,SMP
+thana,,6091,,,কোতোয়ালী,Kotwali,,,,SMP
+thana,,6091,,,মোগলাবাজার,Moglabazar,,,,SMP
+thana,,6091,,,শাহপরাণ,Shah Paran,,,,SMP
+thana,,2015,,,কর্ণফুলী,Karnaphuli,,,,CMP
+thana,,5081,,,পবা,Paba,,,,RMP
+thana,,6091,,,দক্ষিণ সুরমা,Dakshin Surma,,,,SMP

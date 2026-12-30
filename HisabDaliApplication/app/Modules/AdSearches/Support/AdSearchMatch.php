@@ -2,11 +2,13 @@
 
 namespace App\Modules\AdSearches\Support;
 
+use App\Models\Union;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Support\AdWords;
 use App\Modules\Sellers\Support\WordMatch;
 use App\Support\Site\Locations;
-use App\Support\Site\Upazilas;
+use App\Support\Site\PlaceNames;
+use App\Support\Site\UnionPick;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -68,12 +70,14 @@ final class AdSearchMatch
 
         return DB::affectingStatement(<<<SQL
             WITH fresh AS (
-                SELECT ads.id, ads.user_id, ads.business_id, ads.ad_category_id, c.parent_id AS main_id, ads.district, ads.upazila, ads.price_paisa, ads.condition, ads.details, ads.live_at,
+                SELECT ads.id, ads.user_id, ads.business_id, ads.ad_category_id, c.parent_id AS main_id, ads.district, ads.price_paisa, ads.condition, ads.details, ads.live_at,
                     b.name_en AS brand, lower(ads.brand_name) AS brand_name, m.name AS model, lower(ads.model_name) AS model_name, {$verified} AS verified
                 FROM ads LEFT JOIN ad_categories c ON c.id = ads.ad_category_id LEFT JOIN ad_brands b ON b.id = ads.ad_brand_id LEFT JOIN ad_models m ON m.id = ads.ad_model_id
                 WHERE ads.id IN (SELECT jsonb_array_elements_text(CAST(? AS jsonb))::uuid)
             ), worded AS (
                 SELECT x.word, x.ad_id FROM jsonb_to_recordset(CAST(? AS jsonb)) AS x(word text, ad_id uuid)
+            ), placed AS (
+                SELECT x.ad_id, x.upazilas, x.unions FROM jsonb_to_recordset(CAST(? AS jsonb)) AS x(ad_id uuid, upazilas jsonb, unions jsonb)
             ), pairs AS (
                 SELECT s.id AS search_id, w.ad_id FROM ad_searches s CROSS JOIN LATERAL jsonb_array_elements_text(s.words) AS k(word) JOIN worded w ON w.word = k.word
                 WHERE s.is_on GROUP BY s.id, w.ad_id HAVING count(*) = jsonb_array_length(s.words)
@@ -82,11 +86,11 @@ final class AdSearchMatch
             )
             INSERT INTO ad_search_hits (id, ad_search_id, user_id, ad_id, found_at)
             SELECT gen_random_uuid(), s.id, s.user_id, a.id, ?
-            FROM pairs p JOIN ad_searches s ON s.id = p.search_id JOIN fresh a ON a.id = p.ad_id JOIN users u ON u.id = s.user_id AND u.status = 'active'
+            FROM pairs p JOIN ad_searches s ON s.id = p.search_id JOIN fresh a ON a.id = p.ad_id JOIN placed o ON o.ad_id = a.id JOIN users u ON u.id = s.user_id AND u.status = 'active'
             WHERE a.user_id <> s.user_id AND a.live_at >= s.from_at
                 AND (s.ad_category_id IS NULL OR s.ad_category_id IN (a.ad_category_id, a.main_id))
                 AND (s.districts = '[]'::jsonb OR jsonb_exists(s.districts, a.district))
-                AND (s.upazila IS NULL OR s.upazila = a.upazila)
+                AND (s.upazila IS NULL OR jsonb_exists(o.upazilas, s.upazila)) AND (s.union_name IS NULL OR jsonb_exists(o.unions, s.union_name))
                 AND (s.min_paisa IS NULL OR a.price_paisa >= s.min_paisa) AND (s.max_paisa IS NULL OR a.price_paisa <= s.max_paisa)
                 AND (s.given_by IS NULL OR (s.given_by = 'person') = (a.business_id IS NULL))
                 AND (NOT s.verified OR a.verified)
@@ -104,7 +108,7 @@ final class AdSearchMatch
                     WHERE (k.user_id = s.user_id AND (k.by_id IS NULL OR k.by_id = a.user_id)) OR (k.user_id = a.user_id AND (k.by_id IS NULL OR k.by_id = s.user_id))
                 )
             ON CONFLICT (ad_search_id, ad_id) DO NOTHING
-            SQL, [json_encode($ids), json_encode(self::words($ads), JSON_UNESCAPED_UNICODE), now()]);
+            SQL, [json_encode($ids), json_encode(self::words($ads), JSON_UNESCAPED_UNICODE), json_encode(self::places($ads), JSON_UNESCAPED_UNICODE), now()]);
     }
 
     // -------------------------------------------------------------- inside
@@ -114,6 +118,16 @@ final class AdSearchMatch
     {
         $rows = $ads->map(fn (Ad $a) => ['id' => (string) $a->getKey(), 'at' => $a->getRawOriginal('live_at')])->values()->all();
         DB::update('UPDATE ads SET search_live_at = x.at FROM jsonb_to_recordset(CAST(? AS jsonb)) AS x(id uuid, at timestamp) WHERE ads.id = x.id', [json_encode($rows)]);
+    }
+
+    /** Every name the upazila and the union of an ad have or had: a search or an ad may still hold a former one. @param Collection<int, Ad> $ads @return list<array{ad_id: string, upazilas: list<string>, unions: list<string>}> */
+    private static function places(Collection $ads): array
+    {
+        return $ads->map(fn (Ad $a) => [
+            'ad_id' => (string) $a->getKey(),
+            'upazilas' => blank($a->upazila) ? [] : UnionPick::upazilaSpellings($a->district, (string) $a->upazila),
+            'unions' => blank($a->union_name) ? [] : UnionPick::unionSpellings($a->district, $a->upazila, (string) $a->union_name),
+        ])->values()->all();
     }
 
     /** Which words of the searches stand in which of these ads. @param Collection<int, Ad> $ads @return list<array{word: string, ad_id: string}> */
@@ -129,19 +143,37 @@ final class AdSearchMatch
         $upazilas = $ads->pluck('upazila')->filter()->unique()->flip()->all();
         $names = [];
 
-        foreach (array_merge(...array_values(Upazilas::all())) as $u) {
-            isset($upazilas[$u[0]]) && $names[$u[0]] = [...$names[$u[0]] ?? [], WordMatch::clean($u[0]), WordMatch::clean($u[1])];
+        // An ad may hold a former name of its place (batch 50); it is found by all of them, as AdWords does it.
+        foreach (PlaceNames::districts() as $list) {
+            foreach ($list['rows'] as [$bn, $en]) {
+                $all = PlaceNames::spellings($list, $bn);
+
+                foreach ($all as $name) {
+                    isset($upazilas[$name]) && $names[$name] = [...$names[$name] ?? [], WordMatch::clean($en), ...array_map(WordMatch::clean(...), $all)];
+                }
+            }
+        }
+
+        $unions = [];
+
+        $written = $ads->pluck('union_name')->filter()->unique()->values()->all();
+
+        foreach ($written === [] ? [] : Union::query()->toBase()->whereIn('name_bn', $written)->orWhereRaw('jsonb_exists_any(former_names, array(select jsonb_array_elements_text(?::jsonb)))', [json_encode($written, JSON_UNESCAPED_UNICODE)])
+            ->get(['name_bn', 'name_key', 'name_en', 'former_names']) as $u) {
+            foreach ([$u->name_bn, ...(array) json_decode((string) $u->former_names, true)] as $name) {
+                $unions[$name] = [...$unions[$name] ?? [], WordMatch::clean((string) $u->name_key), mb_strtolower((string) $u->name_en)];
+            }
         }
 
         // Each ad as AdWords looks at it: what the words may stand in, and the names a word may begin.
-        $looks = $ads->map(function (Ad $ad) use ($names) {
+        $looks = $ads->map(function (Ad $ad) use ($names, $unions) {
             $district = Locations::district($ad->district);
 
             return [
                 'id' => (string) $ad->getKey(), 'category' => (string) $ad->ad_category_id,
-                'text' => implode("\n", array_map(self::plain(...), [$ad->title, $ad->brand_name, $ad->model_name, $ad->area]))
+                'text' => implode("\n", array_map(self::plain(...), [$ad->title, $ad->brand_name, $ad->model_name, $ad->area, $ad->union_name]))
                     ."\n".mb_strtolower((string) $ad->brandModel?->name)."\n".($ad->brand === null ? '' : WordMatch::clean($ad->brand->name_bn.' '.$ad->brand->name_en)),
-                'places' => [...($district === null ? [] : [WordMatch::clean($district['bn']), WordMatch::clean($district['en'])]), ...($names[(string) $ad->upazila] ?? [])],
+                'places' => [...($district === null ? [] : [WordMatch::clean($district['bn']), WordMatch::clean($district['en'])]), ...($names[(string) $ad->upazila] ?? []), ...($unions[(string) $ad->union_name] ?? [])],
             ];
         })->all();
         $out = [];

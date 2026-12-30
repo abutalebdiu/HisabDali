@@ -30,7 +30,13 @@
     >
         <option value="">{{ __('ui.select_one') }}</option>
         @foreach (collect($options)->all() as $key => $text)
-            <option value="{{ $key }}" @selected($selected === (string) $key)>{{ $text }}</option>
+            @if (is_array($text)){{-- a group with its own options (batch 50) --}}
+                <optgroup label="{{ $key }}">
+                    @foreach ($text as $k => $t)<option value="{{ $k }}" @selected($selected === (string) $k)>{{ $t }}</option>@endforeach
+                </optgroup>
+            @else
+                <option value="{{ $key }}" @selected($selected === (string) $key)>{{ $text }}</option>
+            @endif
         @endforeach
     </select>
 

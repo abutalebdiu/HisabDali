@@ -8,8 +8,10 @@ use App\Models\Union;
 use App\Models\Upazila;
 use App\Models\Village;
 use App\Modules\Locations\Database\Seeders\LocationSeeder;
+use App\Modules\Locations\Models\LocationImport;
 use App\Support\Site\Locations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -27,7 +29,10 @@ class LocationSeederTest extends TestCase
 
         $this->assertSame(8, Division::count());
         $this->assertSame(64, District::count());
-        $this->assertSame(507, Upazila::count());
+        // 503 upazilas, 13 city corporations and 110 metropolitan thanas (batch 50; before, 495 and 12).
+        $this->assertSame(516, Upazila::pickable()->count());
+        $this->assertSame(110, Upazila::where('type', 'thana')->count());
+        $this->assertSame(0, Upazila::where('type', 'upazila')->where('valid_from', '>', '2000-01-01')->count());
         $this->assertGreaterThan(0, Upazila::where('type', 'city_corporation')->count());
 
         // Every old district key (App\Support\Site\Locations) has a row.
@@ -46,7 +51,9 @@ class LocationSeederTest extends TestCase
         $savar = Upazila::findByDistrictKey('dhaka', 'সাভার');
         $this->assertNotNull($savar);
         $this->assertSame('Savar', $savar->name_en);
-        $this->assertSame('23.858300', (string) $savar->lat);
+        // The centre point of the BBS boundaries (batch 50); the sample had a rough one.
+        $this->assertSame('23.879950', (string) $savar->lat);
+        $this->assertSame('302672', $savar->geo_code);
 
         $this->assertTrue($savar->is(Upazila::findByDistrictKey('dhaka', 'সাভার উপজেলা')));
         $this->assertTrue($savar->is(Upazila::findByDistrictKey('dhaka', 'Savar')));
@@ -74,6 +81,40 @@ class LocationSeederTest extends TestCase
 
         $this->seed(LocationSeeder::class);
 
+        $this->assertSame(3, LocationImport::count());
         $this->assertSame($counts, [Division::count(), District::count(), Upazila::count(), Union::count(), Village::count()]);
+    }
+
+    /** A database of batch 49: 507 rows without codes, the sample of সাভার, and what an admin did there. */
+    public function test_an_older_database_gets_the_codes_and_keeps_what_an_admin_changed(): void
+    {
+        $this->seed(LocationSeeder::class);
+        DB::table('location_imports')->delete();
+        $dhaka = District::byKey('dhaka');
+        Village::query()->whereHas('union', fn ($q) => $q->where('type', 'pourashava'))->delete();
+        DB::table('unions')->whereNotIn('id', Village::query()->pluck('union_id'))->delete();
+        DB::table('upazilas')->where('type', 'thana')->delete();
+        DB::table('upazilas')->whereNull('geo_code')->where('type', 'upazila')->delete();
+        DB::table('upazilas')->update(['geo_code' => null, 'lat' => null, 'lng' => null]);
+
+        $savar = Upazila::findByDistrictKey('dhaka', 'সাভার');
+        $savar->forceFill(['lat' => '23.858300', 'lng' => '90.266700'])->save();
+        $keraniganj = Upazila::findByDistrictKey('dhaka', 'কেরাণীগঞ্জ');
+        $keraniganj->update(['name_bn' => 'কেরানীগঞ্জ সদর']);
+        $retired = Upazila::findByDistrictKey('dhaka', 'দোহার');
+        $retired->forceFill(['status' => 'retired'])->save();
+        $this->assertSame(3, Union::count());
+
+        $this->seed(LocationSeeder::class);
+
+        $this->assertSame(516, Upazila::pickable()->count());
+        $this->assertSame(['302672', '23.858300'], [$savar->refresh()->geo_code, $savar->lat]);
+        $this->assertSame(['302638', 'কেরানীগঞ্জ সদর', 'active'], [$keraniganj->refresh()->geo_code, $keraniganj->name_bn, $keraniganj->status]);
+        $this->assertSame(['retired', null], [$retired->refresh()->status, $retired->geo_code]);
+        $this->assertSame(1, Upazila::where('district_id', $dhaka->id)->where('name_en', 'Dohar')->count());
+        $this->assertNotNull(Upazila::findByDistrictKey('chattogram', 'ফটিকছড়ি উত্তর'));
+        // The three unions of the sample are the ones of the list.
+        $this->assertSame(12, Union::where('upazila_id', $savar->id)->where('type', 'union')->count());
+        $this->assertSame(8, Village::count());
     }
 }

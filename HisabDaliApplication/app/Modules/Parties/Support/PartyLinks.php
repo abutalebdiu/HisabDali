@@ -388,42 +388,12 @@ final class PartyLinks
         $today = CarbonImmutable::now('Asia/Dhaka')->toDateString();
         $to = self::day($to) ?? $today;
         $from = self::day($from) ?? CarbonImmutable::parse($to)->subDays((int) PartyLinkSettings::get('statement_days'))->toDateString();
-        $codes = array_map('strval', (array) PartyLinkSettings::get('statement_codes'));
-
-        $base = fn () => DB::table('ledger_lines as l')
-            ->join('accounts as a', 'a.id', '=', 'l.account_id')
-            ->where('l.business_id', $business->getKey())
-            ->where('l.party_id', $link->party_id)
-            ->whereIn('a.code', $codes);
-
-        $opening = (int) (clone $base())->where('l.entry_date', '<', $from)->selectRaw('COALESCE(SUM(l.debit), 0) - COALESCE(SUM(l.credit), 0) AS n')->value('n');
-
-        $lines = $base()->join('ledger_entries as e', 'e.id', '=', 'l.entry_id')
-            ->leftJoin('vouchers as v', 'v.id', '=', 'e.voucher_id')
-            ->whereBetween('l.entry_date', [$from, $to])
-            ->orderBy('l.entry_date')->orderBy('e.posted_at')->orderBy('l.line_no')
-            ->limit((int) PartyLinkSettings::get('statement_rows'))
-            ->get(['l.entry_date', 'v.number', 'v.voucher_type', 'e.entry_kind', 'l.debit', 'l.credit']);
-
-        $running = $opening;
-        $rows = [];
-        foreach ($lines as $l) {
-            $running += (int) $l->debit - (int) $l->credit;
-            $rows[] = [
-                'date' => (string) $l->entry_date,
-                'number' => $l->number,
-                // The kind of paper only; voucher notes are never shown (FR-M10.03-08).
-                'description' => $l->voucher_type ? (string) __('party_links.paper.'.($l->entry_kind === 'reversal' ? 'reversal' : 'entry'), ['type' => \App\Modules\Vouchers\Support\Vouchers::label((string) $l->voucher_type)]) : null,
-                'debit' => (int) $l->debit,
-                'credit' => (int) $l->credit,
-                'running' => $running,
-            ];
-        }
+        $statement = PartyStatement::of((string) $business->getKey(), (string) $link->party_id, $from, $to);
 
         $link->forceFill(['statement_viewed_at' => now()])->save();
         Audit::record('core.party.link.statement_viewed', $link, summary: $from.' – '.$to, meta: ['from' => $from, 'to' => $to], business: $business, actor: $user);
 
-        return ['business' => $business, 'opening' => $opening, 'net' => $running, 'rows' => $rows, 'from' => $from, 'to' => $to];
+        return ['business' => $business, 'from' => $from, 'to' => $to] + $statement;
     }
 
     // ------------------------------------------------------------------ system

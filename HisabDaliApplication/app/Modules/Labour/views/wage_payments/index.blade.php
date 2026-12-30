@@ -41,9 +41,9 @@
                     <a href="{{ route('panel.wage_payments.show', $payment) }}" class="card !p-4 block hover:border-emerald-300">
                         <span class="flex items-start justify-between gap-2">
                             <span class="font-medium truncate">{{ $payment->party?->name }}</span>
-                            <span @class(['shrink-0 font-semibold', 'line-through text-gray-400' => $payment->isReversed()])>{{ Money::show($payment->amount_paisa) }}</span>
+                            <span @class(['shrink-0 font-semibold', 'line-through text-gray-400' => $payment->isReversed()])>{{ Money::show($payment->settledPaisa()) }}@if ($payment->deduct_paisa > 0)<span class="block text-xs font-normal text-gray-500">{{ __('wage_payments.off_line', ['amount' => Money::show($payment->deduct_paisa)]) }}</span>@endif</span>
                         </span>
-                        <span class="block text-xs text-gray-500 mt-0.5">{{ Display::date($payment->paid_on) }} · {{ $payment->account?->optionLabel() }}</span>
+                        <span class="block text-xs text-gray-500 mt-0.5">{{ Display::date($payment->paid_on) }}@if ($payment->account) · {{ $payment->account->optionLabel() }}@endif</span>
                         @if ($payment->isReversed())<span class="mt-1 inline-block rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('wage_payments.reversed_badge') }}</span>@endif
                     </a>
                 </li>
@@ -72,7 +72,7 @@
                                 @if ($payment->isLinked())<span class="text-xs text-gray-500">{{ __('wage_payments.with_row') }}</span>@endif
                                 @if ($payment->isReversed())<span class="rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('wage_payments.reversed_badge') }}</span>@endif
                             </td>
-                            <td @class(['text-right whitespace-nowrap', 'line-through' => $payment->isReversed()])>{{ Money::show($payment->amount_paisa) }}</td>
+                            <td @class(['text-right whitespace-nowrap', 'line-through' => $payment->isReversed()])>{{ Money::show($payment->settledPaisa()) }}@if ($payment->deduct_paisa > 0)<span class="block text-xs font-normal text-gray-500">{{ __('wage_payments.off_line', ['amount' => Money::show($payment->deduct_paisa)]) }}</span>@endif</td>
                         </tr>
                     @endforeach
                 </tbody>

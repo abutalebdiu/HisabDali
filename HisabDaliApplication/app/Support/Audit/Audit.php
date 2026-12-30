@@ -111,6 +111,31 @@ class Audit
     }
 
     /**
+     * Many events of one kind of record at once, for an import of thousands of platform rows (M03.05, batch 50): one actor and
+     * one moment, written in one go. Not for a business's own records, whose words are masked one by one in record().
+     *
+     * @param  list<array{event: string, subject_id: string, subject_label: string, changes: array, meta: array}>  $rows
+     */
+    public static function recordMany(string $subjectType, array $rows, ?User $actor = null, ?string $actorType = null): void
+    {
+        [$actorType, $actor] = self::actor($actor, $actorType);
+        $request = app()->runningInConsole() && ! app()->runningUnitTests() ? null : request();
+        $same = [
+            'actor_type' => $actorType, 'actor_user_id' => $actor?->getKey(), 'actor_name' => $actor ? Str::limit((string) $actor->name, 97) : null,
+            'subject_type' => $subjectType, 'ip' => $request?->ip(), 'user_agent' => $request ? Str::limit((string) $request->userAgent(), 497) : null,
+            'request_id' => $request ? self::requestId($request) : null, 'created_at' => now(),
+        ];
+
+        foreach (array_chunk($rows, 1000) as $some) {
+            AuditLog::query()->toBase()->insert(array_map(fn (array $row) => $same + [
+                'event' => Str::limit($row['event'], 80, ''), 'subject_id' => $row['subject_id'], 'subject_label' => Str::limit($row['subject_label'], 147),
+                'changes' => $row['changes'] === [] ? null : json_encode(Mask::changes($row['changes'], []), JSON_UNESCAPED_UNICODE),
+                'meta' => $row['meta'] === [] ? null : json_encode(Mask::meta($row['meta']), JSON_UNESCAPED_UNICODE),
+            ], $some));
+        }
+    }
+
+    /**
      * What changed in a model's last save, as { field: [old, new] }, without
      * timestamps. Call it right after save() or update().
      *

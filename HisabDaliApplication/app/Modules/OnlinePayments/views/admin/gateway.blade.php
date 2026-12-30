@@ -1,6 +1,6 @@
 {{-- M18.03 One gateway's keys, agreement, limits and switch (admin). Needs $gateway, $fields, $missing. A saved key is never shown. Added by hand (batch 15). --}}
 @php
-    use App\Modules\OnlinePayments\Gateways\PaysBack; use App\Modules\OnlinePayments\Support\Gateways; use App\Modules\Stock\Support\Num;
+    use App\Modules\OnlinePayments\Support\Gateways; use App\Modules\Stock\Support\Num;
     $on = fn (string $key) => old('change_reason') === null ? (bool) $gateway->{$key} : (bool) old($key);
 @endphp
 <x-layouts.admin :title="$gateway->label()">
@@ -45,11 +45,16 @@
                 <x-form.date name="legal_on" :label="__('online_payment.gateways.fields.legal_on')" :value="$gateway->legal_on?->toDateString()" />
             </div>
         </section>
-        @if (is_a(Gateways::DRIVERS[$gateway->key], PaysBack::class, true))
+        @if (Gateways::paysBack($gateway->key))
             <section class="card">
                 <h2 class="font-semibold">{{ __('online_payment.gateways.refunds_title') }}</h2>
                 <x-form.checkbox name="refunds_by_api" :label="__('online_payment.gateways.fields.refunds_by_api')" :checked="$on('refunds_by_api')" :help="__('online_payment.gateways.help.refunds_by_api')" />
                 <x-form.checkbox name="refunds_auto" :label="__('online_payment.gateways.fields.refunds_auto')" :checked="$on('refunds_auto')" :help="__('online_payment.gateways.help.refunds_auto')" />
+            </section>
+        @else
+            <section class="card">
+                <h2 class="font-semibold">{{ __('online_payment.gateways.refunds_title') }}</h2>
+                <p class="mt-1 text-sm text-gray-700">{{ __('online_payment.gateways.refunds_by_hand', ['way' => $gateway->label()]) }}</p>
             </section>
         @endif
         <section class="card">

@@ -54,11 +54,24 @@ return [
         'only_mine' => 'Only what reaches my area',
     ],
 
+    // M16.02 The union under an upazila (batch 50).
+    'union' => [
+        'label' => 'Union or pourashava',
+        'any' => 'All unions',
+        'none' => 'Leave empty if you like',
+        'after_save' => 'If you choose another upazila, its unions come after you save.',
+        'after_upazila' => 'Choose an upazila and press ":button" to pick one of its unions too.',
+        'only' => 'Only products of sellers in :union are shown (:count).',
+        'nothing' => 'No seller in :union has anything like this now.',
+        'whole' => 'See the whole of :upazila upazila (:count)',
+    ],
+
     // M16.02 Filters and orders of the list.
     'filter' => [
         'on' => 'On',
         'from_district' => 'Seller\'s district',
         'from_upazila' => 'Seller\'s upazila',
+        'from_union' => 'Union of the seller',
         'kind' => 'Kind of seller',
         'near' => 'Nearest first',
     ],

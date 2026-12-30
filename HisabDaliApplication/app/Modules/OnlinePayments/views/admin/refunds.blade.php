@@ -1,6 +1,6 @@
 {{-- M18.04 Money that goes back to buyers (admin). Needs $refunds, $due, $tab. Added by hand (batch 15). --}}
 @php
-    use App\Modules\Ledger\Support\Money; use App\Modules\OnlinePayments\Models\PaymentRefund; use App\Modules\OnlinePayments\Support\Refunds; use App\Support\Display; use Illuminate\Support\Facades\Lang;
+    use App\Modules\Ledger\Support\Money; use App\Modules\OnlinePayments\Gateways\NagadGateway; use App\Modules\OnlinePayments\Models\PaymentRefund; use App\Modules\OnlinePayments\Support\Refunds; use App\Support\Display; use Illuminate\Support\Facades\Lang;
     $time = fn ($at) => $at ? Display::digits($at->copy()->timezone('Asia/Dhaka')->format('d-m-Y H:i')) : '—';
 @endphp
 <x-layouts.admin :title="__('online_payment.nav.refunds')">
@@ -40,6 +40,16 @@
                                         </details>
                                     @elseif (Refunds::byGateway($refund->payment))
                                         <form method="POST" action="{{ route('admin.online_payments.refund_send', $refund->id) }}" class="mt-1">@csrf<button type="submit" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('online_payment.refund_send', ['way' => $refund->payment->gatewayLabel()]) }}</button></form>
+                                    @elseif ($refund->state === PaymentRefund::DUE)
+                                        {{-- By hand on the company's own page: what to look for there, in the digits that page takes (batch 50). --}}
+                                        <div class="mt-1 w-64 max-w-full whitespace-normal rounded-lg bg-gray-50 p-2 text-xs text-gray-700">
+                                            <p>{{ __('online_payment.refund_steps', ['way' => $refund->payment->gatewayLabel()]) }}</p>
+                                            <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-2">
+                                                @if (filled($refund->payment->txn_id))<dt>{{ __('online_payment.fields.txn_id') }}</dt><dd class="select-all break-all font-mono">{{ $refund->payment->txn_id }}</dd>@endif
+                                                <dt>{{ __('online_payment.fields.order_id') }}</dt><dd class="select-all break-all font-mono">{{ $refund->payment->gateway === 'nagad' ? NagadGateway::orderId($refund->payment) : $refund->payment->number }}</dd>
+                                                <dt>{{ __('online_payment.fields.amount') }}</dt><dd class="select-all font-mono">{{ Money::toTaka($refund->amount_paisa) }}</dd>
+                                            </dl>
+                                        </div>
                                     @endif
                                     @include('online_payments::partials.sent', ['action' => route('admin.online_payments.refunded', $refund->id), 'button' => __('online_payment.refund'), 'id' => $refund->id, 'confirm' => __('online_payment.refund_help')])
                                     @endallowed

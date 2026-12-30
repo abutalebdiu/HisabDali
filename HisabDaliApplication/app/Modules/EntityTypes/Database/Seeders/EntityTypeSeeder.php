@@ -428,7 +428,7 @@ class EntityTypeSeeder extends Seeder
             ['voucher', 'owner_drawing', 'মালিক টাকা নিলেন', 'Owner took money', 'core.ledger', $voucher('OD', ['payment'])],
             ['voucher', 'inter_business', 'নিজের অন্য ব্যবসার সাথে লেনদেন', 'Inter-business transfer', 'core.ledger', $voucher('IB', ['payment'])],
             ['voucher', 'wage_bill', 'মজুরির হিসাব', 'Wage bill', 'agri.labor', $voucher('WB', ['account'])],
-            ['voucher', 'wage_payment', 'মজুরি দিলাম', 'Wage payment', 'agri.labor', $voucher('WP', ['payment'])],
+            ['voucher', 'wage_payment', 'মজুরি দিলাম', 'Wage payment', 'agri.labor', $voucher('WY', ['payment'])],
             ['voucher', 'wage_advance', 'মজুরির অগ্রিম', 'Wage advance', 'agri.labor', $voucher('WA', ['payment'])],
             ['voucher', 'advance_return', 'অগ্রিম ফেরত', 'Advance returned', 'agri.labor', $voucher('AR', ['payment'])],
             ['voucher', 'stock_adjustment', 'মজুদ সমন্বয়', 'Stock adjustment', 'core.inventory', $voucher('SA', ['item'])],

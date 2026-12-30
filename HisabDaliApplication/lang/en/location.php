@@ -7,6 +7,7 @@ return [
     'district_first' => 'Pick the district first',
     'upazila_help' => "If yours isn't listed, pick the nearest one.",
     'upazila_invalid' => "Pick an upazila from this district's list.",
+    'union_invalid' => 'Choose a union from the list of this upazila.',
     'register_help' => 'Give your address once. It fills itself in when you open a business, order, post an ad or book a service, and you can change it there if needed.',
     'from_profile' => 'Taken from your address',
     'change' => 'Change',
@@ -21,7 +22,7 @@ return [
     'saved_title' => 'Saved addresses',
     'other' => 'Another address',
     'other_help' => 'Type the new address in the fields below.',
-    'ad_note' => 'District and upazila come from your address; change them if needed. Others see only the district, upazila and the area you type. Your home address is not shown.',
+    'ad_note' => 'District and upazila come from your address; change them if needed. Others see only the district, upazila, union (if you pick one) and the area you type. Your home address is not shown.',
     'privacy_order' => 'Only the seller or service provider sees the full address, for this order or booking.',
     'filter_own' => 'Your district is picked already. Choose "All districts" to see everywhere.',
 ];

@@ -47,6 +47,7 @@ class PlatformRoles
             // Locations (M24.03, M03.05).
             'admin.location.view' => ['লোকেশন দেখা', 'View locations', ['super', 'operations', 'support']],
             'admin.location.update' => ['লোকেশন যোগ ও বদল', 'Add and edit locations', ['super', 'operations']],
+            'admin.location.import' => ['লোকেশনের তালিকা ফাইল থেকে আনা', 'Import locations from a file', ['super', 'operations']],
             'admin.village.approve' => ['গ্রামের প্রস্তাব অনুমোদন', 'Approve village proposals', ['super', 'operations', 'verification']],
             // Business types, modules and rollout (M31, M24.10).
             'admin.business_type.update' => ['ব্যবসার ধরন ও প্রিসেট বদল', 'Edit business types and presets', ['super', 'rollout']],

@@ -146,10 +146,10 @@ final class PartySms
         return self::template('party.dues_reminder', $values) ?? self::text('reminder', $values);
     }
 
-    /** Text of the month-end statement ("link" channel: no statement page yet, so the same short text). */
-    public static function monthlyText(Business $business, int $due, DateTimeInterface $date): string
+    /** Text of the month-end statement; with the link to the party's account when there is one (StatementLinks, batch 50). */
+    public static function monthlyText(Business $business, int $due, DateTimeInterface $date, ?string $link = null): string
     {
-        return self::text('monthly', ['business' => $business->name, 'amount' => self::amount($due), 'date' => self::date($date), 'phone' => self::contact($business)]);
+        return self::text($link === null ? 'monthly' : 'monthly_link', ['link' => (string) $link, 'business' => $business->name, 'amount' => self::amount($due), 'date' => self::date($date), 'phone' => self::contact($business)]);
     }
 
     /** Text of the statement after a voucher. */

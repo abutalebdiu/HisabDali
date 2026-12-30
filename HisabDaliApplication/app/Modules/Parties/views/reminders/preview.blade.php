@@ -32,7 +32,8 @@
         @endif
         @if ($ready !== [])
             <p class="text-xs text-gray-500 mt-3">{{ __('parties.reminder.sample') }}</p>
-            <p class="mt-1 rounded-lg bg-gray-50 p-3 text-sm">{{ $ready[0]['body'] }}</p>
+            <p class="mt-1 rounded-lg bg-gray-50 p-3 text-sm break-words">{{ $ready[0]['body'] }}</p>
+            @if ($template === 'statement' && \App\Modules\Parties\Support\StatementLinks::on(\App\Support\Access\CurrentBusiness::get()))<p class="help">{{ __('statement_links.in_sms') }}</p>@endif
         @endif
     </section>
 

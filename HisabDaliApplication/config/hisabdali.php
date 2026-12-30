@@ -172,6 +172,14 @@ return [
         'chain_max' => 10,
         'reason_min' => 5,
         'reason_max' => 250,
+        // Batch 50: where the names of the drop-downs are kept (null = the app's cache, a file when that is the database) and for how long.
+        'cache_store' => env('LOCATIONS_CACHE_STORE'),
+        'cache_minutes' => 60,
+        // Batch 50 (M03.05): the import. A job that did not start or end in these minutes is taken up again by the scheduler; files go after file_days.
+        'import' => [
+            'max_kb' => 20480, 'max_rows' => 100000, 'note_min' => 5, 'note_max' => 250, 'per_page' => 25, 'samples' => 5, 'disk' => 'local',
+            'queue' => 'imports', 'job_minutes' => 30, 'requeue_minutes' => 2, 'file_days' => 90,
+        ],
     ],
     'villages' => ['daily_limit' => 5, 'note_min' => 10, 'note_max' => 250, 'similar_max' => 5],
     'admin_users' => ['per_page' => 25, 'reason_min' => 10, 'reason_max' => 250, 'reveal_needs_code' => true, 'activity_days' => 90],
@@ -281,6 +289,16 @@ return [
         'restore_days' => 30,
         'quota_bytes' => 1073741824,
         'quota_warn_percent' => 80,
+        // Batch 50: photos on an entry (M13.13, M13.17, M41.02). most: how many a record takes; besides these a settlement takes one receipt for each cost.
+        // voucher_types: which vouchers take a receipt => the key to write one. pdf: where a bill may be a PDF. side: the longest side in pixels that is kept.
+        'record_photos' => [
+            'most' => ['activity' => 5, 'bill_run' => 3, 'voucher' => 5],
+            'pdf' => ['bill_run', 'voucher'],
+            'max_kb' => 10240,
+            'side' => 1600,
+            'reason' => [3, 200],
+            'voucher_types' => ['expense' => 'core.ledger.expense.create', 'staff_settlement' => 'core.ledger.staff.settle'],
+        ],
         // M34.02 to M34.04: expiry reminders and the expiry page.
         'expiry' => [
             // Reminder days when neither the owner nor the paper's type says otherwise.
@@ -577,6 +595,11 @@ return [
         'week_starts_on' => 6,
         'skills' => ['general', 'tilling', 'planting', 'weeding', 'harvesting', 'spraying', 'irrigation', 'sardar'],
         'recent_rows' => 31,
+        // M07.03 (batch 50): an advance above so many days of the daily wage is asked about again; days after which a wage still owed
+        // and an advance still out are marked on the list.
+        'advance_warn_days' => 30,
+        'dues_old_days' => 14,
+        'advance_old_days' => 60,
     ],
 
     'machinery' => [
@@ -696,6 +719,10 @@ return [
             'service_plan_pay' => 'App\\Modules\\ServicePlans\\Support\\Types\\ServicePlanPayType',
             'service_plan_visit' => 'App\\Modules\\ServicePlans\\Support\\Types\\ServicePlanVisitType',
             'service_plan_end' => 'App\\Modules\\ServicePlans\\Support\\Types\\ServicePlanEndType',
+            // Batch 50 (M07.03): money between a farm and its workers.
+            'wage_advance' => 'App\\Modules\\Labour\\Support\\Types\\WageAdvanceType',
+            'advance_return' => 'App\\Modules\\Labour\\Support\\Types\\AdvanceReturnType',
+            'wage_payment' => 'App\\Modules\\Labour\\Support\\Types\\WagePaymentType',
             'salon_card' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardType',
             'salon_card_back' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardBackType',
             // Batch 27 (M44.04): air tickets sold, and given back.
@@ -896,6 +923,7 @@ return [
             'service_plan_pay' => 'YM',
             'service_plan_visit' => 'YV',
             'service_plan_end' => 'YE',
+            'wage_advance' => 'WA', 'advance_return' => 'AR', 'wage_payment' => 'WY', // batch 50 (M07.03); WP is that of a factory
             'salon_card' => 'MF',
             'salon_card_back' => 'MB',
             'air_ticket' => 'TT',
@@ -995,6 +1023,7 @@ return [
             'service_plan_pay' => 'commerce.service.plan.view',
             'service_plan_visit' => 'commerce.service.plan.view',
             'service_plan_end' => 'commerce.service.plan.view',
+            'wage_advance' => 'agri.labor.wage.view', 'advance_return' => 'agri.labor.wage.view', 'wage_payment' => 'agri.labor.wage.view', // batch 50 (M07.03)
             'salon_card' => 'service.salon.package.view',
             'salon_card_back' => 'service.salon.package.view',
             // Their page shows what the airline took: only for who may see the buying price (M44.04).
@@ -1715,6 +1744,8 @@ return [
             'enabled' => false,
             'channel' => 'sms',
         ],
+        // Batch 50 (M10.05): the link in a statement SMS: days it works (as a shared memo), days and lines it shows, looks in a minute from one address.
+        'statement_link' => ['days' => 7, 'shows_days' => 90, 'rows' => 100, 'per_minute' => 30],
     ],
 
     'recurring_bills' => [
@@ -2303,7 +2334,7 @@ return [
         'limited_routes' => [
             'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel', 'panel.ai_credits.online',
             'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*',
-            'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit',
+            'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit', 'panel.parties.statement_link_stop', // the last: a page outside is closed whenever its owner wants (batch 50)
         ],
         // Pages that only lead to a new entry or a change: they show the "limited" page instead of a form that cannot be saved.
         'limited_form_routes' => ['panel.*.create', 'panel.*.edit'],

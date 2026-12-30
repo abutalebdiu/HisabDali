@@ -130,7 +130,7 @@ final class BillingSettings
         'limited_routes' => [
             'panel.subscription.*', 'panel.sms_purchases.*', 'panel.ai_credits.store', 'panel.ai_credits.pay', 'panel.ai_credits.cancel', 'panel.ai_credits.online',
             'panel.switch', 'panel.feedback.*', 'panel.notifications.*', 'panel.api_notifications.*', 'panel.data_exports.*',
-            'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit',
+            'panel.api_sync_*', 'panel.staff_devices.*', 'panel.seller_store.edit', 'panel.parties.statement_link_stop', // the last: a page outside is closed whenever its owner wants (batch 50)
         ],
         // Pages that only lead to a new entry or a change: they show the "limited" page instead of a form that cannot be saved.
         'limited_form_routes' => ['panel.*.create', 'panel.*.edit'],

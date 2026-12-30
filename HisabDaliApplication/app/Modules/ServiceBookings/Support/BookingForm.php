@@ -112,7 +112,7 @@ final class BookingForm
             $upazila ??= ($home['district'] ?? null) === $district ? $home['upazila'] : null;
         }
 
-        $upazila = is_string($upazila) && Upazilas::valid($district, $upazila) ? $upazila : null;
+        $upazila = is_string($upazila) && Upazilas::valid($district, $upazila) ? Upazilas::current($district, $upazila) : null;
         $same = $addresses->first(fn (array $a) => $a['district'] === $district && $a['upazila'] === $upazila);
 
         return [$district, $upazila, $same['line'] ?? null, $same['id'] ?? null];

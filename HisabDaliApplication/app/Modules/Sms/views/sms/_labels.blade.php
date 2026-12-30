@@ -15,5 +15,5 @@
         'bg-amber-100 text-amber-800' => $value === 'no_balance',
     ])>{{ __('sms.options.status.'.$value) }}</span>
 @elseif ($what === 'error')
-    {{ \Illuminate\Support\Facades\Lang::has('sms.errors.'.$value) ? __('sms.errors.'.$value) : $value }}
+    {{ \App\Modules\Sms\Support\SmsGateways::why($value) }}
 @endif

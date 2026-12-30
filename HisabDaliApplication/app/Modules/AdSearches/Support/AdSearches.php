@@ -252,7 +252,7 @@ final class AdSearches
     private static function columns(AdFilters $f): array
     {
         return [
-            'ad_category_id' => $f->category?->getKey(), 'words' => ShopWords::split($f->words), 'districts' => $f->districts(), 'upazila' => $f->upazila,
+            'ad_category_id' => $f->category?->getKey(), 'words' => ShopWords::split($f->words), 'districts' => $f->districts(), 'upazila' => $f->upazila, 'union_name' => $f->union,
             'min_paisa' => $f->min === null ? null : $f->min * 100, 'max_paisa' => $f->max === null ? null : $f->max * 100, 'given_by' => $f->by, 'verified' => $f->verified,
             'condition' => $f->condition, 'brand' => $f->brand, 'model' => $f->model,
             'same' => array_filter($f->details, is_string(...)), 'ranges' => array_filter($f->details, is_array(...)),

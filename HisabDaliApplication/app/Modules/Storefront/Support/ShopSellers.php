@@ -8,6 +8,8 @@ use App\Modules\SellerOrders\Models\SellerDeliveryRule;
 use App\Modules\Sellers\Models\SellerProfile;
 use App\Modules\Sellers\Models\SellerStore;
 use App\Support\Site\Locations;
+use App\Support\Site\Unions;
+use App\Support\Site\Upazilas;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -26,12 +28,16 @@ use Illuminate\Support\Facades\DB;
  */
 final class ShopSellers
 {
-    private const CACHE = 'storefront.sellers';
+    // The number goes up when a row holds something new, so old rows are not read as new ones.
+    private const CACHE = 'storefront.sellers.2';
+
+    /** Another division, or not known (byDistance). */
+    public const FAR = 4;
 
     /**
      * Every seller with something on sale.
      *
-     * @return array<string, array{district: ?string, upazila: ?string, kind: ?string, names: list<string>, sends: bool, widest: string, not_served: list<string>, pickup: bool}> by business id
+     * @return array<string, array{district: ?string, upazila: ?string, union: ?string, kind: ?string, names: list<string>, sends: bool, widest: string, not_served: list<string>, pickup: bool}> by business id
      */
     public static function all(): array
     {
@@ -114,19 +120,19 @@ final class ShopSellers
     }
 
     /**
-     * Sellers by how near they are: 0 the buyer's upazila, 1 the district, 2
-     * the division. All others are further.
+     * Sellers by how near they are: 0 the buyer's union, 1 the upazila, 2 the
+     * district, 3 the division. All others are further (FAR).
      *
      * @return array<int, list<string>>
      */
-    public static function byDistance(string $district, ?string $upazila): array
+    public static function byDistance(string $district, ?string $upazila, ?string $union = null): array
     {
         $out = [];
 
         foreach (self::all() as $id => $seller) {
-            $far = self::distance($seller['district'], $seller['upazila'] === null ? [] : [$seller['upazila']], $district, $upazila);
+            $far = self::distance($seller['district'], $seller['upazila'] === null ? [] : [$seller['upazila']], $district, $upazila, $union !== null && $seller['union'] === $union);
 
-            if ($far < 3) {
+            if ($far < self::FAR) {
                 $out[$far][] = (string) $id;
             }
         }
@@ -135,15 +141,18 @@ final class ShopSellers
         return $out;
     }
 
-    /** @param  list<string>|null  $names  names of the seller's upazila */
-    public static function distance(?string $from, ?array $names, string $district, ?string $upazila): int
+    /**
+     * @param  list<string>|null  $names  names of the seller's upazila
+     * @param  bool  $sameUnion  the seller's union has the name of the buyer's; it counts only in the same upazila
+     */
+    public static function distance(?string $from, ?array $names, string $district, ?string $upazila, bool $sameUnion = false): int
     {
         $seller = Locations::district($from);
 
         return match (true) {
-            $from === $district => Locations::sameUpazila($names, $upazila) ? 0 : 1,
-            $seller !== null && $seller['division'] === (Locations::district($district)['division'] ?? null) => 2,
-            default => 3,
+            $from === $district => ! Locations::sameUpazila($names, $upazila) ? 2 : ($sameUnion ? 0 : 1),
+            $seller !== null && $seller['division'] === (Locations::district($district)['division'] ?? null) => 3,
+            default => self::FAR,
         };
     }
 
@@ -160,7 +169,7 @@ final class ShopSellers
             return [];
         }
 
-        $stores = SellerStore::query()->whereIn('business_id', $ids)->get(['business_id', 'name', 'district', 'upazila', 'has_pickup'])->keyBy('business_id');
+        $stores = SellerStore::query()->whereIn('business_id', $ids)->get(['business_id', 'name', 'district', 'upazila', 'union_name', 'has_pickup'])->keyBy('business_id');
         $rules = SellerDeliveryRule::query()->withoutGlobalScope('business')->whereIn('business_id', $ids)->get(['business_id', 'sends', 'widest_scope', 'not_served', 'pickup'])->keyBy('business_id');
         $kinds = SellerProfile::query()->whereIn('business_id', $ids)->pluck('seller_kind', 'business_id');
         $out = [];
@@ -170,10 +179,14 @@ final class ShopSellers
             $store = $stores->get($id);
             // A seller who never saved the page has the usual rules (DeliveryRules::for).
             $rule = $rules->get($id) ?? new SellerDeliveryRule;
+            // As PublicListings::seller() gives them, under the names of today.
+            $district = $store?->district ?: $business->district;
+            $upazila = $store?->upazila ?: $business->upazila;
             $out[$id] = [
-                // As PublicListings::seller() gives them.
-                'district' => $store?->district ?: $business->district,
-                'upazila' => $store?->upazila ?: $business->upazila,
+                'district' => $district,
+                'upazila' => blank($upazila) ? $upazila : Upazilas::current($district, $upazila),
+                // Only what the seller wrote on the page of the shop (batch 50).
+                'union' => blank($store?->union_name) ? null : Unions::current($district, $upazila, $store->union_name),
                 'kind' => isset($kinds[$id]) ? (string) $kinds[$id] : null,
                 'names' => array_values(array_unique(array_filter([(string) $store?->name, (string) $business->name]))),
                 'sends' => (bool) $rule->sends,
@@ -189,6 +202,6 @@ final class ShopSellers
 
     private static function blank(): array
     {
-        return ['district' => null, 'upazila' => null, 'kind' => null, 'names' => [], 'sends' => false, 'widest' => 'country', 'not_served' => [], 'pickup' => false];
+        return ['district' => null, 'upazila' => null, 'union' => null, 'kind' => null, 'names' => [], 'sends' => false, 'widest' => 'country', 'not_served' => [], 'pickup' => false];
     }
 }

@@ -36,7 +36,8 @@ final class Addresses
             'label' => $a->names(),
             'line' => (string) $a->address_line,
             'district' => (string) $a->district,
-            'upazila' => (string) $a->upazila,
+            // Under its name of today (batch 50): the forms compare it and put it into their list.
+            'upazila' => Upazilas::current($a->district, $a->upazila),
             'default' => (bool) $a->is_default,
         ])->values()->all();
     }
@@ -70,7 +71,7 @@ final class Addresses
             self::lock($user);
             $have = self::list($user);
 
-            if ($have->contains(fn (UserAddress $a) => $a->district === $district && $a->upazila === $upazila && self::same($a->address_line, $line))
+            if ($have->contains(fn (UserAddress $a) => $a->district === $district && Upazilas::current($district, $a->upazila) === Upazilas::current($district, $upazila) && self::same($a->address_line, $line))
                 || $have->count() >= (int) AddressSettings::get('max')) {
                 return;
             }

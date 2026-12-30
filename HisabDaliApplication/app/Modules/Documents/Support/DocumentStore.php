@@ -148,8 +148,8 @@ class DocumentStore
         return $quota > 0 && self::usedBytes($business) + $bytes > $quota;
     }
 
-    /** "মুছুন": move to the removed list (FR-M34.01-07). */
-    public static function archive(Document $document): void
+    /** "মুছুন": move to the removed list (FR-M34.01-07). @param array<string, mixed> $meta more for the log */
+    public static function archive(Document $document, array $meta = []): void
     {
         if (! $document->isActive()) {
             return;
@@ -157,7 +157,7 @@ class DocumentStore
 
         $document->forceFill(['status' => Document::ARCHIVED, 'archived_at' => now(), 'archived_by' => auth()->id()])->save();
         Audit::record('core.document.document.archived', $document, summary: __('documents.archived', ['title' => self::logged($document)]),
-            changes: ['status' => [Document::ACTIVE, Document::ARCHIVED]]);
+            changes: ['status' => [Document::ACTIVE, Document::ARCHIVED]], meta: $meta);
         Renewals::firstPageRemoved($document);
         Renewals::newOneRemoved($document);
     }

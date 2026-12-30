@@ -6,6 +6,11 @@ return [
     'some' => 'What you can get',
     'prices_here' => 'Prices of providers in :place district',
     'other_kinds' => 'Other kinds of service',
+    // M16.02 (batch 50): the buyer looks in one union.
+    'union' => [
+        'page' => 'Providers work in whole upazilas. So you see those of the whole of :upazila upazila, not only of :union.',
+        'list' => 'Providers work in whole upazilas. So the page of a service shows those of the whole of :upazila upazila, not only of :union.',
+    ],
     'others' => 'More of this kind',
     'shut_now' => 'New bookings are not taken at the moment. If you need something, write to us with the form below.',
     'card' => [

@@ -102,6 +102,11 @@ return [
         'already_full' => 'খুচরা ক্যাশ নির্দিষ্ট অঙ্কে আছে',
     ],
 
+    // Batch 50 (BR-M13.17-03): the notice to the keeper of the box and the owner.
+    'notice' => [
+        'title' => ':name কমে গেছে',
+    ],
+
     'memo' => [
         'advance' => 'স্টাফকে অগ্রিম :number, :name: :purpose',
         'settlement' => 'অগ্রিমের হিসাব :number, :name (:advance)',

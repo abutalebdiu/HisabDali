@@ -3,6 +3,8 @@
 namespace App\Modules\Locations\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Models\Union;
+use App\Models\Upazila;
 use App\Modules\Locations\Support\Levels;
 use App\Support\FieldRules;
 use Illuminate\Database\Eloquent\Model;
@@ -66,6 +68,10 @@ class LocationRequest extends FormRequest
 
         $toBangla = ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯'];
 
+        if (is_string($this->input('police'))) {
+            $this->merge(['police' => mb_strtoupper(trim($this->input('police'))) ?: null]);
+        }
+
         if (is_string($this->input('name_bn'))) {
             $this->merge(['name_bn' => strtr($this->input('name_bn'), $toBangla)]);
         }
@@ -95,6 +101,12 @@ class LocationRequest extends FormRequest
             'lat' => ['nullable', 'numeric', 'decimal:0,6', "between:{$latMin},{$latMax}"],
             'lng' => ['nullable', 'numeric', 'decimal:0,6', "between:{$lngMin},{$lngMax}"],
             'valid_from' => ['nullable', ...FieldRules::businessDate()],
+            // Batch 50 (M03.02): the wards of a metropolitan thana, its police, and when the form was opened.
+            ...($level === 'upazila' ? [
+                'police' => ['nullable', 'string', 'regex:/^[A-Z]{2,10}$/'],
+                'linked_ward_ids' => ['nullable', 'array', 'max:500'],
+                'linked_ward_ids.*' => ['uuid'],
+            ] : []),
         ];
     }
 
@@ -139,6 +151,13 @@ class LocationRequest extends FormRequest
                     }
                 }
 
+                $this->checkThana($validator, $type, $place, $parent);
+
+                // An import or another admin changed the place while this form was open (M03.02 §9, batch 50).
+                if ($place !== null && is_string($this->input('seen')) && $this->input('seen') !== '' && $this->input('seen') !== (string) $place->updated_at?->timestamp) {
+                    $validator->errors()->add('name_bn', __('locations.msg.stale'));
+                }
+
                 // BR-M03-02 (MSG-M03.01-03): only matters while the place is (or becomes) active.
                 if (filled($this->input('name_bn')) && ($place === null || $place->isActive())
                     && $model::sameNameExists((string) $this->input('name_bn'), $parent?->getKey(), $type, $place?->getKey())) {
@@ -164,9 +183,34 @@ class LocationRequest extends FormRequest
     {
         return match ($level) {
             'village' => \App\Models\Village::PARENT_TYPES[$type] ?? [],
-            'union' => $type === 'ward' ? \App\Models\Upazila::TYPES : ['upazila', 'thana'],
+            'union' => $type === 'ward' ? ['city_corporation'] : ['upazila'],
             default => [],
         };
+    }
+
+    /** M03.02: only wards of a city corporation of the same district are linked, and nothing lives under a thana (batch 50). */
+    private function checkThana(Validator $validator, ?string $type, ?Model $place, ?Model $parent): void
+    {
+        if ($type !== Upazila::THANA) {
+            return;
+        }
+
+        if ($place !== null && $place->type !== Upazila::THANA && $place->childLocations()->active()->exists()) {
+            $validator->errors()->add('type', __('locations.msg.thana_children'));
+        }
+
+        $ids = $this->wardIds();
+
+        if ($ids !== [] && ! $validator->errors()->has('linked_ward_ids.*') && $parent !== null
+            && Union::query()->whereKey($ids)->where('type', 'ward')->whereHas('upazila', fn ($q) => $q->where('district_id', $parent->getKey())->where('type', 'city_corporation'))->count() !== count($ids)) {
+            $validator->errors()->add('linked_ward_ids', __('locations.msg.link_other_district'));
+        }
+    }
+
+    /** @return list<string> wards ticked for a metropolitan thana; [] for any other kind */
+    public function wardIds(): array
+    {
+        return $this->input('type') === Upazila::THANA ? array_values(array_unique(array_filter((array) $this->input('linked_ward_ids'), 'is_string'))) : [];
     }
 
     public function messages(): array
@@ -180,6 +224,7 @@ class LocationRequest extends FormRequest
             'geo_code.unique' => __('locations.msg.geo_code_exists', ['type' => $type]),
             'lat.between' => __('locations.msg.gps_out_of_bounds'),
             'lng.between' => __('locations.msg.gps_out_of_bounds'),
+            'police.regex' => __('locations.msg.police'),
             'parent_id.uuid' => __('locations.msg.parent_pick'),
         ];
     }
@@ -197,6 +242,8 @@ class LocationRequest extends FormRequest
             'lat' => __('locations.fields.lat'),
             'lng' => __('locations.fields.lng'),
             'valid_from' => __('locations.fields.valid_from'),
+            'police' => __('locations.fields.police'),
+            'linked_ward_ids' => __('locations.fields.linked_ward_ids'),
         ];
     }
 }

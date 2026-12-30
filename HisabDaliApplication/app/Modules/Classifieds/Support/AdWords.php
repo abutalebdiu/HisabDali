@@ -2,13 +2,14 @@
 
 namespace App\Modules\Classifieds\Support;
 
+use App\Models\Union;
 use App\Modules\Classifieds\Models\AdBrand;
 use App\Modules\Classifieds\Models\AdCategory;
 use App\Modules\Sellers\Support\WordMatch;
 use App\Modules\Storefront\Support\ShopWords;
 use App\Support\Site\Locations;
 use App\Support\Site\MarketCategories;
-use App\Support\Site\Upazilas;
+use App\Support\Site\PlaceNames;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -39,10 +40,10 @@ final class AdWords
         foreach ($words as $word) {
             $in = self::categoriesOf($word, $known);
             $made = array_keys(array_filter($brands, fn (string $names) => str_contains($names, $word)));
-            [$districts, $upazilas] = self::places($word);
+            [$districts, $upazilas, $unions] = self::places($word);
 
-            $query->where(function (Builder $q) use ($word, $in, $made, $districts, $upazilas) {
-                foreach (['title', 'brand_name', 'model_name', 'area'] as $column) {
+            $query->where(function (Builder $q) use ($word, $in, $made, $districts, $upazilas, $unions) {
+                foreach (['title', 'brand_name', 'model_name', 'area', 'union_name'] as $column) {
                     $q->orWhereRaw(sprintf(self::TEXT, $column).' like ?', [self::like($word)]);
                 }
 
@@ -50,7 +51,8 @@ final class AdWords
                     ->when($in !== [], fn (Builder $w) => $w->orWhereIn('ads.ad_category_id', $in))
                     ->when($made !== [], fn (Builder $w) => $w->orWhereIn('ads.ad_brand_id', $made))
                     ->when($districts !== [], fn (Builder $w) => $w->orWhereIn('ads.district', $districts))
-                    ->when($upazilas !== [], fn (Builder $w) => $w->orWhereIn('ads.upazila', $upazilas));
+                    ->when($upazilas !== [], fn (Builder $w) => $w->orWhereIn('ads.upazila', $upazilas))
+                    ->when($unions !== [], fn (Builder $w) => $w->orWhereIn('ads.union_name', $unions));
             });
         }
 
@@ -97,16 +99,41 @@ final class AdWords
         })->all();
     }
 
-    /** Districts by key, and upazilas by their Bangla name as ads keep them, that begin with this word. @return array{0: list<string>, 1: list<string>} */
+    /** Districts by key, and upazilas and unions by their Bangla name as ads keep them, that begin with this word. @return array{0: list<string>, 1: list<string>, 2: list<string>} */
     public static function places(string $word): array
     {
         $is = fn (string ...$names) => array_filter($names, fn (string $n) => str_starts_with(WordMatch::clean($n), $word)) !== [];
 
         // A few letters would be half the country.
-        return mb_strlen($word) < 4 ? [[], []] : [
+        return mb_strlen($word) < 4 ? [[], [], []] : [
             array_keys(array_filter(Locations::districts(), fn (array $d) => $is($d['bn'], $d['en']))),
-            array_values(array_unique(array_column(array_filter(array_merge(...array_values(Upazilas::all())), fn (array $u) => $is($u[0], $u[1])), 0))),
+            self::upazilas($is),
+            self::unions($word),
         ];
+    }
+
+    /** With their former names (batch 50): an ad may still hold one. @param callable(string ...$names): bool $is @return list<string> */
+    private static function upazilas(callable $is): array
+    {
+        $out = [];
+
+        foreach (PlaceNames::districts() as $list) {
+            foreach ($list['rows'] as [$bn, $en]) {
+                $names = PlaceNames::spellings($list, $bn);
+                $is($en, ...$names) && array_push($out, ...$names);
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /** Unions are some thousands, so the database looks. @return list<string> */
+    private static function unions(string $word): array
+    {
+        $like = fn (string $w) => addcslashes($w, '%_\\').'%';
+
+        return Union::query()->toBase()->where(fn ($q) => $q->where('name_key', 'like', $like(Union::nameKey($word)))->orWhereRaw('lower(name_en) like ?', [$like($word)]))
+            ->distinct()->get(['name_bn', 'former_names'])->flatMap(fn ($u) => [(string) $u->name_bn, ...(array) json_decode((string) $u->former_names, true)])->unique()->values()->all();
     }
 
     // -------------------------------------------------------------- inside

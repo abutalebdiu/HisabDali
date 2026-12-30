@@ -31,7 +31,7 @@
     $lineError = fn (int $i, string $f) => $errors->first('lines.'.$i.'.'.$f);
 @endphp
 
-<form method="POST" action="{{ route('panel.'.$name.'.store') }}" class="space-y-4" novalidate id="cv-form">
+<form method="POST" action="{{ route('panel.'.$name.'.store') }}" class="space-y-4" enctype="multipart/form-data" novalidate id="cv-form">
     @csrf
     <input type="hidden" name="_form" value="1">
 
@@ -176,6 +176,10 @@
 
     <section class="card">
         <x-form.textarea name="notes" :label="__('income_expense.fields.notes')" maxlength="500" rows="2" />
+        {{-- Batch 50 (M13.17): the receipt, also of what the small cash box paid. --}}
+        @if ($type === 'expense')
+            <div class="mt-4">@include('documents::partials.photo_field', ['type' => 'voucher'])</div>
+        @endif
     </section>
 
     <div class="flex flex-wrap gap-2">

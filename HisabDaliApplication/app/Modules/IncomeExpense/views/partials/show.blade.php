@@ -106,6 +106,9 @@
         </dl>
     </section>
 
+    {{-- Batch 50 (M13.13, M13.17). --}}
+    @includeWhen($type === 'expense', 'documents::partials.record_photos', ['record' => $voucher])
+
     @if ($voucher->status === 'posted')
         @if ($activityLocked)
             <p class="card text-sm text-gray-700">{{ __('income_expense.activity_locked') }}</p>

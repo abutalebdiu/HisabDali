@@ -31,4 +31,12 @@
     <x-form.text type="date" name="valid_from" :label="__('locations.fields.valid_from')" :value="$place->valid_from?->format('Y-m-d') ?? $today" :help="__('locations.help.valid_from')" />
     <x-form.number name="lat" :label="__('locations.fields.lat')" :value="$place->lat" :decimals="6" :help="__('locations.help.lat')" />
     <x-form.number name="lng" :label="__('locations.fields.lng')" :value="$place->lng" :decimals="6" :help="__('locations.help.lng')" />
+    @if (($wardOptions ?? null) !== null)
+        <x-form.text name="police" :label="__('locations.fields.police')" :value="$place->police" maxlength="10" :help="__('locations.help.police')" />
+        @if ($wardOptions === [])
+            <p class="sm:col-span-2 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ __('locations.no_wards') }}</p>
+        @else
+            <x-form.checkboxes name="linked_ward_ids" :label="__('locations.fields.linked_ward_ids')" :value="$wardIds" :options="$wardOptions" :help="__('locations.help.linked_ward_ids')" />
+        @endif
+    @endif
 </div>

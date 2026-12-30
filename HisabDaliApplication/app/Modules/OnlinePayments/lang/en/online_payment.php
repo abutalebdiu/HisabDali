@@ -32,7 +32,7 @@ return [
     'ask' => 'Ask now',
     'ask_help' => 'The payment company is asked again whether the money came.',
     'fields' => [
-        'number' => 'Payment', 'order' => 'Order', 'about' => 'For what', 'seller' => 'Seller', 'way' => 'How', 'amount' => 'Amount', 'received' => 'Received', 'state' => 'State', 'txn_id' => 'Transaction ID',
+        'number' => 'Payment', 'order' => 'Order', 'about' => 'For what', 'seller' => 'Seller', 'way' => 'How', 'amount' => 'Amount', 'received' => 'Received', 'state' => 'State', 'txn_id' => 'Transaction ID', 'order_id' => 'Order number on the company\'s page',
         'left' => 'Held', 'kept' => 'Kept back', 'net' => 'For the seller', 'why' => 'Why', 'due_by' => 'By when', 'sent_on' => 'Day it was sent',
         'reference' => 'Reference number of the payment company', 'decision' => 'Decision', 'note' => 'Reason for the decision',
     ],
@@ -49,7 +49,8 @@ return [
     'release' => 'Write down that it was sent',
     'release_help' => 'First send :net to the seller from the payment company. Then write it here.',
     'refund_states' => ['sent' => 'Asked for at the gateway', 'due' => 'To pay back', 'done' => 'Paid back'],
-    'refunds_intro' => 'Money that must go back to buyers. Pay it back from the payment company\'s page, the way it came. Then write it here.',
+    'refunds_intro' => 'Money that must go back to buyers, the way it came. Where the gateway has it switched on it can be sent from here; otherwise send it from the payment company\'s page and write it here. Money of Nagad always goes back by hand from Nagad\'s own page.',
+    'refund_steps' => 'Find this payment on the merchant page of :way and send back exactly this sum. Then write the number of the refund below.',
     'refund_send' => 'Send it back by :way',
     'refund_asked' => 'Asked for at :time, waiting for the answer',
     'refund_not_sent' => 'It did not go',
@@ -117,6 +118,7 @@ return [
         'settle_help' => 'Nobody may keep other people\'s money without a licence. So to begin with the company sends it.',
         'modes' => ['provider' => 'The payment company: keeps the money and sends the seller and HisabDali their parts', 'platform' => 'HisabDali: only with a written legal permission'],
         'refunds_title' => 'Refunds',
+        'refunds_by_hand' => 'Refunds cannot be sent from here through the server of :way. Send them by hand from the merchant page of :way, then write the number on the page "Refunds". That page tells which payment and how much.',
         'fees_on' => 'HisabDali\'s fees, SMS and AI credit can be paid with it.', 'fees_off' => 'Not switched on for HisabDali\'s own fees.',
         'limits_title' => 'Limits and cost',
         'fields' => [

@@ -24,6 +24,8 @@ Route::prefix('ai_drafts')->name('ai_drafts.')->controller(AiDraftController::cl
     Route::get('/', 'index')->name('index')->middleware('permission:'.AiDraftKeys::ENTRY_VIEW);
     Route::get('/create', 'create')->name('create')->middleware('permission:'.AiDraftKeys::ENTRY_CREATE);
     Route::post('/', 'store')->name('store')->middleware(['permission:'.AiDraftKeys::ENTRY_CREATE, 'throttle:20,1']);
+    // The person's own switch of the microphone button (batch 50).
+    Route::post('/mic', 'mic')->name('mic')->middleware('permission:'.AiDraftKeys::ENTRY_CREATE);
     Route::get('/{aiDraft}', 'show')->name('show')->whereUuid('aiDraft')->middleware('permission:'.AiDraftKeys::ENTRY_CREATE);
     Route::post('/{aiDraft}/resolve', 'resolve')->name('resolve')->whereUuid('aiDraft')->middleware('permission:'.AiDraftKeys::ENTRY_CREATE);
     Route::post('/{aiDraft}/confirm', 'confirm')->name('confirm')->whereUuid('aiDraft')->middleware('permission:'.AiDraftKeys::ENTRY_CREATE);

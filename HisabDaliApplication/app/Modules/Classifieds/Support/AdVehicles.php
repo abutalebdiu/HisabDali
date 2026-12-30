@@ -152,7 +152,7 @@ final class AdVehicles
 
         $districts = $filters->districts();
 
-        return $query->whereIn('online_listings.business_id', ShopSellers::where(fn (array $s) => in_array($s['district'], $districts, true) && ($filters->upazila === null || $s['upazila'] === $filters->upazila)));
+        return $query->whereIn('online_listings.business_id', ShopSellers::where(fn (array $s) => in_array($s['district'], $districts, true) && ($filters->upazila === null || $s['upazila'] === $filters->upazila) && ($filters->union === null || $s['union'] === $filters->union)));
     }
 
     /** The shop's own search, and the words of the categories here ("গাড়ি" finds a pickup) and of places. */
@@ -171,8 +171,8 @@ final class AdVehicles
             $named = array_values(array_intersect_key($keys, array_flip(AdWords::categoriesOf($word, $known))));
             $kinds = in_array(self::CATEGORY, $named, true) ? BigKind::query()->whereNotIn('key', self::MACHINES)->pluck('id')->all()
                 : BigKind::query()->whereIn('key', array_merge([], ...array_map(fn (string $k) => self::KINDS[$k] ?? [], $named)))->pluck('id')->all();
-            [$districts, $upazilas] = AdWords::places($word);
-            $sellers = $districts === [] && $upazilas === [] ? [] : ShopSellers::where(fn (array $s) => in_array($s['district'], $districts, true) || in_array($s['upazila'], $upazilas, true));
+            [$districts, $upazilas, $unions] = AdWords::places($word);
+            $sellers = $districts === [] && $upazilas === [] && $unions === [] ? [] : ShopSellers::where(fn (array $s) => in_array($s['district'], $districts, true) || in_array($s['upazila'], $upazilas, true) || in_array($s['union'], $unions, true));
 
             $query->where(fn (Builder $q) => $q->where(fn (Builder $w) => ShopWords::filter($w, $word))
                 ->when($kinds !== [], fn (Builder $w) => $w->orWhereIn('online_listings.id', BigListing::query()->select('online_listing_id')->whereIn('big_kind_id', $kinds)))

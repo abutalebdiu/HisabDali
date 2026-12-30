@@ -72,6 +72,7 @@
                                     @endforeach
                                 </p>
                             @endif
+                            @include('documents::partials.record_photos', ['record' => $run, 'photoList' => $photos->get((string) $run->id, collect()), 'photoInside' => true])
                         </div>
                         @if ($run->isOpen())
                             @allowed('core.ledger.bill.pay')

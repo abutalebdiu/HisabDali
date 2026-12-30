@@ -119,7 +119,7 @@ class AssetRequest extends FormRequest
             'purchase_date' => ['exclude_unless:ownership,own', 'nullable', ...FieldRules::businessDate()],
             'purchase_cost' => ['exclude_unless:ownership,own', 'nullable', ...FieldRules::money()],
             'district_id' => ['nullable', 'uuid', Rule::exists('districts', 'id')],
-            'upazila_id' => ['nullable', 'uuid', Rule::exists('upazilas', 'id')->where('district_id', $this->input('district_id'))],
+            'upazila_id' => ['nullable', 'uuid', Rule::exists('upazilas', 'id')->where('district_id', $this->input('district_id'))->whereNot('type', 'thana')],
             'union_id' => ['nullable', 'uuid', Rule::exists('unions', 'id')->where('upazila_id', $this->input('upazila_id'))],
             'village_id' => ['nullable', 'uuid', Rule::exists('villages', 'id')->where('union_id', $this->input('union_id'))],
             'address' => ['nullable', ...FieldRules::shortText(250)],

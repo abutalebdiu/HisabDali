@@ -25,7 +25,7 @@
     @if (! $draft->isPhoto() || ! empty($draft->draft['unhandled'] ?? []))
     <div class="card mb-4">
         @if (! $draft->isPhoto())
-            <p class="text-xs text-gray-500">{{ __('ai_drafts.card.you_wrote') }}</p>
+            <p class="text-xs text-gray-500">{{ __('ai_drafts.card.'.($draft->input_mode === 'voice' ? 'you_said' : 'you_wrote')) }}</p>
             <p class="mt-1">{{ $lastText ?? $draft->input_text_masked ?? __('ai_drafts.card.text_cleared') }}</p>
         @endif
         @if (! empty($draft->draft['unhandled'] ?? []))

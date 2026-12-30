@@ -41,6 +41,7 @@
             <p class="text-xs text-gray-500">{{ __('workers.total_count') }}</p>
             <p class="text-lg sm:text-xl font-semibold mt-0.5">{{ Display::number($totals['count']) }}</p>
             <a href="{{ route('panel.wage_register.index') }}" class="btn-link !px-0 text-xs">{{ __('workers.open_register') }} →</a>
+            @allowed('agri.labor.wage.view')<a href="{{ route('panel.wage_advances.index') }}" class="btn-link !px-0 text-xs block">{{ __('wage_advances.title') }} →</a>@endallowed
         </div>
     </div>
 

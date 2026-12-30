@@ -3,6 +3,8 @@
 namespace App\Modules\RecurringBills\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\Documents\Requests\TakesRecordPhotos;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\RecurringBills\Support\BillSettings;
 use App\Modules\Stock\Support\Num;
 use App\Support\Access\CurrentBusiness;
@@ -15,10 +17,12 @@ use Illuminate\Validation\Validator;
  * (a payable run with a variable amount). Added by hand. The run comes
  * from the URL (run_id of the SRS); "paid twice" (run_status) and "at
  * most what is still due" are checked by Bills::pay under the row lock.
- * Bill photo or PDF: not here yet (see the batch report); the note stays.
+ * Batch 50: photos or a PDF of the bill.
  */
 class RunPaymentRequest extends FormRequest
 {
+    use TakesRecordPhotos;
+
     public function authorize(): bool
     {
         return true;
@@ -47,6 +51,7 @@ class RunPaymentRequest extends FormRequest
             'payment_account_id' => ['required', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)
                 ->where('status', 'active')->where('is_payment_account', true)->where('is_hidden', false)],
             'note' => ['nullable', ...FieldRules::shortText((int) BillSettings::get('note_max'))],
+            ...$this->recordPhotoRules(RecordPhotos::BILL_RUN),
         ];
     }
 
@@ -61,6 +66,11 @@ class RunPaymentRequest extends FormRequest
                 ]));
             }
         });
+    }
+
+    public function messages(): array
+    {
+        return $this->recordPhotoMessages(RecordPhotos::BILL_RUN);
     }
 
     public function attributes(): array

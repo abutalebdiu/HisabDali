@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Items\Models\Item;
 use App\Support\Display;
 use App\Support\Site\Locations;
+use App\Support\Site\Upazilas;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -148,7 +149,7 @@ class UnitConversion extends Model
 
             if ($business->district) {
                 if ($business->upazila) {
-                    $steps[] = fn () => (clone $base)->where('scope', 'location')->where('district', $business->district)->where('upazila', $business->upazila);
+                    $steps[] = fn () => (clone $base)->where('scope', 'location')->where('district', $business->district)->whereIn('upazila', Upazilas::spellings($business->district, $business->upazila));
                 }
 
                 $steps[] = fn () => (clone $base)->where('scope', 'location')->where('district', $business->district)->whereNull('upazila');

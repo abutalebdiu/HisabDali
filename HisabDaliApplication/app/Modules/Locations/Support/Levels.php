@@ -83,8 +83,7 @@ class Levels
 
     /**
      * Kinds allowed under a parent place: a village level kind depends on
-     * the parent's kind (Village::PARENT_TYPES); under a city corporation
-     * only wards; other levels allow every kind.
+     * the parent's kind (Village::PARENT_TYPES), and so does a union level kind.
      *
      * @return list<string>
      */
@@ -96,9 +95,13 @@ class Levels
             return $types;
         }
 
-        // Under a city corporation there are wards only; unions and pourashavas sit under an upazila or thana.
-        if ($level === 'union' && $parent->type === 'city_corporation') {
-            return ['ward'];
+        // Wards under a city corporation, unions and pourashavas under an upazila, nothing under a metropolitan thana (FR-M03.03-01, batch 50).
+        if ($level === 'union') {
+            return match ($parent->type) {
+                'city_corporation' => ['ward'],
+                'upazila' => ['union', 'pourashava'],
+                default => [],
+            };
         }
 
         if ($level !== 'village') {

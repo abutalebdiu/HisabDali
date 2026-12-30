@@ -34,6 +34,9 @@ Route::prefix('parties')->name('parties.')->group(function () {
     Route::post('/{party}/restore', [PartyController::class, 'restore'])->name('restore')->middleware('permission:core.party.party.update');
     Route::delete('/{party}', [PartyController::class, 'destroy'])->name('destroy')->middleware('permission:core.party.party.delete');
 
+    // M10.05 (batch 50): the link to his account in a statement SMS.
+    Route::post('/{party}/statement-link/stop', [\App\Modules\Parties\Controllers\StatementLinkController::class, 'stop'])->name('statement_link_stop')->middleware('permission:core.party.reminder.create');
+
     // M10.04 Close a role / open it again (FR-M10.04-04).
     Route::post('/{party}/roles/{role}/close', [PartyController::class, 'closeRole'])->name('role_close')->whereAlpha('role')->middleware('permission:core.party.party.update');
     Route::post('/{party}/roles/{role}/open', [PartyController::class, 'openRole'])->name('role_open')->whereAlpha('role')->middleware('permission:core.party.party.update');

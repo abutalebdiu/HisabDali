@@ -24,6 +24,7 @@
 <x-layouts.panel :title="__('sales.new')">
     <a href="{{ route('panel.sales.index') }}" class="btn-link !px-0">← {{ __('sales.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-1 mb-4">{{ __('sales.new') }}</h1>
+    @include('ai_drafts::partials.say_link', ['kind' => 'sale']) {{-- batch 50 (M36.02) --}}
     @include('feed_goods::partials.sale_note') {{-- batch 36 (M60.01) --}}
     @include('cloth_goods::partials.pick', ['to' => 'sale']) {{-- batch 37 (M62.01) --}}
 

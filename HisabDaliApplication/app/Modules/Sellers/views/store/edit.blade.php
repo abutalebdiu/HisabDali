@@ -62,6 +62,8 @@
                     @include('site.partials.upazila-select', ['id' => 'upazila', 'name' => 'upazila', 'districtId' => 'district', 'selected' => old('upazila', $store->upazila), 'class' => 'input'])
                     @error('upazila')<p class="error">{{ $message }}</p>@enderror
                 </div>
+                @include('site.partials.union-select', ['id' => 'union_name', 'name' => 'union_name', 'label' => __('seller_store.fields.union_name'), 'districtId' => 'district', 'upazilaId' => 'upazila',
+                    'district' => old('district', $store->district), 'upazila' => old('upazila', $store->upazila), 'selected' => old('union_name', $store->union_name), 'help' => __('seller_store.help.union_name')])
                 <x-form.text name="address_line" :label="__('seller_store.fields.address_line')" :value="$store->address_line" maxlength="200" :help="__('seller_store.help.address_line')" />
                 <x-form.mobile name="phone" :label="__('seller_store.fields.phone')" :value="$store->phone" />
             </div>

@@ -57,6 +57,9 @@ Schedule::command('hisab:backup --scheduled')->dailyAt(\App\Modules\SystemHealth
 Schedule::command('hisab:backup --wanted')->everyMinute()->when(fn () => \App\Modules\SystemHealth\Support\Backups::wanted())->name('backup-wanted')->withoutOverlapping(360)->runInBackground();
 Schedule::command('hisab:backup-restore-test')->dailyAt((string) \App\Modules\SystemHealth\Support\HealthSettings::get('backup.restore_time'))->timezone('Asia/Dhaka')->when(fn () => \App\Modules\SystemHealth\Support\RestoreRun::due())->name('backup-restore-test')->withoutOverlapping(360)->runInBackground();
 Schedule::call(fn () => \App\Modules\SystemHealth\Support\AlertService::purgeOld())->dailyAt('04:30')->timezone('Asia/Dhaka')->name('system-alerts-purge')->withoutOverlapping();
+// Batch 50 (M03.05): an import of places no queue worker took, and the files of old ones.
+Schedule::command('hisab:locations-import --waiting')->everyMinute()->when(fn () => \App\Modules\Locations\Support\Import\PlaceImports::waiting())->name('location-imports-waiting')->withoutOverlapping(60)->runInBackground();
+Schedule::call(fn () => \App\Modules\Locations\Support\Import\PlaceImports::purgeFiles())->dailyAt('04:10')->timezone('Asia/Dhaka')->name('location-import-files-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\DataExports\Support\DataExports::purge())->everyTenMinutes()->name('data-exports-purge')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Breaches\Support\Breaches::reminders())->everyFifteenMinutes()->name('breach-deadline-reminders')->withoutOverlapping();
 Schedule::call(fn () => \App\Modules\Breaches\Support\BreachNotices::runWaves())->everyMinute()->name('breach-notice-waves')->withoutOverlapping();
@@ -291,6 +294,7 @@ Schedule::call(fn () => \App\Modules\ServiceOffices\Support\OfficeMonthly::remin
 Schedule::call(fn () => \App\Modules\ServiceRatings\Support\RatingJob::run())->hourlyAt(7)->name('service-ratings')->withoutOverlapping();
 // Batch 25 (M29.01): prices of a service, when the admin has one on (none is built in); names of who told a price are taken off after some months.
 Schedule::call(fn () => \App\Modules\MarketPrices\Support\Sources\PriceService::fetch())->dailyAt('18:30')->timezone('Asia/Dhaka')->name('market-prices-service')->withoutOverlapping();
+Schedule::call(fn () => \App\Modules\Parties\Support\StatementLinks::purge())->dailyAt('04:20')->timezone('Asia/Dhaka')->name('statement-links-purge')->withoutOverlapping(); // batch 50 (M10.05)
 Schedule::call(fn () => \App\Modules\MarketPrices\Support\Prices::forgetOld())->dailyAt('04:40')->timezone('Asia/Dhaka')->name('market-prices-forget')->withoutOverlapping();
 // Batch 25 (M28.01): the weather: which places are needed, the forecast of those that have none or an old one, and what was told long ago. Asks nobody while the service is off.
 Schedule::call(fn () => \App\Modules\Weather\Support\Places::collect())->hourlyAt(3)->name('weather-places')->withoutOverlapping();

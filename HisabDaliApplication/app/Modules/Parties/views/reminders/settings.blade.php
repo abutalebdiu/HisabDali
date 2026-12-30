@@ -34,7 +34,7 @@
             <h2 class="font-semibold">{{ __('parties.reminder_settings.statement') }}</h2>
             <x-form.checkbox name="statement_enabled" :label="__('parties.reminder_settings.fields.statement_enabled')" :checked="$statement['enabled']" :help="__('parties.reminder_settings.help.statement_enabled')" />
             <x-form.select name="statement_channel" :label="__('parties.reminder_settings.fields.statement_channel')" :value="old('statement_channel', $statement['channel'])"
-                :options="['sms' => __('parties.reminder_settings.channels.sms'), 'link' => __('parties.reminder_settings.channels.link')]" :help="__('parties.reminder_settings.help.statement_channel')" />
+                :options="['sms' => __('parties.reminder_settings.channels.sms'), 'link' => __('parties.reminder_settings.channels.link')]" :help="__('parties.reminder_settings.help.statement_channel', ['sms' => Display::number($parts['sms']), 'link' => Display::number($parts['link']), 'days' => Display::number($linkDays)])" />
         </section>
 
         <p class="help">{{ __('parties.reminder_settings.help.paid') }}</p>

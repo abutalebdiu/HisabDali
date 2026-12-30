@@ -199,6 +199,10 @@ final class SyncEntities
         'service_plan_pay' => ['commerce.service', 'commerce.service.plan.view', null, null],
         'service_plan_visit' => ['commerce.service', 'commerce.service.plan.view', null, null],
         'service_plan_end' => ['commerce.service', 'commerce.service.plan.view', null, null],
+        // Batch 50 (M07.03): money between a farm and its workers, written on the web only.
+        'wage_advance' => ['agri.labor', 'agri.labor.wage.view', null, null],
+        'advance_return' => ['agri.labor', 'agri.labor.wage.view', null, null],
+        'wage_payment' => ['agri.labor', 'agri.labor.wage.view', null, null],
         'salon_card' => ['service.salon', 'service.salon.package.view', null, null],
         'salon_card_back' => ['service.salon', 'service.salon.package.view', null, null],
         // Batch 27 (M43.05; M44.03, M44.04): written on the web only.
@@ -537,7 +541,8 @@ final class SyncEntities
                 // Batch 18 (M79.01): papers of an employee only for who may see employees.
                 // Batch 27 (M44.02): the same for papers of a traveller.
                 // Batch 34 (M56.02): pictures of the own papers never go to the phone.
-                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) ? $q->where('documentable_type', '!=', 'my_paper') : $q->where('documentable_type', '!=', 'my_paper')
+                // Batch 50: nor do photos of an entry; each has the walls of its own record.
+                'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) ? $q->whereNotIn('documentable_type', ['my_paper', ...\App\Modules\Documents\Support\RecordPhotos::TYPES]) : $q->whereNotIn('documentable_type', ['my_paper', ...\App\Modules\Documents\Support\RecordPhotos::TYPES])
                     ->when(! in_array('hr.employee.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'employee'))
                     ->when(! in_array('service.travel.traveller.view', $keys, true), fn ($w) => $w->where('documentable_type', '!=', 'traveller'))
                     // Batch 34 (M55.01, M55.02): papers of a tenant, and the agreement among them.

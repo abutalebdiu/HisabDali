@@ -7,6 +7,8 @@ use App\Modules\Couriers\Models\Parcel;
 use App\Modules\Couriers\Models\SellerCourier;
 use App\Modules\Couriers\Support\Couriers;
 use App\Modules\Couriers\Support\Parcels;
+use App\Modules\Locations\Tests\LocationTree;
+use App\Support\Site\Upazilas;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
@@ -17,6 +19,7 @@ use Tests\TestCase;
 /** M19.04 A seller's keys, Pathao, and where a courier goes. Added by hand (batch 17). */
 class CourierAccountsTest extends TestCase
 {
+    use LocationTree;
     use CourierTestSetup;
     use RefreshDatabase;
 
@@ -138,5 +141,22 @@ class CourierAccountsTest extends TestCase
         foreach (['https://x.example.com/t/{no}', 'https://x.example.com/?id={no}&lang=bn'] as $good) {
             $this->put(route('admin.couriers.update', $courier), $form + ['track_url' => $good])->assertSessionHasNoErrors();
         }
+    }
+
+    /** Batch 50: what was written under a former name shows on the page, and saving leaves one row. */
+    public function test_an_area_of_a_renamed_upazila(): void
+    {
+        $courier = $this->courier('redx');
+        $this->signInFor('admin');
+        $tree = $this->locationTree();
+        Couriers::saveAreas($courier, 'dhaka', ['সাভার' => ['served' => false, 'their_city' => '77', 'their_zone' => null, 'their_area' => null]]);
+        $tree['savar']->update(['name_bn' => 'সাভার মহানগর']);
+        $this->assertFalse(Couriers::serves($courier, 'dhaka', 'সাভার মহানগর'));
+        $this->assertSame(['সাভার মহানগর'], Couriers::areasOf($courier, 'dhaka')->keys()->all());
+        $this->get(route('admin.couriers.areas.edit', [$courier, 'dhaka']))->assertOk()->assertSee('value="77"', false);
+
+        $at = array_search('সাভার মহানগর', Upazilas::names('dhaka'), true);
+        $this->put(route('admin.couriers.areas.save', [$courier, 'dhaka']), ['areas' => [$at => ['served' => 'yes', 'their_city' => '78']]])->assertSessionHasNoErrors();
+        $this->assertSame(['সাভার মহানগর', true, '78'], [CourierArea::query()->sole()->upazila, Couriers::serves($courier, 'dhaka', 'সাভার'), Couriers::theirArea($courier, 'dhaka', 'সাভার')['city']]);
     }
 }

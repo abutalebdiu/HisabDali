@@ -8,8 +8,9 @@
     $here = $category === null ? route('ads.index') : route('ads.category', $category->key);
     $title = $category?->label() ?? __('ads_public.list.title');
     $plain = $filters->isPlain() && ! $filters->picked && $filters->words === '' && $filters->sort === 'new';
-    $place = $filters->picked ? array_intersect_key($filters->query(), ['district' => 1, 'upazila' => 1]) : [];
-    $whole = $here.'?'.http_build_query($filters->query(['district' => 'all', 'upazila' => null]));
+    $place = $filters->picked ? array_intersect_key($filters->query(), ['district' => 1, 'upazila' => 1, 'union' => 1]) : [];
+    $whole = $here.'?'.http_build_query($filters->query(['district' => 'all', 'upazila' => null, 'union' => null]));
+    $wide = $here.'?'.http_build_query($filters->query(['union' => null]));
     $extra = $category === null ? ['sort' => 'new'] : [];
     $page = $ads->currentPage();
 @endphp
@@ -36,7 +37,7 @@
         </div>
     </div>
     @if ($category && ($note = AdTree::note($category)))<p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ $note }}</p>@endif
-    @include('classifieds::partials.place_note', ['all' => $whole, 'found' => $ads->total()])
+    @include('classifieds::partials.place_note', ['all' => $whole, 'wide' => $wide, 'found' => $ads->total()])
     @if ($vehicles)
         <p class="mt-3 rounded-xl bg-emerald-50 px-4 py-2 text-sm text-emerald-900">{{ __('ads_public.vehicles.note') }}@if ($shopCategory) <a href="{{ route('shop.products', ['category' => $shopCategory]) }}" class="font-medium underline">{{ __('ads_public.vehicles.shop_link') }}</a>@endif</p>
     @endif

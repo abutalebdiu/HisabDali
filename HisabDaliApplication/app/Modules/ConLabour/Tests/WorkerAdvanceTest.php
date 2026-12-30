@@ -3,6 +3,7 @@
 namespace App\Modules\ConLabour\Tests;
 
 use App\Models\Business;
+use App\Models\BusinessModule;
 use App\Modules\ConLabour\Models\ConLabourAdvance;
 use App\Modules\ConLabour\Models\ConWageRun;
 use App\Modules\ConLabour\Support\WageRuns;
@@ -102,6 +103,7 @@ class WorkerAdvanceTest extends TestCase
     public function test_an_employee_has_his_advances_with_the_salary(): void
     {
         $this->give($this->karim, 700);
+        BusinessModule::query()->updateOrCreate(['business_id' => $this->contractor->getKey(), 'module' => 'M79'], ['enabled' => true]);
         $employee = new Employee;
         $employee->forceFill(['business_id' => $this->contractor->getKey(), 'party_id' => $this->karim->party_id, 'number' => 'E-0001', 'joined_on' => '2026-12-22', 'state' => 'working'])->save();
         $this->assertSame([0, 70000], [$this->left($this->karim), Advances::loose($employee)]);

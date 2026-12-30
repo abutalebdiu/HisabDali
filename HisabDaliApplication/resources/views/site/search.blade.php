@@ -19,7 +19,7 @@
         @endforeach
     </nav>
 
-    @if ($tab === 'shop' && $query !== '')@include('site.partials.area-note', ['route' => 'search', 'extra' => ['tab' => 'shop']])@endif
+    @if ($tab === 'shop' && $query !== '')@include('site.partials.area-note', ['route' => 'search', 'extra' => ['tab' => 'shop'], 'found' => $counts['shop']])@endif
 
     @if ($query === '')
         <p class="mt-6 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">{{ __('market.search.empty_query') }}</p>
@@ -45,8 +45,8 @@
             </div>
         </div>
     @elseif ($tab === 'ads')
-        @php $whole = route('search', ['tab' => 'ads'] + array_filter(['in' => $adFilters->category?->key]) + $adFilters->query(['district' => 'all', 'upazila' => null])); @endphp
-        @include('classifieds::partials.place_note', ['filters' => $adFilters, 'all' => $whole, 'found' => $counts['ads'], 'everywhere' => $adsEverywhere])
+        @php $link = fn (array $change) => route('search', ['tab' => 'ads'] + array_filter(['in' => $adFilters->category?->key]) + $adFilters->query($change)); $whole = $link(['district' => 'all', 'upazila' => null, 'union' => null]); @endphp
+        @include('classifieds::partials.place_note', ['filters' => $adFilters, 'all' => $whole, 'wide' => $link(['union' => null]), 'found' => $counts['ads'], 'everywhere' => $adsEverywhere])
         <div class="mt-5 grid gap-5 lg:grid-cols-4">
             <aside class="lg:col-span-1">@include('classifieds::partials.public_filters', ['filters' => $adFilters, 'action' => route('search'), 'extra' => ['tab' => 'ads'], 'options' => $adCategories])</aside>
             <div class="min-w-0 lg:col-span-3">
@@ -71,6 +71,7 @@
             <p class="text-gray-600">{{ __('market.search.none', ['query' => $query]) }}</p>
         </div>
     @else
+        @include('service_catalog::partials.union_note', ['where' => 'list'])
         <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             @foreach ($results[$tab] as $item)
                 @include('service_catalog::partials.card', ['item' => $item, 'from' => $serviceFrom, 'here' => \App\Modules\Storefront\Support\BuyerArea::district() !== null])

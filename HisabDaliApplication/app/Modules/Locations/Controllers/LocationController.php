@@ -12,6 +12,8 @@ use App\Modules\Locations\Requests\LocationChangeRequest;
 use App\Modules\Locations\Requests\LocationRequest;
 use App\Modules\Locations\Support\Levels;
 use App\Modules\Locations\Support\LocationSearch;
+use App\Modules\Locations\Support\LocationsVersion;
+use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -44,12 +46,13 @@ class LocationController extends Controller
 
         return view('locations::locations.index', [
             'search' => $search,
-            'results' => $search === '' ? collect() : LocationSearch::run($search, null, (int) config('hisabdali.locations.admin_search_limit'), false),
+            'results' => $search === '' ? collect() : LocationSearch::run($search, null, (int) config('hisabdali.locations.admin_search_limit'), false, null, true),
             'divisions' => Division::query()->ordered()->withCount(['districts' => fn ($q) => $q->active()])->get(),
             'counts' => [
                 'division' => Division::query()->active()->count(),
                 'district' => District::query()->active()->count(),
-                'upazila' => Upazila::query()->active()->count(),
+                'upazila' => Upazila::query()->active()->pickable()->count(),
+                'thana' => Upazila::query()->active()->where('type', Upazila::THANA)->count(),
                 'union' => Union::query()->active()->count(),
                 'village' => Village::query()->active()->count(),
             ],
@@ -64,9 +67,24 @@ class LocationController extends Controller
         $search = trim((string) $request->query('q', ''));
         $children = null;
 
+        // Nothing lives under a metropolitan thana: its wards are shown instead (M03.02, batch 50).
+        $isThana = $level === 'upazila' && $place->type === Upazila::THANA;
+        $childLevel = $isThana ? null : $childLevel;
+        $kinds = [];
+        $kind = null;
+
         if ($childLevel !== null) {
             $grandchild = Levels::childOf($childLevel);
+
+            if (Levels::model($childLevel)::hasTypes()) {
+                $kinds = $place->childLocations()->when($filter === 'active', fn ($q) => $q->active())->selectRaw('type, count(*) as n')->groupBy('type')->pluck('n', 'type')->all();
+                $kinds = array_filter(array_replace(array_fill_keys(Levels::model($childLevel)::TYPES, 0), $kinds));
+                $kind = array_key_exists((string) $request->query('kind'), $kinds) ? (string) $request->query('kind') : null;
+            }
+
             $children = $place->childLocations()
+                ->when($kind !== null, fn ($q) => $q->where('type', $kind))
+                ->when($kinds !== [], fn ($q) => $q->byKind())
                 ->when($filter === 'active', fn ($q) => $q->active())
                 ->search($search)
                 ->when($grandchild !== null, fn ($q) => $q->withCount(['childLocations as children_count' => fn ($c) => $c->active()]))
@@ -81,6 +99,10 @@ class LocationController extends Controller
             'ancestors' => $place->ancestors(),
             'childLevel' => $childLevel,
             'children' => $children,
+            'kinds' => $kinds,
+            'kind' => $kind,
+            'wards' => $isThana ? $place->wards()->with('upazila')->ordered()->get() : null,
+            'thanaLine' => $level === 'union' ? $place->thanaLine() : null,
             'filter' => $filter,
             'search' => $search,
             'current' => $place->isActive() ? null : $place->current(),
@@ -105,6 +127,8 @@ class LocationController extends Controller
             'ancestors' => $parent ? [...$parent->ancestors(), $parent] : [],
             'types' => $this->typeOptions($level, $parent),
             'today' => $model::today(),
+            'wardOptions' => $this->wardOptions($level, $parent),
+            'wardIds' => [],
         ]);
     }
 
@@ -113,7 +137,7 @@ class LocationController extends Controller
         $model = Levels::model($level);
         $data = $request->validated();
         $parent = $request->parentPlace();
-        unset($data['parent_id']);
+        unset($data['parent_id'], $data['linked_ward_ids']);
 
         /** @var Model $place */
         $place = new $model($data);
@@ -122,10 +146,15 @@ class LocationController extends Controller
             $place->{$model::PARENT_KEY} = $parent->getKey();
         }
 
-        $place->forceFill([
-            'status' => 'active',
-            'valid_from' => $data['valid_from'] ?? $model::today(),
-        ])->save();
+        DB::transaction(function () use ($place, $data, $model, $request) {
+            $place->forceFill([
+                'status' => 'active',
+                'valid_from' => $data['valid_from'] ?? $model::today(),
+            ])->save();
+            Audit::record('core.location.location.created', $place, changes: Audit::compare([], array_filter($place->only(['name_bn', 'name_en', 'type', 'geo_code']))));
+            $this->linkWards($place, $request->wardIds());
+            LocationsVersion::bump();
+        });
 
         return redirect()
             ->route('admin.locations.show', [$level, $place->getKey()])
@@ -145,6 +174,9 @@ class LocationController extends Controller
             'types' => $this->typeOptions($level, $parent),
             'parentOptions' => $this->moveOptions($level, $parent),
             'today' => $place::today(),
+            'wardOptions' => $this->wardOptions($level, $parent),
+            'wardIds' => $level === 'upazila' ? $place->wards()->pluck('unions.id')->all() : [],
+            'used' => $this->usedBy($place),
         ]);
     }
 
@@ -153,7 +185,7 @@ class LocationController extends Controller
         $place = Levels::find($level, $id);
         $data = $request->validated();
         $parent = $request->parentPlace();
-        unset($data['parent_id']);
+        unset($data['parent_id'], $data['linked_ward_ids']);
 
         $place->fill($data);
 
@@ -161,7 +193,12 @@ class LocationController extends Controller
             $place->{$place::PARENT_KEY} = $parent->getKey();
         }
 
-        $place->save();
+        DB::transaction(function () use ($place, $request) {
+            $place->save();
+            ($changes = Audit::diff($place, ['name_key', 'former_names'])) !== [] && Audit::record('core.location.location.updated', $place, changes: $changes);
+            $this->linkWards($place, $request->wardIds());
+            LocationsVersion::bump();
+        });
 
         return redirect()
             ->route('admin.locations.show', [$level, $place->getKey()])
@@ -211,6 +248,8 @@ class LocationController extends Controller
                 'change_note' => $data['reason'],
             ])->save();
 
+            $this->changed($place, 'merged', $data['reason']);
+
             return $count + 1;
         });
 
@@ -231,6 +270,7 @@ class LocationController extends Controller
             'replaced_by_id' => $successor?->getKey(),
             'change_note' => $data['reason'],
         ])->save();
+        $this->changed($place, 'retired', $data['reason']);
 
         return redirect()
             ->route('admin.locations.show', [$level, $place->getKey()])
@@ -247,10 +287,57 @@ class LocationController extends Controller
             'valid_to' => null,
             'change_note' => $request->validated()['reason'],
         ])->save();
+        $this->changed($place, 'restored', $request->validated()['reason']);
 
         return redirect()
             ->route('admin.locations.show', [$level, $place->getKey()])
             ->with('success', __('locations.msg.change_done', ['count' => Display::number(1)]));
+    }
+
+    /** The log and the version of the list, for merge, retire and restore (batch 50). */
+    private function changed(Model $place, string $what, string $reason): void
+    {
+        Audit::record('core.location.location.'.$what, $place, meta: ['reason' => $reason]);
+        LocationsVersion::bump();
+    }
+
+    /** M03.02 The wards of a thana, each change in the log; a place of another kind has none (batch 50). @param list<string> $ids */
+    private function linkWards(Model $place, array $ids): void
+    {
+        if ($place->level() !== 'upazila') {
+            return;
+        }
+
+        $change = $place->wards()->sync($ids);
+
+        foreach (['attached' => 'core.location.link.added', 'detached' => 'core.location.link.removed'] as $key => $event) {
+            $change[$key] !== [] && Audit::record($event, $place, meta: ['wards' => Union::query()->whereKey($change[$key])->ordered()->pluck('name_bn')->implode(', ')]);
+        }
+    }
+
+    /** Wards of the district's city corporations, for the form of a thana. @return array<string, string>|null null when the level has no thanas */
+    private function wardOptions(string $level, ?Model $parent): ?array
+    {
+        if ($level !== 'upazila' || $parent === null) {
+            return null;
+        }
+
+        return Union::query()->active()->where('type', 'ward')->with('upazila')
+            ->whereHas('upazila', fn ($q) => $q->where('district_id', $parent->getKey())->where('type', 'city_corporation'))
+            ->orderBy('upazila_id')->ordered()->get()->mapWithKeys(fn (Union $w) => [$w->getKey() => $w->label().' ('.$w->upazila->label().')'])->all();
+    }
+
+    /** How many businesses and people keep the name of this upazila in their address (batch 50). @return ?array{businesses: int, people: int} */
+    private function usedBy(Model $place): ?array
+    {
+        if ($place->level() !== 'upazila' || $place->type === Upazila::THANA) {
+            return null;
+        }
+
+        $names = [$place->name_bn, ...($place->former_names ?? [])];
+        $count = fn (string $table) => DB::table($table)->where('district', $place->district?->key)->whereIn('upazila', $names)->count();
+
+        return ['businesses' => $count('businesses'), 'people' => $count('users')];
     }
 
     /** Move every place under $from to $to; a child whose name $to already has is merged into it. Returns rows changed. */

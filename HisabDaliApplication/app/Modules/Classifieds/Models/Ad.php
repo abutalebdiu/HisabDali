@@ -17,6 +17,7 @@ use App\Support\Casts\JsonObject;
 use App\Support\Display;
 use App\Support\Site\Locations;
 use App\Support\Site\SampleCatalog;
+use App\Support\Site\Unions;
 use App\Support\Site\Upazilas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -278,7 +279,7 @@ class Ad extends Model
     {
         $district = Locations::district($this->district);
 
-        return collect([$this->area, $this->upazila === null ? null : Upazilas::label($this->district, $this->upazila), $district ? SampleCatalog::t($district) : null])->filter()->join(', ');
+        return collect([$this->area, $this->union_name === null || $this->union_name === $this->area ? null : Unions::label($this->district, $this->upazila, $this->union_name), $this->upazila === null ? null : Upazilas::label($this->district, $this->upazila), $district ? SampleCatalog::t($district) : null])->filter()->join(', ');
     }
 
     /** What the poster filled in, in the category's order. @return list<array{key: string, label: string, value: string, in_list: bool}> */

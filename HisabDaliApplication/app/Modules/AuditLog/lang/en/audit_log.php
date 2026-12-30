@@ -122,6 +122,18 @@ return [
             ],
         ],
         'core' => [
+            'location' => [
+                'location' => [
+                    'created' => 'Added a place',
+                    'updated' => 'Changed a place',
+                    'renamed' => 'Renamed a place',
+                    'moved' => 'Moved a place',
+                    'merged' => 'Merged a place',
+                    'retired' => 'Retired a place',
+                    'restored' => 'Restored a place',
+                ],
+                'link' => ['added' => 'Linked wards to a thana', 'removed' => 'Took wards off a thana'],
+            ],
             'business' => [
                 'profile' => ['updated' => 'Changed the business details'],
                 'settings' => ['updated' => 'Changed the business settings'],

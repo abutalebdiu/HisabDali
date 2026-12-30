@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\User;
 use App\Modules\Sms\Models\SmsMessage;
 use App\Modules\Sms\Support\BusinessSms;
+use App\Modules\Sms\Support\SmsGateways;
 use App\Modules\Sms\Support\SmsWallet;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -87,6 +88,36 @@ class SmsPagesTest extends TestCase
 
         // A second report on a closed message is refused.
         $this->post(route('panel.sms.status', $sms), ['status' => 'delivered'])->assertSessionHas('error');
+    }
+
+    /** Batch 50: the company tells nothing about arrival, and the pages say so; the hours come from the setting. */
+    public function test_the_pages_say_what_sent_means_and_how_to_get_the_balance_back(): void
+    {
+        config(['hisabdali.sms_business.refund_hours' => 12]);
+        $sms = $this->send('hello');
+        $this->get(route('panel.sms.index'))->assertOk()->assertSee('ফোনে পৌঁছেছে কি না, কোম্পানি তা জানায় না')->assertSee('পাঠানোর ১২ ঘণ্টার মধ্যে লিখলে ব্যালেন্স ফেরত আসে');
+        $this->get(route('panel.sms.show', $sms))->assertOk()->assertSee('ফোনে পৌঁছেছে কি না, কোম্পানি তা জানায় না')->assertSee('পাঠানোর ১২ ঘণ্টার মধ্যে')->assertSee('পৌঁছায়নি');
+        $this->withSession(['locale' => 'en'])->get(route('panel.sms.show', $sms))->assertOk()->assertSee('does not tell whether it reached the phone')->assertSee('within 12 hours')->assertDontSee('sms.manual')->assertDontSee('sms.sent_means');
+        $this->travel(13)->hours();
+        $this->post(route('panel.sms.status', $sms), ['status' => 'failed', 'error' => 'ফোনে বলেছেন, পাননি'])->assertSessionHas('success', 'The SMS is marked as not arrived. Nothing came back, as 12 hours had passed.');
+        $this->assertSame(99, SmsWallet::balance($this->business));
+    }
+
+    public function test_a_code_of_the_company_is_said_in_words(): void
+    {
+        $sms = $this->send('hello');
+        BusinessSms::report($sms, 'failed', 'bulksmsbd_1032');
+        $this->get(route('panel.sms.show', $sms))->assertOk()->assertSee('ঠিকানা (IP) SMS কোম্পানির তালিকায় নেই')->assertDontSee('bulksmsbd_1032');
+        $this->assertSame('SMS কোম্পানি নেয়নি (কোড ১০১৩)', SmsGateways::why('bulksmsbd_1013'));
+        $this->assertSame('SMS কোম্পানির সাথে যোগাযোগ হয়নি', SmsGateways::why('bulksmsbd_unreachable'));
+        $this->assertSame('নম্বর বন্ধ ছিল', SmsGateways::why('নম্বর বন্ধ ছিল'));
+        $this->assertSame('', SmsGateways::why(null));
+
+        foreach (['1002', '1003', '1005', '1007', '1011', '1032'] as $code) {
+            foreach (['bn', 'en'] as $locale) {
+                $this->assertNotSame('sms.errors.bulksmsbd_'.$code, __('sms.errors.bulksmsbd_'.$code, [], $locale));
+            }
+        }
     }
 
     public function test_failed_needs_a_reason(): void

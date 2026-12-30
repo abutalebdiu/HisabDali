@@ -88,10 +88,11 @@ final class ShopCatalog
      * samples.
      *
      * Prices are in taka; areas (English names) and upazila ("bogura:শেরপুর")
-     * say where the seller is; reach is the buyer's district; near is the
-     * buyer's district and upazila, for the order "near".
+     * say where the seller is, union (Bangla name) which part of that upazila;
+     * reach is the buyer's district; near is the buyer's district, upazila and
+     * union, for the order "near".
      *
-     * @param  array{sort?: string, min?: ?int, max?: ?int, areas?: list<string>, upazila?: ?string, kinds?: list<string>, reach?: ?string, near?: array{0: string, 1: ?string}|null}  $filters
+     * @param  array{sort?: string, min?: ?int, max?: ?int, areas?: list<string>, upazila?: ?string, union?: ?string, kinds?: list<string>, reach?: ?string, near?: array{0: string, 1: ?string, 2?: ?string}|null}  $filters
      */
     public static function search(?string $category = null, ?string $query = null, array $filters = [], ?int $page = null, ?int $perPage = null): LengthAwarePaginator
     {
@@ -512,8 +513,8 @@ final class ShopCatalog
             return [];
         }
 
-        // What kind of seller a sample has is not known, so that filter leaves them out; nor the kind and brand of a vehicle.
-        if (($filters['kinds'] ?? []) !== [] || ($filters['big'] ?? []) !== [] || ($filters['offer'] ?? null) !== null) {
+        // What kind of seller a sample has is not known, so that filter leaves them out; nor the kind and brand of a vehicle, nor the union.
+        if (($filters['union'] ?? null) !== null || ($filters['kinds'] ?? []) !== [] || ($filters['big'] ?? []) !== [] || ($filters['offer'] ?? null) !== null) {
             return [];
         }
 
@@ -589,7 +590,8 @@ final class ShopCatalog
         }
 
         if (($filters['upazila'] ?? null) !== null) {
-            $query->whereIn('online_listings.business_id', ShopSellers::where(fn (array $s) => [$s['district'], $s['upazila']] === self::place($filters['upazila'])));
+            $query->whereIn('online_listings.business_id', ShopSellers::where(fn (array $s) => [$s['district'], $s['upazila']] === self::place($filters['upazila'])
+                && (($filters['union'] ?? null) === null || $s['union'] === $filters['union'])));
         }
 
         if (($filters['kinds'] ?? []) !== []) {
@@ -618,11 +620,11 @@ final class ShopCatalog
         });
     }
 
-    /** @param  array{0: string, 1: ?string}|null  $near  the buyer's district and upazila */
+    /** @param  array{0: string, 1: ?string, 2?: ?string}|null  $near  the buyer's district, upazila and union */
     private static function sorted(Builder $query, string $sort, ?array $near = null, ?string $words = null): Builder
     {
         if ($sort === 'near' && $near !== null) {
-            $query = self::nearest($query, $near[0], $near[1]);
+            $query = self::nearest($query, $near[0], $near[1], $near[2] ?? null);
         }
 
         return (match ($sort) {
@@ -637,18 +639,18 @@ final class ShopCatalog
         })->orderByRaw('online_listings.live_at DESC NULLS LAST')->orderBy('online_listings.id');
     }
 
-    /** The buyer's own upazila first, then the district, the division and the rest (M16.02). */
-    private static function nearest(Builder $query, string $district, ?string $upazila): Builder
+    /** The buyer's own union first, then the upazila, the district, the division and the rest (M16.02). */
+    private static function nearest(Builder $query, string $district, ?string $upazila, ?string $union): Builder
     {
         $when = '';
         $values = [];
 
-        foreach (ShopSellers::byDistance($district, $upazila) as $far => $ids) {
+        foreach (ShopSellers::byDistance($district, $upazila, $union) as $far => $ids) {
             $when .= ' when online_listings.business_id in ('.implode(', ', array_fill(0, count($ids), '?')).') then '.$far;
             array_push($values, ...$ids);
         }
 
-        return $when === '' ? $query : $query->orderByRaw('case'.$when.' else 3 end', $values);
+        return $when === '' ? $query : $query->orderByRaw('case'.$when.' else '.ShopSellers::FAR.' end', $values);
     }
 
     /** What the lists need of every seller with something on sale. @return array<string, array<string, mixed>> */

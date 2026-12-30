@@ -160,7 +160,8 @@ class AgentJobsTest extends TestCase
         $this->seed(LocationSeeder::class);
         $dhamrai = Upazila::findByDistrictKey('dhaka', 'ধামরাই');
         foreach ([['কুল্লা', 'Kulla'], ['সোমভাগ', 'Sombhag']] as [$bn, $en]) {
-            Union::query()->create(['upazila_id' => $dhamrai->id, 'type' => 'union', 'name_bn' => $bn, 'name_en' => $en]);
+            // Since batch 50 the seeder brings all unions; this name in English is what the test looks for.
+            Union::query()->updateOrCreate(['upazila_id' => $dhamrai->id, 'type' => 'union', 'name_bn' => $bn], ['name_en' => $en]);
         }
         $agent = $this->agent('কুল্লার লোক', ['zones' => ['সাভার' => [], 'ধামরাই' => ['কুল্লা ইউনিয়ন']]]);
         $this->assertSame(['কুল্লা', null, 'সোমভাগ'], [AgentZones::unionIn('dhaka', 'ধামরাই', 'গ্রাম কেলিয়া, কুল্লা ইউনিয়ন'), AgentZones::unionIn('dhaka', 'ধামরাই', 'কলেজ রোড'), AgentZones::unionIn('dhaka', 'ধামরাই', 'Sombhag Bazar')]);
@@ -316,5 +317,19 @@ class AgentJobsTest extends TestCase
         SellerOrders::accept($this->business, $own, $this->ownerId);
         $this->assertCount(0, AgentJobs::choices($this->business, SellerOrders::pack($this->business, $own, $this->ownerId))['agents']);
         $this->assertSame('with_agent', $job->refresh()->state);
+    }
+
+    /** Review of batch 50: with all unions on the list many have the name of their upazila, which most addresses end with. */
+    public function test_the_name_of_the_upazila_is_not_taken_for_a_union(): void
+    {
+        $this->seed(LocationSeeder::class);
+        $this->assertNull(AgentZones::unionIn('dhaka', 'সাভার', 'বাড়ি ৫, কলেজ রোড, সাভার, ঢাকা'));
+        $this->assertNull(AgentZones::unionIn('barguna', 'আমতলী', 'Main Road, Amtali'));
+        $this->assertSame(['আমতলী', 'আমতলী'], [AgentZones::unionIn('barguna', 'আমতলী', 'আমতলী ইউনিয়ন, আমতলী'), AgentZones::unionIn('barguna', 'আমতলী', 'Amtali Union')]);
+
+        // A union got another name: the agent's own words and the address may say the old one.
+        Union::query()->where('name_bn', 'কুল্লা')->sole()->update(['name_bn' => 'নতুন কুল্লা']);
+        $agent = $this->agent('কুল্লার লোক', ['zones' => ['সাভার' => [], 'ধামরাই' => ['কুল্লা ইউনিয়ন']]]);
+        $this->assertCount(1, AgentJobs::choices($this->business, $this->packed(1, ['address' => 'গ্রাম কেলিয়া, কুল্লা']))['agents']);
     }
 }

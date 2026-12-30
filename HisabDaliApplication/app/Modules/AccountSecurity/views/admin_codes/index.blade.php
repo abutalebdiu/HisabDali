@@ -51,7 +51,7 @@
                                 <td class="whitespace-nowrap">{{ Display::date($row->created_at->timezone('Asia/Dhaka')) }}, {{ Display::digits($row->created_at->timezone('Asia/Dhaka')->format('H:i')) }}</td>
                                 <td>{{ __('code_sms.purposes.'.$row->purpose) }}</td>
                                 <td>•••• {{ Display::digits((string) $row->mobile_last4) }}</td>
-                                <td>{{ __('code_sms.states.'.$row->state) }}@if ($row->reason) <span class="block text-xs text-gray-500">{{ $row->reason }}</span>@endif</td>
+                                <td>{{ __('code_sms.states.'.$row->state) }}@if ($row->reason) <span class="block text-xs text-gray-500">{{ \App\Modules\Sms\Support\SmsGateways::why($row->reason) }}</span>@endif</td>
                             </tr>
                         @endforeach
                     </tbody>

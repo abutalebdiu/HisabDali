@@ -975,6 +975,7 @@ class PanelMenu
         if ($has('M07')) {
             $items[] = self::item('attendance', __('panel.menu.attendance'), 'calendar', 'agri.labor.attendance.view', route: 'panel.attendance.index');
             $items[] = self::item('wage_register', __('panel.menu.wage_register'), 'cash', 'agri.labor.wage.view', route: 'panel.wage_register.index');
+            $items[] = self::item('wage_advances', __('wage_advances.title'), 'cash', 'agri.labor.wage.view', route: 'panel.wage_advances.index'); // batch 50 (M07.03)
             $items[] = self::item('machines', __('panel.menu.machines'), 'cog', 'agri.labor.machine.view', route: 'panel.machines.index');
         }
         if ($has('M05') || $has('M08')) {

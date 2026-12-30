@@ -272,6 +272,7 @@ final class Keepers
 
             (new Keeper('job', 'account', 'ads', 'touched_at', 'ad-drafts-purge'))->only(fn (Builder $q) => $q->where('state', 'draft'))->own(fn () => ['days', (int) AdSettings::get('draft_days')])->of('business_id', ['user_id']),
             (new Keeper('job', 'account', 'user_photos', by: 'profile-photo-cleanup'))->clears(),
+            new Keeper('job', 'account', 'party_statement_links', by: 'statement-links-purge'), // batch 50 (M10.05)
             (new Keeper('job', 'account', 'market_prices', by: 'market-prices-forget'))->clears(),
 
             // Each business has its own number of months for these; the page of the module says it.

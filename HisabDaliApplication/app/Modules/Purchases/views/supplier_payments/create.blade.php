@@ -18,6 +18,7 @@
 <x-layouts.panel :title="__('supplier_payments.new')">
     <a href="{{ route('panel.supplier_payments.index') }}" class="btn-link !px-0">← {{ __('supplier_payments.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-1 mb-4">{{ __('supplier_payments.new') }}</h1>
+    @include('ai_drafts::partials.say_link', ['kind' => 'supplier_payment']) {{-- batch 50 (M36.02) --}}
 
     {{-- Step 1: the supplier (GET, so the page can show balances) --}}
     <form method="GET" action="{{ route('panel.supplier_payments.create') }}" class="card flex flex-wrap gap-2 items-end max-w-3xl mb-4">

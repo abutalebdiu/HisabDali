@@ -2,6 +2,7 @@
 
 namespace App\Modules\Classifieds\Tests;
 
+use App\Models\Union;
 use App\Modules\BigListings\Models\BigListing;
 use App\Modules\BigListings\Tests\BigTestSetup;
 use App\Modules\Classifieds\Database\Seeders\AdCategorySeeder;
@@ -10,6 +11,8 @@ use App\Modules\Classifieds\Support\AdMarket;
 use App\Modules\Classifieds\Support\AdSettings;
 use App\Modules\Classifieds\Support\AdVehicles;
 use App\Modules\Classifieds\Support\OptionLines;
+use App\Modules\Locations\Tests\LocationTree;
+use App\Modules\Sellers\Models\SellerStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,6 +24,7 @@ class AdVehiclesTest extends TestCase
         tearDown as private shopTearDown;
     }
     use LiveAds;
+    use LocationTree;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -90,6 +94,22 @@ class AdVehiclesTest extends TestCase
         $this->assertSame(['shop', 'ad'], array_column($page, 'from'));
         $page = $this->get(route('ads.category', ['trucks', 'district' => 'all', 'sort' => 'price_low']))->viewData('ads')->items();
         $this->assertSame(['ad', 'shop'], array_column($page, 'from'));
+    }
+
+    public function test_a_union_holds_for_the_vehicles_of_shops_too(): void
+    {
+        $savar = $this->locationTree()['savar'];
+        Union::create(['upazila_id' => $savar->id, 'type' => 'union', 'name_bn' => 'বিরুলিয়া', 'name_en' => 'Birulia']);
+        $pickup = $this->inShop();
+        SellerStore::query()->where('business_id', $pickup->business_id)->firstOrFail()->forceFill(['district' => 'dhaka', 'upazila' => 'সাভার', 'union_name' => 'আশুলিয়া'])->save();
+        $this->liveAd('Tata ACE', 'trucks', ['union_name' => 'বিরুলিয়া']);
+        $place = ['district' => 'dhaka', 'upazila' => 'সাভার'];
+
+        $this->assertCount(2, $this->found('trucks', $place));
+        $this->assertSame(['shop: টাটা পিকআপ ১ টন'], $this->found('trucks', $place + ['union' => 'আশুলিয়া']));
+        $this->assertSame(['ad: Tata ACE'], $this->found('trucks', $place + ['union' => 'বিরুলিয়া']));
+        $this->assertSame(['shop: টাটা পিকআপ ১ টন'], $this->found('trucks', ['q' => 'ashulia']));
+        $this->assertSame(1, $this->get(route('ads.category', ['trucks', 'union' => 'আশুলিয়া'] + $place))->viewData('counts')['trucks']);
     }
 
     public function test_the_one_search_finds_both_and_never_mixes_the_tabs(): void

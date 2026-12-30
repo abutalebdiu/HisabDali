@@ -4,6 +4,8 @@ namespace App\Modules\RecurringBills\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Account;
+use App\Modules\Documents\Support\RecordPhotoException;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\RecurringBills\Models\RecurringBill;
 use App\Modules\RecurringBills\Models\RecurringBillRun;
@@ -127,6 +129,7 @@ class RecurringBillController extends Controller
         return view('recurring_bills::recurring_bills.show', [
             'bill' => $recurringBill,
             'runs' => $runs,
+            'photos' => RecordPhotos::ofMany(RecordPhotos::BILL_RUN, $runs->map(fn (RecurringBillRun $run) => (string) $run->getKey())->all()),
             'next' => $recurringBill->active ? BillDates::next(BillScheduler::schedule($recurringBill), $today) : null,
             'today' => $today,
         ]);
@@ -168,6 +171,7 @@ class RecurringBillController extends Controller
             'defaultAmount' => $default ? \App\Modules\Stock\Support\Num::taka((int) $default) : null,
             'defaultAccount' => $account ? (string) $account : null,
             'payments' => \App\Modules\Cashbook\Support\MoneyAccounts::options(),
+            'photoCount' => RecordPhotos::of($run)->count(),
             'paidSoFar' => (int) $run->paid_paisa,
             'today' => BillSettings::today(),
         ]);
@@ -176,7 +180,10 @@ class RecurringBillController extends Controller
     public function storePayment(RunPaymentRequest $request, RecurringBillRun $run): RedirectResponse
     {
         try {
-            $voucher = Bills::pay($run, $request->serviceData(), $request->user()?->getKey());
+            [$voucher, $left] = RecordPhotos::during(CurrentBusiness::get(), $request->photos(),
+                fn () => Bills::pay($run, $request->serviceData(), $request->user()?->getKey()), fn () => $run);
+        } catch (RecordPhotoException $e) {
+            return back()->withInput()->withErrors([$e->field => $e->userMessage()]);
         } catch (\Throwable $e) {
             return $this->failed($e, 'amount');
         }
@@ -187,7 +194,7 @@ class RecurringBillController extends Controller
             ->with('success', __($run->status === RecurringBillRun::PAID ? 'recurring_bills.flash.paid' : 'recurring_bills.flash.part_paid', [
                 'name' => $run->name, 'number' => $voucher->number, 'amount' => Money::show((int) $voucher->total_paisa),
                 'due' => Money::show((int) ($run->openPaisa() ?? 0)),
-            ]));
+            ]).($left === null ? '' : ' '.$left));
     }
 
     /** Payable run of a variable bill: post the bill with the typed amount (BR-M13.13-02). */

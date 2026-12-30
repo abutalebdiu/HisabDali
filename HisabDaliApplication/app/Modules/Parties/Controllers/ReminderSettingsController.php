@@ -5,6 +5,9 @@ namespace App\Modules\Parties\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Parties\Requests\ReminderSettingsRequest;
 use App\Modules\Parties\Support\PartiesSettings;
+use App\Modules\Parties\Support\PartySms;
+use App\Modules\Parties\Support\StatementLinks;
+use App\Modules\Sms\Support\SmsText;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +28,9 @@ class ReminderSettingsController extends Controller
         return view('parties::reminders.settings', [
             'reminder' => PartiesSettings::reminder($business),
             'statement' => PartiesSettings::statement($business),
+            // Batch 50: how many SMS each way takes, counted with this business's own name and an ordinary sum.
+            'parts' => array_map(fn (?string $link) => SmsText::segments(PartySms::monthlyText($business, 1250000, now('Asia/Dhaka'), $link)), ['sms' => null, 'link' => StatementLinks::url()]),
+            'linkDays' => (int) PartiesSettings::get('statement_link.days'),
         ]);
     }
 
@@ -49,7 +55,9 @@ class ReminderSettingsController extends Controller
         ];
 
         $after = [...$before, 'dues_reminder' => $reminder, 'monthly_statement' => $statement];
+        $wasOn = StatementLinks::on($business);
         $business->forceFill(['settings' => $after])->save();
+        $wasOn && $statement['channel'] !== 'link' && StatementLinks::stopAll($business); // batch 50
 
         $changes = [];
         foreach (['dues_reminder', 'monthly_statement'] as $key) {

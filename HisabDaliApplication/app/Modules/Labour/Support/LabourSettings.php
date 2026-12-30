@@ -21,7 +21,7 @@ class LabourSettings
         'accounts' => [
             'wages' => '5140',          // Dr on a wage bill
             'wages_payable' => '2020',  // Cr on a wage bill, Dr on a payment (party required)
-            'advance' => '1110',        // M07.03 (MS3), read only for the "অগ্রিম" figure
+            'advance' => '1110',        // M07.03: money given before the work (party required)
             'default_payment' => '1010',
         ],
         // Day portions of pay basis "day" (FR-M07.02 field day_portion).
@@ -44,6 +44,11 @@ class LabourSettings
         'skills' => ['general', 'tilling', 'planting', 'weeding', 'harvesting', 'spraying', 'irrigation', 'sardar'],
         // Attendance rows shown per worker on the worker page.
         'recent_rows' => 31,
+        // M07.03 (batch 50): an advance above so many days of the daily wage is asked about again; days after which a
+        // wage still owed and an advance still out are marked on the list.
+        'advance_warn_days' => 30,
+        'dues_old_days' => 14,
+        'advance_old_days' => 60,
     ];
 
     public static function get(string $key): mixed

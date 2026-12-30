@@ -5,7 +5,9 @@ namespace App\Modules\Sellers\Support;
 use App\Models\Business;
 use App\Modules\Classifieds\Support\AdPicture;
 use App\Modules\Sellers\Models\SellerStore;
+use App\Modules\Storefront\Support\KnownUnion;
 use App\Support\Audit\Audit;
+use App\Support\Site\UnionPick;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +42,8 @@ final class SellerStores
             'slug' => self::suggestSlug($business),
             'district' => $business->district,
             'upazila' => $business->upazila,
+            // Known already from the plots or the owner's profile (batch 50, M03.10); on the page only once it is saved.
+            'union_name' => KnownUnion::ofBusiness($business, $business->district, $business->upazila),
             'address_line' => mb_substr((string) $business->address, 0, 200) ?: null,
             'open_days' => SellerStore::DAYS,
             'opens_at' => '09:00',
@@ -74,10 +78,16 @@ final class SellerStores
         return DB::transaction(function () use ($business, $data, $images, $remove, $publish) {
             $store = SellerStore::query()->where('business_id', $business->getKey())->lockForUpdate()->first();
             $new = $store === null;
-            $store ??= self::blank($business);
+            if ($new) {
+                $store = self::blank($business);
+                // What was only offered is kept when the form says it.
+                $store->union_name = null;
+            }
             $wasPublic = $store->is_published;
 
             $store->fill($data);
+            // A union of another upazila is one that was not picked again.
+            $store->union_name = UnionPick::read($store->district, $store->upazila, $store->union_name);
             // A number that is not shown is not kept here.
             $store->phone = $store->show_phone ? ($data['phone'] ?? null) : null;
 

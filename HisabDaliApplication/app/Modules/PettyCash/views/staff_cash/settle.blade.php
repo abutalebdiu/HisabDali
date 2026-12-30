@@ -2,8 +2,8 @@
     M13.17 Settle a staff advance (SS). Added by hand. Rows of costs (heading, amount,
     note); the change returned or the extra paid, filled in as the difference while
     typing (SRS defaults) and checked again on the server; "পুরো হিসাব মিলেছে" asks
-    for everything open to be accounted for (BR-M13.17-02). Receipts per row: not
-    built yet (Documents cannot hold voucher files; batch report).
+    for everything open to be accounted for (BR-M13.17-02). Batch 50: a receipt
+    per row, or photos for the whole.
 --}}
 @php
     use App\Support\Display;
@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('panel.staff_cash.settle.store', $advance) }}" class="card space-y-4 max-w-3xl" data-settle data-open="{{ $openTaka }}">
+    <form method="POST" action="{{ route('panel.staff_cash.settle.store', $advance) }}" class="card space-y-4 max-w-3xl" enctype="multipart/form-data" data-settle data-open="{{ $openTaka }}">
         @csrf
         @error('fund_id')<p class="error" role="alert">{{ $message }}</p>@enderror
         <fieldset>
@@ -39,6 +39,11 @@
                         <x-form.select :name="'lines['.$i.'][account_id]'" :label="__('petty_cash.settle.account_id')" :value="$old[$i]['account_id'] ?? null" :options="['' => __('ui.select_one')] + $headings" />
                         <x-form.number :name="'lines['.$i.'][amount]'" :label="__('petty_cash.settle.amount')" :value="$old[$i]['amount'] ?? null" data-cost />
                         <x-form.text :name="'lines['.$i.'][note]'" :label="__('petty_cash.settle.line_note')" :value="$old[$i]['note'] ?? null" maxlength="200" />
+                        <div class="sm:col-span-3">
+                            <label for="lines_{{ $i }}_receipt" class="label">{{ __('record_photos.field.line') }}</label>
+                            <input type="file" id="lines_{{ $i }}_receipt" name="lines[{{ $i }}][receipt]" accept="image/*,application/pdf" class="block w-full text-sm">
+                            @error('lines.'.$i.'.receipt')<p class="error" role="alert">{{ $message }}</p>@enderror
+                        </div>
                     </div>
                 @endfor
             </div>
@@ -53,6 +58,7 @@
         </div>
         <x-form.checkbox name="full" :label="__('petty_cash.settle.full')" :checked="old('_token') !== null ? (bool) old('full') : true" :help="__('petty_cash.settle.full_help')" />
         <x-form.text name="note" :label="__('petty_cash.settle.note')" maxlength="200" />
+        @include('documents::partials.photo_field', ['type' => 'voucher', 'label' => __('record_photos.field.whole')])
 
         <div class="flex flex-wrap gap-2 pt-2">
             <button type="submit" class="btn-primary">{{ __('petty_cash.settle.save') }}</button>
@@ -66,7 +72,7 @@
             <ul class="divide-y divide-gray-100">
                 @foreach ($settlements as $s)
                     <li class="py-2 text-sm flex justify-between gap-2">
-                        <span>{{ $s->number }} · {{ Display::date($s->voucher_date) }}@if ($s->status !== 'posted') · {{ __('petty_cash.reversal') }}@endif</span>
+                        <span><a href="{{ route('panel.vouchers.show', $s) }}" class="btn-link !px-0">{{ $s->number }}</a>@if (isset($photoCounts[$s->id])) · {{ __('record_photos.count', ['n' => Display::number($photoCounts[$s->id])]) }}@endif · {{ Display::date($s->voucher_date) }}@if ($s->status !== 'posted') · {{ __('petty_cash.reversal') }}@endif</span>
                         <span class="font-medium">{{ Money::show((int) $s->total_paisa - (int) $s->paid_paisa) }}</span>
                     </li>
                 @endforeach

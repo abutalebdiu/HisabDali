@@ -17,6 +17,7 @@ use App\Modules\Classifieds\Support\AdSettings;
 use App\Modules\Classifieds\Support\AdTree;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
+use App\Support\Site\UnionPick;
 use App\Support\Site\Upazilas;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\UploadedFile;
@@ -99,8 +100,9 @@ class AdDraftRequest extends FormRequest
             ]);
         }
 
-        // An upazila of another district is one that was not picked again.
-        $this->merge(['details' => $details, 'upazila' => Upazilas::valid($this->text('district'), $this->text('upazila')) ? $this->input('upazila') : null]);
+        // An upazila of another district is one that was not picked again; so is a union of another upazila.
+        $upazila = Upazilas::valid($this->text('district'), $this->text('upazila')) ? Upazilas::current($this->text('district'), $this->text('upazila')) : null;
+        $this->merge(['details' => $details, 'upazila' => $upazila, 'union_name' => UnionPick::read($this->text('district'), $upazila, $this->input('union_name'))]);
     }
 
     public function rules(): array
@@ -139,6 +141,7 @@ class AdDraftRequest extends FormRequest
             'business' => ['nullable', ...FieldRules::oneOf(AdCheck::businesses($this->user())->keys()->all())],
             'district' => ['nullable', ...FieldRules::oneOf(array_keys(Locations::districts()))],
             'upazila' => ['nullable', 'string'],
+            'union_name' => ['nullable', 'string'],
             'area' => ['nullable', ...FieldRules::shortText(60)],
             'name' => ['nullable', ...FieldRules::personName()],
             'mobile' => ['nullable', ...FieldRules::mobile()],
@@ -217,7 +220,7 @@ class AdDraftRequest extends FormRequest
             'ad_brand_id' => $filled('brand'), 'ad_model_id' => $filled('model'), 'brand_name' => $filled('brand_name'), 'model_name' => $filled('model_name'),
             'details' => array_filter((array) ($v['details'] ?? []), fn ($x) => $x !== null && $x !== ''),
             'description' => $filled('description'), 'business_id' => $filled('business'),
-            'district' => $filled('district'), 'upazila' => $filled('upazila'), 'area' => $filled('area'),
+            'district' => $filled('district'), 'upazila' => $filled('upazila'), 'union_name' => $filled('union_name'), 'area' => $filled('area'),
             'contact_name' => $filled('name'), 'contact_mode' => $mode, 'whatsapp' => $mode === 'phone_chat' && (bool) $v['whatsapp'],
             // Left empty it is the account's own number again.
             'contact_mobile' => Mobile::normalize($filled('mobile') ?? $this->user()->mobile),

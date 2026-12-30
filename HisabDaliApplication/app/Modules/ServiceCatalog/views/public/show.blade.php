@@ -4,7 +4,7 @@
     13 December 2026). Where it is shut or nobody works yet stands the short form. Added by hand (batch 22).
 --}}
 @php
-    use App\Modules\Ledger\Support\Money; use App\Modules\ServiceProviders\Support\Offers; use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog; use App\Support\Site\Upazilas;
+    use App\Modules\Ledger\Support\Money; use App\Modules\ServiceProviders\Support\Offers; use App\Modules\Storefront\Support\BuyerArea; use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog; use App\Support\Site\Upazilas;
     $place = $district === null ? null : implode(', ', array_filter([$upazila === null ? null : Upazilas::label($district, $upazila), SampleCatalog::t(Locations::district($district))]));
     $about = $item->lines('about'); $in = $item->lines('includes'); $out = $item->lines('excludes');
     $url = route('services.show', $item->slug);
@@ -77,6 +77,7 @@
                 </div>
                 <button type="submit" class="mt-3 inline-flex h-11 items-center rounded-xl bg-teal-600 px-6 font-semibold text-white hover:bg-teal-700">{{ __('services_public.show') }}</button>
             </form>
+            @if ($upazila !== null && BuyerArea::upazila() === $upazila)@include('service_catalog::partials.union_note', ['where' => 'page'])@endif
 
             @if ($district === null)
                 <div class="mt-5 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">

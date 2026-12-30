@@ -52,7 +52,7 @@ class PriceMarketRequest extends FormRequest
             'name_bn' => ['required', ...FieldRules::shortText(100)],
             'name_en' => ['nullable', ...FieldRules::shortText(100)],
             'type' => ['required', ...FieldRules::oneOf(['haat', 'bazar', 'arat', 'city'])],
-            'upazila_id' => ['required', 'uuid', Rule::exists('upazilas', 'id')->where('status', 'active')],
+            'upazila_id' => ['required', 'uuid', Rule::exists('upazilas', 'id')->where('status', 'active')->whereNot('type', 'thana')],
             'place_district' => ['nullable', 'uuid'],
             'sold' => ['nullable', 'array'],
             'sold.*' => ['uuid', Rule::exists('price_subjects', 'id')],

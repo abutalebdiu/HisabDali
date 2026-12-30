@@ -180,6 +180,10 @@ return [
         'service_plan_pay' => 'Money for a yearly contract',
         'service_plan_visit' => 'Visit of a yearly contract',
         'service_plan_end' => 'Yearly contract over',
+        // Batch 50 (M07.03).
+        'wage_advance' => 'Advance to a worker',
+        'advance_return' => 'Advance returned by a worker',
+        'wage_payment' => 'Wages paid',
         'salon_card' => 'Membership card fee',
         'salon_card_back' => 'Card fee given back',
         'laundry_claim' => 'Compensation for clothes',

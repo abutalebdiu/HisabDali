@@ -5,6 +5,7 @@ namespace App\Modules\Sellers\Models;
 use App\Models\Business;
 use App\Support\Site\Locations;
 use App\Support\Site\SampleCatalog;
+use App\Support\Site\Unions;
 use App\Support\Site\Upazilas;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,7 @@ class SellerStore extends Model
 
     protected $table = 'seller_stores';
 
-    protected $fillable = ['name', 'slug', 'about', 'show_phone', 'phone', 'district', 'upazila', 'address_line', 'open_days', 'opens_at', 'closes_at', 'has_pickup'];
+    protected $fillable = ['name', 'slug', 'about', 'show_phone', 'phone', 'district', 'upazila', 'union_name', 'address_line', 'open_days', 'opens_at', 'closes_at', 'has_pickup'];
 
     protected $attributes = ['show_phone' => false, 'has_pickup' => true, 'is_published' => false];
 
@@ -43,12 +44,13 @@ class SellerStore extends Model
         return $this->belongsTo(Business::class, 'business_id');
     }
 
-    /** "সাভার, ঢাকা". */
+    /** "সাভার, ঢাকা", with the union before it when the seller picked one. */
     public function areaLabel(): string
     {
         $district = Locations::district($this->district);
 
         return collect([
+            $this->union_name ? Unions::label($this->district, $this->upazila, $this->union_name) : null,
             $this->upazila ? Upazilas::label($this->district, $this->upazila) : null,
             $district ? SampleCatalog::t($district) : null,
         ])->filter()->join(', ');

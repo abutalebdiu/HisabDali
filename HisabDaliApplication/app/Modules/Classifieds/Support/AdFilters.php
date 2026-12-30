@@ -10,6 +10,8 @@ use App\Modules\Storefront\Support\BuyerArea;
 use App\Support\BanglaInput;
 use App\Support\Site\Locations;
 use App\Support\Site\SampleCatalog;
+use App\Support\Site\UnionPick;
+use App\Support\Site\Unions;
 use App\Support\Site\Upazilas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -25,7 +27,7 @@ use Illuminate\Support\Collection;
  * The place starts with the reader's own district (BuyerArea) until they
  * pick one; "all" is the whole country and "division:dhaka" a division.
  * "Verified sellers only" (M80.13, batch 22) asks for the mark of whoever the
- * ad is from. Added by hand (batch 20).
+ * ad is from. Added by hand (batch 20); the union since batch 50 (M16.02).
  */
 final class AdFilters
 {
@@ -55,6 +57,7 @@ final class AdFilters
         public readonly Collection $fields,
         public readonly string $sort,
         public readonly bool $verified = false,
+        public readonly ?string $union = null,
     ) {}
 
     /** @param bool $wordsOnly only the words and the place count (the number on a tab that is not open) */
@@ -72,13 +75,14 @@ final class AdFilters
 
         $fields = $category === null || $wordsOnly ? collect() : self::fieldsOf($category);
         $brand = $category === null ? null : $one('brand', self::brandsOf($category));
+        $upazila = $picked && Upazilas::valid($district, $typed('upazila')) ? Upazilas::current($district, $typed('upazila')) : null;
 
         return new self(
             category: $category,
             words: mb_substr($text('q'), 0, 100),
             division: $division,
             district: $district,
-            upazila: $picked && Upazilas::valid($district, $typed('upazila')) ? $typed('upazila') : null,
+            upazila: $upazila,
             picked: $picked,
             min: $min === null ? null : (int) $min,
             max: $max === null ? null : (int) $max,
@@ -90,6 +94,7 @@ final class AdFilters
             fields: $fields,
             sort: $one('sort', self::SORTS) ?? 'new',
             verified: $typed('verified') === '1',
+            union: UnionPick::read($district, $upazila, $typed('union'), $request->query('union_of')),
         );
     }
 
@@ -98,7 +103,9 @@ final class AdFilters
     {
         return $query->when($this->division !== null, fn (Builder $q) => $q->whereIn('ads.district', $this->districts()))
             ->when($this->district !== null, fn (Builder $q) => $q->where('ads.district', $this->district))
-            ->when($this->upazila !== null, fn (Builder $q) => $q->where('ads.upazila', $this->upazila));
+            // An ad may still hold a former name of its place.
+            ->when($this->upazila !== null, fn (Builder $q) => $q->whereIn('ads.upazila', UnionPick::upazilaSpellings($this->district, (string) $this->upazila)))
+            ->when($this->union !== null, fn (Builder $q) => $q->whereIn('ads.union_name', UnionPick::unionSpellings($this->district, $this->upazila, (string) $this->union)));
     }
 
     /** Everything chosen, on a query of ads. */
@@ -159,7 +166,7 @@ final class AdFilters
         return match (true) {
             $this->division !== null => (string) __('ads_public.place.division', ['name' => SampleCatalog::t(Locations::divisions()[$this->division])]),
             $this->district === null => null,
-            default => collect([$this->upazila === null ? null : Upazilas::label($this->district, $this->upazila), SampleCatalog::t(Locations::district($this->district))])->filter()->join(', '),
+            default => collect([$this->union === null ? null : Unions::label($this->district, $this->upazila, $this->union), $this->upazila === null ? null : Upazilas::label($this->district, $this->upazila), SampleCatalog::t(Locations::district($this->district))])->filter()->join(', '),
         };
     }
 
@@ -172,7 +179,13 @@ final class AdFilters
     /** The same search somewhere else. */
     public function everywhere(): self
     {
-        return $this->with(['division' => null, 'district' => null, 'upazila' => null, 'picked' => true]);
+        return $this->with(['division' => null, 'district' => null, 'upazila' => null, 'union' => null, 'picked' => true]);
+    }
+
+    /** The same search in the whole upazila of the chosen union. */
+    public function wholeUpazila(): self
+    {
+        return $this->with(['union' => null]);
     }
 
     /** @param array<string, mixed> $change */
@@ -192,7 +205,7 @@ final class AdFilters
         return array_filter(array_replace([
             'q' => $this->words,
             'district' => ! $this->picked ? null : ($this->division !== null ? 'division:'.$this->division : ($this->district ?? 'all')),
-            'upazila' => $this->upazila, 'min' => $this->min, 'max' => $this->max, 'by' => $this->by, 'verified' => $this->verified ? '1' : null, 'condition' => $this->condition, 'brand' => $this->brand, 'model' => $this->model,
+            'upazila' => $this->upazila, 'union' => $this->union, 'min' => $this->min, 'max' => $this->max, 'by' => $this->by, 'verified' => $this->verified ? '1' : null, 'condition' => $this->condition, 'brand' => $this->brand, 'model' => $this->model,
             'f' => array_map(fn ($v) => is_string($v) ? $v : array_filter($v, fn ($n) => $n !== null), $this->details),
             'sort' => $this->sort === 'new' ? null : $this->sort,
         ], $change), fn ($v) => $v !== null && $v !== '' && $v !== []);

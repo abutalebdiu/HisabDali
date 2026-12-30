@@ -5,6 +5,8 @@ namespace App\Modules\Operations\Requests;
 use App\Http\Requests\FormRequest;
 use App\Models\Activity;
 use App\Models\Unit;
+use App\Modules\Documents\Requests\TakesRecordPhotos;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Support\Access\CurrentBusiness;
 use App\Support\FieldRules;
 use App\Support\Fields\CustomFields;
@@ -21,6 +23,8 @@ use Illuminate\Validation\Rule;
  */
 class ActivityRequest extends FormRequest
 {
+    use TakesRecordPhotos;
+
     public function authorize(): bool
     {
         // Checked on the route (permission middleware) and in the controller (update_own).
@@ -87,6 +91,8 @@ class ActivityRequest extends FormRequest
             'payment_account_id' => ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('is_payment_account', true)],
             'expense_account_id' => ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)->where('account_type', 'expense')],
             'confirm_checks' => ['boolean'],
+            // Batch 50: photos come with a new entry; later they have a form of their own.
+            ...($creating ? $this->recordPhotoRules(RecordPhotos::ACTIVITY) : []),
             ...CustomFields::rules($this->customFields(), 'attributes', $existing, $activity instanceof Activity ? $activity->created_at : null),
         ];
     }
@@ -98,6 +104,11 @@ class ActivityRequest extends FormRequest
                 $v->errors()->add('cost', __('activities.msg.cost_needs_amount'));
             }
         });
+    }
+
+    public function messages(): array
+    {
+        return $this->recordPhotoMessages(RecordPhotos::ACTIVITY);
     }
 
     public function attributes(): array

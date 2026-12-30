@@ -39,6 +39,7 @@ class AdminMenu
             ]],
             ['location', [
                 ['locations', 'admin.locations.index', 'admin.location.view', 'pin'],
+                ['location_imports', 'admin.location_imports.index', 'admin.location.import', 'arrow'],
                 ['villages', 'admin.villages.index', 'admin.village.approve', 'check'],
             ]],
             ['master', [

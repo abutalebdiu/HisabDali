@@ -10,6 +10,7 @@ use App\Support\Access\CurrentBusiness;
 use App\Support\BanglaInput;
 use App\Support\FieldRules;
 use App\Support\Site\Locations;
+use App\Support\Site\UnionPick;
 use App\Support\Site\Upazilas;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -52,6 +53,8 @@ class SellerStoreRequest extends FormRequest
             'has_pickup' => $this->boolean('has_pickup'),
             'is_published' => $this->boolean('is_published'),
             'open_days' => array_values((array) $this->input('open_days', [])),
+            // A union of another upazila is one that was not picked again (batch 50).
+            'union_name' => UnionPick::read(is_string($d = $this->input('district')) ? $d : null, is_string($u = $this->input('upazila')) ? $u : null, $this->input('union_name')),
         ]);
     }
 
@@ -71,6 +74,7 @@ class SellerStoreRequest extends FormRequest
             'phone' => ['nullable', 'required_if:show_phone,true', ...FieldRules::mobile()],
             'district' => ['required', ...FieldRules::oneOf(array_keys(Locations::districts()))],
             'upazila' => ['required', 'string', Upazilas::rule($this->input('district'))],
+            'union_name' => ['nullable', 'string'],
             'address_line' => ['nullable', ...FieldRules::shortText(200)],
             'open_days' => ['array'],
             'open_days.*' => ['string', Rule::in(SellerStore::DAYS)],
@@ -118,7 +122,7 @@ class SellerStoreRequest extends FormRequest
     public function attributes(): array
     {
         $names = [];
-        foreach (['name', 'slug', 'about', 'show_phone', 'phone', 'district', 'upazila', 'address_line', 'open_days', 'opens_at', 'closes_at', 'has_pickup', 'is_published', 'logo', 'cover'] as $field) {
+        foreach (['name', 'slug', 'about', 'show_phone', 'phone', 'district', 'upazila', 'union_name', 'address_line', 'open_days', 'opens_at', 'closes_at', 'has_pickup', 'is_published', 'logo', 'cover'] as $field) {
             $names[$field] = __('seller_store.fields.'.$field);
         }
 

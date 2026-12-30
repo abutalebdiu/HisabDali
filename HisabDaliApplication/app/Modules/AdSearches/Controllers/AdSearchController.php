@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
 class AdSearchController extends Controller
 {
     /** What may stand in the address of a list of ads. */
-    private const KEYS = ['in', 'q', 'district', 'upazila', 'min', 'max', 'by', 'verified', 'condition', 'brand', 'model', 'f'];
+    private const KEYS = ['in', 'q', 'district', 'upazila', 'union', 'min', 'max', 'by', 'verified', 'condition', 'brand', 'model', 'f'];
 
     public function index(Request $request): Response
     {

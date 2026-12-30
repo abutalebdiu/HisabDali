@@ -3,6 +3,8 @@
 namespace App\Modules\PettyCash\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\Documents\Requests\TakesRecordPhotos;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\IncomeExpense\Support\IncomeExpenseSettings;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\PettyCash\Support\PettySettings;
@@ -11,6 +13,7 @@ use App\Modules\Stock\Support\Num;
 use App\Support\Access\CurrentBusiness;
 use App\Support\Display;
 use App\Support\FieldRules;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -21,11 +24,13 @@ use Illuminate\Validation\Validator;
  * (open − costs) (edge case "Over-return": validation.max with that
  * amount); extra only when costs pass what is open; "পুরো হিসাব মিলেছে"
  * (full) needs everything open accounted for (BR-M13.17-02). The voucher
- * type checks all of it again inside the transaction. Receipts per line:
- * not built (Documents has no voucher owner yet; batch report).
+ * type checks all of it again inside the transaction. Batch 50: a receipt
+ * for a cost, or photos for the whole.
  */
 class StaffSettlementRequest extends FormRequest
 {
+    use TakesRecordPhotos;
+
     public function authorize(): bool
     {
         return true;
@@ -54,6 +59,8 @@ class StaffSettlementRequest extends FormRequest
                     ->where('account_type', 'expense')->where('is_category', true)->whereNotIn('code', IncomeExpenseSettings::codes('not_offered.expense'))],
             'lines.*.amount' => ['nullable', 'required_with:lines.*.account_id', ...FieldRules::money()],
             'lines.*.note' => ['nullable', ...FieldRules::shortText($note)],
+            'lines.*.receipt' => ['nullable', ...$this->recordPhotoFile(RecordPhotos::VOUCHER)],
+            ...$this->recordPhotoRules(RecordPhotos::VOUCHER),
             'returned_amount' => ['nullable', ...FieldRules::moneyOrZero()],
             'extra_paid' => ['nullable', ...FieldRules::moneyOrZero()],
             'return_account_id' => ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', $business)
@@ -67,6 +74,11 @@ class StaffSettlementRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $v) {
+            // Batch 50: a receipt of a cost nobody wrote down would be lost without a word.
+            foreach ($this->receiptRows() as $i => $file) {
+                in_array($i, $this->costRows(), true) || $v->errors()->has('lines.'.$i.'.*') || $v->errors()->add('lines.'.$i.'.receipt', __('record_photos.errors.line_amount'));
+            }
+
             if ($v->errors()->isNotEmpty()) {
                 return;
             }
@@ -105,6 +117,36 @@ class StaffSettlementRequest extends FormRequest
         });
     }
 
+    public function messages(): array
+    {
+        return $this->recordPhotoMessages(RecordPhotos::VOUCHER) + $this->recordPhotoMessages(RecordPhotos::VOUCHER, 'lines.*.receipt');
+    }
+
+    /** The receipt of each cost and the photos of the whole, for RecordPhotos::during(). @return list<array{file: UploadedFile, line?: int, row?: int}> */
+    public function receipts(): array
+    {
+        $out = $this->photos();
+        $rows = $this->costRows();
+
+        foreach ($this->receiptRows() as $i => $file) {
+            $out[] = ['file' => $file, 'line' => (int) array_search($i, $rows, true), 'row' => $i];
+        }
+
+        return $out;
+    }
+
+    /** @return array<int|string, UploadedFile> by the number of the row in the form */
+    private function receiptRows(): array
+    {
+        return array_filter(array_map(fn ($line) => is_array($line) ? ($line['receipt'] ?? null) : null, (array) $this->file('lines', [])), fn ($f) => $f instanceof UploadedFile);
+    }
+
+    /** The rows of the form that are a cost, in the order serviceData() gives them. @return list<int|string> */
+    private function costRows(): array
+    {
+        return array_keys(array_filter((array) $this->input('lines', []), fn ($line) => is_array($line) && ($line['amount'] ?? null) !== null && ($line['amount'] ?? '') !== '' && ! empty($line['account_id'])));
+    }
+
     public function attributes(): array
     {
         return [
@@ -112,6 +154,7 @@ class StaffSettlementRequest extends FormRequest
             'lines.*.account_id' => __('petty_cash.settle.account_id'),
             'lines.*.amount' => __('petty_cash.settle.amount'),
             'lines.*.note' => __('petty_cash.settle.line_note'),
+            'lines.*.receipt' => __('record_photos.field.line'),
             'returned_amount' => __('petty_cash.settle.returned_amount'),
             'extra_paid' => __('petty_cash.settle.extra_paid'),
             'return_account_id' => __('petty_cash.settle.return_account_id'),

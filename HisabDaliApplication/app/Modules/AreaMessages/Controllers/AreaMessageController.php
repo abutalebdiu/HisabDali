@@ -50,7 +50,7 @@ class AreaMessageController extends Controller
         return view('area_messages::admin.place', [
             'message' => $message, 'at' => $at, 'words' => $words,
             'found' => $words === '' ? null : LocationSearch::run($words, AreaMessage::LEVELS, 30),
-            'below' => $at === null ? Division::query()->active()->ordered()->get() : ($at->level() === 'union' ? collect() : $at->childLocations()->active()->ordered()->get()),
+            'below' => $at === null ? Division::query()->active()->ordered()->get() : ($at->level() === 'union' ? collect() : $at->childLocations()->active()->pickable()->ordered()->get()),
         ]);
     }
 

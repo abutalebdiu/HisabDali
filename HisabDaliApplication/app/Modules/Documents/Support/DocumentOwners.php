@@ -54,7 +54,9 @@ class DocumentOwners
     public static function canView(Model $owner): bool
     {
         // Batch 34 (M56.02): the pictures of the own papers are seen, added and removed on their own page only.
-        return ! $owner instanceof \App\Modules\MyPapers\Models\MyPaper && Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner))
+        return ! $owner instanceof \App\Modules\MyPapers\Models\MyPaper
+            // Batch 50: nor the photos of an entry (RecordPhotos).
+            && ! in_array(Document::ownerTypeOf($owner), RecordPhotos::TYPES, true) && Access::allows('core.document.document.view') && Access::allowsAny(self::viewKeys($owner))
             // Batch 34 (M55.01): nor of somebody who is here only for a role the reader may not see.
             && (! $owner instanceof Party || Party::query()->shown()->whereKey($owner->getKey())->exists())
             // Batch 28 (M45.01): who sees only the own sites sees no papers of another one.

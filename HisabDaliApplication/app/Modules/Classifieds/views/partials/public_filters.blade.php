@@ -5,7 +5,7 @@
 --}}
 @php
     use App\Modules\Classifieds\Support\AdFilters; use App\Modules\Classifieds\Support\AdTree; use App\Modules\Classifieds\Support\AdVehicles; use App\Modules\Classifieds\Support\OptionLines;
-    use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog; use App\Support\Site\Upazilas;
+    use App\Support\Display; use App\Support\Site\Locations; use App\Support\Site\SampleCatalog; use App\Support\Site\Unions; use App\Support\Site\Upazilas;
     $category = $filters->category;
     $used = ! $filters->isPlain() || $filters->picked;
     $brands = $category ? AdFilters::brandOptions($category) : [];
@@ -53,7 +53,20 @@
                     <option value="">{{ __('ads_public.place.any_upazila') }}</option>
                     @foreach (Upazilas::names($filters->district) as $name)<option value="{{ $name }}" @selected($filters->upazila === $name)>{{ Upazilas::label($filters->district, $name) }}</option>@endforeach
                 </select>
+                @if ($filters->upazila === null)<p class="help">{{ __('storefront.union.after_upazila', ['button' => __('market.filters.apply')]) }}</p>@endif
             </div>
+            {{-- M16.02 (batch 50): only where the upazila has unions; another upazila clears it. --}}
+            @if ($filters->upazila !== null && Unions::of($filters->district, $filters->upazila) !== [])
+                <div id="ad_union_box">
+                    <label for="ad_union" class="label">{{ __('storefront.union.label') }}</label>
+                    <input type="hidden" name="union_of" value="{{ $filters->upazila }}">
+                    <select id="ad_union" name="union" class="input h-11">
+                        <option value="">{{ __('storefront.union.any') }}</option>
+                        @foreach (Unions::names($filters->district, $filters->upazila) as $name)<option value="{{ $name }}" @selected($filters->union === $name)>{{ Unions::label($filters->district, $filters->upazila, $name) }}</option>@endforeach
+                    </select>
+                </div>
+                <script>for (const id of ['ad_district', 'ad_upazila']) document.getElementById(id).addEventListener('change', () => { document.getElementById('ad_union').value = ''; document.getElementById('ad_union_box').hidden = true; });</script>
+            @endif
         @else
             <p class="help">{{ __('ads_public.filter.upazila_after') }}</p>
         @endif

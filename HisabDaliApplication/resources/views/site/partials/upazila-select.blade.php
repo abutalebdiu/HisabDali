@@ -9,15 +9,17 @@
     Upazila or city corporation picked from the district's list (M03.02, M03.10).
     Without JavaScript every district's list shows, grouped; with it only the
     list of the district chosen in #{{ $districtId }} shows. The Bangla name is
-    the value, so "same upazila" checks (M19.09) keep working.
+    the value, so "same upazila" checks (M19.09) keep working. A former name
+    kept in an old record picks the place under its present name (batch 50).
 --}}
 <select id="{{ $id }}" name="{{ $name }}" @if (! empty($required)) required @endif class="{{ $class ?? 'input' }}" data-upazila-for="{{ $districtId }}">
     <option value="">{{ __('location.upazila_pick') }}</option>
     @foreach (Locations::grouped() as $division => $districts)
         @foreach ($districts as $key => $districtName)
             <optgroup label="{{ $districtName }}" data-district="{{ $key }}">
+                @php $now = $selected === '' ? '' : Upazilas::current($key, $selected); @endphp
                 @foreach (Upazilas::of($key) as [$bn, $enName])
-                    <option value="{{ $bn }}" @selected($selected === $bn)>{{ $en ? $enName : $bn }}</option>
+                    <option value="{{ $bn }}" @selected($now === $bn)>{{ $en ? $enName : $bn }}</option>
                 @endforeach
             </optgroup>
         @endforeach

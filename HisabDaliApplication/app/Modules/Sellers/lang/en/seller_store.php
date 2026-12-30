@@ -19,6 +19,7 @@ return [
         'phone' => 'Store phone',
         'district' => 'District',
         'upazila' => 'Upazila or thana',
+        'union_name' => 'Union or pourashava',
         'address_line' => 'Address',
         'open_days' => 'Open on',
         'opens_at' => 'Opens',
@@ -29,6 +30,7 @@ return [
         'cover' => 'Wide picture on top',
     ],
     'help' => [
+        'union_name' => 'Not a must. With it, buyers near you find your shop when they look in their union. Everyone sees it.',
         'slug' => 'Small English letters, digits and hyphens. The page will be at :base/ followed by this.',
         'about' => 'What you sell, since when, and where you deliver.',
         'address_line' => 'Everyone sees this. Leave it empty if you do not want to give a home address.',

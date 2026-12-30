@@ -87,6 +87,7 @@
     </dl>
 
     @includeIf('input_use::partials.activity_inputs', ['activity' => $activity])
+    @include('documents::partials.record_photos', ['record' => $activity])
 
     @if ($canCancel)
         <form method="POST" action="{{ route('panel.activities.cancel', $activity) }}" class="card mt-4 space-y-3">

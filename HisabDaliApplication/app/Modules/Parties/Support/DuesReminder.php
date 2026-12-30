@@ -76,7 +76,7 @@ final class DuesReminder
 
         if ($statement['enabled'] && $isMonthEnd) {
             foreach (self::monthEndParties($business, $dues, $now) as [$party, $due, $oldest]) {
-                $log = PartySms::deliver($business, $party, PartySms::monthlyText($business, $due, $now), 'monthly_statement', 'statement', null, null, $due, $oldest);
+                $log = StatementLinks::send($business, $party, $due, $now, 'monthly_statement', null, $oldest);
                 $log->wentOut() ? $out['sent']++ : $out['not_sent']++;
             }
         }

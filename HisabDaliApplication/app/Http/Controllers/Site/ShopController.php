@@ -19,6 +19,7 @@ use App\Support\Site\Locations;
 use App\Support\Site\SampleCatalog;
 use App\Support\Site\ShopBag;
 use App\Support\Site\ShopCatalog;
+use App\Support\Site\UnionPick;
 use App\Support\Site\Upazilas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,11 +44,13 @@ class ShopController extends Controller
         $data = $request->validate([
             'district' => ['nullable', 'string', 'in:'.implode(',', array_keys(Locations::districts()))],
             'upazila' => ['nullable', 'string', 'max:80'],
+            'union' => ['nullable', 'string', 'max:100'],
+            'union_of' => ['nullable', 'string', 'max:80'],
         ]);
         $district = $data['district'] ?? null ?: null;
         // The upazila of the district that was there before the change is not one of the new one's.
-        $upazila = $district !== null && Upazilas::valid($district, $data['upazila'] ?? null) ? $data['upazila'] : null;
-        BuyerArea::pick($district, $upazila);
+        $upazila = $district !== null && Upazilas::valid($district, $data['upazila'] ?? null) ? Upazilas::current($district, $data['upazila']) : null;
+        BuyerArea::pick($district, $upazila, UnionPick::read($district, $upazila, $data['union'] ?? null, $data['union_of'] ?? null));
 
         return back()->with('status', $district === null
             ? __('storefront.area.cleared')

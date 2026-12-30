@@ -31,7 +31,7 @@ return [
     'kept' => '(কর ও ভবিষ্য তহবিলে রাখা :amount বাদে)',
     'pages' => ['staff_funds' => 'কর, তহবিল ও গ্র্যাচুইটি', 'staff_book' => 'বেতনের খাতা', 'staff_payments' => 'বেতন দেওয়া', 'staff_advances' => 'অগ্রিম'],
     'rules' => [
-        'staff_payment_v1' => 'বেতন দেওয়া', 'staff_advance_v1' => 'অগ্রিম দেওয়া', 'staff_leaving_v1' => 'চাকরি শেষের হিসাব', 'staff_advance_back_v1' => 'অগ্রিম ফেরত', 'wage_bill_v1' => 'খামারের মজুরি', 'wage_payment_v1' => 'মজুরি দেওয়া',
+        'staff_payment_v1' => 'বেতন দেওয়া', 'staff_advance_v1' => 'অগ্রিম দেওয়া', 'staff_leaving_v1' => 'চাকরি শেষের হিসাব', 'staff_advance_back_v1' => 'অগ্রিম ফেরত', 'wage_bill_v1' => 'খামারের মজুরি', 'wage_payment_v1' => 'মজুরি দেওয়া', 'wage_payment_v2' => 'মজুরি দেওয়া', 'wage_advance_v1' => 'খামারের কাজের অগ্রিম', 'advance_return_v1' => 'খামারের অগ্রিম ফেরত',
     ],
     'mine' => [
         'title' => 'আমার বেতন ও অগ্রিম', 'intro' => 'আমার কত পাওনা, কত অগ্রিম আছে আর কবে কত পেয়েছি।', 'owed' => 'আমার পাওনা', 'overpaid' => 'বেশি পেয়েছি', 'out' => 'আমার অগ্রিম', 'advances' => 'আমার অগ্রিমের তালিকা', 'none' => 'কোনো অগ্রিম নেই।',

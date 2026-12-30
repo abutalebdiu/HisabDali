@@ -6,6 +6,7 @@ use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdSanction;
 use App\Support\Display;
 use Closure;
+use App\Support\Site\Upazilas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -117,7 +118,7 @@ final class AdMarket
             $number('land_size') && isset($details['land_unit']) => [['place', fn (Builder $q) => $about('land_size')($q)->where('ads.details->land_unit', $details['land_unit'])]],
             $number('beds') => [['place', fn (Builder $q) => $place($q)->where('ads.details->beds', (string) $details['beds'])]],
             // A room or a seat: the same for whom, in the same upazila.
-            isset($details['for_whom']) && $ad->upazila !== null => [['place', fn (Builder $q) => $place($q)->where('ads.upazila', $ad->upazila)->where('ads.details->for_whom', $details['for_whom'])]],
+            isset($details['for_whom']) && $ad->upazila !== null => [['place', fn (Builder $q) => $place($q)->whereIn('ads.upazila', Upazilas::spellings($ad->district, $ad->upazila))->where('ads.details->for_whom', $details['for_whom'])]],
             default => [],
         };
     }

@@ -18,6 +18,7 @@ Route::prefix('locations/api')->name('locations.')->controller(LocationApiContro
     ->group(function () {
         Route::get('/search', 'search')->name('api_search');
         Route::get('/{level}', 'children')->where('level', Levels::PATTERN)->name('api_children');
+        Route::get('/{level}/{id}', 'show')->where('level', Levels::PATTERN)->whereUuid('id')->name('api_show');
     });
 
 Route::prefix('locations')->name('locations.')->controller(LocationController::class)->group(function () use ($uuid) {

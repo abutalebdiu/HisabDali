@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Voucher;
 use App\Modules\Cashbook\Support\MoneyAccounts;
+use App\Modules\Documents\Support\RecordPhotoException;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\PettyCash\Models\PettyCashBox;
 use App\Modules\PettyCash\Requests\StaffAdvanceRequest;
@@ -89,7 +91,8 @@ class StaffCashController extends Controller
             'defaultSource' => $this->pettyAccountId(),
             'rows' => max(3, count((array) old('lines', []))),
             'maxRows' => (int) PettySettings::get('settlement_lines_max'),
-            'settlements' => StaffCash::settlements($advance),
+            'settlements' => $settlements = StaffCash::settlements($advance),
+            'photoCounts' => RecordPhotos::counts(RecordPhotos::VOUCHER, $settlements->map(fn (Voucher $v) => (string) $v->getKey())->all()),
             'today' => PettySettings::today(),
         ]);
     }
@@ -99,7 +102,9 @@ class StaffCashController extends Controller
         abort_unless($advance->voucher_type === 'staff_advance', 404);
 
         try {
-            $voucher = StaffCash::settle($advance, $request->serviceData(), $request->user()?->getKey());
+            [$voucher, $dropped] = RecordPhotos::during(CurrentBusiness::get(), $request->receipts(), fn () => StaffCash::settle($advance, $request->serviceData(), $request->user()?->getKey()));
+        } catch (RecordPhotoException $e) {
+            return back()->withInput()->withErrors([$e->field => $e->userMessage()]);
         } catch (\Throwable $e) {
             return $this->failed($e, 'returned_amount');
         }
@@ -108,7 +113,7 @@ class StaffCashController extends Controller
 
         return redirect()->route('panel.staff_cash.index')->with('success', __($left > 0 ? 'petty_cash.flash.part_settled' : 'petty_cash.flash.settled', [
             'number' => $voucher->number, 'name' => (string) $advance->party?->name, 'left' => Money::show($left),
-        ]));
+        ]).($dropped === null ? '' : ' '.$dropped));
     }
 
     /** The first petty cash box's account: the default "from" and "into" (SRS defaults). */

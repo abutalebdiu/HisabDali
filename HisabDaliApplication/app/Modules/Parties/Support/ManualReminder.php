@@ -52,7 +52,7 @@ final class ManualReminder
             $ready[] = [
                 'party' => $party,
                 'due' => $due,
-                'body' => $template === 'statement' ? PartySms::monthlyText($business, $due, now('Asia/Dhaka')) : PartySms::reminderText($business, $due),
+                'body' => $template === 'statement' ? StatementLinks::sample($business, $due, now('Asia/Dhaka')) : PartySms::reminderText($business, $due),
                 'oldest' => $oldest[$id]['oldest'] ?? null,
             ];
         }
@@ -71,7 +71,10 @@ final class ManualReminder
         $out = ['sent' => 0, 'not_sent' => 0];
 
         foreach ($ready as $row) {
-            $log = PartySms::deliver($business, $row['party'], $row['body'], 'manual', $template === 'statement' ? 'statement' : 'dues_reminder', null, $userId, $row['due'], $row['oldest']);
+            // Batch 50: a statement may carry a link, one for each party, made only now.
+            $log = $template === 'statement'
+                ? StatementLinks::send($business, $row['party'], $row['due'], now('Asia/Dhaka'), 'manual', $userId, $row['oldest'])
+                : PartySms::deliver($business, $row['party'], $row['body'], 'manual', 'dues_reminder', null, $userId, $row['due'], $row['oldest']);
             $log->wentOut() ? $out['sent']++ : $out['not_sent']++;
         }
 

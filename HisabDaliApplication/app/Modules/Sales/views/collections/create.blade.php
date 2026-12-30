@@ -15,6 +15,7 @@
 <x-layouts.panel :title="__('collections.new')">
     <a href="{{ route('panel.collections.index') }}" class="btn-link !px-0">← {{ __('collections.title') }}</a>
     <h1 class="text-xl sm:text-2xl font-semibold mt-1 mb-4">{{ __('collections.new') }}</h1>
+    @include('ai_drafts::partials.say_link', ['kind' => 'collection']) {{-- batch 50 (M36.02) --}}
 
     {{-- Pick the buyer first: a plain GET, so the page works without scripts. --}}
     <form method="GET" action="{{ route('panel.collections.create') }}" class="card flex flex-wrap sm:flex-nowrap gap-2 items-end max-w-3xl mb-4">

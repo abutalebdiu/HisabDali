@@ -102,7 +102,7 @@
                     <button type="submit" class="btn-secondary">{{ __('service_providers.area.open') }}</button>
                 </form>
                 @if ($district !== null)
-                    @php $now = $chosen[$district] ?? []; $boxes = \App\Support\TickBox::picked('upazilas', array_filter($now)); @endphp
+                    @php $now = array_map(fn ($u) => $u === null ? null : Upazilas::current($district, $u), $chosen[$district] ?? []); $boxes = \App\Support\TickBox::picked('upazilas', array_filter($now)); @endphp
                     <form method="POST" action="{{ route('panel.service_provider.areas') }}" class="mt-4 rounded-xl border border-gray-200 p-4">
                         @csrf @method('PUT')
                         <input type="hidden" name="area_district" value="{{ $district }}">

@@ -2,6 +2,9 @@
 
 namespace App\Modules\Sms\Support;
 
+use App\Support\Display;
+use Illuminate\Support\Facades\Lang;
+
 /**
  * Picks the gateway for business SMS (M22.06). Written by hand.
  *
@@ -28,6 +31,19 @@ final class SmsGateways
     public static function current(): SmsGateway
     {
         return app()->bound(SmsGateway::class) ? app(SmsGateway::class) : self::make();
+    }
+
+    /** Why an SMS did not go, in words; a code of the company that we have no words for is shown as its number, and what a person typed stays as typed. Added by hand (batch 50). */
+    public static function why(?string $error, ?string $locale = null): string
+    {
+        $error = (string) $error;
+
+        return match (true) {
+            $error === '' => '',
+            preg_match('/^[a-z0-9_]+$/', $error) === 1 && Lang::has('sms.errors.'.$error, $locale) => (string) __('sms.errors.'.$error, [], $locale),
+            preg_match('/^bulksmsbd_(\d+)$/', $error, $m) === 1 => (string) __('sms.company_code', ['code' => Display::digits($m[1])], $locale),
+            default => $error,
+        };
     }
 
     /** Short name kept on sms_messages.gateway. */

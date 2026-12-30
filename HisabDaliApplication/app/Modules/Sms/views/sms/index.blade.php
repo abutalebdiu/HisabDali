@@ -16,7 +16,7 @@
         <h1 class="text-xl sm:text-2xl font-semibold">{{ __('sms.title') }}</h1>
         <a href="{{ route('panel.sms.balance') }}" class="btn-secondary">@include('site.partials.icon', ['name' => 'chat', 'class' => 'h-4 w-4']) {{ __('sms.balance_now', ['count' => Display::quantity($balance)]) }}</a>
     </div>
-    <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('sms.intro') }}</p>
+    <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('sms.intro') }} {{ __('sms.sent_means') }}@allowed('core.notification.sms.update') {{ __('sms.not_arrived_hint', ['hours' => Display::number((int) \App\Modules\Sms\Support\SmsSettings::get('refund_hours'))]) }}@endallowed</p>
 
     <form method="GET" action="{{ route('panel.sms.index') }}" class="card !p-3 mb-4 grid grid-cols-2 sm:grid-cols-6 gap-2 items-end" role="search">
         <div class="col-span-1">

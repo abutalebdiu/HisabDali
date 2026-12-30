@@ -16,7 +16,7 @@
         <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200">{{ __('site.shop.count', ['count' => Display::number($products->total())]) }}</span>
     </div>
 
-    @include('site.partials.area-note', ['route' => 'shop.products', 'extra' => []])
+    @include('site.partials.area-note', ['route' => 'shop.products', 'extra' => [], 'found' => $products->total()])
 
     <div class="mt-5 grid gap-6 lg:grid-cols-4">
         <aside class="lg:col-span-1">

@@ -15,6 +15,7 @@ use App\Modules\ServiceProviders\Models\ServiceRate;
 use App\Modules\ServiceRatings\Support\Ratings;
 use App\Support\Audit\Audit;
 use App\Support\Display;
+use App\Support\Site\Upazilas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -303,12 +304,12 @@ final class Offers
     private static function worksIn(Builder $query, string $district, ?string $upazila): Builder
     {
         return $query->whereHas('areas', fn (Builder $q) => $q->where('district', $district)
-            ->when($upazila !== null, fn (Builder $w) => $w->where(fn (Builder $u) => $u->whereNull('upazila')->orWhere('upazila', $upazila))));
+            ->when($upazila !== null, fn (Builder $w) => $w->where(fn (Builder $u) => $u->whereNull('upazila')->orWhereIn('upazila', Upazilas::spellings($district, $upazila)))));
     }
 
     private static function near(Provider $p, string $district, ?string $upazila): int
     {
-        return $p->district !== $district ? 2 : ($upazila !== null && $p->upazila === $upazila ? 0 : 1);
+        return $p->district !== $district ? 2 : ($upazila !== null && Upazilas::current($district, $p->upazila) === Upazilas::current($district, $upazila) ? 0 : 1);
     }
 
     /** near: nearest, then cheapest; price: cheapest, then nearest; rating: best rated (those without stars after them), then as near. @param Collection<int, ProviderCard> $cards @return Collection<int, ProviderCard> */

@@ -97,7 +97,7 @@ class CourierController extends Controller
 
         return view('couriers::areas.edit', [
             'courier' => $courier, 'district' => $district,
-            'rows' => CourierArea::query()->where('courier_id', $courier->getKey())->where('district', $district)->get()->keyBy('upazila'),
+            'rows' => Couriers::areasOf($courier, $district),
         ]);
     }
 

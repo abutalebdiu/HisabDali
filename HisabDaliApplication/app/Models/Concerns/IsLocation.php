@@ -2,7 +2,9 @@
 
 namespace App\Models\Concerns;
 
+use App\Modules\Locations\Support\Import\PlaceCompare;
 use App\Support\BanglaInput;
+use App\Support\Site\PlaceNames;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,7 +42,15 @@ trait IsLocation
     {
         static::saving(function (Model $location) {
             $location->name_key = static::nameKey($location->name_bn);
+
+            // Records that store the name find their place under its old name too (batch 50).
+            if ($location->exists && $location->isDirty('name_bn') && ! in_array(static::LEVEL, ['division', 'district'], true)) {
+                $location->former_names = PlaceCompare::former($location->former_names, (string) $location->getOriginal('name_bn'), $location->name_bn) ?: null;
+            }
         });
+
+        // The drop-downs of the whole site read these names out of a cache (batch 50).
+        static::saved(fn () => static::LEVEL === 'village' ? null : PlaceNames::changed());
     }
 
     public function initializeIsLocation(): void
@@ -50,6 +60,7 @@ trait IsLocation
             'lng' => 'decimal:6',
             'valid_from' => 'date:Y-m-d',
             'valid_to' => 'date:Y-m-d',
+            'former_names' => 'array',
         ]);
 
         if (! array_key_exists('status', $this->attributes)) {
@@ -126,12 +137,26 @@ trait IsLocation
         return $query->where($this->qualifyColumn('status'), self::statusActive());
     }
 
+    /** What may be a step of an address; Upazila leaves metropolitan thanas out. */
+    public function scopePickable(Builder $query): Builder
+    {
+        return $query;
+    }
+
     /** List order: Bangla name in Bangla, English name in English (BR-M03-06). */
     public function scopeOrdered(Builder $query): Builder
     {
         return app()->getLocale() === 'en'
             ? $query->orderByRaw('coalesce(name_en, name_bn)')
             : $query->orderBy('name_bn');
+    }
+
+    /** Kinds together, city corporations before upazilas, unions before pourashavas and wards (batch 50). */
+    public function scopeByKind(Builder $query): Builder
+    {
+        $first = static::TYPES[0] === 'upazila' ? ['city_corporation', 'upazila', 'thana'] : static::TYPES;
+
+        return $query->orderByRaw('array_position(array['.implode(',', array_fill(0, count($first), '?')).'], type::text)', $first);
     }
 
     /** Text search over the Bangla name, the English name and the geo code. */
@@ -266,11 +291,27 @@ trait IsLocation
     {
         return static::query()
             ->active()
+            ->pickable()
             ->when(static::PARENT_KEY !== null, fn (Builder $q) => $q->where(static::PARENT_KEY, $parentId))
+            ->when(static::hasTypes(), fn (Builder $q) => $q->byKind())
             ->ordered()
             ->get()
             ->mapWithKeys(fn (Model $place) => [$place->getKey() => $place->optionLabel()])
             ->all();
+    }
+
+    /**
+     * The same list in groups by kind ("উপজেলা", "সিটি কর্পোরেশন"), or plain
+     * when there is one kind (AC-M03.02-01, AC-M03.03-01; batch 50).
+     *
+     * @return array<string, string>|array<string, array<string, string>>
+     */
+    public static function groupedOptions(?string $parentId = null): array
+    {
+        $rows = static::query()->active()->pickable()->where(static::PARENT_KEY, $parentId)->byKind()->ordered()->get();
+        $groups = $rows->groupBy('type')->map(fn ($some) => $some->mapWithKeys(fn (Model $place) => [$place->getKey() => $place->optionLabel()])->all());
+
+        return $groups->count() < 2 ? ($groups->first() ?? []) : $groups->mapWithKeys(fn (array $some, string $type) => [__('locations.types.'.$type) => $some])->all();
     }
 
     /** Today in Asia/Dhaka, the default "in force from" day. */

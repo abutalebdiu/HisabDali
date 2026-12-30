@@ -11,13 +11,16 @@
 <x-layouts.admin :title="__('locations.title')">
     <div class="flex flex-wrap items-start justify-between gap-3 mb-1">
         <h1 class="text-xl sm:text-2xl font-semibold">{{ __('locations.title') }}</h1>
+        @allowed('admin.location.import')
+        <a href="{{ route('admin.location_imports.index') }}" class="btn-secondary sm:ml-auto">{{ __('location_imports.title') }}</a>
+        @endallowed
         @allowed('admin.location.update')
         <a href="{{ route('admin.locations.create', 'division') }}" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">@include('site.partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) {{ __('locations.add_division') }}</a>
         @endallowed
     </div>
     <p class="text-sm text-gray-600 mb-4 max-w-2xl">{{ __('locations.intro') }}</p>
 
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-5 mb-4">
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-6 mb-4">
         @foreach ($counts as $level => $count)
             <div class="card !p-3">
                 <p class="text-xs text-gray-500">{{ __('locations.levels_many.'.$level) }}</p>

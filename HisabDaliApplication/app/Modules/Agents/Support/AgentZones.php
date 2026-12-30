@@ -12,6 +12,7 @@ use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\ParcelWeight;
 use App\Modules\Stock\Support\Num;
 use App\Support\Site\Locations;
+use App\Support\Site\Unions;
 use App\Support\Site\Upazilas;
 
 /**
@@ -84,10 +85,14 @@ final class AgentZones
             }
         }
 
-        return null;
+        // A former name (batch 50).
+        return Upazilas::valid($district, $typed) ? Upazilas::current($district, $typed) : null;
     }
 
-    /** The union of this upazila whose name stands in an address; the longest name wins. */
+    /**
+     * The union of this upazila whose name stands in an address; the longest name wins. Many unions have the name of
+     * their upazila or district, which stands at the end of most addresses: such a one counts only as "আমতলী ইউনিয়ন".
+     */
     public static function unionIn(string $district, string $upazila, string $address): ?string
     {
         $address = mb_strtolower($address);
@@ -97,15 +102,24 @@ final class AgentZones
             return null;
         }
 
-        return Union::query()->where('upazila_id', $row->getKey())->get(['name_bn', 'name_en'])
-            ->filter(fn (Union $u) => collect([$u->name_bn, $u->name_en])->contains(fn ($n) => filled($n) && preg_match('/(?<![\p{L}\p{M}])'.preg_quote(mb_strtolower((string) $n), '/').'/u', $address) === 1))
+        $address = Union::nameKey($address);
+        $place = Locations::district($district);
+        $wider = array_map(fn (?string $n) => trim((string) preg_replace('/\s*(সদর|sadar)$/u', '', Union::nameKey($n))), [$row->name_bn, $row->name_en, $place['bn'] ?? null, $place['en'] ?? null]);
+        $stands = function (?string $name) use ($address, $wider): bool {
+            $name = Union::nameKey($name);
+
+            return $name !== '' && preg_match('/(?<![\p{L}\p{M}])'.preg_quote($name, '/').(in_array($name, $wider, true) ? '\s*(ইউনিয়ন|ইউপি|union|up\b)' : '').'/u', $address) === 1;
+        };
+
+        return Union::query()->where('upazila_id', $row->getKey())->active()->get(['name_bn', 'name_en', 'former_names'])
+            ->filter(fn (Union $u) => collect([$u->name_bn, $u->name_en, ...($u->former_names ?? [])])->contains($stands))
             ->sortByDesc(fn (Union $u) => mb_strlen((string) $u->name_bn))->first()?->name_bn;
     }
 
     private static function zone(DeliveryAgent $agent, string $district, string $upazila, ?string $union): ?AgentZone
     {
-        return $agent->zones->first(fn (AgentZone $z) => $z->district === $district && $z->upazila === $upazila
-            && ($union === null || (array) $z->unions === [] || in_array(self::plain($union), array_map(self::plain(...), (array) $z->unions), true)));
+        return $agent->zones->first(fn (AgentZone $z) => $z->district === $district && Upazilas::current($district, $z->upazila) === $upazila
+            && ($union === null || (array) $z->unions === [] || in_array(self::plain($union), array_map(fn ($typed) => self::plain(Unions::current($district, $upazila, self::plain((string) $typed))), (array) $z->unions), true)));
     }
 
     /** "কুল্লা ইউনিয়ন" and "কুল্লা" are one. */

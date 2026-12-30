@@ -5,6 +5,7 @@ namespace App\Modules\Labour\Models;
 use App\Models\Account;
 use App\Models\Concerns\BelongsToBusiness;
 use App\Models\User;
+use App\Models\Voucher;
 use App\Modules\Parties\Models\Party;
 use App\Support\Sync\HasClientId;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,8 +24,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * rule wage_payment.v1): Dr 2020 Wages payable (worker) / Cr the payment
  * account. A reversal swaps every line (Posting::reverse).
  *
- * Stand-in: the SRS makes it a `wage_payment` voucher (WP-… number);
- * vouchers come with M13 in MS3, so this table holds it until then.
+ * Since batch 50 (M07.03) a payment written on the farm's own page is a
+ * wage_payment voucher (WP-… number, voucher_id): deduct_paisa is what was
+ * taken off an advance besides the money of amount_paisa, or instead of it.
+ * Its row follows the voucher (WageKeeper). A payment made with an attendance
+ * row or by a contractor (M45), and every older one, keeps its own entry.
  */
 class WagePayment extends Model
 {
@@ -49,6 +53,7 @@ class WagePayment extends Model
         return [
             'paid_on' => 'date',
             'amount_paisa' => 'integer',
+            'deduct_paisa' => 'integer',
             'reversed_at' => 'datetime',
         ];
     }
@@ -66,6 +71,18 @@ class WagePayment extends Model
     public function attendance(): BelongsTo
     {
         return $this->belongsTo(Attendance::class);
+    }
+
+    /** Batch 50: null for a payment with an entry of its own. */
+    public function voucher(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class)->withoutGlobalScope('business');
+    }
+
+    /** Wages that are settled by it: the money and what was taken off the advance. */
+    public function settledPaisa(): int
+    {
+        return (int) $this->amount_paisa + (int) $this->deduct_paisa;
     }
 
     public function creator(): BelongsTo

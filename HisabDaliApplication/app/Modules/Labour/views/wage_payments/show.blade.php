@@ -17,13 +17,14 @@
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <h1 class="text-xl sm:text-2xl font-semibold">{{ $payment->party?->name }}</h1>
-                    <p class="text-sm text-gray-600">{{ Display::date($payment->paid_on) }} · {{ $payment->account?->optionLabel() }}</p>
+                    <p class="text-sm text-gray-600">{{ Display::date($payment->paid_on) }}@if ($payment->account) · {{ $payment->account->optionLabel() }}@endif @if ($payment->voucher) · {{ $payment->voucher->number }}@endif</p>
                 </div>
                 @if ($payment->isReversed())
                     <span class="rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('wage_payments.reversed_badge') }}</span>
                 @endif
             </div>
-            <p @class(['text-3xl font-bold mt-4', 'text-emerald-700' => ! $payment->isReversed(), 'text-gray-400 line-through' => $payment->isReversed()])>{{ Money::show($payment->amount_paisa) }}</p>
+            <p @class(['text-3xl font-bold mt-4', 'text-emerald-700' => ! $payment->isReversed(), 'text-gray-400 line-through' => $payment->isReversed()])>{{ Money::show($payment->settledPaisa()) }}</p>
+            @if ($payment->deduct_paisa > 0)<p class="mt-1 text-sm text-gray-600">{{ __('wage_payments.parts', ['money' => Money::show($payment->amount_paisa), 'off' => Money::show($payment->deduct_paisa)]) }}</p>@endif
             <dl class="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
                 @if ($payment->attendance)
                     <div class="sm:col-span-2"><dt class="text-gray-500">{{ __('wage_payments.fields.attendance_id') }}</dt>
@@ -51,7 +52,7 @@
                     @if ($payment->isLinked())
                         <p class="help !mt-0">{{ __('wage_payments.linked_to_attendance') }}</p>
                     @else
-                        <p class="help !mt-0 mb-3">{{ __('wage_payments.help.reverse') }}</p>
+                        <p class="help !mt-0 mb-3">{{ __($payment->deduct_paisa > 0 ? 'wage_payments.help.reverse_off' : 'wage_payments.help.reverse') }}</p>
                         <form method="POST" action="{{ route('panel.wage_payments.reverse', $payment) }}" class="space-y-3" novalidate>
                             @csrf
                             <x-form.textarea name="reason" :label="__('attendance.fields.reason')" rows="2" maxlength="250" required />

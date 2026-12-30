@@ -22,12 +22,17 @@
             </h1>
             <p class="text-sm text-gray-500 mt-0.5">{{ Levels::kindLabel($place) }}@if ($ancestors) · {{ __('locations.under', ['parent' => end($ancestors)->label()]) }}@endif</p>
         </div>
-        @allowed('admin.location.update')
         <div class="flex flex-wrap gap-2">
+        @if ($active && in_array($childLevel, ['upazila', 'union', 'village'], true))
+            @allowed('admin.location.import')
+            <a href="{{ route('admin.location_imports.create', in_array($level, ['upazila', 'union'], true) ? ['scope' => $level.':'.$place->getKey()] : []) }}" class="btn-secondary">{{ __('location_imports.for_place') }}</a>
+            @endallowed
+        @endif
+        @allowed('admin.location.update')
             <a href="{{ route('admin.locations.edit', [$level, $place->getKey()]) }}" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('ui.edit') }}</a>
             <a href="{{ route('admin.locations.change', [$level, $place->getKey()]) }}" class="btn-secondary">{{ __('locations.change.button') }}</a>
-        </div>
         @endallowed
+        </div>
     </div>
 
     @if ($current && ! $current->is($place))
@@ -47,6 +52,18 @@
                 <dd class="font-medium">{{ $place->name_en ?: __('locations.not_set') }}</dd>
                 <dt class="text-gray-500">{{ __('locations.fields.geo_code') }}</dt>
                 <dd class="font-mono">{{ $place->geo_code ? Display::number($place->geo_code) : __('locations.not_set') }}</dd>
+                @if ($place->former_names ?? null)
+                    <dt class="text-gray-500">{{ __('locations.former_names') }}</dt>
+                    <dd>{{ implode(', ', $place->former_names) }}</dd>
+                @endif
+                @if (filled($place->police ?? null))
+                    <dt class="text-gray-500">{{ __('locations.fields.police') }}</dt>
+                    <dd>{{ $place->police }}</dd>
+                @endif
+                @if ($thanaLine)
+                    <dt class="text-gray-500">{{ __('locations.types.thana') }}</dt>
+                    <dd>{{ $thanaLine }}</dd>
+                @endif
                 @if (filled($place->key ?? null))
                     <dt class="text-gray-500">{{ __('locations.in_old_list') }}</dt>
                     <dd class="font-mono">{{ $place->key }}</dd>
@@ -70,6 +87,18 @@
             </dl>
         </div>
 
+        @if ($wards !== null)
+            <section class="lg:col-span-2 card h-fit">
+                <h2 class="font-semibold">{{ __('locations.fields.linked_ward_ids') }}</h2>
+                <p class="text-sm text-gray-600 mt-1">{{ __('locations.thana_note') }}</p>
+                @forelse ($wards as $ward)
+                    <a href="{{ route('admin.locations.show', ['union', $ward->getKey()]) }}" class="mt-2 mr-2 inline-block rounded-full bg-gray-50 px-3 py-1 text-sm text-indigo-700 ring-1 ring-gray-200 hover:underline">{{ $ward->label() }}, {{ $ward->upazila?->label() }}</a>
+                @empty
+                    <p class="mt-2 text-sm text-gray-600">{{ __('locations.no_linked_wards') }}</p>
+                @endforelse
+            </section>
+        @endif
+
         @if ($childLevel)
             <section class="lg:col-span-2">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -83,15 +112,25 @@
 
                 <div class="flex flex-wrap items-center gap-2 mb-3">
                     @foreach (['active', 'all'] as $tab)
-                        <a href="{{ route('admin.locations.show', [$level, $place->getKey()] + array_filter(['show' => $tab === 'active' ? null : $tab, 'q' => $search ?: null])) }}"
+                        <a href="{{ route('admin.locations.show', [$level, $place->getKey()] + array_filter(['show' => $tab === 'active' ? null : $tab, 'q' => $search ?: null, 'kind' => $kind])) }}"
                            @class(['whitespace-nowrap rounded-full px-3 py-1.5 text-sm ring-1 ring-inset', 'bg-indigo-600 text-white ring-indigo-600' => $filter === $tab, 'bg-white text-gray-700 ring-gray-200 hover:bg-gray-50' => $filter !== $tab])>{{ __('locations.show_'.$tab) }}</a>
                     @endforeach
                     <form method="GET" action="{{ route('admin.locations.show', [$level, $place->getKey()]) }}" class="flex gap-2 w-full sm:w-auto sm:ml-auto" role="search">
                         @if ($filter !== 'active')<input type="hidden" name="show" value="{{ $filter }}">@endif
+                        @if ($kind)<input type="hidden" name="kind" value="{{ $kind }}">@endif
                         <input type="search" name="q" value="{{ $search }}" placeholder="{{ __('locations.children_search') }}" class="input sm:w-56" aria-label="{{ __('ui.search') }}">
                         <button type="submit" class="btn-secondary">{{ __('ui.search') }}</button>
                     </form>
                 </div>
+
+                @if (count($kinds) > 1)
+                    <nav class="flex flex-wrap gap-2 mb-3" aria-label="{{ __('locations.kind') }}">
+                        @foreach (['' => array_sum($kinds)] + $kinds as $type => $n)
+                            <a href="{{ route('admin.locations.show', [$level, $place->getKey()] + array_filter(['show' => $filter === 'active' ? null : $filter, 'q' => $search ?: null, 'kind' => $type ?: null])) }}" @if ((string) $kind === $type) aria-current="true" @endif
+                               @class(['whitespace-nowrap rounded-full px-3 py-1 text-xs ring-1 ring-inset', 'bg-indigo-50 text-indigo-800 ring-indigo-300 font-medium' => (string) $kind === $type, 'bg-white text-gray-700 ring-gray-200 hover:bg-gray-50' => (string) $kind !== $type])>{{ $type === '' ? __('locations.all_kinds') : __('locations.types.'.$type) }} ({{ Display::number($n) }})</a>
+                        @endforeach
+                    </nav>
+                @endif
 
                 @if ($children->isEmpty())
                     <p class="card text-gray-600">{{ $search === '' ? __('locations.no_children', ['level' => __('locations.levels.'.$childLevel)]) : __('ui.no_match') }}</p>
@@ -99,6 +138,7 @@
                     {{-- Phone: one card per place --}}
                     <div class="space-y-2 sm:hidden">
                         @foreach ($children as $child)
+                            @if (count($kinds) > 1 && ! $kind && ($loop->first || $child->type !== $children[$loop->index - 1]->type))<p class="pt-2 text-xs font-semibold text-gray-600">{{ Levels::kindLabel($child) }}</p>@endif
                             <a href="{{ route('admin.locations.show', [$childLevel, $child->getKey()]) }}" class="card !p-4 block">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
@@ -129,6 +169,9 @@
                             </thead>
                             <tbody>
                                 @foreach ($children as $child)
+                                    @if (count($kinds) > 1 && ! $kind && ($loop->first || $child->type !== $children[$loop->index - 1]->type))
+                                        <tr class="bg-gray-50"><th colspan="6" scope="rowgroup" class="text-left text-xs font-semibold text-gray-600">{{ Levels::kindLabel($child) }}</th></tr>
+                                    @endif
                                     <tr>
                                         <td>
                                             <a href="{{ route('admin.locations.show', [$childLevel, $child->getKey()]) }}" class="font-medium text-indigo-700 hover:underline">{{ $child->label() }}</a>

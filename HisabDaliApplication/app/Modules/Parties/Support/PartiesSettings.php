@@ -88,6 +88,8 @@ final class PartiesSettings
             'enabled' => false,
             'channel' => 'sms',
         ],
+        // Batch 50: the link in a statement SMS (StatementLinks).
+        'statement_link' => ['days' => 7, 'shows_days' => 90, 'rows' => 100, 'per_minute' => 30],
     ];
 
     public static function get(string $key): mixed

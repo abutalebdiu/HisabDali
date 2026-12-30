@@ -8,6 +8,10 @@ return [
     'title' => 'SMS log',
     'singular' => 'SMS',
     'intro' => 'Every SMS the business sent to its parties, or tried to. Each SMS is taken from the balance before it goes and comes back if it fails.',
+    // The company gives no delivery report (its API page, read 30 Dec 2026; batch 50).
+    'sent_means' => '"Sent" means the SMS was handed to the SMS company; the company does not tell whether it reached the phone.',
+    'not_arrived_hint' => 'If somebody did not get it, open the SMS and mark it "did not arrive"; within :hours hours of sending the balance comes back.',
+    'company_code' => 'The SMS company did not take it (code :code)',
     'fields' => [
         'mobile' => 'Mobile',
         'body' => 'Text',
@@ -97,22 +101,31 @@ return [
         'no_api_key' => 'The SMS provider key (API key) is not set',
         'disabled_in_tests' => 'Sending is off in tests',
         'failed' => 'Not delivered',
+        // Codes of Bulk SMS BD (batch 50); the others: company_code.
+        'bulksmsbd_unreachable' => 'Could not reach the SMS company',
+        'bulksmsbd_1002' => 'The SMS company does not know the sender ID (code 1002)',
+        'bulksmsbd_1003' => 'The SMS company says something needed was missing (code 1003)',
+        'bulksmsbd_1005' => 'A fault inside the SMS company (code 1005)',
+        'bulksmsbd_1007' => 'HisabDali had no balance left at the SMS company (code 1007)',
+        'bulksmsbd_1011' => 'The SMS company did not find the account of HisabDali (code 1011)',
+        'bulksmsbd_1032' => 'The address (IP) of the HisabDali server is not on the list of the SMS company (code 1032)',
         'not_open' => 'This SMS already has its final status and cannot be changed',
     ],
 
     // Manual delivery status (BR-M22.06-02).
     'manual' => [
         'title' => 'Did the SMS arrive?',
-        'help' => 'If the SMS provider sends no report, set it yourself.',
-        'refund_note' => 'Marking it "not sent" within 24 hours of sending gives :count SMS back to the balance.',
-        'no_refund_note' => 'More than 24 hours have passed, so marking it "not sent" gives nothing back.',
+        'help' => 'Ask the person whether the SMS came, and note it here.',
+        'refund_note' => 'Marking it "did not arrive" within :hours hours of sending gives :count SMS back to the balance.',
+        'no_refund_note' => 'More than :hours hours have passed, so marking it "did not arrive" gives nothing back.',
         'delivered' => 'Delivered',
-        'failed' => 'Not sent',
-        'error' => 'Why it did not go',
+        'failed' => 'Did not arrive',
+        'error' => 'How do you know',
+        'error_help' => 'For example: said on the phone that no SMS came. Needed when you choose "did not arrive".',
         'save' => 'Save',
         'saved_delivered' => 'The SMS is marked as delivered.',
-        'saved_failed' => 'The SMS is marked as not sent. Nothing came back, as 24 hours had passed.',
-        'saved_refunded' => 'The SMS is marked as not sent and :count SMS came back to the balance.',
+        'saved_failed' => 'The SMS is marked as not arrived. Nothing came back, as :hours hours had passed.',
+        'saved_refunded' => 'The SMS is marked as not arrived and :count SMS came back to the balance.',
     ],
 
     // M22.07 balance page.

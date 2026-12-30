@@ -30,6 +30,7 @@ return [
         'club_foreign' => 'Foreign grants of clubs and NGOs',
         'qr_codes' => 'QR codes',
         'locations' => 'Districts, upazilas, unions',
+        'location_imports' => 'Import places',
         'villages' => 'Village proposals',
         'units' => 'Units',
         'unit_conversions' => 'Unit conversions',

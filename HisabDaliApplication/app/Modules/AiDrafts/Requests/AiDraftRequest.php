@@ -44,6 +44,8 @@ class AiDraftRequest extends FormRequest
             'kind_hint' => ['nullable', ...FieldRules::oneOf(DraftKinds::all())],
             'client_request_id' => ['nullable', 'uuid'],
             'parent_id' => ['nullable', 'uuid'],
+            // "voice" when the browser's microphone wrote the words (batch 50).
+            'input_mode' => ['nullable', ...FieldRules::oneOf(['text', 'voice'])],
         ];
     }
 

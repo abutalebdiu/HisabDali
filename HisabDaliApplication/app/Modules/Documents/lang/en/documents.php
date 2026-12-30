@@ -85,6 +85,9 @@ return [
         'traveller' => 'Traveller',
         'meeting' => 'Meeting',
         'my_paper' => 'Own paper',
+        'voucher' => 'Voucher',
+        'activity' => 'Work entry',
+        'bill_run' => 'Recurring bill',
     ],
 
     'created' => '":title" has been saved (:owner)',

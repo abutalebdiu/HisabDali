@@ -5,11 +5,16 @@ namespace App\Modules\Sms\Support;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Bulk SMS BD (INT-01) for business SMS. Stand-in written by hand: the
- * request below follows the provider's public HTTP API (api_key, type,
- * number, senderid, message; answer response_code 202 when accepted) and
- * is [UNVERIFIED] until the contract and its documents arrive (OI-27,
- * OI-180, OI-181).
+ * Bulk SMS BD (INT-01) for business SMS. Written by hand after the
+ * company's public API page, read again on 30 December 2026 (batch 50):
+ *  - confirmed there: the address /api/smsapi with api_key, senderid,
+ *    number and message; the answer 202 = SMS submitted; the errors 1002 to
+ *    1032 (words for the ones we meet: lang sms.errors.bulksmsbd_*);
+ *  - NOT there: any delivery report. 202 means the company took the SMS, not
+ *    that it arrived, so a message ends at "sent" and only a person can say
+ *    more (BusinessSms::report by hand). Nothing is built on a guess;
+ *  - not seen there: the field "type" and an id of the message in the answer.
+ * Never tried with a real key yet (OI-27, OI-180, OI-181).
  *
  * The API key is read from the environment only (BULKSMSBD_API_KEY), never
  * from a file in the repository. It never calls out in tests: there it

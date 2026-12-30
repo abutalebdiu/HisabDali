@@ -65,6 +65,7 @@
                 <h2 class="border-t border-gray-100 pt-5 font-bold text-gray-900">{{ __('profile.sections.area') }}</h2>
                 <p class="text-sm text-gray-600">
                     {{ __('profile.current_area') }}: <span class="font-medium text-gray-900">{{ $placeLabel ?? __('profile.no_area') }}</span>
+                    @if ($thanaLine)<span class="block">{{ $thanaLine }}</span>@endif
                 </p>
                 @if ($merged)
                     <p class="rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">{{ __('profile.merged_note') }}</p>

@@ -28,7 +28,7 @@ class MarketProposalRequest extends FormRequest
             'name_bn' => ['required', 'min:2', ...FieldRules::shortText(100)],
             'type' => ['required', ...FieldRules::oneOf(PriceMarket::TYPES)],
             'place_district' => ['nullable', 'uuid'],
-            'upazila_id' => ['required', 'uuid', Rule::exists('upazilas', 'id')->where('status', Upazila::statusActive())],
+            'upazila_id' => ['required', 'uuid', Rule::exists('upazilas', 'id')->where('status', Upazila::statusActive())->whereNot('type', Upazila::THANA)],
             'days' => ['nullable', 'array'],
             'days.*' => ['string', ...FieldRules::oneOf(['0', '1', '2', '3', '4', '5', '6'])],
         ];

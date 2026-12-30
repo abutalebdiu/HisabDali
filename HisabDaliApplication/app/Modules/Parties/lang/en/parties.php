@@ -180,6 +180,7 @@ return [
     'sms' => [
         'reminder' => ':business: you owe Tk :amount. Phone: :phone',
         'monthly' => ':business: your total due up to :date is Tk :amount. Phone: :phone',
+        'monthly_link' => ':business: your total due up to :date is Tk :amount. Account: :link Phone: :phone', // batch 50
         'sale' => ':business: Tk :amount was added to your account on :date. Total due now Tk :balance. Contact: :phone',
         'sale_advance' => ':business: Tk :amount was added to your account on :date. Your advance now Tk :balance. Contact: :phone',
         'collection' => ':business: we received Tk :amount on :date. Total due now Tk :balance. Thank you. :phone',
@@ -250,7 +251,7 @@ return [
             'min_age_days' => '7 to 365 days.',
             'repeat_days' => 'Not more than once in this many days per person (7 to 90).',
             'statement_enabled' => 'On the last day of the month, everyone who owes gets their total due by SMS.',
-            'statement_channel' => 'The link page is not built yet; a short SMS goes for now.',
+            'statement_channel' => 'A short SMS tells only the total due and takes about :sms SMS. With a link it takes about :link, and the customer sees their own account without signing in; the link works for :days days. Choosing "Short SMS" stops all earlier links at once.',
             'paid' => 'Every SMS is taken from your SMS balance. When it runs short, the oldest dues are reminded first.',
         ],
         'modes' => ['aged' => 'When a due gets old', 'day_of_month' => 'On a day of the month'],

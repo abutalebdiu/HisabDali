@@ -67,6 +67,10 @@ class Document extends Model
         'my_paper' => \App\Modules\MyPapers\Models\MyPaper::class,
         // Batch 31 (M49.06): the signed minutes of a meeting, seen with ...meeting.view.
         'meeting' => \App\Modules\Meetings\Models\Meeting::class,
+        // Batch 50 (M13.13, M13.17, M41.02): photos of an entry, seen on its own page only (Documents\Support\RecordPhotos).
+        'voucher' => Voucher::class,
+        'activity' => Activity::class,
+        'bill_run' => \App\Modules\RecurringBills\Models\RecurringBillRun::class,
     ];
 
     protected $table = 'documents';

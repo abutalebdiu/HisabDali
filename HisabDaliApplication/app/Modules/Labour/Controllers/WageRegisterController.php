@@ -40,7 +40,7 @@ class WageRegisterController extends Controller
             ->get()->keyBy('party_id');
 
         $paid = WagePayment::query()->posted()->whereBetween('paid_on', $range)
-            ->groupBy('party_id')->pluck(DB::raw('COALESCE(SUM(amount_paisa), 0) as total'), 'party_id');
+            ->groupBy('party_id')->pluck(DB::raw('COALESCE(SUM(amount_paisa + deduct_paisa), 0) as total'), 'party_id'); // batch 50: also what was taken off an advance
 
         // Active workers, and anyone who left but has a row or a payment in the period.
         $partyIds = $bills->keys()->merge($paid->keys())->map(fn ($id) => (string) $id)->unique()->all();
@@ -48,7 +48,7 @@ class WageRegisterController extends Controller
             ->where(fn ($q) => $q->whereNull('labour_workers.archived_at')->orWhereIn('party_id', $partyIds))
             ->get()->sortBy(fn (Worker $w) => $w->name())->values();
 
-        $owed = WageBook::shown(CurrentBusiness::id(), $workers->pluck('party_id')->map(fn ($id) => (string) $id)->all());
+        $owed = WageBook::net(CurrentBusiness::id(), $workers->pluck('party_id')->map(fn ($id) => (string) $id)->all());
 
         $days = [];
         $grid = [];

@@ -12,7 +12,7 @@ return [
     'fields' => [
         'title' => 'What are you offering? (title)', 'category' => 'Category', 'condition' => 'Condition', 'price' => 'Price (Tk)', 'price_type' => 'Kind of price', 'negotiable' => 'The price can be talked about', 'exchange' => 'I would also swap it',
         'brand' => 'Brand', 'model' => 'Model', 'brand_name' => 'Brand not in the list? Write it', 'model_name' => 'Model not in the list? Write it', 'description' => 'Description', 'photos' => 'Photos', 'business' => 'Whose ad is it',
-        'district' => 'District', 'upazila' => 'Upazila or thana', 'area' => 'Area', 'name' => 'The name buyers see', 'mobile' => 'Mobile number', 'contact' => 'How buyers reach you',
+        'district' => 'District', 'upazila' => 'Upazila or thana', 'union_name' => 'Union or pourashava', 'area' => 'Area', 'name' => 'The name buyers see', 'mobile' => 'Mobile number', 'contact' => 'How buyers reach you',
         'whatsapp' => 'This number is on WhatsApp too, show that to buyers', 'code' => 'The code from the SMS', 'rules' => 'I have read the rules, I am 18 or older, and I post this ad by them', 'reason' => 'Reason',
     ],
     'help' => [
@@ -25,6 +25,7 @@ return [
         'photos' => 'At least :least, at most :most. Up to :mb MB each, JPG, PNG or WebP. You can pick several at once.',
         'photos_private' => 'Where a photo was taken is removed from it. Until the ad is live nobody sees the photos but you and the people here who check ads.',
         'area' => 'The name of the neighbourhood or market. No house number.',
+        'union_name' => 'Not a must. With it, buyers near you find the ad when they look in their union. Everyone sees it in the ad.',
         'place' => 'Filled in from your address. Change it if the thing is somewhere else.',
         'mobile' => 'The number of your account. For another number we send a code to it first.',
     ],

@@ -1210,7 +1210,7 @@ final class ExportSets
             'query' => DB::table('dispute_messages')->where('user_id', $id)->where('side', 'buyer')->orderBy('created_at')->orderBy('id')]);
         // M80 (batch 19): my ads and drafts, and which pictures they have; the files themselves are on the page of the ad.
         $add(['key' => 'ads', 'bn' => 'আমার বিজ্ঞাপন', 'en' => 'My ads', 'table' => 'ads',
-            'columns' => ['number', 'state', 'title', 'description', 'condition', 'price_paisa', 'price_type', 'negotiable', 'exchange', 'brand_name', 'model_name', 'details', 'district', 'upazila', 'area', 'contact_name', 'contact_mobile', 'contact_mode', 'whatsapp', 'rules_version', 'rules_agreed_at', 'submitted_at', 'closed_at', 'sold_at', 'sold_paisa', 'admin_reason', 'created_at'],
+            'columns' => ['number', 'state', 'title', 'description', 'condition', 'price_paisa', 'price_type', 'negotiable', 'exchange', 'brand_name', 'model_name', 'details', 'district', 'upazila', 'union_name', 'area', 'contact_name', 'contact_mobile', 'contact_mode', 'whatsapp', 'rules_version', 'rules_agreed_at', 'submitted_at', 'closed_at', 'sold_at', 'sold_paisa', 'admin_reason', 'created_at'],
             'money' => ['price_paisa', 'sold_paisa'], 'query' => DB::table('ads')->where('user_id', $id)->orderBy('created_at')->orderBy('id')]);
         $add(['key' => 'ad_photos', 'bn' => 'আমার বিজ্ঞাপনের ছবি', 'en' => 'Pictures of my ads', 'table' => 'ad_photos', 'columns' => ['ad_id', 'sort', 'width', 'height', 'created_at'],
             'query' => DB::table('ad_photos')->whereIn('ad_id', DB::table('ads')->where('user_id', $id)->select('id'))->orderBy('ad_id')->orderBy('sort')->orderBy('id')]);

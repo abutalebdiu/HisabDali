@@ -7,26 +7,35 @@ use App\Models\Division;
 use App\Models\Union;
 use App\Models\Upazila;
 use App\Models\Village;
+use App\Modules\Locations\Support\Import\PlaceImports;
 use App\Support\Site\Locations;
-use App\Support\Site\Upazilas;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Starting location data (M03.01–M03.04) until the M03.05 import:
+ * Starting location data (M03.01–M03.04):
  *  - the 8 divisions and 64 districts with Bangla and English names (from
  *    App\Support\Site\Locations, same keys) and their BBS geo codes, nested
  *    as division (2 digits) + district (2 digits), for example ঢাকা জেলা 3026;
- *  - the 495 upazilas and 12 city corporations of App\Support\Site\Upazilas
- *    (no geo codes yet: the import brings them);
+ *  - the lists in Database/data (where they come from: SOURCES.md), through the
+ *    importer of M03.05 and each only once: 503 upazilas and 13 city corporations,
+ *    110 metropolitan thanas, 4,567 unions. An older database gets the codes, the
+ *    points and the new places; what an admin changed stays;
  *  - a sample of unions, a pourashava, villages and mahallas of সাভার (ঢাকা),
  *    the pilot upazila, to be checked by hand (OI-26).
  *
  * Running it again changes nothing already there (matched by key, or by
- * parent and normalized Bangla name).
+ * parent and normalized Bangla name; a list by its content).
  */
 class LocationSeeder extends Seeder
 {
+    /** Level => file, source, where it comes from. */
+    private const LISTS = [
+        'upazila' => ['upazilas.csv', 'gazette', 'bangladesh.gov.bd, December 2026; codes and points: BBS and UN OCHA (COD-AB, CC BY-IGO)'],
+        'thana' => ['metro_thanas.csv', 'admin', 'Bangladesh Police (police.gov.bd), npm bangladesh-geo 0.8.0, December 2026'],
+        'union' => ['unions.csv', 'gazette', 'bangladesh.gov.bd/views/union-list, npm bangladesh-geo 0.8.0, December 2026'],
+    ];
+
     /** BBS division codes. */
     private const DIVISION_CODES = [
         'barishal' => '10', 'chattogram' => '20', 'dhaka' => '30', 'khulna' => '40',
@@ -86,10 +95,8 @@ class LocationSeeder extends Seeder
                 ]);
             }
 
-            $districts = [];
-
             foreach (Locations::districts() as $key => $d) {
-                $districts[$key] = District::query()->firstOrCreate(['key' => $key], [
+                District::query()->firstOrCreate(['key' => $key], [
                     'division_id' => $divisions[$d['division']]->id,
                     'name_bn' => $d['bn'],
                     'name_en' => $d['en'],
@@ -98,23 +105,19 @@ class LocationSeeder extends Seeder
                 ]);
             }
 
-            foreach (Upazilas::all() as $districtKey => $list) {
-                foreach ($list as [$bn, $en]) {
-                    Upazila::query()->firstOrCreate(
-                        ['district_id' => $districts[$districtKey]->id, 'name_key' => Upazila::nameKey($bn)],
-                        ['name_bn' => $bn, 'name_en' => $en, 'type' => str_contains($bn, 'সিটি কর্পোরেশন') ? 'city_corporation' : 'upazila', 'valid_from' => $start],
-                    );
-                }
+            foreach (self::LISTS as $level => [$file, $source, $note]) {
+                PlaceImports::ship(__DIR__.'/../data/'.$file, $level, $source, $note);
+            }
+
+            // The sample below, once: what an admin renamed or retired since does not come back.
+            if (Village::query()->exists()) {
+                return;
             }
 
             $savar = Upazila::findByDistrictKey('dhaka', 'সাভার');
 
             if ($savar === null) {
                 return;
-            }
-
-            if ($savar->lat === null) {
-                $savar->forceFill(['lat' => '23.858300', 'lng' => '90.266700'])->save();
             }
 
             foreach (self::SAVAR as $bn => [$type, $en, $villages]) {

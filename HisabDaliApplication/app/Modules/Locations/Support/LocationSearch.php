@@ -3,6 +3,7 @@
 namespace App\Modules\Locations\Support;
 
 use App\Models\Concerns\IsLocation;
+use App\Models\Upazila;
 use App\Support\BanglaInput;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -21,9 +22,10 @@ class LocationSearch
      * @param  list<string>|null  $levels  limit to these levels (null = all)
      * @param  bool  $activeOnly  pickers and the API see active places only (FR-M03.09-03); the admin sees all
      * @param  string|null  $districtId  only this district and the places under it ("within", M03.06)
+     * @param  bool  $withThanas  metropolitan thanas too: the admin's search only, they are no step of an address (FR-M03.02-03)
      * @return Collection<int, Model>
      */
-    public static function run(string $term, ?array $levels = null, int $limit = 20, bool $activeOnly = true, ?string $districtId = null): Collection
+    public static function run(string $term, ?array $levels = null, int $limit = 20, bool $activeOnly = true, ?string $districtId = null, bool $withThanas = false): Collection
     {
         $term = (string) BanglaInput::text($term);
 
@@ -49,6 +51,7 @@ class LocationSearch
 
             $rows = $model::query()
                 ->when($activeOnly, fn ($q) => $q->active())
+                ->when(! $withThanas, fn ($q) => $q->pickable())
                 ->search($term)
                 ->when($districtId !== null, fn ($q) => match ($level) {
                     'district' => $q->whereKey($districtId),
@@ -92,12 +95,18 @@ class LocationSearch
             'id' => $place->getKey(),
             'level' => $place->level(),
             'type' => $place::hasTypes() ? $place->type : $place->level(),
+            'type_label' => Levels::kindLabel($place),
             'name_bn' => $place->name_bn,
             'name_en' => $place->name_en,
             'label' => $place->label(),
             'geo_code' => $place->geo_code,
             'status' => $place->status,
         ];
+
+        // M03.02: a ward of a city names its metropolitan thanas (FR-M03.02-04).
+        if ($place->level() === 'union' && $place->type === 'ward') {
+            $data['metro_thanas'] = $place->thanas->map(fn (Upazila $t) => ['id' => $t->getKey(), 'name_bn' => $t->name_bn, 'name_en' => $t->name_en, 'label' => $t->label()])->values()->all();
+        }
 
         if ($withPath) {
             $data['display_label'] = $place->displayLabel();

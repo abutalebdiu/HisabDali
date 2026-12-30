@@ -126,9 +126,12 @@ class Locations
     public static function tier(string $from, string $to, ?array $sellerUpazila = null, ?string $buyerUpazila = null): string
     {
         $districts = self::districts();
+        // Two records may hold a former and the present name of one upazila (batch 50).
+        $same = fn () => self::sameUpazila($sellerUpazila, $buyerUpazila)
+            || ($sellerUpazila && filled($buyerUpazila) && Upazilas::valid($to, $buyerUpazila) && Upazilas::current($from, (string) reset($sellerUpazila)) === Upazilas::current($to, $buyerUpazila));
 
         return match (true) {
-            $from === $to && ShopRules::get('upazila_enabled') && self::sameUpazila($sellerUpazila, $buyerUpazila) => 'upazila',
+            $from === $to && ShopRules::get('upazila_enabled') && $same() => 'upazila',
             $from === $to => 'district',
             ($districts[$from]['division'] ?? null) === ($districts[$to]['division'] ?? '') => 'division',
             default => 'country',

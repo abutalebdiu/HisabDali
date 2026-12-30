@@ -136,8 +136,11 @@ final class WorkerAdvances
         }
 
         // Somebody who left can work by the day; until his old advance is settled it stays with the salaries.
-        return Employee::query()->withoutGlobalScope('business')->where('business_id', $businessId)->whereIn('party_id', $partyIds)->get()
-            ->filter(fn (Employee $e) => ! $e->isLeft() || Advances::leftOf($e) > 0)->map(fn (Employee $e) => (string) $e->party_id)->unique()->values()->all();
+        $people = Employee::query()->withoutGlobalScope('business')->where('business_id', $businessId)->whereIn('party_id', $partyIds)->get();
+        // Batch 50: the same for everybody while HR is switched off, for its page of advances is shut then.
+        $on = $people->isNotEmpty() && in_array('M79', (array) Business::query()->find($businessId)?->enabledModules(), true);
+
+        return $people->filter(fn (Employee $e) => ($on && ! $e->isLeft()) || Advances::leftOf($e) > 0)->map(fn (Employee $e) => (string) $e->party_id)->unique()->values()->all();
     }
 
     /** @param array{amount: int, account_id: string, day: string, key: string, project?: ?ConProject, note?: ?string} $data */
@@ -179,8 +182,8 @@ final class WorkerAdvances
         $paisa <= $left || throw new LabourException('more_than_advance', ['name' => $worker->name(), 'left' => Money::show($left), 'date' => Display::date(\Illuminate\Support\Carbon::parse($day))], $field);
     }
 
-    /** Left on 1110 that no plan of an employee's salary has taken over. */
-    private static function free(string $businessId, string $partyId): int
+    /** Left on 1110 that no plan of an employee's salary has taken over; asked by the farm too (M07.03, batch 50). */
+    public static function free(string $businessId, string $partyId): int
     {
         $employees = Employee::query()->withoutGlobalScope('business')->where('business_id', $businessId)->where('party_id', $partyId)->get();
 

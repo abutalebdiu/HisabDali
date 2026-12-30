@@ -709,6 +709,9 @@ class Permissions
                 'agri.labor.wage.pay' => [['মজুরি দেওয়া', 'Pay wages'], false],
                 'agri.labor.wage.reverse' => [['মজুরি দেওয়া বাতিল', 'Reverse a wage payment'], false],
                 'agri.labor.wage.export' => [['মজুরির খাতা প্রিন্ট বা Excel', 'Print or export wages'], false],
+                // Batch 50 (M07.03).
+                'agri.labor.advance.create' => [['শ্রমিককে অগ্রিম দেওয়া ও ফেরত নেওয়া', 'Give advances to workers and record returns'], false],
+                'agri.labor.advance.reverse' => [['শ্রমিকের অগ্রিম বাতিল', 'Reverse advances and returns'], false],
                 'agri.labor.machine.view' => [['যন্ত্রপাতি দেখা', 'View machinery'], false],
                 'agri.labor.machine.create' => [['যন্ত্র যোগ', 'Add machines'], false],
                 'agri.labor.machine.update' => [['যন্ত্র বদল', 'Edit machines'], false],
@@ -1234,7 +1237,7 @@ class Permissions
                 'agri.crop_cycle.activity.view', 'agri.crop_cycle.activity.create', 'agri.crop_cycle.activity.update_own',
                 'agri.crop_cycle.schedule.view', 'agri.crop_cycle.schedule.create', 'agri.crop_cycle.schedule.update_own',
                 'agri.labor.worker.view', 'agri.labor.worker.create', 'agri.labor.attendance.view', 'agri.labor.attendance.create',
-                'agri.labor.attendance.update_own', 'agri.labor.wage.view', 'agri.labor.wage.pay',
+                'agri.labor.attendance.update_own', 'agri.labor.wage.view', 'agri.labor.wage.pay', 'agri.labor.advance.create',
                 'agri.labor.machine.view', 'agri.labor.machine.create', 'agri.labor.machine_use.view',
                 'agri.labor.machine_use.create', 'agri.labor.machine_use.update_own',
                 'agri.harvest.harvest.view', 'agri.harvest.harvest.create',

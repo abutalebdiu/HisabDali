@@ -75,3 +75,8 @@
 <div class="mt-4">
     <x-form.textarea name="notes" :label="__('activities.fields.notes')" :value="$activity->notes" rows="2" maxlength="500" />
 </div>
+
+{{-- Batch 50 (M41.02): photos; of an entry that is there already they are added and removed on its own page. --}}
+@if (! $activity->exists)
+    <div class="mt-4">@include('documents::partials.photo_field', ['type' => 'activity'])</div>
+@endif

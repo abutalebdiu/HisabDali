@@ -183,6 +183,7 @@ return [
     'sms' => [
         'reminder' => ':business: আপনার কাছে বাকি ৳:amount। ফোন: :phone',
         'monthly' => ':business: :date পর্যন্ত আপনার মোট বাকি ৳:amount। ফোন: :phone',
+        'monthly_link' => ':business: :date পর্যন্ত মোট বাকি ৳:amount। হিসাব: :link ফোন: :phone', // batch 50
         'sale' => ':business: :date তারিখে আপনার হিসাবে ৳:amount যোগ হয়েছে। এখন মোট বাকি ৳:balance। যোগাযোগ: :phone',
         'sale_advance' => ':business: :date তারিখে আপনার হিসাবে ৳:amount যোগ হয়েছে। এখন আপনার জমা ৳:balance। যোগাযোগ: :phone',
         'collection' => ':business: :date তারিখে ৳:amount জমা পেয়েছি। এখন মোট বাকি ৳:balance। ধন্যবাদ। :phone',
@@ -254,7 +255,7 @@ return [
             'min_age_days' => '৭ থেকে ৩৬৫ দিন।',
             'repeat_days' => 'একজনকে এত দিনে একবারের বেশি নয় (৭ থেকে ৯০)।',
             'statement_enabled' => 'মাসের শেষ দিনে যাদের বাকি আছে তাদের মোট বাকি SMS-এ যাবে।',
-            'statement_channel' => 'লিংক এখনো তৈরি হয়নি; আপাতত ছোট SMS যাবে।',
+            'statement_channel' => 'ছোট SMS-এ শুধু মোট বাকি যায়, প্রায় :smsটি SMS লাগে। লিংক দিলে প্রায় :linkটি লাগে, আর ক্রেতা লগইন ছাড়া শুধু নিজের হিসাব দেখেন; লিংক চলে :days দিন। "ছোট SMS" বাছলে আগের সব লিংক তখনই বন্ধ হয়।',
             'paid' => 'সব SMS আপনার SMS balance থেকে কাটা হয়। balance কম থাকলে সবচেয়ে পুরনো বাকির জনকে আগে পাঠানো হয়।',
         ],
         'modes' => ['aged' => 'বাকি পুরনো হলে', 'day_of_month' => 'মাসের নির্দিষ্ট দিনে'],

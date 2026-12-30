@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\Documents\Support\RecordPhotoException;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\IncomeExpense\Requests\CategoryVoucherRequest;
 use App\Modules\IncomeExpense\Requests\ReasonRequest;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
@@ -85,7 +87,10 @@ abstract class CategoryVoucherController extends Controller
     public function store(CategoryVoucherRequest $request): RedirectResponse
     {
         try {
-            $voucher = CategoryVouchers::record(CurrentBusiness::get(), $this->type(), $request->voucherInput(), $request->user()?->getKey());
+            [$voucher, $left] = RecordPhotos::during(CurrentBusiness::get(), $this->type() === 'expense' ? $request->photos() : [],
+                fn () => CategoryVouchers::record(CurrentBusiness::get(), $this->type(), $request->voucherInput(), $request->user()?->getKey()));
+        } catch (RecordPhotoException $e) {
+            return back()->withInput()->withErrors([$e->field => $e->userMessage()]);
         } catch (\Throwable $e) {
             $message = Vouchers::message($e);
 
@@ -102,7 +107,7 @@ abstract class CategoryVoucherController extends Controller
         }
 
         return redirect()->route('panel.'.$this->name().'.show', $voucher)
-            ->with('success', __('income_expense.saved.'.$this->type(), ['amount' => Money::show((int) $voucher->total_paisa), 'number' => $voucher->number]));
+            ->with('success', __('income_expense.saved.'.$this->type(), ['amount' => Money::show((int) $voucher->total_paisa), 'number' => $voucher->number]).($left === null ? '' : ' '.$left));
     }
 
     public function show(Voucher $voucher): View

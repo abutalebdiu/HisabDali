@@ -3,6 +3,8 @@
 namespace App\Modules\IncomeExpense\Requests;
 
 use App\Http\Requests\FormRequest;
+use App\Modules\Documents\Requests\TakesRecordPhotos;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\IncomeExpense\Support\IncomeExpenseSettings;
 use App\Modules\Ledger\Support\Money;
@@ -23,6 +25,8 @@ use Illuminate\Validation\Validator;
  */
 class CategoryVoucherRequest extends FormRequest
 {
+    use TakesRecordPhotos;
+
     private const SERVER_COMPUTED = ['subtotal', 'total', 'paid_total', 'due_total', 'subtotal_paisa', 'total_paisa', 'paid_paisa', 'due_paisa'];
 
     public function authorize(): bool
@@ -84,6 +88,8 @@ class CategoryVoucherRequest extends FormRequest
             'payments.*.amount' => ['required', ...FieldRules::moneyOrZero()],
             'receipt_no' => ['nullable', ...FieldRules::shortText((int) IncomeExpenseSettings::get('receipt_max'))],
             'notes' => ['nullable', ...FieldRules::longText((int) IncomeExpenseSettings::get('notes_max'))],
+            // Batch 50 (M13.17): receipts of an expense.
+            ...($this->type() === 'expense' ? $this->recordPhotoRules(RecordPhotos::VOUCHER) : []),
         ];
     }
 
@@ -181,6 +187,12 @@ class CategoryVoucherRequest extends FormRequest
     private function fixed(string $value): string
     {
         return number_format((float) $value, 2, '.', '');
+    }
+
+    /** Batch 50: the words for a photo that cannot be taken, the same as on every other form. */
+    public function messages(): array
+    {
+        return $this->type() === 'expense' ? $this->recordPhotoMessages(RecordPhotos::VOUCHER) : [];
     }
 
     public function attributes(): array

@@ -63,6 +63,7 @@
                             @if ($activity->qty !== null){{ Display::quantity($activity->qty) }} {{ $activity->unit ? \App\Modules\Assets\Support\AreaUnits::name($activity->unit) : '' }}@endif
                             @if ($activity->cost_paisa !== null) · {{ Display::money($activity->cost()) }}@endif
                         </span>
+                        @if (isset($photoCounts[$activity->id]))<span class="mt-1 block text-xs text-gray-500">{{ __('record_photos.count', ['n' => Display::number($photoCounts[$activity->id])]) }}</span>@endif
                         @if ($activity->isCancelled())
                             <span class="mt-1 inline-block rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('activities.status.cancelled') }}</span>
                         @endif
@@ -87,7 +88,7 @@
                     @foreach ($activities as $activity)
                         <tr @class(['border-b border-gray-50 hover:bg-gray-50', 'text-gray-400' => $activity->isCancelled()])>
                             <td class="px-4 py-2.5 whitespace-nowrap">{{ Display::date($activity->done_on) }}</td>
-                            <td class="px-4 py-2.5"><a href="{{ route('panel.activities.show', $activity) }}" class="font-medium text-emerald-700 hover:underline">{{ $types[$activity->activity_type] ?? $activity->activity_type }}</a></td>
+                            <td class="px-4 py-2.5"><a href="{{ route('panel.activities.show', $activity) }}" class="font-medium text-emerald-700 hover:underline">{{ $types[$activity->activity_type] ?? $activity->activity_type }}</a>@if (isset($photoCounts[$activity->id]))<span class="block text-xs text-gray-500">{{ __('record_photos.count', ['n' => Display::number($photoCounts[$activity->id])]) }}</span>@endif</td>
                             <td class="px-4 py-2.5">{{ $activity->operation?->optionLabel() }}</td>
                             <td class="px-4 py-2.5">@if ($activity->qty !== null){{ Display::quantity($activity->qty) }} {{ $activity->unit ? \App\Modules\Assets\Support\AreaUnits::name($activity->unit) : '' }}@endif</td>
                             <td class="px-4 py-2.5 text-right whitespace-nowrap">

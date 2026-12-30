@@ -38,6 +38,10 @@ class ProfileController extends Controller
             'mobileMasked' => Profile::maskedMobile($user),
             'chain' => ProfileLocation::chain($place),
             'placeLabel' => ProfileLocation::label($user),
+            // The metropolitan thanas of a ward (M03.02, batch 50).
+            'thanaLine' => match ($place?->level()) {
+                'union' => $place->thanaLine(), 'village' => $place->union?->thanaLine(), default => null,
+            },
             'merged' => $place !== null && (string) $place->getKey() !== (string) $user->getAttribute('location_id'),
             'photo' => ProfilePhotos::active($user),
         ]);

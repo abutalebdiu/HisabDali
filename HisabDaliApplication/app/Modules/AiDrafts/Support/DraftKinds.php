@@ -3,6 +3,7 @@
 namespace App\Modules\AiDrafts\Support;
 
 use App\Models\Business;
+use App\Modules\Home\Support\HomeAi;
 use App\Modules\Reports\Support\ModuleSwitch;
 use App\Support\Access\Access;
 
@@ -77,6 +78,12 @@ final class DraftKinds
     public static function moduleOn(Business $business): bool
     {
         return ModuleSwitch::on($business, self::MODULE);
+    }
+
+    /** FR-M36.02-01 the way in from a kind's own form: shown only where a draft of this kind can be made. Added by hand (batch 50). */
+    public static function offered(?Business $business, string $kind): bool
+    {
+        return $business !== null && Access::allows(AiDraftKeys::ENTRY_CREATE) && self::moduleOn($business) && HomeAi::allowed($business) && in_array($kind, self::allowed($business), true);
     }
 
     /** The manual form of a kind (also of an unsupported kind the model named), when it exists and the user may open it. */

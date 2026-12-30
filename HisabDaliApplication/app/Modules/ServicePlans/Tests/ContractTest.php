@@ -3,6 +3,7 @@
 namespace App\Modules\ServicePlans\Tests;
 
 use App\Models\AuditLog;
+use App\Modules\Locations\Tests\LocationTree;
 use App\Modules\ServiceBills\Models\ServiceBill;
 use App\Modules\ServiceBills\Support\Bills;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
@@ -24,6 +25,7 @@ use Tests\TestCase;
 class ContractTest extends TestCase
 {
     use ContractTestSetup;
+    use LocationTree;
     use RefreshDatabase;
 
     public function test_asked_for_and_confirmed_with_frozen_terms(): void
@@ -200,5 +202,14 @@ class ContractTest extends TestCase
             $this->assertSame($reason, $e->reason);
             $this->assertStringNotContainsString('service_contracts.', $e->userMessage());
         }
+    }
+
+    /** Batch 50: the provider wrote the area under a former name of the upazila. */
+    public function test_an_area_under_a_former_name_still_counts(): void
+    {
+        $tree = $this->locationTree();
+        $plan = $this->package();
+        $tree['savar']->update(['name_bn' => 'সাভার মহানগর']);
+        $this->assertSame('সাভার মহানগর', $this->wanted($plan, ['upazila' => 'সাভার মহানগর'])->upazila);
     }
 }

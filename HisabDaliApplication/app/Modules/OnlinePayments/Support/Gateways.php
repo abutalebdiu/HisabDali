@@ -6,6 +6,7 @@ use App\Modules\OnlinePayments\Gateways\BkashGateway;
 use App\Modules\OnlinePayments\Gateways\CardGateway;
 use App\Modules\OnlinePayments\Gateways\Gateway;
 use App\Modules\OnlinePayments\Gateways\NagadGateway;
+use App\Modules\OnlinePayments\Gateways\PaysBack;
 use App\Modules\OnlinePayments\Gateways\TestGateway;
 use App\Modules\OnlinePayments\Models\PaymentGateway;
 use App\Modules\PaymentSecurity\Support\PaymentSecurity;
@@ -45,6 +46,12 @@ final class Gateways
         $class = self::DRIVERS[$key] ?? throw new OnlinePaymentException('gateway_off');
 
         return $class === TestGateway::class ? new TestGateway : new $class(self::row($key));
+    }
+
+    /** Does this company's server take refunds from us at all? Nagad gives no public way, so there every refund is made by hand on its own page (M18.06). Added by hand (batch 50). */
+    public static function paysBack(string $key): bool
+    {
+        return is_a(self::DRIVERS[$key] ?? '', PaysBack::class, true);
     }
 
     /** The provider keeps the money and sends it to the sellers, or HisabDali does with a written legal answer (M18.08). */
@@ -149,7 +156,8 @@ final class Gateways
         return DB::transaction(function () use ($key, $data, $keys, $reason, $adminId) {
             $row = PaymentGateway::query()->where('key', $key)->lockForUpdate()->first() ?? (new PaymentGateway)->forceFill(['key' => $key]);
             $typed = array_filter($keys, filled(...));
-            $row->forceFill($data + ['updated_by' => $adminId]);
+            // What the company's server cannot do is never on, whatever a form says (batch 50).
+            $row->forceFill((self::paysBack($key) ? [] : ['refunds_by_api' => false, 'refunds_auto' => false]) + $data + ['updated_by' => $adminId]);
 
             if ($typed !== []) {
                 $row->credentials = array_replace((array) $row->credentials, $typed);

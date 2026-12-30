@@ -98,13 +98,27 @@ final class Couriers
 
     public static function area(Courier $courier, string $district, string $upazila): ?CourierArea
     {
-        return CourierArea::query()->where('courier_id', $courier->getKey())->where('district', $district)->whereIn('upazila', array_unique(['', $upazila]))->orderByRaw("upazila = ''")->first();
+        return self::about($courier, $district, $upazila)->first();
+    }
+
+    /** What was written about an upazila, under its name of today before a former one, and then about its district. @return Collection<int, CourierArea> */
+    private static function about(Courier $courier, string $district, string $upazila): Collection
+    {
+        return CourierArea::query()->where('courier_id', $courier->getKey())->where('district', $district)->whereIn('upazila', array_unique(['', ...Upazilas::spellings($district, $upazila)]))
+            ->orderByRaw("upazila = ''")->orderByRaw('upazila <> ?', [Upazilas::current($district, $upazila)])->get();
+    }
+
+    /** The rows of one district by the name of today of their upazila; '' = the district itself. @return Collection<string, CourierArea> */
+    public static function areasOf(Courier $courier, string $district): Collection
+    {
+        return CourierArea::query()->where('courier_id', $courier->getKey())->where('district', $district)->get()
+            ->sortBy(fn (CourierArea $a) => $a->upazila === Upazilas::current($district, $a->upazila) ? 1 : 0)->keyBy(fn (CourierArea $a) => Upazilas::current($district, $a->upazila));
     }
 
     /** The courier's own numbers for a place; what the upazila does not say, its district does. @return array{city: ?string, zone: ?string, area: ?string} */
     public static function theirArea(Courier $courier, string $district, string $upazila): array
     {
-        $rows = CourierArea::query()->where('courier_id', $courier->getKey())->where('district', $district)->whereIn('upazila', array_unique(['', $upazila]))->orderByRaw("upazila = ''")->get();
+        $rows = self::about($courier, $district, $upazila);
         $first = fn (string $column) => $rows->pluck($column)->first(fn ($v) => filled($v));
 
         return ['city' => $first('their_city'), 'zone' => $first('their_zone'), 'area' => $first('their_area')];
@@ -260,7 +274,10 @@ final class Couriers
     /** @param array{served: ?bool, their_city: ?string, their_zone: ?string, their_area: ?string} $row */
     private static function put(Courier $courier, string $district, string $upazila, array $row): int
     {
-        $area = CourierArea::query()->where('courier_id', $courier->getKey())->where('district', $district)->where('upazila', $upazila)->first() ?? new CourierArea;
+        // One row an upazila: one under a former name gets the name of today (batch 50).
+        $there = $upazila === '' ? self::about($courier, $district, '') : self::about($courier, $district, $upazila)->where('upazila', '<>', '')->values();
+        $there->slice(1)->each->delete();
+        $area = $there->first() ?? new CourierArea;
         $theirs = array_map(fn ($v) => filled($v) ? (string) $v : null, array_intersect_key($row, array_flip(['their_city', 'their_zone', 'their_area'])));
 
         if ($row['served'] === null && array_filter($theirs) === []) {

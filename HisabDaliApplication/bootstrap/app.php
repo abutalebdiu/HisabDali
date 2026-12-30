@@ -62,6 +62,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // A list sent for a single box, or a word for a list, does not come back into the form (batch 33).
         $exceptions->render(fn (\Illuminate\Validation\ValidationException $e, Request $request) => \App\Support\OldInput::tidy($e, $request));
 
+        // A list in the address where the page reads one word, ?q[x]=1 (batch 50): the same page without it, and nothing in the fault log.
+        $exceptions->dontReportWhen(fn (\Throwable $e) => \App\Support\OddQuery::isItsFault($e));
+        $exceptions->render(fn (\Throwable $e, Request $request) => \App\Support\OddQuery::answer($e, $request));
+
         // Two people pressed at the same moment and the database ended one of the two (batch 48): back to the page with a calm sentence, whatever module it was.
         $exceptions->render(fn (\Throwable $e, Request $request) => \App\Modules\Ledger\Support\BooksLock::isBusy($e) && ! $request->isMethodSafe() && ! $request->is('api/*') && ! $request->expectsJson()
             ? back()->withInput(\Illuminate\Support\Arr::except($request->input(), $secret))->with('error', __('vouchers.errors.busy')) : null);

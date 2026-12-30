@@ -7,6 +7,10 @@
     <form method="POST" action="{{ route('admin.locations.update', [$level, $place->getKey()]) }}" class="card max-w-3xl" novalidate>
         @csrf
         @method('PUT')
+        <input type="hidden" name="seen" value="{{ $place->updated_at?->timestamp }}">
+        @if ($used)
+            <p class="mb-4 rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900">{{ __('locations.used_by', ['businesses' => \App\Support\Display::number($used['businesses']), 'people' => \App\Support\Display::number($used['people'])]) }}</p>
+        @endif
         @include('locations::locations._form')
 
         <div class="flex gap-2 mt-6">

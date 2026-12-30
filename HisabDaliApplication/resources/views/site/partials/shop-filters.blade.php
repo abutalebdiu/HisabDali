@@ -16,7 +16,7 @@
         @if ($used)<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">{{ __('storefront.filter.on') }}</span>@endif
     </summary>
     <form method="GET" action="{{ route($route) }}" class="space-y-6 border-t border-gray-100 px-5 py-5">
-        @foreach ($extra + $filters->query(['category' => null, 'min' => null, 'max' => null, 'area' => null, 'upazila' => null, 'kind' => null] + array_fill_keys(\App\Modules\BigListings\Support\BigFilter::KEYS, null)) as $key => $value)
+        @foreach ($extra + $filters->query(['category' => null, 'min' => null, 'max' => null, 'area' => null, 'upazila' => null, 'union' => null, 'kind' => null] + array_fill_keys(\App\Modules\BigListings\Support\BigFilter::KEYS, null)) as $key => $value)
             <input type="hidden" name="{{ $key }}" value="{{ $value }}">
         @endforeach
 
@@ -64,7 +64,21 @@
                         </optgroup>
                     @endforeach
                 </select>
+                @if ($filters->upazila === null)<p class="help mt-1">{{ __('storefront.union.after_upazila', ['button' => __('site.shop.apply')]) }}</p>@endif
             </div>
+        @endif
+
+        {{-- Batch 50: only where the upazila has unions; another upazila clears it. --}}
+        @if (($unions = $filters->unions()) !== [])
+            <div id="filter_union_box">
+                <label for="filter_union" class="text-sm font-semibold text-gray-900">{{ __('storefront.filter.from_union') }}</label>
+                <input type="hidden" name="union_of" value="{{ explode(':', $filters->upazila, 2)[1] }}">
+                <select id="filter_union" name="union" class="input mt-3 h-10">
+                    <option value="">{{ __('storefront.union.any') }}</option>
+                    @foreach ($unions as $key => $name)<option value="{{ $key }}" @selected($filters->union === $key)>{{ $name }}</option>@endforeach
+                </select>
+            </div>
+            <script>document.getElementById('filter_upazila')?.addEventListener('change', () => { document.getElementById('filter_union').value = ''; document.getElementById('filter_union_box').hidden = true; });</script>
         @endif
 
         @if (count($kinds) > 1 || $filters->kinds !== [])

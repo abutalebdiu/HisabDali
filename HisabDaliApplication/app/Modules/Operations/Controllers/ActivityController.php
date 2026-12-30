@@ -11,6 +11,8 @@ use App\Models\ScheduleOccurrence;
 use App\Modules\Assets\Support\AreaUnits;
 use App\Modules\CropCycles\Support\CropCycleService;
 use App\Modules\CropCycles\Support\CropCycleSummary;
+use App\Modules\Documents\Support\RecordPhotoException;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Ledger\Support\PostingException;
 use App\Modules\Operations\Requests\ActivityRequest;
@@ -66,6 +68,8 @@ class ActivityController extends Controller
 
         return view('operations::activities.index', [
             'activities' => $activities,
+            // Batch 50 (FR-M41.02-11).
+            'photoCounts' => RecordPhotos::counts(RecordPhotos::ACTIVITY, $activities->getCollection()->map(fn (Activity $a) => (string) $a->getKey())->all()),
             'search' => $search,
             'operationId' => $operationId,
             'type' => $type,
@@ -116,7 +120,10 @@ class ActivityController extends Controller
         }
 
         try {
-            $activity = ActivityRecorder::record($operation, $data, $request->validated('schedule_occurrence_id'), $request->payment(), (string) auth()->id());
+            [$activity, $left] = RecordPhotos::during(CurrentBusiness::get(), $request->photos(),
+                fn () => ActivityRecorder::record($operation, $data, $request->validated('schedule_occurrence_id'), $request->payment(), (string) auth()->id()));
+        } catch (RecordPhotoException $e) {
+            return back()->withInput()->withErrors([$e->field => $e->userMessage()]);
         } catch (OperationException $e) {
             return back()->withInput()->withErrors([$e->field => $e->text()]);
         } catch (PostingException $e) {
@@ -125,7 +132,7 @@ class ActivityController extends Controller
 
         $operation->refresh();
         $flash = ['success' => __('activities.msg.saved', ['type' => __('activities.types.'.$activity->activity_type), 'date' => Display::date($activity->done_on)])];
-        $info = [];
+        $info = $left === null ? [] : [$left];
 
         if (ActivityRecorder::$autoStarted) {
             $info[] = __('activities.msg.auto_started', ['name' => $operation->title, 'date' => Display::date($operation->starts_on)]);

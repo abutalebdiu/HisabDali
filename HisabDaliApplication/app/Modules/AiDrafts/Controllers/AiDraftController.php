@@ -15,6 +15,8 @@ use App\Modules\AiDrafts\Support\DraftKinds;
 use App\Modules\AiDrafts\Support\DraftRecords;
 use App\Modules\AiDrafts\Support\EntryDrafts;
 use App\Modules\AiDrafts\Support\PhotoDrafts;
+use App\Modules\Home\Support\HomeAi;
+use App\Modules\MyVoice\Support\Mic;
 use App\Modules\Privacy\Support\Consents;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\RedirectResponse;
@@ -31,8 +33,9 @@ use Illuminate\View\View;
  * resolve (work the card out again) / confirm (save through the existing
  * service) / discard, and index is the user's own history.
  *
- * Web stand-in: the web takes typed text only. Speech to text is the
- * phone's job (FR-M36.02-05); no audio is accepted or stored here.
+ * Speaking (batch 50): the browser itself turns the voice into text, after
+ * the person agreed to it (Mic, shared with M56.05); no audio is accepted or
+ * stored here. The phone app will do it its own way (FR-M36.02-05).
  */
 class AiDraftController extends Controller
 {
@@ -60,10 +63,17 @@ class AiDraftController extends Controller
             ? AiDraft::query()->where('user_id', $user->getKey())->whereKey($again)->first()
             : null;
 
+        $kinds = DraftKinds::allowed($business);
+        $kind = $request->query('kind');
+
         return view('ai_drafts::ai_drafts.create', [
             'moduleOn' => DraftKinds::moduleOn($business),
+            'homeOn' => HomeAi::allowed($business),
             'consent' => Consents::allowsAi($user),
-            'kinds' => DraftKinds::allowed($business),
+            'kinds' => $kinds,
+            // The form the person came from (FR-M36.02-01): only a hint.
+            'kind' => is_string($kind) && in_array($kind, $kinds, true) ? $kind : null,
+            'mic' => Mic::since($business, $user),
             'remaining' => rescue(fn () => AiUsage::remaining($business), null, false),
             'clientRequestId' => (string) Str::uuid(),
             'parent' => $parent,
@@ -77,7 +87,7 @@ class AiDraftController extends Controller
     {
         $data = $request->validated();
         $result = EntryDrafts::start(CurrentBusiness::get(), $this->user($request), (string) $data['text'],
-            $data['kind_hint'] ?? null, $data['client_request_id'] ?? null, $data['parent_id'] ?? null);
+            $data['kind_hint'] ?? null, $data['client_request_id'] ?? null, $data['parent_id'] ?? null, ($data['input_mode'] ?? null) === 'voice');
 
         if ($result['draft'] === null) {
             return back()->withInput()->with('error', $result['message'])->with('ai_error', $result['error']);
@@ -87,6 +97,14 @@ class AiDraftController extends Controller
         $request->session()->put('ai_drafts.last.'.$result['draft']->id, (string) $data['text']);
 
         return redirect()->route('panel.ai_drafts.show', $result['draft']);
+    }
+
+    /** The person's own answer about the microphone button; the same one as on "বলে লিখুন" (M56.05). Added by hand (batch 50). */
+    public function mic(Request $request): RedirectResponse
+    {
+        Mic::set(CurrentBusiness::get(), $this->user($request), $on = $request->boolean('on'), 'ai.assistant.entry.mic');
+
+        return redirect()->route('panel.ai_drafts.create')->with('success', __('my_voice.said.'.($on ? 'mic_on' : 'mic_off')));
     }
 
     public function show(Request $request, AiDraft $aiDraft): View

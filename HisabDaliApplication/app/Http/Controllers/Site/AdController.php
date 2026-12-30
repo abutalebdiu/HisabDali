@@ -26,7 +26,7 @@ use Illuminate\View\View;
 class AdController extends Controller
 {
     /** What in the address makes /ads a list instead of the front page of the ads. */
-    private const LISTS = ['q', 'sort', 'page', 'min', 'max', 'by', 'upazila'];
+    private const LISTS = ['q', 'sort', 'page', 'min', 'max', 'by', 'upazila', 'union'];
 
     public function index(Request $request): View|RedirectResponse
     {

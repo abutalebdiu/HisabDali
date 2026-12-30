@@ -102,6 +102,11 @@ return [
         'already_full' => 'Petty cash is already at its fixed amount',
     ],
 
+    // Batch 50 (BR-M13.17-03): the notice to the keeper of the box and the owner.
+    'notice' => [
+        'title' => ':name is low',
+    ],
+
     'memo' => [
         'advance' => 'Staff advance :number, :name: :purpose',
         'settlement' => 'Advance settled :number, :name (:advance)',
