@@ -35,7 +35,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-mono font-medium text-gray-900">{{ $application->sender_id }}</p>
-                            <p class="text-xs text-gray-500">{{ $application->business?->name }} · {{ Display::date($application->created_at) }}</p>
+                            <p class="text-xs text-gray-500">{{ $application->business?->name }} · {{ Display::day($application->created_at) }}</p>
                         </div>
                         @include('sms_packs::sms_sender_ids._status', ['status' => $application->status])
                     </div>
@@ -61,7 +61,7 @@
                             <td class="font-mono font-medium">{{ $application->sender_id }}</td>
                             <td>{{ $application->business?->name }}</td>
                             <td>{{ $application->applicant?->name }}</td>
-                            <td class="whitespace-nowrap">{{ Display::date($application->created_at) }}</td>
+                            <td class="whitespace-nowrap">{{ Display::day($application->created_at) }}</td>
                             <td>@include('sms_packs::sms_sender_ids._status', ['status' => $application->status])</td>
                             <td class="text-right"><a href="{{ route('admin.sms_sender_ids.show', $application) }}" class="btn-link !text-indigo-700">{{ __('ui.view') }}</a></td>
                         </tr>

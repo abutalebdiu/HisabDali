@@ -72,7 +72,7 @@ class HotelBillController extends Controller
             $voucher = StayMoney::charge($hotelStay, ['own_price' => Access::allows('service.hotel.bill.manage')] + $request->values(), (string) $request->user()->getKey());
             $to = $request->input('from') === 'stay' && Access::allows('service.hotel.booking.view') ? redirect()->route('panel.hotel_stays.show', $hotelStay) : redirect()->route('panel.hotel_bills.room');
 
-            return $to->with('success', __('hotel_bills.done.charged', ['room' => Display::digits((string) $voucher->metaValue('hotel_room')), 'sum' => Money::show((int) $voucher->total_paisa)]));
+            return $to->with('success', __('hotel_bills.done.charged', ['room' => Display::code((string) $voucher->metaValue('hotel_room')), 'sum' => Money::show((int) $voucher->total_paisa)]));
         });
     }
 

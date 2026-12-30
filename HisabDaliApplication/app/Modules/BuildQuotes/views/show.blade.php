@@ -29,7 +29,7 @@
             <table class="table mt-2"><thead><tr>@foreach (['name', 'ordered', 'billed', 'sent', 'left'] as $k)<th>{{ __('build_quotes.progress.'.$k) }}</th>@endforeach</tr></thead><tbody>
                 @foreach ($progress as $p)<tr><td class="font-medium">{{ $p['name'] }}</td><td>{{ $p['ordered'] }}</td><td>{{ $p['billed'] }}</td><td>{{ $p['sent'] }}</td><td>{{ $p['done'] ? __('build_quotes.progress.all') : $p['left'] }}</td></tr>@endforeach</tbody></table>
             <p class="help">{{ __('build_quotes.progress.help') }}</p>
-            @foreach ($bills as $bill)<p class="mt-1 flex flex-wrap items-center gap-3 text-sm"><a href="{{ route('panel.vouchers.show', $bill->voucher_id) }}" class="underline decoration-gray-300">{{ $bill->voucher->number }}</a><span>{{ Money::show((int) $bill->voucher->total_paisa) }}</span>@if ($mayDeliver)<a href="{{ route('panel.site_deliveries.create', ['sale' => $bill->voucher_id]) }}" class="btn-link !px-0">{{ __('build_quotes.deliver') }}</a>@endif</p>@endforeach
+            @foreach ($bills as $bill)<p class="mt-1 flex flex-wrap items-center gap-3 text-sm"><x-book-link :voucher="$bill->voucher" class="underline decoration-gray-300">{{ $bill->voucher->number }}</x-book-link><span>{{ Money::show((int) $bill->voucher->total_paisa) }}</span>@if ($mayDeliver)<a href="{{ route('panel.site_deliveries.create', ['sale' => $bill->voucher_id]) }}" class="btn-link !px-0">{{ __('build_quotes.deliver') }}</a>@endif</p>@endforeach
         </section>
     @endif
     <ul class="card max-w-4xl divide-y divide-gray-100 !py-1">

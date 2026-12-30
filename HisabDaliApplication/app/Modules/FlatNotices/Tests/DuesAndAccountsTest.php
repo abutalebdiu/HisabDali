@@ -73,13 +73,13 @@ class DuesAndAccountsTest extends TestCase
         SmsWallet::credit($this->building, 50, 'purchase');
         $who = (string) $this->flatOwners['A1']->getKey();
         $send = route('panel.flat_notices.dues.send');
-        $this->complete($this->get(route('panel.flat_notices.dues')))->assertSee('A১, A২')->assertSee('৳৩,০০০.০০')->assertDontSee('name="pick[]"', false);
+        $this->complete($this->get(route('panel.flat_notices.dues')))->assertSee('A1, A2')->assertSee('৳৩,০০০.০০')->assertDontSee('name="pick[]"', false);
         $this->post($send, ['pick' => [$who], 'yes' => '1'])->assertSessionHasErrors('pick');
         $this->assertSame(0, SmsMessage::query()->count());
 
         $this->switchOn();
         $this->complete($this->get(route('panel.flat_notices.dues')))->assertSee('name="pick[]"', false);
-        $words = 'নমুনা ফ্ল্যাট মালিক সমিতি: ফ্ল্যাট A১, A২ বাবদ ৩,০০০ টাকা জমা হওয়া বাকি আছে।';
+        $words = 'নমুনা ফ্ল্যাট মালিক সমিতি: ফ্ল্যাট A1, A2 বাবদ ৩,০০০ টাকা জমা হওয়া বাকি আছে।';
         $this->complete($this->post($send, ['pick' => [$who]]))->assertSee($words)->assertSee('১ জনের কাছে');
         $this->post($send, ['pick' => [$who, (string) $this->flatOwners['B1']->getKey()], 'yes' => '1'])->assertSessionHas('success');
         // One a day.
@@ -162,7 +162,7 @@ class DuesAndAccountsTest extends TestCase
         $this->post($publish, ['seen' => $seal, 'show_flats' => '1'])->assertSessionHasNoErrors();
         $new = FlatMonthAccount::query()->where('state', 'published')->sole();
         $this->assertSame([2, 1500000, [['A1', 150000], ['B1', 150000]], 'replaced'], [$new->version, $new->figures['closing'], $new->owing['list'], $account->refresh()->state]);
-        $this->complete($this->get(route('panel.flat_notices.accounts.show', $new)))->assertSee('- A১: ৳১,৫০০');
+        $this->complete($this->get(route('panel.flat_notices.accounts.show', $new)))->assertSee('- A1: ৳১,৫০০');
         $this->get(route('panel.flat_notices.accounts.print', $account))->assertNotFound();
 
         $this->post(route('panel.flat_notices.accounts.withdraw', $new), ['reason' => ''])->assertSessionHasErrors('reason');

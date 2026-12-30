@@ -36,7 +36,7 @@ final class ClothReport
 
                 foreach ($grid['sizes'] as $size) {
                     foreach ($grid['cells']['s'.$size] ?? [] as $v) {
-                        $rows[] = ['name' => $good->name, 'design' => $v->design, 'colour' => $v->colour, 'size' => Display::digits($v->size), 'code' => (string) $v->item->code, 'left' => StockQty::text($v->item, $v->item->stockQty()), 'price' => $v->item->sell_price === null ? '' : Display::money($v->item->sell_price)];
+                        $rows[] = ['name' => $good->name, 'design' => $v->design, 'colour' => $v->colour, 'size' => Display::code($v->size), 'code' => (string) $v->item->code, 'left' => StockQty::text($v->item, $v->item->stockQty()), 'price' => $v->item->sell_price === null ? '' : Display::money($v->item->sell_price)];
                     }
                 }
             }
@@ -51,7 +51,7 @@ final class ClothReport
     public static function sold(Business $b, User $user, ReportPeriod $p, array $sold, array $filters, string $format): Response
     {
         $rows = $sold['rows']->filter(fn (array $r) => $r['qty'] != 0.0 || $r['paisa'] !== 0)->sortByDesc('paisa')->map(fn (array $r) => [
-            'name' => $r['variant']->good->name, 'design' => $r['variant']->design, 'colour' => $r['variant']->colour, 'size' => Display::digits($r['variant']->size),
+            'name' => $r['variant']->good->name, 'design' => $r['variant']->design, 'colour' => $r['variant']->colour, 'size' => Display::code($r['variant']->size),
             'sold' => StockQty::text($r['variant']->item, $r['qty']), 'left' => StockQty::text($r['variant']->item, $r['left']), 'sum' => Fmt::money($r['paisa']),
         ])->values()->all();
 

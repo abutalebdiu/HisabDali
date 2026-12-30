@@ -13,6 +13,7 @@ use App\Modules\Locations\Requests\LocationRequest;
 use App\Modules\Locations\Support\Levels;
 use App\Modules\Locations\Support\LocationSearch;
 use App\Modules\Locations\Support\LocationsVersion;
+use App\Modules\Locations\Support\PlaceTwins;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Model;
@@ -47,6 +48,7 @@ class LocationController extends Controller
         return view('locations::locations.index', [
             'search' => $search,
             'results' => $search === '' ? collect() : LocationSearch::run($search, null, (int) config('hisabdali.locations.admin_search_limit'), false, null, true),
+            'twins' => $search === '' ? PlaceTwins::pairs() : collect(),
             'divisions' => Division::query()->ordered()->withCount(['districts' => fn ($q) => $q->active()])->get(),
             'counts' => [
                 'division' => Division::query()->active()->count(),
@@ -137,7 +139,7 @@ class LocationController extends Controller
         $model = Levels::model($level);
         $data = $request->validated();
         $parent = $request->parentPlace();
-        unset($data['parent_id'], $data['linked_ward_ids']);
+        unset($data['parent_id'], $data['linked_ward_ids'], $data['take_name']);
 
         /** @var Model $place */
         $place = new $model($data);
@@ -185,7 +187,7 @@ class LocationController extends Controller
         $place = Levels::find($level, $id);
         $data = $request->validated();
         $parent = $request->parentPlace();
-        unset($data['parent_id'], $data['linked_ward_ids']);
+        unset($data['parent_id'], $data['linked_ward_ids'], $data['take_name']);
 
         $place->fill($data);
 
@@ -206,7 +208,7 @@ class LocationController extends Controller
     }
 
     /** The "পরিবর্তন" page: merge, retire or restore (M03.09). */
-    public function change(string $level, string $id): View
+    public function change(Request $request, string $level, string $id): View
     {
         $place = Levels::find($level, $id);
 
@@ -215,6 +217,7 @@ class LocationController extends Controller
             'place' => $place,
             'ancestors' => $place->ancestors(),
             'targets' => $this->mergeOptions($place),
+            'target' => $request->query('target'), // chosen on the list of pairs (batch 51)
             'activeChildren' => $place->childLocations()?->active()->count() ?? 0,
             'today' => $place::today(),
         ]);

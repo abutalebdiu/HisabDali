@@ -109,7 +109,7 @@ class DataRequests
     /** Days left (negative when late), for the lists. */
     public static function daysLeft(DataRequest $request): int
     {
-        return (int) now()->startOfDay()->diffInDays($request->due_at->copy()->startOfDay(), false);
+        return (int) now('Asia/Dhaka')->startOfDay()->diffInDays($request->due_at->copy()->setTimezone('Asia/Dhaka')->startOfDay(), false);
     }
 
     public static function dueLabel(DataRequest $request): string

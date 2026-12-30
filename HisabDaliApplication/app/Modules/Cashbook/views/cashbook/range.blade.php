@@ -50,6 +50,7 @@
     </div>
 
     <div class="space-y-2">
+        @php \App\Modules\Vouchers\Support\VoucherAccess::know(collect($book['days'])->flatMap(fn (array $d) => array_column($d['lines'], 'voucher_id'))); @endphp
         @foreach (array_reverse($book['days']) as $day)
             @php $date = \Carbon\Carbon::parse($day['date']); @endphp
             <details class="card !p-0" @if ($day['lines'] === []) aria-disabled="true" @endif>

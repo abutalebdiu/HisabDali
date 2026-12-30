@@ -25,6 +25,7 @@ return [
     'safety_label' => 'How much stays for the shop (:unit)',
     'safety_help' => 'Online sale stops when the stock falls below this.',
     'save_help' => 'Only what you changed is saved.',
+    'expired_of' => ':qty out of date, not sold online', // batch 51
     'short_by' => ':qty less than the orders need',
     'rule_title' => 'May the shop counter take goods given to online?',
     'rule_help' => 'Bills made without internet, spoiled goods and counted shortages are never refused; the online quantity then shrinks by itself and you are told.',

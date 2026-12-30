@@ -16,7 +16,7 @@
         @if ($voucher->notes)<p class="mt-2">{{ $voucher->notes }}</p>@endif
         <p class="mt-10 hidden justify-between print:flex"><span>{{ __('set_offs.sign_us') }}</span><span>{{ __('set_offs.sign_them') }}</span></p>
     </section>
-    <p class="mb-4 flex flex-wrap gap-2 print:hidden"><button type="button" onclick="window.print()" class="btn-secondary">{{ __('set_offs.print') }}</button><a href="{{ route('panel.vouchers.show', $voucher) }}" class="btn-link">{{ __('set_offs.voucher', ['number' => $voucher->number]) }}</a></p>
+    <p class="mb-4 flex flex-wrap gap-2 print:hidden"><button type="button" onclick="window.print()" class="btn-secondary">{{ __('set_offs.print') }}</button><x-book-link :voucher="$voucher" class="btn-link">{{ __('set_offs.voucher', ['number' => $voucher->number]) }}</x-book-link></p>
     @if ($mayUndo)
         <details class="card max-w-2xl print:hidden" @if ($errors->any() || session('error')) open @endif><summary class="cursor-pointer font-medium text-red-700">{{ __('set_offs.undo') }}</summary>
             <form method="POST" action="{{ route('panel.set_offs.undo', $voucher) }}" class="mt-3 space-y-3" novalidate>@csrf

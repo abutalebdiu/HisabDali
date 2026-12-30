@@ -38,7 +38,7 @@ class RestTable extends Model
     /** "১২", as it was typed, with the digits of the page. */
     public function label(): string
     {
-        return Display::digits((string) $this->name);
+        return Display::code((string) $this->name);
     }
 
     /** "টেবিল ১২"; a name that is a word stays as it is. */

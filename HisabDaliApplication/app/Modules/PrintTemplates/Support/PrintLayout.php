@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\User;
 use App\Modules\PrintTemplates\Models\PrintTemplate;
 use App\Modules\Sales\Support\SalesSettings;
+use App\Support\Display;
 
 /**
  * M12.08 What a printed page needs from the business's print template
@@ -101,6 +102,12 @@ final class PrintLayout
         $value = (string) $value;
 
         return ($layout['language'] ?? 'bn') === 'bn' ? strtr($value, self::BN) : $value;
+    }
+
+    /** A flat, room or number plate as it was typed: "A2" keeps its own digits (Display::code, batch 51). */
+    public static function code(array $layout, mixed $value): string
+    {
+        return Display::code($value, fn (string $plain): string => self::num($layout, $plain));
     }
 
     /** Money from paisa, South Asian grouping, taka sign, in the layout's digits. */

@@ -103,12 +103,12 @@ class AgentMoneyController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_values((array) __('agent_money.csv')), escape: '');
+            \App\Support\Csv::put($out, array_values((array) __('agent_money.csv')), escape: '');
 
             foreach ($rows as $job) {
                 $cells = [$job->over_at->copy()->timezone('Asia/Dhaka')->toDateString(), $job->order?->number, $job->business?->name, $job->wayText(), $job->stateLabel(), Money::toTaka($job->collect_paisa), Money::toTaka($job->earned_paisa), __('agent_jobs.fee_states.'.$job->fee_state)];
                 // A name that begins like a formula must stay a text in a spreadsheet.
-                fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) && ! is_numeric($v) ? "'".$v : (string) $v, $cells), escape: '');
+                \App\Support\Csv::put($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) && ! is_numeric($v) ? "'".$v : (string) $v, $cells), escape: '');
             }
 
             fclose($out);

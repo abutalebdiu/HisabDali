@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\Voucher;
 use App\Models\VoucherLine;
+use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Mess\Support\Mess;
 use App\Modules\Mess\Support\MessException;
@@ -158,6 +159,9 @@ final class Months
             if (($done = self::closed($business, $month)) !== null) {
                 return $done; // pressed twice
             }
+
+            // Whoever writes a cost on another page waits here, and is told afterwards that the month is closed (MonthGate, batch 51).
+            BooksLock::take((string) $business->getKey());
 
             $book = MonthBook::of($business, $month);
             $hurdles = self::hurdles($business, $month, $book);

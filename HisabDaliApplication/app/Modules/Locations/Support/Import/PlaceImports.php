@@ -88,8 +88,13 @@ final class PlaceImports
     }
 
     /** "Apply": the state changes at once, the writing runs in the background. */
-    public static function startApply(LocationImport $import, ?User $by): void
+    public static function startApply(LocationImport $import, ?User $by, bool $swaps = false): void
     {
+        // Batch 51: names that go to a neighbour take the records along; that needs a tick of its own.
+        if ($import->counted('swapped') > 0 && ! $swaps) {
+            throw ImportException::of('swaps');
+        }
+
         if ($import->file_path === null || ! self::disk()->exists($import->file_path)) {
             throw ImportException::of('file_gone');
         }
@@ -187,7 +192,7 @@ final class PlaceImports
 
                 $import->forceFill(['status' => 'applied', 'applied_at' => now(), 'reason' => null, 'counts' => $counts + (array) $import->counts])->save();
                 LocationsVersion::bump();
-                Audit::record('core.location.import.applied', $import, summary: __('location_imports.audit.applied', ['file' => $import->file_name], 'bn'), meta: array_intersect_key($counts, ['new' => 1, 'renamed' => 1, 'moved' => 1, 'filled' => 1]) + ['level' => $import->level_type], actor: $by, actorType: $as);
+                Audit::record('core.location.import.applied', $import, summary: __('location_imports.audit.applied', ['file' => $import->file_name], 'bn'), meta: array_intersect_key($counts, ['new' => 1, 'renamed' => 1, 'moved' => 1, 'filled' => 1, 'swapped' => 1, 'swap_records' => 1]) + ['level' => $import->level_type], actor: $by, actorType: $as);
 
                 return true;
             });
@@ -258,7 +263,7 @@ final class PlaceImports
         DB::transaction(function () use ($path, $level, $source, $note, $sha) {
             $import = (new LocationImport)->forceFill(['level_type' => $level, 'source' => $source, 'source_note' => $note, 'file_name' => basename($path), 'file_sha256' => $sha]);
             $counts = self::write($import, new PlaceWriter($level, false, $source), true, $path);
-            $import->forceFill(['status' => 'applied', 'counts' => $counts, 'rows_total' => array_sum(array_diff_key($counts, ['missing' => 1, 'same_name' => 1])), 'validated_at' => now(), 'applied_at' => now()])->save();
+            $import->forceFill(['status' => 'applied', 'counts' => $counts, 'rows_total' => array_sum(array_diff_key($counts, ['missing' => 1, 'same_name' => 1, 'swapped' => 1, 'twin' => 1, 'swap_records' => 1])), 'validated_at' => now(), 'applied_at' => now()])->save();
             LocationsVersion::bump();
             Audit::record('core.location.import.applied', $import, summary: __('location_imports.audit.applied', ['file' => $import->file_name], 'bn'), actorType: 'system');
         });

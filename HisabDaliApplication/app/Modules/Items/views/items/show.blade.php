@@ -132,7 +132,7 @@
                         <div><dt class="text-gray-500">{{ __('items.fields.low_stock_qty') }}</dt><dd class="font-medium">{{ $item->low_stock_qty !== null ? Display::quantity($item->low_stock_qty).' '.$unit : __('items.no_alert') }}</dd></div>
                         <div><dt class="text-gray-500">{{ __('items.stock_value') }}</dt><dd class="font-medium">{{ Display::money($item->stockValue()) }}</dd></div>
                     @endif
-                    <div><dt class="text-gray-500">{{ __('items.added_on') }}</dt><dd class="font-medium">{{ Display::date($item->created_at) }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('items.added_on') }}</dt><dd class="font-medium">{{ Display::day($item->created_at) }}</dd></div>
                 </dl>
             </section>
 

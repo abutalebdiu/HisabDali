@@ -26,7 +26,7 @@ class OfficeBillController extends Controller
         [$row] = $this->office($request, $office, 'pay,manage');
         $doc = OfficeBills::of($row, $this->asked($request));
 
-        return $this->page('bills', $doc + ['choices' => OfficeBills::choices($row), 'entries' => OfficeBills::entries($doc['rows']), 'terms' => OfficeTerm::query()->with('business')->where('service_office_id', $office)->whereIn('state', [OfficeTerm::OFFERED, OfficeTerm::ON])->get(),
+        return $this->page('bills', $doc + ['choices' => OfficeBills::choices($row), 'entries' => OfficeBills::entries($doc['rows']), 'differs' => OfficeBooks::off($row), 'terms' => OfficeTerm::query()->with('business')->where('service_office_id', $office)->whereIn('state', [OfficeTerm::OFFERED, OfficeTerm::ON])->get(),
             'payments' => OfficePayment::query()->where('service_office_id', $office)->orderByDesc('taken_at')->limit(10)->get()]);
     }
 
@@ -65,6 +65,15 @@ class OfficeBillController extends Controller
         [$row] = $this->office($request, $office, 'pay,manage');
 
         return $this->act(fn () => OfficeBooks::write($request->user(), $row, $bill), __('service_offices.done.written'), url()->previousPath() === '/account/service_offices/'.$office.'/bills' ? url()->previous() : route('account.service_offices.bills', $office));
+    }
+
+    /** The expense gets the sum the bill was really paid with (batch 51). */
+    public function right(Request $request, string $office, string $bill): RedirectResponse
+    {
+        [$row] = $this->office($request, $office, 'pay,manage');
+        $seen = $request->input('seen');
+
+        return $this->act(fn () => OfficeBooks::right($request->user(), $row, $bill, is_string($seen) && ctype_digit($seen) ? (int) $seen : -1), __('service_offices.done.righted'), route('account.service_offices.bills', $office));
     }
 
     public function agree(Request $request, string $office, string $business): RedirectResponse

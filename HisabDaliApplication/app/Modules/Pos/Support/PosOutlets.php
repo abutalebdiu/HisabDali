@@ -186,7 +186,7 @@ final class PosOutlets
         }
 
         return DB::transaction(function () use ($business, $businessId, $cash, $userId) {
-            DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $businessId)->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
 
             if (Outlet::withoutGlobalScope('business')->where('business_id', $businessId)->exists()) {
                 return null;

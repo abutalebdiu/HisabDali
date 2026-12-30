@@ -59,7 +59,7 @@ class RentDueController extends Controller
         $may = self::may();
         $row = RentDues::row($tenancy, RentBills::account($tenancy));
 
-        return view('rent_bills::dues.show', ['loose' => RentDues::loose(self::business())[(string) $tenancy->party_id] ?? 0, 'tenancy' => $tenancy, 'row' => $row, 'moves' => array_reverse(self::moves($tenancy)), 'may' => $may, 'text' => $row->due > 0 ? RentDues::text(self::business(), $row) : null, 'sms' => RentSms::on(self::business(), RentMessage::REMINDER) || RentSms::on(self::business(), RentMessage::RECEIPT),
+        return view('rent_bills::dues.show', ['placeable' => $may['bill_record'] ? RentDues::placeable(self::business(), $tenancy) : 0, 'loose' => RentDues::loose(self::business())[(string) $tenancy->party_id] ?? 0, 'tenancy' => $tenancy, 'row' => $row, 'moves' => array_reverse(self::moves($tenancy)), 'may' => $may, 'text' => $row->due > 0 ? RentDues::text(self::business(), $row) : null, 'sms' => RentSms::on(self::business(), RentMessage::REMINDER) || RentSms::on(self::business(), RentMessage::RECEIPT),
             'remind' => RentSms::on(self::business(), RentMessage::REMINDER), 'yes' => RentSms::agreed(self::business(), (string) $tenancy->party_id), 'missing' => RentBills::missing($tenancy, RentSettings::today())]);
     }
 
@@ -123,6 +123,37 @@ class RentDueController extends Controller
         }, RentBooks::due($tenancy) > 0 ? route('panel.rent_dues.let_off', $tenancy) : route('panel.rent_dues.show', $tenancy));
     }
 
+    /** Money of a general page is set against the oldest bills of this unit (batch 51). */
+    public function place(Request $request, string $tenancy): RedirectResponse
+    {
+        $tenancy = self::tenancy($tenancy);
+        $key = $request->validate(['form_key' => ['required', 'uuid']])['form_key'];
+
+        return $this->doing(function () use ($request, $tenancy, $key) {
+            $paisa = RentDues::placeable(self::business(), $tenancy);
+
+            if ($paisa > 0) {
+                RentEntries::place($tenancy, $paisa, ['form_key' => $key], (string) $request->user()->getKey());
+            }
+
+            return redirect()->route('panel.rent_dues.show', $tenancy)->with('success', __($paisa > 0 ? 'rent_dues.placed' : 'rent_dues.nothing_to_place', ['sum' => SheetList::sum($paisa)]));
+        }, route('panel.rent_dues.show', $tenancy));
+    }
+
+    public function undoPlace(Request $request, string $tenancy, string $voucher): RedirectResponse
+    {
+        $tenancy = self::tenancy($tenancy);
+        $voucher = \App\Modules\RentBills\Support\Taking::find(self::business(), $voucher, 'rent_move');
+        abort_unless($voucher->metaValue('from_general') && (string) $voucher->party_id === (string) $tenancy->party_id && (string) $voucher->asset_id === (string) $tenancy->unit_id, 404);
+
+        return $this->doing(function () use ($request, $tenancy, $voucher) {
+            \App\Modules\Vouchers\Support\VoucherAccess::assertMayTakeBack();
+            RentEntries::undo($voucher, (string) __('rent_bills.reasons.placed', [], 'bn'), (string) $request->user()->getKey());
+
+            return redirect()->route('panel.rent_dues.show', $tenancy)->with('success', __('rent_dues.place_undone'));
+        }, route('panel.rent_dues.show', $tenancy));
+    }
+
     /** Letting off was a mistake. */
     public function undoLetOff(Request $request, string $tenancy, string $voucher): RedirectResponse
     {
@@ -153,7 +184,7 @@ class RentDueController extends Controller
         $moves = array_values(array_filter(RentBooks::moves($tenancy), fn (array $m) => $m['due'] !== 0));
         $bills = RentBills::query(self::business())->whereIn('voucher_id', array_filter(array_column($moves, 'voucher_id')))->get(['id', 'voucher_id', 'month', 'kind'])->keyBy('voucher_id');
 
-        $types = Access::allows('home.rent.advance.view') ? RentEntries::TYPES : array_diff(RentEntries::TYPES, ['rent_set_off', 'rent_advance', 'rent_advance_back']);
+        $types = Access::allows('home.rent.advance.view') ? [...RentEntries::TYPES, 'rent_general'] : array_diff([...RentEntries::TYPES, 'rent_general'], ['rent_set_off', 'rent_advance', 'rent_advance_back']);
 
         return array_map(function (array $m) use ($bills, $types) {
             $bill = $bills[$m['voucher_id']] ?? null;

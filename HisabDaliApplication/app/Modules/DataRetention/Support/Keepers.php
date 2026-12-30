@@ -154,7 +154,7 @@ final class Keepers
             // Who was told what, beside such an SMS.
             $told('mess_messages'), $told('rent_messages'), $told('chamber_messages'), $told('diag_messages'), $told('edu_messages'), $told('flat_messages'), $told('meeting_messages'), $told('coop_statements'), $told('coop_saving_reminders'),
             // A notice of a building goes after its last day; one without a last day stays until somebody takes it down.
-            (new Keeper('night', $c, 'flat_notices', 'least(until_on, taken_down_at::date)', isDate: true))->of('business_id'),
+            (new Keeper('night', $c, 'flat_notices', "least(until_on, (taken_down_at at time zone 'Asia/Dhaka')::date)", isDate: true))->of('business_id'),
 
             (new Keeper('job', $c, 'crop_alerts', 'day', 'crop-alerts-purge', true))->own($months(fn () => AlertSettings::get('keep_months')))->of('business_id'),
             new Keeper('with', $c, 'crop_alert_sms', by: 'crop_alerts'),
@@ -279,7 +279,7 @@ final class Keepers
             ...array_map(fn (string $table, string $job) => new Keeper('job', $m, $table, by: $job), ...self::pairs([
                 'laundry_messages' => 'laundry-sms-purge', 'tailor_messages' => 'tailor-sms-purge', 'repair_messages' => 'repair-sms-purge', 'travel_messages' => 'travel-reminders-purge', 'vet_messages' => 'vet-messages-purge',
                 'garage_messages' => 'garage-messages-purge', 'tailor_measures' => 'tailor-measures-purge', 'hotel_guest_papers' => 'hotel-guest-papers', 'used_phone_papers' => 'used-phone-papers-purge',
-                'laundry_photos' => 'laundry-photos-purge', 'rental_handover_photos' => 'rental-photos-purge', 'identity_papers' => 'identity-purge',
+                'laundry_photos' => 'laundry-photos-purge', 'rental_handover_photos' => 'rental-photos-purge', 'identity_papers' => 'identity-purge', 'gate_visits' => 'gate-visits-purge',
             ])),
             ...array_map(fn (string $table, string $job) => (new Keeper('job', $m, $table, by: $job))->clears(), ...self::pairs([
                 'drivers' => 'driver-papers-purge', 'driver_papers' => 'driver-papers-purge', 'identity_checks' => 'identity-purge', 'laundry_trips' => 'laundry-trips-purge', 'laundry_claims' => 'laundry-claims-purge', 'repair_tickets' => 'repair-imei-trim',

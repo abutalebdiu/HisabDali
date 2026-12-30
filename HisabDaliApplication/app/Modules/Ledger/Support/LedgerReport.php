@@ -172,6 +172,10 @@ class LedgerReport
             $line->setAttribute('running_balance', $hidden ? null : $carried);
             $hidden && TicketVeil::line($line, $line->entry?->posting_rule, $code);
 
+            // Batch 51: nor the name of a site or project of somebody else.
+            $line->setAttribute('description', \App\Modules\Operations\Support\OthersWork::clean($line->description));
+            $line->entry?->setAttribute('description', \App\Modules\Operations\Support\OthersWork::clean($line->entry->description));
+
             // Batch 19 (M79.05): whose salary it is only for who may see salaries.
             return \App\Modules\Payroll\Support\SalaryVeil::line($line, $line->entry?->posting_rule);
         });

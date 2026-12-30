@@ -46,7 +46,7 @@ class BuildGood extends Model
     {
         $size = (string) $this->size;
 
-        return implode(' · ', array_filter([(string) __('build_goods.options.kind.'.$this->kind), $size === '' ? '' : ($this->kind === 'rod' ? (string) __('build_goods.mm', ['n' => Display::digits($size)]) : Display::digits($size)), (string) $this->brand]));
+        return implode(' · ', array_filter([(string) __('build_goods.options.kind.'.$this->kind), $size === '' ? '' : ($this->kind === 'rod' ? (string) __('build_goods.mm', ['n' => Display::digits($size)]) : Display::code($size)), (string) $this->brand]));
     }
 
     public function auditType(): string

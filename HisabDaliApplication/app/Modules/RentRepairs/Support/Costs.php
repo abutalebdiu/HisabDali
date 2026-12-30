@@ -106,7 +106,7 @@ final class Costs
         $row = RentRepairCost::query()->withoutGlobalScope('business')->find($old->getKey());
 
         if ($row !== null) {
-            self::link($new, (string) $row->repair_id);
+            self::link($new, (string) $row->repair_id, $row->rent_bill_id);
             Receipts::move($old, $new);
         } elseif ($old->metaValue('rent_cost') !== null) {
             Receipts::move($old, $new);
@@ -232,9 +232,9 @@ final class Costs
         return (string) ($same ?? Suppliers::quickAdd($business, $name))->getKey();
     }
 
-    private static function link(Voucher $voucher, string $repairId): void
+    private static function link(Voucher $voucher, string $repairId, ?string $billId = null): void
     {
-        (new RentRepairCost)->forceFill(['voucher_id' => $voucher->getKey(), 'business_id' => $voucher->business_id, 'repair_id' => $repairId, 'created_at' => now()])->save();
+        (new RentRepairCost)->forceFill(['voucher_id' => $voucher->getKey(), 'business_id' => $voucher->business_id, 'repair_id' => $repairId, 'rent_bill_id' => $billId, 'created_at' => now()])->save();
     }
 
     /** @throws RentException gone, not_plain */

@@ -31,17 +31,25 @@ final class Entries
     /**
      * @param  array{party_id: string, contract?: bool, day: string, kind: string, source_type?: ?string, source_id?: ?string, operation_id?: ?string, item_id?: ?string, step?: ?string, qty?: mixed, share?: ?int, amount_paisa?: ?int, words?: ?string}  $row  contract: the caller vouches for the person (a sardar, owed on 2010); without it he has to be one of People::options
      *
+     * @param  bool  $there  this work of this person was written before and gets another sum: that he left since, or HR is off, stops nothing (batch 51)
+     *
      * @throws WageException hr_off, person, qty, sum, good, two_ways, entry_there
      */
-    public static function write(Business $business, string $trade, array $row, string $userId): WorkEntry
+    public static function write(Business $business, string $trade, array $row, string $userId, bool $there = false): WorkEntry
     {
-        return DB::transaction(function () use ($business, $trade, $row, $userId) {
+        return DB::transaction(function () use ($business, $trade, $row, $userId, $there) {
             if (filled($row['source_id'] ?? null) && self::ofSource($business, (string) $row['source_type'], (string) $row['source_id'])->where('party_id', $row['party_id'])->whereRaw("coalesce(lower(step), '') = lower(?)", [(string) Steps::clean($row['step'] ?? null)])->exists()) {
                 throw new WageException('entry_there');
             }
 
-            return self::put($business, $trade, [$row], $userId, [])->first();
+            return self::put($business, $trade, [$row], $userId, $there ? [strtolower((string) $row['party_id'])] : [])->first();
         });
+    }
+
+    /** A sum below zero that the next reckonings set off, or its opposite: for commission that has to go back (WorkEntry::BACK, batch 51). The person was written in this trade before. @param array<string, mixed> $row as in write() @throws WageException two_ways */
+    public static function back(Business $business, string $trade, array $row, string $userId): WorkEntry
+    {
+        return self::put($business, $trade, [['kind' => WorkEntry::JOB, 'source_type' => WorkEntry::BACK] + $row], $userId, [strtolower((string) $row['party_id'])])->first();
     }
 
     /**
@@ -237,7 +245,7 @@ final class Entries
             $qty = filled($r['qty'] ?? null) ? Num::parse($r['qty'], Num::QTY) : null;
             ($r['kind'] !== WorkEntry::JOB || $qty !== null) && ($qty ?? 0) <= 0 && throw new WageException('qty', [], 'qty');
             $sum = $r['kind'] === WorkEntry::PIECE ? null : ($r['amount_paisa'] ?? null);
-            $r['kind'] === WorkEntry::JOB && $sum !== null && $sum <= 0 && throw new WageException('sum', [], 'amount');
+            $r['kind'] === WorkEntry::JOB && $sum !== null && $sum <= 0 && ($r['source_type'] ?? null) !== WorkEntry::BACK && throw new WageException('sum', [], 'amount');
             $e = new WorkEntry;
             $e->forceFill([
                 'business_id' => $business->getKey(), 'trade' => $trade, 'party_id' => $party, 'contract' => $contract, 'day' => $r['day'], 'kind' => $r['kind'],

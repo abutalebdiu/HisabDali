@@ -188,7 +188,7 @@ final class Reservations
             $onHand = StockService::lockBalances($business, [[$itemId, $storeId]]);
             $row = self::lockOpen($business, [(string) $reservation->getKey()])->first() ?? throw new OnlineStockException(OnlineStockException::CLOSED);
             $more = $qty - $row->qty();
-            $left = max(0, $onHand[OnlineStock::key($itemId, $storeId)] - OnlineStock::reserved($itemId, $storeId));
+            $left = max(0, $onHand[OnlineStock::key($itemId, $storeId)] - OnlineStock::reserved($itemId, $storeId) - OnlineStock::of($business, $itemId, $storeId)['expired']); // batch 51: not what is out of date
 
             if ($more > $left) {
                 throw new OnlineStockException(OnlineStockException::NOT_ENOUGH, [

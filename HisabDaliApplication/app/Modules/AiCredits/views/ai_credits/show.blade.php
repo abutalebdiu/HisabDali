@@ -21,7 +21,7 @@
                 <span class="font-mono">{{ $order->number }}</span>
                 @include('ai_credits::ai_credits._status', ['status' => $order->status])
             </h1>
-            <p class="text-sm text-gray-500 mt-0.5">{{ Display::date($order->created_at) }}</p>
+            <p class="text-sm text-gray-500 mt-0.5">{{ Display::day($order->created_at) }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             @if ($order->isPaid())
@@ -55,11 +55,11 @@
                 <dd>{{ Display::quantity($order->credits_total) }}@if ($order->bonus_per_pack > 0)<span class="block text-xs text-emerald-700">{{ __('ai_credits.bonus', ['count' => Display::quantity($order->bonus_per_pack * $order->quantity)]) }}</span>@endif</dd>
                 <dt class="text-gray-500">{{ __('ai_credits.total') }}</dt><dd class="text-lg font-semibold">{{ $order->totalText() }}</dd>
                 @if ($order->paid_at)
-                    <dt class="text-gray-500">{{ __('ai_credits.paid_on') }}</dt><dd>{{ Display::date($order->paid_at) }}</dd>
+                    <dt class="text-gray-500">{{ __('ai_credits.paid_on') }}</dt><dd>{{ Display::day($order->paid_at) }}</dd>
                 @endif
                 @if ($order->cancelled_at)
                     <dt class="text-gray-500">{{ __('ai_credits.cancelled_on') }}</dt>
-                    <dd>{{ Display::date($order->cancelled_at) }}<span class="block text-xs text-gray-500">{{ __('ai_credits.cancel_reason.'.($order->cancel_reason ?? 'owner'), ['days' => Display::number(AiCreditSettings::get('cancel_after_days'))]) }}</span></dd>
+                    <dd>{{ Display::day($order->cancelled_at) }}<span class="block text-xs text-gray-500">{{ __('ai_credits.cancel_reason.'.($order->cancel_reason ?? 'owner'), ['days' => Display::number(AiCreditSettings::get('cancel_after_days'))]) }}</span></dd>
                 @endif
             </dl>
             @if ($order->canPay())

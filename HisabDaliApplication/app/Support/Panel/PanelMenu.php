@@ -5,7 +5,9 @@ namespace App\Support\Panel;
 use App\Models\Business;
 use App\Modules\BusinessTypes\Support\BusinessTypeCatalog;
 use App\Modules\ModuleRegistry\Support\BusinessModules;
+use App\Modules\ModuleRegistry\Support\OldPapers;
 use App\Support\Access\Access;
+use App\Support\Access\CurrentBusiness;
 use App\Support\Fields\CustomFields;
 use Illuminate\Support\Facades\Route;
 
@@ -142,6 +144,8 @@ class PanelMenu
                 $items[] = self::item('building_works', __('panel.menu.building_works'), 'check', 'community.building.cost.view', route: 'panel.building_works.index');
                 $items[] = self::item('committees', __('panel.menu.committees'), 'shield', 'community.building.committee.view', route: 'panel.committees.index');
                 $items[] = self::item('meetings', __('panel.menu.meetings'), 'calendar', 'community.building.meeting.view', route: 'panel.meetings.index');
+                // Batch 51 (M50.06): the guard may only write, the owner of the settings may only set.
+                $items[] = self::item('gate_book', __('panel.menu.gate_book'), 'key', match (true) { Access::allows('community.building.visit.create') => 'community.building.visit.create', Access::allows('community.building.visit.view') => 'community.building.visit.view', default => 'community.building.gate.setting' }, route: 'panel.gate_book.index');
             }
             if (in_array('M51', CustomFields::modulesOn($business), true)) {
                 $items[] = self::item('club_donors', __('panel.menu.club_donors'), 'heart', 'community.club.donor.view', route: 'panel.club_donors.index');
@@ -903,6 +907,20 @@ class PanelMenu
         'fish:Hatchery' => ['hatchery', 'sparkle', 'agri.fishery.hatchery.view', 'panel.hatchery.index'],
         'fish:Cycle profit' => ['fish_profit', 'chart', 'agri.livestock.profit.view', 'panel.fish_profit.index'], // batch 48 (M85.06)
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
+        // Batch 51: lines of a shop, a supplier, a transport and a repair business whose pages stood only in the common groups.
+        'Purchases and suppliers' => ['purchases', 'bag', 'core.purchase.purchase.view', 'panel.purchases.index'],
+        'Sales and invoices' => ['sales', 'cash', 'core.sales.sale.view', 'panel.sales.index'],
+        'Dues' => ['dues', 'users', 'core.ledger.dues.view', 'panel.dues.index'],
+        'Shift close' => ['pos_shifts', 'check', 'commerce.pos.shift.view', 'panel.pos_shifts.index'],
+        'Quotations and orders' => ['quotations', 'doc', 'core.sales.quotation.view', 'panel.quotations.index'],
+        'Invoices and challans' => ['sales', 'cash', 'core.sales.sale.view', 'panel.sales.index'],
+        'Price lists' => ['price_lists', 'tag', 'core.sales.price_list.view', 'panel.price_lists.index'],
+        'supplier:Collections' => ['collections', 'tag', 'core.sales.collection.view', 'panel.collections.index'],
+        'transport:Arrears' => ['daily_arrears', 'cash', 'transport.collection.deposit.view', 'panel.daily_arrears.index'],
+        'transport:Driver settlement' => ['driver_ledger', 'doc', 'transport.collection.deposit.view', 'panel.driver_ledger.index'],
+        'repair:Job cards' => ['service_jobs', 'doc', 'commerce.service.money.view', 'panel.service_jobs.index'],
+        'repair:Quotations' => ['quotations', 'doc', 'core.sales.quotation.view', 'panel.quotations.index'],
+        'repair:Warranty' => ['service_warranty', 'shield', 'commerce.service.booking.view', 'panel.service_warranty.index'],
     ];
 
     /**
@@ -1055,8 +1073,8 @@ class PanelMenu
     /** Is a page of the panel open for this business: one of the modules its route asks for is on. */
     private static function opens(string $route, Business $business): bool
     {
-        foreach (Route::getRoutes()->getByName($route)?->gatherMiddleware() ?? [] as $name) {
-            if (is_string($name) && str_starts_with($name, 'module:') && array_filter(explode(',', substr($name, 7)), fn (string $key) => \App\Modules\Sync\Support\SyncGate::moduleOn($business, $key)) === []) {
+        foreach ((array) Route::getRoutes()->getByName($route)?->middleware() as $name) {
+            if (is_string($name) && preg_match('/(?:^module|\\\\RequireModule):(.+)$/', $name, $m) === 1 && array_filter(explode(',', $m[1]), fn (string $key) => \App\Modules\Sync\Support\SyncGate::moduleOn($business, $key)) === []) {
                 return false;
             }
         }
@@ -1066,11 +1084,17 @@ class PanelMenu
 
     private static function item(string $key, string $label, string $icon, ?string $permission, ?string $route = null): ?array
     {
-        if ($permission !== null && ! Access::allows($permission)) {
+        if ($permission !== null && (! Access::allows($permission) || ! OldPapers::inMenu(CurrentBusiness::get(), $key, $permission))) {
             return null;
         }
 
         $built = $route !== null && Route::has($route);
+
+        // Batch 51: no line to a page that only says that its part of the software is off ("module:" on the route); 22 types had one to the depreciation of assets.
+        if ($built && ($business = CurrentBusiness::get()) !== null && ! self::opens($route, $business)) {
+            return null;
+        }
+
         $base = $built ? preg_replace('/\.index$/', '', $route) : null;
 
         return [

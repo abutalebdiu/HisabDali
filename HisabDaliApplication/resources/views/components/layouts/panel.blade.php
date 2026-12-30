@@ -199,6 +199,10 @@
             @if ($errors->any())
                 <div class="alert-error" role="alert">{{ __('ui.form_has_errors') }}</div>
             @endif
+            {{-- Where the thing in the way is put right (a closed month of a mess, batch 51). --}}
+            @if (is_array(session('error_link')))
+                <p class="mb-4"><a href="{{ session('error_link')['url'] }}" class="btn-secondary">{{ session('error_link')['text'] }}</a></p>
+            @endif
 
             {{ $slot }}
         </main>

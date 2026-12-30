@@ -33,7 +33,7 @@ class CropUseRequest extends FormRequest
 
         return [
             'use_kind' => ['required', Rule::in(CropUseSettings::kinds())],
-            'voucher_date' => ['required', 'date', 'before_or_equal:today'],
+            'voucher_date' => ['required', 'date', 'before_or_equal:'.now('Asia/Dhaka')->toDateString()], // Dhaka's day: "today" alone is UTC's (batch 51)
             'operation_id' => ['nullable', 'uuid'],
             'party_id' => ['nullable', 'uuid'],
             'notes' => ['nullable', 'string', 'max:'.(int) CropUseSettings::get('notes_max')],

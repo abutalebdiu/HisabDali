@@ -11,6 +11,7 @@ use App\Modules\Properties\Support\RentException;
 use App\Modules\Properties\Support\RentLists;
 use App\Modules\Properties\Support\RentSettings;
 use App\Modules\Properties\Support\Units;
+use App\Modules\RentBills\Support\RentBills;
 use App\Modules\RentMoney\Support\RentBooks;
 use App\Modules\RentMoney\Support\RentEntries;
 use App\Modules\RentTerms\Support\Agreements;
@@ -131,7 +132,7 @@ class RentTenancyController extends Controller
     {
         abort_unless($tenancy->isNow(), 404);
 
-        return view('tenants::rent_tenants.move', ['tenancy' => $tenancy->load(['party', 'unit.house']), 'units' => Units::open(self::business(), (string) $tenancy->unit_id), 'today' => RentSettings::today(),
+        return view('tenants::rent_tenants.move', ['billed' => self::may()['bill'] ? RentBills::wholeMonth($tenancy) : null, 'mayBill' => self::may()['bill_manage'], 'tenancy' => $tenancy->load(['party', 'unit.house']), 'units' => Units::open(self::business(), (string) $tenancy->unit_id), 'today' => RentSettings::today(),
             'carry' => self::may()['advance_manage'] && (RentBooks::advance($tenancy) !== 0 || RentBooks::due($tenancy) !== 0)]);
     }
 

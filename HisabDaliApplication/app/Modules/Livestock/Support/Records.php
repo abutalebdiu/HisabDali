@@ -55,6 +55,9 @@ final class Records
     /** Kinds that may cost something. */
     public const COSTS = ['feed', 'treatment', 'vaccine', 'worming', 'water', 'breeding'];
 
+    /** What may still be written for a flock that is over, on one of its days and not out of the stock (batch 51). */
+    public const LATE = ['feed', 'treatment', 'vaccine', 'worming'];
+
     /**
      * $data by kind:
      *  all        form_key, line_no, done_on, note, kind_id (kind of fish)
@@ -249,7 +252,8 @@ final class Records
      * The day of a record. Batch 48 (M85.03): feed, medicine or lime that was
      * forgotten may still be written for a cycle that is over, on one of its
      * days, when it takes nothing out of the stock: the number of fish, the
-     * stock and the days of the cycle stay as they are.
+     * stock and the days of the cycle stay as they are. The same for the
+     * feed and the medicine of a flock (batch 51).
      *
      * @param  array<string, mixed>  $data
      *
@@ -259,7 +263,7 @@ final class Records
     {
         $day = (string) $data['done_on'];
 
-        if (($data['late'] ?? false) && $batch !== null && $unit->isPond() && in_array($kind, ['feed', 'treatment', 'water'], true) && ($data['source'] ?? 'none') !== 'stock' && ! $batch->runsNow() && $batch->operation->status === 'completed' && $day >= $batch->operation->starts_on->toDateString() && $day <= $batch->operation->ends_on?->toDateString()) {
+        if (($data['late'] ?? false) && $batch !== null && in_array($kind, $unit->isPond() ? ['feed', 'treatment', 'water'] : self::LATE, true) && ($data['source'] ?? 'none') !== 'stock' && ! $batch->runsNow() && $batch->operation->status === 'completed' && $day >= $batch->operation->starts_on->toDateString() && $day <= $batch->operation->ends_on?->toDateString()) {
             return;
         }
 

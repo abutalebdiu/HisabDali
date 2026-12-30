@@ -136,21 +136,21 @@ final class ReportExport
         fwrite($out, "\xEF\xBB\xBF");
 
         foreach (self::headerLines($doc) as $line) {
-            fputcsv($out, [self::safeCell(self::ascii($line))]);
+            \App\Support\Csv::put($out, [self::safeCell(self::ascii($line))]);
         }
-        fputcsv($out, []);
-        fputcsv($out, array_map(fn ($c) => $c['label'], $doc['columns']));
+        \App\Support\Csv::put($out, []);
+        \App\Support\Csv::put($out, array_map(fn ($c) => $c['label'], $doc['columns']));
 
         foreach ($doc['rows'] as $row) {
-            fputcsv($out, self::plainRow($doc['columns'], $row));
+            \App\Support\Csv::put($out, self::plainRow($doc['columns'], $row));
         }
 
         if ($doc['totals']) {
-            fputcsv($out, self::plainRow($doc['columns'], $doc['totals'], __('reports.export.total')));
+            \App\Support\Csv::put($out, self::plainRow($doc['columns'], $doc['totals'], __('reports.export.total')));
         }
 
-        fputcsv($out, []);
-        fputcsv($out, [__('reports.export.footer')]);
+        \App\Support\Csv::put($out, []);
+        \App\Support\Csv::put($out, [__('reports.export.footer')]);
         rewind($out);
         $body = stream_get_contents($out);
         fclose($out);
@@ -314,7 +314,7 @@ final class ReportExport
     /** A name that begins like a formula must stay a text in a spreadsheet (M26.05, batch 18). */
     public static function safeCell(string $value): string
     {
-        return ! is_numeric($value) && preg_match('/^[=+@\t\r]|^-(?![\d\s]|$)/', $value) === 1 ? "'".$value : $value;
+        return (string) \App\Support\Csv::cell($value);
     }
 
     /** @return list<array{0: string, 1: int, 2: bool}> value, style, numeric */

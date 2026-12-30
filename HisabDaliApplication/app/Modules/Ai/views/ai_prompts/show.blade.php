@@ -39,14 +39,14 @@
         <dt class="font-medium text-gray-600">{{ __('ai_prompts.fields.version') }}</dt>
         <dd>{{ Display::number((string) $aiPrompt->version) }}</dd>
         <dt class="font-medium text-gray-600">{{ __('ai_prompts.made_by') }}</dt>
-        <dd>{{ $aiPrompt->creator?->name ?? '—' }} · {{ Display::date($aiPrompt->created_at) }}</dd>
+        <dd>{{ $aiPrompt->creator?->name ?? '—' }} · {{ Display::day($aiPrompt->created_at) }}</dd>
         @if ($aiPrompt->activated_at)
             <dt class="font-medium text-gray-600">{{ __('ai_prompts.activated_by') }}</dt>
-            <dd>{{ $aiPrompt->activator?->name ?? '—' }} · {{ Display::date($aiPrompt->activated_at) }}</dd>
+            <dd>{{ $aiPrompt->activator?->name ?? '—' }} · {{ Display::day($aiPrompt->activated_at) }}</dd>
         @endif
         @if ($aiPrompt->retired_at)
             <dt class="font-medium text-gray-600">{{ __('ai_prompts.retired_on') }}</dt>
-            <dd>{{ Display::date($aiPrompt->retired_at) }}</dd>
+            <dd>{{ Display::day($aiPrompt->retired_at) }}</dd>
         @endif
         <dt class="font-medium text-gray-600">{{ __('ai_prompts.calls') }}</dt>
         <dd>

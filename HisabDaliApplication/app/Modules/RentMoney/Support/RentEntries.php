@@ -9,6 +9,7 @@ use App\Models\VoucherLine;
 use App\Modules\Ledger\Support\SystemAccounts;
 use App\Modules\Properties\Support\RentException;
 use App\Modules\Properties\Support\RentSettings;
+use App\Modules\RentMoney\Support\Types\RentMoveType;
 use App\Modules\RentMoney\Support\Types\RentType;
 use App\Modules\Tenants\Models\RentTenancy;
 use App\Modules\Vouchers\Support\Vouchers;
@@ -180,6 +181,26 @@ final class RentEntries
             $out === [] && throw self::no('nothing');
 
             return $out;
+        });
+    }
+
+    /**
+     * Money of this tenant that was written on a general page, without a unit,
+     * is set against what the unit owes; the money itself does not move.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws RentException more_than_general
+     */
+    public static function place(RentTenancy $tenancy, int $paisa, array $data, string $userId): Voucher
+    {
+        $data['meta'] = [RentMoveType::GENERAL => true] + (array) ($data['meta'] ?? []);
+
+        return self::write('rent_move', $tenancy, $data, $userId, function (Business $b) use ($tenancy, $paisa) {
+            $there = max(0, -(RentBooks::dues($b)[RentBooks::key((string) $tenancy->party_id)] ?? 0));
+            $paisa > $there && throw self::no('more_than_general', ['sum' => Display::money($there / 100)], 'amount');
+
+            return [self::line($b, RentType::DUE, 'debit', $paisa)];
         });
     }
 

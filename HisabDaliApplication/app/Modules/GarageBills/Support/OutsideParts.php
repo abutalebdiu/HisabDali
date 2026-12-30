@@ -51,7 +51,7 @@ final class OutsideParts
     public const ROWS_MAX = 12;
 
     /**
-     * @param  array<string, mixed>  $data  form_key, day; party_id, or shop_name with shop_mobile; owed (bool), account_id (money it was paid out of);
+     * @param  array<string, mixed>  $data  form_key, day; party_id, or shop_name with shop_mobile; owed (bool), account_id (money it was paid out of); paid_paisa (batch 51: only so much of all was paid now, the rest is owed);
      *                                      rows: list of job_id, line_id (an outside line that stands on the card) or name, qty (text), cost_paisa (for all of them), price_paisa (for one, on the bill; null = later)
      * @return Collection<int, Part>
      *
@@ -79,7 +79,13 @@ final class OutsideParts
             }
 
             $owed = ! empty($data['owed']);
-            $party = self::shop($business, $data, $owed);
+            $left = $owed ? null : ($data['paid_paisa'] ?? null);
+
+            if ($left !== null && ($left <= 0 || $left >= array_sum(array_map(fn (array $r) => (int) ($r['cost_paisa'] ?? 0), $rows)))) {
+                throw new GarageBillException('part_paid', [], 'paid');
+            }
+
+            $party = self::shop($business, $data, $owed || $left !== null);
             $account = $owed ? null : (($data['account_id'] ?? null) ?: SalesBook::cashAccountId($business));
             $made = collect();
 
@@ -98,7 +104,8 @@ final class OutsideParts
             }
 
             foreach ($made->groupBy(fn (Part $p) => (string) $p->job_id) as $jobId => $parts) {
-                $voucher = CategoryVouchers::record($business, 'expense', self::paper($business, $jobs->get($jobId), $parts), $userId);
+                $voucher = CategoryVouchers::record($business, 'expense', self::paper($business, $jobs->get($jobId), $parts, $left), $userId);
+                $left === null || $left = max(0, $left - (int) $parts->sum('cost_paisa'));
                 $parts->each(fn (Part $p) => $p->forceFill(['voucher_id' => $voucher->getKey()])->save());
                 Audit::record('service.garage.outside.bought', $jobs->get($jobId)->operation, summary: __('garage_bills.audit.bought', ['code' => $jobs->get($jobId)->code(), 'n' => Display::number($parts->count())], 'bn'), business: $business);
             }
@@ -276,17 +283,18 @@ final class OutsideParts
         return $out;
     }
 
-    /** As CategoryVouchers::record() takes it. @param Collection<int, Part> $parts @return array<string, mixed> */
-    private static function paper(Business $business, GarageJob $job, Collection $parts): array
+    /** As CategoryVouchers::record() takes it. @param Collection<int, Part> $parts @param int|null $paid no more than this was paid; null = all, unless it is owed @return array<string, mixed> */
+    private static function paper(Business $business, GarageJob $job, Collection $parts, ?int $paid = null): array
     {
         $first = $parts->first();
+        $paid = $first->account_id === null ? 0 : min($paid ?? PHP_INT_MAX, (int) $parts->sum('cost_paisa'));
         $heading = (string) SystemAccounts::ensure($business, self::HEADING)->getKey();
 
         return [
             'voucher_date' => $first->day->toDateString(), 'party_id' => $first->party_id, 'operation_id' => (string) $job->getKey(),
             'notes' => trim(__('garage_bills.papers.bought', ['n' => (string) $job->serial], 'bn').($first->party_id === null && filled($first->shop) ? ': '.$first->shop : '')),
             'lines' => $parts->map(fn (Part $p) => ['account_id' => $heading, 'amount_paisa' => (int) $p->cost_paisa, 'description' => mb_substr($p->name.' × '.Display::quantity((string) $p->qty), 0, 200), 'operation_id' => (string) $job->getKey()])->values()->all(),
-            'payments' => $first->account_id === null ? [] : [['account_id' => (string) $first->account_id, 'amount_paisa' => (int) $parts->sum('cost_paisa')]],
+            'payments' => $paid === 0 ? [] : [['account_id' => (string) $first->account_id, 'amount_paisa' => $paid]],
         ];
     }
 

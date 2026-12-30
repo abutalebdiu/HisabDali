@@ -22,7 +22,7 @@
 
     <dl class="card grid gap-x-6 gap-y-3 sm:grid-cols-[12rem_1fr] text-sm">
         <dt class="font-medium text-gray-600">{{ __('ai_calls.fields.created_at') }}</dt>
-        <dd>{{ Display::date($call->created_at) }} {{ $call->created_at?->timezone($tz)->format('H:i:s') }}</dd>
+        <dd>{{ Display::day($call->created_at) }} {{ $call->created_at?->timezone($tz)->format('H:i:s') }}</dd>
         <dt class="font-medium text-gray-600">{{ __('ai_calls.fields.business') }}</dt>
         <dd>{{ $call->business?->name ?? __('ai_usage.people') }}</dd>
         <dt class="font-medium text-gray-600">{{ __('ai_calls.fields.user') }}</dt>
@@ -79,7 +79,7 @@
         <h2 class="font-semibold text-gray-900">{{ __('ai_calls.masked_texts') }}</h2>
         <p class="mt-1 text-xs text-gray-500">{{ __('ai_calls.masked_help') }}</p>
         @if ($call->text_purged_at)
-            <p class="mt-3 text-sm text-gray-600">{{ __('ai_calls.text_purged', ['date' => Display::date($call->text_purged_at)]) }}</p>
+            <p class="mt-3 text-sm text-gray-600">{{ __('ai_calls.text_purged', ['date' => Display::day($call->text_purged_at)]) }}</p>
         @else
             <h3 class="mt-3 text-sm font-medium text-gray-700">{{ __('ai_calls.fields.masked_input') }}</h3>
             <pre class="mt-1 whitespace-pre-wrap rounded-lg bg-gray-50 p-3 font-mono text-xs text-gray-800">{{ $call->masked_input ?? '—' }}</pre>

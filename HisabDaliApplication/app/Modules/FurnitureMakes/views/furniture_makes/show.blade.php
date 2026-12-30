@@ -21,7 +21,7 @@
     <div class="mt-4 flex flex-wrap items-center gap-3">
         @if ($mayWrite && $make->kind === 'show')<form method="POST" action="{{ route('panel.furniture_makes.again', $make) }}">@csrf<input type="hidden" name="form_key" value="{{ $formKey }}"><button type="submit" class="btn-primary">{{ __('furniture_makes.again') }}</button></form>@endif
         @if ($mayWrite && $make->kind !== 'use')<a class="btn-secondary" href="{{ route('panel.furniture_makes.create', ['kind' => $make->kind, 'from' => $make->getKey()]) }}">{{ __('furniture_makes.like') }}</a>@endif
-        @if ($voucher)<a class="underline" href="{{ route('panel.vouchers.show', $make->voucher_id) }}">{{ __('furniture_makes.books') }}</a>@endif
+        @if ($voucher)<x-book-link :voucher="$make->voucher_id" hide class="underline">{{ __('furniture_makes.books') }}</x-book-link>@endif
     </div>
     @if ($mayWrite && $make->kind === 'show')<p class="help mt-1 max-w-3xl">{{ __('furniture_makes.again_help') }}</p>@endif
 

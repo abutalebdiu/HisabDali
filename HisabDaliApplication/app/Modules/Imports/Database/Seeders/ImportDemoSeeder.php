@@ -51,7 +51,7 @@ class ImportDemoSeeder extends Seeder
         $out = fopen($path, 'wb');
         fwrite($out, "\xEF\xBB\xBF");
         foreach (self::ROWS as $row) {
-            fputcsv($out, $row, ',', '"', '');
+            \App\Support\Csv::put($out, $row, ',', '"', '');
         }
         fclose($out);
 

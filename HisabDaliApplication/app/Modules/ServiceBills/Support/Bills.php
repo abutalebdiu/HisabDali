@@ -11,6 +11,7 @@ use App\Modules\ServiceBills\Models\ServiceBillPayment;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ServiceBookings\Support\Bookings;
 use App\Modules\ServiceBooks\Support\JobBooks;
+use App\Modules\ServiceOffices\Support\OfficeBooks;
 use App\Modules\ServiceOffices\Support\OfficeMonthly;
 use App\Support\Audit\Audit;
 use Closure;
@@ -104,6 +105,8 @@ final class Bills
             self::settle($bill);
             self::audit($bill, 'undone', ['amount_paisa' => $row->amount_paisa, 'method' => $row->method, 'reason' => $why]);
             $officePayment === null && BillNotices::undone($bill, $row);
+            // M81.16 (batch 51): an office that has the bill in its own books hears that the sum there is another one now.
+            OfficeBooks::told($bill, (string) $row->getKey());
             self::books('undone', $row);
 
             return $row;

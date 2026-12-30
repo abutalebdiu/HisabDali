@@ -28,7 +28,7 @@
         </dl>
         <p class="mt-3 text-xs text-gray-600">{{ Display::date($bill->billed_on) }}@if ($bill->from_day && $bill->to_day) · {{ __('con_bills.one.period', ['from' => Display::date($bill->from_day), 'to' => Display::date($bill->to_day)]) }}@endif @if ($bill->client_ref) · {{ $bill->client_ref }}@endif @if ($bill->sent_on) · {{ __('con_bills.one.sent_on') }}: {{ Display::date($bill->sent_on) }}@endif @if ($bill->certified_on) · {{ __('con_bills.one.certified_on') }}: {{ Display::date($bill->certified_on) }}@endif</p>
         @if ($bill->note)<p class="mt-1 text-sm">{{ $bill->note }}</p>@endif
-        <p class="mt-1 text-xs text-gray-600">{{ __('con_bills.by', ['name' => $bill->creator?->name ?? '—']) }}@if ($bill->voucher) · <a href="{{ route('panel.vouchers.show', $bill->voucher_id) }}" class="underline">{{ __('con_bills.voucher') }} {{ Display::digits($bill->voucher->number) }}</a>@endif</p>
+        <p class="mt-1 text-xs text-gray-600">{{ __('con_bills.by', ['name' => $bill->creator?->name ?? '—']) }}@if ($bill->voucher) · <x-book-link :voucher="$bill->voucher_id" class="underline">{{ __('con_bills.voucher') }} {{ Display::digits($bill->voucher->number) }}</x-book-link>@endif</p>
     </section>
 
     @if ($bill->lines->isNotEmpty())

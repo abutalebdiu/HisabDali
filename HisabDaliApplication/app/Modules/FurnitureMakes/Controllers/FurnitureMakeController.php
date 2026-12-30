@@ -78,7 +78,7 @@ class FurnitureMakeController extends Controller
     {
         $row = $this->row($make);
 
-        return view('furniture_makes::furniture_makes.show', ['make' => $row, 'f' => MakeFigures::of([$row])[(string) $row->getKey()], 'money' => FurnitureSettings::seesCost(), 'mayWrite' => Access::allows('commerce.furniture.make.record'), 'mayManage' => Access::allows('commerce.furniture.make.manage'), 'formKey' => (string) Str::uuid(), 'voucher' => $row->voucher !== null && Route::has('panel.vouchers.show') && Access::allows('core.ledger.voucher.view') && VoucherAccess::canView($row->voucher->voucher_type)]);
+        return view('furniture_makes::furniture_makes.show', ['make' => $row, 'f' => MakeFigures::of([$row])[(string) $row->getKey()], 'money' => FurnitureSettings::seesCost(), 'mayWrite' => Access::allows('commerce.furniture.make.record'), 'mayManage' => Access::allows('commerce.furniture.make.manage'), 'formKey' => (string) Str::uuid(), 'voucher' => $row->voucher !== null && VoucherAccess::canView($row->voucher->voucher_type)]);
     }
 
     /** The same furniture out of the same goods once more, today. */

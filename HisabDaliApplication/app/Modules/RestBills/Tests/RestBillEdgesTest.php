@@ -163,8 +163,8 @@ class RestBillEdgesTest extends TestCase
         $log = [];
         $on = true;
         DB::listen(function ($q) use (&$log, &$on) {
-            if ($on && preg_match('/for (update|share)|advisory|^insert|^update/i', $q->sql) === 1) {
-                $log[] = str_contains($q->sql, 'advisory') ? preg_replace('/(?<=:).*/', '', (string) $q->bindings[0]) : (preg_match('/^select .* from "businesses" .*for update$/', $q->sql) === 1 ? 'business' : (preg_match('/^select .* from "(\w+)" .*for \w+$/', $q->sql, $m) === 1 ? $m[1] : $q->sql));
+            if ($on && preg_match('/for (no key update|update|share)|advisory|^insert|^update/i', $q->sql) === 1) {
+                $log[] = str_contains($q->sql, 'advisory') ? preg_replace('/(?<=:).*/', '', (string) $q->bindings[0]) : (preg_match('/^select .* from "businesses" .*for (no key )?update$/', $q->sql) === 1 ? 'business' : (preg_match('/^select .* from "(\w+)" .*for \w+$/', $q->sql, $m) === 1 ? $m[1] : $q->sql));
             }
         });
         $do();

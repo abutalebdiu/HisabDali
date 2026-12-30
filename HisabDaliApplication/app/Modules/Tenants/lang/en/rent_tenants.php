@@ -39,7 +39,7 @@ return [
         'title' => ':name leaves', 'day' => 'The last day here.', 'button' => 'Write it down',
         'empty' => 'From the next day on it shows as empty.', 'advance' => 'The last account comes next: how much rent is owed, how much advance you hold, and who gets what.', 'papers' => 'If NID or pictures are kept, they are shown for removal under "Old papers" after :n days.',
     ],
-    'move' => ['title' => ':name: to another flat', 'now' => 'Lives now in :unit', 'to' => 'Moves to', 'from' => 'Since', 'help' => 'The old one ends the day before.', 'button' => 'Write the move'],
+    'move' => ['title' => ':name: to another flat', 'now' => 'Lives now in :unit', 'to' => 'Moves to', 'from' => 'Since', 'help' => 'The old one ends the day before.', 'button' => 'Write the move', 'billed' => 'The bill for the whole rent of :month (:sum) is made for this unit already. If the tenant moves within the month, open the bill before you write the move and lower the rent to the days here (about :day a day). The bill of the new unit counts from the day of moving in. Nothing to do when the whole month is spent here.', 'see_bill' => 'See that bill'],
     'done' => ['in' => ':unit: the tenant is written.', 'changed' => 'Changed.', 'left' => 'Written down. :unit is empty now.', 'moved' => 'The move to :unit is written.', 'back' => 'The tenant is "here now" again.', 'removed' => 'Deleted.'],
     'errors' => [
         'has_account' => 'Rent, bills or an advance are written for this tenant, so the entry cannot be deleted. Press "Leaves" if the tenant left. If it was all a mistake, undo those entries first.',

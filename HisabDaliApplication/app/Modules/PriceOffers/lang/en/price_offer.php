@@ -34,7 +34,7 @@ return [
     'kinds' => ['talk' => 'Price offer', 'quote' => 'Price for more goods'],
     'waits_on' => ['seller' => 'Waits for the seller', 'buyer' => 'Waits for the buyer'],
     'states' => ['open' => 'Running', 'agreed' => 'Price agreed', 'done' => 'Ordered', 'refused' => 'Refused by the seller', 'withdrawn' => 'Dropped by the buyer', 'expired' => 'Time is over'],
-    'actions' => ['asked' => 'asked for a price', 'answered' => 'gave a price', 'countered' => 'named another price', 'accepted' => 'agreed to this price', 'refused' => 'did not agree', 'withdrew' => 'dropped it', 'expired' => 'time is over', 'ordered' => 'ordered'],
+    'actions' => ['asked' => 'asked for a price', 'answered' => 'gave a price', 'countered' => 'named another price', 'accepted' => 'agreed to this price', 'refused' => 'did not agree', 'withdrew' => 'dropped it', 'expired' => 'time is over', 'ordered' => 'ordered', 'came_back' => 'the order was called off, this price can be ordered again'],
     'fields' => [
         'variant' => 'Which one', 'product' => 'Product', 'qty' => 'Quantity', 'rate' => 'Price of one unit (taka)', 'rate_open' => 'Price you want to pay (not needed)',
         'words' => 'What and how much', 'note' => 'Words (not needed)', 'why' => 'Reason', 'district' => 'District it goes to', 'lines' => 'Products',
@@ -174,5 +174,6 @@ return [
         'asked' => 'A buyer asked for a price: :number', 'answered' => 'A price was given: :number', 'countered' => 'The buyer named another price: :number',
         'accepted' => 'Price agreed: :number', 'refused' => 'Offer refused: :number', 'withdrawn' => 'Offer dropped by the buyer: :number',
         'expired' => 'Offer past its time: :number', 'ordered' => 'Ordered at an agreed price: :number',
+        'came_back' => 'Order called off, the agreed price came back: :number', // batch 51
     ],
 ];

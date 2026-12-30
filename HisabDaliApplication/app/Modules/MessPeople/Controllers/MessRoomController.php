@@ -8,6 +8,7 @@ use App\Modules\Mess\Models\MessSeat;
 use App\Modules\MessPeople\Requests\MessRoomRequest;
 use App\Modules\MessPeople\Support\Members;
 use App\Modules\MessPeople\Support\Rooms;
+use App\Modules\MessPeople\Support\SeatRents;
 use App\Modules\MessPeople\Support\Stays;
 use App\Support\Access\Access;
 use App\Support\Display;
@@ -51,7 +52,7 @@ class MessRoomController extends Controller
 
     public function show(MessRoom $messRoom): View
     {
-        return view('mess_people::mess_rooms.show', ['messRoom' => $messRoom->load(['seats' => fn ($q) => $q->orderByRaw('archived_at is not null')->orderBy('label'), 'seats.stays' => fn ($q) => $q->orderByDesc('from_on'), 'seats.stays.member.party']), 'manages' => self::manages(), 'deletable' => self::manages() && Rooms::deletable(self::business(), $messRoom)]);
+        return view('mess_people::mess_rooms.show', ['months' => self::manages() ? SeatRents::months(self::business()) : [], 'messRoom' => $messRoom->load(['seats' => fn ($q) => $q->orderByRaw('archived_at is not null')->orderBy('label'), 'seats.rents', 'seats.stays' => fn ($q) => $q->orderByDesc('from_on'), 'seats.stays.member.party']), 'manages' => self::manages(), 'deletable' => self::manages() && Rooms::deletable(self::business(), $messRoom)]);
     }
 
     public function edit(MessRoom $messRoom): View
@@ -82,7 +83,7 @@ class MessRoomController extends Controller
     {
         abort_unless((string) $messSeat->room_id === (string) $messRoom->getKey(), 404);
 
-        return $this->doing($messRoom, fn () => Rooms::changeSeat(self::business(), $messSeat, (string) $request->validated('label'), $request->rent()));
+        return $this->doing($messRoom, fn () => Rooms::changeSeat(self::business(), $messSeat, (string) $request->validated('label'), $request->rent(), $request->validated('rent_from')));
     }
 
     public function seatAway(Request $request, MessRoom $messRoom, MessSeat $messSeat): RedirectResponse

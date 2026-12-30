@@ -63,7 +63,7 @@ class CategoryVoucherRequest extends FormRequest
 
     public function rules(): array
     {
-        $p = CategoryVouchers::pickers($this->type(), $this->input('operation_id'));
+        $p = CategoryVouchers::pickers($this->type(), $this->input('operation_id'), $this->input('asset_id'));
         $ids = fn (array $options) => Rule::in(array_map('strval', array_keys($options)));
         $maxLines = (int) IncomeExpenseSettings::get('max_lines');
         $maxPayments = (int) IncomeExpenseSettings::get('max_payments');

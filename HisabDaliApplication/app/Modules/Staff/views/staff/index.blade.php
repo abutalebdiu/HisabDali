@@ -54,7 +54,7 @@
                         <p class="text-sm text-gray-500 truncate">
                             {{ Display::number($membership->localMobile()) }} · {{ $membership->role?->optionLabel() }}
                             @if ($membership->status === 'invited' && ! $membership->inviteExpired())
-                                · {{ __('staff.expires', ['date' => Display::date($membership->invite_expires_at)]) }}
+                                · {{ __('staff.expires', ['date' => Display::day($membership->invite_expires_at)]) }}
                             @endif
                         </p>
                     </div>

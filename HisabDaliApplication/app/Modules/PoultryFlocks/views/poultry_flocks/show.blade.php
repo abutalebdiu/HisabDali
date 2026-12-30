@@ -38,6 +38,7 @@
             @if ($may['manage'])<a href="{{ route('panel.poultry_flocks.edit', $batch) }}" class="btn-secondary">{{ $w('do.edit') }}</a><a href="{{ route('panel.poultry_flocks.finish', $batch) }}" class="btn-secondary">{{ $w('do.finish') }}</a>@endif
         </div>
     @endif
+    @if (! $runs)<div class="max-w-3xl">@include('livestock::partials.late', ['kinds' => \App\Modules\Livestock\Support\Records::LATE])</div>@endif
     @if ($unpriced)<p class="mb-3 max-w-3xl rounded-lg bg-gray-50 px-3 py-2 text-sm">{{ $w('now.no_price') }} <a href="{{ route('panel.livestock_books.trades.create', ['kind' => 'buy', 'of' => 'b-'.$batch->getKey()]) }}" class="underline">{{ $w('now.write_price') }}</a></p>@endif
     @if ($facts !== [] || $flock?->note)<section class="card mb-4 max-w-3xl text-sm text-gray-700"><p>{{ implode(' · ', $facts) }}</p>@if ($flock?->note)<p class="mt-1 whitespace-pre-line">{{ $flock->note }}</p>@endif
         @if ($may['money'] && $flock?->before_paisa)<p class="mt-1">{{ $w('now.before') }}: <strong>{{ Money::show($flock->before_paisa) }}</strong> <span class="block text-xs text-gray-500">{{ $w('now.before_note') }}</span></p>@endif</section>@endif

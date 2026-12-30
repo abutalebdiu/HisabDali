@@ -85,13 +85,13 @@
                             <td>
                                 @include('ai::ai_limits._state', ['aiLimit' => $aiLimit, 'month' => $month])
                                 @if ($aiLimit->revoked_at)
-                                    <span class="block text-xs text-gray-500">{{ $aiLimit->revoker?->name ?? '—' }} · {{ Display::date($aiLimit->revoked_at) }}</span>
+                                    <span class="block text-xs text-gray-500">{{ $aiLimit->revoker?->name ?? '—' }} · {{ Display::day($aiLimit->revoked_at) }}</span>
                                     <span class="block text-xs text-gray-500">{{ $aiLimit->revoke_reason }}</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap">{{ $u ? __('ai_limits.used_now', ['used' => Display::number((string) $u['used']), 'limit' => Display::number((string) $u['limit'])]) : '—' }}</td>
                             <td class="max-w-xs text-sm text-gray-700">{{ $aiLimit->reason }}</td>
-                            <td class="text-sm">{{ $aiLimit->creator?->name ?? '—' }}<span class="block text-xs text-gray-500">{{ Display::date($aiLimit->created_at) }}</span></td>
+                            <td class="text-sm">{{ $aiLimit->creator?->name ?? '—' }}<span class="block text-xs text-gray-500">{{ Display::day($aiLimit->created_at) }}</span></td>
                         </tr>
                         @if (! $aiLimit->revoked_at)
                             @allowed(AiKeys::LIMIT_UPDATE)

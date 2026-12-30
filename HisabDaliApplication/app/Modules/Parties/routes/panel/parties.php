@@ -16,6 +16,10 @@ Route::prefix('parties')->name('parties.')->group(function () {
     Route::get('/create', [PartyController::class, 'create'])->name('create')->middleware('permission:core.party.party.create');
     Route::post('/', [PartyController::class, 'store'])->name('store')->middleware('permission:core.party.party.create');
 
+    // Batch 51: whose number is this? For the forms that only show the last digits. An answer holds ids and masked labels.
+    Route::get('/find', [\App\Modules\Parties\Controllers\PartyFindController::class, 'find'])->name('find')
+        ->middleware(['permission:'.implode(',', \App\Modules\Parties\Controllers\PartyFindController::KEYS), 'throttle:'.(int) \App\Modules\Parties\Support\PartiesSettings::get('find_per_minute').',1']);
+
     // M10.06 Dues age list (BR-M10.06-03).
     Route::get('/dues-age', [DuesAgeController::class, 'index'])->name('dues_age')->middleware('permission:core.party.ledger.view');
 

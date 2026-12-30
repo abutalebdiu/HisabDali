@@ -84,7 +84,16 @@ class SalePathsTest extends TestCase
             Reservations::hold($this->business, [['item' => $this->drug->item, 'store' => $store, 'qty_base' => 2000]], ['id' => $key] + self::ORDER, 'order-100'.$key);
             Reservations::confirm($this->business, 'order-100'.$key);
         };
+        // Batch 51: an order cannot be made for it any more; one that was made while it was good stays, and does not leave the shop.
+        try {
+            $hold('A');
+            $this->fail('It is out of date.');
+        } catch (\App\Modules\OnlineStock\Support\OnlineStockException $e) {
+            $this->assertSame('not_enough', $e->reason);
+        }
+        DB::table('lots')->where('lot_no', 'OLD')->update(['expires_on' => '2026-12-30']);
         $hold('A');
+        DB::table('lots')->where('lot_no', 'OLD')->update(['expires_on' => '2026-12-10']);
 
         try {
             OnTheWay::send($this->business, ['id' => 'A'] + self::ORDER, (string) $this->user->id);

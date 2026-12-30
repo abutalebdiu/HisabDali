@@ -83,13 +83,13 @@
                 <li>{{ __('imports.made.parties', ['n' => Display::number(count($created['parties'] ?? []))]) }}</li>
                 @endif
                 @foreach ($vouchers as $voucher)
-                    <li>{{ __('imports.made.voucher') }}: <a href="{{ route('panel.vouchers.show', $voucher) }}" class="btn-link !px-0 font-mono">{{ $voucher->number }}</a>@if ($voucher->isReversed()) ({{ __('vouchers.options.status.reversed') }})@endif</li>
+                    <li>{{ __('imports.made.voucher') }}: <x-book-link :voucher="$voucher" class="btn-link !px-0 font-mono">{{ $voucher->number }}</x-book-link>@if ($voucher->isReversed()) ({{ __('vouchers.options.status.reversed') }})@endif</li>
                 @endforeach
                 @foreach ($papers as $paper)
                     <li>{{ __('imports.made.paper') }}: <a href="{{ route('panel.stock.paper', $paper) }}" class="btn-link !px-0 font-mono">{{ $paper->number }}</a>@if ($paper->isReversed()) ({{ __('vouchers.options.status.reversed') }})@endif</li>
                 @endforeach
             </ul>
-            <p class="text-xs text-gray-500 mt-2">{{ __('imports.confirmed_by', ['date' => Display::date($import->confirmed_at), 'name' => $import->confirmer?->name ?? '—']) }}</p>
+            <p class="text-xs text-gray-500 mt-2">{{ __('imports.confirmed_by', ['date' => Display::day($import->confirmed_at), 'name' => $import->confirmer?->name ?? '—']) }}</p>
         </section>
 
         @allowed('core.security.import.reverse')
@@ -110,7 +110,7 @@
             @endif
         @endallowed
     @elseif ($import->status === Import::UNDONE)
-        <p class="card mb-4 text-sm text-gray-700">{{ __('imports.undone_text', ['date' => Display::date($import->undone_at), 'reason' => $import->undo_reason]) }}@if (! empty($created['kept_listings'])) {{ __('imports.kept_listings', ['n' => Display::number(count($created['kept_listings']))]) }}@endif</p>
+        <p class="card mb-4 text-sm text-gray-700">{{ __('imports.undone_text', ['date' => Display::day($import->undone_at), 'reason' => $import->undo_reason]) }}@if (! empty($created['kept_listings'])) {{ __('imports.kept_listings', ['n' => Display::number(count($created['kept_listings']))]) }}@endif</p>
     @endif
 
     <section>

@@ -29,7 +29,7 @@
                         @if ($d->isPhoto()){{ __('ai_drafts.modes.photo') }} · @endif
                         {{ $d->draft_kind ? __('ai_drafts.kinds.'.$d->draft_kind) : '—' }} ·
                         {{ __('ai_drafts.statuses.'.$d->status) }} ·
-                        {{ \App\Support\Display::date($d->created_at) }}
+                        {{ \App\Support\Display::day($d->created_at) }}
                     </p>
                 </a>
             @endforeach
@@ -52,7 +52,7 @@
                             <td class="max-w-md">@if ($d->isPhoto())<span class="text-xs text-gray-500">{{ __('ai_drafts.modes.photo') }}:</span> @endif{{ \Illuminate\Support\Str::limit($d->input_text_masked ?? __('ai_drafts.card.text_cleared'), 160) }}</td>
                             <td>{{ $d->draft_kind ? __('ai_drafts.kinds.'.$d->draft_kind) : '—' }}</td>
                             <td>{{ __('ai_drafts.statuses.'.$d->status) }}</td>
-                            <td class="whitespace-nowrap">{{ \App\Support\Display::date($d->created_at) }}</td>
+                            <td class="whitespace-nowrap">{{ \App\Support\Display::day($d->created_at) }}</td>
                             <td class="text-right whitespace-nowrap">
                                 <a href="{{ route('panel.ai_drafts.show', $d) }}" class="btn-link">{{ __('ui.view') }}</a>
                             </td>

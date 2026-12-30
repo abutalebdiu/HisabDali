@@ -64,7 +64,7 @@
                         <div><dt class="text-gray-500">{{ __('templates.fields.max_segments') }}</dt><dd>{{ Display::number($tpl->max_segments) }}</dd></div>
                     @endif
                     <div><dt class="text-gray-500">{{ __('templates.fields.placeholders') }}</dt><dd class="font-mono text-xs break-words">{{ $tpl->placeholderList() ?: __('templates.no_placeholders') }}</dd></div>
-                    <div><dt class="text-gray-500">{{ __('templates.last_changed') }}</dt><dd>{{ __('templates.by', ['name' => $tpl->editor?->name ?? __('templates.someone'), 'date' => Display::date($tpl->updated_at)]) }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('templates.last_changed') }}</dt><dd>{{ __('templates.by', ['name' => $tpl->editor?->name ?? __('templates.someone'), 'date' => Display::day($tpl->updated_at)]) }}</dd></div>
                 </dl>
             </div>
 
@@ -82,7 +82,7 @@
                                     <a href="{{ route('admin.templates.version', [$tpl, $v]) }}" class="text-xs text-indigo-700 hover:underline">{{ __('templates.open') }}</a>
                                 @endif
                             </div>
-                            <p class="text-xs text-gray-500">{{ __('templates.by', ['name' => $v->creator?->name ?? __('templates.someone'), 'date' => Display::date($v->created_at)]) }}</p>
+                            <p class="text-xs text-gray-500">{{ __('templates.by', ['name' => $v->creator?->name ?? __('templates.someone'), 'date' => Display::day($v->created_at)]) }}</p>
                             @if ($v->change_note)<p class="text-xs text-gray-600">{{ $v->change_note }}</p>@endif
                         </li>
                     @endforeach

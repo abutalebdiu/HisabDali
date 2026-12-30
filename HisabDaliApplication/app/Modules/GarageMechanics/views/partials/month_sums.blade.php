@@ -10,4 +10,5 @@
         <div class="card !p-3"><dt class="text-gray-600">{{ __('garage_commission.figures.'.($books['owed'] < 0 ? 'ahead' : 'owed')) }}</dt><dd class="font-semibold tabular-nums">{{ Money::show(abs($books['owed'])) }}</dd></div>
     @endif
 </dl>
+@if (($books['back'] ?? 0) > 0)<p class="mb-3 max-w-3xl text-sm text-amber-900">{{ __('garage_commission.back.open', ['sum' => Money::show($books['back'])]) }}</p>@endif
 @if ($waiting > 0)<p class="mb-3 max-w-3xl text-sm text-amber-900">{{ __('garage_commission.waiting', ['n' => Display::number($waiting)]) }}</p>@endif

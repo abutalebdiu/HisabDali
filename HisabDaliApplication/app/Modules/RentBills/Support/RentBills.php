@@ -153,7 +153,7 @@ final class RentBills
             $row->forceFill(['voucher_id' => $voucher->getKey(), 'due_on' => $data['due_on'] ?? $row->due_on->toDateString()]);
             self::fill($row, $lines, $data);
             $row->save();
-            class_exists(Repairs::class) && Repairs::freed((string) $row->getKey());
+            class_exists(Repairs::class) && Repairs::freed((string) $row->getKey(), array_values(array_filter(array_column($lines, 'repair'))));
             self::mark($row, $lines);
             self::log('changed', $row->setRelation('voucher', $voucher));
 
@@ -183,6 +183,20 @@ final class RentBills
         $open = collect(self::open($bill->tenancy))->first(fn (array $o) => $o['bill']->is($bill));
 
         return $bill->paisa() - (int) ($open['left'] ?? 0);
+    }
+
+    /**
+     * The bill of this month with the rent of the whole month, for somebody who is about to move within it (batch 51).
+     *
+     * @return array{bill: RentBill, rent: int, day: int}|null rent of the month and of one day, in paisa
+     */
+    public static function wholeMonth(RentTenancy $tenancy): ?array
+    {
+        $month = substr(RentSettings::today(), 0, 7);
+        $bill = RentBill::query()->withoutGlobalScope('business')->where('tenancy_id', $tenancy->getKey())->where('month', $month)->where('kind', RentBill::MONTH)->live()->first();
+        $rent = $bill === null ? null : collect($bill->content()['lines'])->firstWhere('kind', 'rent');
+
+        return $rent === null || isset($rent['days']) ? null : ['bill' => $bill, 'rent' => (int) $rent['paisa'], 'day' => (int) round($rent['paisa'] / CarbonImmutable::parse($month.'-01')->daysInMonth)];
     }
 
     /** What a line of a bill is called, in the language of the page or the paper. @param array<string, mixed> $line */
@@ -269,7 +283,7 @@ final class RentBills
     private static function mark(RentBill $bill, array $lines): void
     {
         $repairs = array_values(array_filter(array_column($lines, 'repair')));
-        $repairs !== [] && class_exists(Repairs::class) && Repairs::billed($repairs, (string) $bill->getKey());
+        $repairs !== [] && class_exists(Repairs::class) && Repairs::billed($repairs, (string) $bill->getKey(), collect($lines)->whereNotNull('repair')->pluck('paisa', 'repair')->map(fn ($p) => (int) $p)->all());
     }
 
     /** @return array{0: Business, 1: RentTenancy} */

@@ -109,7 +109,7 @@ final class Instalments implements VoucherKeeper
 
         return DB::transaction(function () use ($business, $data, $quote, $opening, $userId) {
             // One new plan at a time per business: the same form sent twice finds the first one here.
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
 
             if (! empty($data['client_uuid']) && ($found = InstalmentPlan::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('client_uuid', $data['client_uuid'])->first())) {
                 return $found;

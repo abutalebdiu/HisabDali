@@ -30,7 +30,7 @@
                 </div>
                 @if ($voucher->notes)<p class="mt-2 text-sm"><span class="text-gray-500">{{ __('supplier_payments.fields.notes') }}:</span> {{ $voucher->notes }}</p>@endif
                 @if ($voucher->isReversed())
-                    <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-xl px-3 py-2">{{ __('purchases.reversed_on', ['date' => Display::date($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</p>
+                    <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-xl px-3 py-2">{{ __('purchases.reversed_on', ['date' => Display::day($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</p>
                 @endif
                 <p class="mt-2 text-sm">
                     @if ($owedUnseen){{ __('supplier_payments.owed_unseen', ['party' => $voucher->party?->name]) }}

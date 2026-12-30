@@ -94,22 +94,26 @@ final class BillWriter
     }
 
     /**
-     * The discount agreed at the booking (M81.16) on the lines it was worked out from, each its share, exact in all: so it is the discount of the sale, like any other.
+     * The discount agreed at the booking or in a yearly contract (M81.16) on the lines it was worked out from, labour and parts each its share, exact in all: so it is the discount of the sale, like any other.
      *
      * @param  list<ServiceBillLine>  $lines
      * @return array<int, int> paisa by position
      */
     private function less(ServiceBill $bill, array $lines): array
     {
-        $on = array_filter($lines, fn (ServiceBillLine $l) => in_array($l->kind, ['work', 'labour'], true));
-        $base = array_sum(array_map(fn (ServiceBillLine $l) => $l->amount_paisa, $on));
-        [$out, $sum, $given] = [[], 0, 0];
+        $out = [];
 
-        foreach ($bill->less_paisa > 0 && $base > 0 ? $on : [] as $line) {
-            $sum += $line->amount_paisa;
-            $share = Num::mulDiv($bill->less_paisa, $sum, $base) - $given;
-            $given += $share;
-            $share > 0 && $out[$line->position] = $share;
+        foreach ([[['work', 'labour'], $bill->less_paisa - $bill->less_parts_paisa], [['part'], $bill->less_parts_paisa]] as [$kinds, $less]) {
+            $on = array_filter($lines, fn (ServiceBillLine $l) => in_array($l->kind, $kinds, true));
+            $base = array_sum(array_map(fn (ServiceBillLine $l) => $l->amount_paisa, $on));
+            [$sum, $given] = [0, 0];
+
+            foreach ($less > 0 && $base > 0 ? $on : [] as $line) {
+                $sum += $line->amount_paisa;
+                $share = Num::mulDiv($less, $sum, $base) - $given;
+                $given += $share;
+                $share > 0 && $out[$line->position] = $share;
+            }
         }
 
         return $out;

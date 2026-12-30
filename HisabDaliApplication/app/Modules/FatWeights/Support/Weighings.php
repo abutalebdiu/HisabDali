@@ -43,7 +43,7 @@ final class Weighings
                 return 0;
             }
 
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->value('id');
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->value('id');
             $units = LivestockUnit::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('form', LivestockUnit::ANIMAL)->whereIn('id', array_keys($changed))->orderBy('id')->lockForUpdate()->get()->load('asset');
             $stand = LivestockRecord::query()->withoutGlobalScope('business')->standing()->whereIn('livestock_unit_id', $units->modelKeys())->whereNull('livestock_batch_id')->where('kind', 'weight')->where('done_on', $day)->orderBy('created_at')->get()->groupBy('livestock_unit_id');
             $now = fn (LivestockUnit $u) => ($r = ($stand[$u->getKey()] ?? collect())->last()) === null ? null : (float) $r->qty;

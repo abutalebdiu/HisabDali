@@ -52,6 +52,7 @@ class Item extends Model
             'pack_factor' => 'decimal:6',
             'buy_price' => 'decimal:2',
             'sell_price' => 'decimal:2',
+            'sell_unit_paisa' => 'integer', // batch 51: the price as typed for a big unit (PriceNow::typedSell)
             'track_stock' => 'boolean',
             'low_stock_qty' => 'decimal:3',
             'is_restricted' => 'boolean',

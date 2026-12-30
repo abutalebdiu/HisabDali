@@ -16,7 +16,7 @@
                 {{ __('templates.version_no', ['version' => Display::number($v->version)]) }}
                 <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600 ring-1 ring-inset ring-gray-200">{{ __('templates.old_version') }}</span>
             </h1>
-            <p class="text-sm text-gray-500 mt-0.5">{{ __('templates.by', ['name' => $v->creator?->name ?? __('templates.someone'), 'date' => Display::date($v->created_at)]) }}@if ($v->change_note) · {{ $v->change_note }}@endif</p>
+            <p class="text-sm text-gray-500 mt-0.5">{{ __('templates.by', ['name' => $v->creator?->name ?? __('templates.someone'), 'date' => Display::day($v->created_at)]) }}@if ($v->change_note) · {{ $v->change_note }}@endif</p>
         </div>
         @if ($v->version !== $tpl->version)
             <form method="POST" action="{{ route('admin.templates.restore', [$tpl, $v]) }}">

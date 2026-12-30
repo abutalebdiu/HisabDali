@@ -36,6 +36,9 @@ class WorkEntry extends Model
     /** Work written without a paper of its own: source_id is the key of the form. */
     public const HAND = 'hand';
 
+    /** Commission of a garage that was reckoned and has to go back (below zero), or is there again (batch 51); source_id = garage_commissions. */
+    public const BACK = 'garage_commission_back';
+
     protected $guarded = ['*'];
 
     protected function casts(): array

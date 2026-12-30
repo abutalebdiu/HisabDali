@@ -156,7 +156,7 @@ class SchoolFreeMoneyTest extends TestCase
         $this->paidAndBack();
         DB::enableQueryLog();
         SchoolMoney::giveBack($this->business, $this->school, $this->form(['amount' => '1']), $this->by());
-        $locks = array_values(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $q) => str_ends_with($q, 'for update') && preg_match('/from "(businesses|parties)"/', $q) === 1));
+        $locks = array_values(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $q) => (str_ends_with($q, 'for update') || str_ends_with($q, 'for no key update')) && preg_match('/from "(businesses|parties)"/', $q) === 1));
         // The other way round a sale to this school and this would wait for each other.
         $this->assertStringContainsString('from "businesses"', $locks[0]);
         $this->assertStringContainsString('from "parties"', $locks[1]);

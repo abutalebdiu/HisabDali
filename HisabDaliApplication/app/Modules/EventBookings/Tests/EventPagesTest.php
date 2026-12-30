@@ -9,6 +9,7 @@ use App\Modules\EventBookings\Support\Bookings;
 use App\Modules\EventBookings\Support\EventSettings;
 use App\Modules\EventMoney\Support\EventMoney;
 use App\Modules\EventMoney\Support\EventRules;
+use App\Modules\Home\Tests\Ids;
 use App\Modules\Sales\Support\SalesBook;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -173,18 +174,18 @@ class EventPagesTest extends TestCase
         $this->only(['service.events.booking.view', 'service.events.booking.manage']);
 
         foreach ([route('panel.event_bookings.show', $booking), route('panel.event_bookings.edit', $booking), route('panel.event_bookings.create'), route('panel.event_bookings.list'), route('panel.event_bookings.index', ['month' => '2027-02']), route('panel.event_bookings.kitchen', $booking)] as $url) {
-            $page = $this->clean($this->get($url));
+            $page = Ids::without($this->clean($this->get($url))->getContent());
 
             foreach ($sums as $sum) {
-                $page->assertDontSee($sum);
+                $this->assertStringNotContainsString($sum, $page);
             }
         }
 
         $sent = array_diff_key($this->sent(['guests' => '250', 'packages' => [], 'extras' => [], 'discount_value' => '50000', 'hall_rate' => '1']), ['form_key' => 1]);
-        $page = $this->clean($this->put(route('panel.event_bookings.update', $booking), $sent));
+        $page = Ids::without($this->clean($this->put(route('panel.event_bookings.update', $booking), $sent))->getContent());
 
         foreach ($sums as $sum) {
-            $page->assertDontSee($sum);
+            $this->assertStringNotContainsString($sum, $page);
         }
 
         $before = $booking->fresh();

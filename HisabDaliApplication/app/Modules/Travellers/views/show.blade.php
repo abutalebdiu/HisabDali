@@ -16,7 +16,7 @@
             @allowed('service.travel.traveller.manage')<a href="{{ route('panel.travellers.edit', $traveller) }}" class="btn-primary">{{ __('ui.edit') }}</a>@endallowed
         </div>
     </div>
-    @if ($traveller->cleared_at)<p class="mb-4 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">{{ __('travellers.clear.cleared', ['date' => Display::date($traveller->cleared_at)]) }}</p>@endif
+    @if ($traveller->cleared_at)<p class="mb-4 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">{{ __('travellers.clear.cleared', ['date' => Display::day($traveller->cleared_at)]) }}</p>@endif
     <section class="card mb-4">
         <dl class="grid gap-3 text-sm sm:grid-cols-3">
             <div><dt class="text-gray-600">{{ __('travellers.fields.passport') }}</dt><dd class="font-medium">{{ $last('passport') }}<span class="block font-normal">{{ $day($traveller->passport_until?->toDateString()) }}</span></dd></div>

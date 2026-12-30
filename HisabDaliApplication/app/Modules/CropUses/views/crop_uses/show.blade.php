@@ -98,7 +98,7 @@
     </div>
 
     @if (Route::has('panel.vouchers.show'))
-        <p class="mb-4 text-sm"><a href="{{ route('panel.vouchers.show', $voucher) }}" class="btn-link">{{ __('crop_uses.view_entry') }}</a></p>
+        <p class="mb-4 text-sm"><x-book-link :voucher="$voucher" hide class="btn-link">{{ __('crop_uses.view_entry') }}</x-book-link></p>
     @endif
 
     @if ($voucher->status === 'posted')

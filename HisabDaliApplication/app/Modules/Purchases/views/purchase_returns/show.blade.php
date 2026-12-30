@@ -42,7 +42,7 @@
                     <div><dt class="text-gray-500">{{ __('purchase_returns.money_back') }}</dt><dd class="font-medium">{{ Display::money(Num::taka($voucher->paid_paisa)) }}@foreach ($refund as $r) · {{ $r->account?->label() }}@endforeach</dd></div>
                 </dl>
                 @if ($voucher->isReversed())
-                    <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-xl px-3 py-2">{{ __('purchases.reversed_on', ['date' => Display::date($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</p>
+                    <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-xl px-3 py-2">{{ __('purchases.reversed_on', ['date' => Display::day($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</p>
                 @endif
             </section>
 
@@ -55,7 +55,7 @@
                             <div class="min-w-0">
                                 <p class="font-medium">{{ $line->item?->name }}</p>
                                 @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id]) {{-- batch 38 (M63.01) --}}
-                                <p class="text-sm text-gray-600">{{ Display::quantity($line->qty) }} {{ $unitName($line->unit) }} · {{ $line->store?->name }}</p>
+                                <p class="text-sm text-gray-600">{{ Display::quantity($line->qty) }} {{ $unitName($line->unit) }} · {{ $line->store?->shownName() }}</p>
                             </div>
                             <p class="font-semibold shrink-0">{{ Display::money(Num::taka((int) $line->amount_paisa)) }}</p>
                         </li>
@@ -69,7 +69,7 @@
                     <ul class="divide-y divide-gray-100 text-sm">
                         @foreach ($movements as $m)
                             <li class="px-4 py-2 flex items-center justify-between gap-3">
-                                <span class="min-w-0 truncate">{{ __('stock.types.'.$m->movement_type) }} · {{ $m->item?->name }} · {{ $m->store?->name }}</span>
+                                <span class="min-w-0 truncate">{{ __('stock.types.'.$m->movement_type) }} · {{ $m->item?->name }} · {{ $m->store?->shownName() }}</span>
                                 <span @class(['shrink-0 font-medium', 'text-emerald-700' => (float) $m->qty_base > 0, 'text-rose-700' => (float) $m->qty_base < 0])>{{ (float) $m->qty_base > 0 ? '+' : '−' }}{{ StockQty::text($m->item, ltrim((string) $m->qty_base, '-'), \App\Support\Access\CurrentBusiness::get()) }}</span>
                             </li>
                         @endforeach

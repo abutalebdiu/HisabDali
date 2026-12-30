@@ -19,7 +19,7 @@
             @if (count($sizes) > 1)
                 <h3 class="font-medium">{{ __('cloth_goods.prices.by_size') }}</h3>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">@foreach ($sizes as $i => $row)<div><input type="hidden" name="sizes[{{ $i }}]" value="{{ $row['size'] }}">
-                    <x-form.number name="size_sell[{{ $i }}]" :label="$row['size'] === '' ? __('cloth_goods.no_size') : Display::digits($row['size'])" :decimals="2" :help="$row['sell'] === [] ? null : __('cloth_goods.prices.now', ['sum' => implode(', ', array_map(fn ($p) => Display::money($p), $row['sell']))])" /></div>@endforeach</div>
+                    <x-form.number name="size_sell[{{ $i }}]" :label="$row['size'] === '' ? __('cloth_goods.no_size') : Display::code($row['size'])" :decimals="2" :help="$row['sell'] === [] ? null : __('cloth_goods.prices.now', ['sum' => implode(', ', array_map(fn ($p) => Display::money($p), $row['sell']))])" /></div>@endforeach</div>
             @endif
             <button type="submit" class="btn-primary">{{ __('cloth_goods.prices.button') }}</button>
         </form>

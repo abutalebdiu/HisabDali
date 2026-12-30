@@ -11,7 +11,9 @@
     <p>{{ $job->vehicle?->about($l) }} · {{ $job->name() }}</p>
     <table>
         @foreach ($lines as $line)<tr><td>{{ $line->name }}@if ($qty($line) !== '') × {{ $qty($line) }}@endif @if ($line->kind === 'own')<br><small>{{ __('garage_jobs.kinds.own', [], $l) }}</small>@endif</td><td style="text-align:right">{{ $line->kind === 'own' ? '' : (in_array((string) $line->getKey(), $free, true) ? __('garage_jobs.free', [], $l) : ($line->total() === null ? $t('later') : $cash($line->total()))) }}</td></tr>@endforeach
-        <tr class="big"><td>{{ $t('total') }}</td><td style="text-align:right">{{ $cash($sums['sum']) }}</td></tr>
+        @if ($sums['added'] > 0)<tr><td>{{ $t('vat') }}</td><td style="text-align:right">{{ $cash($sums['added']) }}</td></tr>@endif
+        <tr class="big"><td>{{ $t('total') }}</td><td style="text-align:right">{{ $cash($sums['pays']) }}</td></tr>
+        @if ($sums['vat'] > 0 && $sums['added'] === 0)<tr><td colspan="2"><small>{{ $t('vat_in', ['sum' => $cash($sums['vat'])]) }}</small></td></tr>@endif
     </table>
     <p style="margin-top:10px">{{ $t((int) $set['ask_yes'] === 1 ? 'help' : 'help_free') }}</p>
 @endsection

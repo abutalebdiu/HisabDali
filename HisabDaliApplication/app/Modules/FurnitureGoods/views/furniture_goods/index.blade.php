@@ -25,7 +25,7 @@
                     @php $qty = $good->item->stockQty(); $avg = $good->item->stockCost?->avg_unit_cost; @endphp
                     <li class="flex items-start justify-between gap-3 px-4 py-3">
                         <span class="min-w-0"><a class="font-medium text-emerald-800 hover:underline" href="{{ $mayEdit ? route('panel.furniture_goods.edit', $good->item_id) : route('panel.items.show', $good->item_id) }}">{{ $good->item->name }}</a>
-                            @if ($good->words() !== '')<span class="block text-sm text-gray-600">{{ Display::digits($good->words()) }}</span>@endif
+                            @if ($good->words() !== '')<span class="block text-sm text-gray-600">{{ Display::codes($good->words()) }}</span>@endif
                             @if ($good->sheet_sqft !== null)<span class="block text-sm text-gray-600">{{ __('furniture_goods.sheet', ['sqft' => Display::quantity($good->sheet_sqft)]) }}</span>@endif</span>
                         <span class="shrink-0 text-right"><span @class(['font-semibold', 'text-red-700' => $qty < 0])>{{ StockQty::text($good->item, $qty, $b) }}</span>
                             @if ($good->item->sell_price !== null)<span class="block text-sm text-gray-600">{{ __('furniture_goods.sells', ['price' => Display::money($good->item->sell_price), 'unit' => $good->item->unitSymbol()]) }}</span>@endif

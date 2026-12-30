@@ -85,6 +85,7 @@ return [
         'period_dates' => 'Rent dates: :dates',
         'not_ready' => 'Rent reminders are not switched on yet',
         'schedule_title' => 'Lease rent – :plot',
+        'schedule_title_renewed' => 'Lease rent if renewed – :plot',
         'from_required' => 'Give the lease start date to add rent terms',
         'return_before_start' => 'The return date cannot be before the lease start',
 

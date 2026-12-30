@@ -79,7 +79,7 @@ class FlatNotice extends Model
     /** "সবাই", "ভবন ২-এর সবাই". */
     public function audienceLabel(): string
     {
-        return $this->audience === self::BLOCK ? (string) __('flat_notices.of_block', ['block' => Display::digits((string) $this->block)]) : (string) __('flat_notices.options.audience.'.$this->audience);
+        return $this->audience === self::BLOCK ? (string) __('flat_notices.of_block', ['block' => Display::code((string) $this->block)]) : (string) __('flat_notices.options.audience.'.$this->audience);
     }
 
     public function daysLabel(): string

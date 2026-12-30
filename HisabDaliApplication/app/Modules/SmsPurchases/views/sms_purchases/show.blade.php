@@ -18,7 +18,7 @@
                 <span class="font-mono">{{ $order->number }}</span>
                 @include('sms_purchases::sms_purchases._status', ['status' => $order->status])
             </h1>
-            <p class="text-sm text-gray-500 mt-0.5">{{ Display::date($order->created_at) }}</p>
+            <p class="text-sm text-gray-500 mt-0.5">{{ Display::day($order->created_at) }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             @if ($order->isPaid())
@@ -48,11 +48,11 @@
                 <dt class="text-gray-500">{{ __('sms_purchases.sms_column') }}</dt><dd>{{ Display::quantity($order->sms_total) }}</dd>
                 <dt class="text-gray-500">{{ __('sms_purchases.total') }}</dt><dd class="text-lg font-semibold">{{ $order->totalText() }}</dd>
                 @if ($order->paid_at)
-                    <dt class="text-gray-500">{{ __('sms_purchases.paid_on') }}</dt><dd>{{ Display::date($order->paid_at) }}</dd>
+                    <dt class="text-gray-500">{{ __('sms_purchases.paid_on') }}</dt><dd>{{ Display::day($order->paid_at) }}</dd>
                 @endif
                 @if ($order->cancelled_at)
                     <dt class="text-gray-500">{{ __('sms_purchases.cancelled_on') }}</dt>
-                    <dd>{{ Display::date($order->cancelled_at) }}<span class="block text-xs text-gray-500">{{ __('sms_purchases.cancel_reason.'.($order->cancel_reason ?? 'owner'), ['days' => Display::number(\App\Modules\SmsPurchases\Support\SmsPurchaseSettings::get('cancel_after_days'))]) }}</span></dd>
+                    <dd>{{ Display::day($order->cancelled_at) }}<span class="block text-xs text-gray-500">{{ __('sms_purchases.cancel_reason.'.($order->cancel_reason ?? 'owner'), ['days' => Display::number(\App\Modules\SmsPurchases\Support\SmsPurchaseSettings::get('cancel_after_days'))]) }}</span></dd>
                 @endif
             </dl>
             @if ($order->isAwaiting() && $order->canClaim())

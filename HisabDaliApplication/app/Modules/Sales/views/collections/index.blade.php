@@ -32,7 +32,7 @@
                     <li class="flex items-center justify-between gap-2 py-2">
                         <span class="min-w-0">
                             <span class="font-medium">{{ $row['party']->name }}</span>
-                            @if ($row['party']->mobile)<a href="tel:{{ $row['party']->mobile }}" class="block text-xs text-gray-500">{{ Display::digits($row['party']->mobile) }}</a>@endif
+                            @if ($row['party']->mobile){{-- The last digits only (batch 51); the call button is on the person's own page. --}}<span class="block text-xs text-gray-500">{{ Display::digits(\App\Support\Audit\Mask::mobile($row['party']->mobile)) }} @allowed('core.party.party.view')<a href="{{ route('panel.parties.show', $row['party']->id) }}" class="btn-link !px-1 !py-0">{{ __('parties.call') }}</a>@endallowed</span>@endif
                         </span>
                         <span class="flex items-center gap-3 shrink-0">
                             <span class="font-semibold text-amber-700">{{ $money($row['owed']) }}</span>

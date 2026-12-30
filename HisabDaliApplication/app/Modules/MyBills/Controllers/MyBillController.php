@@ -5,6 +5,8 @@ namespace App\Modules\MyBills\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Business;
+use App\Modules\Documents\Support\RecordPhotoException;
+use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\MyBills\Requests\MyBillRequest;
 use App\Modules\MyBills\Support\BillList;
@@ -80,7 +82,7 @@ class MyBillController extends Controller
         $runs = $bill->runs()->with(['billVoucher', 'paidVoucher'])->orderByDesc('bill_date')->limit((int) MyBills::get('history'))->get()->map(fn (RecurringBillRun $run) => Bills::sync($run->setRelation('bill', $bill), null, $today));
         $next = BillList::next([$bill], CarbonImmutable::parse($today)->addYear()->toDateString())[(string) $bill->getKey()][0] ?? null;
 
-        return view('my_bills::show', ['bill' => $bill->load(['expenseAccount', 'paymentAccount']), 'runs' => $runs, 'next' => $next, 'simple' => MyBills::isSimple($bill), 'manage' => self::manages(), 'vouchers' => Access::allows('core.ledger.expense.view')]);
+        return view('my_bills::show', ['photos' => RecordPhotos::ofMany(RecordPhotos::BILL_RUN, $runs->map(fn (RecurringBillRun $run) => (string) $run->getKey())->all()), 'bill' => $bill->load(['expenseAccount', 'paymentAccount']), 'runs' => $runs, 'next' => $next, 'simple' => MyBills::isSimple($bill), 'manage' => self::manages(), 'vouchers' => Access::allows('core.ledger.expense.view')]);
     }
 
     public function edit(RecurringBill $bill): View|RedirectResponse
@@ -150,12 +152,15 @@ class MyBillController extends Controller
     public function storePayment(RunPaymentRequest $request, RecurringBillRun $run): RedirectResponse
     {
         try {
-            $voucher = Bills::pay($run, $request->serviceData(), (string) $request->user()->getKey());
+            // Batch 51: photos of the bill, kept encrypted (DocumentStore).
+            [$voucher, $left] = RecordPhotos::during(self::business(), $request->photos(), fn () => Bills::pay($run, $request->serviceData(), (string) $request->user()->getKey()), fn () => $run);
+        } catch (RecordPhotoException $e) {
+            return redirect()->route('panel.my_bills.runs.pay', $run)->withInput()->withErrors([$e->field => $e->userMessage()]);
         } catch (\Throwable $e) {
             return $this->failed($e, 'amount', route('panel.my_bills.runs.pay', $run));
         }
 
-        return redirect()->route('panel.my_bills.index')->with('success', __('my_bills.done.paid', ['name' => $run->name, 'sum' => Money::show((int) $voucher->total_paisa)]));
+        return redirect()->route('panel.my_bills.index')->with('success', __('my_bills.done.paid', ['name' => $run->name, 'sum' => Money::show((int) $voucher->total_paisa)]).($left === null ? '' : ' '.$left));
     }
 
     public function skip(Request $request, RecurringBillRun $run): RedirectResponse

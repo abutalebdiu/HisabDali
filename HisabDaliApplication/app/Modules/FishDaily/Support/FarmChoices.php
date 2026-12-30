@@ -21,7 +21,7 @@ final class FarmChoices
     public static function save(Business $business, array $data): void
     {
         DB::transaction(function () use ($business, $data) {
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $row = self::row($business) ?? new FishChoice;
             $row->forceFill(['business_id' => $business->getKey()] + (array_key_exists('bag_kg', $data) ? ['bag_kg' => filled($data['bag_kg']) ? $data['bag_kg'] : null] : []) + (array_key_exists('notice', $data) ? ['notice' => (bool) $data['notice']] : []))->save();
         });

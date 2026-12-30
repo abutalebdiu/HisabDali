@@ -11,6 +11,7 @@ use App\Modules\Documents\Support\DocumentOwners;
 use App\Modules\Documents\Support\DocumentStore;
 use App\Modules\Documents\Support\DocumentTypes;
 use App\Modules\Documents\Support\DocumentVisibility;
+use App\Modules\Documents\Support\IdentityDocs;
 use App\Modules\Documents\Support\LicencePapers;
 use App\Modules\Documents\Support\RecordPhotos;
 use App\Modules\Documents\Support\Renewals;
@@ -122,7 +123,7 @@ class DocumentController extends Controller
         $data = $request->validated();
         $owner = $request->ownerRecord();
         $business = CurrentBusiness::get();
-        $meta = collect($data)->only(['kind', 'title', 'number', 'taken_on', 'expires_on', 'notes'])->all();
+        $meta = collect($data)->only(['kind', 'title', 'number', 'taken_on', 'expires_on', 'notes'])->all() + ['identity' => $request->ofIdentity()];
 
         // Batch 11: photos are single; the files of a paper added together are its pages (M34.02 reminds once per paper).
         $saved = [];
@@ -143,7 +144,7 @@ class DocumentController extends Controller
         // FR-M05.04-07: the same file on another record is kept, with a note naming that record.
         $elsewhere = Document::query()->active()->whereIn('sha256', array_values(array_filter(array_map(fn ($d) => $d->sha256, $saved))))
             // Whose passport it is, is told to nobody here (M44.02).
-            ->whereNotIn('documentable_type', ['traveller', ...RecordPhotos::TYPES])
+            ->whereNotIn('documentable_type', ['traveller', ...RecordPhotos::TYPES])->where('identity', false)
             ->where(fn (Builder $q) => $q->where('documentable_type', '!=', Document::ownerTypeOf($owner))->orWhere('documentable_id', '!=', (string) $owner->getKey()))
             ->first();
         if ($elsewhere) {
@@ -155,7 +156,11 @@ class DocumentController extends Controller
             $message .= ' '.__('documents.storage_warning', ['percent' => \App\Support\Display::number((string) DocumentStore::usedPercent($business))]);
         }
 
-        $back = $this->safeBack($data['back'] ?? null) ?? DocumentOwners::url($owner);
+        // Batch 51: who may see a copy of an identity paper, said at once.
+        $sees = IdentityDocs::mayOpen($saved[0], $this->holds());
+        $saved[0]->identity && ! in_array($saved[0]->documentable_type, DocumentStore::SEALED, true) && $message .= ' '.__('documents.identity.kept');
+
+        $back = $this->safeBack($data['back'] ?? null) ?? DocumentOwners::url($owner) ?? ($sees ? null : route('panel.documents.index', [], false));
         $redirect = $back ? redirect()->to($back) : redirect()->route('panel.documents.show', $saved[0]);
         $redirect->with('success', $message);
 
@@ -207,7 +212,8 @@ class DocumentController extends Controller
             // The further pages are the same paper, so they keep the same details.
             $document->pages()->active()->get()->each(fn (Document $page) => $page->fill($data)->save());
             if ($changes !== []) {
-                Audit::record('core.document.document.updated', $document, summary: __('documents.audit.updated', ['title' => $document->displayTitle()]), changes: $changes);
+                Audit::record('core.document.document.updated', $document, summary: __('documents.audit.updated', ['title' => DocumentStore::logged($document)]),
+                    changes: $document->identity ? array_diff_key($changes, array_flip(['title', 'number', 'notes', 'kind'])) : $changes);
             }
         });
 
@@ -286,10 +292,10 @@ class DocumentController extends Controller
         $owner = $document->owner();
 
         if ($owner !== null) {
-            abort_unless(DocumentOwners::canView($owner) && (! $change || DocumentOwners::canChange($owner)) && Deeds::mayOpen($document, $this->holds()), 404);
+            abort_unless(DocumentOwners::canView($owner) && (! $change || DocumentOwners::canChange($owner)) && Deeds::mayOpen($document, $this->holds()) && IdentityDocs::mayOpen($document, $this->holds()), 404);
         } else {
             // Owner record gone: only someone who may see every owner kind sees the left-over paper.
-            abort_unless(Access::allows('core.document.document.view') && Access::allows('core.business.profile.view'), 404);
+            abort_unless(Access::allows('core.document.document.view') && Access::allows('core.business.profile.view') && IdentityDocs::mayOpen($document, $this->holds()), 404);
         }
 
         return $owner;

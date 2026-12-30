@@ -29,13 +29,13 @@ class FlatPagesTest extends TestCase
         $data = ['number' => 'C-১', 'floor' => '৩', 'sq_ft' => '১,২৫০', 'state' => 'owner', 'payer' => 'owner'];
         $this->post(route('panel.flats.store'), $data)->assertSessionHasNoErrors()->assertRedirect(route('panel.flats.show', $flat = Flat::query()->where('number_key', 'c1')->sole()));
         $this->assertSame(['C-1', 3, 1250], [$flat->number, $flat->floor, $flat->sq_ft]);
-        $this->followingRedirects()->from(route('panel.flats.create'))->post(route('panel.flats.store'), $data)->assertOk()->assertSee('C-১ নম্বরের ফ্ল্যাট আগে থেকেই আছে।');
+        $this->followingRedirects()->from(route('panel.flats.create'))->post(route('panel.flats.store'), $data)->assertOk()->assertSee('C-1 নম্বরের ফ্ল্যাট আগে থেকেই আছে।');
         $this->followingRedirects()->post(route('panel.flats.store'), ['number' => 'C-২', 'next' => '1'] + $data)->assertOk()->assertSee('value="1250"', false);
         $this->put(route('panel.flats.update', $flat), ['number' => 'C-1', 'sq_ft' => '', 'block' => 'ভবন ২', 'parking' => 'P-৪'] + $data)->assertSessionHasNoErrors();
-        $this->get(route('panel.flats.show', $flat))->assertOk()->assertSee('ভবন ২, C-১')->assertSee('৩ তলা')->assertSee('মালিকের নাম এখনো লেখা হয়নি।')->assertSee('চার্জ ধরা হয়নি');
+        $this->get(route('panel.flats.show', $flat))->assertOk()->assertSee('ভবন ২, C-1')->assertSee('৩ তলা')->assertSee('মালিকের নাম এখনো লেখা হয়নি।')->assertSee('চার্জ ধরা হয়নি');
         $this->post(route('panel.flats.store'), ['number' => '', 'floor' => 'x', 'state' => 'z'])->assertSessionHasErrors(['number', 'floor', 'state', 'payer']);
         $this->get(route('panel.flats.index', ['q' => '১']))->assertOk();
-        $this->get(route('panel.flats.index', ['q' => 'রফিকুল']))->assertOk()->assertSee('B১')->assertDontSee('কামাল হোসেন');
+        $this->get(route('panel.flats.index', ['q' => 'রফিকুল']))->assertOk()->assertSee('B1')->assertDontSee('কামাল হোসেন');
         $this->get(route('panel.flats.index', ['state' => 'let']))->assertOk()->assertSee('তানভীর আহমেদ')->assertDontSee('কামাল হোসেন');
         $this->get(route('panel.flats.index', ['block' => 'ভবন 2']))->assertOk()->assertDontSee('কামাল হোসেন');
     }

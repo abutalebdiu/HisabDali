@@ -154,7 +154,7 @@ final class MonthAccounts
         $out[] = self::owing($account);
 
         foreach ($account->show_flats ? $o['list'] : [] as [$flat, $paisa]) {
-            $out[] = '- '.Display::digits((string) $flat).': '.Figures::money((int) $paisa);
+            $out[] = '- '.Display::code((string) $flat).': '.Figures::money((int) $paisa);
         }
 
         return implode("\n", filled($account->words) ? [...$out, '', $account->words] : $out);

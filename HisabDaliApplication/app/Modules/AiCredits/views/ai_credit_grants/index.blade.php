@@ -37,7 +37,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900">{{ $grant->business?->name }}</p>
                             <p class="text-xs text-gray-500">{{ __('ai_credit_grants.options.kind.'.$grant->kind) }} · {{ $grant->reason }}</p>
-                            <p class="text-xs text-gray-500">{{ Display::date($grant->created_at) }} · {{ $grant->creator?->name }}</p>
+                            <p class="text-xs text-gray-500">{{ Display::day($grant->created_at) }} · {{ $grant->creator?->name }}</p>
                         </div>
                         <span @class(['shrink-0 text-sm font-semibold', 'text-rose-700' => $grant->change() < 0, 'text-emerald-700' => $grant->change() > 0])>{{ $change($grant) }}</span>
                     </div>
@@ -67,7 +67,7 @@
                             <td @class(['text-right font-medium', 'text-rose-700' => $grant->change() < 0, 'text-emerald-700' => $grant->change() > 0])>{{ $change($grant) }}</td>
                             <td class="text-right">{{ $grant->balance_after !== null ? Display::quantity($grant->balance_after) : '—' }}</td>
                             <td>{{ $grant->creator?->name }}</td>
-                            <td class="whitespace-nowrap">{{ Display::date($grant->created_at) }}</td>
+                            <td class="whitespace-nowrap">{{ Display::day($grant->created_at) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

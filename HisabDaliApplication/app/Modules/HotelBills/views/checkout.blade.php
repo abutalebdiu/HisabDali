@@ -15,7 +15,7 @@
         </form>
         <section class="card mb-4 max-w-2xl"><ul class="divide-y divide-gray-100">
             @if ($at['billed_rooms'] > 0)<li class="{{ $row }} py-2"><span>{{ __('hotel_bills.checkout.billed') }}</span><span class="shrink-0">{{ Money::show($at['billed_rooms']) }}</span></li>@endif
-            @foreach ($at['lines'] as $line)<li class="{{ $row }} py-2"><span>{{ __('hotel_bills.checkout.line', ['room' => Display::digits($line['room']), 'n' => Display::number($line['qty'])]) }} <span class="text-sm text-gray-600">× {{ Money::show($line['rate']) }}</span></span><span class="shrink-0">{{ Money::show($line['paisa']) }}</span></li>@endforeach
+            @foreach ($at['lines'] as $line)<li class="{{ $row }} py-2"><span>{{ __('hotel_bills.checkout.line', ['room' => Display::code($line['room']), 'n' => Display::number($line['qty'])]) }} <span class="text-sm text-gray-600">× {{ Money::show($line['rate']) }}</span></span><span class="shrink-0">{{ Money::show($line['paisa']) }}</span></li>@endforeach
             @if ($at['lines'] === [] && $at['billed_rooms'] === 0)<li class="py-2 text-gray-600">{{ __('hotel_bills.checkout.no_nights') }}</li>@endif
             @if ($at['charges'] > 0)<li class="{{ $row }} py-2"><a href="{{ route('panel.hotel_bills.paper', $stay) }}" class="btn-link !px-0">{{ __('hotel_bills.show.charges') }}</a><span class="shrink-0">{{ Money::show($at['charges']) }}</span></li>@endif</ul>
             <p class="{{ $row }} border-t border-gray-200 pt-2 font-semibold"><span>{{ __('hotel_bills.show.total') }}</span><span>{{ Money::show($at['total']) }}</span></p>

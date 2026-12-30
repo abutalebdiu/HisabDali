@@ -70,6 +70,8 @@ return [
         'left' => ':month: :used spent of :limit, :left left.',
         'over' => ':month: the budget was :limit, :used is spent. :left too much.',
         'home' => ':month: see how much it came to and what is left on the budget page.',
+        // Batch 51: a home is not told which budget.
+        'home_title' => 'Most of a budget is spent', 'home_title_over' => 'A budget was passed',
     ],
 
     'settings' => [

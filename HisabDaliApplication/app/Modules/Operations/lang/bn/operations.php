@@ -55,4 +55,7 @@ return [
         'edit_reverse_reason' => 'কাজের এন্ট্রি বদলানোয় আগের হিসাব ফেরত',
         'not_allowed' => 'এটি করার অনুমতি আপনার নেই',
     ],
+
+    // Batch 51: a project of somebody else, for who sees only the own ones.
+    'not_yours' => 'আরেক জনের কাজ বা সাইট',
 ];

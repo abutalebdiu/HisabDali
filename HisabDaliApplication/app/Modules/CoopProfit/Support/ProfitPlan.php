@@ -311,7 +311,7 @@ final class ProfitPlan
     private static function membersOn(Business $business, string $day): array
     {
         return DB::table('party_roles as r')->join('parties as p', 'p.id', '=', 'r.party_id')->leftJoin('community_people as c', 'c.party_id', '=', 'p.id')->where('p.business_id', $business->getKey())->where('r.role_key', People::MEMBER)
-            ->whereRaw('coalesce(c.member_since, r.created_at::date) <= ?', [$day])->where(fn ($q) => $q->whereNull('c.member_until')->orWhere('c.member_until', '>', $day))
+            ->whereRaw("coalesce(c.member_since, (r.created_at at time zone 'UTC' at time zone 'Asia/Dhaka')::date) <= ?", [$day])->where(fn ($q) => $q->whereNull('c.member_until')->orWhere('c.member_until', '>', $day))
             ->where(fn ($q) => $q->whereNull('r.archived_at')->orWhereNotNull('c.member_until'))->distinct()->pluck('p.id')->map(strval(...))->all();
     }
 

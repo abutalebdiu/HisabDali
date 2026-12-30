@@ -85,7 +85,7 @@ class DadonBooksTest extends TestCase
             $do();
             DB::disableQueryLog();
 
-            return array_values(array_unique(array_filter(array_map(fn (array $q) => preg_match('/from "(businesses|loans)".*for update/', $q['query'], $m) ? $m[1] : null, DB::getQueryLog()))));
+            return array_values(array_unique(array_filter(array_map(fn (array $q) => preg_match('/from "(businesses|loans)".*for (?:no key )?update/', $q['query'], $m) ? $m[1] : null, DB::getQueryLog()))));
         };
         $this->assertSame(['businesses', 'loans'], $locks(function () use ($loan, &$voucher) {
             $voucher = Loans::record($loan, 'back', ['voucher_date' => '2027-01-14', 'principal_paisa' => 500_00, 'account_id' => $this->cash], $this->by);

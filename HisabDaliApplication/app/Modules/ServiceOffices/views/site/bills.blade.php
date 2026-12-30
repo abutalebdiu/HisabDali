@@ -1,4 +1,4 @@
-{{-- M81.16 "মাস শেষের হিসাব" of an office. Needs $office, $me and what OfficeBills::of() gives, $choices, $entries (by bill), $terms, $payments. Added by hand (batch 48). --}}
+{{-- M81.16 "মাস শেষের হিসাব" of an office. Needs $office, $me and what OfficeBills::of() gives, $choices, $entries (by bill), $differs (expenses with another sum than was paid), $terms, $payments. Added by hand (batch 48). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\ServiceBookings\Support\BookingWords as W; use App\Modules\ServiceOffices\Support\OfficeBills; use App\Modules\ServiceOffices\Support\OfficeRules; use App\Support\Display;
     $t = fn (string $k, array $v = []) => __('service_offices.bills.'.$k, $v); $box = 'mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm';
@@ -8,6 +8,17 @@
 <x-layouts.market :title="$t('title').', '.$office->name" active="services" :sample="false">
     <div class="mx-auto max-w-3xl">
         @include('service_offices::partials.head', ['here' => 'bills'])
+        @if ($differs->isNotEmpty())
+            {{-- Batch 51: the provider undid or took money after the bill went into the own books. Nothing changes there without this press. --}}
+            <section class="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+                <h2 class="font-semibold">{{ $t('differs.title') }}</h2>
+                @foreach ($differs as $entry)
+                    <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-amber-200 pt-3"><p class="min-w-0 flex-1"><span class="font-medium">{{ $entry->bill->booking->words() }}, {{ $entry->bill->provider_name }}</span> · {{ Display::digits($entry->bill->number) }}<span class="block">{{ $t('differs.line', ['book' => Money::show($entry->amount_paisa), 'paid' => Money::show($entry->bill->paid_paisa)]) }}</span></p>
+                        <form method="POST" action="{{ route('account.service_offices.bills.right', [$office, $entry->service_bill_id]) }}">@csrf<input type="hidden" name="seen" value="{{ $entry->bill->paid_paisa }}"><button type="submit" class="btn-secondary h-11">{{ $entry->bill->paid_paisa > 0 ? $t('differs.right', ['paid' => Money::show($entry->bill->paid_paisa)]) : $t('differs.back') }}</button></form></div>
+                @endforeach
+                <p class="mt-3">{{ $t('differs.help') }}</p>
+            </section>
+        @endif
         @if ($terms->isNotEmpty())
             <section class="{{ $box }}">
                 <h2 class="font-semibold text-gray-900">{{ __('service_offices.monthly.title') }}</h2>

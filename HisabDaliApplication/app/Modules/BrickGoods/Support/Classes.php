@@ -11,6 +11,7 @@ use App\Modules\BuildGoods\Support\BuildUnits;
 use App\Modules\Items\Models\Item;
 use App\Modules\Items\Support\ItemBook;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Support\Audit\Audit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -188,7 +189,7 @@ final class Classes
     /** The price of a piece follows the rate of a thousand; an empty rate leaves the item without a price. */
     private static function price(BrickGood $good): void
     {
-        $good->item->forceFill(['sell_price' => $good->rate_paisa === null ? null : Money::toTaka(intdiv($good->rate_paisa + 500, 1000))])->save();
+        $good->item->forceFill(PriceNow::typedSell($good->rate_paisa === null ? null : (int) $good->rate_paisa, 1000 * 1000000))->save(); // batch 51: a thousand at the counter costs what a thousand was typed
     }
 
     private static function lock(Business $b): void

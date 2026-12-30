@@ -58,13 +58,13 @@ class SellerDashboardController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             $figures = fn (array $row) => array_map(fn (string $c) => in_array($c, ['orders', 'sold'], true) ? $row[$c] : Money::toTaka((int) $row[$c]), $columns);
-            fputcsv($out, [__('seller_dashboard.csv.from'), __('seller_dashboard.csv.to'), ...array_map(fn (string $c) => __('seller_dashboard.figures.'.$c), $columns)], escape: '');
+            \App\Support\Csv::put($out, [__('seller_dashboard.csv.from'), __('seller_dashboard.csv.to'), ...array_map(fn (string $c) => __('seller_dashboard.figures.'.$c), $columns)], escape: '');
 
             foreach ($rows as $row) {
-                fputcsv($out, [$row['from'], $row['to'], ...$figures($row)], escape: '');
+                \App\Support\Csv::put($out, [$row['from'], $row['to'], ...$figures($row)], escape: '');
             }
 
-            fputcsv($out, [__('seller_dashboard.csv.total'), '', ...$figures($total)], escape: '');
+            \App\Support\Csv::put($out, [__('seller_dashboard.csv.total'), '', ...$figures($total)], escape: '');
             fclose($out);
         }, 'online-sales-'.$period->from->toDateString().'-'.$period->to->toDateString().'.csv', ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
     }

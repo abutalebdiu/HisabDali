@@ -75,7 +75,7 @@ final class StockBackfill
     private static function date(Item $item): string
     {
         $today = now('Asia/Dhaka')->toDateString();
-        $date = $item->opening_date?->toDateString() ?? $item->created_at?->toDateString() ?? $today;
+        $date = $item->opening_date?->toDateString() ?? $item->created_at?->copy()->setTimezone('Asia/Dhaka')->toDateString() ?? $today;
 
         return min($date, $today);
     }

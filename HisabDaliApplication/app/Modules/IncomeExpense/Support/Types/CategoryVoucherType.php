@@ -191,7 +191,8 @@ abstract class CategoryVoucherType extends BaseVoucherType
             // Batch 23 (M81.11), 24 (M39): the cost of a service job, a rental or a trip is often written after it is over; so is that of a contractor's project (batch 28) and of an event (batch 40) or things lent (batch 41) or a production order or a season of a brick kiln (batch 42).
             if ($online && ! in_array($op->operation_type, ['job_card', Operation::RENTAL, Operation::TRIP, Operation::PROJECT, Operation::FREELANCE, Operation::PRESS_JOB, Operation::MOSQUE, Operation::BUILDING_WORK, Operation::PROGRAM, Operation::EVENT_BOOKING, Operation::GEAR_HIRE, Operation::HOTEL_STAY, Operation::FURNITURE_ORDER, Operation::FACTORY_ORDER, Operation::BRICK_SEASON], true) && in_array($op->status, OperationSettings::finalStatuses(), true)) {
                 // Batch 48 (M85.03, M85.05): a bill for the pump or the net of a fish cycle, or the gas of a round of a hatchery, comes after the last fish. A cost only: fish, stock and income stay shut.
-                if (! in_array($op->operation_type, [Operation::FISH_CYCLE, Operation::HATCH_RUN], true) || $op->status !== 'completed' || $this->categoryType() !== 'expense') {
+                // Batch 51 (M57): so does that of the feed, the medicine or the doctor of a flock.
+                if (! in_array($op->operation_type, [Operation::FISH_CYCLE, Operation::HATCH_RUN, Operation::FLOCK], true) || $op->status !== 'completed' || $this->categoryType() !== 'expense') {
                     throw new VoucherException('operation_closed', __('income_expense.errors.operation_closed', ['cycle' => $op->optionLabel()]));
                 }
             }
@@ -202,7 +203,9 @@ abstract class CategoryVoucherType extends BaseVoucherType
             if (! $asset) {
                 throw new VoucherException('asset_not_found', __('income_expense.errors.asset_not_found'));
             }
-            if ($online && ! $asset->isActive()) {
+            // Batch 51: the doctor's bill of a cow that was sold meanwhile is her cost.
+            $gone = $asset->asset_type === 'animal' && $this->categoryType() === 'expense' && in_array($asset->status, [Asset::SOLD, Asset::RETIRED], true);
+            if ($online && ! $asset->isActive() && ! $gone) {
                 throw new VoucherException('asset_not_active', __('income_expense.errors.asset_not_active'));
             }
             if ($operationId && ! in_array($asset->asset_type, IncomeExpenseSettings::codes('machine_types'), true)) {

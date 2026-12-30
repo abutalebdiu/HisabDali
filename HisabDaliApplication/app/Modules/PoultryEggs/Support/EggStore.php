@@ -108,6 +108,6 @@ final class EggStore
     /** Two sales of the same eggs wait for each other. */
     public static function lock(Business $business): void
     {
-        DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+        DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
     }
 }

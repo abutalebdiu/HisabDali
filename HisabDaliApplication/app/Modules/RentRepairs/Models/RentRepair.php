@@ -74,7 +74,7 @@ class RentRepair extends Model
     /** Its costs that stand in the books, the oldest first. */
     public function costs(): BelongsToMany
     {
-        return $this->belongsToMany(Voucher::class, 'rent_repair_costs', 'repair_id', 'voucher_id')->withoutGlobalScope('business')->where('vouchers.status', 'posted')->orderBy('voucher_date')->orderBy('vouchers.created_at');
+        return $this->belongsToMany(Voucher::class, 'rent_repair_costs', 'repair_id', 'voucher_id')->withPivot('rent_bill_id')->withoutGlobalScope('business')->where('vouchers.status', 'posted')->orderBy('voucher_date')->orderBy('vouchers.created_at');
     }
 
     public function photos(): HasMany
@@ -93,6 +93,28 @@ class RentRepair extends Model
         return (int) $this->costs->sum('total_paisa');
     }
 
+    /** Paid for it and on no bill of the tenant yet (batch 51). */
+    public function openCost(): int
+    {
+        return (int) $this->costs->whereNull('pivot.rent_bill_id')->sum('total_paisa');
+    }
+
+    /** A cost came after the tenant was billed and he pays the whole cost: this much can go on a further bill. */
+    public function further(): int
+    {
+        return $this->payer === self::TENANT && $this->isBilled() && $this->content()['tenant_paisa'] === null ? $this->openCost() : 0;
+    }
+
+    /** What the next bill asks: all of it, or what is on no bill yet. */
+    public function toBill(): int
+    {
+        return match (true) {
+            $this->isBilled() => $this->further(),
+            $this->payer === self::TENANT => (int) ($this->content()['tenant_paisa'] ?? $this->openCost()),
+            default => 0,
+        };
+    }
+
     /** What the tenant is asked for: the sum that was typed, else the whole cost. */
     public function asked(): int
     {
@@ -102,7 +124,7 @@ class RentRepair extends Model
     /** May it go on the next bill: the work is done, or the sum is known already. */
     public function isReady(): bool
     {
-        return $this->payer === self::TENANT && $this->rent_bill_id === null && $this->asked() > 0 && ($this->state === self::DONE || $this->content()['tenant_paisa'] !== null);
+        return $this->payer === self::TENANT && $this->toBill() > 0 && ($this->state === self::DONE || $this->content()['tenant_paisa'] !== null);
     }
 
     public function isBilled(): bool

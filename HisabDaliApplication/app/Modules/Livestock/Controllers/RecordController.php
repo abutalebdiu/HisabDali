@@ -66,16 +66,18 @@ class RecordController extends Controller
         }
 
         [$unit, $batch] = $of;
-        $kinds = Records::kindsFor($unit, $batch);
+        // A flock that is over: only what was forgotten, on one of its days (batch 51).
+        $late = $batch !== null && ! $unit->isPond() && ! $batch->isRunning();
+        $kinds = $late ? Records::LATE : Records::kindsFor($unit, $batch);
         $kind = in_array($kind, $kinds, true) ? $kind : $kinds[0];
         $answers = old('answers', $request->query('answers'));
         $first = is_string($answers) && Str::isUuid($answers) ? Care::due()->where('livestock_unit_id', $unit->getKey())->where('livestock_batch_id', $batch?->getKey())->find($answers) : null;
         $costs = in_array($kind, Records::COSTS, true);
-        $sources = $costs ? RecordRequest::sources() : [];
+        $sources = $costs ? array_values(array_diff(RecordRequest::sources(), $late ? ['stock'] : [])) : [];
         $pays = in_array('bought', $sources, true) ? MoneyAccounts::options() : [];
 
         return view('livestock::records.create', [
-            'unit' => $unit, 'batch' => $batch, 'key' => Units::key($unit, $batch), 'kinds' => $kinds, 'kind' => $kind, 'first' => $first, 'today' => LivestockSettings::today(), 'formKey' => (string) Str::uuid(),
+            'unit' => $unit, 'batch' => $batch, 'key' => Units::key($unit, $batch), 'kinds' => $kinds, 'kind' => $kind, 'first' => $first, 'late' => $late, 'today' => $late ? $batch->operation->ends_on->toDateString() : LivestockSettings::today(), 'formKey' => (string) Str::uuid(),
             'fish' => $batch !== null && $unit->isPond() ? $batch->kinds->pluck('name', 'id')->all() : [], 'sources' => $sources, 'items' => in_array('stock', $sources, true) ? StockPick::items($business) : [], 'stores' => in_array('stock', $sources, true) ? Stores::options($business, false) : [],
             'payments' => $pays, 'payment' => $pays === [] ? null : (Account::query()->pickable()->where('code', '1010')->value('id') ?? array_key_first($pays)), 'parties' => $pays === [] ? [] : $this->parties(),
             'waits' => Records::waitsFor($unit), 'entries' => $kind === 'treatment' ? Knowledge::published($unit->isPond() ? 'fish' : 'animal')->mapWithKeys(fn ($e) => [(string) $e->getKey() => $e->name()])->all() : [],
@@ -97,6 +99,10 @@ class RecordController extends Controller
                 }
 
                 $data['entry_id'] = (string) $entry->getKey();
+            }
+
+            if ($batch !== null && ! $unit->isPond() && ! $batch->isRunning()) {
+                $data = ['late' => true, 'next_on' => null] + $data;
             }
 
             $record = Records::write($unit, $batch, $kind, $data, (string) $request->user()->getKey());

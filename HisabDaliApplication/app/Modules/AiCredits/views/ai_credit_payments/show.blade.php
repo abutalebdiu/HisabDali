@@ -51,7 +51,7 @@
                     <dt class="text-gray-500">{{ __('ai_credit_payments.fields.amount_paid') }}</dt>
                     <dd @class(['font-semibold', 'text-rose-700' => $order && (int) $payment->amount_paid_paisa !== (int) $order->total_paisa])>{{ $payment->amountPaidText() }}</dd>
                     <dt class="text-gray-500">{{ __('ai_credit_payments.fields.paid_on') }}</dt><dd>{{ Display::date($payment->paid_on) }}</dd>
-                    <dt class="text-gray-500">{{ __('sms_payments.sent_by') }}</dt><dd>{{ $payment->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::date($payment->created_at) }}</span></dd>
+                    <dt class="text-gray-500">{{ __('sms_payments.sent_by') }}</dt><dd>{{ $payment->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::day($payment->created_at) }}</span></dd>
                     <dt class="text-gray-500">{{ __('sms_payments.fields.screenshot') }}</dt>
                     <dd>
                         @if ($payment->screenshot_path)
@@ -66,7 +66,7 @@
                             @if ($payment->amountReceivedText())<span class="block">{{ __('sms_payments.amount_received') }}: {{ $payment->amountReceivedText() }}</span>@endif
                             @if ($payment->mismatch_note)<span class="block text-amber-800">{{ $payment->mismatch_note }}</span>@endif
                             @if ($payment->reject_reason)<span class="block text-rose-700">{{ $payment->reject_reason }}</span>@endif
-                            <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name ?? ($payment->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::date($payment->decided_at)]) }}</span>
+                            <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name ?? ($payment->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::day($payment->decided_at)]) }}</span>
                         </dd>
                     @endunless
                 </dl>
@@ -79,7 +79,7 @@
                         @foreach ($others as $other)
                             <li class="py-1.5 flex items-center justify-between gap-2">
                                 <a href="{{ route('admin.ai_credit_payments.show', $other) }}" class="text-indigo-700 hover:underline font-mono">{{ $other->txn_id }}</a>
-                                <span class="text-xs text-gray-500">{{ Display::date($other->created_at) }}</span>
+                                <span class="text-xs text-gray-500">{{ Display::day($other->created_at) }}</span>
                                 @include('ai_credits::ai_credit_payments._status', ['status' => $other->status])
                             </li>
                         @endforeach
@@ -131,7 +131,7 @@
         @elseif ($order?->reversed_at)
             <section class="card lg:col-span-2 h-fit">
                 <h2 class="font-semibold">{{ __('ai_credit_payments.reversed_title') }}</h2>
-                <p class="mt-2 text-sm text-gray-700">{{ __('ai_credit_payments.reversed_line', ['date' => Display::date($order->reversed_at), 'credits' => Display::quantity($order->credits_taken_back ?? 0), 'total' => Display::quantity($order->credits_total)]) }}</p>
+                <p class="mt-2 text-sm text-gray-700">{{ __('ai_credit_payments.reversed_line', ['date' => Display::day($order->reversed_at), 'credits' => Display::quantity($order->credits_taken_back ?? 0), 'total' => Display::quantity($order->credits_total)]) }}</p>
                 <p class="mt-1 text-sm text-rose-700">{{ $order->reverse_reason }}</p>
             </section>
         @endif

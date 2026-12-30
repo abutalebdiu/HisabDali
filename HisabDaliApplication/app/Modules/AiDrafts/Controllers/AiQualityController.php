@@ -69,7 +69,7 @@ class AiQualityController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             $cols = ['U', 'E', 'X', 'X_w', 'A', 'P', 'F', 'C', 'D', 'unchanged_rate', 'edited_rate', 'discard_rate', 'wrong_rate',
                 'abandon_rate', 'question_rate', 'failure_rate', 'cost_paisa', 'cost_per_confirmed_paisa', 'latency_p50', 'latency_p90'];
-            fputcsv($out, array_merge([__('ai_quality.csv.month'), __('ai_quality.csv.prompt_version'), __('ai_quality.csv.kind')],
+            \App\Support\Csv::put($out, array_merge([__('ai_quality.csv.month'), __('ai_quality.csv.prompt_version'), __('ai_quality.csv.kind')],
                 array_map(fn ($c) => __('ai_quality.measures.'.$c), $cols)));
 
             $month = $from->startOfMonth();
@@ -85,16 +85,16 @@ class AiQualityController extends Controller
                 foreach ($groups as $g => $part) {
                     [$version, $kind] = explode('|', $g);
                     $m = QualityMeasures::measure($part, $now, false);
-                    fputcsv($out, array_merge([$month->format('Y-m'), $version, $kind === '—' ? '—' : __('ai_drafts.kinds.'.$kind)],
+                    \App\Support\Csv::put($out, array_merge([$month->format('Y-m'), $version, $kind === '—' ? '—' : __('ai_drafts.kinds.'.$kind)],
                         array_map(fn ($c) => $m[$c] ?? '—', $cols)));
                 }
                 $month = $month->addMonthNoOverflow();
             }
 
-            fputcsv($out, []);
-            fputcsv($out, [__('ai_quality.csv.verdicts'), __('ai_quality.csv.count')]);
+            \App\Support\Csv::put($out, []);
+            \App\Support\Csv::put($out, [__('ai_quality.csv.verdicts'), __('ai_quality.csv.count')]);
             foreach ($this->verdicts($from, $to) as $verdict => $n) {
-                fputcsv($out, [__('ai_review.verdicts.'.$verdict), $n]);
+                \App\Support\Csv::put($out, [__('ai_review.verdicts.'.$verdict), $n]);
             }
 
             fclose($out);
@@ -105,7 +105,7 @@ class AiQualityController extends Controller
     private function verdicts(CarbonImmutable $from, CarbonImmutable $to): array
     {
         $counts = AiReviewItem::query()->where('status', AiReviewItem::REVIEWED)
-            ->where('reviewed_at', '>=', $from->startOfDay())->where('reviewed_at', '<', $to->addDay()->startOfDay())
+            ->where('reviewed_at', '>=', $from->startOfDay()->utc())->where('reviewed_at', '<', $to->addDay()->startOfDay()->utc())
             ->selectRaw('verdict, count(*) as n')->groupBy('verdict')->pluck('n', 'verdict')->all();
 
         return array_map('intval', array_intersect_key($counts + array_fill_keys(AiReviewItem::VERDICTS, 0), array_flip(AiReviewItem::VERDICTS)));

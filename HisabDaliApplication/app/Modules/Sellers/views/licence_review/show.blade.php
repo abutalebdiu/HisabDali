@@ -32,7 +32,7 @@
                 <dt class="text-gray-500">{{ __('sellers.fields.owner') }}</dt><dd>{{ $licence->business?->owner?->name ?? '—' }}</dd>
                 <dt class="text-gray-500">{{ __('seller_licences.fields.outlet_id') }}</dt><dd>{{ $licence->premisesLabel() }}</dd>
                 <dt class="text-gray-500">{{ __('seller_licences.fields.trade_scale') }}</dt><dd>{{ __('seller_licences.options.trade_scale.'.$licence->trade_scale) }}</dd>
-                <dt class="text-gray-500">{{ __('seller_licences.fields.number') }}</dt><dd>{{ $canDecide ? Display::digits((string) $licence->number) : $licence->maskedNumber() }}</dd>
+                <dt class="text-gray-500">{{ __('seller_licences.fields.number') }}</dt><dd>{{ $canDecide ? Display::code((string) $licence->number) : $licence->maskedNumber() }}</dd>
                 <dt class="text-gray-500">{{ __('seller_licences.fields.issuer') }}</dt><dd>{{ $licence->issuer }}</dd>
                 <dt class="text-gray-500">{{ __('seller_licences.fields.issued_on') }}</dt><dd>{{ Display::date($licence->issued_on) }}</dd>
                 <dt class="text-gray-500">{{ __('seller_licences.fields.expires_on') }}</dt>

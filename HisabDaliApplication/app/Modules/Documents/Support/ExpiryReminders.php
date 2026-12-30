@@ -227,7 +227,7 @@ final class ExpiryReminders
             // Batch 34 (M55.01, M55.02): a person kept for a private role, and the agreement of a tenant.
             $holds = fn (string $key) => ReportAccess::holds($business, $user, $key);
 
-            if (! Deeds::mayOpen($document, $holds) || ($owner instanceof Party && ! Party::query()->withoutGlobalScope('business')->shown(DocumentVisibility::partyKeys($holds), $business)->whereKey($owner->getKey())->exists())) {
+            if (! Deeds::mayOpen($document, $holds) || ! IdentityDocs::mayOpen($document, $holds) || ($owner instanceof Party && ! Party::query()->withoutGlobalScope('business')->shown(DocumentVisibility::partyKeys($holds), $business)->whereKey($owner->getKey())->exists())) {
                 return false;
             }
 

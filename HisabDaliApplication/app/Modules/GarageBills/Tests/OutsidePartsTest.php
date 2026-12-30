@@ -47,6 +47,33 @@ class OutsidePartsTest extends TestCase
         $this->assertSame([35050, 180000], array_values(array_intersect_key(OutsideParts::costs([(string) $one->getKey(), (string) $two->getKey()]), [(string) $one->getKey() => 1]) + OutsideParts::costs([(string) $two->getKey()])));
     }
 
+    /** BN-61: some of it is paid when the parts are fetched, the rest is owed (batch 51). */
+    public function test_a_part_is_paid_and_the_rest_is_owed_to_the_shop(): void
+    {
+        [$one, $two] = [$this->job(), $this->job()];
+        $before = $this->balance('1010');
+        $form = ['form_key' => (string) Str::uuid(), 'day' => '2026-12-26', 'pay' => 'part', 'paid' => '৫০০', 'shop_name' => 'মায়ের দোয়া অটো (নমুনা)', 'rows' => [['job_id' => (string) $one->getKey(), 'name' => 'ক্লাচ তার', 'cost' => '৩০০'], ['job_id' => (string) $two->getKey(), 'name' => 'টায়ার', 'cost' => '১৮০০']]];
+        $this->post(route('panel.garage_outside.store'), ['paid' => ''] + $form)->assertSessionHasErrors('paid');
+        $this->post(route('panel.garage_outside.store'), ['paid' => '2100'] + $form)->assertSessionHasErrors('paid');
+        $this->post(route('panel.garage_outside.store'), ['shop_name' => ''] + $form)->assertSessionHasErrors('party_id');
+        $this->post(route('panel.garage_outside.store'), $form)->assertSessionHasNoErrors();
+        $this->post(route('panel.garage_outside.store'), $form)->assertSessionHasNoErrors();
+        $shop = Party::query()->where('name', 'মায়ের দোয়া অটো (নমুনা)')->firstOrFail();
+        $this->assertSame([$before - 50000, 160000], [$this->balance('1010'), Suppliers::owed($this->garage, (string) $shop->getKey())]);
+        $this->assertSame([30000, 180000], [$this->balance('5944', (string) $one->getKey()), $this->balance('5944', (string) $two->getKey())]);
+        $this->assertSame(['paid', 'part'], [OutsideParts::of($one)->first()->payWord(), OutsideParts::of($two)->first()->payWord()]);
+        $this->clean($this->get(route('panel.garage_outside.index', ['owed' => 1])))->assertSee('টায়ার')->assertDontSee('ক্লাচ তার')->assertSee('কিছু টাকা দেওয়া, কিছু বাকি');
+        $this->clean($this->get(route('panel.garage_outside.create')))->assertSee('কিছু দিয়েছি, কিছু বাকি');
+        // The money reached the first job only: nothing of the second is paid.
+        $this->post(route('panel.garage_outside.store'), ['form_key' => (string) Str::uuid(), 'paid' => '300'] + $form)->assertSessionHasNoErrors();
+        $this->assertSame(['paid', 'owed'], [OutsideParts::of($one)->last()->payWord(), OutsideParts::of($two)->last()->payWord()]);
+        OutsideParts::undo(OutsideParts::of($one)->last(), 'দুবার লেখা', true, $this->by);
+        OutsideParts::undo(OutsideParts::of($two)->last(), 'দুবার লেখা', true, $this->by);
+        // Another sum by the shop: what was paid stays what was paid.
+        OutsideParts::change(OutsideParts::of($two)->first(), '1', 170000, 'দাম কমিয়েছে', $this->by);
+        $this->assertSame([$before - 50000, 150000], [$this->balance('1010'), Suppliers::owed($this->garage, (string) $shop->getKey())]);
+    }
+
     public function test_paid_at_once_with_only_a_name_or_none(): void
     {
         $before = $this->balance('1010');

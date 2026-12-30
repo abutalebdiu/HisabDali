@@ -23,13 +23,13 @@
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.txn_id') }}</dt><dd class="font-mono font-medium">{{ $fee->txn_id }}</dd>
                 @if ($fee->txn_id_claimed)<dt class="text-gray-500">{{ __('sms_payments.txn_id_claimed') }}</dt><dd class="font-mono text-gray-600">{{ $fee->txn_id_claimed }}</dd>@endif
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.paid_on') }}</dt><dd>{{ Display::date($fee->paid_on) }}</dd>
-                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $fee->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::date($fee->created_at) }}</span></dd>
+                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $fee->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::day($fee->created_at) }}</span></dd>
                 @unless ($fee->isPending())
                     <dt class="text-gray-500">{{ __('sms_payments.decided') }}</dt>
                     <dd>
                         @if ($fee->received_paisa)<span class="block">{{ __('sms_payments.amount_received') }}: {{ Money::show($fee->received_paisa) }}</span>@endif
                         @if ($fee->note)<span class="block text-gray-700">{{ $fee->note }}</span>@endif
-                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $fee->decider?->name, 'date' => Display::date($fee->decided_at)]) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $fee->decider?->name, 'date' => Display::day($fee->decided_at)]) }}</span>
                     </dd>
                 @endunless
             </dl>

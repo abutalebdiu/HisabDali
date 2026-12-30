@@ -55,9 +55,9 @@ class LocationImportTest extends TestCase
         return LocationImport::query()->latest('id')->firstOrFail();
     }
 
-    private function apply(LocationImport $import): LocationImport
+    private function apply(LocationImport $import, array $form = []): LocationImport
     {
-        $this->post(route('admin.location_imports.apply', $import->id))->assertRedirect(route('admin.location_imports.show', $import->id));
+        $this->post(route('admin.location_imports.apply', $import->id), $form)->assertRedirect(route('admin.location_imports.show', $import->id));
 
         return $import->refresh();
     }
@@ -157,7 +157,8 @@ class LocationImportTest extends TestCase
         $import = $this->bring(self::HEAD."\nunion,30267201,302672,,বিরুলিয়া,Birulia,,,,,\nunion,30267202,302672,,আশুলিয়া,Ashulia,,,,,\nunion,30261401,302614,,সোমভাগ,Sombhag,,,,,\n");
         $this->assertSame(['ready', 2, 1, 0], [$import->status, $import->counted('renamed'), $import->counted('moved'), $import->counted('missing')]);
         $this->assertStringContainsString('parent: সাভার, ঢাকা,"parent: ধামরাই', str_replace('"parent: সাভার, ঢাকা"', 'parent: সাভার, ঢাকা', $this->get(route('admin.location_imports.file', [$import->id, 'diff']))->streamedContent()));
-        $this->assertSame('applied', $this->apply($import)->status);
+        // Batch 51: names that go to a neighbour need their own tick.
+        $this->assertSame('applied', $this->apply($import, ['swaps' => '1'])->status);
         $this->assertSame(['বিরুলিয়া', 'আশুলিয়া', $this->tree['dhamrai']->id], [$a->refresh()->name_bn, $b->refresh()->name_bn, $c->refresh()->upazila_id]);
         $this->assertSame('জামগড়া, বিরুলিয়া, সাভার, ঢাকা', $this->tree['village']->refresh()->displayLabel());
 

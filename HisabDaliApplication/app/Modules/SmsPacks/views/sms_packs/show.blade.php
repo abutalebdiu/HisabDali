@@ -57,7 +57,7 @@
             <dt class="text-gray-500">{{ __('sms_packs.fields.sort') }}</dt><dd>{{ Display::number($smsPack->sort) }}</dd>
             @if ($smsPack->below_cost_approved_at)
                 <dt class="text-gray-500">{{ __('sms_packs.below_cost') }}</dt>
-                <dd>{{ __('sms_packs.below_cost_approved', ['name' => $approver?->name ?? '—', 'date' => Display::date($smsPack->below_cost_approved_at)]) }}</dd>
+                <dd>{{ __('sms_packs.below_cost_approved', ['name' => $approver?->name ?? '—', 'date' => Display::day($smsPack->below_cost_approved_at)]) }}</dd>
             @endif
         </dl>
     </div>

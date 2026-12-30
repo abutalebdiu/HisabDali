@@ -75,7 +75,8 @@ class SaleReturnType extends BaseVoucherType
             return max(0, $net - $before['amount']);
         }
 
-        return Num::mulDiv($net, $q, $sold);
+        // Batch 51: never more than is left of what was paid, however small the parts are.
+        return min(max(0, $net - $before['amount']), Num::mulDiv($net, $q, $sold));
     }
 
     /**

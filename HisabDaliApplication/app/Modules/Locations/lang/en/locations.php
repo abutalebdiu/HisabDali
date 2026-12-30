@@ -95,6 +95,12 @@ return [
     'thana_note' => 'A metropolitan thana is not a step of an address. It shows as an extra line in the address of a ward.',
     'no_linked_wards' => 'No wards are linked yet.',
     'no_wards' => 'The wards of the city corporations of this district are not in the list yet. Once they are, they can be linked to a metropolitan thana here.',
+    // Batch 51: a name that means the neighbour now; pairs that may be one place.
+    'take_name' => 'Yes, old records with this name may belong to this place',
+    'twins' => [
+        'title' => 'Maybe one upazila written twice', 'intro' => 'These names of one district are close. Merge them if they are the same place; if not, there is nothing to do. Nothing is merged by itself.', 'merge' => 'Page to merge',
+        'why' => ['english' => 'same English name', 'centre' => 'same spot', 'letters' => 'nearly the same Bangla name'],
+    ],
     'used_by' => ':businesses businesses and :people people have this place in their address. If you change the name, their address stays with this place and shows the new name.',
     'change' => [
         'button' => 'Change',
@@ -120,6 +126,7 @@ return [
         'not_possible' => 'No change is possible in this state.',
     ],
     'msg' => [
+        'name_taken' => '":name" means ":place" now, and :n records have this name. If you save, they will belong to this place. If that is right, tick the box below and save again.',
         'link_other_district' => 'A ward of another district cannot be linked to this thana',
         'thana_children' => 'There are unions or pourashavas under it, so it cannot become a thana.',
         'stale' => 'This place changed after you opened the form. Open the page again and look.',

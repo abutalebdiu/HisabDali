@@ -80,7 +80,7 @@ final class StockFinder implements Finder
                 GROUP BY l.item_id
             ), u AS (
                 -- An item that is there for three months has two months behind it, not six.
-                SELECT s.*, LEAST(?::int, GREATEST(1, (?::date - i.created_at::date) / ?::int - 1)) AS months FROM s JOIN items i ON i.id = s.item_id WHERE i.created_at < ?
+                SELECT s.*, LEAST(?::int, GREATEST(1, (?::date - (i.created_at at time zone 'UTC' at time zone 'Asia/Dhaka')::date) / ?::int - 1)) AS months FROM s JOIN items i ON i.id = s.item_id WHERE i.created_at < ?
             )
             SELECT item_id, now_paisa, now_qty, months, (before_paisa / months)::bigint AS usual FROM u
             WHERE now_paisa >= ? AND now_paisa >= before_paisa / months * ? ORDER BY now_paisa DESC LIMIT ?

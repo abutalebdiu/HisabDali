@@ -51,7 +51,7 @@
                     <p class="mt-2 text-sm text-gray-700">{{ __('purchases.corrects', ['number' => $corrects->number]) }} <a href="{{ route('panel.purchases.show', $corrects) }}" class="btn-link !px-0">{{ __('ui.view') }}</a></p>
                 @endif
                 @if ($purchase->isReversed())
-                    <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-xl px-3 py-2">{{ __('purchases.reversed_on', ['date' => Display::date($purchase->reversed_at), 'reason' => $purchase->reversal_reason]) }}</p>
+                    <p class="mt-2 text-sm text-gray-700 bg-gray-50 rounded-xl px-3 py-2">{{ __('purchases.reversed_on', ['date' => Display::day($purchase->reversed_at), 'reason' => $purchase->reversal_reason]) }}</p>
                     @if ($correctedBy)
                         <p class="mt-1 text-sm">{{ __('purchases.corrected_by', ['number' => $correctedBy->number]) }} <a href="{{ route('panel.purchases.show', $correctedBy) }}" class="btn-link !px-0">{{ __('ui.view') }}</a></p>
                     @endif
@@ -90,7 +90,7 @@
                                 <p class="text-sm text-gray-600">
                                     {{ Display::quantity($line->qty) }} {{ $unitName($line->unit) }}
                                     × {{ Display::money(data_get($line->meta, 'rate', Num::taka((int) $line->rate_paisa))) }}
-                                    @if ($line->store) · {{ $line->store->name }} @else · {{ __('purchases.messages.non_stock_line') }} @endif
+                                    @if ($line->store) · {{ $line->store->shownName() }} @else · {{ __('purchases.messages.non_stock_line') }} @endif
                                 </p>
                                 @if (data_get($line->meta, 'batch_no') || data_get($line->meta, 'expiry_date'))
                                     <p class="text-xs text-gray-500">
@@ -167,7 +167,7 @@
                     <ul class="divide-y divide-gray-100 text-sm">
                         @foreach ($movements as $m)
                             <li class="px-4 py-2 flex items-center justify-between gap-3">
-                                <span class="min-w-0 truncate">{{ __('stock.types.'.$m->movement_type) }} · {{ $m->item?->name }} · {{ $m->store?->name }}</span>
+                                <span class="min-w-0 truncate">{{ __('stock.types.'.$m->movement_type) }} · {{ $m->item?->name }} · {{ $m->store?->shownName() }}</span>
                                 <span @class(['shrink-0 font-medium', 'text-emerald-700' => (float) $m->qty_base > 0, 'text-rose-700' => (float) $m->qty_base < 0])>{{ (float) $m->qty_base > 0 ? '+' : '−' }}{{ StockQty::text($m->item, ltrim((string) $m->qty_base, '-'), \App\Support\Access\CurrentBusiness::get()) }} · {{ Display::money(Num::taka(abs((int) $m->total_cost_paisa))) }}</span>
                             </li>
                         @endforeach

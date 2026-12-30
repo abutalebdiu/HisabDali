@@ -18,7 +18,7 @@
         @if ($job->inside)<tr><td>{{ $t('inside') }}</td><td>{{ $job->inside }}</td></tr>@endif
         @if ($job->marks)<tr><td>{{ $t('marks') }}</td><td>{{ $job->marks }}</td></tr>@endif
         @if ($job->fuel)<tr><td>{{ $t('fuel') }}</td><td>{{ $job->fuel }}</td></tr>@endif
-        @if ($sums['sum'] > 0)<tr class="big"><td>{{ $t('estimate') }}</td><td>{{ PrintLayout::money($layout, $sums['sum']) }}@if ($sums['open'] > 0) ({{ $t('estimate_open') }})@endif</td></tr>@endif
+        @if ($sums['pays'] > 0)<tr class="big"><td>{{ $t('estimate') }}</td><td>{{ PrintLayout::money($layout, $sums['pays']) }}@if ($sums['open'] > 0) ({{ $t('estimate_open') }})@endif</td></tr>@endif
         @if ($job->promised_on)<tr class="big"><td>{{ $t('promised') }}</td><td>{{ $n($job->promised_on->format('d-m-Y')) }}</td></tr>@endif
     </table>
     <p style="margin-top:10px">{{ $t('keep') }}</p>

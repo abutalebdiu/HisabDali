@@ -37,7 +37,7 @@
                     <dd>
                         <span class="font-mono">{{ $count->voucher->number }}</span>
                         @if ($count->voucher->journal_entry_id && Route::has('panel.journal.show'))
-                            · <a href="{{ route('panel.journal.show', $count->voucher->journal_entry_id) }}" class="text-emerald-700 hover:underline">{{ __('cash_counts.see_entry') }}</a>
+                            <x-book-link :entry="$count->voucher->journal_entry_id" hide before="· " class="text-emerald-700 hover:underline">{{ __('cash_counts.see_entry') }}</x-book-link>
                         @endif
                     </dd>
                 </div>
@@ -49,7 +49,7 @@
                 </div>
             @endif
             @if ($count->status === 'reversed')
-                <div class="sm:col-span-2"><dt class="text-gray-500">{{ __('cash_counts.reversal_reason') }}</dt><dd>{{ $count->reversal_reason }} ({{ Display::date($count->reversed_at) }})</dd></div>
+                <div class="sm:col-span-2"><dt class="text-gray-500">{{ __('cash_counts.reversal_reason') }}</dt><dd>{{ $count->reversal_reason }} ({{ Display::day($count->reversed_at) }})</dd></div>
             @endif
         </dl>
     </section>

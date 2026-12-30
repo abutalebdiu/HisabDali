@@ -36,9 +36,9 @@
                     @endforeach
                 </dd>
                 <dt class="text-gray-500">{{ __('admins.mfa') }}</dt>
-                <dd>{{ $mfa?->confirmed_at ? __('admins.mfa_linked').' · '.Display::date($mfa->confirmed_at) : __('admins.mfa_not_linked') }}</dd>
+                <dd>{{ $mfa?->confirmed_at ? __('admins.mfa_linked').' · '.Display::day($mfa->confirmed_at) : __('admins.mfa_not_linked') }}</dd>
                 <dt class="text-gray-500">{{ __('admins.last_login') }}</dt>
-                <dd>{{ $platformAdmin->user?->last_login_at ? Display::date($platformAdmin->user->last_login_at) : '—' }}</dd>
+                <dd>{{ $platformAdmin->user?->last_login_at ? Display::day($platformAdmin->user->last_login_at) : '—' }}</dd>
                 @if ($platformAdmin->grantedBy)
                     <dt class="text-gray-500">{{ __('admins.granted_by') }}</dt>
                     <dd>{{ $platformAdmin->grantedBy->name }}</dd>

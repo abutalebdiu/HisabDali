@@ -11,6 +11,8 @@ use App\Modules\FeedGoods\Models\FeedGood;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\LivestockBooks\Support\LivestockBooksSettings;
+use App\Modules\PriceChanges\Models\PriceChangeLine;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Sales\Support\SalesService;
 use App\Modules\Stock\Support\Num;
@@ -125,13 +127,15 @@ final class CreditSales
         // What the packet says about selling meat, milk or eggs afterwards: the seller sees it beside the name (M60.01).
         $after = FeedGood::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->whereNotNull('after_days')->pluck('after_days', 'item_id');
 
+        $lines = PriceNow::lines($b); // batch 51: the price as typed for a sack
+
         foreach (self::sellable($b)->with(['baseUnit', 'packUnit'])->orderBy('name')->limit((int) FarmerSettings::get('choices_max'))->get() as $item) {
             $say = isset($after[$item->getKey()]) ? ' · '.$after[$item->getKey()] : '';
             if ($item->pack_unit_id && $item->pack_factor && $item->packUnit) {
-                $out[$item->getKey().':'.$item->pack_unit_id] = ['name' => $item->name.', '.($en ? $item->packUnit->name_en : $item->packUnit->name_bn).' ('.Display::quantity($item->pack_factor).' '.$item->unitSymbol().')'.$say, 'rate' => self::usualRate($item, (string) $item->pack_unit_id)];
+                $out[$item->getKey().':'.$item->pack_unit_id] = ['name' => $item->name.', '.($en ? $item->packUnit->name_en : $item->packUnit->name_bn).' ('.Display::quantity($item->pack_factor).' '.$item->unitSymbol().')'.$say, 'rate' => self::usualRate($item, (string) $item->pack_unit_id, $lines->get((string) $item->getKey()))];
             }
             if ($item->baseUnit) {
-                $out[$item->getKey().':'.$item->base_unit_id] = ['name' => $item->name.', '.($en ? $item->baseUnit->name_en : $item->baseUnit->name_bn).$say, 'rate' => self::usualRate($item, (string) $item->base_unit_id)];
+                $out[$item->getKey().':'.$item->base_unit_id] = ['name' => $item->name.', '.($en ? $item->baseUnit->name_en : $item->baseUnit->name_bn).$say, 'rate' => self::usualRate($item, (string) $item->base_unit_id, $lines->get((string) $item->getKey()))];
             }
         }
 
@@ -160,7 +164,7 @@ final class CreditSales
                 throw new FarmerException('goods', [], 'lines.'.$i.'.what');
             }
 
-            $rate = filled($line['rate'] ?? null) ? (string) $line['rate'] : self::usualRate($item, $unitId);
+            $rate = filled($line['rate'] ?? null) ? (string) $line['rate'] : self::usualRate($item, $unitId, PriceNow::lines($b, [$itemId])->get($itemId));
             $rate === '' && throw new FarmerException('price', ['name' => $item->name], 'lines.'.$i.'.rate');
             $out[] = ['item_id' => $itemId, 'unit_id' => $unitId, 'qty' => (string) $line['qty'], 'rate' => $rate, 'stock_location_id' => $store];
         }
@@ -174,14 +178,11 @@ final class CreditSales
     }
 
     /** The shop's price of one unit in taka; "" when the item has none. */
-    private static function usualRate(Item $item, string $unitId): string
+    private static function usualRate(Item $item, string $unitId, ?PriceChangeLine $line): string
     {
-        if ($item->sell_price === null || (float) $item->sell_price <= 0) {
-            return '';
-        }
+        $pack = $unitId === (string) $item->pack_unit_id && $unitId !== (string) $item->base_unit_id;
+        $paisa = $item->sell_price === null ? null : PriceNow::sell($item, $pack ? Num::parse((string) $item->pack_factor, Num::FACTOR) : 1000000, $line);
 
-        $paisa = Money::toPaisa(Num::format(Num::parse((string) $item->sell_price, 2), 2));
-
-        return Money::toTaka($unitId === (string) $item->pack_unit_id && $unitId !== (string) $item->base_unit_id ? Num::mulDiv($paisa, Num::parse((string) $item->pack_factor, Num::FACTOR), 1000000) : $paisa);
+        return $paisa === null || $paisa <= 0 ? '' : Money::toTaka($paisa);
     }
 }

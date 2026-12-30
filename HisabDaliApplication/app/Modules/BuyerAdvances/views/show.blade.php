@@ -19,7 +19,7 @@
         @foreach ($advance->moves as $m)
             @php $day = $m->kind === 'used' ? $m->trade?->done_on : $m->voucher?->voucher_date; @endphp
             <li @class(['flex justify-between gap-3 py-2', 'text-gray-500 line-through' => ! $m->stands()])><span>{{ __('buyer_advances.kinds.'.$m->kind) }}@if ($day)<span class="block text-xs text-gray-600">{{ Display::date($day) }}</span>@endif</span>
-                <span class="text-right">{{ Money::show($m->paisa()) }}@if ($m->voucher && $seesPaper($m->voucher->voucher_type))<a class="block text-xs underline" href="{{ route('panel.vouchers.show', $m->voucher) }}">{{ $m->voucher->number }}</a>@endif</span></li>
+                <span class="text-right">{{ Money::show($m->paisa()) }}@if ($m->voucher && $seesPaper($m->voucher->voucher_type))<x-book-link :voucher="$m->voucher" class="block text-xs underline">{{ $m->voucher->number }}</x-book-link>@endif</span></li>
         @endforeach
     </ul>
     @if ($open && $why === null && $unit)<p class="mb-4"><a class="btn-primary !py-3" href="{{ route('panel.fat_sales.create', ['animal' => $unit->getKey()]) }}">{{ __('buyer_advances.sell') }}</a></p>@endif

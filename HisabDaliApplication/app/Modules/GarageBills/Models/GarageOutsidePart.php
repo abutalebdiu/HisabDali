@@ -49,6 +49,17 @@ class GarageOutsidePart extends Model
         return $this->belongsTo(Voucher::class)->withoutGlobalScope('business');
     }
 
+    /** owed, part (some of it was paid when it was bought) or paid: key of garage_bills.outside. */
+    public function payWord(): string
+    {
+        return match (true) {
+            // Several jobs on one form: the money may have reached only the first.
+            $this->account_id === null, $this->voucher !== null && (int) $this->voucher->paid_paisa === 0 && (int) $this->voucher->total_paisa > 0 => 'owed',
+            $this->voucher !== null && (int) $this->voucher->paid_paisa < (int) $this->voucher->total_paisa => 'part',
+            default => 'paid',
+        };
+    }
+
     public function stands(): bool
     {
         return $this->state === self::STANDS;

@@ -67,10 +67,10 @@
             <div class="card">
                 <h2 class="font-semibold mb-2">{{ __('policies.details') }}</h2>
                 <dl class="space-y-1 text-sm">
-                    <dd>{{ __('policies.created_on', ['date' => Display::date($doc->created_at)]) }} · {{ $doc->creator?->name ?? __('policies.someone') }}</dd>
-                    @if ($doc->published_at)<dd>{{ __('policies.published_on', ['date' => Display::date($doc->published_at)]) }} · {{ $doc->publisher?->name ?? __('policies.someone') }}</dd>@endif
+                    <dd>{{ __('policies.created_on', ['date' => Display::day($doc->created_at)]) }} · {{ $doc->creator?->name ?? __('policies.someone') }}</dd>
+                    @if ($doc->published_at)<dd>{{ __('policies.published_on', ['date' => Display::day($doc->published_at)]) }} · {{ $doc->publisher?->name ?? __('policies.someone') }}</dd>@endif
                     @if ($asks)<dd>{{ __($doc->requires_reconsent ? 'policies.asks_anew' : 'policies.asks_not') }}</dd>@endif
-                    @if ($doc->superseded_at)<dd>{{ __('policies.superseded_on', ['date' => Display::date($doc->superseded_at)]) }}</dd>@endif
+                    @if ($doc->superseded_at)<dd>{{ __('policies.superseded_on', ['date' => Display::day($doc->superseded_at)]) }}</dd>@endif
                 </dl>
             </div>
 
@@ -100,7 +100,7 @@
                     @foreach ($versions as $v)
                         <li class="py-2 text-sm flex items-center justify-between gap-2">
                             <a href="{{ route('admin.policies.show', $v) }}" @class(['hover:underline', 'font-semibold text-gray-900' => $v->is($doc), 'text-indigo-700' => ! $v->is($doc)])>{{ __('policies.version_no', ['version' => Display::digits($v->version)]) }}</a>
-                            <span class="text-xs text-gray-500">{{ __('policies.options.status.'.$v->status) }}@if ($v->published_at) · {{ Display::date($v->published_at) }}@endif</span>
+                            <span class="text-xs text-gray-500">{{ __('policies.options.status.'.$v->status) }}@if ($v->published_at) · {{ Display::day($v->published_at) }}@endif</span>
                         </li>
                     @endforeach
                 </ul>

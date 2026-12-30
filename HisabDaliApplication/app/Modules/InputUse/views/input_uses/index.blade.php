@@ -61,7 +61,7 @@
                     </p>
                     <p class="mt-2 flex gap-3">
                         @if ($activityId)<a href="{{ route('panel.activities.show', $activityId) }}" class="btn-link">{{ __('input_uses.view_activity') }}</a>@endif
-                        @if (Route::has('panel.vouchers.show'))<a href="{{ route('panel.vouchers.show', $voucher) }}" class="btn-link">{{ __('input_uses.view_voucher') }}</a>@endif
+                        @if (Route::has('panel.vouchers.show'))<x-book-link :voucher="$voucher" hide class="btn-link">{{ __('input_uses.view_voucher') }}</x-book-link>@endif
                     </p>
                 </div>
             @endforeach
@@ -103,7 +103,7 @@
                             </td>
                             <td class="text-right whitespace-nowrap">
                                 @if ($activityId)<a href="{{ route('panel.activities.show', $activityId) }}" class="btn-link">{{ __('input_uses.view_activity') }}</a>@endif
-                                @if (Route::has('panel.vouchers.show'))<a href="{{ route('panel.vouchers.show', $voucher) }}" class="btn-link">{{ __('input_uses.view_voucher') }}</a>@endif
+                                @if (Route::has('panel.vouchers.show'))<x-book-link :voucher="$voucher" hide class="btn-link">{{ __('input_uses.view_voucher') }}</x-book-link>@endif
                             </td>
                         </tr>
                     @endforeach

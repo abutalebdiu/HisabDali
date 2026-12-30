@@ -272,6 +272,25 @@ class Operation extends Model
             ->all();
     }
 
+    /**
+     * May the reader be told which project this is? With "own sites only" of a contractor and "own projects only" of an agency not that of
+     * somebody else; every other operation always (batch 51).
+     */
+    public function isShown(): bool
+    {
+        [$id, $member] = [(string) $this->getKey(), (string) \App\Support\Access\CurrentBusiness::membership()?->getKey()];
+
+        return ! in_array($this->operation_type, [self::PROJECT, self::FREELANCE], true) || once(fn () => $member === '' || static::query()->withoutGlobalScope('business')->withTrashed()->whereKey($id)
+            ->tap(fn (Builder $q) => \App\Modules\ConProjects\Support\OwnSites::operations($q, (string) \App\Support\Access\CurrentBusiness::id()))
+            ->tap(fn (Builder $q) => \App\Modules\FreeProjects\Support\Projects::operations($q))->exists());
+    }
+
+    /** The name for a page of an entry: "আরেক জনের কাজ" when the reader may not be told which. */
+    public function shownTitle(): ?string
+    {
+        return $this->isShown() ? $this->title : (string) __('operations.not_yours');
+    }
+
     /** Audit log subject type. */
     public function auditType(): string
     {

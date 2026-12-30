@@ -214,7 +214,8 @@ final class Alerts
             foreach (['bn', 'en'] as $locale) {
                 app()->setLocale($locale);
                 $name = $headings->name($accountId).($asset === null ? '' : ' ('.$asset.')');
-                $texts['title'][$locale] = __($used > $limit ? 'budgets.notice.title_over' : 'budgets.notice.title', ['name' => $name, 'percent' => Display::number($percent)]);
+                // Batch 51: in a home the notice does not say which budget; the page behind it does.
+                $texts['title'][$locale] = $home ? __($used > $limit ? 'budgets.notice.home_title_over' : 'budgets.notice.home_title') : __($used > $limit ? 'budgets.notice.title_over' : 'budgets.notice.title', ['name' => $name, 'percent' => Display::number($percent)]);
                 // Batch 32: how much a home spends stays in its book; the notice names no sum.
                 $texts['body'][$locale] = $home ? __('budgets.notice.home', ['month' => Months::label($month)]) : __($used > $limit ? 'budgets.notice.over' : 'budgets.notice.left', [
                     'month' => Months::label($month), 'limit' => Money::show($limit), 'used' => Money::show($used), 'left' => Money::show(abs($limit - $used)),

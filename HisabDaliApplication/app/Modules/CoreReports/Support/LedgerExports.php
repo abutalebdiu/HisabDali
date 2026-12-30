@@ -90,7 +90,7 @@ final class LedgerExports
                 'voucher_id' => $l->entry?->voucher_id ? (string) $l->entry->voucher_id : null,
                 'entry_id' => (string) $l->entry_id,
                 'number' => $l->entry?->voucher_id ? (string) ($numbers[$l->entry->voucher_id] ?? '') : '',
-                'description' => trim((string) ($l->description ?: $l->entry?->description)).($l->party ? ' · '.$l->party->name : '').($l->veiled ? ' ('.__('ledger.ticket_hidden.line').')' : ''),
+                'description' => trim((string) \App\Modules\Operations\Support\OthersWork::clean($l->description ?: $l->entry?->description)).($l->party ? ' · '.$l->party->name : '').($l->veiled ? ' ('.__('ledger.ticket_hidden.line').')' : ''),
                 'late' => (bool) ($l->entry?->posted_late ?? false),
                 'reversal' => $l->entry?->entry_kind === 'reversal',
                 'debit' => (int) $l->debit,
@@ -121,6 +121,8 @@ final class LedgerExports
             'debit' => '', 'credit' => '', 'balance' => self::sum($s['opening']),
         ]];
 
+        \App\Modules\Vouchers\Support\VoucherAccess::know(array_column($s['lines'], 'voucher_id'));
+
         foreach ($s['lines'] as $l) {
             $out[] = [
                 'date' => Fmt::date($l['date']),
@@ -131,7 +133,7 @@ final class LedgerExports
                 'debit' => $l['debit'] ? Fmt::money($l['debit']) : '',
                 'credit' => $l['credit'] ? Fmt::money($l['credit']) : '',
                 'balance' => $l['balance'] === null ? '—' : Fmt::money((int) $l['balance']),
-                'url' => $l['voucher_id'] ? route('panel.vouchers.show', $l['voucher_id']) : route('panel.journal.show', $l['entry_id']),
+                'url' => \App\Modules\Vouchers\Support\VoucherAccess::url($l['voucher_id'], $l['entry_id']),
             ];
         }
 

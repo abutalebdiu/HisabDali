@@ -41,7 +41,7 @@
         <dt class="font-medium text-gray-600">{{ __('outlets.fields.receipt_paper') }}</dt>
         <dd>{{ __('outlets.options.receipt_paper.'.$outlet->receipt_paper) }}@if ($outlet->receipt_template_id) · {{ $templates[$outlet->receipt_template_id] ?? __('outlets.template_set') }}@endif</dd>
         <dt class="font-medium text-gray-600">{{ __('outlets.made_by') }}</dt>
-        <dd>{{ $outlet->creator?->name ?? '—' }} · {{ Display::date($outlet->created_at) }}</dd>
+        <dd>{{ $outlet->creator?->name ?? '—' }} · {{ Display::day($outlet->created_at) }}</dd>
     </dl>
 
     <section class="space-y-3 max-w-3xl">

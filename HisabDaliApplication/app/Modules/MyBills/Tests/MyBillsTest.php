@@ -230,4 +230,48 @@ class MyBillsTest extends TestCase
             $this->assertEnglish($url, '(my_bills|recurring_bills)');
         }
     }
+
+    /** Batch 51: photos of the bill, encrypted on the disk, seen by who sees the bill. */
+    public function test_photos_of_a_bill_are_kept_encrypted(): void
+    {
+        $bill = $this->bill(['amount_kind' => 'variable', 'paisa' => null, 'kind' => 'electricity', 'name' => 'বিদ্যুৎ']);
+        $run = $bill->runs()->sole();
+        $this->get(route('panel.my_bills.runs.pay', $run))->assertOk()->assertSee('name="photos[]"', false)->assertSee('multipart/form-data', false);
+        $pay = ['amount' => '875', 'paid_on' => '2026-12-24', 'payment_account_id' => $this->homeAccount('1010')];
+        $this->post(route('panel.my_bills.runs.pay.store', $run), $pay + ['photos' => [\Illuminate\Http\UploadedFile::fake()->create('x.txt', 5)]])->assertSessionHasErrors();
+        $this->assertSame(0, $this->homeBooks('5110'));
+        $this->post(route('panel.my_bills.runs.pay.store', $run), $pay + ['photos' => [\Illuminate\Http\UploadedFile::fake()->image('bill.jpg', 300, 200)]])->assertRedirect(route('panel.my_bills.index'))->assertSessionHasNoErrors();
+        $photo = \App\Models\Document::query()->sole();
+        $file = \Illuminate\Support\Facades\Storage::disk('local')->get($photo->file_path);
+        $this->assertTrue($photo->sealed);
+        $this->assertFalse(@getimagesizefromstring((string) $file));
+        $url = route('panel.record_photos.show', $photo);
+        $this->get(route('panel.my_bills.show', $bill))->assertOk()->assertSee($url);
+        $this->get(route('panel.my_bills.index'))->assertOk()->assertDontSee('photo.jpg');
+        $shown = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertSame(300, getimagesizefromstring((string) $shown->getContent())[0]);
+
+        // Who only looks sees it and adds nothing; who may write bills adds one; nobody else opens it.
+        $more = ['photos' => [\Illuminate\Http\UploadedFile::fake()->image('two.jpg', 310, 200)]];
+        $this->asMyStaff(['home.assistant.bill.view']);
+        $this->get($url)->assertOk();
+        $this->post(route('panel.record_photos.store', ['bill_run', $run]), $more)->assertForbidden();
+        $this->asMyStaff(['home.assistant.bill.view', 'home.assistant.bill.manage']);
+        $this->post(route('panel.record_photos.store', ['bill_run', $run]), $more)->assertSessionHasNoErrors();
+        $this->assertSame(2, \App\Models\Document::query()->count());
+        $this->asMyStaff(['home.assistant.task.view']);
+        $this->get($url)->assertNotFound();
+    }
+
+    /** "Not this time": no reminder and not on the list any more; the next month comes as ever. */
+    public function test_a_month_without_a_bill_is_not_reminded_of(): void
+    {
+        $bill = $this->bill();
+        $this->post(route('panel.my_bills.runs.skip', $bill->runs()->sole()))->assertSessionHas('success');
+        \App\Modules\RecurringBills\Support\BillScheduler::run('2026-12-28');
+        \App\Modules\RecurringBills\Support\BillScheduler::remind('2026-12-28');
+        $this->assertSame(0, \Illuminate\Support\Facades\DB::table('notifications')->count());
+        $this->assertSame(['2027-01-27 next'], $this->rows('2027-01-31'));
+        $this->get(route('panel.my_bills.show', $bill))->assertOk()->assertSee('এবার ছিল না');
+    }
 }

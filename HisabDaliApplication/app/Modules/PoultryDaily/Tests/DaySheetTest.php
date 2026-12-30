@@ -243,7 +243,7 @@ class DaySheetTest extends TestCase
         $batch = $this->flock();
         $held = [];
         DB::listen(function ($query) use (&$held) {
-            str_contains($query->sql, 'for update') && preg_match('/from "(\w+)"/', $query->sql, $m) === 1 && $held[] = $m[1];
+            preg_match('/ for (no key )?update/', $query->sql) === 1 && preg_match('/from "(\w+)"/', $query->sql, $m) === 1 && $held[] = $m[1];
         });
         $this->sheet([(string) $batch->id => ['water' => '50', 'dead' => '1']])->assertSessionHasNoErrors();
         $this->assertSame(['businesses', 'livestock_units'], array_slice($held, 0, 2));

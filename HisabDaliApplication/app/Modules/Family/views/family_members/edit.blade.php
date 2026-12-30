@@ -12,13 +12,4 @@
             <a href="{{ route('panel.family_members.show', $familyMember) }}" class="btn-secondary">{{ __('ui.cancel') }}</a>
         </div>
     </form>
-
-    @allowed('home.family.member.delete')
-    <form method="POST" action="{{ route('panel.family_members.destroy', $familyMember) }}" class="mt-4"
-          onsubmit="return confirm(@js(__('ui.confirm_delete', ['item' => __('family_members.singular')])))">
-        @csrf
-        @method('DELETE')
-        <button type="submit" class="btn-danger">{{ __('ui.delete') }}</button>
-    </form>
-    @endallowed
 </x-layouts.panel>

@@ -338,6 +338,26 @@ final class PriceOffers
         self::audit($row, 'ordered', ['order' => (string) $order->number]);
     }
 
+    /**
+     * The order the agreed lines went into was called off: they can be
+     * ordered again, once (batch 51).
+     *
+     * @internal only Deals::follow(), with the offer's row locked
+     */
+    public static function cameBack(PriceOffer $row, SellerOrder $order): void
+    {
+        $count = PriceOfferLine::query()->where('price_offer_id', $row->getKey())->where('seller_order_id', $order->getKey())->whereNotNull('used_at')->whereNull('back_at')
+            ->update(['used_at' => null, 'back_at' => now(), 'updated_at' => now()]);
+
+        if ($count === 0) {
+            return;
+        }
+
+        $row->forceFill(['state' => PriceOffer::AGREED, 'waits_on' => null, 'closed_at' => null, 'closed_by' => null])->save();
+        self::say($row, PriceOffer::SYSTEM, 'came_back', (string) $order->number, null);
+        self::audit($row, 'came_back', ['order' => (string) $order->number]);
+    }
+
     /** The name a buyer and a seller read. */
     public static function nameOf(OnlineListing $listing, OnlineListingVariant $variant): string
     {

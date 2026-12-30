@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Voucher;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
+use App\Modules\RentBills\Support\RentDoor;
 use App\Modules\Sales\Requests\CollectionRequest;
 use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Sales\Support\SalesException;
@@ -59,10 +60,15 @@ class CollectionController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
         $business = CurrentBusiness::get();
         $party = is_string($request->query('party')) && \Illuminate\Support\Str::isUuid($request->query('party')) ? Party::query()->shown()->find($request->query('party')) : null;
+
+        // Batch 51 (M55.03): rent is taken on the page of rents, else no bill gets lower.
+        if ($party !== null && ($door = RentDoor::for($business, (string) $party->id)) !== null && $door['url'] !== null) {
+            return redirect()->to($door['url'])->with('success', $door['text']);
+        }
 
         return view('sales::collections.create', [
             'parties' => SalesForms::partyOptions(),
@@ -79,6 +85,11 @@ class CollectionController extends Controller
     {
         $business = CurrentBusiness::get();
         $data = $request->serviceData();
+
+        if (($door = RentDoor::for($business, (string) $data['party_id'])) !== null) {
+            return back()->withInput()->with('error', $door['text'])->with('error_link', $door['link']);
+        }
+
         $owed = SalesBook::receivable((string) $business->getKey(), (string) $data['party_id']);
         $amount = array_sum(array_map(fn ($r) => Money::toPaisa((string) $r['amount']), $data['payments']));
 

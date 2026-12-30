@@ -303,6 +303,7 @@ final class Vouchers
             // Batch 47 (M84.03): the parts of a job that were bought at another shop.
             \App\Modules\GarageBills\Support\OutsideParts::follow($old, $new);
             \App\Modules\FishPonds\Support\Leases::follow($old, $new); // batch 47 (M85.01)
+            \App\Modules\ServiceOffices\Support\OfficeBooks::follow($old, $new); // batch 51 (M81.16): the bill of a service it is the expense of
 
             Audit::record('core.ledger.voucher.corrected', $new,
                 summary: __('vouchers.audit.corrected', ['number' => $old->number, 'new' => $new->number], 'bn'),

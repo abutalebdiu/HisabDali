@@ -16,7 +16,7 @@
                 <div><dt class="text-gray-600">{{ __('free_money.withdraw.booked') }}</dt><dd class="tabular-nums">{{ Money::show($row->booked_paisa) }}</dd></div>@endif @endif
         @foreach (['reference', 'note'] as $f)@if ($row->{$f})<div><dt class="text-gray-600">{{ __('free_money.fields.'.$f) }}</dt><dd>{{ $row->{$f} }}</dd></div>@endif @endforeach
     </dl>
-        <p class="mt-3 text-xs text-gray-600">{{ __('free_money.withdraw.by', ['name' => $row->creator?->name ?? '—']) }}@if ($row->voucher) · <a href="{{ route('panel.vouchers.show', $row->voucher_id) }}" class="underline">{{ __('free_money.withdraw.voucher') }} {{ Display::digits($row->voucher->number) }}</a>@endif</p></section>
+        <p class="mt-3 text-xs text-gray-600">{{ __('free_money.withdraw.by', ['name' => $row->creator?->name ?? '—']) }}@if ($row->voucher) · <x-book-link :voucher="$row->voucher_id" class="underline">{{ __('free_money.withdraw.voucher') }} {{ Display::digits($row->voucher->number) }}</x-book-link>@endif</p></section>
 
     @if ($manage && $row->state === 'way')
         <form method="POST" action="{{ route('panel.free_wallets.withdrawals.arrive', $row) }}" class="card mb-4" novalidate>@csrf<h2 class="mb-2 font-semibold">{{ __('free_money.withdraw.arrive') }}</h2>

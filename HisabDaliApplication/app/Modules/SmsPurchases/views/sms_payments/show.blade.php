@@ -51,7 +51,7 @@
                     <dt class="text-gray-500">{{ __('sms_payments.fields.amount_paid') }}</dt>
                     <dd @class(['font-semibold', 'text-rose-700' => $order && (int) $claim->amount_paid_paisa !== (int) $order->total_paisa])>{{ $claim->amountPaidText() }}</dd>
                     <dt class="text-gray-500">{{ __('sms_payments.fields.paid_on') }}</dt><dd>{{ Display::date($claim->paid_on) }}</dd>
-                    <dt class="text-gray-500">{{ __('sms_payments.sent_by') }}</dt><dd>{{ $claim->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::date($claim->created_at) }}</span></dd>
+                    <dt class="text-gray-500">{{ __('sms_payments.sent_by') }}</dt><dd>{{ $claim->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::day($claim->created_at) }}</span></dd>
                     <dt class="text-gray-500">{{ __('sms_payments.fields.screenshot') }}</dt>
                     <dd>
                         @if ($claim->screenshot_path)
@@ -66,7 +66,7 @@
                             @if ($claim->amountReceivedText())<span class="block">{{ __('sms_payments.amount_received') }}: {{ $claim->amountReceivedText() }}</span>@endif
                             @if ($claim->mismatch_note)<span class="block text-amber-800">{{ $claim->mismatch_note }}</span>@endif
                             @if ($claim->reject_reason)<span class="block text-rose-700">{{ $claim->reject_reason }}</span>@endif
-                            <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $claim->decider?->name ?? ($claim->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::date($claim->decided_at)]) }}</span>
+                            <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $claim->decider?->name ?? ($claim->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::day($claim->decided_at)]) }}</span>
                         </dd>
                     @endunless
                 </dl>
@@ -79,7 +79,7 @@
                         @foreach ($others as $other)
                             <li class="py-1.5 flex items-center justify-between gap-2">
                                 <a href="{{ route('admin.sms_payments.show', $other) }}" class="text-indigo-700 hover:underline font-mono">{{ $other->txn_id }}</a>
-                                <span class="text-xs text-gray-500">{{ Display::date($other->created_at) }}</span>
+                                <span class="text-xs text-gray-500">{{ Display::day($other->created_at) }}</span>
                                 @include('sms_purchases::sms_payments._status', ['status' => $other->status])
                             </li>
                         @endforeach

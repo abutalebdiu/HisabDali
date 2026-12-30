@@ -51,7 +51,7 @@
                 {{ $iuVoucher->number }}
                 @if ($iuCost) · {{ __('input_uses.fields.total') }} {{ Display::money(\App\Modules\Stock\Support\Num::taka($iuVoucher->total_paisa)) }}@endif
                 @if (Route::has('panel.vouchers.show'))
-                    · <a href="{{ route('panel.vouchers.show', $iuVoucher) }}" class="btn-link">{{ __('input_uses.view_voucher') }}</a>
+                    <x-book-link :voucher="$iuVoucher" hide before="· " class="btn-link">{{ __('input_uses.view_voucher') }}</x-book-link>
                 @endif
             </p>
         @endif

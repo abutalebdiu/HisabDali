@@ -18,7 +18,7 @@
             <div class="card !p-4 flex flex-col">
                 <p class="font-semibold text-gray-900">{{ __('policies.options.doc_type.'.$type) }}</p>
                 @if ($info['live'])
-                    <a href="{{ route('admin.policies.show', $info['live']) }}" class="mt-1 text-sm text-emerald-700 hover:underline">{{ __('policies.live_version', ['version' => Display::digits($info['live']->version), 'date' => Display::date($info['live']->published_at)]) }}</a>
+                    <a href="{{ route('admin.policies.show', $info['live']) }}" class="mt-1 text-sm text-emerald-700 hover:underline">{{ __('policies.live_version', ['version' => Display::digits($info['live']->version), 'date' => Display::day($info['live']->published_at)]) }}</a>
                     @unless ($info['live']->lawyerSaw())<a href="{{ route('admin.policies.show', $info['live']) }}#lawyer" class="mt-1 text-xs font-medium text-amber-800 hover:underline">{{ __('policies.lawyer.none') }}</a>@endunless
                 @else
                     <p class="mt-1 text-sm text-gray-500">{{ __('policies.no_live') }}</p>
@@ -65,7 +65,7 @@
                         </div>
                         <span class="shrink-0 rounded-full px-2 py-0.5 text-xs {{ $statusClass[$policyDocument->status] }}">{{ __('policies.options.status.'.$policyDocument->status) }}</span>
                     </div>
-                    @if ($policyDocument->published_at)<p class="mt-1 text-xs text-gray-500">{{ __('policies.published_on', ['date' => Display::date($policyDocument->published_at)]) }}</p>@endif
+                    @if ($policyDocument->published_at)<p class="mt-1 text-xs text-gray-500">{{ __('policies.published_on', ['date' => Display::day($policyDocument->published_at)]) }}</p>@endif
                 </a>
             @endforeach
         </div>
@@ -90,7 +90,7 @@
                             <td class="font-mono">{{ Display::digits($policyDocument->version) }}</td>
                             <td>{{ $policyDocument->title() }}</td>
                             <td><span class="whitespace-nowrap rounded-full px-2 py-0.5 text-xs {{ $statusClass[$policyDocument->status] }}">{{ __('policies.options.status.'.$policyDocument->status) }}</span></td>
-                            <td class="text-sm text-gray-600">{{ $policyDocument->published_at ? Display::date($policyDocument->published_at) : '—' }}</td>
+                            <td class="text-sm text-gray-600">{{ $policyDocument->published_at ? Display::day($policyDocument->published_at) : '—' }}</td>
                             <td class="text-right whitespace-nowrap">
                                 <a href="{{ route('admin.policies.show', $policyDocument) }}" class="btn-link !text-indigo-700">{{ __('ui.view') }}</a>
                                 @if ($policyDocument->isDraft())

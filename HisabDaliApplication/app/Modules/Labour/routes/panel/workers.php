@@ -12,6 +12,8 @@ Route::prefix('workers')->name('workers.')->middleware(RequireModule::class.':M0
     Route::get('/', 'index')->name('index')->middleware('permission:agri.labor.worker.view');
     Route::get('/create', 'create')->name('create')->middleware('permission:agri.labor.worker.create');
     Route::post('/', 'store')->name('store')->middleware('permission:agri.labor.worker.create');
+    // Batch 51 (NTF-20): the pay day of the farm.
+    Route::put('/pay-day', 'payDay')->name('pay_day')->middleware('permission:core.business.settings.update');
     Route::get('/{worker}', 'show')->name('show')->middleware('permission:agri.labor.worker.view');
     Route::get('/{worker}/edit', 'edit')->name('edit')->middleware('permission:agri.labor.worker.update');
     Route::put('/{worker}', 'update')->name('update')->middleware('permission:agri.labor.worker.update');

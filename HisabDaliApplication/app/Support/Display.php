@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Carbon\CarbonImmutable;
 use DateTimeInterface;
 
 /**
@@ -58,6 +59,36 @@ class Display
     public static function date(?DateTimeInterface $value): string
     {
         return $value ? self::digits($value->format('d-m-Y')) : '';
+    }
+
+    /**
+     * A code that somebody typed (a flat, a room, a table, a size, a number
+     * plate): "A2" stays "A2" beside an English letter; one without such a
+     * letter ("২০৩", "ক-১১", "টেবিল ৪") has the digits of the page (batch 51).
+     *
+     * @param  (\Closure(string): string)|null  $digits  digits of a paper, when they are not those of the page
+     */
+    public static function code(mixed $value, ?\Closure $digits = null): string
+    {
+        $value = (string) $value;
+
+        return preg_match('/[A-Za-z]/', $value) === 1 ? (string) BanglaInput::digits($value) : ($digits ?? self::digits(...))($value);
+    }
+
+    /** Several codes in one line ("M, 38" or "MDF, ৫ ফুট"): each for itself, so a letter in one does not change the digits of the others. */
+    public static function codes(mixed $value, string $between = ', '): string
+    {
+        return implode($between, array_map(self::code(...), explode($between, (string) $value)));
+    }
+
+    /**
+     * The Dhaka day of a moment (created_at and the like, kept in UTC) as
+     * DD-MM-YYYY: what was written at 2 at night belongs to that day, not to
+     * the one before (batch 51). For a plain day use date().
+     */
+    public static function day(?DateTimeInterface $moment): string
+    {
+        return $moment ? self::date(CarbonImmutable::instance($moment)->setTimezone('Asia/Dhaka')) : '';
     }
 
     /** English digits to Bangla digits when the page language is Bangla. */

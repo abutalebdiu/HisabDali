@@ -18,7 +18,7 @@
     $was = ['out' => collect((array) $o?->things)->keyBy('key'), 'back' => collect((array) $b?->things)->keyBy('key')];
     // The kind and the number of the vehicle; its label is in the language of the page.
     $reg = \App\Modules\Vehicles\Support\Vehicles::regOf($rental->asset);
-    $vehicle = trim(\App\Modules\Vehicles\Support\Vehicles::kindLabel(\App\Modules\Vehicles\Support\Vehicles::kindOf($rental->asset), $lang).' '.($reg === null ? $rental->asset->name : PrintLayout::num($layout, $reg)));
+    $vehicle = trim(\App\Modules\Vehicles\Support\Vehicles::kindLabel(\App\Modules\Vehicles\Support\Vehicles::kindOf($rental->asset), $lang).' '.($reg === null ? $rental->asset->name : PrintLayout::code($layout, $reg)));
 @endphp
 
 @section('tools')

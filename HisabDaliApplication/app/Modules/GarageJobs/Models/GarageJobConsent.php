@@ -29,7 +29,7 @@ class GarageJobConsent extends Model
 
     protected function casts(): array
     {
-        return ['agreed_paisa' => 'integer', 'estimate_paisa' => 'integer', 'said_on' => 'date:Y-m-d', 'created_at' => 'immutable_datetime'];
+        return ['agreed_paisa' => 'integer', 'estimate_paisa' => 'integer', 'said_on' => 'date:Y-m-d', 'with_vat' => 'boolean', 'created_at' => 'immutable_datetime'];
     }
 
     public function maker(): BelongsTo

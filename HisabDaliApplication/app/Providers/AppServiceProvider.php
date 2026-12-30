@@ -20,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Batch 51: whose word is taken for the address of a visitor (HISAB_TRUSTED_PROXIES).
+        \App\Modules\LaunchReview\Support\Proxies::register();
+
         // Device list (M01.05): note each sign-in and sign-out.
         Event::listen(Login::class, [DeviceEvents::class, 'login']);
         Event::listen(Logout::class, [DeviceEvents::class, 'logout']);

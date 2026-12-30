@@ -24,7 +24,7 @@ return [
     'with' => 'These are switched on with it: :modules.',
     'blocked' => ':name cannot be switched on, because these are not here yet: :modules.',
     'needed' => ':name cannot be switched off, because these need it: :modules.',
-    'off_help' => 'When a part is off its pages are gone, but nothing that was written is deleted. Switch it on again and everything is as before.',
+    'off_help' => 'When a part is off its pages are gone, but nothing that was written is deleted. With sales or purchases off no new sale or purchase can be written, but old dues can still be collected and paid, and old papers looked at. Switch it on again and everything is as before.',
     'about' => [
         'M05' => 'Land, ponds and the farm, their size, and what goes on in each plot.',
         'M07' => 'Attendance of day labourers, wages and what they are owed, and hire and cost of machines.',
@@ -54,7 +54,7 @@ return [
         'M47' => 'Clients, projects, hours, invoices in dollars or taka, marketplace fees, payments to the team, domain and hosting renewals and profit of each project.',
         'M48' => 'Committee, members and donors, donations, subscriptions and receipts, pay of the imam, muazzin and khadem, costs and building work, separate funds, the accounts of a month on the QR page, waqf land and assets.',
         'M49' => 'Members, admission fees, shares, weekly or monthly savings, dues and fines, and the passbook of each member. Loans to members open only after a legal check.',
-        'M50' => 'Flats, owners and tenants, the monthly service charge, dues and fines, common costs, the reserve fund and big repairs, notices, SMS and the accounts of a month to everybody.',
+        'M50' => 'Flats, owners and tenants, the monthly service charge, dues and fines, common costs, the reserve fund and big repairs, notices, SMS, the accounts of a month to everybody, and a gate book.',
         'M51' => 'Members and subscriptions, donations and grants by donor, costs by project or event. The part on foreign grants opens after a legal check.',
         'M52' => 'Own income and expenses, the budget of a month, DPS, FDR and savings certificates, money lent and borrowed, how much is where, reports of a month and a year, and lists for the income tax return.',
         'M53' => 'Members of the family, who sees and writes what, common costs apart from those of each member.',

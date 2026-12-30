@@ -22,7 +22,7 @@
         <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             @allowed('education.school.gift.record')<a href="{{ route('panel.school_gifts.create', ['kind' => $g->kind]) }}" class="underline">{{ $w('actions.next') }}</a>@endallowed
             @unless ($nameless)<a href="{{ route('panel.school_gifts.statement', $v->party_id) }}" class="underline">{{ $w('one.giver_page') }}</a>@endunless
-            <a href="{{ route('panel.vouchers.show', $v) }}" class="underline">{{ $w('one.voucher') }}</a></p>
+            <x-book-link :voucher="$v" hide class="underline">{{ $w('one.voucher') }}</x-book-link></p>
     </section>
     @if ($text)<section class="card mb-3 max-w-2xl"><h2 class="font-semibold">{{ $w('one.text') }}</h2><p class="help mb-2">{{ $w('one.text_help') }}</p>@include('free_invoices::partials.copy_text', ['text' => $text, 'id' => 'thanks', 'label' => $w('one.text')])</section>@endif
     @if ($g->counts() && Access::allows('education.school.gift.manage'))

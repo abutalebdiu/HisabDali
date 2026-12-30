@@ -10,6 +10,7 @@ use App\Modules\Locations\Support\Import\ImportException;
 use App\Modules\Locations\Support\Import\ImportLevels;
 use App\Modules\Locations\Support\Import\PlaceImports;
 use App\Modules\Locations\Support\Levels;
+use App\Modules\Locations\Support\PlaceTwins;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -65,15 +66,15 @@ class LocationImportController extends Controller
     {
         $import = LocationImport::query()->with(['uploader', 'applier'])->findOrFail($id);
 
-        return view('locations::imports.show', ['import' => $import, 'scope' => $import->scopePlace()]);
+        return view('locations::imports.show', ['import' => $import, 'scope' => $import->scopePlace(), 'twins' => $import->level_type === 'upazila' && $import->status !== 'cancelled' ? PlaceTwins::pairs($import->scope_level === 'district' ? $import->scope_location_id : null) : collect()]);
     }
 
-    public function apply(string $id): RedirectResponse
+    public function apply(Request $request, string $id): RedirectResponse
     {
         $import = LocationImport::query()->findOrFail($id);
 
         try {
-            PlaceImports::startApply($import, Auth::guard('admin')->user());
+            PlaceImports::startApply($import, Auth::guard('admin')->user(), $request->boolean('swaps'));
         } catch (ImportException $e) {
             return redirect()->route('admin.location_imports.show', $id)->with('error', $e->getMessage());
         }
@@ -112,7 +113,7 @@ class LocationImportController extends Controller
             $out = fopen('php://output', 'wb');
             fwrite($out, "\xEF\xBB\xBF");
             foreach ([ImportLevels::COLUMNS, ...$lines] as $line) {
-                fputcsv($out, $line, ',', '"', '');
+                \App\Support\Csv::put($out, $line, ',', '"', '');
             }
             fclose($out);
         }, 'sample-'.$level.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

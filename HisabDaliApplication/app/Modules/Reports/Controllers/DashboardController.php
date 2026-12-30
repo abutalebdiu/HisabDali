@@ -143,6 +143,11 @@ class DashboardController extends Controller
             ];
         }
 
+        // Batch 51 (M50.06): the guard of a building opens the panel only for the gate book.
+        if ($business->type === 'apartment' && \App\Modules\GateBook\Support\GateBook::isOn($business)) {
+            array_unshift($rows, ['label' => __('gate_book.title'), 'icon' => 'key', 'route' => 'panel.gate_book.index', 'key' => 'community.building.visit.create', 'module' => 'community.building']);
+        }
+
         // Batch 33 (M55): a landlord writes tenants, units and costs.
         if ($business->type === 'landlord') {
             $rows = [

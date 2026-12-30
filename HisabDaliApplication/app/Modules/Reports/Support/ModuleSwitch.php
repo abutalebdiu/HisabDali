@@ -4,6 +4,7 @@ namespace App\Modules\Reports\Support;
 
 use App\Models\Business;
 use App\Modules\ModuleRegistry\Support\ModuleCatalog;
+use App\Modules\ModuleRegistry\Support\OldPapers;
 use App\Support\Access\Permissions;
 use App\Support\Business\BusinessSetup;
 use ReflectionMethod;
@@ -76,6 +77,7 @@ final class ModuleSwitch
     public static function flush(): void
     {
         request()->attributes->remove('reports.module_switch');
+        OldPapers::flush();
     }
 
     /** @return list<string> */

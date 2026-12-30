@@ -5,6 +5,7 @@ namespace App\Modules\Listings\Support;
 use App\Models\Business;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Listings\Models\OnlineListingVariant;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\PriceLists\Support\PriceBook;
 use App\Modules\ShopOffers\Models\ShopOffer;
 use App\Modules\ShopOffers\Support\OfferBook;
@@ -51,7 +52,7 @@ final class ListingPrices
             return null;
         }
 
-        $paisa = Num::mulDiv(Money::toPaisa((string) $item->sell_price), $factor, 1000000);
+        $paisa = (int) PriceNow::sell($item, $factor, PriceNow::lines($business, [(string) $item->getKey()])->get((string) $item->getKey())); // batch 51: a ton at the price typed for a ton
 
         return $paisa > 0 ? $paisa : null;
     }

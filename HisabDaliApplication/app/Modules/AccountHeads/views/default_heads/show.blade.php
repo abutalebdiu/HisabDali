@@ -44,7 +44,7 @@
         <dd>{{ Display::number($businessCount) }}</dd>
         @if ($defaultHead->applied_at)
             <dt class="font-medium text-gray-600">{{ __('default_heads.applied_at') }}</dt>
-            <dd>{{ Display::date($defaultHead->applied_at) }}</dd>
+            <dd>{{ Display::day($defaultHead->applied_at) }}</dd>
         @endif
     </dl>
 

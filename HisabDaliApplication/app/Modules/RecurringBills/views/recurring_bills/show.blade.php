@@ -65,7 +65,7 @@
                                 <p class="text-xs mt-1 flex flex-wrap gap-x-3">
                                     @foreach ($vouchers as $voucher)
                                         @if (\Illuminate\Support\Facades\Route::has('panel.vouchers.show'))
-                                            <a href="{{ route('panel.vouchers.show', $voucher) }}" @class(['underline', 'line-through text-gray-400' => ! $voucher->isPosted()])>{{ $voucher->number }}</a>
+                                            <x-book-link :voucher="$voucher" @class(['underline', 'line-through text-gray-400' => ! $voucher->isPosted()])>{{ $voucher->number }}</x-book-link>
                                         @else
                                             <span>{{ $voucher->number }}</span>
                                         @endif

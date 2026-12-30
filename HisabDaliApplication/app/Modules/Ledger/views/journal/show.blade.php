@@ -25,7 +25,7 @@
 
     <dl class="card grid gap-3 sm:grid-cols-3 text-sm mb-4">
         <div><dt class="text-xs text-gray-500">{{ __('ledger.journal.posted_by') }}</dt><dd>{{ $entry->poster?->name ?? '—' }}</dd></div>
-        <div><dt class="text-xs text-gray-500">{{ __('ledger.journal.posted_at') }}</dt><dd>{{ $entry->posted_at ? Display::date($entry->posted_at).' '.Display::digits($entry->posted_at->timezone('Asia/Dhaka')->format('H:i')) : '—' }}</dd></div>
+        <div><dt class="text-xs text-gray-500">{{ __('ledger.journal.posted_at') }}</dt><dd>{{ $entry->posted_at ? Display::day($entry->posted_at).' '.Display::digits($entry->posted_at->timezone('Asia/Dhaka')->format('H:i')) : '—' }}</dd></div>
         <div><dt class="text-xs text-gray-500">{{ __('ledger.journal.rule') }}</dt><dd class="font-mono text-xs">{{ $entry->posting_rule }}</dd></div>
         @if ($entry->posted_late)
             <div class="sm:col-span-3 text-amber-800">{{ __('ledger.journal.posted_late') }}</div>

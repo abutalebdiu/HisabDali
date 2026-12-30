@@ -168,7 +168,7 @@ class AssetRequest extends FormRequest
                     return;
                 }
                 if ($other = \App\Modules\Vehicles\Support\Vehicles::withNumber((string) CurrentBusiness::id(), $reg, $asset?->getKey())) {
-                    $validator->errors()->add('attributes.reg_no', __('vehicles.errors.reg_taken', ['number' => \App\Support\Display::digits($reg), 'name' => $other->label()]));
+                    $validator->errors()->add('attributes.reg_no', __('vehicles.errors.reg_taken', ['number' => \App\Support\Display::code($reg), 'name' => $other->label()]));
                 }
             },
             // The counterparty must be an active party (BR-M33.01-03).

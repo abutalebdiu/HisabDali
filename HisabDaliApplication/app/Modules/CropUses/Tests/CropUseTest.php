@@ -265,4 +265,17 @@ class CropUseTest extends TestCase
 
         $this->get(route('panel.crop_uses.index'))->assertOk()->assertSee($rice->name);
     }
+
+    /** Batch 51: at 2 at night in Dhaka it is still yesterday in UTC; today's date is right and tomorrow's is not. */
+    public function test_today_can_be_written_in_the_hours_after_midnight(): void
+    {
+        [, $rice] = $this->harvested();
+        $store = Stores::ensureDefault($this->business)->id;
+        $form = fn (string $day) => ['use_kind' => 'own_use', 'voucher_date' => $day, 'lines' => [['item_id' => $rice->id, 'stock_location_id' => $store, 'qty' => '1']]];
+        $this->travelTo(now('Asia/Dhaka')->addDays(2)->setTime(2, 0)->utc());
+        $today = now('Asia/Dhaka');
+
+        $this->post(route('panel.crop_uses.store'), $form($today->toDateString()))->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->post(route('panel.crop_uses.store'), $form($today->copy()->addDay()->toDateString()))->assertSessionHasErrors('voucher_date');
+    }
 }

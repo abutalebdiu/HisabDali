@@ -5,6 +5,8 @@ namespace App\Modules\Locations\Support\Import;
 use App\Models\District;
 use App\Models\Union;
 use App\Models\Upazila;
+use App\Modules\Locations\Support\PlaceTwins;
+use App\Modules\Locations\Support\PlaceUse;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -25,11 +27,16 @@ use stdClass;
  *
  * $gentle is for the lists the app itself ships: empty fields are filled and
  * new places added, but nothing that is there is renamed, moved or changed.
+ *
+ * Batch 51: records keep the name of an upazila or a union, so a name that goes
+ * from one place to its neighbour takes them along. Such a row is also said as
+ * "swapped", with how many records there are; and a new upazila that looks like
+ * one that is there as "twin".
  */
 final class PlaceCompare
 {
     /** @var array<string, int> */
-    public array $counts = ['new' => 0, 'renamed' => 0, 'moved' => 0, 'filled' => 0, 'unchanged' => 0, 'error' => 0, 'missing' => 0, 'same_name' => 0];
+    public array $counts = ['new' => 0, 'renamed' => 0, 'moved' => 0, 'filled' => 0, 'unchanged' => 0, 'error' => 0, 'missing' => 0, 'same_name' => 0, 'swapped' => 0, 'twin' => 0, 'swap_records' => 0];
 
     public string $fingerprint = '';
 
@@ -57,6 +64,9 @@ final class PlaceCompare
 
     /** @var array<string, string> code => id */
     private array $districtByCode = [];
+
+    /** @var array<string, string> id => key of a district */
+    private array $districtKeys = [];
 
     /** @var class-string<Model> */
     private string $model;
@@ -103,6 +113,7 @@ final class PlaceCompare
         $moves = [];    // place id => its place in the list after the import
         $waiting = [];  // rows that take a name another place holds: fine if that place gives it up
         $names = [];    // district|name => first parent, for the same-name review
+        $taken = [];    // rows whose place gets a name that means another place now
         $hash = hash_init('sha256');
         $n = 0;
 
@@ -190,6 +201,11 @@ final class PlaceCompare
                 $names[$pair] ??= $parent;
             }
 
+            if (! $this->gentle && ($what === 'new' || isset($set['name_key']) || isset($set['parent']))) {
+                $taken[] = [$no, $label, $id, $row['type'], $parent, $data['name_bn']];
+                $what === 'new' && $this->tellTwins($no, $label, $row['type'], $parent, $data);
+            }
+
             $what !== 'unchanged' && hash_update($hash, $what.'|'.$id.'|'.json_encode($set)."\n");
             $this->say($what, $no, ['key' => $label, 'id' => $id, 'note' => $how === 'former' ? __('location_imports.row.former', ['name' => $this->places[$id][2]]) : '', 'set' => $set, 'old' => $old, 'new' => $what === 'new' ? [] : $this->show($set), 'was' => $id === null ? null : $this->places[$id]]);
         }
@@ -203,6 +219,8 @@ final class PlaceCompare
             }
         }
 
+        array_map(fn (array $t) => $this->tellTaken($t, $moves), $taken);
+
         if ($n === 0) {
             throw ImportException::of('no_rows');
         }
@@ -215,6 +233,41 @@ final class PlaceCompare
 
         $progress !== null && $progress($n);
         $this->fingerprint = hash_final($hash);
+    }
+
+    /** A name goes to another place: the records that have it go along. @param array{0: int, 1: string, 2: ?string, 3: string, 4: string, 5: string} $t @param array<string, string> $moves */
+    private function tellTaken(array $t, array $moves): void
+    {
+        [$no, $label, $id, $type, $parent, $name] = $t;
+        $p = $this->parents[$parent];
+        $level = $this->model::LEVEL;
+        $was = PlaceUse::meantBy($level, $type, $this->districtKeys[$p[4]] ?? null, $level === 'union' ? $p[1] : null, $name, $id);
+
+        if ($was === null || (! $was['now'] && $was['records'] === 0)) {
+            return;
+        }
+
+        // The other one keeps the name as another kind of place: the kind that stands first in the lists has the records.
+        if ($was['now'] && ! isset($moves[$was['id']]) && ! in_array($type, ['city_corporation', 'union'], true)) {
+            return;
+        }
+
+        $this->counts['swap_records'] += $was['records'];
+        $this->say('swapped', $no, ['key' => $label, 'note' => __('location_imports.row.swapped', ['name' => $name, 'place' => $was['name'], 'n' => Display::number($was['records'])])]);
+    }
+
+    /** A new upazila beside one that may be the same (PlaceTwins). */
+    private function tellTwins(int $no, string $label, string $type, string $parent, array $data): void
+    {
+        if ($type !== 'upazila' || $this->level !== 'upazila') {
+            return;
+        }
+
+        foreach ($this->places as $p) {
+            if ($p[0] === $parent && $p[1] === $type && $p[10] === 'active' && PlaceTwins::alike([$data['name_bn'], $data['name_en'], $data['lat'], $data['lng']], [$p[2], $p[3], $p[5], $p[6]]) !== []) {
+                $this->say('twin', $no, ['key' => $label, 'note' => __('location_imports.row.twin', ['name' => trim($p[2].($p[3] === null ? '' : ' ('.$p[3].')'))])]);
+            }
+        }
     }
 
     private function say(string $what, int $row, array $info): void
@@ -494,6 +547,7 @@ final class PlaceCompare
             }
         }
 
+        $this->districtKeys = District::query()->whereNotNull('key')->pluck('key', 'id')->all();
         $this->districtByCode = District::query()->where('status', 'active')->whereNotNull('geo_code')->pluck('id', 'geo_code')->all();
     }
 

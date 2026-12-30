@@ -82,7 +82,18 @@ class Document extends Model
         'status' => self::ACTIVE,
         'size_bytes' => 0,
         'expiry_watch' => true,
+        'identity' => false,
     ];
+
+    /** Batch 51: a copy of an identity paper is known by its type and words, whichever page wrote it. */
+    protected static function booted(): void
+    {
+        static::saving(function (self $d) {
+            if (! $d->exists || $d->isDirty(['kind', 'title', 'notes', 'original_name'])) {
+                $d->identity = $d->identity || \App\Modules\Documents\Support\IdentityDocs::is($d);
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -95,6 +106,7 @@ class Document extends Model
             'renewed_at' => 'datetime',
             'expiry_watch' => 'boolean',
             'sealed' => 'boolean',
+            'identity' => 'boolean',
         ];
     }
 

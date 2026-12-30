@@ -13,6 +13,7 @@ use App\Support\Display;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -23,18 +24,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class RecordPhotoController extends Controller
 {
-    public function show(Document $document): StreamedResponse
+    public function show(Document $document): StreamedResponse|Response
     {
         $this->recordOf($document);
         abort_unless(filled($document->file_path) && DocumentStore::disk()->exists($document->file_path), 404);
         $pdf = $document->isPdf();
 
-        return DocumentStore::disk()->response($document->file_path, $pdf ? 'bill.pdf' : 'photo.jpg', [
+        $headers = [
             'Content-Type' => $pdf ? 'application/pdf' : 'image/jpeg',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store, max-age=0',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
-        ], 'inline');
+        ];
+
+        // Kept encrypted in the books of a home (batch 51).
+        return $document->sealed ? response((string) DocumentStore::read($document), 200, $headers + ['Content-Disposition' => 'inline; filename="'.($pdf ? 'bill.pdf' : 'photo.jpg').'"'])
+            : DocumentStore::disk()->response($document->file_path, $pdf ? 'bill.pdf' : 'photo.jpg', $headers, 'inline');
     }
 
     public function store(RecordPhotoRequest $request, string $type, string $record): RedirectResponse

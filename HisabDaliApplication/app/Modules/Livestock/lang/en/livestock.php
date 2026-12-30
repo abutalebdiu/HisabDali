@@ -93,6 +93,8 @@ return [
     'next_dates' => 'Coming dates',
     'next_none' => 'No date is open.',
     'late' => 'The date has passed',
+    'over_option' => ':name, over on :day',
+    'late_write' => ['title' => 'The batch is over. Is a bill or cost still missing?', 'help' => 'When a bill for medicine, the doctor or electricity comes later, write it as a cost of this batch. It counts in its profit.', 'bill' => 'Write a bill that came later', 'forgot' => 'Forgot to write something?', 'days' => 'The batch is over. Give a day from :from to :to. What was taken out of the stock can no longer be written.'],
     'given_now' => 'It was given',
     'born_now' => 'It was born',
     'not_needed' => 'Not needed any more',

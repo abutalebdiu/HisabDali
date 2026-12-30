@@ -109,7 +109,7 @@
                                     <span class="font-medium">{{ $row['reversal'] ? __('loans.statement.reversal') : Vouchers::label($row['kind']) }}</span>
                                     <span>{{ $money((int) ($row['balance'])) }}</span>
                                 </div>
-                                <div class="text-xs text-gray-500">{{ Display::date(\Carbon\CarbonImmutable::parse($row['date'])) }}@if ($row['voucher']) · <a href="{{ route('panel.vouchers.show', $row['voucher']) }}" class="underline">{{ $row['voucher']->number }}</a>@endif</div>
+                                <div class="text-xs text-gray-500">{{ Display::date(\Carbon\CarbonImmutable::parse($row['date'])) }}@if ($row['voucher']) · <x-book-link :voucher="$row['voucher']" class="underline">{{ $row['voucher']->number }}</x-book-link>@endif</div>
                                 <div class="text-xs text-gray-700">
                                     @if ($row['principal_up'])+{{ $money((int) ($row['principal_up'])) }} @endif
                                     @if ($row['principal_down'])−{{ $money((int) ($row['principal_down'])) }} @endif
@@ -136,7 +136,7 @@
                                         <td class="whitespace-nowrap">{{ Display::date(\Carbon\CarbonImmutable::parse($row['date'])) }}</td>
                                         <td>
                                             <span class="block">{{ $row['reversal'] ? __('loans.statement.reversal') : Vouchers::label($row['kind']) }}</span>
-                                            @if ($row['voucher'])<a href="{{ route('panel.vouchers.show', $row['voucher']) }}" class="text-xs underline">{{ $row['voucher']->number }}</a>@endif
+                                            @if ($row['voucher'])<x-book-link :voucher="$row['voucher']" class="text-xs underline">{{ $row['voucher']->number }}</x-book-link>@endif
                                         </td>
                                         <td class="text-right">{{ $row['principal_up'] ? $money((int) ($row['principal_up'])) : '' }}</td>
                                         <td class="text-right">{{ $row['principal_down'] ? $money((int) ($row['principal_down'])) : '' }}</td>

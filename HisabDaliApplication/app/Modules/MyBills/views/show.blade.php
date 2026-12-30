@@ -16,8 +16,9 @@
         @if ($runs->isEmpty())<p class="card text-gray-600">{{ __('my_bills.no_history') }}</p>@else
             <ul class="card divide-y divide-gray-100 !p-0">@foreach ($runs as $run)<li class="px-4 py-3">
                 <div class="flex justify-between gap-3"><span>{{ Display::date($run->last_date) }}<span class="block text-sm {{ $color[$run->status] ?? '' }}">{{ __('my_bills.status.'.$run->status) }}@if ($run->paid_on), {{ Display::date($run->paid_on) }}@endif</span></span>
-                    <span class="shrink-0 text-right">@if ((int) $run->paid_paisa > 0){{ Money::show((int) $run->paid_paisa) }}@elseif ($run->isOpen() && $run->amount_paisa !== null){{ Money::show((int) $run->amount_paisa) }}@endif @if ($vouchers && $run->paidVoucher?->isPosted())<a href="{{ route('panel.vouchers.show', $run->paidVoucher) }}" class="block text-sm underline">{{ __('my_bills.entry') }}</a>@endif</span></div>
+                    <span class="shrink-0 text-right">@if ((int) $run->paid_paisa > 0){{ Money::show((int) $run->paid_paisa) }}@elseif ($run->isOpen() && $run->amount_paisa !== null){{ Money::show((int) $run->amount_paisa) }}@endif @if ($vouchers && $run->paidVoucher?->isPosted())<x-book-link :voucher="$run->paidVoucher" hide class="block text-sm underline">{{ __('my_bills.entry') }}</x-book-link>@endif</span></div>
                 @if ($manage && $run->isOpen())<div class="mt-2 flex flex-wrap gap-2"><a href="{{ route('panel.my_bills.runs.pay', $run) }}" class="btn-primary">{{ __('my_bills.paid') }}</a>@if ((int) $run->paid_paisa === 0 && $run->bill_voucher_id === null)<form method="POST" action="{{ route('panel.my_bills.runs.skip', $run) }}">@csrf<button type="submit" class="btn-secondary">{{ __('my_bills.skip') }}</button></form>@endif</div>@endif
+                @include('documents::partials.record_photos', ['record' => $run, 'photoList' => $photos->get((string) $run->getKey(), collect()), 'photoInside' => true])
             </li>@endforeach</ul><p class="help mt-2">{{ __('my_bills.wrong') }}</p>@endif
     </section>
 </x-layouts.panel>

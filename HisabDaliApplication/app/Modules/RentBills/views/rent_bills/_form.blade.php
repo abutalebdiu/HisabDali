@@ -9,6 +9,7 @@
     <section class="card space-y-2">
         <x-form.number name="rent" :label="__('rent_bills.fields.rent')" :value="$taka($rentNow)" class="!text-lg" />
         @if (! $bill && $part)<p class="help">{{ __('rent_bills.form.days', ['days' => Display::number($p['days']), 'of' => Display::number($p['of']), 'full' => SheetList::sum($p['rent'])]) }} <a href="{{ route('panel.rent_bills.create', array_filter(['tenancy' => $tenancy->getKey(), 'month' => $month, 'whole' => $whole ? null : '1'])) }}" class="underline">{{ __('rent_bills.form.'.($whole ? 'by_days' : 'whole')) }}</a></p>
+        @elseif ($bill && $part && $rentNow === $p['rent'])<p class="text-sm text-amber-800">{{ __('rent_bills.form.days_now', ['days' => Display::number($p['days']), 'of' => Display::number($p['of']), 'part' => SheetList::sum($p['rent_part'])]) }}</p>
         @elseif (! $bill && ! $p['agreed'])<p class="text-sm text-amber-800">{{ __('rent_bills.form.no_agreement') }} @if ($may['agreement_manage'] && \Illuminate\Support\Facades\Route::has('panel.rent_agreements.create'))<a href="{{ route('panel.rent_agreements.create', ['tenancy' => $tenancy->getKey()]) }}" class="underline">{{ __('rent_bills.form.write_agreement') }}</a>@endif</p>@endif
     </section>
 @endif

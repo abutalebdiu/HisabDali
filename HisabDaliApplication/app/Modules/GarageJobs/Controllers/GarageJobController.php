@@ -95,7 +95,7 @@ class GarageJobController extends Controller
         $all = Lines::of($job, true);
         $lines = $all->filter(fn (GarageJobLine $l) => $l->stands())->values();
         $free = Comebacks::freeIds($job);
-        $sums = Lines::sums($lines, $free);
+        $sums = Lines::pays($job, $business, $lines, $free);
         $asks = $job->isOpen() && Consents::missing($job, null, $business);
         $change = Access::allows('service.garage.job.record') && Lines::canChange($job) && JobMoney::standing($job) === null;
         $items = $lines->pluck('item_id')->filter()->unique()->map(strval(...))->values()->all();
@@ -205,7 +205,7 @@ class GarageJobController extends Controller
         $lines = Lines::of($job);
         $free = Comebacks::freeIds($job);
 
-        return ['layout' => $layout, 'paper' => $paper, 'title' => __('garage_jobs.'.$what.'.title', [], $layout['language']), 'docNumber' => (string) $job->serial, 'docDate' => PrintLayout::num($layout, $job->taken_at->setTimezone('Asia/Dhaka')->format('d-m-Y')), 'job' => $job->load(['vehicle', 'party', 'problems', 'operation']), 'lines' => $lines, 'free' => $free, 'sums' => Lines::sums($lines, $free), 'set' => Settings::of($business)];
+        return ['layout' => $layout, 'paper' => $paper, 'title' => __('garage_jobs.'.$what.'.title', [], $layout['language']), 'docNumber' => (string) $job->serial, 'docDate' => PrintLayout::num($layout, $job->taken_at->setTimezone('Asia/Dhaka')->format('d-m-Y')), 'job' => $job->load(['vehicle', 'party', 'problems', 'operation']), 'lines' => $lines, 'free' => $free, 'sums' => Lines::pays($job, $business, $lines, $free), 'set' => Settings::of($business)];
     }
 
     private function to(GarageJob $job, string $done): RedirectResponse

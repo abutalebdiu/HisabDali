@@ -111,14 +111,31 @@ class SmsMessage extends Model
         return $this->purpose === 'payslip' && \App\Modules\Payroll\Support\SalaryVeil::isOn() ? (string) __('payroll.hidden') : (string) $this->body;
     }
 
-    /** Batch 31 (M50.05): that somebody was reminded says that he owes, so who may not see charges is not told whom it went to. Only the model in hand changes. */
-    public function veiled(): self
+    /**
+     * Batch 31 (M50.05): that somebody was reminded says that he owes, so who may not see charges is not told whom it went to.
+     * Batch 51: the same wherever the words are kept back, and for whoever is in the list of people only for a role the reader may not see
+     * (a member, a donor, a tenant, a guardian). Only the model in hand changes.
+     *
+     * @param  array<string, mixed>|null  $shown  parties the reader may see, id => anything; null = look it up
+     */
+    public function veiled(?array $shown = null): self
     {
-        if (($this->purpose === \App\Modules\FlatNotices\Support\BuildingSms::DUES && \App\Modules\FlatNotices\Support\BuildingSms::veiled()) || (in_array($this->purpose, \App\Modules\EduMessages\Support\GuardianSms::PURPOSES, true) && \App\Modules\EduMessages\Support\GuardianSms::veiled()) || ($this->purpose === \App\Modules\ChamberSerials\Support\SerialSms::PURPOSE && \App\Modules\ChamberSerials\Support\SerialSms::veiled()) || ($this->purpose === \App\Modules\DiagReady\Support\PaperSms::PURPOSE && \App\Modules\DiagReady\Support\PaperSms::veiled())) {
+        $hidden = $this->party_id !== null && ($shown === null ? ! Party::query()->shown()->whereKey($this->party_id)->exists() : ! isset($shown[(string) $this->party_id]));
+
+        if ($hidden || $this->shownBody() !== (string) $this->body) {
+            $hidden && $this->shownBody() === (string) $this->body && $this->setAttribute('body', __('sms.hidden'));
             $this->setRelation('party', (new Party)->forceFill(['name' => __('payroll.hidden_person')]))->setAttribute('mobile', '');
         }
 
         return $this;
+    }
+
+    /** The same for a page of the list, with one question to the database. @param \Illuminate\Support\Collection<int, SmsMessage> $messages */
+    public static function veilAll(\Illuminate\Support\Collection $messages): void
+    {
+        $ids = $messages->pluck('party_id')->filter()->unique()->values()->all();
+        $shown = $ids === [] ? [] : Party::query()->shown()->whereKey($ids)->pluck('parties.id', 'parties.id')->all();
+        $messages->each(fn (self $m) => $m->veiled($shown));
     }
 
     public function creator(): BelongsTo

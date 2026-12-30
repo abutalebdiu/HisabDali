@@ -69,6 +69,7 @@
                 @endif
             </select>
             <p class="help">{{ __('purchases.help.party') }}</p>
+            @include('parties::partials.find_by_mobile', ['for' => 'party_id']) {{-- batch 51 --}}
             @error('party_id')<p class="error">{{ $message }}</p>@enderror
         </div>
 

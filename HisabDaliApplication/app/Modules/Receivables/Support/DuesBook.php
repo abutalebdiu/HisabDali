@@ -203,7 +203,7 @@ final class DuesBook
                     'voucher_id' => $voucher['id'] ?? null,
                     'number' => $voucher['number'] ?? null,
                     'voucher_type' => $voucher['voucher_type'] ?? null,
-                    'description' => $line->line_description ?: $line->description,
+                    'description' => \App\Modules\Operations\Support\OthersWork::clean($line->line_description ?: $line->description),
                     'account_id' => (string) $line->account_id,
                     'opening' => ($voucher['voucher_type'] ?? null) === ReceivablesSettings::get('opening_type'),
                 ];

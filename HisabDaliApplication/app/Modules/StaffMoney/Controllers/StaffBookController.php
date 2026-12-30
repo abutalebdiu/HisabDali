@@ -35,10 +35,10 @@ class StaffBookController extends Controller
         Audit::record('hr.salary.exported', null, summary: __('staff_money.audit.exported', [], 'bn'), meta: ['rows' => $rows->count()]);
 
         return $this->file('salary-book.csv', function ($out) use ($rows) {
-            fputcsv($out, [__('hr.fields.number'), __('hr.fields.name'), __('hr.fields.post_id'), __('staff_money.owed'), __('staff_money.out')]);
+            \App\Support\Csv::put($out, [__('hr.fields.number'), __('hr.fields.name'), __('hr.fields.post_id'), __('staff_money.owed'), __('staff_money.out')]);
 
             foreach ($rows as $row) {
-                fputcsv($out, [...array_map($this->plain(...), [$row['employee']->number, $row['employee']->displayName(), $row['employee']->post?->name]), Money::toTaka($row['owed']), Money::toTaka($row['out'])]);
+                \App\Support\Csv::put($out, [...array_map($this->plain(...), [$row['employee']->number, $row['employee']->displayName(), $row['employee']->post?->name]), Money::toTaka($row['owed']), Money::toTaka($row['out'])]);
             }
         });
     }
@@ -67,11 +67,11 @@ class StaffBookController extends Controller
     /** @param resource $out @param array<string, mixed> $book */
     public static function write($out, array $book, string $from): void
     {
-        fputcsv($out, array_map(fn ($k) => __('staff_money.columns.'.$k), ['date', 'what', 'earned', 'paid', 'owed', 'given', 'back', 'out']));
-        fputcsv($out, [$from, __('staff_money.opening'), '', '', Money::toTaka($book['opening']['owed']), '', '', Money::toTaka($book['opening']['out'])]);
+        \App\Support\Csv::put($out, array_map(fn ($k) => __('staff_money.columns.'.$k), ['date', 'what', 'earned', 'paid', 'owed', 'given', 'back', 'out']));
+        \App\Support\Csv::put($out, [$from, __('staff_money.opening'), '', '', Money::toTaka($book['opening']['owed']), '', '', Money::toTaka($book['opening']['out'])]);
 
         foreach ($book['rows'] as $row) {
-            fputcsv($out, [$row['date']->toDateString(), ($row['undo'] ? __('staff_money.undone').': ' : '').$row['what'], ...array_map(fn ($k) => Money::toTaka($row[$k]), ['earned', 'paid', 'owed', 'given', 'back', 'out'])]);
+            \App\Support\Csv::put($out, [$row['date']->toDateString(), ($row['undo'] ? __('staff_money.undone').': ' : '').$row['what'], ...array_map(fn ($k) => Money::toTaka($row[$k]), ['earned', 'paid', 'owed', 'given', 'back', 'out'])]);
         }
     }
 

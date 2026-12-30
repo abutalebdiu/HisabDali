@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Business;
 use App\Models\JournalEntry;
 use App\Models\JournalLine;
+use App\Modules\MessMoney\Support\MonthGate;
 use App\Modules\Parties\Models\Party;
 use Carbon\Carbon;
 use DateTimeInterface;
@@ -130,6 +131,11 @@ final class Posting
                 return self::same($existing, $normal);
             }
 
+            // Batch 51 (M54.05): a finished month of a mess keeps its costs.
+            if (! $closing && ($to = MonthGate::day($business, array_column($normal, 'account_id'), $entryDate, $channel)) !== $entryDate) {
+                [$entryDate, $late] = [$to, true];
+            }
+
             try {
                 return DB::transaction(fn () => self::write($business, [
                     'entry_date' => $entryDate,
@@ -190,6 +196,10 @@ final class Posting
             $lock = self::lockDate($business);
             $date = $original->entry_date->toDateString();
             $moved = $lock !== null && $date <= $lock;
+            $to = $moved ? Carbon::parse($lock)->addDay()->toDateString() : $date;
+            // Batch 51 (M54.05): nor does a cost leave a finished month of a mess.
+            $gate = MonthGate::day($business, $original->lines->where('is_closing', false)->pluck('account_id')->all(), $to, $channel);
+            [$to, $moved] = [$gate, $moved || $gate !== $to];
 
             $lines = $original->lines->map(fn (JournalLine $l) => [
                 'account_id' => $l->account_id,
@@ -206,7 +216,7 @@ final class Posting
 
             try {
                 return DB::transaction(fn () => self::write($business, [
-                    'entry_date' => $moved ? Carbon::parse($lock)->addDay()->toDateString() : $date,
+                    'entry_date' => $to,
                     'entry_kind' => JournalEntry::REVERSAL,
                     'source_type' => $original->source_type,
                     'source_id' => $original->source_id,

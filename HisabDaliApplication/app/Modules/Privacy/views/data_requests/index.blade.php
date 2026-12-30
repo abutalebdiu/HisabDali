@@ -51,7 +51,7 @@
                 @foreach ($deletions as $d)
                     <div class="card !p-4">
                         <p class="font-medium text-gray-900">{{ $d->user?->name }} <span class="text-xs font-normal text-gray-500">{{ $number($d->user) }}</span></p>
-                        <p class="text-xs text-gray-500">{{ __('data_requests.deletion.effective_at') }}: {{ Display::date($d->effective_at) }}</p>
+                        <p class="text-xs text-gray-500">{{ __('data_requests.deletion.effective_at') }}: {{ Display::day($d->effective_at) }}</p>
                         <p class="text-xs text-gray-500">{{ $d->reason ? __('account_deletion.options.reason.'.$d->reason) : '—' }} · {{ __('account_deletion.options.channel.'.$d->channel) }}</p>
                     </div>
                 @endforeach
@@ -71,8 +71,8 @@
                         @foreach ($deletions as $d)
                             <tr>
                                 <td class="text-sm">{{ $d->user?->name }}<span class="block text-xs text-gray-500 tabular-nums">{{ $number($d->user) }}</span></td>
-                                <td class="text-sm text-gray-600">{{ Display::date($d->requested_at) }}</td>
-                                <td class="text-sm">{{ Display::date($d->effective_at) }}</td>
+                                <td class="text-sm text-gray-600">{{ Display::day($d->requested_at) }}</td>
+                                <td class="text-sm">{{ Display::day($d->effective_at) }}</td>
                                 <td class="text-sm">{{ $d->reason ? __('account_deletion.options.reason.'.$d->reason) : '—' }}</td>
                                 <td class="text-sm">{{ __('account_deletion.options.channel.'.$d->channel) }}</td>
                             </tr>
@@ -93,7 +93,7 @@
                             <p class="font-medium text-gray-900">{{ __('data_requests.options.request_type.'.$item->request_type) }}</p>
                             <p class="text-xs text-gray-500">{{ $item->user?->name }} · {{ $number($item->user) }}</p>
                             <p @class(['text-xs', 'text-red-700 font-medium' => $item->isOverdue(), 'text-gray-500' => ! $item->isOverdue()])>
-                                {{ Display::date($item->due_at) }}@if ($item->isOpen()) · {{ DataRequests::dueLabel($item) }}@endif
+                                {{ Display::day($item->due_at) }}@if ($item->isOpen()) · {{ DataRequests::dueLabel($item) }}@endif
                             </p>
                         </div>
                         @include('privacy::data_requests._status', ['status' => $item->status])
@@ -119,9 +119,9 @@
                         <tr>
                             <td class="text-sm font-medium text-gray-900">{{ __('data_requests.options.request_type.'.$item->request_type) }}</td>
                             <td class="text-sm">{{ $item->user?->name }}<span class="block text-xs text-gray-500 tabular-nums">{{ $number($item->user) }}</span></td>
-                            <td class="text-sm text-gray-600">{{ Display::date($item->created_at) }}</td>
+                            <td class="text-sm text-gray-600">{{ Display::day($item->created_at) }}</td>
                             <td @class(['text-sm', 'text-red-700 font-medium' => $item->isOverdue()])>
-                                {{ Display::date($item->due_at) }}
+                                {{ Display::day($item->due_at) }}
                                 @if ($item->isOpen())<span class="block text-xs">{{ DataRequests::dueLabel($item) }}</span>@endif
                             </td>
                             <td>@include('privacy::data_requests._status', ['status' => $item->status])</td>

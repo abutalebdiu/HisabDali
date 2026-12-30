@@ -37,7 +37,7 @@
                 <dt class="text-gray-500">{{ __('villages.proposer') }}</dt>
                 <dd>{{ $proposal->proposer?->name }}<span class="block text-xs text-gray-500">{{ $proposal->business?->name }}</span></dd>
                 <dt class="text-gray-500">{{ __('villages.sent_on') }}</dt>
-                <dd>{{ Display::date($proposal->created_at) }}</dd>
+                <dd>{{ Display::day($proposal->created_at) }}</dd>
                 <dt class="text-gray-500">{{ __('villages.gps') }}</dt>
                 <dd>{{ $proposal->lat !== null ? Display::number($proposal->lat).', '.Display::number($proposal->lng) : __('villages.no_gps') }}</dd>
                 @unless ($pending)
@@ -48,7 +48,7 @@
                         @elseif ($proposal->village)
                             <a href="{{ route('admin.locations.show', ['village', $proposal->village->id]) }}" class="text-indigo-700 hover:underline">{{ $proposal->village->displayLabel() }}</a>
                         @endif
-                        <span class="block text-xs text-gray-500">{{ __('villages.decided_by', ['name' => $proposal->decider?->name, 'date' => Display::date($proposal->decided_at)]) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('villages.decided_by', ['name' => $proposal->decider?->name, 'date' => Display::day($proposal->decided_at)]) }}</span>
                     </dd>
                 @endunless
             </dl>

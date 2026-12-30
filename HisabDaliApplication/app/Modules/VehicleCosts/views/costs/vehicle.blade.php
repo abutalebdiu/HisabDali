@@ -77,7 +77,7 @@
                 @foreach ($lines as $l)
                     <li class="flex items-start justify-between gap-3 py-2.5">
                         <div class="min-w-0">
-                            <p class="break-words font-medium">@if ($l['job'])<a href="{{ route('panel.vehicle_costs.jobs.show', $l['job']) }}" class="hover:underline">{{ $l['said'] }}</a>@elseif ($l['voucher'])<a href="{{ route('panel.vouchers.show', $l['voucher']) }}" class="hover:underline">{{ $l['said'] ?: $l['heading'] }}</a>@else{{ $l['said'] ?: $l['heading'] }}@endif</p>
+                            <p class="break-words font-medium">@if ($l['job'])<a href="{{ route('panel.vehicle_costs.jobs.show', $l['job']) }}" class="hover:underline">{{ $l['said'] }}</a>@elseif ($l['voucher'])<x-book-link :voucher="$l['voucher']" class="hover:underline">{{ $l['said'] ?: $l['heading'] }}</x-book-link>@else{{ $l['said'] ?: $l['heading'] }}@endif</p>
                             <p class="text-xs text-gray-600">{{ implode(' · ', array_filter([$date($l['day']), $l['heading'], $l['number'], $l['back'] ? __('vehicle_costs.back_line') : null])) }}</p>
                         </div>
                         <span class="shrink-0 font-medium">{{ Money::signed($l['paisa']) }}</span>

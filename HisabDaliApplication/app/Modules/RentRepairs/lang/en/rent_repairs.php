@@ -13,6 +13,7 @@ return [
     'house_first' => 'First write a house, then its repairs and costs.',
     'since' => 'since :date',
     'finished' => 'finished on :date',
+    'further' => 'More costs:',
     'no_cost' => 'No cost written yet',
     'pays' => ['tenant' => 'The tenant pays', 'billed' => 'On the bill of the tenant'],
     'fields' => [
@@ -33,6 +34,7 @@ return [
     'show' => [
         'cost' => 'Costs', 'add_cost' => 'Write a cost', 'total' => 'Total', 'paid_to' => 'to :name', 'receipt' => 'Picture of the receipt', 'photos' => 'Pictures', 'no_photos' => 'No pictures.', 'add_photo' => 'Add a picture', 'photo_help' => 'Pictures are kept locked, only you and your people see them.',
         'remove_photo' => 'Remove the picture', 'mark' => ['open' => 'Still to be done', 'running' => 'Work has begun', 'done' => 'Work is done'],
+        'further' => 'Costs of :sum were written after the tenant was billed, and are on no bill. They come as a line of their own on the next monthly bill, or make an extra bill now.', 'further_fixed' => 'Costs of :sum were written after the tenant was billed. What the tenant pays was fixed before, so this does not go on a bill by itself. If the tenant pays it too, write the sum on an extra bill.', 'further_bill' => 'Make an extra bill',
         'tenant' => 'The tenant pays', 'tenant_asked' => ':sum is to be taken from :who.', 'tenant_ready' => 'It can go on the bill when you make the bill of the next month.', 'tenant_wait' => 'When the work is done, or when you write what the tenant pays, it can go on the next bill.', 'tenant_billed' => 'The sum is on a bill of the tenant.',
         'wrong' => 'Written by mistake, remove it', 'wrong_help' => 'Not possible while it has a cost or stands on a bill.',
     ],

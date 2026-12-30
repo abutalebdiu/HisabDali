@@ -33,7 +33,7 @@
                     <p class="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">{{ __('locations.change.no_targets') }}</p>
                 @else
                     <div class="grid gap-4">
-                        <x-form.select name="target_id" :label="__('locations.change.target_id')" :options="$targets" required />
+                        <x-form.select name="target_id" :label="__('locations.change.target_id')" :options="$targets" :value="is_string($target) && isset($targets[$target]) ? $target : null" required />
                         @if ($activeChildren > 0)
                             <x-form.checkbox name="move_children" :label="__('locations.change.move_children')" :checked="true" :help="__('locations.change.children_note', ['count' => Display::number($activeChildren)]).' '.__('locations.change.move_children_help')" />
                         @endif

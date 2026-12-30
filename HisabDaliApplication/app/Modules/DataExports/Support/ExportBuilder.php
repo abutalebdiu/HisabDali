@@ -264,7 +264,7 @@ final class ExportBuilder
 
         if ($csv) {
             fwrite($csv, "\xEF\xBB\xBF");
-            fputcsv($csv, $headings);
+            \App\Support\Csv::put($csv, $headings);
         }
 
         if ($json) {
@@ -287,7 +287,7 @@ final class ExportBuilder
             $xlsx->row($cells);
 
             if ($csv) {
-                fputcsv($csv, array_map(fn ($v) => is_bool($v) ? ($v ? 'true' : 'false') : $v, $flat));
+                \App\Support\Csv::put($csv, array_map(fn ($v) => is_bool($v) ? ($v ? 'true' : 'false') : $v, $flat));
             }
 
             if ($json) {

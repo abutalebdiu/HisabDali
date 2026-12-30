@@ -28,6 +28,7 @@ final class Customers
         } else {
             $name = mb_substr(trim((string) ($data['name'] ?? '')), 0, 100);
             $mobile = filled($data['mobile'] ?? null) ? (string) $data['mobile'] : null;
+            \App\Modules\Ledger\Support\BooksLock::take((string) $business->getKey()); // batch 51: the business first, then the new customer, whoever writes
             DB::select('select pg_advisory_xact_lock(hashtext(?))', ['tailor.customer:'.$business->getKey()]);
             $party = $mobile === null ? null : $parties()->where('mobile', $mobile)->first();
 

@@ -26,7 +26,7 @@
                                 <span class="font-mono font-medium">{{ $application->sender_id }}</span>
                                 @include('sms_packs::sms_sender_ids._status', ['status' => $application->status])
                             </div>
-                            <p class="text-xs text-gray-500 mt-0.5">{{ Display::date($application->created_at) }} · {{ __('sms_sender_ids.fields.documents') }}: {{ Display::number(count($application->documents ?? [])) }}</p>
+                            <p class="text-xs text-gray-500 mt-0.5">{{ Display::day($application->created_at) }} · {{ __('sms_sender_ids.fields.documents') }}: {{ Display::number(count($application->documents ?? [])) }}</p>
                             @if ($application->reject_reason)
                                 <p class="text-sm text-rose-700 mt-1">{{ __('sms_sender_ids.fields.reject_reason') }}: {{ $application->reject_reason }}</p>
                             @endif

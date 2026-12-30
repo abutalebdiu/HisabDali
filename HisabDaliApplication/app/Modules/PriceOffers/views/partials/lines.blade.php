@@ -9,7 +9,7 @@
                 @if ($line->qty !== null)<span class="block text-gray-600">{{ $line->qtyText() }}@if ($line->rate_paisa !== null) × {{ Money::show($line->rate_paisa) }}@endif</span>@endif
                 @if ($line->shop_rate_paisa !== null && $line->rate_paisa !== $line->shop_rate_paisa)<span class="block text-xs text-gray-500">{{ __('price_offer.shop_price', ['price' => Money::show($line->shop_rate_paisa)]) }}</span>@endif
                 @if (! $line->can_give)<span class="block text-xs">{{ __('price_offer.not_given') }}</span>@endif
-                @if ($line->order)<span class="block text-xs text-emerald-700">{{ __('price_offer.ordered_as', ['number' => $line->order->number]) }}</span>@endif
+                @if ($line->used_at && $line->order)<span class="block text-xs text-emerald-700">{{ __('price_offer.ordered_as', ['number' => $line->order->number]) }}</span>@endif
                 @if ($fact)
                     <span class="block text-xs text-gray-500">{{ __('price_offer.panel.stock', ['qty' => $fact['stock']]) }}</span>
                     @if ($fact['lowest'] !== null && Access::allows('commerce.seller.offer.update'))<span @class(['block text-xs', 'font-medium text-amber-800' => $line->rate_paisa !== null && $line->rate_paisa < $fact['lowest'], 'text-gray-500' => $line->rate_paisa === null || $line->rate_paisa >= $fact['lowest']])>{{ __('price_offer.panel.lowest', ['price' => Money::show($fact['lowest'])]) }}</span>@endif

@@ -144,7 +144,7 @@ class FreeTimeController extends Controller
     {
         $business = CurrentBusiness::get();
         $week = Week::of($request->query('week'));
-        $times = FreeTime::query()->whereBetween('on_day', [$week->from, $week->until])->with('project.party')->orderBy('on_day')->orderBy('created_at')->orderBy('id')->get();
+        $times = FreeTime::query()->whereBetween('on_day', [$week->from, $week->until])->whereIn('project_id', Projects::seen($business)->select('free_projects.id'))->with('project.party')->orderBy('on_day')->orderBy('created_at')->orderBy('id')->get();
         $people = [];
 
         foreach (Projects::members($business) as $id => $name) {
@@ -164,7 +164,7 @@ class FreeTimeController extends Controller
         $week = Week::of($data['week']);
 
         return $this->trying(function () use ($request, $data, $week) {
-            $times = FreeTime::query()->whereBetween('on_day', [$week->from, $week->until])->get()->filter(fn (FreeTime $t) => Week::who($t) === $data['who']);
+            $times = FreeTime::query()->whereBetween('on_day', [$week->from, $week->until])->whereIn('project_id', Projects::seen(CurrentBusiness::get())->select('free_projects.id'))->get()->filter(fn (FreeTime $t) => Week::who($t) === $data['who']);
             $yes = (bool) $data['approve'];
             $count = Time::approve($times, $yes, (string) $request->user()->getKey());
 

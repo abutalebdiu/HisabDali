@@ -32,9 +32,9 @@ use Illuminate\Support\Str;
 final class Reckon
 {
     /**
-     * What a reckoning up to this day would be.
+     * What a reckoning up to this day would be. waits: a sum below zero that is more than the work now, for the next one (batch 51).
      *
-     * @return array{people: array<string, array{party: Party, contract: bool, lines: list<array<string, mixed>>, sum: int, n: int, unrated: int, hr: bool, owed: int}>, unrated: array<string, array{entry: WorkEntry, n: int}>} unrated by good, step and kind
+     * @return array{people: array<string, array{party: Party, contract: bool, lines: list<array<string, mixed>>, sum: int, n: int, unrated: int, hr: bool, owed: int, waits: int}>, unrated: array<string, array{entry: WorkEntry, n: int}>} unrated by good, step and kind
      */
     public static function plan(Business $business, string $trade, string $to, ?string $partyId = null): array
     {
@@ -53,7 +53,7 @@ final class Reckon
 
         foreach (Party::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereIn('id', $ids)->orderBy('name')->get() as $party) {
             $id = (string) $party->getKey();
-            $out['people'][$id] = ['party' => $party, 'contract' => isset($contracts[$id]), 'lines' => [], 'sum' => 0, 'n' => 0, 'unrated' => 0, 'hr' => in_array($id, $hr, true), 'owed' => $owed[$id] ?? 0];
+            $out['people'][$id] = ['party' => $party, 'contract' => isset($contracts[$id]), 'lines' => [], 'sum' => 0, 'n' => 0, 'unrated' => 0, 'hr' => in_array($id, $hr, true), 'owed' => $owed[$id] ?? 0, 'waits' => 0];
         }
 
         foreach ($entries as $e) {
@@ -70,6 +70,7 @@ final class Reckon
         }
 
         foreach ($out['people'] as &$p) {
+            self::setOff($p);
             usort($p['lines'], fn (array $a, array $b) => $a['day'] <=> $b['day']);
         }
 
@@ -177,6 +178,29 @@ final class Reckon
         }
     }
 
+    /** Sums below zero (commission that went back) take off no more than the work comes to; nobody is ever reckoned below nothing. @param array<string, mixed> $p */
+    private static function setOff(array &$p): void
+    {
+        $have = array_sum(array_map(fn (array $l) => max(0, (int) $l['paisa']), $p['lines']));
+
+        foreach ($p['lines'] as $i => $l) {
+            if ($l['paisa'] !== null && $l['paisa'] < 0) {
+                $take = min($have, -$l['paisa']);
+                $have -= $take;
+                $p['waits'] += -$l['paisa'] - $take;
+                $p['sum'] += -$l['paisa'] - $take;
+                $p['lines'][$i]['paisa'] = -$take;
+
+                if ($take === 0) {
+                    unset($p['lines'][$i]);
+                    $p['n']--;
+                }
+            }
+        }
+
+        $p['lines'] = array_values($p['lines']);
+    }
+
     /** @param list<string> $partyIds */
     private static function hold(Business $business, string $trade, array $partyIds): void
     {
@@ -214,6 +238,15 @@ final class Reckon
             $l['due'] === null || $l['entry'] = Days::keep($business, $trade, $id, $l['due'], $userId);
         }
         unset($l);
+
+        foreach ($lines as $l) {
+            if ($l['paisa'] < 0 && $l['paisa'] !== $l['entry']->amount_paisa) {
+                // Only a part of it fits: the rest waits as an entry of its own.
+                $rest = $l['entry']->replicate()->forceFill(['amount_paisa' => $l['entry']->amount_paisa - $l['paisa']]);
+                $l['entry']->forceFill(['amount_paisa' => $l['paisa']])->save();
+                $rest->save();
+            }
+        }
 
         $account = fn (string $code) => (string) SystemAccounts::ensure($business, $code)->getKey();
         $parts = self::parts($lines, $more);
@@ -277,9 +310,11 @@ final class Reckon
         $home = count($sums) === 1 ? (string) array_key_first($sums) : '';
         $sums[$home] = ($sums[$home] ?? 0) + $more;
 
-        if ($sums[$home] < 0) {
-            $off = -$sums[$home];
-            unset($sums[$home]);
+        // What is below zero for an order (commission that went back, batch 51) goes off the others too.
+        $off = -array_sum(array_filter($sums, fn (int $n) => $n < 0));
+
+        if ($off > 0) {
+            $sums = array_filter($sums, fn (int $n) => $n > 0);
             [$all, $upTo] = [array_sum($sums), 0];
 
             foreach ($sums as $op => $n) {

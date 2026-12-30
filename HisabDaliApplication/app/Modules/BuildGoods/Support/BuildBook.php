@@ -8,6 +8,7 @@ use App\Models\Unit;
 use App\Modules\BuildGoods\Models\BuildGood;
 use App\Modules\Items\Models\Item;
 use App\Modules\Items\Support\ItemBook;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\OpeningStock;
 use App\Modules\Stock\Support\StockAccounts;
@@ -86,10 +87,14 @@ final class BuildBook
             $units = Unit::query()->whereIn('key', array_keys($factors))->pluck('id', 'key');
             $each = fn (mixed $taka) => filled($taka) ? Num::taka(Num::mulDiv(Num::parse((string) $taka, 2), 1000000, Num::parse($factors[$per], Num::FACTOR))) : null;
 
+            // Batch 51: the price of a ton stays what was typed.
+            $sell = PriceNow::typedSell(filled($item['sell_price'] ?? null) ? Num::parse((string) $item['sell_price'], 2) : null, Num::parse($factors[$per], Num::FACTOR));
+
             $made = ItemBook::create([
                 'item_type' => 'goods', 'name' => mb_substr($name, 0, 120), 'name_en' => ($item['name'] ?? '') ? null : mb_substr(self::name($good, 'en'), 0, 120), 'category_id' => self::categoryId(), 'code' => ($item['code'] ?? null) ?: null,
-                'base_unit_id' => (string) $units[$base], 'buy_price' => $each($item['buy_price'] ?? null), 'sell_price' => $each($item['sell_price'] ?? null), 'track_stock' => true, 'low_stock_qty' => ($item['low_stock_qty'] ?? null) ?: null, 'brand' => ($good['brand'] ?? null) ?: null,
+                'base_unit_id' => (string) $units[$base], 'buy_price' => $each($item['buy_price'] ?? null), 'sell_price' => $sell['sell_price'], 'track_stock' => true, 'low_stock_qty' => ($item['low_stock_qty'] ?? null) ?: null, 'brand' => ($good['brand'] ?? null) ?: null,
             ]);
+            $sell['sell_unit_paisa'] === null || $made->forceFill($sell)->save();
             $row = self::attach($b, $made, $good, $userId);
 
             if ($opening !== null) {
@@ -174,7 +179,7 @@ final class BuildBook
     {
         $size = trim((string) ($good['size'] ?? ''));
         $digits = fn (string $s) => $locale === 'bn' ? strtr($s, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯']) : $s;
-        $said = $size === '' ? '' : ($good['kind'] === 'rod' ? (string) __('build_goods.mm', ['n' => $digits($size)], $locale) : $digits($size));
+        $said = $size === '' ? '' : ($good['kind'] === 'rod' ? (string) __('build_goods.mm', ['n' => $digits($size)], $locale) : \App\Support\Display::code($size, $digits));
         $brand = trim((string) ($good['brand'] ?? ''));
 
         return trim((string) __('build_goods.options.kind.'.$good['kind'], [], $locale).' '.$said).($brand === '' ? '' : ' ('.$brand.')');

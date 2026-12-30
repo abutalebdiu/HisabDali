@@ -5,6 +5,7 @@ namespace App\Modules\OnlineStock\Support;
 use App\Models\Business;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Posting;
+use App\Modules\Lots\Models\Lot;
 use App\Modules\Notifications\Support\Notify;
 use App\Modules\OnlineStock\Models\OnlineAllotment;
 use App\Modules\OnlineStock\Models\StockOnWay;
@@ -62,7 +63,7 @@ final class OnlineStock
      * The figures of many items at once.
      *
      * @param  list<string>|null  $itemIds  null = every item
-     * @return array<string, array{on_hand: int, reserved: int, online: int, open: int, short: int, mode: string, given: int, safety: int, on_way: int}> "item|store" =>
+     * @return array<string, array{on_hand: int, reserved: int, online: int, open: int, short: int, mode: string, given: int, safety: int, on_way: int, expired: int}> "item|store" =>
      */
     public static function numbers(Business|string $business, ?array $itemIds = null, ?string $storeId = null): array
     {
@@ -74,6 +75,10 @@ final class OnlineStock
 
         foreach ($of(DB::table('stock_balances'))->get(['item_id', 'stock_location_id', 'qty_base']) as $b) {
             $rows[self::key($b->item_id, $b->stock_location_id)]['on_hand'] = Num::parse((string) $b->qty_base, Num::QTY);
+        }
+
+        foreach (self::expired($of) as $e) {
+            $rows[self::key($e->item_id, $e->stock_location_id)]['expired'] = Num::parse((string) $e->qty, Num::QTY);
         }
 
         if (self::ready()) {
@@ -97,6 +102,22 @@ final class OnlineStock
         }
 
         return array_map(self::figures(...), $rows);
+    }
+
+    /**
+     * What lies in lots that are out of date today (Dhaka), by item and store: it is in the shop, but not for an order,
+     * which is packed today or later. A sale written for an earlier day does not ask here. Batch 51.
+     *
+     * @param  \Closure  $of  the filter of numbers()
+     * @return \Illuminate\Support\Collection<int, object{item_id: string, stock_location_id: string, qty: string}>
+     */
+    private static function expired(\Closure $of): \Illuminate\Support\Collection
+    {
+        $lots = $of(DB::table('lot_allocations'))->whereIn('lot_id', DB::table('lots')->select('id')->whereColumn('lots.business_id', 'lot_allocations.business_id')
+            ->where('expires_on', '<', now('Asia/Dhaka')->toDateString())->where('status', '!=', Lot::VOID))
+            ->groupBy('lot_id', 'item_id', 'stock_location_id')->havingRaw('SUM(qty_base) > 0')->selectRaw('item_id, stock_location_id, SUM(qty_base) AS one');
+
+        return DB::query()->fromSub($lots, 'x')->groupBy('item_id', 'stock_location_id')->selectRaw('item_id, stock_location_id, SUM(one) AS qty')->get();
     }
 
     /** The figures of one item in one store. */
@@ -156,8 +177,8 @@ final class OnlineStock
         $given = $row['given'] ?? 0;
         $safety = $row['safety'] ?? 0;
 
-        return OnlineMath::split($row['on_hand'] ?? 0, $row['reserved'] ?? 0, $mode, $given, $safety)
-            + ['mode' => $mode, 'given' => $given, 'safety' => $safety, 'on_way' => $row['on_way'] ?? 0];
+        return OnlineMath::split($row['on_hand'] ?? 0, $row['reserved'] ?? 0, $mode, $given, $safety, $row['expired'] ?? 0)
+            + ['expired' => $row['expired'] ?? 0, 'mode' => $mode, 'given' => $given, 'safety' => $safety, 'on_way' => $row['on_way'] ?? 0];
     }
 
     // ------------------------------------------------------------------ hooks of StockService

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Membership;
 use App\Modules\AuditLog\Support\AuditFilters;
+use App\Modules\AuditLog\Support\AuditVeil;
 use App\Support\Access\CurrentBusiness;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,10 +33,13 @@ class BusinessAuditLogController extends Controller
         $logs = $filters->apply(AuditLog::query())
             ->where('business_id', CurrentBusiness::id())
             ->when($actor, fn ($q) => $q->where('actor_user_id', $actor)->where('actor_type', '!=', 'admin'))
+            // Batch 51: a line about a thing the reader may not open names nobody.
+            ->tap(fn ($q) => AuditVeil::search($q, $filters->search))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->simplePaginate(config('hisabdali.audit.per_page', 25))
             ->withQueryString();
+        AuditVeil::draw($logs->getCollection());
 
         return view('audit_log::panel_audit_log.index', [
             'logs' => $logs,
@@ -52,6 +56,7 @@ class BusinessAuditLogController extends Controller
 
         // Only this business's own events, never another's (M02.04, FR-M02.05-05).
         $log = AuditLog::query()->where('business_id', CurrentBusiness::id())->findOrFail((int) $auditLog);
+        AuditVeil::draw([$log]);
 
         return view('audit_log::panel_audit_log.show', ['log' => $log]);
     }

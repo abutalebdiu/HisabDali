@@ -26,16 +26,16 @@
                     @if ($row->txn_id_claimed)<dt class="text-gray-500">{{ __('sms_payments.txn_id_claimed') }}</dt><dd class="font-mono text-gray-600">{{ $row->txn_id_claimed }}</dd>@endif
                     <dt class="text-gray-500">{{ __('invoice_payments.fields.paid_on') }}</dt><dd>{{ Display::date($row->paid_on) }}</dd>
                 @endunless
-                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $row->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::date($row->created_at) }}</span></dd>
+                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $row->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::day($row->created_at) }}</span></dd>
                 @if ($row->decided_at)
                     <dt class="text-gray-500">{{ __('sms_payments.decided') }}</dt>
                     <dd>@if ($row->received_paisa)<span class="block">{{ __('sms_payments.amount_received') }}: {{ Money::show($row->received_paisa) }}</span>@endif
                         @if ($row->note)<span class="block text-gray-700">{{ $row->note }}</span>@endif
-                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $row->decider?->name, 'date' => Display::date($row->decided_at)]) }}</span></dd>
+                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $row->decider?->name, 'date' => Display::day($row->decided_at)]) }}</span></dd>
                 @endif
                 @if ($row->stopped_at)
                     <dt class="text-gray-500">{{ __('featured.stages.stopped') }}</dt>
-                    <dd>{{ $row->stop_reason }}<span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $row->stopper?->name, 'date' => Display::date($row->stopped_at)]) }}</span></dd>
+                    <dd>{{ $row->stop_reason }}<span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $row->stopper?->name, 'date' => Display::day($row->stopped_at)]) }}</span></dd>
                 @endif
                 <dt class="text-gray-500">{{ __('featured.figures.title') }}</dt><dd>{{ __('featured.panel.counted', ['views' => Display::number($sums['views']), 'presses' => Display::number($sums['presses'])]) }}</dd>
             </dl>

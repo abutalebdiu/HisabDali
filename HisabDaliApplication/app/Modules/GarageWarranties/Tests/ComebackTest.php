@@ -91,6 +91,8 @@ class ComebackTest extends TestCase
         $this->ready($job);
         $draft = JobMoney::draft($job->refresh());
         $this->assertSame(0, $draft['total']);
+        // The money box of the card says the same before the bill (batch 51).
+        $this->assertSame(0, JobMoney::figures($job)['total']);
         $before = $this->inStock();
         $this->bill($job);
         $this->assertSame($before - 2, $this->inStock());

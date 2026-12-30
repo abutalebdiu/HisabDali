@@ -31,7 +31,7 @@
                 @endif
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.amount_paid') }}</dt><dd @class(['font-semibold', 'text-rose-700' => $invoice && $payment->amount_paid_paisa !== $invoice->total_paisa])>{{ $payment->amountPaidText() }}</dd>
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.paid_on') }}</dt><dd>{{ Display::date($payment->paid_on) }}</dd>
-                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $payment->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::date($payment->created_at) }}</span></dd>
+                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $payment->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::day($payment->created_at) }}</span></dd>
                 @if ($payment->screenshot_path && $may)
                     <dt class="text-gray-500">{{ __('invoice_payments.fields.screenshot') }}</dt><dd><a href="{{ route('admin.invoice_payments.screenshot', $payment) }}" target="_blank" rel="noopener" class="text-indigo-700 hover:underline">{{ __('sms_payments.view_screenshot') }}</a></dd>
                 @endif
@@ -41,7 +41,7 @@
                         @if ($payment->amountReceivedText())<span class="block">{{ __('sms_payments.amount_received') }}: {{ $payment->amountReceivedText() }}</span>@endif
                         @if ($payment->mismatch_note)<span class="block text-amber-800">{{ $payment->mismatch_note }}</span>@endif
                         @if ($payment->reject_reason)<span class="block text-rose-700">{{ $payment->reject_reason }}</span>@endif
-                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name ?? ($payment->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::date($payment->decided_at)]) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name ?? ($payment->isOnline() ? __('platform_pay.by_company') : '—'), 'date' => Display::day($payment->decided_at)]) }}</span>
                     </dd>
                 @endunless
             </dl>

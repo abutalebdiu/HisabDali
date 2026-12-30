@@ -98,8 +98,8 @@ final class ReviewSampler
     private static function pool(string $stratum, CarbonImmutable $weekStart): array
     {
         $q = AiDraft::everywhere()
-            ->where('created_at', '>=', $weekStart)
-            ->where('created_at', '<', $weekStart->addWeek())
+            ->where('created_at', '>=', $weekStart->utc())
+            ->where('created_at', '<', $weekStart->addWeek()->utc())
             ->whereNull('text_cleared_at')->whereNotNull('input_text_masked')
             ->whereNotExists(fn ($s) => $s->from('ai_review_items')->whereColumn('ai_review_items.ai_draft_id', 'ai_drafts.id'))
             // Batch 32: what somebody wrote in the book of a person or a family is read by nobody here while its switch for AI is off (HomeAi).

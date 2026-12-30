@@ -51,11 +51,13 @@ Route::prefix('rent_dues')->name('rent_dues.')->middleware(['module:M55', 'permi
         Route::get('/{tenancy}/remind', 'remind')->name('remind');
         Route::post('/{tenancy}/remind', 'sendReminder')->name('remind.send');
         Route::post('/{tenancy}/sms', 'agree')->name('sms');
+        Route::post('/{tenancy}/place', 'place')->name('place');
     });
 
     Route::middleware('permission:home.rent.bill.manage')->group(function () {
         Route::get('/{tenancy}/let_off', 'letOff')->name('let_off');
         Route::post('/{tenancy}/let_off', 'storeLetOff')->name('let_off.store');
         Route::post('/{tenancy}/let_off/{voucher}/undo', 'undoLetOff')->name('let_off.undo');
+        Route::post('/{tenancy}/place/{voucher}/undo', 'undoPlace')->name('place.undo');
     });
 });

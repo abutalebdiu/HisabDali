@@ -205,7 +205,7 @@ final class ReconBooks
             $voucher = $vouchers->get((string) $voucherOf($l));
             $party = $parties[$l->party_id ?? ''] ?? $parties[$voucher?->party_id ?? ''] ?? null;
             // Batch 32: words of a home are kept hidden in the database.
-            $words = [$voucher?->notes, \App\Modules\Home\Support\HomeWords::show($l->line_text ?: $l->description), isset($voucher?->meta['receipt_no']) ? (string) $voucher->meta['receipt_no'] : null, $cheques[$voucher?->meta['cheque_id'] ?? ''] ?? null];
+            $words = [\App\Modules\Operations\Support\OthersWork::clean($voucher?->notes), \App\Modules\Operations\Support\OthersWork::clean(\App\Modules\Home\Support\HomeWords::show($l->line_text ?: $l->description)), isset($voucher?->meta['receipt_no']) ? (string) $voucher->meta['receipt_no'] : null, $cheques[$voucher?->meta['cheque_id'] ?? ''] ?? null];
 
             // Batch 30: whose pay, saving or loan it is only for who may see it; the sum stays.
             if (\App\Modules\Payroll\Support\SalaryVeil::hides($l->posting_rule)) {

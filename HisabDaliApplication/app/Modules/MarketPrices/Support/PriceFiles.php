@@ -135,8 +135,8 @@ final class PriceFiles
     {
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, array_map(fn (string $c) => __('market_prices.columns.'.$c).(in_array($c, self::NEEDED, true) ? ' *' : ''), self::COLUMNS), ',', '"', '');
-        fputcsv($out, array_values((array) __('market_prices.template_row')), ',', '"', '');
+        \App\Support\Csv::put($out, array_map(fn (string $c) => __('market_prices.columns.'.$c).(in_array($c, self::NEEDED, true) ? ' *' : ''), self::COLUMNS), ',', '"', '');
+        \App\Support\Csv::put($out, array_values((array) __('market_prices.template_row')), ',', '"', '');
         rewind($out);
 
         return (string) stream_get_contents($out);

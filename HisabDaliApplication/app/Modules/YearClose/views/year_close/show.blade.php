@@ -152,7 +152,7 @@
                     @foreach ($late as $e)
                         <li class="flex flex-wrap items-start justify-between gap-2 border-t border-gray-100 py-2 first:border-t-0">
                             <span class="min-w-0">
-                                <a class="btn-link !px-0" href="{{ $e->voucher_id ? route('panel.vouchers.show', $e->voucher_id) : route('panel.journal.show', $e->id) }}">{{ $e->label ?? __('year_close.late.entry') }} {{ $e->number }}</a>
+                                <x-book-link :voucher="$e->voucher_id" :entry="$e->id" class="btn-link !px-0">{{ $e->label ?? __('year_close.late.entry') }} {{ $e->number }}</x-book-link>
                                 @if ($e->entry_kind === 'reversal')<span class="text-red-700">({{ __('year_close.late.reversal') }})</span>@endif
                                 <b class="whitespace-nowrap">{{ Money::show((int) $e->total) }}</b>
                                 <span class="block text-gray-600">{{ __('year_close.late.written', ['date' => $day($e->written)]) }} · {{ __('year_close.late.posted', ['date' => $day($e->entry_date)]) }}@if ($e->by_name) · {{ __('year_close.late.by', ['name' => $e->by_name]) }}@endif</span>

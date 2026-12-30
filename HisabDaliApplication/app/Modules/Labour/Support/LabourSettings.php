@@ -49,6 +49,8 @@ class LabourSettings
         'advance_warn_days' => 30,
         'dues_old_days' => 14,
         'advance_old_days' => 60,
+        // NTF-20 (batch 51): when the reminder of the pay day goes, Dhaka time.
+        'pay_day_time' => '07:00',
     ];
 
     public static function get(string $key): mixed

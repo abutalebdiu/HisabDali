@@ -81,7 +81,7 @@ class LaunchReviewTest extends TestCase
     {
         LaunchChecks::fake(['stand_ins' => [], 'sample_pages' => []]);
         $this->app['env'] = 'production';
-        config(['app.debug' => false, 'app.url' => 'https://hisabdali.com', 'session.secure' => true, 'hisabdali.online_payments.test_gateway' => false, 'app.key' => 'base64:'.base64_encode(hash('sha256', 'x', true)),
+        config(['app.debug' => false, 'app.url' => 'https://hisabdali.com', 'session.secure' => true, 'session.encrypt' => true, 'hisabdali.online_payments.test_gateway' => false, 'app.key' => 'base64:'.base64_encode(hash('sha256', 'x', true)),
             // Batch 49: here the hosting makes the backups; this server's own one and its second place are looked at in SystemHealth\Tests\ServerBackupTest.
             'hisabdali.system_health.backup.on' => false,
             'hisabdali.storefront.sample_products' => false, 'filesystems.default' => 'local', 'logging.channels.stack.channels' => ['single'], 'logging.channels.single.level' => 'warning']);

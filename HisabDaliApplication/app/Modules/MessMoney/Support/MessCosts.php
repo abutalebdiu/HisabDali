@@ -219,7 +219,9 @@ final class MessCosts
     {
         $voucher = Voucher::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->whereIn('voucher_type', self::TYPES)->whereKey($voucher->getKey())->lockForUpdate()->with('lines')->firstOrFail();
         self::isPlain($voucher) && MessCash::mayChange($voucher, $userId) || throw new MessException('mess_money.errors.not_yours');
-        Months::needOpen($business, substr((string) $voucher->getRawOriginal('voucher_date'), 0, 10), 'form');
+        // The month it counts in: what a phone wrote into a closed month stands in the next one (MonthGate, batch 51).
+        $day = $voucher->journal_entry_id === null ? null : DB::table('ledger_entries')->where('id', $voucher->journal_entry_id)->value('entry_date');
+        Months::needOpen($business, substr((string) ($day ?? $voucher->getRawOriginal('voucher_date')), 0, 10), 'form');
 
         return $voucher;
     }

@@ -8,6 +8,11 @@
     $needsEnglish = in_array($level, config('hisabdali.locations.name_en_required'), true);
     $needsCode = in_array($level, config('hisabdali.locations.geo_code_required'), true);
 @endphp
+@if ($errors->has('take_name') || old('take_name'))
+    <div class="mb-4 rounded-lg bg-amber-50 px-4 py-3 text-amber-900">
+        <x-form.checkbox name="take_name" :label="__('locations.take_name')" :checked="false" />
+    </div>
+@endif
 <div class="grid gap-4 sm:grid-cols-2">
     @if (! empty($parentOptions))
         <x-form.select name="parent_id" :label="__('locations.levels.'.\App\Modules\Locations\Support\Levels::parentOf($level))" :value="$parent?->getKey()" required :options="$parentOptions" :help="__('locations.help.parent_id')" />

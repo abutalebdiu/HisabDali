@@ -39,7 +39,7 @@ class MessRoomRequest extends FormRequest
         return match (true) {
             $this->routeIs('panel.mess_rooms.store') => $room + $seats + $rent,
             $this->routeIs('panel.mess_rooms.seats') => $seats + $rent,
-            $this->routeIs('panel.mess_rooms.seat') => ['label' => ['required', ...FieldRules::shortText(20)]] + $rent,
+            $this->routeIs('panel.mess_rooms.seat') => ['label' => ['required', ...FieldRules::shortText(20)], 'rent_from' => ['nullable', 'string', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/']] + $rent,
             default => $room,
         };
     }

@@ -42,7 +42,7 @@
     @if ($items->isEmpty())
         <p class="card text-gray-600">{{ $search === '' && ! $onlineOnly ? __('online_stock.no_items') : __('ui.no_match') }}</p>
     @else
-        <form method="POST" action="{{ route('panel.online_allotments.update') }}" novalidate>
+        <form @allowed('core.inventory.online.update') method="POST" action="{{ route('panel.online_allotments.update') }}" @endallowed novalidate>
             @csrf
             @method('PUT')
             <input type="hidden" name="store_id" value="{{ $store->id }}">
@@ -58,6 +58,7 @@
                     <li class="card !p-4" data-online-row>
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <p class="font-medium min-w-0">{{ $item->name }}</p>
+                            @if (($n['expired'] ?? 0) > 0)<span class="rounded-full bg-amber-50 text-amber-800 px-2 py-0.5 text-xs">{{ __('online_stock.expired_of', ['qty' => $say($n['expired'])]) }}</span>@endif {{-- batch 51 --}}
                             @if ($n['short'] > 0)<span class="rounded-full bg-rose-50 text-rose-700 px-2 py-0.5 text-xs">{{ __('online_stock.short_by', ['qty' => $say($n['short'])]) }}</span>@endif
                         </div>
 

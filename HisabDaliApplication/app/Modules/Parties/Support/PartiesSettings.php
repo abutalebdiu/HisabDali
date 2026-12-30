@@ -88,8 +88,12 @@ final class PartiesSettings
             'enabled' => false,
             'channel' => 'sms',
         ],
+        // Batch 51: a person found by the number (PartyFindController): shortest piece of a number, answers at once, asks a minute.
+        'find_min_digits' => 3,
+        'find_most' => 8,
+        'find_per_minute' => 60,
         // Batch 50: the link in a statement SMS (StatementLinks).
-        'statement_link' => ['days' => 7, 'shows_days' => 90, 'rows' => 100, 'per_minute' => 30],
+        'statement_link' => ['days' => 7, 'shows_days' => 90, 'rows' => 100, 'per_minute' => 300, 'wrong_per_minute' => 20],
     ];
 
     public static function get(string $key): mixed

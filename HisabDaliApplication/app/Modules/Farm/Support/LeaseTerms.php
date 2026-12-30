@@ -24,8 +24,12 @@ use Illuminate\Support\Facades\DB;
  *             yearly      → {freq: yearly, interval: 1}
  *             half_yearly → {freq: monthly, interval: 6}
  *             monthly     → {freq: monthly, interval: 1}
- *   next_due_on → starts_on;  ends_on = lease_to + 1 day (advance),
- *   lease_to (in arrears), none without lease_to.
+ *   next_due_on → starts_on;  ends_on = lease_to, none without lease_to.
+ *
+ * Rent in advance has one more date, the day after lease_to: the next term's
+ * rent, if there is one. It is asked for only when that is the next rent the
+ * person named (all of this lease is paid), and is called "নবায়ন হলে" then;
+ * else renewing makes its own dates (batch 51).
  *
  * Renewal completes the old schedule and moves its pending dates from the
  * new lease_from on to the new one (same occurrence ids, BR-M05.03-03).
@@ -109,14 +113,10 @@ class LeaseTerms
         return $dates;
     }
 
-    /** The schedule's last day: lease_to + 1 (advance), lease_to (in arrears), null without lease_to. */
-    public static function endsOn(?string $to, string $timing): ?string
+    /** The schedule's last day: lease_to, null without it; the day after a lease that is paid ahead belongs to the next one. */
+    public static function endsOn(?string $to): ?string
     {
-        if (! $to) {
-            return null;
-        }
-
-        return $timing === 'advance' ? CarbonImmutable::parse($to)->addDay()->toDateString() : CarbonImmutable::parse($to)->toDateString();
+        return $to ? CarbonImmutable::parse($to)->toDateString() : null;
     }
 
     /** Default next rent: the first period date not before today, else null (§2). */
@@ -299,19 +299,20 @@ class LeaseTerms
 
     private static function fill(Schedule $schedule, Asset $asset, array $terms): void
     {
-        $timing = (string) ($terms['rent_timing'] ?? $asset->typeAttribute('rent_timing', 'advance'));
         $to = array_key_exists('lease_to', $terms) ? ($terms['lease_to'] ?: null) : $asset->typeAttribute('lease_to');
         $today = CarbonImmutable::now('Asia/Dhaka')->toDateString();
+        // Everything of this lease is paid: what is left is the first rent of the next one.
+        $next = $to && $terms['next_due_on'] > self::endsOn($to);
 
         $schedule->fill([
             'schedule_type' => self::TYPE,
             // Batch 47 (M85.01): the lease of several ponds is one schedule on one of them, with their names.
-            'title' => mb_substr($terms['title'] ?? __('plots.lease.schedule_title', ['plot' => $asset->name]), 0, 120),
+            'title' => mb_substr($terms['title'] ?? __('plots.lease.'.($next ? 'schedule_title_renewed' : 'schedule_title'), ['plot' => $asset->name]), 0, 120),
             'asset_id' => $asset->getKey(),
             'party_id' => $terms['party_id'] ?? $asset->owner_party_id,
             'rule' => self::rule($terms['rent_freq']),
             'starts_on' => $terms['next_due_on'],
-            'ends_on' => self::endsOn($to, $timing),
+            'ends_on' => $next ? $terms['next_due_on'] : self::endsOn($to),
             'remind_before_days' => (int) $terms['remind_before_days'],
             'amount_paisa' => (int) $terms['rent_amount_paisa'],
         ]);

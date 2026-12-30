@@ -156,7 +156,7 @@ final class Tables
         $key === '' && throw new OrderException('rest_tables.name', [], 'name');
         $place = self::place($data['place'] ?? null);
         self::query($business)->where('name_key', $key)->whereRaw("lower(coalesce(place, '')) = ?", [mb_strtolower((string) $place)])->when($row->exists, fn ($q) => $q->whereKeyNot($row->getKey()))->exists()
-            && throw new OrderException('rest_tables.there', ['name' => Display::digits($name)], 'name');
+            && throw new OrderException('rest_tables.there', ['name' => Display::code($name)], 'name');
         $row->forceFill(['name' => mb_substr($name, 0, 40), 'name_key' => $key, 'place' => $place, 'seats' => filled($data['seats'] ?? null) ? (int) $data['seats'] : null, 'sort' => (int) ($data['sort'] ?? 0)]);
     }
 

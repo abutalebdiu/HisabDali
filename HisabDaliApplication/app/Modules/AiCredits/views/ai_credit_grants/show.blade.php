@@ -15,7 +15,7 @@
             <dt class="text-gray-500">{{ __('ai_credit_grants.fields.reason') }}</dt><dd>{{ $grant->reason }}</dd>
             <dt class="text-gray-500">{{ __('ai_credit_grants.balance_after') }}</dt><dd>{{ $grant->balance_after !== null ? Display::quantity($grant->balance_after) : '—' }}</dd>
             <dt class="text-gray-500">{{ __('ai_credit_grants.done_by') }}</dt><dd>{{ $grant->creator?->name }}</dd>
-            <dt class="text-gray-500">{{ __('ai_credit_grants.done_on') }}</dt><dd>{{ Display::date($grant->created_at) }}</dd>
+            <dt class="text-gray-500">{{ __('ai_credit_grants.done_on') }}</dt><dd>{{ Display::day($grant->created_at) }}</dd>
         </dl>
         @if ($grant->business)
             <a href="{{ route('admin.ai_credit_wallets.show', $grant->business) }}" class="inline-block mt-4 text-sm text-indigo-700 hover:underline">{{ __('ai_credits.book.title') }} →</a>

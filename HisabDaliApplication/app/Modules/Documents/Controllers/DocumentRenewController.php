@@ -67,7 +67,7 @@ class DocumentRenewController extends Controller
 
         if ((bool) $document->expiry_watch !== $on) {
             $document->forceFill(['expiry_watch' => $on])->save();
-            Audit::record('core.document.document.updated', $document, summary: __('documents.expiry.audit.'.($on ? 'watch_on' : 'watch_off'), ['title' => $document->displayTitle('bn')], 'bn'),
+            Audit::record('core.document.document.updated', $document, summary: __('documents.expiry.audit.'.($on ? 'watch_on' : 'watch_off'), ['title' => DocumentStore::logged($document)], 'bn'),
                 changes: ['expiry_watch' => [! $on, $on]]);
         }
 
@@ -77,7 +77,8 @@ class DocumentRenewController extends Controller
     private function owner(Document $document): Model
     {
         $owner = $document->owner();
-        abort_unless($owner !== null && DocumentOwners::canView($owner) && DocumentOwners::canChange($owner) && \App\Modules\RentTerms\Support\Deeds::mayOpen($document, \App\Support\Access\Access::allows(...)), 404);
+        abort_unless($owner !== null && DocumentOwners::canView($owner) && DocumentOwners::canChange($owner) && \App\Modules\RentTerms\Support\Deeds::mayOpen($document, \App\Support\Access\Access::allows(...))
+            && \App\Modules\Documents\Support\IdentityDocs::mayOpen($document, \App\Support\Access\Access::allows(...)), 404);
 
         return $owner;
     }

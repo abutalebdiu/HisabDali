@@ -108,7 +108,7 @@ final class Flocks
     public static function start(Business $business, array $data, ?string $userId): LivestockBatch
     {
         return DB::transaction(function () use ($business, $data, $userId) {
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $again = LivestockBatch::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('form_key', $data['form_key'])->first();
 
             if ($again !== null) {

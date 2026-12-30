@@ -8,7 +8,7 @@
     <section class="card mb-4 max-w-2xl">@if ($use->isOpen() && $may)<h2 class="mb-2 font-semibold">{{ __('salon_supplies.ask_title') }}</h2>@include('salon_supplies::partials.ask', ['from' => null])<hr class="my-3 border-gray-100">@endif
         @include('salon_supplies::partials.lines')
         @if (SupplySettings::seesMoney() && $use->lines->sum('cost_paisa') > 0)<p class="mt-2 border-t border-gray-100 pt-2 text-right text-sm font-semibold">{{ __('salon_supplies.columns.cost') }}: {{ Money::show((int) $use->lines->sum('cost_paisa')) }}</p>@endif
-        @foreach ($vouchers as $v)<p class="mt-1 text-xs text-gray-600"><a href="{{ route('panel.vouchers.show', $v) }}" class="hover:underline">{{ Display::digits((string) $v->number) }}</a></p>@endforeach</section>
+        @foreach ($vouchers as $v)<p class="mt-1 text-xs text-gray-600"><x-book-link :voucher="$v" class="hover:underline">{{ Display::digits((string) $v->number) }}</x-book-link></p>@endforeach</section>
     @if ($may && in_array($use->state, ['done', 'short', 'skipped'], true))
         <details class="card max-w-2xl" @if ($errors->has('reason')) open @endif><summary class="cursor-pointer font-semibold">{{ __('salon_supplies.undo') }}</summary>
             <form method="POST" action="{{ route('panel.salon_supplies.undo', $use) }}" class="mt-3 space-y-3" novalidate>@csrf<p class="text-sm text-gray-600">{{ __($use->salon_bill_id ? 'salon_supplies.undo_bill_help' : 'salon_supplies.undo_help') }}</p><x-form.text name="reason" :label="__('salon_supplies.fields.reason')" maxlength="200" required /><button type="submit" class="btn-secondary">{{ __('salon_supplies.undo') }}</button></form></details>

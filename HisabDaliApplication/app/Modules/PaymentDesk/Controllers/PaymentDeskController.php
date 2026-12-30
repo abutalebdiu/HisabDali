@@ -35,10 +35,10 @@ class PaymentDeskController extends Controller
             $taka = fn (int $paisa) => number_format($paisa / 100, 2, '.', '');
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_map(fn ($k) => __('payment_desk.columns.'.$k), ['day', 'n', 'paid', 'back', 'sent', 'kept']));
+            \App\Support\Csv::put($out, array_map(fn ($k) => __('payment_desk.columns.'.$k), ['day', 'n', 'paid', 'back', 'sent', 'kept']));
 
             foreach ($days as $d) {
-                fputcsv($out, [$d->day, $d->n, $taka($d->paid), $taka($d->back), $taka($d->sent), $taka($d->kept)]);
+                \App\Support\Csv::put($out, [$d->day, $d->n, $taka($d->paid), $taka($d->back), $taka($d->sent), $taka($d->kept)]);
             }
 
             fclose($out);

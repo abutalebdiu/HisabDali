@@ -75,12 +75,12 @@ class CropUseController extends Controller
         return response()->streamDownload(function () use ($vouchers, $business) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('crop_uses.fields.number'), __('crop_uses.fields.voucher_date'), __('crop_uses.fields.use_kind'), __('crop_uses.fields.operation_id'),
+            \App\Support\Csv::put($out, [__('crop_uses.fields.number'), __('crop_uses.fields.voucher_date'), __('crop_uses.fields.use_kind'), __('crop_uses.fields.operation_id'),
                 __('crop_uses.fields.party_id'), __('crop_uses.fields.item_id'), __('crop_uses.fields.stock_location_id'), __('crop_uses.fields.qty'),
                 __('crop_uses.fields.amount'), __('crop_uses.fields.status'), __('crop_uses.fields.notes')]);
             foreach ($vouchers as $v) {
                 foreach ($v->lines as $line) {
-                    fputcsv($out, [$v->number, $v->voucher_date?->toDateString(), __('crop_uses.kinds.'.$v->metaValue('use_kind')), $v->operation?->title,
+                    \App\Support\Csv::put($out, [$v->number, $v->voucher_date?->toDateString(), __('crop_uses.kinds.'.$v->metaValue('use_kind')), $v->operation?->title,
                         $v->party?->name, $line->item?->name, $line->store?->name, $line->item ? StockQty::text($line->item, $line->qty_base, $business) : $line->qty,
                         Num::taka((int) $line->amount_paisa), __('crop_uses.status.'.$v->status), $v->notes]);
                 }

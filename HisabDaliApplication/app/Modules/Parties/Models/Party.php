@@ -201,6 +201,15 @@ class Party extends Model
         return $this->mobile ? substr($this->mobile, -4) : null;
     }
 
+    /**
+     * " · …৫৬৭৮", what a list to choose from shows of the number (batch 51):
+     * a page never holds the whole numbers of everybody. Empty without a mobile.
+     */
+    public function mobileHint(): string
+    {
+        return $this->mobile ? ' · …'.\App\Support\Display::digits((string) $this->mobileLast4()) : '';
+    }
+
     /** Search by name, or by the last digits of the mobile (FR-M10.01 list). */
     public function scopeSearch(Builder $query, ?string $term): Builder
     {

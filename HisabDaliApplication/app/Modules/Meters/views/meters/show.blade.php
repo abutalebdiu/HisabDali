@@ -123,7 +123,7 @@
                                 </p>
                                 @if ($entry->voucher)
                                     <p class="text-xs text-gray-500">{{ __('meters.voucher') }}:
-                                        <a href="{{ route('panel.vouchers.show', $entry->voucher) }}" @class(['underline', 'line-through text-gray-400' => ! $entry->voucher->isPosted()])>{{ $entry->voucher->number }}</a>
+                                        <x-book-link :voucher="$entry->voucher" @class(['underline', 'line-through text-gray-400' => ! $entry->voucher->isPosted()])>{{ $entry->voucher->number }}</x-book-link>
                                         @unless ($entry->voucher->isPosted()) ({{ __('meters.reversed') }})@endunless
                                     </p>
                                 @endif

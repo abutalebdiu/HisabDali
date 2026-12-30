@@ -23,6 +23,9 @@ class PostingException extends RuntimeException
 {
     public const PERIOD_LOCKED = 'period_locked';
 
+    /** A month of a mess that is finished (M54.05, batch 51). */
+    public const MONTH_CLOSED = 'month_closed';
+
     public const BUSINESS_SUSPENDED = 'business_suspended';
 
     public const FUTURE_DATE = 'future_date';

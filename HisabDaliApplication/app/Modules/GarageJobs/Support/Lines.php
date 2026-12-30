@@ -4,6 +4,7 @@ namespace App\Modules\GarageJobs\Support;
 
 use App\Models\Business;
 use App\Modules\GarageBills\Models\GarageBill;
+use App\Modules\GarageBills\Support\GarageItems;
 use App\Modules\GarageJobs\Models\GarageJob as J;
 use App\Modules\GarageJobs\Models\GarageJobLine as L;
 use App\Modules\GarageJobs\Models\GarageWork;
@@ -12,6 +13,7 @@ use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Sales\Support\SalesForms;
 use App\Modules\Stock\Support\Num;
+use App\Modules\Vat\Support\VatBook;
 use App\Support\Display;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -64,10 +66,66 @@ final class Lines
         return $out;
     }
 
-    /** What the customer would pay by the card as it is now. */
+    /** What the lines of the card come to, without VAT that is added on top. */
     public static function estimate(J $job): int
     {
         return self::sums(self::of($job), Comebacks::freeIds($job))['sum'];
+    }
+
+    /**
+     * What the customer would pay by the card as it is now: sums(), the VAT of the bill, and all of it (batch 51).
+     *
+     * @param  iterable<L>|null  $lines
+     * @param  list<string>|null  $free
+     * @return array{sum: int, labour: int, parts: int, open: int, vat: int, added: int, pays: int} vat: all of it; added: what of it comes on top of the prices
+     */
+    public static function pays(J $job, ?Business $business = null, ?iterable $lines = null, ?array $free = null): array
+    {
+        $business ??= Business::query()->findOrFail($job->business_id);
+        $lines ??= self::of($job);
+        $free ??= Comebacks::freeIds($job);
+        $sums = self::sums($lines, $free);
+        [$vat, $added] = array_values(self::vat($business, [$lines], $free)[0]);
+
+        return $sums + ['vat' => $vat, 'added' => $added, 'pays' => $sums['sum'] + $added];
+    }
+
+    /**
+     * The VAT the bill will have on these lines, line by line as VatLines::apply() does it; the rates of all jobs are read once.
+     *
+     * @param  array<array-key, iterable<L>>  $groups  lines by job
+     * @param  list<string>  $free
+     * @return array<array-key, array{vat: int, added: int}>
+     */
+    public static function vat(Business $business, array $groups, array $free = []): array
+    {
+        if (! VatBook::enabled($business)) {
+            return array_map(fn () => ['vat' => 0, 'added' => 0], $groups);
+        }
+
+        $own = GarageItems::ids($business);
+        // Work and parts from outside are sold as two products of the garage; before the first bill these are not there yet and have the usual rate.
+        $item = fn (L $l) => $l->kind === L::PART && $l->item_id !== null ? (string) $l->item_id : ($own[$l->kind === L::LABOUR ? 'labour' : 'outside'] ?? (string) Str::uuid());
+        $inside = VatBook::inclusive($business);
+        $rows = [];
+
+        foreach ($groups as $key => $lines) {
+            foreach ($lines as $line) {
+                $total = in_array((string) $line->getKey(), $free, true) ? 0 : (int) $line->total();
+                $total > 0 && $rows[] = [$key, $item($line), $total];
+            }
+        }
+
+        $rates = VatBook::ratesFor($business, array_column($rows, 1));
+        $out = array_map(fn () => ['vat' => 0, 'added' => 0], $groups);
+
+        foreach ($rows as [$key, $id, $total]) {
+            $vat = VatBook::lineVatWith($rates[$id] ?? null, $total, $inside)['vat_paisa'];
+            $out[$key]['vat'] += $vat;
+            $out[$key]['added'] += $inside ? 0 : $vat;
+        }
+
+        return $out;
     }
 
     /** Whether the lines of this job may be changed now. */

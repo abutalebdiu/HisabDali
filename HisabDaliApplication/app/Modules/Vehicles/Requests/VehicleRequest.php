@@ -94,7 +94,7 @@ class VehicleRequest extends FormRequest
             }
 
             if (is_string($reg) && ! $validator->errors()->has('reg_no') && RegNo::key($reg) !== $vehicle?->reg_key && ($other = Vehicles::withNumber((string) CurrentBusiness::id(), $reg, $vehicle?->getKey())) !== null) {
-                $validator->errors()->add('reg_no', __('vehicles.errors.reg_taken', ['number' => Display::digits($reg), 'name' => $other->label()]));
+                $validator->errors()->add('reg_no', __('vehicles.errors.reg_taken', ['number' => Display::code($reg), 'name' => $other->label()]));
             }
         }];
     }

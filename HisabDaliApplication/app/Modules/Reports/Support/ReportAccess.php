@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Membership;
 use App\Models\Role;
 use App\Models\User;
+use App\Modules\ModuleRegistry\Support\OldPapers;
 use App\Support\Access\CurrentBusiness;
 
 /**
@@ -37,7 +38,9 @@ final class ReportAccess
 
         $modules = array_values(array_filter([(string) ($entry['module'] ?? ''), ...(array) ($entry['requires_modules'] ?? [])]));
 
-        if (! ModuleSwitch::allOn($b, $modules)) {
+        // Batch 51: the VAT register of a side that is switched off stays while there are papers in it (while_written, OldPapers).
+        if (! ModuleSwitch::allOn($b, $modules)
+            && ! (($entry['while_written'] ?? false) && array_filter($modules, fn (string $m) => ! ModuleSwitch::on($b, $m) && ! OldPapers::written($b, (string) ModuleSwitch::code($m))) === [])) {
             return 'module_disabled';
         }
 

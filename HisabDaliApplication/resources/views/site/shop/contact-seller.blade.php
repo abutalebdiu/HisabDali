@@ -60,7 +60,7 @@
                     <x-auth.input name="mobile" icon="phone" type="tel" :label="__('site.contact.mobile')" required inputmode="tel" maxlength="20" placeholder="০১৭১২-৩৪৫৬৭৮" />
                     <div>
                         <label for="date" class="label">{{ __('account.seller_contact.date') }}</label>
-                        <input id="date" type="date" name="date" value="{{ old('date') }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(59)->toDateString() }}" @class(['input h-12', 'input-error' => $errors->has('date')])>
+                        <input id="date" type="date" name="date" value="{{ old('date') }}" min="{{ now('Asia/Dhaka')->toDateString() }}" max="{{ now('Asia/Dhaka')->addDays(59)->toDateString() }}" @class(['input h-12', 'input-error' => $errors->has('date')])>
                         @error('date')<p class="error">{{ $message }}</p>@enderror
                     </div>
                     <div>

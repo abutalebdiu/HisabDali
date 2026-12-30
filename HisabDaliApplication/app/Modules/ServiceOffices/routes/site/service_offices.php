@@ -59,6 +59,7 @@ Route::middleware(['auth', 'mobile.proved'])->prefix('account/service_offices')-
         Route::get('/bills/excel', 'excel')->name('bills.excel')->middleware('throttle:20,1,service-offices');
         Route::get('/bills/{bill}', 'bill')->name('bill');
         Route::post('/bills/{bill}/write', 'write')->name('bills.write');
+        Route::post('/bills/{bill}/right', 'right')->name('bills.right');
         Route::get('/receipts/{payment}', 'receipt')->name('receipt');
         Route::post('/monthly/{business}/agree', 'agree')->name('monthly.agree');
         Route::post('/monthly/{business}/stop', 'stop')->name('monthly.stop');

@@ -39,7 +39,7 @@ class ContactRequest extends FormRequest
             'kind' => ['nullable', ...FieldRules::oneOf(self::KINDS)],
             'subject' => ['nullable', 'required_without:kind', ...FieldRules::shortText(150)],
             'message' => ['required_unless:kind,viewing', 'nullable', ...FieldRules::longText(1000)],
-            'date' => ['required_if:kind,viewing', 'nullable', 'date', 'after_or_equal:today', 'before:+60 days'],
+            'date' => ['required_if:kind,viewing', 'nullable', 'date', 'after_or_equal:'.now('Asia/Dhaka')->toDateString(), 'before:'.now('Asia/Dhaka')->addDays(60)->toDateString()],
             'slot' => ['required_if:kind,viewing', 'nullable', ...FieldRules::oneOf(self::SLOTS)],
         ];
     }

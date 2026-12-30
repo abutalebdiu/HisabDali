@@ -54,6 +54,12 @@ class FreeProject extends Model
 
     public const KINDS = [self::FIXED, self::HOURLY, self::MONTHLY];
 
+    /** With "own projects only": the name, or that it is somebody else's (batch 51). */
+    public function shownName(): string
+    {
+        return $this->operation?->isShown() === false ? (string) __('operations.not_yours') : (string) $this->name;
+    }
+
     public $incrementing = false;
 
     protected $table = 'free_projects';

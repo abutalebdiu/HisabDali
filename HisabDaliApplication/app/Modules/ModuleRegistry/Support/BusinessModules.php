@@ -190,7 +190,8 @@ final class BusinessModules
 
         foreach ((array) config('hisabdali.business.module_doors', []) as $code => $prefixes) {
             if (Str::startsWith($permission, $prefixes)) {
-                return self::closed($business, (string) $code) ? (string) $code : null;
+                // Batch 51: old dues and papers stay reachable (OldPapers).
+                return self::closed($business, (string) $code) && ! OldPapers::stays($business, (string) $code, $permission) ? (string) $code : null;
             }
         }
 
@@ -205,7 +206,7 @@ final class BusinessModules
     public static function closed(Business $business, string $code): bool
     {
         // Stopped for everybody by an admin: shut, whatever the business has.
-        if (ModuleCatalog::rollout($code) === PlatformModule::ROLLOUT_OFF) {
+        if (self::stopped($code)) {
             return true;
         }
 
@@ -213,6 +214,12 @@ final class BusinessModules
 
         return ! ($rows[$code] ?? in_array($code, (array) config('hisabdali.business.module_open_without_row', []), true))
             && self::alsoNeededBy($code, array_keys(array_filter($rows))) === [];
+    }
+
+    /** Stopped for everybody by an admin. */
+    public static function stopped(string $code): bool
+    {
+        return ModuleCatalog::rollout($code) === PlatformModule::ROLLOUT_OFF;
     }
 
     /** The made-up AI answers on a real site, or none is set up: nothing real would happen. */

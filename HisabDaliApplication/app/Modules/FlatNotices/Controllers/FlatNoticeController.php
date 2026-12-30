@@ -70,7 +70,7 @@ class FlatNoticeController extends Controller
     {
         $blocks = Notices::blocks(self::business());
 
-        return view('flat_notices::flat_notices.edit', ['flatNotice' => $flatNotice, 'blocks' => $flatNotice->block === null ? $blocks : $blocks + [$flatNotice->block => Display::digits($flatNotice->block)], 'today' => null, 'key' => null]);
+        return view('flat_notices::flat_notices.edit', ['flatNotice' => $flatNotice, 'blocks' => $flatNotice->block === null ? $blocks : $blocks + [$flatNotice->block => Display::code($flatNotice->block)], 'today' => null, 'key' => null]);
     }
 
     public function update(FlatNoticeRequest $request, FlatNotice $flatNotice): RedirectResponse

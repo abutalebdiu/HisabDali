@@ -32,7 +32,7 @@
             <p class="font-medium">{{ $f['dry']['more'] === 0 ? __('mill_runs.show.dry_same') : __('mill_runs.show.dry_'.($f['dry']['more'] < 0 ? 'less' : 'more'), ['kg' => Kilos::kg(abs($f['dry']['more']))]) }}</p><p class="help">{{ __('mill_runs.show.moisture_help') }}</p></section>
     @endif
     @if ($run->note)<p class="card mb-4 max-w-3xl text-sm text-gray-700">{{ $run->note }}</p>@endif
-    @if ($run->voucher && $money && Route::has('panel.vouchers.show') && \App\Support\Access\Access::allows('core.ledger.voucher.view'))<p class="mb-4 text-sm"><a class="btn-link !px-0" href="{{ route('panel.vouchers.show', $run->voucher_id) }}">{{ __('mill_runs.show.books') }}</a></p>@endif
+    @if ($run->voucher && $money && \App\Modules\Vouchers\Support\VoucherAccess::mayOpen($run->voucher))<p class="mb-4 text-sm"><a class="btn-link !px-0" href="{{ route('panel.vouchers.show', $run->voucher_id) }}">{{ __('mill_runs.show.books') }}</a></p>@endif
     @if ($mayUndo)
         <details class="card max-w-3xl" @error('reason') open @enderror><summary class="cursor-pointer font-medium text-red-700">{{ __('mill_runs.undo') }}</summary>
             <form method="POST" action="{{ route('panel.mill_runs.undo', $run) }}" class="mt-3 space-y-3" novalidate>@csrf<x-form.textarea name="reason" :label="__('mill_runs.fields.reason')" required maxlength="200" :help="__('mill_runs.help.undo')" /><button type="submit" class="btn-danger">{{ __('mill_runs.undo') }}</button></form></details>

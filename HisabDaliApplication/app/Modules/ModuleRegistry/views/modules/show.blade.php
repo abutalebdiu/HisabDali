@@ -87,7 +87,7 @@
                         @if ($change->switched_off > 0)
                             <p class="text-xs text-gray-600">{{ __('modules.impact.switched_off', ['count' => Display::number($change->switched_off)]) }}</p>
                         @endif
-                        <p class="text-xs text-gray-500">{{ $change->changer?->name ?? '—' }} · {{ Display::date($change->created_at) }}</p>
+                        <p class="text-xs text-gray-500">{{ $change->changer?->name ?? '—' }} · {{ Display::day($change->created_at) }}</p>
                     </li>
                 @endforeach
             </ul>

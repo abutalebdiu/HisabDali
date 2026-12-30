@@ -25,6 +25,7 @@ class DairySettingsRequest extends FormRequest
             'heifer_months' => ['required', ...FieldRules::count(...DairySettings::RANGE['heifer_months'])],
             'drop_pct' => ['required', ...FieldRules::count(...DairySettings::RANGE['drop_pct'])],
             'notice' => ['nullable', 'boolean'],
+            'round_notice' => ['nullable', 'boolean'],
         ];
     }
 
@@ -33,7 +34,7 @@ class DairySettingsRequest extends FormRequest
     {
         $v = $this->validated();
 
-        return ['heifer_months' => (int) $v['heifer_months'], 'drop_pct' => (int) $v['drop_pct'], 'notice' => (int) (bool) ($v['notice'] ?? false)];
+        return ['heifer_months' => (int) $v['heifer_months'], 'drop_pct' => (int) $v['drop_pct'], 'notice' => (int) (bool) ($v['notice'] ?? false)] + (isset($v['round_notice']) ? ['round_notice' => (int) (bool) $v['round_notice']] : []);
     }
 
     public function attributes(): array

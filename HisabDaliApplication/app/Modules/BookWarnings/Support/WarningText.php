@@ -120,7 +120,7 @@ final class WarningText
                 $add(true, 'item', 'panel.stock.card', $w->item_id);
 
                 if ($w->kind === 'under_cost' && $w->voucher !== null) {
-                    $add(true, 'sale', 'panel.vouchers.show', $w->voucher_id);
+                    $add(VoucherAccess::canView($w->voucher->voucher_type), 'sale', 'panel.vouchers.show', $w->voucher_id);
                 }
         }
 

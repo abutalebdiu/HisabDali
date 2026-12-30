@@ -445,9 +445,10 @@ final class StockReport
         $sIds = array_values(array_unique(array_column(array_filter($lines, fn ($l) => $l['source_type'] === $sMorph), 'source_id')));
 
         if ($vIds !== []) {
+            \App\Modules\Vouchers\Support\VoucherAccess::know($vIds);
             foreach (DB::table('vouchers')->whereIn('id', $vIds)->get(['id', 'number']) as $v) {
                 $out[$vMorph.'|'.$v->id] = (string) $v->number;
-                $out['url|'.$vMorph.'|'.$v->id] = route('panel.vouchers.show', $v->id);
+                $out['url|'.$vMorph.'|'.$v->id] = \App\Modules\Vouchers\Support\VoucherAccess::url((string) $v->id);
             }
         }
 

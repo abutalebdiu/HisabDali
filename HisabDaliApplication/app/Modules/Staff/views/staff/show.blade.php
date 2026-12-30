@@ -41,11 +41,11 @@
                 </dd>
                 @if ($membership->status === Membership::INVITED)
                     <dt class="text-gray-500">{{ __('staff.fields.status') }}</dt>
-                    <dd>{{ $membership->inviteExpired() ? __('staff.expired_note') : __('staff.expires', ['date' => Display::date($membership->invite_expires_at)]) }}</dd>
+                    <dd>{{ $membership->inviteExpired() ? __('staff.expired_note') : __('staff.expires', ['date' => Display::day($membership->invite_expires_at)]) }}</dd>
                 @endif
                 @if ($membership->joined_at)
                     <dt class="text-gray-500">{{ __('staff.filters.active') }}</dt>
-                    <dd>{{ __('staff.joined', ['date' => Display::date($membership->joined_at)]) }}</dd>
+                    <dd>{{ __('staff.joined', ['date' => Display::day($membership->joined_at)]) }}</dd>
                 @endif
                 @if ($membership->inviter)
                     <dt class="text-gray-500">{{ __('staff.filters.invited') }}</dt>
@@ -54,7 +54,7 @@
                 @if ($membership->status === Membership::REMOVED)
                     <dt class="text-gray-500">{{ __('staff.filters.removed') }}</dt>
                     <dd>
-                        {{ __('staff.stopped_on', ['date' => Display::date($membership->removed_at)]) }}
+                        {{ __('staff.stopped_on', ['date' => Display::day($membership->removed_at)]) }}
                         @if ($membership->removed_reason)
                             <span class="block text-gray-600 mt-0.5">“{{ $membership->removed_reason }}”</span>
                         @endif

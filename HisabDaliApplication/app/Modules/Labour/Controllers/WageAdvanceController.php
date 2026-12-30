@@ -72,12 +72,12 @@ class WageAdvanceController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_map(fn (string $key) => __('wage_advances.columns.'.$key), ['name', 'owed', 'oldest', 'advance', 'since', 'net', 'billed', 'paid', 'given', 'back']));
+            \App\Support\Csv::put($out, array_map(fn (string $key) => __('wage_advances.columns.'.$key), ['name', 'owed', 'oldest', 'advance', 'since', 'net', 'billed', 'paid', 'given', 'back']));
 
             foreach ($rows as $r) {
                 $name = $r['worker']->name();
                 // A name that starts like a formula stays a name in Excel.
-                fputcsv($out, [preg_match('/^[=+\-@\t\r]/', $name) ? "'".$name : $name, Money::toTaka($r['owed']), (string) $r['oldest'], Money::toTaka($r['advance']), (string) $r['since'], Money::toTaka($r['net']), ...array_map(fn (string $k) => Money::toTaka($r[$k]), ['billed', 'paid', 'given', 'back'])]);
+                \App\Support\Csv::put($out, [preg_match('/^[=+\-@\t\r]/', $name) ? "'".$name : $name, Money::toTaka($r['owed']), (string) $r['oldest'], Money::toTaka($r['advance']), (string) $r['since'], Money::toTaka($r['net']), ...array_map(fn (string $k) => Money::toTaka($r[$k]), ['billed', 'paid', 'given', 'back'])]);
             }
 
             fclose($out);

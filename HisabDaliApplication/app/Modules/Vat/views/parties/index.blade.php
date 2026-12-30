@@ -32,7 +32,7 @@
                         @foreach ($parties as $party)
                             @php $id = (string) $party->getKey(); @endphp
                             <tr>
-                                <td><label for="bin_{{ $id }}">{{ $party->name }}</label>@if ($party->mobile) <span class="text-xs text-gray-500">{{ \App\Support\Display::number($party->mobile) }}</span>@endif</td>
+                                <td><label for="bin_{{ $id }}">{{ $party->name }}</label>@if ($party->mobile) <span class="text-xs text-gray-500">{{ \App\Support\Display::digits(\App\Support\Audit\Mask::mobile($party->mobile)) }}</span>@endif</td>
                                 <td>
                                     <input id="bin_{{ $id }}" name="bins[{{ $id }}]" value="{{ old('bins.'.$id, $bins[$id] ?? '') }}" maxlength="30" inputmode="numeric" @class(['input', 'input-error' => $errors->has('bins.'.$id)])>
                                     @error('bins.'.$id)<p class="error">{{ $message }}</p>@enderror

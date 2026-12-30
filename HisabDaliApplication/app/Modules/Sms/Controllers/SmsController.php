@@ -54,6 +54,8 @@ class SmsController extends Controller
             // Batch 31 (M50.05): nor what a flat owes.
             ->when($filters['q'] !== '' && \App\Modules\FlatNotices\Support\BuildingSms::veiled(), fn ($q) => $q->where('purpose', '<>', 'flat_dues'))
             ->when($filters['q'] !== '' && \App\Modules\CoopSavings\Support\DuesSms::veiled(), fn ($q) => $q->where(fn ($w) => $w->whereNull('ref_type')->orWhere('ref_type', '<>', (new \App\Modules\CoopSavings\Models\CoopSavingReminder)->getMorphClass())))
+            // Batch 51: nor somebody who is here only for a role the reader may not see.
+            ->when($filters['q'] !== '', fn ($q) => $q->where(fn ($w) => $w->whereNull('party_id')->orWhereIn('party_id', \App\Modules\Parties\Models\Party::query()->shown()->select('parties.id'))))
             ->when($filters['purpose'] !== '', fn ($q) => $q->where('purpose', $filters['purpose']))
             ->when($filters['status'] !== '', fn ($q) => $q->where('status', $filters['status']))
             ->when($filters['from'] !== '', fn ($q) => $q->where('created_at', '>=', Carbon::parse($filters['from'], 'Asia/Dhaka')->startOfDay()->utc()))
@@ -61,7 +63,7 @@ class SmsController extends Controller
             ->latest()
             ->paginate((int) SmsSettings::get('per_page'))->withQueryString();
 
-        $messages->getCollection()->each->veiled();
+        SmsMessage::veilAll($messages->getCollection());
         $business = CurrentBusiness::get();
 
         return view('sms::sms.index', [

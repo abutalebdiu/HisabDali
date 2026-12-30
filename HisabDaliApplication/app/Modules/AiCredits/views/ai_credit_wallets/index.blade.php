@@ -31,7 +31,7 @@
                         <a href="{{ route('admin.ai_credit_wallets.show', $wallet->business) }}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50">
                             <span class="min-w-0">
                                 <span class="block font-medium text-gray-900">{{ $wallet->business->name }}</span>
-                                <span class="block text-xs text-gray-500">{{ __('ai_credit_settings.wallets.changed_on', ['date' => Display::date($wallet->updated_at)]) }}</span>
+                                <span class="block text-xs text-gray-500">{{ __('ai_credit_settings.wallets.changed_on', ['date' => Display::day($wallet->updated_at)]) }}</span>
                             </span>
                             <span class="shrink-0 font-semibold">{{ Display::quantity($wallet->balance) }}</span>
                         </a>

@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
  */
 final class Repairs
 {
-    /** Repairs the tenant pays that are on no bill yet, the oldest first. @return list<array{id: string, words: string, paisa: int}> */
+    /** Repairs the tenant pays that are on no bill yet, or got a cost since they were billed, the oldest first. @return list<array{id: string, words: string, paisa: int}> */
     public static function forTenant(RentTenancy $tenancy): array
     {
         return self::forTenants((string) $tenancy->business_id, [(string) $tenancy->getKey()])[(string) $tenancy->getKey()] ?? [];
@@ -33,12 +33,21 @@ final class Repairs
     /** The same for many tenants at once. @param list<string> $tenancies @return array<string, list<array{id: string, words: string, paisa: int}>> by tenancy; who has none is left out */
     public static function forTenants(string $businessId, array $tenancies): array
     {
-        return RentRepair::query()->withoutGlobalScope('business')->where('business_id', $businessId)->whereIn('tenancy_id', $tenancies)->where('payer', RentRepair::TENANT)->whereNull('rent_bill_id')->with('costs')->orderBy('asked_on')->orderBy('created_at')->get()
-            ->filter(fn (RentRepair $r) => $r->isReady())->groupBy('tenancy_id')->map(fn ($rows) => $rows->map(fn (RentRepair $r) => ['id' => (string) $r->getKey(), 'words' => self::line($r), 'paisa' => $r->asked()])->values()->all())->all();
+        return RentRepair::query()->withoutGlobalScope('business')->where('business_id', $businessId)->whereIn('tenancy_id', $tenancies)->where('payer', RentRepair::TENANT)
+            ->where(fn (Builder $q) => $q->whereNull('rent_bill_id')->orWhereExists(fn ($q) => $q->from('rent_repair_costs')->whereColumn('rent_repair_costs.repair_id', 'rent_repairs.id')->whereNull('rent_repair_costs.rent_bill_id')))->with('costs')->orderBy('asked_on')->orderBy('created_at')->get()
+            ->filter(fn (RentRepair $r) => $r->isReady())->groupBy('tenancy_id')->map(fn ($rows) => $rows->map(fn (RentRepair $r) => ['id' => (string) $r->getKey(), 'words' => ($r->isBilled() ? __('rent_repairs.further', [], 'bn').' ' : '').self::line($r), 'paisa' => $r->toBill()])->values()->all())->all();
     }
 
-    /** They stand on this bill now; inside the transaction that makes the bill. @param list<string> $ids @throws RentException billed, when another bill took one of them first */
-    public static function billed(array $ids, string $billId): void
+    /**
+     * They stand on this bill now, with the costs there are; inside the transaction that makes the bill. One that is on another bill
+     * comes along only with a cost it got since then (batch 51). One that was on this bill already keeps what it has, unless its sum covers the new costs too.
+     *
+     * @param  list<string>  $ids
+     * @param  array<string, int>  $sums  id => paisa on the bill
+     *
+     * @throws RentException billed, when another bill took one of them first
+     */
+    public static function billed(array $ids, string $billId, array $sums = []): void
     {
         $ids = array_values(array_unique(array_filter($ids, fn ($id) => Str::isUuid($id))));
 
@@ -46,14 +55,28 @@ final class Repairs
             return;
         }
 
-        $n = RentRepair::query()->withoutGlobalScope('business')->whereIn('id', $ids)->where('payer', RentRepair::TENANT)->where(fn (Builder $q) => $q->whereNull('rent_bill_id')->orWhere('rent_bill_id', $billId))->update(['rent_bill_id' => $billId]);
-        $n === count($ids) || throw self::no('billed');
+        $rows = RentRepair::query()->withoutGlobalScope('business')->whereIn('id', $ids)->where('payer', RentRepair::TENANT)->with('costs')->get();
+        $rows->count() === count($ids) || throw self::no('billed');
+
+        foreach ($rows as $row) {
+            $mine = (int) $row->costs->where('pivot.rent_bill_id', $billId)->sum('total_paisa');
+            $here = $row->rent_bill_id === $billId || $mine > 0;
+            // A page from before that bill still asks for just what is on it: not a second time.
+            $sum = $sums[(string) $row->getKey()] ?? 0;
+            $here || ! $row->isBilled() || ($row->further() > 0 && ($sum === $row->further() || $sum !== $row->cost() - $row->openCost())) || throw self::no('billed');
+            $row->isBilled() || $row->forceFill(['rent_bill_id' => $billId])->saveQuietly();
+
+            if (! $here || $row->openCost() > 0 && ($sums[(string) $row->getKey()] ?? 0) >= $mine + $row->openCost()) {
+                DB::table('rent_repair_costs')->where('repair_id', $row->getKey())->whereNull('rent_bill_id')->update(['rent_bill_id' => $billId]);
+            }
+        }
     }
 
-    /** The bill was undone: its repairs are offered again. */
-    public static function freed(string $billId): void
+    /** The bill was undone: its repairs are offered again. $but: those that stay on a bill that is written anew. @param list<string> $but */
+    public static function freed(string $billId, array $but = []): void
     {
-        RentRepair::query()->withoutGlobalScope('business')->where('rent_bill_id', $billId)->update(['rent_bill_id' => null]);
+        RentRepair::query()->withoutGlobalScope('business')->where('rent_bill_id', $billId)->whereNotIn('id', $but)->update(['rent_bill_id' => null]);
+        DB::table('rent_repair_costs')->where('rent_bill_id', $billId)->whereNotIn('repair_id', $but)->update(['rent_bill_id' => null]);
     }
 
     /** What stands on the bill of a tenant: "পানির লাইন: রান্নাঘরের কল". */

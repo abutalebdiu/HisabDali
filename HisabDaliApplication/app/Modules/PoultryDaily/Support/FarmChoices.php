@@ -22,7 +22,7 @@ final class FarmChoices
     public static function save(Business $business, array $data): void
     {
         DB::transaction(function () use ($business, $data) {
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $row = PoultryFarm::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->first() ?? new PoultryFarm;
             $row->forceFill(['business_id' => $business->getKey(), 'bag_kg' => filled($data['bag_kg'] ?? null) ? $data['bag_kg'] : null, 'notice' => (bool) $data['notice']])->save();
         });

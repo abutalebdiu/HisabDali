@@ -138,7 +138,7 @@
                                     <span>{{ $typeLabel($a->movement?->movement_type) }}</span>
                                     <span @class(['font-medium', 'text-rose-700' => (float) $a->qty_base < 0, 'text-emerald-700' => (float) $a->qty_base > 0])>{{ $qty(Num::parse((string) $a->qty_base, Num::QTY)) }}</span>
                                 </span>
-                                <span class="block text-xs text-gray-500">{{ Display::date($a->occurred_on) }} · {{ $a->store?->name }}</span>
+                                <span class="block text-xs text-gray-500">{{ Display::date($a->occurred_on) }} · {{ $a->store?->shownName() }}</span>
                                 @include('lots::lots._flags', ['a' => $a])
                             </li>
                         @endforeach
@@ -159,7 +159,7 @@
                                     <tr>
                                         <td class="px-4 py-2 whitespace-nowrap">{{ Display::date($a->occurred_on) }}</td>
                                         <td class="px-4 py-2">{{ $typeLabel($a->movement?->movement_type) }} @include('lots::lots._flags', ['a' => $a])</td>
-                                        <td class="px-4 py-2">{{ $a->store?->name }}</td>
+                                        <td class="px-4 py-2">{{ $a->store?->shownName() }}</td>
                                         <td @class(['px-4 py-2 text-right whitespace-nowrap', 'text-rose-700' => (float) $a->qty_base < 0, 'text-emerald-700' => (float) $a->qty_base > 0])>{{ $qty(Num::parse((string) $a->qty_base, Num::QTY)) }}</td>
                                     </tr>
                                 @endforeach
@@ -180,7 +180,7 @@
                                 {{ $lot->item ? StockQty::text($lot->item, $split->qty_base, $business) : '' }} ·
                                 <a href="{{ route('panel.lots.show', $split->lot_id) }}" class="text-emerald-700 hover:underline">{{ $split->lot?->lot_no }}</a>
                                 → <a href="{{ route('panel.lots.show', $split->to_lot_id) }}" class="text-emerald-700 hover:underline">{{ $split->toLot?->lot_no }}</a>
-                                · {{ $split->store?->name }}
+                                · {{ $split->store?->shownName() }}
                             </p>
                             @if ($split->isReversed())
                                 <p class="text-xs text-gray-600">{{ __('lots.split.reversed_on', ['date' => Display::date($split->reversed_on), 'reason' => $split->reversal_reason]) }}</p>

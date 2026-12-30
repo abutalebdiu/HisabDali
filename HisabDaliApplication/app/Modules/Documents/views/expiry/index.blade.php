@@ -81,7 +81,7 @@
                 <li class="p-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <a href="{{ route('panel.documents.show', $document) }}" class="min-w-0 flex-1 basis-60">
                         <span class="block font-medium text-gray-900 truncate">{{ $document->displayTitle() }}</span>
-                        <span class="block text-xs text-gray-500 truncate">{{ $document::kindLabel((string) $document->kind) }}@if ($document->number) · {{ Display::digits((string) $document->number) }}@endif · {{ DocumentOwners::label($owner) }}</span>
+                        <span class="block text-xs text-gray-500 truncate">{{ $document::kindLabel((string) $document->kind) }}@if ($document->number) · {{ Display::code((string) $document->number) }}@endif · {{ DocumentOwners::label($owner) }}</span>
                     </a>
                     <span class="text-sm">
                         @if ($document->expires_on)

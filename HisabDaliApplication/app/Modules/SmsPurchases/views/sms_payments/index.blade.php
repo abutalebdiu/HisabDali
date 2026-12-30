@@ -37,7 +37,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900 truncate">{{ $claim->business?->name }}</p>
                             <p class="text-xs text-gray-500">{{ $claim->order?->number }} · {{ $claim->methodText() }} · <span class="font-mono">{{ $claim->txn_id }}</span></p>
-                            <p class="text-xs text-gray-500">{{ Display::date($claim->created_at) }}</p>
+                            <p class="text-xs text-gray-500">{{ Display::day($claim->created_at) }}</p>
                         </div>
                         <div class="text-right shrink-0">
                             <p class="font-semibold">{{ $claim->amountPaidText() }}</p>
@@ -66,7 +66,7 @@
                 <tbody>
                     @foreach ($claims as $claim)
                         <tr>
-                            <td class="whitespace-nowrap">{{ Display::date($claim->created_at) }}</td>
+                            <td class="whitespace-nowrap">{{ Display::day($claim->created_at) }}</td>
                             <td>{{ $claim->business?->name }}</td>
                             <td class="font-mono whitespace-nowrap">{{ $claim->order?->number }}</td>
                             <td>{{ $claim->methodText() }}</td>

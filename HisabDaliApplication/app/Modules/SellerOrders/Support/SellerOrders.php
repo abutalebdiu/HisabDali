@@ -31,6 +31,7 @@ use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\OnlinePayments\Support\Holds;
 use App\Modules\OrderChanges\Support\OrderChanges;
 use App\Modules\Parties\Models\Party;
+use App\Modules\PriceOffers\Support\Deals;
 use App\Modules\Sales\Support\SaleBuilder;
 use App\Modules\Sales\Support\SalesService;
 use App\Modules\SellerOrders\Models\SellerOrder;
@@ -782,6 +783,8 @@ final class SellerOrders
         Parcels::follow($order);
         // And the use of a coupon (M21.01, batch 18).
         CouponUses::follow($order);
+        // And a price that was agreed for it (M16.05, batch 51).
+        Deals::follow($order);
         self::step($order, $action, $from, $side, $userId, $note);
         Audit::record('commerce.seller.order.'.$action, $order,
             summary: __('seller_order.audit.'.$action, ['number' => $order->number], 'bn'),

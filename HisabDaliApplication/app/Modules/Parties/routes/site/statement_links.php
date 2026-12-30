@@ -1,7 +1,7 @@
 <?php
 
 // M10.05 The account of one party behind the link of an SMS. Added by hand (batch 50). Loaded by routes/site.php: URL /h/{code}, route name
-// party_statement.short; short, because an SMS is paid by its letters. Nobody signs in; limited for each network address.
+// party_statement.short; short, because an SMS is paid by its letters. Nobody signs in; limited for each network address: high for all codes together, low for wrong ones (batch 51, in the controller).
 
 use App\Modules\Parties\Controllers\StatementLinkController;
 use App\Modules\Parties\Support\PartiesSettings;

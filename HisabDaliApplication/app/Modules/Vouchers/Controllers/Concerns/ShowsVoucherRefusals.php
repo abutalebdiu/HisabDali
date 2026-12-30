@@ -29,6 +29,6 @@ trait ShowsVoucherRefusals
             return $back->withErrors([$fieldMap[$field] ?? $field => $message]);
         }
 
-        return $back->with('error', $message);
+        return $back->with('error', $message)->with('error_link', \App\Modules\MessMoney\Support\MonthGate::link($e)); // batch 51
     }
 }

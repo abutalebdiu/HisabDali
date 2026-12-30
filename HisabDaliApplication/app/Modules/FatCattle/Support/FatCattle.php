@@ -94,7 +94,7 @@ final class FatCattle
     public static function add(Business $b, array $data, ?string $userId): LivestockUnit
     {
         return DB::transaction(function () use ($b, $data, $userId) {
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $data['name'] = self::nameFor($b, $data);
             $unit = Units::create($b, ['form' => LivestockUnit::ANIMAL, 'born_about' => true] + self::sexOf($data) + $data, $userId);
 

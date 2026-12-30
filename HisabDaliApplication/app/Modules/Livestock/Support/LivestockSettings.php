@@ -39,6 +39,8 @@ final class LivestockSettings
         // Most animals one feeding or vaccine is written for at once (Records::writeMany, batch 35).
         'group_max' => 100,
         'last_records' => 12,
+        // So many days after a flock is over or an animal is gone it still stands in the list of an expense: bills come late (batch 51).
+        'late_days' => 60,
         'reason' => [3, 200],
         // Weights the line is drawn from.
         'line_points' => 60,

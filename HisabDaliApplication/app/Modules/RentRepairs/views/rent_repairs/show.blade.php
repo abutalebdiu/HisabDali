@@ -22,7 +22,9 @@
             @endif</section>
         @if ($repair->payer === RentRepair::TENANT)<section class="card"><h2 class="font-semibold">{{ $w('tenant') }}</h2>
             @if ($repair->asked() > 0)<p class="mt-1">{{ $w('tenant_asked', ['sum' => Money::show($repair->asked()), 'who' => $may['tenant'] ? ($repair->tenancy?->party?->name ?? __('rent_repairs.form.somebody')) : $repair->tenancy?->unit?->fullLabel()]) }}</p>@endif
-            <p class="mt-1 text-sm text-gray-600">{{ $w($repair->isBilled() ? 'tenant_billed' : ($repair->isReady() ? 'tenant_ready' : 'tenant_wait')) }}</p></section>@endif
+            <p class="mt-1 text-sm text-gray-600">{{ $w($repair->isBilled() ? 'tenant_billed' : ($repair->isReady() ? 'tenant_ready' : 'tenant_wait')) }}</p>
+            @if ($repair->isBilled() && $repair->openCost() > 0)<div class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900"><p>{{ $w($repair->further() > 0 ? 'further' : 'further_fixed', ['sum' => Money::show($repair->openCost())]) }}</p>
+                @if ($may['bill_record'] && $repair->tenancy_id)<p class="mt-2"><a href="{{ route('panel.rent_bills.create', ['tenancy' => $repair->tenancy_id, 'kind' => 'extra']) }}" class="btn-secondary">{{ $w('further_bill') }}</a></p>@endif</div>@endif</section>@endif
         <section class="card"><h2 class="font-semibold">{{ $w('photos') }}</h2>
             @if ($repair->photos->isEmpty())<p class="mt-1 text-sm text-gray-600">{{ $w('no_photos') }}</p>@else
                 <ul class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">@foreach ($repair->photos as $p)@php $src = route('panel.rent_repairs.photo', [$repair, $p]); @endphp<li><a href="{{ $src }}" target="_blank" rel="noopener"><img src="{{ $src }}" alt="{{ __('rent_repairs.options.photo_kind.'.$p->kind) }}" loading="lazy" class="h-36 w-full rounded-lg object-cover"></a><p class="mt-1 text-sm text-gray-600">{{ __('rent_repairs.options.photo_kind.'.$p->kind) }}</p>

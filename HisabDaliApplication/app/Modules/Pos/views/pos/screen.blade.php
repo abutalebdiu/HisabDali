@@ -147,7 +147,8 @@
         {{-- Customer, discount, money --}}
         <section class="space-y-3">
             <div class="card space-y-3">
-                <x-form.select name="party_id" :label="__('pos.customer').' (F4)'" :value="old('party_id')" :options="$parties" :help="__('pos.walk_in_help')" data-party />
+                <div><x-form.select name="party_id" :label="__('pos.customer').' (F4)'" :value="old('party_id')" :options="$parties" :help="__('pos.walk_in_help')" data-party />
+                    @include('parties::partials.find_by_mobile', ['for' => 'party_id']) {{-- batch 51 --}}</div>
                 <div class="grid grid-cols-2 gap-2">
                     <x-form.select name="bill_discount_type" :label="__('pos.bill_discount')" :value="old('bill_discount_type', 'amount')" :options="$discountTypes" data-bill-dtype />
                     <x-form.number name="bill_discount_value" :label="__('pos.bill_discount_value')" :value="old('bill_discount_value')" :decimals="2" data-bill-dvalue />

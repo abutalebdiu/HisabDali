@@ -5,6 +5,7 @@ namespace App\Modules\BuildGoods\Support;
 use App\Models\Business;
 use App\Modules\BuildGoods\Models\BuildGood;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\Stock\Support\Num;
 
 /**
@@ -28,9 +29,9 @@ final class Reckoner
         }
 
         $base = Num::toBase($milli, $units[$unitId]['factor']);
-        $sell = $item->sell_price === null || (float) $item->sell_price <= 0 ? null : Num::parse((string) $item->sell_price, 2);
-        // What a sale would ask for one: the price of the base unit times the factor, in whole paisa.
-        $one = fn (int $factor) => $sell === null ? null : Num::mulDiv($sell, $factor, 1000000);
+        // What a sale would ask for one, in whole paisa; a ton costs what was typed for a ton (batch 51).
+        $line = PriceNow::lines($b, [(string) $item->getKey()])->get((string) $item->getKey());
+        $one = fn (int $factor) => PriceNow::sell($item, $factor, $line);
         $rows = [];
 
         foreach (BuildUnits::everywhere($b, $item, $base) as $id => $u) {

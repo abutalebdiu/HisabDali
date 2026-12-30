@@ -106,11 +106,14 @@ class MonthBookTest extends TestCase
         $this->assertSame(1, MessMonth::query()->count());
     }
 
-    public function test_a_change_from_another_page_shows(): void
+    /** Batch 51: another page refuses such a cost now (MonthGateTest); one written before that still shows. */
+    public function test_a_change_written_before_the_gate_shows(): void
     {
         $this->november();
         $row = $this->close('2026-11');
+        DB::table('mess_months')->update(['state' => 'open']);
         \App\Modules\IncomeExpense\Support\CategoryVouchers::record($this->mess, 'expense', ['voucher_date' => '2026-11-15', 'lines' => [['account_id' => $this->messAccount('5150'), 'amount_paisa' => 500_00]], 'payments' => [['account_id' => $this->messAccount('1010'), 'amount_paisa' => 500_00]]], $this->messUserId);
+        DB::table('mess_months')->update(['state' => 'closed']);
         $this->assertTrue(Months::changed($this->mess, $row));
         // The kept paper stays as it was.
         $this->assertSame(7234_57, MonthBook::read($this->mess, '2026-11')['total']);

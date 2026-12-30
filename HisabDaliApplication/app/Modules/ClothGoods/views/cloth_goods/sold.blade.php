@@ -31,7 +31,7 @@
                 @php $lines = $what === 'good' ? $goods : ClothSold::by($sold['rows'], $what); @endphp
                 @continue(($what === 'good' && $goodId !== null) || (count($lines) === 1 && $lines[0]['word'] === ''))
                 <section class="card text-sm"><h2 class="mb-1 font-semibold">{{ __('cloth_goods.sold.by.'.$what) }}</h2>
-                    <ul class="divide-y divide-gray-100">@foreach ($lines as $line)<li class="flex justify-between gap-3 py-1.5"><span>{{ $line['word'] === '' ? __('cloth_goods.no_'.$what) : ($what === 'size' ? Display::digits($line['word']) : $line['word']) }}</span><span class="text-right">{{ $line['qty'] }} · {{ Money::show($line['paisa']) }}</span></li>@endforeach</ul></section>
+                    <ul class="divide-y divide-gray-100">@foreach ($lines as $line)<li class="flex justify-between gap-3 py-1.5"><span>{{ $line['word'] === '' ? __('cloth_goods.no_'.$what) : ($what === 'size' ? Display::code($line['word']) : $line['word']) }}</span><span class="text-right">{{ $line['qty'] }} · {{ Money::show($line['paisa']) }}</span></li>@endforeach</ul></section>
             @endforeach
         </div>
     @endif

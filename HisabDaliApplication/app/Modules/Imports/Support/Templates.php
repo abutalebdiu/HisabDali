@@ -44,7 +44,7 @@ final class Templates
         fwrite($stream, "\xEF\xBB\xBF");
 
         foreach (self::rows($kind) as $row) {
-            fputcsv($stream, $row, ',', '"', '');
+            \App\Support\Csv::put($stream, $row, ',', '"', '');
         }
 
         rewind($stream);

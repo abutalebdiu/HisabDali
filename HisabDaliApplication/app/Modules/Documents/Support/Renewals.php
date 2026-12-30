@@ -39,7 +39,7 @@ final class Renewals
 
             self::mark($old, true);
             Audit::record('core.document.document.renewed', $new,
-                summary: __('documents.expiry.audit.renewed', ['title' => $new->displayTitle('bn')], 'bn'),
+                summary: __('documents.expiry.audit.renewed', ['title' => DocumentStore::logged($new)], 'bn'),
                 changes: ['expires_on' => [$old->expires_on?->toDateString(), $new->expires_on?->toDateString()]],
                 meta: ['renews' => (string) $old->getKey()], business: $business);
             // M37.02 (batch 21): the last day of a driver's licence.

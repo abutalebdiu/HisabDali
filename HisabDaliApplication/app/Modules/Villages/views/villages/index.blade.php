@@ -36,7 +36,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900">{{ $proposal->name_bn }} <span class="text-xs font-normal text-gray-500">{{ __('villages.options.type.'.$proposal->type) }}</span></p>
                             <p class="text-xs text-gray-500">{{ $proposal->union?->displayLabel() }}</p>
-                            <p class="text-xs text-gray-500">{{ $proposal->proposer?->name }} · {{ Display::date($proposal->created_at) }}</p>
+                            <p class="text-xs text-gray-500">{{ $proposal->proposer?->name }} · {{ Display::day($proposal->created_at) }}</p>
                         </div>
                         @include('villages::villages._status', ['status' => $proposal->status])
                     </div>
@@ -66,7 +66,7 @@
                             </td>
                             <td class="text-sm">{{ $proposal->union?->displayLabel() }}</td>
                             <td class="text-sm">{{ $proposal->proposer?->name }}<span class="block text-xs text-gray-500">{{ $proposal->business?->name }}</span></td>
-                            <td class="text-sm text-gray-600">{{ Display::date($proposal->created_at) }}</td>
+                            <td class="text-sm text-gray-600">{{ Display::day($proposal->created_at) }}</td>
                             <td>@include('villages::villages._status', ['status' => $proposal->status])</td>
                             <td class="text-right"><a href="{{ route('admin.villages.show', $proposal) }}" class="btn-link !text-indigo-700">{{ __('ui.view') }}</a></td>
                         </tr>

@@ -32,6 +32,18 @@ final class Weights
     }
 
     /**
+     * The weight known on a day, for something that is written later (batch 51): the last one up to that day, else the
+     * first one after it; an animal without any is left out.
+     *
+     * @param  list<string>  $unitIds
+     * @return array<string, float> unit id => kilos
+     */
+    public static function on(Business $b, array $unitIds, string $day): array
+    {
+        return array_map(fn (array $list) => (float) (collect($list)->last(fn (array $w) => $w['on'] <= $day) ?? $list[0])['kg'], array_filter(self::series($b, $unitIds)));
+    }
+
+    /**
      * Every weight of each animal by day.
      *
      * @param  list<string>  $unitIds

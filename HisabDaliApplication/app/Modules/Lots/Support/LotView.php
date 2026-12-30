@@ -124,6 +124,17 @@ final class LotView
             return null;
         }
 
+        // Batch 51: only for who may open that page.
+        $may = match ($lot->source_type) {
+            'harvest' => \App\Support\Access\Access::allows('agri.harvest.harvest.view'),
+            'purchase' => \App\Support\Access\Access::allows('core.purchase.purchase.view'),
+            default => \App\Modules\Vouchers\Support\VoucherAccess::mayOpen((string) $lot->source_ref_id),
+        };
+
+        if (! $may) {
+            return null;
+        }
+
         return route($route, $lot->source_ref_id);
     }
 }

@@ -28,10 +28,10 @@ final class PlatformExport
     {
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, $header, ',', '"', '\\');
+        \App\Support\Csv::put($out, $header, ',', '"', '\\');
         foreach ($rows as $row) {
             // M26.05 (batch 18): names typed by businesses stay a text in the admin's spreadsheet.
-            fputcsv($out, array_map(fn ($v) => ReportExport::safeCell((string) $v), $row), ',', '"', '\\');
+            \App\Support\Csv::put($out, array_map(fn ($v) => ReportExport::safeCell((string) $v), $row), ',', '"', '\\');
         }
         rewind($out);
         $body = (string) stream_get_contents($out);

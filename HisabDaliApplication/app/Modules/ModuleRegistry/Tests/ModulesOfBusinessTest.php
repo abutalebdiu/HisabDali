@@ -257,6 +257,73 @@ class ModulesOfBusinessTest extends TestCase
         $this->get(route('panel.collections.index'))->assertOk();
     }
 
+    public function test_old_dues_are_paid_and_old_papers_open_while_sales_and_purchases_are_off(): void
+    {
+        // Batch 51: with M12 and M11 off nothing new is written, but what is owed is still collected and paid.
+        $this->seed([\Database\Seeders\UnitSeeder::class, \App\Modules\Categories\Database\Seeders\ProductCategorySeeder::class]);
+        \App\Modules\Ledger\Support\BusinessBooks::setUp($this->business);
+        $kg = \App\Models\Unit::where('key', 'kg')->value('id');
+        $item = new \App\Modules\Items\Models\Item;
+        $item->forceFill(['business_id' => $this->business->id, 'item_type' => 'goods', 'name' => 'ডাল', 'category_id' => \App\Models\ProductCategory::query()->value('id'), 'base_unit_id' => $kg, 'buy_price' => 80, 'sell_price' => 100, 'track_stock' => true, 'status' => 'active'])->save();
+        $store = (string) \App\Modules\Stock\Support\Stores::ensureDefault($this->business)->id;
+        $people = [];
+        foreach (['customer', 'supplier'] as $role) {
+            $people[$role] = new \App\Modules\Parties\Models\Party(['name' => $role]);
+            $people[$role]->forceFill(['business_id' => $this->business->id, 'status' => 'active'])->save();
+            $people[$role]->roles()->create(['role_key' => $role]);
+        }
+        $day = now('Asia/Dhaka')->toDateString();
+        $this->post(route('panel.purchases.store'), ['party_id' => $people['supplier']->id, 'voucher_date' => $day, 'store_id' => $store, 'pay_mode' => 'none', 'lines' => [['item_id' => $item->id, 'unit_id' => $kg, 'qty' => '10', 'rate' => '80']]])->assertSessionHasNoErrors();
+        $sale = fn () => $this->post(route('panel.sales.store'), ['voucher_date' => $day, 'party_id' => $people['customer']->id, 'items' => [['item_id' => $item->id, 'stock_location_id' => $store, 'qty' => '3', 'unit_id' => $kg, 'rate' => '100']]]);
+        $sale()->assertSessionHasNoErrors();
+        $papers = fn (string $type) => \App\Models\Voucher::query()->where('voucher_type', $type)->get();
+        $this->assertSame([1, 1], [$papers('sale')->count(), $papers('purchase')->count()]);
+
+        foreach (['M14', 'M12', 'M11'] as $code) {
+            $this->press($code, false)->assertSessionHas('success');
+        }
+
+        // Nothing new.
+        $this->get(route('panel.sales.create'))->assertRedirect(route('panel.home'));
+        $this->get(route('panel.purchases.create'))->assertRedirect(route('panel.home'));
+        $sale()->assertRedirect(route('panel.home'));
+        $this->get(route('panel.sales.settings'))->assertRedirect(route('panel.home'));
+        $this->get(route('panel.quotations.index'))->assertRedirect(route('panel.home'));
+        $this->assertSame(1, $papers('sale')->count());
+
+        // The old papers, their prints, the VAT book of both sides.
+        foreach (['panel.sales.index', 'panel.collections.index', 'panel.sale_returns.index', 'panel.purchases.index', 'panel.supplier_payments.index', 'panel.vat.summary', 'panel.vat.sales_register', 'panel.vat.purchase_register'] as $name) {
+            $this->get(route($name))->assertOk()->assertDontSee(route('panel.sales.create'))->assertDontSee(route('panel.sales.settings'))->assertDontSee(route('panel.purchases.create'));
+        }
+        $this->get(route('panel.vat.sales_register', ['export' => 'pdf']))->assertOk();
+        $this->get(route('panel.sales.show', $papers('sale')->first()))->assertOk();
+        $this->get(route('panel.sales.memo', $papers('sale')->first()))->assertOk();
+        $this->get(route('panel.purchases.print', $papers('purchase')->first()))->assertOk();
+        $menu = fn (string $name) => str_contains((string) $this->get(route('panel.notifications.preferences'))->assertOk()->getContent(), 'href="'.route($name).'"');
+        $this->assertSame([true, true, true, true, false, false], array_map($menu, ['panel.sales.index', 'panel.collections.index', 'panel.purchases.index', 'panel.supplier_payments.index', 'panel.discounts.index', 'panel.sale_returns.index']));
+
+        // Collect, pay, undo and do it again.
+        $cash = (string) \App\Modules\Sales\Support\SalesBook::cashAccountId($this->business);
+        $collect = fn () => $this->post(route('panel.collections.store'), ['party_id' => $people['customer']->id, 'voucher_date' => $day, 'payments' => [['account_id' => $cash, 'amount' => '৩০০']]])->assertSessionHasNoErrors();
+        $this->get(route('panel.collections.create', ['party' => $people['customer']->id]))->assertOk();
+        $collect();
+        $this->post(route('panel.collections.reverse', $papers('collection')->first()), ['reason' => 'ভুল টাকা লেখা হয়েছিল'])->assertSessionHasNoErrors();
+        $collect();
+        $this->assertSame(2, $papers('collection')->count());
+        $this->get(route('panel.supplier_payments.create', ['party' => $people['supplier']->id]))->assertOk();
+        $this->post(route('panel.supplier_payments.store'), ['party_id' => $people['supplier']->id, 'voucher_date' => $day, 'payments' => [['account_id' => $cash, 'amount' => '800']], 'confirm_negative' => '1'])->assertSessionHasNoErrors();
+        $this->assertSame(1, $papers('supplier_payment')->count());
+
+        // Nothing is owed any more: the lines leave the menu, the pages stay.
+        $this->assertSame([false, false], array_map($menu, ['panel.collections.index', 'panel.supplier_payments.index']));
+        $this->get(route('panel.collections.index'))->assertOk();
+
+        // Stopped for everybody by an admin is stopped.
+        PlatformModule::query()->where('key', 'M12')->update(['rollout' => PlatformModule::ROLLOUT_OFF]);
+        ModuleCatalog::flush();
+        $this->get(route('panel.collections.index'))->assertRedirect(route('panel.home'));
+    }
+
     public function test_a_farm_without_day_labour(): void
     {
         $farm = $this->signInOwner('farm')['business'];

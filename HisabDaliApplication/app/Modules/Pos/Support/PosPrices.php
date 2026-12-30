@@ -6,10 +6,10 @@ use App\Models\Business;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Pos\Models\Outlet;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\PriceLists\Models\PriceList;
 use App\Modules\PriceLists\Support\PriceBook;
 use App\Modules\Stock\Support\ItemUnits;
-use App\Modules\Stock\Support\Num;
 
 /**
  * M14.03 The price of an item on the POS counter (retail / wholesale from
@@ -77,7 +77,8 @@ final class PosPrices
             return null;
         }
 
-        $paisa = Num::mulDiv(Num::parse((string) $item->sell_price, 2), $factor, 1000000);
+        // Batch 51: a ton costs what was typed for a ton, not a thousand times the rounded price of a kilo.
+        $paisa = (int) PriceNow::sell($item, $factor, PriceNow::lines($business, [(string) $item->id])->get((string) $item->id));
 
         if ($paisa <= 0) {
             return null;

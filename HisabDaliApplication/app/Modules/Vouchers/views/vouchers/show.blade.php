@@ -33,7 +33,7 @@
     </div>
 
     @if ($voucher->isReversed())
-        <p class="alert-error mb-4" role="status">{{ __('vouchers.show.reversed_note', ['date' => Display::date($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</p>
+        <p class="alert-error mb-4" role="status">{{ __('vouchers.show.reversed_note', ['date' => Display::day($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</p>
     @endif
     @if ($voucher->hasFlag('posted_late'))
         <p class="mb-4 text-sm text-amber-800">{{ __('vouchers.show.posted_late') }}</p>
@@ -129,23 +129,23 @@
             <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.charges') }}</dt><dd>{{ Money::show($voucher->chargesPaisa()) }}</dd></div>
         @endif
         @if ($voucher->operation)
-            <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.operation_id') }}</dt><dd>{{ $voucher->operation->title ?? '—' }}</dd></div>
+            <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.operation_id') }}</dt><dd>{{ $voucher->operation->shownTitle() ?? '—' }}</dd></div>
         @endif
         @if ($voucher->asset)
             <div><dt class="text-xs text-gray-500">{{ __('vouchers.fields.asset_id') }}</dt><dd>{{ $voucher->asset->name ?? '—' }}</dd></div>
         @endif
         <div class="col-span-2"><dt class="text-xs text-gray-500">{{ __('vouchers.fields.created_by') }}</dt>
-            <dd>{{ __('vouchers.show.made', ['name' => $voucher->creator?->name ?? '—', 'date' => Display::date($voucher->created_at)]) }} · {{ __('vouchers.options.origin.'.$voucher->origin) }}</dd></div>
+            <dd>{{ __('vouchers.show.made', ['name' => $voucher->creator?->name ?? '—', 'date' => Display::day($voucher->created_at)]) }} · {{ __('vouchers.options.origin.'.$voucher->origin) }}</dd></div>
         @if ($voucher->notes)
-            <div class="col-span-2 sm:col-span-4"><dt class="text-xs text-gray-500">{{ __('vouchers.fields.notes') }}</dt><dd>{{ $voucher->notes }}</dd></div>
+            <div class="col-span-2 sm:col-span-4"><dt class="text-xs text-gray-500">{{ __('vouchers.fields.notes') }}</dt><dd>{{ \App\Modules\Operations\Support\OthersWork::clean($voucher->notes) }}</dd></div>
         @endif
         @if ($voucher->ref)
             <div class="col-span-2"><dt class="text-xs text-gray-500">{{ __('vouchers.show.ref') }}</dt>
-                <dd><a href="{{ route('panel.vouchers.show', $voucher->ref) }}" class="btn-link !px-0 font-mono">{{ $voucher->ref->number }}</a></dd></div>
+                <dd><x-book-link :voucher="$voucher->ref" class="btn-link !px-0 font-mono">{{ $voucher->ref->number }}</x-book-link></dd></div>
         @endif
         @if ($voucher->referencedBy->isNotEmpty())
             <div class="col-span-2"><dt class="text-xs text-gray-500">{{ __('vouchers.show.referenced_by') }}</dt>
-                <dd class="flex flex-wrap gap-2">@foreach ($voucher->referencedBy as $other)<a href="{{ route('panel.vouchers.show', $other) }}" class="btn-link !px-0 font-mono">{{ $other->number }}</a>@endforeach</dd></div>
+                <dd class="flex flex-wrap gap-2">@foreach ($voucher->referencedBy as $other)<x-book-link :voucher="$other" class="btn-link !px-0 font-mono">{{ $other->number }}</x-book-link>@endforeach</dd></div>
         @endif
         @if ($pair)
             <div class="col-span-2"><dt class="text-xs text-gray-500">{{ __('vouchers.show.pair') }}</dt>

@@ -49,14 +49,14 @@ return [
     ],
 
     'lines' => [
-        'title' => 'Work and parts', 'none' => 'No work and no parts are written yet.', 'sum' => 'Estimate', 'labour' => 'Labour', 'parts' => 'Parts', 'open' => ':n have no price yet', 'no_price' => 'No price yet', 'own' => 'The customer brought it', 'added' => 'added later', 'done' => 'done', 'dropped' => 'dropped',
+        'title' => 'Work and parts', 'none' => 'No work and no parts are written yet.', 'sum' => 'Estimate', 'vat' => 'VAT', 'labour' => 'Labour', 'parts' => 'Parts', 'open' => ':n have no price yet', 'no_price' => 'No price yet', 'own' => 'The customer brought it', 'added' => 'added later', 'done' => 'done', 'dropped' => 'dropped',
         'add' => 'Add work or parts', 'add_labour' => 'Work (labour)', 'add_part' => 'Part from the stock', 'add_other' => 'Part from outside or from the customer', 'or_name' => 'Or in your own words', 'save' => 'Add', 'change' => 'Change', 'drop' => 'Drop', 'back' => 'Take it back in', 'here' => ':qty there', 'short' => 'In the stock: :qty',
         'price_help_work' => 'Left empty, the price of the list is used.', 'price_help_part' => 'Left empty, the selling price of the product is used.', 'price_help' => 'Leave it empty if you do not know it yet.', 'who' => 'Who does it',
         'stock_help' => 'Parts leave the stock when the bill is made.',
     ],
 
     'yes' => [
-        'title' => 'Consent of the customer', 'waits' => 'It is not written yet whether the customer agrees.', 'more' => 'The customer agreed to up to :agreed. Now it is :sum. Ask again before the bill.', 'given' => ':day, :how: agreed to :sum', 'given_by' => 'said by :name', 'save' => 'The customer agrees', 'start' => 'Start the work', 'help' => 'Usually the same as the estimate. If the customer said something else, write that.',
+        'title' => 'Consent of the customer', 'waits' => 'It is not written yet whether the customer agrees.', 'more' => 'The customer agreed to up to :agreed. Now it is :sum. Ask again before the bill.', 'given' => ':day, :how: agreed to :sum', 'given_by' => 'said by :name', 'save' => 'The customer agrees', 'start' => 'Start the work', 'help' => 'Usually the same as the estimate. If the customer said something else, write that.', 'help_vat' => 'All the customer will pay, VAT with it. If the customer said something else, write that.', 'no_vat' => 'without VAT',
         'said_by_help' => 'Leave it empty when it was the customer.', 'no_title' => 'The customer does not want the work', 'no_help' => 'The vehicle goes back as it came. The work and parts on the card are dropped.', 'no' => 'Does not agree', 'fee_help' => 'Write what you take for looking at it, or leave it empty.',
     ],
 
@@ -70,8 +70,8 @@ return [
     'cancel' => ['title' => 'Cancel the card', 'help' => 'Cancel a card that was opened by mistake. When the customer does not want the work, press "Does not agree".', 'save' => 'Cancel the card'],
 
     'slip' => ['title' => 'Slip of the vehicle', 'customer' => 'Customer', 'vehicle' => 'Vehicle', 'kind' => 'Kind', 'km' => 'Meter', 'km_value' => ':km km', 'taken' => 'Taken in', 'problems' => 'Problems', 'inside' => 'Left inside', 'marks' => 'Marks or damage', 'fuel' => 'Fuel or charge', 'promised' => 'Promised for', 'estimate' => 'Estimate', 'estimate_open' => 'some prices are not known yet', 'keep' => 'Please bring this slip when you collect the vehicle.', 'papers' => ['a5' => 'A5 paper', 'thermal80' => '80 mm paper', 'thermal58' => '58 mm paper']],
-    'estimate' => ['title' => 'Estimate', 'what' => 'Work and parts', 'qty' => 'Quantity', 'price' => 'Price', 'sum' => 'Taka', 'later' => 'To be told later', 'total' => 'Estimated total', 'help' => 'This is not a bill. If more work is found once the vehicle is open, you will be told first.', 'help_free' => 'This is not a bill, only an idea of the cost.'],
-    'text' => ['hello' => 'From :business', 'job' => 'Job card :n, vehicle :vehicle', 'line' => ':name: :sum', 'later' => 'price to be told later', 'total' => 'Estimated total: :sum', 'ask' => 'Please tell us whether we may do the work.', 'ready' => 'The vehicle is ready. You can collect it.', 'promised' => 'Promised for: :day'],
+    'estimate' => ['title' => 'Estimate', 'what' => 'Work and parts', 'qty' => 'Quantity', 'price' => 'Price', 'sum' => 'Taka', 'later' => 'To be told later', 'total' => 'Estimated total', 'vat' => 'VAT', 'vat_in' => 'VAT in it :sum', 'help' => 'This is not a bill. If more work is found once the vehicle is open, you will be told first.', 'help_free' => 'This is not a bill, only an idea of the cost.'],
+    'text' => ['hello' => 'From :business', 'job' => 'Job card :n, vehicle :vehicle', 'line' => ':name: :sum', 'later' => 'price to be told later', 'vat' => 'VAT: :sum', 'total' => 'Estimated total: :sum', 'ask' => 'Please tell us whether we may do the work.', 'ready' => 'The vehicle is ready. You can collect it.', 'promised' => 'Promised for: :day'],
 
     'settings' => [
         'title' => 'Rules of the garage', 'ask_yes' => 'No work starts before the consent of the customer is written', 'more_title' => 'When the work gets more after the customer agreed', 'more' => ['any' => 'Ask again for any increase', 'taka' => 'No need to ask up to so many taka more', 'percent' => 'No need to ask up to so many percent more'], 'more_value' => 'How much (taka or percent)', 'more_help' => 'Leave it empty with the first choice.',

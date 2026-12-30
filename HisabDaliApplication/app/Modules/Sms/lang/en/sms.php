@@ -189,4 +189,7 @@ return [
         'empty' => 'Balance used up',
         'view' => 'Details',
     ],
+
+    // Batch 51: words of an SMS to somebody the reader may not see.
+    'hidden' => 'Sent to a member or another private person, you may not see it',
 ];

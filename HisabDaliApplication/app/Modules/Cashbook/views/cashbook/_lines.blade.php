@@ -8,18 +8,19 @@
 @php
     use App\Modules\Ledger\Support\Money;
     use App\Support\Display;
+    \App\Modules\Vouchers\Support\VoucherAccess::know(array_column($lines, 'voucher_id')); // asked once, not for each line
     $link = function (array $line) {
         if ($line['owner_only']) {
             return null;
         }
         $routes = ['expense' => 'panel.expenses.show', 'income' => 'panel.incomes.show'];
-        if ($line['voucher_id'] && isset($routes[$line['voucher_type']]) && Route::has($routes[$line['voucher_type']])) {
+        if ($line['voucher_id'] && isset($routes[$line['voucher_type']]) && \App\Modules\Vouchers\Support\VoucherAccess::canView($line['voucher_type'])) {
             return route($routes[$line['voucher_type']], $line['voucher_id']);
         }
         if ($line['voucher_id'] && Route::has('panel.vouchers.show')) {
-            return route('panel.vouchers.show', $line['voucher_id']);
+            return \App\Modules\Vouchers\Support\VoucherAccess::mayOpen((string) $line['voucher_id']) ? route('panel.vouchers.show', $line['voucher_id']) : null;
         }
-        return Route::has('panel.journal.show') ? route('panel.journal.show', $line['entry_id']) : null;
+        return \App\Support\Access\Access::allows('core.ledger.account.view') ? route('panel.journal.show', $line['entry_id']) : null;
     };
     $what = function (array $line) {
         if ($line['owner_only']) {

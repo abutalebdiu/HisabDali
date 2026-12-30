@@ -202,7 +202,7 @@ class PlatformReportController extends Controller
         return response()->streamDownload(function () use ($entry, $period, $show, $columns, $rows, $totals, $words) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            $line = fn (array $cells) => fputcsv($out, array_map(self::cell(...), $cells), escape: '');
+            $line = fn (array $cells) => \App\Support\Csv::put($out, array_map(self::cell(...), $cells), escape: '');
             $line([(app()->getLocale() === 'en' ? $entry['label_en'] : $entry['label_bn']).': '.__('commerce_reports.parts.'.$show)]);
             $line([$period->label()]);
 
@@ -210,7 +210,7 @@ class PlatformReportController extends Controller
                 $line([$name.': '.$value]);
             }
 
-            fputcsv($out, [], escape: '');
+            \App\Support\Csv::put($out, [], escape: '');
             $line(array_column($columns, 'label'));
 
             foreach ([...$rows, $totals] as $row) {

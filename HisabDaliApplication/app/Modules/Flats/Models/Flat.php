@@ -81,7 +81,7 @@ class Flat extends Model
     /** "A-3", or "ভবন ২, A-3" where there are more buildings; as it was typed, with the digits of the page. */
     public function label(): string
     {
-        return Display::digits(($this->block === null ? '' : $this->block.', ').$this->number);
+        return ($this->block === null ? '' : Display::code($this->block).', ').Display::code($this->number);
     }
 
     public function floorLabel(): string

@@ -59,7 +59,7 @@
                 <div class="col-span-2"><dt class="text-xs text-gray-500">{{ __('vouchers.fields.notes') }}</dt><dd>{{ $voucher->notes }}</dd></div>
             @endif
             @if ($voucher->isReversed())
-                <div class="col-span-2 text-red-700">{{ __('vouchers.show.reversed_note', ['date' => Display::date($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</div>
+                <div class="col-span-2 text-red-700">{{ __('vouchers.show.reversed_note', ['date' => Display::day($voucher->reversed_at), 'reason' => $voucher->reversal_reason]) }}</div>
             @endif
         </dl>
         {{-- Batch 30 (M48.05): the fund of a mosque it stands on. --}}
@@ -88,7 +88,7 @@
             @include('vouchers::vouchers._ledger')
         @endif
 
-        <p class="text-xs text-gray-500 mt-6">{{ __('vouchers.print.printed', ['time' => $printedAt]) }} · {{ __('vouchers.show.made', ['name' => $voucher->creator?->name ?? '—', 'date' => Display::date($voucher->created_at)]) }}</p>
+        <p class="text-xs text-gray-500 mt-6">{{ __('vouchers.print.printed', ['time' => $printedAt]) }} · {{ __('vouchers.show.made', ['name' => $voucher->creator?->name ?? '—', 'date' => Display::day($voucher->created_at)]) }}</p>
     </main>
 </body>
 </html>

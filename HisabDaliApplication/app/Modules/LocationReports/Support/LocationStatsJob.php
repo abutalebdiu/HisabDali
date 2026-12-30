@@ -79,7 +79,7 @@ final class LocationStatsJob
         Business::query()
             ->whereNotIn('status', (array) LocationReportSettings::get('excluded_statuses'))
             ->when((array) LocationReportSettings::get('excluded_types') !== [], fn ($q) => $q->whereNotIn('type', (array) LocationReportSettings::get('excluded_types')))
-            ->where('created_at', '<=', $period['to'].' 23:59:59')
+            ->where('created_at', '<', \Carbon\CarbonImmutable::parse($period['to'], 'Asia/Dhaka')->addDay()->utc())
             ->chunkById((int) LocationReportSettings::get('batch'), function ($chunk) use ($metrics, $period, &$acc, &$seen) {
                 foreach ($chunk as $business) {
                     $home = LocationTree::ofBusiness($business->district, $business->upazila);

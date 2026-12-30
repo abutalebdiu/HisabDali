@@ -56,7 +56,7 @@ final class SocietyReport
         $row = DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $id)->where('l.entry_date', '<=', $day)
             ->selectRaw('coalesce(sum(l.credit - l.debit) filter (where a.code = ?), 0) as saving, coalesce(sum(l.credit - l.debit) filter (where a.code = ?), 0) as share, coalesce(sum(l.debit - l.credit) filter (where a.code = ?), 0) as loan, coalesce(sum(l.debit - l.credit) filter (where a.is_payment_account), 0) as money', [CoopBooks::SAVINGS, CoopBooks::SHARES, Passbook::loanCode()])->first();
         $members = DB::table('party_roles as r')->join('parties as p', 'p.id', '=', 'r.party_id')->leftJoin('community_people as c', 'c.party_id', '=', 'p.id')->where('p.business_id', $id)->where('r.role_key', People::MEMBER)
-            ->whereRaw('coalesce(c.member_since, r.created_at::date) <= ?', [$day])->where(fn ($q) => $q->whereNull('c.member_until')->orWhere('c.member_until', '>', $day))
+            ->whereRaw("coalesce(c.member_since, (r.created_at at time zone 'UTC' at time zone 'Asia/Dhaka')::date) <= ?", [$day])->where(fn ($q) => $q->whereNull('c.member_until')->orWhere('c.member_until', '>', $day))
             ->where(fn ($q) => $q->whereNull('r.archived_at')->orWhereNotNull('c.member_until'))->count();
 
         return ['members' => $members, 'saving' => (int) $row->saving, 'share' => (int) $row->share, 'loan' => (int) $row->loan, 'money' => (int) $row->money];

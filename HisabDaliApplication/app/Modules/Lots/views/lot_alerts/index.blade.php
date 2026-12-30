@@ -163,7 +163,7 @@
                         <li class="py-2">
                             <span class="flex items-start justify-between gap-2">
                                 <span class="font-medium">{{ __('lots.alerts.kinds.'.$alert->kind) }}</span>
-                                <span class="text-xs text-gray-500 shrink-0">{{ Display::date($alert->created_at) }}</span>
+                                <span class="text-xs text-gray-500 shrink-0">{{ Display::day($alert->created_at) }}</span>
                             </span>
                             <span class="block text-gray-700">{{ $texts[$alert->id] ?? '' }}</span>
                         </li>

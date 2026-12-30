@@ -41,7 +41,7 @@
             </div>
             <div class="text-right">
                 <p class="font-mono font-semibold">{{ $order->number }}</p>
-                <p class="text-sm text-gray-600">{{ Display::date($order->paid_at) }}</p>
+                <p class="text-sm text-gray-600">{{ Display::day($order->paid_at) }}</p>
             </div>
         </header>
 

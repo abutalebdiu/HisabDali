@@ -51,7 +51,7 @@ final class PlaceReport
 
         if (($what !== 'unchanged' || $note !== '') && count($this->samples[$what] ?? []) < (int) config('hisabdali.locations.import.samples')) {
             $text = match ($what) {
-                'error', 'unchanged' => $note,
+                'error', 'unchanged', 'swapped', 'twin' => $note,
                 'new' => (string) ($info['set']['name_en'] ?? ''),
                 'missing' => (string) ($info['old']['parent'] ?? ''),
                 default => self::words($info['old'] ?? []).' → '.self::words($info['new'] ?? []),
@@ -105,6 +105,6 @@ final class PlaceReport
     {
         $first && fwrite($handle, "\xEF\xBB\xBF");
         // A cell that begins like a formula is made plain text for the spreadsheet.
-        fputcsv($handle, array_map(fn ($c) => is_string($c) && preg_match('/^[=+\-@\t\r]/', $c) === 1 ? "'".$c : $c, $cells), ',', '"', '');
+        \App\Support\Csv::put($handle, array_map(fn ($c) => is_string($c) && preg_match('/^[=+\-@\t\r]/', $c) === 1 ? "'".$c : $c, $cells), ',', '"', '');
     }
 }

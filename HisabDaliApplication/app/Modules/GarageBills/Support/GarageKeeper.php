@@ -6,6 +6,7 @@ use App\Models\Voucher;
 use App\Modules\GarageBills\Models\GarageBill;
 use App\Modules\GarageJobs\Models\GarageJob;
 use App\Modules\GarageJobs\Support\Jobs;
+use App\Modules\GarageMechanics\Support\Commission;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\VoucherKeeper;
 use Illuminate\Support\Str;
@@ -51,6 +52,9 @@ final class GarageKeeper implements VoucherKeeper
             self::said(fn () => JobMoney::undone($bill, $voucher->reversed_by === null ? null : (string) $voucher->reversed_by));
         } elseif ($voucher->voucher_type === 'expense') {
             OutsideParts::voucherGone($voucher);
+        } elseif ($voucher->voucher_type === 'sale_return' && $voucher->ref_voucher_id !== null) {
+            // The commission of work that was given back is there again (batch 51).
+            ($sale = Voucher::query()->withoutGlobalScope('business')->find($voucher->ref_voucher_id)) === null || Commission::returned($sale, $voucher->reversed_by === null ? null : (string) $voucher->reversed_by);
         }
 
         if ($voucher->party_id !== null && in_array($voucher->voucher_type, ['advance_back', 'income'], true)) {

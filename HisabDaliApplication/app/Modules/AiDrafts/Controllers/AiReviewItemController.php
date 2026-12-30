@@ -103,9 +103,9 @@ class AiReviewItemController extends Controller
         return response()->streamDownload(function () use ($items) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('ai_review.fields.week_start'), __('ai_review.fields.kind'), __('ai_review.fields.verdict'), __('ai_review.fields.error_fields'), __('ai_review.fields.eval_suggestion')]);
+            \App\Support\Csv::put($out, [__('ai_review.fields.week_start'), __('ai_review.fields.kind'), __('ai_review.fields.verdict'), __('ai_review.fields.error_fields'), __('ai_review.fields.eval_suggestion')]);
             foreach ($items as $item) {
-                fputcsv($out, [$item->week_start?->toDateString(), $item->draft?->draft_kind ? __('ai_drafts.kinds.'.$item->draft->draft_kind) : '—',
+                \App\Support\Csv::put($out, [$item->week_start?->toDateString(), $item->draft?->draft_kind ? __('ai_drafts.kinds.'.$item->draft->draft_kind) : '—',
                     $item->verdict ? __('ai_review.verdicts.'.$item->verdict) : '—', implode(', ', (array) $item->error_fields), $item->eval_suggestion]);
             }
             fclose($out);

@@ -290,4 +290,14 @@ class TenantPapersTest extends TestCase
         $this->assertSame([2, 7, 5, 1, 1], [$n('rent_houses')->count(), $n('rent_units')->count(), $n('rent_tenancies')->whereNull('until_on')->count(), $n('rent_tenancies')->whereNotNull('until_on')->count(), $n('rent_tenant_papers')->count()]);
         $this->assertCount(1, TenantPapers::due(Business::query()->find($id)));
     }
+
+    /** Batch 51 (M34): the common documents send the picture of an NID to the page of the tenant, where it is encrypted. */
+    public function test_the_common_documents_take_no_nid_of_a_tenant(): void
+    {
+        $this->partsOn($this->rent, 'M34');
+        $send = fn (string $title) => $this->post(route('panel.documents.store'), ['owner' => 'party:'.$this->tenancy->party_id, 'kind' => 'other', 'title' => $title, 'files' => [UploadedFile::fake()->createWithContent('a.pdf', '%PDF-1.4 '.$title)]]);
+        $send('ভাড়াটিয়ার এনআইডি')->assertSessionHasErrors(['title' => __('documents.identity.refuse.tenant')]);
+        $send('ভাড়ার চিঠি')->assertSessionHasNoErrors();
+        $this->assertSame(1, DB::table('documents')->count());
+    }
 }

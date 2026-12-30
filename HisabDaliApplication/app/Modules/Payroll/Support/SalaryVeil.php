@@ -32,7 +32,12 @@ final class SalaryVeil
     /** Loans of an association to its members (M49.03, batch 30): the vouchers are those of M13.05, the posting rule is their own (LoanVoucherType::postingRule), so other loans keep their names. rule without ".v1" => permission */
     private const MEMBER_LOANS = ['coop_loan_given' => 'community.association.loan.view', 'coop_loan_collected' => 'community.association.loan.view',
         // Batch 42 (M72.03): money given ahead at a brick kiln, a loan too.
-        'brick_loan_given' => 'commerce.brick.dadon.view', 'brick_loan_collected' => 'commerce.brick.dadon.view', 'brick_loan_let_off' => 'commerce.brick.dadon.view'];
+        'brick_loan_given' => 'commerce.brick.dadon.view', 'brick_loan_collected' => 'commerce.brick.dadon.view', 'brick_loan_let_off' => 'commerce.brick.dadon.view',
+        // Batch 51 (M69.05): commission of an online agent of a hotel, an ordinary expense with a rule of its own (ExpenseType).
+        'hotel_commission' => 'service.hotel.agent.view'];
+
+    /** Ordinary expenses that another module wrote about somebody: the mark in the voucher => permission (batch 51). */
+    public const MARKS = ['hotel_agent_stay' => 'service.hotel.agent.view'];
 
     /** Is the person of an entry with this posting rule kept back from the reader? */
     public static function hides(?string $rule): bool
@@ -78,6 +83,39 @@ final class SalaryVeil
         }
 
         return $entry;
+    }
+
+    /** Marks whose vouchers name nobody to the reader. @return list<string> */
+    public static function marks(): array
+    {
+        return auth()->check() && CurrentBusiness::id() !== null ? array_keys(array_filter(self::MARKS, fn (string $key) => ! Access::allows($key))) : [];
+    }
+
+    /** An expense with such a mark on the common pages of expenses and vouchers: sum and day stay, nobody and no booking is named. Only the model in hand changes. */
+    public static function voucher(\App\Models\Voucher $voucher): \App\Models\Voucher
+    {
+        foreach (self::marks() as $mark) {
+            if ($voucher->metaValue($mark) !== null) {
+                $voucher->setRelation('party', null)->setRelation('operation', null)->setAttribute('notes', __('payroll.hidden_person'));
+                $voucher->relationLoaded('lines') && $voucher->lines->each(function ($line) {
+                    $line->setRelation('party', null)->setAttribute('operation_id', null);
+                    $line->setAttribute('description', null);
+                });
+            }
+        }
+
+        return $voucher;
+    }
+
+    /** The same for the phone, where the ids go along with the row. */
+    public static function voucherAway(\App\Models\Voucher $voucher): \App\Models\Voucher
+    {
+        if (array_filter(self::marks(), fn (string $mark) => $voucher->metaValue($mark) !== null) !== []) {
+            self::voucher($voucher)->setAttribute('party_id', null)->setAttribute('operation_id', null)->setAttribute('meta', []);
+            $voucher->relationLoaded('lines') && $voucher->lines->each(fn ($line) => $line->setAttribute('party_id', null));
+        }
+
+        return $voucher;
     }
 
     /** A line to be shown; only the model in hand changes, never the books. */

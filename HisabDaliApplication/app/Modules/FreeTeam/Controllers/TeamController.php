@@ -57,12 +57,12 @@ class TeamController extends Controller
         $person->load(['party', 'membership']);
         $business = self::business();
         $rows = (int) TeamSettings::get('rows_on_page');
-        $works = FreeTeamWork::query()->where('person_id', $person->getKey())->with('project')->orderByRaw("case state when 'open' then 0 else 1 end")->orderByDesc('agreed_on')->orderByDesc('created_at')->limit($rows)->get();
+        $works = FreeTeamWork::query()->where('person_id', $person->getKey())->with('project.operation')->orderByRaw("case state when 'open' then 0 else 1 end")->orderByDesc('agreed_on')->orderByDesc('created_at')->limit($rows)->get();
         $manage = Access::allows('service.freelance.team.manage');
 
         return view('free_team::person', [
             'person' => $person, 'balance' => Team::balances((string) $business->getKey(), [$person])[(string) $person->getKey()], 'works' => $works, 'done' => Works::done($works),
-            'earnings' => FreeTeamEarning::query()->where('person_id', $person->getKey())->with(['project', 'voucher'])->orderByDesc('on_day')->orderByDesc('created_at')->limit($rows)->get(),
+            'earnings' => FreeTeamEarning::query()->where('person_id', $person->getKey())->with(['project.operation', 'voucher'])->orderByDesc('on_day')->orderByDesc('created_at')->limit($rows)->get(),
             'payments' => $person->payments()->with(['run.account', 'voucher'])->join('free_team_runs', 'free_team_runs.id', '=', 'free_team_payments.run_id')->orderByDesc('free_team_runs.paid_on')->orderByDesc('free_team_payments.created_at')->select('free_team_payments.*')->limit($rows)->get(),
             'waiting' => $waiting = $manage ? Earnings::waiting($person) : [], 'projects' => $manage ? Projects::options($business) : [],
             'names' => $waiting === [] ? collect() : Projects::seen($business)->whereIn('free_projects.id', array_keys($waiting))->get()->keyBy(fn ($p) => (string) $p->getKey()),

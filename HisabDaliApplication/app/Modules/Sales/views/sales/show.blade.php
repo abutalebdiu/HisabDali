@@ -33,7 +33,7 @@
                     @endif
                 </div>
                 @if ($sale->isReversed())
-                    <p class="mt-3 text-sm bg-gray-50 rounded-xl px-3 py-2">{{ __('sales.reversed_on', ['date' => Display::date($sale->reversed_at), 'reason' => $sale->reversal_reason]) }}</p>
+                    <p class="mt-3 text-sm bg-gray-50 rounded-xl px-3 py-2">{{ __('sales.reversed_on', ['date' => Display::day($sale->reversed_at), 'reason' => $sale->reversal_reason]) }}</p>
                 @endif
                 @if ($sale->metaValue('customer_role_added'))
                     <p class="mt-3 text-sm text-emerald-800 bg-emerald-50 rounded-xl px-3 py-2">{{ __('sales.customer_role_added', ['name' => $sale->party?->name]) }}</p>
@@ -57,7 +57,7 @@
                             <p class="flex justify-between gap-2"><span class="font-medium">{{ $line->description }}</span><span class="font-semibold">{{ $money($line->amount_paisa - $line->discount_paisa) }}</span></p>
                             <p class="text-gray-600">{{ Display::quantity($line->qty) }} {{ $line->unit?->symbol_bn ?: $line->unit?->name_bn }} × {{ $money($line->rate_paisa) }}@if ($line->discount_paisa > 0) − {{ $money($line->discount_paisa) }}@endif</p>
                             @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id]) {{-- batch 38 (M63.01) --}}
-                            @if ($line->store)<p class="text-xs text-gray-500">{{ $line->store->name }}</p>@endif
+                            @if ($line->store)<p class="text-xs text-gray-500">{{ $line->store->shownName() }}</p>@endif
                             @if ($done)<p class="text-xs text-amber-700">{{ __('sales.returned_qty', ['qty' => Display::quantity(Num::format($done['qty'], 3))]) }}</p>@endif
                         </li>
                     @endforeach
@@ -89,7 +89,7 @@
                                     <td>
                                         {{ $line->description }}
                                         @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id])
-                                        @if ($line->store)<span class="block text-xs text-gray-500">{{ $line->store->name }}</span>@endif
+                                        @if ($line->store)<span class="block text-xs text-gray-500">{{ $line->store->shownName() }}</span>@endif
                                         @if (! empty($line->meta['kg_per_maund']))<span class="block text-xs text-gray-500">{{ __('sales.kg_per_maund_was', ['kg' => Display::quantity($line->meta['kg_per_maund'])]) }}</span>@endif
                                         @if ($done)<span class="block text-xs text-amber-700">{{ __('sales.returned_qty', ['qty' => Display::quantity(Num::format($done['qty'], 3))]) }}</span>@endif
                                     </td>
@@ -218,8 +218,8 @@
             @endif
 
             <section class="card text-xs text-gray-500 space-y-1">
-                <p>{{ __('sales.made_by', ['name' => $sale->creator?->name, 'date' => Display::date($sale->created_at)]) }}</p>
-                <a href="{{ route('panel.vouchers.show', $sale) }}" class="underline">{{ __('sales.voucher_page') }}</a>
+                <p>{{ __('sales.made_by', ['name' => $sale->creator?->name, 'date' => Display::day($sale->created_at)]) }}</p>
+                <x-book-link :voucher="$sale" hide class="underline">{{ __('sales.voucher_page') }}</x-book-link>
             </section>
         </aside>
     </div>

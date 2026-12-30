@@ -164,7 +164,7 @@ class SellerLicence extends Model
     /** "•••••345": the public page and lists never show the whole number. */
     public function maskedNumber(): string
     {
-        return Display::digits('••••'.mb_substr((string) $this->number, -3));
+        return Display::code('••••'.mb_substr((string) $this->number, -3));
     }
 
     public function auditType(): string

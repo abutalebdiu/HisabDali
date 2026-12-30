@@ -558,7 +558,9 @@ final class SyncEntities
                 'with' => ['lines'], 'writer' => VoucherWriter::class,
                 'view' => self::voucherViewKeys(),
                 'filter' => fn (Builder $q, Business $b, User $u, array $keys) => $q->whereIn('voucher_type', self::voucherTypesSeen($b, $keys))
-                    ->where(fn ($o) => $o->whereNull('operation_id')->orWhereNotIn('operation_id', self::hiddenLoanOperations($b, $u, $keys))),
+                    ->where(fn ($o) => $o->whereNull('operation_id')->orWhereNotIn('operation_id', self::hiddenLoanOperations($b, $u, $keys)))
+                    // Batch 51: whose commission an expense is, as on the pages (SalaryVeil::MARKS).
+                    ->when(! SyncGate::isOwner($b, $u), fn ($o) => $o->afterQuery(fn ($rows) => $rows->each(fn ($v) => $v instanceof Voucher && \App\Modules\Operations\Support\OthersWork::voucher(\App\Modules\Payroll\Support\SalaryVeil::voucherAway($v))))),
                 'module_for' => fn (array $data) => self::VOUCHER_TYPES[(string) ($data['voucher_type'] ?? '')][0] ?? null,
                 'permission_for' => fn (array $data, string $action) => self::voucherKey((string) ($data['voucher_type'] ?? ''), $action),
                 'actions' => ['create' => null, 'reverse' => null],
@@ -569,7 +571,7 @@ final class SyncEntities
                 // FR-M13.09-04 stand-in: owner money and inter-business entries reach only the owner.
                 // Batch 30: whose pay, gift, saving or loan it is only for who may see it (SalaryVeil), as on the pages of the books.
                 'filter' => fn (Builder $q, Business $b, User $u, array $keys) => SyncGate::isOwner($b, $u) ? $q
-                    : $q->afterQuery(fn ($rows) => $rows->each(fn ($e) => $e instanceof JournalEntry && $e->relationLoaded('lines') && \App\Modules\Payroll\Support\SalaryVeil::entry($e)->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $e->posting_rule))))->where(fn ($w) => $w->whereNull('voucher_id')->orWhereNotIn('voucher_id', Voucher::withoutGlobalScopes()
+                    : $q->afterQuery(fn ($rows) => $rows->each(fn ($e) => $e instanceof JournalEntry && $e->relationLoaded('lines') && \App\Modules\Operations\Support\OthersWork::entry(\App\Modules\Payroll\Support\SalaryVeil::entry($e))->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $e->posting_rule))))->where(fn ($w) => $w->whereNull('voucher_id')->orWhereNotIn('voucher_id', Voucher::withoutGlobalScopes()
                         ->select('id')->where('business_id', $b->getKey())->whereIn('voucher_type', ['owner_money', 'inter_business']))),
             ],
             'stock_movement' => [

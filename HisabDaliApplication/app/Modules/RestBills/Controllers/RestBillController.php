@@ -80,7 +80,7 @@ class RestBillController extends Controller
             'order' => $order, 'split' => $split, 'open' => $open, 'look' => $look, 'key' => (string) old('form_key', Str::uuid()), 'made' => Bills::query($business)->where('order_id', $order->getKey())->where('stands', true)->with('voucher')->orderBy('part')->get(),
             'accounts' => SalesBook::paymentAccounts($business), 'cash' => (string) SalesBook::cashAccountId($business),
             // A whole mobile number is not needed to pick somebody: its last three digits, as on the order.
-            'parties' => array_map(fn (string $n) => (string) preg_replace_callback('/ · [+0-9]*([0-9]{3})$/', fn (array $m) => ' …'.Display::digits($m[1]), $n), SalesForms::partyOptions($order->party_id)),
+            'parties' => array_map(fn (string $n) => (string) preg_replace('/ · ….(.{3})$/u', ' …$1', $n), SalesForms::partyOptions($order->party_id)),
         ]);
     }
 

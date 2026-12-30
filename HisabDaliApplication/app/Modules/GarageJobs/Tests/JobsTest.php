@@ -306,7 +306,7 @@ class JobsTest extends TestCase
         $job = $this->job();
         $locks = [];
         DB::listen(function ($q) use (&$locks) {
-            str_contains($q->sql, 'for update') && preg_match('/from "(\w+)"/', $q->sql, $m) === 1 && $locks[] = $m[1];
+            preg_match('/ for (no key )?update/', $q->sql) === 1 && preg_match('/from "(\w+)"/', $q->sql, $m) === 1 && $locks[] = $m[1];
         });
         $line = $this->labour($job, 10);
         Lines::done($line, true, $this->by);

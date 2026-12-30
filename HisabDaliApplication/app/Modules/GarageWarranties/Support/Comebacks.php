@@ -37,6 +37,17 @@ final class Comebacks
         return ($rows->isEmpty() && $job->free ? self::lines($job)->where('kind', GarageJobLine::LABOUR)->map(fn (GarageJobLine $l) => (string) $l->getKey()) : $rows->pluck('job_line_id')->map(strval(...)))->values()->all();
     }
 
+    /** freeIds() of many jobs, with two queries. @param iterable<GarageJob> $jobs @return list<string> (batch 51) */
+    public static function freeOfMany(iterable $jobs): array
+    {
+        $jobs = collect($jobs)->keyBy(fn (GarageJob $j) => (string) $j->getKey());
+        $said = GarageFreeLine::query()->withoutGlobalScope('business')->whereIn('job_id', $jobs->keys()->all())->whereHas('line', fn ($q) => $q->withoutGlobalScope('business')->where('state', GarageJobLine::STANDS))->get(['job_id', 'job_line_id']);
+        $whole = $jobs->filter(fn (GarageJob $j) => (bool) $j->free)->keys()->diff($said->pluck('job_id')->map(strval(...)));
+        $labour = $whole->isEmpty() ? collect() : GarageJobLine::query()->withoutGlobalScope('business')->whereIn('job_id', $whole->all())->where('state', GarageJobLine::STANDS)->where('kind', GarageJobLine::LABOUR)->pluck('id');
+
+        return $said->pluck('job_line_id')->merge($labour)->map(strval(...))->values()->all();
+    }
+
     /** @return Collection<int, GarageFreeLine> of lines that still stand */
     public static function rows(GarageJob $job): Collection
     {

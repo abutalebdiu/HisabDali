@@ -6,6 +6,8 @@ use App\Http\Requests\FormRequest;
 use App\Models\Union;
 use App\Models\Upazila;
 use App\Modules\Locations\Support\Levels;
+use App\Modules\Locations\Support\PlaceUse;
+use App\Support\Display;
 use App\Support\FieldRules;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
@@ -101,6 +103,7 @@ class LocationRequest extends FormRequest
             'lat' => ['nullable', 'numeric', 'decimal:0,6', "between:{$latMin},{$latMax}"],
             'lng' => ['nullable', 'numeric', 'decimal:0,6', "between:{$lngMin},{$lngMax}"],
             'valid_from' => ['nullable', ...FieldRules::businessDate()],
+            'take_name' => ['nullable', 'boolean'],
             // Batch 50 (M03.02): the wards of a metropolitan thana, its police, and when the form was opened.
             ...($level === 'upazila' ? [
                 'police' => ['nullable', 'string', 'regex:/^[A-Z]{2,10}$/'],
@@ -164,6 +167,8 @@ class LocationRequest extends FormRequest
                     $validator->errors()->add('name_bn', __('locations.msg.name_exists', ['type' => $kind]));
                 }
 
+                $this->checkTaken($validator, $type, $place, $parent);
+
                 // MSG-M03.01-06: a nested code starts with the parent's code.
                 $code = (string) $this->input('geo_code');
                 if ($code !== '' && filled($parent?->geo_code) && ! str_starts_with($code, (string) $parent->geo_code)) {
@@ -176,6 +181,24 @@ class LocationRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /** Batch 51: records keep the name only. A name that means the neighbour now (it had it before, or has it as another kind) takes its records along: only with a tick. */
+    private function checkTaken(Validator $validator, ?string $type, ?Model $place, ?Model $parent): void
+    {
+        $name = $this->input('name_bn');
+
+        if (! is_string($name) || $name === '' || $parent === null || $this->boolean('take_name') || $validator->errors()->has('name_bn')
+            || ($place !== null && $place->isActive() && $place::nameKey($name) === $place->name_key)) {
+            return;
+        }
+
+        $upazila = $this->level() === 'union' ? $parent : null;
+        $was = PlaceUse::meantBy($this->level(), $type, $upazila === null ? ($this->level() === 'upazila' ? $parent->key : null) : $upazila->district?->key, $upazila?->name_bn, $name, $place?->getKey());
+
+        if ($was !== null && $was['records'] > 0 && (! $was['now'] || in_array($type, ['city_corporation', 'union'], true))) {
+            $validator->errors()->add('take_name', __('locations.msg.name_taken', ['name' => $name, 'place' => $was['name'], 'n' => Display::number($was['records'])]));
+        }
     }
 
     /** @return list<string> parent kinds a kind may sit under (for the message). */

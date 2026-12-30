@@ -20,10 +20,12 @@ final class DairySettings
         'drop_pct' => 25,
         // Tell in the app in the evening when a milking was not written.
         'notice' => 1,
+        // And when a round to customers was not written (batch 51).
+        'round_notice' => 1,
     ];
 
     /** Least and most of the above. */
-    public const RANGE = ['heifer_months' => [6, 36], 'drop_pct' => [5, 80], 'notice' => [0, 1]];
+    public const RANGE = ['heifer_months' => [6, 36], 'drop_pct' => [5, 80], 'notice' => [0, 1], 'round_notice' => [0, 1]];
 
     private const FIXED = [
         // Animals of these kinds are the cows, heifers, calves and bulls of the pages.
@@ -40,11 +42,12 @@ final class DairySettings
         'own_least' => 3,
         'curve_days' => 60,
         'news_time' => '21:00',
+        'round_news_time' => '21:30',
         // Lists stop here.
         'cows_max' => 500,
     ];
 
-    /** @return array{heifer_months: int, drop_pct: int, notice: int} */
+    /** @return array{heifer_months: int, drop_pct: int, notice: int, round_notice: int} */
     public static function of(Business $business): array
     {
         $saved = is_array($business->settings) ? (array) ($business->settings['dairy'] ?? []) : [];

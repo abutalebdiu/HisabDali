@@ -206,6 +206,24 @@ class LockOrderTest extends TestCase
         $this->postJson('/_busy')->assertStatus(500);
     }
 
+    public function test_a_new_customer_is_written_with_the_business_in_the_hand(): void
+    {
+        // Batch 51: a repair and a used phone of the same shop, each with a new customer, take the business first and the list of customers next.
+        $order = [];
+        DB::listen(function ($q) use (&$order) {
+            preg_match('/from "businesses".* (for .*)$/s', $q->sql, $m) === 1 && $order[] = 'business '.$m[1];
+            str_contains($q->sql, 'advisory') && str_starts_with((string) ($q->bindings[0] ?? ''), 'tailor.customer') && $order[] = 'customers';
+            str_starts_with($q->sql, 'insert into "parties"') && $order[] = 'party';
+        });
+        DB::transaction(fn () => \App\Modules\TailorMeasures\Support\Customers::of($this->b, ['name' => 'দুই নম্বর', 'mobile' => '+8801683386002']));
+        $this->assertSame(['business for no key update', 'customers', 'party'], array_slice($order, 0, 3));
+
+        // A lock on a business is the lock of the books: it never waits for a customer somebody else is just writing (batch 47 for the vouchers, now for every module).
+        $order = [];
+        DB::transaction(fn () => Business::query()->whereKey($this->b->getKey())->lockForUpdate()->first());
+        $this->assertSame(['business for no key update'], $order);
+    }
+
     public function test_several_businesses_are_taken_in_the_order_of_their_ids(): void
     {
         $sql = [];

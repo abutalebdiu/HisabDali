@@ -44,7 +44,7 @@ final class Transit
     public static function store(Business $business): StockLocation
     {
         return self::find($business) ?? DB::transaction(function () use ($business) {
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
 
             if ($found = self::find($business)) {
                 return $found;

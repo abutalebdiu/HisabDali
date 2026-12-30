@@ -238,4 +238,19 @@ return [
     'sealed_open_help' => 'This paper is kept secret. When you open it, who looked and when is written down.',
     'sealed_closed' => 'This paper is kept secret. To see it you need the right "See whole passport numbers and pictures of papers".',
     'sealed_open' => 'Open the paper',
+
+    // Batch 51: copies of identity papers.
+    'identity' => [
+        'paper' => 'Identity paper',
+        'kept' => 'This is an identity paper, so only the owner and whoever the owner gave the right can see it.',
+        'help' => 'If it is a copy of an NID, passport, birth certificate or visa, say so in the name. Then only the owner and whoever the owner gave the right can see it. Do not keep identity papers of guests, patients or pupils here.',
+        'refuse' => [
+            'guest' => 'Identity papers of guests cannot be kept here. Keeping pictures of them in a hotel is closed until a lawyer has given an opinion.',
+            'guest_page' => 'Keep the identity paper of a guest on the page of the guest, not here. The picture is kept secret there.',
+            'patient' => 'Identity papers of patients cannot be kept here. Look at the paper and give it back to the patient.',
+            'pupil' => 'Identity papers of pupils and guardians cannot be kept here. Look at the paper and give it back.',
+            'tenant' => 'Keep the identity paper of a tenant on the page of the tenant, not here. The picture is kept secret there.',
+            'driver' => 'Keep the identity paper of a driver on the page of the driver, not here. The picture is kept secret there.',
+        ],
+    ],
 ];

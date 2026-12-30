@@ -12,6 +12,7 @@ use App\Modules\MilkBills\Support\MilkBills;
 use App\Modules\MilkRounds\Models\MilkDelivery;
 use App\Modules\MilkRounds\Models\MilkRoundDay;
 use App\Modules\MilkRounds\Support\Deliveries;
+use App\Modules\MilkRounds\Support\RoundNews;
 use App\Modules\MilkRounds\Support\RoundSheet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -171,5 +172,32 @@ class MilkRoundsTest extends TestCase
         $this->get(route('panel.milk_rounds.index', ['time' => 'morning']))->assertOk()->assertDontSee('Rafiq');
         $this->post(route('panel.milk_rounds.save'), $this->sheet([$c->id => '9'], [$c->id => '2']))->assertSessionHasErrors('milk');
         $this->assertSame(2.0, (float) DB::table('milk_deliveries')->sole()->qty);
+    }
+
+    /** Batch 51: a round with customers that nobody wrote, once in the evening, off when the farm says so. */
+    public function test_one_notice_of_a_round_that_is_not_written(): void
+    {
+        $told = fn () => \Illuminate\Support\Facades\DB::table('notifications')->where(['type' => 'dairy.round', 'channel' => 'in_app'])->orderBy('created_at')->pluck('body')->all();
+        $rahim = $this->customer('রহিম', 2, 1);
+        // Never wrote a round: nothing is asked of a farm that does not use it.
+        $this->assertSame(0, RoundNews::run());
+        $this->give([(string) $rahim->getKey() => 2], '2026-12-20');
+        $this->give([(string) $rahim->getKey() => 1], '2026-12-21', 'evening');
+        // Somebody who takes none in the evening, and a pause, leave no round open.
+        $this->give([(string) $rahim->getKey() => 2], '2026-12-22');
+        $this->assertSame([['day' => '2026-12-21', 'time' => 'morning'], ['day' => '2026-12-22', 'time' => 'evening']], RoundNews::missing($this->business));
+        $this->assertSame([1, 0], [RoundNews::run(), RoundNews::run()]);
+        $body = $told();
+        $this->assertCount(1, $body);
+        $this->assertStringContainsString('গতকাল সকাল, আজ বিকেল', $body[0]);
+        $this->assertStringNotContainsString('রহিম', $body[0]);
+
+        $this->travel(1)->days();
+        \App\Modules\DairyCows\Support\DairySettings::save($this->business, ['round_notice' => 0]);
+        $this->assertSame(0, RoundNews::run());
+        \App\Modules\DairyCows\Support\DairySettings::save($this->business, ['round_notice' => 1]);
+        $this->assertSame(1, RoundNews::run());
+        // The page of the settings holds the switch.
+        $this->get(route('panel.dairy_cows.settings'))->assertOk()->assertSee('name="round_notice"', false);
     }
 }

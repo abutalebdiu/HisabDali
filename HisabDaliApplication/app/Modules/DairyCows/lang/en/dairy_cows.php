@@ -68,6 +68,7 @@ return [
         'heifer_months' => 'From how many months a calf is called a heifer or bull',
         'drop_pct' => 'Tell me when milk is so many percent below her own 7 day average',
         'notice' => 'Remind in the app in the evening when milk was not written',
+        'round_notice' => 'Remind in the app in the evening when a round to customers was not written',
     ],
     'help' => [
         'name' => 'The name you call. Without a name the tag number is the name.',

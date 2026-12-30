@@ -63,7 +63,7 @@ final class RentBooks
             ->when($clean, fn (Builder $q) => $q->where(fn (Builder $q) => $q->whereNull('v.id')->orWhere('v.status', 'posted')))
             ->when($until !== null, fn (Builder $q) => $q->where('l.entry_date', '<=', $until))
             ->groupBy('e.id', 'e.posted_at', 'l.entry_date', 'v.id', 'v.voucher_type', 'v.number')->orderBy('l.entry_date')->orderBy('e.posted_at')->orderBy('e.id')
-            ->selectRaw('l.entry_date as day, v.id as voucher_id, v.voucher_type as type, v.number, SUM(CASE WHEN a.code = ? THEN l.debit - l.credit ELSE 0 END) as due, SUM(CASE WHEN a.code = ? THEN l.credit - l.debit ELSE 0 END) as advance', [RentType::DUE, RentType::ADVANCE])->get();
+            ->selectRaw('l.entry_date as day, v.id as voucher_id, CASE WHEN v.meta->>\'from_general\' IS NULL THEN v.voucher_type ELSE \'rent_general\' END as type, v.number, SUM(CASE WHEN a.code = ? THEN l.debit - l.credit ELSE 0 END) as due, SUM(CASE WHEN a.code = ? THEN l.credit - l.debit ELSE 0 END) as advance', [RentType::DUE, RentType::ADVANCE])->get();
         $due = $advance = 0;
         $out = [];
 

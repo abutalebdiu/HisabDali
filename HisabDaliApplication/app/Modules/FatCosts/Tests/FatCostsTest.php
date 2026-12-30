@@ -10,6 +10,7 @@ use App\Modules\Livestock\Models\LivestockRecord;
 use App\Modules\Livestock\Support\Records;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Vouchers\Support\Vouchers;
+use App\Models\Account;
 use App\Models\Voucher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -62,6 +63,21 @@ class FatCostsTest extends TestCase
         $this->post(route('panel.fat_costs.feed.store'), $this->form(['who' => 'lot:'.Str::uuid()]))->assertSessionHasErrors('who');
         $this->post(route('panel.fat_costs.feed.store'), $this->form(['split' => '']))->assertSessionHasErrors('split');
         $this->post(route('panel.fat_costs.feed.store'), $this->form(['who' => 'chosen', 'split' => 'weight', 'units' => [(string) $c->id]]))->assertSessionHasErrors('split');
+    }
+
+    /** The doctor's bill comes after the bull was sold (batch 51). */
+    public function test_a_bill_for_an_animal_that_is_sold_is_its_cost(): void
+    {
+        $bull = $this->bull('রাজা', null, 200);
+        $this->trade('sale', $bull, ['heads' => 1, 'amount_paisa' => 9000000], ['done_on' => '2026-12-22']);
+        $this->assertSame('sold', $bull->asset()->first()->status);
+        $this->get(route('panel.fat_cattle.show', $bull))->assertOk()->assertSee('পরে আসা বিল লিখুন');
+        $this->get(route('panel.expenses.create', ['asset' => $bull->asset_id]))->assertOk()->assertSee('value="'.$bull->asset_id.'"', false);
+        $id = fn (string $code) => (string) Account::query()->where('code', $code)->value('id');
+        $form = ['voucher_date' => '2026-12-22', 'asset_id' => (string) $bull->asset_id, 'lines' => [['account_id' => $id('5290'), 'amount' => '500']], 'payments' => [['account_id' => $id('1010'), 'amount' => '500']]];
+        $this->post(route('panel.expenses.store'), $form)->assertSessionHasNoErrors();
+        $this->assertSame(50000, (int) DB::table('ledger_lines')->where('asset_id', $bull->asset_id)->where('account_id', $id('5290'))->sum('debit'));
+        $this->post(route('panel.incomes.store'), $form)->assertSessionHasErrors();
     }
 
     public function test_the_same_as_yesterday_follows_the_lot_and_all_of_it_goes_back(): void
@@ -232,5 +248,22 @@ class FatCostsTest extends TestCase
         // They were never here: the whole wage is of the one that was.
         $rows = LabourShares::of($this->business, '2026-12-01', '2026-12-20', 100000);
         $this->assertSame([[(string) $a->id, 100000]], array_map(fn (array $r) => [(string) $r['unit']?->id, $r['paisa']], $rows));
+    }
+
+    /** Batch 51: feed of a past day is shared by the weights known on that day. */
+    public function test_feed_of_a_past_day_goes_by_the_weights_of_that_day(): void
+    {
+        $lot = $this->lot();
+        $a = $this->bull('রাজা', $lot, 200);
+        $this->bull('বাদশা', $lot, 300);
+        // Weighed for the first time after that day: that weight, not the average of the others.
+        $c = $this->bull('কালু', $lot);
+        $this->record($a, 'weight', ['done_on' => '2026-12-18', 'qty' => 240]);
+        $this->record($a, 'weight', ['done_on' => '2026-12-22', 'qty' => 400]);
+        $this->record($c, 'weight', ['done_on' => '2026-12-22', 'qty' => 460]);
+        $this->post(route('panel.fat_costs.feed.store'), $this->form(['done_on' => '2026-12-20', 'who' => 'lot:'.$lot, 'split' => 'weight']))->assertSessionHasNoErrors();
+        $this->assertSame(['কালু' => 4.6, 'বাদশা' => 3.0, 'রাজা' => 2.4], $this->got('ভুসি'));
+        $this->post(route('panel.fat_costs.feed.store'), $this->form(['name' => 'আজকের', 'qty' => '11.6', 'who' => 'lot:'.$lot, 'split' => 'weight']))->assertSessionHasNoErrors();
+        $this->assertSame(['কালু' => 4.6, 'বাদশা' => 3.0, 'রাজা' => 4.0], $this->got('আজকের'));
     }
 }

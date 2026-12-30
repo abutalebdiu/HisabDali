@@ -84,7 +84,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900">{{ $call->business?->name ?? __('ai_usage.people') }}</p>
-                            <p class="text-xs text-gray-500">{{ Display::date($call->created_at) }} {{ $call->created_at?->timezone(AiSettings::get('timezone'))->format('H:i') }} · {{ $call->feature }}</p>
+                            <p class="text-xs text-gray-500">{{ Display::day($call->created_at) }} {{ $call->created_at?->timezone(AiSettings::get('timezone'))->format('H:i') }} · {{ $call->feature }}</p>
                             <p class="text-xs text-gray-500">{{ $call->user?->name ?? '—' }} · {{ __('ai_calls.tokens_n', ['n' => Display::number((string) ($call->input_tokens + $call->output_tokens))]) }}</p>
                         </div>
                         <div class="text-right">@include('ai::ai_calls._status', ['call' => $call])</div>
@@ -110,7 +110,7 @@
                 <tbody>
                     @foreach ($calls as $call)
                         <tr>
-                            <td class="whitespace-nowrap"><a href="{{ route('admin.ai_calls.show', $call) }}" class="text-indigo-700 hover:underline">{{ Display::date($call->created_at) }} {{ $call->created_at?->timezone(AiSettings::get('timezone'))->format('H:i') }}</a></td>
+                            <td class="whitespace-nowrap"><a href="{{ route('admin.ai_calls.show', $call) }}" class="text-indigo-700 hover:underline">{{ Display::day($call->created_at) }} {{ $call->created_at?->timezone(AiSettings::get('timezone'))->format('H:i') }}</a></td>
                             <td>{{ $call->business?->name ?? __('ai_usage.people') }}</td>
                             <td>{{ $call->user?->name ?? '—' }}</td>
                             <td class="font-mono text-xs">{{ $call->feature }}</td>

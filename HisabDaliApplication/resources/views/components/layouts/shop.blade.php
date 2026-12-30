@@ -75,7 +75,7 @@
 
     <footer class="border-t border-gray-200 bg-white">
         <div class="mx-auto max-w-6xl px-4 py-6 grid gap-3 text-sm text-gray-500 sm:flex sm:items-center sm:justify-between">
-            <span>{{ __('site.footer.rights', ['year' => Display::digits(date('Y'))]) }}</span>
+            <span>{{ __('site.footer.rights', ['year' => Display::digits(now('Asia/Dhaka')->format('Y'))]) }}</span>
             <div class="flex flex-wrap gap-x-5 gap-y-2 whitespace-nowrap">
                 <a class="hover:text-emerald-700" href="{{ route('home') }}">{{ __('site.nav.home') }}</a>
                 <a class="hover:text-emerald-700" href="{{ route('shop.order_status') }}">{{ __('site.shop.hero_track') }}</a>

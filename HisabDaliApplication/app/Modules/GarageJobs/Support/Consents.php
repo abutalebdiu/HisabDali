@@ -18,6 +18,10 @@ use Illuminate\Support\Facades\DB;
  * the lines come to more than was agreed plus what the owner allows. Work
  * under warranty that costs nothing needs no yes.
  *
+ * The sum is the one the customer pays, VAT with it (with_vat, batch 51). A
+ * yes of before that was given for the lines without VAT and is still held
+ * against them.
+ *
  * Added by hand (batch 47).
  */
 final class Consents
@@ -50,9 +54,9 @@ final class Consents
     /**
      * The customer has to be asked first: before the work, and before the bill.
      *
-     * @param  int|null  $paisa  what it comes to; null = the sum of the lines
+     * @param  array{pays: int, sum: int}|null  $now  what it comes to: what the customer pays, and that without VAT on top; null = by the lines of the card
      */
-    public static function missing(J $job, ?int $paisa = null, ?Business $business = null): bool
+    public static function missing(J $job, ?array $now = null, ?Business $business = null): bool
     {
         $business ??= Business::query()->findOrFail($job->business_id);
 
@@ -60,15 +64,15 @@ final class Consents
             return false;
         }
 
-        $paisa ??= Lines::estimate($job);
+        $now ??= Lines::pays($job, $business);
 
-        if ($job->free && $paisa === 0) {
+        if ($job->free && $now['pays'] === 0) {
             return false;
         }
 
         $limit = self::limit($job, $business);
 
-        return $limit === null || $paisa > $limit;
+        return $limit === null || (self::last($job)->with_vat ? $now['pays'] : $now['sum']) > $limit;
     }
 
     /**
@@ -84,7 +88,7 @@ final class Consents
             $row = Jobs::lock($job);
             Jobs::assertOpen($row);
             $row->refused() && throw new GarageJobException('refused');
-            $estimate = Lines::estimate($row);
+            $estimate = Lines::pays($row)['pays'];
             $paisa = isset($data['agreed_paisa']) ? (int) $data['agreed_paisa'] : $estimate;
             $day = filled($data['said_on'] ?? null) ? (string) $data['said_on'] : Jobs::today();
 
@@ -100,7 +104,7 @@ final class Consents
             }
 
             $yes = new C;
-            $yes->forceFill(['job_id' => $row->getKey(), 'business_id' => $row->business_id, 'agreed_paisa' => $paisa, 'estimate_paisa' => $estimate, 'said_by' => Jobs::text($data['said_by'] ?? null, 60), 'how' => $data['how'], 'said_on' => $day, 'words' => Jobs::text($data['words'] ?? null, 200), 'created_by' => $userId, 'created_at' => now()])->save();
+            $yes->forceFill(['job_id' => $row->getKey(), 'business_id' => $row->business_id, 'agreed_paisa' => $paisa, 'estimate_paisa' => $estimate, 'with_vat' => true, 'said_by' => Jobs::text($data['said_by'] ?? null, 60), 'how' => $data['how'], 'said_on' => $day, 'words' => Jobs::text($data['words'] ?? null, 200), 'created_by' => $userId, 'created_at' => now()])->save();
             Audit::record('service.garage.job.agreed', $row->operation, summary: __('garage_jobs.audit.agreed', ['code' => $row->code(), 'how' => __('garage_jobs.how.'.$yes->how, [], 'bn')], 'bn'), business: $row->business_id);
 
             if (($data['start'] ?? false) && in_array($row->step, [J::TAKEN, J::LOOKING, J::WAITING_YES], true) && ! self::missing($row)) {

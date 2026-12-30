@@ -237,6 +237,7 @@ return [
         'meetings' => 'Meetings and decisions',
         'building_funds' => 'Reserve and other funds',
         'building_works' => 'Big repairs',
+        'gate_book' => 'Gate book',
         'club_donors' => 'Donors',
         'club_dues' => 'Subscriptions of members',
         'staff_funds' => 'Tax, provident fund and gratuity',

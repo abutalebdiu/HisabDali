@@ -114,7 +114,7 @@ final class Cows
     {
         return DB::transaction(function () use ($b, $data, $buy, $userId) {
             $data = ['form' => LivestockUnit::ANIMAL, 'kind' => 'cow'] + $data;
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $unit = Units::create($b, $data, $userId);
 
             if ($unit->dairy()->exists()) {
@@ -168,7 +168,7 @@ final class Cows
     {
         return DB::transaction(function () use ($mother, $data, $userId) {
             $b = Business::query()->findOrFail($mother->business_id);
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $mother = Heads::lock($mother)->load(['asset', 'dairy']);
             $calf = Units::create($b, [
                 'form_key' => $data['form_key'], 'form' => LivestockUnit::ANIMAL, 'kind' => $data['kind'] ?? $mother->kind, 'name' => filled($data['name'] ?? null) ? $data['name'] : (filled($data['tag'] ?? null) ? $data['tag'] : self::calfName($mother)),

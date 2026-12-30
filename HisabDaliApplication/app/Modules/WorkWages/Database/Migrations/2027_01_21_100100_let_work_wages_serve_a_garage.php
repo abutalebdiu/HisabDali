@@ -24,7 +24,7 @@ return new class extends Migration
         $this->allow(self::OLD);
     }
 
-    /** The rule of each table as it stands, with these trades in it. How the database writes a list of words differs (a restored copy has more casts), so the whole condition on the trade is taken. @param list<string> $trades */
+    /** The rule of each table as it stands, with these trades in it. How the database writes a list of words differs (a restored copy has more casts), so the whole condition on the trade is taken, and no bracket more (mended in batch 51: a rule that a later migration wrote anew has the casts inside the list). @param list<string> $trades */
     private function allow(array $trades): void
     {
         if (DB::getDriverName() !== 'pgsql') {
@@ -35,7 +35,7 @@ return new class extends Migration
 
         foreach (self::TABLES as $table) {
             $rule = (string) DB::scalar('select pg_get_constraintdef(oid) from pg_constraint where conname = ? and conrelid = ?::regclass', [$table.'_check', $table]);
-            $new = preg_replace('/\(trade\)::text = ANY \(\(?ARRAY\[[^\]]*\]\)?(::text\[\])?\)/', $in, $rule, 1, $n);
+            $new = preg_replace('/\(trade\)::text = ANY \((?:\(ARRAY\[[^\]]*\]\)::text\[\]|ARRAY\[[^\]]*\])\)/', $in, $rule, 1, $n);
 
             if ($n !== 1) {
                 throw new RuntimeException('The rule of '.$table.' is not as expected: '.$rule);

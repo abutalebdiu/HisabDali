@@ -64,14 +64,14 @@ class DocumentExpiryController extends Controller
         return response()->streamDownload(function () use ($documents, $owners) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [
+            \App\Support\Csv::put($out, [
                 __('documents.fields.title'), __('documents.fields.kind'), __('documents.fields.number'), __('documents.fields.owner'),
                 __('documents.fields.taken_on'), __('documents.fields.expires_on'), __('documents.expiry.days_left'),
             ]);
 
             foreach ($documents as $document) {
                 $owner = $owners[$document->documentable_type.':'.$document->documentable_id] ?? null;
-                fputcsv($out, array_map(self::plainCell(...), [
+                \App\Support\Csv::put($out, array_map(self::plainCell(...), [
                     $document->displayTitle(),
                     Document::kindLabel((string) $document->kind),
                     (string) $document->number,

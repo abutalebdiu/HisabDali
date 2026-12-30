@@ -14,6 +14,7 @@ use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\IncomeExpense\Support\IncomeExpenseSettings;
 use App\Modules\Ledger\Support\LedgerReport;
 use App\Modules\Ledger\Support\Money;
+use App\Modules\MessMoney\Support\MonthGate;
 use App\Modules\Vouchers\Support\VoucherAccess;
 use App\Modules\Vouchers\Support\VoucherException;
 use App\Modules\Vouchers\Support\Vouchers;
@@ -50,6 +51,7 @@ abstract class CategoryVoucherController extends Controller
             ->orderByDesc('voucher_date')->orderByDesc('created_at')
             ->paginate((int) IncomeExpenseSettings::get('per_page'))
             ->withQueryString();
+        $vouchers->getCollection()->each(\App\Modules\Payroll\Support\SalaryVeil::voucher(...));
 
         return view('income_expense::'.$this->name().'.index', [
             'vouchers' => $vouchers,
@@ -64,7 +66,7 @@ abstract class CategoryVoucherController extends Controller
 
     public function create(Request $request): View
     {
-        $pickers = CategoryVouchers::pickers($this->type(), $request->query('operation'));
+        $pickers = CategoryVouchers::pickers($this->type(), $request->query('operation'), $request->query('asset'));
         $pick = fn (string $key, array $options) => array_key_exists((string) $request->query($key), $options) ? (string) $request->query($key) : null;
 
         return view('income_expense::'.$this->name().'.create', [
@@ -101,7 +103,7 @@ abstract class CategoryVoucherController extends Controller
             // Batch 30 (M48.05): a fund that is short, or zakat for something else, is told at the fund.
             $at = $e instanceof VoucherException && in_array($e->field(), ['fund_id', 'fund_sure'], true) ? [$e->field() => $message] : [];
 
-            $back = back()->withInput()->with('error', $message);
+            $back = back()->withInput()->with('error', $message)->with('error_link', MonthGate::link($e));
 
             return $at === [] ? $back : $back->withErrors($at);
         }
@@ -114,6 +116,7 @@ abstract class CategoryVoucherController extends Controller
     {
         $this->guard($voucher);
         $voucher->load(['lines', 'party', 'operation', 'asset', 'creator', 'reverser', 'referencedBy']);
+        \App\Modules\Operations\Support\OthersWork::voucher(\App\Modules\Payroll\Support\SalaryVeil::voucher($voucher));
 
         $accounts = Account::query()->whereIn('id', $voucher->lines->pluck('account_id')->filter()->unique()->all())->get()->keyBy(fn ($a) => (string) $a->id);
 
@@ -153,7 +156,7 @@ abstract class CategoryVoucherController extends Controller
                 throw $e;
             }
 
-            return back()->with('error', $message);
+            return back()->with('error', $message)->with('error_link', MonthGate::link($e));
         }
 
         return redirect()->route('panel.'.$this->name().'.show', $voucher)

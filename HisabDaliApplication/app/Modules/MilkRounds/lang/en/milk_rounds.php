@@ -40,6 +40,7 @@ return [
     'gate' => 'Milk sold for cash at the farm does not belong here.',
     'gate_link' => 'Write a cash sale of milk',
     'done' => ['saved' => 'Saved: :time, milk of :n customers. In all :sum litres were given at this time.', 'same' => 'Saved; no litres were changed.'],
+    'notice' => ['title' => 'A milk round is not written', 'body' => ':rounds: nobody wrote who got how much milk. Write it now and it is not missing on the bill of the month.', 'today' => ['morning' => 'this morning', 'evening' => 'this evening'], 'yesterday' => ['morning' => 'yesterday morning', 'evening' => 'yesterday evening']],
     'audit' => [
         'written' => 'Milk round of :day, :time written or put right: :n customers, :sum litres in all',
         'wait_kept' => 'Milk of the days after a medicine was kept apart: :who (:day, :time)',

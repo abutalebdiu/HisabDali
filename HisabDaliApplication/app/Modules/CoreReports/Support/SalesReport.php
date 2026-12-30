@@ -443,6 +443,7 @@ final class SalesReport
     {
         $out = [];
         $units = $groupBy === 'item' ? self::unitSymbols($rows) : [];
+        $groupBy === 'voucher' && \App\Modules\Vouchers\Support\VoucherAccess::know(array_column($rows, 'voucher_id'));
 
         foreach ($rows as $r) {
             $money = fn (string $k) => Fmt::money(isset($r[$k]) ? (int) $r[$k] : null);
@@ -456,7 +457,7 @@ final class SalesReport
                     'party' => $r['party_name'] ?? __('core_reports.sales.cash_buyer'),
                     'goods' => $r['goods'],
                     'due_now' => $r['due_now'] === null ? '—' : Fmt::money((int) $r['due_now']),
-                    'url' => route('panel.vouchers.show', $r['voucher_id']),
+                    'url' => \App\Modules\Vouchers\Support\VoucherAccess::url((string) $r['voucher_id']),
                 ];
             } else {
                 $none = match ($groupBy) {

@@ -209,11 +209,28 @@ class StatementLinkTest extends TestCase
 
     public function test_guessing_is_slowed_down(): void
     {
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 20; $i++) {
             $this->get('/h/abcdefghijk')->assertNotFound();
         }
         $this->get('/h/abcdefghijk')->assertStatus(429);
         $this->get('/h/short')->assertNotFound();
+    }
+
+    /** Batch 51: at the end of a month many people of one phone company, who have one address, open their links in the same minute. */
+    public function test_a_right_code_is_not_held_up_by_others_with_the_same_address(): void
+    {
+        $this->channel('link');
+        [, $code] = \App\Modules\Parties\Support\StatementLinks::make($this->party('রহিম মিয়া'), null);
+        for ($i = 0; $i < 60; $i++) {
+            $this->get('/h/'.$code)->assertOk();
+        }
+        for ($i = 0; $i < 25; $i++) {
+            $this->get('/h/abcdefghijk');
+        }
+        $this->get('/h/abcdefghijk')->assertStatus(429);
+        $this->get('/h/'.$code)->assertOk()->assertSee('রহিম মিয়া');
+        // From another address nobody is stopped.
+        $this->withServerVariables(['REMOTE_ADDR' => '10.9.8.7'])->get('/h/abcdefghijk')->assertNotFound();
     }
 
     public function test_the_settings_say_the_cost_and_who_may_stop_a_link(): void

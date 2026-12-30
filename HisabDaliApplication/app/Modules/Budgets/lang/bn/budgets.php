@@ -70,6 +70,8 @@ return [
         'left' => ':month: :limit-এর মধ্যে :used খরচ হয়েছে, বাকি :left।',
         'over' => ':month: বাজেট :limit, খরচ হয়েছে :used। :left বেশি।',
         'home' => ':month: কত হলো আর কত বাকি, বাজেটের পাতায় দেখুন।',
+        // Batch 51: a home is not told which budget.
+        'home_title' => 'একটা বাজেটের বেশির ভাগ খরচ হয়েছে', 'home_title_over' => 'একটা বাজেট পার হয়েছে',
     ],
 
     'settings' => [

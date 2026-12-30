@@ -3,7 +3,7 @@
     use App\Modules\Ledger\Support\Money; use App\Modules\Stock\Support\Num; use App\Modules\Stock\Support\StockQty; use App\Support\Access\Access; use App\Support\Display;
     $item = $order->item; $unit = $item->unitSymbol(); $b = \App\Support\Access\CurrentBusiness::get(); $code = Display::digits((string) $order->operation->code);
     $q = fn (int $milli) => Display::quantity(Num::format($milli, 3)); $t = fn ($i, int $milli) => ($milli < 0 ? '−' : '').StockQty::text($i, Num::format(abs($milli), 3), $b);
-    $any = $f['good'] + $f['spoilt'] > 0; $books = $sees && $money && Route::has('panel.vouchers.show') && Access::allows('core.ledger.voucher.view'); $papers = $sees && Route::has('panel.stock.papers') && Access::allows('core.inventory.stock.view');
+    $any = $f['good'] + $f['spoilt'] > 0; $books = $sees && $money && \App\Modules\Vouchers\Support\VoucherAccess::canView('factory_run'); $papers = $sees && Route::has('panel.stock.papers') && Access::allows('core.inventory.stock.view');
 @endphp
 <x-layouts.panel :title="$code">
     <a href="{{ route('panel.factory_orders.index') }}" class="btn-link !px-0">← {{ __('factory_orders.title') }}</a>

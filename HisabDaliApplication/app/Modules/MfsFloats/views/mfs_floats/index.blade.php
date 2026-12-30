@@ -37,7 +37,7 @@
                     </dl>
                     <p class="mt-3 flex flex-wrap gap-3 text-sm">
                         @if ($move)<a class="btn-link !px-0" href="{{ route('panel.mfs_floats.fill', ['to' => $r['account_id']]) }}">{{ __('mfs_floats.fill_it') }}</a><a class="btn-link !px-0" href="{{ route('panel.mfs_floats.fill', ['from' => $r['account_id']]) }}">{{ __('mfs_floats.give_back') }}</a>@endif
-                        @allowed('core.ledger.cashbook.view')<a class="btn-link !px-0" href="{{ route('panel.cashbook.index', ['account' => $r['account_id']]) }}">{{ __('mfs_floats.all_moves') }}</a>@endallowed
+                        @allowed('core.ledger.ledger.view')<a class="btn-link !px-0" href="{{ route('panel.cashbook.index', ['account' => $r['account_id']]) }}">{{ __('mfs_floats.all_moves') }}</a>@endallowed
                     </p>
                 </li>
             @endforeach

@@ -82,7 +82,7 @@ class PilotBusinessesTest extends TestCase
     /** @return list<string> titles told to the owner */
     private function told(Business $business): array
     {
-        return DB::table('notifications')->where('user_id', $business->owner_id)->where('channel', 'in_app')->orderBy('created_at')->pluck('title')->all();
+        return DB::table('notifications')->where('user_id', $business->owner_id)->where('channel', 'in_app')->orderBy('created_at')->orderBy('id')->pluck('title')->all();
     }
 
     public function test_a_chosen_business_outside_the_district_gets_the_module_and_loses_it_again(): void

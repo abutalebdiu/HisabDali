@@ -40,14 +40,14 @@ class LeaveBalanceController extends Controller
         return response()->streamDownload(function () use ($data) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('hr.fields.number'), __('hr.fields.name'), __('hr.fields.post_id'), __('hr_leave.fields.kind_id'), ...array_map(fn ($k) => __('hr_leave.balance.'.$k), ['given', 'carried', 'adjusted', 'used', 'waiting', 'left'])]);
+            \App\Support\Csv::put($out, [__('hr.fields.number'), __('hr.fields.name'), __('hr.fields.post_id'), __('hr_leave.fields.kind_id'), ...array_map(fn ($k) => __('hr_leave.balance.'.$k), ['given', 'carried', 'adjusted', 'used', 'waiting', 'left'])]);
 
             foreach ($data['employees'] as $employee) {
                 foreach ($data['kinds'] as $kind) {
                     $b = $data['balances'][(string) $employee->getKey()][(string) $kind->getKey()];
                     // A name that starts like a formula stays a name in Excel.
                     $cells = array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : (string) $v, [$employee->number, $employee->displayName(), $employee->post?->name, $kind->name]);
-                    fputcsv($out, [...$cells, ...array_map(fn ($k) => $b[$k] === null ? __('hr_leave.balance.no_limit') : LeaveBook::plain($b[$k]), ['given', 'carried', 'adjusted', 'used', 'waiting', 'left'])]);
+                    \App\Support\Csv::put($out, [...$cells, ...array_map(fn ($k) => $b[$k] === null ? __('hr_leave.balance.no_limit') : LeaveBook::plain($b[$k]), ['given', 'carried', 'adjusted', 'used', 'waiting', 'left'])]);
                 }
             }
 

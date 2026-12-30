@@ -14,6 +14,7 @@
     <div class="sm:col-span-2">
         <x-form.textarea name="notes" :label="__('documents.fields.notes')" :value="$document->notes" maxlength="500" rows="2" />
     </div>
+    <p class="help sm:col-span-2">{{ __('documents.identity.help') }}</p>
     <div class="sm:col-span-2">
         @include('documents::partials.type_hints', ['hints' => \App\Modules\Documents\Support\DocumentTypes::hints($kinds)])
     </div>

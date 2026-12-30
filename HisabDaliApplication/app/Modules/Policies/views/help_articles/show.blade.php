@@ -16,7 +16,7 @@
                 {{ $article->title() }}
                 <span @class(['rounded-full px-2 py-0.5 text-xs font-normal ring-1 ring-inset', 'bg-emerald-50 text-emerald-700 ring-emerald-200' => $live, 'bg-amber-50 text-amber-800 ring-amber-200' => ! $live])>{{ __('help_articles.options.status.'.$article->status) }}</span>
             </h1>
-            <p class="text-sm text-gray-500 mt-0.5">{{ __('help_articles.options.category.'.$article->category) }} · {{ __('help_articles.fields.sort') }} {{ Display::number($article->sort) }} · {{ __('help_articles.last_changed', ['date' => Display::date($article->updated_at)]) }}</p>
+            <p class="text-sm text-gray-500 mt-0.5">{{ __('help_articles.options.category.'.$article->category) }} · {{ __('help_articles.fields.sort') }} {{ Display::number($article->sort) }} · {{ __('help_articles.last_changed', ['date' => Display::day($article->updated_at)]) }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.help_articles.edit', $article) }}" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('ui.edit') }}</a>

@@ -17,7 +17,8 @@
         <section class="card">
             <h2 class="mb-2 font-semibold">{{ __('build_goods.one_is') }}</h2>
             <table class="table"><thead><tr><th>{{ __('build_goods.unit') }}</th><th>{{ __('build_goods.is') }}</th><th class="text-right">{{ __('build_goods.columns.price') }}</th></tr></thead><tbody>
-                @foreach ($units as $id => $u)<tr><td>{{ BuildUnits::word($u['key']) }}</td><td>{{ (string) $id === (string) $item->base_unit_id ? __('build_goods.kept_in') : Display::quantity(rtrim(rtrim(Num::format($u['factor'], 6), '0'), '.')).' '.BuildUnits::word((string) $item->baseUnit?->key) }}</td><td class="text-right">{{ $item->sell_price === null ? '—' : Reckoner::money(Num::mulDiv(Num::parse((string) $item->sell_price, 2), $u['factor'], 1000000)) }}</td></tr>@endforeach
+                @php $priceLine = \App\Modules\PriceChanges\Support\PriceNow::lines(\App\Support\Access\CurrentBusiness::get(), [(string) $item->id])->get((string) $item->id); @endphp {{-- batch 51: the price as typed --}}
+                @foreach ($units as $id => $u)<tr><td>{{ BuildUnits::word($u['key']) }}</td><td>{{ (string) $id === (string) $item->base_unit_id ? __('build_goods.kept_in') : Display::quantity(rtrim(rtrim(Num::format($u['factor'], 6), '0'), '.')).' '.BuildUnits::word((string) $item->baseUnit?->key) }}</td><td class="text-right">{{ $item->sell_price === null ? '—' : Reckoner::money(\App\Modules\PriceChanges\Support\PriceNow::sell($item, $u['factor'], $priceLine)) }}</td></tr>@endforeach
             </tbody></table>
             @if ($good->kind === 'rod')<p class="help">{{ __('build_goods.metre_line', ['kg' => Display::number(rtrim(rtrim((string) $good->kg_metre, '0'), '.'))]) }} {{ __('build_goods.source') }}</p>@endif
             @include('price_changes::partials.last')

@@ -52,7 +52,7 @@ class ChargePagesTest extends TestCase
         $this->get(route('panel.vouchers.show', $voucher))->assertOk()->assertSee(route('panel.flat_charges.receipt', $receipt), false)->assertSee('ফ্ল্যাটের টাকা জমা');
         $this->assertStringStartsWith('HC', $voucher->number);
         $this->get(route('panel.flat_charges.flat', $flat))->assertOk()->assertSee('ডিসেম্বর ২০২৬')->assertDontSee('সার্ভিস চার্জ, নভেম্বর ২০২৬');
-        $this->get(route('panel.flat_charges.receipts', ['day' => '2026-12-23']))->assertOk()->assertSee('B২');
+        $this->get(route('panel.flat_charges.receipts', ['day' => '2026-12-23']))->assertOk()->assertSee('B2');
         $this->post(route('panel.flat_charges.receipt.undo', $receipt), ['reason' => ''])->assertSessionHasErrors('reason');
         $this->post(route('panel.flat_charges.receipt.undo', $receipt), ['reason' => 'ভুল ফ্ল্যাটে লেখা'])->assertSessionHasNoErrors();
         $this->get(route('panel.flat_charges.receipt', $receipt))->assertOk()->assertSee('বাতিল');
@@ -64,7 +64,7 @@ class ChargePagesTest extends TestCase
     {
         $c1 = Flats::add($this->building, ['number' => 'C1'], $this->buildingUserId);
         $post = fn (array $with) => $this->from(route('panel.flat_charges.rates'))->post(route('panel.flat_charges.rates.store'), $with + ['way' => 'equal', 'charge' => '১০০০', 'month' => '2026-12', 'pick' => [...$this->ids()]]);
-        $post(['way' => 'size', 'rate' => '2'])->assertSessionHasErrors(['pick' => 'মাপ লেখা নেই: C১। আগে মাপ লিখুন বা ফ্ল্যাটটি বাদ দিন।']);
+        $post(['way' => 'size', 'rate' => '2'])->assertSessionHasErrors(['pick' => 'মাপ লেখা নেই: C1। আগে মাপ লিখুন বা ফ্ল্যাটটি বাদ দিন।']);
         $post(['charge' => ''])->assertSessionHasErrors('charge');
         $post(['pick' => []])->assertSessionHasErrors('pick');
         $post(['pick' => [(string) Str::uuid()]])->assertSessionHasErrors('pick');
@@ -99,7 +99,7 @@ class ChargePagesTest extends TestCase
         $this->post(route('panel.flat_charges.levies.store'), $form)->assertSessionHasNoErrors();
         $this->assertSame([1, 6000_00], [Levies::all($this->building)->count(), Levies::find($this->building, $key)->asked]);
         $this->get(route('panel.flat_charges.levies'))->assertOk()->assertSee('৪ টি ফ্ল্যাট এখনো দেয়নি');
-        $this->get(route('panel.flat_charges.levy', $key))->assertOk()->assertSee('B২')->assertSee('৳৬,০০০');
+        $this->get(route('panel.flat_charges.levy', $key))->assertOk()->assertSee('B2')->assertSee('৳৬,০০০');
         $this->get(route('panel.flat_charges.levy', (string) Str::uuid()))->assertNotFound();
         $this->post(route('panel.flat_charges.levy.cancel', $key), ['reason' => 'লাগবে না', 'flat' => (string) $this->flats['A1']->getKey()])->assertSessionHasNoErrors();
         $this->assertSame(3, Levies::find($this->building, $key)->flats);
@@ -151,7 +151,7 @@ class ChargePagesTest extends TestCase
         $this->take($this->flats['A1'], 6000_00);
         $this->take($this->flats['A2'], 5000_00);
         $this->get(route('panel.flat_charges.dues'))->assertOk()->assertSee('৪ টি ফ্ল্যাটের মোট বাকি ৳১৭,০০০')->assertSee('এ মাসের: ৳১,০০০')->assertSee('১ থেকে ৩ মাস: ৳২,০০০')->assertSee('৩ মাসের বেশি: ৳১৪,০০০')->assertSee('সুবিধামতো দিয়ে দিলে উপকার হয়')->assertDontSee('1711000705');
-        $this->get(route('panel.flat_charges.dues', ['q' => 'তানভীর']))->assertOk()->assertSee('B২')->assertDontSee('কামাল হোসেন');
+        $this->get(route('panel.flat_charges.dues', ['q' => 'তানভীর']))->assertOk()->assertSee('B2')->assertDontSee('কামাল হোসেন');
         $this->get(route('panel.flat_charges.dues.print'))->assertOk()->assertSee('৳১৭,০০০');
         $this->get(route('panel.flat_charges.dues.print', ['export' => 'xlsx']))->assertOk()->assertDownload();
 

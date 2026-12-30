@@ -15,7 +15,7 @@ final class Members implements LocationMetric
     public function values(string $businessId, array $period): array
     {
         $n = DB::table('memberships')->where('business_id', $businessId)->where('status', 'active')
-            ->where('created_at', '<=', $period['to'].' 23:59:59')->count();
+            ->where('created_at', '<', \Carbon\CarbonImmutable::parse($period['to'], 'Asia/Dhaka')->addDay()->utc())->count();
 
         return $n > 0 ? [['asset_id' => null, 'dimension' => '', 'value' => (float) $n]] : [];
     }

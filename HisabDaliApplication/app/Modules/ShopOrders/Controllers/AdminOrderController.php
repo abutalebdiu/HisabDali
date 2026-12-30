@@ -93,7 +93,7 @@ class AdminOrderController extends Controller
         return response()->streamDownload(function () use ($filters) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_values((array) __('shop_order.admin.csv')));
+            \App\Support\Csv::put($out, array_values((array) __('shop_order.admin.csv')));
             $taka = fn (int $paisa) => number_format($paisa / 100, 2, '.', '');
 
             $filters->query()->with(['business', 'shopOrder'])->chunkById(500, function ($orders) use ($out, $taka) {
@@ -101,7 +101,7 @@ class AdminOrderController extends Controller
 
                 foreach ($orders as $order) {
                     $district = Locations::district($order->buyer_district);
-                    fputcsv($out, array_map(self::cell(...), [
+                    \App\Support\Csv::put($out, array_map(self::cell(...), [
                         $order->number, $order->shopOrder?->number, $order->placed_at?->copy()->timezone('Asia/Dhaka')->format('Y-m-d H:i'), $order->business?->name, $order->buyer_name, $order->maskedMobile(),
                         $district === null ? '' : SampleCatalog::t($district), $order->stateLabel(), __('site.checkout.payments.'.$order->payment_method.'.title'), __('shop_order.admin.money.'.$order->payment_state),
                         $taka($order->items_paisa), $taka($order->vat_paisa), $taka($order->delivery_paisa), $taka($order->total_paisa), $taka($commission[(string) $order->id] ?? 0),

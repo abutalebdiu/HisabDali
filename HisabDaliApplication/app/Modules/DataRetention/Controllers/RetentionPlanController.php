@@ -62,8 +62,8 @@ class RetentionPlanController extends Controller
         return response()->streamDownload(function () use ($run) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['class', 'table', 'kind', 'older_than', 'past_period', 'on_hold', 'oldest_day', 'next_days', 'removed', 'error'], escape: '');
-            $run->lines()->each(fn (RetentionRunLine $l) => fputcsv($out, [$l->class_key, $l->table_name, $l->kind, $l->cutoff?->timezone('Asia/Dhaka')->format('Y-m-d H:i'), $l->due, $l->held, $l->oldest?->toDateString(), $l->soon, $l->removed, $l->error], escape: ''));
+            \App\Support\Csv::put($out, ['class', 'table', 'kind', 'older_than', 'past_period', 'on_hold', 'oldest_day', 'next_days', 'removed', 'error'], escape: '');
+            $run->lines()->each(fn (RetentionRunLine $l) => \App\Support\Csv::put($out, [$l->class_key, $l->table_name, $l->kind, $l->cutoff?->timezone('Asia/Dhaka')->format('Y-m-d H:i'), $l->due, $l->held, $l->oldest?->toDateString(), $l->soon, $l->removed, $l->error], escape: ''));
             fclose($out);
         }, 'retention-'.$run->mode.'-'.$run->started_at->timezone('Asia/Dhaka')->format('Ymd-Hi').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }

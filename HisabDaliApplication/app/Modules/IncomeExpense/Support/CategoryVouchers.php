@@ -165,6 +165,12 @@ final class CategoryVouchers
                 $query->where($column, $filters[$column]);
             }
         }
+        // Batch 51: whose commission it is cannot be found by looking for the person, the booking or the words either.
+        if (! empty($filters['party_id']) || ! empty($filters['operation_id']) || ! empty($filters['q'])) {
+            foreach (\App\Modules\Payroll\Support\SalaryVeil::marks() as $mark) {
+                $query->whereRaw("meta->>'{$mark}' is null");
+            }
+        }
         if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
@@ -275,7 +281,7 @@ final class CategoryVouchers
     }
 
     /** Pickers of the form and the filters. */
-    public static function pickers(string $type, mixed $keepOperation = null): array
+    public static function pickers(string $type, mixed $keepOperation = null, mixed $keepAsset = null): array
     {
         // A closed cycle stays in the list only when asked for, so the type can say why it is refused.
         $keepOperation = is_string($keepOperation) && \Illuminate\Support\Str::isUuid($keepOperation) ? $keepOperation : null;
@@ -291,7 +297,7 @@ final class CategoryVouchers
             'parties' => Party::query()->pickable()->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($n, $id) => [(string) $id => $n])->all(),
             // Batch 25 (M30.02): wages, electricity and the like of a flock or a pond too.
             // Batch 28 (M45.02): the projects of a contractor (the page of costs of sites uses the same writer).
-            'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation) + \App\Modules\LivestockBooks\Support\Books::operationOptions() + Operation::options(Operation::PROJECT, $keepOperation)
+            'operations' => Operation::options(Operation::CROP_CYCLE, $keepOperation) + \App\Modules\LivestockBooks\Support\Books::operationOptions($type === 'expense', $keepOperation) + Operation::options(Operation::PROJECT, $keepOperation)
                 // Batch 29 (M47): the projects of a freelancer.
                 + Operation::options(Operation::FREELANCE, $keepOperation)
                 // Batch 30 (M48.04): building and repair of a mosque.
@@ -306,7 +312,8 @@ final class CategoryVouchers
                 + Operation::options(Operation::GARAGE_JOB, $keepOperation)
                 // Batch 45 (M76.04): the chambers of a doctor who has several.
                 + \App\Modules\ChamberPlaces\Support\Places::operationOptions($keepOperation),
-            'assets' => Asset::options(),
+            // Batch 51: an animal that was sold not long ago too, for a bill of the doctor that came later.
+            'assets' => Asset::options() + ($type === 'expense' ? \App\Modules\LivestockBooks\Support\Books::goneOptions(is_string($keepAsset) && \Illuminate\Support\Str::isUuid($keepAsset) ? $keepAsset : null) : []),
             'activities' => self::activityOptions(),
         ];
     }

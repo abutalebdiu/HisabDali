@@ -71,7 +71,7 @@
                         @endphp
                         <tr class="border-b border-gray-200 align-top">
                             <td class="py-1.5 pr-3">{{ $document->displayTitle() }}@if ($document->title)<span class="block text-xs text-gray-500">{{ $document::kindLabel((string) $document->kind) }}</span>@endif</td>
-                            <td class="py-1.5 pr-3">{{ Display::digits((string) $document->number) }}</td>
+                            <td class="py-1.5 pr-3">{{ Display::code((string) $document->number) }}</td>
                             <td class="py-1.5 pr-3">{{ DocumentOwners::label($owner) }}</td>
                             <td class="py-1.5 pr-3 whitespace-nowrap">{{ $document->expires_on ? Display::date($document->expires_on) : __('documents.expiry.no_date') }}</td>
                             <td class="py-1.5 whitespace-nowrap">@if ($left !== null){{ $left < 0 ? __('documents.expiry.over', ['days' => Display::number((string) abs($left))]) : ($left === 0 ? __('documents.expiry.today') : __('documents.expiry.left', ['days' => Display::number((string) $left)])) }}@endif</td>

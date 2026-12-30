@@ -89,8 +89,8 @@
                         <span class="h-11 w-11 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 grid place-items-center">@include('site.partials.icon', ['name' => $document->isImage() ? 'eye' : 'doc', 'class' => 'h-5 w-5'])</span>
                         <span class="min-w-0 flex-1">
                             <span class="font-medium block truncate">{{ $document->displayTitle() }}</span>
-                            <span class="text-xs text-gray-500 block truncate">{{ $document::kindLabel($document->kind) }}@if ($document->number) · {{ Display::number($document->number) }}@endif</span>
-                            <span class="text-xs text-gray-500 block truncate">{{ DocumentOwners::label($owner) }} · {{ Display::date($document->created_at) }} · {{ $document->sizeText() }}</span>
+                            <span class="text-xs text-gray-500 block truncate">{{ $document::kindLabel($document->kind) }}@if ($document->number) · {{ Display::code($document->number) }}@endif</span>
+                            <span class="text-xs text-gray-500 block truncate">{{ DocumentOwners::label($owner) }} · {{ Display::day($document->created_at) }} · {{ $document->sizeText() }}</span>
                             @if ($pageCounts[(string) $document->getKey()] ?? 0)<span class="text-xs text-gray-500 block">{{ __('documents.pages') }}: {{ Display::number((string) ($pageCounts[(string) $document->getKey()] + 1)) }}</span>@endif
                             @if ($filter === 'active')@include('documents::partials.end_date', ['document' => $document])@endif
                         </span>
@@ -116,7 +116,7 @@
                     @foreach ($documents as $document)
                         @php $owner = $owners[$document->documentable_type.':'.$document->documentable_id] ?? null; @endphp
                         <tr class="border-b border-gray-50 hover:bg-gray-50">
-                            <td class="px-4 py-2.5"><a href="{{ route('panel.documents.show', $document) }}" class="font-medium text-emerald-700 hover:underline">{{ $document->displayTitle() }}</a>@if ($document->number)<span class="block text-xs text-gray-500">{{ __('documents.fields.number') }}: {{ Display::number($document->number) }}</span>@endif @if ($pageCounts[(string) $document->getKey()] ?? 0)<span class="block text-xs text-gray-500">{{ __('documents.pages') }}: {{ Display::number((string) ($pageCounts[(string) $document->getKey()] + 1)) }}</span>@endif</td>
+                            <td class="px-4 py-2.5"><a href="{{ route('panel.documents.show', $document) }}" class="font-medium text-emerald-700 hover:underline">{{ $document->displayTitle() }}</a>@if ($document->number)<span class="block text-xs text-gray-500">{{ __('documents.fields.number') }}: {{ Display::code($document->number) }}</span>@endif @if ($pageCounts[(string) $document->getKey()] ?? 0)<span class="block text-xs text-gray-500">{{ __('documents.pages') }}: {{ Display::number((string) ($pageCounts[(string) $document->getKey()] + 1)) }}</span>@endif</td>
                             <td class="px-4 py-2.5">{{ $document::kindLabel($document->kind) }}</td>
                             <td class="px-4 py-2.5">
                                 @php $url = DocumentOwners::url($owner); @endphp
@@ -124,7 +124,7 @@
                                 <span class="block text-xs text-gray-500">{{ DocumentOwners::kindLabel($owner) }}</span>
                             </td>
                             <td class="px-4 py-2.5 whitespace-nowrap">@if ($document->expires_on){{ Display::date($document->expires_on) }} @if ($filter === 'active')<span class="block">@include('documents::partials.end_date', ['document' => $document])</span>@endif @endif</td>
-                            <td class="px-4 py-2.5 whitespace-nowrap">{{ Display::date($document->created_at) }}</td>
+                            <td class="px-4 py-2.5 whitespace-nowrap">{{ Display::day($document->created_at) }}</td>
                             <td class="px-4 py-2.5 text-right whitespace-nowrap">{{ $document->sizeText() }}</td>
                         </tr>
                     @endforeach

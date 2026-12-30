@@ -1,5 +1,5 @@
 {{-- M13.18 VAT: the tabs on top of the VAT pages. Written by hand. --}}
-@php $business = \App\Support\Access\CurrentBusiness::get(); $on = fn (string $code) => \App\Modules\Reports\Support\ModuleSwitch::on($business, $code); // batch 49: a register opens only with its module
+@php $business = \App\Support\Access\CurrentBusiness::get(); $on = fn (string $code) => \App\Modules\Reports\Support\ModuleSwitch::on($business, $code) || \App\Modules\ModuleRegistry\Support\OldPapers::written($business, $code); // batch 49: a register opens only with its module, or while there are papers in it (batch 51)
 $tabs = array_filter([
     ['panel.vat.summary', 'panel.vat.summary', __('vat.summary.title'), 'core.ledger.vat.view'],
     $on('M12') ? ['panel.vat.sales_register', 'panel.vat.sales_register', __('vat.registers.sales_title'), 'core.ledger.vat.view'] : null,

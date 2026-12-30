@@ -54,7 +54,7 @@ class BatchController extends Controller
         return view('livestock::batches.show', [
             'batch' => $batch, 'unit' => $batch->unit, 'heads' => Heads::of($batch), 'figures' => UnitFigures::many([(string) $batch->livestock_unit_id])['b-'.$id] ?? null, 'waiting' => Records::waiting($batch->unit, $batch), 'next' => Care::next('livestock_batch_id', [$id]),
             'weights' => UnitFigures::weights($batch->unit, $batch), 'deaths' => Records::manyDeaths($batch), 'records' => $batch->unit->records()->where('livestock_batch_id', $id)->with(['batchKind'])->limit((int) LivestockSettings::get('last_records'))->get(),
-            'cost' => Access::allows('agri.livestock.profit.view') ? (UnitFigures::costs($this->business(), [], [$batch])['b-'.$id] ?? 0) : null, 'kinds' => $batch->isRunning() ? Records::kindsFor($batch->unit, $batch) : [], 'today' => LivestockSettings::today(), 'formKey' => (string) Str::uuid(),
+            'cost' => Access::allows('agri.livestock.profit.view') ? (UnitFigures::costs($this->business(), [], [$batch])['b-'.$id] ?? 0) : null, 'kinds' => $batch->isRunning() ? Records::kindsFor($batch->unit, $batch) : ($batch->unit->isPond() || $batch->operation->status !== 'completed' ? [] : Records::LATE), 'today' => LivestockSettings::today(), 'formKey' => (string) Str::uuid(),
         ]);
     }
 

@@ -145,7 +145,7 @@ final class FishSales
 
     public static function lock(Business $business): void
     {
-        DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->value('id');
+        DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->value('id');
     }
 
     /** All kilos of a harvest. */

@@ -273,6 +273,7 @@ final class SalesService
 
             $voucher = Vouchers::create($business, 'sale_return', $header, [...$lines, ...$refunds], $userId, $origin, $channel);
             PackageReturns::after($sale, $voucher, $uses, $userId);
+            \App\Modules\GarageMechanics\Support\Commission::returned($sale, $userId); // batch 51 (M84.04): the commission of work that was given back
             PartySms::afterPost($voucher, $userId); // M10.05 statement SMS (Parties module)
 
             return $voucher;

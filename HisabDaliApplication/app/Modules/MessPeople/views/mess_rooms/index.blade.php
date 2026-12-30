@@ -16,7 +16,7 @@
                 <ul class="mt-2 divide-y divide-gray-100 text-sm">
                     @foreach ($room->seats->filter(fn ($s) => ($s->archived_at !== null) === $away) as $seat)
                         @php $who = $seat->stays->first()?->member; @endphp
-                        <li class="flex justify-between gap-2 py-2"><span>{{ $seat->label }}@if ($seat->rent_paisa)<span class="text-gray-500"> · {{ Money::show($seat->rent_paisa) }}</span>@endif</span>
+                        <li class="flex justify-between gap-2 py-2"><span>{{ $seat->label }}@if ($rent = $seat->rentIn(\App\Modules\Mess\Support\Mess::thisMonth()))<span class="text-gray-500"> · {{ Money::show($rent) }}</span>@endif</span>
                             <span>@if ($who)<a href="{{ route('panel.mess_members.show', $who) }}" class="btn-link !p-0">{{ $who->name() }}</a>@elseif ($seat->archived_at)<span class="text-gray-500">{{ $w('is_away') }}</span>@else<span class="font-medium text-emerald-800">{{ $w('free') }}</span>@endif</span></li>
                     @endforeach
                 </ul>

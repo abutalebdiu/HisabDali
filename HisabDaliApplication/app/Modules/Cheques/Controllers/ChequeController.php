@@ -175,7 +175,7 @@ class ChequeController extends Controller
     {
         $parties = Party::query()->pickable($keep)->orderBy('name')
             ->limit(1000)->get(['id', 'name', 'mobile'])
-            ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->mobile ? ' · '.$p->mobile : '')])->all();
+            ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.$p->mobileHint()])->all();
 
         return [
             'parties' => $parties,

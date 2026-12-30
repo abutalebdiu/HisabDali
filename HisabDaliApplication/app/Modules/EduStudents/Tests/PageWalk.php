@@ -49,8 +49,8 @@ trait PageWalk
                 continue;
             }
 
-            if ($response->status() !== 200) {
-                $faults[] = $response->status().' '.$path.' from '.$from.($response->exception ? ': '.$response->exception->getMessage() : '');
+            if ($response->getStatusCode() !== 200) {
+                $faults[] = $response->getStatusCode().' '.$path.' from '.$from.($response->exception ? ': '.$response->exception->getMessage() : '');
 
                 continue;
             }

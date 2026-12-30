@@ -116,7 +116,7 @@
             </div>
         </div>
         <div class="border-t border-gray-200">
-            <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-gray-500">{{ __('site.footer.rights', ['year' => \App\Support\Display::digits(date('Y'))]) }}</p>
+            <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-gray-500">{{ __('site.footer.rights', ['year' => \App\Support\Display::digits(now('Asia/Dhaka')->format('Y'))]) }}</p>
         </div>
     </footer>
 </body>

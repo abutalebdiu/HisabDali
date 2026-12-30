@@ -44,7 +44,7 @@ final class ClothList
 
             return [(string) $g->getKey() => [
                 'n' => $of->count(), 'qty' => (float) $of->sum(fn (ClothVariant $v) => $v->item->stockQty()), 'low' => $of->filter(fn (ClothVariant $v) => $v->item->stockState() === 'low')->count(), 'out' => $of->filter(fn (ClothVariant $v) => $v->item->stockState() === 'out')->count(),
-                'from' => $prices->min(), 'to' => $prices->max(), 'words' => implode(' · ', array_filter([Display::digits(implode(', ', $sizes)), $of->pluck('colour')->filter()->unique()->implode(', ')])),
+                'from' => $prices->min(), 'to' => $prices->max(), 'words' => implode(' · ', array_filter([Display::codes(implode(', ', $sizes)), $of->pluck('colour')->filter()->unique()->implode(', ')])),
             ]];
         })->all();
     }
@@ -89,7 +89,7 @@ final class ClothList
         foreach ($rows->groupBy('cloth_good_id') as $of) {
             $rank = array_flip(ClothGrid::sorted($of->pluck('size')->unique()->values()->all()));
             $out[] = ['name' => (string) $of[0]->good->name, 'items' => $of->sortBy(fn (ClothVariant $v) => $rank[$v->size])->sortBy('colour', SORT_STRING)->sortBy('design', SORT_STRING)->values()->map(fn (ClothVariant $v) => [
-                'id' => (string) $v->item_id, 'words' => Display::digits($v->words()) ?: (string) $v->good->name, 'left' => StockQty::text($v->item, $v->item->stockQty()), 'out' => $v->item->stockState() === 'out',
+                'id' => (string) $v->item_id, 'words' => Display::codes($v->words(), ' · ') ?: (string) $v->good->name, 'left' => StockQty::text($v->item, $v->item->stockQty()), 'out' => $v->item->stockState() === 'out',
             ])->all()];
         }
 

@@ -29,18 +29,20 @@ final class OnlineMath
      * @return array{on_hand: int, reserved: int, online: int, open: int, short: int}
      *                                                                                online: an order may still take; open: the shop may sell; short: reserved beyond what is there
      */
-    public static function split(int $onHand, int $reserved, string $mode, int $given = 0, int $safety = 0): array
+    public static function split(int $onHand, int $reserved, string $mode, int $given = 0, int $safety = 0, int $expired = 0): array
     {
         $reserved = max(0, $reserved);
         $left = $onHand - $reserved;
+        // Batch 51: what is out of date lies in the store, but no order can take it.
+        $good = $left - max(0, $expired);
         $given = $mode === self::FIXED ? max(0, $given) : 0;
 
         return [
             'on_hand' => $onHand,
             'reserved' => $reserved,
             'online' => match ($mode) {
-                self::FIXED => min($given, max(0, $left)),
-                self::SHARED => max(0, $left - max(0, $safety)),
+                self::FIXED => min($given, max(0, $good)),
+                self::SHARED => max(0, $good - max(0, $safety)),
                 default => 0,
             },
             'open' => max(0, $left - $given),

@@ -20,7 +20,7 @@ final class ClosedBusinesses
             return ['months' => $months, 'rows' => [], 'closed' => $closed];
         }
 
-        $last = "greatest(businesses.closed_at::date, coalesce((select max(v.voucher_date) from vouchers v where v.business_id = businesses.id), businesses.closed_at::date))";
+        $last = "greatest((businesses.closed_at at time zone 'UTC' at time zone 'Asia/Dhaka')::date, coalesce((select max(v.voucher_date) from vouchers v where v.business_id = businesses.id), (businesses.closed_at at time zone 'UTC' at time zone 'Asia/Dhaka')::date))";
         $rows = Holds::free(DB::table('businesses'), 'closed_business', 'id')->where('status', 'closed')->whereNotNull('closed_at')
             ->whereRaw($last.' < ?', [Periods::cut($months)->toDateString()])
             ->selectRaw("id, name, {$last}::text as last_on, ({$last} + make_interval(months => ?))::date::text as due_on", [$months])->orderBy('due_on')->orderBy('id')->limit(200)->get()->all();

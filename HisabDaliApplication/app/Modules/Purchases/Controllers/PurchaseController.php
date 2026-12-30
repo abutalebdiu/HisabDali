@@ -69,17 +69,17 @@ class PurchaseController extends Controller
         return response()->streamDownload(function () use ($rows, $open) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('purchases.fields.number'), __('purchases.fields.voucher_date'), __('purchases.fields.party_id'), __('purchases.fields.supplier_memo_no'),
+            \App\Support\Csv::put($out, [__('purchases.fields.number'), __('purchases.fields.voucher_date'), __('purchases.fields.party_id'), __('purchases.fields.supplier_memo_no'),
                 __('purchases.fields.total'), __('purchases.fields.paid'), __('purchases.fields.due'), __('purchases.fields.open_due'), __('purchases.fields.status')]);
 
             foreach ($rows as $v) {
-                fputcsv($out, [$v->number, $v->voucher_date?->toDateString(), $v->party?->name ?? __('purchases.cash_purchase'), data_get($v->meta, 'supplier_memo_no'),
+                \App\Support\Csv::put($out, [$v->number, $v->voucher_date?->toDateString(), $v->party?->name ?? __('purchases.cash_purchase'), data_get($v->meta, 'supplier_memo_no'),
                     Num::taka($v->total_paisa), Num::taka($v->paid_paisa), Num::taka($v->total_paisa - $v->paid_paisa), Num::taka($open[$v->id] ?? 0),
                     __('purchases.options.status.'.$v->status)]);
             }
 
             fclose($out);
-        }, 'purchases-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'purchases-'.now('Asia/Dhaka')->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function create(Request $request): View
@@ -196,6 +196,7 @@ class PurchaseController extends Controller
     {
         $purchase->load(['party', 'creator', 'reverser', 'lines' => fn ($q) => $q->orderBy('line_no'),
             'lines.item.baseUnit', 'lines.unit', 'lines.store', 'lines.account', 'lines.paidFrom', 'lines.asset']);
+        \App\Modules\Operations\Support\OthersWork::voucher($purchase); // batch 51
 
         $journal = $purchase->journal_entry_id ? JournalEntry::query()->with('lines.account')->find($purchase->journal_entry_id) : null;
         $movements = $purchase->movements()->with(['item.baseUnit', 'store'])->get();

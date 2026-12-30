@@ -168,7 +168,7 @@ class BankReconController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
 
             foreach ($rows as $row) {
-                fputcsv($out, $row, escape: '');
+                \App\Support\Csv::put($out, $row, escape: '');
             }
 
             fclose($out);

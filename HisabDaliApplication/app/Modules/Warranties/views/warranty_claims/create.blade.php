@@ -30,7 +30,7 @@
         <section class="card space-y-3">
             <h2 class="font-semibold">{{ __('warranty_claims.customer') }}</h2>
             @if ($warranty?->sale?->party)<p class="text-sm">{{ $warranty->sale->party->name }}</p><p class="help !mt-0">{{ __('warranty_claims.customer_other') }}</p>@else<p class="help !mt-0">{{ __('warranty_claims.customer_help') }}</p>@endif
-            @allowed('core.party.party.view')@if ($parties !== [])<x-form.select name="party_id" :label="__('warranty_claims.fields.party_id')" :options="$parties" />@endif @endallowed
+            @allowed('core.party.party.view')@if ($parties !== [])<x-form.select name="party_id" :label="__('warranty_claims.fields.party_id')" :options="$parties" />@include('parties::partials.find_by_mobile', ['for' => 'party_id'])@endif @endallowed {{-- the box: batch 51 --}}
             <div class="grid gap-3 sm:grid-cols-2"><x-form.text name="name" :label="__('warranty_claims.fields.name')" maxlength="100" /><x-form.mobile name="mobile" :label="__('warranty_claims.fields.mobile')" /></div>
             @if ($errors->has('same_person'))<p class="error">{{ $errors->first('same_person') }}</p><x-form.checkbox name="same_person" :label="__('warranty_claims.same')" />@endif
         </section>

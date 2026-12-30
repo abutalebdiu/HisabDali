@@ -57,11 +57,11 @@
                     </div>
                     <div>
                         <dt class="text-gray-500">{{ __('business.fields.started') }}</dt>
-                        <dd class="font-medium mt-0.5">{{ Display::date($business->created_at) }}</dd>
+                        <dd class="font-medium mt-0.5">{{ Display::day($business->created_at) }}</dd>
                     </div>
                 </dl>
                 <div class="grid grid-cols-3 border-t border-gray-100 text-center text-sm">
-                    <a href="{{ route('panel.staff.index') }}" class="py-3 hover:bg-gray-50"><span class="block text-lg font-semibold">{{ Display::number($counts['staff']) }}</span><span class="text-gray-500">{{ __('business.count_staff') }}</span></a>
+                    @allowed('core.business.member.view')<a href="{{ route('panel.staff.index') }}" class="py-3 hover:bg-gray-50">@else<div class="py-3">@endallowed<span class="block text-lg font-semibold">{{ Display::number($counts['staff']) }}</span><span class="text-gray-500">{{ __('business.count_staff') }}</span>@allowed('core.business.member.view')</a>@else</div>@endallowed
                     <div class="py-3 border-x border-gray-100"><span class="block text-lg font-semibold">{{ Display::number($counts['modules']) }}</span><span class="text-gray-500">{{ __('business.count_modules') }}</span></div>
                     <div class="py-3"><span class="block text-lg font-semibold">{{ $days !== null ? Display::number($days) : '—' }}</span><span class="text-gray-500">{{ __('business.count_trial') }}</span></div>
                 </div>

@@ -32,7 +32,7 @@
         <tr><td>{{ $t('challan.customer') }}</td><td class="num" style="white-space:normal">{{ $load->party?->name }}</td></tr>
         <tr><td>{{ $t('challan.from') }}</td><td class="num" style="white-space:normal">{{ $load->from_place }}</td></tr>
         <tr><td>{{ $t('challan.to') }}</td><td class="num" style="white-space:normal">{{ $load->to_place }}</td></tr>
-        <tr><td>{{ $t('challan.vehicle') }}</td><td class="num" style="white-space:normal">{{ PrintLayout::num($layout, $vehicle) }}</td></tr>
+        <tr><td>{{ $t('challan.vehicle') }}</td><td class="num" style="white-space:normal">{{ PrintLayout::code($layout, $vehicle) }}</td></tr>
         @if ($trip->driver)<tr><td>{{ $t('challan.driver') }}</td><td class="num" style="white-space:normal">{{ $trip->driver->displayName() }}@if ($trip->helper), {{ $t('challan.helper', ['name' => $trip->helper]) }}@endif</td></tr>@endif
     </table>
     <table class="grid">

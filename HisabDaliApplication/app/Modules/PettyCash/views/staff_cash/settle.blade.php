@@ -72,7 +72,7 @@
             <ul class="divide-y divide-gray-100">
                 @foreach ($settlements as $s)
                     <li class="py-2 text-sm flex justify-between gap-2">
-                        <span><a href="{{ route('panel.vouchers.show', $s) }}" class="btn-link !px-0">{{ $s->number }}</a>@if (isset($photoCounts[$s->id])) · {{ __('record_photos.count', ['n' => Display::number($photoCounts[$s->id])]) }}@endif · {{ Display::date($s->voucher_date) }}@if ($s->status !== 'posted') · {{ __('petty_cash.reversal') }}@endif</span>
+                        <span><x-book-link :voucher="$s" class="btn-link !px-0">{{ $s->number }}</x-book-link>@if (isset($photoCounts[$s->id])) · {{ __('record_photos.count', ['n' => Display::number($photoCounts[$s->id])]) }}@endif · {{ Display::date($s->voucher_date) }}@if ($s->status !== 'posted') · {{ __('petty_cash.reversal') }}@endif</span>
                         <span class="font-medium">{{ Money::show((int) $s->total_paisa - (int) $s->paid_paisa) }}</span>
                     </li>
                 @endforeach

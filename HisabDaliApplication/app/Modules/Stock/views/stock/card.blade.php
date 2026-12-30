@@ -87,7 +87,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <p class="font-medium">{{ __('stock.types.'.$m->movement_type) }}</p>
-                            <p class="text-xs text-gray-500">{{ Display::date($m->occurred_on) }} · {{ $m->store?->name }}@if ($r['paper']) · <a href="{{ $r['paper'][1] }}" class="underline">{{ $r['paper'][0] }}</a>@endif</p>
+                            <p class="text-xs text-gray-500">{{ Display::date($m->occurred_on) }} · {{ $m->store?->shownName() }}@if ($r['paper']) · <a href="{{ $r['paper'][1] }}" class="underline">{{ $r['paper'][0] }}</a>@endif</p>
                             @if ($m->reason)<p class="text-xs text-gray-600 mt-0.5">{{ $m->reason }}</p>@endif
                         </div>
                         <div class="text-right shrink-0">
@@ -124,7 +124,7 @@
                                 @if ($m->shortage)<span class="rounded-full bg-rose-50 text-rose-700 px-2 py-0.5 text-xs" title="{{ __('stock.card.shortage_mark') }}">{{ __('stock.shortage_word') }}</span>@endif
                                 @if ($m->reason)<span class="block text-xs text-gray-500">{{ $m->reason }}</span>@endif
                             </td>
-                            <td>{{ $m->store?->name }}</td>
+                            <td>{{ $m->store?->shownName() }}</td>
                             <td class="text-right text-emerald-700">{{ $r['in'] ? $r['qty'] : '' }}</td>
                             <td class="text-right text-rose-700">{{ $r['in'] ? '' : $r['qty'] }}</td>
                             <td @class(['text-right whitespace-nowrap', 'text-rose-700' => $r['leftShort']])>{{ $r['left'] }}</td>

@@ -29,7 +29,7 @@ final class Rooms
     public static function all(Business $business, bool $away = false): Collection
     {
         return self::query($business)->when($away, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNotNull('archived_at')->orWhereHas('seats', fn (Builder $s) => $s->whereNotNull('archived_at'))), fn (Builder $q) => $q->whereNull('archived_at'))
-            ->with(['seats' => fn ($q) => $q->orderBy('label'), 'seats.stays' => fn ($q) => $q->whereNull('until_on'), 'seats.stays.member.party'])->get()->sortBy('name', SORT_NATURAL)->values();
+            ->with(['seats.rents', 'seats' => fn ($q) => $q->orderBy('label'), 'seats.stays' => fn ($q) => $q->whereNull('until_on'), 'seats.stays.member.party'])->get()->sortBy('name', SORT_NATURAL)->values();
     }
 
     public static function query(Business $business): Builder
@@ -82,18 +82,20 @@ final class Rooms
         });
     }
 
-    /** The rent is the measure by which the rent of the mess is shared (M54.05), from the month that is not closed yet. @throws MessException seat_name */
-    public static function changeSeat(Business $business, MessSeat $seat, string $label, ?int $rentPaisa): void
+    /** The rent is the measure by which the rent of the mess is shared (M54.05), from the month $from on (SeatRents). @throws MessException seat_name, rent_month */
+    public static function changeSeat(Business $business, MessSeat $seat, string $label, ?int $rentPaisa, ?string $from = null): void
     {
-        DB::transaction(function () use ($business, $seat, $label, $rentPaisa) {
+        DB::transaction(function () use ($business, $seat, $label, $rentPaisa, $from) {
             Mess::lock($business);
+            $seat->refresh();
 
             if (MessSeat::query()->withoutGlobalScope('business')->where('room_id', $seat->room_id)->whereKeyNot($seat->getKey())->whereNull('archived_at')->where('label', $label)->exists()) {
                 throw new MessException('mess_people.errors.seat_name', 'label', ['name' => $label]);
             }
 
-            $seat->forceFill(['label' => $label, 'rent_paisa' => $rentPaisa])->save();
-            $seat->wasChanged() && Audit::record('home.mess.seat.changed', $seat, summary: __('mess_people.audit.seat_changed', [], 'bn'), business: $business);
+            $rent = SeatRents::set($business, $seat, $rentPaisa, $from);
+            $seat->forceFill(['label' => $label])->save();
+            ($rent || $seat->wasChanged()) && Audit::record('home.mess.seat.changed', $seat, summary: __('mess_people.audit.seat_changed', [], 'bn'), business: $business);
         });
     }
 

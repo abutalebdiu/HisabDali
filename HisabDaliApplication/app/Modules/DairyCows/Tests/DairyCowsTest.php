@@ -101,7 +101,7 @@ class DairyCowsTest extends TestCase
         // A word that follows from the age is not kept; another one is.
         $this->assertSame([null, 'calf'], [$same->dairy->stage, $said->dairy->stage]);
         $this->put(route('panel.dairy_cows.settings.save'), ['heifer_months' => '৮', 'drop_pct' => '৩০', 'notice' => '0'])->assertSessionHasNoErrors()->assertRedirect();
-        $this->assertSame(['heifer_months' => 8, 'drop_pct' => 30, 'notice' => 0], DairySettings::of($this->business->refresh()));
+        $this->assertSame(['heifer_months' => 8, 'drop_pct' => 30, 'notice' => 0, 'round_notice' => 1], DairySettings::of($this->business->refresh()));
         $this->assertSame('heifer', Cows::group(Cows::find($this->business, (string) $calf->id)));
         $this->clean($this->get(route('panel.dairy_cows.settings')));
         $this->put(route('panel.dairy_cows.settings.save'), ['heifer_months' => '2', 'drop_pct' => 'x'])->assertSessionHasErrors(['heifer_months', 'drop_pct']);

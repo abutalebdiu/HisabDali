@@ -75,7 +75,7 @@ class RentHouse extends Model
 
     public function label(): string
     {
-        return Display::digits((string) $this->name);
+        return Display::code((string) $this->name);
     }
 
     public function kindLabel(): string

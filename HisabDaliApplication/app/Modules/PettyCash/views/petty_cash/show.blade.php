@@ -58,12 +58,13 @@
             <p class="text-sm text-gray-500">{{ __('petty_cash.no_history') }}</p>
         @else
             <ul class="divide-y divide-gray-100">
+                @php \App\Modules\Vouchers\Support\VoucherAccess::know(collect($history)->pluck('voucher_id')); @endphp
                 @foreach ($history as $row)
                     <li class="py-2.5 flex items-start gap-3">
                         <div class="min-w-0 flex-1">
                             <p class="text-sm">
                                 @if ($row['voucher_id'] && $hasVoucherPage)
-                                    <a href="{{ route('panel.vouchers.show', $row['voucher_id']) }}" class="font-medium hover:underline">{{ $row['number'] }}</a>
+                                    <x-book-link :voucher="$row['voucher_id']" class="font-medium hover:underline">{{ $row['number'] }}</x-book-link>
                                 @elseif ($row['number'])
                                     <span class="font-medium">{{ $row['number'] }}</span>
                                 @endif

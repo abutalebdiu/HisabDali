@@ -56,7 +56,7 @@ final class PriceLists
             }
 
             if ($list->is_default) {
-                DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+                DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
                 PriceList::withoutGlobalScope('business')->where('business_id', $business->getKey())
                     ->where('kind', $list->kind)->where('is_default', true)
                     ->when($list->exists, fn ($q) => $q->whereKeyNot($list->getKey()))

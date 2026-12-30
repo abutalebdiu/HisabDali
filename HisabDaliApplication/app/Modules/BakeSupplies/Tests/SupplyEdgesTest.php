@@ -125,7 +125,7 @@ class SupplyEdgesTest extends TestCase
             DB::flushQueryLog();
             DB::enableQueryLog();
             $do();
-            $locks = array_values(array_filter(array_column(DB::getQueryLog(), 'query'), fn ($q) => str_contains($q, 'for update')));
+            $locks = array_values(array_filter(array_column(DB::getQueryLog(), 'query'), fn ($q) => preg_match('/ for (no key )?update/', $q) === 1));
             DB::disableQueryLog();
             $at = fn (string $table) => array_key_first(array_filter($locks, fn ($q) => str_contains($q, 'from "'.$table.'"'))) ?? $this->fail($table.' is not locked');
             $this->assertLessThan($at($then), $at($first), $first.' before '.$then);

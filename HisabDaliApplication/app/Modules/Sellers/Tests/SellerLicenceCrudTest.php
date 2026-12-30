@@ -137,7 +137,7 @@ class SellerLicenceCrudTest extends TestCase
     {
         $sellerLicence = SellerLicence::create(self::FIRST);
 
-        $this->get(route('panel.seller_licences.show', $sellerLicence))->assertOk()->assertSee(\App\Support\Display::digits(self::FIRST['number']));
+        $this->get(route('panel.seller_licences.show', $sellerLicence))->assertOk()->assertSee(self::FIRST['number']); // batch 51: a number with letters stays as it was typed
         $this->get(route('panel.seller_licences.edit', $sellerLicence))->assertOk();
     }
 

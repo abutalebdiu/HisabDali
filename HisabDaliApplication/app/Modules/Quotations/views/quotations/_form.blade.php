@@ -33,7 +33,8 @@
 
 <section class="card grid gap-4 sm:grid-cols-2">
     <x-form.select name="doc_kind" :label="__('quotations.fields.doc_kind')" :value="old('doc_kind', $quotation->doc_kind)" :options="$kinds" required />
-    <x-form.select name="party_id" :label="__('quotations.fields.party_id')" :value="old('party_id', $quotation->party_id)" :options="$parties" :help="__('quotations.customer_help')" data-party />
+    <div><x-form.select name="party_id" :label="__('quotations.fields.party_id')" :value="old('party_id', $quotation->party_id)" :options="$parties" :help="__('quotations.customer_help')" data-party />
+        @include('parties::partials.find_by_mobile', ['for' => 'party_id']) {{-- batch 51 --}}</div>
     <details class="sm:col-span-2" @if (old('prospect_name', $quotation->prospect_name)) open @endif>
         <summary class="cursor-pointer text-sm text-emerald-700 font-medium">+ {{ __('quotations.new_customer') }}</summary>
         <div class="grid gap-3 sm:grid-cols-2 mt-3">

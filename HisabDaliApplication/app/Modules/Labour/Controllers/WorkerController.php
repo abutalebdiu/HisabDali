@@ -7,6 +7,7 @@ use App\Modules\Labour\Models\Attendance;
 use App\Modules\Labour\Models\Worker;
 use App\Modules\Labour\Requests\WorkerRequest;
 use App\Modules\Labour\Support\LabourSettings;
+use App\Modules\Labour\Support\PayDay;
 use App\Modules\Labour\Support\WageBook;
 use App\Modules\Labour\Support\WageDues;
 use App\Modules\Labour\Support\WageMoney;
@@ -18,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -77,7 +79,18 @@ class WorkerController extends Controller
             ],
             'filter' => $filter,
             'search' => $search,
+            'payDay' => PayDay::of(CurrentBusiness::get()),
         ]);
+    }
+
+    /** NTF-20 (batch 51): the day the workers are paid, or none. */
+    public function payDay(Request $request): RedirectResponse
+    {
+        $day = $request->validate(['pay_day' => ['nullable', 'string', Rule::in(['none', ...array_keys(PayDay::options())])]], attributes: ['pay_day' => __('workers.pay_day.field')])['pay_day'] ?? null;
+        $day = $day === 'none' ? null : $day;
+        PayDay::save(CurrentBusiness::get(), $day);
+
+        return redirect()->route('panel.workers.index')->with('success', __('workers.pay_day.saved'.($day === null ? '_none' : '')));
     }
 
     public function create(Request $request): View

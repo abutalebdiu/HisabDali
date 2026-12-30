@@ -27,6 +27,8 @@ return [
         'history' => 'What you asked before',
     ],
     'panel' => [
+        'list_intro' => 'Buyers who asked you to come again while the work was under warranty.',
+        'list_empty' => 'Nobody has asked you to come again yet.',
         'title' => 'Warranty: the buyer asks you to come again',
         'waiting' => 'Work under warranty: name a day',
         'until' => 'Name a day by :time. If you do not, it becomes a complaint for HisabDali.',

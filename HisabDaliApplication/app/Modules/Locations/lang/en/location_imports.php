@@ -45,6 +45,8 @@ return [
         'cancelled' => 'Cancelled',
     ],
     'counts' => [
+        'swapped' => 'Name goes to a neighbour',
+        'twin' => 'Maybe there already',
         'new' => 'New',
         'renamed' => 'Renamed',
         'moved' => 'Moved',
@@ -57,6 +59,8 @@ return [
         'people' => 'People with the old name',
     ],
     'count_help' => [
+        'swapped' => 'This name means another place beside it now. Old records keep only the name, so they go along with it.',
+        'twin' => 'The district has an upazila with nearly the same name or the same spot. Compare the spelling.',
         'new' => 'Will be added to the list.',
         'renamed' => 'Get the new name; the old one is remembered.',
         'moved' => 'Go under another place, with everything below them.',
@@ -94,6 +98,8 @@ return [
         'body' => 'Villages, mahallas, pourashavas and wards do not come with the software, because no official list with an open licence could be found. What is needed is the list of villages of the 2022 census of the Bangladesh Bureau of Statistics (BBS), as a CSV with the columns of the sample file, each village with its union. Pourashavas and wards come the same way: first pourashavas and wards, then villages and mahallas.',
     ],
     'show' => [
+        'swaps' => ':count names go from one place to the place beside it. :records records have these names (businesses, people, addresses, ads, orders). If you apply the file, they will belong to the new place. The samples below show which name goes where.',
+        'swaps_tick' => 'I have looked. These records go to the new place with the name, and that is right.',
         'waiting' => 'The file is waiting. Work on it starts within a few minutes.',
         'validating' => ':done of :total rows have been looked at.',
         'applying' => 'The places are being written. A big file takes a minute or two. The work goes on if you close this page.',
@@ -123,6 +129,7 @@ return [
     ],
     'changed_since' => 'The list changed after the comparison, so it was compared again. Look at it and press again.',
     'errors' => [
+        'swaps' => 'Some names go to a neighbour. Look at the comparison, tick the box below, then apply.',
         'same_file' => 'This file was already uploaded',
         'busy' => 'Another file is being applied. Try when it is done.',
         'state' => 'This cannot be done in the present state of the file.',
@@ -144,6 +151,8 @@ return [
         'unknown' => 'The file could not be read. Look at its columns and rows and try again.',
     ],
     'row' => [
+        'swapped' => '":name" means ":place" now. :n records have this name and will belong to this place.',
+        'twin' => 'Close to one on the list: :name. If it is the same place, correct the spelling, or merge them later.',
         'type' => 'type must be :type',
         'district' => 'No district with this code: :code',
         'parent_needed' => 'The code or name of the place above is missing',

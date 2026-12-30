@@ -36,7 +36,7 @@
                     <li class="py-2 flex items-start justify-between gap-3">
                         <span class="min-w-0">
                             <a href="{{ route('panel.parties.show', $log->party_id) }}" class="font-medium hover:underline">{{ $log->party?->name ?? '—' }}</a>
-                            <span class="block text-xs text-gray-500">{{ __('parties.reminder.kinds.'.$log->kind) }} · {{ Display::date($log->created_at) }} · {{ __('parties.reminder.reasons.'.($log->reason ?? 'failed')) }}</span>
+                            <span class="block text-xs text-gray-500">{{ __('parties.reminder.kinds.'.$log->kind) }} · {{ Display::day($log->created_at) }} · {{ __('parties.reminder.reasons.'.($log->reason ?? 'failed')) }}</span>
                         </span>
                         <span class="shrink-0 text-right">
                             <span class="block font-semibold text-emerald-700">{{ Money::show((int) $log->due_paisa) }}</span>
@@ -57,7 +57,7 @@
                 @foreach ($recent as $log)
                     <li class="rounded-xl border border-gray-100 p-3">
                         <span class="flex justify-between gap-2"><span class="font-medium">{{ $log->party?->name ?? '—' }}</span><span>{{ __('parties.reminder.statuses.'.$log->status) }}</span></span>
-                        <span class="block text-xs text-gray-500">{{ __('parties.reminder.kinds.'.$log->kind) }} · {{ Display::date($log->created_at) }} · {{ Money::show((int) $log->due_paisa) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('parties.reminder.kinds.'.$log->kind) }} · {{ Display::day($log->created_at) }} · {{ Money::show((int) $log->due_paisa) }}</span>
                     </li>
                 @endforeach
             </ul>
@@ -75,7 +75,7 @@
                     <tbody>
                         @foreach ($recent as $log)
                             <tr>
-                                <td class="whitespace-nowrap">{{ Display::date($log->created_at) }}</td>
+                                <td class="whitespace-nowrap">{{ Display::day($log->created_at) }}</td>
                                 <td>{{ $log->party?->name ?? '—' }}</td>
                                 <td>{{ __('parties.reminder.kinds.'.$log->kind) }}</td>
                                 <td class="text-right">{{ Money::show((int) $log->due_paisa) }}</td>

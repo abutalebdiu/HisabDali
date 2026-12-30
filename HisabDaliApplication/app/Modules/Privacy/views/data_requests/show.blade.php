@@ -29,16 +29,16 @@
         <div class="card h-fit">
             <dl class="grid gap-x-4 gap-y-2 grid-cols-[7rem_1fr] text-sm">
                 <dt class="text-gray-500">{{ __('data_requests.sent_on') }}</dt>
-                <dd>{{ Display::date($item->created_at) }}</dd>
+                <dd>{{ Display::day($item->created_at) }}</dd>
                 <dt class="text-gray-500">{{ __('data_requests.fields.due_at') }}</dt>
-                <dd @class(['text-red-700 font-medium' => $item->isOverdue()])>{{ Display::date($item->due_at) }}@if ($item->isOpen()) <span class="block text-xs">{{ DataRequests::dueLabel($item) }}</span>@endif</dd>
+                <dd @class(['text-red-700 font-medium' => $item->isOverdue()])>{{ Display::day($item->due_at) }}@if ($item->isOpen()) <span class="block text-xs">{{ DataRequests::dueLabel($item) }}</span>@endif</dd>
                 <dt class="text-gray-500">{{ __('data_requests.fields.note') }}</dt>
                 <dd>{{ $item->note ?: '—' }}</dd>
                 @if ($item->decision_note || $item->handler)
                     <dt class="text-gray-500">{{ __('data_requests.fields.decision_note') }}</dt>
                     <dd>
                         {{ $item->decision_note ?: '—' }}
-                        @if ($item->handler)<span class="block text-xs text-gray-500">{{ __('data_requests.handled_by', ['name' => $item->handler->name, 'date' => Display::date($item->updated_at)]) }}</span>@endif
+                        @if ($item->handler)<span class="block text-xs text-gray-500">{{ __('data_requests.handled_by', ['name' => $item->handler->name, 'date' => Display::day($item->updated_at)]) }}</span>@endif
                     </dd>
                 @endif
             </dl>
@@ -72,7 +72,7 @@
                     <summary class="cursor-pointer text-sm text-indigo-700">{{ __('data_requests.consents_history') }}</summary>
                     <ul class="mt-2 text-xs text-gray-600 space-y-1">
                         @foreach ($history as $row)
-                            <li>{{ Display::date($row->created_at) }} · {{ __('consents.options.consent_type.'.$row->consent_type) }} {{ $row->policy_version ? Display::digits($row->policy_version) : '' }} · {{ __('consents.options.state.'.($row->granted ? 'granted' : 'withdrawn')) }} · {{ __('consents.options.channel.'.$row->channel) }}</li>
+                            <li>{{ Display::day($row->created_at) }} · {{ __('consents.options.consent_type.'.$row->consent_type) }} {{ $row->policy_version ? Display::digits($row->policy_version) : '' }} · {{ __('consents.options.state.'.($row->granted ? 'granted' : 'withdrawn')) }} · {{ __('consents.options.channel.'.$row->channel) }}</li>
                         @endforeach
                     </ul>
                 </details>

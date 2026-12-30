@@ -211,4 +211,19 @@ class RentAroundTest extends TestCase
         RentBillsDemo::fill($business, (string) $business->owner_id);
         $this->assertSame($n, DB::table('rent_bills')->where('business_id', $business->getKey())->count());
     }
+
+    /** Batch 51: the whole month is billed on the unit he leaves within it. */
+    public function test_the_move_page_tells_of_a_bill_for_the_whole_month(): void
+    {
+        $url = route('panel.rent_tenants.move', $this->tenancy);
+        $this->get($url)->assertOk()->assertDontSee('সেই বিল দেখুন');
+        $bill = $this->billFor('2026-12');
+        // 12,000 / 31
+        $this->get($url)->assertOk()->assertSee('ডিসেম্বর ২০২৬')->assertSee('৳৩৮৭.১০')->assertSee(route('panel.rent_bills.edit', $bill));
+        \App\Modules\Tenants\Support\Tenancies::move($this->tenancy, $this->unit['B1'], '2026-12-21', $this->rentUserId);
+        // The bill itself says what it is by days.
+        $this->get(route('panel.rent_bills.edit', $bill))->assertOk()->assertSee('৩১ দিনের মধ্যে ২০ দিন');
+        app()->setLocale('en');
+        $this->get(route('panel.rent_bills.edit', $bill))->assertOk()->assertSee('20 of 31 days');
+    }
 }

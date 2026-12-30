@@ -29,7 +29,7 @@
 
     @if ($activity->isCancelled())
         <div class="card !p-4 mb-4 bg-gray-100 border-gray-300 text-sm" role="status">
-            <p class="font-medium">{{ __('activities.cancelled_on', ['date' => Display::date($activity->cancelled_at)]) }}</p>
+            <p class="font-medium">{{ __('activities.cancelled_on', ['date' => Display::day($activity->cancelled_at)]) }}</p>
             <p class="text-gray-700">{{ __('activities.fields.cancel_reason') }}: {{ $activity->cancel_reason }}</p>
         </div>
     @endif
@@ -83,7 +83,7 @@
             <dd class="whitespace-pre-line">{{ $activity->notes }}</dd>
         @endif
         <dt class="font-medium text-gray-600">{{ __('activities.fields.created_by') }}</dt>
-        <dd>{{ $activity->creator?->name }} · {{ Display::date($activity->created_at) }}</dd>
+        <dd>{{ $activity->creator?->name }} · {{ Display::day($activity->created_at) }}</dd>
     </dl>
 
     @includeIf('input_use::partials.activity_inputs', ['activity' => $activity])

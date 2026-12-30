@@ -81,6 +81,11 @@ class HomeBudgetTest extends TestCase
             $this->assertStringNotContainsString($sum, $said);
         }
         $this->assertStringContainsString('ডিসেম্বর ২০২৬', $said);
+        // Batch 51: nor which budget it was, nor how much of it.
+        $this->assertStringContainsString('একটা বাজেট পার হয়েছে', $said);
+        foreach (['বাজার', '১১৫', '115%'] as $which) {
+            $this->assertStringNotContainsString($which, $said);
+        }
         $push = $rows->firstWhere('channel', 'push');
         $push === null || $this->assertStringNotContainsString('বাজার', (string) $push->body);
         $this->assertDatabaseCount('sms_messages', 0);

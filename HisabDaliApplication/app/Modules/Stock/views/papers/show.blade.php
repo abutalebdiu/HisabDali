@@ -44,7 +44,7 @@
                                 <p class="text-sm text-gray-600">
                                     {{ Display::quantity($line->qty) }} {{ app()->getLocale() === 'en' ? $line->unit?->name_en : $line->unit?->name_bn }}
                                     @if ((float) $line->factor !== 1.0) = {{ StockQty::text($line->item, $line->qty_base, $business) }} @endif
-                                    · {{ $line->store?->name }}@if ($line->toStore) → {{ $line->toStore->name }}@endif
+                                    · {{ $line->store?->shownName() }}@if ($line->toStore) → {{ $line->toStore->shownName() }}@endif
                                 </p>
                                 @if ($line->counted_qty_base !== null)
                                     <p class="text-xs text-indigo-800">{{ __('stock.movement.count_preview', ['book' => StockQty::text($line->item, $line->book_qty_base, $business), 'counted' => StockQty::text($line->item, $line->counted_qty_base, $business), 'difference' => StockQty::text($line->item, Num::format(Num::parse((string) $line->counted_qty_base, 3) - Num::parse((string) $line->book_qty_base, 3), 3), $business)]) }}</p>
@@ -64,7 +64,7 @@
                 <ul class="divide-y divide-gray-100 text-sm">
                     @foreach ($movements as $m)
                         <li class="px-4 py-2 flex items-center justify-between gap-3">
-                            <span class="min-w-0 truncate">{{ __('stock.types.'.$m->movement_type) }} · {{ $m->item?->name }} · {{ $m->store?->name }}</span>
+                            <span class="min-w-0 truncate">{{ __('stock.types.'.$m->movement_type) }} · {{ $m->item?->name }} · {{ $m->store?->shownName() }}</span>
                             <span @class(['shrink-0 font-medium', 'text-emerald-700' => (float) $m->qty_base > 0, 'text-rose-700' => (float) $m->qty_base < 0])>{{ (float) $m->qty_base > 0 ? '+' : '−' }}{{ StockQty::text($m->item, ltrim((string) $m->qty_base, '-'), $business) }}</span>
                         </li>
                     @endforeach

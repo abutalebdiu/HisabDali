@@ -53,7 +53,7 @@
                     <span>
                         <span class="font-medium">{{ $accounts->get((string) $line->account_id)?->label() }}</span>
                         @if ($line->description)<span class="block text-sm text-gray-600">{{ $line->description }}</span>@endif
-                        <span class="block text-xs text-gray-500">{{ collect([$op?->optionLabel(), $asset?->label()])->filter()->implode(' · ') ?: __('income_expense.farm_wide_short') }}</span>
+                        <span class="block text-xs text-gray-500">{{ collect([$op?->isShown() === false ? $op->shownTitle() : $op?->optionLabel(), $asset?->label()])->filter()->implode(' · ') ?: __('income_expense.farm_wide_short') }}</span>
                     </span>
                     <span class="whitespace-nowrap">{{ Money::show((int) $line->amount_paisa) }}</span>
                 </li>
@@ -97,11 +97,11 @@
             @if ($voucher->notes)
                 <div class="sm:col-span-2"><dt class="text-gray-500">{{ __('income_expense.fields.notes') }}</dt><dd>{{ $voucher->notes }}</dd></div>
             @endif
-            @if ($voucher->journal_entry_id && Route::has('panel.journal.show'))
-                <div><dt class="text-gray-500">{{ __('income_expense.ledger') }}</dt><dd><a href="{{ route('panel.journal.show', $voucher->journal_entry_id) }}" class="text-emerald-700 hover:underline">{{ __('income_expense.see_entry') }}</a></dd></div>
+            @if ($voucher->journal_entry_id && \App\Support\Access\Access::allows('core.ledger.account.view'))
+                <div><dt class="text-gray-500">{{ __('income_expense.ledger') }}</dt><dd><x-book-link :entry="$voucher->journal_entry_id" hide class="text-emerald-700 hover:underline">{{ __('income_expense.see_entry') }}</x-book-link></dd></div>
             @endif
             @if ($voucher->status === 'reversed')
-                <div class="sm:col-span-2"><dt class="text-gray-500">{{ __('income_expense.reversal_reason') }}</dt><dd>{{ $voucher->reversal_reason }} ({{ Display::date($voucher->reversed_at) }}@if ($voucher->reverser) · {{ $voucher->reverser->name }}@endif)</dd></div>
+                <div class="sm:col-span-2"><dt class="text-gray-500">{{ __('income_expense.reversal_reason') }}</dt><dd>{{ $voucher->reversal_reason }} ({{ Display::day($voucher->reversed_at) }}@if ($voucher->reverser) · {{ $voucher->reverser->name }}@endif)</dd></div>
             @endif
         </dl>
     </section>

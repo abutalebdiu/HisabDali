@@ -328,7 +328,9 @@ class SalesTest extends TestCase
         \App\Models\BusinessModule::query()->where('business_id', $this->business->id)->whereIn('module', ['M12', 'M14'])->update(['enabled' => false]);
         \App\Modules\Reports\Support\ModuleSwitch::flush();
 
-        $this->get(route('panel.sales.index'))->assertRedirect(route('panel.home'));
+        // Batch 51: a new one is shut, the old papers stay open.
+        $this->get(route('panel.sales.create'))->assertRedirect(route('panel.home'));
+        $this->get(route('panel.sales.index'))->assertOk()->assertSee($sale->number);
         $this->get(route('panel.vouchers.index'))->assertOk()->assertSee($sale->number);
         $this->get(route('panel.vouchers.show', $sale))->assertOk()->assertSee($sale->number);
         $this->assertNull(\App\Modules\Vouchers\Support\VoucherAccess::reverseBlock($sale));

@@ -46,9 +46,9 @@ final class LaunchChecks
         'access' => ['admin_doors' => ['critical', false], 'account_doors' => ['critical', false]],
         'orders' => ['samples' => ['high', false], 'sample_pages' => ['medium', false], 'policies' => ['high', false], 'policy_lawyer' => ['high', false]],
         'uploads' => ['private_disk' => ['critical', false], 'headers' => ['medium', false]],
-        'personal' => ['encrypted' => ['critical', false], 'retention' => ['medium', false]],
+        'personal' => ['encrypted' => ['critical', false], 'sessions' => ['medium', false], 'retention' => ['medium', false]],
         'admins' => ['two_step' => ['high', false], 'known_passwords' => ['critical', false]],
-        'config' => ['debug' => ['critical', true], 'app_key' => ['critical', true], 'env' => ['high', true], 'address' => ['high', true], 'log_level' => ['low', true]],
+        'config' => ['debug' => ['critical', true], 'app_key' => ['critical', true], 'env' => ['high', true], 'address' => ['high', true], 'proxies' => ['medium', false], 'log_level' => ['low', true]],
         'backups' => ['backup' => ['high', true], 'restore' => ['high', true], 'far_copy' => ['high', false]],
         'alerts' => ['scheduler' => ['high', true], 'open_alerts' => ['high', false]],
         'payments' => ['gateways' => ['critical', false], 'test_gateway' => ['critical', true], 'constraints' => ['critical', true], 'throttle' => ['high', true]],
@@ -295,6 +295,18 @@ final class LaunchChecks
         }
 
         return self::named($bad);
+    }
+
+    /** Batch 51: what was typed into a refused form lies in the table of sessions until the next page. */
+    private static function checkSessions(): array
+    {
+        return [(bool) config('session.encrypt'), []];
+    }
+
+    /** Batch 51: a proxy stands in front and is not named: then all visitors have one address, for the brakes and the log. */
+    private static function checkProxies(): array
+    {
+        return self::named(array_filter([Proxies::unknown()]));
     }
 
     /** M26.06 (batch 49): does data past its keeping period really go at night, or is it only counted. */

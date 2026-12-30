@@ -62,7 +62,9 @@
                             <form method="POST" action="{{ route('panel.garage_jobs.line.drop', $line) }}" class="mt-2">@csrf<button type="submit" class="btn-link !px-0 text-rose-700">{{ __('garage_jobs.lines.drop') }}</button></form></details>@endif</li>
                 @endforeach</ul>
                 <div class="mt-2 border-t border-gray-200 pt-2"><p class="{{ $row }} text-sm text-gray-700"><span>{{ __('garage_jobs.lines.labour') }}</span><span>{{ Money::show($sums['labour']) }}</span></p><p class="{{ $row }} text-sm text-gray-700"><span>{{ __('garage_jobs.lines.parts') }}</span><span>{{ Money::show($sums['parts']) }}</span></p>
-                    <p class="{{ $row }} text-lg font-semibold"><span>{{ __('garage_jobs.lines.sum') }}</span><span>{{ Money::show($sums['sum']) }}</span></p>
+                    @if ($sums['added'] > 0)<p class="{{ $row }} text-sm text-gray-700"><span>{{ __('garage_jobs.lines.vat') }}</span><span>{{ Money::show($sums['added']) }}</span></p>@endif
+                    <p class="{{ $row }} text-lg font-semibold"><span>{{ __('garage_jobs.lines.sum') }}</span><span>{{ Money::show($sums['pays']) }}</span></p>
+                    @if ($sums['vat'] > 0 && $sums['added'] === 0)<p class="text-sm text-gray-600">{{ __('garage_bills.form.vat', ['sum' => Money::show($sums['vat'])]) }}</p>@endif
                     @if ($sums['open'] > 0)<p class="text-sm text-amber-900">{{ __('garage_jobs.lines.open', ['n' => Display::number($sums['open'])]) }}</p>@endif</div>
             @endif
             @if ($change)
@@ -88,11 +90,11 @@
         </section>
 
         @if ($last || ($open && ! $job->refused() && ((int) $set['ask_yes'] === 1 || $lines->isNotEmpty())))<section class="card" id="yes"><h2 class="font-semibold">{{ __('garage_jobs.yes.title') }}</h2>
-            @foreach ($job->consents as $yes)<p class="text-sm text-gray-700">{{ __('garage_jobs.yes.given', ['day' => Display::date($yes->said_on), 'how' => __('garage_jobs.how.'.$yes->how), 'sum' => Money::show($yes->agreed_paisa)]) }}@if ($yes->said_by) · {{ __('garage_jobs.yes.given_by', ['name' => $yes->said_by]) }}@endif @if ($yes->words) · {{ $yes->words }}@endif</p>@endforeach
-            @if ($asks)<p class="mt-1 text-sm text-amber-900">{{ $last ? __('garage_jobs.yes.more', ['agreed' => Money::show($last->agreed_paisa), 'sum' => Money::show($sums['sum'])]) : __('garage_jobs.yes.waits') }}</p>@endif
+            @foreach ($job->consents as $yes)<p class="text-sm text-gray-700">{{ __('garage_jobs.yes.given', ['day' => Display::date($yes->said_on), 'how' => __('garage_jobs.how.'.$yes->how), 'sum' => Money::show($yes->agreed_paisa)]) }}@if ($sums['added'] > 0 && ! $yes->with_vat) · {{ __('garage_jobs.yes.no_vat') }}@endif @if ($yes->said_by) · {{ __('garage_jobs.yes.given_by', ['name' => $yes->said_by]) }}@endif @if ($yes->words) · {{ $yes->words }}@endif</p>@endforeach
+            @if ($asks)<p class="mt-1 text-sm text-amber-900">{{ $last ? __('garage_jobs.yes.more', ['agreed' => Money::show($last->agreed_paisa), 'sum' => Money::show($last->with_vat ? $sums['pays'] : $sums['sum'])]) : __('garage_jobs.yes.waits') }}</p>@endif
             @if ($record && $change && ($asks || $last === null))
                 <form method="POST" action="{{ route('panel.garage_jobs.yes', $job) }}" class="mt-3 space-y-3" novalidate>@csrf
-                    <x-form.number name="agreed" :label="$f('agreed')" :value="$sums['sum'] > 0 ? rtrim(rtrim(number_format($sums['sum'] / 100, 2, '.', ''), '0'), '.') : null" :help="__('garage_jobs.yes.help')" class="text-lg" />
+                    <x-form.number name="agreed" :label="$f('agreed')" :value="$sums['pays'] > 0 ? rtrim(rtrim(number_format($sums['pays'] / 100, 2, '.', ''), '0'), '.') : null" :help="__($sums['added'] > 0 ? 'garage_jobs.yes.help_vat' : 'garage_jobs.yes.help')" class="text-lg" />
                     <fieldset><legend class="label">{{ $f('how') }}</legend><div class="flex flex-wrap gap-x-4">@foreach (__('garage_jobs.how') as $key => $words)<label class="inline-flex items-center gap-2 py-2"><input type="radio" name="how" value="{{ $key }}" @checked(old('how', 'here') === $key)> {{ $words }}</label>@endforeach</div>@error('how')<p class="error">{{ $message }}</p>@enderror</fieldset>
                     <details @if ($errors->hasAny(['said_by', 'said_on', 'yes_words'])) open @endif><summary class="cursor-pointer text-sm text-emerald-800">{{ $f('said_by') }}, {{ $f('said_on') }}</summary><div class="mt-2 grid gap-3 sm:grid-cols-2"><x-form.text name="said_by" :label="$f('said_by')" maxlength="60" :help="__('garage_jobs.yes.said_by_help')" /><x-form.date name="said_on" :label="$f('said_on')" :value="$today" /></div><div class="mt-2"><x-form.text name="yes_words" :label="$f('yes_words')" maxlength="200" /></div></details>
                     @if ($early)<x-form.checkbox name="start" :label="__('garage_jobs.yes.start')" :checked="true" />@endif

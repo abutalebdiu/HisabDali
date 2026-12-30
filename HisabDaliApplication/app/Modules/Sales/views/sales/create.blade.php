@@ -45,7 +45,8 @@
         {{-- Date and buyer --}}
         <section class="card grid gap-4 sm:grid-cols-2">
             <x-form.text type="date" name="voucher_date" :label="__('sales.fields.voucher_date')" :value="old('voucher_date', now('Asia/Dhaka')->toDateString())" required max="{{ now('Asia/Dhaka')->toDateString() }}" />
-            <x-form.select name="party_id" :label="__('sales.fields.party_id')" :value="old('party_id', $preset['party'])" :options="$parties" :help="__('sales.buyer_help')" />
+            <div><x-form.select name="party_id" :label="__('sales.fields.party_id')" :value="old('party_id', $preset['party'])" :options="$parties" :help="__('sales.buyer_help')" />
+                @include('parties::partials.find_by_mobile', ['for' => 'party_id']) {{-- batch 51 --}}</div>
             <details class="sm:col-span-2" @if (old('new_party_name')) open @endif>
                 <summary class="cursor-pointer text-sm text-emerald-700 font-medium">+ {{ __('sales.new_buyer') }}</summary>
                 <div class="grid gap-3 sm:grid-cols-3 mt-3">

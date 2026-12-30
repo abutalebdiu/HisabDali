@@ -79,7 +79,7 @@ final class StaffCash
         return Party::query()->where('status', Party::ACTIVE)
             ->whereHas('roles', fn ($q) => $q->whereIn('role_key', (array) PettySettings::get('staff_roles')))
             ->orderBy('name')->get(['id', 'name', 'mobile'])
-            ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->mobile ? ' · '.$p->mobile : '')])
+            ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.$p->mobileHint()])
             ->all();
     }
 

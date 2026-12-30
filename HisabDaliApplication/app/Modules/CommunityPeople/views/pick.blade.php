@@ -8,7 +8,7 @@
     @else
         <ul class="card max-w-3xl divide-y divide-gray-100 !p-0">
             @foreach ($people as $party)
-                <li class="flex items-center justify-between gap-3 px-4 py-3"><span class="min-w-0"><span class="block font-medium">{{ $party->name }}</span><span class="block text-sm text-gray-600">{{ implode(' · ', array_filter([$party->village, PeopleList::mobile($party->mobile)])) }}</span></span>
+                <li class="flex items-center justify-between gap-3 px-4 py-3"><span class="min-w-0"><span class="block font-medium">{{ $party->name }}</span><span class="block text-sm text-gray-600">{{ implode(' · ', array_filter([$party->village, \App\Support\Display::digits(\App\Support\Audit\Mask::mobile($party->mobile))])) }}</span></span>
                     <form method="POST" action="{{ $to('store') }}">@csrf<input type="hidden" name="party_id" value="{{ $party->getKey() }}"><button type="submit" class="btn-secondary shrink-0">{{ __('community_people.pick.button.'.$kind) }}</button></form></li>
             @endforeach
         </ul>

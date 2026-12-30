@@ -13,7 +13,8 @@
         <form method="POST" action="{{ route('panel.staff_cash.advance.store') }}" class="card space-y-4 max-w-2xl">
             @csrf
             <div class="grid gap-4 sm:grid-cols-2">
-                <x-form.select name="party_id" :label="__('petty_cash.advance.party_id')" :value="$party" :options="['' => __('ui.select_one')] + $staff" required />
+                <div><x-form.select name="party_id" :label="__('petty_cash.advance.party_id')" :value="$party" :options="['' => __('ui.select_one')] + $staff" required />
+                    @include('parties::partials.find_by_mobile', ['for' => 'party_id']) {{-- batch 51 --}}</div>
                 <x-form.number name="amount" :label="__('petty_cash.advance.amount')" required />
                 <x-form.select name="from_account_id" :label="__('petty_cash.advance.from_account_id')" :value="$defaultSource" :options="$sources" required />
                 @include('funds::partials.pick')

@@ -16,7 +16,7 @@
         </div>
     </div>
     @error('form')<p class="error mb-3" role="alert">{{ $message }}</p>@enderror
-    @if ($invoice->cancelled_at)<p class="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">{{ $invoice->voucher_id ? __('free_invoices.one.cancelled', ['day' => Display::date($invoice->cancelled_at), 'why' => $invoice->cancel_reason ?? '—']) : __('free_invoices.one.dropped') }}</p>@endif
+    @if ($invoice->cancelled_at)<p class="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">{{ $invoice->voucher_id ? __('free_invoices.one.cancelled', ['day' => Display::day($invoice->cancelled_at), 'why' => $invoice->cancel_reason ?? '—']) : __('free_invoices.one.dropped') }}</p>@endif
 
     <section class="card mb-4">
         <ul class="divide-y divide-gray-100 text-sm">@foreach ($invoice->lines as $line)<li class="flex justify-between gap-3 py-2"><span class="min-w-0 break-words">{{ $line->words }}<span class="block text-xs text-gray-600">{{ Display::quantity($line->qty) }} × {{ Fx::show($line->price_minor, $c) }}</span></span><span class="shrink-0 tabular-nums">{{ Fx::show($line->amount_minor, $c) }}</span></li>@endforeach</ul>
@@ -27,7 +27,7 @@
                 @if ($stand['due_minor'] > 0)<div class="flex justify-between gap-3 font-semibold text-amber-800"><dt>{{ __('free_invoices.one.due') }}</dt><dd class="tabular-nums">{{ Fx::show($stand['due_minor'], $c) }}</dd></div>@endif @endif
         </dl>
         @if ($invoice->total_paisa !== null && $invoice->isForeign())<p class="mt-2 text-xs text-gray-600">{{ __('free_invoices.booked_at', ['rate' => Fx::showRate((string) $invoice->rate, $c), 'amount' => Money::show($invoice->total_paisa)]) }}</p>@endif
-        <p class="mt-2 text-xs text-gray-600">@if ($invoice->issued_on){{ __('free_invoices.fields.day') }}: {{ Display::date($invoice->issued_on) }} · @endif @if ($invoice->due_on){{ __('free_invoices.due_on', ['day' => Display::date($invoice->due_on)]) }} · @endif{{ __('free_invoices.by', ['name' => $invoice->creator?->name ?? '—']) }}@if ($invoice->voucher) · <a href="{{ route('panel.vouchers.show', $invoice->voucher_id) }}" class="underline">{{ __('free_invoices.voucher') }}</a>@endif</p>
+        <p class="mt-2 text-xs text-gray-600">@if ($invoice->issued_on){{ __('free_invoices.fields.day') }}: {{ Display::date($invoice->issued_on) }} · @endif @if ($invoice->due_on){{ __('free_invoices.due_on', ['day' => Display::date($invoice->due_on)]) }} · @endif{{ __('free_invoices.by', ['name' => $invoice->creator?->name ?? '—']) }}@if ($invoice->voucher) <x-book-link :voucher="$invoice->voucher_id" hide before="· " class="underline">{{ __('free_invoices.voucher') }}</x-book-link>@endif</p>
         @if ($invoice->note)<p class="mt-2 whitespace-pre-line text-sm">{{ $invoice->note }}</p>@endif
     </section>
 
@@ -54,7 +54,7 @@
         </section>
         <section class="card mb-4"><h2 class="font-semibold">{{ __('free_invoices.one.text') }}</h2><p class="help mb-2">{{ __('free_invoices.one.text_help') }}</p>
             @include('free_invoices::partials.copy_text', ['id' => 'mail_text', 'label' => __('free_invoices.one.text')])
-            <p class="mt-3 text-sm">{{ $invoice->sent_at ? __('free_invoices.one.sent_on', ['day' => Display::date($invoice->sent_at), 'name' => $sender ?? '—']) : __('free_invoices.one.not_sent') }}</p>
+            <p class="mt-3 text-sm">{{ $invoice->sent_at ? __('free_invoices.one.sent_on', ['day' => Display::day($invoice->sent_at), 'name' => $sender ?? '—']) : __('free_invoices.one.not_sent') }}</p>
             @if ($write)<form method="POST" action="{{ route('panel.free_invoices.sent', $invoice) }}" class="mt-2">@csrf<input type="hidden" name="sent" value="{{ $invoice->sent_at ? 0 : 1 }}"><button type="submit" class="{{ $invoice->sent_at ? 'btn-link !px-0 text-sm' : 'btn-secondary' }}">{{ __('free_invoices.one.'.($invoice->sent_at ? 'unsent' : 'sent')) }}</button></form>@endif
         </section>
     @endif

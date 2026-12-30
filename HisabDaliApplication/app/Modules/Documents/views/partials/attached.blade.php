@@ -22,7 +22,8 @@
     $only = $only ?? null;
     $canSee = isset($owner) && $owner && Document::ownerTypeOf($owner) !== null && DocumentOwners::canView($owner);
     if ($canSee) {
-        $all = \App\Modules\RentTerms\Support\Deeds::limit(Document::forOwner($owner), \App\Support\Access\Access::allows(...))->current()->latest()->get();
+        $holds = \App\Support\Access\Access::allows(...);
+        $all = \App\Modules\Documents\Support\IdentityDocs::limit(\App\Modules\RentTerms\Support\Deeds::limit(Document::forOwner($owner), $holds), $holds)->current()->latest()->get();
         $photos = $all->where('kind', Document::PHOTO)->values();
         $papers = $all->where('kind', '!=', Document::PHOTO)->whereNull('page_of_id')->values();
         $pageCounts = $all->whereNotNull('page_of_id')->countBy('page_of_id');
@@ -88,7 +89,7 @@
                             <span class="h-9 w-9 shrink-0 rounded-lg bg-emerald-50 text-emerald-700 grid place-items-center">@include('site.partials.icon', ['name' => 'doc', 'class' => 'h-4 w-4'])</span>
                             <a href="{{ route('panel.documents.show', $paper) }}" class="min-w-0 flex-1">
                                 <span class="block font-medium truncate">{{ $paper->displayTitle() }}</span>
-                                <span class="block text-xs text-gray-500 truncate">{{ Document::kindLabel($paper->kind) }}@if ($paper->number) · {{ Display::number($paper->number) }}@endif · {{ ($pageCounts[(string) $paper->getKey()] ?? 0) ? __('documents.pages').': '.Display::number((string) ($pageCounts[(string) $paper->getKey()] + 1)) : ($paper->file_path === '' ? __('documents.no_file') : $paper->sizeText()) }}</span>
+                                <span class="block text-xs text-gray-500 truncate">{{ Document::kindLabel($paper->kind) }}@if ($paper->number) · {{ Display::code($paper->number) }}@endif · {{ ($pageCounts[(string) $paper->getKey()] ?? 0) ? __('documents.pages').': '.Display::number((string) ($pageCounts[(string) $paper->getKey()] + 1)) : ($paper->file_path === '' ? __('documents.no_file') : $paper->sizeText()) }}</span>
                                 @include('documents::partials.end_date', ['document' => $paper])
                             </a>
                             @if ($paper->file_path !== '' && ! $paper->sealed)<a href="{{ route('panel.documents.file', ['document' => $paper, 'download' => 1]) }}" class="btn-link !px-2" aria-label="{{ __('documents.download') }}">@include('site.partials.icon', ['name' => 'download', 'class' => 'h-4 w-4'])</a>@endif

@@ -39,7 +39,7 @@
             <dt class="text-gray-500">{{ __('seller_licences.fields.outlet_id') }}</dt>
             <dd>{{ $sellerLicence->premisesLabel() }}</dd>
             <dt class="text-gray-500">{{ __('seller_licences.fields.number') }}</dt>
-            <dd>{{ Display::digits((string) $sellerLicence->number) }}</dd>
+            <dd>{{ Display::code((string) $sellerLicence->number) }}</dd>
             <dt class="text-gray-500">{{ __('seller_licences.fields.issuer') }}</dt>
             <dd>{{ $sellerLicence->issuer }}</dd>
             <dt class="text-gray-500">{{ __('seller_licences.fields.issued_on') }}</dt>

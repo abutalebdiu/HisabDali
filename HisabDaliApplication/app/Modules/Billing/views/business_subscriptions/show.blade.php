@@ -48,14 +48,14 @@
                     @endif
                 </dd>
                 <dt class="text-gray-500">{{ __('business_subscriptions.trial_used') }}</dt>
-                <dd>{{ $row->trial_used_at ? __('business_subscriptions.trial_used_yes', ['date' => Display::date($row->trial_used_at)]) : __('business_subscriptions.trial_used_no') }}</dd>
+                <dd>{{ $row->trial_used_at ? __('business_subscriptions.trial_used_yes', ['date' => Display::day($row->trial_used_at)]) : __('business_subscriptions.trial_used_no') }}</dd>
                 <dt class="text-gray-500">{{ __('business_subscriptions.fields.grace_ends_on') }}</dt><dd>{{ Display::date($row->grace_ends_on) ?: '—' }}</dd>
                 <dt class="text-gray-500">{{ __('business_subscriptions.fields.paid_until') }}</dt><dd>{{ Display::date($row->paid_until) ?: '—' }}</dd>
                 <dt class="text-gray-500">{{ __('business_subscriptions.fields.plan') }}</dt><dd>{{ $row->plan ? FeeSettings::planName($row->plan) : __('business_subscriptions.no_plan') }}</dd>
                 @if ($row->next_plan && $row->next_plan !== $row->plan)
                     <dt class="text-gray-500">{{ __('business_subscriptions.fields.next_plan') }}</dt><dd>{{ FeeSettings::planName($row->next_plan) }}</dd>
                 @endif
-                <dt class="text-gray-500">{{ __('business_subscriptions.status_changed_at') }}</dt><dd>{{ Display::date($row->status_changed_at) ?: '—' }}</dd>
+                <dt class="text-gray-500">{{ __('business_subscriptions.status_changed_at') }}</dt><dd>{{ Display::day($row->status_changed_at) ?: '—' }}</dd>
             </dl>
         </div>
 
@@ -131,7 +131,7 @@
                     @foreach ($reminders as $reminder)
                         <li class="flex flex-wrap justify-between gap-x-3 py-1.5">
                             <span>{{ __('billing_reminders.log.kinds.'.$reminder->kind) }} ({{ Display::date($reminder->for_date) }})</span>
-                            <span class="text-gray-500">{{ Display::date($reminder->sent_at) }} · {{ __('billing_reminders.log.sms.'.$reminder->sms_status) }}</span>
+                            <span class="text-gray-500">{{ Display::day($reminder->sent_at) }} · {{ __('billing_reminders.log.sms.'.$reminder->sms_status) }}</span>
                         </li>
                     @endforeach
                 </ul>

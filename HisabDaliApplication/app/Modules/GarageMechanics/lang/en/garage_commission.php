@@ -37,6 +37,7 @@ return [
     'none_month' => 'No work was billed in this month.',
     'waiting' => 'No rule of commission is written for :n works.',
     'waiting_since' => ':n works wait for a rule, the first was billed on :day. A rule that begins on that day or earlier counts for them too.',
+    'back' => ['words' => 'Given back: :work', 'again' => 'Return undone: :work', 'off' => 'money went back, :sum off', 'open' => 'Commission of :sum on work the customer got money back for was reckoned before. It comes off the next reckoning of wages.'],
     'to_wages' => 'Owed and wages',
     'state' => ['loose' => 'only counted', 'ready' => 'in the wages', 'reckoned' => 'reckoned'],
     'figures' => ['works' => 'Works', 'labour' => 'Labour of the own share', 'paisa' => 'Commission', 'reckoned' => 'Wages reckoned', 'paid' => 'Paid this month', 'owed' => 'Owed now', 'ahead' => 'Taken in advance'],
@@ -71,5 +72,5 @@ return [
         'rule_used' => 'Bills were made with this rule, so it cannot be deleted. Write a new rule from a new day.',
         'counted' => 'A bill of :day was made with the earlier rule. Begin the new rule on a later day.',
     ],
-    'audit' => ['hands' => 'Who did it: :work', 'rule_added' => 'Rule of commission written: :who', 'rule_removed' => 'Rule of commission deleted: :who', 'to_books' => 'Counted commission put into the wages: :name'],
+    'audit' => ['back' => 'Commission of :name changed, work given back or that undone: :work', 'hands' => 'Who did it: :work', 'rule_added' => 'Rule of commission written: :who', 'rule_removed' => 'Rule of commission deleted: :who', 'to_books' => 'Counted commission put into the wages: :name'],
 ];

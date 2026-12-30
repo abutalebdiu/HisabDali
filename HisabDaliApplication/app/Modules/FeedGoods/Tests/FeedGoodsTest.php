@@ -170,4 +170,20 @@ class FeedGoodsTest extends TestCase
         $this->english(route('panel.feed_goods.show', $feed->item_id));
         $this->english(route('panel.feed_goods.edit', $feed->item_id));
     }
+
+    /** A sack of 40 kilos at ৳1,333 is 33.325 a kilo: at the counter, on the sale form and on credit the sack costs what was typed for a sack (batch 51). */
+    public function test_a_sack_costs_what_was_typed_for_a_sack(): void
+    {
+        $this->add(['pack_factor' => '৪০', 'sell_price' => '১৩৩৩'])->assertSessionHasNoErrors();
+        $item = \App\Modules\Items\Models\Item::query()->where('name', 'লেয়ার ফিড')->firstOrFail();
+        $this->assertSame('33.33', $item->sell_price);
+        $outlet = \App\Modules\Pos\Support\PosOutlets::ensureDefault($this->business, (string) $this->user->id);
+        $rate = fn (string $unit) => $this->getJson(route('panel.pos.rate', [$outlet, 'item_id' => $item->id, 'unit_id' => $this->unit($unit)]))->assertOk()->json('rate');
+        $this->assertSame(['1333.00', '33.33'], [$rate('bag'), $rate('kg')]);
+        $choices = \App\Modules\FarmerCredits\Support\CreditSales::choices($this->business);
+        $this->assertSame(['1333.00', '33.33'], [$choices[$item->id.':'.$this->unit('bag')]['rate'], $choices[$item->id.':'.$this->unit('kg')]['rate']]);
+        // Another price of a kilo later: the sack follows it.
+        $item->forceFill(['sell_price' => '34.00'])->save();
+        $this->assertSame('1360.00', $rate('bag'));
+    }
 }

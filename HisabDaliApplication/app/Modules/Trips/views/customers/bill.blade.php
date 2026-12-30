@@ -7,7 +7,7 @@
     $t = fn (string $key, array $replace = []) => __('trips.'.$key, $replace, $lang);
     $money = fn (int $paisa) => PrintLayout::money($layout, $paisa);
     $weight = fn ($l) => ($v = $l->weigh_by === 'unloaded' ? $l->weight_unloaded : $l->weight_loaded) === null ? '' : PrintLayout::num($layout, rtrim(rtrim((string) $v, '0'), '.')).' '.$t('weight_units.'.($l->weight_unit ?? 'ton'));
-    $vehicle = fn ($l) => PrintLayout::num($layout, Vehicles::regOf($l->trip->asset) ?? (string) $l->trip->asset->name);
+    $vehicle = fn ($l) => PrintLayout::code($layout, Vehicles::regOf($l->trip->asset) ?? (string) $l->trip->asset->name);
 @endphp
 
 @section('tools')

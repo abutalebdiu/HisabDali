@@ -7,8 +7,8 @@ use App\Models\Unit;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Parties\Models\Party;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\Stock\Support\ItemUnits;
-use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\Stores;
 use App\Modules\Vouchers\Support\Vouchers;
 use Illuminate\Http\RedirectResponse;
@@ -31,13 +31,14 @@ final class SalesForms
 
         $items = Item::query()->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get();
         $units = ItemUnits::forMany($items, $business);
+        $typed = PriceNow::lines($business); // batch 51: the price as typed for a ton or a bag
 
         foreach ($items as $item) {
             $out[(string) $item->id] = [
                 'name' => (string) $item->name,
                 'units' => $units[(string) $item->id]['units'],
                 'unit' => $units[(string) $item->id]['unit'],
-                'rate' => $item->sell_price === null ? '' : self::rate((string) $item->sell_price, $units[(string) $item->id]['options'][$units[(string) $item->id]['unit']]['factor'] ?? 1000000),
+                'rate' => $item->sell_price === null ? '' : self::rate((int) PriceNow::sell($item, $units[(string) $item->id]['options'][$units[(string) $item->id]['unit']]['factor'] ?? 1000000, $typed->get((string) $item->id))),
                 'stocked' => $item->item_type !== 'service' && (bool) $item->track_stock,
                 'kg' => $item->baseUnit?->key === 'kg',
             ];
@@ -47,9 +48,9 @@ final class SalesForms
     }
 
     /** The product's price of the unit the form begins with (a crop kept by the kilo may begin with মণ), without needless zeros. Batch 47. */
-    private static function rate(string $sell, int $factor): string
+    private static function rate(int $paisa): string
     {
-        $taka = Money::toTaka(Num::mulDiv(Num::parse($sell, 2), $factor, 1000000));
+        $taka = Money::toTaka($paisa);
 
         return str_contains($taka, '.') ? rtrim(rtrim($taka, '0'), '.') : $taka;
     }
@@ -65,6 +66,8 @@ final class SalesForms
     /**
      * Active parties as choices, customers first, then the rest (a party
      * without the customer role gets it on the first sale, FR-M12.01-04).
+     * Only the last digits of a mobile (batch 51); the whole number is typed
+     * into parties::partials.find_by_mobile, which asks the server.
      *
      * @return array<string, string>
      */
@@ -74,7 +77,7 @@ final class SalesForms
         [$customers, $others] = $parties->partition(fn (Party $p) => in_array('customer', $p->roleKeys(), true));
 
         return $customers->concat($others)
-            ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->village ? ' ('.$p->village.')' : '').($p->mobile ? ' · '.$p->mobile : '')])
+            ->mapWithKeys(fn (Party $p) => [(string) $p->id => $p->name.($p->village ? ' ('.$p->village.')' : '').$p->mobileHint()])
             ->all();
     }
 

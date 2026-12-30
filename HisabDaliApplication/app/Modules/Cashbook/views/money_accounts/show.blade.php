@@ -40,7 +40,7 @@
             @endallowed
         @endif
         @if (Route::has('panel.accounts.show'))
-            <a href="{{ route('panel.accounts.show', $account) }}" class="btn-link">{{ __('money_accounts.statement') }} →</a>
+            <x-book-link :account="$account" hide class="btn-link">{{ __('money_accounts.statement') }} →</x-book-link>
         @endif
     </div>
 

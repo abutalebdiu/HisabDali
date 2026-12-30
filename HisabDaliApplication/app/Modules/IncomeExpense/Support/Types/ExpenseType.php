@@ -12,6 +12,12 @@ namespace App\Modules\IncomeExpense\Support\Types;
  */
 final class ExpenseType extends CategoryVoucherType
 {
+    /** Batch 51 (M69.05): the commission of an agent has a rule of its own, so that the pages of the books can keep back whose it is (SalaryVeil). */
+    public function postingRule(\App\Models\Voucher $voucher): string
+    {
+        return $voucher->metaValue('hotel_agent_stay') !== null ? 'hotel_commission.v1' : parent::postingRule($voucher);
+    }
+
     protected function categoryType(): string
     {
         return 'expense';

@@ -233,29 +233,29 @@ class ProfitLossController extends Controller
             $out = fopen('php://output', 'w');
             $m = fn (int $p) => Num::taka($p);
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('profit_loss.title'), $business->name, $cycle ? $cycle->code.' '.$cycle->title : '']);
-            fputcsv($out, [__('profit_loss.period'), $period['from'], $period['to'], __('profit_loss.as_of'), now('Asia/Dhaka')->format('Y-m-d H:i'), $user?->name]);
-            fputcsv($out, []);
-            fputcsv($out, [__('profit_loss.cards.income'), $m($totals['income'])]);
-            fputcsv($out, [__('profit_loss.cards.expense'), $m($totals['expense'])]);
-            fputcsv($out, [__('profit_loss.cards.profit'), $m($totals['profit'])]);
+            \App\Support\Csv::put($out, [__('profit_loss.title'), $business->name, $cycle ? $cycle->code.' '.$cycle->title : '']);
+            \App\Support\Csv::put($out, [__('profit_loss.period'), $period['from'], $period['to'], __('profit_loss.as_of'), now('Asia/Dhaka')->format('Y-m-d H:i'), $user?->name]);
+            \App\Support\Csv::put($out, []);
+            \App\Support\Csv::put($out, [__('profit_loss.cards.income'), $m($totals['income'])]);
+            \App\Support\Csv::put($out, [__('profit_loss.cards.expense'), $m($totals['expense'])]);
+            \App\Support\Csv::put($out, [__('profit_loss.cards.profit'), $m($totals['profit'])]);
 
             foreach ($sections as $key => $section) {
-                fputcsv($out, []);
-                fputcsv($out, [__('profit_loss.sections.'.$key), '', $m($section['total'])]);
+                \App\Support\Csv::put($out, []);
+                \App\Support\Csv::put($out, [__('profit_loss.sections.'.$key), '', $m($section['total'])]);
 
                 foreach ($section['lines'] as $line) {
-                    fputcsv($out, [$line['code'], $line['name'], $m($line['amount'])]);
+                    \App\Support\Csv::put($out, [$line['code'], $line['name'], $m($line['amount'])]);
                 }
             }
 
             if ($rows !== []) {
-                fputcsv($out, []);
-                fputcsv($out, [__('profit_loss.groups.'.$groupBy), __('profit_loss.cards.income'), __('profit_loss.cards.expense'), __('profit_loss.cards.profit')]);
+                \App\Support\Csv::put($out, []);
+                \App\Support\Csv::put($out, [__('profit_loss.groups.'.$groupBy), __('profit_loss.cards.income'), __('profit_loss.cards.expense'), __('profit_loss.cards.profit')]);
 
                 foreach ($rows as $row) {
                     $label = $row['key'] === null ? __('profit_loss.no_key.'.$groupBy) : trim(($labels[$row['key']]['code'] ?? '').' '.($labels[$row['key']]['label'] ?? ''));
-                    fputcsv($out, [$label, $m($row['income']), $m($row['expense']), $m($row['profit'])]);
+                    \App\Support\Csv::put($out, [$label, $m($row['income']), $m($row['expense']), $m($row['profit'])]);
                 }
             }
 

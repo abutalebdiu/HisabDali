@@ -114,6 +114,8 @@ return [
     'ledger_later' => 'The full ledger (sales, purchases, collections, payments) comes in the next module.',
     'added_on' => 'Added on',
     'call' => 'Call',
+    // Batch 51: the box beside a list of people.
+    'find' => ['label' => 'Find by mobile number', 'placeholder' => 'Whole number or its last digits', 'none' => 'Nobody in the list has this number.', 'like' => 'No internet, so only the last 4 digits were compared. Check the name before you choose.'],
     'archive' => 'Archive',
     'archive_help' => 'Archiving hides the party from lists; past entries stay.',
     'restore' => 'Restore',

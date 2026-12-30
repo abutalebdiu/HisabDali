@@ -192,7 +192,7 @@ class CodRemitController extends Controller
 
             foreach ($rows as $row) {
                 // A name that begins like a formula must stay a text in a spreadsheet.
-                fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) && ! is_numeric($v) ? "'".$v : (string) $v, $row), escape: '');
+                \App\Support\Csv::put($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) && ! is_numeric($v) ? "'".$v : (string) $v, $row), escape: '');
             }
 
             fclose($out);

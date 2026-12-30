@@ -23,7 +23,7 @@ class PriceOfferLine extends Model
     {
         return [
             'line_no' => 'integer', 'qty' => 'decimal:3', 'rate_paisa' => 'integer', 'shop_rate_paisa' => 'integer',
-            'can_give' => 'boolean', 'agreed' => 'boolean', 'used_at' => 'datetime',
+            'can_give' => 'boolean', 'agreed' => 'boolean', 'used_at' => 'datetime', 'back_at' => 'datetime',
         ];
     }
 

@@ -52,7 +52,7 @@
                             <td class="whitespace-nowrap">{{ $challan->number }}</td>
                             <td class="whitespace-nowrap">{{ Display::date($challan->challan_date) }}</td>
                             <td class="whitespace-nowrap">{{ __('challans.source_types.'.$challan->source_type) }} {{ $challan->sourceNumber() }}</td>
-                            <td>{{ $challan->delivered_to_name }}@if ($challan->delivered_to_mobile) <span class="text-xs text-gray-500">{{ Display::number($challan->delivered_to_mobile) }}</span>@endif</td>
+                            <td>{{ $challan->delivered_to_name }}@if ($challan->delivered_to_mobile) <span class="text-xs text-gray-500">{{ Display::digits(\App\Support\Audit\Mask::mobile($challan->delivered_to_mobile)) }}</span>@endif</td>
                             <td><span class="rounded-full px-2 py-0.5 text-xs {{ $tone[$challan->status] ?? '' }}">{{ __('challans.options.status.'.$challan->status) }}</span></td>
                             <td class="text-right whitespace-nowrap"><a href="{{ route('panel.challans.show', $challan) }}" class="btn-link">{{ __('ui.view') }}</a></td>
                         </tr>

@@ -23,6 +23,9 @@ use Illuminate\Http\RedirectResponse;
  */
 final class VoucherAccess
 {
+    /** @var array<string, string> type of a voucher by its id, for mayOpen() */
+    private static array $types = [];
+
     public static function viewKey(string $type): string
     {
         // Batch 31: funds belong to a mosque or to a building, each with its own permissions.
@@ -53,6 +56,67 @@ final class VoucherAccess
     public static function canSee(Voucher $voucher): bool
     {
         return self::canView($voucher->voucher_type) && self::withoutMemberLoans(Voucher::query()->withoutGlobalScope('business')->whereKey($voucher->getKey()))->exists();
+    }
+
+    /**
+     * May this member open the page of the voucher? For links (x-book-link, batch 51): as canSee(), but on a list it asks
+     * nothing of the database for a voucher that is at hand, and once for one known by its id only.
+     */
+    public static function mayOpen(Voucher|string|null $voucher): bool
+    {
+        // Read with a few columns only (a page of materials used asks for the number): its type is looked up, else the link is gone for who may open it.
+        if ($voucher instanceof Voucher && ! array_key_exists('voucher_type', $voucher->getAttributes())) {
+            $voucher = (string) $voucher->getKey();
+        }
+        if (is_string($voucher)) {
+            $type = self::$types[$voucher] ??= (string) Voucher::query()->withoutGlobalScope('business')->whereKey($voucher)->value('voucher_type');
+            $voucher = $type === '' ? null : (new Voucher)->forceFill(['id' => $voucher, 'voucher_type' => $type]);
+        }
+        if ($voucher === null || ! self::canView((string) $voucher->voucher_type)) {
+            return false;
+        }
+
+        // What an association or a brick kiln lent (withoutMemberLoans): only a voucher of a loan, in a business that has such loans.
+        $noLoan = array_key_exists('operation_id', $voucher->getAttributes()) && $voucher->operation_id === null;
+
+        return $noLoan || ! self::hasHiddenLoans() || self::canSee($voucher);
+    }
+
+    /** Has the open business loans that not everybody sees? Asked for every link of a list, so looked up once a request. */
+    private static function hasHiddenLoans(): bool
+    {
+        $id = (string) CurrentBusiness::get()?->getKey();
+        $have = (array) request()->attributes->get('vouchers.hidden_loans', []);
+
+        if (! array_key_exists($id, $have)) {
+            $have[$id] = \Illuminate\Support\Facades\DB::table('loans')->where('business_id', $id)->where(fn ($q) => $q->whereNotNull('charge_account')->orWhereNotNull('kept_by'))->exists();
+            request()->attributes->set('vouchers.hidden_loans', $have);
+        }
+
+        return $have[$id];
+    }
+
+    /**
+     * For the rows of a report (batch 51): the address of the voucher, or of the journal entry where there is none, when
+     * this member may open that page, else null and the row stays plain text. For many rows call know() first.
+     */
+    public static function url(?string $voucherId, ?string $entryId = null): ?string
+    {
+        if ($voucherId !== null && $voucherId !== '') {
+            return self::mayOpen($voucherId) ? route('panel.vouchers.show', $voucherId) : null;
+        }
+
+        return $entryId !== null && Access::allows('core.ledger.account.view') ? route('panel.journal.show', $entryId) : null;
+    }
+
+    /** Reads the types of many vouchers with one question. @param iterable<?string> $ids */
+    public static function know(iterable $ids): void
+    {
+        $new = array_diff(array_unique(array_filter([...$ids])), array_keys(self::$types));
+
+        foreach (array_chunk($new, 5000) as $some) {
+            self::$types = Voucher::query()->withoutGlobalScope('business')->whereKey($some)->pluck('voucher_type', 'id')->all() + self::$types;
+        }
     }
 
     /** @return list<string> types this member may see */

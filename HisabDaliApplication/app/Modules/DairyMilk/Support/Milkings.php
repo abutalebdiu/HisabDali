@@ -45,7 +45,7 @@ final class Milkings
             // Only the cows whose field was touched.
             $changed = array_filter($litres, fn (?float $v, string $id) => ! self::same($v, $was[$id] ?? null), ARRAY_FILTER_USE_BOTH);
             // The business before the animals, as Heads::lock().
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->value('id');
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->value('id');
             $units = $changed === [] ? collect() : LivestockUnit::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->whereIn('id', array_keys($changed))->orderBy('id')->lockForUpdate()->get()->load('asset');
             $now = MilkFigures::days($b, $units->map(fn ($u) => (string) $u->getKey())->all(), $day, $day);
             $others = [];

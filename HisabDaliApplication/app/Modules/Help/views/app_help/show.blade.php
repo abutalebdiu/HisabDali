@@ -109,11 +109,11 @@
                 <dd>{{ __('app_help.votes_line', ['yes' => Display::number($votes['yes']), 'no' => Display::number($votes['no'])]) }} · {{ __('app_help.helpful') }}: {{ $votes['share'] === null ? __('app_help.few_votes') : Display::number(number_format($votes['share'], 1)).'%' }}</dd>
             @endif
             <dt class="font-medium text-gray-600">{{ __('app_help.first_published_at') }}</dt>
-            <dd>{{ $article->first_published_at ? Display::date($article->first_published_at) : '—' }}</dd>
+            <dd>{{ $article->first_published_at ? Display::day($article->first_published_at) : '—' }}</dd>
             <dt class="font-medium text-gray-600">{{ __('app_help.created_by') }}</dt>
             <dd>{{ $article->creator?->name ?? '—' }}</dd>
             <dt class="font-medium text-gray-600">{{ __('app_help.updated_by') }}</dt>
-            <dd>{{ $article->editor?->name ?? '—' }} · {{ Display::date($article->updated_at) }}</dd>
+            <dd>{{ $article->editor?->name ?? '—' }} · {{ Display::day($article->updated_at) }}</dd>
         </dl>
     </div>
 </x-layouts.admin>

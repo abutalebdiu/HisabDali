@@ -6,7 +6,7 @@
         <ul class="mt-5 grid gap-4 sm:grid-cols-2">
             @forelse ($places as $place)
                 <li class="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-                    <div class="flex-1 text-sm"><p class="font-semibold text-gray-900">{{ $place->label }}</p><p class="mt-1 break-words text-gray-600">{{ Display::digits($place->address_line) }}</p><p class="text-gray-600">{{ $place->areaLabel() }}</p>
+                    <div class="flex-1 text-sm"><p class="font-semibold text-gray-900">{{ $place->label }}</p><p class="mt-1 break-words text-gray-600">{{ Display::codes($place->address_line) }}</p><p class="text-gray-600">{{ $place->areaLabel() }}</p>
                         <p class="mt-1 text-gray-600">{{ $t('contact') }}: {{ $place->contact?->name ?? $t('contact_none') }}</p></div>
                     @if ($may)
                         <div class="flex flex-wrap gap-2"><a href="{{ route('account.service_offices.places.edit', [$office, $place]) }}" class="btn-secondary h-10">{{ $t('change') }}</a>

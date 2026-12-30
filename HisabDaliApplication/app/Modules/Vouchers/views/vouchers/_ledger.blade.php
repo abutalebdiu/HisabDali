@@ -14,7 +14,7 @@
             <h2 class="text-sm font-semibold text-gray-700">{{ $loop->first ? __('vouchers.show.ledger') : __('vouchers.show.reversal_entry') }}</h2>
             <p class="text-xs text-gray-500">
                 {{ __('vouchers.show.entry_date') }}: {{ Display::date($e->entry_date) }}
-                @if (Route::has('panel.journal.show')) · <a href="{{ route('panel.journal.show', $e) }}" class="btn-link !px-0 print:hidden">{{ __('vouchers.actions.view') }}</a>@endif
+                @if (Route::has('panel.journal.show')) <x-book-link :entry="$e" hide before="· " class="btn-link !px-0 print:hidden">{{ __('vouchers.actions.view') }}</x-book-link>@endif
             </p>
         </div>
         <table class="table">

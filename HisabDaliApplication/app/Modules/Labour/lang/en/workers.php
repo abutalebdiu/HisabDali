@@ -124,4 +124,19 @@ return [
     'audit_role_added' => ':name added as a worker',
     'audit_party_created' => ':name added as a new worker',
     'audit_rate' => ':name\'s daily wage changed',
+    'audit_pay_day' => 'Pay day: :day',
+    // Batch 51 (NTF-20).
+    'pay_day' => [
+        'field' => 'Pay day of the workers',
+        'none' => 'Not set',
+        'week' => 'Every :day',
+        'month' => 'Day :n of the month',
+        'last' => 'Last day of the month',
+        'days' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        'help' => 'In the morning of that day the app says how many workers are owed wages. Only people who may pay wages get the notice. It has no sum and no name, and no SMS is sent.',
+        'saved' => 'The pay day is set.',
+        'saved_none' => 'There will be no reminder on a pay day now.',
+        'notice_title' => 'Today is pay day',
+        'notice' => 'Wages are owed to one worker.|Wages are owed to :n workers.',
+    ],
 ];

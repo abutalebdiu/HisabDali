@@ -142,13 +142,13 @@ class RentUnit extends Model
     /** @param  \Closure(string): string  $digits  digits of the page or of the paper */
     public static function written(string $number, \Closure $digits): string
     {
-        return preg_match('/[A-Za-z]/', $number) === 1 ? (string) BanglaInput::digits($number) : $digits($number);
+        return Display::code($number, $digits);
     }
 
     /** "শাপলা ভবন, A1". */
     public function fullLabel(): string
     {
-        return ($this->house?->name === null ? '' : Display::digits((string) $this->house->name).', ').$this->label();
+        return ($this->house?->name === null ? '' : Display::code((string) $this->house->name).', ').$this->label();
     }
 
     public function kindLabel(): string

@@ -44,7 +44,7 @@ class DocumentStore
      * Batch 11 (M34.02): $pageOf makes it a further page of that paper;
      * $renews is the older paper it replaces (use Renewals::renew()).
      *
-     * @param  array{kind: string, title?: ?string, number?: ?string, taken_on?: ?string, expires_on?: ?string, notes?: ?string}  $meta
+     * @param  array{kind: string, title?: ?string, number?: ?string, taken_on?: ?string, expires_on?: ?string, notes?: ?string, identity?: bool}  $meta
      */
     public static function store(UploadedFile $file, Model $owner, array $meta, Business $business, ?Document $pageOf = null, ?Document $renews = null): Document
     {
@@ -55,7 +55,8 @@ class DocumentStore
         $sha = hash_file('sha256', $file->getRealPath()) ?: null;
         $size = (int) $file->getSize();
         $mime = (string) ($file->getMimeType() ?: $file->getClientMimeType());
-        $sealed = in_array($type, self::SEALED, true);
+        // Batch 51: so are photos of an entry in the books of a home, as its receipts are (HomeMoney\Support\Receipts).
+        $sealed = in_array($type, self::SEALED, true) || (in_array($type, RecordPhotos::TYPES, true) && \App\Modules\Home\Support\Home::isPrivate($business));
 
         $path = $sealed
             ? (self::disk()->put($folder.'/'.$id.'.'.$ext, SensitiveData::encrypt((string) $file->get())) ? $folder.'/'.$id.'.'.$ext : false)
@@ -85,6 +86,8 @@ class DocumentStore
                     // People name a file after the number on it.
                     'original_name' => $sealed ? $meta['kind'].'.'.$ext : mb_substr($file->getClientOriginalName(), 0, 200),
                     'sealed' => $sealed,
+                    // Batch 51: one file named so makes the whole paper a copy of an identity paper.
+                    'identity' => (bool) ($meta['identity'] ?? false) || (bool) $pageOf?->identity || (bool) $renews?->identity,
                     'mime' => $mime,
                     'size_bytes' => $size,
                     'sha256' => $sha,
@@ -94,7 +97,7 @@ class DocumentStore
                 ])->save();
 
                 Audit::record('core.document.document.created', $document, summary: __('documents.audit.created', ['title' => self::logged($document)]),
-                    meta: ['owner_type' => $type, 'owner_id' => (string) $owner->getKey(), 'kind' => $type === 'my_paper' ? null : $document->kind, 'size_bytes' => $size], business: $business);
+                    meta: ['owner_type' => $type, 'owner_id' => (string) $owner->getKey(), 'kind' => $type === 'my_paper' || $document->identity ? null : $document->kind, 'size_bytes' => $size], business: $business);
 
                 return $document;
             });
@@ -107,8 +110,13 @@ class DocumentStore
     }
 
     /** The name of a paper for the log; which own paper a person keeps (M56.02, batch 34) is not for who may read the log. */
-    private static function logged(Document $document): string
+    public static function logged(Document $document): string
     {
+        // Batch 51: whose identity paper is kept is told by its page, not by the log.
+        if ($document->identity && ! in_array($document->documentable_type, self::SEALED, true)) {
+            return (string) __('documents.identity.paper');
+        }
+
         return $document->documentable_type === 'my_paper' ? (string) __('documents.owner_types.my_paper') : $document->displayTitle();
     }
 

@@ -172,6 +172,7 @@ return [
     ],
 
     'posting' => [
+        'month_closed' => 'The accounts of :name are closed, so a cost of that month cannot be written or changed. Open the month again first, or choose a day of an open month.',
         'period_locked' => 'The books are locked up to :date. Use a later date.',
         'business_suspended' => 'This business is suspended; nothing new can be posted.',
         'future_date' => 'Nothing can be posted with a date after today.',

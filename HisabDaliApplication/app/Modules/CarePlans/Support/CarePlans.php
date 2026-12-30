@@ -73,7 +73,7 @@ final class CarePlans
     {
         return DB::transaction(function () use ($b, $plan, $data, $userId) {
             // One form after the other: the usual plan of a kind is only one.
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $steps = array_values(array_filter((array) ($data['steps'] ?? []), fn ($s) => filled($s['name'] ?? null)));
 
             if ($steps === []) {

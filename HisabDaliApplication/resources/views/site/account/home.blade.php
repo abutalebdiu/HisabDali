@@ -32,7 +32,7 @@
                         <li class="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-100 bg-white p-4">
                             <div class="min-w-0 flex-1">
                                 <p class="font-semibold text-gray-900">{{ __('account.invites.line', ['business' => $invite->business->name, 'role' => $invite->role?->optionLabel()]) }}</p>
-                                <p class="text-xs text-gray-500">{{ __('account.invites.expires', ['date' => Display::date($invite->invite_expires_at)]) }}</p>
+                                <p class="text-xs text-gray-500">{{ __('account.invites.expires', ['date' => Display::day($invite->invite_expires_at)]) }}</p>
                             </div>
                             <form method="POST" action="{{ route('account.invites.decline', $invite->id) }}">@csrf<button class="btn-secondary h-10">{{ __('account.invites.decline') }}</button></form>
                             <form method="POST" action="{{ route('account.invites.accept', $invite->id) }}">@csrf<button class="btn-primary h-10">{{ __('account.invites.accept') }}</button></form>

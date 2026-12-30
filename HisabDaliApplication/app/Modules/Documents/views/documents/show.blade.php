@@ -20,7 +20,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-2">
                     <div>
                         <h1 class="text-xl sm:text-2xl font-semibold">{{ $document->displayTitle() }}</h1>
-                        <p class="text-sm text-gray-600">{{ $document::kindLabel($document->kind) }}@if ($document->number) · {{ __('documents.fields.number') }} {{ Display::number($document->number) }}@endif</p>
+                        <p class="text-sm text-gray-600">{{ $document::kindLabel($document->kind) }}@if ($document->number) · {{ __('documents.fields.number') }} {{ Display::code($document->number) }}@endif</p>
                     </div>
                     @unless ($document->isActive())
                         <span class="rounded-full bg-gray-200 text-gray-700 px-2 py-0.5 text-xs">{{ __('documents.filters.archived') }}</span>
@@ -116,7 +116,7 @@
                     @if ($document->expires_on)<div><dt class="text-gray-500">{{ __('documents.fields.expires_on') }}</dt><dd @class(['font-medium', 'text-rose-700' => $document->daysLeft() < 0])>{{ Display::date($document->expires_on) }}</dd></div>@endif
                     @if ($document->notes)<div><dt class="text-gray-500">{{ __('documents.fields.notes') }}</dt><dd>{{ $document->notes }}</dd></div>@endif
                     <div><dt class="text-gray-500">{{ __('documents.size') }}</dt><dd class="font-medium">{{ $document->sizeText() }}</dd></div>
-                    <div><dt class="text-gray-500">{{ __('documents.added_on') }}</dt><dd class="font-medium">{{ Display::date($document->created_at) }}@if ($document->creator) · {{ $document->creator->name }}@endif</dd></div>
+                    <div><dt class="text-gray-500">{{ __('documents.added_on') }}</dt><dd class="font-medium">{{ Display::day($document->created_at) }}@if ($document->creator) · {{ $document->creator->name }}@endif</dd></div>
                     @if (! $document->isActive() && $document->restoreUntil())
                         <div><dt class="text-gray-500">{{ __('documents.restore_until') }}</dt><dd class="font-medium">{{ Display::date($document->restoreUntil()) }}</dd></div>
                     @endif

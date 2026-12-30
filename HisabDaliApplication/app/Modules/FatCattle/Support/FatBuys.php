@@ -57,7 +57,7 @@ final class FatBuys
     public static function write(Business $b, array $data, ?string $userId): FatBuy
     {
         return DB::transaction(function () use ($b, $data, $userId) {
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $again = FatBuy::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('form_key', $data['form_key'])->first();
 
             if ($again !== null) {
@@ -152,7 +152,7 @@ final class FatBuys
     public static function undo(FatBuy $buy, string $reason, ?string $userId): void
     {
         DB::transaction(function () use ($buy, $reason, $userId) {
-            DB::table('businesses')->where('id', $buy->business_id)->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $buy->business_id)->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $row = FatBuy::query()->withoutGlobalScope('business')->whereKey($buy->getKey())->lockForUpdate()->firstOrFail();
 
             if ($row->undone_at !== null) {

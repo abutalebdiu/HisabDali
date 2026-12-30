@@ -124,13 +124,13 @@ class HrAttendanceController extends Controller
         return response()->streamDownload(function () use ($data, $head) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [...$head, ...array_map(fn ($k) => __('hr_attendance.figures.'.$k), [...AttendanceBook::DAYS, 'worked_off', ...AttendanceBook::MINUTES]), ...array_map(fn ($d) => substr($d, 8, 2), $data['dates'])]);
+            \App\Support\Csv::put($out, [...$head, ...array_map(fn ($k) => __('hr_attendance.figures.'.$k), [...AttendanceBook::DAYS, 'worked_off', ...AttendanceBook::MINUTES]), ...array_map(fn ($d) => substr($d, 8, 2), $data['dates'])]);
 
             foreach ($data['employees'] as $employee) {
                 $id = (string) $employee->getKey();
                 $cells = [$employee->number, $employee->displayName(), $employee->post?->name, $employee->section?->name];
                 $figures = $data['figures'][$id];
-                fputcsv($out, [
+                \App\Support\Csv::put($out, [
                     // A name that starts like a formula stays a name in Excel.
                     ...array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : (string) $v, $cells),
                     ...array_map(fn ($k) => $figures[$k], [...AttendanceBook::DAYS, 'worked_off', ...AttendanceBook::MINUTES]),

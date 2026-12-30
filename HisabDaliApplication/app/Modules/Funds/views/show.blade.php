@@ -32,8 +32,9 @@
     <section class="card mb-4 !p-0">
         <p class="flex justify-between gap-3 border-b border-gray-100 px-4 py-3 text-sm font-semibold"><span>{{ Funds::say('report.closing') }} ({{ Display::date($period->to) }})</span><span class="tabular-nums">{{ Money::signed($closing) }}</span></p>
         @if ($entries->isEmpty())<p class="px-4 py-3 text-gray-600">{{ Funds::say('none_between') }}</p>
-        @else<ul class="divide-y divide-gray-100">@foreach ($entries as $e)
-            <li class="flex items-start justify-between gap-3 px-4 py-3 text-sm"><span class="min-w-0"><span class="block font-medium">@if ($e['voucher_id'])<a href="{{ route('panel.vouchers.show', $e['voucher_id']) }}" class="hover:underline">{{ $e['label'] }}</a>@else{{ $e['label'] }}@endif @if ($e['back'])<span class="text-gray-600">({{ Funds::say('taken_back') }})</span>@endif</span>
+        @else @php \App\Modules\Vouchers\Support\VoucherAccess::know($entries->pluck('voucher_id')); @endphp
+        <ul class="divide-y divide-gray-100">@foreach ($entries as $e)
+            <li class="flex items-start justify-between gap-3 px-4 py-3 text-sm"><span class="min-w-0"><span class="block font-medium">@if ($e['voucher_id'])<x-book-link :voucher="$e['voucher_id']" class="hover:underline">{{ $e['label'] }}</x-book-link>@else{{ $e['label'] }}@endif @if ($e['back'])<span class="text-gray-600">({{ Funds::say('taken_back') }})</span>@endif</span>
                 @if ($e['words'])<span class="block text-gray-700">{{ $e['words'] }}</span>@endif
                 <span class="block text-xs text-gray-600">{{ Display::date(Carbon::parse($e['day'])) }}@if ($e['number']) · {{ Display::digits($e['number']) }}@endif</span></span>
                 <span class="shrink-0 text-right"><span @class(['block font-semibold tabular-nums', 'text-emerald-800' => $e['in'] > 0])>{{ $e['in'] > 0 ? '+ '.Money::show($e['in']) : '− '.Money::show($e['out']) }}</span><span class="block text-xs text-gray-600 tabular-nums">{{ Funds::say('left') }} {{ Money::signed($e['left']) }}</span></span></li>

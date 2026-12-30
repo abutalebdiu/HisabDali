@@ -68,7 +68,7 @@
             </section>
 
             @if ($invoice->cancel_reason)
-                <section class="card text-sm"><h2 class="font-semibold mb-1">{{ __('platform_invoices.fields.cancel_reason') }}</h2><p>{{ $invoice->cancel_reason }}</p><p class="text-xs text-gray-500 mt-1">{{ Display::date($invoice->cancelled_at) }}</p></section>
+                <section class="card text-sm"><h2 class="font-semibold mb-1">{{ __('platform_invoices.fields.cancel_reason') }}</h2><p>{{ $invoice->cancel_reason }}</p><p class="text-xs text-gray-500 mt-1">{{ Display::day($invoice->cancelled_at) }}</p></section>
             @endif
 
             @if ($invoice->canPay())

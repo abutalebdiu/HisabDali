@@ -122,7 +122,7 @@
                             <td class="px-4 py-2.5 font-mono text-xs whitespace-nowrap">{{ $plot->code }}</td>
                             <td class="px-4 py-2.5">
                                 <a href="{{ route('panel.plots.show', $plot) }}" class="font-medium text-emerald-700 hover:underline">{{ $plot->name }}</a>
-                                @if ($plot->typeAttribute('mouza') || $plot->dag_no)<span class="block text-xs text-gray-500">{{ $plot->typeAttribute('mouza') }}@if ($plot->dag_no) · {{ __('plots.dag') }} {{ Display::number($plot->dag_no) }}@endif</span>@endif
+                                @if ($plot->typeAttribute('mouza') || $plot->dag_no)<span class="block text-xs text-gray-500">{{ $plot->typeAttribute('mouza') }}@if ($plot->dag_no) · {{ __('plots.dag') }} {{ Display::code($plot->dag_no) }}@endif</span>@endif
                             </td>
                             <td class="px-4 py-2.5">
                                 {{ __('assets.ownerships.'.$plot->ownership) }}@if ($plot->ownerParty)<span class="block text-xs text-gray-500">{{ $plot->ownerParty->name }}</span>@endif

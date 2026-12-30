@@ -66,6 +66,22 @@ final class RentDues
         return collect($loose)->mapWithKeys(fn (int $s, string $k) => [rtrim($k, '|') => $s])->intersectByKeys($tenants)->all();
     }
 
+    /**
+     * How much of the money written on a general page can be set against the account of this tenancy: all of it when it
+     * is the person's only one (the rest stands as paid ahead), else what this unit owes. Batch 51.
+     */
+    public static function placeable(Business $business, RentTenancy $tenancy): int
+    {
+        $there = max(0, -(self::loose($business)[(string) $tenancy->party_id] ?? 0));
+        $due = max(0, RentBooks::due($tenancy));
+
+        if ($there === 0 || $due === 0) {
+            return 0;
+        }
+
+        return Tenancies::query($business)->where('party_id', $tenancy->party_id)->distinct()->count('unit_id') === 1 ? $there : min($there, $due);
+    }
+
     /** Kind words to copy, without a word of blame. */
     public static function text(Business $business, object $row): string
     {

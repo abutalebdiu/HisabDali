@@ -76,7 +76,7 @@
                     <div><dt class="text-gray-500">{{ __('assets.section_place') }}</dt><dd class="font-medium">{{ $asset->placeLabel() ?: '—' }}</dd></div>
                     @if ($asset->address)<div><dt class="text-gray-500">{{ __('assets.fields.address') }}</dt><dd>{{ $asset->address }}</dd></div>@endif
                     @if ($asset->notes)<div><dt class="text-gray-500">{{ __('assets.fields.notes') }}</dt><dd>{{ $asset->notes }}</dd></div>@endif
-                    <div><dt class="text-gray-500">{{ __('assets.added_on') }}</dt><dd class="font-medium">{{ Display::date($asset->created_at) }}@if ($asset->creator) · {{ $asset->creator->name }}@endif</dd></div>
+                    <div><dt class="text-gray-500">{{ __('assets.added_on') }}</dt><dd class="font-medium">{{ Display::day($asset->created_at) }}@if ($asset->creator) · {{ $asset->creator->name }}@endif</dd></div>
                 </dl>
             </section>
 

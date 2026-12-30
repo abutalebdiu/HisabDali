@@ -149,6 +149,47 @@ class PriceTalkTest extends TestCase
         $this->assertSame(180000, (int) $part->refresh()->sale->total_paisa);
     }
 
+    public function test_the_agreed_price_comes_back_once_when_the_order_is_called_off(): void
+    {
+        // Batch 51.
+        $offer = $this->offer();
+        PriceOffers::take($this->business, $offer, $this->ownerId);
+        $order = function (int $total) use ($offer): SellerOrder {
+            $this->post(route('account.offers.buy', $offer->number))->assertSessionHasNoErrors();
+
+            return $this->place($total)->parts()->sole();
+        };
+        $first = $order(1850);
+        $this->assertSame(PriceOffer::DONE, $offer->refresh()->state);
+
+        // The seller says no: the price can be used again.
+        SellerOrders::refuse($this->business, $first, 'মাল ভিজে গেছে', $this->ownerId);
+        $line = $offer->lines()->sole();
+        $this->assertSame([PriceOffer::AGREED, null, true], [$offer->refresh()->state, $line->used_at, $line->back_at !== null]);
+        $this->assertSame(['came_back', $first->number], [$offer->steps()->get()->last()->action, $offer->steps()->get()->last()->note]);
+        $this->get(route('account.offers.show', $offer->number))->assertOk()->assertSee('এই দামে কিনুন')->assertSee('আবার অর্ডার করা যাবে');
+        $this->withSession(['locale' => 'en'])->get(route('account.offers.show', $offer->number))->assertOk()->assertDontSee('price_offer.')->assertSee('can be ordered again');
+        $this->withSession(['locale' => 'bn']);
+
+        // Used again and called off by the buyer: not a second time.
+        $second = $order(1850);
+        $this->assertSame((string) $second->id, (string) $offer->lines()->sole()->seller_order_id);
+        SellerOrders::cancel($this->business, $second, 'আর লাগবে না', (string) $this->buyer->getKey(), 'buyer');
+        $this->assertSame(PriceOffer::DONE, $offer->refresh()->state);
+        $this->post(route('account.offers.buy', $offer->number))->assertSessionHasErrors('offer');
+    }
+
+    public function test_an_agreed_price_does_not_come_back_after_its_day(): void
+    {
+        $offer = $this->offer();
+        PriceOffers::take($this->business, $offer, $this->ownerId);
+        $this->post(route('account.offers.buy', $offer->number))->assertSessionHasNoErrors();
+        $part = $this->place(1850)->parts()->sole();
+        $this->travelTo($offer->refresh()->valid_until->copy()->addMinute());
+        SellerOrders::refuse($this->business, $part, 'মাল নেই', $this->ownerId);
+        $this->assertSame([PriceOffer::DONE, true], [$offer->refresh()->state, $offer->lines()->sole()->used_at !== null]);
+    }
+
     /** To the end, paid at the door. */
     private function deliverAll(SellerOrder $part): void
     {

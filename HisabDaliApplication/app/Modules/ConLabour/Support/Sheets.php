@@ -251,7 +251,9 @@ final class Sheets
     {
         $rows = Attendance::query()->withoutGlobalScope('business')->where('business_id', $project->business_id)->done()->where('pay_basis', 'day')->where('worked_on', $day)->whereIn('party_id', $workers->keys()->all())->get();
         $details = self::details($rows);
-        $names = DB::table('operations')->whereIn('id', $rows->pluck('operation_id')->filter()->unique()->all())->pluck('title', 'id');
+        $names = // Batch 51: who sees only the own sites is told "elsewhere".
+        \App\Modules\ConProjects\Support\OwnSites::operations(\App\Models\Operation::query()->withoutGlobalScope('business'), (string) $project->business_id)
+            ->whereIn('id', $rows->pluck('operation_id')->filter()->unique()->all())->pluck('title', 'id');
         $date = Display::date(Carbon::parse($day));
         $out = [];
 

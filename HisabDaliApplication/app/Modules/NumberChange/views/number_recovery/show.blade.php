@@ -20,7 +20,7 @@
                 {{ __('number_recovery.options.request_type.'.$item->request_type) }}
                 @include('number_change::number_recovery._status', ['status' => $item->status])
             </h1>
-            <p class="text-sm text-gray-500 mt-0.5">{{ __('number_recovery.sent_on') }}: {{ Display::date($item->created_at) }}</p>
+            <p class="text-sm text-gray-500 mt-0.5">{{ __('number_recovery.sent_on') }}: {{ Display::day($item->created_at) }}</p>
         </div>
     </div>
 
@@ -35,9 +35,9 @@
                 <dt class="text-gray-500">{{ __('number_recovery.account_status') }}</dt>
                 <dd>{{ $dormant ? __('number_recovery.dormant') : __('number_recovery.not_dormant') }}</dd>
                 <dt class="text-gray-500">{{ __('number_recovery.last_login') }}</dt>
-                <dd>{{ $user?->last_login_at ? Display::date($user->last_login_at) : __('number_recovery.never') }}</dd>
+                <dd>{{ $user?->last_login_at ? Display::day($user->last_login_at) : __('number_recovery.never') }}</dd>
                 <dt class="text-gray-500">{{ __('number_recovery.joined') }}</dt>
-                <dd>{{ $user ? Display::date($user->created_at) : '—' }}</dd>
+                <dd>{{ $user ? Display::day($user->created_at) : '—' }}</dd>
                 <dt class="text-gray-500">{{ __('number_recovery.businesses') }}</dt>
                 <dd>
                     @forelse ($businesses as $business)
@@ -56,7 +56,7 @@
                 <dd class="tabular-nums">{{ $masked($item->new_mobile_last4) }}</dd>
                 @if ($item->request_type === 'mobile_change')
                     <dt class="text-gray-500">{{ __('number_recovery.effective_at') }}</dt>
-                    <dd>{{ Display::date($item->effective_at) }}</dd>
+                    <dd>{{ Display::day($item->effective_at) }}</dd>
                 @endif
                 @foreach (__('number_change.answers') as $key => $label)
                     @if (array_key_exists($key, $answers))
@@ -68,7 +68,7 @@
                 <dd>{{ $item->claim_note ?: '—' }}</dd>
                 @if ($item->approval_expires_at)
                     <dt class="text-gray-500">{{ __('number_recovery.approval_expires') }}</dt>
-                    <dd>{{ Display::date($item->approval_expires_at) }}</dd>
+                    <dd>{{ Display::day($item->approval_expires_at) }}</dd>
                 @endif
                 @if ($item->reviewed_at)
                     <dt class="text-gray-500">{{ __('number_recovery.fields.review_note') }}</dt>
@@ -77,7 +77,7 @@
                         @if ($item->checks_passed)
                             <span class="block text-xs text-gray-500">{{ collect($item->checks_passed)->map(fn ($c) => __('number_recovery.checks.'.$c))->implode(', ') }}</span>
                         @endif
-                        <span class="block text-xs text-gray-500">{{ __('number_recovery.decided_by', ['name' => $item->reviewer?->name, 'date' => Display::date($item->reviewed_at)]) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('number_recovery.decided_by', ['name' => $item->reviewer?->name, 'date' => Display::day($item->reviewed_at)]) }}</span>
                     </dd>
                 @endif
             </dl>

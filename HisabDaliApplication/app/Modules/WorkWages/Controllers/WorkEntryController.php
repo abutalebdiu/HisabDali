@@ -79,7 +79,7 @@ class WorkEntryController extends Controller
     {
         self::own($entry);
         // A commission follows its rule (batch 47).
-        abort_if($entry->source_type === 'garage_bill_line', 404);
+        abort_if(in_array($entry->source_type, ['garage_bill_line', WorkEntry::BACK], true), 404);
 
         return $this->doing(function () use ($request, $entry) {
             Entries::agree($entry, Money::toPaisa((string) $request->validated('amount')));

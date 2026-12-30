@@ -65,7 +65,7 @@
                                 <p class="font-medium text-gray-900">{{ $row->business->name }}</p>
                                 <p class="text-xs text-gray-500">{{ $types[$row->business->type] ?? $row->business->type }} · {{ $place($row->business) }}</p>
                                 @if ($row->note)<p class="mt-1 text-gray-700">{{ $row->note }}</p>@endif
-                                <p class="mt-1 text-xs text-gray-500">{{ $row->adder?->name ?? '—' }} · {{ Display::date($row->created_at) }}</p>
+                                <p class="mt-1 text-xs text-gray-500">{{ $row->adder?->name ?? '—' }} · {{ Display::day($row->created_at) }}</p>
                             </div>
                             <span class="shrink-0 text-xs text-gray-600">{{ __('modules.pilots.'.(in_array($row->business_id, $on, true) ? 'is_on' : 'is_off')) }}</span>
                         </div>

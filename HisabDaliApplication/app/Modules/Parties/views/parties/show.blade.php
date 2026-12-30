@@ -110,7 +110,7 @@
                     <div><dt class="text-gray-500">{{ __('parties.fields.village') }}</dt><dd class="font-medium">{{ $party->village ?: '—' }}</dd></div>
                     <div><dt class="text-gray-500">{{ __('parties.fields.address') }}</dt><dd class="font-medium">{{ $party->address ?: '—' }}</dd></div>
                     @if ($party->notes)<div><dt class="text-gray-500">{{ __('parties.fields.notes') }}</dt><dd>{{ $party->notes }}</dd></div>@endif
-                    <div><dt class="text-gray-500">{{ __('parties.added_on') }}</dt><dd class="font-medium">{{ Display::date($party->created_at) }}</dd></div>
+                    <div><dt class="text-gray-500">{{ __('parties.added_on') }}</dt><dd class="font-medium">{{ Display::day($party->created_at) }}</dd></div>
                 </dl>
                 @if ($party->mobile)
                     <a href="tel:{{ $party->mobile }}" class="btn-secondary w-full justify-center mt-4">@include('site.partials.icon', ['name' => 'call', 'class' => 'h-4 w-4']) {{ __('parties.call') }}</a>
@@ -163,7 +163,7 @@
                         <li>{{ $party->sms_statement ? __('parties.sms_state.statement_on') : __('parties.sms_state.statement_off') }}</li>
                     @endif
                     @if ($lastSms)
-                        <li class="text-gray-500">{{ __('parties.sms_state.last', ['date' => Display::date($lastSms->created_at), 'kind' => __('parties.reminder.kinds.'.$lastSms->kind), 'status' => __('parties.reminder.statuses.'.$lastSms->status)]) }}</li>
+                        <li class="text-gray-500">{{ __('parties.sms_state.last', ['date' => Display::day($lastSms->created_at), 'kind' => __('parties.reminder.kinds.'.$lastSms->kind), 'status' => __('parties.reminder.statuses.'.$lastSms->status)]) }}</li>
                     @endif
                 </ul>
                 @allowed('core.party.reminder.create')

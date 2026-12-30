@@ -67,12 +67,12 @@ class AdminSafeDealController extends Controller
             $day = fn ($at) => $at?->copy()->timezone('Asia/Dhaka')->format('Y-m-d H:i') ?? '';
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_values((array) __('safe_deals_admin.file')));
+            \App\Support\Csv::put($out, array_values((array) __('safe_deals_admin.file')));
 
             foreach (SafeDeal::query()->with(['hold', 'payout'])->orderBy('created_at')->orderBy('id')->lazy(200) as $d) {
                 $kept = $d->hold;
                 // A reference that begins like a sum of a sheet stays words.
-                fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : (string) $v, [$d->number, $d->ad_number, $d->stateLabel(), $d->end_reason === null ? '' : __('safe_deals.off_why.'.$d->end_reason), $taka($d->price_paisa), $taka($d->pay_paisa), $taka($kept?->amount_paisa), $taka($kept?->refund_paisa), $taka($kept?->fee_paisa), $taka($kept?->released_paisa),
+                \App\Support\Csv::put($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : (string) $v, [$d->number, $d->ad_number, $d->stateLabel(), $d->end_reason === null ? '' : __('safe_deals.off_why.'.$d->end_reason), $taka($d->price_paisa), $taka($d->pay_paisa), $taka($kept?->amount_paisa), $taka($kept?->refund_paisa), $taka($kept?->fee_paisa), $taka($kept?->released_paisa),
                     $d->payout?->reference ?? '', $day($d->created_at), $day($d->paid_at), $day($d->got_at), $day($d->ended_at), $day($d->payout?->sent_at)]));
             }
 

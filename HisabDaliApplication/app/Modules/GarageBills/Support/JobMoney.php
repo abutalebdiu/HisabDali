@@ -14,6 +14,7 @@ use App\Modules\GarageJobs\Support\Consents;
 use App\Modules\GarageJobs\Support\Jobs;
 use App\Modules\GarageJobs\Support\Lines;
 use App\Modules\GarageJobs\Support\Settings;
+use App\Modules\GarageWarranties\Support\Comebacks;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Ledger\Support\BooksLock;
 use App\Modules\Ledger\Support\Money;
@@ -23,6 +24,7 @@ use App\Modules\Sales\Support\SalesBook;
 use App\Modules\Sales\Support\SalesForms;
 use App\Modules\Sales\Support\SalesService;
 use App\Modules\Stock\Support\Num;
+use App\Modules\Vat\Support\VatBook;
 use App\Modules\Vat\Support\VatLines;
 use App\Modules\Vouchers\Support\Vouchers;
 use App\Support\Audit\Audit;
@@ -268,7 +270,7 @@ final class JobMoney
 
     /**
      * All, paid and left of jobs, with a fixed number of queries. total = the bill (less returns), or before that the sum of the lines
-     * that stand; paid = money set against the bill and money that waits; free = money that is set against nothing; over = more than all
+     * that stand, VAT with it; paid = money set against the bill and money that waits; free = money that is set against nothing; over = more than all
      * (before the bill it says only that more was given than stands on the card).
      *
      * @param  iterable<J>  $jobs
@@ -287,7 +289,11 @@ final class JobMoney
         $sales = Voucher::query()->withoutGlobalScope('business')->whereIn('id', $bills->pluck('voucher_id')->filter()->all())->where('status', Voucher::POSTED)->get();
         $open = RepairMoney::openOf((string) $business->getKey(), $jobs->pluck('party_id')->unique()->values()->all(), $sales, $worth);
         $free = self::own($ids)->get()->groupBy(fn (Voucher $v) => (string) $v->metaValue('garage_job_id'))->map(fn (Collection $all) => $all->sum(fn (Voucher $v) => RepairMoney::freeOf($v)));
-        $stands = DB::table('garage_job_lines')->whereIn('job_id', array_values(array_diff($ids, $bills->keys()->all())))->where('state', GarageJobLine::STANDS)->whereNotNull('price_paisa')->groupBy('job_id')->selectRaw('job_id, sum(round(qty * price_paisa)) as paisa')->pluck('paisa', 'job_id');
+        // Work under warranty costs nothing, before the bill as on it (batch 51).
+        $gift = Comebacks::freeOfMany($jobs->except($bills->keys()->all()));
+        $stands = DB::table('garage_job_lines')->whereIn('job_id', array_values(array_diff($ids, $bills->keys()->all())))->where('state', GarageJobLine::STANDS)->whereNotIn('id', $gift)->whereNotNull('price_paisa')->groupBy('job_id')->selectRaw('job_id, sum(round(qty * price_paisa)) as paisa')->pluck('paisa', 'job_id');
+        // Before the bill the VAT that comes on top is in it too, as on the card (batch 51).
+        $added = VatBook::enabled($business) && ! VatBook::inclusive($business) && $stands->isNotEmpty() ? Lines::vat($business, Lines::ofMany($stands->keys()->all()), $gift) : [];
         $out = [];
 
         foreach ($jobs as $id => $job) {
@@ -295,7 +301,7 @@ final class JobMoney
             $total = match (true) {
                 $bill !== null => $worth[(string) $bill->voucher_id] ?? 0,
                 self::cancelled($job) => 0,
-                default => (int) ($stands[$id] ?? 0),
+                default => (int) ($stands[$id] ?? 0) + ($added[$id]['added'] ?? 0),
             };
             $waits = (int) ($free[$id] ?? 0);
             $paid = ($bill === null ? 0 : $total - ($open[(string) $bill->voucher_id] ?? 0)) + $waits;
@@ -439,20 +445,21 @@ final class JobMoney
     /** The rule of the garage: a bill above what the customer agreed to asks him first; said on the same form it is kept with the job. @throws GarageBillException ask_yes */
     private static function yes(Business $business, J $job, array $rows, array $data, string $userId): void
     {
-        $sums = self::needsSale($rows) ? SaleBuilder::build($business, self::sale($job, $rows, $data))['totals'] : ['subtotal' => 0, 'discount' => 0];
-        $sum = $sums['subtotal'] - $sums['discount'];
+        $sums = self::needsSale($rows) ? SaleBuilder::build($business, self::sale($job, $rows, $data))['totals'] : ['subtotal' => 0, 'discount' => 0, 'total' => 0];
+        // What he agreed to is what he pays, VAT with it; a yes of before batch 51 was for the sum without it (Consents).
+        [$sum, $pays] = [$sums['subtotal'] - $sums['discount'], (int) $sums['total']];
 
         // He did not want the work: nothing above the fee for looking that was said then.
         if ($job->refused() && $sum > ($fee = Lines::estimate($job)) && (int) Settings::of($business)['ask_yes'] === 1) {
             throw new GarageBillException('over_fee', ['sum' => Money::show($fee)], 'rates.'.$rows[0]['_line']->getKey());
         }
 
-        if ($sum <= 0 || ! Consents::missing($job, $sum, $business)) {
+        if ($sum <= 0 || ! Consents::missing($job, ['pays' => $pays, 'sum' => $sum], $business)) {
             return;
         }
 
-        filled($data['yes_how'] ?? null) || throw new GarageBillException('ask_yes', ['sum' => Money::show($sum)], 'yes_how');
-        Consents::give($job, ['agreed_paisa' => $sum, 'how' => $data['yes_how'], 'said_by' => $data['yes_by'] ?? null], $userId);
+        filled($data['yes_how'] ?? null) || throw new GarageBillException('ask_yes', ['sum' => Money::show($pays)], 'yes_how');
+        Consents::give($job, ['agreed_paisa' => $pays, 'how' => $data['yes_how'], 'said_by' => $data['yes_by'] ?? null], $userId);
     }
 
     /** What each line came to: read off the sale, line by line. */

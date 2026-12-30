@@ -23,7 +23,7 @@
                     <span class="text-xl font-semibold text-emerald-700">{{ $money($collection->total_paisa) }}</span>
                 </div>
                 @if ($collection->isReversed())
-                    <p class="mt-3 text-sm bg-gray-50 rounded-xl px-3 py-2">{{ __('sales.reversed_on', ['date' => Display::date($collection->reversed_at), 'reason' => $collection->reversal_reason]) }}</p>
+                    <p class="mt-3 text-sm bg-gray-50 rounded-xl px-3 py-2">{{ __('sales.reversed_on', ['date' => Display::day($collection->reversed_at), 'reason' => $collection->reversal_reason]) }}</p>
                 @endif
             </section>
 
@@ -81,8 +81,8 @@
             @endif
 
             <section class="card text-xs text-gray-500 space-y-1">
-                <p>{{ __('sales.made_by', ['name' => $collection->creator?->name, 'date' => Display::date($collection->created_at)]) }}</p>
-                <a href="{{ route('panel.vouchers.show', $collection) }}" class="underline">{{ __('sales.voucher_page') }}</a>
+                <p>{{ __('sales.made_by', ['name' => $collection->creator?->name, 'date' => Display::day($collection->created_at)]) }}</p>
+                <x-book-link :voucher="$collection" hide class="underline">{{ __('sales.voucher_page') }}</x-book-link>
             </section>
         </aside>
     </div>

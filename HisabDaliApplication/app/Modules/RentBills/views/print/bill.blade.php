@@ -10,7 +10,7 @@
 @section('body')
     <table>
         <tr><td>{{ $r('to') }}</td><td class="num" style="white-space:normal"><strong>{{ $t->party?->name }}</strong></td></tr>
-        <tr><td>{{ $r('unit') }}</td><td class="num" style="white-space:normal">{{ PrintLayout::num($layout, $t->unit->house?->name.', ').\App\Modules\Properties\Models\RentUnit::written((string) $t->unit->number, fn (string $n) => PrintLayout::num($layout, $n)) }}</td></tr>
+        <tr><td>{{ $r('unit') }}</td><td class="num" style="white-space:normal">{{ PrintLayout::code($layout, $t->unit->house?->name).', '.\App\Modules\Properties\Models\RentUnit::written((string) $t->unit->number, fn (string $n) => PrintLayout::num($layout, $n)) }}</td></tr>
         <tr><td>{{ $r('month') }}</td><td class="num">{{ $month }}</td></tr>
         @foreach ($content['lines'] as $l)<tr><td>{{ RentBills::called($l, $lang) }}@if (isset($l['units'], $l['price']))<br><span class="muted">@if (isset($l['was'])){{ __('rent_bills.form.stood', ['was' => $num($l['was']), 'is' => $num($l['is'])], $lang) }}; @endif{{ __('rent_bills.form.reading_line', ['units' => $num($l['units']), 'price' => $num($l['price'])], $lang) }}</span>@elseif (isset($l['days']) && $l['days'] < $l['of'])<br><span class="muted">{{ $num($l['days']) }}/{{ $num($l['of']) }}</span>@endif</td><td class="num">{{ $m((int) $l['paisa']) }}</td></tr>@endforeach
         <tr class="totals big"><td>{{ $r('total') }}</td><td class="num">{{ $m($bill->paisa()) }}</td></tr>

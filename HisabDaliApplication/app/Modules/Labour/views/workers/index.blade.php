@@ -45,6 +45,20 @@
         </div>
     </div>
 
+    {{-- NTF-20 (batch 51): the pay day; in the morning those who may pay read how many workers are owed. --}}
+    @allowed('core.business.settings.update')
+    <details class="card !p-4 mb-4 max-w-2xl text-sm" @if ($errors->has('pay_day')) open @endif>
+        <summary class="cursor-pointer font-medium">{{ __('workers.pay_day.field') }}: {{ $payDay === null ? __('workers.pay_day.none') : \App\Modules\Labour\Support\PayDay::options()[$payDay] }}</summary>
+        <form method="POST" action="{{ route('panel.workers.pay_day') }}" class="mt-3 flex flex-wrap items-end gap-3">
+            @csrf
+            @method('PUT')
+            <x-form.select name="pay_day" :label="__('workers.pay_day.field')" :value="$payDay ?? 'none'" :options="['none' => __('workers.pay_day.none')] + \App\Modules\Labour\Support\PayDay::options()" />
+            <button type="submit" class="btn-secondary">{{ __('ui.save') }}</button>
+        </form>
+        <p class="help mt-2">{{ __('workers.pay_day.help') }}</p>
+    </details>
+    @endallowed
+
     <div class="flex flex-col lg:flex-row lg:items-center gap-2 mb-4">
         <div class="flex gap-1 rounded-xl bg-white border border-gray-200 p-1 w-fit">
             <a href="{{ $keep(['filter' => null]) }}" @class(['px-3 py-1 rounded-lg text-sm whitespace-nowrap', 'bg-gray-900 text-white' => ! $filter, 'text-gray-700 hover:bg-gray-100' => $filter])>{{ __('workers.filters.all') }}</a>

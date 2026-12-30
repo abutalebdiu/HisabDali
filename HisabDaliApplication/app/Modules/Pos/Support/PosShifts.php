@@ -125,7 +125,7 @@ final class PosShifts
 
         return DB::transaction(function () use ($business, $outlet, $openingPaisa, $note, $userId) {
             // One at a time per business: the running number, and two people opening the same outlet at once.
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $account = self::lockAccount($business, (string) $outlet->payment_account_id);
 
             $open = PosShift::withoutGlobalScope('business')->where('business_id', $business->getKey())->where('status', PosShift::OPEN)
@@ -256,7 +256,7 @@ final class PosShifts
     public static function reopen(Business $business, PosShift $shift, string $reason, ?string $userId): PosShift
     {
         return DB::transaction(function () use ($business, $shift, $reason, $userId) {
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $locked = PosShift::withoutGlobalScope('business')->where('business_id', $business->getKey())->whereKey($shift->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->isClosed()) {

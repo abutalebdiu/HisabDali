@@ -10,6 +10,7 @@ use App\Modules\ServiceOffices\Models\OfficePerson;
 use App\Modules\ServiceOffices\Models\OfficePlace;
 use App\Modules\ServiceOffices\Models\OfficeRequest;
 use App\Modules\ServiceOffices\Models\ServiceOffice;
+use App\Modules\ServicePlans\Models\ServiceContract;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Illuminate\Support\Facades\DB;
@@ -100,6 +101,14 @@ final class Offices
             }
             if (ServiceBooking::query()->where('service_office_id', $row->getKey())->whereIn('state', [ServiceBooking::REQUESTED, ServiceBooking::PICK, ...ServiceBooking::GOING_ON])->exists()) {
                 throw new OfficeException('bookings_open');
+            }
+
+            // Batch 51: nobody could book the visits of a yearly contract any more, so it ends first.
+            $contract = ServiceContract::query()->where('service_office_id', $row->getKey())->where(fn ($q) => $q->where('state', ServiceContract::ASKED)
+                ->orWhere(fn ($w) => $w->where('state', ServiceContract::ACTIVE)->where('ends_on', '>=', now('Asia/Dhaka')->toDateString())))->orderBy('number')->first();
+
+            if ($contract !== null) {
+                throw new OfficeException($contract->isActive() ? 'contract_runs' : 'contract_asked', ['number' => Display::digits((string) $contract->number), 'provider' => (string) $contract->provider_name] + ($contract->isActive() ? ['date' => Display::date($contract->ends_on)] : []));
             }
 
             foreach (OfficeRequest::query()->where('service_office_id', $row->getKey())->where('state', OfficeRequest::WAITING)->orderBy('id')->lockForUpdate()->get() as $request) {

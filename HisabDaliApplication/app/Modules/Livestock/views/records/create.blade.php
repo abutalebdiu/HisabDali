@@ -16,6 +16,7 @@
     <a href="{{ $back }}" class="btn-link !px-0">← {{ $who }}</a>
     <h1 class="mt-1 text-xl font-semibold sm:text-2xl">{{ __('livestock.records.'.$kind) }}</h1>
     <p class="mb-3 text-sm text-gray-600">{{ $who }}</p>
+    @if ($late ?? false)<p class="mb-3 max-w-3xl rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ __('livestock.late_write.days', ['from' => Display::date($batch->operation->starts_on), 'to' => Display::date($batch->operation->ends_on)]) }}</p>@endif
     <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('livestock.write') }}">@foreach ($kinds as $k)<a href="{{ route('panel.livestock.records.create', ['of' => $key, 'kind' => $k]) }}" @if ($k === $kind) aria-current="page" @endif @class(['rounded-full border px-3 py-1.5', 'border-emerald-600 bg-emerald-50 font-medium text-emerald-800' => $k === $kind, 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50' => $k !== $kind])>{{ __('livestock.records.'.$k) }}</a>@endforeach</nav>
 
     <form method="POST" action="{{ route('panel.livestock.records.store') }}" class="max-w-3xl space-y-4" novalidate>

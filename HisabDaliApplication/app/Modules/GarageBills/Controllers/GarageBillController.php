@@ -75,7 +75,7 @@ class GarageBillController extends Controller
         $draft = JobMoney::draft($garageJob);
 
         return view('garage_bills::create', ['job' => $garageJob->load(['vehicle', 'party']), 'draft' => $draft, 'money' => JobMoney::figures($garageJob), 'here' => $this->here($business, $draft['rows']), // A price that is not written yet makes it more than he agreed to.
-            'ask' => $draft['rows'] !== [] && ($draft['total'] > 0 || $draft['missing'] > 0) && Consents::missing($garageJob, $draft['missing'] > 0 ? PHP_INT_MAX : $draft['subtotal'], $business), 'agreed' => Consents::last($garageJob),
+            'ask' => $draft['rows'] !== [] && ($draft['total'] > 0 || $draft['missing'] > 0) && Consents::missing($garageJob, $draft['missing'] > 0 ? ['pays' => PHP_INT_MAX, 'sum' => PHP_INT_MAX] : ['pays' => $draft['total'], 'sum' => $draft['subtotal']], $business), 'agreed' => Consents::last($garageJob),
             'stores' => SalesForms::storeOptions($business), 'accounts' => SalesBook::paymentAccounts($business), 'cash' => (string) SalesBook::cashAccountId($business), 'key' => $this->key()]);
     }
 

@@ -189,4 +189,7 @@ return [
         'empty' => 'ব্যালেন্স শেষ',
         'view' => 'বিস্তারিত',
     ],
+
+    // Batch 51: words of an SMS to somebody the reader may not see.
+    'hidden' => 'সদস্য বা ব্যক্তিগত হিসাবের কারো কাছে পাঠানো, দেখার অনুমতি নেই',
 ];

@@ -89,7 +89,7 @@
                     <li class="py-2">
                         <p class="font-medium">{{ implode(', ', array_map(fn ($f) => __('business_types.fields.'.$f), $change->changedFields())) ?: __('business_types.nothing_changed') }}</p>
                         <p class="text-gray-700">{{ $change->reason }}</p>
-                        <p class="text-xs text-gray-500">{{ $change->changer?->name ?? '—' }} · {{ Display::date($change->created_at) }}</p>
+                        <p class="text-xs text-gray-500">{{ $change->changer?->name ?? '—' }} · {{ Display::day($change->created_at) }}</p>
                     </li>
                 @endforeach
             </ul>

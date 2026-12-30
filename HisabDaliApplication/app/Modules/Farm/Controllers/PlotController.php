@@ -114,7 +114,7 @@ class PlotController extends Controller
         $business = CurrentBusiness::get();
         $area = $plot->areaDec() ?? 0.0;
         $latestTax = Document::forOwner($plot)->active()->where('kind', 'land_tax_receipt')
-            ->orderByRaw('COALESCE(taken_on, created_at::date) DESC')->first();
+            ->orderByRaw("COALESCE(taken_on, (created_at at time zone 'UTC' at time zone 'Asia/Dhaka')::date) DESC")->first();
 
         return view('farm::plots.show', [
             'plot' => $plot->load(['ownerParty', 'district', 'upazila', 'union', 'village', 'creator']),
@@ -158,10 +158,10 @@ class PlotController extends Controller
                 LeaseTerms::save($plot->refresh(), $terms);
             } elseif ($plot->ownership === 'lease' && ($open = LeaseTerms::current($plot))) {
                 // Lease dates may have moved: keep the schedule's end in step.
-                $timing = (string) $plot->typeAttribute('rent_timing', 'advance');
-                $endsOn = LeaseTerms::endsOn($plot->typeAttribute('lease_to') ?: null, $timing);
+                $endsOn = LeaseTerms::endsOn($plot->typeAttribute('lease_to') ?: null);
                 if ($open->ends_on?->toDateString() !== $endsOn && ($endsOn === null || $endsOn >= $open->starts_on->toDateString())) {
-                    $open->forceFill(['ends_on' => $endsOn])->save();
+                    // The next rent lies within the lease now, so it is no longer one "if renewed".
+                    $open->forceFill(['ends_on' => $endsOn, 'title' => mb_substr(__('plots.lease.schedule_title', ['plot' => $plot->name]), 0, 120)])->save();
                     \App\Modules\Operations\Support\ScheduleEngine::removePendingFuture($open);
                     \App\Modules\Operations\Support\ScheduleEngine::generate($open);
                 }
@@ -269,7 +269,7 @@ class PlotController extends Controller
         return response()->streamDownload(function () use ($plots, $columns, $fields) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_map(fn ($c) => __('plots.export.'.$c), $columns));
+            \App\Support\Csv::put($out, array_map(fn ($c) => __('plots.export.'.$c), $columns));
             foreach ($plots as $plot) {
                 $attrs = $plot->typeAttributes();
                 $row = [];
@@ -288,7 +288,7 @@ class PlotController extends Controller
                     };
                 }
                 // Formula injection guard for spreadsheet apps.
-                fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@]/u', (string) $v) ? "'".$v : (string) $v, $row));
+                \App\Support\Csv::put($out, array_map(fn ($v) => preg_match('/^[=+\-@]/u', (string) $v) ? "'".$v : (string) $v, $row));
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);

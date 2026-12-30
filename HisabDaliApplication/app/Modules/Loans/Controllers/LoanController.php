@@ -321,12 +321,12 @@ class LoanController extends Controller
         return response()->streamDownload(function () use ($loan, $rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('loans.fields.code'), $loan->code, __('loans.fields.party_id'), $loan->party?->name]);
-            fputcsv($out, [__('loans.statement.date'), __('loans.statement.voucher'), __('loans.statement.kind'),
+            \App\Support\Csv::put($out, [__('loans.fields.code'), $loan->code, __('loans.fields.party_id'), $loan->party?->name]);
+            \App\Support\Csv::put($out, [__('loans.statement.date'), __('loans.statement.voucher'), __('loans.statement.kind'),
                 __('loans.statement.up'), __('loans.statement.down'), __('loans.statement.interest'), __('loans.statement.balance')]);
 
             foreach ($rows as $row) {
-                fputcsv($out, [
+                \App\Support\Csv::put($out, [
                     $row['date'],
                     $row['voucher']?->number,
                     $row['reversal'] ? __('loans.statement.reversal') : Vouchers::label($row['kind']),
@@ -354,11 +354,11 @@ class LoanController extends Controller
         return response()->streamDownload(function () use ($loans, $balances) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, [__('loans.fields.code'), __('loans.fields.loan_kind'), __('loans.fields.party_id'), __('loans.fields.name'),
+            \App\Support\Csv::put($out, [__('loans.fields.code'), __('loans.fields.loan_kind'), __('loans.fields.party_id'), __('loans.fields.name'),
                 __('loans.fields.started_on'), __('loans.fields.amount'), __('loans.fields.balance'), __('loans.fields.status')]);
 
             foreach ($loans as $loan) {
-                fputcsv($out, [$loan->code, __('loans.options.loan_kind.'.$loan->loan_kind), $loan->party?->name, $loan->name,
+                \App\Support\Csv::put($out, [$loan->code, __('loans.options.loan_kind.'.$loan->loan_kind), $loan->party?->name, $loan->name,
                     $loan->started_on?->toDateString(), Num::format((int) $loan->principal_paisa, 2),
                     Num::format($balances[$loan->getKey()] ?? 0, 2), __('loans.options.status.'.$loan->status)]);
             }

@@ -19,7 +19,7 @@
                     @if ($design !== '')<h2 class="mb-2 font-semibold">{{ $design }}</h2>@endif
                     <div class="overflow-x-auto"><table class="text-sm">
                         <thead><tr><th class="px-2 py-1 text-left font-medium">{{ __('cloth_goods.columns.size') }}</th>@foreach ($grid['colours'] as $colour)<th class="px-2 py-1 text-left font-medium">{{ $colour === '' ? __('cloth_goods.fields.qty') : $colour }}</th>@endforeach</tr></thead>
-                        <tbody>@foreach ($grid['sizes'] as $size)<tr class="border-t border-gray-100"><th class="px-2 py-2 text-left align-top font-medium">{{ $size === '' ? __('cloth_goods.no_size') : Display::digits($size) }}</th>
+                        <tbody>@foreach ($grid['sizes'] as $size)<tr class="border-t border-gray-100"><th class="px-2 py-2 text-left align-top font-medium">{{ $size === '' ? __('cloth_goods.no_size') : Display::code($size) }}</th>
                             @foreach ($grid['colours'] as $colour)<td class="min-w-24 px-2 py-2 align-top">@if ($v = $grid['cells']['s'.$size]['c'.$colour] ?? null)<x-form.number name="qty[{{ $v->id }}]" :decimals="$good->unit?->key === 'piece' ? 0 : 3" :aria-label="$v->item->name" />@unless ($opening)<span class="text-xs text-gray-600">{{ __('cloth_goods.arrived.here', ['qty' => Display::quantity($v->item->stockQty())]) }}</span>@endunless @endif</td>@endforeach</tr>@endforeach</tbody></table></div>
                 </section>
             @endforeach

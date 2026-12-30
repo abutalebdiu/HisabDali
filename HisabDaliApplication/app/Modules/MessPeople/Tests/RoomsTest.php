@@ -99,4 +99,49 @@ class RoomsTest extends TestCase
         $this->expectException(QueryException::class);
         tap(new MessStay, fn (MessStay $s) => $s->forceFill(['business_id' => $this->mess->getKey(), 'seat_id' => $this->seat['1a']->getKey(), 'member_id' => $this->mate['tuhin']->getKey(), 'from_on' => '2026-12-24'])->save());
     }
+
+    /** Batch 51 (M54.05): a new rent has a first month; an open month before it keeps the old one. */
+    public function test_a_new_rent_begins_in_a_month(): void
+    {
+        $seat = $this->seat['1a'];
+        $url = route('panel.mess_rooms.seat', [$seat->room_id, $seat]);
+        $rent = fn (string $month) => \App\Modules\Mess\Support\Mess::seats($this->mess, $month.'-01', $month.'-28')[(string) $this->mate['rafiq']->getKey()][0]['rent_paisa'];
+        \Illuminate\Support\Facades\DB::table('mess_stays')->update(['from_on' => '2026-10-01']);
+        $this->assertSame(3000_00, $rent('2026-12'));
+        $this->get(route('panel.mess_rooms.show', $seat->room_id))->assertOk()->assertSee('এই ভাড়া কোন মাস থেকে')->assertSee('value="2027-01"', false);
+        $save = fn (string $sum, ?string $from) => $this->post($url, ['label' => $seat->label, 'rent' => $sum] + ($from === null ? [] : ['rent_from' => $from]));
+
+        // Only the name: nothing is written about a rent.
+        $save('৩০০০', '2026-11')->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('mess_seat_rents', 0);
+        // Without a month it is this one.
+        $save('৩৫০০', null)->assertSessionHasNoErrors();
+        $this->assertSame([3000_00, 3500_00], [$rent('2026-11'), $rent('2026-12')]);
+        // The first month was wrong: moved back, then a rent from next month on.
+        $save('3500', '2026-11')->assertSessionHasNoErrors();
+        $this->assertSame([3000_00, 3500_00, 3500_00], [$rent('2026-10'), $rent('2026-11'), $rent('2026-12')]);
+        $save('4000', '2027-01')->assertSessionHasNoErrors();
+        $this->assertSame([3500_00, 4000_00, 4000_00], [$rent('2026-12'), $rent('2027-01'), $seat->refresh()->rent_paisa]);
+        $this->get(route('panel.mess_rooms.show', $seat->room_id))->assertOk()->assertSee('ভাড়া ৳৩,৫০০')->assertSee('জানুয়ারি ২০২৭ থেকে ভাড়া ৳৪,০০০');
+        // The month was wrong the other way: the same rent, but from a later month, leaves the one before it at the old rent.
+        $save('3600', '2026-12')->assertSessionHasNoErrors();
+        $save('3600', '2027-01')->assertSessionHasNoErrors();
+        $this->assertSame([3500_00, 3500_00, 3600_00], [$rent('2026-11'), $rent('2026-12'), $rent('2027-01')]);
+        $save('4000', '2027-01')->assertSessionHasNoErrors();
+        // Empty = no rent of its own; the months before stay.
+        $save('', '2027-01')->assertSessionHasNoErrors();
+        $this->assertSame([3500_00, null], [$rent('2026-12'), $rent('2027-01')]);
+
+        foreach (['2027-02', '2024-01', 'x', '2026-13'] as $bad) {
+            $save('4100', $bad)->assertSessionHasErrors('rent_from');
+        }
+
+        // A closed month keeps what it was shared by.
+        \Illuminate\Support\Facades\DB::table('mess_months')->insert(['id' => (string) \Illuminate\Support\Str::uuid7(), 'business_id' => $this->mess->getKey(), 'month' => '2026-11', 'state' => 'closed', 'figures' => '{}', 'voucher_ids' => '[]', 'closed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $save('4100', '2026-11')->assertSessionHasErrors('rent_from');
+        $save('4100', '2026-12')->assertSessionHasNoErrors();
+        $this->assertSame([3500_00, 4100_00], [$rent('2026-11'), $rent('2026-12')]);
+        app()->setLocale('en');
+        $this->get(route('panel.mess_rooms.show', $seat->room_id))->assertOk();
+    }
 }

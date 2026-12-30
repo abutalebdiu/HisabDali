@@ -149,7 +149,7 @@
                         <li class="flex flex-wrap items-start justify-between gap-2 py-2">
                             <div>
                                 <p class="font-medium text-gray-900">{{ __('data_requests.options.request_type.'.$req->request_type) }}</p>
-                                <p class="text-xs text-gray-500">{{ Display::date($req->created_at) }} · {{ __('data_requests.fields.due_at') }}: {{ AccountDeletion::date($req->due_at) }}</p>
+                                <p class="text-xs text-gray-500">{{ Display::day($req->created_at) }} · {{ __('data_requests.fields.due_at') }}: {{ AccountDeletion::date($req->due_at) }}</p>
                                 @if ($req->decision_note && $req->status !== 'in_progress')<p class="text-xs text-gray-700">{{ $req->decision_note }}</p>@endif
                             </div>
                             @include('privacy::data_requests._status', ['status' => $req->status])

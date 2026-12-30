@@ -25,7 +25,7 @@
         <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             @allowed('community.mosque.donation.record')<a href="{{ route($box ? 'panel.mosque_donations.box' : 'panel.mosque_donations.create') }}" class="underline">{{ $box ? $w('actions.box') : $w('actions.next') }}</a>@endallowed
             @if ($v->party_id && ! \App\Modules\CommunityPeople\Support\People::row($v->party)->nameless)<a href="{{ route('panel.mosque_donations.statement', $v->party_id) }}" class="underline">{{ $w('one.giver_page') }}</a>@endif
-            <a href="{{ route('panel.vouchers.show', $v) }}" class="underline">{{ $w('one.voucher') }}</a></p>
+            <x-book-link :voucher="$v" hide class="underline">{{ $w('one.voucher') }}</x-book-link></p>
     </section>
     @if ($text)<section class="card mb-3 max-w-2xl"><h2 class="font-semibold">{{ $w('one.text') }}</h2><p class="help mb-2">{{ $w('one.text_help') }}</p>@include('free_invoices::partials.copy_text', ['text' => $text, 'id' => 'thanks', 'label' => $w('one.text')])</section>@endif
     @if ($d->counts() && Access::allows('community.mosque.donation.manage'))

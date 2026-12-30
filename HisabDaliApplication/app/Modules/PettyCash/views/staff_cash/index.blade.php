@@ -43,7 +43,7 @@
                             @foreach ($row['advances'] as $advance)
                                 <li class="py-2 flex flex-wrap items-center gap-2">
                                     <span class="min-w-0 flex-1 text-sm">
-                                        @if ($hasVoucherPage)<a href="{{ route('panel.vouchers.show', $advance) }}" class="font-medium hover:underline">{{ $advance->number }}</a>@else<span class="font-medium">{{ $advance->number }}</span>@endif
+                                        @if ($hasVoucherPage)<x-book-link :voucher="$advance" class="font-medium hover:underline">{{ $advance->number }}</x-book-link>@else<span class="font-medium">{{ $advance->number }}</span>@endif
                                         · {{ Display::date($advance->voucher_date) }} · {{ $advance->notes }}
                                         <span class="block text-xs text-gray-500">{{ __('petty_cash.staff.open_of', ['open' => Money::show($advance->open_paisa), 'amount' => Money::show((int) $advance->total_paisa)]) }}</span>
                                     </span>
@@ -77,7 +77,7 @@
                 <tbody>
                     @foreach ($advances as $advance)
                         <tr>
-                            <td>@if ($hasVoucherPage)<a href="{{ route('panel.vouchers.show', $advance) }}" class="hover:underline">{{ $advance->number }}</a>@else{{ $advance->number }}@endif</td>
+                            <td>@if ($hasVoucherPage)<x-book-link :voucher="$advance" class="hover:underline">{{ $advance->number }}</x-book-link>@else{{ $advance->number }}@endif</td>
                             <td>{{ Display::date($advance->voucher_date) }}</td>
                             <td>{{ $advance->party?->name }}</td>
                             <td>{{ $advance->notes }}</td>

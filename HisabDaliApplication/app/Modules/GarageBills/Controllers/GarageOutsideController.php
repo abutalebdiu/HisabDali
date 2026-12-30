@@ -30,7 +30,7 @@ class GarageOutsideController extends Controller
     /** ?owed=1 only what is owed to a shop */
     public function index(Request $request): View
     {
-        $parts = GarageOutsidePart::query()->with(['job.vehicle', 'party', 'voucher'])->when($request->query('owed') === '1', fn ($q) => $q->where('state', GarageOutsidePart::STANDS)->whereNull('account_id'))->orderByDesc('day')->orderByDesc('created_at')->paginate(self::PER_PAGE)->withQueryString();
+        $parts = GarageOutsidePart::query()->with(['job.vehicle', 'party', 'voucher'])->when($request->query('owed') === '1', fn ($q) => $q->where('state', GarageOutsidePart::STANDS)->where(fn ($w) => $w->whereNull('account_id')->orWhereHas('voucher', fn ($v) => $v->whereColumn('paid_paisa', '<', 'total_paisa'))))->orderByDesc('day')->orderByDesc('created_at')->paginate(self::PER_PAGE)->withQueryString();
 
         return view('garage_bills::outside', ['parts' => $parts, 'owed' => $request->query('owed') === '1', 'cost' => self::seesCost()]);
     }

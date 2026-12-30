@@ -54,7 +54,7 @@ final class FatSales
     public static function write(Business $b, array $data, ?string $userId): string
     {
         return DB::transaction(function () use ($b, $data, $userId) {
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $key = strtolower((string) $data['form_key']);
 
             if (FatSale::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())->where('sale_key', $key)->exists()) {
@@ -151,7 +151,7 @@ final class FatSales
     public static function undo(Business $b, string $key, string $reason, ?string $userId): void
     {
         DB::transaction(function () use ($b, $key, $reason, $userId) {
-            DB::table('businesses')->where('id', $b->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $b->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $standing = self::of($b, $key)->reject(fn (FatSale $s) => $s->trade->isUndone());
             $standing->isEmpty() && throw new FatSaleException('undone', [], 'reason');
             // AdvanceKeeper lets the bookings stand again.

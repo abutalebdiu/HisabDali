@@ -126,6 +126,25 @@ class PosTest extends TestCase
         $this->get(route('panel.pos.screen', $outlet))->assertOk()->assertSee('DAL001');
     }
 
+    public function test_the_counter_and_the_list_of_dues_hold_no_whole_mobile(): void
+    {
+        // Batch 51: the last digits only, in the list, in the saved copy for offline work and among who owes.
+        $party = new Party(['name' => 'নাসির', 'mobile' => '+8801683386083']);
+        $party->forceFill(['business_id' => $this->business->id])->save();
+        $party->roles()->create(['role_key' => 'customer']);
+        $outlet = $this->outlet();
+        $this->post(route('panel.pos.store', $outlet), $this->bill(['party_id' => $party->id, 'payments' => [['account_id' => $this->cash, 'amount' => '20']]]))->assertSessionHasNoErrors();
+
+        $pages = [$this->get(route('panel.pos.screen', $outlet)), $this->get(route('panel.collections.index'))->assertSee('৬০৮৩')->assertSee(route('panel.parties.show', $party)), $this->get(route('panel.collections.create', ['party' => $party->id]))];
+        foreach ($pages as $page) {
+            $page->assertOk()->assertDontSee('1683386083', false)->assertDontSee('১৬৮৩৩৮৬০৮৩', false);
+        }
+        $pages[0]->assertSee('data-find-mobile="party_id"', false);
+        $saved = json_encode(\App\Modules\Pos\Support\PosCatalogue::for($this->business, $outlet, (string) $this->owner['user']->getKey()), JSON_UNESCAPED_UNICODE);
+        $this->assertStringContainsString('…৬০৮৩', $saved);
+        $this->assertStringNotContainsString('1683386083', $saved);
+    }
+
     public function test_walk_in_bill_saves_with_origin_pos_and_gives_change(): void
     {
         $this->moduleOn();

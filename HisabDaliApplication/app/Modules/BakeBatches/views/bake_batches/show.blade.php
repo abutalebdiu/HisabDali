@@ -20,7 +20,7 @@
         @if ($batch->recipe)<p class="mb-4 text-sm"><a class="btn-link !px-0" href="{{ route('panel.bake_recipes.show', $batch->recipe_id) }}">{{ __('bake_batches.show.version', ['n' => Display::number($batch->recipe->version)]) }}</a></p>@endif
     @else<p class="help mb-4 max-w-3xl">{{ __('bake_batches.show.secret') }}</p>
     @endif
-    @if ($batch->voucher && $money && $sees && Route::has('panel.vouchers.show') && \App\Support\Access\Access::allows('core.ledger.voucher.view'))<p class="mb-4 text-sm"><a class="btn-link !px-0" href="{{ route('panel.vouchers.show', $batch->voucher_id) }}">{{ __('bake_batches.show.books') }}</a></p>@endif
+    @if ($batch->voucher && $money && $sees && \App\Modules\Vouchers\Support\VoucherAccess::mayOpen($batch->voucher))<p class="mb-4 text-sm"><a class="btn-link !px-0" href="{{ route('panel.vouchers.show', $batch->voucher_id) }}">{{ __('bake_batches.show.books') }}</a></p>@endif
     @if ($mayUndo)
         <details class="card max-w-3xl" @error('reason') open @enderror><summary class="cursor-pointer font-medium text-red-700">{{ __('bake_batches.undo') }}</summary>
             <form method="POST" action="{{ route('panel.bake_batches.undo', $batch) }}" class="mt-3 space-y-3" novalidate>@csrf<x-form.textarea name="reason" :label="__('bake_batches.fields.reason')" required maxlength="200" :help="__('bake_batches.undo_help')" /><button type="submit" class="btn-danger">{{ __('bake_batches.undo') }}</button></form></details>

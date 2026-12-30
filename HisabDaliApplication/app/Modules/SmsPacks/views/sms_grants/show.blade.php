@@ -15,7 +15,7 @@
             <dt class="text-gray-500">{{ __('sms_grants.fields.reason') }}</dt><dd>{{ $grant->reason }}</dd>
             <dt class="text-gray-500">{{ __('sms_grants.balance_after') }}</dt><dd>{{ $grant->balance_after !== null ? Display::quantity($grant->balance_after) : '—' }}</dd>
             <dt class="text-gray-500">{{ __('sms_grants.given_by') }}</dt><dd>{{ $grant->creator?->name }}</dd>
-            <dt class="text-gray-500">{{ __('sms_grants.given_on') }}</dt><dd>{{ Display::date($grant->created_at) }}</dd>
+            <dt class="text-gray-500">{{ __('sms_grants.given_on') }}</dt><dd>{{ Display::day($grant->created_at) }}</dd>
         </dl>
         @if ($balance !== null)
             <p class="text-sm text-gray-600 mt-4">{{ __('sms_grants.balance_now', ['count' => Display::quantity($balance)]) }}</p>

@@ -18,7 +18,7 @@
         <p class="text-2xl font-bold">{{ Money::show(abs($account->balance_paisa)) }}</p>
         <p class="mt-1 text-sm text-gray-600">{{ $account->limit() > 0 ? __('seller_dues.limit_is', ['amount' => Money::show($account->limit())]) : __('seller_dues.no_limit') }}@if ($account->extra_until) · {{ __('seller_dues.extra_until', ['date' => Display::date($account->extra_until)]) }}@endif</p>
         @if ($account->isStopped())
-            <p class="mt-2 text-sm text-rose-700">{{ __('seller_dues.stopped_since', ['date' => Display::date($account->stopped_at)]) }}. {{ __('seller_dues.reasons.'.$account->stop_reason) }}</p>
+            <p class="mt-2 text-sm text-rose-700">{{ __('seller_dues.stopped_since', ['date' => Display::day($account->stopped_at)]) }}. {{ __('seller_dues.reasons.'.$account->stop_reason) }}</p>
         @endif
     </section>
 

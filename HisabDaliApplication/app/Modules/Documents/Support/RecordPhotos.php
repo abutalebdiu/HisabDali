@@ -128,7 +128,7 @@ final class RecordPhotos
             $record instanceof Voucher => $record->isPosted() && Access::allows((string) self::createKey($record)) && VoucherAccess::canSee($record),
             $record instanceof Activity => ! $record->isCancelled() && OwnEdit::allows('agri.crop_cycle.activity', $record)
                 && ($record->operation === null || ! Operations::isClosed($record->operation)),
-            $record instanceof RecurringBillRun => $record->status !== RecurringBillRun::SKIPPED && Access::allows('core.ledger.bill.pay'),
+            $record instanceof RecurringBillRun => $record->status !== RecurringBillRun::SKIPPED && Access::allowsAny(['core.ledger.bill.pay', 'home.assistant.bill.manage']),
             default => false,
         };
     }

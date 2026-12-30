@@ -152,7 +152,7 @@ final class Heads
      */
     public static function lock(LivestockUnit $unit): LivestockUnit
     {
-        DB::table('businesses')->where('id', $unit->business_id)->lockForUpdate()->value('id');
+        DB::table('businesses')->where('id', $unit->business_id)->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->value('id');
 
         return LivestockUnit::query()->withoutGlobalScope('business')->whereKey($unit->getKey())->lockForUpdate()->firstOrFail();
     }

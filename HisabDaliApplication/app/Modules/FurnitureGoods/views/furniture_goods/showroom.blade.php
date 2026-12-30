@@ -20,7 +20,7 @@
             @else
                 <ul class="card divide-y divide-gray-100 !p-0">@foreach ($here as $r)
                     <li class="flex items-start justify-between gap-3 px-4 py-3">
-                        <span class="min-w-0"><span class="font-medium">{{ $r['good']->item->name }}</span>@if ($r['good']->words() !== '')<span class="block text-sm text-gray-600">{{ Display::digits($r['good']->words()) }}</span>@endif
+                        <span class="min-w-0"><span class="font-medium">{{ $r['good']->item->name }}</span>@if ($r['good']->words() !== '')<span class="block text-sm text-gray-600">{{ Display::codes($r['good']->words()) }}</span>@endif
                             @if ($r['days'] !== null)<span class="block text-sm text-gray-600">{{ $r['days'] === 0 ? __('furniture_goods.showroom.today') : __('furniture_goods.showroom.days', ['days' => Display::digits((string) $r['days'])]) }}</span>@endif</span>
                         <span class="shrink-0 text-right"><span class="font-semibold">{{ $q($r['qty']) }} {{ $r['good']->item->unitSymbol() }}</span>
                             <span class="block text-sm">@if ($r['good']->item->sell_price !== null){{ __('furniture_goods.showroom.price', ['price' => Display::money($r['good']->item->sell_price)]) }}@elseif ($edit)<a class="underline" href="{{ route('panel.items.edit', $r['good']->item_id) }}">{{ __('furniture_goods.showroom.write_price') }}</a>@else{{ __('furniture_goods.showroom.no_price') }}@endif</span>@if ($plan)<a class="block py-1 text-sm underline" href="{{ route('panel.sale_plans.create', ['item' => $r['good']->item_id]) }}">{{ __('furniture_goods.showroom.plan') }}</a>@endif</span>

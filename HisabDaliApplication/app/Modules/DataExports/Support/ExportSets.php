@@ -901,6 +901,10 @@ final class ExportSets
             'columns' => ['party_id', 'number', 'member_since', 'member_until', 'member_end_reason', 'member_note', 'created_at'],
             'query' => DB::table('community_people')->where('business_id', $id)->where('nameless', false)->orderBy('number')->orderBy('id')]);
 
+        // Batch 51 (M50.06): how many came to which flat and when; never who, nor why a line was changed.
+        $add(['key' => 'gate_visits', 'bn' => 'গেটের খাতা (নাম ও নম্বর ছাড়া)', 'en' => 'Gate book (without names and numbers)', 'table' => 'gate_visits', 'module' => 'community.building',
+            'columns' => $gate = ['asset_id', 'kind', 'people', 'day', 'in_at', 'out_at', 'removed_at', 'created_at'], 'query' => DB::table('gate_visits')->where('business_id', $id)->orderBy('in_at')->orderBy('id')->select([...$gate, 'id'])]);
+
         // Batch 31 (M51.01): numbers, days, kinds and countries of the members and donors of a club.
         $add(['key' => 'club_people', 'bn' => 'ক্লাবের সদস্য ও দাতার তথ্য', 'en' => 'Details of members and donors of the club', 'table' => 'community_people', 'module' => 'community.club',
             'columns' => ['party_id', 'number', 'member_kind', 'member_kind_words', 'member_since', 'member_until', 'member_end_reason', 'member_note', 'donor_since', 'donor_until', 'donor_end_reason', 'donor_note', 'donor_from', 'donor_country', 'show_name', 'show_name_on', 'created_at'],
@@ -1013,6 +1017,7 @@ final class ExportSets
         $add(['key' => 'mess_months', 'bn' => 'মেসের শেষ করা মাস', 'en' => 'Closed months of the mess', 'table' => 'mess_months', 'module' => 'home.mess', 'drop' => ['closed_by', 'opened_by']]);
         $add(['key' => 'mess_messages', 'bn' => 'SMS-এ পাঠানো মেসের হিসাব', 'en' => 'Accounts of the mess sent by SMS', 'table' => 'mess_messages', 'module' => 'home.mess', 'drop' => ['created_by', 'sms_message_id']]);
         $add(['key' => 'mess_seats', 'bn' => 'মেসের সিট', 'en' => 'Seats of the mess', 'table' => 'mess_seats', 'module' => 'home.mess']);
+        $add(['key' => 'mess_seat_rents', 'bn' => 'কোন মাস থেকে সিটের ভাড়া কত', 'en' => 'Rent of a seat from which month', 'table' => 'mess_seat_rents', 'module' => 'home.mess']); // batch 51
         $add(['key' => 'mess_stays', 'bn' => 'কে কোন সিটে, কবে থেকে কবে', 'en' => 'Who had which seat', 'table' => 'mess_stays', 'module' => 'home.mess', 'drop' => ['created_by']]);
         $add(['key' => 'mess_managers', 'bn' => 'মেসের ম্যানেজার বদল', 'en' => 'Changes of manager of the mess', 'table' => 'mess_managers', 'module' => 'home.mess', 'columns' => ['member_id', 'from_member_id', 'from_on', 'until_on', 'accepted_at', 'data_enc', 'created_at'],
             'query' => DB::table('mess_managers')->where('business_id', $id)->orderBy('from_on')->orderBy('id')->select(['member_id', 'from_member_id', 'from_on', 'until_on', 'accepted_at', 'data_enc', 'created_at', 'id'])]);
@@ -1375,8 +1380,8 @@ final class ExportSets
         // M84.04 (batch 47): me as a mechanic of a garage, and what my work gave; nobody else's.
         $add(['key' => 'garage_mechanics', 'bn' => 'গ্যারেজে আমার নাম', 'en' => 'My name in a garage', 'table' => 'garage_mechanics', 'columns' => ['name', 'kind', 'is_active', 'created_at'],
             'query' => DB::table('garage_mechanics')->where('user_id', $id)->orderBy('created_at')->orderBy('id')->select(['name', 'kind', 'is_active', 'created_at', 'id'])]);
-        $add(['key' => 'garage_commissions', 'bn' => 'গ্যারেজের কাজে আমার কমিশন', 'en' => 'My commission for work in a garage', 'table' => 'garage_commissions', 'columns' => ['bill_on', 'words', 'share', 'share_all', 'base_paisa', 'amount_paisa', 'created_at'],
-            'query' => DB::table('garage_commissions')->whereNull('gone_at')->whereIn('mechanic_id', DB::table('garage_mechanics')->where('user_id', $id)->select('id'))->orderBy('bill_on')->orderBy('id')->select(['bill_on', 'words', 'share', 'share_all', 'base_paisa', 'amount_paisa', 'created_at', 'id'])]);
+        $add(['key' => 'garage_commissions', 'bn' => 'গ্যারেজের কাজে আমার কমিশন', 'en' => 'My commission for work in a garage', 'table' => 'garage_commissions', 'columns' => ['bill_on', 'words', 'share', 'share_all', 'base_paisa', 'amount_paisa', 'back_paisa', 'created_at'],
+            'query' => DB::table('garage_commissions')->whereNull('gone_at')->whereIn('mechanic_id', DB::table('garage_mechanics')->where('user_id', $id)->select('id'))->orderBy('bill_on')->orderBy('id')->select(['bill_on', 'words', 'share', 'share_all', 'base_paisa', 'amount_paisa', 'back_paisa', 'created_at', 'id'])]);
         // M53.01 (batch 32): where I stand in the list of a family; nobody else of it, and no cost.
         // M54.02, M54.03 (batch 33): the own meals and turns in a mess; nothing of anybody else.
         $inMess = fn () => DB::table('mess_members')->whereIn('membership_id', DB::table('memberships')->where('user_id', $id)->select('id'))->select('id');

@@ -6,6 +6,7 @@
         <x-form.number name="heifer_months" :label="__('dairy_cows.fields.heifer_months')" :value="$set['heifer_months']" :decimals="0" :help="__('dairy_cows.help.heifer_months')" required />
         <x-form.number name="drop_pct" :label="__('dairy_cows.fields.drop_pct')" :value="$set['drop_pct']" :decimals="0" required />
         <input type="hidden" name="notice" value="0"><x-form.checkbox name="notice" :label="__('dairy_cows.fields.notice')" :checked="$set['notice'] === 1" />
+        <input type="hidden" name="round_notice" value="0"><x-form.checkbox name="round_notice" :label="__('dairy_cows.fields.round_notice')" :checked="$set['round_notice'] === 1" />
         <button type="submit" class="btn-primary">{{ __('ui.save') }}</button>
     </form>
 </x-layouts.panel>

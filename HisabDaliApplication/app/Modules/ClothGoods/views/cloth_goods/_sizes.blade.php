@@ -16,7 +16,7 @@
     <fieldset><legend class="label">{{ __('cloth_goods.fields.sizes') }}</legend>
         @foreach ($groups as $group => $sizes)
             <p class="mb-1 mt-2 text-xs text-gray-600">{{ __('cloth_goods.groups.'.$group) }}</p>
-            <div class="flex flex-wrap gap-2">@foreach ($sizes as $size)<label class="cursor-pointer"><input type="checkbox" name="sizes[]" value="{{ $size }}" class="peer sr-only" @checked(in_array($size, $ticked, true))><span class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 px-3 text-sm peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-focus-visible:ring-2">{{ Display::digits($size) }}</span></label>@endforeach</div>
+            <div class="flex flex-wrap gap-2">@foreach ($sizes as $size)<label class="cursor-pointer"><input type="checkbox" name="sizes[]" value="{{ $size }}" class="peer sr-only" @checked(in_array($size, $ticked, true))><span class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 px-3 text-sm peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-focus-visible:ring-2">{{ Display::code($size) }}</span></label>@endforeach</div>
         @endforeach
         @error('sizes')<p class="error">{{ $message }}</p>@enderror @error('sizes.*')<p class="error">{{ $message }}</p>@enderror
     </fieldset>
@@ -36,15 +36,15 @@
             @if ($design !== '')<h3 class="font-medium">{{ $design }}</h3>@endif
             <div class="overflow-x-auto"><table class="text-sm">
                 <thead><tr><th class="px-2 py-1 text-left font-medium">{{ __('cloth_goods.columns.size') }}</th>@foreach ($grid->colours as $colour)<th class="px-2 py-1 font-medium">{{ $colour === '' ? __('cloth_goods.grid.make') : $colour }}</th>@endforeach</tr></thead>
-                <tbody>@foreach ($grid->sizes as $size)<tr class="border-t border-gray-100"><th class="px-2 py-1 text-left font-medium">{{ $size === '' ? __('cloth_goods.no_size') : Display::digits($size) }}</th>
+                <tbody>@foreach ($grid->sizes as $size)<tr class="border-t border-gray-100"><th class="px-2 py-1 text-left font-medium">{{ $size === '' ? __('cloth_goods.no_size') : Display::code($size) }}</th>
                     @foreach ($grid->colours as $colour)
                         @php $key = ClothGrid::key($size, $colour, $design); @endphp
-                        <td class="px-2 py-1 text-center">@if (in_array($key, $have, true))<span class="text-xs text-gray-600">{{ __('cloth_goods.grid.have') }}</span>@else<label class="inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" name="take[]" value="{{ $key }}" class="h-5 w-5 accent-emerald-600" @checked(! $same || in_array($key, $take, true)) aria-label="{{ trim($design.' '.$colour.' '.Display::digits($size)) ?: __('cloth_goods.grid.make') }}"></label>@endif</td>
+                        <td class="px-2 py-1 text-center">@if (in_array($key, $have, true))<span class="text-xs text-gray-600">{{ __('cloth_goods.grid.have') }}</span>@else<label class="inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" name="take[]" value="{{ $key }}" class="h-5 w-5 accent-emerald-600" @checked(! $same || in_array($key, $take, true)) aria-label="{{ trim($design.' '.$colour.' '.Display::code($size)) ?: __('cloth_goods.grid.make') }}"></label>@endif</td>
                     @endforeach</tr>@endforeach</tbody></table></div>
         @endforeach
         @if (count($grid->sizes) > 1)
             <details class="border-t border-gray-100 pt-3" @if (array_filter((array) old('size_sell', []))) open @endif><summary class="cursor-pointer text-sm font-medium text-emerald-700">{{ __('cloth_goods.grid.size_price') }}</summary>
-                <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">@foreach ($grid->sizes as $i => $size)<x-form.number name="size_sell[{{ $i }}]" :label="Display::digits($size)" :decimals="2" />@endforeach</div></details>
+                <div class="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">@foreach ($grid->sizes as $i => $size)<x-form.number name="size_sell[{{ $i }}]" :label="Display::code($size)" :decimals="2" />@endforeach</div></details>
         @endif
         <button type="submit" name="step" value="save" class="btn-primary">{{ __('cloth_goods.grid.save') }}</button>
     </section>

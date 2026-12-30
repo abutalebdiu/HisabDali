@@ -103,7 +103,7 @@
                 <ul class="divide-y divide-gray-100">
                     @foreach ($vouchers as $voucher)
                         <li @class(['flex items-start justify-between gap-2 py-2', 'text-gray-400' => ! $voucher->isPosted()])>
-                            <span><a href="{{ route('panel.vouchers.show', $voucher) }}" class="underline">{{ $voucher->number }}</a><span class="block text-xs">{{ Vouchers::label($voucher->voucher_type) }} · {{ Display::date($voucher->voucher_date) }}</span></span>
+                            <span><x-book-link :voucher="$voucher" class="underline">{{ $voucher->number }}</x-book-link><span class="block text-xs">{{ Vouchers::label($voucher->voucher_type) }} · {{ Display::date($voucher->voucher_date) }}</span></span>
                             <span class="text-right">{{ Money::show($voucher->voucher_type === 'asset_instalment' ? $sum($voucher) : (int) $plan->price_paisa) }}@unless ($voucher->isPosted())<span class="block text-xs">{{ __('instalments.show.reversed') }}</span>@endunless</span>
                         </li>
                     @endforeach

@@ -116,7 +116,7 @@
     @if ($sheet->state === 'closed')
         <section class="card mb-4 text-sm">
             <p>{{ __('city_bus.help.closed') }}</p>
-            <p class="mt-1 text-gray-600">{{ __('city_bus.fields.closed_by') }}: {{ $sheet->closer?->name ?? '—' }}, {{ Display::date($sheet->closed_at?->setTimezone('Asia/Dhaka')) }}@if ($sheet->voucher) · <a href="{{ route('panel.vouchers.show', $sheet->voucher) }}" class="btn-link !px-0">{{ __('city_bus.actions.voucher', ['number' => Display::digits($sheet->voucher->number)]) }}</a>@endif</p>
+            <p class="mt-1 text-gray-600">{{ __('city_bus.fields.closed_by') }}: {{ $sheet->closer?->name ?? '—' }}, {{ Display::date($sheet->closed_at?->setTimezone('Asia/Dhaka')) }}@if ($sheet->voucher) · <x-book-link :voucher="$sheet->voucher" class="btn-link !px-0">{{ __('city_bus.actions.voucher', ['number' => Display::digits($sheet->voucher->number)]) }}</x-book-link>@endif</p>
             @if ($sheet->diff_paisa < 0 && $sheet->short_to === 'conductor' && $sheet->voucher?->party_id)<p class="mt-2">{{ __('city_bus.help.due') }} @allowed('core.sales.collection.create')<a href="{{ route('panel.collections.create', ['party' => $sheet->voucher->party_id]) }}" class="btn-link !px-0">{{ __('city_bus.actions.collect') }}</a>@endallowed</p>@endif
             <p class="help mt-2">{{ __('city_bus.help.party_link') }}</p>
         </section>

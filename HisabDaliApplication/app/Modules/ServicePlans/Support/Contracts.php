@@ -75,6 +75,8 @@ final class Contracts
             $from = $data['renewed_from'] ?? null;
 
             if ($office !== null) {
+                // Locked: it cannot be closed in this very moment (Offices::close, batch 51).
+                $office = OfficeRules::lock((string) $office->getKey());
                 $person = OfficeRules::person((string) $buyer->getKey(), (string) $office->getKey());
                 $office->isActive() && $person?->may('ask') || throw new ContractException('office_right');
                 // A contract is no request that can wait inside the office: who needs somebody's yes lets that person ask.

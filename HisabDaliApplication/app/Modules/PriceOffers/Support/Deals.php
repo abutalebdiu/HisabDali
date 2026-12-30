@@ -84,6 +84,28 @@ final class Deals
         }
     }
 
+    /**
+     * The order was called off or refused before the goods left: a price that
+     * was agreed for it can be used again, once, while its own time to order
+     * is not over. A second order that is called off uses it up. Batch 51.
+     *
+     * @internal only SellerOrders, in the transaction that closes the order
+     */
+    public static function follow(SellerOrder $order): void
+    {
+        if (! in_array($order->state, [SellerOrder::CANCELLED, SellerOrder::REFUSED], true)) {
+            return;
+        }
+
+        $ids = PriceOfferLine::query()->where('seller_order_id', $order->getKey())->whereNotNull('used_at')->whereNull('back_at')->pluck('price_offer_id')->unique();
+
+        foreach ($ids->isEmpty() ? [] : PriceOffer::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get() as $offer) {
+            if ($offer->valid_until->isFuture() && in_array($offer->state, [PriceOffer::AGREED, PriceOffer::DONE], true)) {
+                PriceOffers::cameBack($offer, $order);
+            }
+        }
+    }
+
     /** Agreed, not used, in time. */
     private static function lines(string $userId): Builder
     {

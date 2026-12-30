@@ -45,7 +45,7 @@
                         <div class="min-w-0">
                             <p class="font-medium text-gray-900">{{ __('number_recovery.options.request_type.'.$item->request_type) }}</p>
                             <p class="text-xs text-gray-500">{{ $item->user?->name }} · {{ $masked($item->new_mobile_last4) }}</p>
-                            <p class="text-xs text-gray-500">{{ Display::date($item->created_at) }}</p>
+                            <p class="text-xs text-gray-500">{{ Display::day($item->created_at) }}</p>
                         </div>
                         @include('number_change::number_recovery._status', ['status' => $item->status])
                     </div>
@@ -72,7 +72,7 @@
                             <td class="text-sm font-medium text-gray-900">{{ __('number_recovery.options.request_type.'.$item->request_type) }}</td>
                             <td class="text-sm">{{ $item->user?->name }}<span class="block text-xs text-gray-500">{{ $masked($item->user?->mobile ? substr($item->user->mobile, -4) : $item->user?->mobile_last4) }}</span></td>
                             <td class="text-sm tabular-nums">{{ $masked($item->new_mobile_last4) }}</td>
-                            <td class="text-sm text-gray-600">{{ Display::date($item->created_at) }}</td>
+                            <td class="text-sm text-gray-600">{{ Display::day($item->created_at) }}</td>
                             <td>@include('number_change::number_recovery._status', ['status' => $item->status])</td>
                             <td class="text-right"><a href="{{ route('admin.number_recovery.show', $item) }}" class="btn-link !text-indigo-700">{{ __('ui.view') }}</a></td>
                         </tr>

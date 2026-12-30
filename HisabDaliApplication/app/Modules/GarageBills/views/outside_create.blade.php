@@ -1,7 +1,7 @@
 {{-- M84.03 Parts bought at one shop, for one or several vehicles (/panel/garage_outside/create?job=…&line=…). The first row stands open. Needs $jobs, $waiting (parts on cards without a cost), $job, $line, $suppliers, $others, $accounts, $cash, $today, $rows, $key. Added by hand (batch 47). --}}
 @php
     $said = fn (int $i) => collect(['line_id', 'name', 'cost', 'price'])->contains(fn ($k) => filled(old("rows.$i.$k"))) || $errors->has("rows.$i.*"); $moreOpen = collect(range(1, $rows - 1))->contains($said);
-    $new = filled(old('shop_name')) || $errors->has('shop_name') || $errors->has('shop_mobile') || $suppliers + $others === []; $pay = old('pay') === 'later' ? 'later' : 'now';
+    $new = filled(old('shop_name')) || $errors->has('shop_name') || $errors->has('shop_mobile') || $suppliers + $others === []; $pay = in_array(old('pay'), ['part', 'later'], true) ? old('pay') : 'now';
 @endphp
 <x-layouts.panel :title="__('garage_bills.outside.new')">
     <p class="mb-1 text-sm"><a href="{{ $job ? route('panel.garage_jobs.show', $job) : route('panel.garage_outside.index') }}" class="btn-link !px-0">← {{ $job ? __('garage_bills.show.job') : __('garage_bills.outside.title') }}</a></p>
@@ -22,7 +22,8 @@
             @if ($i === $rows - 1 && $i > 0)</details>@endif
         @endfor
         <section class="card space-y-3">
-            <fieldset><legend class="label">{{ __('garage_bills.fields.pay') }}</legend>@foreach (['now', 'later'] as $one)<label class="flex items-center gap-2 py-1.5"><input type="radio" name="pay" value="{{ $one }}" class="size-5" @checked($pay === $one)> {{ __('garage_bills.outside.pay.'.$one) }}</label>@endforeach<p class="help">{{ __('garage_bills.outside.pay_help') }}</p></fieldset>
+            <fieldset><legend class="label">{{ __('garage_bills.fields.pay') }}</legend>@foreach (['now', 'part', 'later'] as $one)<label class="flex items-center gap-2 py-1.5"><input type="radio" name="pay" value="{{ $one }}" class="size-5" @checked($pay === $one)> {{ __('garage_bills.outside.pay.'.$one) }}</label>@endforeach<p class="help">{{ __('garage_bills.outside.pay_help') }}</p></fieldset>
+            <x-form.number name="paid" :label="__('garage_bills.outside.paid_now')" />
             <div class="grid grid-cols-2 gap-3"><x-form.select name="account_id" :label="__('garage_bills.fields.account_id')" :options="$accounts" :value="$cash" /><x-form.date name="day" :label="__('garage_bills.fields.day')" :value="$today" /></div>
             @if ($suppliers + $others !== [])<div><label for="party_id" class="label">{{ __('garage_bills.fields.party_id') }}</label><select id="party_id" name="party_id" class="input"><option value="">{{ __('garage_bills.outside.choose_shop') }}</option>
                 @foreach ($suppliers as $id => $name)<option value="{{ $id }}" @selected(old('party_id') === (string) $id)>{{ $name }}</option>@endforeach

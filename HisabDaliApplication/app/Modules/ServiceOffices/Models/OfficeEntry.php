@@ -3,6 +3,7 @@
 namespace App\Modules\ServiceOffices\Models;
 
 use App\Models\Voucher;
+use App\Modules\ServiceBills\Models\ServiceBill;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,11 @@ class OfficeEntry extends Model
     public function voucher(): BelongsTo
     {
         return $this->belongsTo(Voucher::class)->withoutGlobalScope('business');
+    }
+
+    public function bill(): BelongsTo
+    {
+        return $this->belongsTo(ServiceBill::class, 'service_bill_id');
     }
 
     /** Still in the books: not taken back there by hand. */

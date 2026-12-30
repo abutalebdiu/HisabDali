@@ -195,4 +195,73 @@ class OfficeMoneyTest extends TestCase
         $write()->assertSessionHasNoErrors();
         $this->assertSame(1, $of()->where('status', 'posted')->count());
     }
+
+    /** BN-62: the provider undoes the money after the office wrote the bill into its books (batch 51). */
+    public function test_a_bill_that_changed_later_is_told_and_put_right_by_one_press(): void
+    {
+        $shop = BusinessSetup::create($this->boss, ['name' => 'আলো ট্রেডিং হাউস', 'type' => 'retail', 'district' => 'dhaka', 'upazila' => 'সাভার']);
+        $this->office->forceFill(['business_id' => $shop->id])->save();
+        $bill = $this->done($this->begun());
+        $payment = Bills::take($bill, 'cash', 50000, null, (string) Str::uuid(), null);
+        $this->asBuyer($this->boss)->post(route('account.service_offices.bills.write', [$this->office, $bill]))->assertSessionHasNoErrors();
+        $posted = fn () => Voucher::withoutGlobalScope('business')->where('business_id', $shop->id)->where('voucher_type', 'expense')->where('status', 'posted')->pluck('total_paisa')->map(intval(...))->all();
+        $page = fn () => $this->asBuyer($this->boss)->get(route('account.service_offices.bills', $this->office))->assertOk();
+        $right = fn (int|string $seen) => $this->post(route('account.service_offices.bills.right', [$this->office, $bill]), ['seen' => (string) $seen]);
+        $page()->assertDontSee('আপনার খাতার সাথে মিলছে না');
+
+        Bills::undo($payment, 'ভুল টাকা', null);
+        // Told, and nothing moved by itself.
+        $news = \Illuminate\Support\Facades\DB::table('notifications')->where('user_id', $this->boss->id)->where('title', 'like', '%খাতার খরচ মিলছে না%')->sole();
+        $this->assertStringContainsString('৳৫০০', $news->body);
+        $this->assertSame([50000], $posted());
+        $page()->assertSee('আপনার খাতার সাথে মিলছে না')->assertSee('খরচটা খাতা থেকে বাদ দিন');
+
+        // Less was taken this time: the expense becomes that sum, once.
+        Bills::take($bill->refresh(), 'cash', 42050, null, (string) Str::uuid(), null);
+        $page()->assertSee('৳৪২০.৫০');
+        $right(0)->assertSessionHasErrors('office');
+        $right('৪২০')->assertSessionHasErrors('office');
+        $this->asBuyer($this->clerk)->post(route('account.service_offices.bills.right', [$this->office, $bill]), ['seen' => '42050'])->assertForbidden();
+        $this->asBuyer($this->boss);
+        $right(42050)->assertSessionHasNoErrors();
+        $right(42050)->assertSessionHasNoErrors();
+        $this->assertSame([42050], $posted());
+        $page()->assertDontSee('আপনার খাতার সাথে মিলছে না');
+
+        // All of it undone: out of the books, and it can be written again when it is paid.
+        Bills::undo(ServiceBillPayment::query()->whereNull('undone_at')->sole(), 'ভুল', null);
+        $right(0)->assertSessionHasNoErrors();
+        $this->assertSame([], $posted());
+        $balance = (int) \Illuminate\Support\Facades\DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $shop->id)->where('a.account_type', 'expense')->selectRaw('coalesce(sum(l.debit - l.credit), 0) as n')->value('n');
+        $this->assertSame(0, $balance);
+        Bills::take($bill->refresh(), 'cash', 50000, null, (string) Str::uuid(), null);
+        $this->post(route('account.service_offices.bills.write', [$this->office, $bill]))->assertSessionHasNoErrors();
+        $this->assertSame([50000], $posted());
+    }
+
+    /** The business puts the expense right on its own page (another heading or day): it is still the expense of this bill and is not offered a second time (batch 51). */
+    public function test_an_expense_corrected_in_the_own_books_is_not_written_twice(): void
+    {
+        $shop = BusinessSetup::create($this->boss, ['name' => 'আলো ট্রেডিং হাউস', 'type' => 'retail', 'district' => 'dhaka', 'upazila' => 'সাভার']);
+        $this->office->forceFill(['business_id' => $shop->id])->save();
+        $bill = $this->done($this->begun());
+        $payment = Bills::take($bill, 'cash', 50000, null, (string) Str::uuid(), null);
+        $write = fn () => $this->asBuyer($this->boss)->post(route('account.service_offices.bills.write', [$this->office, $bill]));
+        $write()->assertSessionHasNoErrors();
+        $posted = fn () => Voucher::withoutGlobalScope('business')->where('business_id', $shop->id)->where('voucher_type', 'expense')->where('status', 'posted')->get();
+        $old = $posted()->sole();
+        \App\Modules\BuyerEntries\Support\BuyerBooks::run((string) $shop->id, (string) $this->boss->id, function () use ($old) {
+            $lines = $old->lines()->withoutGlobalScope('business')->get();
+            [$header, $lines] = \App\Modules\IncomeExpense\Support\CategoryVouchers::build('expense', ['voucher_date' => $old->voucher_date->toDateString(), 'notes' => 'এসি ঠিক করা', 'lines' => [['account_id' => $lines->firstWhere('line_kind', 'account')->account_id, 'amount_paisa' => 50000]], 'payments' => [['account_id' => $lines->firstWhere('line_kind', 'payment')->account_id, 'amount_paisa' => 50000]]]);
+
+            return Vouchers::correct($old, 'নোট ঠিক করলাম', $header, $lines, (string) $this->boss->id);
+        });
+        $write()->assertSessionHasNoErrors();
+        $this->assertSame([50000], $posted()->pluck('total_paisa')->map(intval(...))->all());
+
+        // The provider undoes the money: the corrected expense goes, and only that one.
+        Bills::undo($payment, 'ভুল টাকা', null);
+        $this->asBuyer($this->boss)->post(route('account.service_offices.bills.right', [$this->office, $bill]), ['seen' => '0'])->assertSessionHasNoErrors();
+        $this->assertCount(0, $posted());
+    }
 }

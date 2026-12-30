@@ -33,8 +33,8 @@ final class Uptime
 
         $down = 0;
         $alerts = SystemAlert::query()->where('rule_key', 'uptime.down')
-            ->where('first_seen_at', '<=', $end)
-            ->where(fn ($q) => $q->whereNull('resolved_at')->orWhere('resolved_at', '>=', $start))
+            ->where('first_seen_at', '<=', $end->utc())
+            ->where(fn ($q) => $q->whereNull('resolved_at')->orWhere('resolved_at', '>=', $start->utc()))
             ->get(['first_seen_at', 'resolved_at']);
 
         foreach ($alerts as $alert) {

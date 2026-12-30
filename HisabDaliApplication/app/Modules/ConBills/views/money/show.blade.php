@@ -13,7 +13,7 @@
         @if ($entry->retention_paisa > 0)<div class="flex justify-between gap-3"><dt>{{ __('con_bills.money.retention_more') }}</dt><dd class="tabular-nums">{{ Money::show($entry->retention_paisa) }}</dd></div>@endif
         @if ($entry->other_paisa > 0)<div class="flex justify-between gap-3"><dt>{{ $entry->other_words }}</dt><dd class="tabular-nums">{{ Money::show($entry->other_paisa) }}</dd></div>@endif
     </dl>
-        <p class="mt-3 text-xs text-gray-600">{{ Display::date($entry->day) }} · {{ __('con_bills.by', ['name' => $entry->creator?->name ?? '—']) }} · <a href="{{ route('panel.vouchers.show', $entry->voucher_id) }}" class="underline">{{ __('con_bills.voucher') }} {{ Display::digits($entry->voucher->number) }}</a></p>
+        <p class="mt-3 text-xs text-gray-600">{{ Display::date($entry->day) }} · {{ __('con_bills.by', ['name' => $entry->creator?->name ?? '—']) }} · <x-book-link :voucher="$entry->voucher_id" class="underline">{{ __('con_bills.voucher') }} {{ Display::digits($entry->voucher->number) }}</x-book-link></p>
         @if ($entry->note)<p class="mt-1 text-sm">{{ $entry->note }}</p>@endif
     </section>
     @if ($entry->payments->isNotEmpty())<section class="card mb-4"><h2 class="mb-1 font-semibold">{{ __('con_bills.money.bills') }}</h2><ul class="divide-y divide-gray-100 text-sm">@foreach ($entry->payments as $payment)<li class="flex justify-between gap-3 py-2"><a href="{{ route('panel.con_bills.show', $payment->bill) }}" class="underline">{{ $payment->bill->label() }}</a><span class="tabular-nums">{{ Money::show($payment->amount_paisa) }}</span></li>@endforeach</ul></section>@endif

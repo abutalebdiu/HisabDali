@@ -35,6 +35,7 @@
         @if ($search !== '')<a href="{{ route('admin.locations.index') }}" class="btn-secondary">{{ __('ui.clear') }}</a>@endif
     </form>
 
+    @if ($search === '')@include('locations::partials.twins')@endif
     @if ($search !== '')
         <h2 class="font-semibold mb-2">{{ __('locations.search_results', ['q' => $search]) }}</h2>
         @if ($results->isEmpty())

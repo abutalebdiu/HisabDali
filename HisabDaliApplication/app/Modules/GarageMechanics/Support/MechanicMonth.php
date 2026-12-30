@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Modules\Budgets\Support\Months;
 use App\Modules\GarageMechanics\Models\GarageCommission;
 use App\Modules\GarageMechanics\Models\GarageMechanic;
+use App\Modules\WorkWages\Models\WorkEntry;
 use App\Modules\WorkWages\Models\WorkWagePayment;
 use App\Modules\WorkWages\Models\WorkWageRun;
 use App\Modules\WorkWages\Support\Trades;
@@ -16,7 +17,7 @@ use Illuminate\Support\Collection;
 final class MechanicMonth
 {
     /**
-     * @return array{rows: Collection<int, GarageCommission>, more: int, jobs: int, works: int, labour: int, paisa: int, loose: int, waiting: int, books: ?array{reckoned: int, paid: int, owed: int}} by the day of the bill, the newest first; books: null while nobody pays him through them
+     * @return array{rows: Collection<int, GarageCommission>, more: int, jobs: int, works: int, labour: int, paisa: int, loose: int, waiting: int, books: ?array{reckoned: int, paid: int, owed: int, back: int}} by the day of the bill, the newest first; books: null while nobody pays him through them
      */
     public static function of(Business $business, GarageMechanic $mechanic, string $month): array
     {
@@ -28,7 +29,7 @@ final class MechanicMonth
         return ['rows' => $rows, 'more' => max(0, ($sum['works'] ?? 0) - $most), 'jobs' => $sum['jobs'] ?? 0, 'works' => $sum['works'] ?? 0, 'labour' => $sum['labour_paisa'] ?? 0, 'paisa' => $sum['commission_paisa'] ?? 0, 'loose' => $sum['loose_paisa'] ?? 0, 'waiting' => $sum['waiting'] ?? 0, 'books' => self::books($business, $mechanic, $from, $to)];
     }
 
-    /** @return array{reckoned: int, paid: int, owed: int}|null */
+    /** @return array{reckoned: int, paid: int, owed: int, back: int}|null */
     private static function books(Business $business, GarageMechanic $mechanic, string $from, string $to): ?array
     {
         if ($mechanic->party_id === null) {
@@ -41,6 +42,8 @@ final class MechanicMonth
             'reckoned' => (int) WorkWageRun::query()->withoutGlobalScope('business')->standing()->where('business_id', $id)->where('trade', Trades::GARAGE)->where('party_id', $party)->whereBetween('to_on', [$from, $to])->sum('total_paisa'),
             'paid' => (int) WorkWagePayment::query()->withoutGlobalScope('business')->where('business_id', $id)->where('trade', Trades::GARAGE)->where('party_id', $party)->whereBetween('paid_on', [$from, $to])->with('voucher')->get()->filter(fn (WorkWagePayment $p) => $p->stands())->sum('amount_paisa'),
             'owed' => WageBook::owedTo($id, Trades::GARAGE, $party),
+            // Commission of work that was given back, which the next reckonings set off (batch 51).
+            'back' => max(0, -(int) WorkEntry::query()->withoutGlobalScope('business')->standing()->where('business_id', $id)->where('party_id', $party)->where('source_type', WorkEntry::BACK)->whereNull('run_id')->sum('amount_paisa')),
         ];
     }
 }

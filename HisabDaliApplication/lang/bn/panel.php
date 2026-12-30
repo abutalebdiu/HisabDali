@@ -237,6 +237,7 @@ return [
         'meetings' => 'সভা ও সিদ্ধান্ত',
         'building_funds' => 'রিজার্ভ ও অন্য ফান্ড',
         'building_works' => 'বড় মেরামত',
+        'gate_book' => 'গেটের খাতা',
         'club_donors' => 'দাতা',
         'club_dues' => 'সদস্যের চাঁদা',
         'staff_funds' => 'কর, ভবিষ্য তহবিল ও গ্র্যাচুইটি',

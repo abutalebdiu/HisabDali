@@ -69,7 +69,7 @@ final class DocumentVisibility
         }
 
         $query->whereIn('documentable_type', $types === [] ? ['-'] : $types);
-        in_array('party', $types, true) && self::limitParties($query, $holds, $businessId);
+        in_array('party', $types, true) ? self::limitParties($query, $holds, $businessId) : IdentityDocs::limit($query, $holds);
 
         $land = $holds('agri.farm.plot.view');
         $other = $holds('core.asset.asset.view');
@@ -106,7 +106,8 @@ final class DocumentVisibility
                 ->orWhereIn('documentable_id', Party::query()->withoutGlobalScope('business')->select('parties.id')->where('parties.business_id', $businessId)->shown($keys, $business)));
         }
 
-        return Deeds::limit($query, $holds);
+        // Batch 51: copies of identity papers.
+        return IdentityDocs::limit(Deeds::limit($query, $holds), $holds);
     }
 
     /** The keys of private roles this person holds, for Party::shown(). @param  Closure(string): bool  $holds @return list<string> */

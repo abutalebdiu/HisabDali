@@ -41,7 +41,7 @@ final class Units
     {
         return DB::transaction(function () use ($business, $data, $userId) {
             // Two forms of one business wait for each other: the same form twice, or the same name.
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $again = LivestockUnit::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('form_key', $data['form_key'])->first();
 
             if ($again !== null) {

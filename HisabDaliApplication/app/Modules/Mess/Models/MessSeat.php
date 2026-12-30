@@ -33,6 +33,18 @@ class MessSeat extends Model
         return $this->hasMany(MessStay::class, 'seat_id')->withoutGlobalScope('business');
     }
 
+    /** What it cost from which month on, oldest first; none = the same rent all the time (batch 51). */
+    public function rents(): HasMany
+    {
+        return $this->hasMany(MessSeatRent::class, 'seat_id')->withoutGlobalScope('business')->orderBy('from_month');
+    }
+
+    /** The rent of a month ("2026-12"), null = none written. */
+    public function rentIn(string $month): ?int
+    {
+        return $this->rents->isEmpty() ? $this->rent_paisa : $this->rents->last(fn (MessSeatRent $r) => $r->from_month <= $month)?->rent_paisa;
+    }
+
     /** "রুম ২, সিট ক". */
     public function label(): string
     {

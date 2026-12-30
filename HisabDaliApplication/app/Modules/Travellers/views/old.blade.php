@@ -9,7 +9,7 @@
     @else
         <ul class="card divide-y divide-gray-100 !p-0 text-sm">
             @foreach ($travellers as $traveller)
-                <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><div><a href="{{ route('panel.travellers.show', $traveller) }}" class="font-medium text-emerald-800 hover:underline">{{ $traveller->displayName() }}</a><p class="text-xs text-gray-600">{{ $traveller->last_on ? __('travellers.old.last', ['date' => Display::date(CarbonImmutable::parse($traveller->last_on))]) : __('travellers.old.no_journey', ['date' => Display::date($traveller->updated_at)]) }}</p></div>
+                <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><div><a href="{{ route('panel.travellers.show', $traveller) }}" class="font-medium text-emerald-800 hover:underline">{{ $traveller->displayName() }}</a><p class="text-xs text-gray-600">{{ $traveller->last_on ? __('travellers.old.last', ['date' => Display::date(CarbonImmutable::parse($traveller->last_on))]) : __('travellers.old.no_journey', ['date' => Display::day($traveller->updated_at)]) }}</p></div>
                     <form method="POST" action="{{ route('panel.travellers.clear', $traveller) }}">@csrf<input type="hidden" name="why" value="old"><button type="submit" class="btn-secondary !text-red-700">{{ __('travellers.clear.button') }}</button></form></li>
             @endforeach
         </ul>

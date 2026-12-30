@@ -61,10 +61,10 @@ final class PayoutFiles
         return response()->streamDownload(function () use ($heads, $rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_values((array) __('seller_payout.csv.'.$heads)));
+            \App\Support\Csv::put($out, array_values((array) __('seller_payout.csv.'.$heads)));
 
             foreach ($rows as $row) {
-                fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : (string) $v, $row));
+                \App\Support\Csv::put($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'".$v : (string) $v, $row));
             }
 
             fclose($out);

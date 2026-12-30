@@ -192,11 +192,11 @@ class LotController extends Controller
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_map(fn ($k) => __('lots.fields.'.$k), ['lot_no', 'item_id', 'source', 'cycle', 'lot_date', 'expires_on', 'grade', 'qty_in', 'qty_out', 'qty_balance', 'unit', 'status']));
+            \App\Support\Csv::put($out, array_map(fn ($k) => __('lots.fields.'.$k), ['lot_no', 'item_id', 'source', 'cycle', 'lot_date', 'expires_on', 'grade', 'qty_in', 'qty_out', 'qty_balance', 'unit', 'status']));
 
             $query->chunk(500, function ($lots) use ($out) {
                 foreach ($lots as $lot) {
-                    fputcsv($out, [
+                    \App\Support\Csv::put($out, [
                         $lot->lot_no,
                         $lot->item?->name,
                         LotView::source($lot),

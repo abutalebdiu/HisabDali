@@ -79,7 +79,7 @@ class HotelRoom extends Model
     /** "১০৪", as it was typed, with the digits of the page. */
     public function label(): string
     {
-        return Display::digits((string) $this->number);
+        return Display::code((string) $this->number);
     }
 
     /** "১০৪ (ডাবল এসি)" */

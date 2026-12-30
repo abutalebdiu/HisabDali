@@ -377,6 +377,11 @@ class AccountDeletion
                 \App\Modules\DiagBills\Support\Bills::forget((string) $user->getKey());
             }
 
+            // M50.06 (batch 51): the gate books of the buildings that closed with this owner: who came, to which flat.
+            if (Schema::hasTable('gate_visits')) {
+                \App\Modules\GateBook\Support\Visits::forget((string) $user->getKey());
+            }
+
             // M50.01, M50.02 (batch 31): who owned or rented a flat of such a building, and the words on receipts; the books stay.
             if (Schema::hasTable('flat_people')) {
                 \App\Modules\FlatCharges\Support\Taking::forget((string) $user->getKey());

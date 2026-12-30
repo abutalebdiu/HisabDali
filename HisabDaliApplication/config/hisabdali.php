@@ -52,6 +52,14 @@ return [
             'M12' => ['core.sales.'], 'M14' => ['commerce.pos.'], 'M33' => ['core.asset.'], 'M34' => ['core.document.'], 'M36' => ['ai.assistant.entry.'], // questions say themselves that the AI is off; use and credit stay readable
             'M37' => ['transport.vehicle.'], 'M38' => ['transport.collection.'], 'M39' => ['transport.rental.', 'transport.trip.'],
             'M40' => ['transport.fleet.', 'transport.city_bus.', 'transport.charging.'], 'M81' => ['commerce.service.']],
+        // Batch 51: with sales or purchases switched off by the owner nothing new is written, but these stay open while there are papers of
+        // that kind (ModuleRegistry\Support\OldPapers): old dues are paid, old papers looked at. menu = its lines, only while money is owed.
+        'module_doors_stay' => [
+            'M12' => ['vouchers' => ['sale', 'collection', 'sale_return'], 'menu' => ['sales', 'collections'],
+                'keys' => ['core.sales.sale.view', 'core.sales.sale.export', 'core.sales.memo.share', 'core.sales.collection.view', 'core.sales.collection.create', 'core.sales.collection.reverse', 'core.sales.collection.export']],
+            'M11' => ['vouchers' => ['purchase', 'supplier_payment', 'purchase_return'], 'menu' => ['purchases', 'supplier_payments'],
+                'keys' => ['core.purchase.purchase.view', 'core.purchase.purchase.export', 'core.purchase.supplier_payment.create', 'core.purchase.supplier_payment.reverse']],
+        ],
         // These have pages that carry only a permission: a business whose list never named the module (no row) goes on with them as before.
         'module_open_without_row' => ['M05', 'M08', 'M09', 'M11', 'M12', 'M33', 'M34'],
         // Modules whose own pages take or pay money through sales (M12) or purchases (M11) though the plan does not call it a need:
@@ -170,6 +178,8 @@ return [
         'api_per_minute' => 60,
         'api_children_max' => 500,
         'chain_max' => 10,
+        // Two upazilas of a district whose centres are nearer than this (about 500 m) may be one place written twice (batch 51).
+        'twin_degrees' => 0.005,
         'reason_min' => 5,
         'reason_max' => 250,
         // Batch 50: where the names of the drop-downs are kept (null = the app's cache, a file when that is the database) and for how long.
@@ -600,6 +610,8 @@ return [
         'advance_warn_days' => 30,
         'dues_old_days' => 14,
         'advance_old_days' => 60,
+        // NTF-20 (batch 51): when the reminder of the pay day goes, Dhaka time.
+        'pay_day_time' => '07:00',
     ],
 
     'machinery' => [
@@ -1692,6 +1704,7 @@ return [
 
     // Batch 5 (MS3): party roles, credit and dues SMS, recurring bills, petty cash, business SMS, SMS packs and purchases, imports.
     'parties' => [
+        'find_min_digits' => 3, 'find_most' => 8, 'find_per_minute' => 60, // batch 51: a person found by the number on a form
         'roles' => ['customer', 'supplier', 'worker', 'landlord', 'lender', 'borrower', 'driver', 'guarantor', 'member', 'donor', 'tenant', 'guardian'],
         // Worker: the owner, 29 Dec 2026: a clothing shop (M62) without HR too, a bakery (M67) and a caterer (M68) only with HR (M79).
         'role_modules' => [
@@ -1745,7 +1758,7 @@ return [
             'channel' => 'sms',
         ],
         // Batch 50 (M10.05): the link in a statement SMS: days it works (as a shared memo), days and lines it shows, looks in a minute from one address.
-        'statement_link' => ['days' => 7, 'shows_days' => 90, 'rows' => 100, 'per_minute' => 30],
+        'statement_link' => ['days' => 7, 'shows_days' => 90, 'rows' => 100, 'per_minute' => 300, 'wrong_per_minute' => 20],
     ],
 
     'recurring_bills' => [
@@ -2721,6 +2734,8 @@ return [
             'cattle.booking' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.money.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 35 (M58.02): the milk of a time of the day is not written, in the evening.
             'dairy.milk' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 51 (M58.05): a round to daily customers that is not written, in the evening.
+            'dairy.round' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.milk.deliver', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 36 (M59.03): so many days since the last weighing of a fattening farm, once after each weighing.
             'fat.weigh' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'agri.livestock.record.create', 'module' => 'agri.livestock', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 39 (M65.05, M65.02): a float or the drawer of an agent is below its limit; the day has entries and is not matched yet.
@@ -2729,6 +2744,8 @@ return [
             // Batch 49 (M24.10): a module may be tried here, or its rollout no longer reaches this business.
             'module.pilot_offered' => ['ntf' => 'NTF-27', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
             'module.rollout_removed' => ['ntf' => 'NTF-27', 'group' => 'system', 'permission' => null, 'module' => 'core.notification', 'urgent' => false, 'push' => true, 'push_template' => null],
+            // Batch 51 (M07.02, NTF-20): the pay day of farm workers, in the morning: how many are owed, no sum and no name.
+            'labour.pay_day' => ['ntf' => 'NTF-20', 'group' => 'reminders', 'permission' => 'agri.labor.wage.pay', 'module' => 'agri.labor', 'urgent' => false, 'push' => true, 'push_template' => null],
             'transport.evening' => ['ntf' => null, 'group' => 'system', 'permission' => 'transport.collection.deposit.view', 'module' => 'transport.collection', 'urgent' => false, 'push' => true, 'push_template' => null],
             // Batch 24 (M37.06): the last day to pay a fine comes near; a driver's part of an accident, for the driver who may see the own account.
             'transport.fine' => ['ntf' => null, 'group' => 'reminders', 'permission' => 'transport.vehicle.incident.view', 'module' => 'transport.vehicle', 'urgent' => false, 'push' => true, 'push_template' => null],
@@ -3852,6 +3869,8 @@ return [
             'rent_tax_parts' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 38 (M63.04): NID of who sold a used phone to a shop.
             'used_phone_papers' => ['nid' => ['kind' => 'nid', 'hash' => false, 'last4' => true, 'export' => 'drop']],
+            // Batch 51 (M50.06): who came to a building, the mobile, and the words beside a late change.
+            'gate_visits' => ['name' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop'], 'mobile' => ['kind' => 'mobile', 'hash' => false, 'last4' => false, 'export' => 'drop'], 'reason' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             // Batch 41 (M69.03): name, from, to and relation of a hotel guest; number, visa and last day of an identity paper (kept only while /admin/hotel_papers is open).
             'hotel_guests' => ['data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'hotel_guest_papers' => ['number' => ['kind' => 'text', 'hash' => false, 'last4' => true, 'export' => 'drop'], 'data' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
@@ -4058,6 +4077,8 @@ return [
     // The security review before the shop opens to everybody (M26.05, batch 18); the starting values of the days, the admin changes them at
     // /admin/launch_review/settings. The other keys have their defaults in LaunchReview\Support\LaunchSettings.
     'launch_review' => [
+        // Batch 51: addresses of proxies in front of the server, with commas; empty = the header X-Forwarded-For of nobody is believed (LaunchReview\Support\Proxies).
+        'trusted_proxies' => env('HISAB_TRUSTED_PROXIES', ''),
         'valid_days' => 180,
         'due_critical' => 1,
         'due_high' => 7,
@@ -5822,6 +5843,8 @@ return [
             'last_day' => null, 'bill_words' => null,
             'charge_way' => null, 'charge_paisa' => null, 'charge_rate_paisa' => null, 'reserve_paisa' => null,
             'fine_paisa' => null, 'fine_most_paisa' => null,
+            // M50.06 (GateBook, batch 51): the gate book is off until the owner or manager switches it on; days a line is kept (null = gate_book.days) and whom a visitor may ask.
+            'gate_on' => false, 'gate_days' => null, 'gate_ask' => null,
         ],
         'per_page' => 50,
         'flats_max' => 300,
@@ -5832,6 +5855,10 @@ return [
         'money_max' => 10000000,
         'ahead_months' => 24,
     ],
+
+    // Batch 51 (M50.06): the gate and visitor book of a building (GateBook\Support\GateBook): days a line is kept at the start, least and most; hours that "came at" may lie back; hours
+    // after which a line without a time out counts as out; people on one line; whole mobiles one person may look at in an hour.
+    'gate_book' => ['days' => 30, 'days_min' => 7, 'days_max' => 180, 'back_hours' => 12, 'open_hours' => 24, 'people_max' => 50, 'per_page' => 50, 'numbers_per_hour' => 20],
 
     // Batch 31 (M49.05): sharing the profit of an association (CoopProfit\Support\ProfitSettings). "law": section 34 of the Cooperative Societies Act 2001, for a registered
     // cooperative only, in hundredths of a percent; looked up on 24 December 2026, to be confirmed by a lawyer. "losses": how much of what is left goes against losses of earlier years.

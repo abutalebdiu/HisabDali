@@ -24,7 +24,7 @@
                 @endif
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.amount_paid') }}</dt><dd class="font-semibold">{{ Money::show($payment->amount_paid_paisa) }}</dd>
                 <dt class="text-gray-500">{{ __('invoice_payments.fields.paid_on') }}</dt><dd>{{ Display::date($payment->paid_on) }}</dd>
-                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $payment->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::date($payment->created_at) }}</span></dd>
+                <dt class="text-gray-500">{{ __('invoice_payments.sent_by') }}</dt><dd>{{ $payment->creator?->name }}<span class="block text-xs text-gray-500">{{ Display::day($payment->created_at) }}</span></dd>
                 @if ($payment->screenshot_path && $may)
                     <dt class="text-gray-500">{{ __('invoice_payments.fields.screenshot') }}</dt><dd><a href="{{ route('admin.seller_payments.screenshot', $payment) }}" target="_blank" rel="noopener" class="text-indigo-700 hover:underline">{{ __('sms_payments.view_screenshot') }}</a></dd>
                 @endif
@@ -33,7 +33,7 @@
                     <dd>
                         @if ($payment->amount_received_paisa)<span class="block">{{ __('seller_dues.pay.received', ['amount' => Money::show($payment->amount_received_paisa)]) }}</span>@endif
                         @if ($payment->decision_note)<span class="block text-gray-700">{{ $payment->decision_note }}</span>@endif
-                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name, 'date' => Display::date($payment->decided_at)]) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('sms_payments.decided_by', ['name' => $payment->decider?->name, 'date' => Display::day($payment->decided_at)]) }}</span>
                     </dd>
                 @endunless
                 <dt class="text-gray-500">{{ __('seller_dues.pay.balance_now') }}</dt><dd><a href="{{ route('admin.seller_dues.show', $payment->business_id) }}" class="text-indigo-700 hover:underline">{{ $account->balance_paisa < 0 ? '− ' : '' }}{{ Money::show(abs($account->balance_paisa)) }}</a></dd>

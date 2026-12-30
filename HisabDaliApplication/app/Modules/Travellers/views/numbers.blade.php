@@ -8,6 +8,6 @@
         @foreach (['passport', 'visa', 'hajj_prereg', 'hajj_tracking'] as $field)<div><dt class="text-sm text-gray-600">{{ __('travellers.fields.'.$field) }}</dt><dd class="select-all font-mono text-lg">{{ $traveller->{$field} ?? '—' }}</dd></div>@endforeach
         <div><dt class="text-sm text-gray-600">{{ __('travellers.fields.birth_on') }}</dt><dd>{{ $traveller->birth_on ? Display::date(CarbonImmutable::parse($traveller->birth_on)) : '—' }}</dd></div>
         @foreach (['mobile', 'emergency_mobile'] as $field)<div><dt class="text-sm text-gray-600">{{ __('travellers.fields.'.$field) }}@if ($field === 'emergency_mobile' && $traveller->emergency_name) ({{ $traveller->emergency_name }})@endif</dt><dd>@if ($traveller->{$field})<a href="tel:{{ $traveller->{$field} }}" class="underline">{{ $traveller->{$field} }}</a>@else—@endif</dd></div>@endforeach
-        @if ($traveller->health_note)<div class="sm:col-span-2"><dt class="text-sm text-gray-600">{{ __('travellers.sections.health') }} ({{ __('travellers.numbers.agreed', ['date' => Display::date($traveller->health_agreed_at)]) }})</dt><dd>{{ $traveller->health_note }}</dd></div>@endif
+        @if ($traveller->health_note)<div class="sm:col-span-2"><dt class="text-sm text-gray-600">{{ __('travellers.sections.health') }} ({{ __('travellers.numbers.agreed', ['date' => Display::day($traveller->health_agreed_at)]) }})</dt><dd>{{ $traveller->health_note }}</dd></div>@endif
     </dl>
 </x-layouts.panel>

@@ -20,7 +20,8 @@
     {{-- Pick the buyer first: a plain GET, so the page works without scripts. --}}
     <form method="GET" action="{{ route('panel.collections.create') }}" class="card flex flex-wrap sm:flex-nowrap gap-2 items-end max-w-3xl mb-4">
         <div class="w-full sm:flex-1">
-            <x-form.select name="party" :label="__('collections.fields.party_id')" :value="$party?->id" :options="$parties" onchange="this.form.submit()" />
+            <div><x-form.select name="party" :label="__('collections.fields.party_id')" :value="$party?->id" :options="$parties" onchange="this.form.submit()" />
+                @include('parties::partials.find_by_mobile', ['for' => 'party']) {{-- batch 51 --}}</div>
         </div>
         <button type="submit" class="btn-secondary shrink-0">{{ __('collections.show_due') }}</button>
     </form>

@@ -2,15 +2,22 @@
 
 namespace App\Modules\GarageMechanics\Tests;
 
+use App\Models\Voucher;
 use App\Modules\GarageBills\Support\JobMoney;
+use App\Modules\GarageJobs\Models\GarageJob;
 use App\Modules\GarageMechanics\Models\GarageCommission;
 use App\Modules\GarageMechanics\Support\Commission;
 use App\Modules\GarageMechanics\Support\Hands;
 use App\Modules\GarageMechanics\Support\Mechanics;
 use App\Modules\GarageMechanics\Support\Rules;
 use App\Modules\Home\Tests\Ids;
+use App\Modules\Sales\Support\SalesBook;
+use App\Modules\Sales\Support\SalesService;
 use App\Modules\Vouchers\Support\Vouchers;
+use App\Modules\WorkWages\Models\WorkWageRun;
 use App\Modules\WorkWages\Support\Reckon;
+use App\Modules\WorkWages\Support\Trades;
+use App\Modules\WorkWages\Support\WageBook;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -188,6 +195,106 @@ class CommissionTest extends TestCase
         $this->assertSame([[], [], 0], [$this->commission(), $this->entries(), $this->balance('5140')]);
     }
 
+    /** Money back for work, a part of its quantity or all. */
+    private function goesBack(GarageJob $job, string $qty = '1'): Voucher
+    {
+        $sale = JobMoney::standing($job)->voucher;
+        $line = SalesBook::lines($sale, 'item')->first();
+
+        return SalesService::createReturn($this->garage, $sale, ['voucher_date' => WageBook::today(), 'return_reason' => 'other', 'lines' => [(string) $line->getKey() => ['qty' => $qty]]], $this->by);
+    }
+
+    /** BN-61: the commission goes with work the customer got money back for (batch 51). */
+    public function test_work_given_back_before_the_reckoning_gives_no_commission(): void
+    {
+        [$ostad, $karim] = [$this->mechanic('ওস্তাদ সেলিম', 'contract'), $this->mechanic('করিম')];
+        $this->percent('40');
+        [$job] = $this->doneBy([[$ostad, 1], [$karim, 1]], 1000);
+        $this->bill($job);
+        $this->assertSame(['ওস্তাদ সেলিম' => 20000], $this->entries());
+        $return = $this->goesBack($job, '0.25');
+        $this->assertSame(['ওস্তাদ সেলিম' => 15000], $this->entries());
+        $this->assertSame([15000, 15000, 37500], [$this->byName()['ওস্তাদ সেলিম']['commission_paisa'], $this->byName()['করিম']['commission_paisa'], $this->byName()['করিম']['labour_paisa']]);
+        $this->assertSame(30000, Commission::byJob($this->garage, [(string) $job->getKey()])[(string) $job->getKey()]['commission_paisa']);
+        $this->clean($this->get(route('panel.garage_mechanics.show', $ostad)))->assertSee('৳১৫০')->assertSee('৳৫০.০০ বাদ');
+        Vouchers::reverse($return, 'ফেরত হয়নি আসলে', $this->by);
+        $this->assertSame(['ওস্তাদ সেলিম' => 20000], $this->entries());
+        $this->goesBack($job);
+        $this->assertSame([[], 0], [$this->entries(), $this->byName()['করিম']['commission_paisa']]);
+    }
+
+    public function test_commission_that_was_paid_is_set_off_later_and_never_paid_below_nothing(): void
+    {
+        $ostad = $this->mechanic('ওস্তাদ সেলিম', 'contract');
+        $this->percent('40');
+        [$job] = $this->doneBy([[$ostad, 1]], 1000);
+        $this->bill($job);
+        $first = $this->reckon($ostad);
+        $this->pay($ostad, 40000);
+        $return = $this->goesBack($job);
+        // Nothing moves in the books; ৳400 waits for the next reckonings.
+        $this->assertSame([40000, 0, -40000], [$this->balance('5140'), $this->owed($ostad), $this->entries()['ওস্তাদ সেলিম'] - 40000]);
+        $plan = Reckon::plan($this->garage, Trades::GARAGE, WageBook::today(), (string) $ostad->party_id)['people'][(string) $ostad->party_id];
+        $this->assertSame([0, 40000, []], [$plan['sum'], $plan['waits'], $plan['lines']]);
+        $this->clean($this->get(route('panel.garage_mechanics.show', $ostad)))->assertSee('পরের মজুরির হিসাব থেকে কাটা হবে');
+        $this->get(route('panel.garage_wages.reckon', ['person' => $ostad->party_id]))->assertOk()->assertSee('এখনো কাটা বাকি');
+
+        // The next work gives ৳240: all of it is set off, ৳160 waits.
+        [$second] = $this->doneBy([[$ostad, 1]], 600);
+        $this->bill($second);
+        $run = $this->reckon($ostad);
+        $this->assertSame([0, 2, null], [$run->total_paisa, $run->entries, $run->voucher_id]);
+        // Then ৳400 less ৳160.
+        [$third] = $this->doneBy([[$ostad, 1]], 1000);
+        $this->bill($third);
+        $this->assertSame(24000, $this->reckon($ostad)->total_paisa);
+        $this->assertSame([24000, 64000], [$this->owed($ostad), $this->balance('5140')]);
+        $this->get(route('panel.garage_wages.run', $run))->assertOk()->assertSee('−৳২৪০')->assertSee('টাকা ফেরত');
+
+        // The return was a mistake: the ৳400 is there again, once.
+        Vouchers::reverse($return, 'ফেরত হয়নি আসলে', $this->by);
+        $this->assertSame(40000, $this->reckon($ostad)->total_paisa);
+        $this->assertSame(104000, $this->balance('5140'));
+        $this->no('reckoned', fn () => Commission::mayGo(JobMoney::standing($job)));
+        $this->assertSame($first->party_id, $run->party_id);
+    }
+
+    /** The customer gets his money back whatever became of the mechanic since: HR switched off, or he has left (batch 51). */
+    public function test_a_return_goes_through_when_the_mechanic_is_no_staff_any_more(): void
+    {
+        $this->withHr();
+        $karim = $this->staff('করিম');
+        $this->percent('40');
+        [$job] = $this->doneBy([[$karim, 1]], 1000);
+        $this->bill($job);
+        $this->assertSame(['করিম' => 40000], $this->entries());
+        $this->withHr(false);
+        $return = $this->goesBack($job, '0.5');
+        $this->assertSame(['করিম' => 20000], $this->entries());
+        Vouchers::reverse($return, 'ফেরত হয়নি আসলে', $this->by);
+        $this->assertSame(['করিম' => 40000], $this->entries());
+        $this->goesBack($job);
+        $this->assertSame([], $this->entries());
+    }
+
+    public function test_reckonings_undone_after_a_return_leave_the_right_sum(): void
+    {
+        $ostad = $this->mechanic('ওস্তাদ সেলিম', 'contract');
+        $this->percent('40');
+        [$job] = $this->doneBy([[$ostad, 1]], 1000);
+        $this->bill($job);
+        $run = $this->reckon($ostad);
+        $return = $this->goesBack($job, '0.5');
+        $this->assertSame(['ওস্তাদ সেলিম' => 20000], $this->entries());
+        Reckon::undo($run, 'হিসাবটা আবার করতে হবে', $this->by);
+        $this->assertSame(20000, $this->reckon($ostad)->total_paisa);
+        Reckon::undo(WorkWageRun::query()->withoutGlobalScope('business')->standing()->sole(), 'আবার করতে হবে', $this->by);
+        Vouchers::reverse($return, 'ফেরত হয়নি আসলে', $this->by);
+        $this->assertSame(['ওস্তাদ সেলিম' => 40000], $this->entries());
+        JobMoney::undo(JobMoney::standing($job), 'ভুল বিল', $this->by);
+        $this->assertSame([], $this->entries());
+    }
+
     public function test_who_did_it_can_be_put_right_after_the_bill(): void
     {
         [$karim, $ostad] = [$this->mechanic('করিম'), $this->mechanic('ওস্তাদ সেলিম', 'contract')];
@@ -251,5 +358,24 @@ class CommissionTest extends TestCase
             $this->assertStringNotContainsString('3750', $all);
             $this->assertStringNotContainsString('375.00', $all);
         }
+    }
+
+    /** With sums below zero in the wages the way back leaves the wider rules; the way forth again and one more change nothing of them. */
+    public function test_the_update_can_go_back_and_forth_with_such_entries_there(): void
+    {
+        $rules = fn () => DB::table('pg_constraint')->whereIn('conname', ['work_entries_check', 'work_wage_lines_check'])->orderBy('conname')->selectRaw('pg_get_constraintdef(oid) as rule')->pluck('rule')->all();
+        $ostad = $this->mechanic('ওস্তাদ সেলিম', 'contract');
+        \App\Modules\WorkWages\Support\Entries::back($this->garage, Trades::GARAGE, ['party_id' => (string) $ostad->party_id, 'contract' => true, 'day' => '2026-12-26', 'source_id' => (string) \Illuminate\Support\Str::uuid7(), 'amount_paisa' => -500, 'words' => 'ফেরত'], $this->by);
+        $wide = $rules();
+        $migration = require app_path('Modules/GarageMechanics/Database/Migrations/2027_01_26_102200_take_commission_back_when_work_is_returned.php');
+        $migration->down();
+        $this->assertSame($wide, $rules());
+        $migration->up();
+        $this->assertSame($wide, $rules());
+        DB::table('work_entries')->where('source_type', 'garage_commission_back')->delete();
+        $migration->down();
+        $this->assertStringNotContainsString('garage_commission_back', $rules()[0]);
+        $migration->up();
+        $this->assertSame($wide, $rules());
     }
 }

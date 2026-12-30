@@ -86,6 +86,7 @@ return [
         'period_dates' => 'খাজনার তারিখগুলো: :dates',
         'not_ready' => 'খাজনার মনে করানো এখনো চালু হয়নি',
         'schedule_title' => 'লিজের টাকা – :plot',
+        'schedule_title_renewed' => 'নবায়ন হলে লিজের টাকা – :plot',
         'from_required' => 'খাজনার শর্ত দিতে লিজ শুরুর তারিখ দিন',
         'return_before_start' => 'ফেরতের তারিখ লিজ শুরুর আগে হতে পারে না',
 

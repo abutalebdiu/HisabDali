@@ -27,7 +27,7 @@
                 </div>
                 <p class="mt-3 text-sm"><span class="text-gray-500">{{ __('sale_returns.fields.return_reason') }}:</span> {{ $return->metaValue('return_reason') }}</p>
                 @if ($return->isReversed())
-                    <p class="mt-3 text-sm bg-gray-50 rounded-xl px-3 py-2">{{ __('sales.reversed_on', ['date' => Display::date($return->reversed_at), 'reason' => $return->reversal_reason]) }}</p>
+                    <p class="mt-3 text-sm bg-gray-50 rounded-xl px-3 py-2">{{ __('sales.reversed_on', ['date' => Display::day($return->reversed_at), 'reason' => $return->reversal_reason]) }}</p>
                 @endif
             </section>
 
@@ -39,7 +39,7 @@
                             <span>
                                 <span class="font-medium">{{ $line->description }}</span>
                                 @include('serials::partials.under', ['numbers' => $serials, 'lineId' => $line->id]) {{-- batch 38 (M63.01) --}}
-                                <span class="block text-gray-600">{{ Display::quantity($line->qty) }} {{ $line->unit?->symbol_bn ?: $line->unit?->name_bn }}@if ($line->store) → {{ $line->store->name }}@endif</span>
+                                <span class="block text-gray-600">{{ Display::quantity($line->qty) }} {{ $line->unit?->symbol_bn ?: $line->unit?->name_bn }}@if ($line->store) → {{ $line->store->shownName() }}@endif</span>
                             </span>
                             <span class="font-semibold">{{ $money($line->amount_paisa) }}</span>
                         </li>
@@ -84,8 +84,8 @@
             @endif
 
             <section class="card text-xs text-gray-500 space-y-1">
-                <p>{{ __('sales.made_by', ['name' => $return->creator?->name, 'date' => Display::date($return->created_at)]) }}</p>
-                <a href="{{ route('panel.vouchers.show', $return) }}" class="underline">{{ __('sales.voucher_page') }}</a>
+                <p>{{ __('sales.made_by', ['name' => $return->creator?->name, 'date' => Display::day($return->created_at)]) }}</p>
+                <x-book-link :voucher="$return" hide class="underline">{{ __('sales.voucher_page') }}</x-book-link>
             </section>
         </aside>
     </div>

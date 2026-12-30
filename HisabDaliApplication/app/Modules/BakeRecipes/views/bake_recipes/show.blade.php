@@ -35,7 +35,7 @@
     </section>
 
     @if ($versions->count() > 1)
-        <section class="mb-4 max-w-3xl text-sm"><h2 class="font-semibold">{{ __('bake_recipes.versions') }}</h2><ul class="mt-1 flex flex-wrap gap-2">@foreach ($versions as $v)<li><a href="{{ route('panel.bake_recipes.show', $v) }}" @if ($v->is($bakeRecipe)) aria-current="page" @endif @class(['inline-block rounded-full border px-3 py-1', 'border-emerald-600 bg-emerald-50 font-medium' => $v->is($bakeRecipe), 'border-gray-200' => ! $v->is($bakeRecipe)])>{{ __('bake_recipes.version', ['n' => Display::number($v->version)]) }} · {{ $v->isUsed() ? __('bake_recipes.now') : Display::date($v->created_at) }}</a></li>@endforeach</ul></section>
+        <section class="mb-4 max-w-3xl text-sm"><h2 class="font-semibold">{{ __('bake_recipes.versions') }}</h2><ul class="mt-1 flex flex-wrap gap-2">@foreach ($versions as $v)<li><a href="{{ route('panel.bake_recipes.show', $v) }}" @if ($v->is($bakeRecipe)) aria-current="page" @endif @class(['inline-block rounded-full border px-3 py-1', 'border-emerald-600 bg-emerald-50 font-medium' => $v->is($bakeRecipe), 'border-gray-200' => ! $v->is($bakeRecipe)])>{{ __('bake_recipes.version', ['n' => Display::number($v->version)]) }} · {{ $v->isUsed() ? __('bake_recipes.now') : Display::day($v->created_at) }}</a></li>@endforeach</ul></section>
     @endif
     @if ($mayManage && $bakeRecipe->isUsed())<form method="POST" action="{{ route('panel.bake_recipes.stop', $bakeRecipe) }}">@csrf<button type="submit" class="btn-danger">{{ __('bake_recipes.stop') }}</button><p class="help max-w-3xl">{{ __('bake_recipes.stop_help') }}</p></form>@endif
 </x-layouts.panel>

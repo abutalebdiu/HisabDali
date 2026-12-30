@@ -57,10 +57,35 @@ final class PriceNow
         };
     }
 
-    /** Price of so many base units (millionths), in paisa; null when the item has none. */
+    /**
+     * Price of so many base units (millionths), in paisa; null when the item
+     * has none. Batch 51: rounded once, out of the price of the unit it was
+     * typed for: the last price change, else what was typed when the good was
+     * made (typedSell()), while that still is the item's price.
+     */
     public static function sell(Item $item, int $factor, ?PriceChangeLine $line): ?int
     {
+        if (! self::stands($item->sell_price, $line?->set_sell) && $item->sell_unit_paisa !== null && $item->sell_price !== null
+            && ($of = Num::parse((string) $item->sell_unit_factor, Num::FACTOR)) > 0 && Num::mulDiv((int) $item->sell_unit_paisa, 1000000, $of) === Num::parse((string) $item->sell_price, 2)) {
+            return Num::mulDiv((int) $item->sell_unit_paisa, $factor, $of);
+        }
+
         return self::one($item->sell_price, $factor, $line?->set_sell, $line?->new_sell_paisa, $line);
+    }
+
+    /**
+     * The columns of an item whose price was typed for a unit of so many base
+     * units (millionths): a ton at ৳88,333 is kept as that beside the ৳88.33
+     * of a kilo. Batch 51.
+     *
+     * @return array{sell_price: ?string, sell_unit_paisa: ?int, sell_unit_factor: ?string}
+     */
+    public static function typedSell(?int $paisa, int $factor): array
+    {
+        $each = $paisa === null ? null : Num::mulDiv($paisa, 1000000, $factor);
+        $even = $each === null || Num::mulDiv($each, $factor, 1000000) === $paisa;
+
+        return ['sell_price' => $each === null ? null : Num::taka($each), 'sell_unit_paisa' => $even ? null : $paisa, 'sell_unit_factor' => $even ? null : Num::format($factor, Num::FACTOR)];
     }
 
     public static function buy(Item $item, int $factor, ?PriceChangeLine $line): ?int
@@ -77,6 +102,12 @@ final class PriceNow
     public static function toBuyAt(Business $b): array
     {
         return self::lines($b, of: 'buy')->map(fn (PriceChangeLine $l) => ['day' => (string) $l->getAttribute('from_day'), 'unit_id' => (string) $l->unit_id, 'rate' => Num::taka((int) $l->new_buy_paisa)])->all();
+    }
+
+    /** The price a change set is still that of the item. */
+    private static function stands(mixed $price, mixed $set): bool
+    {
+        return $price !== null && $set !== null && Num::parse((string) $set, 2) === Num::parse((string) $price, 2);
     }
 
     private static function one(mixed $price, int $factor, mixed $set, ?int $typed, ?PriceChangeLine $line): ?int

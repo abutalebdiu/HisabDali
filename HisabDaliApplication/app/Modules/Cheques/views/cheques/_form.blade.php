@@ -13,7 +13,8 @@
     @else
         <x-form.select name="direction" :label="__('cheques.fields.direction')" :value="$cheque?->direction" required :options="__('cheques.options.direction')" />
     @endif
-    <x-form.select name="party_id" :label="__('cheques.fields.party_id')" :value="$cheque?->party_id" required :options="['' => '—'] + $parties" />
+    <div><x-form.select name="party_id" :label="__('cheques.fields.party_id')" :value="$cheque?->party_id" required :options="['' => '—'] + $parties" />
+        @include('parties::partials.find_by_mobile', ['for' => 'party_id']) {{-- batch 51 --}}</div>
     <x-form.text name="bank_name" :label="__('cheques.fields.bank_name')" :value="$cheque?->bank_name" required maxlength="80" />
     <x-form.text name="branch" :label="__('cheques.fields.branch')" :value="$cheque?->branch" maxlength="80" />
     <x-form.text name="cheque_no" :label="__('cheques.fields.cheque_no')" :value="$cheque?->cheque_no" required maxlength="30" inputmode="numeric" />

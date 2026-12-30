@@ -75,7 +75,7 @@ final class Leases
     public static function create(Business $business, array $data, ?string $userId, ?FishLease $renews = null): FishLease
     {
         return DB::transaction(function () use ($business, $data, $userId, $renews) {
-            DB::table('businesses')->where('id', $business->getKey())->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $business->getKey())->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             $again = FishLease::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('form_key', $data['form_key'])->first();
 
             if ($again !== null) {
@@ -386,7 +386,7 @@ final class Leases
     /** Hold the business, then the row. */
     private static function hold(FishLease $lease): FishLease
     {
-        DB::table('businesses')->where('id', $lease->business_id)->lockForUpdate()->value('id');
+        DB::table('businesses')->where('id', $lease->business_id)->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->value('id');
 
         return FishLease::query()->withoutGlobalScope('business')->whereKey($lease->getKey())->lockForUpdate()->firstOrFail();
     }
@@ -409,8 +409,8 @@ final class Leases
         $schedule = LeaseTerms::save($lease->ponds->first()->unit->asset, [
             'title' => (string) __('fish_leases.schedule', ['ponds' => $lease->pondNames()], 'bn'), 'party_id' => (string) $lease->party_id, 'more' => ['fish_lease_id' => (string) $lease->getKey()],
             'rent_amount_paisa' => (int) $lease->amount_paisa, 'rent_freq' => (string) $lease->freq, 'rent_timing' => (string) $lease->timing, 'next_due_on' => $lease->first_due_on->toDateString(), 'remind_before_days' => (int) $lease->remind_days,
-            // Money in advance is due on days of the lease only, not on the day after it.
-            'lease_to' => $to === null ? null : ($lease->timing === 'advance' ? $to->copy()->subDay()->toDateString() : $to->toDateString()),
+            // Money is due on days of the lease only, not on the day after it.
+            'lease_to' => $to?->toDateString(),
         ]);
         $lease->forceFill(['schedule_id' => $schedule->getKey()])->save();
     }

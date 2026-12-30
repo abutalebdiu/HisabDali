@@ -36,7 +36,7 @@
             <dd class="whitespace-pre-line">{{ $priceList->notes }}</dd>
         @endif
         <dt class="font-medium text-gray-600">{{ __('price_lists.made_by') }}</dt>
-        <dd>{{ $priceList->creator?->name ?? '—' }} · {{ Display::date($priceList->created_at) }}</dd>
+        <dd>{{ $priceList->creator?->name ?? '—' }} · {{ Display::day($priceList->created_at) }}</dd>
     </dl>
 
     <section class="mb-6">
@@ -56,7 +56,7 @@
                     <tbody>
                         @foreach ($lines as $line)
                             <tr>
-                                <td>{{ $line->item?->name ?? '—' }}@if ($line->item?->code) <span class="text-xs text-gray-500">· {{ Display::digits((string) $line->item->code) }}</span>@endif</td>
+                                <td>{{ $line->item?->name ?? '—' }}@if ($line->item?->code) <span class="text-xs text-gray-500">· {{ Display::code((string) $line->item->code) }}</span>@endif</td>
                                 <td>{{ app()->getLocale() === 'en' ? $line->unit?->name_en : $line->unit?->name_bn }}</td>
                                 <td class="text-right whitespace-nowrap">{{ Money::show((int) $line->rate_paisa) }}</td>
                             </tr>
@@ -75,7 +75,8 @@
         <form method="POST" action="{{ route('panel.price_lists.party_add', $priceList) }}" class="card flex flex-wrap sm:flex-nowrap items-end gap-2 max-w-3xl">
             @csrf
             <div class="w-full sm:flex-1">
-                <x-form.select name="party_id" :label="__('price_lists.parties.party')" :value="null" :options="$partyOptions" />
+                <div><x-form.select name="party_id" :label="__('price_lists.parties.party')" :value="null" :options="$partyOptions" />
+                    @include('parties::partials.find_by_mobile', ['for' => 'party_id']) {{-- batch 51 --}}</div>
             </div>
             <button type="submit" class="btn-primary shrink-0">{{ __('price_lists.parties.add') }}</button>
         </form>
@@ -87,7 +88,7 @@
             <ul class="card divide-y p-0 max-w-3xl">
                 @foreach ($parties as $link)
                     <li class="flex items-center justify-between gap-2 px-4 py-2">
-                        <span>{{ $link->party?->name ?? '—' }}@if ($link->party?->mobile) <span class="text-xs text-gray-500">· {{ Display::digits((string) $link->party->mobile) }}</span>@endif</span>
+                        <span>{{ $link->party?->name ?? '—' }}@if ($link->party?->mobile) <span class="text-xs text-gray-500">· {{ Display::digits(\App\Support\Audit\Mask::mobile($link->party->mobile)) }}</span>@endif</span>
                         @allowed('core.sales.price_list.update')
                         <form method="POST" action="{{ route('panel.price_lists.party_remove', [$priceList, $link->id]) }}"
                               onsubmit="return confirm(@js(__('price_lists.parties.remove_confirm', ['name' => (string) $link->party?->name])))">

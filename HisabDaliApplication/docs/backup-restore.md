@@ -85,7 +85,7 @@ sudo -u www-data php artisan hisab:backup-restore-test
 
 আগে ঠিক করুন কোন দিনের ব্যাকআপ ফেরাবেন। শেষ ব্যাকআপের পরে যা লেখা হয়েছে, তা ফিরবে না।
 
-**ধাপ ১।** নতুন সার্ভারে PHP, PostgreSQL (আগের সমান বা নতুন version), nginx আর কোড বসান। কাগজ থেকে `.env` লিখুন, পুরোনো key-গুলোসহ। নতুন `APP_KEY` বানাবেন না। তারপর:
+**ধাপ ১।** নতুন সার্ভারে PHP, PostgreSQL (আগের সমান বা নতুন version), nginx আর কোড বসান। কাগজ থেকে `.env` লিখুন, পুরোনো key-গুলোসহ। নতুন `APP_KEY` বানাবেন না। নতুন সার্ভারের সামনে প্রক্সি, লোড ব্যালান্সার বা Cloudflare থাকলে তার ঠিকানা `HISAB_TRUSTED_PROXIES`-এ লিখুন; না থাকলে খালি রাখুন। `SESSION_ENCRYPT=true` থাকবে। তারপর:
 
 ```
 cd /var/www/hisabdali/HisabDaliApplication

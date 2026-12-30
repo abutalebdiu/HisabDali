@@ -215,7 +215,7 @@ final class CashBook
             'voucher_type' => $type,
             'voucher_date' => $voucher['voucher_date'] ?? null,
             'party' => $hidden || $person || ! $partyId ? null : $parties->get($partyId),
-            'description' => $hidden ? null : ($person ? __('payroll.hidden_person') : ($line->description ?: $line->line_description)),
+            'description' => $hidden ? null : ($person ? __('payroll.hidden_person') : \App\Modules\Operations\Support\OthersWork::clean($line->description ?: $line->line_description)),
             'owner_only' => $hidden,
             'reversal' => $line->entry_kind === JournalEntry::REVERSAL,
             'late' => (bool) $line->posted_late,

@@ -37,6 +37,7 @@
                     @endif
                 @endforeach
             </select>
+            @include('parties::partials.find_by_mobile', ['for' => 'party']) {{-- batch 51 --}}
         </div>
         <noscript><button type="submit" class="btn-secondary">{{ __('supplier_payments.show_balance') }}</button></noscript>
     </form>

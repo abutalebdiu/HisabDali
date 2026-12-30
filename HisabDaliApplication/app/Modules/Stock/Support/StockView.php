@@ -43,7 +43,7 @@ final class StockView
                 'value' => self::shareOf($costs[$b->item_id] ?? null, $qty),
                 'shortage' => $qty < 0,
                 'field_days' => ($b->relationLoaded('store') && $b->store?->kind === 'field' && $qty > 0 && $b->last_in_at)
-                    ? (int) Carbon::parse($b->last_in_at)->startOfDay()->diffInDays(now()->startOfDay())
+                    ? (int) Carbon::parse($b->last_in_at)->setTimezone('Asia/Dhaka')->startOfDay()->diffInDays(now('Asia/Dhaka')->startOfDay())
                     : null,
                 'online' => $online[$b->item_id.'|'.$b->stock_location_id] ?? null,
             ];

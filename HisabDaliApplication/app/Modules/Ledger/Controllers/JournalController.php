@@ -61,7 +61,7 @@ class JournalController extends Controller
             ->orderByDesc('entry_date')->orderByDesc('posted_at')
             ->paginate((int) LedgerSettings::get('journal_per_page'))
             ->withQueryString();
-        $entries->getCollection()->each(\App\Modules\Payroll\Support\SalaryVeil::entry(...));
+        $entries->getCollection()->each(\App\Modules\Payroll\Support\SalaryVeil::entry(...))->each(self::othersWork(...));
 
         return view('ledger::journal.index', [
             'entries' => $entries,
@@ -73,12 +73,20 @@ class JournalController extends Controller
         ]);
     }
 
+    /** Batch 51: the name of a project of somebody else does not stand in the words either. */
+    private static function othersWork(JournalEntry $entry): void
+    {
+        $entry->setAttribute('description', \App\Modules\Operations\Support\OthersWork::clean($entry->description));
+    }
+
     public function show(JournalEntry $entry): View
     {
         $entry->load(['lines.account', 'lines.party', 'reverses', 'reversal', 'poster:id,name']);
         // Batch 19 (M79.05): whose salary it is only for who may see salaries.
         $entry->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $entry->posting_rule));
         \App\Modules\Payroll\Support\SalaryVeil::entry($entry);
+        self::othersWork($entry);
+        $entry->lines->each(fn ($line) => $line->setAttribute('description', \App\Modules\Operations\Support\OthersWork::clean($line->description)));
         // Batch 28 (M44.04): what an airline takes only for who may see it.
         $all = $entry->lines;
         $entry->setRelation('lines', \App\Modules\AirTickets\Support\TicketVeil::lines($all, $entry->posting_rule));
@@ -127,7 +135,7 @@ class JournalController extends Controller
                 userId: $request->user()->getKey(),
             );
         } catch (PostingException $e) {
-            return back()->withInput()->with('error', $e->message());
+            return back()->withInput()->with('error', $e->message())->with('error_link', \App\Modules\MessMoney\Support\MonthGate::link($e));
         }
 
         if ($entry === null) {
@@ -167,7 +175,7 @@ class JournalController extends Controller
         try {
             $reversal = Posting::reverse($entry, $request->validated('reason'), userId: $request->user()->getKey());
         } catch (PostingException $e) {
-            return back()->withInput()->with('error', $e->message());
+            return back()->withInput()->with('error', $e->message())->with('error_link', \App\Modules\MessMoney\Support\MonthGate::link($e));
         }
 
         Audit::record('core.ledger.journal.reversed', $entry,

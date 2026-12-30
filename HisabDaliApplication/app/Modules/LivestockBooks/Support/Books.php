@@ -8,7 +8,9 @@ use App\Modules\Livestock\Models\LivestockBatch;
 use App\Modules\Livestock\Models\LivestockUnit;
 use App\Modules\Livestock\Support\HeadCount;
 use App\Modules\Livestock\Support\Heads;
+use App\Modules\Livestock\Support\LivestockSettings;
 use App\Support\Display;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /** M30.02 The list of animals, batches and ponds with their money. Reads only. Added by hand (batch 25). */
@@ -74,10 +76,32 @@ final class Books
             ->map(fn (object $r) => (string) __('livestock_books.'.($r->heads->estimated ? 'still_fish' : 'still_one'), ['name' => $r->batch === null ? $r->unit->asset->name : $r->label, 'n' => Display::number($r->heads->alive)]))->implode(', ');
     }
 
-    /** Running batches for the choice of an expense or income of the farm (labour, electricity). @return array<string, string> operation id => name */
-    public static function operationOptions(): array
+    /**
+     * Running batches for the choice of an expense or income of the farm (labour, electricity).
+     *
+     * @param  bool  $late  for an expense: those that were over not long ago too, and the one asked for (batch 51); a bill comes after the last bird or fish
+     * @return array<string, string> operation id => name
+     */
+    public static function operationOptions(bool $late = false, ?string $keep = null): array
     {
-        return LivestockBatch::query()->running()->with(['operation', 'unit.asset'])->get()
-            ->mapWithKeys(fn (LivestockBatch $b) => [(string) $b->operation_id => $b->unit->asset->name.': '.$b->operation->title.' ('.$b->operation->code.')'])->all();
+        $name = fn (LivestockBatch $b) => $b->unit->asset->name.': '.$b->operation->title.' ('.$b->operation->code.')';
+        $out = LivestockBatch::query()->running()->with(['operation', 'unit.asset'])->get()->mapWithKeys(fn (LivestockBatch $b) => [(string) $b->operation_id => $name($b)])->all();
+
+        if ($late) {
+            $since = CarbonImmutable::parse(LivestockSettings::today())->subDays((int) LivestockSettings::get('late_days'))->toDateString();
+            $out += LivestockBatch::query()->whereHas('operation', fn ($q) => $q->where('status', 'completed')->where(fn ($w) => $w->where('ends_on', '>=', $since)->when($keep, fn ($k) => $k->orWhere('id', $keep))))->with(['operation', 'unit.asset'])->get()
+                ->sortByDesc(fn (LivestockBatch $b) => $b->operation->ends_on?->toDateString())->mapWithKeys(fn (LivestockBatch $b) => [(string) $b->operation_id => __('livestock.over_option', ['name' => $name($b), 'day' => Display::date($b->operation->ends_on)])])->all();
+        }
+
+        return $out;
+    }
+
+    /** Animals that were sold or lost not long ago, for an expense whose bill came later, and the one asked for (batch 51). @return array<string, string> asset id => name */
+    public static function goneOptions(?string $keep = null): array
+    {
+        $since = CarbonImmutable::parse(LivestockSettings::today())->subDays((int) LivestockSettings::get('late_days'))->toDateString();
+
+        return Asset::query()->ofType('animal')->whereIn('status', [Asset::SOLD, Asset::RETIRED])->where(fn ($q) => $q->where('status_on', '>=', $since)->when($keep, fn ($k) => $k->orWhere('id', $keep)))->orderByDesc('status_on')->orderBy('code')->limit(100)->get()
+            ->mapWithKeys(fn (Asset $a) => [(string) $a->getKey() => __('livestock.over_option', ['name' => $a->label(), 'day' => Display::date($a->status_on)])])->all();
     }
 }

@@ -15,10 +15,12 @@
         @endallowed
     @endforeach
     @allowed('core.business.settings.update')
+    @unless (\App\Modules\ModuleRegistry\Support\BusinessModules::closed(\App\Support\Access\CurrentBusiness::get(), 'M12')) {{-- batch 51: old papers are open while the module is off, its settings are not --}}
     <a href="{{ route('panel.sales.settings') }}" @class([
         'shrink-0 rounded-full px-3 py-1.5 text-sm border',
         'bg-emerald-600 border-emerald-600 text-white' => request()->routeIs('panel.sales.settings'),
         'bg-white border-gray-200 text-gray-700 hover:border-emerald-300' => ! request()->routeIs('panel.sales.settings'),
     ])>{{ __('sales.settings.title') }}</a>
+    @endunless
     @endallowed
 </nav>

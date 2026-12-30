@@ -174,7 +174,7 @@ final class Lessons
 
     public static function roomText(?string $room): ?string
     {
-        return blank($room) ? null : (preg_match('/রুম|কক্ষ|ঘর|room|hall|হল/iu', (string) $room) === 1 ? Display::digits((string) $room) : __('coaching_batches.room_n', ['room' => Display::digits((string) $room)]));
+        return blank($room) ? null : (preg_match('/রুম|কক্ষ|ঘর|room|hall|হল/iu', (string) $room) === 1 ? Display::code((string) $room) : __('coaching_batches.room_n', ['room' => Display::code((string) $room)]));
     }
 
     public static function span(string $from, string $until): string

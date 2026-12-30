@@ -32,7 +32,7 @@ abstract class FarmMetric implements LocationMetric
     protected function plots(string $businessId, array $period): Builder
     {
         return DB::table('assets')->where('business_id', $businessId)->where('asset_type', 'land')->where('status', 'active')
-            ->where('created_at', '<=', $period['to'].' 23:59:59');
+            ->where('created_at', '<', \Carbon\CarbonImmutable::parse($period['to'], 'Asia/Dhaka')->addDay()->utc());
     }
 
     protected static function cropDimension(?string $cropId, ?string $season = null): string

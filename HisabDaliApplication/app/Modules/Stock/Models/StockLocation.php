@@ -69,6 +69,15 @@ class StockLocation extends Model
         return $this->kind === self::TRANSIT;
     }
 
+    /** The name for a page of an entry; with "own sites only" the store of somebody else's site is told as "another site" (batch 51). */
+    public function shownName(): string
+    {
+        [$id, $business, $member] = [(string) $this->getKey(), (string) $this->business_id, (string) \App\Support\Access\CurrentBusiness::membership()?->getKey()];
+
+        return ! $this->isSite() || once(fn () => $member === '' || \App\Modules\ConProjects\Support\OwnSites::stores(self::query()->withoutGlobalScope('business'), $business)->whereKey($id)->exists())
+            ? (string) $this->name : (string) __('operations.not_yours');
+    }
+
     /** Named, opened and closed with its project, not on the pages of the stores. */
     public function isSite(): bool
     {

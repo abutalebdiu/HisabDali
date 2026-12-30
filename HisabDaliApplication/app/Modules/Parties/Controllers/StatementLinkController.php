@@ -4,10 +4,12 @@ namespace App\Modules\Parties\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Parties\Models\Party;
+use App\Modules\Parties\Support\PartiesSettings;
 use App\Modules\Parties\Support\StatementLinks;
 use App\Support\Audit\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * M10.05 The page behind the link of a statement SMS, and "stop the link" on
@@ -20,6 +22,14 @@ class StatementLinkController extends Controller
     public function show(string $code): Response
     {
         $data = StatementLinks::open($code);
+
+        // Batch 51: many people of one phone company have one address, so a right code is never held up by the wrong ones of somebody else.
+        // Who guesses is stopped after a few in a minute; the route itself keeps a high limit for all together.
+        if ($data === null) {
+            $key = 'party-statement-wrong|'.request()->ip();
+            abort_if(RateLimiter::tooManyAttempts($key, max(1, (int) PartiesSettings::get('statement_link.wrong_per_minute'))), 429);
+            RateLimiter::hit($key, 60);
+        }
 
         return response($data === null ? view('parties::statement_links.gone') : view('parties::statement_links.show', $data), $data === null ? 404 : 200)->withHeaders([
             'X-Robots-Tag' => 'noindex, nofollow, noarchive', 'Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer',

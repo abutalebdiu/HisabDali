@@ -151,7 +151,7 @@
             <section class="card" aria-labelledby="papers-title">
                 <h2 id="papers-title" class="font-semibold">{{ __('plots.papers.title') }}</h2>
                 @if ($latestTax)
-                    <p class="text-sm text-gray-600 mt-1">{{ __('plots.papers.latest_tax', ['date' => Display::date($latestTax->taken_on ?? $latestTax->created_at)]) }}</p>
+                    <p class="text-sm text-gray-600 mt-1">{{ __('plots.papers.latest_tax', ['date' => Display::day($latestTax->taken_on ?? $latestTax->created_at)]) }}</p>
                 @endif
                 <ul class="mt-2 divide-y divide-gray-100 text-sm">
                     @foreach ($papers as $row)
@@ -208,7 +208,7 @@
                         <div><dt class="text-gray-500">{{ __('assets.fields.purchase_cost') }}</dt><dd class="font-medium">{{ Display::money($plot->purchase_cost_paisa / 100) }}<span class="block text-xs text-gray-500 font-normal">{{ __('assets.cost_badge') }}</span></dd></div>
                     @endif
                     @if ($plot->notes)<div><dt class="text-gray-500">{{ __('assets.fields.notes') }}</dt><dd>{{ $plot->notes }}</dd></div>@endif
-                    <div><dt class="text-gray-500">{{ __('assets.added_on') }}</dt><dd class="font-medium">{{ Display::date($plot->created_at) }}@if ($plot->creator) · {{ $plot->creator->name }}@endif</dd></div>
+                    <div><dt class="text-gray-500">{{ __('assets.added_on') }}</dt><dd class="font-medium">{{ Display::day($plot->created_at) }}@if ($plot->creator) · {{ $plot->creator->name }}@endif</dd></div>
                 </dl>
             </section>
 

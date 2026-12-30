@@ -30,7 +30,7 @@
         <div class="space-y-2 sm:hidden">
             @foreach ($imports as $import)
                 <a href="{{ route('panel.imports.show', $import) }}" class="card !p-4 block">
-                    <p class="text-xs text-gray-500">{{ Display::date($import->created_at) }} · {{ __('imports.options.kind.'.$import->kind) }}</p>
+                    <p class="text-xs text-gray-500">{{ Display::day($import->created_at) }} · {{ __('imports.options.kind.'.$import->kind) }}</p>
                     <p class="font-medium text-gray-900 break-all">{{ $import->original_name }}</p>
                     <p class="text-xs text-gray-600 mt-1">
                         <span class="inline-block rounded-full px-2 py-0.5 {{ $tone[$import->status] ?? '' }}">{{ __('imports.options.status.'.$import->status) }}</span>
@@ -57,7 +57,7 @@
                 <tbody>
                     @foreach ($imports as $import)
                         <tr>
-                            <td class="whitespace-nowrap">{{ Display::date($import->created_at) }}</td>
+                            <td class="whitespace-nowrap">{{ Display::day($import->created_at) }}</td>
                             <td>{{ __('imports.options.kind.'.$import->kind) }}</td>
                             <td class="break-all">{{ $import->original_name }}</td>
                             <td class="whitespace-nowrap">{{ Display::date($import->opening_date) }}</td>

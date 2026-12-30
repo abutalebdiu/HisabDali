@@ -148,6 +148,39 @@ class OnlineStockTest extends TestCase
         $this->assertSame([100, 30, 10, 60], $this->now());
     }
 
+    public function test_what_is_out_of_date_is_not_for_an_order(): void
+    {
+        // Batch 51: 100 kg without a lot, 30 kg in a lot that is good until the fifth day from now.
+        $day = fn (int $n) => now('Asia/Dhaka')->addDays($n)->toDateString();
+        StockService::move($this->business, [['item' => $this->item, 'store' => $this->store, 'type' => 'purchase_in', 'qty_base' => 30000, 'total_paisa' => 240000, 'new_lot' => ['lot_no' => 'M-1', 'expires_on' => $day(5)]]],
+            ['type' => 'test', 'id' => (string) Str::uuid()], now()->toDateString(), userId: $this->ownerId);
+        $this->give(OnlineMath::SHARED);
+        $this->assertSame([130, 0, 130, 130], $this->now());
+        $this->travelTo(now()->addDays(5));
+        $this->assertSame([130, 0, 130, 130], $this->now(), 'On its last day it is still good.');
+
+        $this->travelTo(now()->addDay());
+        $this->assertSame([130, 0, 100, 130], $this->now());
+        $this->assertSame(30000, OnlineStock::of($this->business, (string) $this->item->id, (string) $this->store->id)['expired']);
+        $this->get(route('panel.online_allotments.index'))->assertOk()->assertSee('মেয়াদ শেষ');
+        $row = $this->hold(100);
+
+        foreach ([fn () => $this->hold(1, 'order-1002', ['type' => 'order', 'id' => '1002']), fn () => Reservations::resize($this->business, $row, 101000)] as $more) {
+            try {
+                $more();
+                $this->fail('An order took what is out of date.');
+            } catch (OnlineStockException $e) {
+                $this->assertSame(OnlineStockException::NOT_ENOUGH, $e->reason);
+            }
+        }
+
+        // The counter of the shop counts as before, and so does a sale written for a day when it was good.
+        $this->assertSame([130, 100, 0, 30], $this->now());
+        StockService::move($this->business, [['item' => $this->item, 'store' => $this->store, 'type' => 'sale_out', 'qty_base' => 30000, 'lot_id' => (string) \App\Modules\Lots\Models\Lot::query()->sole()->id]],
+            ['type' => 'test', 'id' => (string) Str::uuid()], now('Asia/Dhaka')->subDays(2)->toDateString(), userId: $this->ownerId);
+        $this->assertSame([100, 100, 0, 0], $this->now());
+    }
+
     public function test_the_same_request_reserves_once(): void
     {
         $this->give(OnlineMath::FIXED, 40);

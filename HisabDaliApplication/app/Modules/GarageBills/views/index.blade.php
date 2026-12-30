@@ -16,7 +16,7 @@
     @if ($nothing)<p class="card max-w-3xl text-gray-600">{{ __('garage_bills.none.'.($words !== '' ? 'search' : $tab)) }}</p>@endif
     @if ($jobs !== null && $jobs->isNotEmpty())<ul class="card mb-4 max-w-3xl divide-y divide-gray-100 !p-0">@foreach ($jobs as $job)
         @php $m = $money[(string) $job->getKey()]; @endphp
-        <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><span class="min-w-0"><a href="{{ route('panel.garage_jobs.show', $job) }}" class="font-medium hover:underline">{{ $job->number() }} · {{ $job->vehicle?->label() }}</a><span class="block text-sm text-gray-600">{{ $job->name() }} · {{ Money::show($m['total']) }}@if ($job->ready_at) · {{ __('garage_bills.since', ['day' => Display::date($job->ready_at)]) }}@endif</span></span>
+        <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3"><span class="min-w-0"><a href="{{ route('panel.garage_jobs.show', $job) }}" class="font-medium hover:underline">{{ $job->number() }} · {{ $job->vehicle?->label() }}</a><span class="block text-sm text-gray-600">{{ $job->name() }} · {{ Money::show($m['total']) }}@if ($job->ready_at) · {{ __('garage_bills.since', ['day' => Display::day($job->ready_at)]) }}@endif</span></span>
             <a href="{{ route('panel.garage_bills.create', $job) }}" class="btn-primary shrink-0">{{ __('garage_bills.new') }}</a></li>@endforeach</ul>
         @if ($jobs instanceof \Illuminate\Contracts\Pagination\Paginator){{ $jobs->links() }}@endif
     @endif

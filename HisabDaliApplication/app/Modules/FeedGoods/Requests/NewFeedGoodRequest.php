@@ -5,6 +5,7 @@ namespace App\Modules\FeedGoods\Requests;
 use App\Models\Unit;
 use App\Modules\FeedGoods\Support\Goods;
 use App\Modules\Items\Requests\ItemRequest;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\Stock\Support\Num;
 use App\Support\BanglaInput;
 use App\Support\FieldRules;
@@ -83,9 +84,9 @@ class NewFeedGoodRequest extends ItemRequest
         if ($v['per'] === 'pack') {
             $factor = Num::parse((string) $v['pack_factor'], Num::FACTOR);
 
-            foreach (['buy_price', 'sell_price'] as $key) {
-                filled($v[$key] ?? null) && $v[$key] = Goods::perBase((string) $v[$key], $factor);
-            }
+            filled($v['buy_price'] ?? null) && $v['buy_price'] = Goods::perBase((string) $v['buy_price'], $factor);
+            // Batch 51: the price of a sack stays beside that of a kilo as it was typed.
+            filled($v['sell_price'] ?? null) && $v = PriceNow::typedSell(Num::parse((string) $v['sell_price'], 2), $factor) + $v;
 
             filled($v['low_stock_qty'] ?? null) && $v['low_stock_qty'] = Num::format(Num::toBase(Num::parse((string) $v['low_stock_qty'], Num::QTY), $factor), Num::QTY);
         }

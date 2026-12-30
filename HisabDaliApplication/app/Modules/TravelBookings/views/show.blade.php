@@ -140,7 +140,7 @@
                             @php $cash = $voucher->lines->firstWhere('line_kind', 'payment'); $live = $voucher->isPosted(); $kept = $voucher->voucher_type === 'travel_refund' ? $voucher->total_paisa - $voucher->paid_paisa : 0; @endphp
                             <li class="py-2">
                                 <div class="flex items-start justify-between gap-3">
-                                    <div @class(['min-w-0', 'text-gray-500 line-through' => ! $live])><a href="{{ route('panel.vouchers.show', $voucher) }}" class="hover:underline">{{ __('vouchers.types.'.$voucher->voucher_type) }}</a><span class="block text-xs text-gray-600">{{ Display::date($voucher->voucher_date) }} · {{ Display::digits((string) $voucher->number) }}@if ($cash) · {{ $cash->account?->label() }}@endif</span></div>
+                                    <div @class(['min-w-0', 'text-gray-500 line-through' => ! $live])><x-book-link :voucher="$voucher" class="hover:underline">{{ __('vouchers.types.'.$voucher->voucher_type) }}</x-book-link><span class="block text-xs text-gray-600">{{ Display::date($voucher->voucher_date) }} · {{ Display::digits((string) $voucher->number) }}@if ($cash) · {{ $cash->account?->label() }}@endif</span></div>
                                     <div class="shrink-0 text-right"><span @class(['font-medium', 'text-gray-500 line-through' => ! $live])>{{ Money::show($voucher->total_paisa) }}</span>@if ($kept > 0)<span class="block text-xs text-gray-600">{{ __('travel_bookings.of_it_kept', ['amount' => Money::show($kept)]) }}</span>@endif</div>
                                 </div>
                                 @if (! $live)<p class="text-xs text-gray-600">{{ __('travel_bookings.reversed_why', ['reason' => $voucher->reversal_reason]) }}</p>

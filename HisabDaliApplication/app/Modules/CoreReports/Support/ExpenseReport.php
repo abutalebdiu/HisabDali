@@ -289,7 +289,7 @@ final class ExpenseReport
             $r += [
                 'date' => substr((string) $e?->entry_date, 0, 10),
                 'posted_at' => (string) $e?->posted_at,
-                'number' => $e?->number ?: (string) (\App\Modules\Home\Support\HomeWords::show($e?->description) ?? '—'), // batch 32: words of a home are kept hidden
+                'number' => $e?->number ?: (string) (\App\Modules\Operations\Support\OthersWork::clean(\App\Modules\Home\Support\HomeWords::show($e?->description)) ?? '—'), // batch 32: words of a home are kept hidden
                 'voucher_id' => $e?->voucher_id ? (string) $e->voucher_id : null,
                 'reversal' => $e?->entry_kind === 'reversal',
                 'label' => implode(', ', $names),
@@ -324,6 +324,7 @@ final class ExpenseReport
             'party' => __('core_reports.no_party'),
         ];
         $out = [];
+        $f['group_by'] === 'voucher' && \App\Modules\Vouchers\Support\VoucherAccess::know(array_column($rows, 'voucher_id'));
 
         foreach ($rows as $r) {
             if ($f['group_by'] === 'voucher') {
@@ -333,7 +334,7 @@ final class ExpenseReport
                     'party' => $r['party'] ?? '—',
                     'headings' => $r['label'],
                     'amount' => Fmt::money($r['amount']),
-                    'url' => $r['voucher_id'] ? route('panel.vouchers.show', $r['voucher_id']) : route('panel.journal.show', $r['key']),
+                    'url' => \App\Modules\Vouchers\Support\VoucherAccess::url($r['voucher_id'], $r['key']),
                 ];
 
                 continue;

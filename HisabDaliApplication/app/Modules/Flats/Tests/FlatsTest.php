@@ -36,12 +36,12 @@ class FlatsTest extends TestCase
     {
         Flats::add($this->building, ['number' => 'A10', 'floor' => 1], $this->buildingUserId);
         Flats::add($this->building, ['number' => 'এ-১', 'block' => 'ভবন ২', 'floor' => 1], $this->buildingUserId);
-        $this->assertSame(['A১', 'A২', 'A১০', 'B১', 'B২', 'ভবন ২, এ-১'], $this->labels());
+        $this->assertSame(['A1', 'A2', 'A10', 'B1', 'B2', 'ভবন ২, এ-১'], $this->labels());
         $asset = $this->flats['A1']->asset;
         $this->assertSame(['flat', 'ফ্ল্যাট A1', 'own', 'ফ্ল্যাট'], [$asset->asset_type, $asset->name, $asset->ownership, $asset->typeLabel()]);
         $this->assertStringStartsWith('FL-', $asset->code);
         $options = Flats::options($this->building);
-        $this->assertSame('A১ · কামাল হোসেন', $options[(string) $this->flats['A1']->getKey()]);
+        $this->assertSame('A1 · কামাল হোসেন', $options[(string) $this->flats['A1']->getKey()]);
         $this->assertSame([], AssetRegister::uses($this->flats['A1']->asset->forceFill(['asset_type' => 'building'])));
     }
 
@@ -133,7 +133,7 @@ class FlatsTest extends TestCase
         }
 
         Flats::putAway($flat, 'ভুল করে লেখা', $this->buildingUserId);
-        $this->assertSame(['A২', 'B১', 'B২'], $this->labels());
+        $this->assertSame(['A2', 'B1', 'B2'], $this->labels());
         $this->assertSame([Asset::ARCHIVED, 0], [Asset::query()->find($flat->getKey())->status, $flat->peopleNow()->count()]);
         $this->assertCount(1, Flats::away($this->building));
         $this->refused('away', 'name', fn () => FlatPeople::moveIn($flat, 'owner', ['name' => 'কেউ'], $this->buildingUserId));
@@ -142,7 +142,7 @@ class FlatsTest extends TestCase
         $this->refused('there', 'number', fn () => Flats::back($flat));
         Flats::putAway($new, 'ভুল', $this->buildingUserId);
         Flats::back($flat);
-        $this->assertSame(['A১', 'A২', 'B১', 'B২'], $this->labels());
+        $this->assertSame(['A1', 'A2', 'B1', 'B2'], $this->labels());
         $this->assertTrue(Asset::query()->find($flat->getKey())->isActive());
     }
 

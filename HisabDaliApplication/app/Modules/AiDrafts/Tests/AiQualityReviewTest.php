@@ -10,6 +10,7 @@ use App\Modules\AiDrafts\Models\AiDraft;
 use App\Modules\AiDrafts\Models\AiReviewItem;
 use App\Modules\AiDrafts\Support\DraftJobs;
 use App\Modules\AiDrafts\Support\EntryDrafts;
+use App\Modules\AiDrafts\Support\QualityMeasures;
 use App\Modules\AiDrafts\Support\ReviewSampler;
 use App\Modules\Operations\Models\JobRun;
 use Carbon\CarbonImmutable;
@@ -92,6 +93,19 @@ class AiQualityReviewTest extends TestCase
         $this->assertStringContainsString(__('ai_quality.csv.prompt_version'), $csv);
         $this->assertStringNotContainsString('ধান বিক্রি', $csv);
         $this->assertTrue(AuditLog::query()->where('event', 'ai.assistant.quality.exported')->exists());
+    }
+
+    /** Batch 51: a day is Dhaka's. What was said at 2 at night belongs to that day and not to the one before. */
+    public function test_the_hours_after_midnight_belong_to_the_new_day(): void
+    {
+        $day = CarbonImmutable::parse('2026-12-21', 'Asia/Dhaka'); // a Monday
+        $this->row(AiDraft::CONFIRMED, $day->setTime(2, 0)->utc());
+        $this->row(AiDraft::CONFIRMED, $day->subDay()->setTime(23, 0)->utc());
+        $this->row(AiDraft::CONFIRMED, $day->addDay()->setTime(2, 0)->utc());
+
+        $this->assertCount(1, QualityMeasures::rows($day, $day));
+        $weeks = QualityMeasures::weekly(2, [], $day->addDays(3)->setTime(3, 0));
+        $this->assertSame([['2026-12-21', 2], ['2026-12-14', 1]], array_map(fn (array $w) => [$w['from'], $w['U']], $weeks));
     }
 
     public function test_a_panel_user_cannot_open_the_admin_pages(): void

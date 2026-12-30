@@ -20,7 +20,7 @@ class OutsidePartsRequest extends FormRequest
 
     protected function numericFields(): array
     {
-        return ['rows.*.qty', 'rows.*.cost', 'rows.*.price'];
+        return ['paid', 'rows.*.qty', 'rows.*.cost', 'rows.*.price'];
     }
 
     protected function mobileFields(): array
@@ -46,7 +46,7 @@ class OutsidePartsRequest extends FormRequest
         $most = 'max:'.Settings::get('price_max_taka');
 
         return [
-            'form_key' => ['required', 'uuid'], 'day' => ['required', ...FieldRules::businessDate()], 'pay' => ['required', 'string', 'in:now,later'],
+            'form_key' => ['required', 'uuid'], 'day' => ['required', ...FieldRules::businessDate()], 'pay' => ['required', 'string', 'in:now,part,later'], 'paid' => ['nullable', 'required_if:pay,part', ...FieldRules::money(), $most],
             'party_id' => ['nullable', 'uuid'], 'shop_name' => ['nullable', 'min:2', ...FieldRules::shortText(100)], 'shop_mobile' => ['nullable', ...FieldRules::mobile()],
             'account_id' => ['nullable', 'uuid', Rule::exists('accounts', 'id')->where('business_id', CurrentBusiness::id())->where('is_payment_account', true)->where('status', 'active')],
             'rows' => ['required', 'array', 'max:'.OutsideParts::ROWS_MAX], 'rows.*.job_id' => ['nullable', 'required_without:rows.*.line_id', 'uuid'], 'rows.*.line_id' => ['nullable', 'uuid'], 'rows.*.name' => ['nullable', 'required_without:rows.*.line_id', ...FieldRules::shortText(120)],
@@ -72,6 +72,6 @@ class OutsidePartsRequest extends FormRequest
         $v = $this->validated();
         $rows = array_map(fn (array $r) => ['job_id' => $r['job_id'] ?? null, 'line_id' => $r['line_id'] ?? null, 'name' => $r['name'] ?? null, 'qty' => filled($r['qty'] ?? null) ? (string) $r['qty'] : null, 'cost_paisa' => Money::toPaisa((string) $r['cost']), 'price_paisa' => filled($r['price'] ?? null) ? Money::toPaisa((string) $r['price']) : null], $v['rows']);
 
-        return ['owed' => $v['pay'] === 'later', 'rows' => $rows] + $v;
+        return ['owed' => $v['pay'] === 'later', 'paid_paisa' => $v['pay'] === 'part' ? Money::toPaisa((string) $v['paid']) : null, 'rows' => $rows] + $v;
     }
 }

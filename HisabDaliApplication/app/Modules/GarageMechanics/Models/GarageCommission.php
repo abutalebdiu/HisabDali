@@ -21,7 +21,7 @@ class GarageCommission extends Model
 
     protected function casts(): array
     {
-        return ['bill_on' => 'date:Y-m-d', 'free' => 'boolean', 'books' => 'boolean', 'line_paisa' => 'integer', 'base_paisa' => 'integer', 'amount_paisa' => 'integer', 'share_from' => 'integer', 'share' => 'integer', 'share_all' => 'integer', 'gone_at' => 'immutable_datetime'];
+        return ['bill_on' => 'date:Y-m-d', 'free' => 'boolean', 'books' => 'boolean', 'line_paisa' => 'integer', 'base_paisa' => 'integer', 'amount_paisa' => 'integer', 'back_paisa' => 'integer', 'back_base_paisa' => 'integer', 'share_from' => 'integer', 'share' => 'integer', 'share_all' => 'integer', 'gone_at' => 'immutable_datetime'];
     }
 
     public function scopeStanding(Builder $query): Builder

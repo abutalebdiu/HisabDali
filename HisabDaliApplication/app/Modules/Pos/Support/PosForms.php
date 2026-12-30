@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Modules\Items\Models\Item;
 use App\Modules\Ledger\Support\Money;
 use App\Modules\Pos\Models\Outlet;
+use App\Modules\PriceChanges\Support\PriceNow;
 use App\Modules\Stock\Models\StockBalance;
 use App\Modules\Stock\Support\ItemUnits;
 use App\Modules\Stock\Support\Num;
@@ -46,10 +47,15 @@ final class PosForms
             ->where('status', Item::ACTIVE)->with(['baseUnit', 'packUnit'])->orderBy('name')->get();
         $many = ItemUnits::forMany($items, $business);
 
+        $typed = PriceNow::lines($business); // batch 51
+
         foreach ($items as $item) {
-            $units = [];
+            $units = $own = [];
             foreach ($many[(string) $item->id]['options'] as $id => $o) {
                 $units[(string) $id] = ['label' => $o['label'], 'factor' => $o['factor']];
+                // Batch 51: a unit whose price is not that of the base unit times its size (a ton at ৳88,333).
+                $sell = PriceNow::sell($item, $o['factor'], $typed->get((string) $item->id));
+                $sell === null || $sell === Num::mulDiv(Num::parse((string) $item->sell_price, 2), $o['factor'], 1000000) || $own[(string) $id] = $sell;
             }
 
             if ($units === []) {
@@ -68,7 +74,7 @@ final class PosForms
                 'sell' => $item->sell_price === null ? null : Money::toPaisa(Num::format(Num::parse((string) $item->sell_price, 2), 2)),
                 'stocked' => $stocked,
                 'on_hand' => $stocked ? ($open[(string) $item->id] ?? $balances[(string) $item->id] ?? '0') : null,
-            ] + ($meds[(string) $item->id] ?? []) + (isset($serials[(string) $item->id]) ? ['serials' => $serials[(string) $item->id]] : []) + (isset($books[(string) $item->id]['isbn']) ? ['isbn' => (string) $books[(string) $item->id]['isbn']] : []);
+            ] + ($meds[(string) $item->id] ?? []) + ($own === [] ? [] : ['prices' => $own]) + (isset($serials[(string) $item->id]) ? ['serials' => $serials[(string) $item->id]] : []) + (isset($books[(string) $item->id]['isbn']) ? ['isbn' => (string) $books[(string) $item->id]['isbn']] : []);
         }
 
         return $out;

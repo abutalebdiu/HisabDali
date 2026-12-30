@@ -26,12 +26,12 @@
             <dl class="grid gap-x-4 gap-y-2 grid-cols-[7rem_1fr] text-sm">
                 <dt class="text-gray-500">{{ __('sms_sender_ids.business') }}</dt><dd class="font-medium">{{ $application->business?->name }}</dd>
                 <dt class="text-gray-500">{{ __('sms_sender_ids.applied_by') }}</dt><dd>{{ $application->applicant?->name }}</dd>
-                <dt class="text-gray-500">{{ __('sms_sender_ids.applied_on') }}</dt><dd>{{ Display::date($application->created_at) }}</dd>
+                <dt class="text-gray-500">{{ __('sms_sender_ids.applied_on') }}</dt><dd>{{ Display::day($application->created_at) }}</dd>
                 @unless ($pending)
                     <dt class="text-gray-500">{{ __('sms_sender_ids.decided') }}</dt>
                     <dd>
                         @if ($application->reject_reason){{ $application->reject_reason }}@endif
-                        <span class="block text-xs text-gray-500">{{ __('sms_sender_ids.decided_by', ['name' => $application->decider?->name, 'date' => Display::date($application->decided_at)]) }}</span>
+                        <span class="block text-xs text-gray-500">{{ __('sms_sender_ids.decided_by', ['name' => $application->decider?->name, 'date' => Display::day($application->decided_at)]) }}</span>
                     </dd>
                 @endunless
             </dl>

@@ -11,7 +11,7 @@
         @if (! $stands)<p class="mt-1 text-sm text-rose-700">{{ __('travel_costs.one.gone') }}</p>
         @elseif ($sums['back'] > 0 || $sums['lost'] > 0)<dl class="mt-3 grid grid-cols-3 gap-3 text-sm">@foreach (['open', 'back', 'lost'] as $key)<div><dt class="text-gray-600">{{ __('travel_costs.cost.'.$key) }}</dt><dd class="font-semibold">{{ Money::show($sums[$key]) }}</dd></div>@endforeach</dl>@endif
         @if ($cost->note)<p class="mt-3 text-sm text-gray-700">{{ $cost->note }}</p>@endif
-        <p class="mt-3 text-xs text-gray-600">{{ __('travel_costs.cost.voucher') }} <a href="{{ route('panel.vouchers.show', $cost->voucher) }}" class="underline">{{ Display::digits((string) $cost->voucher->number) }}</a>@if ($cost->creator) · {{ __('travel_costs.cost.by', ['name' => $cost->creator->name]) }}@endif</p>
+        <p class="mt-3 text-xs text-gray-600">{{ __('travel_costs.cost.voucher') }} <x-book-link :voucher="$cost->voucher" class="underline">{{ Display::digits((string) $cost->voucher->number) }}</x-book-link>@if ($cost->creator) · {{ __('travel_costs.cost.by', ['name' => $cost->creator->name]) }}@endif</p>
         @allowed('service.travel.cost.create')<p class="mt-3"><a href="{{ route('panel.travel_costs.create', ['again' => $cost->getKey()]) }}" class="btn-secondary">{{ __('travel_costs.cost.again') }}</a></p>@endallowed
     </section>
 

@@ -67,7 +67,13 @@ class VoucherController extends Controller
             ->when($filters['party_id'], fn (Builder $q, string $id) => $q->where('party_id', $id))
             ->when($filters['account_id'], fn (Builder $q, string $id) => $q->whereHas('lines', fn (Builder $l) => $l
                 ->where(fn (Builder $w) => $w->where('account_id', $id)->orWhere('paid_from_account_id', $id))))
-            ->search($filters['q']);
+            ->search($filters['q'])
+            // Batch 51: whose commission an expense is cannot be looked for either (SalaryVeil::MARKS).
+            ->when($filters['party_id'] || $filters['q'] !== '', function (Builder $q) {
+                foreach (\App\Modules\Payroll\Support\SalaryVeil::marks() as $mark) {
+                    $q->whereRaw("meta->>'{$mark}' is null");
+                }
+            });
 
         $vouchers = (clone $base)
             ->when($filters['status'], fn (Builder $q, string $s) => $q->where('status', $s))
@@ -75,6 +81,7 @@ class VoucherController extends Controller
             ->orderByDesc('voucher_date')->orderByDesc('number')
             ->paginate((int) VoucherSettings::get('per_page'))
             ->withQueryString();
+        $vouchers->getCollection()->each(\App\Modules\Payroll\Support\SalaryVeil::voucher(...));
 
         // Totals strip for one type: posted vouchers only (reversed ones are shown, not counted).
         $totals = null;
@@ -154,8 +161,12 @@ class VoucherController extends Controller
             'party', 'operation', 'asset', 'ref', 'referencedBy', 'creator:id,name', 'reverser:id,name', 'counterpartBusiness:id,name',
         ]);
 
+        \App\Modules\Operations\Support\OthersWork::voucher(\App\Modules\Payroll\Support\SalaryVeil::voucher($voucher));
         $seeLedger = VoucherAccess::canSeeLedger();
         $entry = $seeLedger ? $voucher->journalEntry()->with(['lines.account', 'lines.party', 'reversal.lines.account', 'reversal.lines.party'])->first() : null;
+        foreach (array_filter([$entry, $entry?->reversal]) as $e) {
+            $e->lines->each(fn ($line) => \App\Modules\Payroll\Support\SalaryVeil::line($line, $e->posting_rule)->setAttribute('description', \App\Modules\Operations\Support\OthersWork::clean($line->description)));
+        }
 
         return [
             'voucher' => $voucher,

@@ -103,7 +103,7 @@ class ContractTest extends TestCase
         $quote->save();
         (new ServiceQuoteLine)->forceFill(['service_quote_id' => $quote->getKey(), 'kind' => 'labour', 'name' => 'গ্যাস ভরা', 'qty' => '1', 'unit_paisa' => 90000, 'amount_paisa' => 90000, 'position' => 0])->save();
         $bill = Bills::make($this->doneVisit($call));
-        $this->assertSame([90000, 9000, 0], [$bill->total_paisa, $bill->commission_paisa, $bill->service_fee_paisa]);
+        $this->assertSame([81000, 8100, 0], [$bill->total_paisa, $bill->commission_paisa, $bill->service_fee_paisa]);
         $this->assertSame(0, $c->refresh()->calloutsLeft());
         $this->refused('no_callouts', fn () => ContractVisits::book($this->buyer, $c->number, null, ['day' => '2026-12-30', 'slot' => '14-16', 'form_key' => (string) Str::uuid()]));
         $this->assertSame(2, ServiceBill::query()->count());

@@ -8,10 +8,12 @@ use App\Models\Schedule;
 use App\Modules\Assets\Database\Seeders\AssetTypeSeeder;
 use App\Modules\EntityTypes\Database\Seeders\EntityTypeSeeder;
 use App\Modules\Farm\Support\LeaseTerms;
+use App\Modules\Operations\Support\ScheduleEngine;
 use App\Modules\Parties\Models\Party;
 use Carbon\CarbonImmutable;
 use Database\Seeders\UnitSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -81,6 +83,45 @@ class LeaseTest extends TestCase
         $this->assertSame('2027-07-01', $schedule->ends_on->toDateString());
         $this->assertSame(['freq' => 'yearly', 'interval' => 1], $schedule->rule);
         $this->assertTrue(AuditLog::query()->where('event', 'agri.farm.lease.created')->exists());
+    }
+
+    /** BN-61: a lease paid ahead asked once more on the day after it (batch 51). */
+    public function test_rent_in_advance_is_not_asked_for_on_the_day_after_the_lease(): void
+    {
+        $days = fn () => DB::table('schedule_occurrences')->where('schedule_id', LeaseTerms::current($this->plot())->getKey())->orderBy('due_on')->pluck('due_on')->map(fn ($d) => substr((string) $d, 0, 10))->all();
+        $this->travelTo('2027-05-20 10:00');
+        $this->addLeased(['freq' => 'monthly', 'next_due_on' => '2027-05-01'])->assertSessionHasNoErrors();
+        $schedule = LeaseTerms::current($this->plot());
+        $this->assertSame(['2027-06-30', ['2027-05-01', '2027-06-01']], [$schedule->ends_on->toDateString(), $days()]);
+        $this->assertStringNotContainsString('নবায়ন', $schedule->title);
+
+        // One from before: the update takes just that day away.
+        DB::table('schedules')->where('id', $schedule->getKey())->update(['ends_on' => '2027-07-01']);
+        ScheduleEngine::generate($schedule->refresh());
+        $this->assertSame(['2027-05-01', '2027-06-01', '2027-07-01'], $days());
+        $update = require app_path('Modules/Farm/Database/Migrations/2027_01_26_102300_ask_no_rent_for_the_day_after_a_lease.php');
+        $update->up();
+        $update->up();
+        $this->assertSame(['2027-06-30', ['2027-05-01', '2027-06-01']], [$schedule->refresh()->ends_on->toDateString(), $days()]);
+
+        // Days a person settled stay, and so do those of a lease of ponds, which has days of its own.
+        $old = $schedule->getAttribute('attributes');
+        DB::table('schedules')->where('id', $schedule->getKey())->update(['ends_on' => '2027-07-01', 'attributes' => json_encode(['fish_lease_id' => (string) \Illuminate\Support\Str::uuid7()] + (array) $old)]);
+        ScheduleEngine::generate($schedule->refresh());
+        $update->up();
+        $this->assertSame(['2027-07-01', 3], [$schedule->refresh()->ends_on->toDateString(), count($days())]);
+        DB::table('schedules')->where('id', $schedule->getKey())->update(['attributes' => json_encode($old)]);
+        DB::table('schedule_occurrences')->where('schedule_id', $schedule->getKey())->where('due_on', '2027-07-01')->update(['status' => 'done', 'done_on' => '2027-06-20']);
+        $update->up();
+        $this->assertSame(['2027-06-30', 3], [$schedule->refresh()->ends_on->toDateString(), count($days())]);
+        DB::table('schedule_occurrences')->where('schedule_id', $schedule->getKey())->where('due_on', '2027-07-01')->delete();
+
+        // Everything is paid: the next rent is one only if the lease goes on, and says so.
+        $plot = $this->plot();
+        $this->put(route('panel.plots.lease.update', $plot), ['rent_amount' => '1000', 'rent_freq' => 'monthly', 'next_due_on' => '2027-07-01', 'remind_before_days' => '7'])->assertSessionHasNoErrors();
+        $this->assertStringContainsString('নবায়ন হলে', LeaseTerms::current($plot)->title);
+        $update->up();
+        $this->assertSame('2027-07-01', LeaseTerms::current($plot)->ends_on->toDateString());
     }
 
     public function test_the_next_rent_must_be_a_period_date(): void

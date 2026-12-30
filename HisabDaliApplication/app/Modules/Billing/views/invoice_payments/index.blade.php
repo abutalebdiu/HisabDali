@@ -44,7 +44,7 @@
                 <tbody>
                     @foreach ($invoicePayments as $payment)
                         <tr>
-                            <td class="whitespace-nowrap">{{ Display::date($payment->created_at) }}</td>
+                            <td class="whitespace-nowrap">{{ Display::day($payment->created_at) }}</td>
                             <td>{{ $payment->invoice?->owner?->name }}</td>
                             <td class="font-mono whitespace-nowrap">{{ $payment->invoice?->number }}</td>
                             <td>{{ $payment->methodLabel() }}<span class="block font-mono text-xs">{{ $payment->txn_id }}</span></td>

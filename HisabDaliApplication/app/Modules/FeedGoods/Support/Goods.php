@@ -112,6 +112,8 @@ final class Goods
             $taken && throw new FeedGoodException('name_taken', ['name' => $item['name']], 'name');
 
             $made = ItemBook::create(array_diff_key($item, array_flip(['opening_qty', 'opening_rate', 'opening_date'])));
+            // Batch 51: a sack at ৳1,333 costs that at the counter (PriceNow::typedSell).
+            isset($item['sell_unit_paisa']) && $made->forceFill(array_intersect_key($item, ['sell_unit_paisa' => 1, 'sell_unit_factor' => 1]))->save();
             $row = self::attach($b, $made, $good, $userId);
 
             $opening === null || self::open($b, $row, $opening, $userId);

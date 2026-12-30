@@ -228,10 +228,11 @@ class HotelAgentsTest extends TestCase
         $this->leave($this->sent(), ['agent' => '6000']);
         DB::enableQueryLog();
         $this->settle(['got' => '100']);
-        $locks = array_values(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $q) => str_contains($q, 'for update') && preg_match('/from "(businesses|parties)"/', $q) === 1));
+        $locks = array_values(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $q) => preg_match('/for (no key )?update/', $q) === 1 && preg_match('/from "(businesses|parties)"/', $q) === 1));
         // The other way round a check-out that writes a commission of this agent and this would wait for each other.
         $this->assertStringContainsString('from "businesses"', $locks[0]);
-        $this->assertStringContainsString('from "parties"', $locks[1]);
+        $this->assertStringContainsString('from "parties"', array_values(array_filter($locks, fn (string $q) => ! str_contains($q, 'from "businesses"')))[0]);
+        $this->assertNotSame([], array_filter($locks, fn (string $q) => str_contains($q, 'from "parties"')));
     }
 
     public function test_a_return_on_the_common_page_locks_the_stay_first(): void

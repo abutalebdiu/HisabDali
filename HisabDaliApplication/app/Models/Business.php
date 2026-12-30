@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Business\BusinessBuilder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Business extends Model
 {
     use HasUuids;
+
+    /** Batch 51: lockForUpdate() on a business is the lock of its books. */
+    protected static string $builder = BusinessBuilder::class;
 
     protected $fillable = ['owner_id', 'name', 'type', 'district', 'upazila', 'address', 'lat', 'lng', 'settings', 'status', 'trial_ends_on'];
 

@@ -79,7 +79,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-medium">{{ __('sms_purchases.sms_count', ['count' => Display::quantity($order->sms_total)]) }}</p>
-                            <p class="text-xs text-gray-500"><span class="font-mono">{{ $order->number }}</span> · {{ Display::date($order->created_at) }}</p>
+                            <p class="text-xs text-gray-500"><span class="font-mono">{{ $order->number }}</span> · {{ Display::day($order->created_at) }}</p>
                         </div>
                         <div class="text-right shrink-0">
                             <p class="font-semibold">{{ $order->totalText() }}</p>
@@ -112,7 +112,7 @@
                             <td class="text-right">{{ Display::quantity($order->sms_total) }}</td>
                             <td class="text-right font-medium">{{ $order->totalText() }}</td>
                             <td>@include('sms_purchases::sms_purchases._status', ['status' => $order->status])</td>
-                            <td class="whitespace-nowrap">{{ Display::date($order->created_at) }}</td>
+                            <td class="whitespace-nowrap">{{ Display::day($order->created_at) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

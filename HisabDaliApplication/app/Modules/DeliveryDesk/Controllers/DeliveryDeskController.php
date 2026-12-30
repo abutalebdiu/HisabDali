@@ -59,11 +59,11 @@ class DeliveryDeskController extends Controller
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, array_map(fn ($k) => __('delivery_desk.columns.'.$k), ['courier', 'sent', 'delivered', 'back', 'back_percent', 'hours', 'away', 'silent', 'held']));
+            \App\Support\Csv::put($out, array_map(fn ($k) => __('delivery_desk.columns.'.$k), ['courier', 'sent', 'delivered', 'back', 'back_percent', 'hours', 'away', 'silent', 'held']));
 
             foreach ($rows as $r) {
                 // A name that starts like a formula stays a name.
-                fputcsv($out, [preg_replace('/^([=+\-@\t\r])/', "'$1", $r->courier->label()), $r->sent, $r->delivered, $r->back, DeskFigures::backPercent($r), $r->hours, $r->away, $r->silent, number_format($r->held_paisa / 100, 2, '.', '')]);
+                \App\Support\Csv::put($out, [preg_replace('/^([=+\-@\t\r])/', "'$1", $r->courier->label()), $r->sent, $r->delivered, $r->back, DeskFigures::backPercent($r), $r->hours, $r->away, $r->silent, number_format($r->held_paisa / 100, 2, '.', '')]);
             }
 
             fclose($out);

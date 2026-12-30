@@ -33,7 +33,7 @@ final class Stores
         }
 
         return DB::transaction(function () use ($businessId) {
-            DB::table('businesses')->where('id', $businessId)->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $businessId)->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
 
             $found = StockLocation::withoutGlobalScope('business')->where('business_id', $businessId)->where('is_default', true)->first();
 
@@ -107,7 +107,7 @@ final class Stores
     public static function makeDefault(StockLocation $store): void
     {
         DB::transaction(function () use ($store) {
-            DB::table('businesses')->where('id', $store->business_id)->lockForUpdate()->first();
+            DB::table('businesses')->where('id', $store->business_id)->lock(\App\Modules\Ledger\Support\BooksLock::MODE)->first();
             StockLocation::withoutGlobalScope('business')->where('business_id', $store->business_id)
                 ->where('is_default', true)->update(['is_default' => false]);
             StockLocation::withoutGlobalScope('business')->whereKey($store->getKey())->update(['is_default' => true]);

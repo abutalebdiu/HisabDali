@@ -10,7 +10,7 @@
     <p class="mb-3 text-sm text-gray-700">{{ implode(' · ', array_filter([$w('on', ['date' => Display::date($share->decided_on)]), $meeting, $share->decided_words, $share->booker ? $w('by', ['name' => $share->booker->name]) : null])) }}</p>
     <section class="card mb-4 max-w-2xl">@include('coop_profit::partials.sums')
         @if ($share->way && $share->members_paisa > 0)<p class="mt-2 text-sm text-gray-700">{{ __('coop_profit.way.ways.'.$share->way) }}@if ($share->way === 'both') ({{ Display::number($share->shares_bp / 100) }}% + {{ Display::number((10000 - $share->shares_bp) / 100) }}%)@endif</p>@endif
-        <p class="mt-2 text-sm">{{ $w('vouchers') }}: @foreach ($vouchers as $v)<a href="{{ route('panel.vouchers.show', $v) }}" class="mr-2 font-mono underline">{{ $v->number }}</a>@endforeach</p></section>
+        <p class="mt-2 text-sm">{{ $w('vouchers') }}: @foreach ($vouchers as $v)<x-book-link :voucher="$v" class="mr-2 font-mono underline">{{ $v->number }}</x-book-link>@endforeach</p></section>
     <p class="mb-4 flex flex-wrap gap-2 text-sm">@if ($may)<a href="{{ route('panel.coop_profit.pay') }}" class="btn-primary">{{ $w('pay') }}</a>@endif<a href="{{ route('panel.coop_profit.print', $first) }}" class="btn-secondary">{{ $l('print') }}</a>@if (Access::allows('core.report.report.export'))<a href="{{ route('panel.coop_profit.excel', $first) }}" class="btn-secondary">{{ $l('excel') }}</a>@endif</p>
     <div class="max-w-4xl"><h2 class="mb-2 font-semibold">{{ $l('title') }}: {{ $l('total', ['n' => Display::number($share->people), 'sum' => Money::show($share->members_paisa)]) }}</h2>
         @if ($parts->isEmpty())<p class="card text-sm text-gray-600">{{ $l('nobody') }}</p>@else @include('coop_profit::partials.people')@endif</div>

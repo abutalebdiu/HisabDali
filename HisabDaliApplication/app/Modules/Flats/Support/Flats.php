@@ -127,7 +127,7 @@ final class Flats
 
             foreach ($rows as $row) {
                 $key = self::key($row['block'] ?? null).'|'.self::key($row['number']);
-                isset($seen[$key]) && throw new FlatException('twice', ['number' => Display::digits((string) $row['number'])], 'rows');
+                isset($seen[$key]) && throw new FlatException('twice', ['number' => Display::code((string) $row['number'])], 'rows');
                 $seen[$key] = true;
                 isset($have[$key]) || $made->push(self::make($business, $row, $userId));
             }

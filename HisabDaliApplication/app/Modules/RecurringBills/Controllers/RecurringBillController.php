@@ -242,7 +242,7 @@ class RecurringBillController extends Controller
         if ($message = Vouchers::message($e)) {
             $key = $e instanceof VoucherException ? ($e->field() ?? $field) : $field;
 
-            return back()->withInput()->withErrors([$key => $message]);
+            return back()->withInput()->withErrors([$key => $message])->with('error_link', \App\Modules\MessMoney\Support\MonthGate::link($e)); // batch 51
         }
 
         throw $e;

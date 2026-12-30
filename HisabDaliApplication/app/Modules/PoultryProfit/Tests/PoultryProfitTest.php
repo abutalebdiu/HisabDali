@@ -2,6 +2,7 @@
 
 namespace App\Modules\PoultryProfit\Tests;
 
+use App\Models\Account;
 use App\Models\Voucher;
 use App\Modules\DataExports\Support\ExportSets;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
@@ -56,6 +57,41 @@ class PoultryProfitTest extends TestCase
         $this->assertSame([false, 910000, 9100, 41364], [$r['running'], $r['profit'], $r['per_bird'], $r['per_day']]);
         $this->assertSame([['birds' => 2400000, 'eggs' => 0, 'litter' => 60000, 'rest' => 0], 1.58, 16000, 10333], [$r['parts'], $r['birds']['avg_kg'], $r['birds']['avg_price'], $r['live']['paisa']]);
         $this->get(route('panel.poultry_profit.show', $flock))->assertOk()->assertSee('৳৯,১০০.০০')->assertSee('১.৫৮ কেজি')->assertSee('কেজি ৳১৬০.০০')->assertDontSee('এখন বিক্রি করলে');
+    }
+
+    /** BN-62: a bill of the feed, the medicine or the doctor that comes after the last bird (batch 51). */
+    public function test_a_bill_after_the_flock_is_over_is_its_cost(): void
+    {
+        $flock = $this->broiler();
+        $this->trade('sale', $flock, ['heads' => 95, 'qty' => '150', 'amount_paisa' => 2400000], ['done_on' => self::DAY]);
+        Batches::finish($flock->fresh(['operation', 'unit.asset']), self::DAY, null, (string) $this->user->id);
+        $flock = $flock->fresh(['operation', 'unit.asset', 'flock']);
+        $was = FlockResult::of($this->business, $flock)['money'];
+
+        $this->get(route('panel.poultry_flocks.show', $flock))->assertOk()->assertSee('পরে আসা বিল লিখুন');
+        $this->get(route('panel.livestock.batches.show', $flock))->assertOk()->assertSee('পরে আসা বিল লিখুন');
+        $this->get(route('panel.expenses.create', ['operation' => $flock->operation_id]))->assertOk()->assertSee('value="'.$flock->operation_id.'" selected', false);
+        $form = fn (string $type, string $code) => ['voucher_date' => self::DAY, 'operation_id' => (string) $flock->operation_id, 'lines' => [['account_id' => (string) Account::query()->where('code', $code)->value('id'), 'amount' => '৩৫০']], 'payments' => [['account_id' => (string) Account::query()->where('code', '1010')->value('id'), 'amount' => '৩৫০']], 'form_key' => (string) Str::uuid()];
+        $this->post(route('panel.expenses.store'), $form('expense', '5982'))->assertSessionHasNoErrors();
+        // An income never: the birds are gone.
+        $income = (string) Account::query()->pickable()->headings('income')->value('code');
+        $this->post(route('panel.incomes.store'), $form('income', $income))->assertSessionHasErrors();
+        $money = FlockResult::of($this->business, $flock)['money'];
+        $this->assertSame([$was['care'] + 35000, $was['cost'] + 35000], [$money['care'], $money['cost']]);
+
+        // Feed that was forgotten: on one of its days, not out of the stock.
+        $this->get(route('panel.livestock.records.create', ['of' => 'b-'.$flock->id, 'kind' => 'feed']))->assertOk()->assertSee('ব্যাচ শেষ')->assertDontSee('value="stock"', false);
+        $feed = ['of' => 'b-'.$flock->id, 'kind' => 'feed', 'qty' => '৫০', 'unit' => 'kg', 'source' => 'none', 'form_key' => (string) Str::uuid()];
+        $this->post(route('panel.livestock.records.store'), ['done_on' => '2026-12-23'] + $feed)->assertSessionHasErrors();
+        $this->post(route('panel.livestock.records.store'), ['done_on' => '2026-12-20'] + $feed)->assertSessionHasNoErrors();
+        $this->assertSame(200.0, FlockResult::of($this->business, $flock)['feed']['kg']);
+        // Bought feed that was forgotten is a cost, and a slip is taken back with its money.
+        $cash = $this->cashNow();
+        $this->post(route('panel.livestock.records.store'), ['done_on' => '2026-12-20', 'source' => 'bought', 'cost' => '২৫০০', 'pay' => 'now', 'payment_account_id' => (string) Account::query()->where('code', '1010')->value('id'), 'form_key' => (string) Str::uuid()] + $feed)->assertSessionHasNoErrors();
+        $this->assertSame([$money['cost'] + 250000, $cash - 250000], [FlockResult::of($this->business, $flock)['money']['cost'], $this->cashNow()]);
+        \App\Modules\Livestock\Support\Records::cancel(\App\Modules\Livestock\Models\LivestockRecord::query()->where('livestock_batch_id', $flock->id)->whereNotNull('voucher_id')->latest('created_at')->latest('id')->firstOrFail(), 'ভুল করে লেখা', (string) $this->user->id);
+        $this->assertSame([$money['cost'], $cash], [FlockResult::of($this->business, $flock)['money']['cost'], $this->cashNow()]);
+        $this->post(route('panel.livestock.records.store'), ['done_on' => '2026-12-20', 'kind' => 'eggs', 'qty' => '5', 'form_key' => (string) Str::uuid()] + $feed)->assertSessionHasErrors();
     }
 
     public function test_a_few_birds_eaten_without_a_weight_do_not_hide_the_cost_of_a_kilo(): void
@@ -216,5 +252,10 @@ class PoultryProfitTest extends TestCase
     private function expense(string $code, int $paisa, ?LivestockBatch $flock = null): void
     {
         CategoryVouchers::record($this->business, 'expense', ['voucher_date' => '2026-12-21', 'operation_id' => $flock?->operation_id, 'lines' => [['account_id' => $this->account($code), 'amount_paisa' => $paisa]], 'payments' => [['account_id' => $this->account('1010'), 'amount_paisa' => $paisa]]], (string) $this->user->id);
+    }
+
+    private function cashNow(): int
+    {
+        return (int) \Illuminate\Support\Facades\DB::table('ledger_lines as l')->join('accounts as a', 'a.id', '=', 'l.account_id')->where('l.business_id', $this->business->id)->where('a.code', '1010')->selectRaw('coalesce(sum(l.debit - l.credit), 0) as n')->value('n');
     }
 }

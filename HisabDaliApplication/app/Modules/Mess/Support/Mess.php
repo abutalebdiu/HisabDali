@@ -94,6 +94,7 @@ final class Mess
 
     /**
      * Seats of each member in a time: member id => list of the seat, its rent for a month (null = none set) and the days it was his.
+     * The rent is the one of the month the time ends in (batch 51).
      *
      * @return array<string, list<array{seat_id: string, label: string, rent_paisa: ?int, days: int}>>
      */
@@ -102,10 +103,10 @@ final class Mess
         $out = [];
 
         foreach (MessStay::query()->withoutGlobalScope('business')->where('business_id', $business->getKey())->where('from_on', '<=', $until)
-            ->where(fn ($q) => $q->whereNull('until_on')->orWhere('until_on', '>=', $from))->with('seat.room')->orderBy('from_on')->get() as $stay) {
+            ->where(fn ($q) => $q->whereNull('until_on')->orWhere('until_on', '>=', $from))->with(['seat.room', 'seat.rents'])->orderBy('from_on')->get() as $stay) {
             $a = max($from, $stay->from_on->toDateString());
             $b = min($until, $stay->until_on?->toDateString() ?? $until);
-            $out[(string) $stay->member_id][] = ['seat_id' => (string) $stay->seat_id, 'label' => (string) $stay->seat?->label(), 'rent_paisa' => $stay->seat?->rent_paisa, 'days' => (int) CarbonImmutable::parse($a)->diffInDays(CarbonImmutable::parse($b)) + 1];
+            $out[(string) $stay->member_id][] = ['seat_id' => (string) $stay->seat_id, 'label' => (string) $stay->seat?->label(), 'rent_paisa' => $stay->seat?->rentIn(substr($until, 0, 7)), 'days' => (int) CarbonImmutable::parse($a)->diffInDays(CarbonImmutable::parse($b)) + 1];
         }
 
         return $out;

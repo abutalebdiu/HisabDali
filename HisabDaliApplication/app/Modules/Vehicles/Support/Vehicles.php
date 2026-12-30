@@ -44,7 +44,7 @@ final class Vehicles
         $reg = self::regOf($vehicle);
 
         if ($reg !== null) {
-            return trim($what.' '.Display::digits($reg));
+            return trim($what.' '.Display::code($reg));
         }
 
         return mb_stripos((string) $vehicle->name, $what) !== false || $what === '' ? (string) $vehicle->name : $what.' '.$vehicle->name;
@@ -142,7 +142,7 @@ final class Vehicles
             return;
         }
 
-        throw new AssetRuleException(__('vehicles.errors.reg_taken', ['number' => Display::digits((string) $reg), 'name' => $other->label()]));
+        throw new AssetRuleException(__('vehicles.errors.reg_taken', ['number' => Display::code((string) $reg), 'name' => $other->label()]));
     }
 
     /**

@@ -80,8 +80,9 @@ final class QualityMeasures
     public static function rows(CarbonImmutable $from, CarbonImmutable $to, array $filters = []): array
     {
         return AiDraft::everywhere()
-            ->where('created_at', '>=', $from->startOfDay())
-            ->where('created_at', '<', $to->addDay()->startOfDay())
+            // Batch 51: the days are Dhaka's and the columns hold UTC; the database gets a time without its zone.
+            ->where('created_at', '>=', $from->startOfDay()->utc())
+            ->where('created_at', '<', $to->addDay()->startOfDay()->utc())
             ->where(fn ($q) => $q->whereNull('discard_reason')->orWhereNotIn('discard_reason', self::EXCLUDED_REASONS))
             ->when($filters['kind'] ?? null, fn ($q, $k) => $q->where('draft_kind', $k))
             ->when($filters['mode'] ?? null, fn ($q, $mode) => $q->where('input_mode', $mode))
@@ -235,7 +236,7 @@ final class QualityMeasures
     private static function confirmedUsers(CarbonImmutable $from, CarbonImmutable $to): array
     {
         return AiDraft::everywhere()->whereIn('status', [AiDraft::CONFIRMED, AiDraft::CHANGED])
-            ->where('confirmed_at', '>=', $from)->where('confirmed_at', '<', $to)
+            ->where('confirmed_at', '>=', $from->utc())->where('confirmed_at', '<', $to->utc())
             ->whereNotNull('user_id')->distinct()->pluck('user_id')->map(fn ($id) => (string) $id)->all();
     }
 

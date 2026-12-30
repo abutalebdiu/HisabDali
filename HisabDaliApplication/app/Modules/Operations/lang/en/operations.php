@@ -55,4 +55,7 @@ return [
         'edit_reverse_reason' => 'Field work entry changed; earlier posting reversed',
         'not_allowed' => 'You do not have permission to do this',
     ],
+
+    // Batch 51: a project of somebody else, for who sees only the own ones.
+    'not_yours' => 'Somebody else\'s work or site',
 ];

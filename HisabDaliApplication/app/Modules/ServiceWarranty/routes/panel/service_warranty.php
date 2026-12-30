@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('module:M81')->group(function () {
     Route::prefix('service_warranty')->name('service_warranty.')->controller(ProviderWarrantyController::class)->group(function () {
+        // Batch 51: the list behind the menu line "Warranty" of a repair business.
+        Route::get('/', 'index')->name('index')->middleware('permission:commerce.service.booking.view');
         Route::get('/photos/{photo}', 'photo')->name('photo')->whereUuid('photo')->middleware('permission:commerce.service.booking.view');
         Route::middleware('permission:commerce.service.booking.answer')->group(function () {
             Route::post('/{claim}/accept', 'accept')->name('accept')->whereUuid('claim');

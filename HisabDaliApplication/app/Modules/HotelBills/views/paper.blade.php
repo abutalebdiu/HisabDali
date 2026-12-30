@@ -3,7 +3,7 @@
 @php
     use App\Modules\PrintTemplates\Support\PrintLayout; use Carbon\CarbonImmutable;
     $l = $layout['language']; $t = fn (string $key, array $v = []) => __('hotel_bills.'.$key, $v, $l); $cash = fn (int $paisa) => PrintLayout::money($layout, $paisa); $n = fn ($v) => PrintLayout::num($layout, $v); $day = fn (string $d) => $n(CarbonImmutable::parse($d)->format('d-m-Y'));
-    $what = fn (array $r) => $r['room'] !== null ? $t('paper.night', ['room' => $n($r['room'])]) : $r['words'].((float) $r['qty'] == 1.0 ? '' : ' · '.$n(rtrim(rtrim(number_format((float) $r['qty'], 3, '.', ''), '0'), '.')).' × '.$cash($r['rate']));
+    $what = fn (array $r) => $r['room'] !== null ? $t('paper.night', ['room' => PrintLayout::code($layout, $r['room'])]) : $r['words'].((float) $r['qty'] == 1.0 ? '' : ' · '.$n(rtrim(rtrim(number_format((float) $r['qty'], 3, '.', ''), '0'), '.')).' × '.$cash($r['rate']));
     $off = $stay->isOff(); $open = collect($bill['lines'])->contains('open', true);
     $text = [$layout['business_name'], $t('paper.title').' '.$docNumber, $t('paper.guest').': '.$stay->guest(), $t('paper.rooms').': '.$facts['rooms'], $facts['days'], ...array_map(fn ($r) => $day($r['day']).' '.$what($r).': '.$cash($r['paisa']), $bill['lines'])];
     $bill['discount'] > 0 && $text[] = $t('paper.discount').': - '.$cash($bill['discount']); $bill['returned'] > 0 && $text[] = $t('paper.returned').': - '.$cash($bill['returned']); $bill['vat_top'] > 0 && $text[] = $t('paper.vat_top').': '.$cash($bill['vat_top']);

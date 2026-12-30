@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Modules\DairyCosts\Models\DairyFeeding;
 use App\Modules\DairyCosts\Support\Feedings;
 use App\Modules\FatCattle\Support\FatCattle;
+use App\Modules\FatWeights\Support\Weights;
 use App\Modules\Livestock\Models\LivestockUnit;
 use App\Modules\Livestock\Support\LivestockException;
 use Illuminate\Support\Collection;
@@ -13,8 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * M59.02 Feeding the animals of a fattening farm, through Feedings of M58.04
- * (the only writer): all, one lot, or chosen ones; alike, by last weight, or
- * by a share he gives. An animal that was never weighed counts at the average
+ * (the only writer): all, one lot, or chosen ones; alike, by the last weight
+ * known on that day, or by a share he gives. An animal that was never weighed counts at the average
  * of the others. Added by hand (batch 36).
  */
 final class FatFeedings
@@ -37,7 +38,7 @@ final class FatFeedings
             $lot && $data['units'] = $units->map(fn (LivestockUnit $u) => (string) $u->getKey())->all();
 
             if (! empty($data['by_weight'])) {
-                $data['shares'] = self::byWeight($b, $data['who'] === 'chosen' ? $units->whereIn('id', (array) $data['units'])->values() : $units);
+                $data['shares'] = self::byWeight($b, $day, $data['who'] === 'chosen' ? $units->whereIn('id', (array) $data['units'])->values() : $units);
             }
         }
 
@@ -61,11 +62,11 @@ final class FatFeedings
     }
 
     /** @param Collection<int, LivestockUnit> $units @return array<string, int> unit id => grams */
-    private static function byWeight(Business $b, Collection $units): array
+    private static function byWeight(Business $b, string $day, Collection $units): array
     {
         $ids = $units->map(fn (LivestockUnit $u) => (string) $u->getKey())->all();
-        $weights = FatFarm::weights($b, $ids);
-        $known = array_filter(array_map(fn (string $id) => (int) round(1000 * (float) ($weights[$id]['last'] ?? 0)), array_combine($ids, $ids)));
+        $weights = Weights::on($b, $ids, $day);
+        $known = array_filter(array_map(fn (string $id) => (int) round(1000 * ($weights[$id] ?? 0)), array_combine($ids, $ids)));
 
         if ($known === []) {
             throw ValidationException::withMessages(['split' => __('fat_costs.errors.no_weight')]);

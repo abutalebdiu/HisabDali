@@ -6,6 +6,7 @@ use App\Http\Requests\FormRequest;
 use App\Models\Document;
 use App\Modules\Documents\Support\DocumentOwners;
 use App\Modules\Documents\Support\DocumentStore;
+use App\Modules\Documents\Support\IdentityDocs;
 use App\Support\Access\CurrentBusiness;
 use App\Support\BanglaInput;
 use App\Support\Display;
@@ -120,6 +121,20 @@ class DocumentRequest extends FormRequest
         return array_values(array_filter((array) $this->file('files', []), fn ($f) => $f instanceof UploadedFile));
     }
 
+    /** Do type, title, note or file name say that this is an identity paper? (batch 51) */
+    public function ofIdentity(): bool
+    {
+        return IdentityDocs::told((string) ($this->input('kind') ?: $this->route('document')?->kind), $this->told());
+    }
+
+    /** @return list<string|null> */
+    private function told(): array
+    {
+        $text = fn (string $field) => is_string($this->input($field)) ? $this->input($field) : null;
+
+        return [$text('title'), $text('notes'), ...array_map(fn (UploadedFile $f) => pathinfo($f->getClientOriginalName(), PATHINFO_FILENAME), $this->uploadedFiles())];
+    }
+
     /** A paper of a traveller (M44.02): the number has its own encrypted place, on the page of the traveller. */
     private function ofTraveller(): bool
     {
@@ -138,12 +153,25 @@ class DocumentRequest extends FormRequest
             }
         };
 
+        // Batch 51: a copy of an identity paper has its own rules for whom it may be kept.
+        $identity = function (Validator $validator) {
+            $document = $this->route('document');
+            $owner = $document instanceof Document ? $document->owner() : $this->ownerRecord();
+            if ($owner === null || $validator->errors()->hasAny(['owner', 'kind']) || ! $this->ofIdentity()) {
+                return;
+            }
+            if (($why = IdentityDocs::refusal($owner, CurrentBusiness::get(), $this->told())) !== null) {
+                $validator->errors()->add($this->creating() && ! IdentityDocs::told((string) $this->input('kind'), [$this->input('title'), $this->input('notes')]) ? 'files' : 'title', __('documents.identity.refuse.'.$why));
+            }
+        };
+
         if (! $this->creating()) {
-            return [$noNumber];
+            return [$noNumber, $identity];
         }
 
         return [
             $noNumber,
+            $identity,
             // FR-M34.01-01: the owner is a record of this business that the person may see; not archived (MSG-M34.01-10).
             function (Validator $validator) {
                 if ($validator->errors()->has('owner')) {

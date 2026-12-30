@@ -45,8 +45,8 @@
         <div class="lg:col-span-2 space-y-4">
             @if ($import->counts)
                 <div class="grid gap-2 sm:grid-cols-2">
-                    @foreach (['new', 'renamed', 'moved', 'filled', 'unchanged', 'error', 'missing', 'same_name'] as $what)
-                        @continue($import->counted($what) === 0 && in_array($what, ['filled', 'error', 'same_name'], true))
+                    @foreach (['new', 'renamed', 'moved', 'filled', 'unchanged', 'error', 'swapped', 'twin', 'missing', 'same_name'] as $what)
+                        @continue($import->counted($what) === 0 && in_array($what, ['filled', 'error', 'same_name', 'swapped', 'twin'], true))
                         <div class="card !p-3">
                             <p class="flex items-baseline justify-between gap-2"><span class="text-sm font-medium text-gray-900">{{ __('location_imports.counts.'.$what) }}</span><span class="text-lg font-semibold">{{ Display::number($import->counted($what)) }}</span></p>
                             <p class="text-xs text-gray-500">{{ __('location_imports.count_help.'.$what) }}</p>
@@ -59,6 +59,8 @@
                 <p class="rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900">{{ __('location_imports.show.old_names', ['businesses' => Display::number($import->counted('businesses')), 'people' => Display::number($import->counted('people'))]) }}</p>
             @endif
 
+            @include('locations::partials.twins')
+
             @if ($import->canApply() || $import->canCancel())
                 <div class="card">
                     @if ($import->canApply() && $change > 0)
@@ -68,7 +70,14 @@
                     @endif
                     <div class="flex flex-wrap gap-2">
                         @if ($import->canApply() && $change > 0)
-                            <form method="POST" action="{{ route('admin.location_imports.apply', $id) }}">@csrf<button type="submit" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('location_imports.show.'.($import->status === 'failed' ? 'retry' : 'apply')) }}</button></form>
+                            <form method="POST" action="{{ route('admin.location_imports.apply', $id) }}">@csrf
+                                @if ($import->counted('swapped') > 0)
+                                    <div class="mb-3 rounded-lg bg-amber-50 px-4 py-3 text-amber-900">
+                                        <p class="mb-2 text-sm">{{ __('location_imports.show.swaps', ['count' => Display::number($import->counted('swapped')), 'records' => Display::number($import->counted('swap_records'))]) }}</p>
+                                        <x-form.checkbox name="swaps" :label="__('location_imports.show.swaps_tick')" :checked="false" />
+                                    </div>
+                                @endif
+                                <button type="submit" class="btn-primary !bg-indigo-600 hover:!bg-indigo-700">{{ __('location_imports.show.'.($import->status === 'failed' ? 'retry' : 'apply')) }}</button></form>
                         @endif
                         @if ($import->canCancel())
                             <form method="POST" action="{{ route('admin.location_imports.cancel', $id) }}">@csrf<button type="submit" class="btn-secondary">{{ __('location_imports.show.cancel') }}</button></form>
@@ -81,7 +90,7 @@
                 <div class="card">
                     <h2 class="font-semibold mb-2">{{ __('location_imports.show.samples') }}</h2>
                     <div class="space-y-4">
-                        @foreach (['error', 'moved', 'renamed', 'new', 'filled', 'missing', 'same_name', 'unchanged'] as $what)
+                        @foreach (['error', 'swapped', 'twin', 'moved', 'renamed', 'new', 'filled', 'missing', 'same_name', 'unchanged'] as $what)
                             @continue(empty($import->samples[$what]))
                             <div>
                                 <h3 class="text-sm font-medium text-gray-700">{{ __('location_imports.counts.'.$what) }}</h3>
