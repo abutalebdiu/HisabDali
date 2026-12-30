@@ -61,6 +61,9 @@
 
             <section class="{{ $box }}">
                 <h2 class="{{ $head }}"><span class="{{ $dot }}">{{ Display::number(2) }}</span> {{ __('service_booking.form.where') }}</h2>
+                {{-- M81.16 (batch 48): for myself or for an office. --}}
+                @include('service_offices::partials.book_for')
+                @if ($office === null)
                 @if ($addresses !== [])
                     <p class="mt-3 text-sm text-gray-600">{{ __('service_booking.form.saved') }}</p>
                     <p class="mt-2 flex flex-wrap gap-2">
@@ -79,6 +82,7 @@
                         @include('site.partials.upazila-select', ['id' => 'upazila', 'districtId' => 'district', 'required' => true, 'selected' => $upazila, 'class' => 'input h-12'])
                     </div>
                 </div>
+                @endif
             </section>
 
             <section class="{{ $box }}">
@@ -139,7 +143,7 @@
                     <fieldset class="space-y-3">
                         <legend class="sr-only">{{ __('service_booking.fields.provider') }}</legend>
                         @foreach ($cards as $card)
-                            <input type="hidden" name="seen[{{ $card->provider->slug }}]" value="{{ Bookings::seen(['unit_paisa' => $card->unit, 'visit_paisa' => $card->visit, 'estimate_paisa' => $card->estimate]) }}">
+                            <input type="hidden" name="seen[{{ $card->provider->slug }}]" value="{{ Bookings::seen(['unit_paisa' => $card->unit, 'visit_paisa' => $card->visit, 'estimate_paisa' => $card->estimate]).\App\Modules\ServiceMembers\Support\MemberView::mark($card->provider) }}">
                             @include('service_providers::partials.card', ['card' => $card, 'button' => null, 'choice' => ['name' => 'provider', 'checked' => $picked === $card->provider->slug]])
                         @endforeach
                     </fieldset>
@@ -147,8 +151,12 @@
 
                     <h2 class="{{ $head }} mt-8 border-t border-gray-200 pt-5"><span class="{{ $dot }}">{{ Display::number(5) }}</span> {{ __('service_booking.form.you') }}</h2>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        @if ($office !== null)
+                            @include('service_offices::partials.book_door')
+                        @else
                         <x-form.textarea name="address" :label="__('service_booking.fields.address').' ('.$place.')'" :value="$kept['address'] ?? $line" required minlength="10" maxlength="300" rows="2" autocomplete="street-address" :help="__('service_booking.form.address_help')" />
                         @if ($user && ! $saved)<label class="-mt-2 flex items-center gap-2 text-sm text-gray-700 sm:col-span-2"><input type="checkbox" name="remember" value="1" @checked(old('remember')) class="h-4 w-4 accent-teal-600"> {{ __('service_booking.form.remember') }}</label>@endif
+                        @endif
                         <x-form.textarea name="problem" :label="__('service_booking.fields.problem')" :value="$kept['problem'] ?? null" maxlength="500" rows="3" :help="__('service_booking.form.problem_help')" />
                         @if ($most_photos > 0)
                             <div class="sm:col-span-2">
@@ -162,8 +170,10 @@
                                 @endif
                             </div>
                         @endif
+                        @if ($office === null)
                         <x-form.text name="name" :label="__('service_booking.fields.name')" :value="$kept['name'] ?? $user?->name" required maxlength="100" autocomplete="name" :help="__('service_booking.form.name_help')" />
                         <x-form.mobile name="mobile" :label="__('service_booking.fields.mobile')" :value="$kept['mobile'] ?? $user?->localMobile()" required />
+                        @endif
                     </div>
                     <fieldset class="mt-4">
                         <legend class="label">{{ __('service_booking.fields.payment') }}</legend>
@@ -182,7 +192,8 @@
                             @if ($item->isQuoted())<li>{{ __('service_booking.form.quoted') }}</li>@endif
                             @foreach (__('service_booking.form.promises') as $line)<li>{{ str_replace(':minutes', Display::number((int) ServiceSettings::get('confirm_minutes')), $line) }}</li>@endforeach
                             <li>{{ \App\Modules\ServiceChanges\Support\Cancels::promise() }}</li>
-                            @if (($fee = \App\Modules\ServiceChanges\Support\PolicyWords::buyerFee()) !== null)<li>{{ $fee }}</li>@endif
+                            @if (($fee = \App\Modules\ServiceMembers\Support\MemberView::fee(\App\Modules\ServiceChanges\Support\PolicyWords::buyerFee())) !== null)<li>{{ $fee }}</li>@endif
+                            @include('service_members::partials.form')
                             @if ($warranty > 0)<li>{{ __('service_booking.form.warranty', ['days' => Display::number($warranty)]) }}</li>@endif
                         </ul>
                         @if (! $user)<p class="mt-3 font-medium">{{ __('service_booking.form.guest') }}</p>@endif
@@ -196,8 +207,9 @@
     {{-- With javascript: what stands below no longer fits once something above was changed; and what was typed below comes back after a new look. --}}
     <script>
         (() => {
-            const look = document.querySelector('form[data-look]'), book = document.getElementById('book'), key = 'hd.book', names = ['address', 'problem', 'name', 'mobile'];
+            const look = document.querySelector('form[data-look]'), book = document.getElementById('book'), key = 'hd.book', all = ['address', 'problem', 'name', 'mobile'];
             if (!book) return;
+            const names = all.filter((n) => book.elements[n]);
             look.addEventListener('change', () => {
                 book.querySelector('[data-changed]').classList.remove('hidden');
                 book.querySelector('button[type=submit]').disabled = true;

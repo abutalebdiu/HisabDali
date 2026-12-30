@@ -106,6 +106,9 @@
                     @include('ad_searches::partials.account_links')
                     @include('ad_ratings::partials.account_links')
                     @include('service_bookings::partials.account_link')
+                    @include('service_offices::partials.account_link')
+                    @include('service_plans::partials.account_link')
+                    @include('service_members::partials.account_link')
                     @include('identity_checks::partials.account_link')
                     @include('driver_ledger::partials.account_link')
                     <li><a href="{{ route('shop.order_status') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'truck', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('account.home.track') }}</span></a></li>

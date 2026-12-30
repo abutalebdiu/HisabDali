@@ -13,7 +13,7 @@
                 @foreach ($bookings as $booking)
                     <li class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
                         <a href="{{ route('services.booking', $booking->number) }}" class="flex flex-wrap items-center gap-2">
-                            <span class="min-w-0 flex-1"><span class="block font-semibold text-gray-900">{{ W::what($booking) }}</span><span class="block text-sm text-gray-600">{{ W::when($booking->day, $booking->slot) }}</span><span class="block text-sm text-gray-600">{{ $booking->provider_name }} · <span class="font-mono">{{ Display::digits($booking->number) }}</span></span></span>
+                            <span class="min-w-0 flex-1"><span class="block font-semibold text-gray-900">{{ W::what($booking) }}</span><span class="block text-sm text-gray-600">{{ W::when($booking->day, $booking->slot) }}</span><span class="block text-sm text-gray-600">{{ $booking->provider_name }} · <span class="font-mono">{{ Display::digits($booking->number) }}</span></span>@if ($booking->office)<span class="block text-sm text-teal-800">{{ $booking->office->name }}, {{ $booking->officePlace?->label }}</span>@endif</span>
                             @include('service_bookings::partials.state')
                         </a>
                     </li>

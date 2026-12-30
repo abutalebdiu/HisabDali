@@ -22,6 +22,7 @@
                 <h2 class="font-semibold">{{ __('ad_review.admin.found') }}</h2>
                 <div class="mt-2">@if ((array) $ad->flags === [])<p class="text-gray-600">{{ __('ad_review.admin.found_none') }}</p>@else @include('ad_review::partials.flags', ['flags' => (array) $ad->flags])@endif</div>
                 <p class="mt-2 text-gray-700">{{ $range ? __('ad_review.admin.range', ['low' => AdMarket::taka($range['low']), 'high' => AdMarket::taka($range['high']), 'middle' => AdMarket::taka($range['middle']), 'count' => Display::number($range['count'])]) : __('ad_review.admin.range_none') }}</p>
+                @include('ad_writer::partials.words', ['for' => 'admin'])
             </section>
             @include('classifieds::partials.ad')
             <section class="card">

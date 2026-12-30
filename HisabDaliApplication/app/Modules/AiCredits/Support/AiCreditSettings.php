@@ -36,7 +36,7 @@ final class AiCreditSettings
         // Starting values the admin changes.
         'selling' => true,
         'default_cost' => 1,
-        'costs' => ['photo_draft' => 2, 'crop_photo' => 2],
+        'costs' => ['photo_draft' => 2, 'crop_photo' => 2, 'ad_writer' => 2],
         'low_balance_alert' => 10,
         // Limits of those values.
         'cost_range' => [1, 100],
@@ -98,7 +98,7 @@ final class AiCreditSettings
     /** The AI features there are (M36.01 switches), for the cost form and the owner's page. @return list<string> */
     public static function features(): array
     {
-        return array_values(array_map('strval', array_keys((array) AiSettings::get('features'))));
+        return array_values(array_map('strval', array_keys(AiSettings::features())));
     }
 
     /** Feature name in the page language, or its key when the AI module has no words for it. */

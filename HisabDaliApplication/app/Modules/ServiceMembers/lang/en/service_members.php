@@ -1,0 +1,95 @@
+<?php
+
+// M81.16 Membership of HisabDali's services. Added by hand (batch 48).
+return [
+    'title' => 'Membership of services',
+    'what' => 'Membership for :months months',
+    'gives' => [
+        'no_fee' => ['title' => 'No fee of HisabDali', 'text' => 'Every bill of a service has a fee of :fee for HisabDali. The bill of a member has none.'],
+        'provider_off' => ['title' => 'Less for labour with some providers', 'text' => 'Providers who give members a discount on labour now: :count. How much stands below the name of the provider.'],
+    ],
+    'terms' => [
+        'It starts the day your money is matched.',
+        'It never starts again by itself, and nothing is charged. If you want it again, you take it yourself.',
+        'Each provider decides what discount to give, and may change or stop it. What you see when you book holds for that job, also when your membership is over by then.',
+        'The discount is on labour only, not on parts or the charge of a visit, and not on visits of a yearly contract or a warranty.',
+        'If you use few services, you may save less than the membership costs.',
+        'Every service can be booked without a membership.',
+    ],
+    'page' => [
+        'you_are' => 'You are a member', 'never_itself' => 'It is not renewed by itself.', 'see' => 'See it job by job', 'buy' => 'If you want to be a member', 'again' => 'If you want it again', 'for_months' => 'for :months months', 'gives' => 'What you get', 'know' => 'Good to know first',
+        'starts' => 'The new one starts on :date, after the one you have.', 'take' => 'Take the membership', 'take_help' => 'You do not pay yet. The next page shows how to pay.', 'mine' => 'My memberships', 'for_whom' => 'For whom', 'for_me' => 'For me',
+    ],
+    'card' => ['members' => ':percent% off labour for members', 'yours' => 'You are a member: :percent% off labour', 'yours_sum' => 'You are a member: :percent% off labour, :amount less'],
+    'form' => ['member' => 'If a discount for members stands below the name of the provider, it comes off the bill.', 'other' => 'There is a membership of services; you can book without it.', 'see' => 'See what it gives'],
+    'fee_off' => 'You do not pay the HisabDali fee of :fee, because you are a member.',
+    'booking' => ['buyer' => 'You are a member. :provider takes :percent% off the labour of this job; it stands on the bill on a line of its own.', 'provider' => 'The buyer is a member of HisabDali. Your discount of :percent% comes off the labour on the bill by itself.'],
+    'saved' => [
+        'title' => 'What the membership saved', 'none' => 'There is no bill of a job yet.', 'from' => 'From :count bills.', 'parts' => 'Discount :less, fee :fee.', 'by_job' => 'How much on which job',
+        'less' => 'The membership cost :price. So far it saved :gap less than that.', 'even' => 'The membership cost :price and saved just that.', 'more' => 'The membership cost :price. It saved :gap more than that.',
+    ],
+    'stages' => ['open' => 'To pay', 'checking' => 'Payment is being checked', 'cancelled' => 'Cancelled', 'ahead' => 'Starts later', 'running' => 'Running', 'over' => 'Over'],
+    'stage_note' => [
+        'open' => 'Please pay. Without money by :date it is cancelled by itself.', 'checking' => 'We are comparing what you sent. You will hear from us.', 'cancelled' => 'This one is cancelled.',
+        'ahead' => 'We have your money. It starts on :from.', 'running' => 'It runs until :until.', 'over' => 'This one is over.',
+    ],
+    'back' => ['due' => 'The membership is until :until. :back for :months months that had not begun will be given back. Reason: :why', 'done' => 'The membership is until :until. :back for :months months that had not begun was given back, number: :note. Reason: :why'],
+    'back_why' => ['called_off' => 'money for what was not used', 'late' => 'the money came after it was cancelled', 'double' => 'the same thing was paid twice'],
+    'cancel_why' => ['owner' => 'Cancelled by the person who took it', 'expired' => 'No money came in time'],
+    'payment_states' => ['pending' => 'Being checked', 'approved' => 'Matched', 'rejected' => 'Not matched'],
+    'order' => [
+        'number' => 'Number', 'total' => 'Total', 'runs' => 'Runs', 'gives' => 'What you get', 'back' => 'Given back', 'cancel' => 'Cancel it', 'by_hand' => 'Send the money and tell us', 'sent' => 'I sent the money', 'payments' => 'What you told us',
+        'pay_steps' => 'Send :amount to one of the numbers below, then write the transaction ID here. We compare it, and it starts once it matches. Never write a PIN or an OTP.',
+    ],
+    'errors' => [
+        'minor' => 'Somebody under 18 cannot buy a membership.', 'prove' => 'Please prove your mobile number first.', 'not_sold' => 'A membership of services cannot be taken now.', 'ahead' => 'You have the next term already. Once it has started, you can take another.',
+        'checking' => 'The money you sent is being checked. Please wait a little.', 'price_changed' => 'The price or the term has changed meanwhile. Look at the price now and press again.',
+        'no_payment_now' => 'Payment details cannot be sent now. Perhaps the money is matched already, is being checked, or this one is cancelled.', 'txn_used' => 'This transaction ID was used before.', 'decided' => 'This was decided already.',
+        'own_order' => 'Nobody decides on their own membership. Another admin will look at it.', 'not_open' => 'This cannot be cancelled now.', 'not_due' => 'There is nothing left to give back by hand.', 'note_needed' => 'The price is :amount. If more or less came, write why.',
+        'nothing_back' => 'No whole month is left that has not begun, so there is nothing to give back.', 'newer_first' => 'The next term is taken already. End that one first.', 'moved' => 'What goes back has changed meanwhile. Look at the page again and press.',
+        'office' => 'You cannot take a membership for this office.',
+        'not_asked' => 'Discounts for members are not taken now.', 'percent' => 'This percent is not right. Please write it again.', 'moved_off' => 'The discount for members has changed meanwhile. Look at what the page says now and book again.',
+    ],
+    'done' => [
+        'sent' => 'We have your details. We will compare them and tell you.', 'cancelled' => 'It is cancelled.', 'approved' => 'The money is matched and the membership is written down.', 'rejected' => 'They were told that it did not match.', 'ended' => 'The membership is ended. Now give the money back.', 'back_done' => 'It is written down that the money was given back.',
+        'percent' => 'The discount for members is saved. It counts for new bookings from now on.', 'percent_none' => 'There is no discount for members now. Earlier bookings keep what was agreed.',
+    ],
+    'panel' => [
+        'title' => 'Discount for members', 'text' => 'If you like, you can take something off the labour for members of HisabDali\'s services. Whether and how much is up to you. It comes out of your own income. It stands on the bill on a line of its own, and a commission of HisabDali, if there is one, is reckoned from what is left.',
+        'not_yet' => 'There is no membership yet. What you write now counts once there is one.', 'percent' => 'Off the labour (%)', 'help' => 'At most :max. Leave it empty for none. It is not on parts or the charge of a visit.',
+    ],
+    'settings' => [
+        'title' => 'Rules of the membership of services', 'intro' => 'A membership for people who book services. You type the price. What was sold before keeps its price, term and benefits.',
+        'now_on' => 'A membership can be taken now.', 'now_off' => 'A membership cannot be taken now.', 'saved' => 'Saved.',
+        'gives_title' => 'What a member gets', 'gives_help' => 'At least one benefit must really exist, or it cannot be on. The page of buying shows only what really exists that day.',
+        'fee_now' => 'The fee of the buyer is :fee now.', 'fee_none' => 'There is no fee of the buyer now, so a member gets nothing by this. The fee is set on the page of the rules of services.',
+        'providers_now' => 'Providers who give a discount now: :count.', 'providers_none' => 'Nobody has typed a discount yet. With this on, providers can type one on their page of prices.',
+        'price_title' => 'Price and term', 'price_help' => 'For the whole term. It cannot be on while this is empty.', 'months_help' => '12 is a year, 1 is a month.', 'open_help' => 'If you turn it off, nobody new can take one. Members stay members until their term ends.',
+        'fields' => ['open' => 'Membership is on', 'price' => 'Price (Tk)', 'months' => 'Months', 'no_fee' => 'No fee of HisabDali on bills of members', 'provider_off' => 'Providers may give members a discount'],
+        'errors' => ['price' => 'Type a price to turn it on.', 'gives' => 'A member would really get nothing now. It can be on once at least one of the benefits above exists.'],
+    ],
+    'admin' => [
+        'title' => 'Members of services', 'intro' => 'Payments of memberships to compare, who is a member, and money to give back by hand. Price and rules have a page of their own.', 'not_selling' => 'A membership cannot be taken now. It can be turned on at the page of rules.', 'nav' => ['members' => 'Members', 'settings' => 'Price and rules'],
+        'tabs' => ['check' => 'To compare', 'back' => 'To give back', 'running' => 'Members', 'open' => 'Not paid', 'over' => 'Over or cancelled', 'all' => 'All'],
+        'search' => 'Number, transaction ID or name', 'empty' => 'Nothing here.', 'person' => 'Taken by', 'office' => 'For an office', 'what' => 'What', 'stage' => 'Stage', 'ordered' => 'Taken on', 'paid' => 'Matched on', 'to_give' => ':amount to give back',
+        'approve_help' => 'Write how much really came. It starts today, or when the running term is over.', 'reject_help' => 'Write why it did not match; the person who sent it reads this.',
+        'back_title' => 'Money back', 'give_title' => 'Write down that it was sent back', 'give_help' => 'Send :amount first, then write the number of the transfer.', 'reference' => 'Number of the transfer', 'give_button' => 'It was given back',
+        'end_title' => 'End it before its time', 'end_help' => 'The last day will be :until. :amount for :months months that have not begun has to be given back by hand. A month that has begun is not given back.', 'end_reason' => 'Reason', 'end_button' => 'End it',
+    ],
+    'overview' => ['title' => 'From memberships of services, this month', 'line' => ':count memberships', 'back_sum' => 'given back :amount', 'waiting' => 'To compare: :count', 'back' => 'To give back: :count'],
+    'audit' => [
+        'settings' => 'Rules of the membership of services changed (:count)', 'placed' => 'Membership :number taken, not paid yet', 'payment_sent' => 'Payment details of membership :number came', 'paid' => 'Membership :number paid', 'payment_refused' => 'Payment of membership :number did not match',
+        'cancelled' => 'Membership :number cancelled', 'ended' => 'Membership :number ended before its time', 'back_done' => 'Money of membership :number given back', 'provider_off' => 'Discount on labour for members: :percent%',
+    ],
+    'notice' => [
+        'paid' => ['title' => 'You are a member of services now', 'body' => 'The money for membership :number is matched. It runs until :until.'],
+        'paid_ahead' => ['title' => 'You have the next term', 'body' => 'The money for membership :number is matched. It starts on :from.'],
+        'refused' => ['title' => 'The payment for your membership did not match', 'body' => 'Membership :number: :reason'],
+        'ending' => ['title' => 'Your membership of services is ending', 'body' => 'The last day is :until. It is not renewed by itself; you can take it again if you like.'],
+        'ended' => ['title' => 'Your membership of services was ended', 'body' => 'The last day is :until. :back will be given back. Reason: :reason'],
+        'back_done' => ['title' => ':back was given back', 'body' => 'The money of membership :number was sent back. Number: :note'],
+        'admin_sent' => ['title' => 'A payment of a membership to compare', 'body' => ':number, :amount. Compare the transaction ID.'],
+        'refund_due' => ['title' => 'You get :amount_en back', 'body' => 'The money that was too much for membership :number goes back the way you paid it.'],
+        'refunded' => ['title' => ':amount_en was given back', 'body' => 'The money that was too much for membership :number went back the way you paid it.'],
+    ],
+];

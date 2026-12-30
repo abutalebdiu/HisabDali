@@ -16,6 +16,7 @@ use App\Modules\AdChats\Support\AdChatRules;
 use App\Modules\AdChats\Support\AdChats;
 use App\Modules\AdChats\Support\AdContacts;
 use App\Modules\AdChats\Support\AdOffers;
+use App\Modules\AdWriter\Support\AdReplies;
 use App\Modules\Classifieds\Models\Ad;
 use Closure;
 use Illuminate\Http\RedirectResponse;
@@ -100,7 +101,12 @@ class AdChatController extends Controller
 
     public function write(AdMessageRequest $request, string $chat): RedirectResponse
     {
-        return $this->act($request, $chat, fn (AdChat $row) => AdChats::write($row, $request->user(), $request->words(), $request->photos(), $request->ready($row->sideOf($request->user()))));
+        return $this->act($request, $chat, function (AdChat $row) use ($request) {
+            $side = $row->sideOf($request->user());
+            AdChats::write($row, $request->user(), $request->words(), $request->photos(), $request->ready($side));
+            // M80.17 (batch 48): was it the answer the AI proposed?
+            $side === AdChat::POSTER && AdReplies::sent($row, $request->user(), $request->words());
+        });
     }
 
     public function answer(AdOfferAnswerRequest $request, string $chat): RedirectResponse

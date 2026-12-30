@@ -104,15 +104,17 @@
                         <tr>
                             <td>{{ $group === 'day' ? Display::number($row['label']) : $row['label'] }}</td>
                             <td class="text-right">{{ Display::number((string) $row['drafts']) }}</td>
-                            @if ($group === 'business')<td class="text-right">{{ Display::number((string) $row['limit']) }}</td>@endif
+                            @if ($group === 'business')<td class="text-right">{{ $row['limit'] === null ? '—' : Display::number((string) $row['limit']) }}</td>@endif
                             <td class="text-right">{{ Display::number((string) $row['failed']) }}</td>
                             <td class="text-right">{{ Display::number((string) $row['blocked']) }}</td>
                             <td class="text-right">{{ Display::number((string) $row['tokens']) }}</td>
                             <td class="text-right whitespace-nowrap">{{ $usd($row['cost_usd']) }}</td>
                             @if ($group === 'business')
                                 <td class="text-right whitespace-nowrap">
+                                    @if ($row['business_id'])
                                     <a href="{{ route('admin.ai_calls.index', ['q' => $row['label']]) }}" class="btn-link">{{ __('ai_usage.calls') }}</a>
                                     <a href="{{ route('admin.ai_limits.create', ['business_id' => $row['business_id']]) }}" class="btn-link">{{ __('ai_usage.set_limit') }}</a>
+                                    @endif
                                 </td>
                             @endif
                         </tr>

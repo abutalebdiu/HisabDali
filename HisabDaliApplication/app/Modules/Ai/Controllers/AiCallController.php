@@ -34,7 +34,7 @@ class AiCallController extends Controller
         return view('ai::ai_calls.index', [
             'calls' => $calls,
             'filters' => $filters,
-            'features' => array_keys((array) AiSettings::get('features')),
+            'features' => array_keys(AiSettings::features()),
             'errorCodes' => array_keys(AiGateway::ERRORS),
         ]);
     }

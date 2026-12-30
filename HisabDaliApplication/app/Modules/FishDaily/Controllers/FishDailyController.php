@@ -69,10 +69,14 @@ class FishDailyController extends Controller
     public function together(Request $request): View
     {
         $business = $this->business();
-        $ponds = Ponds::all($business)->filter(fn (object $p) => $p->batch !== null);
+        // Also a pond whose cycle ended not long ago: feed that was forgotten (batch 48).
+        $all = Ponds::all($business);
+        $cycles = Ponds::endedOptions($all);
+        $was = Ponds::ended((string) $business->getKey(), $all->keys()->all(), '1900-01-01')->whereIn('id', array_keys($cycles))->pluck('livestock_unit_id')->map(strval(...))->all();
+        $ponds = $all->filter(fn (object $p) => $p->batch !== null || in_array($p->id, $was, true));
         $one = $request->query('pond');
 
-        return view('fish_daily::daily.together', $this->choicesFor($business) + ['ponds' => $ponds, 'ticked' => is_string($one) && $ponds->has($one) ? [$one] : $ponds->keys()->all(), 'bag' => FarmChoices::of($business)['bag_kg'], 'names' => $this->names($business, ['feed']), 'today' => FishDailySettings::today(), 'day' => self::day($request->query('day')), 'formKey' => (string) Str::uuid()]);
+        return view('fish_daily::daily.together', $this->choicesFor($business) + ['ponds' => $ponds, 'cycles' => $cycles, 'ticked' => is_string($one) && $ponds->has($one) ? [$one] : $ponds->filter(fn (object $p) => $p->batch !== null)->keys()->all(), 'bag' => FarmChoices::of($business)['bag_kg'], 'names' => $this->names($business, ['feed']), 'today' => FishDailySettings::today(), 'day' => self::day($request->query('day')), 'formKey' => (string) Str::uuid()]);
     }
 
     public function togetherStore(FeedManyRequest $request): RedirectResponse
@@ -83,7 +87,7 @@ class FishDailyController extends Controller
             $item = Str::isUuid($v['from'] ?? '') ? Item::query()->with(['baseUnit', 'packUnit'])->find($v['from']) : null;
 
             DB::transaction(function () use ($business, $v, $item, $request) {
-                Ponds::write(Ponds::pick($business, $v['ponds']), 'feed', Feed::data($v, $item, $this->bag($business, $v['bag_kg'] ?? null), ($v['stock_location_id'] ?? null) ?: (string) Stores::ensureDefault($business)->getKey()) + ['form_key' => $v['form_key'], 'done_on' => $v['done_on'], 'note' => $v['note'] ?? null], (string) ($v['how'] ?? 'alike'), (string) $request->user()->getKey());
+                Ponds::write(Ponds::pick($business, $v['ponds']), 'feed', Feed::data($v, $item, $this->bag($business, $v['bag_kg'] ?? null), ($v['stock_location_id'] ?? null) ?: (string) Stores::ensureDefault($business)->getKey()) + ['form_key' => $v['form_key'], 'done_on' => $v['done_on'], 'note' => $v['note'] ?? null, 'of_cycle' => $v['of_cycle'] ?? null], (string) ($v['how'] ?? 'alike'), (string) $request->user()->getKey());
                 $this->keepBag($business, $v['bag_kg'] ?? null);
             });
 

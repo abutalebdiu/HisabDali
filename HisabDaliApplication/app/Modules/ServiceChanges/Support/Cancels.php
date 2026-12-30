@@ -106,7 +106,9 @@ final class Cancels
     /** Charges of late cancels this person still owes, the oldest first. @return Collection<int, ServiceBill> */
     public static function owedBy(string $userId): Collection
     {
-        return ServiceBill::query()->with('booking')->where('user_id', $userId)->whereIn('state', ServiceBill::OPEN)->where('kind', ServiceBill::CANCEL)->orderBy('issued_at')->get();
+        return ServiceBill::query()->with('booking')->where('user_id', $userId)->whereIn('state', ServiceBill::OPEN)->where('kind', ServiceBill::CANCEL)
+            // What an office owes is the office's (M81.16, batch 48: OfficeRequests::mayBook).
+            ->whereHas('booking', fn ($q) => $q->whereNull('service_office_id'))->orderBy('issued_at')->get();
     }
 
     /** Called by Bookings before a new booking, under the lock of the person. @throws BookingException */

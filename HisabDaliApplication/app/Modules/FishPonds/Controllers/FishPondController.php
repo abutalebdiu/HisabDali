@@ -78,6 +78,9 @@ class FishPondController extends Controller
             // Lime and fertiliser before the first fish (M85.03) belong to the pond itself.
             'works' => LivestockRecord::query()->standing()->where('livestock_unit_id', $unit->getKey())->whereNull('livestock_batch_id')->with(['voucher', 'batchKind'])->orderByDesc('done_on')->orderByDesc('created_at')->limit(5)->get(),
             'mayManage' => Access::allows('agri.livestock.unit.manage'),
+            // Batch 48: costs and work on the pond, and the cycle each was for.
+            'loose' => \App\Modules\FishDaily\Support\BeforeFish::loose($business, [(string) $unit->getKey()])[(string) $unit->getKey()] ?? null,
+            'said' => \App\Modules\FishDaily\Support\BeforeFish::afterwards($unit),
         ]);
     }
 

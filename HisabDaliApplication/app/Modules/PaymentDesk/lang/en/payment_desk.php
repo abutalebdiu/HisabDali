@@ -8,7 +8,7 @@ return [
     'nothing' => 'Nothing to do now.',
     'todo' => [
         'review' => ':count payments to look at and decide', 'refund_late' => ':count refunds are past their time', 'refund_due' => ':count refunds to send', 'accounts' => ':count sellers\' accounts to check',
-        'payout_draft' => ':count payout drafts to approve', 'payout_approved' => ':count approved payouts to send', 'statements' => ':count gateway lists are not finished', 'disputes' => ':count sellers did not pay a dispute back in time',
+        'payout_draft' => ':count payout drafts to approve', 'payout_approved' => ':count approved payouts to send', 'safe_deals' => 'Money of :count safe deals has to be sent', 'statements' => ':count gateway lists are not finished', 'disputes' => ':count sellers did not pay a dispute back in time',
     ],
     'compared' => ':way: compared up to :day.',
     'never_compared' => ':way: never compared yet.',

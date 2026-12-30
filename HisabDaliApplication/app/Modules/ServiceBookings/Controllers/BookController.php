@@ -9,6 +9,9 @@ use App\Modules\ServiceBookings\Support\BookingException;
 use App\Modules\ServiceBookings\Support\BookingForm;
 use App\Modules\ServiceBookings\Support\Bookings;
 use App\Modules\ServiceBookings\Support\KeptBooking;
+use App\Modules\ServiceOffices\Models\OfficeRequest;
+use App\Modules\ServiceOffices\Support\OfficeException;
+use App\Modules\ServiceOffices\Support\OfficeRequests;
 use App\Modules\ServiceCatalog\Support\Catalog;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
 use App\Modules\Storefront\Support\BuyerArea;
@@ -35,7 +38,8 @@ class BookController extends Controller
     {
         $user = $request->user();
         $data = $request->booking();
-        $form = KeptBooking::address($slug, $data);
+        $place = $request->officePlace();
+        $form = KeptBooking::address($slug, $data + ['for' => $place === null ? null : (string) $place->getKey()]);
 
         if ($user === null || $user->mobile_verified_at === null) {
             KeptBooking::put($request, $slug, $data);
@@ -45,12 +49,21 @@ class BookController extends Controller
         }
 
         try {
-            $booking = Bookings::place($user, $request->item(), $data, array_values((array) $request->file('photos', [])));
-        } catch (BookingException $e) {
+            $files = array_values((array) $request->file('photos', []));
+            // M81.16 (batch 48): for an office it may first wait for somebody who approves.
+            $booking = $place === null ? Bookings::place($user, $request->item(), $data, $files) : OfficeRequests::ask($user, $place, $request->item(), $data, $files);
+        } catch (BookingException|OfficeException $e) {
             return redirect()->to($form)->withInput($request->except('photos'))->withErrors([$e->field => $e->userMessage()]);
         }
 
         KeptBooking::forget($request);
+
+        if ($booking instanceof OfficeRequest) {
+            return redirect()->route('account.service_offices.requests.show', [$booking->service_office_id, $booking->getKey()])->with('status', __('service_offices.done.asked'));
+        }
+        if ($place !== null) {
+            return redirect()->route('services.booking', $booking->number)->with('status', __('service_booking.sent'));
+        }
 
         // The place is asked once (M03.10): the shop and the services know it from now on.
         if (BuyerArea::district() === null) {

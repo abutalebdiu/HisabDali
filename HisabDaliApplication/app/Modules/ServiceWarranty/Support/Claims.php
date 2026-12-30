@@ -220,18 +220,24 @@ final class Claims
 
     /**
      * Called by Bookings::back() for a free visit, in its transaction and with the visit locked: the provider called it off, did not come, or is gone.
-     * Nobody else can be picked for it, so it ends, and HisabDali looks at the claim.
+     * Nobody else can be picked for it, so it ends, and HisabDali looks at the claim. A visit of a yearly contract ends here in the same way, without a claim.
      */
     public static function fellThrough(ServiceBooking $visit, ?BookingAsk $ask, string $result, string $action, ?string $reason, string $side, ?User $by, ?string $auditFor): ServiceBooking
     {
         $ask?->forceFill(['result' => $result, 'reason' => $reason] + ($by === null || $side !== 'provider' ? [] : ['answered_at' => now(), 'answered_by' => $by->getKey()]))->save();
         // "system": the words for "nobody was at home" and "the buyer cancelled" are not true here.
-        $visit->forceFill(['state' => ServiceBooking::CANCELLED, 'answer_by' => null, 'closed_at' => now(), 'closed_by' => 'system', 'close_reason' => 'warranty', 'reminded_at' => null])->save();
+        $visit->forceFill(['state' => ServiceBooking::CANCELLED, 'answer_by' => null, 'closed_at' => now(), 'closed_by' => 'system', 'close_reason' => $visit->parent_id === null ? 'contract' : 'warranty', 'reminded_at' => null])->save();
         JobCodes::drop($visit);
         Quotes::lapse($visit, all: true);
         Bookings::books('cancelled', $visit);
         Bookings::step($visit, $action, $side, $visit->provider_name, $by === null ? null : (string) $by->getKey());
         $auditFor === null || Bookings::audit($visit, $action, $auditFor, ['reason' => $reason]);
+
+        if ($visit->parent_id === null) {
+            // M81.16 (batch 48): a visit of a yearly contract; ContractVisits::follow makes it due again and tells the buyer.
+            return $visit;
+        }
+
         $root = Bookings::lock((string) $visit->parent_id);
         $claim = WarrantyClaim::query()->where('visit_booking_id', $visit->getKey())->where('state', WarrantyClaim::VISIT)->lockForUpdate()->first();
         $why = $action === 'no_show' ? __('service_warranty.to_complaint.no_show', [], 'bn') : ($reason === null ? '' : __('service_booking.reasons.'.$reason, [], 'bn'));
@@ -321,7 +327,8 @@ final class Claims
     /** A booking of its own, confirmed, that costs nobody anything. */
     private static function visit(ServiceBooking $root, WarrantyClaim $claim, string $day, string $slot, User $by): ServiceBooking
     {
-        $copy = $root->only(['user_id', 'service_item_id', 'service_option_id', 'service_name', 'option_name', 'quantity', 'service_provider_id', 'business_id', 'provider_name', 'district', 'upazila', 'address', 'buyer_name', 'buyer_mobile', 'payment']);
+        // For an office (M81.16, batch 48) the visit is the office's too: seen by its people, its limit counts, and it goes on when who asked leaves.
+        $copy = $root->only(['user_id', 'service_office_id', 'office_place_id', 'office_asked_by', 'office_reference', 'service_item_id', 'service_option_id', 'service_name', 'option_name', 'quantity', 'service_provider_id', 'business_id', 'provider_name', 'district', 'upazila', 'address', 'buyer_name', 'buyer_mobile', 'payment']);
         // Quoted: without a yes of the buyer to a price there is no line on the bill at all.
         $visit = (new ServiceBooking)->forceFill($copy + [
             'number' => ServiceNumbers::next(), 'parent_id' => $root->getKey(), 'state' => ServiceBooking::CONFIRMED, 'price_type' => 'visit_quote', 'unit_paisa' => null, 'visit_paisa' => 0, 'estimate_paisa' => null,

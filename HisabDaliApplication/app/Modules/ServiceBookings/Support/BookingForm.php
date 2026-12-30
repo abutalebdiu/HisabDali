@@ -9,6 +9,8 @@ use App\Modules\ServiceCatalog\Models\ServiceOption;
 use App\Modules\ServiceCatalog\Support\Areas;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
 use App\Modules\ServiceCatalog\Support\Slots;
+use App\Modules\ServiceMembers\Support\MemberView;
+use App\Modules\ServiceOffices\Support\OfficeRequests;
 use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Support\Availability;
 use App\Modules\ServiceProviders\Support\Offers;
@@ -43,7 +45,10 @@ final class BookingForm
         $most = max(1, (int) ServiceSettings::get('quantity_max'));
         $quantity = max(1, min($most, (int) ($pick('quantity') ?? 1)));
         $wanted = $pick('provider') === null ? null : Provider::query()->bookable()->where('slug', $pick('provider'))->first();
-        [$district, $upazila, $line, $saved] = self::place($request, $user, $kept, $wanted);
+        // M81.16 (batch 48): booked for an office, at one of its places.
+        $office = OfficeRequests::place($user, $pick('for'));
+        MemberView::forOffice($office?->service_office_id);
+        [$district, $upazila, $line, $saved] = $office === null ? self::place($request, $user, $kept, $wanted) : [$office->district, $office->upazila, $office->address_line, null];
         $sort = in_array($request->query('sort'), Offers::SORTS, true) ? (string) $request->query('sort') : 'near';
         $open = Areas::isOpen($district, $upazila, $item);
         $ready = $upazila !== null && $open;
@@ -58,8 +63,8 @@ final class BookingForm
             'item' => $item, 'option' => $option, 'quantity' => $quantity, 'most' => $most, 'district' => $district, 'upazila' => $upazila, 'line' => $line, 'day' => $day, 'slot' => $slot, 'slots' => Slots::all(), 'sort' => $sort,
             'open' => $open, 'ready' => $ready, 'cards' => $cards, 'wanted' => $wanted, 'chosen' => $chosen, 'busy' => $wanted !== null && $chosen === null ? $all->first(fn (ProviderCard $c) => $c->provider->is($wanted)) : null,
             'others' => $cards->isEmpty() ? $all->filter(fn (ProviderCard $c) => $c->next !== null)->values() : collect(),
-            'addresses' => Addresses::of($user), 'saved' => $saved, 'kept' => $kept, 'user' => $user,
-            'choices' => array_filter(['option' => $option === null ? null : (string) $option->getKey(), 'quantity' => (string) $quantity, 'district' => $district, 'upazila' => $upazila, 'day' => $day, 'slot' => $slot, 'provider' => $wanted?->slug, 'sort' => $sort === 'near' ? null : $sort], fn ($v) => $v !== null),
+            'addresses' => Addresses::of($user), 'saved' => $saved, 'kept' => $kept, 'user' => $user, 'office' => $office,
+            'choices' => array_filter(['option' => $option === null ? null : (string) $option->getKey(), 'quantity' => (string) $quantity, 'district' => $district, 'upazila' => $upazila, 'day' => $day, 'slot' => $slot, 'provider' => $wanted?->slug, 'sort' => $sort === 'near' ? null : $sort, 'for' => $office === null ? null : (string) $office->getKey()], fn ($v) => $v !== null),
         ];
     }
 

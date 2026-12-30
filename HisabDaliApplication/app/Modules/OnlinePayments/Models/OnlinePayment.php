@@ -125,6 +125,8 @@ class OnlinePayment extends Model
             ->orWhereIn('about_id', DB::table('platform_invoices')->select('id')->whereRaw('lower(number) like ?', [$like])
                 ->unionAll(DB::table('sms_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))->unionAll(DB::table('ai_credit_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))
                 ->unionAll(DB::table('ad_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))->unionAll(DB::table('ad_package_orders')->select('id')->whereRaw('lower(number) like ?', [$like]))
+                ->unionAll(DB::table('safe_deals')->select('id')->whereRaw('lower(number) like ?', [$like]))
+                ->unionAll(DB::table('service_memberships')->select('id')->whereRaw('lower(number) like ?', [$like]))
                 // Bills of services, also by the number of the booking (M81.09).
                 ->unionAll(DB::table('service_bills')->select('service_bills.id')->join('service_bookings', 'service_bookings.id', '=', 'service_bills.service_booking_id')
                     ->where(fn ($w) => $w->whereRaw('lower(service_bills.number) like ?', [$like])->orWhereRaw('lower(service_bookings.number) like ?', [$like])))));

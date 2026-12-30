@@ -73,6 +73,9 @@ return [
         'offer_other' => 'Names another price: :price',
         'offer_agreed' => 'Agrees to :price. Meet and look at the thing first.',
         'offer_back' => 'Took the offer of :price back.',
+        // M80.18 (batch 48)
+        'deal_asked' => 'Asked for a safe deal at :price.', 'deal_yes' => 'Agreed to the safe deal.', 'deal_paid' => 'Paid. The payment company keeps the money.', 'deal_handed' => 'Handed the thing over.',
+        'deal_trouble' => 'Told of a problem in the safe deal.', 'deal_done' => 'The safe deal is done.', 'deal_off' => 'The safe deal was called off.',
     ],
 
     'call' => [

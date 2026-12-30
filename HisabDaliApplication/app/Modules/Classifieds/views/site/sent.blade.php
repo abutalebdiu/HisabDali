@@ -49,6 +49,8 @@
             </section>
         @endif
 
+        @include('ad_writer::partials.words', ['for' => 'own'])
+        @include('ad_writer::partials.auto')
         @include('ad_ratings::partials.sold_ask')
         @if (in_array($ad->state, AdLife::SELLABLE, true))
             <section class="{{ $box }}" id="sold">

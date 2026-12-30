@@ -17,6 +17,10 @@
             </div>
             @include('ad_chats::partials.thread', ['photoRoute' => 'account.ad_chats.photo', 'showRoute' => 'account.ad_chats.show', 'freshRoute' => 'account.ad_chats.fresh'])
             @if ($offer)<div class="mt-5">@include('ad_chats::partials.offer')</div>@endif
+            {{-- M80.17 (batch 48): answers that fit the question, and a proposal by the AI; only for the poster. --}}
+            <span id="write"></span>
+            @includeWhen($viewer === AdChat::POSTER && $why === null, 'ad_writer::partials.answers')
+            @include('safe_deals::partials.chat')
             @include('ad_chats::partials.form', ['action' => route('account.ad_chats.write', $chat), 'side' => $viewer])
         </section>
         @include('ad_ratings::partials.chat')

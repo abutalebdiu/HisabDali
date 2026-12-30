@@ -4,7 +4,9 @@
 
 return [
     'title' => ['work' => 'Bill of the work', 'cancel' => 'Bill of a late cancel'],
-    'lines' => ['visit' => 'Charge of the visit', 'fee' => 'HisabDali service fee', 'cancel' => 'Charge of a late cancel'],
+    // Batch 48 (M81.16): beside the sum after a quote.
+    'quote_less' => 'The agreed discount of :amount is taken off already.',
+    'lines' => ['less' => 'Discount for members (:percent%)', 'visit' => 'Charge of the visit', 'fee' => 'HisabDali service fee', 'cancel' => 'Charge of a late cancel'],
     'kinds' => ['labour' => 'Labour', 'part' => 'Parts'],
     'hour' => 'hours',
     'states' => ['due' => 'To pay', 'part' => 'Part to pay', 'paid' => 'Paid', 'let_off' => 'Let off'],
@@ -69,6 +71,7 @@ return [
         'settled' => 'Nothing of this bill is left to pay.',
         'method' => 'Choose how they paid.',
         'online' => 'Money paid online cannot be taken out here.',
+        'of_office' => 'This money was taken for several bills of an office together. Take all of it out at once, on the page of the office.',
         'again' => 'Open the page again and try once more.',
     ],
     'notice' => [

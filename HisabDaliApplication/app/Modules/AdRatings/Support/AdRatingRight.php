@@ -54,7 +54,7 @@ final class AdRatingRight
         $at = array_filter([
             AdRating::SOLD => AdRatingAsk::query()->where('ad_chat_id', $chat->getKey())->max('created_at'),
             AdRating::OFFER => AdOffer::query()->where('ad_chat_id', $chat->getKey())->where('state', AdOffer::YES)->max('answered_at'),
-            AdRating::CHAT => AdChatMessage::query()->where('ad_chat_id', $chat->getKey())->where('side', AdChat::POSTER)->where('what', AdChatMessage::TEXT)->max('created_at'),
+            AdRating::CHAT => AdChatMessage::query()->where('ad_chat_id', $chat->getKey())->where('side', AdChat::POSTER)->where('auto', false)->where('what', AdChatMessage::TEXT)->max('created_at'),
         ]);
 
         return $at === [] ? null : ['basis' => (string) array_key_first($at), 'at' => Carbon::parse(max($at))];
@@ -69,7 +69,7 @@ final class AdRatingRight
             ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('ad_ratings')->whereColumn('ad_ratings.ad_chat_id', 'ad_chats.id'))
             ->where(fn (Builder $q) => $q->whereExists(fn ($a) => $a->selectRaw('1')->from('ad_rating_asks as a')->whereColumn('a.ad_chat_id', 'ad_chats.id')->where('a.created_at', '>', $since))
                 ->orWhereExists(fn ($o) => $o->selectRaw('1')->from('ad_offers as o')->whereColumn('o.ad_chat_id', 'ad_chats.id')->where('o.state', AdOffer::YES)->where('o.answered_at', '>', $since))
-                ->orWhereExists(fn ($m) => $m->selectRaw('1')->from('ad_chat_messages as m')->whereColumn('m.ad_chat_id', 'ad_chats.id')->where('m.side', AdChat::POSTER)->where('m.what', AdChatMessage::TEXT)->where('m.created_at', '>', $since)))
+                ->orWhereExists(fn ($m) => $m->selectRaw('1')->from('ad_chat_messages as m')->whereColumn('m.ad_chat_id', 'ad_chats.id')->where('m.side', AdChat::POSTER)->where('m.auto', false)->where('m.what', AdChatMessage::TEXT)->where('m.created_at', '>', $since)))
             ->orderByDesc('ad_chats.last_at')->orderByDesc('ad_chats.id');
     }
 

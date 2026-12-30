@@ -31,6 +31,7 @@ return [
         'service_prices' => 'আমার সেবা ও দাম',
         'service_times' => 'খালি সময়',
         'service_ratings' => 'রেটিং ও মান',
+        'service_plans' => 'বার্ষিক চুক্তি',
         'service_checks' => 'যাচাই ও কাগজ',
         'service_money' => 'আয় ও পাওনা',
         'qr_messages' => 'QR থেকে আসা বার্তা',

@@ -24,9 +24,11 @@ class ServiceWarrantyDemoSeeder extends Seeder
 
         CurrentBusiness::clear();
         $buyer = User::query()->where('mobile', '+8801911000702')->first();
-        $done = $buyer === null ? null : ServiceBooking::query()->where('user_id', $buyer->getKey())->whereNull('parent_id')->where('state', ServiceBooking::DONE)->orderBy('done_at')->with('provider.business.owner')->first();
+        $jobs = $buyer === null ? collect() : ServiceBooking::query()->where('user_id', $buyer->getKey())->whereNull('parent_id')->where('state', ServiceBooking::DONE)->orderBy('done_at')->with('provider.business.owner')->get();
+        // The oldest job may have run out of its warranty an hour ago: the first one that still has it.
+        $done = WarrantyClaim::query()->whereIn('service_booking_id', $jobs->modelKeys())->exists() ? null : $jobs->first(fn (ServiceBooking $b) => Claims::whyNot($b) === null);
 
-        if ($done?->provider?->business !== null && WarrantyClaim::query()->where('service_booking_id', $done->getKey())->doesntExist() && Claims::whyNot($done) === null && ($free = Availability::next($done->provider)) !== null) {
+        if ($done?->provider?->business !== null && ($free = Availability::next($done->provider)) !== null) {
             $claim = Claims::ask($buyer, $done->number, 'দুই দিন ভালো ছিল, এখন আবার ঠান্ডা হয় না।', [], (string) Str::uuid());
             Claims::accept((string) $done->business_id, (string) $claim->getKey(), $done->provider->business->owner, $free['day'], $free['slot']);
         }

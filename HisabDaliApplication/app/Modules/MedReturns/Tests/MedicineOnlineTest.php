@@ -160,6 +160,41 @@ class MedicineOnlineTest extends TestCase
         $this->assertSame([], ClosedGoods::among($this->business, [(string) $item->id]));
     }
 
+    /** Batch 48: taken off the list it is still what it was, until somebody says there that it is something else. */
+    public function test_a_medicine_taken_off_the_list_stays_closed_until_it_is_told_to_be_something_else(): void
+    {
+        $this->seed(ModerationRuleSeeder::class);
+        $by = (string) $this->owner['user']->id;
+
+        foreach (['medicine', 'vaccine'] as $kind) {
+            $item = $this->item($name = 'সবুজ দানা '.$kind);
+            $live = $this->live($name, [], [], $item);
+            $this->tell($item, $kind);
+            $this->assertSame('rule', $live->fresh()->hold_reason);
+            Goods::remove($this->business, FeedGood::query()->where('item_id', $item->id)->with('item')->firstOrFail());
+            $this->assertSame([[(string) $item->id], 'rule'], [ClosedGoods::among($this->business, [(string) $item->id]), $live->fresh()->hold_reason], $kind);
+            $this->assertContains('legal_closed', $this->codes($live));
+            // The round of the night does not open it either; the list does.
+            ListingRefresh::run();
+            $this->assertSame('rule', $live->fresh()->hold_reason);
+            $this->tell($item, 'tool');
+            $this->assertSame([[], null], [ClosedGoods::among($this->business, [(string) $item->id]), $live->fresh()->hold_reason], $kind);
+            // A tool taken off the list was never a medicine.
+            Goods::remove($this->business, FeedGood::query()->where('item_id', $item->id)->with('item')->firstOrFail());
+            $this->assertSame([], ClosedGoods::among($this->business, [(string) $item->id]), $kind);
+        }
+
+        // Of a pharmacy whose module is switched off afterwards: a vitamin with a generic was closed there and stays so.
+        $this->pharmacy();
+        $item = $this->item('সাদা দানা', ['base_unit_id' => $this->unit('piece')], 0);
+        $med = Medicines::adopt($this->business, (string) $item->id, ['brand' => 'সাদা দানা', 'kind' => 'supplement', 'generic' => 'নমুনাজল'], $by);
+        Medicines::remove($this->business, $med->load('item'));
+        $this->pharmacy(false);
+        $this->assertSame([(string) $item->id], ClosedGoods::among($this->business, [(string) $item->id]));
+        // One typed in a feed shop and never listed stays as it was.
+        $this->assertSame([], ClosedGoods::among($this->business, [(string) $this->item('কালো দানা')->id]));
+    }
+
     /** Typed or imported among the products and never put on the list, or taken off it again: nobody said yet that it is no medicine. */
     public function test_a_product_of_a_pharmacy_that_is_not_on_the_list_does_not_go_online(): void
     {

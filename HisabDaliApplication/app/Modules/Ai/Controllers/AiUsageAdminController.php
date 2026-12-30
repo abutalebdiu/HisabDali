@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Business;
 use App\Modules\Ai\Models\AiCall;
 use App\Modules\Ai\Models\AiUsageMonth;
+use App\Modules\Ai\Support\AiPersonUsage;
 use App\Modules\Ai\Support\AiSettings;
 use App\Modules\Ai\Support\AiUsage;
 use Carbon\CarbonImmutable;
@@ -44,6 +45,10 @@ class AiUsageAdminController extends Controller
             'output_tokens' => (int) $monthRows->sum('output_tokens'),
             'cost_usd' => (float) $monthRows->sum(fn ($r) => (float) $r->cost_usd),
         ];
+        // What HisabDali paid for people without a business (batch 48, M80.17).
+        $people = AiPersonUsage::month($start);
+        $totals = ['drafts' => $totals['drafts'] + (int) $people->requests, 'failed' => $totals['failed'] + (int) $people->requests_failed, 'blocked' => $totals['blocked'] + (int) $people->requests_blocked,
+            'input_tokens' => $totals['input_tokens'] + (int) $people->input_tokens, 'output_tokens' => $totals['output_tokens'] + (int) $people->output_tokens, 'cost_usd' => $totals['cost_usd'] + (float) $people->cost_usd] + $totals;
         $totals['avg_usd'] = $totals['drafts'] > 0 ? $totals['cost_usd'] / $totals['drafts'] : 0.0;
 
         $rows = match ($group) {
@@ -51,7 +56,10 @@ class AiUsageAdminController extends Controller
                 'label' => $r->business?->name ?? '—', 'business_id' => (string) $r->business_id,
                 'drafts' => (int) $r->requests + (int) $r->credit_requests, 'failed' => $r->requests_failed, 'blocked' => $r->requests_blocked,
                 'limit' => $r->limit_requests, 'tokens' => $r->input_tokens + $r->output_tokens, 'cost_usd' => (float) $r->cost_usd,
-            ])->all(),
+            ])->when((int) $people->requests + (int) $people->requests_failed + (int) $people->requests_blocked > 0, fn ($rows) => $rows->push([
+                'label' => __('ai_usage.people'), 'business_id' => null, 'drafts' => (int) $people->requests, 'failed' => (int) $people->requests_failed, 'blocked' => (int) $people->requests_blocked,
+                'limit' => null, 'tokens' => (int) $people->input_tokens + (int) $people->output_tokens, 'cost_usd' => (float) $people->cost_usd,
+            ]))->all(),
             default => $this->fromCalls($start, $group),
         };
 

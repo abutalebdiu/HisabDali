@@ -21,6 +21,10 @@ use App\Modules\ServiceChanges\Support\Cancels;
 use App\Modules\ServiceJobs\Support\JobCodes;
 use App\Modules\ServiceJobs\Support\Jobs;
 use App\Modules\ServiceJobs\Support\Quotes;
+use App\Modules\ServicePlans\Models\ServiceContract;
+use App\Modules\ServicePlans\Support\ContractVisits;
+use App\Modules\ServiceOffices\Support\OfficeRequests;
+use App\Modules\ServiceMembers\Support\Members;
 use App\Modules\ServiceProviders\Models\Provider;
 use App\Modules\ServiceProviders\Support\Availability;
 use App\Modules\ServiceProviders\Support\Offers;
@@ -64,18 +68,19 @@ final class Bookings
     /**
      * A new booking; the same form_key again gives the first one back.
      *
-     * @param  array{option?: ?string, quantity: int, district: string, upazila: string, address: string, day: string, slot: string, provider: string, seen?: ?string, problem?: ?string, name: string, mobile: string, payment: string, form_key: string}  $data
+     * @param  array{office?: array<string, mixed>, option?: ?string, quantity: int, district: string, upazila: string, address: string, day: string, slot: string, provider: string, seen?: ?string, problem?: ?string, name: string, mobile: string, payment: string, form_key: string}  $data
      * @param  list<UploadedFile>  $files
+     * @param  ServiceContract|null  $contract  M81.16 (batch 48): a visit of this yearly contract, locked by ContractVisits; it has no price of its own and counts for no limit
      *
      * @throws BookingException
      */
-    public static function place(User $user, ServiceItem $item, array $data, array $files = []): ServiceBooking
+    public static function place(User $user, ServiceItem $item, array $data, array $files = [], ?ServiceContract $contract = null): ServiceBooking
     {
         $paths = BookingPhotos::store($files);
         $made = false;
 
         try {
-            return DB::transaction(function () use ($user, $item, $data, $paths, &$made) {
+            return DB::transaction(function () use ($user, $item, $data, $paths, $contract, &$made) {
                 self::lockPerson((string) $user->getKey());
                 $have = ServiceBooking::query()->where('form_key', $data['form_key'])->first();
 
@@ -83,23 +88,24 @@ final class Bookings
                     return (string) $have->user_id === (string) $user->getKey() ? $have : throw new BookingException('again');
                 }
 
-                self::mayBook($user);
-                $option = self::option($item, $data['option'] ?? null);
+                $contract === null ? self::mayBook($user, isset($data['office']) ? (string) $data['office']['service_office_id'] : null) : self::mayPick($user);
+                $option = $contract === null ? self::option($item, $data['option'] ?? null) : $contract->option;
 
-                if (! Areas::isOpen($data['district'], $data['upazila'], $item)) {
+                if ($contract === null && ! Areas::isOpen($data['district'], $data['upazila'], $item)) {
                     throw new BookingException('area_closed', field: 'district');
                 }
 
                 $quantity = $data['quantity'];
                 $provider = self::lockProvider(Provider::query()->where('slug', $data['provider']));
-                $price = self::price($user, $provider, $item, $option, $quantity, $data['district'], $data['upazila'], $data['day'], $data['slot'], $data['seen'] ?? null);
+                $price = $contract === null ? self::price($user, $provider, $item, $option, $quantity, $data['district'], $data['upazila'], $data['day'], $data['slot'], $data['seen'] ?? null, $data['office']['service_office_id'] ?? null) : self::noPrice($provider, $data['day'], $data['slot']);
 
                 $booking = (new ServiceBooking)->forceFill([
+                    'service_contract_id' => $contract?->getKey(),
                     'number' => ServiceNumbers::next(), 'user_id' => $user->getKey(), 'state' => ServiceBooking::REQUESTED, 'service_item_id' => $item->getKey(), 'service_option_id' => $option?->getKey(),
                     'service_name' => ['bn' => $item->name_bn, 'en' => $item->name_en], 'option_name' => $option === null ? null : ['bn' => $option->name_bn, 'en' => $option->name_en],
-                    'price_type' => $item->price_type, 'quantity' => $quantity, 'warranty_days' => Catalog::warranty($item), 'district' => $data['district'], 'upazila' => $data['upazila'], 'address' => $data['address'],
+                    'price_type' => $contract === null ? $item->price_type : ServiceItem::VISIT_QUOTE, 'quantity' => $quantity, 'warranty_days' => Catalog::warranty($item), 'district' => $data['district'], 'upazila' => $data['upazila'], 'address' => $data['address'],
                     'buyer_name' => $data['name'], 'buyer_mobile' => (string) Mobile::normalize($data['mobile']), 'problem' => ($data['problem'] ?? '') === '' ? null : $data['problem'], 'payment' => $data['payment'], 'form_key' => $data['form_key'],
-                ]);
+                ] + ($data['office'] ?? []));
                 self::give($booking, $provider, $price, $data['day'], $data['slot']);
                 BookingPhotos::attach($booking, $paths);
                 self::step($booking, 'requested', 'buyer', $provider->name, (string) $user->getKey());
@@ -141,7 +147,8 @@ final class Bookings
                 throw new BookingException('said_no', field: 'provider');
             }
 
-            $price = self::price($user, $provider, $item, $option, $booking->quantity, $booking->district, $booking->upazila, $day, $slot, $seen);
+            $price = self::price($user, $provider, $item, $option, $booking->quantity, $booking->district, $booking->upazila, $day, $slot, $seen, $booking->service_office_id);
+            OfficeRequests::mayPick($user, $booking, $price);
             self::give($booking->forceFill(['state' => ServiceBooking::REQUESTED, 'confirmed_at' => null]), $provider, $price, $day, $slot);
             self::step($booking, 'picked', 'buyer', $provider->name, (string) $user->getKey());
             self::askProvider($booking, $provider, $price);
@@ -305,7 +312,7 @@ final class Bookings
     /** Still ahead for this person: they count for open_per_person. */
     public static function openOf(string $userId): Builder
     {
-        return ServiceBooking::query()->where('user_id', $userId)->whereNull('parent_id')->where(fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereIn('state', [ServiceBooking::PICK, ...self::NOT_BEGUN])->where('starts_at', '>', now()))->orWhere(fn (Builder $w) => $w->where('state', ServiceBooking::PICK)->where('pick_until', '>', now())));
+        return ServiceBooking::query()->where('user_id', $userId)->whereNull('parent_id')->whereNull('service_contract_id')->whereNull('service_office_id')->where(fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereIn('state', [ServiceBooking::PICK, ...self::NOT_BEGUN])->where('starts_at', '>', now()))->orWhere(fn (Builder $w) => $w->where('state', ServiceBooking::PICK)->where('pick_until', '>', now())));
     }
 
     /** M01.05: what has not begun is cancelled, and the person goes out of all of them; the row stays without them. A job that has begun goes on for the provider. */
@@ -407,16 +414,24 @@ final class Bookings
         }
     }
 
-    private static function mayBook(User $user): void
+    /** @param string|null $officeId M81.16 (batch 48): a booking for an office goes by the limits of the office, and does not count for the person */
+    private static function mayBook(User $user, ?string $officeId = null): void
     {
         self::mayPick($user);
+
+        if ($officeId !== null) {
+            OfficeRequests::mayBook($officeId);
+
+            return;
+        }
+
         $id = (string) $user->getKey();
         Cancels::mayBook($id);
 
         if (self::openOf($id)->count() >= ($max = (int) BookingRules::get('open_per_person'))) {
             throw new BookingException('many_open', ['count' => Display::number($max)]);
         }
-        if (ServiceBooking::query()->where('user_id', $id)->whereNull('parent_id')->where('created_at', '>=', Carbon::now('Asia/Dhaka')->startOfDay()->utc())->count() >= ($max = (int) BookingRules::get('per_day'))) {
+        if (ServiceBooking::query()->where('user_id', $id)->whereNull('parent_id')->whereNull('service_contract_id')->whereNull('service_office_id')->where('created_at', '>=', Carbon::now('Asia/Dhaka')->startOfDay()->utc())->count() >= ($max = (int) BookingRules::get('per_day'))) {
             throw new BookingException('many_today', ['count' => Display::number($max)]);
         }
     }
@@ -435,7 +450,7 @@ final class Bookings
      *
      * @return array{unit_paisa: ?int, visit_paisa: ?int, estimate_paisa: ?int}
      */
-    private static function price(User $user, Provider $provider, ServiceItem $item, ?ServiceOption $option, int $quantity, string $district, string $upazila, string $day, string $slot, ?string $seen): array
+    private static function price(User $user, Provider $provider, ServiceItem $item, ?ServiceOption $option, int $quantity, string $district, string $upazila, string $day, string $slot, ?string $seen, ?string $officeId = null): array
     {
         $no = fn (string $reason, string $field = 'provider') => throw new BookingException($reason, field: $field);
 
@@ -447,11 +462,27 @@ final class Bookings
         Slots::starts($day, $slot)->lt(now()->addHours((int) ServiceSettings::get('lead_hours'))) && throw new BookingException('soon', ['hours' => Display::number((int) ServiceSettings::get('lead_hours'))], 'slot');
         Availability::isFree($provider, $day, $slot) || $no('taken', 'slot');
 
+        // M81.16 (batch 48): the discount of a member that the page showed stands behind the price.
+        [$seen, $off] = Members::unmark($seen);
+
+        if ($seen === self::seen($price) && $off > Members::percent(Members::of($user, $officeId), $provider)) {
+            throw new BookingException('service_members.errors.moved_off', field: 'provider');
+        }
         if ($seen !== null && $seen !== self::seen($price)) {
             throw new BookingException('price_moved', ['price' => BookingWords::price($item->price_type, $quantity, $price['unit_paisa'], $price['visit_paisa'], $price['estimate_paisa'])], 'provider');
         }
 
         return $price;
+    }
+
+    /** M81.16 (batch 48): a visit of a yearly contract. The provider must be free there and then; it costs nothing. @return array{unit_paisa: null, visit_paisa: int, estimate_paisa: null} */
+    private static function noPrice(Provider $provider, string $day, string $slot): array
+    {
+        $provider->isActive() || throw new BookingException('provider_gone', field: 'provider');
+        Slots::starts($day, $slot)->lt(now()->addHours((int) ServiceSettings::get('lead_hours'))) && throw new BookingException('soon', ['hours' => Display::number((int) ServiceSettings::get('lead_hours'))], 'slot');
+        Availability::isFree($provider, $day, $slot) || throw new BookingException('taken', field: 'slot');
+
+        return ['unit_paisa' => null, 'visit_paisa' => 0, 'estimate_paisa' => null];
     }
 
     // -------------------------------------------------------------- the writing
@@ -462,9 +493,12 @@ final class Bookings
         $starts = Slots::starts($day, $slot);
         $booking->forceFill($price + [
             'service_provider_id' => $provider->getKey(), 'business_id' => $provider->business_id, 'provider_name' => $provider->name, 'day' => $day, 'slot' => $slot,
-            'terms' => ($item = $booking->item()->with('category')->first()) === null ? ServiceTerms::NONE : ServiceTerms::now($item),
+            // A visit of a yearly contract costs no fee and no charge for a cancel; extra work on it goes by the usual rules (M81.16).
+            'terms' => ($booking->service_contract_id === null ? [] : ['buyer_fee_paisa' => 0, 'job_fee_paisa' => 0, 'cancel_paisa' => 0]) + (($item = $booking->item()->with('category')->first()) === null ? ServiceTerms::NONE : ServiceTerms::now($item)),
             'pick_until' => null, 'reminded_at' => null, 'starts_at' => $starts->utc(), 'ends_at' => Slots::ends($day, $slot)->utc(), 'answer_by' => AnswerTime::by(now(), (int) ServiceSettings::get('confirm_minutes'), $starts),
-        ])->save();
+        ]);
+        // M81.16 (batch 48): what a member gets, kept with it like the price.
+        $booking->forceFill(['terms' => Members::terms($booking, $provider, $booking->terms)])->save();
     }
 
     /** @param array{unit_paisa: ?int, visit_paisa: ?int, estimate_paisa: ?int} $price */
@@ -485,8 +519,8 @@ final class Bookings
     /** The provider is out: the buyer picks another, and the slot is free again. After its time there are some days to pick (pick_until). @param bool $tell the buyer hears of it */
     public static function back(ServiceBooking $booking, ?BookingAsk $ask, string $result, string $action, ?string $reason, string $side, ?User $by, ?string $auditFor, bool $tell = true): ServiceBooking
     {
-        if (Visits::isFree($booking)) {
-            // M81.13 (batch 24): nobody else can be picked for a free visit under a warranty; HisabDali looks at it.
+        if (Visits::isFree($booking) || $booking->service_contract_id !== null) {
+            // M81.13 (batch 24): nobody else can be picked for a free visit under a warranty; HisabDali looks at it. Nor for a visit of a yearly contract (M81.16): it is due again.
             return Claims::fellThrough($booking, $ask, $result, $action, $reason, $side, $by, $auditFor);
         }
 
@@ -554,6 +588,8 @@ final class Bookings
     public static function step(ServiceBooking $booking, string $action, string $side, ?string $note = null, ?string $userId = null): void
     {
         (new BookingStep)->forceFill(['service_booking_id' => $booking->getKey(), 'action' => $action, 'side' => $side, 'note' => $note, 'user_id' => $userId, 'created_at' => now()])->save();
+        // M81.16 (batch 48): the yearly contract it belongs to looks at it again.
+        $booking->service_contract_id === null || DB::afterCommit(fn () => ContractVisits::follow((string) $booking->service_contract_id));
     }
 
     /** M81.11 The provider's own books hear of it after the commit; they never stop a step. @param string $what confirmed, started, done or cancelled */

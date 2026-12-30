@@ -4,7 +4,8 @@
     works without javascript; the script at the end only saves a press when
     the category changes and shows the models of the picked brand.
     Needs $ad, $category, $options, $suggested, $conditions, $priceTypes,
-    $fields, $brands, $minPhotos, $photos, $businesses, $waiting.
+    $fields, $brands, $minPhotos, $photos, $businesses, $waiting, and of the
+    writing help (M80.17, batch 48) $ai, $aiOpen, $aiOffers.
     Added by hand (batch 19).
 --}}
 @php
@@ -34,11 +35,12 @@
             @csrf
             {{-- The Enter key presses the first button of a form: that must only keep the draft. --}}
             <button type="submit" name="do" value="save" class="sr-only" tabindex="-1" aria-hidden="true">{{ __('classifieds.post.save') }}</button>
+            @include('ad_writer::partials.box')
 
             <section class="{{ $box }}">
                 <h2 class="flex items-center gap-2 font-semibold text-gray-900">{!! $step(1, __('classifieds.post.step_what')) !!}</h2>
                 <div class="mt-4 space-y-4">
-                    <x-form.text name="title" :label="__('classifieds.fields.title')" :value="$ad->title" required maxlength="70" class="h-12" :help="__('classifieds.help.title')" />
+                    <div data-ai-field><x-form.text name="title" :label="__('classifieds.fields.title')" :value="$ad->title" required maxlength="70" class="h-12" :help="__('classifieds.help.title')" />@include('ad_writer::partials.mark', ['field' => 'title'])@include('ad_writer::partials.offer', ['field' => 'title'])</div>
                     @if ($suggested)
                         <div class="rounded-xl bg-violet-50 p-3">
                             <p class="text-sm text-violet-900">{{ __('classifieds.post.suggested') }}</p>
@@ -64,6 +66,7 @@
                             <button type="submit" id="use_category" name="do" value="category" class="btn-secondary h-12 justify-center">{{ __('classifieds.post.use_category') }}</button>
                         </div>
                         @error('category')<p class="error">{{ $message }}</p>@enderror
+                        @include('ad_writer::partials.mark', ['field' => 'category'])
                     </div>
                     @if ($category && ($said = AdTree::note($category)))<p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ $said }}</p>@endif
                     @if ($businesses->isNotEmpty())
@@ -92,8 +95,9 @@
                                 @foreach ($brands as $brand)<option value="{{ $brand->getKey() }}" @selected($brandId === $brand->getKey())>{{ $brand->label() }}</option>@endforeach
                             </select>
                             @error('brand')<p class="error">{{ $message }}</p>@enderror
+                            @include('ad_writer::partials.mark', ['field' => 'brand'])
                         </div>
-                        <x-form.text name="brand_name" :label="__('classifieds.fields.brand_name')" :value="$ad->brand_name" maxlength="60" class="h-12" :help="__('classifieds.help.brand_name')" />
+                        <div data-ai-field><x-form.text name="brand_name" :label="__('classifieds.fields.brand_name')" :value="$ad->brand_name" maxlength="60" class="h-12" :help="__('classifieds.help.brand_name')" />@include('ad_writer::partials.mark', ['field' => 'brand_name'])</div>
                         <div>
                             <label for="model" class="label">{{ __('classifieds.fields.model') }}</label>
                             <select id="model" name="model" @class(['input h-12', 'input-error' => $errors->has('model')])>
@@ -108,8 +112,9 @@
                             </select>
                             <p class="help">{{ __('classifieds.help.model') }}</p>
                             @error('model')<p class="error">{{ $message }}</p>@enderror
+                            @include('ad_writer::partials.mark', ['field' => 'model'])
                         </div>
-                        <x-form.text name="model_name" :label="__('classifieds.fields.model_name')" :value="$ad->model_name" maxlength="80" class="h-12" />
+                        <div data-ai-field><x-form.text name="model_name" :label="__('classifieds.fields.model_name')" :value="$ad->model_name" maxlength="80" class="h-12" />@include('ad_writer::partials.mark', ['field' => 'model_name'])</div>
                     @endif
                     @if ($conditions)
                         <div>
@@ -119,10 +124,12 @@
                                 @foreach ($conditions as $key => $names)<option value="{{ $key }}" @selected(old('condition', $ad->condition) === (string) $key)>{{ $names[app()->getLocale() === 'en' ? 'en' : 'bn'] }}</option>@endforeach
                             </select>
                             @error('condition')<p class="error">{{ $message }}</p>@enderror
+                            @include('ad_writer::partials.mark', ['field' => 'condition'])
                         </div>
                     @endif
                     @foreach ($fields as $field)
-                        @include('classifieds::partials.field', ['field' => $field, 'value' => $ad->details[$field->key] ?? null])
+                        <div data-ai-field>@include('classifieds::partials.field', ['field' => $field, 'value' => $ad->details[$field->key] ?? null])
+                            @include('ad_writer::partials.mark', ['field' => 'details.'.$field->key])</div>
                     @endforeach
                 </div>
 
@@ -147,9 +154,10 @@
                     </div>
                 </div>
                 {{-- M80.04: what others ask for the same, once category, brand and model are kept (batch 20). --}}
-                @if ($category)<div class="mt-3">@include('classifieds::partials.market')</div>@endif
-                <div class="mt-4">
+                @if ($category)<div class="mt-3">@include('classifieds::partials.market')@include('ad_writer::partials.price')</div>@endif
+                <div class="mt-4" data-ai-field>
                     <x-form.textarea name="description" :label="__('classifieds.fields.description')" :value="$ad->description" required maxlength="4000" rows="6" :help="__('classifieds.help.description')" />
+                    @include('ad_writer::partials.mark', ['field' => 'description'])@include('ad_writer::partials.offer', ['field' => 'description'])
                 </div>
             </section>
 
@@ -241,6 +249,7 @@
                 <x-form.checkbox name="whatsapp" :label="__('classifieds.fields.whatsapp')" :checked="$ad->whatsapp" />
             </section>
 
+            @include('ad_writer::partials.all_seen')
             <div class="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row sm:p-5">
                 <button type="submit" name="do" value="look" class="btn-primary h-12 justify-center px-8 text-base">{{ __('classifieds.post.look') }}</button>
                 <button type="submit" name="do" value="save" class="btn-secondary h-12 justify-center px-8">{{ __('classifieds.post.save') }}</button>

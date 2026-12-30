@@ -11,6 +11,7 @@ use App\Modules\ServiceBills\Models\ServiceBillPayment;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ServiceBookings\Support\Bookings;
 use App\Modules\ServiceBooks\Support\JobBooks;
+use App\Modules\ServiceOffices\Support\OfficeMonthly;
 use App\Support\Audit\Audit;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
@@ -65,14 +66,14 @@ final class Bills
         return BillFigures::work($booking);
     }
 
-    /** Money the provider's people took from the buyer. The same form_key again gives the first one back. @throws BillException */
-    public static function take(ServiceBill $bill, string $method, int $paisa, ?string $reference, string $formKey, ?string $userId): ServiceBillPayment
+    /** Money the provider's people took from the buyer. The same form_key again gives the first one back. @param string|null $officePayment its share of money for several bills of an office (M81.16, batch 48): that one tells the office @throws BillException */
+    public static function take(ServiceBill $bill, string $method, int $paisa, ?string $reference, string $formKey, ?string $userId, ?string $officePayment = null): ServiceBillPayment
     {
         if (! in_array($method, self::METHODS, true)) {
             throw new BillException('method', field: 'method');
         }
 
-        return self::money($bill, ['method' => $method, 'reference' => blank($reference) ? null : mb_substr(trim((string) $reference), 0, 60), 'form_key' => $formKey, 'taken_by' => $userId], $paisa);
+        return self::money($bill, ['method' => $method, 'reference' => blank($reference) ? null : mb_substr(trim((string) $reference), 0, 60), 'form_key' => $formKey, 'taken_by' => $userId] + ($officePayment === null ? [] : ['service_office_payment_id' => $officePayment]), $paisa);
     }
 
     /** Money that came through HisabDali's gateway, checked there. @throws BillException when it was paid another way meanwhile: more, settled */
@@ -82,9 +83,9 @@ final class Bills
     }
 
     /** Written down by mistake: it stays, struck out, and the bill is open again. Money paid online never. @throws BillException */
-    public static function undo(ServiceBillPayment $payment, string $why, ?string $userId): ServiceBillPayment
+    public static function undo(ServiceBillPayment $payment, string $why, ?string $userId, ?string $officePayment = null): ServiceBillPayment
     {
-        return self::under((string) $payment->service_bill_id, function (ServiceBill $bill) use ($payment, $why, $userId) {
+        return self::under((string) $payment->service_bill_id, function (ServiceBill $bill) use ($payment, $why, $userId, $officePayment) {
             $row = ServiceBillPayment::query()->where('service_bill_id', $bill->getKey())->whereKey($payment->getKey())->firstOrFail();
 
             if ($row->undone_at !== null) {
@@ -93,12 +94,16 @@ final class Bills
             if ($row->method === 'online') {
                 throw new BillException('online', field: 'undo');
             }
+            if ($row->service_office_payment_id !== null && (string) $row->service_office_payment_id !== $officePayment) {
+                // M81.16 (batch 48): one receipt for several bills is undone as one, by OfficePays.
+                throw new BillException('of_office', field: 'undo');
+            }
 
             $row->forceFill(['undone_at' => now(), 'undone_by' => $userId, 'undone_why' => mb_substr($why, 0, 250)])->save();
             $bill->paid_paisa -= $row->amount_paisa;
             self::settle($bill);
             self::audit($bill, 'undone', ['amount_paisa' => $row->amount_paisa, 'method' => $row->method, 'reason' => $why]);
-            BillNotices::undone($bill, $row);
+            $officePayment === null && BillNotices::undone($bill, $row);
             self::books('undone', $row);
 
             return $row;
@@ -179,6 +184,8 @@ final class Bills
                 (new ServiceBillLine)->forceFill($line + ['service_bill_id' => $bill->getKey(), 'position' => $i])->save();
             }
 
+            // M81.16 (batch 48): an office that pays this provider monthly has until that day.
+            OfficeMonthly::onBill($bill, $booking);
             $ours && SellerLedger::service($bill);
             Bookings::step($booking, 'billed', 'system');
             self::audit($bill, 'made', ['total_paisa' => $bill->total_paisa]);
@@ -206,7 +213,7 @@ final class Bills
             $bill->paid_paisa += $paisa;
             self::settle($bill, 'bill_paid', $row['taken_by'] ?? null);
             self::audit($bill, $row['method'] === 'online' ? 'paid_online' : 'taken', ['amount_paisa' => $paisa, 'method' => $row['method']]);
-            BillNotices::taken($bill, $payment);
+            $payment->service_office_payment_id === null && BillNotices::taken($bill, $payment);
             self::books('paid', $payment);
 
             return $payment;

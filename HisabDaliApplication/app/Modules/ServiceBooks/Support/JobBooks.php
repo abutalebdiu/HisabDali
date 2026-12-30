@@ -344,8 +344,8 @@ final class JobBooks
 
     // -------------------------------------------------------------- for whom
 
-    /** Runs with the books of this provider open, whatever is open now. @param Closure(): void $do */
-    private static function within(Business $business, string $userId, Closure $do): void
+    /** Runs with the books of this provider open, whatever is open now. Open since batch 48 for yearly contracts (ServicePlans\Support\ContractBooks). @param Closure(): void $do */
+    public static function within(Business $business, string $userId, Closure $do): void
     {
         if (CurrentBusiness::id() === (string) $business->getKey()) {
             $do();
@@ -366,8 +366,8 @@ final class JobBooks
         }
     }
 
-    /** Whose name the vouchers carry: the member who pressed the button, or in the job the owner. Null for anybody else: the job does it. */
-    private static function actor(string $businessId): ?string
+    /** Whose name the vouchers carry: the member who pressed the button, or in the job the owner. Null for anybody else: the job does it. Open since batch 48, as within(). */
+    public static function actor(string $businessId): ?string
     {
         $id = Auth::guard('web')->id();
 

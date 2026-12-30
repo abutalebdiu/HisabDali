@@ -17,21 +17,25 @@ use App\Modules\Stock\Support\Num;
  *  - after a visit with a quote: the visit charge (left out where the terms
  *    say so and the buyer said yes to a quote);
  *  - both: every quote the buyer said yes to, labour and parts;
+ *  - a discount that was agreed when it was booked (terms less_bp, M81.16): a
+ *    line of its own below zero (kind less), on the labour;
  *  - the fee of the buyer for HisabDali, if there is anything to pay at all.
  *
  * Commission is on labour and visit, or on parts too, as the terms of the
- * booking say; VAT on it as with a seller's order. A fee for each job counts
+ * booking say, on what is left of them after that discount; VAT on it as with a seller's order. A fee for each job counts
  * only when the provider gets something for it. Added by hand (batch 23).
  */
 final class BillFigures
 {
     /**
+     * @param  ServiceQuote|null  $with  what it comes to when the buyer says yes to this one as well
      * @return array{lines: list<array{kind: string, name_bn: string, name_en: ?string, unit: ?string, qty: string, unit_paisa: int, amount_paisa: int, item_id: ?string}>, labour_paisa: int, parts_paisa: int,
-     *     visit_paisa: int, cancel_paisa: int, service_fee_paisa: int, total_paisa: int, commission_bp: int, commission_base_paisa: int, commission_paisa: int, vat_paisa: int, job_fee_paisa: int}
+     *     visit_paisa: int, cancel_paisa: int, less_paisa: int, service_fee_paisa: int, total_paisa: int, commission_bp: int, commission_base_paisa: int, commission_paisa: int, vat_paisa: int, job_fee_paisa: int}
      */
-    public static function work(ServiceBooking $booking): array
+    public static function work(ServiceBooking $booking, ?ServiceQuote $with = null): array
     {
         $quotes = $booking->quotes()->where('state', ServiceQuote::APPROVED)->with('lines')->get();
+        $with === null || $quotes->push($with);
         $lines = [];
 
         if ($booking->price_type !== 'visit_quote') {
@@ -52,7 +56,14 @@ final class BillFigures
 
         $sum = fn (string ...$kinds) => array_sum(array_map(fn (array $l) => in_array($l['kind'], $kinds, true) ? $l['amount_paisa'] : 0, $lines));
         $figures = ['labour_paisa' => $sum('work', 'labour'), 'parts_paisa' => $sum('part'), 'visit_paisa' => $sum('visit'), 'cancel_paisa' => 0];
-        $own = array_sum($figures);
+        $less = Num::mulDiv($figures['labour_paisa'], max(0, min(10000, (int) $booking->term('less_bp'))), 10000);
+
+        if ($less > 0) {
+            $name = fn (string $l) => (string) __('service_bill.lines.less', ['percent' => self::percent((int) $booking->term('less_bp'), $l)], $l);
+            $lines[] = self::line('less', $name('bn'), $name('en'), null, '1', -$less, -$less);
+        }
+
+        $own = array_sum($figures) - $less;
         $fee = $own > 0 ? max(0, (int) $booking->term('buyer_fee_paisa')) : 0;
 
         if ($fee > 0) {
@@ -60,11 +71,11 @@ final class BillFigures
         }
 
         $bp = max(0, min(10000, (int) $booking->term('commission_bp')));
-        $base = $figures['labour_paisa'] + $figures['visit_paisa'] + ($booking->term('commission_base') === 'all' ? $figures['parts_paisa'] : 0);
+        $base = $figures['labour_paisa'] - $less + $figures['visit_paisa'] + ($booking->term('commission_base') === 'all' ? $figures['parts_paisa'] : 0);
         $commission = Num::mulDiv($base, $bp, 10000);
 
         return ['lines' => $lines] + $figures + [
-            'service_fee_paisa' => $fee, 'total_paisa' => $own + $fee, 'commission_bp' => $bp, 'commission_base_paisa' => $bp > 0 ? $base : 0, 'commission_paisa' => $commission,
+            'less_paisa' => $less, 'service_fee_paisa' => $fee, 'total_paisa' => $own + $fee, 'commission_bp' => $bp, 'commission_base_paisa' => $bp > 0 ? $base : 0, 'commission_paisa' => $commission,
             'vat_paisa' => Num::mulDiv($commission, CommissionSettings::bp('vat_percent'), 10000), 'job_fee_paisa' => $own > 0 ? max(0, (int) $booking->term('job_fee_paisa')) : 0,
         ];
     }
@@ -73,7 +84,7 @@ final class BillFigures
     public static function cancel(int $paisa): array
     {
         return ['lines' => [self::line('cancel', self::words('cancel', 'bn'), self::words('cancel', 'en'), null, '1', $paisa, $paisa)],
-            'labour_paisa' => 0, 'parts_paisa' => 0, 'visit_paisa' => 0, 'cancel_paisa' => $paisa, 'service_fee_paisa' => 0, 'total_paisa' => $paisa,
+            'labour_paisa' => 0, 'parts_paisa' => 0, 'visit_paisa' => 0, 'cancel_paisa' => $paisa, 'less_paisa' => 0, 'service_fee_paisa' => 0, 'total_paisa' => $paisa,
             'commission_bp' => 0, 'commission_base_paisa' => 0, 'commission_paisa' => 0, 'vat_paisa' => 0, 'job_fee_paisa' => 0];
     }
 
@@ -81,6 +92,14 @@ final class BillFigures
     public static function ours($f): int
     {
         return (int) $f['commission_paisa'] + (int) $f['vat_paisa'] + (int) $f['job_fee_paisa'] + (int) $f['service_fee_paisa'];
+    }
+
+    /** "৭.৫" of 750, in this language. */
+    public static function percent(int $bp, ?string $locale = null): string
+    {
+        $plain = rtrim(rtrim(number_format($bp / 100, 2, '.', ''), '0'), '.');
+
+        return ($locale ?? app()->getLocale()) === 'en' ? $plain : strtr($plain, array_combine(range('0', '9'), ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯']));
     }
 
     /** @return array{kind: string, name_bn: string, name_en: ?string, unit: ?string, qty: string, unit_paisa: int, amount_paisa: int, item_id: ?string} */

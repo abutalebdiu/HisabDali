@@ -30,7 +30,7 @@ abstract class PondForm extends FormRequest
     /** @return array<string, mixed> */
     protected function pondRules(): array
     {
-        return ['form_key' => ['required', 'uuid'], 'done_on' => ['required', ...FieldRules::businessDate()], 'ponds' => ['required', 'array', 'min:1', 'max:100'], 'ponds.*' => ['uuid'], 'how' => ['nullable', ...FieldRules::oneOf(Ponds::HOW)]];
+        return ['form_key' => ['required', 'uuid'], 'done_on' => ['required', ...FieldRules::businessDate()], 'ponds' => ['required', 'array', 'min:1', 'max:100'], 'ponds.*' => ['uuid'], 'how' => ['nullable', ...FieldRules::oneOf(Ponds::HOW)], 'of_cycle' => ['nullable', 'string', 'regex:/^('.Ponds::ALONE.'|[0-9a-f-]{36})$/i']];
     }
 
     /** Price and how it was paid, for who may write money. @return array<string, mixed> */
@@ -59,7 +59,7 @@ abstract class PondForm extends FormRequest
 
     public function messages(): array
     {
-        return ['ponds.required' => __('fish_daily.errors.ponds'), 'party_id.required_if' => __('fish_daily.errors.party')];
+        return ['ponds.required' => __('fish_daily.errors.ponds'), 'party_id.required_if' => __('fish_daily.errors.party'), 'of_cycle.regex' => __('fish_daily.errors.of_cycle')];
     }
 
     public function attributes(): array

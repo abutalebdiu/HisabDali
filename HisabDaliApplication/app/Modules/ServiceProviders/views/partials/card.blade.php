@@ -32,6 +32,7 @@
             @if ($card->next) · {{ __('service_providers.public.next') }}: {{ Display::date(CarbonImmutable::parse($card->next['day'])) }}, {{ Slots::label($card->next['slot']) }}@endif
         </p>
         @if ($card->offer->note)<p class="mt-1 text-sm text-gray-600">{{ $card->offer->note }}</p>@endif
+        @if (($off = \App\Modules\ServiceMembers\Support\MemberView::onCard($card)) !== null)<p class="mt-1 text-sm font-medium text-teal-700">{{ $off }}</p>@endif
     </div>
     <div class="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
         <p class="text-right">

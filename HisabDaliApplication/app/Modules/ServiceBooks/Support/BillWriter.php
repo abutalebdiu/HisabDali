@@ -68,9 +68,10 @@ final class BillWriter
     /** @throws \Throwable what the engines refuse */
     public function sale(ServiceBill $bill, BookEntry $entry): Voucher
     {
-        $lines = $bill->lines()->where('kind', '!=', 'fee')->get();
+        $lines = $bill->lines()->whereNotIn('kind', ['fee', 'less'])->get();
         $items = Item::withoutGlobalScope('business')->where('business_id', $this->business->getKey())->whereIn('id', $lines->pluck('item_id')->filter()->unique()->all())->get()->keyBy('id');
-        $rows = $lines->map(fn (ServiceBillLine $l) => $this->row($l, $l->kind === 'part' && $l->item_id !== null ? $items->get($l->item_id) : null))->all();
+        $less = $this->less($bill, $lines->all());
+        $rows = $lines->map(fn (ServiceBillLine $l) => $this->row($l, $l->kind === 'part' && $l->item_id !== null ? $items->get($l->item_id) : null) + (isset($less[$l->position]) ? ['discount_type' => 'amount', 'discount_value' => Money::toTaka($less[$l->position])] : []))->all();
 
         [$sale] = SalesService::createSale($this->business, [
             'voucher_date' => $this->day($bill->issued_at),
@@ -78,6 +79,8 @@ final class BillWriter
             'items' => array_values($rows),
             'notes' => __('service_books.notes.sale', ['number' => $this->booking->number, 'bill' => $bill->number], 'bn'),
             'vat_inside' => true,
+            // The owner agreed to that discount when it was typed (M81.16), whoever ends the job.
+            'discount_by' => $less === [] ? null : (string) $this->business->owner_id,
             'job_operation_id' => (string) $this->book->operation_id,
             'client_uuid' => self::uuid($entry),
             'extra_meta' => ['service_bill' => ['id' => (string) $bill->getKey(), 'number' => (string) $bill->number, 'booking' => (string) $this->booking->number]],
@@ -88,6 +91,28 @@ final class BillWriter
         }
 
         return $sale;
+    }
+
+    /**
+     * The discount agreed at the booking (M81.16) on the lines it was worked out from, each its share, exact in all: so it is the discount of the sale, like any other.
+     *
+     * @param  list<ServiceBillLine>  $lines
+     * @return array<int, int> paisa by position
+     */
+    private function less(ServiceBill $bill, array $lines): array
+    {
+        $on = array_filter($lines, fn (ServiceBillLine $l) => in_array($l->kind, ['work', 'labour'], true));
+        $base = array_sum(array_map(fn (ServiceBillLine $l) => $l->amount_paisa, $on));
+        [$out, $sum, $given] = [[], 0, 0];
+
+        foreach ($bill->less_paisa > 0 && $base > 0 ? $on : [] as $line) {
+            $sum += $line->amount_paisa;
+            $share = Num::mulDiv($bill->less_paisa, $sum, $base) - $given;
+            $given += $share;
+            $share > 0 && $out[$line->position] = $share;
+        }
+
+        return $out;
     }
 
     public function fee(ServiceBill $bill, BookEntry $entry): Voucher
@@ -188,25 +213,32 @@ final class BillWriter
     private function party(): string
     {
         $card = $this->book->operation;
-        $parties = Party::withoutGlobalScope('business')->where('business_id', $this->business->getKey());
-        $mobile = (string) $this->booking->buyer_mobile;
-        $party = $card->party_id === null ? null : (clone $parties)->find($card->party_id);
-        $party ??= $mobile === '' ? null : (clone $parties)->where('status', Party::ACTIVE)->where('mobile', $mobile)->orderBy('created_at')->first();
-
-        if ($party === null) {
-            $party = new Party(['name' => mb_substr((string) $this->booking->buyer_name, 0, 100), 'mobile' => $mobile === '' ? null : $mobile]);
-            $party->business_id = $this->business->getKey();
-            $party->save();
-            Audit::record('core.party.party.created', $party, summary: __('sales.audit.party_added', ['name' => $party->name], 'bn'), business: $this->business);
-        }
-
-        $party->roles()->firstOrCreate(['role_key' => 'customer']);
+        $party = self::customer($this->business, (string) $this->booking->buyer_mobile, (string) $this->booking->buyer_name, $card->party_id === null ? null : (string) $card->party_id);
 
         if ((string) $card->party_id !== (string) $party->getKey()) {
             $card->forceFill(['party_id' => $party->getKey()])->save();
         }
 
         return (string) $party->getKey();
+    }
+
+    /** The customer with this id, or the one with this mobile, or a new one. Also for yearly contracts (M81.16, batch 48). */
+    public static function customer(Business $business, string $mobile, string $name, ?string $known = null): Party
+    {
+        $parties = Party::withoutGlobalScope('business')->where('business_id', $business->getKey());
+        $party = $known === null ? null : (clone $parties)->find($known);
+        $party ??= $mobile === '' ? null : (clone $parties)->where('status', Party::ACTIVE)->where('mobile', $mobile)->orderBy('created_at')->first();
+
+        if ($party === null) {
+            $party = new Party(['name' => mb_substr($name, 0, 100), 'mobile' => $mobile === '' ? null : $mobile]);
+            $party->business_id = $business->getKey();
+            $party->save();
+            Audit::record('core.party.party.created', $party, summary: __('sales.audit.party_added', ['name' => $party->name], 'bn'), business: $business);
+        }
+
+        $party->roles()->firstOrCreate(['role_key' => 'customer']);
+
+        return $party;
     }
 
     /** How much of a sum closes the sale; the rest is HisabDali's fee. */

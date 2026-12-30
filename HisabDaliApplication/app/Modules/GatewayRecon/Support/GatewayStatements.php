@@ -9,6 +9,7 @@ use App\Modules\Imports\Support\SheetReader;
 use App\Modules\OnlinePayments\Models\OnlinePayment;
 use App\Modules\OnlinePayments\Models\PaymentRefund;
 use App\Modules\OnlinePayments\Support\Gateways;
+use App\Modules\SafeDeals\Models\SafeDealPayout;
 use App\Modules\SellerPayouts\Models\SellerPayout;
 use App\Modules\Stock\Support\Num;
 use App\Support\Audit\Audit;
@@ -183,7 +184,7 @@ final class GatewayStatements
             $seen[$key ?? ''] = true;
             $line->forceFill([
                 'kind' => $kind, 'result' => $result, 'ours_paisa' => $ours,
-                'online_payment_id' => $kind === 'payment' ? $row->getKey() : null, 'payment_refund_id' => $kind === 'refund' ? $row->getKey() : null, 'seller_payout_id' => $kind === 'payout' ? $row->getKey() : null,
+                'online_payment_id' => $kind === 'payment' ? $row->getKey() : null, 'payment_refund_id' => $kind === 'refund' ? $row->getKey() : null, 'seller_payout_id' => $row instanceof SellerPayout ? $row->getKey() : null, 'safe_deal_payout_id' => $row instanceof SafeDealPayout ? $row->getKey() : null,
             ])->save();
         }
     }
@@ -214,6 +215,14 @@ final class GatewayStatements
         }
 
         $payout = $line->amount_paisa < 0 ? SellerPayout::query()->where('gateway', $gateway)->where('state', SellerPayout::SENT)->where(fn ($q) => $q->where('reference', $line->txn)->orWhere('number', $line->txn))->first() : null;
+
+        if ($payout !== null) {
+            return ['payout', $payout, -$payout->net_paisa, $payout->net_paisa === -$line->amount_paisa ? Line::OK : 'amount'];
+        }
+
+        // M80.18 (batch 48): sent to the seller of a safe deal.
+        $payout = $line->amount_paisa < 0 ? SafeDealPayout::query()->where('state', SafeDealPayout::SENT)->where(fn ($q) => $q->where('reference', $line->txn)->orWhereHas('deal', fn ($d) => $d->where('number', $line->txn)))
+            ->whereHas('deal.hold.payment', fn ($q) => $q->where('gateway', $gateway))->first() : null;
 
         if ($payout !== null) {
             return ['payout', $payout, -$payout->net_paisa, $payout->net_paisa === -$line->amount_paisa ? Line::OK : 'amount'];

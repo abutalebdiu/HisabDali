@@ -195,7 +195,7 @@ final class FishBook
     private static function costs(Business $business, string $from, string $to, ?LivestockBatch $only, ?array $before): Collection
     {
         if ($only !== null) {
-            return PondCosts::parts($business, fn ($q) => $q->where('l.operation_id', $only->operation_id)->whereBetween('v.voucher_date', [$from, $to]))->concat($before['costs'])->each(fn (object $c) => $c->key = 'b-'.$only->getKey());
+            return PondCosts::parts($business, fn ($q) => $q->whereRaw('coalesce(l.operation_id, v.operation_id) = ?', [$only->operation_id])->whereBetween('v.voucher_date', [$from, $to]))->concat($before['costs'])->each(fn (object $c) => $c->key = 'b-'.$only->getKey());
         }
 
         $byOperation = DB::table('livestock_batches')->where('business_id', $business->getKey())->pluck('id', 'operation_id');

@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\DB;
  * them does not take them out of it. Feed, supplements (which stand with feed
  * there) and tools go online as before, and so does a product that such a shop
  * never put on the list.
+ * What was medicine there and was taken off the list is remembered
+ * (items.closed_kind) and stays closed, whatever modules are on, until
+ * somebody who may write that list puts it on it as something else (batch 48).
  * Added by hand (batch 46).
  */
 final class ClosedGoods
@@ -51,11 +54,29 @@ final class ClosedGoods
 
         $pharmacy = ModuleSwitch::on($business, 'M83');
         $rows = DB::table('items as i')->leftJoin('feed_goods as g', 'g.item_id', '=', 'i.id')->leftJoin('med_details as d', 'd.item_id', '=', 'i.id')
-            ->where('i.business_id', $business->getKey())->whereIn('i.id', $ids)->get(['i.id', 'g.kind', 'd.id as med', 'd.generic_key', 'd.form']);
+            ->where('i.business_id', $business->getKey())->whereIn('i.id', $ids)->get(['i.id', 'i.closed_kind', 'g.kind', 'd.id as med', 'd.generic_key', 'd.form']);
 
-        return $rows->filter(fn (object $r) => in_array($r->kind, self::ANIMAL, true) || ($pharmacy || $r->med !== null)
+        return $rows->filter(fn (object $r) => in_array($r->kind, self::ANIMAL, true) || ($r->kind === null && $r->closed_kind !== null) || ($pharmacy || $r->med !== null)
             && ($r->kind === null || in_array($r->kind, self::KINDS, true) || filled($r->generic_key) || in_array($r->form, self::FORMS, true)))
             ->pluck('id')->map(strval(...))->values()->all();
+    }
+
+    /** This product goes off the list of the shop: if it counts as medicine now, that is kept. Before the row is deleted, in its transaction. */
+    public static function remember(Business $business, string $itemId): void
+    {
+        self::among($business, [$itemId]) === [] || DB::table('items')->where('business_id', $business->getKey())->where('id', $itemId)->update(['closed_kind' => DB::raw("coalesce(closed_kind, (select kind from feed_goods where item_id = items.id and kind in ('medicine', 'vaccine')), 'medicine')")]);
+    }
+
+    /** It stands on the list again: what is said there counts from now on. */
+    public static function forget(string $itemId): void
+    {
+        DB::table('items')->where('id', $itemId)->whereNotNull('closed_kind')->update(['closed_kind' => null]);
+    }
+
+    /** Was it taken off the list as a medicine, and is it closed because of that? */
+    public static function wasMedicine(string $itemId): bool
+    {
+        return DB::table('items')->where('id', $itemId)->whereNotNull('closed_kind')->exists();
     }
 
     /** Does this listing sell one? Its rows, or the one product of a big one. */

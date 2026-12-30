@@ -461,6 +461,9 @@ class Permissions
                 'commerce.service.bill.take' => [['সেবার বিলের টাকা নেওয়া লেখা', 'Write down money taken for a service bill'], false],
                 'commerce.service.bill.let_off' => [['সেবার বিলে বা বাতিলের খরচে ছাড়', 'Let off a service bill or a cancel charge'], false],
                 'commerce.service.money.view' => [['সেবার আয়, বাকি ও HisabDali-র পাওনা দেখা', 'View income of services, dues and what HisabDali is owed'], false],
+                // Batch 48 (M81.16): yearly maintenance contracts and what members and offices get.
+                'commerce.service.plan.view' => [['বার্ষিক চুক্তি, সদস্য ও অফিসের কাজ দেখা', 'View yearly contracts and work for members and offices'], false],
+                'commerce.service.plan.manage' => [['বার্ষিক চুক্তির প্যাকেজ, দাম ও ছাড় ঠিক করা', 'Set packages, prices and discounts of yearly contracts'], false],
             ]],
             // Batch 22: packages of ads for shops and dealers (M80.12).
             'commerce.ads' => [['বিজ্ঞাপনের প্যাকেজ', 'Packages of ads'], 'M80', [

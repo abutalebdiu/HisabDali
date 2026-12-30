@@ -1,4 +1,4 @@
-{{-- M85.03 Medicine, lime, fertiliser or other work, for one pond or several. Needs $what, $ponds, $pond, $items, $stores, $payments, $payment, $parties, $buys, $names, $today, $formKey. Works without javascript. Added by hand (batch 47). --}}
+{{-- M85.03 Medicine, lime, fertiliser or other work, for one pond or several. Needs $what, $ponds, $cycles, $pond, $items, $stores, $payments, $payment, $parties, $buys, $names, $today, $formKey. Works without javascript. Added by hand (batch 47). --}}
 @php
     use App\Modules\FishDaily\Support\Care;
     $w = fn (string $k, array $v = []) => __('fish_daily.care.'.$k, $v); $f = fn (string $k) => __('fish_daily.fields.'.$k); $what = old('what', $what); $source = old('source', 'none'); $tile = 'flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-3 py-3 text-sm';
@@ -22,6 +22,7 @@
                 <x-form.number name="qty" :label="$f('qty')" :decimals="3" :help="$w('qty_help')" />
                 <x-form.select name="unit" :label="$f('unit')" :options="$units" value="kg" />
                 @include('fish_daily::partials.ponds', ['ticked' => $pond !== null ? [$pond] : ($ponds->count() === 1 ? $ponds->keys()->all() : [])])
+                @include('fish_daily::partials.of_cycle', ['alone' => true])
             </section>
             @if ($items !== [] || $buys)
                 <fieldset class="card space-y-3"><legend class="float-left mb-1 w-full font-semibold">{{ $f('source') }}</legend>

@@ -194,6 +194,11 @@ final class SyncEntities
         'salon_package_use' => ['service.salon', 'service.salon.package.view', null, null],
         'salon_package_end' => ['service.salon', 'service.salon.package.view', null, null],
         'salon_package_back' => ['service.salon', 'service.salon.package.view', null, null],
+        // Batch 48 (M81.16): yearly contracts of services.
+        'service_plan' => ['commerce.service', 'commerce.service.plan.view', null, null],
+        'service_plan_pay' => ['commerce.service', 'commerce.service.plan.view', null, null],
+        'service_plan_visit' => ['commerce.service', 'commerce.service.plan.view', null, null],
+        'service_plan_end' => ['commerce.service', 'commerce.service.plan.view', null, null],
         'salon_card' => ['service.salon', 'service.salon.package.view', null, null],
         'salon_card_back' => ['service.salon', 'service.salon.package.view', null, null],
         // Batch 27 (M43.05; M44.03, M44.04): written on the web only.

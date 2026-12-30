@@ -132,7 +132,7 @@ class FeedGoodController extends Controller
             $business = CurrentBusiness::get();
             Goods::remove($business, Goods::find($business, $good));
 
-            return redirect()->route('panel.feed_goods.index')->with('success', __('feed_goods.removed'));
+            return redirect()->route('panel.feed_goods.index')->with('success', __('feed_goods.removed').(\App\Modules\Sellers\Support\ClosedGoods::wasMedicine($good) ? ' '.__('feed_goods.removed_closed') : ''));
         });
     }
 

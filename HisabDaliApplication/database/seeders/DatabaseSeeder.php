@@ -217,8 +217,12 @@ class DatabaseSeeder extends Seeder
             $this->call(\App\Modules\ServiceProviders\Database\Seeders\ServiceProviderDemoSeeder::class);
             // Batch 22: a booking in each state at the first of them (M81.04).
             $this->call(\App\Modules\ServiceBookings\Database\Seeders\ServiceBookingDemoSeeder::class);
+            // M81.16 (batch 48): an office of its buyers, with two places and somebody who may only ask.
+            $this->call(\App\Modules\ServiceOffices\Database\Seeders\ServiceOfficeDemoSeeder::class);
             // M81.13 (batch 24): a free visit under the warranty, and a list of goods.
             $this->call(\App\Modules\ServiceWarranty\Database\Seeders\ServiceWarrantyDemoSeeder::class);
+            // M81.16 (batch 48): a yearly package, a contract that runs and one that waits.
+            $this->call(\App\Modules\ServicePlans\Database\Seeders\ServicePlanDemoSeeder::class);
         }
     }
 }

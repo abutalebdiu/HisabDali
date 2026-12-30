@@ -8,6 +8,7 @@ use App\Modules\Classifieds\Models\AdSanction;
 use App\Modules\Classifieds\Support\AdException;
 use App\Modules\Classifieds\Support\Ads;
 use App\Modules\Classifieds\Support\AdSettings;
+use App\Modules\SafeDeals\Support\SafeDealAds;
 use App\Support\Audit\Audit;
 use App\Support\Display;
 use Closure;
@@ -43,6 +44,8 @@ final class AdLife
     public static function sold(Ad $ad, ?int $paisa): Ad
     {
         return self::move($ad, self::SELLABLE, function (Ad $row) use ($paisa) {
+            // M80.18 (batch 48): not beside a safe deal that has it; the deal itself is over when it calls this.
+            SafeDealAds::isTaken((string) $row->getKey()) && throw new AdBoostException('reserved');
             $row->forceFill(['state' => Ad::SOLD, 'sold_at' => now(), 'sold_paisa' => $paisa, 'closed_at' => now()]);
             Ads::touch($row);
             // The sum stays out of the log: it is the poster's own matter.
@@ -114,6 +117,8 @@ final class AdLife
     public static function take(Ad $ad): Ad
     {
         return self::move($ad, self::AGAIN, function (Ad $row) {
+            // M80.18 (batch 48): not while a safe deal has it, also when its days are over: what the buyer paid for stays as it was.
+            SafeDealAds::isTaken((string) $row->getKey()) && throw new AdBoostException('reserved');
             // One that was closed or sold gave its free place back; one whose days are over still has it, if it is so new.
             $gone = $row->state === Ad::EXPIRED ? [] : ['counted_at' => null, 'counted_group' => null];
             $row->forceFill($gone + ['state' => Ad::DRAFT, 'live_at' => null, 'closed_at' => null, 'sold_at' => null, 'sold_paisa' => null]);

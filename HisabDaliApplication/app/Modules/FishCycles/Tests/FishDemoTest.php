@@ -31,7 +31,8 @@ class FishDemoTest extends TestCase
         $this->assertInstanceOf(Business::class, $farm);
         $state = fn () => [Ponds::all($farm)->count() >= 4, Cycles::running($farm)->count(), Leases::all($farm)->count(), DB::table('livestock_records')->where('business_id', $farm->id)->count(), DB::table('vouchers')->where('business_id', $farm->id)->count()];
         $before = $state();
-        $this->assertSame([true, 3, 1], array_slice($before, 0, 3));
+        // Two leases since batch 48: the cycle that is over (FishProfitDemo) has one of its own.
+        $this->assertSame([true, 3, 2], array_slice($before, 0, 3));
         $this->assertGreaterThan(100, Cycles::running($farm)->sum(fn ($b) => Cycles::inWater($b) ?? 0));
         $this->seed(FishDemoSeeder::class);
         $this->assertSame($before, $state());

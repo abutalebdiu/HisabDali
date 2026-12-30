@@ -229,6 +229,7 @@ final class Medicines
             // As long as it lies in the shop its days are watched and it stays closed for the online shop.
             abs((float) $row->item->stockQty()) > 0.0005 && throw new MedException('stock', ['name' => $row->item->name, 'qty' => self::say($row, $row->item->stockQty())]);
             $good = FeedGood::query()->withoutGlobalScope('business')->where('item_id', $row->item_id)->with('item')->first();
+            \App\Modules\Sellers\Support\ClosedGoods::remember($b, (string) $row->item_id); // batch 48: also when it is on no other list
             $good === null || Goods::remove($b, $good);
             $row->delete();
             Audit::record('commerce.pharmacy.medicine.removed', $row, summary: (string) __('med_goods.audit.removed', ['name' => $row->item->name], 'bn'), business: $b);

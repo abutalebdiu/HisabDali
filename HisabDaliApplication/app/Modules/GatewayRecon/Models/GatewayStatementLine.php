@@ -4,6 +4,7 @@ namespace App\Modules\GatewayRecon\Models;
 
 use App\Modules\OnlinePayments\Models\OnlinePayment;
 use App\Modules\OnlinePayments\Models\PaymentRefund;
+use App\Modules\SafeDeals\Models\SafeDealPayout;
 use App\Modules\SellerPayouts\Models\SellerPayout;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -41,6 +42,12 @@ class GatewayStatementLine extends Model
     public function payout(): BelongsTo
     {
         return $this->belongsTo(SellerPayout::class, 'seller_payout_id');
+    }
+
+    /** M80.18 (batch 48). */
+    public function dealPayout(): BelongsTo
+    {
+        return $this->belongsTo(SafeDealPayout::class, 'safe_deal_payout_id');
     }
 
     /** Ours and right, or somebody looked at it and wrote why. */

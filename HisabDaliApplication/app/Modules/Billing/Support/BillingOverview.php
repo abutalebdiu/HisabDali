@@ -43,6 +43,8 @@ final class BillingOverview
             'ads' => AdOrders::overview($today->startOfMonth()->utc()),
             // M80.12 (batch 22): what shops paid for packages of ads, this month.
             'adPackages' => \App\Modules\AdPackages\Support\AdPackageOrders::overview($today->startOfMonth()->utc()),
+            // M81.16 (batch 48): what people paid for a membership of services, this month.
+            'members' => \App\Modules\ServiceMembers\Support\MemberOrders::overview($today->startOfMonth()->utc()),
         ];
     }
 

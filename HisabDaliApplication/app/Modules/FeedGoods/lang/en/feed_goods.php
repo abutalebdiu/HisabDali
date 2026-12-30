@@ -26,6 +26,7 @@ return [
     'take_off' => 'Take off this list',
     'take_off_help' => 'The product, its stock and the accounts stay; it only leaves this list.',
     'removed' => 'Taken off the list. The product is still on the page of all products.',
+    'removed_closed' => 'It was written as a medicine or vaccine, so it stays closed in the online shop. If it is something else, take it into the list again from the old products and choose the right kind.',
     'adopt' => 'Take a product the shop has already',
     'adopt_help' => 'A product that is there already need not be written again. Lots and expiry are switched on for feed, medicine, vaccines and vitamins; goods already in the store have no expiry written.',
     'adopt_none' => 'There is no product outside this list.',

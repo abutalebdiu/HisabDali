@@ -7,6 +7,7 @@ use App\Models\Voucher;
 use App\Models\VoucherLine;
 use App\Modules\IncomeExpense\Support\CategoryVouchers;
 use App\Modules\Livestock\Models\LivestockBatch;
+use App\Modules\Livestock\Support\Heads;
 use App\Modules\Livestock\Support\Records;
 use App\Modules\Livestock\Support\Units;
 use App\Modules\MosqueCosts\Support\Costs as Headings;
@@ -20,9 +21,11 @@ use Illuminate\Support\Str;
 /**
  * M85.03 Other costs of the ponds: the pump, a guard, the net, a day of
  * labour. Each is one ordinary expense with a line for each pond, on its
- * cycle or, without fish, on the pond itself; vouchers.meta "fish_cost" says
- * which button it was. Nothing is kept beside the voucher, so one taken back
- * on another page is out of here too. Added by hand (batch 47).
+ * cycle (also one that is over, for one of its days: batch 48) or, without
+ * fish, on the pond itself, said to be for a cycle or not (BeforeFish);
+ * vouchers.meta "fish_cost" says which button it was. Nothing is kept beside
+ * the voucher, so one taken back on another page is out of here too. Added by
+ * hand (batch 47).
  */
 final class PondCosts
 {
@@ -31,7 +34,8 @@ final class PondCosts
 
     /**
      * $data: form_key, done_on, kind, words, cost_paisa, ponds (ids), how
-     * (size|alike), pay (now|due), payment_account_id, party_id.
+     * (size|alike), pay (now|due), payment_account_id, party_id, of_cycle
+     * (Ponds::target).
      *
      * @param  array<string, mixed>  $data
      *
@@ -49,16 +53,23 @@ final class PondCosts
             $said = trim(__('fish_daily.costs.kinds.'.$data['kind'], [], 'bn').(filled($data['words'] ?? null) ? ': '.$data['words'] : ''));
             $parts = Records::split($total, array_values(Ponds::shares($ponds, (string) ($data['how'] ?? 'alike'))));
             $lines = [];
+            $to = Ponds::targets($ponds, (string) $data['done_on'], ($data['of_cycle'] ?? null) ?: null);
+            $for = $to->filter(fn (object $t) => $t->for !== null)->sortKeys();
+            // The ponds before the voucher, as everywhere.
+            $for->each(fn (object $t) => Heads::lock($t->for->unit));
 
             foreach ($ponds->values() as $i => $pond) {
-                $of = Ponds::at($pond, (string) $data['done_on']);
+                $of = $to[$pond->id]->of;
                 $parts[$i] <= 0 || $lines[] = ['account_id' => $heading, 'amount_paisa' => $parts[$i], 'description' => mb_substr($pond->name.': '.$said, 0, 200)] + Units::dims($pond->unit, $of instanceof LivestockBatch ? $of : null);
             }
 
-            return CategoryVouchers::record($business, 'expense', [
+            $voucher = CategoryVouchers::record($business, 'expense', [
                 'client_uuid' => strtolower((string) $data['form_key']), 'voucher_date' => $data['done_on'], 'party_id' => ($data['party_id'] ?? null) ?: null, 'notes' => mb_substr($said, 0, 500), 'lines' => $lines, 'herd' => count($lines), 'fish_cost' => array_filter(['kind' => $data['kind'], 'words' => filled($data['words'] ?? null) ? (string) $data['words'] : null, 'ponds' => $ponds->count()]),
                 'payments' => $due ? [] : [['account_id' => (string) ($data['payment_account_id'] ?? ''), 'amount_paisa' => $total]],
             ], $userId);
+            $for->each(fn (object $t) => BeforeFish::say($t->for, [], [(string) $voucher->getKey()], $userId));
+
+            return $voucher;
         });
     }
 
@@ -97,7 +108,7 @@ final class PondCosts
     public static function parts(Business $business, callable $where): Collection
     {
         return DB::table('voucher_lines as l')->join('vouchers as v', 'v.id', '=', 'l.voucher_id')->where('v.business_id', $business->getKey())->where('v.voucher_type', 'expense')->where('v.status', Voucher::POSTED)->whereNotNull('v.meta->fish_cost->kind')->where('l.line_kind', VoucherLine::ACCOUNT)
-            ->tap(fn ($q) => $where($q))->orderBy('v.voucher_date')->orderBy('v.created_at')->orderBy('l.id')->selectRaw("v.id as voucher_id, v.voucher_date as day, v.meta->'fish_cost'->>'kind' as kind, v.meta->'fish_cost'->>'words' as words, l.operation_id, l.asset_id, l.amount_paisa as paisa")->get()
+            ->tap(fn ($q) => $where($q))->orderBy('v.voucher_date')->orderBy('v.created_at')->orderBy('l.id')->selectRaw("v.id as voucher_id, v.voucher_date as day, v.meta->'fish_cost'->>'kind' as kind, v.meta->'fish_cost'->>'words' as words, coalesce(l.operation_id, v.operation_id) as operation_id, coalesce(l.asset_id, v.asset_id) as asset_id, l.amount_paisa as paisa")->get()
             ->each(function (object $r) {
                 $r->day = substr((string) $r->day, 0, 10);
                 $r->paisa = (int) $r->paisa;

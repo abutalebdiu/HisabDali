@@ -218,7 +218,7 @@ class OnlineMoneyTest extends TestCase
     public function test_all_of_batch_23_goes_back_and_comes_again_with_money_in_it(): void
     {
         $bill = $this->paidBill($this->fees());
-        $files = collect(glob(app_path('Modules/*/Database/Migrations/2026_12_28_*.php')))->sortBy(fn (string $f) => basename($f))->map(fn (string $f) => require $f)->values();
+        $files = collect([...glob(app_path('Modules/*/Database/Migrations/2026_12_28_*.php')), /* batch 48: yearly contracts, members, offices (M81.16) */ ...glob(base_path('app/Modules/Service*/Database/Migrations/2027_01_22_1*.php'))])->sortBy(fn (string $f) => basename($f))->map(fn (string $f) => require $f)->values();
         $files->reverse()->each(fn ($m) => $m->down());
         // The paper of the money stays, though the bill is gone with its table.
         $this->assertSame([1, 1], [DB::table('payment_holds')->where('amount_paisa', $bill->total_paisa)->count(), DB::table('online_payments')->where('purpose', 'service_bill')->count()]);

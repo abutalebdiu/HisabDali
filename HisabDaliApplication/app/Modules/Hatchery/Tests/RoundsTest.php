@@ -182,4 +182,15 @@ class RoundsTest extends TestCase
         $this->assertSame(1, Lots::here($this->business, HatchLot::SPAWN)->count());
         $this->assertSame(1, HatchCosts::write($run, ['form_key' => $this->key(), 'kind' => 'feed', 'source' => 'words', 'name' => 'কুসুম', 'day' => '2026-12-10'], $this->me())->where('source', HatchCost::WORDS)->count());
     }
+
+    /** Batch 48: the gas or the light of a round is often paid when the round is over. */
+    public function test_a_bill_for_a_round_that_is_over(): void
+    {
+        $run = $this->round();
+        Rounds::finish($run, '2026-12-07', 'রেণু হয়নি', $this->me());
+        $cost = HatchCosts::write($run->fresh(), ['form_key' => $this->key(), 'kind' => 'oxygen', 'source' => 'bought', 'day' => '2026-12-09', 'cost_paisa' => 80000, 'pay' => 'due', 'party_name' => 'গ্যাস ঘর'], $this->me());
+        $this->assertSame([80000, false], [(int) $cost->cost_paisa, $run->fresh()->state === 'running']);
+        HatchCosts::undo($cost, 'ভুল করে লেখা হয়েছিল', $this->me());
+        $this->assertFalse($cost->fresh()->voucher->isPosted());
+    }
 }

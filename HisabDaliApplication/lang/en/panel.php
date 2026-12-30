@@ -64,6 +64,7 @@ return [
         'service_prices' => 'My services and prices',
         'service_times' => 'Free time',
         'service_ratings' => 'Ratings and standing',
+        'service_plans' => 'Yearly contracts',
         'service_checks' => 'Checks and papers',
         'service_money' => 'Income and dues',
         'qr_messages' => 'Messages from QR',

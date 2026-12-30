@@ -13,7 +13,8 @@ use Illuminate\Support\Collection;
  * their own few accounts, each with its side, money lines, and what is left
  * between the two sides stands on 1100 of the customer (who owes it, or
  * whose due becomes less). Everybody's name stands on 2160 and 1100. [To
- * confirm with the accountant, G4.] Added by hand (batch 26).
+ * confirm with the accountant, G4.] Yearly contracts of services go the same
+ * way (ServicePlans, batch 48). Added by hand (batch 26).
  */
 abstract class SalonPlanType extends BaseVoucherType
 {
@@ -84,7 +85,7 @@ abstract class SalonPlanType extends BaseVoucherType
         foreach ($lines as $line) {
             $side = $line->line_kind === VoucherLine::PAYMENT ? $this->moneySide() : $line->side;
             $code = $line->line_kind === VoucherLine::PAYMENT ? '' : ($codes[$line->account_id] ??= (string) $this->account($voucher, $line->account_id)->code);
-            $rows[] = ['account' => $line->account_id, $side => (int) $line->amount_paisa, 'party_id' => $code === self::OWED ? $voucher->party_id : null, 'asset_id' => null, 'operation_id' => null];
+            $rows[] = ['account' => $line->account_id, $side => (int) $line->amount_paisa, 'party_id' => in_array($code, [self::OWED, self::DUE], true) ? $voucher->party_id : null, 'asset_id' => null, 'operation_id' => null];
         }
 
         if (($rest = $this->rest($lines)) !== 0) {

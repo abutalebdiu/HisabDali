@@ -49,8 +49,8 @@ class FishDemoSeeder extends Seeder
             $by = (string) $owner->getKey();
             Cycles::all($business)->isNotEmpty() || DB::transaction(fn () => self::fill($business, $by));
 
-            // The sales at the arot (M85.04) and a round of the hatchery (M85.05).
-            foreach (['App\\Modules\\FishSales\\Database\\Seeders\\FishSalesDemo', 'App\\Modules\\Hatchery\\Database\\Seeders\\HatcheryDemo'] as $more) {
+            // The sales at the arot (M85.04) a round of the hatchery (M85.05), and a cycle that is over with all its costs (M85.06).
+            foreach (['App\\Modules\\FishSales\\Database\\Seeders\\FishSalesDemo', 'App\\Modules\\Hatchery\\Database\\Seeders\\HatcheryDemo', 'App\\Modules\\FishProfit\\Database\\Seeders\\FishProfitDemo'] as $more) {
                 class_exists($more) && $more::fill($business, $by);
             }
         } finally {

@@ -22,7 +22,7 @@ final class Care
      * $data: form_key, done_on, what, ponds (ids), how (size|alike), qty,
      * unit, source (none|stock|bought), item_id, stock_location_id, name,
      * cost_paisa, pay, payment_account_id, party_id, seen (why), by_whom,
-     * wait_days (until the fish may be sold).
+     * wait_days (until the fish may be sold), of_cycle (Ponds::target).
      *
      * @param  array<string, mixed>  $data
      *
@@ -32,7 +32,7 @@ final class Care
     {
         $ponds = Ponds::pick($business, (array) $data['ponds']);
         $medicine = $data['what'] === 'medicine';
-        $fish = $ponds->every(fn (object $p) => Ponds::at($p, (string) $data['done_on']) instanceof LivestockBatch);
+        $fish = Ponds::targets($ponds, (string) $data['done_on'], ($data['of_cycle'] ?? null) ?: null, ($data['source'] ?? null) === 'stock')->every(fn (object $t) => $t->of instanceof LivestockBatch);
         $days = (int) ($data['wait_days'] ?? 0);
 
         Ponds::write($ponds, $medicine && $fish ? 'treatment' : 'water', array_diff_key($data, array_flip(['ponds', 'how', 'what', 'wait_days'])) + ['work' => $data['what'], 'wait' => $days > 0 ? ['fish' => $days] : []], (string) ($data['how'] ?? 'alike'), $userId);

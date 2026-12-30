@@ -68,6 +68,7 @@
             </fieldset>
         </form>
 
+        @include('service_members::panel.discount')
         @if ($may || $rates->isNotEmpty())
             <section id="rates" class="card" aria-labelledby="rates-title">
                 <h2 id="rates-title" class="font-semibold">{{ $t('rates_title') }}</h2>

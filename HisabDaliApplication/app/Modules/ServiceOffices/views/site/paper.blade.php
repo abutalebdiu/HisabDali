@@ -1,0 +1,1 @@
+@include('service_offices::partials.paper', ['title' => __('service_offices.bills.paper'), 'back' => route('account.service_offices.bills', $office), 'sheet' => 'service_offices::partials.sheet_bills'])

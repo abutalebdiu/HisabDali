@@ -242,8 +242,8 @@ final class Vouchers
 
             // Batch 47: both halves of a pair before either is written, in one order whichever of the two was pressed.
             if ($voucher->pair_id !== null) {
-                $pair = Voucher::withoutGlobalScope('business')->where('pair_id', $voucher->pair_id)->orderBy('id')->lockForUpdate()->get(['id', 'business_id']);
-                BooksLock::take(...$pair->map(fn (Voucher $v) => (string) $v->business_id)->all());
+                $pair = Voucher::withoutGlobalScope('business')->where('pair_id', $voucher->pair_id)->orderBy('id')->get(['id', 'business_id']);
+                BooksLock::papers($pair->map(fn (Voucher $v) => (string) $v->id)->all(), $pair->map(fn (Voucher $v) => (string) $v->business_id)->all());
             }
 
             $done = self::reverseOne($voucher->getKey(), $reason, $userId, $channel);
@@ -345,6 +345,8 @@ final class Vouchers
             $e instanceof VoucherException => $e->getMessage(),
             $e instanceof PostingException => $e->message(),
             $e instanceof StockException => $e->userMessage(),
+            // Batch 48: two people at the same moment, and the other one was served.
+            BooksLock::isBusy($e) => __('vouchers.errors.busy'),
             default => null,
         };
     }
@@ -373,6 +375,10 @@ final class Vouchers
 
     private static function reverseOne(string $voucherId, string $reason, ?string $userId, string $channel): Voucher
     {
+        // Batch 48: the paper and the business at once, never one of them while waiting for the other.
+        $of = Voucher::withoutGlobalScope('business')->whereKey($voucherId)->value('business_id');
+        $of === null || BooksLock::papers([$voucherId], [(string) $of]);
+
         /** @var Voucher|null $voucher */
         $voucher = Voucher::withoutGlobalScope('business')->whereKey($voucherId)->lockForUpdate()->first();
 

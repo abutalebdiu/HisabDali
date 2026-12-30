@@ -125,6 +125,15 @@ class PlatformRoles
             'admin.service_rating.moderate' => ['সেবার rating লুকানো, সেবাদাতাকে প্রশিক্ষণ বা বিরতিতে রাখা', 'Hide a rating, send a provider to training or pause them', ['super', 'operations', 'verification']],
             'admin.ad_rating.view' => ['বিজ্ঞাপনদাতার মতামত দেখা', 'View opinions about people who post ads', ['super', 'operations', 'support', 'content']],
             'admin.ad_rating.moderate' => ['বিজ্ঞাপনদাতার মতামত লুকানো', 'Hide an opinion about somebody who posts ads', ['super', 'operations', 'content']],
+            // Batch 48 (M81.16, M80.18): members of HisabDali's services, accounts of offices, and safe deals between people; whether safe deals may be there at all only a super admin writes down.
+            'admin.service_member.view' => ['সেবার সদস্য ও তাদের টাকা দেখা', 'View members of services and their money', ['super', 'operations', 'finance', 'support']],
+            'admin.service_member.update' => ['সদস্যপদের দাম ঠিক করা, টাকা মেলানো', 'Set the price of a membership and check its payments', ['super', 'finance']],
+            'admin.service_office.view' => ['অফিস ও প্রতিষ্ঠানের account দেখা', 'View accounts of offices and institutions', ['super', 'operations', 'verification', 'support']],
+            'admin.service_office.update' => ['অফিস ও প্রতিষ্ঠানের account যাচাই, থামানো', 'Check and pause accounts of offices and institutions', ['super', 'operations', 'verification']],
+            'admin.safe_deal.view' => ['নিরাপদ লেনদেন দেখা', 'View safe deals', ['super', 'operations', 'finance', 'support']],
+            'admin.safe_deal.decide' => ['নিরাপদ লেনদেনের অভিযোগের সিদ্ধান্ত', 'Decide a disagreement about a safe deal', ['super', 'operations']],
+            'admin.safe_deal.pay' => ['নিরাপদ লেনদেনের টাকা বিক্রেতাকে পাঠানো লেখা', 'Write down money of safe deals sent to sellers', ['super', 'finance']],
+            'admin.safe_deal.update' => ['আইনজীবীর মত লিখে নিরাপদ লেনদেন চালু বা বন্ধ করা', 'Write down the legal opinion and open or shut safe deals', ['super']],
             // Batch 25 (M27): entries about diseases and pests; whoever wrote one never checks it. Questions of farmers.
             'admin.farm_knowledge.view' => ['কৃষি তথ্যভান্ডার দেখা', 'View farm knowledge', ['super', 'content', 'agronomist']],
             'admin.farm_knowledge.update' => ['কৃষি তথ্য লেখা ও বদল', 'Write and change farm knowledge', ['super', 'content', 'agronomist']],

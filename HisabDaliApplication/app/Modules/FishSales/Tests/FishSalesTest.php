@@ -204,6 +204,18 @@ class FishSalesTest extends TestCase
         $this->assertSame(0, $this->balance('4985'));
     }
 
+    /** Batch 48: the net and the labour of the last harvest are often paid when the cycle is over. */
+    public function test_costs_of_a_harvest_may_be_written_after_the_cycle_is_over(): void
+    {
+        $a = $this->cycle();
+        $sale = $this->harvest('arot', [$this->fish($a, 'রুই', '10', ['pieces' => 10])]);
+        \App\Modules\Livestock\Support\Batches::finish($a, '2026-12-20', 'সব ধরা হয়েছে', (string) $this->user->id);
+        HarvestCosts::write($this->business, $sale, ['form_key' => (string) Str::uuid(), 'day' => '2026-12-21', 'parts' => ['net' => 5000], 'account_id' => $this->account('1010')], (string) $this->user->id);
+        $this->assertSame([5000, false], [Caught::of($this->business, [(string) $a->id])[$a->id]['costs'], $a->refresh()->runsNow()]);
+        HarvestCosts::release($sale, 'ভুল করে লেখা হয়েছিল', (string) $this->user->id);
+        $this->assertSame(0, $this->balance('1010'));
+    }
+
     public function test_a_form_sent_twice_ponds_of_others_and_costs_put_right(): void
     {
         $a = $this->cycle();

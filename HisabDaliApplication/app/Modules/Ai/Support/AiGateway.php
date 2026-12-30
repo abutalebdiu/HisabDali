@@ -55,6 +55,11 @@ use Throwable;
  * scan the answer for unmasked numbers (masking anomaly) · 14 cost, settle
  * (a failure gives the request back), one ai_calls row, audit.
  *
+ * Without a business (batch 48, M80.17) HisabDali pays: completeForPerson().
+ * Checks 2, 2b and the permission fall away, a person must be named, and in
+ * place of 9 the person's month and everybody's day are counted
+ * (AiPersonUsage); all the rest is the same.
+ *
  * Never throws for provider errors: returns ok = false with an error code.
  *
  * Stand-ins (batch report): speech-to-text, the read-only lookup tools and
@@ -69,6 +74,7 @@ final class AiGateway
         'paused' => false, 'module_disabled' => false, 'home_off' => false, 'forbidden' => false, 'consent_required' => false,
         'input_empty' => false, 'input_too_long' => false, 'pictures_off' => false, 'pictures_invalid' => false,
         'user_minute_limit' => true, 'user_day_limit' => true, 'platform_budget' => true, 'business_limit' => true,
+        'person_off' => false, 'person_month' => true, 'platform_day' => true,
         'provider_down' => false, 'timeout' => false, 'provider_error' => false, 'invalid_output' => false, 'masking_failed' => false,
     ];
 
@@ -80,6 +86,22 @@ final class AiGateway
 
     public static function complete(Business $b, ?User $u, string $feature, string $promptKey, array $vars, array $opts = []): AiResult
     {
+        return self::run($b, $u, $feature, $promptKey, $vars, $opts);
+    }
+
+    /**
+     * A call that HisabDali pays, for a person without a business (M80.17).
+     *
+     * @param  array{0: int, 1: int}  $limits  how many this person has in a month, and everybody together in a day; 0 = none
+     */
+    public static function completeForPerson(User $u, array $limits, string $feature, string $promptKey, array $vars, array $opts = []): AiResult
+    {
+        return self::run(null, $u, $feature, $promptKey, $vars, $opts, $limits);
+    }
+
+    /** @param array{0: int, 1: int} $limits of a person; only without a business */
+    private static function run(?Business $b, ?User $u, string $feature, string $promptKey, array $vars, array $opts, array $limits = [0, 0]): AiResult
+    {
         $started = hrtime(true);
 
         // 1. Kill switches.
@@ -88,17 +110,17 @@ final class AiGateway
         }
 
         // 2. Module ai.assistant on for the business (M31.04).
-        if (! AiUsage::moduleOn($b)) {
+        if ($b !== null && ! AiUsage::moduleOn($b)) {
             return self::refuse('module_disabled');
         }
 
         // 2b. The book of a person or a family: nothing goes out until its owner said yes (M52, batch 32).
-        if (! HomeAi::allowed($b)) {
+        if ($b !== null && ! HomeAi::allowed($b)) {
             return self::refuse('home_off');
         }
 
         // 3. The user is an active member holding the feature's permission.
-        if ($u !== null && ! self::userMay($b, $u, $opts['permission'] ?? null)) {
+        if ($b === null ? $u === null : ($u !== null && ! self::userMay($b, $u, $opts['permission'] ?? null))) {
             return self::refuse('forbidden');
         }
 
@@ -142,7 +164,7 @@ final class AiGateway
         $month = AiSettings::month();
         $provider = (string) AiSettings::get('provider');
         $base = [
-            'business_id' => $b->getKey(), 'user_id' => $u?->getKey(), 'feature' => $feature, 'prompt_key' => $promptKey,
+            'business_id' => $b?->getKey(), 'user_id' => $u?->getKey(), 'feature' => $feature, 'prompt_key' => $promptKey,
             'provider' => $provider, 'client_request_id' => $crid, 'month' => $month,
         ];
 
@@ -162,7 +184,13 @@ final class AiGateway
         }
 
         // 9. Business month: reserve one request (atomic, FR-M36.07-02).
-        $reserved = AiUsage::reserve($b, $month, $feature, $u);
+        if ($b === null && ($why = AiPersonUsage::reserve($u, (int) $limits[0], (int) $limits[1])) !== null) {
+            self::release($u);
+
+            return self::block($b, $base, $why, ['limit' => Display::number((string) (int) $limits[0]),
+                'date' => Display::date(CarbonImmutable::parse($month)->addMonthNoOverflow())]);
+        }
+        $reserved = $b === null ? ['ok' => true] : AiUsage::reserve($b, $month, $feature, $u);
         if (! $reserved['ok']) {
             self::release($u);
 
@@ -236,7 +264,7 @@ final class AiGateway
         }
 
         // 14. Settle, log, audit, return.
-        AiUsage::settle($b, $month, true, $inTokens, $outTokens, $costUsd, $costPaisa);
+        self::settle($b, $month, true, $inTokens, $outTokens, $costUsd, $costPaisa);
         $call = self::log($base + $usage + [
             'status' => AiCall::OK, 'masked_counts' => $allCounts, 'latency_ms' => self::ms($started),
             'masked_output' => AiSettings::get('log_text') ? $outText : null,
@@ -244,7 +272,7 @@ final class AiGateway
 
         if ($call === null) {
             // Another call with the same client_request_id won the insert: give ours back and replay that one.
-            AiUsage::settle($b, $month, false, 0, 0, 0.0, 0);
+            self::settle($b, $month, false, 0, 0, 0.0, 0);
             $old = $u !== null && $crid !== null ? self::previous($u, $crid) : null;
 
             return $old !== null ? self::replay($old, $vars, $names, $inputVar) : AiResult::failed('provider_error', self::message('provider_error'));
@@ -253,7 +281,7 @@ final class AiGateway
         Audit::record('ai.assistant.draft.created', $call, summary: $prompt->label(),
             meta: ['feature' => $feature, 'prompt_version' => $prompt->label(), 'latency_ms' => $call->latency_ms]
                 + ($pictures === [] ? [] : ['pictures' => count($pictures)]),
-            business: $b, actor: $u, actorType: 'ai');
+            business: $b ?? false, actor: $u, actorType: 'ai');
         AiUsage::checkBudget($month);
 
         return new AiResult(
@@ -471,10 +499,14 @@ final class AiGateway
      *
      * @return list<string|array{name: string, id?: string, kind?: string}>
      */
-    private static function names(Business $b, ?User $u, array $extra): array
+    private static function names(?Business $b, ?User $u, array $extra): array
     {
         $names = $extra;
         $max = (int) AiSettings::get('mask.max_names');
+
+        if ($b === null) {
+            return $u !== null && $u->name ? [...$names, ['name' => (string) $u->name, 'id' => (string) $u->getKey(), 'kind' => 'user']] : $names;
+        }
 
         try {
             Party::query()->withoutGlobalScope('business')->where('business_id', $b->getKey())
@@ -513,9 +545,9 @@ final class AiGateway
     }
 
     /** A limit refused the call after checks 1–6: a blocked_limit row, requests_blocked + 1. */
-    private static function block(Business $b, array $base, string $error, array $params = []): AiResult
+    private static function block(?Business $b, array $base, string $error, array $params = []): AiResult
     {
-        AiUsage::blocked($b, (string) $base['month']);
+        $b === null ? AiPersonUsage::blocked(User::query()->findOrFail($base['user_id'])) : AiUsage::blocked($b, (string) $base['month']);
         $call = self::log($base + ['status' => AiCall::BLOCKED, 'error' => $error]);
 
         if ($error === 'platform_budget') {
@@ -526,9 +558,9 @@ final class AiGateway
     }
 
     /** A failure after the reservation: refund, a failed row, audit. Cost still counts when billed. */
-    private static function fail(Business $b, ?User $u, array $row, string $error, int $started): AiResult
+    private static function fail(?Business $b, ?User $u, array $row, string $error, int $started): AiResult
     {
-        AiUsage::settle($b, (string) $row['month'], false, (int) ($row['input_tokens'] ?? 0), (int) ($row['output_tokens'] ?? 0),
+        self::settle($b, (string) $row['month'], false, (int) ($row['input_tokens'] ?? 0), (int) ($row['output_tokens'] ?? 0),
             isset($row['cost_usd']) ? (float) $row['cost_usd'] : null, (int) ($row['cost_paisa'] ?? 0));
         self::release($u);
 
@@ -536,7 +568,7 @@ final class AiGateway
 
         if ($call !== null) {
             Audit::record('ai.assistant.request.failed', $call, summary: $error, meta: ['feature' => $row['feature'] ?? null, 'error' => $error],
-                business: $b, actorType: 'system');
+                business: $b ?? false, actorType: 'system');
         }
 
         return new AiResult(
@@ -545,6 +577,19 @@ final class AiGateway
             costPaisa: (int) ($row['cost_paisa'] ?? 0), message: self::message($error),
             promptVersion: isset($row['prompt_key'], $row['prompt_version']) ? $row['prompt_key'].'@'.$row['prompt_version'] : null,
         );
+    }
+
+    /** Of the business, or of the person when HisabDali pays. */
+    private static function settle(?Business $b, string $month, bool $success, int $in, int $out, ?float $usd, int $paisa): void
+    {
+        if ($b !== null) {
+            AiUsage::settle($b, $month, $success, $in, $out, $usd, $paisa);
+
+            return;
+        }
+
+        AiPersonUsage::settle($success, $in, $out, $usd, $paisa);
+        AiUsage::forgetPlatformCost($month);
     }
 
     private static function release(?User $u): void
@@ -667,10 +712,10 @@ final class AiGateway
     }
 
     /** NTF-37 stand-in: an audit event (no admin notice inbox yet). */
-    private static function anomaly(Business $b, int $n): void
+    private static function anomaly(?Business $b, int $n): void
     {
         Audit::record('ai.assistant.masking.anomaly', null, summary: __('ai_gateway.masking_anomaly', ['n' => Display::number((string) $n)]),
-            business: $b, actorType: 'system');
+            business: $b ?? false, actorType: 'system');
     }
 
     private static function ms(int $started): int

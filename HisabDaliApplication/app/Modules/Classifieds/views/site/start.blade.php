@@ -9,6 +9,7 @@
         <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">{{ __('classifieds.post.title') }}</h1>
         <p class="mt-1 text-gray-600">{{ __('classifieds.post.intro') }} {{ __('classifieds.post.one_thing') }}</p>
 
+        @include('ad_writer::partials.start')
         <form method="POST" action="{{ route('ads.store') }}" class="mt-6 space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" novalidate>
             @csrf
             <x-form.text name="title" :label="__('classifieds.fields.title')" :value="$title ?? null" required minlength="10" maxlength="70" class="h-12" :help="__('classifieds.help.title')" />

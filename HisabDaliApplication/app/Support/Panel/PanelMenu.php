@@ -374,6 +374,8 @@ class PanelMenu
                 self::item('service_provider', __('panel.menu.service_provider'), 'users', 'commerce.service.profile.view', route: 'panel.service_provider.show'),
                 self::item('service_prices', __('panel.menu.service_prices'), 'tag', 'commerce.service.profile.view', route: 'panel.service_prices.index'),
                 self::item('service_times', __('panel.menu.service_times'), 'calendar', 'commerce.service.profile.view', route: 'panel.service_times.index'),
+                // Batch 48: yearly contracts, members and offices (M81.16).
+                self::item('service_plans', __('panel.menu.service_plans'), 'doc', 'commerce.service.plan.view', route: 'panel.service_plans.index'),
                 // Batch 24: stars, calling off, training and pauses (M81.12).
                 self::item('service_ratings', __('panel.menu.service_ratings'), 'chat', 'commerce.service.booking.view', route: 'panel.service_ratings.index'),
                 // Batch 23: NID, skill and police clearance (M81.10), income and dues (M81.11).
@@ -872,7 +874,7 @@ class PanelMenu
         'pharmacy:Batch and expiry' => ['expiry_watch', 'bell', 'core.inventory.lot.view', 'panel.expiry_watch.index'],
         'pharmacy:Company dues' => ['company_dues', 'cash', 'commerce.pharmacy.company.view', 'panel.company_dues.index'],
         'pharmacy:Licences' => ['licences', 'shield', 'core.document.document.view', 'panel.licences.index'],
-        // Batch 47: a garage (M84) and a fish farm with its hatchery (M85). "Cycle profit" is M85.06.
+        // Batch 47: a garage (M84) and a fish farm with its hatchery (M85). "Cycle profit" (M85.06) came with batch 48.
         'garage:Customer vehicles' => ['garage_vehicles', 'arrow', 'service.garage.vehicle.view', 'panel.garage_vehicles.index'],
         'garage:Job cards' => ['garage_jobs', 'doc', 'service.garage.job.view', 'panel.garage_jobs.index'],
         'garage:Parts and labour bill' => ['garage_bills', 'cash', 'service.garage.bill.record', 'panel.garage_bills.index'],
@@ -883,6 +885,7 @@ class PanelMenu
         'fish:Feed and treatment' => ['fish_daily', 'check', 'agri.livestock.record.create', 'panel.fish_daily.index'],
         'fish:Harvest and sales' => ['fish_sales', 'cash', 'agri.livestock.money.create', 'panel.fish_sales.index'],
         'fish:Hatchery' => ['hatchery', 'sparkle', 'agri.fishery.hatchery.view', 'panel.hatchery.index'],
+        'fish:Cycle profit' => ['fish_profit', 'chart', 'agri.livestock.profit.view', 'panel.fish_profit.index'], // batch 48 (M85.06)
         'POS counter' => ['pos', 'cash', 'commerce.pos.sale.create', 'panel.pos.index'],
     ];
 

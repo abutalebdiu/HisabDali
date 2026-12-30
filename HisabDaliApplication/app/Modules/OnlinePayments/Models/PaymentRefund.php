@@ -49,9 +49,10 @@ class PaymentRefund extends Model
     /** Why, in words; a bill of a service is no order (M81.09). */
     public function reasonText(): string
     {
-        $own = 'service_online.reasons.'.$this->reason;
+        // Nor is a safe deal between two people (M80.18).
+        $own = ($this->payment?->purpose === 'safe_deal' ? 'safe_deals.back_reasons.' : 'service_online.reasons.').$this->reason;
 
-        return (string) __($this->payment?->purpose === 'service_bill' && Lang::has($own) ? $own : 'online_payment.reasons.'.$this->reason);
+        return (string) __(in_array($this->payment?->purpose, ['service_bill', 'safe_deal'], true) && Lang::has($own) ? $own : 'online_payment.reasons.'.$this->reason);
     }
 
     public function isLate(): bool

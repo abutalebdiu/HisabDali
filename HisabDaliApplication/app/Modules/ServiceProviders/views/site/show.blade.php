@@ -57,6 +57,8 @@
         </ul>
     </section>
 
+    @include('service_plans::partials.offers', ['item' => null])
+
     @if ($provider->rates->isNotEmpty())
         <section class="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" aria-labelledby="rates-title">
             <h2 id="rates-title" class="text-lg font-bold text-gray-900">{{ $t('rates') }}</h2>

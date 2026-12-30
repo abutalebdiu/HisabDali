@@ -61,4 +61,5 @@
             </form>
         </section>
     @endforeach
+    @includeWhen(Access::allows('admin.safe_deal.view'), 'safe_deals::partials.settings_card')
 </x-layouts.admin>

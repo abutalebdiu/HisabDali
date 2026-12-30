@@ -73,6 +73,13 @@ class AdSettingsRequest extends FormRequest
                 $validator->errors()->add('packages_on', __('ad_package.admin_errors.none_on'));
             }
 
+            // M80.17 (batch 48): HisabDali pays only up to numbers the admin typed.
+            foreach (['ai_person_month', 'ai_all_day'] as $key) {
+                if ($this->boolean('ai_free_on') && (int) $this->input($key) < 1) {
+                    $validator->errors()->add($key, __('ad_writer.no_number'));
+                }
+            }
+
             if ($this->has('package_lift_to') && (int) $this->input('package_lift_to') <= (int) $this->input('package_lift_from')) {
                 $validator->errors()->add('package_lift_to', __('ad_package.admin_errors.hours'));
             }

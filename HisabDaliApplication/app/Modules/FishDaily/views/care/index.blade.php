@@ -1,4 +1,4 @@
-{{-- M85.03 What was given to which pond, and work from before the fish came. Needs $rows, $period, $ponds, $pond, $before, $waiting, $mayWrite, $sees. Added by hand (batch 47). --}}
+{{-- M85.03 What was given to which pond, and work from before the fish came. Needs $rows, $period, $ponds, $pond, $before, $loose (ponds with something that no cycle has), $waiting, $mayWrite, $sees. Added by hand (batch 47). --}}
 @php
     use App\Modules\Ledger\Support\Money; use App\Modules\Livestock\Support\StockPick; use App\Support\Display; use Carbon\CarbonImmutable;
     $w = fn (string $k, array $v = []) => __('fish_daily.care.'.$k, $v); $here = route('panel.fish_daily.care'); $chip = 'rounded-full border px-3 py-1';
@@ -26,6 +26,9 @@
             @endforeach
         </section>
     @endif
+
+    @if ($loose->isNotEmpty())<section class="card mb-4 max-w-3xl text-sm"><h2 class="font-semibold">{{ __('fish_daily.of_cycle.which') }}</h2><p class="mt-1 text-gray-600">{{ __('fish_daily.of_cycle.see') }}</p>
+        <p class="mt-2 flex flex-wrap gap-2">@foreach ($loose as $p)<a href="{{ route('panel.fish_ponds.show', $p->id).'#of-cycle' }}" class="btn-secondary">{{ $p->name }}</a>@endforeach</p></section>@endif
 
     @if ($ponds->count() > 1)<nav class="mb-3 flex flex-wrap gap-2 text-sm" aria-label="{{ __('fish_daily.fields.batch') }}"><a href="{{ $here.'?'.http_build_query($period->query()) }}" @class([$chip, $on => $pond === null, $off => $pond !== null])>{{ $w('all') }}</a>@foreach ($ponds as $p)<a href="{{ $here.'?'.http_build_query(['pond' => $p->id] + $period->query()) }}" @class([$chip, $on => $pond?->id === $p->id, $off => $pond?->id !== $p->id])>{{ $p->name }}</a>@endforeach</nav>@endif
     @include('poultry_daily::partials.period', ['url' => $here, 'keep' => $pond ? ['pond' => $pond->id] : []])

@@ -1,0 +1,2 @@
+{{-- M85.03 "এই খরচ কোন চক্রের?" on a form: the day says it, or a cycle that is over, or the pond alone. Needs $cycles (Ponds::endedOptions), $alone (offer the pond alone). Shown only when a cycle ended not long ago. Added by hand (batch 48). --}}
+@if ($cycles !== [])<x-form.select name="of_cycle" :label="__('fish_daily.of_cycle.which')" :options="$cycles + ($alone ? [\App\Modules\FishDaily\Support\Ponds::ALONE => __('fish_daily.of_cycle.alone')] : [])" :help="__('fish_daily.of_cycle.'.($alone ? 'help' : 'help_feed'))" />@endif

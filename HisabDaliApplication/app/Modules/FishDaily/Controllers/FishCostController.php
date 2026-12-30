@@ -33,16 +33,20 @@ class FishCostController extends Controller
     {
         $business = $this->business();
         $kind = $request->query('kind');
+        $ponds = Ponds::all($business);
+        $pond = $request->query('pond');
 
-        return view('fish_daily::costs.create', $this->choicesFor($business) + ['kind' => is_string($kind) && isset(PondCosts::KINDS[$kind]) ? $kind : null, 'ponds' => Ponds::all($business), 'today' => FishDailySettings::today(), 'formKey' => (string) Str::uuid()]);
+        return view('fish_daily::costs.create', $this->choicesFor($business) + ['kind' => is_string($kind) && isset(PondCosts::KINDS[$kind]) ? $kind : null, 'ponds' => $ponds, 'ticked' => is_string($pond) && $ponds->has($pond) ? [$pond] : ($ponds->count() === 1 ? $ponds->keys()->all() : []), 'cycles' => Ponds::endedOptions($ponds), 'today' => FishDailySettings::today(), 'formKey' => (string) Str::uuid()]);
     }
 
     public function store(PondCostRequest $request): RedirectResponse
     {
         return $this->doing(function () use ($request) {
-            $voucher = PondCosts::write($this->business(), $request->values(), (string) $request->user()->getKey());
+            $business = $this->business();
+            $v = $request->values();
+            $voucher = PondCosts::write($business, $v, (string) $request->user()->getKey());
 
-            return redirect()->route('panel.fish_daily.costs')->with('success', __('fish_daily.costs.done', ['sum' => Money::show((int) $voucher->total_paisa)]));
+            return redirect()->route('panel.fish_daily.costs')->with('success', __('fish_daily.costs.done', ['sum' => Money::show((int) $voucher->total_paisa)]).Ponds::overText($business, $v));
         });
     }
 

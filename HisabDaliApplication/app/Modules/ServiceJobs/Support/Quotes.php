@@ -14,6 +14,8 @@ use App\Modules\ServiceBookings\Support\Bookings;
 use App\Modules\ServiceBookings\Support\ServiceSmsSender;
 use App\Modules\ServiceJobs\Models\ServiceQuote;
 use App\Modules\ServiceJobs\Models\ServiceQuoteLine;
+use App\Modules\ServiceOffices\Support\OfficeNotices;
+use App\Modules\ServiceOffices\Support\OfficeRequests;
 use App\Modules\ServiceProviders\Models\ServiceRate;
 use App\Modules\Stock\Support\Num;
 use App\Support\Audit\Audit;
@@ -83,6 +85,7 @@ final class Quotes
             $amount = ['amount' => fn () => Money::show($quote->total_paisa)];
             DB::afterCommit(function () use ($booking, $quote, $amount) {
                 BookingNotices::buyer($booking, 'service_job.notice.buyer.quote', (string) $quote->getKey(), $amount);
+                OfficeNotices::quote($booking, $quote);
                 ServiceSmsSender::buyer($booking, 'quote', (string) $quote->getKey(), 'service_job.sms.quote', $amount);
             });
 
@@ -166,7 +169,8 @@ final class Quotes
     private static function answer(User $user, string $number, string $quoteId, string $to, ?string $note): ServiceQuote
     {
         return DB::transaction(function () use ($user, $number, $quoteId, $to, $note) {
-            $booking = Bookings::lock(Bookings::own($user, $number));
+            // M81.16 (batch 48): for an office, by somebody who may say yes there.
+            $booking = Bookings::lock(OfficeRequests::forQuote($user, $number, $quoteId, $to === ServiceQuote::APPROVED));
             $quote = self::take($booking, $quoteId, $to);
 
             if ($quote->state === $to) {

@@ -4,6 +4,7 @@ namespace App\Modules\ServiceJobs\Support;
 
 use App\Modules\Items\Models\Item;
 use App\Modules\ServiceBills\Models\ServiceBill;
+use App\Modules\ServiceBills\Support\BillFigures;
 use App\Modules\ServiceBills\Support\Bills;
 use App\Modules\ServiceBookings\Models\ServiceBooking;
 use App\Modules\ServiceJobs\Models\JobCode;
@@ -72,18 +73,17 @@ final class JobPage
     /**
      * What the buyer pays in all when they say yes to this quote, and what of it is not the quote itself.
      *
-     * @return array{total: int, visit: int, base: int, fee: int, visit_off: int, no: int} no: the bill when they say no
+     * @return array{total: int, visit: int, base: int, fee: int, less: int, visit_off: int, no: int} no: the bill when they say no
      */
     public static function after(ServiceBooking $booking, ServiceQuote $quote): array
     {
         $now = Bills::preview($booking);
         $off = $booking->term('visit_in_quote') ? (int) $now['visit_paisa'] : 0;
-        // The fee comes with the first taka there is to pay.
-        $fee = (int) $now['total_paisa'] > 0 ? (int) $now['service_fee_paisa'] : max(0, (int) $booking->term('buyer_fee_paisa'));
-        $visit = (int) $now['visit_paisa'] - $off;
-        $base = (int) $now['labour_paisa'] + (int) $now['parts_paisa'];
+        // The bill as it would be with this quote: the fee comes with the first taka there is to pay, an agreed discount (M81.16) is on the quote too.
+        $then = BillFigures::work($booking, $quote);
 
-        return ['total' => $visit + $base + $fee + $quote->total_paisa, 'visit' => $visit, 'base' => $base, 'fee' => $fee, 'visit_off' => $off, 'no' => (int) $now['total_paisa']];
+        return ['total' => (int) $then['total_paisa'], 'visit' => (int) $then['visit_paisa'], 'base' => (int) $now['labour_paisa'] + (int) $now['parts_paisa'], 'fee' => (int) $then['service_fee_paisa'], 'less' => (int) $then['less_paisa'],
+            'visit_off' => $off, 'no' => (int) $now['total_paisa']];
     }
 
     /**

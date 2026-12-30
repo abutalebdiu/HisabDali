@@ -7,6 +7,10 @@ use App\Models\User;
 use App\Modules\AccountSecurity\Support\Otp;
 use App\Modules\AdBoosts\Support\AdBoosts;
 use App\Modules\AdPackages\Support\AdPackages;
+use App\Modules\AdWriter\Models\AdAiDraft;
+use App\Modules\AdWriter\Support\AdDrafts;
+use App\Modules\AdWriter\Support\AdWriterException;
+use App\Modules\AdWriter\Support\AdWriterSettings;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Requests\AdDraftRequest;
 use App\Modules\Classifieds\Requests\AdStartRequest;
@@ -17,9 +21,11 @@ use App\Modules\Classifieds\Support\Ads;
 use App\Modules\Classifieds\Support\AdSettings;
 use App\Modules\Classifieds\Support\AdTree;
 use App\Support\BanglaInput;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response as FileResponse;
 
@@ -75,9 +81,14 @@ class PostAdController extends Controller
             return redirect()->route('account.ads')->withErrors(['ad' => __('classifieds.errors.not_draft')]);
         }
 
+        // M80.17 (batch 48): what the AI proposed stands on the form only; the ad is not changed before it is saved.
+        $ai = AdDrafts::last($row);
+        $offers = $ai === null ? [] : AdDrafts::offers($row, $ai);
+        $row = AdDrafts::onForm($row, $ai);
         $category = $row->category;
 
         return $this->own(view('classifieds::site.edit', [
+            'ai' => $ai, 'aiOpen' => $ai === null ? [] : AdDrafts::openFields($row, $ai), 'aiOffers' => $offers,
             'ad' => $row,
             'category' => $category,
             'options' => AdTree::options(),
@@ -101,6 +112,7 @@ class PostAdController extends Controller
 
         try {
             $row = Ads::save($row, $request->columns());
+            AdDrafts::saved($row, $request->seen());
 
             if (($act = $request->photoAct()) !== null) {
                 $act[0] === 'remove' ? AdPhotos::remove($row, $act[1]) : AdPhotos::move($row, $act[1], $act[0]);
@@ -114,6 +126,7 @@ class PostAdController extends Controller
         }
 
         return match (true) {
+            str_starts_with($request->act(), 'ai_') => $this->help($request, $row->refresh(), $to),
             $request->act() === 'look' => redirect()->route('ads.look', $row),
             $request->act() === 'category' => $to('details'),
             $request->photoAct() !== null || $request->act() === 'upload' => $to('photos')->with('status', __('classifieds.done.photos')),
@@ -182,6 +195,37 @@ class PostAdController extends Controller
     }
 
     // -------------------------------------------------------------- inside
+
+    /** M80.17 (batch 48): the buttons of the writing help; the form is saved by now. */
+    private function help(AdDraftRequest $request, Ad $ad, Closure $to): RedirectResponse
+    {
+        if ($request->act() === 'ai_price') {
+            return AdDrafts::takePrice($ad) ? $to('details')->with('status', __('ad_writer.price.done')) : $to('details')->withErrors(['price' => __('ad_writer.price.none')]);
+        }
+
+        if ($request->act() !== 'ai_write') {
+            $request->act() === 'ai_drop' ? AdDrafts::drop($ad) : AdDrafts::take($ad, substr($request->act(), 3));
+
+            return $to($request->act() === 'ai_description' ? 'details' : 'top');
+        }
+
+        // What was typed for the AI stays when it did not work.
+        $again = $to('ai')->withInput($request->only('ai_words'));
+
+        try {
+            $draft = AdDrafts::ask($ad, $this->person($request), $request->validated('ai_payer'), $request->validated('ai_words'), (string) ($request->validated('ai_key') ?? Str::uuid()));
+        } catch (AdWriterException $e) {
+            return $again->withErrors(['ai' => $e->userMessage()]);
+        } catch (AdException $e) {
+            return redirect()->route('account.ads')->withErrors(['ad' => $e->userMessage()]);
+        }
+
+        return match (true) {
+            $draft->problem() !== null => $again->withErrors(['ai' => AdWriterSettings::why($draft->problem())]),
+            $draft->state === AdAiDraft::WAITING => $to('ai')->withErrors(['ai' => AdWriterSettings::why('waits')]),
+            default => $to('top')->with('status', __('ad_writer.done')),
+        };
+    }
 
     private function sendCode(AdDraftRequest $request, Ad $ad, RedirectResponse $to): RedirectResponse
     {

@@ -8,7 +8,7 @@
 @endphp
 <x-layouts.admin :title="$t('title')">
     <h1 class="text-xl font-semibold">{{ $t('title') }}</h1>
-    <p class="mt-1 mb-4 max-w-3xl text-sm text-gray-600">{{ $t('intro') }}</p>
+    <p class="mt-1 mb-4 max-w-3xl text-sm text-gray-600">{{ $t('intro') }} <a href="{{ route('admin.service_contracts.index') }}" class="text-indigo-700 hover:underline">{{ __('service_contracts.admin.link') }}</a></p>
 
     @if ($queues !== [])
         <nav class="mb-4 flex flex-wrap gap-2" aria-label="{{ $t('queues_title') }}">

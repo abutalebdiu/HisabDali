@@ -24,7 +24,7 @@
         <dt class="font-medium text-gray-600">{{ __('ai_calls.fields.created_at') }}</dt>
         <dd>{{ Display::date($call->created_at) }} {{ $call->created_at?->timezone($tz)->format('H:i:s') }}</dd>
         <dt class="font-medium text-gray-600">{{ __('ai_calls.fields.business') }}</dt>
-        <dd>{{ $call->business?->name ?? '—' }}</dd>
+        <dd>{{ $call->business?->name ?? __('ai_usage.people') }}</dd>
         <dt class="font-medium text-gray-600">{{ __('ai_calls.fields.user') }}</dt>
         <dd>{{ $call->user?->name ?? '—' }}</dd>
         <dt class="font-medium text-gray-600">{{ __('ai_calls.fields.feature') }}</dt>

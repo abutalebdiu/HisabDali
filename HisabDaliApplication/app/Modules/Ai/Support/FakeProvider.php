@@ -32,6 +32,7 @@ use Throwable;
  * (photoDraft()) that fits vars.paper and vars.allowed_kinds, so the page can be tried.
  * For "dues_reminder" (M36.05) it gives one fixed message for each tone.
  * For "question" (M36.04) it picks the work by words (AiQuestions\Support\QuestionRules).
+ * For "ad_writer" and "ad_reply" (M80.17) it gives a fixed sample, marked নমুনা.
  * Any other prompt key gets a short fixed text (or {"result": "ok"} as JSON).
  *
  * Tests: FakeProvider::$calls holds every request (to check that only masked
@@ -93,6 +94,10 @@ final class FakeProvider implements PictureProvider
             $text = json_encode(['message' => self::duesReminder((string) (($opts['vars'] ?? [])['tone'] ?? 'plain'))], JSON_UNESCAPED_UNICODE);
         } elseif ($prompt === 'question') {
             $text = json_encode(\App\Modules\AiQuestions\Support\QuestionRules::pick($input), JSON_UNESCAPED_UNICODE);
+        } elseif ($prompt === 'ad_writer') {
+            $text = json_encode(self::adDraft((array) ($opts['vars'] ?? [])), JSON_UNESCAPED_UNICODE);
+        } elseif ($prompt === 'ad_reply') {
+            $text = json_encode(['reply' => 'জি, ধন্যবাদ। বিজ্ঞাপনে যা লেখা আছে তা দেখে নিন, আর কিছু জানার থাকলে লিখুন। (নমুনা উত্তর)'], JSON_UNESCAPED_UNICODE);
         } elseif (! empty($opts['json'])) {
             $text = json_encode(['result' => 'ok', 'echo' => $input], JSON_UNESCAPED_UNICODE);
         } else {
@@ -109,6 +114,17 @@ final class FakeProvider implements PictureProvider
     public function takesPictures(): bool
     {
         return true;
+    }
+
+    /** M80.17 (batch 48): a sample ad, whatever the picture is: the first category of the list and the first condition. @return array<string, mixed> */
+    public static function adDraft(array $vars): array
+    {
+        $first = fn (string $list) => preg_match('/([a-z0-9_]+) = /', (string) (((array) ($vars[$list] ?? []))[0] ?? ''), $m) ? $m[1] : null;
+
+        return [
+            'result' => 'ok', 'title' => 'নমুনা শিরোনাম: ছবির জিনিসটা', 'description' => 'এটা নমুনা লেখা, এখানে আসল AI যুক্ত নেই। ছবিতে যেমন দেখা যাচ্ছে জিনিসটা তেমনই। আরও কিছু জানতে চাইলে চ্যাটে লিখুন।',
+            'category' => $first('categories'), 'condition' => $first('conditions'), 'brand' => null, 'model' => null, 'fields' => ['colour' => 'কালো'], 'unsure' => ['colour'],
+        ];
     }
 
     // ---------------------------------------------------------------- photo draft (M36.03)

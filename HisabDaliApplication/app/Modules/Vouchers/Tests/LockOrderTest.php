@@ -166,6 +166,46 @@ class LockOrderTest extends TestCase
         $this->assertContains('item_costs', $held);
     }
 
+    /** Batch 48: whoever takes a paper back never holds it while he waits for the business (tried with two real connections: before, one of the two was ended by PostgreSQL). */
+    public function test_a_paper_and_its_business_are_taken_together_when_it_is_taken_back(): void
+    {
+        $cost = (string) Account::withoutGlobalScope('business')->where('business_id', $this->b->id)->where('is_category', true)->where('account_type', 'expense')->where('requires_party', false)->value('id');
+        $v = Vouchers::create($this->b, 'expense', ['voucher_date' => $this->today()], [['line_kind' => 'account', 'account_id' => $cost, 'amount_paisa' => 5000], ['line_kind' => 'payment', 'account_id' => $this->cash, 'amount_paisa' => 5000]], $this->u);
+        $sql = [];
+        DB::listen(function ($q) use (&$sql) { preg_match('/from "(vouchers|businesses)".* (for (?:no key )?update.*)$/s', $q->sql, $m) === 1 && $sql[] = $m[1].' '.$m[2]; });
+        Vouchers::reverse($v, 'ভুল করে লেখা হয়েছিল', $this->u);
+        $this->assertSame(['vouchers for update skip locked', 'businesses for no key update skip locked'], array_slice($sql, 0, 2));
+        $level = DB::transactionLevel();
+        BooksLock::papers(['00000000-0000-7000-8000-000000000000'], [(string) $this->b->id]);
+        $this->assertSame($level, DB::transactionLevel(), 'nothing is left open for a paper that is not there');
+
+        try {
+            Vouchers::reverse($v, 'ভুল করে লেখা হয়েছিল', $this->u);
+            $this->fail('taken back twice');
+        } catch (\App\Modules\Vouchers\Support\VoucherException $e) {
+            $this->assertSame('already_reversed', $e->codeKey);
+        }
+    }
+
+    public function test_the_one_whose_press_was_ended_for_the_other_reads_a_calm_sentence(): void
+    {
+        $dead = new \Illuminate\Database\QueryException('pgsql', 'select 1', [], new class('deadlock detected') extends \PDOException
+        {
+            protected $code = '40P01';
+        });
+        $this->assertSame(__('vouchers.errors.busy'), Vouchers::message($dead));
+        $this->assertSame(__('vouchers.errors.busy'), Vouchers::message(new \Illuminate\Database\DeadlockException('deadlock detected', 0, $dead)));
+        $this->assertNull(Vouchers::message(new \RuntimeException('something else')));
+
+        // Also from a module whose page knows nothing of it; what was typed comes back, but no secret.
+        \Illuminate\Support\Facades\Route::middleware('web')->post('/_busy', fn () => throw $dead);
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/_busy', fn () => throw $dead);
+        $this->from('/here')->post('/_busy', ['words' => 'পাম্প', 'nid' => 'no', 'password' => 'no'])->assertRedirect('/here')->assertSessionHas('error', __('vouchers.errors.busy'));
+        $this->assertSame(['words' => 'পাম্প'], array_diff_key((array) session('_old_input'), ['_token' => 1]));
+        $this->get('/_busy')->assertStatus(500);
+        $this->postJson('/_busy')->assertStatus(500);
+    }
+
     public function test_several_businesses_are_taken_in_the_order_of_their_ids(): void
     {
         $sql = [];

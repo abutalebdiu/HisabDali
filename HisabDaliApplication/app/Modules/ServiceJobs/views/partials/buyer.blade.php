@@ -21,13 +21,19 @@
                 @else
                     <p class="font-medium">{{ __('service_job.quote.after', ['amount' => $show($after['total'])]) }}</p>
                     @foreach (['visit', 'base', 'fee'] as $part)@if ($after[$part] > 0)<p>{{ __('service_job.quote.after_'.$part, ['amount' => $show($after[$part])]) }}</p>@endif @endforeach
+                    @if ($after['less'] > 0)<p>{{ __('service_bill.quote_less', ['amount' => $show($after['less'])]) }}</p>@endif
                 @endif
                 @if ($booking->price_type === 'visit_quote' && $after['base'] === 0)<p class="text-gray-600">{{ $after['no'] > 0 ? __('service_job.quote.visit_only', ['amount' => $show($after['no'])]) : __('service_job.quote.visit_free') }}</p>@endif
             </div>
+            @if (\App\Modules\ServiceOffices\Support\OfficeRequests::mayQuote($booking, $quote, auth()->user()))
             <form method="POST" action="{{ route('services.job.quote_yes', [$booking->number, $quote->getKey()]) }}" class="mt-4">
                 @csrf
                 <button type="submit" class="inline-flex h-14 w-full items-center justify-center rounded-xl bg-teal-600 px-6 text-lg font-semibold text-white hover:bg-teal-700">{{ __('service_job.quote.yes') }}</button>
             </form>
+            @else
+                {{-- M81.16 (batch 48): above the sum of the office somebody else says yes. --}}
+                <p class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{{ __('service_offices.errors.quote_approval') }}</p>
+            @endif
             <details class="mt-3" @if ($errors->has('why')) open @endif>
                 <summary class="flex h-12 cursor-pointer items-center justify-center rounded-xl border border-gray-300 px-6 font-semibold text-gray-800 hover:bg-gray-50">{{ __('service_job.quote.no') }}</summary>
                 <form method="POST" action="{{ route('services.job.quote_no', [$booking->number, $quote->getKey()]) }}" class="mt-3 space-y-3" novalidate>

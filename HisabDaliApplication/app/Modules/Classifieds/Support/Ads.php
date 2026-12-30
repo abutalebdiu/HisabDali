@@ -13,6 +13,7 @@ use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdCategory;
 use App\Modules\Classifieds\Models\AdModel;
 use App\Modules\Classifieds\Models\AdSanction;
+use App\Modules\SafeDeals\Support\SafeDealAds;
 use App\Support\Audit\Audit;
 use App\Support\BanglaInput;
 use App\Support\Display;
@@ -118,6 +119,12 @@ final class Ads
         });
     }
 
+    /** M80.17 (batch 48): "is it still there?" is answered by itself, or not; whatever state the ad is in. */
+    public static function autoThere(Ad $ad, bool $on): void
+    {
+        DB::transaction(fn () => Ad::query()->whereKey($ad->getKey())->lockForUpdate()->firstOrFail()->forceFill(['auto_there' => $on])->save());
+    }
+
     /** The number of the ad passed its own code (Otp "ad_contact"). */
     public static function prove(Ad $ad, string $mobile): Ad
     {
@@ -184,6 +191,8 @@ final class Ads
     public static function change(Ad $ad): Ad
     {
         return self::move($ad, self::CHANGEABLE, function (Ad $row) {
+            // M80.18 (batch 48): not while a safe deal has it.
+            SafeDealAds::isTaken((string) $row->getKey()) && throw new AdException('reserved');
             // One that was closed gave its place away.
             $gone = $row->state === Ad::CLOSED ? ['counted_at' => null, 'counted_group' => null, 'closed_at' => null] : [];
             $row->forceFill($gone + ['state' => Ad::DRAFT, 'live_at' => null, 'sold_at' => null, 'sold_paisa' => null]);
@@ -195,6 +204,8 @@ final class Ads
     public static function close(Ad $ad): Ad
     {
         return self::move($ad, self::CLOSABLE, function (Ad $row) {
+            // M80.18 (batch 48): not while a safe deal has it.
+            SafeDealAds::isTaken((string) $row->getKey()) && throw new AdException('reserved');
             $row->forceFill(['state' => Ad::CLOSED, 'closed_at' => now()]);
             self::touch($row);
             self::audit($row, 'closed');

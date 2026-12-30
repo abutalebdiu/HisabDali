@@ -44,7 +44,7 @@ class GatewayStatementController extends Controller
 
         return view('gateway_recon::show', [
             'statement' => $row, 'sums' => $row->isOpen() ? GatewayStatements::sums($row) : (array) $row->sheet, 'missing' => GatewayStatements::missing($row), 'show' => $show,
-            'lines' => $row->lines()->when($show === 'problems', fn ($q) => $q->where('result', '!=', GatewayStatementLine::OK))->with(['payment', 'refund.payment', 'payout'])->paginate(100)->withQueryString(),
+            'lines' => $row->lines()->when($show === 'problems', fn ($q) => $q->where('result', '!=', GatewayStatementLine::OK))->with(['payment', 'refund.payment', 'payout', 'dealPayout.deal'])->paginate(100)->withQueryString(),
         ]);
     }
 

@@ -60,6 +60,7 @@
                     </tbody></table>
                 @endif
             </section>
+            @include('service_plans::partials.admin_provider')
             @if ($provider->rates->isNotEmpty())
                 <section class="card overflow-x-auto">
                     <h2 class="mb-2 font-semibold">{{ $t('rates') }}</h2>

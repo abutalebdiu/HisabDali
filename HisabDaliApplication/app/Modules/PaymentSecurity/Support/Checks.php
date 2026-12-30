@@ -44,13 +44,16 @@ final class Checks
         'ai_credit_payments' => ['ai_credit_payments_method_txn_id_unique', 'ai_credit_payments_online_payment_id_unique', 'ai_credit_payments_amount_check', 'ai_credit_payments_one_open_per_order'],
         'seller_accounts' => ['seller_accounts_business_id_unique'],
         'seller_ledger_entries' => ['seller_ledger_entries_business_id_entry_no_unique', 'seller_ledger_entries_kind_check', 'seller_ledger_entries_sign_check', 'seller_ledger_entries_once_order', 'seller_ledger_entries_once_return', 'seller_ledger_entries_once_payment'],
+        'safe_deals' => ['safe_deals_number_unique', 'safe_deals_state_check', 'safe_deals_figures_check', 'safe_deals_one_ad'],
+        'safe_deal_holds' => ['safe_deal_holds_safe_deal_id_unique', 'safe_deal_holds_online_payment_id_unique', 'safe_deal_holds_check'],
+        'safe_deal_payouts' => ['safe_deal_payouts_safe_deal_id_unique', 'safe_deal_payouts_check'],
         'gateway_statement_lines' => ['gateway_statement_lines_check'],
         'seller_payout_accounts' => ['seller_payout_accounts_check', 'seller_payout_accounts_one_approved'],
         'seller_payouts' => ['seller_payouts_number_unique', 'seller_payouts_state_check', 'seller_payouts_sum_check', 'seller_payouts_one_open'],
     ];
 
     /** Routes an outsider can call often: they must have a brake. */
-    public const BRAKED = ['shop.pay.back', 'shop.pay.notify', 'shop.order.pay', 'panel.subscription.invoices.online', 'panel.sms_purchases.online', 'panel.ai_credits.online', 'services.booking.pay'];
+    public const BRAKED = ['shop.pay.back', 'shop.pay.notify', 'shop.order.pay', 'panel.subscription.invoices.online', 'panel.sms_purchases.online', 'panel.ai_credits.online', 'services.booking.pay', 'account.safe_deals.pay'];
 
     /** Only these may be called without the form's own token: the payment company calls them. */
     public const NO_TOKEN = ['shop.pay.back', 'shop.pay.notify'];
@@ -321,6 +324,7 @@ final class Checks
      * Every paisa has one place:
      *  - of a paid order: what is held for sellers and what went back because it had no use make up what was paid;
      *  - of a bill of a service (M81.09): what is held for the provider is what the bill got, and the rest went back;
+     *  - of a safe deal (M80.18): kept for it, or all back; and what went back, the fee and what was sent make up what was kept;
      *  - of a bill of HisabDali's: the one payment row, or the money going back;
      *  - what a hold says went back is what the refunds say;
      *  - a seller's account is the sum of its entries.
@@ -334,13 +338,18 @@ final class Checks
                     + (SELECT coalesce(sum(r.amount_paisa), 0) FROM payment_refunds r WHERE r.online_payment_id = p.id AND NOT EXISTS (SELECT 1 FROM payment_holds h WHERE h.online_payment_id = p.id AND h.seller_order_id = r.seller_order_id)))
                 OR (p.purpose = 'service_bill' AND (p.amount_paisa <> (SELECT coalesce(sum(h.amount_paisa), 0) FROM payment_holds h WHERE h.online_payment_id = p.id) + (SELECT coalesce(sum(r.amount_paisa), 0) FROM payment_refunds r WHERE r.online_payment_id = p.id)
                     OR (SELECT coalesce(sum(h.amount_paisa), 0) FROM payment_holds h WHERE h.online_payment_id = p.id) <> (SELECT coalesce(sum(s.amount_paisa), 0) FROM service_bill_payments s WHERE s.online_payment_id = p.id AND s.undone_at IS NULL)))
-                OR (p.purpose NOT IN ('order', 'service_bill') AND 1 <> (SELECT count(*) FROM invoice_payments i WHERE i.online_payment_id = p.id AND i.status = 'approved')
+                OR (p.purpose = 'safe_deal' AND p.amount_paisa <> (SELECT coalesce(sum(d.amount_paisa), 0) FROM safe_deal_holds d WHERE d.online_payment_id = p.id)
+                    + CASE WHEN EXISTS (SELECT 1 FROM safe_deal_holds d WHERE d.online_payment_id = p.id) THEN 0 ELSE (SELECT coalesce(sum(r.amount_paisa), 0) FROM payment_refunds r WHERE r.online_payment_id = p.id) END)
+                OR (p.purpose NOT IN ('order', 'service_bill', 'safe_deal') AND 1 <> (SELECT count(*) FROM invoice_payments i WHERE i.online_payment_id = p.id AND i.status = 'approved')
                     + (SELECT count(*) FROM payment_claims c WHERE c.online_payment_id = p.id AND c.status = 'approved') + (SELECT count(*) FROM ai_credit_payments a WHERE a.online_payment_id = p.id AND a.status = 'approved')
-                    + (SELECT count(*) FROM ad_order_payments o WHERE o.online_payment_id = p.id AND o.status = 'approved') + (SELECT count(*) FROM ad_package_payments k WHERE k.online_payment_id = p.id AND k.status = 'approved')
+                    + (SELECT count(*) FROM ad_order_payments o WHERE o.online_payment_id = p.id AND o.status = 'approved') + (SELECT count(*) FROM ad_package_payments k WHERE k.online_payment_id = p.id AND k.status = 'approved') + (SELECT count(*) FROM service_membership_payments m WHERE m.online_payment_id = p.id AND m.status = 'approved')
                     + (SELECT count(*) FROM payment_refunds r WHERE r.online_payment_id = p.id AND r.amount_paisa = p.amount_paisa))
             )
             UNION ALL SELECT o.number FROM payment_holds h JOIN seller_orders o ON o.id = h.seller_order_id
                 WHERE h.refund_paisa <> (SELECT coalesce(sum(r.amount_paisa), 0) FROM payment_refunds r WHERE r.online_payment_id = h.online_payment_id AND r.seller_order_id = h.seller_order_id)
+            UNION ALL SELECT e.number FROM safe_deal_holds d JOIN safe_deals e ON e.id = d.safe_deal_id LEFT JOIN safe_deal_payouts o ON o.safe_deal_id = e.id
+                WHERE d.refund_paisa <> (SELECT coalesce(sum(r.amount_paisa), 0) FROM payment_refunds r WHERE r.online_payment_id = d.online_payment_id) OR (o.id IS NOT NULL AND o.net_paisa <> d.amount_paisa - d.refund_paisa - d.fee_paisa)
+                    OR (e.state IN ('paid', 'sent', 'looking', 'trouble', 'returning')) <> (d.state = 'held' AND o.id IS NULL)
             UNION ALL SELECT b.name FROM seller_accounts s JOIN businesses b ON b.id = s.business_id
                 WHERE s.balance_paisa <> (SELECT coalesce(sum(e.amount_paisa), 0) FROM seller_ledger_entries e WHERE e.business_id = s.business_id)
         "))->pluck('n')->unique()->values();

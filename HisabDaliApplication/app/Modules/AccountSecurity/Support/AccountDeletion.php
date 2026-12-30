@@ -94,6 +94,16 @@ class AccountDeletion
      */
     public static function whyNot(User $user): ?string
     {
+        // M81.16 (batch 48): an office that books services, and nobody else manages it.
+        if (Schema::hasTable('service_offices') && ($office = \App\Modules\ServiceOffices\Support\OfficePeople::whyNot($user)) !== null) {
+            return $office;
+        }
+
+        // M80.18 (batch 48): money of a safe deal is on its way to or from this person.
+        if (Schema::hasTable('safe_deals') && ($deal = \App\Modules\SafeDeals\Support\SafeDeals::whyKeep($user)) !== null) {
+            return $deal;
+        }
+
         $has = Schema::hasTable('delivery_agents') ? Agents::mustHandOver($user) : null;
 
         return $has === null ? null : implode(' ', array_filter([
@@ -792,6 +802,11 @@ class AccountDeletion
                 \App\Modules\AdPackages\Support\AdPackageOrders::forget((string) $user->getKey());
             }
 
+            // M81.16 (batch 48): an order of a membership of services that is not paid ends; what was paid stays as a paper of money.
+            if (Schema::hasTable('service_memberships')) {
+                \App\Modules\ServiceMembers\Support\MemberOrders::forget((string) $user->getKey());
+            }
+
             // M52.03 (batch 32): names, banks, numbers and words of the savings in this owner's own book.
             if (Schema::hasTable('home_savings')) {
                 \App\Modules\HomeSavings\Support\Savings::forget((string) $user->getKey());
@@ -813,6 +828,11 @@ class AccountDeletion
                 \App\Modules\AdRatings\Support\AdRatings::forget((string) $user->getKey());
             }
 
+            // M80.18 (batch 48): before the ads and talks: wishes for a safe deal end, words, pictures and the account number go; the sums stay without the person.
+            if (Schema::hasTable('safe_deals')) {
+                \App\Modules\SafeDeals\Support\SafeDeals::forget((string) $user->getKey());
+            }
+
             // M80.02 (batch 19): their ads, drafts and pictures go.
             if (Schema::hasTable('ads')) {
                 \App\Modules\Classifieds\Support\Ads::forget((string) $user->getKey());
@@ -823,9 +843,19 @@ class AccountDeletion
                 \App\Modules\AdChats\Support\AdChats::forget((string) $user->getKey());
             }
 
+            // M81.16 (batch 48): out of every office first; its bookings go on to somebody else of it.
+            if (Schema::hasTable('service_offices')) {
+                \App\Modules\ServiceOffices\Support\OfficePeople::forget((string) $user->getKey());
+            }
+
             // M81.04 (batch 22): bookings of services that are ahead are cancelled; name, number, address, problem and pictures go from all of them.
             if (Schema::hasTable('service_bookings')) {
                 \App\Modules\ServiceBookings\Support\Bookings::forget((string) $user->getKey(), $erased);
+            }
+
+            // M81.16 (batch 48): after the bookings: yearly contracts end, and the person goes out of them.
+            if (Schema::hasTable('service_contracts')) {
+                \App\Modules\ServicePlans\Support\Contracts::forget((string) $user->getKey(), $erased);
             }
 
             // M81.12 (batch 24): what they wrote about a provider stays without the person; the stars and marks they got go.

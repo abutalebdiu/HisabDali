@@ -7,6 +7,8 @@ use App\Modules\OnlinePayments\Models\OnlinePayment;
 use App\Modules\OnlinePayments\Models\OnlinePaymentEvent;
 use App\Modules\OnlinePayments\Purposes\Purposes;
 use App\Modules\PlatformPay\Support\TxnUsed;
+use App\Modules\SafeDeals\Support\SafeDealGate;
+use App\Modules\SafeDeals\Support\SafeDeals;
 use App\Modules\SellerOrders\Models\SellerOrder;
 use App\Modules\SellerOrders\Support\SellerOrders;
 use App\Modules\ShopOrders\Models\ShopOrder;
@@ -104,6 +106,23 @@ final class OnlinePayments
         }
 
         return self::beginAbout($purpose, $aboutId, $paisa, $gateway, $businessId, $userId);
+    }
+
+    /**
+     * The money of a safe deal between two people (M80.18, batch 48): only by a gateway that itself keeps it and pays it out.
+     * No business is in it, and SafeDeals keeps its own paper of the money. The caller has made sure that this may be paid now.
+     *
+     * @return array{0: OnlinePayment, 1: string} the payment and the gateway's page
+     *
+     * @throws OnlinePaymentException gateway_off, gateway_down, gateway_refused
+     */
+    public static function beginSafeDeal(string $dealId, int $paisa, string $gateway, string $userId): array
+    {
+        if ($paisa < 1 || ! in_array($gateway, SafeDealGate::ways($paisa), true)) {
+            throw new OnlinePaymentException('gateway_off');
+        }
+
+        return self::beginAbout(SafeDeals::PURPOSE, $dealId, $paisa, $gateway, null, $userId);
     }
 
     /** @return array{0: OnlinePayment, 1: string} */

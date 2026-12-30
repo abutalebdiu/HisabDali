@@ -12,7 +12,9 @@ use App\Modules\ServiceCatalog\Models\ServiceItem;
 final class ServiceTerms
 {
     /** Nothing costs anything: bookings of before batch 23, and what a missing key means. */
-    public const NONE = ['commission_bp' => 0, 'commission_base' => 'labour', 'buyer_fee_paisa' => 0, 'job_fee_paisa' => 0, 'visit_in_quote' => 0, 'cancel_paisa' => 0, 'cancel_free_hours' => 0, 'moves_max' => 2, 'moves_hours' => 2];
+    public const NONE = ['commission_bp' => 0, 'commission_base' => 'labour', 'buyer_fee_paisa' => 0, 'job_fee_paisa' => 0, 'visit_in_quote' => 0, 'cancel_paisa' => 0, 'cancel_free_hours' => 0, 'moves_max' => 2, 'moves_hours' => 2,
+        // Batch 48 (M81.16): a discount agreed when it was booked, in hundredths of a percent, on the labour: that of a member (ServiceMembers). Beside it: whose membership, and the fee of the buyer it saves.
+        'less_bp' => 0, 'member_id' => '', 'member_fee_paisa' => 0];
 
     /** @return array{commission_bp: int, commission_base: string, buyer_fee_paisa: int, job_fee_paisa: int, visit_in_quote: int, cancel_paisa: int, cancel_free_hours: int, moves_max: int, moves_hours: int} */
     public static function now(ServiceItem $item): array

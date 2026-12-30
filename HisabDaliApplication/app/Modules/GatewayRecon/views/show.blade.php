@@ -52,6 +52,7 @@
                             <td><span @class(['text-emerald-800' => $line->result === 'ok', 'text-amber-900' => $line->result !== 'ok'])>{{ __('gateway_statement.results.'.$line->result) }}</span>
                                 @if ($payment) <a href="{{ route('admin.online_payments.show', $payment->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $payment->number }}</a>@endif
                                 @if ($line->payout) <a href="{{ route('admin.seller_payouts.show', $line->payout->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $line->payout->number }}</a>@endif
+                                @if ($line->dealPayout?->deal) <a href="{{ route('admin.safe_deals.show', $line->dealPayout->deal->number) }}" class="btn-link !px-0 font-mono !text-indigo-700">{{ $line->dealPayout->deal->number }}</a>@endif
                                 @if ($line->note)<span class="block text-xs text-gray-600">{{ $line->note }}</span>@endif
                                 @if ($line->result !== 'ok' && $statement->isOpen())
                                     @allowed('admin.gateway_statement.settle')

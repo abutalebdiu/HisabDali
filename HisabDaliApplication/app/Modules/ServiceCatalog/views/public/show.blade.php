@@ -100,6 +100,8 @@
         </section>
     </div>
 
+    @include('service_plans::partials.offers')
+
     @if ($others->isNotEmpty())
         <section class="mt-10">
             <h2 class="text-lg font-bold text-gray-900">{{ __('services_public.others') }}</h2>

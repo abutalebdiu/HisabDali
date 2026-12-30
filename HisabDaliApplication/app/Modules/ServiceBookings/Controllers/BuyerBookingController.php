@@ -35,7 +35,7 @@ class BuyerBookingController extends Controller
         $user = $request->user();
 
         return view('service_bookings::site.index', [
-            'bookings' => ServiceBooking::query()->where('user_id', $user->getKey())->orderByDesc('created_at')->orderByDesc('id')->paginate((int) BookingRules::get('per_page')),
+            'bookings' => ServiceBooking::query()->with(['office', 'officePlace'])->where('user_id', $user->getKey())->orderByDesc('created_at')->orderByDesc('id')->paginate((int) BookingRules::get('per_page')),
             // Asked for without choosing anybody; HisabDali calls back.
             'requests' => SiteMessage::query()->where('kind', SiteMessage::SERVICE)->where('user_id', $user->getKey())->orderByDesc('created_at')->limit(20)->get(),
         ]);

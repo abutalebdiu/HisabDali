@@ -69,6 +69,7 @@ final class Records
      *  drink      qty (litres of water that birds drank; batch 35)
      *  water      work on a pond (lime|fertilizer|medicine|change|other), seen (why), by_whom, wait (batch 47)
      *  feed       kg (kilos, when it was counted in bags), morning (how much of it was given in the morning; batch 47)
+     *  late       what was forgotten for a cycle of a pond that is over: given on one of its days, bought or only noted (batch 48)
      *  note       look (key of lang fish_daily.looks: how the water looked; batch 47)
      *
      * @param  array<string, mixed>  $data
@@ -93,7 +94,7 @@ final class Records
             }
 
             $day = (string) $data['done_on'];
-            Heads::checkDay($row, $batch, $day);
+            self::checkDay($row, $batch, $kind, $data);
             $details = self::details($kind, $data);
 
             if ($kind === 'death' || ($kind === 'birth' && ! $row->isAnimal())) {
@@ -205,7 +206,7 @@ final class Records
                 }
 
                 try {
-                    Heads::checkDay($row, $batch, $day);
+                    self::checkDay($row, $batch, $kind, $data);
                 } catch (LivestockException $e) {
                     throw $e->reason === 'day_before' ? new LivestockException('sheet', ['who' => $batch !== null ? $row->asset->name : $row->label(), 'why' => $e->userMessage()], 'done_on') : $e;
                 }
@@ -242,6 +243,27 @@ final class Records
 
             return $out;
         });
+    }
+
+    /**
+     * The day of a record. Batch 48 (M85.03): feed, medicine or lime that was
+     * forgotten may still be written for a cycle that is over, on one of its
+     * days, when it takes nothing out of the stock: the number of fish, the
+     * stock and the days of the cycle stay as they are.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws LivestockException as Heads::checkDay()
+     */
+    private static function checkDay(LivestockUnit $unit, ?LivestockBatch $batch, string $kind, array $data): void
+    {
+        $day = (string) $data['done_on'];
+
+        if (($data['late'] ?? false) && $batch !== null && $unit->isPond() && in_array($kind, ['feed', 'treatment', 'water'], true) && ($data['source'] ?? 'none') !== 'stock' && ! $batch->runsNow() && $batch->operation->status === 'completed' && $day >= $batch->operation->starts_on->toDateString() && $day <= $batch->operation->ends_on?->toDateString()) {
+            return;
+        }
+
+        Heads::checkDay($unit, $batch, $day);
     }
 
     /** Whole numbers that add up to $total, by weight; what is left over goes to the first. @param list<int> $weights @return list<int> */
@@ -286,7 +308,7 @@ final class Records
             if ($row->detail('finish') !== null || ($unit->isAnimal() && $row->kind === LivestockRecord::IN)) {
                 throw new LivestockException('start_row', [], 'reason');
             }
-            if ($row->batch !== null && ! $row->batch->runsNow()) {
+            if ($row->batch !== null && $row->detail('late') === null && ! $row->batch->runsNow()) {
                 throw new LivestockException('batch_closed', ['batch' => $row->batch->label()], 'reason');
             }
 
@@ -329,7 +351,7 @@ final class Records
 
             // Of several ponds (batch 47): not while the cycle of one of them is over.
             foreach ($rows as $r) {
-                if ($r->batch !== null && ! $r->batch->runsNow()) {
+                if ($r->batch !== null && $r->detail('late') === null && ! $r->batch->runsNow()) {
                     throw new LivestockException('batch_closed', ['batch' => $r->batch->label()], 'reason');
                 }
             }
@@ -482,7 +504,7 @@ final class Records
             'note' => ['look' => 20],
             default => [],
         };
-        $out = [];
+        $out = ['late' => ($data['late'] ?? false) ? true : null];
 
         foreach ($words as $key => $most) {
             $out[$key] = filled($data[$key] ?? null) ? mb_substr(trim((string) $data[$key]), 0, $most) : null;

@@ -12,7 +12,7 @@ use App\Modules\FishDaily\Controllers\FishReportController;
 use App\Modules\FishDaily\Controllers\FishWeightController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('fish_daily')->name('fish_daily.')->middleware(['module:M85', 'permission:agri.livestock.unit.view'])->whereUuid(['batch', 'cost'])->group(function () {
+Route::prefix('fish_daily')->name('fish_daily.')->middleware(['module:M85', 'permission:agri.livestock.unit.view'])->whereUuid(['batch', 'cost', 'pond'])->group(function () {
     Route::get('/', [FishDailyController::class, 'index'])->name('index');
     Route::get('/care', [FishCareController::class, 'index'])->name('care');
     Route::get('/weights', [FishWeightController::class, 'index'])->name('weights');
@@ -29,6 +29,7 @@ Route::prefix('fish_daily')->name('fish_daily.')->middleware(['module:M85', 'per
         Route::post('/care', [FishCareController::class, 'store'])->name('care.store');
         Route::post('/care/{batch}/join', [FishCareController::class, 'join'])->name('care.join');
         Route::post('/care/{batch}/part', [FishCareController::class, 'part'])->name('care.part');
+        Route::post('/ponds/{pond}/of_cycle', [FishCareController::class, 'said'])->name('care.said');
         Route::post('/weights', [FishWeightController::class, 'store'])->name('weights.store');
         Route::post('/deaths', [FishDeathController::class, 'store'])->name('deaths.store');
     });

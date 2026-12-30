@@ -38,6 +38,7 @@ return [
         'free_left' => 'You can send this one for free, nothing to buy.',
     ],
     'errors' => [
+        'reserved' => 'A safe deal about this ad is under way. When it is done the ad becomes "sold" by itself.',
         'moved_on' => 'The ad has moved on meanwhile. Please look at the page again.',
         'renew_off' => 'Free renewing is switched off now.',
         'renew_wait' => 'You can renew it again from :date.',

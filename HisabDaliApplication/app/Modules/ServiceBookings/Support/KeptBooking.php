@@ -46,7 +46,7 @@ final class KeptBooking
     /** The form with the choices in its address; never a name, a number or the address of the home. @param array<string, mixed> $input */
     public static function address(string $slug, array $input): string
     {
-        $query = array_intersect_key($input, array_flip(['option', 'quantity', 'district', 'upazila', 'day', 'slot', 'provider', 'sort']));
+        $query = array_intersect_key($input, array_flip(['option', 'quantity', 'district', 'upazila', 'day', 'slot', 'provider', 'sort', 'for']));
 
         return route('services.book', ['slug' => $slug] + array_filter($query, fn ($v) => is_scalar($v) && (string) $v !== ''));
     }

@@ -270,7 +270,7 @@ final class LaunchChecks
     private static function checkEncrypted(): array
     {
         $columns = collect(DB::select("SELECT table_name AS t, column_name AS c FROM information_schema.columns WHERE table_schema = current_schema() AND column_name LIKE '%\\_enc' AND data_type IN ('text', 'character varying')"))
-            ->merge(array_map(fn (array $p) => (object) ['t' => $p[0], 'c' => $p[1]], [['admin_mfa', 'secret'], ['seller_payout_accounts', 'number'], ['seller_couriers', 'credentials'], ['payment_gateways', 'credentials'], ['delivery_codes', 'code'], ['big_listings', 'registration_no']]));
+            ->merge(array_map(fn (array $p) => (object) ['t' => $p[0], 'c' => $p[1]], [['admin_mfa', 'secret'], ['seller_payout_accounts', 'number'], ['safe_deal_accounts', 'number'], ['safe_deals', 'code'], ['seller_couriers', 'credentials'], ['payment_gateways', 'credentials'], ['delivery_codes', 'code'], ['big_listings', 'registration_no']]));
         $bad = [];
 
         foreach ($columns as $column) {

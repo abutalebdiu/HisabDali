@@ -15,6 +15,7 @@ use App\Modules\Lots\Support\LotService;
 use App\Modules\Lots\Support\LotTracker;
 use App\Modules\Parties\Models\Party;
 use App\Modules\Purchases\Support\Suppliers;
+use App\Modules\Sellers\Support\ClosedGoods;
 use App\Modules\Stock\Support\Num;
 use App\Modules\Stock\Support\OpeningStock;
 use App\Modules\Stock\Support\StockAccounts;
@@ -157,12 +158,15 @@ final class Goods
         });
     }
 
-    /** Off this list; the item, its stock and its lots stay. @throws FeedGoodException old_stock */
+    /** Off this list; the item, its stock and its lots stay, and what was medicine stays closed online (batch 48). @throws FeedGoodException old_stock */
     public static function remove(Business $b, FeedGood $row): void
     {
         SaleStops::loosens((string) $row->item_id, (string) $row->kind, null) && throw new FeedGoodException('old_stock', ['name' => $row->item->name], 'kind'); // batch 37 (M60.04)
-        $row->delete();
-        Audit::record('commerce.feed_shop.good.removed', $row, summary: (string) __('feed_goods.audit.removed', ['name' => $row->item->name], 'bn'), business: $b);
+        DB::transaction(function () use ($b, $row) {
+            ClosedGoods::remember($b, (string) $row->item_id);
+            $row->delete();
+            Audit::record('commerce.feed_shop.good.removed', $row, summary: (string) __('feed_goods.audit.removed', ['name' => $row->item->name], 'bn'), meta: ['kind' => $row->kind], business: $b);
+        });
     }
 
     /**
@@ -269,6 +273,7 @@ final class Goods
         $row = new FeedGood;
         $row->forceFill(['business_id' => $b->getKey(), 'item_id' => $item->getKey(), 'created_by' => $userId] + self::words($b, $good))->save();
         $row->setRelation('item', $item);
+        ClosedGoods::forget((string) $item->getKey());
         self::track($b, $row, $userId);
         Audit::record('commerce.feed_shop.good.created', $row, summary: (string) __('feed_goods.audit.created', ['name' => $item->name], 'bn'), meta: ['kind' => $row->kind], business: $b);
 

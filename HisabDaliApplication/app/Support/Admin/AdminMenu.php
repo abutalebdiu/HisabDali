@@ -100,6 +100,10 @@ class AdminMenu
                 // Batch 24: ratings and standing of providers (M81.12), opinions about people who post ads (M80.15).
                 ['service_ratings', 'admin.service_ratings.index', 'admin.service_rating.view', 'chat'],
                 ['ad_ratings', 'admin.ad_ratings.index', 'admin.ad_rating.view', 'chat'],
+                // Batch 48: members and offices (M81.16), safe deals between people and the opinion that opens them (M80.18).
+                ['service_members', 'admin.service_members.index', 'admin.service_member.view', 'users'],
+                ['service_offices', 'admin.service_offices.index', 'admin.service_office.view', 'home'],
+                ['safe_deals', 'admin.safe_deals.index', 'admin.safe_deal.view', 'shield'],
                 // Batch 13: every shop's online orders, the late ones first (M17.07); to look at only.
                 ['shop_orders', 'admin.shop_orders.index', 'admin.shop_order.view', 'bag'],
                 // Batch 15: complaints (M20.01).

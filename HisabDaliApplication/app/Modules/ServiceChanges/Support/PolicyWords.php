@@ -6,6 +6,7 @@ use App\Modules\Ledger\Support\Money;
 use App\Modules\OnlinePayments\Support\Gateways;
 use App\Modules\ServiceBookings\Support\BookingRules;
 use App\Modules\ServiceCatalog\Support\ServiceSettings;
+use App\Modules\ServiceMembers\Support\MemberSettings;
 use App\Modules\ServiceWarranty\Support\WarrantyRules;
 use App\Support\Display;
 
@@ -43,7 +44,7 @@ final class PolicyWords
             'who' => ['independent', 'looked', 'mark', $get('police_rule') === 'required' ? 'police_needed' : 'police_mark'],
             'booking' => ['account', 'answer', 'other', 'firm'],
             'work' => $get('codes_on') ? ['way', 'code_start', 'code_end', 'no_show'] : ['way', 'no_code', 'no_show'],
-            'price' => ['own', 'quote', $get('visit_in_quote') ? 'visit_out' : 'visit_on_top', 'extra', 'parts', $fee > 0 ? 'fee' : 'no_fee'],
+            'price' => ['own', 'quote', $get('visit_in_quote') ? 'visit_out' : 'visit_on_top', 'extra', 'parts', $fee > 0 ? 'fee' : 'no_fee', MemberSettings::selling() ? 'members' : null],
             'paying' => [$online ? 'online' : 'direct', 'after', 'receipt', $get('commission_on') || $get('job_fee_on') || $get('monthly_fee_on') ? 'commission' : null],
             'cancelling' => ['before_yes', $cancel > 0 ? 'fee' : 'free', $cancel > 0 ? 'never' : null, $cancel > 0 ? 'owed' : null, 'begun', 'provider'],
             'moving' => (int) $get('moves_max') > 0 ? ['at_once', 'agree', 'often', 'asks'] : ['off', 'asks'],

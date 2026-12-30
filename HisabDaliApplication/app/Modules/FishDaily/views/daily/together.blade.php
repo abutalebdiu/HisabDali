@@ -1,4 +1,4 @@
-{{-- M85.03 The same feed for several ponds, one paper. Needs $ponds, $ticked, $bag, $items, $stores, $payments, $payment, $parties, $buys, $names, $today, $day, $formKey. Added by hand (batch 47). --}}
+{{-- M85.03 The same feed for several ponds, one paper. Needs $ponds, $cycles, $ticked, $bag, $items, $stores, $payments, $payment, $parties, $buys, $names, $today, $day, $formKey. Added by hand (batch 47). --}}
 @php $w = fn (string $k, array $v = []) => __('fish_daily.'.$k, $v); $f = fn (string $k) => __('fish_daily.fields.'.$k); $from = old('from', ''); @endphp
 <x-layouts.panel :title="$w('together.title')">
     <a href="{{ route('panel.fish_daily.index') }}" class="btn-link !px-0">← {{ $w('title') }}</a>
@@ -20,6 +20,7 @@
             <datalist id="feeds">@foreach ($names as $word)<option value="{{ $word }}"></option>@endforeach</datalist>
             @if ($buys)<details @if ($from === 'bought') open @endif><summary class="cursor-pointer text-sm font-medium text-emerald-700">{{ $w('bought_more') }}</summary><div class="mt-2 grid grid-cols-2 gap-3">@include('fish_daily::partials.pay')</div></details>@endif
             @include('fish_daily::partials.ponds', ['ticked' => $ticked])
+            @include('fish_daily::partials.of_cycle', ['alone' => false])
             <x-form.text name="note" :label="$f('note')" maxlength="300" />
             <button type="submit" class="btn-primary">{{ $w('together.save') }}</button>
         </form>

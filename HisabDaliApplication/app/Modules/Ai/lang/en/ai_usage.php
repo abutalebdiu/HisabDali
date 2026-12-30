@@ -48,6 +48,7 @@ return [
     'set_limit' => 'Set a limit',
     'empty' => 'No AI entries were made in this period',
     'rate_missing' => 'No dollar rate is set; costs are shown in USD only',
+    'people' => 'People without a business (paid by HisabDali)',
     'budget_title' => 'Platform budget this month',
     'budget_unset' => 'No monthly budget is set. Set one in the AI settings before using a paid AI service.',
     'budget_line' => ':spent of :budget spent (:percent%)',

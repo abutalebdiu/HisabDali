@@ -6,7 +6,7 @@ return [
     'title' => 'Ponds and ghers',
     'singular' => 'Pond',
     'help' => 'Add every pond or gher once. Here you see which fish are in which pond now.',
-    'nav' => ['label' => 'Pages of the fish farm', 'ponds' => 'Ponds', 'cycles' => 'Culture cycles', 'daily' => 'Daily work', 'sales' => 'Fish sales', 'arots' => 'Arotdars', 'leases' => 'Leases', 'hatchery' => 'Hatchery'],
+    'nav' => ['label' => 'Pages of the fish farm', 'ponds' => 'Ponds', 'cycles' => 'Culture cycles', 'daily' => 'Daily work', 'sales' => 'Fish sales', 'arots' => 'Arotdars', 'leases' => 'Leases', 'hatchery' => 'Hatchery', 'profit' => 'Profit by cycle'],
     'new' => 'New pond',
     'new_many' => 'Several at once',
     'none' => 'No pond has been added yet. A name and a size are enough.',

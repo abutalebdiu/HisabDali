@@ -85,6 +85,23 @@ class ServiceBooking extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** M81.16 (batch 48): booked for an office or institution, at one of its places. */
+    public function office(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\ServiceOffices\Models\ServiceOffice::class, 'service_office_id');
+    }
+
+    /** Who of the office asked for it; user_id goes on to somebody else when they leave. */
+    public function officeAsker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'office_asked_by');
+    }
+
+    public function officePlace(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\ServiceOffices\Models\OfficePlace::class, 'office_place_id');
+    }
+
     public function item(): BelongsTo
     {
         return $this->belongsTo(ServiceItem::class, 'service_item_id');

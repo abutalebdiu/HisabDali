@@ -1,0 +1,2 @@
+{{-- M81.16 The way to one's own yearly contracts, in the list of the account page. Added by hand (batch 48). --}}
+<li><a href="{{ route('account.service_contracts.index') }}" class="flex items-center gap-3 py-2.5 text-gray-700 hover:text-emerald-700">@include('site.partials.icon', ['name' => 'calendar', 'class' => 'h-5 w-5 text-emerald-600']) <span class="flex-1">{{ __('service_contracts.mine') }}</span></a></li>

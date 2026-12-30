@@ -4,6 +4,7 @@ namespace App\Modules\Classifieds\Requests;
 
 use App\Http\Requests\FormRequest;
 use App\Modules\AccountSecurity\Support\Mobile;
+use App\Modules\AdWriter\Support\AdWriterSettings;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdBrand;
 use App\Modules\Classifieds\Models\AdCategory;
@@ -33,7 +34,7 @@ class AdDraftRequest extends FormRequest
     /** Buttons that need a picture's id after a colon. */
     private const PHOTO_ACTS = ['photo_first', 'photo_up', 'photo_down', 'photo_remove'];
 
-    private const ACTS = ['save', 'category', 'upload', 'code', 'code_check', 'look'];
+    private const ACTS = ['save', 'category', 'upload', 'code', 'code_check', 'look', 'ai_write', 'ai_drop', 'ai_title', 'ai_description', 'ai_price'];
 
     private ?Ad $ad = null;
 
@@ -68,7 +69,7 @@ class AdDraftRequest extends FormRequest
 
     protected function textFields(): array
     {
-        return ['title', 'description', 'area', 'name', 'brand_name', 'model_name', ...$this->fields()->where('type', 'text')->map(fn (AdField $f) => 'details.'.$f->key)->values()->all()];
+        return ['title', 'description', 'area', 'name', 'ai_words', 'brand_name', 'model_name', ...$this->fields()->where('type', 'text')->map(fn (AdField $f) => 'details.'.$f->key)->values()->all()];
     }
 
     protected function prepareForValidation(): void
@@ -143,6 +144,12 @@ class AdDraftRequest extends FormRequest
             'mobile' => ['nullable', ...FieldRules::mobile()],
             'contact' => ['nullable', ...FieldRules::oneOf(Ad::CONTACTS)],
             'code' => ['nullable', 'digits:6'],
+            // M80.17 (batch 48).
+            'ai_words' => ['nullable', 'string', 'max:'.(int) AdWriterSettings::get('words_max')],
+            'ai_payer' => ['nullable', 'string', 'max:40'],
+            'ai_key' => ['nullable', 'uuid'],
+            'ai_seen' => ['nullable', 'array', 'max:40'],
+            'ai_seen.*' => ['string', 'max:60'],
         ] + $details;
     }
 
@@ -158,6 +165,12 @@ class AdDraftRequest extends FormRequest
     public function photoAct(): ?array
     {
         return str_starts_with($this->act(), 'photo_') ? explode(':', substr($this->act(), 6), 2) : null;
+    }
+
+    /** M80.17: fields filled by the AI that the person ticked as read. @return list<string> */
+    public function seen(): array
+    {
+        return array_values((array) $this->validated('ai_seen'));
     }
 
     /** Keeps the pictures that came with the form, once. @return list<string> what was wrong with some, ready to show */

@@ -623,6 +623,11 @@ return [
             'salon_package_use' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageUseType',
             'salon_package_end' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageEndType',
             'salon_package_back' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonPackageBackType',
+            // Batch 48 (M81.16): yearly contracts of services.
+            'service_plan' => 'App\\Modules\\ServicePlans\\Support\\Types\\ServicePlanType',
+            'service_plan_pay' => 'App\\Modules\\ServicePlans\\Support\\Types\\ServicePlanPayType',
+            'service_plan_visit' => 'App\\Modules\\ServicePlans\\Support\\Types\\ServicePlanVisitType',
+            'service_plan_end' => 'App\\Modules\\ServicePlans\\Support\\Types\\ServicePlanEndType',
             'salon_card' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardType',
             'salon_card_back' => 'App\\Modules\\SalonPackages\\Support\\Types\\SalonCardBackType',
             // Batch 27 (M44.04): air tickets sold, and given back.
@@ -819,6 +824,10 @@ return [
             'salon_package_use' => 'PV',
             'salon_package_end' => 'PE',
             'salon_package_back' => 'PB',
+            'service_plan' => 'YC',
+            'service_plan_pay' => 'YM',
+            'service_plan_visit' => 'YV',
+            'service_plan_end' => 'YE',
             'salon_card' => 'MF',
             'salon_card_back' => 'MB',
             'air_ticket' => 'TT',
@@ -914,6 +923,10 @@ return [
             'salon_package_use' => 'service.salon.package.view',
             'salon_package_end' => 'service.salon.package.view',
             'salon_package_back' => 'service.salon.package.view',
+            'service_plan' => 'commerce.service.plan.view',
+            'service_plan_pay' => 'commerce.service.plan.view',
+            'service_plan_visit' => 'commerce.service.plan.view',
+            'service_plan_end' => 'commerce.service.plan.view',
             'salon_card' => 'service.salon.package.view',
             'salon_card_back' => 'service.salon.package.view',
             // Their page shows what the airline took: only for who may see the buying price (M44.04).
@@ -1764,7 +1777,7 @@ return [
     'ai_credits' => [
         'selling' => true,
         'default_cost' => 1,
-        'costs' => ['photo_draft' => 2, 'crop_photo' => 2],
+        'costs' => ['photo_draft' => 2, 'crop_photo' => 2, 'ad_writer' => 2],
         'low_balance_alert' => 10,
         'cost_range' => [1, 100],
         'low_balance_range' => [0, 10000],
@@ -3062,6 +3075,8 @@ return [
             'photo_draft' => true,   // M36.03
             'dues_reminder' => true, // M36.05
             'question' => true,      // M36.04
+            'ad_writer' => false,    // M80.17 (batch 48): an ad written from its pictures; off for the same reasons
+            'ad_reply' => false,     // M80.17: an answer in a talk about an ad
             'crop_photo' => false,   // M27.01 (batch 25): off until the admin switches it on; pictures cost money and need HISAB_AI_PICTURES
         ],
         'default_monthly_requests' => 300,
@@ -3147,7 +3162,7 @@ return [
             'notes_max' => 500,
             'reason' => [10, 250],
         ],
-        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder', 'question', 'crop_photo'],
+        'prompt_keys' => ['entry_draft', 'photo_draft', 'dues_reminder', 'question', 'crop_photo', 'ad_writer', 'ad_reply'],
         'override' => [
             'max' => 100000,
             'months_ahead' => 12,
@@ -3616,6 +3631,8 @@ return [
             ],
             // Batch 23 (M81.10): the number of a police clearance or a trade licence of a provider of services.
             'service_provider_papers' => ['number' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
+            // Batch 48 (M81.16): trade licence or registration number of an office that books services.
+            'service_offices' => ['registration_no' => ['kind' => 'text', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'admin_mfa' => ['secret' => ['kind' => 'secret', 'hash' => false, 'last4' => false, 'export' => 'drop']],
             'consents' => ['guardian_mobile' => ['kind' => 'mobile', 'hash' => true, 'last4' => true, 'export' => 'mask']],
             // Batch 19: why somebody was away, and why they needed money.
@@ -3910,6 +3927,25 @@ return [
         'check_hours' => 24,
     ],
 
+    // Safe deals between two people about an ad (M80.18, batch 48): starting values, a super admin changes them at /admin/safe_deals/settings.
+    // They cannot be on without a legal opinion, a payment company that itself keeps the money, and the two sums, which nobody proposes here.
+    'safe_deals' => [
+        'on' => false,
+        'verified' => true,
+        'fee_on' => false,
+        'out' => ['property', 'services', 'vehicles', 'animals'],
+        'answer_hours' => 24,
+        'pay_hours' => 24,
+        'hand_days' => 3,
+        'arrive_days' => 7,
+        'look_hours' => 48,
+        'remind_hours' => 12,
+        'appeal_hours' => 48,
+        'return_days' => 7,
+        // Before money goes to a new account of a seller.
+        'account_hours' => 48,
+    ],
+
     // Payouts to sellers (M18.08, M18.11, batch 16): starting values, the admin changes them at /admin/seller_payouts/settings.
     'payouts' => [
         'two_people' => true,
@@ -4093,10 +4129,23 @@ return [
         'send_per_minute' => 10,
     ],
 
+    // M80.17 (batch 48) The writing help for ads and answers; every other value has its default in App\Modules\AdWriter\Support\AdWriterSettings.
+    'ad_writer' => [
+        'words_max' => 300,
+        'messages' => 6,
+        'keep_days' => 90,
+        'job_time' => '03:55',
+    ],
+
     // Personal ads (M80.02, M80.03, batch 19). These are only where the admin's own settings start (/admin/ads/settings); the other keys
     // (sizes, letters, thresholds of the photo warnings) have their defaults in App\Modules\Classifieds\Support\AdSettings. No fee is here.
     'ads' => [
         'open' => 1,
+        // M80.17 (batch 48): the AI help HisabDali pays for people without a business: off and without a number.
+        'ai_free_on' => 0,
+        'ai_person_month' => 0,
+        'ai_all_day' => 0,
+        'ai_shown' => 0,
         // Free ads of one person in so many days, by the group of the category (Plan 07 §8).
         'limits_on' => 1,
         'limit_days' => 30,
@@ -5008,6 +5057,10 @@ return [
         'months' => [1, 3, 6, 12],
     ],
 
+    // Membership of services (M81.16, batch 48), read by App\Modules\ServiceMembers\Support\MemberSettings (which has the default of every key). Where /admin/service_members/settings starts: off, no price.
+    // Then the fixed ones: days an order waits for its money, days before the end the reminder goes, the highest percent a provider can type and the highest price in taka (guards against a slip of the finger).
+    'service_members' => ['open' => 0, 'price_paisa' => null, 'months' => 12, 'no_fee' => 0, 'provider_off' => 0, 'order_days' => 7, 'remind_days' => 7, 'percent_max' => 50, 'price_max' => 1000000, 'months_max' => 36, 'per_page' => 25, 'job_time' => '09:10'],
+
     // Employees and attendance (M79.01, M79.02, batch 18). The first seven are only where a business's own rules start
     // (/panel/hr_settings); read by App\Modules\Hr\Support\HrSettings, which has the defaults of the other keys.
     'hr' => [
@@ -5771,6 +5824,7 @@ return [
     // Batch 47 (M85.03): the daily pages of a fish farm (FishDaily\Support\FishDailySettings has all of them): days back the sheet takes, ponds on a sheet, the word in the
     // evening, lines of the empty sheet, how old work on an empty pond may be to be offered to its next cycle.
     'fish_daily' => ['back_days' => 7, 'sheet_max' => 40, 'notice_on' => true, 'notice_time' => '20:00', 'blank_days' => 31, 'before_days' => 180],
+    'fish_profit' => ['shown' => 24, 'papers_max' => 30], // batch 48 (M85.06)
 
     // Batch 35 (M57.04, M57.05): eggs, sales and profit of a poultry farm (PoultryEggs\Support\EggSettings has all of them): pieces in the measures eggs are counted and
     // priced in, days back that the sheet of eggs takes, how far back eggs sold at once are shared over the flocks, flocks side by side.

@@ -1,0 +1,2 @@
+{{-- M81.16 Where a contract stands. Needs $c. Added by hand (batch 48). --}}
+<span @class(['inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold', 'bg-emerald-100 text-emerald-800' => $c->state === 'active', 'bg-amber-100 text-amber-900' => $c->state === 'asked', 'bg-gray-100 text-gray-700' => in_array($c->state, ['ended', 'cancelled'], true)])>{{ App\Modules\ServicePlans\Support\ContractWords::state($c) }}</span>

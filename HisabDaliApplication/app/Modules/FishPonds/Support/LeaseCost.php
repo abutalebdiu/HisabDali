@@ -6,6 +6,7 @@ use App\Modules\FishPonds\Models\FishLease;
 use App\Modules\FishPonds\Models\FishLeasePond;
 use App\Modules\Livestock\Models\LivestockUnit;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * M85.01 What the lease of a pond comes to between two days, whoever was paid
@@ -16,12 +17,13 @@ use Carbon\CarbonImmutable;
 final class LeaseCost
 {
     /**
+     * @param  Collection<int, FishLeasePond>|null  $rows  of this pond with their lease, when they are read already (batch 48)
      * @return array{paisa: int, days: int} money, and how many of the days a lease covers
      */
-    public static function perDay(LivestockUnit $pond, string $from, string $to): array
+    public static function perDay(LivestockUnit $pond, string $from, string $to, ?Collection $rows = null): array
     {
         $out = ['paisa' => 0, 'days' => 0];
-        $rows = FishLeasePond::query()->withoutGlobalScope('business')->where('livestock_unit_id', $pond->getKey())->whereHas('lease', fn ($q) => $q->withoutGlobalScope('business')->where('state', '!=', FishLease::CANCELLED))->with('lease')->get();
+        $rows = $rows?->filter(fn (FishLeasePond $p) => $p->lease->state !== FishLease::CANCELLED) ?? FishLeasePond::query()->withoutGlobalScope('business')->where('livestock_unit_id', $pond->getKey())->whereHas('lease', fn ($q) => $q->withoutGlobalScope('business')->where('state', '!=', FishLease::CANCELLED))->with('lease')->get();
 
         foreach ($rows as $row) {
             $lease = $row->lease;

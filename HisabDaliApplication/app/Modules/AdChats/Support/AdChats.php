@@ -11,6 +11,7 @@ use App\Modules\AdChats\Models\AdChatPhoto;
 use App\Modules\AdChats\Models\AdChatReport;
 use App\Modules\AdChats\Models\AdLook;
 use App\Modules\AdChats\Models\AdSave;
+use App\Modules\AdWriter\Support\AdAnswers;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdSanction;
 use App\Modules\Classifieds\Support\AdStats;
@@ -249,6 +250,11 @@ final class AdChats
         $message = self::add($chat, $side, $user, ['body' => $body, 'ready' => $ready, 'warnings' => $ready === null ? AdWarnings::of((string) $body) : []]);
         AdChatPhotos::attach($message, $paths);
 
+        // M80.17 (batch 48): "is it still there?" is answered by itself, once, where the poster switched that on.
+        if ($side === AdChat::BUYER && AdAnswers::mayGo($chat, $message)) {
+            self::answerItself($chat);
+        }
+
         return $message;
     }
 
@@ -267,6 +273,14 @@ final class AdChats
         }
 
         return $message;
+    }
+
+    /** Says only that it is there. Nothing changes for the poster: the question is still new and unanswered; and the asker looks at the talk right now, so no notice. */
+    private static function answerItself(AdChat $chat): void
+    {
+        $message = new AdChatMessage;
+        $message->forceFill(['ad_chat_id' => $chat->getKey(), 'message_no' => $chat->last_no + 1, 'side' => AdChat::POSTER, 'user_id' => null, 'body' => (string) __('ad_chat.ready.poster.yes', [], 'bn'), 'ready' => 'yes', 'auto' => true, 'created_at' => now()])->save();
+        $chat->forceFill(['last_no' => $chat->last_no + 1, 'last_at' => now(), 'buyer_unread' => $chat->buyer_unread + 1])->save();
     }
 
     private static function notTooFast(string $userId): void

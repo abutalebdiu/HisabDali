@@ -1,9 +1,10 @@
-{{-- M85 The tabs of a fish farm. $at: ponds, cycles, daily, sales, arots, leases or hatchery. Added by hand (batch 47). --}}
+{{-- M85 The tabs of a fish farm. $at: ponds, cycles, daily, sales, arots, leases, hatchery or profit. Added by hand (batch 47). --}}
 @php
     use App\Support\Access\Access;
     $tabs = [
         'ponds' => ['panel.fish_ponds.index', 'agri.livestock.unit.view'], 'cycles' => ['panel.fish_cycles.index', 'agri.livestock.unit.view'], 'daily' => ['panel.fish_daily.index', 'agri.livestock.unit.view'], 'sales' => ['panel.fish_sales.index', 'agri.livestock.money.create'],
         'arots' => ['panel.fish_arots.index', 'agri.fishery.arot.view'], 'leases' => ['panel.fish_leases.index', 'agri.fishery.lease.view'], 'hatchery' => ['panel.hatchery.index', 'agri.fishery.hatchery.view'],
+        'profit' => ['panel.fish_profit.index', 'agri.livestock.profit.view'], // batch 48 (M85.06)
     ];
 @endphp
 <nav class="mb-4 flex flex-wrap gap-2 text-sm" aria-label="{{ __('fish_ponds.nav.label') }}">

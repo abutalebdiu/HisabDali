@@ -11,6 +11,7 @@ use App\Modules\AdRatings\Models\AdRatingSum;
 use App\Modules\Classifieds\Support\AdTree;
 use App\Modules\Classifieds\Support\OptionLines;
 use App\Modules\IdentityChecks\Models\IdentityCheck;
+use App\Modules\SafeDeals\Support\SafeDealAds;
 use App\Support\Audit\Mask;
 use App\Support\Casts\JsonObject;
 use App\Support\Display;
@@ -81,6 +82,10 @@ class Ad extends Model
             'top_until' => 'datetime', 'urgent_until' => 'datetime', 'highlight_until' => 'datetime', 'spotlight_until' => 'datetime', 'sold_at' => 'datetime', 'sold_paisa' => 'integer',
             // Batch 22 (M80.12): TOP by the package of its business.
             'package_top_until' => 'datetime',
+            // Batch 48 (M80.18): a safe deal has it now; written only by SafeDealAds.
+            'reserved_at' => 'datetime',
+            // Batch 48 (M80.17): words of the AI are still in it; "is it still there?" is answered by itself.
+            'ai_words' => 'boolean', 'auto_there' => 'boolean',
         ];
     }
 
@@ -93,6 +98,8 @@ class Ad extends Model
                 AdBoosts::stateChanged($ad);
                 // M80.12: one that is over leaves its place on top of the package to another.
                 AdPackages::stateChanged($ad);
+                // M80.18 (batch 48): wishes for a safe deal end with the ad.
+                SafeDealAds::stateChanged($ad);
             }
         });
     }

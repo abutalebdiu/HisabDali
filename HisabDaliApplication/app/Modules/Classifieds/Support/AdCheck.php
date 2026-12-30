@@ -4,6 +4,7 @@ namespace App\Modules\Classifieds\Support;
 
 use App\Models\Business;
 use App\Models\User;
+use App\Modules\AdWriter\Support\AdDrafts;
 use App\Modules\Classifieds\Models\Ad;
 use App\Modules\Classifieds\Models\AdCategory;
 use App\Modules\Classifieds\Models\AdField;
@@ -45,6 +46,11 @@ final class AdCheck
 
         if ($ad->business_id !== null && ! self::businesses($user)->has((string) $ad->business_id)) {
             $say('business', 'business');
+        }
+
+        // M80.17 (batch 48): what the AI filled is read by the person first.
+        foreach (AdDrafts::unread($ad) as $field) {
+            $say(strtr($field, ['brand_name' => 'brand', 'model_name' => 'model']), 'ai_unread');
         }
 
         if (($word = AdText::banned(self::words($ad))) !== null) {

@@ -21,11 +21,11 @@ class AdChatMessage extends Model
 
     protected $guarded = ['*'];
 
-    protected $attributes = ['what' => self::TEXT, 'warnings' => '[]'];
+    protected $attributes = ['what' => self::TEXT, 'warnings' => '[]', 'auto' => false];
 
     protected function casts(): array
     {
-        return ['message_no' => 'integer', 'paisa' => 'integer', 'warnings' => 'array', 'created_at' => 'datetime'];
+        return ['message_no' => 'integer', 'paisa' => 'integer', 'warnings' => 'array', 'auto' => 'boolean', 'created_at' => 'datetime'];
     }
 
     public function chat(): BelongsTo

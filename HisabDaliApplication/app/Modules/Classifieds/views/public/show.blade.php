@@ -43,6 +43,7 @@
                     <span class="pointer-events-none absolute left-3 top-3 flex gap-2">
                         @if ($ad->onTop())<span class="rounded-full bg-amber-500 px-2.5 py-0.5 text-sm font-semibold text-white">{{ __('market.ads.top') }}</span>@endif
                         @if ($ad->has('urgent'))<span class="rounded-full bg-red-600 px-2.5 py-0.5 text-sm font-semibold text-white">{{ __('market.ads.urgent') }}</span>@endif
+                        @include('safe_deals::partials.reserved')
                     </span>
                     @if ($many)<span class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-0.5 text-sm text-white">{{ __('market.ads.photos', ['count' => Display::number($photos->count())]) }}</span>@endif
                 </div>
@@ -77,6 +78,7 @@
                 @endif
                 <h2 class="mt-5 font-semibold text-gray-900">{{ __('market.ads.description') }}</h2>
                 <p class="mt-2 whitespace-pre-line break-words text-gray-700">{{ $ad->description }}</p>
+                @include('ad_writer::partials.words', ['for' => 'buyer'])
                 <p class="mt-4 text-xs text-gray-500">{{ __('ads_public.show.number', ['number' => $ad->number]) }}</p>
             </section>
         </div>
@@ -101,6 +103,7 @@
                 @include('service_catalog::partials.ad_booking', ['ad' => $ad])
                 @if (! $own)
                     <div class="mt-4 border-t border-gray-100 pt-4">@include('ad_chats::partials.contact', ['ad' => $ad])</div>
+                    @include('safe_deals::partials.ad_box')
                     <div class="mt-3">@include('ad_chats::partials.save', ['ad' => $ad])</div>
                 @endif
             </section>

@@ -35,8 +35,8 @@ class ServiceBill extends Model
 
     protected function casts(): array
     {
-        return ['labour_paisa' => 'integer', 'parts_paisa' => 'integer', 'visit_paisa' => 'integer', 'cancel_paisa' => 'integer', 'service_fee_paisa' => 'integer', 'total_paisa' => 'integer', 'paid_paisa' => 'integer', 'let_off_paisa' => 'integer',
-            'commission_bp' => 'integer', 'commission_base_paisa' => 'integer', 'commission_paisa' => 'integer', 'vat_paisa' => 'integer', 'job_fee_paisa' => 'integer', 'issued_at' => 'datetime', 'paid_at' => 'datetime', 'let_off_at' => 'datetime'];
+        return ['labour_paisa' => 'integer', 'parts_paisa' => 'integer', 'visit_paisa' => 'integer', 'cancel_paisa' => 'integer', 'service_fee_paisa' => 'integer', 'less_paisa' => 'integer', 'total_paisa' => 'integer', 'paid_paisa' => 'integer', 'let_off_paisa' => 'integer',
+            'commission_bp' => 'integer', 'commission_base_paisa' => 'integer', 'commission_paisa' => 'integer', 'vat_paisa' => 'integer', 'job_fee_paisa' => 'integer', 'pay_by' => 'date:Y-m-d', 'pay_reminded_at' => 'datetime', 'issued_at' => 'datetime', 'paid_at' => 'datetime', 'let_off_at' => 'datetime'];
     }
 
     public function booking(): BelongsTo

@@ -1,6 +1,6 @@
 {{--
     M85.02 One cycle: about how many fish, their weight, feed, deaths, sales,
-    and what happened day by day. No profit here (M85.06). Added by hand
+    and what happened day by day. Its profit is a page of its own (M85.06). Added by hand
     (batch 47). Needs $batch, $cycle (or null), $card, $feed, $moved, $caught
     (or null), $stockings, $moves, $unpriced, $waiting, $deaths, $days, $may, $today.
 --}}
@@ -59,7 +59,7 @@
         @if ($days->isNotEmpty())<section class="card"><h2 class="mb-1 font-semibold">{{ $w('show.days') }}</h2>@include('livestock::partials.records', ['records' => $days->flatten(1)])<p class="mt-2 text-sm"><a href="{{ route('panel.livestock.records.index', ['of' => 'b-'.$batch->getKey()]) }}" class="underline">{{ $w('show.records') }}</a></p></section>@endif
         @if ($facts !== [] || $cycle?->note)<section class="card text-sm text-gray-700"><p>{{ implode(' · ', $facts) }}</p>@if ($cycle?->note)<p class="mt-1 whitespace-pre-line">{{ $cycle->note }}</p>@endif
             @if ($may['money'] && $cycle?->before_paisa)<p class="mt-1">{{ $w('now.before') }}: <strong>{{ Money::show($cycle->before_paisa) }}</strong></p>@endif</section>@endif
-        @if ($may['money'])<p class="text-sm text-gray-600">{{ $w('show.profit_next') }}</p>@endif
+        @if ($may['money'])<p class="text-sm"><a href="{{ route('panel.fish_profit.show', $batch) }}" class="btn-secondary">{{ $w('show.profit_next') }}</a></p>@endif
 
         @if ($may['manage'])
             @if ($runs)<a href="{{ route('panel.fish_cycles.edit', $batch) }}" class="btn-secondary">{{ $w('do.edit') }}</a>

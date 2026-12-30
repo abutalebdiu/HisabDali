@@ -44,6 +44,7 @@
         </header>
         <dl class="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-1 text-sm">
             <dt class="text-gray-500">{{ __('service_bill.for') }}</dt><dd>{{ $booking->buyer_name }}@if ($booking->buyer_mobile !== ''), {{ Display::digits($booking->maskedMobile()) }}@endif</dd>
+            @if ($booking->office)<dt class="text-gray-500">{{ __('service_offices.kinds.'.$booking->office->kind) }}</dt><dd>{{ $booking->office->name }}@if ($booking->officePlace), {{ $booking->officePlace->label }}@endif @if ($booking->office->bin)<span class="block">BIN {{ $booking->office->bin }}</span>@endif</dd>@endif
             <dt class="text-gray-500">{{ __('service_bill.booking') }}</dt><dd>{{ Display::digits($booking->number) }}</dd>
             <dt class="text-gray-500">{{ __('service_bill.service') }}</dt><dd>{{ W::what($booking) }}</dd>
             <dt class="text-gray-500">{{ __('service_bill.day') }}</dt><dd>{{ $booking->done_at ? W::time($booking->done_at) : W::when($booking->day, $booking->slot) }}</dd>

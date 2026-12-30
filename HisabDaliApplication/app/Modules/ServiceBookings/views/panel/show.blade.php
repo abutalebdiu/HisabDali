@@ -19,8 +19,9 @@
                 <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
                     <dt class="text-gray-500">{{ __('service_booking.show.service') }}</dt><dd class="font-medium">{{ W::what($booking) }} × {{ Display::number($booking->quantity) }}</dd>
                     <dt class="text-gray-500">{{ __('service_booking.show.when') }}</dt><dd class="font-medium">{{ W::when($ask->day, $ask->slot) }}</dd>
-                    <dt class="text-gray-500">{{ __('service_booking.show.price') }}</dt><dd>{{ $booking->parent_id !== null ? __('service_warranty.free') : W::price($booking->price_type, $booking->quantity, $ask->unit_paisa, $ask->visit_paisa, $ask->estimate_paisa) }}</dd>
+                    <dt class="text-gray-500">{{ __('service_booking.show.price') }}</dt><dd>{{ $booking->parent_id !== null || $booking->service_contract_id !== null ? __($booking->parent_id !== null ? 'service_warranty.free' : 'service_contracts.job.price') : W::price($booking->price_type, $booking->quantity, $ask->unit_paisa, $ask->visit_paisa, $ask->estimate_paisa) }}</dd>
                     <dt class="text-gray-500">{{ __('service_booking.show.where') }}</dt><dd class="break-words">@if ($mine && $booking->address !== ''){{ Display::digits($booking->address) }}, @endif{{ W::place($booking->district, $booking->upazila) }}</dd>
+                    @include('service_offices::partials.booking_place')
                     @if ($open)
                         <dt class="text-gray-500">{{ __('service_booking.panel.buyer') }}</dt><dd>@if ($mine){{ $booking->buyer_name }}@if ($phone !== ''), <a href="tel:{{ $phone }}" class="btn-link !px-0">{{ Display::digits($phone) }}</a>@endif @else{{ W::firstName($booking->buyer_name) }}@endif</dd>
                         <dt class="text-gray-500">{{ __('service_booking.show.payment') }}</dt><dd>{{ __('service_booking.show.payment_after', ['way' => __('service_booking.payments.'.$booking->payment)]) }}</dd>
@@ -38,6 +39,8 @@
 
             {{-- Batch 23, each draws nothing when it has nothing to say: the job (M81.06, M81.07), the bill (M81.09), another time (M81.08), the job card and the books (M81.11), complaints (M81.15). Each needs $booking, $ask, $mine. --}}
             {{-- M81.13 (batch 24): the warranty, and the list of goods before the work. --}}
+            @includeWhen($mine, 'service_members::partials.booking', ['side' => 'provider'])
+            @includeWhen((string) $booking->business_id === App\Support\Access\CurrentBusiness::id(), 'service_plans::partials.booking_note', ['panel' => true])
             @includeIf('service_warranty::partials.panel')
             @includeIf('service_warranty::partials.goods_panel')
             @includeIf('service_jobs::partials.panel')

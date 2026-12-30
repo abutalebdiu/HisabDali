@@ -303,11 +303,18 @@ final class AiUsage
 
         return (float) Cache::remember(self::budgetCacheKey($month), 60, function () use ($month) {
             try {
-                return (float) DB::table('ai_usage_monthly')->whereDate('month', $month)->sum('cost_usd');
+                // With what HisabDali paid for people without a business (batch 48).
+                return (float) DB::table('ai_usage_monthly')->whereDate('month', $month)->sum('cost_usd') + (float) AiPersonUsage::month($month)->cost_usd;
             } catch (Throwable) {
                 return 0.0;
             }
         });
+    }
+
+    /** @internal for the gateway, after a call without a business */
+    public static function forgetPlatformCost(string $month): void
+    {
+        Cache::forget(self::budgetCacheKey($month));
     }
 
     /** unset | ok | warned | reached for this month's platform budget (FR-M36.07-10). */

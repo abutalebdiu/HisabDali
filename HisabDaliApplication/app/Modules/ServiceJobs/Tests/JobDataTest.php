@@ -73,7 +73,7 @@ class JobDataTest extends TestCase
         $this->at('2026-12-27 08:00');
         $begun = $this->job('started');
         $this->asked($begun, true);
-        $newer = collect(glob(base_path('app/Modules/*/Database/Migrations/2026_12_28_1*.php')))->sortBy(fn (string $f) => basename($f))->map(fn (string $f) => require $f)->values();
+        $newer = collect([...glob(base_path('app/Modules/*/Database/Migrations/2026_12_28_1*.php')), /* batch 48: yearly contracts, members, offices (M81.16) */ ...glob(base_path('app/Modules/Service*/Database/Migrations/2027_01_22_1*.php'))])->sortBy(fn (string $f) => basename($f))->map(fn (string $f) => require $f)->values();
         $newer->reverse()->each(fn ($m) => $m->down());
         $this->assertSame(['confirmed', 'confirmed'], DB::table('service_bookings')->orderBy('number')->pluck('state')->all());
         $this->assertSame(['confirmed', 'confirmed'], DB::table('service_booking_asks')->pluck('result')->all());

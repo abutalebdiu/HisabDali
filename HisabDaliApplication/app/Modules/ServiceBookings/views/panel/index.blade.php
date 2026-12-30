@@ -7,6 +7,7 @@
     @endif
     @includeIf('service_bills::partials.stopped')
     @include('service_ratings::partials.standing')
+    @include('service_offices::partials.panel_link')
     @include('service_changes::partials.questions', ['side' => 'panel'])
     @includeIf('service_warranty::partials.waiting')
     @foreach (['waiting' => $waiting, 'today' => $today, 'coming' => $coming] as $key => $asks)

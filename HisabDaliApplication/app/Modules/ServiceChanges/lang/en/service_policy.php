@@ -33,6 +33,7 @@ return [
         'visit_out' => 'When you agree to the price of the work, there is no visit charge.',
         'extra' => 'If more work or parts are needed, the provider sends you the price first. Without your yes it does not come on the bill.',
         'parts' => 'Parts cost extra. The page of the service says what is included and what is not.',
+        'members' => 'Members get a discount or a benefit. What it is and what it costs stands on the page of membership. Every service can be booked without it.',
         'fee' => 'A fee of HisabDali of :fee is added to each bill. The provider takes it together with the rest.',
         'no_fee' => 'HisabDali takes no money from you for a booking.',
     ],

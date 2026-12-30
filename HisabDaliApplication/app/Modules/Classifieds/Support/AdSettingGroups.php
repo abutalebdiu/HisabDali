@@ -16,13 +16,14 @@ final class AdSettingGroups
         'photos' => ['max_photos'],
         'searches' => ['searches_on', 'searches_max', 'search_gap', 'search_hour', 'search_days', 'search_warn'],
         'ratings' => ['ratings_on', 'rating_days', 'rating_edit_days', 'rating_shown_from'],
+        'ai' => ['ai_free_on', 'ai_person_month', 'ai_all_day', 'ai_shown'],
         'sms' => ['sms_live', 'sms_fix', 'sms_expiring', 'sms_receipt', 'sms_search', 'search_sms_day', 'sms_daily_max'],
         'sell' => ['extra_on', 'bump_on', 'top_on', 'urgent_on', 'highlight_on', 'spotlight_on', 'spotlight_slots', 'order_days'],
         'packages' => ['packages_on', 'package_warn_days', 'package_lift_from', 'package_lift_to'],
     ];
 
     /** What HisabDali or a poster pays for: said beside the group. */
-    public const COSTS = ['sms', 'sell', 'packages'];
+    public const COSTS = ['ai', 'sms', 'sell', 'packages'];
 
     /** @return list<string> the keys of one group; of all of them when there is no such group */
     public static function keys(?string $group): array
