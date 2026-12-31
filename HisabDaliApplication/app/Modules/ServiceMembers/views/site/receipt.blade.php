@@ -29,7 +29,7 @@
 
         <header class="border-b border-gray-300 pb-3 mb-4 flex items-start justify-between gap-3">
             <div>
-                <p class="text-lg font-semibold">{{ __('sms_purchases.receipt.issuer') }}</p>
+                <p class="flex items-center gap-2 text-lg font-semibold"><x-brand.mark class="h-8 w-8" /> {{ __('sms_purchases.receipt.issuer') }}</p>
                 <p class="text-sm text-gray-600">{{ __('sms_purchases.receipt.title') }}</p>
                 @if (filled($support))<p class="text-xs text-gray-500">{{ __('sms_purchases.support', ['mobile' => Display::digits((string) $support)]) }}</p>@endif
             </div>

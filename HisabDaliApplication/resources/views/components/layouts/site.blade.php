@@ -25,7 +25,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-    @include('partials.head', ['title' => $title, 'description' => $description])
+    @include('partials.head', ['title' => $title, 'description' => $description, 'share' => true])
 </head>
 <body class="min-h-screen bg-white text-gray-900 antialiased flex flex-col">
     <header class="sticky top-0 z-20 border-b border-gray-200 bg-white/95 backdrop-blur">

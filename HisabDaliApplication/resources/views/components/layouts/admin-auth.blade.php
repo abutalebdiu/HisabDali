@@ -14,6 +14,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ? $title.' · ' : '' }}{{ __('admin.brand') }}</title>
+    @include('partials.brand-icons')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,7 +32,7 @@
 <body class="min-h-screen bg-indigo-950 text-gray-900 antialiased">
     <main class="min-h-screen flex flex-col items-center justify-center px-4 py-10">
         <div class="flex items-center gap-2 text-white mb-6">
-            <span class="h-10 w-10 rounded-xl bg-indigo-500 grid place-items-center">@include('site.partials.icon', ['name' => 'shield', 'class' => 'h-6 w-6'])</span>
+            <x-brand.mark class="h-10 w-10" />
             <span class="text-xl font-semibold">{{ __('admin.brand') }}</span>
         </div>
 

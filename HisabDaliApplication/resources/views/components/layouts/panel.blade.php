@@ -33,6 +33,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex">
     <title>{{ $title ? $title.' · ' : '' }}{{ $business->name }} · {{ __('ui.app_name') }}</title>
+    @include('partials.brand-icons')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,7 +61,7 @@
             </label>
 
             <a href="{{ route('panel.home') }}" class="hidden md:flex items-center gap-2 w-52 shrink-0">
-                <span class="h-8 w-8 rounded-lg bg-emerald-600 text-white grid place-items-center font-bold">হি</span>
+                <x-brand.mark class="h-8 w-8" />
                 <span class="text-lg font-semibold text-emerald-700">{{ __('ui.app_name') }}</span>
             </a>
 
@@ -159,7 +160,7 @@
     {{-- Side menu --}}
     <aside class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full peer-checked:translate-x-0 transition-transform bg-white border-r border-gray-200 overflow-y-auto md:top-14 md:w-60 md:translate-x-0">
         <div class="md:hidden h-14 px-4 flex items-center justify-between border-b border-gray-100">
-            <span class="text-lg font-semibold text-emerald-700">{{ __('ui.app_name') }}</span>
+            <span class="flex items-center gap-2 text-lg font-semibold text-emerald-700"><x-brand.mark class="h-8 w-8" /> {{ __('ui.app_name') }}</span>
             <label for="panel-nav" class="p-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer" title="{{ __('panel.menu.close') }}">
                 @include('site.partials.icon', ['name' => 'x', 'class' => 'h-5 w-5'])
                 <span class="sr-only">{{ __('panel.menu.close') }}</span>

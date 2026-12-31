@@ -27,6 +27,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $title ? $title.' · ' : '' }}{{ __('admin.brand') }}</title>
+    @include('partials.brand-icons')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +52,7 @@
     <aside class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full peer-checked:translate-x-0 transition-transform bg-indigo-950 text-indigo-100 overflow-y-auto md:w-64 md:translate-x-0">
         <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
             <a href="{{ route('admin.home') }}" class="flex items-center gap-2.5">
-                <span class="h-9 w-9 rounded-xl bg-indigo-500 text-white grid place-items-center shadow-sm">@include('site.partials.icon', ['name' => 'shield', 'class' => 'h-5 w-5'])</span>
+                <x-brand.mark class="h-9 w-9" />
                 <span class="leading-tight">
                     <span class="block font-semibold text-white">{{ __('ui.app_name') }}</span>
                     <span class="block text-[11px] uppercase tracking-widest text-indigo-300">Admin</span>

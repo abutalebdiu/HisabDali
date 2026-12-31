@@ -773,5 +773,5 @@ R3 যদি R2-র আগে শুরু হয়, তাহলে MS10 শ�
 17. দ্বিতীয় vertical কি Transport-ই হবে, নাকি দোকান/retail বা অন্য কিছু?
 18. সব plan-এ সব feature থাকবে, নাকি plan অনুযায়ী feature আলাদা হবে?
 19. Driver-কে app-এ login দেওয়া হবে কি?
-20. **চূড়ান্ত ব্র্যান্ড** — বাংলা হিসাবডালি, ইংরেজি HisabDali। একই ব্র্যান্ড সব ব্যবসার ধরনে প্রযোজ্য। ট্যাগলাইন — *সব ব্যবসার হিসাব, এক জায়গায়।* English tagline — *Business accounts, all in one place.*
+20. **চূড়ান্ত ব্র্যান্ড** — বাংলা হিসাবডালি, ইংরেজি HisabDali। একই ব্র্যান্ড সব ব্যবসার ধরনে প্রযোজ্য। ট্যাগলাইন (1 January 2027 থেকে; ব্যক্তি, পরিবার আর কৃষকের হিসাবও বোঝায়) — *জীবনের সব হিসাব, এক ডালিতে।* English tagline (প্রস্তাব) — *All of life's accounts, in one place.* Logo — ডালি, তিনটা দণ্ড আর পাতা (`HisabDaliApplication/public/brand/icon.svg`)।
 21. Business নিজে custom field যোগ করতে পারবে কি (যেমন দোকানের পণ্যে নিজের একটা ঘর)? পারলে কোন release-এ, আর কোন plan-এ?

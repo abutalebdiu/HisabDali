@@ -3,7 +3,7 @@
 // Website pages (MS1a part 1, SRS Part 1 §4.3 PG-P01–P10, PG-W01, PG-W24) in English.
 
 return [
-    'tagline' => 'Business accounts, made simple',
+    'tagline' => 'All of life\'s accounts, in one place.',
 
     'common' => [
         'cta_title' => 'Get your accounts in order today',
@@ -47,7 +47,7 @@ return [
         'mock_badge' => 'Sample',
         'mock_chart' => 'Sales, last 7 days',
         'title' => 'Home',
-        'hero_title' => 'All your business accounts in one place',
+        'hero_title' => 'All of life\'s accounts, in one place.',
         'hero_text' => 'Record sales, purchases, expenses, dues and stock in the browser of your phone or computer. Nothing to download.',
         'cta_start' => 'Start free',
         'cta_pricing' => 'See pricing',

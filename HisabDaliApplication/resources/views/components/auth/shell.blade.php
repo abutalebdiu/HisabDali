@@ -22,7 +22,7 @@
         <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg lg:flex">
             <aside class="hidden lg:flex lg:w-5/12 flex-col justify-between gap-10 bg-gradient-to-br from-emerald-600 to-teal-700 p-10 text-white">
                 <div>
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-white/15 text-xl font-bold" aria-hidden="true">হি</span>
+                    <span class="grid h-14 w-14 place-items-center rounded-2xl bg-white/15"><x-brand.mark class="h-10 w-10" plain /></span>
                     <h2 class="mt-6 text-2xl font-bold">{{ $sideTitle }}</h2>
                     <ul class="mt-6 space-y-4">
                         @foreach ($points as $point)

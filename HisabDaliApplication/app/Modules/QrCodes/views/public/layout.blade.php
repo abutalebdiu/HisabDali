@@ -20,7 +20,7 @@ body{margin:0;background:#f3f4f6}
 </head>
 <body>
 <div class="qrp">
-    <div class="top"><a href="{{ route('home') }}"><strong>HisabDali</strong></a>
+    <div class="top"><a href="{{ route('home') }}"><x-brand.mark width="24" height="24" style="vertical-align:middle;margin-right:6px" /><strong>HisabDali</strong></a>
         @if (app()->getLocale() === 'en')<a href="{{ route('locale.switch', 'bn') }}" lang="bn">বাংলা</a>@else<a href="{{ route('locale.switch', 'en') }}" lang="en">English</a>@endif</div>
     <main class="box">@yield('body')</main>
     <div class="end">@yield('end')</div>

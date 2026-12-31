@@ -20,7 +20,7 @@ class SiteTest extends TestCase
     public static function pages(): array
     {
         return [
-            'home' => ['home', 'আপনার ব্যবসার পুরো হিসাব, এক জায়গায়', 'All your business accounts in one place'],
+            'home' => ['home', 'জীবনের সব হিসাব, এক ডালিতে।', 'All of life\'s accounts, in one place.'],
             'features' => ['site.features', 'সুবিধা ও ব্যবসার ধরন', 'Features and business types'],
             'pricing' => ['site.pricing', '৳১৯৯', '৳199'],
             'about' => ['site.about', 'আমাদের লক্ষ্য', 'Our mission'],

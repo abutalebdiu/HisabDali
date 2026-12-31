@@ -1,13 +1,13 @@
 {{-- PG-P01 Home: hero, all services, all business types, three steps, features, pricing teaser, app; which of them and in what order is the admin's (M24.06, $content from HomeContent::site()). --}}
 @php use App\Support\Display; use App\Support\Site\SiteContent; @endphp
 
-<x-layouts.site :title="__('site.home.title')">
+<x-layouts.site :title="__('site.home.title')" :description="$content['title'] ?? __('site.tagline')">
     @include('home_content::partials.notice', ['page' => 'site'])
     <section class="border-b border-gray-100 bg-gradient-to-b from-emerald-50 to-white">
         <div class="mx-auto max-w-6xl px-4 py-12 sm:py-20 flex flex-col gap-12 lg:flex-row lg:items-center">
             <div class="lg:flex-1">
                 <span class="inline-flex w-fit items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-medium text-emerald-700 shadow-sm ring-1 ring-emerald-200">@include('site.partials.icon', ['name' => 'sparkle', 'class' => 'h-4 w-4']) {{ __('site.home.badge') }}</span>
-                <h1 class="mt-5 text-4xl sm:text-5xl font-bold leading-tight tracking-tight text-gray-900">{{ $content['title'] ?? __('site.home.hero_title') }}</h1>
+                <h1 class="mt-5 text-balance text-4xl sm:text-5xl font-bold leading-tight tracking-tight text-gray-900">{{ $content['title'] ?? __('site.home.hero_title') }}</h1>
                 <p class="mt-5 text-lg leading-relaxed text-gray-600">{{ $content['text'] ?? __('site.home.hero_text') }}</p>
                 <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                     <a href="{{ route('register') }}" class="btn-primary h-12 justify-center whitespace-nowrap px-6 text-base">{{ __('site.home.cta_start') }} @include('site.partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</a>

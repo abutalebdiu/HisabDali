@@ -39,7 +39,7 @@
 
         <header class="flex items-start justify-between gap-4 border-b border-gray-300 pb-4 mb-4">
             <div>
-                <p class="text-lg font-semibold">{{ $seller['name'] ?? '' }}</p>
+                <p class="flex items-center gap-2 text-lg font-semibold"><x-brand.mark class="h-8 w-8" /> {{ $seller['name'] ?? '' }}</p>
                 @if (filled($seller['address'] ?? null))<p class="text-sm text-gray-600">{{ $seller['address'] }}</p>@endif
                 @if (filled($seller['bin'] ?? null))<p class="text-sm text-gray-600">{{ __('platform_invoices.bin') }}: {{ Display::digits($seller['bin']) }}</p>@endif
             </div>
